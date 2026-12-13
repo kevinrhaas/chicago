@@ -1,0 +1,231 @@
+{
+ "id": "west_division_railway_barn_1871",
+ "name": "West Division Railway car barn, West Madison Street at the city limits",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "stable",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The Chicago West Division Railway: car barn and stables at the western limits (Charles J. Barse, superintendent of the barn). West Madison Street at the city limits (Western Avenue)."
+ },
+ "built": {
+  "value": 1864,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "No date of building is read; 1864 is reconstructed, bounded by its listing at the place in the 1871 directory."
+ },
+ "research_note": "WEST DIVISION RAILWAY CAR BARN, WEST MADISON STREET AT THE CITY LIMITS, built by T-3955 (Kevin 2026-12-04, asked what civic buildings were missing: 'Schools, asylums, markets next'; 'Oh plus the parochial schools too'; of stables, 'i am wondering if we are missing a bunch of those'). The Chicago West Division Railway: car barn and stables at the western limits (Charles J. Barse, superintendent of the barn). West Madison Street at the city limits (Western Avenue). Read in: 'Fire Alarm Telegraph', the list of signal boxes: '264. West Division Railway barn, city limits', between '263. Lake and Leavitt streets' and '265. Madison and Leavitt streets' (djvu.txt line 2537); the timetable, 'City Railway and Omnibus Routes'; alphabetical directory: 'Barse Charles J. supt. West Div. Street Ry. barn'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-civic-schools-3955).",
+ "phases": [
+  {
+   "id": "stable_1871",
+   "documented_range": {
+    "from": "1864-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing by 1864 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 443167.512,
+    "utm_n": 4636856.045,
+    "rotation_deg": 0.0,
+    "symbolic_location": "West Madison Street's last block before Western Avenue, north side.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Edwards' alarm list: box 264, 'West Division Railway barn, city limits', between the Lake and Leavitt and the Madison and Leavitt boxes, so beyond Leavitt between Lake and Madison Streets; the timetable runs the Randolph and Madison cars 'to western limits'; the alphabetical lists 'Barse Charles J. supt. West Div. Street Ry. barn'. Set on Madison Street's north side in the last block before Western Avenue, where the 1863 limits ran and the line ends; its place along the street is reconstructed. Its middle stands at local E -3905.2 N -539.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -11.0,
+      -32.0
+     ],
+     [
+      11.0,
+      -32.0
+     ],
+     [
+      11.0,
+      32.0
+     ],
+     [
+      -11.0,
+      32.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "22.0 m across the front by 64.0 m deep: the period's type for its use, reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "the car barn: the cars on their tracks and the horses' stalls below, the hay loft above",
+        "box": [
+         -11.0,
+         -32.0,
+         11.0,
+         32.0
+        ],
+        "storeys": [
+         5.2,
+         3.4
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.3,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 4.84,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            3.67,
+            11.0,
+            18.33
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 3.6,
+            "h": 4.4,
+            "sill": 0.0,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 0.9,
+            "h": 1.4,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.35,
+            "w": 0.7,
+            "proj": 0.12
+           },
+           {
+            "s": 21.65,
+            "w": 0.7,
+            "proj": 0.12
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 16,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 0.9,
+            "sill": 1.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.7,
+            "h": 1.0,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 16,
+           "margin": 2.5
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.8,
+            "h": 0.9,
+            "sill": 1.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 0.7,
+            "h": 1.0,
+            "sill": 1.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            3.67,
+            11.0,
+            18.33
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 3.4,
+            "h": 4.0,
+            "sill": 0.0,
+            "hood": "none"
+           },
+           null
+          ]
+         }
+        }
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "edwards_chicago_directory_1871"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a horse-railway car barn at the size its use needs (forms.py), reconstructed; see L-1871-civic-schools-3955.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-civic-schools-3955."
+    }
+   }
+  }
+ ]
+}

@@ -25,15 +25,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 715.6,
-    "local_n": -560.729,
+    "local_e": 715.673,
+    "local_n": -560.728,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2_buildings",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its Madison Street front on the south building line of Madison Street and its Dearborn Street front on the east building line of Dearborn Street, at the corner Andreas gives it (vol. 2, p. 492). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 715.6 N -560.73.",
+    "position_note": "Its Madison Street front on the south building line of Madison Street and its Dearborn Street front on the east building line of Dearborn Street, at the corner Andreas gives it (vol. 2, p. 492). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 715.6 N -560.73. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.1 E, +0.0 N), unturned, to stand on the building line of Dearborn Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of Madison and Dearborn Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

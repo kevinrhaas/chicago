@@ -26,8 +26,8 @@
   "change_note": "",
   "history": "J. H. McVicker's theatre, opened on 5 November 1857. In the summer of 1871 it was rebuilt so that nothing but the old walls remained, and it reopened on 29 August, six weeks before the Great Fire.",
   "placement": {
-    "local_e": 752.5,
-    "local_n": -596.0,
+    "local_e": 752.502,
+    "local_n": -596.15,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
@@ -35,7 +35,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the south building line of Madison Street at Nos. 82 and 84 (Edwards 1871). Those numbers, spaced evenly between State (56) and Dearborn (90), fall on the Tribune building's lot, so the theatre is set on the next lots east of the Tribune, where the street fronts that stood for it (T-3804) were placed. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 752.5 N -596.0.",
+    "position_note": "Its front on the south building line of Madison Street at Nos. 82 and 84 (Edwards 1871). Those numbers, spaced evenly between State (56) and Dearborn (90), fall on the Tribune building's lot, so the theatre is set on the next lots east of the Tribune, where the street fronts that stood for it (T-3804) were placed. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 752.5 N -596.0. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.0 E, -0.1 N), unturned, to stand on the building line of Madison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Madison Street between Dearborn and State Streets, east of the Tribune building.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -25,15 +25,15 @@
   "change_note": "",
   "history": "The Parmelee Omnibus and Stage Company's new stable, 'the finest of its kind in the country', just finished for $80,000 and to open on 11 October. At half past eleven on 8 October 1871 it was the first building on the South Side to catch fire.",
   "placement": {
-    "local_e": 231.198,
-    "local_n": -1033.398,
+    "local_e": 231.352,
+    "local_n": -1033.397,
     "rotation_deg": 359.5,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "On the south-east corner of Jackson and Franklin Streets (Andreas vol. 2, p. 719): its north-west corner on the 1871 plan's building lines of both streets. The footprint's origin is local E 231.2 N -1033.4.",
+    "position_note": "On the south-east corner of Jackson and Franklin Streets (Andreas vol. 2, p. 719): its north-west corner on the 1871 plan's building lines of both streets. The footprint's origin is local E 231.2 N -1033.4. T-4167 (Kevin, 2026-12-12): moved 0.2 m (+0.2 E, +0.0 N), unturned, to stand on the building line of Franklin Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of Jackson and Franklin Streets, on the South Side.",
     "uncertainty_m": 20,
     "placement_provisional": false,

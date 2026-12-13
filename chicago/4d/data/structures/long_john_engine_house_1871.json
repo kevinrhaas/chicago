@@ -35,8 +35,8 @@
     "note": "Standing by 1859 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
    },
    "position": {
-    "utm_e": 447554.367,
-    "utm_n": 4636920.329,
+    "utm_e": 447554.356,
+    "utm_n": 4636919.183,
     "rotation_deg": 89.15,
     "symbolic_location": "East side of LaSalle Street between Washington and Madison Streets, a little over half way down the block from Washington Street.",
     "confidence": "inferred",
@@ -44,7 +44,7 @@
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "No. 121 LaSalle Street (the directory, both companies). On the scene's own numbering of LaSalle Street (data/context/1871/directory_fronts.json: odd numbers east, Washington Street at 99, Madison at 138) No. 121 stands 0.56 of the way from Washington to Madison, on the east side; Andreas has the Long John house 'on LaSalle Street, near the old Chamber of Commerce' (p. 95), which is the Washington Street corner across the way. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 481.7 N -475.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "No. 121 LaSalle Street (the directory, both companies). On the scene's own numbering of LaSalle Street (data/context/1871/directory_fronts.json: odd numbers east, Washington Street at 99, Madison at 138) No. 121 stands 0.56 of the way from Washington to Madison, on the east side; Andreas has the Long John house 'on LaSalle Street, near the old Chamber of Commerce' (p. 95), which is the Washington Street corner across the way. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 481.7 N -475.5, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 1.1 m (-0.0 E, -1.1 N), unturned, to stand on the building line of Calhoun Place as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

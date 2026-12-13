@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_131",
  "scene": "1871",
- "name": "The Myers household at 39 Adams",
+ "name": "The Stewart household at 112 Adams",
  "head": "hh_1871_state_madison_131_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_n_r00",
+   "place_or_structure_id": "context1871_core_0040_021_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Myers at 39 Adams (p. 657); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Annie V. Stewart at 112 Adams (p. 857); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 657",
-   "claim": "The head of the household as the alphabetical directory prints them: Myers Mary Mrs., actress, McVic.kcr\"'s Theatre, r. 39 Adams. The rest of the household is reconstructed."
+   "locator": "p. 857",
+   "claim": "The head of the household as the alphabetical directory prints them: Stewart Annie. V., 174 4th av. St wart A. printer. Tribnne, r. 112 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_131_1",
-   "name": "Mrs. Mary Myers",
+   "name": "Annie V. Stewart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 657: printed 'Myers Mary Mrs.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 857: printed 'Stewart Annie. V.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 657)",
+     "value": "As Edwards' 1871 directory prints it (p. 857)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "39 Adams",
+     "value": "112 Adams",
      "grade": "attested"
     },
     {
@@ -112,13 +112,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A smithy at 215 W. Kinzie",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 657",
-     "claim": "Myers Mary Mrs., actress, McVic.kcr\"'s Theatre, r. 39 Adams"
+     "locator": "p. 857",
+     "claim": "Stewart Annie. V., 174 4th av. St wart A. printer. Tribnne, r. 112 Adams"
     }
    ],
    "history": {
@@ -127,13 +132,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Myers living at 39 Adams (p. 657). She was born about 1826 in Connecticut and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a dry goods store on Monroe Street and along the street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Annie V. Stewart living at 112 Adams (p. 857). She was born about 1826 in Connecticut and came to Chicago about 1850. On a working day she leaves home in the morning for work at a smithy at 215 W. Kinzie. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_131_3",
-   "name": "Lyman Myers",
+   "name": "Lyman Stewart",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

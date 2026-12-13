@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0161_015_n_07",
+   "place_or_structure_id": "context1871_core_0161_014_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the North Side near the Water Works",
+     "value": "A frame building going up on the North Side near the lake shore",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Lawrence Hartmann, carpenter, living at 216 Pine (p. 406). He was born about 1831 in Württemberg and came to Chicago about 1850. He works as a carpenter, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a frame building going up on the North Side near the Water Works. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Lawrence Hartmann, carpenter, living at 216 Pine (p. 406). He was born about 1831 in Württemberg and came to Chicago about 1850. He works as a carpenter, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a frame building going up on the North Side near the lake shore. The family's church is St. Michael's."
     ]
    }
   },

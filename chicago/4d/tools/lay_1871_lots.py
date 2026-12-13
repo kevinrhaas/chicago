@@ -97,6 +97,16 @@ SOURCE_IDS = ["loc_cph_3b04891_oleary_cottage", "andreas_1885_v2", "chicago_boar
 HOUSE_KITS = {"timber_cottage", "timber_house", "timber_hip", "brick_cottage", "brick_rowhouse",
               "brick_mansard", "villa_hip"}
 SHOP_KITS = {"frame_shop", "commercial_2"}
+# T-4167 (W8): hedges before churches and institutions (the owner, 2026-12-09, T-4117: "Lots of
+# things would have had greenery hedges along in front of buildings"; PR 2809 laid them on house
+# lots only). Reconstructed, L-1871-institution-hedges-4167.
+INSTITUTION_FUNCTIONS = {"church", "school", "college", "hospital", "asylum", "library_and_museum",
+                         "schoolhouse_or_meeting_hall"}
+INSTITUTION_NO_HEDGE = {"central_business", "river_industry"}
+INSTITUTION_GAP_M = 1.3      # a front stands back from the walk at least this far before a hedge goes in
+INSTITUTION_GAP_MAX_M = 14.0  # further than this from a walk, the front is not on that street
+HEDGE_INSET_M = .5           # the hedge's line stands this far inside the walk's outer edge's line
+INSTITUTION_GATE_M = 2.2     # the opening on a front's middle, the door's way
 LOT_DEPTH_M = 38.1          # 125 ft, the period's common residential lot depth
 ALLEY_HALF_M = 2.44         # half a 16 ft alley
 SIDE_DEFAULT_M = 3.0        # where no neighbour stands, a lot runs this far past the house's side
@@ -137,7 +147,7 @@ KIND_NOTES = {
     "fence.board_tall": "A tall fence of upright boards between and behind the lots, as Mountford's photograph of the O'Leary cottages shows.",
     "fence.board_tall_white": "The same board fence, whitewashed.",
     "fence.iron": "A cast-iron railing on a stone coping before a house of means, as the Court House square's railing in the cupola view.",
-    "fence.hedge": "A clipped hedge along the front of a fine or comfortable lot, turning back along the front garden's sides to the house.",
+    "fence.hedge": "A clipped hedge along the front of a fine or comfortable lot, turning back along the front garden's sides to the house; and along the street fronts of a church, school, hospital or asylum that stands back from the walk, open on the door's way (outside the business centre).",
     "fence.lath": "A lath run for the hens.",
     "item.privy": "A privy at the back of the lot, by the alley where the vault was emptied.",
     "item.woodshed": "A lean-to woodshed along the side fence.",
@@ -466,6 +476,7 @@ DISTRICT_BACK_LEAN = {"outer_settlement": dict(garden=1.4, cowshed=2.2, pigpen=2
 # reconstructed bound (L-1871-homes-4007).
 TICKET_4007 = "T-4007"
 LIBERTY_4007 = "L-1871-homes-4007"
+LIBERTY_4167 = "L-1871-institution-hedges-4167"
 PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
 # Edwards's 1871 directory prints a household behind another as "r. rear 179 Jackson". Of 56,017
 # residence entries read ("r. N street"), 1,672 are rear (2.98 %); 27,600 resolve to a street the city
@@ -1185,7 +1196,153 @@ class Lots:
             if row:
                 lots.append(row)
         lots.extend(self.sands_rows())
+        lots.extend(self.institution_rows())
         return lots
+
+    # -- T-4167 (W8): hedges before the churches and institutions ---------------------------
+    def institutions(self):
+        """Churches, schools, colleges, hospitals and asylums: the scene's own structures by their
+        function, and the generated landmarks drawn as churches."""
+        out = []
+        for sid in json.loads(SCENE.read_text()).get("structure_ids", []):
+            p = SIDECARS / f"{sid}.json"
+            if not p.exists():
+                continue
+            sc = json.loads(p.read_text())
+            fn = ((sc.get("attributes") or {}).get("function") or {})
+            fn = fn.get("value") if isinstance(fn, dict) else fn
+            fp = sc.get("footprint") or {}
+            poly = fp.get("polygon") if isinstance(fp, dict) else None
+            if fn not in INSTITUTION_FUNCTIONS or not poly:
+                continue
+            pl = sc.get("placement") or {}
+            th = math.radians(pl.get("rotation_deg", 0))
+            c, s_ = math.cos(th), math.sin(th)
+            e0, n0 = pl.get("local_e", 0), pl.get("local_n", 0)
+            out.append((sid, fn, [(e0 + u * c + v * s_, n0 - u * s_ + v * c) for u, v in poly]))
+        if LANDMARKS.exists():
+            for l in json.loads(LANDMARKS.read_text()).get("landmarks", []):
+                if l.get("kind") == "church" or l.get("wall_class") == "church":
+                    pts = l["pts"] if not isinstance(l["pts"], str) else json.loads(l["pts"])
+                    out.append((l["id"], "church", [tuple(map(float, q)) for q in pts]))
+        return out
+
+    def institution_rows(self):
+        """A clipped hedge along each street front of a church or institution that stands back
+        from the walk (a strip of ground at least INSTITUTION_GAP_M deep), with an opening on the
+        front's middle; none in the business centre or along the river's working districts, where
+        no picture shows a hedge (T-4158 found the core's church fronts bare)."""
+        rows = []
+        for sid, fn, P in sorted(self.institutions()):
+            cx, cy = math.fsum(q[0] for q in P) / len(P), math.fsum(q[1] for q in P) / len(P)  # fsum: the same on 3.11 and 3.12+
+            near = [b for b in self.bgrid.near(cx, cy, 80)]
+            district = min(near, key=lambda b: math.hypot(b["e"] - cx, b["n"] - cy))["district"] if near else None
+            if district in INSTITUTION_NO_HEDGE:
+                self.stats["institution_hedge.district_none"] += 1
+                continue
+            fr = frame_of(cx, cy, 0.0)
+            fences = []
+            for k in range(len(P)):
+                a, b = P[k], P[(k + 1) % len(P)]
+                L = math.dist(a, b)
+                if L < 4.0:
+                    continue
+                ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+                mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+                # the edge's outward normal (away from the footprint's centre)
+                nx, ny = -uy, ux
+                if (mx - cx) * nx + (my - cy) * ny < 0:
+                    nx, ny = -nx, -ny
+                best = None
+                for w in self.wgrid.near(mx, my, 30):
+                    wa, wb = w["a"], w["b"]
+                    wl = math.dist(wa, wb)
+                    if wl < 1:
+                        continue
+                    wx, wy = (wb[0] - wa[0]) / wl, (wb[1] - wa[1]) / wl
+                    if abs(wx * ux + wy * uy) < math.cos(math.radians(12)):
+                        continue
+                    # the walk's centre line, measured out along the edge's normal
+                    den = nx * (-wy) + ny * wx
+                    t = ((mx - wa[0]) * (-wy) + (my - wa[1]) * wx)
+                    if abs(den) < 1e-6:
+                        continue
+                    dist = -t / den
+                    if dist <= 0 or dist > INSTITUTION_GAP_MAX_M + w["width_m"] / 2:
+                        continue
+                    along = (mx + nx * dist - wa[0]) * wx + (my + ny * dist - wa[1]) * wy
+                    if not (-2 <= along <= wl + 2):
+                        continue
+                    if best is None or dist < best[0]:
+                        best = (dist, w)
+                if best is None:
+                    continue
+                dist, w = best
+                gap = dist - w["width_m"] / 2
+                if gap < INSTITUTION_GAP_M:
+                    continue
+                off = gap - HEDGE_INSET_M          # the hedge's line, this far out from the wall
+                p0 = (a[0] + nx * off, a[1] + ny * off)
+                p1 = (b[0] + nx * off, b[1] + ny * off)
+                runs = self.clear_runs(p0, p1, sid)
+                gate_t = L / 2 if L > 8 else None
+                for t0, t1 in runs:
+                    pieces = [(t0, t1)]
+                    if gate_t is not None and t0 < gate_t < t1:
+                        pieces = [(t0, gate_t - INSTITUTION_GATE_M / 2), (gate_t + INSTITUTION_GATE_M / 2, t1)]
+                    for q0, q1 in pieces:
+                        if q1 - q0 < 1.5:
+                            continue
+                        x0, y0 = to_local(fr, (p0[0] + ux * q0, p0[1] + uy * q0))
+                        x1, y1 = to_local(fr, (p0[0] + ux * q1, p0[1] + uy * q1))
+                        fences += [FENCES["hedge"], dm(x0), dm(y0), dm(x1), dm(y1)]
+                        self.stats["institution_hedge.m"] += q1 - q0
+            if fences:
+                self.stats["institution_hedge.places"] += 1
+                self.stats[f"institution_hedge.{fn}"] += 1
+                rows.append([f"hedge_{sid}", round(cx, 2), round(cy, 2), 0.0, CLASSES.index("genteel"),
+                             COMMUNITIES.index("Other"), 0, int(min(ring_distance(self.rings, (cx, cy)), 9999)),
+                             fences, [], []])
+        return rows
+
+    def clear_runs(self, p0, p1, own):
+        """The stretches of the line p0-p1 (as distances along it) that stand clear of every
+        building, other structure, carriageway, track, tree and house lot."""
+        L = math.dist(p0, p1)
+        ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
+        ok = []
+        steps = max(2, int(L / .5))
+        for k in range(steps + 1):
+            t = .3 + (L - .6) * k / steps
+            q = (p0[0] + ux * t, p0[1] + uy * t)
+            free = True
+            for b in self.bgrid.near(q[0], q[1], 30):
+                if inside_poly(q, b["pts"]):
+                    free = False
+                    break
+            if free:
+                for o in self.ogrid.near(q[0], q[1], 30):
+                    if o["kind"] in ("walk",):
+                        continue
+                    if inside_poly(q, o["pts"]):
+                        free = False
+                        break
+            if free:
+                for o in self.carved_boxes.near(q[0], q[1], 60):
+                    if inside_poly(q, o["pts"]):
+                        free = False
+                        break
+            ok.append((t, free))
+        runs, start = [], None
+        for t, free in ok:
+            if free and start is None:
+                start = t
+            if not free and start is not None:
+                runs.append((start, t - .3))
+                start = None
+        if start is not None:
+            runs.append((start, ok[-1][0]))
+        return [(a, b) for a, b in runs if b - a >= 1.5]
 
     # -- T-4007: who lives behind, and where the glass stands --------------------------------
     def select_rear(self, carved, on_lot):
@@ -1434,7 +1591,7 @@ def generate():
         "ticket": TICKET,
         "liberty": LIBERTY,
         "revised_by": TICKET_4007,
-        "liberties": [LIBERTY, LIBERTY_4007],
+        "liberties": [LIBERTY, LIBERTY_4007, LIBERTY_4167],
         "evidence_4007": {
             "rear_entry_rate": REAR_ENTRY_RATE,
             "rear_entry_rate_basis": ("Edwards 1871: 1,672 'r. rear' of 56,017 residence entries (2.98 %); 27,600 resolved "

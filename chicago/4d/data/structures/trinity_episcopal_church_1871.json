@@ -33,8 +33,8 @@
     "note": "Standing when the lithograph was drawn (1866); lost in the fire of 9 October 1871 (Andreas vol. 3). The range opens at the picture."
    },
    "position": {
-    "utm_e": 448113.23,
-    "utm_n": 4636393.2,
+    "utm_e": 448113.231,
+    "utm_n": 4636393.128,
     "rotation_deg": 0.0,
     "symbolic_location": "South side of Jackson Street between Wabash and Michigan avenues, fronting north",
     "confidence": "inferred",
@@ -43,7 +43,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The letterpress: 'located on Jackson street, fronting north, between Wabash and Michigan avenues'; the 1871 directory agrees on the block. Its front is set on Jackson Street's south building line from the 1871 plan. WHERE ALONG THE BLOCK is reconstructed: no text gives the lot, so it is set mid-block; the plate draws an open fenced lot on its east and a brick block against its west, which fits a lot short of either corner.",
+    "note": "The letterpress: 'located on Jackson street, fronting north, between Wabash and Michigan avenues'; the 1871 directory agrees on the block. Its front is set on Jackson Street's south building line from the 1871 plan. WHERE ALONG THE BLOCK is reconstructed: no text gives the lot, so it is set mid-block; the plate draws an open fenced lot on its east and a brick block against its west, which fits a lot short of either corner. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.0 E, -0.1 N), unturned, to stand on the building line of Jackson Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (data/context/1871.json, traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this church is in data/traces."

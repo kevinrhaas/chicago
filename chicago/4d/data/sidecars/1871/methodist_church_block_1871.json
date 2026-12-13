@@ -25,8 +25,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 593.84,
-    "local_n": -434.54,
+    "local_e": 594.368,
+    "local_n": -434.527,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -34,7 +34,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The 1871 directory gives 'Clark, se. cor. Washington'; the block is set on Clark Street's east and Washington Street's south building lines from the 1871 scene's streets. Its fronts' lengths (100 ft on Clark, 80 on Washington) are reconstructed from the engraving's bays. REFUSED, NOT REPAIRED (tools/corridor_intrusion_baseline.json): the 1835 plat's Washington Street, derived from the street control, reaches 0.95 m south of the 1871 plan's south building line here; the block keeps the plan's line its neighbours front, since moving it a metre south would set it back from the walk the scene draws.",
+    "position_note": "The 1871 directory gives 'Clark, se. cor. Washington'; the block is set on Clark Street's east and Washington Street's south building lines from the 1871 scene's streets. Its fronts' lengths (100 ft on Clark, 80 on Washington) are reconstructed from the engraving's bays. REFUSED, NOT REPAIRED (tools/corridor_intrusion_baseline.json): the 1835 plat's Washington Street, derived from the street control, reaches 0.95 m south of the 1871 plan's south building line here; the block keeps the plan's line its neighbours front, since moving it a metre south would set it back from the walk the scene draws. T-4167 (Kevin, 2026-12-12): moved 0.5 m (+0.5 E, +0.0 N), unturned, to stand on the building line of Clark Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of Clark and Washington Streets",
     "uncertainty_m": 20,
     "placement_provisional": false,

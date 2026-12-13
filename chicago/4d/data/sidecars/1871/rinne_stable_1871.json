@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 815.198,
-    "local_n": -730.052,
+    "local_e": 815.196,
+    "local_n": -729.067,
     "rotation_deg": 269.51,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'L. H. Rinne, livery and sale stable, 192 State' (the alphabetical; the classified's '102 State' read as the OCR's slip for 192). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Monroe (176) at 34 numbers to a block; even west. Slid 6 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 815.2 N -730.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'L. H. Rinne, livery and sale stable, 192 State' (the alphabetical; the classified's '102 State' read as the OCR's slip for 192). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Monroe (176) at 34 numbers to a block; even west. Slid 6 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 815.2 N -730.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 1.0 m (-0.0 E, +1.0 N), unturned, to stand on the building line of Marble Place as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "West side of State Street between Monroe and Adams Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

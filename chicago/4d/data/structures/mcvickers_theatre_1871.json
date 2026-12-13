@@ -33,8 +33,8 @@
     "note": "Opened 5 November 1857; burned 9 October 1871 (Andreas vol. 2)."
    },
    "position": {
-    "utm_e": 447825.2,
-    "utm_n": 4636799.8,
+    "utm_e": 447825.202,
+    "utm_n": 4636799.65,
     "rotation_deg": 359.4,
     "symbolic_location": "South side of Madison Street between Dearborn and State Streets, east of the Tribune building.",
     "confidence": "inferred",
@@ -43,7 +43,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Its front on the south building line of Madison Street at Nos. 82 and 84 (Edwards 1871). Those numbers, spaced evenly between State (56) and Dearborn (90), fall on the Tribune building's lot, so the theatre is set on the next lots east of the Tribune, where the street fronts that stood for it (T-3804) were placed. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 752.5 N -596.0.",
+    "note": "Its front on the south building line of Madison Street at Nos. 82 and 84 (Edwards 1871). Those numbers, spaced evenly between State (56) and Dearborn (90), fall on the Tribune building's lot, so the theatre is set on the next lots east of the Tribune, where the street fronts that stood for it (T-3804) were placed. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 752.5 N -596.0. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.0 E, -0.1 N), unturned, to stand on the building line of Madison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

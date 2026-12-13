@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 217.652,
-    "local_n": 600.183,
+    "local_e": 217.733,
+    "local_n": 600.184,
     "rotation_deg": 179.36,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Cregan Henry, 170 Ohio' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 286 W; even south. Inferred from the neighbouring street's table. Its middle stands at local E 217.7 N 600.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Cregan Henry, 170 Ohio' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 286 W; even south. Inferred from the neighbouring street's table. Its middle stands at local E 217.7 N 600.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.1 E, +0.0 N), unturned, to stand on the building line of North Franklin Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Ohio Street between Wells and Franklin Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

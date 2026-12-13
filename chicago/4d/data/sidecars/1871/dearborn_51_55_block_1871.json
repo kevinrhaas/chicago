@@ -27,8 +27,8 @@
   "change_note": "",
   "history": "An ornate stone-fronted block south of the Tremont House, with a heavy bracketed cornice. In 1871 it held bankers, the Commercial National Bank, the Chicago & Alton Railroad's general offices and Blaney Hall, where lodges met.",
   "placement": {
-    "local_e": 711.4,
-    "local_n": -219.928,
+    "local_e": 712.271,
+    "local_n": -219.914,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the east building line of Dearborn Street, between 20.0 and 39.2 m south of the Tremont House's south wall, where its two edges fall on that line through the stereograph's solved camera. Its numbers are inferred from the directory's spacing: Nos. 51 to 55 fall 17 to 37 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.4 N -219.93.",
+    "position_note": "Its front on the east building line of Dearborn Street, between 20.0 and 39.2 m south of the Tremont House's south wall, where its two edges fall on that line through the stereograph's solved camera. Its numbers are inferred from the directory's spacing: Nos. 51 to 55 fall 17 to 37 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.4 N -219.93. T-4167 (Kevin, 2026-12-12): moved 0.9 m (+0.9 E, +0.0 N), unturned, to stand on the building line of Dearborn Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "East side of Dearborn Street between Lake and Randolph Streets, Nos. 51 to 55.",
     "uncertainty_m": 20,
     "placement_provisional": false,

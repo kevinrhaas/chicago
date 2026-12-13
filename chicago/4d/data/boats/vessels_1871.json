@@ -4497,19 +4497,19 @@
    "id": "v1871_main_stem_021",
    "kind": "bark",
    "state": "moored",
-   "e": 1121.39,
-   "n": 232.73,
-   "bearing": 278.41,
+   "e": 1123.81,
+   "n": 232.37,
+   "bearing": 98.41,
    "paint": [
     30,
     29,
     28
    ],
    "reach": "main_stem",
-   "quay": "quay_main_stem_07_left_01_p0",
+   "quay": "quay_main_stem_07_left_01",
    "bank": [
-    1108.62,
-    259.18
+    1111.04,
+    258.83
    ],
    "presence": "reconstructed",
    "fate": "towed",

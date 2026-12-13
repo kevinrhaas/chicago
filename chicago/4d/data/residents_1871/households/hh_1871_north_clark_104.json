@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_104",
  "scene": "1871",
- "name": "The Murjihy household at 130 Indiana",
+ "name": "The Cane household at 249 N. Market",
  "head": "hh_1871_north_clark_104_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_005_n_06",
+   "place_or_structure_id": "context1871_core_0142_015_n_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Murjihy at 130 Indiana (p. 654); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Cane at 249 N. Market (p. 180); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 654",
-   "claim": "The head of the household as the alphabetical directory prints them: Murjihy Michael, stonemason, r. 130 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 180",
+   "claim": "The head of the household as the alphabetical directory prints them: Cane Michael, laborer, r. 249 N. Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_104_1",
-   "name": "Michael Murjihy",
+   "name": "Michael Cane",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonemason",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 654."
+    "note": "As Edwards' 1871 directory prints the calling, p. 180."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 654: printed 'Murjihy Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 180: printed 'Cane Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 654)",
+     "value": "As Edwards' 1871 directory prints it (p. 180)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "130 Indiana",
+     "value": "249 N. Market",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Stonemason",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up by the North Branch near Kinzie Street",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 654",
-     "claim": "Murjihy Michael, stonemason, r. 130 Indiana"
+     "locator": "p. 180",
+     "claim": "Cane Michael, laborer, r. 249 N. Market"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Murjihy, stonemason, living at 130 Indiana (p. 654). He was born about 1834 in County Roscommon, Ireland and came to Chicago about 1861. He works as a stonemason, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up by the North Branch near Kinzie Street. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Cane, laborer, living at 249 N. Market (p. 180). He was born about 1834 in County Roscommon, Ireland and came to Chicago about 1861. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_104_2",
-   "name": "Hannah Murjihy",
+   "name": "Hannah Cane",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_north_clark_104_3",
-   "name": "Sarah Murjihy",
+   "name": "Sarah Cane",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_north_clark_104_4",
-   "name": "Rose Murjihy",
+   "name": "Rose Cane",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_05_002",
  "scene": "1871",
- "name": "The Sylvester household at 185 18th",
+ "name": "The Weiler household at 181 18th",
  "head": "hh_1871_city_05_002_1",
  "division": "city_05",
  "present_on_scene_date": {
@@ -19,7 +19,7 @@
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Sylvester at 185 18th (p. 874); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Weiler at 181 18th (p. 933); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 874",
-   "claim": "The head of the household as the alphabetical directory prints them: Sylvester Louis, carpenter, r. 185 18th. The rest of the household is reconstructed."
+   "locator": "p. 933",
+   "claim": "The head of the household as the alphabetical directory prints them: Weiler John, barber, r. 181 18th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_05_002_1",
-   "name": "Louis Sylvester",
+   "name": "John Weiler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "barber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 874."
+    "note": "As Edwards' 1871 directory prints the calling, p. 933."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 874: printed 'Sylvester Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 933: printed 'Weiler John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 874)",
+     "value": "As Edwards' 1871 directory prints it (p. 933)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "185 18th",
+     "value": "181 18th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Barber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up in the city's outer streets",
+     "value": "A barber's shop at 152 S. Desplaines",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 874",
-     "claim": "Sylvester Louis, carpenter, r. 185 18th"
+     "locator": "p. 933",
+     "claim": "Weiler John, barber, r. 181 18th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Sylvester, carpenter, living at 185 18th (p. 874). He was born about 1830 in the Rhine Province of Prussia and came to Chicago about 1865. He works as a carpenter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Weiler, barber, living at 181 18th (p. 933). He was born about 1830 in the Rhine Province of Prussia and came to Chicago about 1865. He works as a barber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a barber's shop at 152 S. Desplaines. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_05_002_2",
-   "name": "Friederike Sylvester",
+   "name": "Friederike Weiler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband Louis and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1835 in the Rhine Province of Prussia and came to Chicago about 1865. She keeps house for her husband John and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_05_002_3",
-   "name": "Friedrich Sylvester",
+   "name": "Friedrich Weiler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_05_002_4",
-   "name": "August Sylvester",
+   "name": "August Weiler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_city_05_002_5",
-   "name": "Nicholas Sylvester",
+   "name": "Nicholas Weiler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

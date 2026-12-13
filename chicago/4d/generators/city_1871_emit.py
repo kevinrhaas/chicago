@@ -390,6 +390,26 @@ def fillet(points, low=8., high=75., radius=30.):
     return dedupe(out)
 
 
+def clip_to_n(points,lo,hi):
+    """The part of a polyline whose northing lies in [lo, hi], cut where it
+    crosses either bound (T-4167)."""
+    out=[]
+    for a,b in zip(points,points[1:]):
+        t0,t1=0.,1.
+        dn=b[1]-a[1]
+        for bound,keep_above in ((lo,True),(hi,False)):
+            if abs(dn)<1e-9:
+                if (a[1]<bound)==keep_above:t0,t1=1.,0.
+                continue
+            t=(bound-a[1])/dn
+            if (dn>0)==keep_above:t0=max(t0,t)
+            else:t1=min(t1,t)
+        if t1-t0<1e-9:continue
+        p=(round(a[0]+(b[0]-a[0])*t0,3),round(a[1]+dn*t0,3));q=(round(a[0]+(b[0]-a[0])*t1,3),round(a[1]+dn*t1,3))
+        if not out or out[-1]!=p:out.append(p)
+        out.append(q)
+    return out
+
 def polyline_length(pts):
     return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
 
@@ -681,6 +701,9 @@ class Mesh:
         "iron": ([.15,.17,.16,1],.66), "ballast": ([.36,.34,.30,1],1),
         "timber": ([.30,.23,.16,1],.98), "sand": ([.59,.51,.37,1],1),
         "charred": ([.20,.18,.15,1],1),
+        # T-4167: a protection pier's timber crib, weathered and water-darkened; drawn in the
+        # deck timber's tan, its broad flat top read as a pale slab in the river (PR 2851).
+        "pier_timber": ([.085,.07,.055,1],.97),
         "setts": ([.42,.41,.38,1],.9),
     }
 
@@ -1121,6 +1144,7 @@ class City:
         clip=json.loads(CLIP.read_text());names=clip["names"]
         rules=json.loads(NAMES.read_text())
         self.name_bases=rules["bases"];self.arterial_names=rules.get("arterials",{})
+        self.clip_tips=set()
         self.name_rules=collections.defaultdict(list)
         for rule in rules["rules"]:self.name_rules[rule["modern"]].append(rule)
         chains=collections.defaultdict(list)
@@ -1185,6 +1209,14 @@ class City:
                 # ground, so no platted street continued past the avenue.
                 if mid[0]>1165 and -2200<mid[1]<230:continue
                 if rule["name"] is None and rule["basis"] in ("later","made_land"):continue
+                if rule.get("clip_n"):
+                    # T-4167: a street the 1870 map ends part-way along a block
+                    # of today's map keeps only the stretch inside clip_n.
+                    g=clip_to_n(g,*rule["clip_n"])
+                    if len(g)<2:continue
+                    # its cut end meets a street laid later (North Water
+                    # Street's overlay), so prune_stubs keeps it.
+                    self.clip_tips.update((round(p[0],1),round(p[1],1)) for p in (g[0],g[-1]))
                 (a,b)=(g[0],g[-1]);axis="ns" if abs(b[1]-a[1])>abs(b[0]-a[0])*2 else "ew" if abs(b[0]-a[0])>abs(b[1]-a[1])*2 else "diag"
                 pending.append((rule,name,g,mid,axis))
                 if rule["name"]:bases[rule["name"]].add(self.division(mid))
@@ -1413,6 +1445,7 @@ class City:
                     if len(pts)<2:break
                     seq=pts if end==0 else list(reversed(pts))
                     if met(seq[0],li) or not open_beyond(seq[0],seq[1]):continue
+                    if (round(seq[0][0],1),round(seq[0][1],1)) in self.clip_tips:continue
                     # walk in from the tip to the first crossing street
                     acc=0.;cut=None
                     for a,b in zip(seq,seq[1:]):
@@ -2896,7 +2929,7 @@ class City:
         rx,rn=self.river_tangent(river,pivot)
         fl,fw=span*.5,max(6.,W*.42)
         outline=[(fl,0),(fl-fw,fw),(-fl+fw,fw),(-fl,0),(-fl+fw,-fw),(fl-fw,-fw)]
-        mesh.prism("timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
+        mesh.prism("pier_timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
         # Rest piers under the span's ends and pile bents under the fixed approaches.
         bents=[s0,s1]
         for t0,t1 in ((0,s0),(s1,L)):

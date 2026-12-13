@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -2558.775,
-    "local_n": -162.551,
+    "local_e": -2558.605,
+    "local_n": -166.35,
     "rotation_deg": 179.29,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "No. 611 West Lake Street (the directory). The police sub-station at 'West Lake and Paulina streets' is No. 600 West Lake Street in the same directory, so No. 611 is across the way near the Paulina corner; the alarm list's box No. 261 has an engine house 'Lake street, near Reuben' (Reuben the next street east). Odd numbers on the south side is reconstructed. Its middle stands at local E -2558.8 N -162.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "No. 611 West Lake Street (the directory). The police sub-station at 'West Lake and Paulina streets' is No. 600 West Lake Street in the same directory, so No. 611 is across the way near the Paulina corner; the alarm list's box No. 261 has an engine house 'Lake street, near Reuben' (Reuben the next street east). Odd numbers on the south side is reconstructed. Its middle stands at local E -2558.8 N -162.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.8 m (+0.2 E, -3.8 N), unturned, to stand on the building line of West Lake Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of West Lake Street near Paulina Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

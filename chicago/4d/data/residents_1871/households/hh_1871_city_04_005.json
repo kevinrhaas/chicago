@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_04_005",
  "scene": "1871",
- "name": "The Bath household at 131 Henry",
+ "name": "The Gillard household at 50 Henry",
  "head": "hh_1871_city_04_005_1",
  "division": "city_04",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0480_021_s_15",
+   "place_or_structure_id": "context1871_curve_5507_l_144",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Bath at 131 Henry (p. 105); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Gillard at 50 Henry (p. 356); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 105",
-   "claim": "The head of the household as the alphabetical directory prints them: Bath Charles, no calling printed, r. 131 Henry. The rest of the household is reconstructed."
+   "locator": "p. 356",
+   "claim": "The head of the household as the alphabetical directory prints them: Gillard John, capt, r. 50 Henry. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_04_005_1",
-   "name": "Charles Bath",
+   "name": "John Gillard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 41,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "capt",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 105: printed 'Bath Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillard John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 105)",
+     "value": "As Edwards' 1871 directory prints it (p. 356)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "131 Henry",
+     "value": "50 Henry",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Capt",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,8 +118,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 105",
-     "claim": "Bath Charles, no calling printed, r. 131 Henry"
+     "locator": "p. 356",
+     "claim": "Gillard John, capt, r. 50 Henry"
     }
    ],
    "history": {
@@ -117,13 +128,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Bath living at 131 Henry (p. 105). He was born about 1830 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Gillard, capt, living at 50 Henry (p. 356). He was born about 1830 in New Hampshire. He works as a capt, and the household lives in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_04_005_2",
-   "name": "Mary Bath",
+   "name": "Mary Gillard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +202,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in New Hampshire. She keeps house for her husband Charles and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on Clark Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1830 in New Hampshire. She keeps house for her husband John and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on Clark Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_04_005_3",
-   "name": "Julia Bath",
+   "name": "Julia Gillard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -266,7 +277,7 @@
   },
   {
    "id": "hh_1871_city_04_005_4",
-   "name": "Samuel Bath",
+   "name": "Samuel Gillard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +361,7 @@
   },
   {
    "id": "hh_1871_city_04_005_5",
-   "name": "Clara Bath",
+   "name": "Clara Gillard",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

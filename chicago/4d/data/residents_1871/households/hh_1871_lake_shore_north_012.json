@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_012",
  "scene": "1871",
- "name": "The Miller household at Indiana",
+ "name": "The Schwarz household at 341 Illinois",
  "head": "hh_1871_lake_shore_north_012_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0099_019_s_09",
+   "place_or_structure_id": "context1871_core_0096_016_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Miller at Indiana (p. 628); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard Schwarz at 341 Illinois (p. 805); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 628",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Charles, clerk John Mayer, r. Indiana. The rest of the household is reconstructed."
+   "locator": "p. 805",
+   "claim": "The head of the household as the alphabetical directory prints them: Schwarz Richard, imp. toys and fancy goods, r. 341 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_012_1",
-   "name": "Charles Miller",
+   "name": "Richard Schwarz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 48,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "clerk",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 628."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 628: printed 'Miller Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 805: printed 'Schwarz Richard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 628)",
+     "value": "As Edwards' 1871 directory prints it (p. 805)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Indiana",
+     "value": "341 Illinois",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Clerk",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 78 W. Randolph",
+     "value": "A hardware and stove store at 104 W. Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 628",
-     "claim": "Miller Charles, clerk John Mayer, r. Indiana"
+     "locator": "p. 805",
+     "claim": "Schwarz Richard, imp. toys and fancy goods, r. 341 Illinois"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Miller, clerk, living at Indiana (p. 628). He was born about 1823 in Westphalia and came to Chicago about 1869. He works as a clerk, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at a hardware and stove store at 78 W. Randolph. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Richard Schwarz living at 341 Illinois (p. 805). He was born about 1823 in Westphalia and came to Chicago about 1869. On a working day he leaves home in the morning for work at a hardware and stove store at 104 W. Madison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_012_2",
-   "name": "Maria Miller",
+   "name": "Maria Schwarz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Westphalia and came to Chicago about 1869. She keeps house for her husband Charles and their family on the North Side near the lake shore. The family's church is St. Michael's."
+     "She was born about 1826 in Westphalia and came to Chicago about 1869. She keeps house for her husband Richard and their family on the North Side near the lake shore. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_012_3",
-   "name": "Maria Miller",
+   "name": "Maria Schwarz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_012_4",
-   "name": "Sophia Miller",
+   "name": "Sophia Schwarz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
