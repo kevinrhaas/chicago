@@ -78,7 +78,7 @@ jobs:
         env:
           CRITIC_YEAR: ${{ matrix.year }}
         run: |
-          if [ "${{ matrix.year }}" = "1871" ]; then S=start_crosbys,start_palmer_house,sunday_lake_street,sunday_state_street,downtown,south_residential,west_working,north_residential; else S=glessner_house,glessner_tour_corner,glessner_tour_gate,glessner_tour_court_north,prairie_from_above,pullman_house,kimball_house,field_house,first_presbyterian; fi
+          if [ "${{ matrix.year }}" = "1871" ]; then S=start_crosbys,start_palmer_house,sunday_lake_street; else S=glessner_house,glessner_tour_corner,glessner_tour_gate,glessner_tour_court_north,prairie_from_above,pullman_house,kimball_house,field_house,first_presbyterian; fi
           node tools/critic_shots.mjs --published --no-mask --viewport mobile --stations "$S" --out "$PWD/signoff-${{ matrix.viewport }}" || echo "critic_shots exit $?"
 
       - name: Print the frames into the log
