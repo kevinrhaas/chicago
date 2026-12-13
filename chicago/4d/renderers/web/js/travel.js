@@ -60,7 +60,7 @@ const TAU = Math.PI * 2;
 export { PACES, paceSpeed } from './travel-settings.js';
 import { PACES, paceSpeed, ARRIVAL_SETTLE_S, WALK, FLY } from './travel-settings.js';
 import { motionQuery } from './motion.js'; // T-3671: the one motion choice
-import { clearanceProfile, profileAt, floorAhead } from './flight-clearance.js'; // T-3734
+import { clearanceProfile, profileAt, floorAhead, detourAround } from './flight-clearance.js'; // T-3734, T-4165
 
 /**
  * What a speed is CALLED, per pace — the word a slider shows as it moves. Metres
@@ -164,6 +164,8 @@ export function liftGlide(pose, profile, s, k) {
   return floor > pose.altitude ? { ...pose, altitude: floor } : pose;
 }
 
+/** T-4165 (A4): a flight's detour corner counts as passed this near. */
+const VIA_PASS_M = 10;
 function wrapPi(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -538,7 +540,8 @@ export function createTravel({
     r.floorT = (r.floorT ?? Infinity) + dt;
     if (r.floorT >= 0.1) {
       r.floorT = 0;
-      r.floor = floorAhead(clearance.needAt, s.e, s.n, r.to.e, r.to.n, Math.max(30, hSpeed * 3));
+      const aim = r.via ?? r.to;
+      r.floor = floorAhead(clearance.needAt, s.e, s.n, aim.e, aim.n, Math.max(30, hSpeed * 3));
     }
     return r.floor ?? 0;
   }
@@ -546,15 +549,20 @@ export function createTravel({
   function steerFlight(intentNow, dt) {
     const r = ride;
     const s = walker.state;
+    // T-4165 (A4): a detour's corner is passed within VIA_PASS_M, or once the stand is nearer
+    // than the corner is; until then the ride steers for it, and the way left is the bent one.
+    if (r.via && (Math.hypot(r.via.e - s.e, r.via.n - s.n) < VIA_PASS_M
+      || Math.hypot(r.to.e - s.e, r.to.n - s.n) < Math.hypot(r.to.e - r.via.e, r.to.n - r.via.n))) r.via = null;
+    const aim = r.via ?? r.to;
     const de = r.to.e - s.e, dn = r.to.n - s.n;
-    const horiz = Math.hypot(de, dn);
+    const horiz = r.via ? Math.hypot(aim.e - s.e, aim.n - s.n) + Math.hypot(r.to.e - aim.e, r.to.n - aim.n) : Math.hypot(de, dn);
     const alt = s.altitude;
     if (alt > r.maxAlt) r.maxAlt = alt;
     const gain = FLY.altitudeGain(alt);
     const hSpeed = FLY.speed * gain;
     const vSpeed = FLY.riseSpeed * gain;
 
-    turnToward(intentNow, r.to.e, r.to.n, PACES.fly.turnRate, dt);
+    turnToward(intentNow, aim.e, aim.n, PACES.fly.turnRate, dt);
     intentNow.strafe = 0;
     intentNow.sprint = false;
     // T-3734: the height that clears what lies ahead toward the stand, looked up ten times a
@@ -697,6 +705,9 @@ export function createTravel({
       if (target.kind === 'anchor' && isAerial(target)) { ride.aerial = true; ride.cruise = target.altitude_m; }
       ride.progressRef = d;
       clearance?.refresh?.();
+      // T-4165 (A4): round a lone tower rather than up and over it, when a corner beside it
+      // clears at the ride's cruise. The ride turns for the stand once it is past the corner.
+      if (clearance?.needAt && !ride.aerial) ride.via = detourAround(clearance.needAt, s, to, { base: ride.cruise });
       phase = 'ascending';
       paintBanner();
       return true;
@@ -814,6 +825,17 @@ export function createTravel({
    * visitor asked for reduced motion; the caller then simply stands at `to`.
    */
   function glide(from, to, callbacks = null, { label = null, seconds: asked = null, via = null, hover = false } = {}) {
+    // T-4165 (A4): a tower or steeple standing alone in the way is flown round, not over, when
+    // a corner beside it clears at the glide's own arc (flight-clearance.js detourAround).
+    if (!via && clearance?.needAt && !reduceMotion?.matches) {
+      clearance.refresh?.();
+      const d0 = Math.hypot(to.e - from.e, to.n - from.n);
+      const arcTop = Math.max(from.altitude ?? 0, to.altitude ?? 0) + (d0 < 30 ? 0 : clamp(0.16 * d0, 18, 90));
+      const round = detourAround(clearance.needAt, from, to, { base: arcTop });
+      // The corner is flown through at the arc's height, already turned for the stand.
+      if (round) via = { ...round, altitude: arcTop, pitch: -14 * DEG,
+        yaw: bearingToYaw(Math.atan2(to.e - round.e, to.n - round.n) / DEG) };
+    }
     const d1 = via ? Math.hypot(via.e - from.e, via.n - from.n) : 0, d2 = Math.hypot(to.e - (via ?? from).e, to.n - (via ?? from).n);
     const d = d1 + d2, rise = Math.abs((to.altitude ?? 0) - (from.altitude ?? 0));
     // The owner, 2026-11-16: a jaunt's opening is flown for as long as its voice reads it

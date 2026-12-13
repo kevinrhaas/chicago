@@ -115,6 +115,28 @@ function archetypeKey(spec) {
  * Collects stems, then builds the batches. `add` is called by the planters in
  * place of trees.js `addTree` for every tree-form stem.
  */
+/**
+ * T-4165 (A4): every forest built and not yet disposed, so a flight can see the crowns
+ * (flight-clearance.js): jaunt flights cleared roofs and passed through trees. A pool slot
+ * (a far canopy tree not yet placed) is not a crown anywhere and is left out.
+ */
+const LIVE = new Set();
+let liveEpoch = 0;
+/** Changes whenever a forest is built or disposed: a stamp for the flight index. */
+export const crownsEpoch = () => liveEpoch;
+/** Every grown crown standing now, as { e, n, r, top } (world metres; `top` the crown's height). */
+export function liveCrowns() {
+  const out = [];
+  for (const stems of LIVE) {
+    for (const st of stems) {
+      if (st.pool || !(st.h > 0)) continue;
+      const r = st.crownW ? st.crownW / 2 : st.h * (st.kind.spec.spreadK ?? 0.7) / 2;
+      out.push({ e: st.x, n: -st.z, r, top: st.y + st.h });
+    }
+  }
+  return out;
+}
+
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
     fadeS = null, castFar = false, cullPerM = null } = {}) {
@@ -594,11 +616,13 @@ export class TreeInstances {
       return true;
     };
     const dispose = () => {
+      if (LIVE.delete(this.stems)) liveEpoch++;
       live.clear();
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
       for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
       kept.clear();
     };
+    LIVE.add(this.stems); liveEpoch++;
     return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length,
       /** T-3885: the kept levels of a spec's variants ([{ H, R, levels }]), or null. */
       templatesFor: (spec) => kept.get(archetypeKey(spec)) ?? null };
