@@ -5130,8 +5130,25 @@ async function boot() {
       ok: (q) => !houseBarriers?.near(q.e, q.n, BARRIER_STAND_M) });
     const standWalls = (q) => (houseBarriers ? houseBarriers.clearOf(q.e, q.n, BARRIER_STAND_M, (r) => wallClear(r, r)) : null) ?? outOfWalls(q);
     // T-4141: a place in a railway's clearance is moved off it, to the nearest place clear of it and of the walls.
+    // T-4176 (the owner, 2026-12-12, of the 1904 night film: "someone half in the bushes"): no
+    // place a day or a talk stands someone is inside a yard shrub or a young yard tree's low crown
+    // (tools/prairie_people.py plant_rings is the same rule for the days written ahead).
+    const plantDiscs = (api.frontYards?.records ?? []).flatMap((lot) => [
+      ...(lot.shrubs ?? []).map((r) => [r[0], r[1], Math.max(0.35, (r[4] ?? 0) / 2)]),
+      ...(lot.trees ?? []).map((r) => [r[0], r[1], r[3] > 8 ? 0.35 : Math.max(0.35, (r[4] ?? 0) / 2)]),
+    ]).filter((d) => Number.isFinite(d[0]) && Number.isFinite(d[1]));
+    const inPlant = (q) => plantDiscs.some(([e, n, r]) => Math.abs(q.e - e) < r + BODY_R_M
+      && Math.abs(q.n - n) < r + BODY_R_M && Math.hypot(q.e - e, q.n - n) < r + BODY_R_M);
+    const offPlants = (q) => {
+      for (let d = 0.5; d <= 3; d += 0.5) for (let k = 0; k < 16; k++) {
+        const b = (k / 16) * 2 * Math.PI, p = { e: q.e + Math.sin(b) * d, n: q.n + Math.cos(b) * d };
+        if (!inPlant(p) && !standWalls(p) && !onRail(p)) return p;
+      }
+      return null;
+    };
     const standPlace = (q) => {
       const r = standWalls(q), at = r ?? q;
+      if (plantDiscs.length && inPlant(at)) return offPlants(at) ?? r;
       if (!onRail(at)) return r;
       for (let d = 1; d <= RAIL_SHIFT_M; d += 0.5) for (let k = 0; k < 16; k++) {
         const b = (k / 16) * 2 * Math.PI, p = { e: at.e + Math.sin(b) * d, n: at.n + Math.cos(b) * d };
@@ -5139,7 +5156,7 @@ async function boot() {
       }
       return r;
     };
-    standPlace.clear = outOfWalls.clear;
+    standPlace.clear = (q) => outOfWalls.clear(q) && !inPlant(q);
     api.standPlace = standPlace;
     const workActors = new Set();   // T-3553: drawn at their work by work-activity.js, not human-tasks.js
     // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):

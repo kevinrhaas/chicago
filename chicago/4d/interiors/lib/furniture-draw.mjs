@@ -16,7 +16,7 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { buildModel, drawsInView, DRAWS_INSIDE } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, CONTACT } from './models.mjs';
 
 export { DRAWS_INSIDE };
 
@@ -57,7 +57,7 @@ export function createModelKit(THREE, kit) {
 /**
  * A building's furniture: one InstancedMesh a draw of `inst` (models.mjs instancesOf, the job's
  * `furniture`), every instance packed and drawn until the first show(). `materialFor(cls)` is the
- * page's material for a class. Answers { meshes, show(rooms, eye, allowance) -> draws made,
+ * page's material for a class. Answers { meshes, contact, show(rooms, eye, allowance) -> draws made,
  * dropped (the draws left out at the last show), dispose() }.
  */
 export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0) {
@@ -113,28 +113,80 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     return n;
   }
+  // T-4075: the soft patches under what stands on the floor (models.mjs CONTACT): one draw of a
+  // flat square whose darkness falls off to its rim, laid over the boards and any rug
+  const contact = contactOf(THREE, inst.contact, renderOrder);
   let lastRooms = null, dropped = [];
   return {
     meshes,
+    /** T-4075: the patches' one InstancedMesh (null with nothing on the floor), drawn with the rest. */
+    contact: contact?.mesh ?? null,
     get dropped() { return dropped; },
     /** Draw the rooms in `rooms` (a Set of plan.rooms indices) seen from `eye` ([x, y, z], plan frame) within `allowance` draws. */
     show(rooms, eye = null, allowance = Infinity) {
-      const pick = drawsInView(inst, rooms, eye, allowance);
+      const key = [...rooms].sort((a, b) => a - b).join(',');
+      // the patches take one of the draws allowed, while any lies in a room in view
+      const patches = contact ? (key !== lastRooms ? contact.pack(rooms) : contact.mesh.count) : 0;
+      const pick = drawsInView(inst, rooms, eye, allowance - (patches > 0 ? 1 : 0));
       const on = new Set(pick.show);
       dropped = pick.dropped;
-      const key = [...rooms].sort((a, b) => a - b).join(',');
       for (const mesh of meshes) {
         const u = mesh.userData.furniture;
         if (key !== lastRooms) u.shown = pack(mesh, inst.draws[u.draw], rooms);
         mesh.visible = on.has(u.draw) && u.shown > 0;
       }
+      if (contact) contact.mesh.visible = patches > 0;
       lastRooms = key;
-      return on.size;
+      return on.size + (patches > 0 ? 1 : 0);
     },
     dispose() {
       for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry is the kit's
       for (const m of own.values()) m.dispose();
       own.clear();
+      contact?.dispose();
     },
   };
+}
+
+/** T-4075: the side of CONTACT's darkness map, in texels. */
+export const CONTACT_MAP = 32;
+/** A patch's darkness at (s, t) across its square, 0..1 each way: CONTACT.strength over the
+ *  piece's own footprint, falling smoothly to nothing at the rim. */
+export function contactAlpha(s, t) {
+  const fx = CONTACT.grow_m, r = Math.max(Math.abs(2 * s - 1), Math.abs(2 * t - 1));
+  const k = Math.min(1, Math.max(0, (1 - r) / (2 * fx)));   // 0 at the rim, 1 a reach in
+  return CONTACT.strength * k * k * (3 - 2 * k);
+}
+function contactOf(THREE, c, renderOrder) {
+  const n = c ? c.room.length : 0;
+  if (!n) return null;
+  const size = CONTACT_MAP, data = new Uint8Array(size * size * 4);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const a = Math.round(255 * contactAlpha((i + 0.5) / size, (j + 0.5) / size)), o = (j * size + i) * 4;
+    data[o] = data[o + 1] = data[o + 2] = a; data[o + 3] = 255;
+  }
+  const map = new THREE.DataTexture(data, size, size);
+  map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearFilter; map.needsUpdate = true;
+  const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const material = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: map, transparent: true, depthWrite: false });
+  material.name = 'interior_contact';
+  const mesh = new THREE.InstancedMesh(geo, material, n);
+  mesh.name = 'interior_contact';
+  mesh.renderOrder = renderOrder;
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  function pack(rooms) {
+    const im = mesh.instanceMatrix.array;
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      if (rooms && !rooms.has(c.room[i])) continue;
+      im.set(c.matrix.subarray(i * 16, i * 16 + 16), k * 16);
+      k++;
+    }
+    mesh.count = k;
+    mesh.instanceMatrix.needsUpdate = true;
+    return k;
+  }
+  pack(null);
+  return { mesh, pack, dispose() { mesh.dispose(); geo.dispose(); material.dispose(); map.dispose(); } };
 }
