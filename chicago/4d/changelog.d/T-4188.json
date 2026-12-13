@@ -1,9 +1,9 @@
 {
-  "title": "Arrival is the Navigator, folding into the rail",
+  "title": "Arrival folds into the Navigator; panels share one look",
   "kind": "feature",
   "items": [
     "The loading screen wears the Navigator's rail; its icons light up as the town arrives.",
-    "While you travel, a tip card shows how to walk, meet people and use the rail.",
-    "Going into the town, the screen glides left and folds into the docked Navigator."
+    "Tips show while you wait, and going in folds the screen into the docked rail.",
+    "Ride bar, trek banner, tour card and jaunt panel share one look, keys drawn as caps."
   ]
 }
