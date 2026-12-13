@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3759, ts: '2026-12-12T23:58:15.996Z', date: 'Dec 12, 2026, 5:58 PM CT', title: '1871 on a computer uses about 300 MB less memory', kind: 'improvement',
+    items: [
+      'The town\'s shapes are kept once, on the graphics card, instead of twice.',
+      'The sun\'s shadow map no longer keeps a colour copy nothing reads.',
+      'Every building, person, horse and carriage still draws as before.',
+    ] },
+  { v: 3758, ts: '2026-12-12T23:58:15.996Z', date: 'Dec 12, 2026, 5:58 PM CT', title: 'Planets and the Milky Way in the night sky', kind: 'feature',
+    items: [
+      'Mercury to Saturn shine where they stood that night, and the Milky Way rises once twilight ends.',
+      'Moonlight now lights the clouds and lays a path across the water.',
+      'Expert settings add Cloud cover, Wispy clouds and Clouds in the water.',
+    ] },
   { v: 3757, ts: '2026-12-12T20:13:35.067Z', date: 'Dec 12, 2026, 2:13 PM CT', title: 'Coats hang in folds; no stray stone along shop walls', kind: 'fix',
     items: [
       'A coat on a peg in an 1871 back store hangs in folds, not as a dark panel.',
