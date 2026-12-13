@@ -90,6 +90,61 @@ for (const sv of singles) {
   assert.ok(steepest < .2, `the team turns as it walks (${steepest.toFixed(3)} rad in 0.5% of the walk)`);
   assert.ok(round.metres > 2 * car.horse_ahead_m, 'the walk round is longer than the car and its team');
 }
+// Kevin, 2026-12-12 ("I imagine the driver would get down and lead the horse around and re-hitch"):
+// at a stub the driver gets down, unhooks the evener, leads the pair round and hooks on again; nothing
+// he, the pair or the evener does moves in one frame, and he is never inside the car or the pair
+{
+  const car = doc.car, plan = R.lineEndPlan(car), hw = car.width_m / 2, Z0 = car.body_m / 2 + car.platform_m;
+  const names = plan.steps.map(x => x.name);
+  for (const want of ['down', 'unhook', 'lead', 'hook', 'up']) assert.ok(names.includes(want), `the line end has its ${want} step`);
+  // the shortest stand a car makes (State Street at Lake) still fits it, closed up by no more than a fifth
+  const stands = doc.services.map(sv => { const path = R.pathOf(sv.loop, true); return R.createTimetable({ ...sv, length_m: path.length }, car).stand; });
+  const shortest = Math.min(...stands);
+  assert.ok(plan.at(0, shortest).k > .76, `the driver's round fits a stand of ${shortest.toFixed(1)} s without hurrying (${plan.total.toFixed(1)} s planned)`);
+  const placesBefore = R.crewPlaces(car, -1), placesAfter = R.crewPlaces(car, 1);   // came in -z leading (end a): leave = body +z
+  for (const span of [shortest, 45, 400]) {
+    const dt = 1 / 60;
+    let last = plan.at(0, span), maxStep = 0, maxTurn = 0, maxDeck = 0, maxTeam = 0;
+    const first = last.driver;
+    assert.ok(Math.abs(first.z + placesBefore.driver.z * -1 * -1) < 1e-6 || Math.abs(first.z - placesBefore.driver.z) < 1e-6, 'he starts at his place on the platform he came in on');
+    assert.ok(first.deck === 1 && last.team.u === 0 && last.evener.from === 'came' && last.reinsOverDash === 1, 'driving: on the deck, the pair and the evener where they came in');
+    for (let t = dt; t <= span; t += dt) {
+      const a = plan.at(t, span), d = a.driver;
+      maxStep = Math.max(maxStep, Math.hypot(d.z - last.driver.z, d.x - last.driver.x));
+      maxTurn = Math.max(maxTurn, Math.acos(Math.max(-1, Math.min(1, d.dz * last.driver.dz + d.dx * last.driver.dx))));
+      maxDeck = Math.max(maxDeck, Math.abs(d.deck - last.driver.deck));
+      maxTeam = Math.max(maxTeam, a.team.u - last.team.u);
+      assert.ok(a.team.u >= last.team.u - 1e-9, 'the pair only goes forward round the car');
+      // on the street he is never inside the car (its body and platforms) nor up on the deck
+      if (d.deck < .02 && Math.abs(d.z) < Z0 + .05) assert.ok(Math.abs(d.x) > hw + .2, `on the street he keeps clear of the car (${d.z.toFixed(2)}, ${d.x.toFixed(2)}) at ${t.toFixed(2)} s`);
+      // nor in a horse: he keeps a body's width from each horse's middle line (each about 0.3 m across)
+      if (a.step !== 'brake' && a.step !== 'reins') {
+        const p = plan.team(a.team.u);
+        for (const side of [-1, 1]) {
+          const hx = p.x + p.dz * side * car.horse_half_spacing_m, hz = p.z - p.dx * side * car.horse_half_spacing_m;
+          const along = (d.z - hz) * p.dz + (d.x - hx) * p.dx, across = Math.abs(-(d.z - hz) * p.dx + (d.x - hx) * p.dz);
+          if (along > -1.1 && along < 1.6) assert.ok(across > .42, `he does not walk through a horse (${a.step}, ${across.toFixed(2)} m from its line) at ${t.toFixed(2)} s`);
+        }
+      }
+      last = a;
+    }
+    assert.ok(maxStep < 2.4 * dt, `he walks, never jumps (${(maxStep / dt).toFixed(2)} m/s at the most, stand ${span.toFixed(0)} s)`);
+    assert.ok(maxTurn < 9 * dt, `he turns, never on the spot (${(maxTurn / dt).toFixed(2)} rad/s at the most)`);
+    assert.ok(maxDeck < .05, 'he steps down and up, never drops');
+    assert.ok(maxTeam * plan.team.metres < 2.2 * dt, `the pair walks round at a walk (${(maxTeam * plan.team.metres / dt).toFixed(2)} m/s at the most)`);
+    const end = plan.at(span, span);
+    assert.ok(Math.abs(end.driver.z - placesAfter.driver.z) < 1e-6 && Math.abs(end.driver.x - placesAfter.driver.x) < 1e-6 && end.driver.dz > .999, 'he ends at his place on the other platform, facing on');
+    assert.ok(end.driver.deck === 1 && end.team.u === 1 && end.evener.from === 'leave' && end.evener.to === 'leave' && end.reinsOverDash === 1, 'the pair in and hooked on, the reins over the dash');
+    assert.ok(end.driver.hold.from === 'reins' || end.driver.hold.to === 'reins' && end.driver.hold.f === 1, 'the reins back in his left hand');
+    assert.ok(end.conductor.f === 1 && end.conductor.turn === 1, 'the conductor through the car and turned');
+  }
+  // the evener goes from the hook to his hand to behind the pair, and back, never in one step
+  const seq = [];
+  for (let t = 0; t <= 60; t += .05) { const ev = plan.at(t, 60).evener; const key = `${ev.from}>${ev.to}`; if (seq[seq.length - 1] !== key) seq.push(key); }
+  assert.deepEqual(seq, ['came>came', 'came>hand', 'hand>trail', 'trail>trail', 'trail>hand', 'hand>leave', 'leave>leave'], `the evener's way: ${seq.join(', ')}`);
+  // every hold blends between two of the driver's holds, one side at a time
+  for (let t = 0; t <= 60; t += .25) { const h = plan.at(t, 60).driver.hold; assert.ok(R.HOLDS[h.from] && R.HOLDS[h.to] && R.HOLDS[h.from].side === R.HOLDS[h.to].side && R.blendHold(h.from, h.to, h.f)); }
+}
 // State Street runs Lake Street to Twenty-second; North Clark crosses the river
 const st = doc.services.find(s => s.id === 'state_street');
 const ns = st.loop.map(p => p[1]);
