@@ -127,6 +127,7 @@
     "store_floor": "store",
     "gun_shed": "store",
     "store_closet": "store",
+    "clothes_closet": "passage",
     "shanty_room": "cabin",
     "sitting_room": "best_room",
     "garret": "chamber",

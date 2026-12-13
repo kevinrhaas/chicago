@@ -26,6 +26,7 @@ import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng, flightFor } from './generate.mjs';
 import { sanbornLift } from './sanborn.mjs';
+import { layShapes } from './shapes.mjs';
 
 export const GENERATOR = 'house/1';
 const SLAB_M = 0.3;
@@ -317,6 +318,11 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
   if (under.reason) return under;
   let roofStair = null;
   if (under.level) { levels.push(under.level); roofStair = under.stair; }
+
+  // T-4080: rooms that are not boxes (lib/shapes.mjs): wide openings between double parlours,
+  // coves, closets and chimney breasts, drawn from their own seed so the rest plans as before
+  layShapes({ rooms, portals, openings: ex.openings, levels, storeys: n, kinds, material: t.material, w,
+    stairs: [...flights.map((f) => f.poly), ...(roofStair ? [roofStair.polygon] : [])], R: rng(hashSeed(`${seed}:shapes`)) });
 
   // Answer every opening drawn outside from the room whose wall it stands in.
   for (const o of ex.openings) {
