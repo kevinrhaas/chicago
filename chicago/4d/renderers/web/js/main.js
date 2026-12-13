@@ -5082,6 +5082,10 @@ async function boot() {
       // T-3556: and 1835's townspeople (tools/town_people_1835.py), each in and out of their home
       // and place of business by the hour.
       getOptional(`humans/inside_${daysScene}.json`)]);
+    // T-4094, T-4095: the people of the building the visitor is in or at, in its rooms by the hour,
+    // and one of them to the street door at a knock (interior-entry.js usePeople).
+    if (daysScene === '1871' && inside) api.interiorEntry?.usePeople?.({ humans: api.humans, inside, hour: sunHour,
+      date: () => world.sunDate ?? null, tier: () => detailLevel });
     // T-3690: the 1871 city's people (tools/town_people_1871.py) are given their doors and the
     // places outside them on the context city's own walks, as the city stands today.
     if (daysScene === '1871' && inside) {
