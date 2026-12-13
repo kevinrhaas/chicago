@@ -71,7 +71,7 @@ window.CHICAGO_FILMS = {
     "long-1871": "long-1871.9551efae.mp4",
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
-    "reel": "reel.d48cd6b6.mp4",
+    "reel": "reel.4bba252c.mp4",
     "trailer-30": "trailer-30.3905ac7a.mp4"
   }
 };
