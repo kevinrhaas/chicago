@@ -207,6 +207,48 @@ function teachNamed(material) {
   material.needsUpdate = true;
 }
 
+/** T-4171 (PR 2855's leftover: "burnt shells still cast a whole building's shadow"): the named
+ *  batches' shadow pass (buildings.js depthFor) reads the same shell flag from the batch colour's
+ *  alpha and makes the same cut, so a roofless shell throws only its broken walls' shadow. The
+ *  depth shader has no colour chunk, so the flag is read where the place is. */
+const SHELL_DEPTH_VERTEX = `#include <project_vertex>
+        vFireShell = 0.0; vFireShellBase = 0.0; vFireShellEave = 0.0;
+        #ifdef USE_BATCHING_COLOR
+        {
+          float fsA = getBatchingColor( getIndirectIndex( gl_DrawID ) ).a;
+          if (fsA < 0.5) {
+            float fsCode = floor(fsA * 4000000.0 + 0.5);
+            vFireShell = 1.0; vFireShellBase = mod(fsCode, 2000.0) / 10.0 - 50.0; vFireShellEave = floor(fsCode / 2000.0) / 10.0;
+          }
+        }
+        #endif
+        {
+          #ifdef USE_BATCHING
+            mat4 fsM = modelMatrix * batchingMatrix;
+          #else
+            mat4 fsM = modelMatrix;
+          #endif
+          vFireShellW = (fsM * vec4(transformed, 1.0)).xyz;
+          vFireShellN = normalize(mat3(fsM) * normal);
+        }`;
+function teachNamedDepth(material) {
+  if (!material || patchedNamed.has(material)) return;
+  patchedNamed.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireNamedDepth(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <project_vertex>', SHELL_DEPTH_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <clipping_planes_fragment>', SHELL_CUT_FRAGMENT);
+  };
+  const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-depth-v1`;
+  material.needsUpdate = true;
+}
+
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
 export function cityFireBudget(tier = 'full') {
   return tier === 'light'
@@ -612,6 +654,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         const index = o.geometry.index?.array, pos = o.geometry.getAttribute('position'), col = o.geometry.getAttribute('color');
         if (!index || !pos || !col) return;
         // Kevin 2026-12-11: a burnt landmark keeps the fire's black past its weathering (fire-ground.js `ruin`)
+        // (T-4171: one-sided still in the after roam: drawn from both faces, a far ruin's walls showed
+        // their inside as a dark band over their broken tops from the air.)
         if (/^landmark(s|-openings):/.test(o.name)) patchFireGround(o.material, GROUND_KIND.ruin);
         for (const range of o.userData.ranges) {
           const rec = recordOf(range.row, byRow);
@@ -632,7 +676,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
             const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
             if (!(ny > 0.5 * Math.hypot(nx, ny, nz))) { up[index[k] - v0] = 0; up[index[k + 1] - v0] = 0; up[index[k + 2] - v0] = 0; }
           }
-          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1 });
+          // T-4171: a landmark's openings (their own mesh) break off where its walls do, at the walls'
+          // height, and a burnt shell's openings are empty (see the after cut). Its walls keep their
+          // own height: cut by its tallest part they stood over the named shell's broken walls.
+          let h0 = 0; for (const y of y0) h0 = Math.max(h0, y - rec.base);
+          if (!o.userData.openings) rec.farH0 = Math.max(rec.farH0 ?? 0, h0);
+          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1, h0, opening: !!o.userData.openings });
         }
       }
     });
@@ -712,6 +761,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const idx = batch.userData?.batchIndex;
       if (!idx) continue;
       for (const m of [].concat(batch.material)) if (!m?.transparent) { teachNamed(m); namedMats.add(m); }
+      teachNamedDepth(batch.customDepthMaterial);
       for (let i = 0; i < idx.length; i++) {
         const id = idx[i];
         if (!id || map.fateOf(id) === 'survives') continue;
@@ -1071,9 +1121,11 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // up over it (its roof, or the lid it would make) lies on its floor, so it is open to the sky.
       let cut = Infinity;
       if (after && en.rec.kind === 'masonry' && st.roof >= 0.999) {
-        if (en.h0 === undefined) { en.h0 = 0; for (const y of en.y0) en.h0 = Math.max(en.h0, y - base); }
-        cut = en.h0 * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
+        cut = (en.opening ? en.rec.farH0 ?? en.h0 : en.h0) * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
       }
+      // T-4171 (T-4150's leftover, Smith & Nixon's Hall): a burnt-out shell's windows and doors are
+      // empty holes, their sashes, glass and leaves gone: black, not the sooted glass and frames.
+      const empty = en.opening && cut < Infinity;
       // A far building burning is lit from within: a little of the fire's colour in its paint.
       const hot = Math.max(st.heat, st.embers * 0.5) * (0.35 + 0.65 * night);
       for (let v = en.v0; v <= en.v1; v++) {
@@ -1086,7 +1138,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           const charred = en.rec.kind === 'frame' && st.ash > 0
             ? lerp(en.c0[j + k] * burntMult('frame', st, k), 255 * Math.sqrt(ASH[k]), 0.8 * st.ash)
             : en.c0[j + k] * burntMult(en.rec.kind, st, k);
-          cl[v * 3 + k] = Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
+          cl[v * 3 + k] = empty ? 0 : Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
         }
       }
     }
@@ -1450,8 +1502,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // T-4148: the burnt lots, black behind the front and glowing with their embers, laid again when
     // the eye has walked a stretch or the clock has moved. In the days after, fire-ruins.js's own.
     if (cellars) { if (ground.count) ground.clear(); lotsAt = null; }
-    else if (lotsAt === null || (lotsAt.x - cam.x) ** 2 + (lotsAt.z - cam.z) ** 2 > 900 || lotsAt.m !== Math.round(minute * 2)) {
-      lotsAt = { x: cam.x, z: cam.z, m: Math.round(minute * 2) };
+    else if (lotsAt === null || (lotsAt.x - cam.x) ** 2 + (lotsAt.z - cam.z) ** 2 > 900 || lotsAt.m !== Math.round(minute * 2) || lotsAt.lift !== Math.round(lift * 4)) {
+      lotsAt = { x: cam.x, z: cam.z, m: Math.round(minute * 2), lift: Math.round(lift * 4) };
       const R2 = front.lotR ** 2, list = [];
       for (const rec of recs) {
         if (rec.kind === 'tree' || !rec.st || rec.m < 0 || !(rec.st.char > 0.05 || rec.st.heat > 0.08)) continue;
@@ -1467,13 +1519,14 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           const de = pts[1][0] - pts[0][0], dn = pts[1][1] - pts[0][1];
           yaw = Math.atan2(dn, de); sx = Math.hypot(de, dn); sz = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
         }
+        // T-4171: from over the roofs the bed reaches across the streets to the next block's.
         const bed = smooth((st.heat - 0.08) / 0.6);
-        const grow = 1.22, pad = 2 + 6 * bed;
+        const grow = 1.22, pad = 2 + bed * lerp(6, 20, lift);
         if (!ground.lot(rec.x, rec.base, rec.z, sx * grow + pad, sz * grow + pad, yaw, st.char, Math.max(st.embers, st.heat * 0.6), st.ash ?? 0, hash01(rec.key) * 50, bed)) break;
       }
       ground.commit();
     }
-    ground.update(step);
+    ground.update(step); ground.setEye(alt);
     fx.update(dt, camera); columns.update(dt, camera);
     // The light: the strongest fires near the eye light the walls, the street and faces.
     lightPick.sort((a, b) => b.st.heat * Math.sqrt(b.area) / (b.dist + 25) ** 2 - a.st.heat * Math.sqrt(a.area) / (a.dist + 25) ** 2);

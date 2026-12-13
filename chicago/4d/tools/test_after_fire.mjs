@@ -168,6 +168,16 @@ ok(af.afterHolds(p1, { visitor: { e: court.e + 10, n: court.n }, minute: wed, cl
 ok(!af.afterHolds(p1, { visitor: { e: court.e + 200, n: court.n }, minute: wed, clock: 10, catchAt, finder, kerfoot: K }), 'and is made again off it');
 ok(!af.afterHolds(p1, { visitor: court, minute: wed, clock: af.LOOP_S, catchAt, finder, kerfoot: K }), 'and when its loop runs out');
 ok(!af.afterHolds(p1, { visitor: kp, minute: wed, clock: 10, catchAt, finder, kerfoot: K }) || Math.hypot(kp.e - court.e, kp.n - court.n) <= af.REPLAN_M, 'walking to the shanty plans again');
+// T-4171: men clearing the ruins with shovels, by day from the Wednesday, at a ruin behind the walk.
+ok(!af.salvageAt(minutesOf('1871-10-10T10:00')) && af.salvageAt(minutesOf('1871-10-11T10:00')) && !af.salvageAt(minutesOf('1871-10-11T21:00')),
+  'the ruins cleared by day from the Wednesday, not the Tuesday nor at night');
+const digPlans = Array.from({ length: 12 }, (_, i) => af.planAfter({ visitor: court, minute: minutesOf('1871-10-11T10:00'), catchAt, finder, kerfoot: K, seq: 20 + i, clock }));
+const diggers = digPlans.flatMap((p) => p.stage?.cast ?? []).filter((c) => /after_roam_dig/.test(c.extra));
+ok(diggers.length >= 2 && diggers.every((c) => c.task === 'shovel_rubble' && !c.beats.length), `men at work in the ruins, most plans (${diggers.length} in 12 plans)`);
+ok(digPlans.every((p) => p.stage.cast.filter((c) => /after_roam_dig/.test(c.extra)).every((c) => c.tier === 'desktop' || /_0$/.test(c.extra))), 'a phone keeps one of each pair');
+const digNight = af.planAfter({ visitor: court, minute: minutesOf('1871-10-11T21:00'), catchAt, finder, kerfoot: K, seq: 7, clock });
+ok(!(digNight.stage?.cast ?? []).some((c) => /after_roam_dig/.test(c.extra)), 'nobody digs at night');
+for (const p of digPlans) checkPlan(p, 'the Court House, Wednesday morning');
 // The stage reads the plan: at a few times, the walkers are on their way.
 const cs = castAt(p1.stage.cast[0], 30);
 ok(cs && Number.isFinite(cs.at?.[0] ?? cs.e ?? 0), 'the stage reads the beats');
