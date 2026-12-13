@@ -558,8 +558,12 @@ step "Jaunt optional context and route notes (T-1257)" \
   node tools/test_leg_notes.mjs
 step "Jaunt flies to its start, welcome, final stop and readable road notes (T-3432)" \
   node tools/test_jaunt_start_finish.mjs
-step "Jaunt flights and Fly rides rise over the buildings and chimneys in their way (T-3734)" \
+step "Jaunt flights and Fly rides rise over the buildings, chimneys and trees in their way, and round a lone tower (T-3734, T-4165)" \
   node tools/test_flight_clearance.mjs
+step "The town is told in words for a screen reader, once on coming to rest somewhere new (T-4165)" \
+  node tools/test_town_reader.mjs
+selftest "Published files keep their cache tags from deploy to deploy when their bytes do not change (T-4165)" \
+  node tools/stamp_stable_mtimes.mjs --self-test
 step "Jaunt resources, Revise, endings and saved-session replay (T-1256)" \
   node tools/test_jaunt_mechanics.mjs
 step "Jaunts hold the everyday people out but for those each stop calls for, and give them back (T-3495)" \
@@ -9768,6 +9772,10 @@ step "The moon's rise, set and phase agree with the Naval Observatory and Espena
   node tools/test_sky_ephemeris.mjs
 step "The naked-eye star list holds its shape and its anchor stars (T-4032)" \
   python3 tools/build_bright_stars.py --check
+# T-4162: the planets and the Moon's libration are held to JPL Horizons inside
+# test_sky_ephemeris.mjs above; the Milky Way picture is held to its anchors here.
+step "The Milky Way picture holds its band, its star clouds and rifts, and no bright star (T-4162)" \
+  python3 tools/build_milky_way.py --check
 
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
@@ -9802,6 +9810,11 @@ step "The 1904 interiors' shells are what the K01 generator draws today (T-4100)
 # open stair, and every kit is planned by exactly one generator.
 step "Every 1871 stable, shed, warehouse and works that can be entered gets a plan (T-4084)" \
   node --test tools/test_interiors_works.mjs
+
+# T-4079: the rooms of work (stalls, carriage floor, harness room, hay loft, hoist floor,
+# factory floor, smithy, boiler room) are each sourced and built standalone, walkable.
+step "Each 1871 room of work is sourced, furnished and walkable built on its own (T-4079)" \
+  node --test tools/test_interiors_work_rooms.mjs
 
 # T-4085: a generated 1871 interior whose building a registered 1868-9 Sanborn sheet draws
 # with the same storeys, construction and use is lifted to inferred; the census counts them.

@@ -311,7 +311,8 @@
       "furnishing": ["horse_stalls", "manger", "feed_bin", "harness_pegs"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
       "grade": "reconstructed",
-      "sources": []
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "colbert_chamberlin_1871_great_conflagration"],
+      "note": "T-4079: the stalls along the walls, open to a gangway. Sanborn's 1868-9 key marks stables among the buildings it maps, and Colbert and Chamberlin (p. 226) found the ground the fire crossed first 'thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds'. Neither shows a stable's inside, so the stalls are reconstructed."
     },
     "tack_room": {
       "label": "Harness room",
@@ -323,7 +324,96 @@
       "furnishing": ["harness_pegs", "saddle_rack", "bench", "stove"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.03 }],
       "grade": "reconstructed",
-      "sources": []
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "T-4079: the harness room partitioned off a stable's flank. Edwards' 1871 classified directory has headings for Saddle and Harness Makers, Horse Collars and Horse Shoers: the trade that filled one. No record read here shows the room; it is reconstructed."
+    },
+    "carriage_floor": {
+      "label": "Carriage floor",
+      "levels": "ground",
+      "area_m2": [8, 600],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["carriages", "harness_pegs", "water_trough"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
+      "grade": "reconstructed",
+      "sources": ["andreas_1885_v2_wrights_livery_stables_plate", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a livery's floor inside its street doors, where carriages stand shafts up and are run out; its stable is behind a cross wall. Andreas's plate of Wright's livery stables (State and Kinzie, burned 2:30 on the fire's night) draws its carriage doorways with carriages before them, and Edwards' 1871 directory classifies Livery, Boarding and Sale Stables (p. 1044). Neither shows the floor inside; it is reconstructed."
+    },
+    "hay_loft": {
+      "label": "Hay loft",
+      "levels": "roof",
+      "area_m2": [3, 600],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "sloped", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "rafters" },
+      "furnishing": ["hay", "pitchfork", "hay_chute"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map"],
+      "note": "T-4079: the mow under a frame stable's gable, up a flight from its stable or carriage floor (lib/roof.mjs), floored only where the roof drawn stands a person up; a low stable's roof holds none. Sanborn's 1868-9 key marks stables and every building's height in storeys, the loft over the stalls among them. No record read here shows a loft's inside; it is reconstructed. Its one lantern is the risk the period's papers blamed for barn fires."
+    },
+    "forge_floor": {
+      "label": "Smithy",
+      "levels": "ground",
+      "area_m2": [8, 900],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["forge_or_stove", "anvil", "coal_bin", "tool_rack", "workbench"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.012 }],
+      "grade": "reconstructed",
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "T-4079: a blacksmith's, horseshoer's or wheelwright's shop in a frame stable: the brick forge and its bellows against an outer wall, the anvil before it, coal, tools and a bench. Edwards' 1871 classified directory has headings for Blacksmiths, Horse Shoers, Steam Forges and Ship Smiths. No record read here shows a smithy's inside; it is reconstructed."
+    },
+    "hoist_floor": {
+      "label": "Hoist floor",
+      "levels": "upper",
+      "area_m2": [20, 1500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["hoist_gear", "hoist_tackle", "crates_and_barrels", "rack_shelving"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
+      "grade": "reconstructed",
+      "sources": ["loc_3c13719_south_water_east_from_market_1893", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a warehouse's top storey, where the hoist's crab, a geared hand winch, stands by the hoist doors whose rope runs over the beam outside. The 1893 view of South Water Street is cited for the trade's form only (loft doors and hoists); Edwards' 1871 directory classifies Storage and Commission Merchants. No record read here shows the gear; it is reconstructed."
+    },
+    "factory_floor": {
+      "label": "Factory floor",
+      "levels": "any",
+      "area_m2": [20, 1500],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["line_shafting", "machines", "workbench", "stock_pile"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.01, "materials": ["brick", "stone"] },
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }
+      ],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a storey of a brick works, its machines along the walls belted up to line shafting carried on brackets under the joists and driven from the engine in the boiler room. Sanborn's 1868-9 key marks steam boilers in the works it maps; Edwards' 1871 directory classifies Machinists, Foundries, Planing Mills and Wood Working Machinery. Neither shows a floor's inside; it is reconstructed."
+    },
+    "boiler_room": {
+      "label": "Boiler room",
+      "levels": "ground",
+      "area_m2": [8, 150],
+      "min_width_m": 3.6,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["boiler_and_engine", "coal_bin"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02, "materials": ["brick", "stone"] },
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "andreas_1885_v2_water_works", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a works' boiler and engine, walled off the ground floor's flank with its coal. Sanborn's 1868-9 key marks steam boilers; Andreas (vol. 2, pp. 69-70) puts the Water Works' boiler rooms behind its engine house; Edwards' 1871 directory classifies Steam Boilers and Boiler Makers. None shows a works' boiler room inside; it is reconstructed."
     },
     "work_floor": {
       "label": "Workshop",
@@ -349,7 +439,7 @@
       "ceiling": { "form": "open_joists", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
       "windows": { "shutters": true },
-      "furnishing": ["crates_and_barrels", "rack_shelving", "platform_scale", "hand_truck"],
+      "furnishing": ["crates_and_barrels", "rack_shelving", "platform_scale", "hand_truck", "hoist_tackle"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
       "grade": "reconstructed",
       "sources": []

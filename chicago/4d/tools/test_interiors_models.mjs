@@ -233,8 +233,23 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   for (const m of a.meshes) if (m.visible) count += m.count;
   const want = res.furniture.draws.reduce((n, d) => n + [...d.instances].filter((i) => room.has(res.furniture.instances.room[i])).length, 0);
   assert.equal(count, want, 'the room\'s pieces drawn');
-  assert.equal(a.meshes.filter((m) => m.visible).length, made);
+  assert.equal(a.meshes.filter((m) => m.visible).length + (a.contact?.visible ? 1 : 0), made);
+  // T-4075: what stands on the room's floor has its soft patch under it, drawn as one more draw
+  const patched = [...res.furniture.contact.room].filter((r) => room.has(r)).length;
+  assert.ok(res.furniture.contact.room.length > 0, 'the slice has pieces standing on its floors');
+  assert.equal(a.contact.count, patched);
+  assert.equal(a.contact.visible, patched > 0);
+  assert.ok(!a.contact.material.depthWrite && a.contact.material.transparent);
   assert.ok(a.show(new Set(res.plan.rooms.map((_, i) => i)), [0, 1.7, 0], 5) <= 5, 'within the allowance');
+  // the patch is darkest over the piece and gone at its rim
+  const { contactAlpha } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/furniture-draw.mjs')).href);
+  const { CONTACT } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/models.mjs')).href);
+  assert.ok(Math.abs(contactAlpha(0.5, 0.5) - CONTACT.strength) < 1e-9);
+  assert.equal(contactAlpha(0, 0.5), 0);
+  assert.ok(contactAlpha(0.1, 0.5) > 0 && contactAlpha(0.1, 0.5) < CONTACT.strength);
+  // a piece hung on a wall, or set on a shelf or table, has no patch
+  const floorOnly = res.furniture.contact.matrix.length / 16;
+  assert.ok(floorOnly < res.furniture.instances.room.length, 'not every piece stands on the floor');
   let disposed = 0;
   for (const m of a.meshes) m.geometry.addEventListener('dispose', () => disposed++);
   a.dispose();

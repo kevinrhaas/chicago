@@ -2861,15 +2861,16 @@ def overlay_housing(out: dict[str, list[dict]]) -> None:
             "relation": seat["relation"],
             "why": seat["words"],
             "sources": [],
-            "basis": ("HOUSED HERE BY THE DEAL, NOT RECORDED HERE (L354). This household was "
-                      "present in the town on 1 July 1835 and no source says where it slept; "
-                      "the roof is the invention and the people are not. Their card carries "
-                      "their evidence and is not touched by the seat."
+            # T-4165 (A2): the visitor's words. The rule and the deal are in docs/LIBERTIES.md
+            # L354; the card names the liberty and says plainly which half is ours.
+            "basis": ("Placed under this roof by us (liberty L354). This household was in the "
+                      "town on 1 July 1835, but no record says where it lived, so it is shown "
+                      "here. The people come from the records; the roof is our choice."
                       if seat.get("presence") != "ruled_in" else
-                      "HOUSED HERE BY THE DEAL, NOT RECORDED HERE (L354). The sources stop "
-                      "short of 1 July 1835 for this household and nothing puts it anywhere "
-                      "else; the town's rule (T-1386) counts it present, and no source says "
-                      "where it slept. The roof is the invention and the people are not."),
+                      "Placed under this roof by us (liberty L354). The records of this "
+                      "household stop a little before 1 July 1835 and nothing puts it anywhere "
+                      "else, so it is counted as still in town; no record says where it lived. "
+                      "The people come from the records; the roof is our choice."),
             "persons": [{
                 "name": person.get("name", ""),
                 "relationship": person.get("relationship", ""),
