@@ -35,7 +35,12 @@ export const STAND_IN = 'textile';
  */
 export const DRAWS_INSIDE = 60;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
-const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };   // wear + 2 steps stays under textile
+const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
+/** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
+ *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
+ *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
+ *  crate and table float"). */
+export const CONTACT = { grow_m: 0.12, lift_m: 0.012, strength: 0.55 };   // wear + 2 steps stays under textile
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -1132,7 +1137,7 @@ export function instancesOf(plan, kit) {
     const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
     return ok.length ? ok[ok.length - 1] : null;
   };
-  const flats = new Map();
+  const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
     const m = modelFor(kit, thing.piece, year);
     if (!m) { missing.add(thing.piece); return; }
@@ -1156,6 +1161,13 @@ export function instancesOf(plan, kit) {
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
     const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
+    // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
+    // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
+    if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
+      const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
+      contacts.push({ room: rooms.get(thing.room),
+        matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
+    }
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });
@@ -1172,6 +1184,8 @@ export function instancesOf(plan, kit) {
     kind: list.map((x) => x.kind),
   };
   list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  const contact = { room: Uint16Array.from(contacts, (x) => x.room ?? 0xffff), matrix: new Float32Array(contacts.length * 16) };
+  contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {
     for (const [cls, roles] of classesOf(kit, id)) {
@@ -1184,7 +1198,7 @@ export function instancesOf(plan, kit) {
       draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
     }
   });
-  return { year, models, draws, instances, missing: [...missing] };
+  return { year, models, draws, instances, contact, missing: [...missing] };
 }
 
 /**
