@@ -1,0 +1,8 @@
+{
+  "title": "1871 loads in less memory, most on 32-bit browsers",
+  "kind": "improvement",
+  "items": [
+    "The distant ground is cut for drawing in one packed pass, so the load peaks lower.",
+    "On a 32-bit browser, people's clothes are fitted by the page itself instead of extra helpers."
+  ]
+}
