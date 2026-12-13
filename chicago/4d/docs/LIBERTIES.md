@@ -50009,6 +50009,16 @@ What is the book's, and what is ours:
 **Review:** `api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871.
 **Recorded:** 2026-12-11 (T-4144).
 
+### L-1871-union-shed-open-4184 — The Union Depot's passenger shed drawn open at both ends and walked into
+
+**Decision:** the owner, 2026-12-13 ("Create and work a ticket to fix union depots shed", T-4184), after T-4170 opened the Wells Street and Michigan Southern sheds and left the Union Depot's a closed box with its coach standing inside, out of reach on foot.
+**What is attested:** the Pittsburgh, Fort Wayne & Chicago's passenger and freight depots south of Madison Street, and north of Adams Street "the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars" (Andreas v. 2, p. 705). No picture of the shed is read.
+**What is reconstructed:** the shed's form, as before (its size, board walls, gable roof and ridge lantern, L-skyline-landmarks-3859); now that it is open at both ends where its tracks run in, each gable boarded down to the eaves over the open mouth; the inside faces of its long walls and their windows; the boards' underside of its roof; tie beams across under the roof about every 5 m; and the floor walked from either end to the coach standing at the platform.
+**How to resolve:** a picture or a description of the Union Depot's train shed (its ends, its roof's trusses) would set those parts.
+**Ticket:** T-4184.
+**Review:** in 1871 go to the Union Depot (Canal and Madison) and walk south past the depot into the shed, to the Pittsburgh, Fort Wayne & Chicago coach standing at the platform.
+**Recorded:** 2026-12-13 (T-4184).
+
 ### L-1871-rail-leftovers-4170 — Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views
 
 **Decision:** the owner, 2026-12-12 ("file all these tickets ... and start working them"): the leftovers of the 1871 rail and horse-car work, filed as T-4170: trains ran on while a railway swing span stood open; horse cars crossed an open street span; omnibuses drove through horse cars at crossings; the Pack had no horse-car fare; coaches were dark inside; the ride's view from behind could put the eye in a wall; a walked route stopped in the Washington Street tunnel's open cut.

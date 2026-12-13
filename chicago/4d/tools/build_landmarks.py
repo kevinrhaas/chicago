@@ -480,6 +480,8 @@ def shed_parts(f):
         return freight_house_parts(f)
     w, d, eave, rise = f.get("w", 20), f.get("d", 120), f.get("eave", 6.5), f.get("rise", 3.5)
     mat, roof = f.get("mat", "brick"), f.get("roof_mat", "roof_dark")
+    if f.get("open"):
+        return finish(open_shed_parts(f, w, d, eave, rise, mat, roof))
     parts = [["box", 0, 0, 0, w, eave, d, mat], ["gable", 0, 0, eave, w, rise, d, roof]]
     windows(parts, w, d, min(3.6, eave * 0.6), 0.2 if f.get("doors", True) else eave * 0.4,
             max(4, round(d / 12)))
@@ -511,6 +513,40 @@ def shed_parts(f):
                 parts.append(["box", x, zf - t / 2 - 0.04, y, round(aw * fw, 2), round(aw * fh, 2), 0.12, "glass_dark"])
                 y += aw * fh
     return finish(parts)
+
+
+SHED_WALL_T = 0.3      # T-4184: an open train shed's long walls, boarded on studs
+SHED_TIE_PITCH = 5.0   # and the tie beams across under its roof, about one to a truss
+
+
+def open_shed_parts(f, w, d, eave, rise, mat, roof):
+    """T-4184 (Kevin 2026-12-13, "fix union depots shed"): a passenger train shed open at both
+    ends where its tracks run in, as the Great Central's and the Wells Street sheds are drawn: two
+    long board walls with their windows inside and out, the roof drawn from below too
+    (`gable_in`: its two slopes, faced both ways), each gable end boarded down to the eaves over
+    the open mouth, and tie beams across under the roof. The walker meets the walls alone
+    (`walk_parts`); the tracks, their platform and the coach standing at it are walked to from
+    either end. Which ends were open and the truss pitch are this project's
+    (L-1871-union-shed-open-4184)."""
+    t = SHED_WALL_T
+    parts = [["box", sx * (w / 2 - t / 2), 0, 0, t, eave, d, mat] for sx in (-1, 1)]
+    parts.append(["gable_in", 0, 0, eave, w, rise, d, roof])
+    for sz in (-1, 1):
+        parts.append(["gable", 0, sz * (d / 2 - 0.1), eave, w - 0.02, rise - 0.02, 0.2, mat])
+    n = max(4, round(d / 12))
+    windows(parts, w, d, min(3.6, eave * 0.6), eave * 0.4, n)
+    pitch = d / (n + 1)
+    for k in range(n):
+        z = -d / 2 + pitch * (k + 1)
+        for sx in (-1, 1):
+            parts.append(["box", sx * (w / 2 - t - 0.06), z, eave * 0.4, 0.14, min(3.6, eave * 0.6), min(1.6, pitch * 0.45), "glass_dark"])
+    ties = max(2, round(d / SHED_TIE_PITCH))
+    for k in range(ties):
+        z = -d / 2 + d * (k + 0.5) / ties
+        parts.append(["box", 0, z, eave - 0.3, w - 2 * t, 0.3, 0.25, "timber_grey"])
+    if f.get("lantern"):
+        parts.append(["box", 0, 0, eave + rise * 0.55, w * 0.18, rise * 0.55, d * 0.9, roof])
+    return parts
 
 
 def _opening(parts, x_face, side, z, y0, ow, oh, arched, t=0.14):
