@@ -2,10 +2,8 @@
   "title": "Long walks and first loads no longer freeze the town",
   "kind": "fix",
   "items": [
-    "Go to, Follow and jaunt walks across town are planned while the town keeps moving; \"Finding the way\" shows meanwhile.",
-    "Walks longer than the planned stretch go on foot in stages instead of flying, on phones too.",
-    "People setting off together in 1812 no longer stall the town.",
-    "On some Intel graphics the Great Fire night and the days after no longer lose the picture.",
-    "1871 starts sooner on slower computers."
+    "Walks across town are planned while the town keeps moving; \"Finding the way\" shows meanwhile.",
+    "Long walks go on foot in stages instead of flying, on phones too.",
+    "On some Intel graphics the Great Fire and the days after no longer lose the picture."
   ]
 }
