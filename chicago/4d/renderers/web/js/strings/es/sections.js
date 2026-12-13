@@ -237,6 +237,7 @@ export default {
   "screen.link": "En vivo",
   "card.default": "A partir de fuentes ya investigadas",
   "readout.payload": "Descarga",
+  "readout.kept": "De este equipo",
   "readout.link": "Velocidad",
   "readout.eta": "Falta",
   "eta.unknown": "Calculando",

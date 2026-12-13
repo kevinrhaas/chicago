@@ -523,7 +523,7 @@ html[data-theme="light"] .arrival-lamps i { background: color-mix(in srgb, var(-
 .arrival-readout dd[data-read="eta"], .arrival-readout dd[data-telemetry="years"] { color: var(--lamp, inherit); }
 /* Time left is said in words ("About 7 min at this speed"); it and Years to go take
    the value column to the end of the row. */
-.arrival-readout dd:is([data-read="eta"], [data-telemetry="years"]) { grid-column: 2 / -1; }
+.arrival-readout dd:is([data-read="eta"], [data-read="kept"], [data-telemetry="years"]) { grid-column: 2 / -1; }
 @supports (grid-template-columns: subgrid) {
   .arrival-crt { grid-template-columns: max-content minmax(0, 1fr) max-content max-content; column-gap: 10px; }
   .arrival-crt > * { grid-column: 1 / -1; }

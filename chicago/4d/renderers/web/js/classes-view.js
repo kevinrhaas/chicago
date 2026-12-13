@@ -568,10 +568,14 @@ export function mountTeacherClasses(container, ctx = null) {
       const tr_ = n('tr');
       const nameCell = n('th', null, row.member.name); nameCell.scope = 'row';
       // Short dates, unbroken, so the roster fits the panel; the full time is on hover.
-      const dated = (iso) => { const c = n('td', 'class-date', shortDay(iso)); c.title = when(iso); return c; };
-      tr_.append(nameCell, dated(row.member.joinedAt), dated(row.member.lastIn),
-        n('td', 'class-num', String(row.handins.length)), n('td', 'class-num', String(row.reflections)));
-      const cell = n('td');
+      // T-4165 (A5): each cell carries its column's name, which a narrow panel prints beside
+      // the value when the rows stack (css/classes.css), so nothing scrolls sideways.
+      const labelled = (c, k) => { c.dataset.label = tr(`roster.${k}`); return c; };
+      const dated = (iso, k) => { const c = labelled(n('td', 'class-date', shortDay(iso)), k); c.title = when(iso); return c; };
+      tr_.append(nameCell, dated(row.member.joinedAt, 'joined'), dated(row.member.lastIn, 'lastIn'),
+        labelled(n('td', 'class-num', String(row.handins.length)), 'handedIn'),
+        labelled(n('td', 'class-num', String(row.reflections)), 'reflections'));
+      const cell = n('td', 'class-remove');
       const remove = btn(n, tr('roster.remove'), () => confirmRow(n, tr('remove.ask', { name: row.member.name }), tr('remove.yes'), async () => {
         const res = await removeStudent({ ...net(), cls, uid: row.member.uid });
         if (!res.ok) { say(why(res)); return; }
@@ -585,6 +589,14 @@ export function mountTeacherClasses(container, ctx = null) {
       tbody.append(tr_);
     }
     table.append(thead, tbody);
+    // T-4165 (A5): the stacked layout below sets display on the table's parts, which drops
+    // their table meaning in some browsers; the roles keep it for a screen reader.
+    table.setAttribute('role', 'table');
+    for (const g of [thead, tbody]) g.setAttribute('role', 'rowgroup');
+    for (const r of table.querySelectorAll('tr')) r.setAttribute('role', 'row');
+    for (const c of thead.querySelectorAll('th')) c.setAttribute('role', 'columnheader');
+    for (const c of tbody.querySelectorAll('th')) c.setAttribute('role', 'rowheader');
+    for (const c of tbody.querySelectorAll('td')) c.setAttribute('role', 'cell');
     scroll.append(table);
     body.append(scroll);
     // Each student's hand-ins.

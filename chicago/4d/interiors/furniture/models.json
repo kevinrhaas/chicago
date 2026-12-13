@@ -481,6 +481,13 @@
    "what": "the plain forms of goods and stores",
    "opened": false
   },
+  "works_type": {
+   "title": "A works' and a smithy's plant of the type: a hand-fired boiler set in brick, a horizontal mill engine, line shafting on wall hangers, a belt-driven engine lathe, a smith's anvil on its block, a warehouse's hand crab (museum pieces of the type)",
+   "date": "1840s-1880s",
+   "kind": "museum pieces",
+   "what": "the plain forms of the steam plant, machines and hoisting gear of a works, a smithy and a warehouse",
+   "opened": false
+  },
   "textiles_type": {
    "title": "Household textiles and paper goods of the type: rugs, mats, a floorcloth, a runner, curtains and a shade, covers and towels, prints, notices, almanacs and maps",
    "date": "1800-1904",
@@ -3214,6 +3221,169 @@
     }
    },
    "reference": "trades_type"
+  },
+  "anvil": {
+   "family": "plant",
+   "size": [
+    0.8,
+    0.75,
+    0.4
+   ],
+   "params": {
+    "style": "anvil"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "block": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a smith's anvil, its horn to one side, on a wooden block"
+  },
+  "boiler": {
+   "family": "plant",
+   "size": [
+    3.2,
+    2.1,
+    1.6
+   ],
+   "params": {
+    "style": "boiler"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a hand-fired boiler set in brick, its iron front and fire doors to the room, its shell's crown over the setting and the stack's foot behind"
+  },
+  "steam_engine": {
+   "family": "plant",
+   "size": [
+    2.4,
+    1.5,
+    1.0
+   ],
+   "params": {
+    "style": "engine"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a horizontal mill engine on its bed: the cylinder, the rod and guides, and the flywheel on its shaft"
+  },
+  "lathe": {
+   "family": "plant",
+   "size": [
+    2.0,
+    2.4,
+    0.7
+   ],
+   "params": {
+    "style": "lathe"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "belt": {
+     "material": "leather"
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: an engine lathe on its legs, its cone pulley belted up to the line shafting over it"
+  },
+  "line_shafting": {
+   "family": "plant",
+   "size": [
+    4.0,
+    0.4,
+    0.5
+   ],
+   "params": {
+    "style": "shafting"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: line shafting on wall hangers under the joists, its pulleys between them"
+  },
+  "hoist_crab": {
+   "family": "plant",
+   "size": [
+    1.2,
+    1.3,
+    0.8
+   ],
+   "params": {
+    "style": "crab"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a hand crab, a geared winch on a timber frame, its rope wound on the drum"
   },
   "copper": {
    "family": "fireplace",
@@ -6053,6 +6223,60 @@
      1904
     ],
     "model": "forge"
+   }
+  ],
+  "anvil": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "anvil"
+   }
+  ],
+  "boiler": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "boiler"
+   }
+  ],
+  "steam_engine": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "steam_engine"
+   }
+  ],
+  "lathe": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "lathe"
+   }
+  ],
+  "line_shafting": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "line_shafting"
+   }
+  ],
+  "hoist_crab": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "hoist_crab"
    }
   ],
   "framed_print": [

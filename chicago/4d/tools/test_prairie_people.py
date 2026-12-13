@@ -132,6 +132,15 @@ def main():
     shared = [(a[2], b[2]) for i, a in enumerate(places) for b in places[i + 1:]
               if a[2] != b[2] and abs(a[0] - b[0]) < APART_M and math.hypot(a[0] - b[0], a[1] - b[1]) < APART_M - .01]
     assert not shared, f'outdoor places shared: {shared[:5]}'
+    # T-4176 (owner, 2026-12-12: "someone half in the bushes"): no day's place or walk's end stands
+    # inside a front-yard shrub or a young yard tree's low crown (plant_rings).
+    from prairie_people import plant_rings, STAND_M
+    import prairie_barriers as pb
+    plants = pb.Rings(plant_rings())
+    in_plants = [(p['person'], q['local_e'], q['local_n']) for p in inside for day in p.get('day') or []
+                 for s in day['spans'] if not s['indoors'] for q in (s.get('at'), s.get('to_point'))
+                 if q and not plants.clear_point((q['local_e'], q['local_n']), STAND_M - .01)]
+    assert not in_plants, f'standing in a shrub or tree: {in_plants[:5]}'
     # T-3553 (owner, 2026-12-04: "lots of maids sweeping the lawn which does not make sense"): every
     # place a day sweeps (where it stands, the spots it goes on to, the end of its walk) is on the
     # house's front walk or the public walk across its mouth, as built; most maids have one.

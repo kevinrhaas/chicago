@@ -70,11 +70,11 @@ test('a storeyed building climbs by an open stair, one flight a storey, none ove
   }
 });
 
-test('a frame stable is drawn as a stable or a workshop, the same one every time', () => {
+test('a frame stable is drawn as a stable, a livery, a smithy or a workshop, the same one every time', () => {
   const t = template('stable');
   const bs = buildings.filter((x) => x.kit === 'stable').slice(0, 1500);
-  const schemes = new Set(bs.map((b) => generateWorksPlan(b, t, library).plan?.scheme).filter(Boolean));
-  assert.deepEqual([...schemes].sort(), ['stable', 'workshop']);
+  const schemes = new Set(bs.map((b) => generateWorksPlan(b, formOf(t, b), library).plan?.scheme).filter(Boolean));
+  assert.deepEqual([...schemes].sort(), ['livery', 'smithy', 'stable', 'workshop']);
   const p = generateWorksPlan(bs[0], t, library);
   assert.deepEqual(p.plan, generateWorksPlan(bs[0], t, library).plan);
 });

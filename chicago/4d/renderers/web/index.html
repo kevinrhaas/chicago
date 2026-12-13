@@ -152,6 +152,8 @@
           <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
             <div><dt data-str="arrival.readout.payload">Download</dt><dd data-read="bytes">— MB</dd></div>
             <div><dt data-str="arrival.readout.link">Speed</dt><dd data-read="rate">— MB/s</dd></div>
+            <!-- T-4165 (A1): what came off this device's own copy, not the wire; shown once it is 1 MB, on a line of its own under Download and Speed. -->
+            <div data-row="kept" hidden><dt data-str="arrival.readout.kept">From this device</dt><dd data-read="kept">0.0 MB</dd></div>
             <div class="arrival-readout-eta"><dt data-str="arrival.readout.eta">Time left</dt><dd data-read="eta">Working it out</dd></div>
             <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
             <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
