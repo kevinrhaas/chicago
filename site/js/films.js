@@ -5,7 +5,7 @@ window.CHICAGO_FILMS = {
   "base": "https://pub-f67d07c4cd6144e9b478b7f268f5495d.r2.dev/site/films/",
   "localBase": "/site-films/",
   "files": {
-    "1812-ashes": "1812-ashes.f9b9b186.mp4",
+    "1812-ashes": "1812-ashes.b3591b7e.mp4",
     "1812-battle": "1812-battle.9c270703.mp4",
     "1812-burning": "1812-burning.c9d9f96c.mp4",
     "1812-burning-wide": "1812-burning-wide.520ed3e6.mp4",
@@ -15,6 +15,7 @@ window.CHICAGO_FILMS = {
     "1812-fire-river": "1812-fire-river.70970791.mp4",
     "1812-fort-fly": "1812-fort-fly.d68cb207.mp4",
     "1812-order": "1812-order.48d83d17.mp4",
+    "1812-roof-falls": "1812-roof-falls.310bf746.mp4",
     "1812-torches": "1812-torches.8c99ab38.mp4",
     "1812-wagon": "1812-wagon.1354d1da.mp4",
     "1812-winter": "1812-winter.b8951142.mp4",
@@ -26,7 +27,9 @@ window.CHICAGO_FILMS = {
     "1835-sauganash": "1835-sauganash.83270ffc.mp4",
     "1835-town": "1835-town.6a234d2b.mp4",
     "1871-after": "1871-after.55942e8d.mp4",
+    "1871-barn-flame": "1871-barn-flame.1b33c70a.mp4",
     "1871-clark-street": "1871-clark-street.78202127.mp4",
+    "1871-cupola": "1871-cupola.cd96e531.mp4",
     "1871-dearborn-madison": "1871-dearborn-madison.952f9ee6.mp4",
     "1871-downtown-fly": "1871-downtown-fly.db5c86d6.mp4",
     "1871-engine-cab": "1871-engine-cab.43c5b470.mp4",
@@ -41,6 +44,7 @@ window.CHICAGO_FILMS = {
     "1871-river-front": "1871-river-front.82bfb695.mp4",
     "1871-train": "1871-train.7ea0ef8a.mp4",
     "1871-train-ride": "1871-train-ride.7d13f6ce.mp4",
+    "1871-train-side": "1871-train-side.c54d2a6d.mp4",
     "1871-water-tower": "1871-water-tower.519b7f71.mp4",
     "1904-carriage": "1904-carriage.29234f94.mp4",
     "1904-confidence": "1904-confidence.e2b002d4.mp4",
@@ -58,6 +62,7 @@ window.CHICAGO_FILMS = {
     "1904-ride": "1904-ride.cca80c59.mp4",
     "1904-snowfall": "1904-snowfall.c59af213.mp4",
     "1904-stoops": "1904-stoops.1e52cb1c.mp4",
+    "1904-storm": "1904-storm.abaf7dd8.mp4",
     "1904-today-walk": "1904-today-walk.b6dec143.mp4",
     "1904-winter": "1904-winter.cf6103e1.mp4",
     "hero": "hero.977eeffe.mp4",
@@ -66,6 +71,7 @@ window.CHICAGO_FILMS = {
     "long-1871": "long-1871.9551efae.mp4",
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
-    "reel": "reel.847fa599.mp4"
+    "reel": "reel.847fa599.mp4",
+    "trailer-30": "trailer-30.e2c4570e.mp4"
   }
 };
