@@ -99,7 +99,7 @@ import { profiledGroundHeight, figureGroundHeight } from './deck-surface.js';
 import { passageGroundFrom } from './passage-ground.js';
 import { createFlora } from './flora.js';
 import { createTrees } from './trees.js';
-import { grownGroupName } from './tree-instances.js';
+import { grownGroupName, liveCrowns, crownsEpoch } from './tree-instances.js'; // crowns: T-4165 (A4)
 import { createPopup } from './popup.js';
 import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
@@ -216,7 +216,9 @@ import { directoryBusinesses, directoryRecord } from './directory-businesses-187
 import { firmCrosswalk, mountBusinesses } from './businesses.js';
 import { createEvidenceHub } from './evidence.js';
 import { parseNavLink, createNavHistory } from './nav-link.js';
-import { createNavigator, PHONE_MAX_PX } from './navigator.js';
+import { createNavigator, PHONE_MAX_PX, FRONT_M as NAV_FRONT_M } from './navigator.js';
+import { createTownReader } from './town-reader.js'; // T-4165 (A3)
+import { displayName } from './display-name.js';
 import { paintAbout } from './about.js';
 import { createResearcherMode } from './researcher.js';
 import { createTour, theName } from './tour.js';
@@ -235,7 +237,7 @@ import { createTarget } from './target.js';
 import { createTargetTag, tagName } from './target-tag.js';
 import { createShowMe, plan as planShowMe, crosses as crossesShowMe } from './show-me.js';
 import { spotTarget } from './photos-tab.js';
-import { createWhere, screenDate, spokenDay } from './where.js';
+import { createWhere, screenDate, spokenDay, facingWords } from './where.js';
 import * as timeNavMod from './time-nav.js';
 import { isoOf as fireMapIsoOf, minutesOf as fireMapMinutesOf } from './fire-map.js';
 import { loadModernStreets } from './modern-streets.js';
@@ -6383,7 +6385,7 @@ async function boot() {
     }
     return out;
   }
-  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}`;
+  const drawnStamp = () => `${Object.keys(buildings.instanceBounds()).length}|${contextCity?.census?.buildings ?? 0}|${contextCity?.group?.uuid ?? ''}|${crownsEpoch()}`;
   const skyline = createSkyline({
     ground: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
     stamp: drawnStamp,
@@ -6398,6 +6400,8 @@ async function boot() {
         else if (top - bottom > 4) list.push({ pts: rect, top });
       }
       for (const o of contextCity?.skyline?.() ?? []) list.push(o);
+      // T-4165 (A4): and the trees: flights cleared roofs and passed through crowns.
+      for (const c of liveCrowns()) if (c.top - (terrain.surfaceHeight(c.e, c.n) ?? 0) > 3) list.push(c);
       return list;
     },
   });
@@ -7810,7 +7814,7 @@ async function boot() {
   // ---- gate ------------------------------------------------------------- //
 
   // T-2617: the Navigator and the probe it reads, made once the welcome is (below).
-  let navigatorUi = null, target = null, targetTag = null;
+  let navigatorUi = null, target = null, targetTag = null, townReader = null;
   // T-3676: Watch a block grow. Its scene half (block-grow-scene.js) holds the block's
   // unbuilt buildings out of the town and ghosts the undated; its bar (block-grow-view.js)
   // steps the years. Both load on first use; Leave puts the town back exactly.
@@ -10764,6 +10768,24 @@ async function boot() {
     const off = classSession.subscribe((st) => { if (st.loaded) { off(); api.together.follow(true); } });
     if (classSession.state.loaded) { off(); api.together.follow(true); }
   }
+  // T-4165 (A3): the town in words for a screen reader: the canvas's description, and one
+  // polite line when the visitor comes to rest somewhere new (js/town-reader.js).
+  townReader = createTownReader({
+    canvas: document.getElementById('view'),
+    pose: () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg }),
+    words: () => {
+      const here = walker.state, bearing = walker.bearingDeg;
+      const at = eraWhere?.at?.(here.e, here.n, bearing) ?? null;
+      const t = target?.current?.(NAV_FRONT_M) ?? null;
+      return {
+        place: at?.address ?? at?.place ?? '',
+        facing: facingWords(bearing),
+        front: t ? { name: displayName(t.record?.sidecar ?? {}, t.id).title || 'a building',
+          distance: `${formatDistance(t.distance, hud.settings.units)} away` } : null,
+        people: api.nameCards?.inView?.() ?? [],
+      };
+    },
+  });
   navigatorUi = createNavigator({
     root: document.getElementById('navigator'),
     scene: loaded.scene,
@@ -11854,7 +11876,7 @@ async function boot() {
     hud.setAltitude(st.altitude);
     navigation.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg });
     api.todayView?.update({ e: st.e, n: st.n, bearingDeg: walker.bearingDeg, pitchDeg: st.pitch * 180 / Math.PI });
-    if (!gateOpen) { target?.tick(performance.now()); navigatorUi?.update(); }
+    if (!gateOpen) { target?.tick(performance.now()); navigatorUi?.update(); townReader?.tick(frameDt); }
 
     // Wall-clock, not the clamped dt: a clamped dt reports a healthy 20 fps on
     // a machine that is actually drawing three frames a second.

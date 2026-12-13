@@ -19,6 +19,8 @@ export default register('arrival', {
   'screen.link': 'Live',
   'card.default': 'Drawing on previously researched sources',
   'readout.payload': 'Download',
+  // T-4165: the part of the year this device already held (a reload, a return visit).
+  'readout.kept': 'From this device',
   'readout.link': 'Speed',
   'readout.eta': 'Time left',
   'eta.unknown': 'Working it out',
