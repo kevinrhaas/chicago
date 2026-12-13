@@ -16,6 +16,13 @@ export default register('nav', {
   'collapse.short': 'Collapse',
   close: 'Close the Navigator',
   'close.short': 'Close',
+  // T-4188 (Kevin, 2026-12-13: "Mix B and C"): Esc with nothing else open pauses on the whole device.
+  'pause.plate': 'Paused',
+  'pause.resume': 'Back to the town',
+  'pause.keys': 'Pause menu keys',
+  'pause.key.esc': 'Back to the town',
+  'pause.key.tabs': 'Tabs',
+  'pause.key.nav': 'Navigator',
   'mute.all': 'Mute all sound',
   'mute.music': 'Mute music',
   'mute.all.off': 'All sound muted: tap to turn it on',

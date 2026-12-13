@@ -1,9 +1,9 @@
 {
-  "title": "Arrival folds into the Navigator; panels share one look",
+  "title": "One device: the arrival folds into the Navigator, Esc pauses",
   "kind": "feature",
   "items": [
-    "The loading screen wears the Navigator's rail; its icons light up as the town arrives.",
-    "Tips show while you wait, and going in folds the screen into the docked rail.",
-    "Ride bar, trek banner, tour card and jaunt panel share one look, keys drawn as caps."
+    "Loading wears the Navigator's rail with tips, then folds into the docked rail.",
+    "Riding, driving and treks show at the top left in one look; Interact sits by the crosshair.",
+    "Esc with nothing open pauses on the Navigator, full screen, its apps as tabs."
   ]
 }

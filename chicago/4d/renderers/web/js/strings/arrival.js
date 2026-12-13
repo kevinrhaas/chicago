@@ -121,7 +121,7 @@ export default register('arrival', {
   'tip.inspect.text': 'Look at a building and press E: what it was, who was there and how we know.',
   'tip.inspect.touch': 'Tap a building: what it was, who was there and how we know.',
   'tip.navigator.title': 'Everything is on the rail',
-  'tip.navigator.text': 'Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the left. Esc frees the mouse.',
+  'tip.navigator.text': 'Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the left. Esc frees the mouse; press it again to pause.',
   'tip.navigator.touch': 'Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the foot of the screen.',
   'tip.time.title': 'Turn the clock',
   'tip.time.text': 'Click the year at the top left to run the clock, pick an hour or change the season.',

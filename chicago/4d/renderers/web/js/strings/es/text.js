@@ -2659,9 +2659,13 @@ export default {
  "Look at a building and press E: what it was, who was there and how we know.": "Mira un edificio y pulsa E: qué era, quién estaba allí y cómo lo sabemos.",
  "Tap a building: what it was, who was there and how we know.": "Toca un edificio: qué era, quién estaba allí y cómo lo sabemos.",
  "Everything is on the rail": "Todo está en la barra",
- "Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the left. Esc frees the mouse.": "Paseos, Ir a, el Mapa, tu Bitácora y Ajustes están en el Navegador, a la izquierda. Esc libera el ratón.",
+ "Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the left. Esc frees the mouse; press it again to pause.": "Paseos, Ir a, el Mapa, tu Bitácora y Ajustes están en el Navegador, a la izquierda. Esc libera el ratón; púlsala otra vez para pausar.",
  "Jaunts, Go to, the Map, your Log book and Settings live on the Navigator at the foot of the screen.": "Paseos, Ir a, el Mapa, tu Bitácora y Ajustes están en el Navegador, al pie de la pantalla.",
  "Turn the clock": "Gira el reloj",
  "Click the year at the top left to run the clock, pick an hour or change the season.": "Haz clic en el año, arriba a la izquierda, para correr el reloj, elegir una hora o cambiar la estación.",
- "Tap the year at the top left to run the clock, pick an hour or change the season.": "Toca el año, arriba a la izquierda, para correr el reloj, elegir una hora o cambiar la estación."
+ "Tap the year at the top left to run the clock, pick an hour or change the season.": "Toca el año, arriba a la izquierda, para correr el reloj, elegir una hora o cambiar la estación.",
+ "Paused": "En pausa",
+ "Back to the town": "Volver a la ciudad",
+ "Pause menu keys": "Teclas del menú de pausa",
+ "Tabs": "Pestañas"
 };

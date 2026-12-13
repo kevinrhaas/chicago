@@ -48,6 +48,7 @@ import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.j
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
 import { mountGateRail, mountTips, captureFold } from './gate-device.js';
+import { mountTracker } from './tracker.js';
 import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
@@ -6592,6 +6593,9 @@ async function boot() {
     e.preventDefault();
     guideMe.cancel('escape');
   }, { capture: true });
+  // T-4188: the tracker at the top left (js/tracker.js) holds a trek's banner and the travel
+  // bar, beside the Navigator's rail; made before the treks so their banner is born in it.
+  try { api.tracker = mountTracker(); } catch (error) { problems.push(`tracker: ${error.message}`); }
   // T-4123 — Treks (js/treks-host.js; Kevin, 2026-12-09): short walks with goals, read from
   // data/treks/<year>.json. The visitor walks; the trek gives street-name directions, keeps the
   // time and the stars, and asks "End trek?" on Esc. Loaded after the town, in a year with treks.
@@ -10908,6 +10912,13 @@ async function boot() {
     // building card first when one is open.
     keysActive: () => !gateOpen,
     escFree: () => (document.getElementById('panel')?.hidden ?? true) && !popup.openId,
+    // T-4188: Escape pauses only when the town is quiet: no card, list, question, picture,
+    // pick, guide, time machine or tour that the press would otherwise close.
+    pauseOk: () => !(gateOpen || popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu?.active
+      || guideMe.active || api.timeNav?.isOpen
+      || [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"], .pic-viewer, .trek-modal, '
+        + '.tale-card, .term-tip, .tour, #nearby-panel, .ik-clear, #jaunt-stops, .tb-ask')]
+        .some((el) => !el.hidden && (el.checkVisibility?.() ?? true))),
     // T-2618: the rail's apps (js/apps/), and what they read the page through. An app
     // takes what it needs from `ctx` — the api object included — and never imports main.js.
     apps: NAVIGATOR_APPS,

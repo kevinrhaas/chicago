@@ -42,6 +42,8 @@ html .travel-banner .tb-verb::before { content: ""; width: 7px; height: 7px; bor
   background: var(--ok, var(--accent)); box-shadow: 0 0 6px var(--ok, var(--accent)); }
 html .travel-banner strong { font-size: 13.5px; }
 html .travel-banner[data-kind="ride"] .tb-dist { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; color: var(--ink-dim); }
+/* A phone's bar is one line: the note runs out in an ellipsis, as it did before the caps. */
+@media (max-width: 620px) { html .travel-banner[data-kind="ride"] .tb-dist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 .tb-sep { display: inline-block; width: 0; overflow: hidden; color: transparent; }
 .tb-seg { white-space: nowrap; }
 .tb-seg + .tb-sep + .tb-seg { margin-left: 10px; }
@@ -84,3 +86,81 @@ html .trek-banner .tb-end { display: inline-flex; align-items: center; gap: 6px;
 html .trek-banner .tb-end::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
   -webkit-mask: var(--kit-icon-exit) center / contain no-repeat; mask: var(--kit-icon-exit) center / contain no-repeat; }
 :root { --kit-icon-exit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3'/%3E%3Cpath d='M10 17l-5-5 5-5'/%3E%3Cpath d='M5 12h11'/%3E%3C/svg%3E"); }
+
+/* ======================================================================================
+   T-4188 piece 3 (Kevin's "Mix B and C"): four zones, one job each.
+   Left, the device (browsing). Top left, the tracker (what you are doing now). By the
+   reticle, the prompts (what you can do here). Escape with nothing open, the pause screen
+   (the device over the whole screen). A phone keeps its own layout: the sheet is its device
+   and its pause, and the travel bar stays above the sheet where a thumb reaches its Stop.
+   ====================================================================================== */
+
+/* ---- the tracker (js/tracker.js) ------------------------------------------------------ */
+.tracker { display: contents; }
+@media (min-width: 621px) {
+  .tracker {
+    position: fixed; z-index: 24; display: flex; flex-direction: column; gap: 8px;
+    left: 78px; top: calc(20px + var(--hud-row, 40px) + var(--safe-t, 0px));
+    width: min(460px, calc(100vw - 560px)); min-width: 340px; pointer-events: none;
+    transition: left .28s var(--ease-detent, ease);
+  }
+  html[data-navigator="open"] .tracker { left: 420px; }
+  html[data-pause] .tracker { visibility: hidden; }
+  html .tracker > .trek-banner { position: relative; top: auto; left: auto; transform: none; width: 100%; z-index: auto; pointer-events: auto; }
+  html .tracker > .travel-banner { width: 100%; box-sizing: border-box; flex-wrap: wrap; row-gap: 8px; padding: 10px 10px 10px 14px; }
+  html .tracker > .travel-banner > strong { flex: 1 1 auto; }
+  html .tracker > .travel-banner[data-kind="ride"] .tb-dist {
+    order: 9; flex: 1 1 100%; flex-wrap: wrap; row-gap: 6px; overflow: visible; white-space: normal;
+    padding-top: 9px; border-top: 1px solid var(--edge);
+  }
+  html .tracker > .travel-banner[data-kind="ride"] .tb-dist > .tb-seg:first-child { flex: 1 1 100%; }
+}
+
+/* ---- prompts by the reticle: the Interact key, its list and Let go ------------------------ */
+@media (min-width: 621px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  html .quick-column, html[data-nearby] .quick-column {
+    right: auto; left: calc(50% + 28px); top: calc(50% + 14px); transform: none; justify-items: start;
+  }
+  html .nearby-panel { justify-self: start; }
+  html .quick-column > .quick-interact { border-radius: var(--kit-key-radius); }
+}
+
+/* ---- the pause screen (js/navigator.js § pause) ----------------------------------------- */
+.nav-pause-scrim, .nav-pause-bar, .nav-pause-keys { display: none; }
+@media (min-width: 621px) {
+  .nav-pause-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 68;
+    background: color-mix(in srgb, #03060c 66%, transparent); backdrop-filter: blur(5px) saturate(.7); }
+  /* The chip and the instruments sleep under the scrim; the pause bar names the screen. */
+  html[data-pause] :is(#year-badge, .hud-instrument) { visibility: hidden; }
+  html[data-pause] .navigator.is-paused {
+    z-index: 69; left: max(28px, calc(50% - 640px)); right: max(28px, calc(50% - 640px)); width: auto; max-width: none;
+    top: calc(64px + var(--safe-t, 0px)); bottom: calc(56px + var(--safe-b, 0px));
+  }
+  /* The rail becomes a row of tabs across the top, each icon beside its name. */
+  .navigator.is-paused .nav-body { flex-direction: column; }
+  .navigator.is-paused .nav-rail { width: auto; flex-direction: row; align-items: stretch; gap: 4px; padding: 8px 14px;
+    border-right: 0; border-bottom: 1px solid var(--edge); overflow-x: auto; overflow-y: hidden; }
+  .navigator.is-paused .nav-app:not([hidden]):has(.nav-app-label) { width: auto; height: 42px; padding: 0 14px; display: inline-flex;
+    gap: 8px; align-items: center; }
+  .navigator.is-paused .nav-app-label { font-size: 13px; overflow: visible; }
+  .navigator.is-paused .nav-app.is-on { box-shadow: inset 0 -2px 0 var(--accent); }
+  .navigator.is-paused .nav-app-foot-first { margin-top: 0; margin-left: auto; }
+  .navigator.is-paused .nav-collapse { display: none; }
+  /* Each screen reads at a comfortable measure in the middle of the wide device. */
+  .navigator.is-paused .nav-screen { padding-inline: max(18px, calc((100% - 860px) / 2)); }
+  .nav-pause-bar:not([hidden]) { display: flex; position: fixed; z-index: 69; align-items: center; justify-content: space-between;
+    left: max(28px, calc(50% - 640px)); right: max(28px, calc(50% - 640px)); top: calc(16px + var(--safe-t, 0px)); height: 36px; }
+  .nav-pause-plate { display: inline-flex; align-items: center; gap: 9px; color: var(--ink);
+    font: 500 12px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .3em; text-transform: uppercase; }
+  .nav-pause-plate::before { content: ""; width: 12px; height: 12px; flex: none; background: var(--accent);
+    -webkit-mask: var(--kit-icon-pause) center / contain no-repeat; mask: var(--kit-icon-pause) center / contain no-repeat; }
+  .nav-pause-resume { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px 0 12px; cursor: pointer;
+    color: var(--accent-ink, var(--panel-solid)); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--kit-key-radius);
+    font: 600 13px var(--font-body, inherit); }
+  .nav-pause-resume .kit-key { color: inherit; background: color-mix(in srgb, #000 14%, transparent); border-color: color-mix(in srgb, #000 30%, transparent); }
+  .nav-pause-resume:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .nav-pause-keys:not([hidden]) { display: flex; position: fixed; z-index: 69; gap: 22px; align-items: center;
+    left: max(28px, calc(50% - 640px)); bottom: calc(16px + var(--safe-b, 0px)); color: var(--ink-dim); font-size: 12.5px; }
+}
+:root { --kit-icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='1'/%3E%3Crect x='14' y='4' width='5' height='16' rx='1'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .nav-pause-scrim:not([hidden]) { backdrop-filter: none; } }
