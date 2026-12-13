@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3780, ts: '2026-12-13T22:09:55.517Z', date: 'Dec 13, 2026, 4:09 PM CT', title: '1871 rooms get closets, chimney breasts and wide arches', kind: 'improvement',
+    items: [
+      'Bedrooms gain corner closets, heated rooms a chimney breast with the stove before it.',
+      'Double parlours open through archways or sliding doors; some best rooms have coved ceilings.',
+      'Rooms can now be L-shaped, bayed, sloped, mansard-ceilinged or double height with a gallery.',
+    ] },
   { v: 3779, ts: '2026-12-13T20:14:15.749Z', date: 'Dec 13, 2026, 2:14 PM CT', title: 'People inside 1871 shops and homes; knock to call them', kind: 'feature',
     items: [
       'Shopkeepers and clerks stand behind the counter by day; families gather in the kitchen and parlour in the evening.',
