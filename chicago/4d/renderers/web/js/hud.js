@@ -62,6 +62,8 @@ const DEFAULT_SETTINGS = {
   // T-4038: Sharpen when softer — '' = never chosen (graphics-settings.js SHARPEN_DEFAULT),
   // true or false the visitor's choice. Only acts on a frame drawn below the Sharpness above.
   sharpen: '',
+  // T-4174: Ultra (ultra.js) — false until the visitor picks it under Scene detail; Auto clears it.
+  ultra: false,
   // R-A1. The road-legibility aid is OFF by default and off is the frame that
   // shipped before it existed. It is a viewing accommodation, not an
   // alternative reconstruction — see streets.js § R-A1 and ROADMAP R-A1.
@@ -630,11 +632,27 @@ export function createHud({
     // a phone running `light` must not display `Full`.
     // T-2547: after a crash the guard's step-down outranks the stored choice until
     // the visitor picks again, so show the level actually in force.
-    detail.value = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    // T-4174: Ultra, the fourth choice, on a computer only (ultra.js ultraEligible; main.js sets
+    // device.ultraEligible). It is Full detail plus Ultra's light: stored as detail 'full' and
+    // ultra true, so every reader of the detail level sees Full, and Auto never picks it.
+    if (device?.ultraEligible && !detail.querySelector('option[value="ultra"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'ultra';
+      opt.textContent = str('settings.graphics.ultra');
+      opt.title = str('settings.graphics.ultra.note');
+      detail.prepend(opt);
+    }
+    const shownDetail = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    detail.value = shownDetail === 'full' && settings.ultra === true && device?.ultraEligible ? 'ultra' : shownDetail;
     detail.addEventListener('change', () => {
-      settings.detail = detail.value;
+      const ultra = detail.value === 'ultra';
+      settings.detail = ultra ? 'full' : detail.value;
       // T-3542: a pick of the visitor's own clears a level kept after a failed switch.
       delete settings.detailKept;
+      if ((settings.ultra === true) !== ultra) {
+        settings.ultra = ultra;
+        onSetting?.('ultra', ultra);
+      }
       onSetting?.('detail', settings.detail);
       store(SET_KEY, JSON.stringify(settings));
     });

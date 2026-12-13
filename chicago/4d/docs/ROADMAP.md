@@ -1,3 +1,7 @@
+## T-4174 — Ultra graphics (12 December 2026)
+
+Done: Ultra above Full for strong computers (ambient occlusion, water reflections, finer sun shadows), opt-in only. Next: time Ultra on the MacBook's GPU and a mid desktop card and tune the occlusion radius and the reflections' strength by eye there; the trailer films are to be shot with it on.
+
 ## T-4015 — West Side streets from the 1870 map (5 December 2026)
 
 Done: Halsted to Western, Division to Twenty-second, drawn and named from the 1870 map. Next in the same stream: T-4016 (South Side below Twenty-second, Bridgeport and the Southwest) and T-4017 (Northwest, west of the North Branch). Not done here: the map's vanished streets with no line of today (Eleventh, Snider, Hope, Kendall, Nixon, Plumb, Spruce), and the lettering of 139 drawn segments.

@@ -70,6 +70,7 @@ import { cloudSkyUniforms, WATER_CLOUD_GLSL } from './sky-clouds.js';
 import { loadMeshoptDecoder } from './scene-loader.js';
 import { SEASON_HEAD, seasonShaderUniforms } from './season.js';
 import { passageDepth } from './passage-ground.js';
+import { ULTRA_WATER } from './ultra.js';
 
 // DEG and the bearing/yaw conversions are pure arithmetic and live in angles.js,
 // so a caller that needs only those does not load three behind them (T-1257).
@@ -3075,11 +3076,17 @@ function waterMaterial() {
     shader.vertexShader = 'varying vec3 vChiWorld;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>' + WORLD_POS_VERT,
     );
+    // T-4174: Ultra's reflections find the water by the mark it writes in the frame's alpha
+    // (ultra.js): 0.25 times its weight, the 1871 river less (river-water-1871.js). The uniform
+    // is 0 on every frame Ultra does not draw, so every other tier writes the alpha it always did.
+    shader.uniforms.uChiUltraWater = ULTRA_WATER;
     shader.fragmentShader = `
 varying vec3 vChiWorld;
 uniform vec3 uSky;
+uniform float uChiUltraWater;
 ${WATER_CLOUD_GLSL}
 ` + shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`
+  float chiUltraW = 1.0;
   {
     // Fresnel toward the sky, capped well short of 1. A full Fresnel makes the
     // whole river read as one slab of sky-blue paint from bank level, which is
@@ -3120,6 +3127,7 @@ ${WATER_CLOUD_GLSL}
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>
+  gl_FragColor.a = mix(gl_FragColor.a, 0.25 * chiUltraW, uChiUltraWater);
 `);
   };
   mat.needsUpdate = true;

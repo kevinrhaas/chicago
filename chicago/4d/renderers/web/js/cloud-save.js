@@ -48,7 +48,7 @@ export const SETTINGS_KEY = 'chicago4d.settings';
 /** Single-value Settings kept under their own keys: the look, light or dark, motion, letter keys. */
 export const SETTING_KEYS = Object.freeze(['chicago4d.skin', 'chicago4d.theme', 'chicago4d.motion', 'chicago4d.letterKeys']);
 /** Settings fields that belong to the device, not the person (its graphics and its pacing). */
-export const DEVICE_FIELDS = Object.freeze(['quality', 'pacing', 'antialias', 'detail', 'detailKept', 'paceDefaults']);
+export const DEVICE_FIELDS = Object.freeze(['quality', 'pacing', 'antialias', 'detail', 'detailKept', 'paceDefaults', 'ultra']);
 /** The longest `v` the rules accept, in characters (a Firestore document holds 1 MiB). */
 export const MAX_V = 800000;
 export const TIMING = Object.freeze({ debounceMs: 15000, maxWaitMs: 60000, lookMs: 120000, pullAfterMs: 300000, overlapMs: 60000 });
