@@ -200,3 +200,82 @@ test('the 1871 street trees keep every triangle and draw call while their wood s
   assert.equal(streetHabit1871(elm, 'spring').leafScaleK, undefined, 'spring\'s tufts stay small');
   assert.ok(streetHabit1871(elm, 'fall').mottle.k > 0, 'an October crown is mottled');
 });
+
+// T-4180: the 1871 light and air: coal-smoke haze over the soot field (coal-smoke-1871.js, world.js),
+// contact darkening and the street in the glass (city-weather-1871.js).
+const C = await import(new URL('renderers/web/js/coal-smoke-1871.js', here).href);
+const read = (p) => fs.readFileSync(new URL(p, here), 'utf8');
+const hazed = (density, m) => 1 - Math.exp(-((density * m) ** 2));
+
+test('no smoke is every identity; more smoke is thicker, greyer, dimmer and softer', () => {
+  const none = C.smokeLook({ k: 0 });
+  assert.deepEqual([none.density, none.tintK, none.veil, none.band, none.sun, none.fill, none.shadow], [0, 0, 0, 0, 1, 1, 1]);
+  const lo = C.smokeLook({ k: 0.3 }), hi = C.smokeLook({ k: 1 });
+  for (const f of ['density', 'tintK', 'veil', 'band', 'fill']) assert.ok(hi[f] > lo[f] && lo[f] > 0, f);
+  for (const f of ['sun', 'shadow']) assert.ok(hi[f] < lo[f] && lo[f] < 1, f);
+  // the business district's haze thickens with distance: a little across a street, much at a few blocks
+  const air = 0.00012, d = C.combinedDensity(air, hi.density);
+  assert.ok(hazed(d, 25) < 0.01, 'across the street stays clear');
+  assert.ok(hazed(d, 400) > 0.25 && hazed(d, 400) < 0.5, `400 m hazed ${hazed(d, 400).toFixed(2)}`);
+  assert.ok(hazed(d, 1200) > 0.9, 'the far end of the town is lost in it');
+  assert.ok(hazed(C.combinedDensity(air, lo.density), 800) < hazed(d, 800) - 0.3, 'the residential edge is thinner');
+  // the sky's cover weakens the shadow too, never below its floor
+  const cloudy = C.smokeLook({ k: 1, cover: 0.96 });
+  assert.ok(cloudy.shadow < hi.shadow && cloudy.shadow >= C.SMOKE.shadowMin);
+  assert.ok(C.smokeLook({ k: 0.2, cover: 0.96 }).shadow < C.smokeLook({ k: 0.2, cover: 0.3 }).shadow);
+  // from the air the smoke is a layer under the eye
+  const air1k = C.smokeLook({ k: 1, altitude: 1200 });
+  assert.ok(air1k.density <= hi.density * 0.11 && air1k.veil < hi.veil * 0.11);
+  assert.equal(C.combinedDensity(air, 0), air);
+});
+
+test('the smoke round the eye is heaviest over the business district, from the soot field', () => {
+  const state = { field: { value: null }, box: { value: { x: 0, y: 0, z: 0, w: 0 } } };
+  assert.equal(C.smokeAt(state, 0, 0), null, 'no field, no smoke');
+  const tex = W.setSootField(ctx.buildings, ctx.extent);
+  const at = (district) => {
+    const rows = ctx.buildings.filter((b) => b.district === district);
+    return rows.reduce((s, b) => s + C.smokeAt(W.sootState, b.e, b.n), 0) / rows.length;
+  };
+  const cbd = at('central_business'), south = at('south_residential'), north = at('north_residential');
+  assert.ok(cbd > 0.75 && cbd > south + 0.2 && cbd > north + 0.15, `cbd ${cbd.toFixed(2)} south ${south.toFixed(2)} north ${north.toFixed(2)}`);
+  const k = C.smokeAt(W.sootState, 735, -399);
+  assert.ok(Math.abs(k / C.SMOKE.step - Math.round(k / C.SMOKE.step)) < 1e-9, 'stepped, so the look is written only when it moves');
+  tex.dispose();
+});
+
+test('the world wires the smoke into the haze, the sky, the key and the shadow, in 1871 only', () => {
+  const w = read('renderers/web/js/world.js');
+  assert.match(w, /uniform float uHazeVeil/);
+  assert.match(w, /setCoalSmoke\(look\)/);
+  assert.match(w, /scene\.fog\.density = hazeDensityNow\(\);[\s\S]*hazeBand = a > 0/, 'from the air');
+  assert.match(w, /if \(scene\.fog\) scene\.fog\.density = hazeDensityNow\(\);\n      hazeSlot = -1;   \/\/ the next aim\(\) writes the greyed colour/, 'in the weather');
+  assert.match(w, /flashLift\(\) \* coal\.fill;/);
+  assert.match(w, /light\.intensity = keyIntensity \* coal\.sun;/);
+  assert.match(w, /light\.shadow\.intensity = coal\.shadow;/);
+  // the shadow's kernel stays the unit radius batch-frustum-box.js culls casters for
+  assert.doesNotMatch(w, /shadow\.radius\s*=/);
+  const main = read('renderers/web/js/main.js');
+  assert.match(main, /const updateCoalSmoke = \(\) => \{\n    if \(YEAR !== '1871'\) return;/);
+  assert.match(main, /api\.fire\?\.active \? 0 :/, 'none during the fire roam');
+  assert.match(main, /updateCoalSmoke\(\);[^\n]*\n    if \(world\.aim\(camera\)\)/, 'before aim writes the colour');
+});
+
+test('walls darken where they meet the street and in recesses; glass mirrors the street', () => {
+  const full = THREE.ShaderLib.standard;
+  for (const opts of [{ atlas: true }, { atlas: false, family: 'brick' }, { atlas: false, parts: true }]) {
+    const m = W.weatherCity(new THREE.MeshStandardMaterial(), opts);
+    const shader = { uniforms: {}, vertexShader: full.vertexShader, fragmentShader: full.fragmentShader };
+    m.onBeforeCompile(shader, null);
+    const f = shader.fragmentShader;
+    assert.match(m.customProgramCacheKey(), /city-weather-4179-4180/);
+    assert.match(f, /float cwAo = 1\.0;/);
+    assert.match(f, /cwAo = [^\n]*CW_AO|cwAo = [^\n]*0\.50, 1\.0, smoothstep\(0\.0, 1\.2/);
+    // after three's own ambient occlusion, before the totals
+    assert.match(f, /#include <aomap_fragment>\s*#if defined\( STANDARD \) && defined\( RE_IndirectDiffuse \)[\s\S]*reflectedLight\.indirectDiffuse \*= cwAo;[\s\S]*vec3 totalDiffuse/);
+    assert.match(f, /cwStreetRefl\(vCwP, cwNw, irradiance \+ iblIrradiance, cwHit\)/);
+    // nothing clamps the glass: a lamplit room and a white street still show (the owner's rule)
+    assert.doesNotMatch(f, /min\(\s*outgoingLight|clamp\(\s*outgoingLight/);
+  }
+  assert.ok(W.CW_AO.foot < W.CW_AO.reveal && W.CW_AO.door < 1 && W.CW_ACROSS_M > 10);
+});
