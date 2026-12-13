@@ -100,7 +100,10 @@ export const ROLES = Object.freeze({
 
 /** The rooms a household lives in, and the rooms of work by what is done there. */
 const HOME_KINDS = new Set(['kitchen', 'chamber', 'parlor', 'sitting_room', 'dining_room']);
-const STORE_KINDS = ['back_store', 'loft', 'warehouse_floor', 'basement_store', 'stable_floor', 'tack_room'];
+const STORE_KINDS = ['back_store', 'loft', 'warehouse_floor', 'basement_store', 'stable_floor', 'tack_room',
+  'hoist_floor', 'hay_loft', 'carriage_floor'];   // T-4079's rooms of work too
+/** T-4079's floors where hands work: the factory floor, the forge and the boiler room. */
+const WORK_FLOORS = ['work_floor', 'factory_floor', 'forge_floor', 'boiler_room'];
 /** Where each kind of room puts a person to work, by the pieces of its furnishing groups:
  *  `side` front (where the piece faces), back (behind it: a counter), or both (round a table). */
 const STATIONS = Object.freeze({
@@ -119,6 +122,13 @@ const STATIONS = Object.freeze({
   basement_store: { groups: ['crates_and_barrels', 'furnace'], side: 'front', off: 0.6 },
   stable_floor: { groups: ['manger', 'feed_bin', 'horse_stalls'], side: 'front', off: 0.6 },
   tack_room: { groups: ['bench', 'saddle_rack'], side: 'front', off: 0.5 },
+  // T-4079's rooms of work
+  factory_floor: { groups: ['machines', 'workbench'], side: 'front', off: 0.5 },
+  forge_floor: { groups: ['anvil', 'forge_or_stove', 'workbench'], side: 'front', off: 0.6 },
+  boiler_room: { groups: ['boiler_and_engine', 'coal_bin'], side: 'front', off: 0.7 },
+  hoist_floor: { groups: ['hoist_gear', 'crates_and_barrels', 'rack_shelving'], side: 'front', off: 0.6 },
+  hay_loft: { groups: ['hay', 'hay_chute'], side: 'front', off: 0.6 },
+  carriage_floor: { groups: ['carriages', 'water_trough'], side: 'front', off: 0.6 },
 });
 
 // --- small pieces -------------------------------------------------------------------------------
@@ -215,7 +225,7 @@ export function castOf(plan, { seed = plan?.building ?? '' } = {}) {
     const n = Math.max(1, Math.min(3, Math.floor(area(r.polygon) / 15)));
     for (let k = 0; k < n; k++) work(pick(`${r.id}:hand${k}`, 'seamstress', 'hand'), r);
   }
-  const floors = of('work_floor');
+  const floors = rooms.filter((r) => WORK_FLOORS.includes(r.kind));
   if (floors.length) work('foreman', floors[0], ids(floors).slice(1));
   for (const r of floors) {
     const n = Math.max(1, Math.min(4, Math.floor(area(r.polygon) / 20)));
