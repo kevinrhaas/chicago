@@ -50370,3 +50370,24 @@ strengths.
 **Ticket:** T-3553.
 **Review:** `node tools/test_horse_railway_1871.mjs` (the driver never jumps, turns on the spot, drops, or walks through the car or a horse; the evener's way; the round fits the shortest stand), `node tools/qa_horse_car_line_end_t3553.mjs`.
 **Recorded:** 2026-12-12 (T-3553).
+
+### L-own-words-1812-4186 — 1812 and 1835 people tell their own story from their records, in their own words
+
+**Decision:** Kevin, 2026-12-13 (T-4186: "People in 1812 and 1835 still tell a town story, because their records are too thin"). "Tell me your story" now tells every 1812 and 1835 person's own life wherever their record says two things of it (`renderers/web/js/life-story.js`). The 133 people of 1812 with a written story (`data/residents_1812/stories.json`) tell it in the first person, as they would on 14 August 1812 (`data/residents_1812/own_words.json`): only what the written story says had happened by then, each later paragraph said only on or after its day. The 1812 camp's people tell their reconstructed history (`history`, L-1812-native-cards-3507) sentence by sentence in the first person; a sentence not known to the turn is left untold, and the treaties they signed in 1815 and 1816 are no story of the day. 1835's people tell their household's record: where it came from, the year it came (the year a source reads, else "about" the year the household is carried at), why it came, its calling, family and side of the river, or for the strangers of the season and the garrison, where they sleep.
+**What is read, not invented:** every fact told is the record's: the written stories, the reconstructed histories, the household's origin, arrival, reason for coming and division as the household card shows them, each with its own grade there.
+**What is reconstructed:** the wording, in the first person, of what the records say in the third; that a household's roots are said by its family ("we came", "my family came"), not by its boarders or hired hands; the date each 1812 paragraph is first said (an event's own day where a story gives it, else about the middle of its month).
+**How to resolve:** a teller's own account (a memoir, a deposition) in their words.
+**Ticket:** T-4186.
+**Review:** `node tools/test_tales.mjs` (the T-4186 block); in 1812, ask John Kinzie, a soldier of Heald's company and someone of the camp; in 1835, ask a family on the south side.
+**Recorded:** 2026-12-13 (T-4186).
+
+### L-crowd-lives-4185 — The 1871 crowd's figures tell a life of their own, and its standing people can be greeted
+
+**Decision:** Kevin, 2026-12-13 (T-4185: "Crowd extras still can't tell stories"). A figure of the 1871 crowd that no record names (a walker of the fire night or the days after, a spectator at the ball grounds, a refugee with what they saved) is someone to greet, as the walkers were since 2026-12-09; now the crowd's standing people near the visitor are made whole figures standing where they are too (`crowd-walkers.js` `stand`), and "Tell me your story" tells each a life cut from the scene library's segments for a life like their stand-in's (sex, age, where from, what work: `life-story.js` `extraLife`), picked by the figure's own key so they tell the same one each time.
+**What is read, not invented:** nothing of anyone's record: no name, no place, no family is told.
+**What is reconstructed:** the life itself (the library's colour, L-life-stories-3553), and that a figure's kind of life is its stand-in's.
+**Not done (left over):** the figures still have no name; their lives have no family slot (no record says one).
+**How to resolve:** none needed: a figure with a record is a carded person, and tells that.
+**Ticket:** T-4185.
+**Review:** `node tools/test_crowd.mjs` (the T-4185 block), `node tools/test_tales.mjs`; on 29 September 1871 at four, walk up to the ball grounds' stands and greet a spectator.
+**Recorded:** 2026-12-13 (T-4185).

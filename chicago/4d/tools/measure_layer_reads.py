@@ -676,6 +676,12 @@ RESIDENTS_HOUSEHOLD_READS: dict[str, tuple[str, str]] = {
     "party_size_on_arrival.value": ("shown", "party && party.value"),
     "origin.value": ("shown", "(hh.origin || {}).value"),
     "reason_for_coming.value": ("shown", "(hh.reason_for_coming || {}).value"),
+    # T-4186. A soldier of the 1835 garrison tells which company and regiment he
+    # serves in ("I'm a soldier of the first company of the 5th Infantry"), from the
+    # household's own garrison block, in person-card.js householdRoots.
+    "garrison.company": ("shown", "Number(hh.garrison.company)"),
+    "garrison.regiment": ("shown", "String(hh.garrison.regiment)"),
+    "garrison.formation": ("shown", "String(hh.garrison.formation ?? '')"),
     # T-2258. A named home or workplace is printed by its `associated_with` row
     # (validate.py refuses a singular link no row carries), so the singular pair's
     # VALUES are banked as unread until T-2284 retires them. T-2295: where no address
