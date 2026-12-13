@@ -215,6 +215,16 @@ def _clear_of_cast(p, cast):
     return best
 
 
+def _way_clear(pts, least=0.4, step=0.25):
+    """T-4171: every point along the straight legs between `pts` stands `least` m clear of a building
+    (tools/check_stage_walls.py samples a walk every 0.25 m and refuses 0.3 m inside)."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        if any(clearance((x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)) < least for k in range(n + 1)):
+            return False
+    return True
+
+
 def in_the_open(aid, a, b, least=1.5):
     """The farthest distance out to `a` along the stand's line (at offset b) that stands clear of the
     context's buildings: no figure is put inside one (the landmarks themselves arrive later)."""
@@ -223,7 +233,7 @@ def in_the_open(aid, a, b, least=1.5):
     return a
 
 
-def crowd(aid, watchers, fleers, seed):
+def crowd(aid, watchers, fleers, seed, clear_way=False):
     """Watchers stand about the stand, looking at the landmark; fleers come away from it past the
     stand and on behind. Deterministic from `seed`; every figure is unnamed."""
     _, target, _, _, L = frame(aid)
@@ -255,9 +265,16 @@ def crowd(aid, watchers, fleers, seed):
         role = {'m': 'A man getting away', 'w': 'A woman getting away', 'c': 'A child getting away'}[who]
         if clearance(mark(aid, a1, b1)) < 1.5:
             b1 = 0.0
-        start, end = mark(aid, a0, b0), mark(aid, a1, b1)
+        # T-4171 (`clear_way`): the way down past the stand is open ground too, not only where they
+        # start (since T-4117 drew a house by the O'Leary lot, the oleary-barn fleers started beyond the
+        # cottages and walked through them): start nearer the stand until the whole way is clear. The
+        # other stops' fleers come out of their landmark's doors, and keep their ways.
+        way = lambda a: [mark(aid, a, b0), mark(aid, (a + a1) / 2, (b0 + b1) / 2 + (1.5 if i % 2 else -1.5)), mark(aid, a1, b1)]
+        while clear_way and a0 > 3 and not _way_clear(way(a0)):
+            a0 -= 1
+        start, mid, end = way(a0)
         cast.append(extras({'extra': f'{aid}_flee_{i}', 'dress': dress, 'name': f'{role} (unnamed)', 'at': start, 'heading': hd(start, end),
-                            'beats': [{'t': t, 'walk': [mark(aid, (a0 + a1) / 2, (b0 + b1) / 2 + (1.5 if i % 2 else -1.5)), end], 'pace': pace}]}, more))
+                            'beats': [{'t': t, 'walk': [mid, end], 'pace': pace}]}, more))
     return cast
 
 
@@ -289,12 +306,14 @@ def north_up_state(cast):
 
 def mattress(aid, at_a, at_b, t, pace='brisk', seed=0):
     """A sick man or woman "half concealed in a mattress doubled up and borne by two men" (Andreas
-    p. 734): two bearers 1.95 m apart come down the line from the landmark past the stand, the one
-    they carry lying between them. Starts `at_a` m out toward the landmark, `at_b` to the right."""
+    p. 734): two bearers 2.45 m apart come down the line from the landmark past the stand, the one
+    they carry lying between them. Starts `at_a` m out toward the landmark, `at_b` to the right.
+    T-4171: 2.45 m, so each holds the 1.95 m mattress by its edges a hand's reach off his body
+    (jaunt-stage.js HANDS bier_front / bier_rear), not with its ends in his back and chest."""
     _, target, _, _, L = frame(aid)
     a0 = in_the_open(aid, min(at_a, L - 6), at_b)
-    lead, tail = mark(aid, a0 - 1.0, at_b), mark(aid, a0 + 1.0, at_b)
-    end_lead, end_tail = mark(aid, -5.0, at_b * 0.6), mark(aid, -3.05, at_b * 0.6)
+    lead, tail = mark(aid, a0 - 1.225, at_b), mark(aid, a0 + 1.225, at_b)
+    end_lead, end_tail = mark(aid, -5.0, at_b * 0.6), mark(aid, -2.55, at_b * 0.6)
     away = hd(tail, lead)
     sick = WOMEN[seed % len(WOMEN)]
     return [
@@ -499,10 +518,14 @@ JUMP = 10.5                                 # Musham and Campion jump down (s)
 # the passage east of the cottage ("through the O'Leary lot, or the one adjoining it", Campion),
 # then north along the backs of the lots: Campion's to the barn's east side, Musham's on round into
 # the alley behind it. Open ground (drawn_clearance) all the way.
-LINE_1 = [[-358.6, -1966.9], [-356.8, -1960.6], [-316.2, -1959.7], [-311.6, -1957.2], [-311.3, -1947.2],
-          [-308.4, -1946.0], [-308.3, -1933.0], [-308.0, -1923.0], [-311.6, -1921.3]]
-LINE_2 = [[-358.4, -1970.0], [-361.3, -1970.2], [-361.3, -1962.4], [-318.0, -1961.6], [-309.6, -1958.6],
-          [-309.5, -1947.6], [-307.7, -1945.6], [-307.6, -1934.0], [-307.8, -1931.2], [-311.0, -1931.1]]
+# T-4171: since T-4117 (#2809) the 1871 town draws a house (context1871_core_0058_000_n_07) in the old
+# passage east of the cottage, so both lines now go up the passage west of it, through the O'Leary
+# lot ("through the O'Leary lot, or the one adjoining it", Campion): Campion's into the yard between
+# the cottages to the barn's south side, Musham's on north into the alley behind the barn.
+LINE_1 = [[-358.6, -1966.9], [-356.8, -1960.6], [-325.6, -1959.9], [-324.0, -1957.0], [-324.0, -1946.0],
+          [-324.0, -1923.2], [-322.0, -1921.2], [-311.6, -1921.3]]
+LINE_2 = [[-358.4, -1970.0], [-361.3, -1970.2], [-361.3, -1962.4], [-326.6, -1961.4], [-323.3, -1958.0],
+          [-323.3, -1946.0], [-323.3, -1937.2], [-321.2, -1935.6], [-319.6, -1933.4]]
 AIM_1 = {'e': -318.6, 'n': -1925.5, 'y': 3.2}
 AIM_2 = {'e': -317.2, 'n': -1927.4, 'y': 2.8}
 FIREMAN = 'anonymous_working_driver_1904'
@@ -934,7 +957,7 @@ STOPS = [
          suction=lambda: copy.deepcopy(little_giant()[3]), props=lambda: copy.deepcopy(little_giant()[4]), crew=lambda: copy.deepcopy(little_giant()[0]),
          cast=lambda: crowd('fire_oleary_barn', [(8, -6, 'm'), (9, -2, 'w'), (7, 3, 'm'), (10, 7, 'c'), (5, 10, 'w')],
                             [(40, -12, -8, -30, 2, 'hurry', 'w', 'shawl_bundle'), (38, 14, -10, 26, 4, 'hurry', 'm', 'trunk'), (36, 6, -6, 18, 7, 'brisk', 'c', 'basket'),
-                             (42, -4, -9, -16, 10, 'hurry', 'm', 'bundle', 'd'), (39, 10, -8, 12, 13, 'brisk', 'w', 'featherbed', 'd')], 0)),
+                             (42, -4, -9, -16, 10, 'hurry', 'm', 'bundle', 'd'), (39, 10, -8, 12, 13, 'brisk', 'w', 'featherbed', 'd')], 0, clear_way=True)),
     dict(id='st-pauls', anchor='fire_st_pauls', date='1871-10-08', hour='22:30', hour_evidence=['bateham'], since='Ninety minutes later',
          evidence=['alarm', 'little-giant', 'riley', 'st-pauls', 'bateham', 'wind'],
          text="Half past ten, Clinton and Mather Streets. The alarm came late, and wrong. At 9:28 Mathias Schaffer, the watchman in "
@@ -1095,7 +1118,7 @@ STOPS = [
               "beside it \"met the same fate\". Now the small frame house by the Wabash Avenue Methodist Church is alight, and "
               "the kegs are set against it. On Michigan Avenue, Horace White heard the \"loud detonations\": they \"gave us all "
               "heart again.\" This is \"the real turning-point of the disaster\".",
-         caption="Two men stoop at the kegs against the burning frame house and run back; the powder wagon is driven off, the crowd steps back, and the house goes up. The church beyond it stands.",
+         caption="Two men stoop at the kegs against the burning frame house and run back; the powder wagon is driven off, the crowd steps back, and the house goes up. The church beyond it stands. Two engines stand idle, without water.",
          cast=lambda: F17.harrison_cast(_ME()), teams=lambda: F17.harrison_teams(_ME()), props=lambda: F17.harrison_props(_ME()),
          blasts=lambda: F17.harrison_blasts(_ME())),
     dict(id='ogden-house', anchor='fire_ogden_house', date='1871-10-09', hour='12:00', hour_evidence=['ogden-hour'], since='Two hours later',

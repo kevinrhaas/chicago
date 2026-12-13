@@ -245,6 +245,7 @@ import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
+import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
 import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
@@ -2010,11 +2011,14 @@ function cityHeard1871() {
   const e = eye.x, n = -eye.z, R = 40;
   const fire = api.fire?.heard?.(e, n) ?? null;
   let people = 0, runners = 0;
+  const diggers = [];
   try {
     for (const a of api.humans?.actors ?? []) {
       if (!a?.root?.visible || a.indoors) continue;
       const d = Math.hypot(a.e - e, a.n - n);
       if (d < R) people += 1 - d / R;
+      // T-4171: a figure at work with a shovel is heard at it (city-audio.js salvage-shovel).
+      if (d < R && /^shovel/.test(a.task ?? '') && a.atTask) diggers.push({ x: a.e, y: (api.terrain?.surfaceHeight?.(a.e, a.n) ?? 0) + 0.3, z: -a.n, d });
     }
     const far = api.crowd?.heard?.(R);
     if (far) { people += far.people; runners += far.runners; }
@@ -2032,7 +2036,10 @@ function cityHeard1871() {
   // T-4121: and the engines' beats, whistles and lifting valves (trains-1871.js heard).
   let engines = null;
   try { engines = api.trains1871?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a layer being replaced is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines,
+  // T-4171: the fire department's steamers, their pumps at work and their whistles.
+  let steamers = [];
+  try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
+  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
@@ -2467,7 +2474,9 @@ async function boot() {
     if (!governorLine) return;
     governorLine.textContent = describeDrawing({ detail: detailLevel, state, multisample,
       quality: drawingQuality ?? sharpnessCap, pendingAntialias: resolveAntialias(readStoredSettings(), weakDesktop, params) ? 'on' : 'off',
-      weakScale: GOVERNOR.weakScale, weakStillScale: GOVERNOR.weakStillScale });
+      weakScale: GOVERNOR.weakScale, weakStillScale: GOVERNOR.weakStillScale })
+      // T-4174: and Ultra's light, when it is drawn.
+      + (ultraWanted({ on: ultraOn, detail: detailLevel }) ? ` ${t('settings.graphics.now.ultra')}` : '');
   };
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
@@ -2475,6 +2484,12 @@ async function boot() {
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
   const sharpen = createSharpen(renderer);
   let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
+  // T-4174: Ultra (ultra.js) — ambient occlusion, reflections on water and a finer sun shadow map
+  // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
+  device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
+  let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
+  const ultra = createUltra(renderer, { multisample });
+  const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
     if (value !== undefined) {
       graphicsQuality = value;
@@ -4018,7 +4033,8 @@ async function boot() {
    */
   function applyShadowTier(level) {
     const want = DETAIL[level] ?? DETAIL.full;
-    const rig = world.setShadowRig(want.shadowReachM);
+    // T-4174: Ultra draws Full's reach on a finer map (ultra.js ULTRA.shadowMapScale).
+    const rig = world.setShadowRig(want.shadowReachM, ultraShadow(level) ? ULTRA.shadowMapScale : 1);
     const casts = want.furnitureCastsShadow !== false;
     shadowCasters.on = want.castersTowardView === true;
     // T-3249: where the tier says so, a structure piece casts from its clustered
@@ -5214,7 +5230,8 @@ async function boot() {
       router: createDayRouter({ router: () => api.router, clear: dayClear, buildWhenBlocked: String(YEAR) === '1904' }),
       // A visible jaunt host must take a real route, including the return to their day.
       // Hidden handoffs do not build the grid; this lazily warms it only for a visible leg.
-      hostRouter: { plan: (...args) => api.router?.plan(...args) ?? null },
+      hostRouter: { plan: (...args) => api.router?.plan(...args) ?? null,
+        planLater: (...args) => api.router?.planLater?.(...args) ?? Promise.resolve(null) },
       clear: dayClear,
       // T-3524: Glessner's court and side doors open as people pass, up and down their stairs.
       passages: api.houseDoors ?? null,
@@ -5859,6 +5876,12 @@ async function boot() {
         paintDrawing();
       } else if (key === 'sharpen') {
         sharpenOn = resolveSharpen(value, params.get('sharpen'));
+      } else if (key === 'ultra') {
+        // T-4174: Ultra on or off, live: the frame's passes and the sun's finer map.
+        ultraOn = resolveUltra(value === true, params.get('ultra'), device.ultraEligible);
+        if (!ultraOn) ultra.release();
+        applyShadowTier(detailLevel);
+        paintDrawing();
       } else if (key === 'detail') {
         crashGuard.chosen('detail');
         applyDetail(value);
@@ -7955,6 +7978,8 @@ async function boot() {
     stream: () => fireEngines.want()?.stream() ?? null,
     pipe: () => fireEngines.want()?.pipe() ?? null,
   };
+  // T-4171: the steamers drawn, heard (city-audio.js): none until a stage has dressed one.
+  api.fireEnginesHeard = (eye) => fireKit?.heard?.(eye) ?? [];
   function stageTown() {
     return {
       engines: fireEngines,
@@ -8985,6 +9010,12 @@ async function boot() {
         },
         // The owner, 2026-11-16: how long the voice reading a part will take, once the index
         // has been looked up (or a moment has passed: then the plain flight).
+        // T-4164: the first stop's route grid (or window) built off the frame before the start.
+        prepare: (destination) => {
+          const at = jauntPlace(destination), r = travel?.router;
+          if (!at || typeof r?.warmLater !== 'function' || !r.wouldBuild(at)) return null;
+          return Promise.race([r.warmLater(at, true), new Promise((res) => setTimeout(res, 20000))]);
+        },
         voiceover: async (jaunt, part, id) => {
           await Promise.race([narration.prepare(jaunt), new Promise((r) => setTimeout(r, 1500))]);
           return narration.seconds(jaunt, part, id);
@@ -11514,6 +11545,10 @@ async function boot() {
    * instead of widening the tolerance around it.
    */
   let animationHold = false;
+  // T-4178, HARNESS ONLY (setHeldStreets): a held frame still fills the street with the people
+  // and the streamed teams a visitor standing there would see, each settled where the held
+  // clock has it, so a critic's frozen frame is not an empty street. Nothing moves.
+  let heldStreets = false;
 
   /**
    * Hold the near plane at a twenty-fifth of the eye's height above the ground,
@@ -11700,7 +11735,7 @@ async function boot() {
       reducedMotion: transportReducedMotion.matches });
     // T-3439: Settings › Show › Carriages and horses, hidden: nothing driven is fetched,
     // and a team already on its round is hidden the way the Confidence view hides it.
-    api.townTransport?.ensureNear(camera.position, shownLayers.vehicles && !gateOpen && !animationHold && !document.hidden && !confidence.hidden.reconstructed);
+    api.townTransport?.ensureNear(camera.position, shownLayers.vehicles && !gateOpen && (!animationHold || heldStreets) && !document.hidden && !confidence.hidden.reconstructed);
     // The journey bounds travelled metres, then checks every <= .05s sweep.
     // The shared visible clock has already rejected held/document lifecycle time.
     api.townTransport?.update(visualDt, camera.position, {
@@ -11709,6 +11744,7 @@ async function boot() {
       reducedMotion: transportReducedMotion.matches,
       hidden: confidence.hidden.reconstructed || !shownLayers.vehicles,
       visualDt,
+      held: animationHold && heldStreets && !gateOpen,
       // T-3497: a team keeps its teamster's hours, by the same sun clock as his duty's.
       hour: (() => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; })(),
     });
@@ -11826,7 +11862,14 @@ async function boot() {
       // second frame on Balanced): a frame that skips the sun's shadow map still poses every body
       // for the view (skins-current.js).
       keepSkinsCurrent(renderer);
-      confidence.render(renderer, scene3d, camera);
+      // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
+      const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
+      try {
+        confidence.render(renderer, scene3d, camera);
+      } finally {
+        if (ultraFrame) ultra.end(camera);
+      }
+      if (!ultraFrame && ultra.target) ultra.release();
       api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
       else sharpen.release();
@@ -12214,6 +12257,9 @@ async function boot() {
      *  `stats` its copy's size; `setSharpen(on)` is Settings' switch, for this page only. */
     sharpen,
     setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
+    /** T-4174: Ultra (ultra.js) on or off for a harness, past the device's offer; `set` its strengths. */
+    ultra,
+    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -12224,6 +12270,24 @@ async function boot() {
       if (next !== animationHold) visualClockReset = true;
       animationHold = next;
       return animationHold;
+    },
+    /**
+     * T-4178, HARNESS ONLY: while the clock is held, still draw the street's people and its
+     * streamed teams as a visitor stopped there sees them (crowd.js setHeld; the teams chosen
+     * near the eye are built where they stand). Advances nothing. `heldStreetsPending()` is 0
+     * once everything such a frame will draw is on screen. Never set by the application.
+     */
+    setHeldStreets(on) {
+      heldStreets = !!on;
+      api.crowd?.setHeld?.(heldStreets);
+      return heldStreets;
+    },
+    heldStreetsPending() {
+      return (api.crowd?.census?.().waiting ?? 0) + (api.townTransport?.pending?.() ?? 0);
+    },
+    /** T-4178, HARNESS ONLY: what heldStreetsPending counts, by kind, for a harness to name. */
+    heldStreetsWhy() {
+      return { crowd: api.crowd?.census?.().waitingWhy ?? null, transport: api.townTransport?.pendingWhy?.() ?? null };
     },
     /** Same-camera on/off proof, like setFarMerge; no visitor setting. */
     setGlessnerOcclusion(on) { return glessnerOcclusion?.setEnabled(on) ?? false; },
@@ -12272,6 +12336,9 @@ async function boot() {
       enumerable: true },
     /** T-4038: whether the sharpen pass is switched on, and whether it ran on the last frame. */
     sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
+    /** T-4174: whether Ultra is chosen, whether it is drawn now, and its frame's size. */
+    ultraState: { get: () => ({ on: ultraOn, eligible: device.ultraEligible, drawn: ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }),
+      shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

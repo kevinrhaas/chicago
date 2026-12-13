@@ -1449,12 +1449,19 @@ ${SKY_COMPOSITE_GLSL}
      * step costs is reach, and it costs it where the visitor asked for a
      * cheaper frame.
      *
+     * T-4174: `mapScale` is Ultra's (ultra.js ULTRA.shadowMapScale): the same reach on a
+     * finer map, held under the context's largest texture. Every tier below it passes 1.
+     *
      * @param {number} metres half-width of the box, in metres
+     * @param {number} [mapScale] the map against this tier's own, at the same reach
      * @returns {{reachM:number, mapSize:number, texelM:number}} what took effect
      */
-    setShadowRig(metres) {
+    setShadowRig(metres, mapScale = 1) {
       const r = Math.max(1, Number(metres) || 0);
-      const map = Math.max(512, Math.round(baseMap * (r / SHADOW_REACH_M)));
+      const scale = Number.isFinite(mapScale) && mapScale > 0 ? mapScale : 1;
+      const maxMap = renderer.capabilities?.maxTextureSize || 4096;
+      const map = Math.min(scale === 1 ? Infinity : maxMap,
+        Math.max(512, Math.round(baseMap * scale * (r / SHADOW_REACH_M))));
       cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
       cam.updateProjectionMatrix();
       if (map !== light.shadow.mapSize.x) {

@@ -506,6 +506,8 @@ step "The frame governor holds a moving frame steady and leaves a still one alon
   node tools/test_frame_governor.mjs
 step "The sharpen pass runs only on a frame drawn below the sharpness chosen, and Settings can turn it off (T-4038)" \
   node tools/test_sharpen.mjs
+step "Ultra is offered on computers only, never picked by itself, and drawn only at Full (T-4174)" \
+  node tools/test_ultra.mjs
 # T-2651: Move — one picker and one slider.
 step "Move offers one picker, Walk, Run, Wagon, Horse or Fly, and one slider whose range and named speeds follow the mode (T-2651)" \
   node tools/test_nav_move.mjs
@@ -617,6 +619,8 @@ step "a goal nobody can walk to is refused at once, and only such a goal (T-3695
   node tools/test_route_unreachable.mjs
 step "an 1871 jaunt plans in a window round the visitor, round the city's buildings and along its plank walks (T-3691)" \
   node tools/test_route_window.mjs
+step "a long walk is planned off the frame in slices, the same way as at once, and in hops past one window (T-4164)" \
+  node tools/test_route_jobs.mjs
 step "the Tell me a story library re-derives from its stories and the drawn town (T-3553)" \
   python3 tools/build_tales.py --check
 step "everyone in town tells a story, their own first, and none twice until all are told (T-3553)" \

@@ -7630,6 +7630,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_route_jobs.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_route_unreachable.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8007,6 +8011,10 @@
       "wrote_ignored": []
     },
     "tools/test_tunnels_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_ultra.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

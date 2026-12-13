@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/robindouglasjohnson/sounds/692937/",
+  "creator": "robindouglasjohnson",
+  "description": "Sound for a horse-drawn, steam-pumped, Victorian/late-1800s fire engine, constructed using various CC0 sounds from this site. Made for an audiodrama set in Victorian London. The truck approaches, sounding its mechanical siren, then stops, deploys the hose, and starts pumping water. The pump works and water sprays for the rest of the clip.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "c3404e1d697e528b10752e551d0ffb1227c06e7916fe4ee8b68bf925ac990a6d",
+  "download_url": "https://cdn.freesound.org/previews/692/692937_4452941-hq.mp3",
+  "file_sha256": "b9b62fc1bf87edbf6a8f87ae03bc52cdbd6a05d752d21eeabe4a2dbb209f81e3",
+  "file_bytes": 1032270,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

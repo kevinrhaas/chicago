@@ -33,6 +33,22 @@
  * future station wants a new capability, the answer is a scene anchor in
  * `data/scenes/`, not a new hook in the renderer.
  *
+ * THE ONE HOOK IT DOES ASK FOR SHOWS, IT DOES NOT DRIVE (T-4178). A held clock
+ * used to hold the town's streets EMPTY: the crowd drew nothing on a frame with
+ * no time in it (its people fade in over time, and it skipped held frames
+ * outright), and the driven teams were never built while the clock was held, so
+ * every 1871 street read deserted while a visitor standing at the same anchor saw
+ * people on both walks and a wagon going by (CI run 49074113195: held, 0 people
+ * drawn at every station; 12 s later, unheld, 160 near and 333-1361 far).
+ * `setHeldStreets(true)` makes a held frame draw what the visitor would see,
+ * settled where the held clock puts it: the people read for this spot at their
+ * places with no fade, nobody handed to a whole figure, and the streamed teams
+ * chosen near the eye built where their round has them. Nothing moves and no
+ * time passes, so the frame is the same every round. Each station waits, after
+ * its eight frames, until `heldStreetsPending()` is 0 (every body, card and team
+ * it will draw is on screen), at most STREETS_WAIT_MS; one still waiting is a
+ * problem, not a quiet half-empty frame.
+ *
  * DETERMINISM, which is what the phase is for — see STABILITY below for what
  * the harness holds itself to, and what it measured before setting it. The animation clock is held
  * BEFORE the render loop's second tick — `setAnimationHold` is polled for on
@@ -101,6 +117,10 @@ const PICK = value('--stations', '').split(',').map((s) => s.trim()).filter(Bool
 // the one that counts coneflowers as grass — so it is opt-OUT, and a run that
 // opts out says so.
 const NO_MASK = flag('--no-mask');
+// T-4178: how long a station waits for the held street's people and teams to load. The
+// first station pays for the town's loading: on the CI runner a team near downtown took
+// 166 s to be built (90 s left it still loading), the stations after it a few seconds.
+const STREETS_WAIT_MS = Number(process.env.CRITIC_STREETS_WAIT_MS || 240_000);
 const PORT = Number(process.env.CRITIC_PORT || 4191);
 const YEAR = process.env.CRITIC_YEAR || '1835';
 
@@ -378,6 +398,8 @@ async function round(viewportName, viewport, dir) {
 
   const gate = await page.$('#home-roam');
   if (gate) await page.click('#home-roam');
+  // T-4178: held frames draw the street's people and teams (see the header).
+  await page.evaluate(() => window.__chicago4d.setHeldStreets?.(true));
   // The first-run guide is dismissible and covers a quarter of the frame; the
   // canvas screenshot excludes it either way, but a modal over the canvas can
   // still take pointer focus, so it goes.
@@ -409,6 +431,18 @@ async function round(viewportName, viewport, dir) {
       // four of the then-eleven stations still moving between rounds. They advance no
       // time; the clock is held, so this costs frames and not a second of wind.
       for (let i = 0; i < 8; i++) await api.capture(4);
+      // T-4178: then until every person, card and team this held frame will draw is on screen
+      // (bodies, the card atlas and the teams load on their own time), and two frames more.
+      const t0 = performance.now();
+      let pending = api.heldStreetsPending?.() ?? 0;
+      while (pending > 0 && performance.now() - t0 < s.streetsWaitMs) {
+        await new Promise((r) => setTimeout(r, 200));
+        await api.capture(4);
+        pending = api.heldStreetsPending?.() ?? 0;
+      }
+      for (let i = 0; i < 2; i++) await api.capture(4);
+      pending = api.heldStreetsPending?.() ?? 0;
+      const census = api.crowd?.census?.() ?? null;
       const stats = api.stats();
       return {
         ok: true,
@@ -420,9 +454,20 @@ async function round(viewportName, viewport, dir) {
         flying: api.player.flying,
         drawCalls: stats.drawCalls,
         triangles: stats.triangles,
+        streetsPending: pending,
+        streetsWhy: pending > 0 ? { ...(api.heldStreetsWhy?.() ?? {}), bodyStates: census?.bodyStates ?? null } : null,
+        streetsWaitS: (performance.now() - t0) / 1000,
+        peopleMid: census?.mid ?? null,
+        peopleFar: census?.far ?? null,
+        teams: (api.townTransport?.actors ?? []).filter((a) => !a.disposed).length,
       };
-    }, st);
+    }, { ...st, streetsWaitMs: STREETS_WAIT_MS });
     if (!arrived.ok) { problems.push(`${viewportName}/${st.id}: station did not resolve`); continue; }
+    if (arrived.streetsPending > 0) {
+      problems.push(`${viewportName}/${st.id}: ${arrived.streetsPending} people or team(s) still loading `
+        + `after ${arrived.streetsWaitS.toFixed(0)} s — the frame is not the street a visitor sees `
+        + `(${JSON.stringify(arrived.streetsWhy)})`);
+    }
 
     const canvas = (await page.$('#view')) ?? (await page.$('canvas'));
     const png = await canvas.screenshot({ path: path.join(dir, `${st.id}.png`) });
@@ -507,13 +552,19 @@ async function round(viewportName, viewport, dir) {
       flying: arrived.flying,
       draw_calls: arrived.drawCalls,
       triangles: arrived.triangles,
+      people_mid: arrived.peopleMid,
+      people_far: arrived.peopleFar,
+      teams: arrived.teams,
+      streets_wait_s: Number(arrived.streetsWaitS.toFixed(1)),
+      ...(arrived.streetsWhy ? { streets_waiting: arrived.streetsWhy } : {}),
       sha256: sha,
       png: path.relative(OUT, path.join(dir, `${st.id}.png`)),
     });
     console.log(`  ${viewportName.padEnd(7)} ${st.id.padEnd(18)} `
       + `pitch ${arrived.pitchDeg.toFixed(1).padStart(6)}°  `
       + `bearing ${arrived.bearingDeg.toFixed(0).padStart(4)}°  `
-      + `draws ${String(arrived.drawCalls).padStart(3)}  ${sha.slice(0, 12)}`);
+      + `draws ${String(arrived.drawCalls).padStart(3)}  `
+      + `people ${arrived.peopleMid ?? '-'}+${arrived.peopleFar ?? '-'}  teams ${arrived.teams}  ${sha.slice(0, 12)}`);
   }
 
   if (errors.length) problems.push(`${viewportName}: ${errors.length} page error(s): ${errors[0]}`);

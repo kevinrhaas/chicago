@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/483323/",
+  "creator": "craigsmith",
+  "description": "\"Fire and Bucket Effect\". Large roaring fire with crackle. Also metal crackle from metal bucket.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "efeed4113aed95aa648f8d95b9cd2c9801bf55b51a7d142c8e3d344fcc92bade",
+  "download_url": "https://cdn.freesound.org/previews/483/483323_2524442-hq.mp3",
+  "file_sha256": "28d750bb4850261e4c2b3e073912c05150e146565cadf1f439544e70a076f5e0",
+  "file_bytes": 1669968,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

@@ -214,6 +214,21 @@ export function planAfter({ visitor, minute, catchAt = () => null, finder, kerfo
         at: [round2(ge + gde * along + gdn * gside * back), round2(gn + gdn * along - gde * gside * back)], heading: round2((look + (i - 1) * 7 + 360) % 360),
         after: `${CC} p. 390`, beats: [], ...(i === 2 ? { tier: 'desktop' } : {}) });
     }
+    // T-4171: two men clearing a ruin behind the walk with shovels, by day from the Wednesday, when
+    // the ruins had cooled enough to work in (Kerfoot's shanty, the Tuesday, stood in the street
+    // because the walls were "too hot", Andreas vol. 3 p. 61). The crews and their work are
+    // reconstructed (L-1871-after-fire-3863): the accounts read tell of the safes "strewn" in the
+    // ruins, "two or three score to every block" (C&C p. 394), not of who dug them out.
+    if (salvageAt(minute) && seed('dig') < 0.7) {
+      const [ce, cn, cde, cdn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s - dir * 30)));
+      const into = c.width / 2 + (c.walk || 2.4) + 3.4;
+      const pe3 = ce + cdn * side * into, pn3 = cn - cde * side * into, face = round2(deg(cdn * side, -cde * side));
+      for (let i = 0; i < 2; i++) {
+        cast.push({ extra: `after_roam_dig_${i}`, dress: MEN[Math.floor(seed(`dig${i}`) * 4)], name: 'A man clearing a ruin (unnamed)',
+          at: [round2(pe3 + cde * (i ? 1.6 : -0.2)), round2(pn3 + cdn * (i ? 1.6 : -0.2))], heading: round2((face + (i ? 24 : -10) + 360) % 360),
+          task: 'shovel_rubble', after: `${CC} p. 394`, beats: [], ...(i ? { tier: 'desktop' } : {}) });
+      }
+    }
     // Relic boys in a cellar behind the walk, crouched over the ashes, a basket by them (C&C p. 397).
     if (seed('relic') < 0.6) {
       const [re, rn, rde, rdn] = alongChain(c, Math.max(1, Math.min(c.len - 1, s + dir * 24)));
@@ -229,6 +244,14 @@ export function planAfter({ visitor, minute, catchAt = () => null, finder, kerfo
   }
   if (!cast.length) return { ...none('a short street'), kind };
   return stageOf(nearKerfoot ? 'kerfoot' : kind, key, anchor, c, cast, props, seq);
+}
+
+/** T-4171: whether men are at work clearing the ruins at `minute`: by day (7:00 to 17:30) from the Wednesday. */
+export const SALVAGE_FROM = '1871-10-11T07:00';
+export function salvageAt(minute) {
+  if (!finite(minute) || minute < minutesOf(SALVAGE_FROM)) return false;
+  const h = (((minute % DAY) + DAY) % DAY) / HOUR;
+  return h >= 7 && h < 17.5;
 }
 
 function stageOf(kind, key, anchor, c, cast, props, seq = 0) {
