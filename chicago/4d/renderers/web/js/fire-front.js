@@ -239,10 +239,21 @@ const GROUND_F = /* glsl */`
     // Where it still burns, the lot and the yards and lanes round it are a bed of fire: from the
     // air the burning blocks join up into one front, the roofs between them black against it.
     // Near the eye the flames themselves stand there instead, and the street is not a lit floor.
-    lotBed = vBed * edge * (0.3 + 0.7 * smoothstep(0.3, 0.8, e)) * fl * smoothstep(150.0, 420.0, length(vViewPosition));
+    // T-4171 (PR 2846's leftover: "from the air the front still reads as clumps of flame at 120 m"):
+    // the eye's height brings the fade in (uBedNear), so from over the roofs the blocks below are
+    // one sheet too, not only those past 150 m.
+    lotBed = vBed * edge * (0.3 + 0.7 * smoothstep(0.3, 0.8, e)) * fl * smoothstep(uBedNear.x, uBedNear.y, length(vViewPosition));
     diffuseColor.a = max(diffuseColor.a, lotBed * 0.85);
   }
 `;
+
+/** T-4171: where the bed of fire fades in, [from, to] metres from the eye, for an eye `alt` metres
+ *  up: in the street (under 25 m) from 150 to 420 m, as T-4148 left it, the flames standing
+ *  nearer; over the roofs (90 m and up) from 15 to 70 m, so the burning blocks under it join. */
+export function bedFade(alt) {
+  const t = clamp(((Number.isFinite(alt) ? alt : 0) - 25) / 65, 0, 1), k = t * t * (3 - 2 * t);
+  return [150 + (15 - 150) * k, 420 + (70 - 420) * k];
+}
 
 /**
  * The burnt lots under `parent`, one instanced draw. Each frame (or when the fire moves):
@@ -257,12 +268,12 @@ export function createBurntGround(parent, { tier = 'full', budget: given = null 
   geo.setAttribute('iLot', iLot);
   const iBed = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('iBed', iBed);
-  const uTime = { value: 0 }, uGain = { value: 1 };
+  const uTime = { value: 0 }, uGain = { value: 1 }, uBedNear = { value: new THREE.Vector2(...bedFade(0)) };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   mat.name = 'fire_front_ground';
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uTime; shader.uniforms.uGain = uGain;
+    shader.uniforms.uTime = uTime; shader.uniforms.uGain = uGain; shader.uniforms.uBedNear = uBedNear;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${GROUND_V}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -273,11 +284,11 @@ export function createBurntGround(parent, { tier = 'full', budget: given = null 
           vGW = position.xz;
         #endif`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform float uGain;\nvarying vec4 vLot;\nvarying float vBed;\nvarying vec2 vLocal;\nvarying vec2 vGW;\n#define FIRE_OCTAVES 3\n${NOISE_GLSL}`)
+      .replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform float uGain;\nuniform vec2 uBedNear;\nvarying vec4 vLot;\nvarying float vBed;\nvarying vec2 vLocal;\nvarying vec2 vGW;\n#define FIRE_OCTAVES 3\n${NOISE_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\nfloat lotEmber = 0.0;\nfloat lotBed = 0.0;\n${GROUND_F}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.25, 0.04) * lotEmber * lotEmber * 2.4 + vec3(1.0, 0.3, 0.05) * lotBed * 1.1 * min(uGain, 1.3);');
   };
-  mat.customProgramCacheKey = () => 'fire_front_ground_v2';
+  mat.customProgramCacheKey = () => 'fire_front_ground_v3';
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.count = 0; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.name = 'fire-front:ground';
@@ -303,6 +314,8 @@ export function createBurntGround(parent, { tier = 'full', budget: given = null 
     },
     update(dt) { if (Number.isFinite(dt) && dt > 0) time += Math.min(dt, 0.25); uTime.value = time % 600; },
     setGain(g) { uGain.value = Number.isFinite(g) ? Math.max(0, g) : 1; },
+    /** T-4171: the eye's height over the ground, metres (bedFade). */
+    setEye(alt) { uBedNear.value.set(...bedFade(alt)); },
     get count() { return mesh.count; },
     clear() { n = 0; mesh.count = 0; mesh.visible = false; },
     dispose() { mesh.removeFromParent(); geo.dispose(); mat.dispose(); },
