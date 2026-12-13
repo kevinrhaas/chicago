@@ -202,12 +202,30 @@ export function registerSegments(doc, toScene) {
   return { ...doc, segments };
 }
 
+/**
+ * T-4164 (the low-end PC's 1871 boot): registerSegments with a breath for the page every
+ * REGISTER_SLICE_MS (each point's fixed-point shift walks every control: ~0.2 s at once on a
+ * fast machine). The same segments, in the same order.
+ */
+const REGISTER_SLICE_MS = 40;
+export async function registerSegmentsAsync(doc, toScene) {
+  if (!toScene || !doc?.segments) return doc;
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const segments = [];
+  let t0 = now();
+  for (let i = 0; i < doc.segments.length; i += 8) {
+    segments.push(...registerSegments({ segments: doc.segments.slice(i, i + 8) }, toScene).segments);
+    if (now() - t0 > REGISTER_SLICE_MS) { await new Promise((r) => setTimeout(r, 0)); t0 = now(); }
+  }
+  return { ...doc, segments };
+}
+
 export async function loadModernStreets(dataBase, { toScene = null } = {}) {
   if (!dataBase) return null;
   try {
     const res = await fetch(new URL('modern/streets.json', dataBase), { cache: 'no-cache' });
     if (!res.ok) return null;
-    return createModernStreets(registerSegments(await res.json(), toScene));
+    return createModernStreets(await registerSegmentsAsync(await res.json(), toScene));
   } catch {
     return null;
   }

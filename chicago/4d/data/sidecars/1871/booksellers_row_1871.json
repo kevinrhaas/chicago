@@ -49,11 +49,11 @@
         0
       ],
       [
-        57.9,
+        51.7,
         0
       ],
       [
-        57.9,
+        51.7,
         56.15
       ],
       [
@@ -66,7 +66,7 @@
       "sheahan_upton_1871_great_conflagration",
       "andreas_1885_v2_davis_landmark_plates"
     ],
-    "note": "190 feet deep (Sheahan and Upton, p. 193); the front's length read through the engraving's camera (56 m, six lots of about 31 feet for 113 to 123)."
+    "note": "Sheahan and Upton (p. 193) give 190 feet deep, but the 1871 plan's alley behind the State Street lots runs 51.8 m back from the building line, so the stores stop short of it at 51.7 m (about 170 feet); the front's length read through the engraving's camera (56 m, six lots of about 31 feet for 113 to 123)."
   },
   "attributes": {
     "composition": {
@@ -197,7 +197,7 @@
             "box": [
               1.2,
               0,
-              57.9,
+              51.7,
               56.15
             ],
             "storeys": [
@@ -219,7 +219,7 @@
               "E": "blank"
             },
             "confidence": "reconstructed",
-            "note": "The stores' brick side and back walls, 190 feet deep (Sheahan and Upton, p. 193); the south wall is the bare one the engraving shows."
+            "note": "The stores' brick side and back walls, back to the alley behind the State Street lots (Sheahan and Upton's 190 feet would carry them 6 m into it); the south wall is the bare one the engraving shows."
           }
         ],
         "pediments": [

@@ -167,6 +167,51 @@ for (const [what, a, b] of [
   assert(top >= 60 - GROUND, `over the tower (${top.toFixed(1)} m)`);
   console.log('PASS Fly ride beside a 60 m tower: climbs in place, then over it, and arrives');
 }
+// ---- T-4165 (A4): trees are in the index, and a lone tower is flown round, not over.
+{
+  const crown = createSkyline({ sources: () => [{ e: 50, n: 0, r: 5, top: GROUND + 14 }], ground: () => GROUND });
+  assert.equal(crown.needAt(50, 0), 14 + ABOVE_M, 'over a crown: its top and the margin');
+  assert.equal(crown.needAt(57, 0), 14 + ABOVE_M, `within ${REACH_M} m of its edge`);
+  assert.equal(crown.needAt(59, 0), 0, 'and not beyond');
+  const { travel, poses } = glideRig(crown);
+  assert(travel.glide({ e: 30, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, { e: 70, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, {}));
+  travel.simulate(30, 1 / 60);
+  const over = poses.filter(p => Math.hypot(p.e - 50, p.n) < 5);
+  assert(over.length && over.every(p => p.altitude >= 14), 'a short hop past a tree goes over its crown, not through it');
+  console.log('PASS trees: a crown is an obstacle, and a hop clears it');
+}
+{
+  // A steeple 70 m tall, 16 m square, halfway along a 240 m way of low ground.
+  const steeple = createSkyline({ sources: () => [{ pts: [[112, -8], [128, -8], [128, 8], [112, 8]], top: GROUND + 70 }], ground: () => GROUND });
+  const way = fc.detourAround(steeple.needAt, { e: 0, n: 0 }, { e: 240, n: 0 }, { base: 40 });
+  assert(way && Math.abs(way.n) >= 12, `a corner beside the steeple (${JSON.stringify(way)})`);
+  assert.equal(fc.detourAround(houses.length && skyline.needAt, { e: 8, n: 0 }, { e: 152, n: 0 }, { base: 25 }), null,
+    'a street of houses about as high as the flight is not flown round');
+  // The glide: round it, never near the steeple's height.
+  const { travel, poses } = glideRig(steeple);
+  let arrived = 0;
+  assert(travel.glide({ e: 0, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, { e: 240, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, { onArrive: () => arrived++ }));
+  travel.simulate(40, 1 / 60);
+  assert.equal(arrived, 1);
+  const top = Math.max(...poses.map(p => p.altitude));
+  const inside = poses.some(p => p.e > 109 && p.e < 131 && Math.abs(p.n) < 11 && p.altitude < 70);
+  assert(!inside, 'the glide never enters the steeple');
+  assert(top < 60, `the glide goes round, not over (top ${top.toFixed(1)} m)`);
+  // The steered ride: round it as well.
+  const { walker, intent, travel: ride } = flyRig(steeple, [0, 0]);
+  let landed = 0, stopped = null, high = 0, into = false;
+  ride.go({ kind: 'point', local_e: 240, local_n: 0, label: 'past the steeple' }, { onArrive: () => landed++, onStop: (r) => { stopped = r; } });
+  for (let i = 0; i < 60 * 180 && ride.state.phase !== 'idle'; i++) {
+    ride.update(1 / 60, intent); walker.update(1 / 60, intent); ride.afterWalk(intent, 1 / 60);
+    const w = walker.state, alt = w.eyeY - w.groundY;
+    high = Math.max(high, alt);
+    if (w.e > 109 && w.e < 131 && Math.abs(w.n) < 11 && alt < 70) into = true;
+  }
+  assert.equal(stopped, null); assert.equal(landed, 1, 'the ride arrives');
+  assert(!into, 'the ride never enters the steeple');
+  assert(high < 65, `the ride goes round, not over (top ${high.toFixed(1)} m)`);
+  console.log(`PASS T-4165: a lone steeple is flown round by the glide (top ${top.toFixed(1)} m) and the ride (top ${high.toFixed(1)} m), not over its 70 m`);
+}
 // The glide's own shape is unchanged where nothing is in its way.
 {
   const from = { e: 0, n: 0, altitude: 1.68, yaw: 0, pitch: 0 }, to = { e: 600, n: 400, altitude: 1.68, yaw: 1.2, pitch: -0.1 };

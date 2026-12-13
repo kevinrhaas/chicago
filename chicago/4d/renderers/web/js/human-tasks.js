@@ -568,6 +568,19 @@ export const TASKS = Object.freeze({
       [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
     ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
   },
+  // T-4171: the men clearing a ruin after the Great Fire, shovelling its brick and ashes (after-fire.js).
+  shovel_rubble: {
+    cycle: 2.4, label: 'clearing the ruin', tool: { r: 'shovel' }, props: [['rubble_heap', 1.15, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+      [0.22, [0.02, 0, 1.08], [0.1, -0.58, 0.32]],
+      [0.42, [0.02, 0.32, 0.88], [0.12, -0.42, 0.14]],
+      [0.62, [-0.55, 0.42, 0.66], [0.06, -0.38, 0.1]],
+      [0.74, [-0.6, 0.3, 0.62], [0.06, -0.42, 0.1]],
+      [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
+  },
   shovel_grain: {
     cycle: 2.2, label: 'shovelling', tool: { r: 'shovel' }, props: [['grain_heap', 1.15, 0.1, 0]],
     body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),

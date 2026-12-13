@@ -1,4 +1,86 @@
 export const CHANGELOG = [ // newest first
+  { v: 3772, ts: '2026-12-13T15:42:48.464Z', date: 'Dec 13, 2026, 9:42 AM CT', title: 'Rooms behind every 1871 window, lamplit at night', kind: 'feature',
+    items: [
+      'Each window of the 1871 town shows a room behind its glass: a shop, a parlour, a loft.',
+      'The room is the kind plans of buildings like it put there; the slice looks the same from outside and in.',
+      'After dark, lamps light a share of the rooms, more in the evening than late at night.',
+    ] },
+  { v: 3771, ts: '2026-12-13T15:21:13.922Z', date: 'Dec 13, 2026, 9:21 AM CT', title: '1871 houses get kitchen ells, servants\' rooms and water closets', kind: 'improvement',
+    items: [
+      'Many houses now have a back kitchen off the kitchen, with a servant\'s room or, in brick and stone houses, a water closet above.',
+      'Every room of a house names the period books it is checked against.',
+    ] },
+  { v: 3770, ts: '2026-12-13T15:16:26.441Z', date: 'Dec 13, 2026, 9:16 AM CT', title: '1871 loads in less memory, most on 32-bit browsers', kind: 'improvement',
+    items: [
+      'The distant ground is cut for drawing in one packed pass, so the load peaks lower.',
+      'On a 32-bit browser, people\'s clothes are fitted by the page itself instead of extra helpers.',
+    ] },
+  { v: 3769, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871 review shots show the street\'s people and traffic', kind: 'chore',
+    items: [
+      'The fixed review shots, taken with the clock stopped, now show the people and passing teams a visitor standing there sees, instead of empty streets.',
+    ] },
+  { v: 3768, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871: Booksellers\' Row stops at its alley; Court House clear', kind: 'fix',
+    items: [
+      'Booksellers\' Row no longer runs into the alley behind State Street, so no blank red wall blocks the view up it from Madison.',
+      'Arriving at the Court House square looks across Clark Street at the Court House, no longer from under a shop awning.',
+    ] },
+  { v: 3767, ts: '2026-12-13T08:02:17.282Z', date: 'Dec 13, 2026, 2:02 AM CT', title: 'Ultra graphics: shade in corners and reflections on water', kind: 'feature',
+    items: [
+      'Settings › Graphics › Scene detail has Ultra for strong computers: Full, plus soft shade in corners, under eaves and around people.',
+      'On Ultra, ships, banks and bridges are reflected in the lake and river, and sun shadows are crisper.',
+    ] },
+  { v: 3766, ts: '2026-12-13T07:01:31.658Z', date: 'Dec 13, 2026, 1:01 AM CT', title: 'Great Fire: steamers heard, one sheet of fire from above', kind: 'improvement',
+    items: [
+      'Steam fire engines pump and whistle, a big fire roars under the houses, and a town bell rings the alarm.',
+      'Idle engines wait at Harrison Street; bearers grip the mattress; the express wagon is piled above its sides.',
+      'From the air the burning blocks join into one sheet; ruins cast broken shadows, their windows stand empty, and men shovel them clear.',
+    ] },
+  { v: 3765, ts: '2026-12-13T05:21:25.749Z', date: 'Dec 12, 2026, 11:21 PM CT', title: 'Long walks and first loads no longer freeze the town', kind: 'fix',
+    items: [
+      'Walks across town are planned while the town keeps moving; "Finding the way" shows meanwhile.',
+      'Long walks go on foot in stages instead of flying, on phones too.',
+      'On some Intel graphics the Great Fire and the days after no longer lose the picture.',
+    ] },
+  { v: 3764, ts: '2026-12-13T03:54:29.209Z', date: 'Dec 12, 2026, 9:54 PM CT', title: 'Boat rigging fades in; 1904 neighbours stay out of shrubs', kind: 'fix',
+    items: [
+      'Ropes and ratlines on boats fade in as you fly closer instead of popping on.',
+      'On Prairie Avenue nobody stands inside a yard shrub or a young tree\'s low branches any more.',
+      'The home and players pages open on Chicago\'s past in action, from Fort Dearborn to the Great Fire.',
+    ] },
+  { v: 3763, ts: '2026-12-13T03:50:57.855Z', date: 'Dec 12, 2026, 9:50 PM CT', title: 'Stables, lofts, forges and boiler rooms in 1871 works', kind: 'improvement',
+    items: [
+      'Livery stables open on a carriage floor, and stables under a tall roof have a hay loft up a stair.',
+      'Smithies have a forge and anvil; warehouses work their goods up with a hoist on the top floor.',
+      'Factories run their lathes from line shafting, driven by a boiler and engine in a room of their own.',
+    ] },
+  { v: 3762, ts: '2026-12-13T03:50:57.855Z', date: 'Dec 12, 2026, 9:50 PM CT', title: 'Furniture in 1871 rooms sits on the floor', kind: 'improvement',
+    items: [
+      'Counters, barrels, crates and chairs in 1871 interiors cast a soft shadow onto the boards beneath them.',
+    ] },
+  { v: 3761, ts: '2026-12-13T03:21:40.306Z', date: 'Dec 12, 2026, 9:21 PM CT', title: 'Downloaded years stay put, and the town is described aloud', kind: 'improvement',
+    items: [
+      'After an update, a year you loaded before comes mostly from your device.',
+      'Settings › Display › Describe the town tells a screen reader where you stand and what you see.',
+      'Jaunt flights rise over trees and round towers; class rosters fit a narrow Navigator.',
+    ] },
+  { v: 3760, ts: '2026-12-13T02:11:29.468Z', date: 'Dec 12, 2026, 8:11 PM CT', title: 'Horse car drivers lead their horses round at line ends', kind: 'improvement',
+    items: [
+      'At each end of a run the driver gets down, unhooks the team and leads the horses round the car.',
+      'He hooks them on at the other end and climbs back to the reins.',
+      'The horses draw on traces and a bar under each dash, so no harness vanishes on the way round.',
+    ] },
+  { v: 3759, ts: '2026-12-12T23:58:15.996Z', date: 'Dec 12, 2026, 5:58 PM CT', title: '1871 on a computer uses about 300 MB less memory', kind: 'improvement',
+    items: [
+      'The town\'s shapes are kept once, on the graphics card, instead of twice.',
+      'The sun\'s shadow map no longer keeps a colour copy nothing reads.',
+      'Every building, person, horse and carriage still draws as before.',
+    ] },
+  { v: 3758, ts: '2026-12-12T23:58:15.996Z', date: 'Dec 12, 2026, 5:58 PM CT', title: 'Planets and the Milky Way in the night sky', kind: 'feature',
+    items: [
+      'Mercury to Saturn shine where they stood that night, and the Milky Way rises once twilight ends.',
+      'Moonlight now lights the clouds and lays a path across the water.',
+      'Expert settings add Cloud cover, Wispy clouds and Clouds in the water.',
+    ] },
   { v: 3757, ts: '2026-12-12T20:13:35.067Z', date: 'Dec 12, 2026, 2:13 PM CT', title: 'Coats hang in folds; no stray stone along shop walls', kind: 'fix',
     items: [
       'A coat on a peg in an 1871 back store hangs in folds, not as a dark panel.',

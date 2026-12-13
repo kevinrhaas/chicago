@@ -1101,19 +1101,31 @@ async function withPaintedCanvas(fn) {
   }
 }
 
-/** Run `fn` with every partitionTriangles answer recorded, in the order asked. */
+/**
+ * Run `fn` with every partition answer recorded, in the order asked. spatialBatchAsync asks for
+ * the packed partition (T-4163 follow-up); it is recorded as the pieces it packs
+ * (spatial-kernel.js piecesOfPacked), which is what the file has always carried.
+ */
 async function tapPartitions(KERNELS, fn) {
   const kernel = KERNELS.partitionTriangles;
+  const packedKernel = KERNELS.partitionTrianglesPacked;
+  const { piecesOfPacked } = await import(pathToFileURL(path.join(WEB, 'js/jobs/spatial-kernel.js')).href);
   const asked = [];
   KERNELS.partitionTriangles = (job) => {
     const answer = kernel(job);
     asked.push({ job, answer });
     return answer;
   };
+  KERNELS.partitionTrianglesPacked = (job) => {
+    const answer = packedKernel(job);
+    asked.push({ job, answer: piecesOfPacked(answer, job.attributes.map((a) => a.itemSize)) });
+    return answer;
+  };
   try {
     return { value: await fn(), asked };
   } finally {
     KERNELS.partitionTriangles = kernel;
+    KERNELS.partitionTrianglesPacked = packedKernel;
   }
 }
 

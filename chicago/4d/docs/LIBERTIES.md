@@ -29224,6 +29224,7 @@ clouds.
 **Ticket:** T-4032.
 **Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`.
 **Recorded:** 2026-12-06 (T-4032).
+**Revised:** 2026-12-12 (T-4162): the planets are now drawn, and the Moon's maria are placed by its libration and its face tilted by its position angle; see L-night-sky-4162. The rest stands.
 
 ### L-night-lights-3334 — 1904 by night: the street lamps lit, gas and electric light in the houses' windows
 
@@ -50156,6 +50157,70 @@ What is the book's, and what is ours:
 **Review:** `data/reference_views/fassetts_art_gallery_1871/newberry_1421.match.json` and `data/reference_views/house_beside_first_presbyterian_1871/newberry_95.match.json`; at 16:00 on 8 October 1871 stand on Wabash Avenue's east walk south of Van Buren Street and look north-west, and at Congress Street look south-west.
 **Recorded:** 2026-12-12 (T-4160).
 
+
+### L-1871-firemen-3830 (2026-12-12 supplement) — the two idle engines at Harrison Street
+
+**Decision:** T-4171 (the owner's word of 2026-12-12 on the list of leftovers, "file all these tickets ... and start working them"), PR 2681's leftover: the Great Fire jaunt's Harrison Street stop says "only two engines" stood there "powerless from want of water", and none was drawn. Two town teams are dressed as steamers and stand on Harrison Street east of State, one in the roadway by the corner heading north and one further east heading west, each with its driver on the box, its engineer behind and two firemen at the kerb looking at the burning house; their pumps are not at work, and their stacks smoke as an engine's does with its fire banked (fire-engines.js `idle`).
+**Not invented:** "only two engines" at the explosion on Harrison Street, "powerless from want of water" (Andreas, `andreas_1885_v2`, vol. 2, p. 739; the stop's claim `harrison-powder`).
+**What is reconstructed:** which companies they were, where on the street they stood and which way they faced, their crews of four and where each man stands; the engines' make, as at the barn.
+**How to resolve:** an account naming the two companies at Harrison Street, or where they stood.
+**Ticket:** T-4171.
+**Review:** the Great Fire jaunt's Harrison Street stop (stop 12, 10:00 on 9 October), stand at e 885, n -1384.5; `python3 docs/RESEARCH/jaunt-great-fire-3691/build.py --check`; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=harrison).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-fire-night-3814 (2026-12-12 supplement) — the mattress held at its edges, the express wagon piled above its sides
+
+**Decision:** T-4171, PR 2419's leftovers: "the mattress bearers' hands do not grip the mattress" and "most of the express wagon's load sits below its bed sides". The two men who bear the sick woman's doubled mattress at St. Paul's walk 2.45 m apart, the length of a doubled bed, and each takes its side edges in both hands at his end, about hip height, palms in (jaunt-stage.js `HANDS.bier_front`, `bier_rear`); they let go when they set it down. The express wagon's dry goods at Field, Leiter & Co.'s door and the families' goods on the burning and fleeing wagons are packed first up to the box's sides (0.55 m over the planks: cases, bales, a rolled carpet and bedding), with the bolts, cases, trunks, bureau and mattress on top, so the load stands well over the sides (stage-props.js `load_dry_goods`, `load_household`).
+**Not invented:** the sick carried out "on mattresses" (Andreas vol. 2 p. 734), the drays and express wagons loaded with goods (pp. 729, 732), as before.
+**What is reconstructed:** the bearers' spacing and grip; what each load holds, how it is packed and how high.
+**How to resolve:** an engraving or photograph of an express wagon loaded in the fire, or of a sick person borne out on a mattress.
+**Ticket:** T-4171.
+**Review:** the Great Fire jaunt's St. Paul's stop at 22:30 and State Street stop at 08:00; `node tools/test_jaunt_stage.mjs`; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=mattress,wagon).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-city-audio-1871-3865 (2026-12-12 supplement) — the steamers' pumps and whistles, a large fire, a town alarm bell, and shovels in the ruins
+
+**Decision:** T-4171, T-3865's leftovers: "the steam fire engines' pumps and whistles (no engine is drawn yet, T-3830)", "the salvage crews' picks and shovels in the ruins (no figure works with one yet)", and its re-opening on "a licensed recording nearer the sounds (a large timber fire, a period alarm bell)". Five recordings join the 1871 city's sounds (assets/audio/intake.json, all CC0 from Freesound, listed in assets/LICENSES.md), each heard only where the scene draws its source (`renderers/web/js/city-audio.js`):
+- **The steamers' pumps**: a steam fire engine pumping with water through its hose, from the nearest steamer whose pumps are at work (fire-engines.js `heard`), falling off past 18 m and out of hearing past 220 m; an idle engine (Harrison Street) is silent.
+- **Their whistles**: two short blasts of a steam whistle from each steamer at work, every 50 to 130 seconds, seeded by the engine so two do not whistle together, heard to 1.2 km.
+- **A large fire**: a large roaring fire under the houses' roar, from the big buildings, blocks and yards alight (area over a quarter of 1,500 m², up to three times), and from the district beyond once it is large; a few houses alight are the houses' roar alone.
+- **The alarm bell**: one strike of a large cast-iron town bell, recorded near, replaces the church bell heard from a distance as the Court House bell's stroke; its windows and pattern are unchanged. The church bell's strike is still the treks' goal bell (trek-chime.js), and is no longer heard in the city.
+- **Shovels**: shovelling gravel and dirt, from the nearest figure at work with a shovel within 30 m: the men clearing the ruins after the fire (L-1871-after-fire-3863), and any 1871 figure shovelling.
+**Not invented:** the department's seventeen steam engines (Andreas vol. 2 p. 702) and the Little Giant's stream (p. 711); the Court House bell rung from Box 342 until half past one (pp. 711-712, 724-725), as before.
+**What is reconstructed:** every level and reach; that the steamers whistled at work, and how often; that the shovels heard are the salvage crews'. The recordings are proxies: the creator's composite of a Victorian fire engine pumping, made from other CC0 sounds for an audio drama (its siren left out); a traction engine's whistle; a sound library's large fire with a metal bucket crackling in it; a cast-iron town bell (its date and maker not given; the Court House bell weighed 10,849 pounds); a night field recording of shovelling at a Tasmanian road cutting. None is a recording of Chicago or of 1871.
+**Left out:** picks (no figure works with one); the hand engines and hose carts' bells; the Court House bell's fall at 2:05.
+**Re-opens on:** a recording of a working steam fire engine of the 1860s kind (preserved Amoskeag or Silsby steamers are run at musters); a description of the Court House bell's tone.
+**Ticket:** T-4171.
+**Review:** `node tools/test_city_audio_1871.mjs`, `node tools/test_sound.mjs`; in the fire roam, stand by the Little Giant at the barn (the jaunt's stop 1, 21:45) and at Harrison Street (stop 12); in the burnt district, Wednesday 10:00 at the Court House.
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-after-fire-3863 (2026-12-12 supplement) — men clearing the ruins
+
+**Decision:** T-4171, T-3865's leftover "the salvage crews' picks and shovels in the ruins (no figure works with one yet)". From the Wednesday at seven, by day until half past five, most burnt streets have two men (one on the Light tier) at work in a ruin behind the walk, shovelling its brick and ashes into a heap (after-fire.js `salvageAt`, human-tasks.js `shovel_rubble`, task-props.js `rubble_heap`); they work where they stand and do not turn to greet a visitor. Their shovels are heard (L-city-audio-1871-3865).
+**Not invented:** the burnt district "strewn with valuable safes — two or three score to every block" (Colbert and Chamberlin 1871, p. 394); Kerfoot's shanty put up in the street on the Tuesday because the ruins were too hot to build against (Andreas vol. 3 p. 61).
+**What is reconstructed:** that men were at work in the ruins from the Wednesday, what they did there, their number, dress and places; the accounts read tell of the safes, the sightseers and the relic hunters, not of who cleared the ruins or when.
+**How to resolve:** a photograph or account of men at work in the ruins in the first week, with its date.
+**Ticket:** T-4171.
+**Review:** `node tools/test_after_fire.mjs`; the after-the-fire roam on the Wednesday at ten at the Court House.
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-fire-look-4148 (2026-12-12 supplement) — one sheet of fire from 120 m
+
+**Decision:** T-4171, PR 2846's leftover: "from the air the fire front still reads as clumps of flame at 120 m, not one unbroken sheet". The bed of fire on the burning lots faded in only past 150 m from the eye, so from 120 m over the Court House the burning blocks right below showed their flames with black between. The fade now follows the eye's height: in the street it is as before (150 to 420 m); from 90 m up it fades in from 15 to 70 m (fire-front.js `bedFade`), and from over the roofs each burning lot's bed reaches up to 10 m past its edge, across the street to the next block's (city-fire.js lots `pad`), so the burning blocks below join into one sheet, the roofs between dark against it.
+**What is reconstructed:** the heights the fade follows, its distances and the bed's reach; nothing in the sources measures them.
+**How to resolve:** as before.
+**Ticket:** T-4171.
+**Review:** the fire roam at 02:30, 120 m over the Court House (e 516, n -330), looking south and south-west; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=front).
+**Recorded:** 2026-12-12 (T-4171).
+
+### L-1871-after-fire-ruins-4150 (2026-12-12 supplement) — the shells' shadows, and the bird's-eye landmarks' broken walls and empty windows
+
+**Decision:** T-4171, T-4150's leftovers: "a landmark dressed from its own sheets (Smith & Nixon's Hall among them) is cut to its broken height but keeps its brick tone and its windows' glass" and "the shells still cast a whole building's shadow". A named structure's shell now casts the shadow of its broken walls: the sun's depth pass cuts it as its colour pass does (city-fire.js `teachNamedDepth`), so a roofless shell throws no shadow of the storeys and roof it lost. In the after-fire roam a bird's-eye landmark (Smith & Nixon's Hall is one, drawn from its plain parts and the period's openings; none has its own sheets now) has its windows and doors break off where its walls do, at the walls' height; and its openings are empty holes, black, their sashes, glass and doors gone. Its walls already took the fire's black past their weathering (L-1871-fire-streets).
+**What is reconstructed:** as before (the heights the walls break off at); that every opening of a burnt-out shell is empty, its stone sills and lintels sooted black with it.
+**How to resolve:** as before.
+**Ticket:** T-4171.
+**Review:** the after-the-fire roam on the Wednesday at ten: stand at Clark and Washington (e 582, n -396) and look south-west at Smith & Nixon's Hall; fly to 55 m over Madison Street (e 612, n -500) and look north at the shells' shadows; `node tools/qa_fire_leftovers_t4171.mjs` (QA_VIEWS=snixon).
+**Recorded:** 2026-12-12 (T-4171).
 ### L-weather-rain-4161 — The rain on the town: wet ground and puddles, splashes, lightning, a thicker haze, and the rain and thunder heard
 
 **Decision:** the owner, 2026-12-12 (T-4161, item S1 of the leftovers list: PR 2711 left "wet ground, puddles, splashes, lightning, thicker haze in rain or snow, rain sound" undone). Where the weather in force (`L-weather-auto-4035`, `renderers/web/js/weather.js`) has rain falling, the town gets wet: every lit surface outdoors darkens and turns glossier, faces turned up most (`renderers/web/js/rain-wet.js`, one patch in three's standard materials); the streets, the roads' paving and the yards' earth hold standing water on level ground, near-mirrors with the rain's rings on them; drops land in small splashes round the visitor (`precipitation.js`); the haze thickens and greys in falling rain or snow (`world.js setWeatherHaze`); in a thunderstorm lightning lights the town from the sky and its thunder follows at the speed of sound (`lightning.js`); and the rain is heard falling, louder as it falls harder and muffled through walls (`recorded-audio.js`). Water and the rooms indoors stay as they are, and the rain is not drawn inside a room.
@@ -50164,3 +50229,45 @@ What is the book's, and what is ours:
 **How to resolve:** a period photograph of a wet street in each year's paving (dirt, planks, Nicholson blocks, cedar blocks, asphalt) sets how dark and how glossy each goes; a weather register for a scene's own day (see `L-weather-auto-4035`) dates its rain and storms.
 **Ticket:** T-4161.
 **Recorded:** 2026-12-12 (T-4161).
+
+### L-night-sky-4162 — The planets, the Milky Way, the Moon's light on the clouds and in the water, and Expert cloud controls
+
+**Decision:** the owner's leftovers from T-3959 and T-4032, filed as T-4162 (2026-12-12). By night the
+sky now draws Mercury, Venus, Mars, Jupiter and Saturn where they stood at the scene's date and hour,
+each as bright as its computed magnitude; the Moon's face turned by its libration and its axis tilted by
+its position angle; the Milky Way after astronomical twilight; the clouds lit by the Moon when it
+outshines the set sun; and the Moon's light on the river, lake and lagoon along the same waved surface
+that mirrors the sky. Settings › Show › Weather (Expert) gains Cloud cover, Wispy clouds and Clouds in
+the water, each Auto until set by hand.
+**What it stands on:** the planets' places from Schlyter's published elements and perturbations, and
+the libration and position angle from Meeus ch. 53; both agree with JPL Horizons within 3 arc minutes,
+a quarter magnitude and 0.05° on six scene nights (`jpl_horizons`, `data/sky/ephemeris_checks.json`,
+`tools/test_sky_ephemeris.mjs`). Where the Milky Way's band, star clouds and rifts lie, and their
+brightness against each other, from NASA Goddard's Tycho Catalog Skymap (`nasa_svs_tycho_skymap_v2`,
+`tools/build_milky_way.py`, `data/sky/milky_way.png`). So on 1 July 1835 at nine in the evening a
+crescent Moon a third lit stands in the west-south-west with Mars below it and Saturn to its left.
+**What is invented:** how they are drawn. Each planet is a point the size of a star of its magnitude,
+coloured by a chosen B-V tint; no disc or phase is drawn. The Milky Way's overall brightness (its
+brightest part about 9% of the night sky's full scale, as a photograph shows it, brighter than the naked eye sees it), its warm tint, and its fade with twilight
+and moonlight are chosen to look like a photograph of a dark country sky, not measured; the bright
+stars are taken out of the map and the rest blurred, so it is a glow, not a star field. The moonlit
+cloud is as bright as the moonlit wall beneath it (the night key's share of the noon sun's), with no
+clear hole round the Moon; the Moon in the water is a soft lobe sized by the ripple, hidden where the
+mirrored cloud hides it. The Expert controls are the owner's own knobs: a hand-set cover or wisp
+replaces the season's or the weather's for every hour until set back to Auto.
+**How to resolve:** a calibrated photograph of the Milky Way from a dark site at Chicago's latitude would
+set its brightness; a photograph of moonlit cloud or a moon path on Lake Michigan would set those two
+strengths.
+**Ticket:** T-4162.
+**Review:** `renderers/web/js/night-sky.js`, `renderers/web/js/sky-ephemeris.js`, `renderers/web/js/sky-clouds.js`, `renderers/web/js/cloud-settings.js`; `node tools/qa_sky_t4162.mjs` (1835, 21:00 looking west; 23:40 looking south, high).
+**Recorded:** 2026-12-12 (T-4162).
+
+### L-1871-horse-car-line-ends-3553 — At a stub the driver unhooks, leads the pair round the car and hooks on again
+
+**Decision:** the owner, 2026-12-12: *"when a horse train gets to the end of the line the horse takes themselves around to the other side of the vehicle, I imagine the driver would get down and lead the horse around and re-hitch and if that is the case let's include that"*. It is the case. Accounts of the American horse cars say the horses were unhitched at the end of a run and walked round to the other end of the car to be hooked on again (Dunham Tavern Museum, "The Not-So-Iron Horse", on Cleveland's horse cars: "the horses would be unhitched from one end of the cars"; the history of Ottawa's horse cars of 1870, where a driver in a dispute "moved his horses around from the front to the back of the car and proceeded back"). Neither is a Chicago record and neither is a source file in `data/sources/`; they are read here for the practice only. So at every 1871 stub (`renderers/web/js/horse-railway-1871.js` `lineEndPlan`) the driver puts the brake on and takes the reins into his right hand, walks to the platform's side and steps down by its step on the near horse's side, goes round the dash, crouches and lifts the evener off the drawbar hook and lets it hang behind the pair on the traces, walks up to the near horse's head and leads the pair round the car (beside the head on the way round, going on before them where they swing in at the far end), walks back along them, hooks the evener on under the other dash, climbs back onto that platform and takes the reins in his left hand again. The conductor walks through the car the other way, as before, and turns to face the way it will leave. Before, the team walked itself round, and its pole, traces and reins were not drawn while it did.
+**The hitch.** The pair now draws by its traces on two swingletrees and an evener hooked to the drawbar under the leading dash (the car's geometry already had a drawbar at each end); the pole and neck yoke T-3844 and T-3868 drew between a horse car's pair are withdrawn (the omnibuses and carriages keep theirs). A double-ended car that is never turned could not carry a pole for both ends, and a pole bolted to one end would have had to be unbolted and carried round. Reconstructed: no source read describes a Chicago horse car's hitch; the evener, swingletrees and hook are the period's ordinary draught tack.
+**What is invented.** The order and the timing of each step (about 36 s in all, closed up by at most a fifth where the stand is shorter, as at State Street's Lake Street stub), the side he gets down on (the near horse's, the outside of the pair's turn), his holds, the crouch at the hook, where the evener hangs, his way round and his pace (about 1.2 m/s, the pair slowed through the turn to his walk). He does it as soon as the car stands, then waits at the reins.
+**How to resolve:** a Chicago record or picture of a horse car's turn-back at a stub, or of its team's hitch; a source in `data/sources/` for the practice.
+**Ticket:** T-3553.
+**Review:** `node tools/test_horse_railway_1871.mjs` (the driver never jumps, turns on the spot, drops, or walks through the car or a horse; the evener's way; the round fits the shortest stand), `node tools/qa_horse_car_line_end_t3553.mjs`.
+**Recorded:** 2026-12-12 (T-3553).

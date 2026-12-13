@@ -309,6 +309,16 @@ jobs:
           if copy; then ls -l site/__/auth
           else rm -rf site/__; echo "::warning::T-3913 sign-in helper pages not copied — sign-in keeps firebaseapp.com"; fi
 
+      # T-4165 (A1): Pages' ETag is the file's mtime and size, and every deploy writes every
+      # file afresh, so every return visit after a deploy re-downloaded the whole year. Each
+      # file's mtime is set from its own bytes here, LAST, after every step that writes one:
+      # an unchanged file keeps its ETag and is answered 304. Never fatal: a miss is the old
+      # behaviour (a full download), not a broken site.
+      - name: Keep unchanged files' cache tags across deploys (T-4165)
+        run: |
+          node chicago/4d/tools/stamp_stable_mtimes.mjs site \
+            || echo "::warning::T-4165 stable mtimes not stamped — return visits re-download after this deploy"
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

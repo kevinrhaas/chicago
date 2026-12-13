@@ -548,6 +548,13 @@ export const GROUND = Object.freeze({
     P(g, 'ball', 'sand', [1.3, 0.45, 1.0], [0, 0.1, 0.05]);
     P(g, 'ball', 'sand', [0.8, 0.36, 0.7], [0.25, 0.17, -0.1]);
   },
+  // T-4171: a ruin's heap after the Great Fire: broken brick in its ashes, a few whole bricks on it.
+  rubble_heap(g) {
+    P(g, 'ball', 'coal', [1.3, 0.42, 1.0], [0, 0.08, 0.05]);
+    P(g, 'ball', 'brick', [0.9, 0.36, 0.75], [0.2, 0.14, -0.1]);
+    P(g, 'ball', 'mortar', [0.5, 0.2, 0.42], [-0.35, 0.1, 0.25]);
+    for (const [x, z, a] of [[0.1, 0.32, 0.4], [-0.2, -0.2, 1.2], [0.42, 0.1, -0.5]]) P(g, 'box', 'brick', [0.2, 0.06, 0.1], [x, 0.3, z], [0.25, a, 0.1]);
+  },
   grain_heap(g) {
     P(g, 'ball', 'grain', [1.1, 0.3, 0.9], [0, 0.06, 0.05]);
   },

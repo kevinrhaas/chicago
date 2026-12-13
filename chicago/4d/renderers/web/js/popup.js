@@ -951,10 +951,11 @@ function headHtml(s, record, called, p, place, { titleRow = true } = {}) {
   // roofs carries. The history of this line losing its flag is in the git log
   // of the old `show()` and in STATUS § 28.
   if (s.reconstruction?.status === 'inferred_anonymous') {
-    flags.push(`<span class="pop-flag"><strong>Reconstructed — anonymous ${
-      escapeHtml(s.reconstruction.family)} roof.</strong>
-      Its family and district come from the modern production specification;
-      this is not an attested named building or a recovered parcel.</span>`);
+    // T-4165 (A2): in a visitor's words. The family code (C1, D3…) and "production
+    // specification" were the builders' terms, not a visitor's.
+    flags.push(`<span class="pop-flag"><strong>Reconstructed building.</strong>
+      No record names this one or its lot. Its kind and size follow the buildings the
+      records show in this part of town.</span>`);
   }
   // A title that says "vacant" or "to let" asserts an ABSENCE, and an absence is
   // not a finding. The residents layer reaches 104 of the anonymous roofs; the

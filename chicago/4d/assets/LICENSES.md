@@ -2918,6 +2918,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/71778_706955-hq.mp3` | Bidone — https://freesound.org/people/Bidone/sounds/71778/ | CC0-1.0 |
 | `audio/originals/intake/438640_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438640/ | CC0-1.0 |
 | `audio/originals/intake/493558_10345385-hq.mp3` | Engineer_815 — https://freesound.org/people/Engineer_815/sounds/493558/ | CC0-1.0 |
+| `audio/originals/intake/692937_4452941-hq.mp3` | robindouglasjohnson — https://freesound.org/people/robindouglasjohnson/sounds/692937/ | CC0-1.0 |
+| `audio/originals/intake/483323_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/483323/ | CC0-1.0 |
+| `audio/originals/intake/489515_9265419-hq.mp3` | vquesada — https://freesound.org/people/vquesada/sounds/489515/ | CC0-1.0 |
+| `audio/originals/intake/558413_5454234-hq.mp3` | guyburns — https://freesound.org/people/guyburns/sounds/558413/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2935,6 +2939,11 @@ audio/evidence/engine-chuff-1871.json
 audio/evidence/engine-whistle-1871.json
 audio/evidence/engine-cock-1871.json
 audio/evidence/engine-valve-1871.json
+audio/evidence/steamer-pump-1871.json
+audio/evidence/steamer-whistle-1871.json
+audio/evidence/fire-timber-1871.json
+audio/evidence/town-bell-1871.json
+audio/evidence/salvage-shovel-1871.json
 ```
 
 Rain and thunder, every year (T-4161):

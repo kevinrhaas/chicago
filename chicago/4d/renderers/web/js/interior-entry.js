@@ -362,6 +362,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (FD && res.furniture?.draws?.length) {
       entry.furniture = FD.furnitureOf(THREE, modelKitOf(), res.furniture, materialFor, ROOM_ORDER);
       for (const m of entry.furniture.meshes) group.add(m);
+      if (entry.furniture.contact) group.add(entry.furniture.contact);   // T-4075: the patches under what stands on the floor
       if (entry.graph) entry.furniture.show(new Set());
     }
     entry.walk = D.entryWalk(res, frame, { isOpen: (id) => entry.doors.get(id)?.isOpen() ?? false, ground });

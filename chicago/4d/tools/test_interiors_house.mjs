@@ -197,12 +197,13 @@ test('a house has a parlor and a kitchen on the ground, its stair in a hall, and
       const g = r.plan.rooms.filter((x) => x.level === 0);
       assert.ok(g.some((x) => x.kind === 'parlor') && g.some((x) => x.kind === 'kitchen'), `${b.id}: ground rooms`);
       const roof = r.plan.levels.at(-1).roof ? r.plan.levels.length - 1 : null;
-      for (const x of r.plan.rooms.filter((x) => x.level > 0 && x.level !== roof)) assert.ok(['chamber', 'house_hall'].includes(x.kind), `${b.id}: ${x.kind} upstairs`);
+      // T-4078: over a kitchen ell, a servant's room or a water closet
+      for (const x of r.plan.rooms.filter((x) => x.level > 0 && x.level !== roof)) assert.ok(['chamber', 'house_hall', 'servants_room', 'water_closet'].includes(x.kind), `${b.id}: ${x.kind} upstairs`);
       for (const x of r.plan.rooms.filter((x) => x.level === roof)) assert.ok(['garret', 'attic_chamber'].includes(x.kind), `${b.id}: ${x.kind} under the roof`);
       for (const s of r.plan.stairs) {
         const foot = r.plan.rooms.find((x) => x.id === s.from.room);
         // the storeys' flights stand in a hall; the flight to the roof in any room but the parlor
-        if (s.to.level === roof) assert.notEqual(foot.kind, 'parlor', `${b.id}: the garret stair stands in the parlor`);
+        if (s.to.level === roof) assert.ok(!['parlor', 'water_closet'].includes(foot.kind), `${b.id}: the garret stair stands in the ${foot.kind}`);
         else assert.equal(foot.kind, 'house_hall', `${b.id}: stair ${s.id} stands in a ${foot.kind}`);
         assert.ok(contains(foot.polygon, s.polygon));
       }
