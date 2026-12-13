@@ -224,8 +224,8 @@ export function layoutRoof(ctx) {
   };
   if (!combos.length) return { reason: 'no flight fits under the roof' };
   // a garret stair rises from a chamber, a kitchen or a back room, or from the hall where
-  // it leaves the hall's passage 0.9 m wide; never from the parlor
-  const hosts = rooms.filter((r) => r.level === T && r.kind !== 'parlor');
+  // it leaves the hall's passage 0.9 m wide; never from the parlor (nor, T-4078, the water closet)
+  const hosts = rooms.filter((r) => r.level === T && r.kind !== 'parlor' && r.kind !== 'water_closet');
   // the street and yard doors, and how the plan's rooms reach each other besides portals
   const streetDoors = (ctx.openings ?? []).filter((o) => o.portal === 'street_door').map((o) => ({
     ...o, room: rooms.find((r) => r.level === o.floor && segmentOnEdge(o.edge, r.polygon, 0.01))?.id,

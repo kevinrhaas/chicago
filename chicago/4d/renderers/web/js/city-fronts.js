@@ -546,7 +546,7 @@ export async function buildFrontsAsync(options, pause = () => null) {
 }
 
 const FRONTS_PER_STEP = 64;
-function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null }) {
+function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null, rooms = null }) {
   const radius = rings.radius_m?.[detail] ?? 200;
   // T-4144: no two neighbouring fronts drawn to one template
   const looks = frontLooks({ rows, rings, detail, value });
@@ -593,14 +593,14 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     // side walls' — so a corner's side wall is built with the same openings, courses and
     // cornice as its front. A frame is its left end on the wall line (e, n), the unit run
     // `A` along it and the unit `N` out of it; W is its length.
-    let P, OUT, RIGHT, W;
+    let P, OUT, RIGHT, W, onFront = false;
     const UP = [0, 1, 0];
     const useFrame = (oe, on, A, N, len) => {
       P = (a, y, o) => [oe + A[0] * a + N[0] * o, base + y, -(on + A[1] * a + N[1] * o)];
-      OUT = [N[0], 0, -N[1]]; RIGHT = [A[0], 0, -A[1]]; W = len;
+      OUT = [N[0], 0, -N[1]]; RIGHT = [A[0], 0, -A[1]]; W = len; onFront = false;
     };
     // The front: a = 0 at local x = w/2, z = -d/2 (P(a, y, o): x = w/2 - a, z = -d/2 - o).
-    const frontFrame = () => useFrame(r.e + c * w / 2 - s * d / 2, r.n + s * w / 2 + c * d / 2, [-c, -s], [-s, c], w);
+    const frontFrame = () => { useFrame(r.e + c * w / 2 - s * d / 2, r.n + s * w / 2 + c * d / 2, [-c, -s], [-s, c], w); onFront = true; };
     frontFrame();
     const neg = v => [-v[0], -v[1], -v[2]];
     const facade = facadeOf(value(r.row, 'facade', null), t.material);
@@ -626,12 +626,17 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     // green and blue over its red (city-weather-1871.js weatherParts), so every window is its own.
     let pane = 0;
     const GLAZED = new Set(['shop_glass', 'shop_door', 'sash']);
-    const glassColor = () => {
+    // T-4077: with the rooms on (fake-rooms-1871.js), the blue carries instead the room kind its
+    // form's table puts behind a front's pane (side walls: none, the shader picks one)
+    const formEave = t.eave_m ?? h;
+    const glassColor = (a0, a1, y0, y1) => {
       const g = hash(`${r.id}:pane:${pane++}`);
-      return [1, .5 + .5 * ((g & 1023) / 1023), .5 + .5 * (((g >>> 10) & 1023) / 1023)];
+      const blue = rooms?.on ? rooms.paneBlue(onFront ? rooms.kindOf(r.frKey ?? kind, 0, 1 - (a0 + a1) / 2 / w, (y0 + y1) / 2 * formEave / h) : -1)
+        : .5 + .5 * (((g >>> 10) & 1023) / 1023);
+      return [1, .5 + .5 * ((g & 1023) / 1023), blue];
     };
     const part = (name, a0, a1, y0, y1, o, color = WHITE, uv = cellUv(name)) => {
-      if (color === WHITE && GLAZED.has(name)) color = glassColor();
+      if (color === WHITE && GLAZED.has(name)) color = glassColor(a0, a1, y0, y1);
       buf(name.startsWith('sign') ? name : 'parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
         [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], OUT, color);
     };
