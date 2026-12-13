@@ -61,7 +61,6 @@
  */
 import * as THREE from 'three';
 import { grimeTexture } from './weathering.js';
-import { captureHooks, registerPatch } from './batch-material.js';
 
 /** Atlas rows of the kit's wall families (city_context_emit.py): brick, frame, stone, boards. */
 const ROW = { brick: 0, timber: 1, stone: 2, weathered: 3, roofs: 4 };
@@ -579,111 +578,4 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
 /** T-4144: weather the detail fronts' parts sheet (fronts_parts): glazing furnished and polished, the rest worn. */
 export function weatherParts(material, { groundY = 3.2 } = {}) {
   return weatherCity(material, { atlas: false, parts: true, groundY });
-}
-
-/**
- * T-4179: the 1871 landmarks drawn as structures (buildings.js: the Palmer House, the hotels, the
- * churches and blocks the views record) take the same coal soot as the context city's fronts: by
- * district from the soot field, in the street's band at their foot, on what faces up, greying the
- * stone and the brick, and in rain runs down the face. By the material's role, as the generator
- * names it: masonry, painted wood, or iron; glass, sash, roofs, signs and canvas are left alone.
- */
-export const STRUCTURE_SOOT_ROLES = Object.freeze({
-  brick_wall: 'masonry', marble_wall: 'masonry', stone_wall: 'masonry', stone_trim: 'masonry', brick_cream: 'masonry',
-  rubble_stone: 'masonry', marble_stone: 'masonry', marble_old: 'masonry', stone_weathered: 'masonry', iron_stone: 'masonry',
-  clapboard: 'paint', clapboard_bare: 'paint', wood_trim: 'paint', wood_white: 'paint', boards: 'paint', door: 'paint',
-  iron: 'iron', wrought_iron: 'iron',
-});
-const STRUCTURE_PATCH = 'chicago4d-structure-soot-4179';
-const structurePatched = new WeakSet();
-const STRUCT_VERT = `
-varying vec3 vCsP;
-varying vec3 vCsN;
-`;
-const STRUCT_VERT_BODY = `
-  {
-    vec4 csW = vec4(transformed, 1.0);
-    vec3 csN = objectNormal;
-    #ifdef USE_BATCHING
-      csW = batchingMatrix * csW; csN = mat3(batchingMatrix) * csN;
-    #endif
-    #ifdef USE_INSTANCING
-      csW = instanceMatrix * csW; csN = mat3(instanceMatrix) * csN;
-    #endif
-    vCsP = (modelMatrix * csW).xyz;
-    vCsN = normalize(mat3(modelMatrix) * csN);
-  }`;
-const STRUCT_FRAG = `
-uniform sampler2D uCsGrime;
-uniform sampler2D uCwSoot;
-uniform vec4 uCwSootBox;
-uniform float uCsGround;
-varying vec3 vCsP;
-varying vec3 vCsN;
-`;
-function structureBody(kind) {
-  const masonry = kind === 'masonry', paint = kind === 'paint';
-  return `
-  {
-    vec3 csN = normalize(vCsN);
-    float csUp = abs(csN.y);
-    vec2 csPl = csUp > 0.7 ? vCsP.xz : vec2(abs(csN.x) > abs(csN.z) ? vCsP.z : vCsP.x, vCsP.y);
-    vec4 csB = texture2D(uCsGrime, csPl * 0.085);
-    vec4 csF = texture2D(uCsGrime, csPl * 0.55 + 0.37);
-    vec4 csS = texture2D(uCsGrime, csPl * vec2(0.23, 0.11) + 0.71);
-    float csD = uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(vCsP.x, -vCsP.z) - uCwSootBox.xy) * uCwSootBox.zw).r : 0.5;
-    float csSmoke = 0.42 + 0.88 * csD;
-    float csH = vCsP.y - uCsGround;
-    float csBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * csB.r, csH);
-    float csWall = 1.0 - smoothstep(0.45, 0.7, csUp);
-    vec3 c = diffuseColor.rgb;
-    float csLum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    ${masonry ? `
-    // the stone and brick grey and dull under the smoke, blotched, with rain runs down the face
-    c = mix(c, vec3(csLum) * vec3(1.02, 0.97, 0.9), clamp(0.55 * csSmoke, 0.0, 0.72) * (0.6 + 0.4 * csB.r));
-    c *= 1.0 - clamp(csSmoke * (0.24 + 0.16 * smoothstep(3.0, 20.0, csH)) * (0.6 + 0.8 * csB.g), 0.0, 0.58);
-    c *= 1.0 - min(0.6, 0.45 * csSmoke) * smoothstep(0.36, 0.74, csS.b) * csWall;` : paint ? `
-    // the paint greys under the smoke and is streaked
-    c = mix(c, vec3(csLum) * vec3(0.8, 0.78, 0.74), clamp(0.42 * csSmoke * (0.5 + 0.5 * csB.r), 0.0, 0.7));
-    c *= 1.0 - 0.26 * csSmoke * smoothstep(0.42, 0.82, csS.b) * csWall;` : `
-    // the iron's paint dulls and rusts at its feet
-    c = mix(c, c * vec3(0.8, 0.7, 0.6), 0.3 * csSmoke * smoothstep(0.5, 0.8, csB.r));`}
-    // the street's band at the foot, and its mud splashed up the lowest metre
-    c = mix(c, c * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * csF.g), clamp(csBand * 0.62 * csSmoke, 0.0, 0.8));
-    c = mix(c, c * vec3(0.5, 0.44, 0.36), (1.0 - smoothstep(0.08, 0.55 + 0.6 * csF.r, csH)) * 0.6);
-    // what faces up holds black soot
-    c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * csF.g), clamp(smoothstep(0.6, 0.9, csN.y) * 0.55 * csSmoke * (0.5 + 0.5 * csB.r), 0.0, 0.85));
-    diffuseColor.rgb = c;
-  }`;
-}
-
-/**
- * T-4179: soot a 1871 structure's material by its role (STRUCTURE_SOOT_ROLES); a role not named
- * there is left as it is. Registers its patch with the batch keys (batch-material.js), so two
- * materials batch together only when they wear the same soot. Returns the material.
- */
-export function sootStructure(material, role, { groundY = 3.2 } = {}) {
-  const kind = STRUCTURE_SOOT_ROLES[role];
-  if (!kind || !material || structurePatched.has(material)) return material;
-  if (material.constructor !== THREE.MeshStandardMaterial && material.constructor !== THREE.MeshPhysicalMaterial) return material;
-  structurePatched.add(material);
-  const batchHooks = captureHooks(material);
-  const prior = material.onBeforeCompile;
-  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
-    ? String(material.customProgramCacheKey()) : (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile ? String(prior) : '');
-  const grime = { value: grimeTexture() }, ground = { value: groundY };
-  material.onBeforeCompile = (shader, renderer) => {
-    if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
-    if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
-    shader.uniforms.uCsGrime = grime; shader.uniforms.uCsGround = ground;
-    shader.uniforms.uCwSoot = sootField; shader.uniforms.uCwSootBox = sootBox;
-    shader.vertexShader = STRUCT_VERT + shader.vertexShader
-      .replace('#include <project_vertex>', `#include <project_vertex>${STRUCT_VERT_BODY}`);
-    shader.fragmentShader = STRUCT_FRAG + shader.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>${structureBody(kind)}`);
-  };
-  material.customProgramCacheKey = () => `${priorKey}|${STRUCTURE_PATCH}:${kind}`;
-  registerPatch(material, batchHooks, STRUCTURE_PATCH, { kind, groundY });
-  material.needsUpdate = true;
-  return material;
 }

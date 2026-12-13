@@ -69,7 +69,6 @@ import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, par
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
 import { patchNightWindows } from './night-lights.js';
-import { sootStructure } from './city-weather-1871.js';
 import { layerPick } from './gpu-pick.js';
 import { shortIndexRuns } from './short-index.js';
 import {
@@ -830,8 +829,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       }
       // T-3332: a window pane glows by night (night-lights.js); 0 by day, to the bit.
       if (bodyRole === 'glass') { patchNightWindows(material); glazedIds.add(record.id); }
-      // T-4179: an 1871 landmark's walls, trim and iron take the city's coal soot (city-weather-1871.js)
-      if (record.sidecar?.scene === '1871') sootStructure(material, bodyRole);
       if (vineLeaves) patchVineLeafLight(material, { lowSpec });
       // Before the key is taken, and only ever by name — T-1488 and
       // docs/GLB-CONTRACT.md § Roof coverings.
