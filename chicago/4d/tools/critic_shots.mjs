@@ -117,8 +117,10 @@ const PICK = value('--stations', '').split(',').map((s) => s.trim()).filter(Bool
 // the one that counts coneflowers as grass — so it is opt-OUT, and a run that
 // opts out says so.
 const NO_MASK = flag('--no-mask');
-// T-4178: how long a station waits for the held street's people and teams to load.
-const STREETS_WAIT_MS = Number(process.env.CRITIC_STREETS_WAIT_MS || 90_000);
+// T-4178: how long a station waits for the held street's people and teams to load. The
+// first station pays for the town's loading: on the CI runner a team near downtown took
+// 166 s to be built (90 s left it still loading), the stations after it a few seconds.
+const STREETS_WAIT_MS = Number(process.env.CRITIC_STREETS_WAIT_MS || 240_000);
 const PORT = Number(process.env.CRITIC_PORT || 4191);
 const YEAR = process.env.CRITIC_YEAR || '1835';
 
