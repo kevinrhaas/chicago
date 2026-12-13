@@ -50,7 +50,7 @@ export const FR = {
   uFrAtlas: { value: null },
   uFrForms: { value: null },
   uFrKinds: { value: null },
-  uFrGrid: { value: new THREE.Vector4(5, 6, 64, 0.5) },      // cols, rows, cell px, back share
+  uFrGrid: { value: new THREE.Vector4(5, 7, 64, 0.5) },      // cols, rows, cell px, back share
   uFrDepth: { value: 4.8 },
   uFrDay: { value: DAY_K },
   uFrGlow: { value: 0 },
