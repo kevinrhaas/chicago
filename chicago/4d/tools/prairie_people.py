@@ -356,7 +356,29 @@ def scene_rings(door_data):
             rings.append([pb.d1812.to_world(float(u), float(v), pl) for u, v in poly])
     for row in door_data['structures'] + door_data.get('barriers', []):
         rings += pb.rings_from_plan(row.get('barrier'), row['placement'])
+    rings += plant_rings()
     return pb.Rings(rings)
+
+
+# T-4176 (the owner, 2026-12-12, of the 1904 night film: "someone half in the bushes"): Terry Young
+# stood 0.6 m from the trunk of 1730 Prairie's young linden, inside its low crown. A day's place and
+# its walk keep out of every front-yard shrub's crown and every yard tree's low one, as they keep
+# off a wall. A tree taller than TALL_TREE_M carries its crown over a head: only its trunk counts.
+TALL_TREE_M = 8.0
+TRUNK_R_M = 0.35
+
+
+def plant_rings(path=None):
+    """Front-yard shrubs and trees (data/front_yards/1904.json) as 12-sided rings of their crowns."""
+    doc = json.loads((path or ROOT / 'data/front_yards/1904.json').read_text())
+    out = []
+    for lot in doc.get('lots', []):
+        rows = [(r, False) for r in lot.get('shrubs', [])] + [(r, True) for r in lot.get('trees', [])]
+        for r, tree in rows:
+            e, n, _plant, h, w = r[:5]
+            rad = TRUNK_R_M if tree and h > TALL_TREE_M else max(TRUNK_R_M, w / 2)
+            out.append([(e + rad * math.cos(k * math.pi / 6), n + rad * math.sin(k * math.pi / 6)) for k in range(12)])
+    return out
 
 
 # T-3553 (the owner, 2026-12-04, 1912 Prairie at 9:15 on 1 July, ten of the Lowdens' household at
