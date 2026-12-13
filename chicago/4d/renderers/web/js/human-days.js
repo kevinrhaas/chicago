@@ -801,14 +801,31 @@ function standClearOfStairs(outs, out, play, standClear) {
 
 /** Keep ordinary clear chores cheap; warm the route grid only for an obstructed trip. */
 export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
+  const cold = (current, from, to) => !current || (!current.built && !(buildWhenBlocked && !clear(from, to)));
   return {
     plan(from, to, options) {
       const current = router();
-      if (!current || (!current.built && !(buildWhenBlocked && !clear(from, to)))) return null;
-      return current.plan(from, to, options);
+      if (cold(current, from, to)) return null;
+      // T-4164: a townsperson's way is found in the window the visitor keeps (never moves it).
+      return current.plan(from, to, { ...options, inWindow: true });
+    },
+    /** T-4164: the same, found off the frame (route.js planLater); null where plan() would be. */
+    planLater(from, to, options) {
+      const current = router();
+      if (cold(current, from, to) || typeof current.planLater !== 'function') return Promise.resolve(null);
+      return current.planLater(from, to, { ...options, inWindow: true });
     },
   };
 }
+
+/**
+ * T-4164 (the owner, 2026-12-12; PR 2227's leftover): when a group sets off together (a round's
+ * phase change: about eight people from the Potawatomi camp to the fort), each long way was
+ * planned in the same frame, a 0.7-1.0 s hitch about once a minute. A walk further than
+ * DAY_LATER_M is now found off the frame: the walker stands where they are until it comes
+ * (their move waits as it waits for a planner that is not ready), then sets off on it.
+ */
+export const DAY_LATER_M = 120;
 
 /**
  * @param {object} o
@@ -964,9 +981,26 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // Automatic routines must respect the day router's cold-grid policy.
       // The full planner is for actual visitor/jaunt journeys, not every nearby
       // blocked chore. An unavailable routine route waits and retries safely.
-      try { route = (direct || (!p.safeHostTravel && (p.safeRoutineTravel || requested))) && clear(start, to)
-        ? { points: [[start.e, start.n], [to.e, to.n]] }
-        : (requested || a.instance?.scene !== '1812' ? (hostRouter ?? router) : router)?.plan?.(start, to, { mode: 'walk' }); } catch { /* retry below */ }
+      const planner = requested || a.instance?.scene !== '1812' ? (hostRouter ?? router) : router;
+      try {
+        if ((direct || (!p.safeHostTravel && (p.safeRoutineTravel || requested))) && clear(start, to)) route = { points: [[start.e, start.n], [to.e, to.n]] };
+        else if (typeof planner?.planLater === 'function' && dist(start, to) > DAY_LATER_M) {
+          // T-4164: a long way is found off the frame; the walk starts when it comes.
+          const w = p.wayLater;
+          if (w && dist(w.from, start) < 0.5 && dist(w.to, to) < 0.05) {
+            if (!w.done) { a.path = null; a.setState?.('standing'); p.pendingHostMove = { to, heading, done, from, speed, direct, token: p.token, retry: clock + 0.25 }; return; }
+            p.wayLater = null;
+            route = w.route;
+          } else {
+            const job = { from: { e: start.e, n: start.n }, to: { e: to.e, n: to.n }, done: false, route: null };
+            p.wayLater = job;
+            planner.planLater(start, to, { mode: 'walk' }).then((r) => { job.route = r; }, () => {}).finally(() => { job.done = true; });
+            a.path = null; a.setState?.('standing');
+            p.pendingHostMove = { to, heading, done, from, speed, direct, token: p.token, retry: clock + 0.25 };
+            return;
+          }
+        } else route = planner?.plan?.(start, to, { mode: 'walk' });
+      } catch { /* retry below */ }
       const pts = Array.isArray(route?.points) && route.points.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) ? route.points : null;
       if (!pts?.length || Math.hypot(pts.at(-1)[0] - to.e, pts.at(-1)[1] - to.n) > 0.05 || typeof a.walkPath !== 'function') {
         a.path = null; a.setState?.('standing');
