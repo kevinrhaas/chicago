@@ -860,6 +860,46 @@ the door stands over no landing and cannot be climbed to; its back door takes th
 The test names it and lets no other kind through; centring the stoop under the door is the
 generator's to do.
 
+## People indoors, and the door answered (T-4094, T-4095)
+
+A building the visitor is in or at has its people. `interiors/lib/occupants.mjs` is pure and runs
+on the entry job (`door.mjs` `prepareEntry` returns `people` beside the furniture):
+
+- **Who.** `castOf(plan)` reads the rooms: a household where there is a kitchen, chambers or a
+  parlour (a man, a woman, children by the chambers, a servant in a genteel house), and a business
+  by its rooms of work (a shopkeeper and clerks by the sales room's floor, a bookkeeper, office
+  clerks, hands at the benches, a porter for the stores). Each takes one of the 1871 town's own
+  routines (`data/humans/inside_1871.json`), so they keep the hours the people outside keep: the
+  store is staffed from eight on a working day and shut on the Sunday, 8 October 1871.
+- **Where.** `placesOf(plan, bake)` gives each a stand in every room their day can put them in, on
+  free floor of the dressed plan's held walk: behind the counter, before the desk or the bench, at
+  the stove, round the table where that is free, else away from the room's doors. A body (0.3 m)
+  is held off every wall, standing piece and flight by 0.15 m more than the walk's own 0.2 m, out of
+  every doorway and street-door aisle, and 0.8 m from anyone else. Each street door has a stand
+  0.9 m inside it, clear of the leaf's swing, for whoever answers it.
+- **When.** `occupantsAt(people, routines, date, hour)` reads each one's routine at the hour: in a
+  room, abed, or out. `answerAt` picks who comes to a knock (a servant first, then the woman of
+  the house, the shop's people, the man; a child only alone) and how long the walk to the door
+  takes (3 to 30 s, longer from bed or upstairs).
+
+The page draws them with `renderers/web/js/interior-people.js`, through `interior-entry.js`
+`usePeople` (main.js hands it the people layer and the town's routines). Only one building's
+people at a time: the one the visitor stands in, or whose street door is within 24 m; let go past
+34 m. Of those in at the hour, the nearest 6, 4 or 3 (full, balanced, light) are whole figures of
+the town's own bodies and dress. They are drawn only in the rooms in view, before the furniture
+and inside what the rooms, lamps, sun and doors leave of `DRAWS_INSIDE` (24 draws at most), so no
+ceiling moves; the furniture gets what is left. A shut street door of a building with people
+offers **Knock** beside Open door: whoever answers is put at the door's stand after their walk,
+turned to the street, and the door swings open; nobody in, and it stays shut. They go back to
+their work once the visitor is in past them or has walked off.
+
+`tools/census_interior_people.mjs` is the census (people, stands, placement failures and anyone
+nearer a wall, piece, flight or person than a body, per kit, and who is in at five hours);
+`tools/test_interiors_people.mjs` holds it at zero problems over a building of every kit and runs
+the knock on the slice building, on a Tuesday morning and on the Sunday. Reconstructed: which
+people a room holds, how many and where they stand are ours, bounded by the room library and the
+routines' liberty (L-town-people-1871). The figures are not yet lit by the rooms' probe light.
+
 ## Windows from inside (T-4071)
 
 The ticket: "Sashes, muntins and period glass seen from inside; blinds, shutters and curtains

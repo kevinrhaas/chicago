@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3779, ts: '2026-12-13T20:14:15.749Z', date: 'Dec 13, 2026, 2:14 PM CT', title: 'People inside 1871 shops and homes; knock to call them', kind: 'feature',
+    items: [
+      'Shopkeepers and clerks stand behind the counter by day; families gather in the kitchen and parlour in the evening.',
+      'Knock at a shut street door and someone inside comes to open it, if anyone is in.',
+      'On the Sunday the stores are shut, so nobody answers there.',
+    ] },
+  { v: 3778, ts: '2026-12-13T17:21:10.909Z', date: 'Dec 13, 2026, 11:21 AM CT', title: '1871 fronts carry coal soot; streets and walks carry mud', kind: 'improvement',
+    items: [
+      'Walls darken with soot by district, heaviest downtown and along the river, and in the street\'s band at their foot.',
+      'Sills, ledges and cornice tops hold black soot; cream stone trim greys with the wall.',
+      'Paving and plank crossings carry mud and dung; stone walks are smaller, worn, chipped stones.',
+    ] },
   { v: 3777, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 at work: ball crowds, busy docks, burning notices, room sounds', kind: 'feature',
     items: [
       'On the White Stockings\' home dates the ball grounds fill; 29 September draws the biggest crowd.',

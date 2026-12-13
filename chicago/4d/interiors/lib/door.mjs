@@ -37,6 +37,7 @@ import { furnishPlan } from './furnish.mjs';
 import { dressPlan, holdDressing } from './dress.mjs';
 import { instancesOf } from './models.mjs';
 import { packInspect } from './inspect.mjs';
+import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -130,13 +131,16 @@ export function prepareEntry({ building, template, library, kits = null }) {
   const form = formOf(template, building);
   let bake = bakeWalk(g.plan, { template: form });
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
-  let furniture = null, inspect = null;
+  let furniture = null, inspect = null, people = null;
   if (kits?.period && kits?.dressing && kits?.models) {
     const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
     furniture = instancesOf(d.plan, kits.models);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);
+    // T-4094: who belongs to it and where each can stand in every room their day takes them, on
+    // the free floor of the held walk; and where whoever answers each street door stands (T-4095)
+    people = placesOf(d.plan, bake);
   }
   // a flight's profile carries its height function; what goes home from a worker is data only
   for (const f of bake.flights) { const { at, ...profile } = f.profile; f.profile = profile; }
@@ -144,7 +148,7 @@ export function prepareEntry({ building, template, library, kits = null }) {
   packWalk(bake);
   // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
   const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
-  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, inspect, ms: Date.now() - t0 };
+  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, inspect, people, ms: Date.now() - t0 };
 }
 export { transferablesOf, contextFrame, toPlan, toWorld };
 
