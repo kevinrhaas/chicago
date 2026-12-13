@@ -5220,7 +5220,8 @@ async function boot() {
       router: createDayRouter({ router: () => api.router, clear: dayClear, buildWhenBlocked: String(YEAR) === '1904' }),
       // A visible jaunt host must take a real route, including the return to their day.
       // Hidden handoffs do not build the grid; this lazily warms it only for a visible leg.
-      hostRouter: { plan: (...args) => api.router?.plan(...args) ?? null },
+      hostRouter: { plan: (...args) => api.router?.plan(...args) ?? null,
+        planLater: (...args) => api.router?.planLater?.(...args) ?? Promise.resolve(null) },
       clear: dayClear,
       // T-3524: Glessner's court and side doors open as people pass, up and down their stairs.
       passages: api.houseDoors ?? null,
@@ -8997,6 +8998,12 @@ async function boot() {
         },
         // The owner, 2026-11-16: how long the voice reading a part will take, once the index
         // has been looked up (or a moment has passed: then the plain flight).
+        // T-4164: the first stop's route grid (or window) built off the frame before the start.
+        prepare: (destination) => {
+          const at = jauntPlace(destination), r = travel?.router;
+          if (!at || typeof r?.warmLater !== 'function' || !r.wouldBuild(at)) return null;
+          return Promise.race([r.warmLater(at, true), new Promise((res) => setTimeout(res, 20000))]);
+        },
         voiceover: async (jaunt, part, id) => {
           await Promise.race([narration.prepare(jaunt), new Promise((r) => setTimeout(r, 1500))]);
           return narration.seconds(jaunt, part, id);

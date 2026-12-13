@@ -386,7 +386,8 @@ console.log('1904 seasonal coverage, door calls, temporary activities and jaunt 
   assert.equal(route.plan(from, to, { mode: 'walk' }), null);
   assert.equal(calls, 0, 'clear chores leave the cold grid alone');
   blocked = true;
-  assert.deepEqual(route.plan(from, to, { mode: 'walk' }), { from, to, options: { mode: 'walk' } });
+  // T-4164: a townsperson's way is asked in the visitor's window (inWindow: never moves it).
+  assert.deepEqual(route.plan(from, to, { mode: 'walk' }), { from, to, options: { mode: 'walk', inWindow: true } });
   assert.equal(calls, 1, 'an obstructed trip uses the planner');
   const legacy = days.createDayRouter({ router: () => router, clear: () => false });
   assert.equal(legacy.plan(from, to), null, 'other scenes retain their lazy routing');
