@@ -343,10 +343,16 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // long enough, and half of what is left where it is not (a garret flight first tries
     // places with a landing at both ends), so the shops', houses' and works' stairs (and the
     // wells and halls around them) moved; 1835 and 1812 are as they were.
+    // T-4169: Mitchell's five missing streets, three parks, the Douglas tomb's ground, the lumber
+    // slips' docks and their yards take the generic buildings that stood on them (6 shops, 6 houses,
+    // 36 works fewer);
+    // the rest are planned as they were.
     // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
-    '1871 shops': [9526, 'cc09a730890afa9fc75d3461780f007229f57fdf932b9d89834fb02d27ce0f92'],
-    '1871 houses': [4942, '92f9735b9803541e35094b82e99e4623b400c19fc8c64964b80551d3880e5762'],
-    '1871 works': [9945, '6894fd2ba0d044c37516c25497079391dede94f487fda6913a6b7c36a8daddac'],
+    '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
+    // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
+    '1871 houses': [4936, '609911dfc08a3a7b01c6a615150c5a919d81709f339281186683996cbef7cc58'],
+    '1871 works': [9909, '595d50c8ac48a4bd0c546e39fe4ddada521f3c8811f49e7d8ea4dfc14253337d'],
   });
 });

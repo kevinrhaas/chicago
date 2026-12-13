@@ -2589,7 +2589,7 @@
       "write_mode": "(bare)",
       "measured": "2026-11-28",
       "finding": "Reproduces: a bare write on a clean tree rewrote data/transport/horse_railways_1871.json with identical bytes and left git status clean; a deliberately perturbed output (wheel_d_m 0.76 -> 0.99) failed --check, and the bare write repaired it byte-exact (--check then passed, status clean).",
-      "placed": "Reads only the 1871 street plan (data/context/1871.json) and writes data/transport/horse_railways_1871.json, which nothing else derives from; its slot is after the 1871 street plan's writers and before publish's transport copy. Not appended to the manifest's order until that slot is settled in an ordering pass (T-3806)."
+      "placed": "Reads the 1871 street plan (data/context/1871.json, and since T-4168 the cemetery parcel in data/context/1871/plan.json) and writes data/transport/horse_railways_1871.json, which nothing else derives from; its slot is after the 1871 street plan's writers and before publish's transport copy. Not appended to the manifest's order until that slot is settled in an ordering pass (T-3806)."
     },
     "historical_photo_faces.py": {
       "placement": "pending",

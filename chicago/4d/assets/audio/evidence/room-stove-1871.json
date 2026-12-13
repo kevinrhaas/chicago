@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/crowcountingman/sounds/611001/",
+  "creator": "crowcountingman",
+  "description": "Fire_Burning_Stove_Closed_Door",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "c679907ebe29cffd5c08575b9ad1600af458c35bc4e5cf6054726d11c8ed80ad",
+  "download_url": "https://cdn.freesound.org/previews/611/611001_10727842-hq.mp3",
+  "file_sha256": "0e09cf1760a44c2d66dbc99566d88b0ce67260afeb092080385a5edbc8522b98",
+  "file_bytes": 689952,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1318,
-    "structures_reached": 173,
+    "structures_placed": 1325,
+    "structures_reached": 175,
     "structures_reached_by_grade": {
-      "inferred": 55,
-      "reconstructed": 118
+      "inferred": 56,
+      "reconstructed": 119
     },
     "structures_unreached_by_section": {
       "09": 631,
       "10": 4,
-      "15": 18,
+      "15": 21,
       "16": 104,
-      "outside the four sections": 388
+      "outside the four sections": 390
     },
     "school_section": {
       "parcels": {
@@ -2635,6 +2635,10 @@
       "note": "THE UNITED STATES RESERVATION. This is the same tract L108 already derives for `1835_no_build_ground.json` — from G1, Madison's line and the traced waterline — so the polygon is inherited rather than built again, and `check.sh` already re-derives it. The register's own row is the second, independent witness to the date L108 quotes from Andreas: Beaubien's pre-emption, 28 May 1835, five weeks before the scene date. The derived polygon is short of the documented 75.69 acres for the reasons L108 states, and is a floor rather than the reservation. WHETHER THE ENTRY HELD IS NOT READ HERE: it was disputed, and this row records the entry the register carries and nothing about its outcome.",
       "structures": [
         {
+          "id": "adams_house_1871",
+          "margin_m": 115.5
+        },
+        {
           "id": "beaubien_barn",
           "margin_m": 94.6
         },
@@ -2753,6 +2757,10 @@
         {
           "id": "fort_dearborn_wash_house",
           "margin_m": 12.9
+        },
+        {
+          "id": "great_central_depot_passenger_house_1871",
+          "margin_m": 12.3
         },
         {
           "id": "illinois_central_land_department_1871",
@@ -40793,6 +40801,7 @@
       "first_presbyterian_church_1871",
       "hanchett_carter_stable_1871",
       "house_beside_first_presbyterian_1871",
+      "kam_synagogue_1871",
       "michigan_avenue_hotel_1871",
       "newton_stable_1871",
       "park_row_1871",
@@ -40802,7 +40811,9 @@
       "st_marys_girls_school_1871",
       "st_pauls_universalist_church_1871",
       "terrace_row_1871",
+      "trinity_east_neighbour_1871",
       "trinity_episcopal_church_1871",
+      "trinity_west_neighbour_1871",
       "wabash_avenue_methodist_church_1871"
     ],
     "16": [
@@ -40969,6 +40980,7 @@
       "glessner_lee_house_1700_prairie_coach_house",
       "goodman_house_1612_prairie",
       "goodman_house_1612_prairie_coach_house",
+      "grace_methodist_church_1871",
       "hanford_house_2008_calumet",
       "hanford_house_2008_calumet_coach_house",
       "haven_school_1871",
@@ -41210,6 +41222,7 @@
       "newberry_school_1871",
       "niemann_stable_1871",
       "north_branch_primary_1871",
+      "north_side_gas_works_1871",
       "nursery_half_orphan_asylum_1871",
       "ogden_house_1871",
       "ogden_school_1871",

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_031",
  "scene": "1871",
- "name": "William Muller's lodging at 442 S. Halsted",
+ "name": "Richard B. Fuller's lodging at S. Jefferson",
  "head": "hh_1871_dekoven_031_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_021_s_09",
+   "place_or_structure_id": "context1871_core_0184_017_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Muller at 442 S. Halsted (p. 648); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard B. Fuller at S. Jefferson (p. 340); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 648",
-   "claim": "The head of the household as the alphabetical directory prints them: Muller William, vessel owner, r. 442 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 340",
+   "claim": "The head of the household as the alphabetical directory prints them: Fuller Richard B., patentright, r. S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_031_1",
-   "name": "William Muller",
+   "name": "Richard B. Fuller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 648: printed 'Muller William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 340: printed 'Fuller Richard B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 648)",
+     "value": "As Edwards' 1871 directory prints it (p. 340)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "442 S. Halsted",
+     "value": "S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 648",
-     "claim": "Muller William, vessel owner, r. 442 S. Halsted"
+     "locator": "p. 340",
+     "claim": "Fuller Richard B., patentright, r. S. Jefferson"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Muller living at 442 S. Halsted (p. 648). He was born about 1838 in Hesse and came to Chicago about 1862. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Richard B. Fuller living at S. Jefferson (p. 340). He was born about 1838 in Hesse and came to Chicago about 1862. The family's church is St. Michael's."
     ]
    }
   }

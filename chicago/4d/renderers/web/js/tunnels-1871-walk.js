@@ -467,6 +467,21 @@ export function createTunnelWalk(doc) {
       return null;
     },
     carS,
+    /**
+     * T-4170 (L8): each open cut as a footprint for the route planner, walls and copings
+     * included. The walker keeps off its railings from the street (`clamp`); a walked route that
+     * did not know them planned down the street's middle into the Washington Street cut and
+     * stopped there, "the route is blocked". Routes keep to the street either side of a cut; a
+     * visitor still walks down a ramp by hand.
+     */
+    cutFootprints() {
+      const out = [], w = half + dress.wall + 0.1;
+      for (const r of rivers) for (const [s0, s1] of r.open) {
+        const pts = [r.f.world(s0, -w), r.f.world(s1, -w), r.f.world(s1, w), r.f.world(s0, w)];
+        out.push({ id: `tunnel-cut:${r.t.id}@${Math.round(s0)}`, pts });
+      }
+      return out;
+    },
     startRide(from) {
       ride.active = true; ride.at = from; ride.dir = from === 'shore' ? 1 : -1; ride.s = carS(from);
       ride.floor = lakeFloor(ride.s) + 0.2; ride.seat = seatAt(ride.s);

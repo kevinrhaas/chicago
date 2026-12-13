@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_069",
  "scene": "1871",
- "name": "The Hall household at 101 S. Clinton",
+ "name": "The Genung household at 15 N. Carpenter",
  "head": "hh_1871_west_madison_069_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_001_s_03",
+   "place_or_structure_id": "context1871_core_0512_004_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Hall at 101 S. Clinton (p. 389); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles E. Genung at 15 N. Carpenter (p. 351); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 389",
-   "claim": "The head of the household as the alphabetical directory prints them: Hall James, mate of vessel, r. 101 S. Clinton. The rest of the household is reconstructed."
+   "locator": "p. 351",
+   "claim": "The head of the household as the alphabetical directory prints them: Genung Charles E, no calling printed, r. 15 N. Carpenter. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_069_1",
-   "name": "James Hall",
+   "name": "Charles E. Genung",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 389: printed 'Hall James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 351: printed 'Genung Charles E', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 389)",
+     "value": "As Edwards' 1871 directory prints it (p. 351)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "101 S. Clinton",
+     "value": "15 N. Carpenter",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 389",
-     "claim": "Hall James, mate of vessel, r. 101 S. Clinton"
+     "locator": "p. 351",
+     "claim": "Genung Charles E, no calling printed, r. 15 N. Carpenter"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Hall living at 101 S. Clinton (p. 389). He was born about 1813 in Norway and came to Chicago about 1865. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Charles E. Genung living at 15 N. Carpenter (p. 351). He was born about 1813 in Norway and came to Chicago about 1865. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_069_2",
-   "name": "Maria Hall",
+   "name": "Maria Genung",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1813 in Norway and came to Chicago about 1865. She keeps house for her husband James and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1813 in Norway and came to Chicago about 1865. She keeps house for her husband Charles and their family on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
     ]
    }
   }

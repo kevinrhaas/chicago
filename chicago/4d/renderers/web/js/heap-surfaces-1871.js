@@ -173,6 +173,21 @@ vec3 heapCells(vec2 p) {
   }
   return vec3(d1, d2, id);
 }
+// T-4168: a lumber pile's weathering by where it stands: one pile fresh from the mill and yellow,
+// the next a season in the yard and silver-grey, with rain streaks down its faces; up greys the
+// tops the sun and rain have most. World-placed, so no two piles in a yard (nor two yards) wear one
+// made pattern.
+vec3 heapLumberWeather(vec3 c, vec2 hp, vec2 xz, float up) {
+  float age = smoothstep(0.3, 0.75, heapNoise(xz * 0.09 + 11.7) * 0.7 + heapNoise(xz * 0.31 + 4.3) * 0.3);
+  // a pile is stacked from many loads: lifts of a different seasoning in long patches along it
+  float lot = smoothstep(0.35, 0.8, heapNoise(vec2(hp.x * 0.13 + xz.y * 0.05, hp.y * 0.95)));
+  float lum = dot(c, vec3(0.3, 0.55, 0.15));
+  vec3 grey = vec3(lum) * vec3(1.0, 0.97, 0.92) * 0.95;
+  c = mix(c, grey, clamp(age * 0.55 + lot * 0.3 + up * 0.2, 0.0, 0.65));
+  c *= 1.0 - 0.12 * lot * (1.0 - up);
+  float streak = smoothstep(0.55, 0.85, heapNoise(vec2(hp.x * 3.1, hp.y * 0.22 + age * 5.0)));
+  return c * (1.0 - 0.16 * streak * age * (1.0 - up));
+}
 // a line every pitch, hw either side of it, faded out where finer than a pixel
 float heapLine(float t, float pitch, float hw) {
   float d = abs(fract(t / pitch + 0.5) - 0.5) * pitch;
@@ -294,12 +309,16 @@ vec3 heapEmit = vec3(0.0);
       float inGap = smoothstep(0.52, 0.6, fv) * (1.0 - smoothstep(0.94, 1.0, fv));
       float stick = 1.0 - smoothstep(0.035, 0.035 + hpw.x * 1.5, abs(fract(hp.x / 1.22 + 0.5) - 0.5) * 1.22);
       float joint = heapLine(hp.x + heapHash(vec2(row, 3.0)) * 4.2, 3.66, 0.006);
-      float face = board * (1.0 - 0.45 * joint);
+      // T-4168: each board its own grain and shade along its run, not one tone end to end
+      float grain = 0.93 + 0.14 * heapNoise(vec2(hp.x * 0.9 + row * 7.3, row * 0.5));
+      float face = board * grain * (1.0 - 0.45 * joint);
       float gapTone = mix(0.22, 0.95, stick);
-      // farther off, the boards' courses in bands of a few, each its own weathering
-      float band = 0.86 + 0.26 * heapHash(vec2(floor(hp.y / 0.22), floor((hp.x + heapHash(vec2(floor(hp.y / 0.22), 1.0)) * 6.0) / 4.9)));
+      // T-4168: farther off, the courses weathered in long soft streaks along the boards (it was a grid of
+      // 0.22 m by 4.9 m blocks, the same made pattern on every pile, read up close as a repeat)
+      float band = 0.84 + 0.3 * heapNoise(vec2(hp.x * 0.16 + heapHash(vec2(floor(hp.y / 0.33), 5.0)) * 9.0, hp.y / 0.33));
       float lod2 = 1.0 - smoothstep(0.15, 0.45, hpw.y / 0.22);
       c *= mix(0.72, mix(face, gapTone, inGap), lod) * mix(1.0, band, lod2) * (0.9 + 0.2 * heapNoise(hp * vec2(0.4, 0.9)));
+      c = heapLumberWeather(c, hp, hxz, 0.0);
     } else if (hk == 4) {
       // its ends: the sawn ends in courses, the gaps between the boards dark, the end stickers across
       float pitch = 0.055;
@@ -314,13 +333,16 @@ vec3 heapEmit = vec3(0.0);
       float sticker = smoothstep(0.62, 0.68, fv) * (1.0 - smoothstep(0.9, 0.96, fv)) * step(0.18, heapHash(vec2(row, 11.0)));
       float t = mix(0.16, endGrain, isEnd);
       t = mix(t, 0.85, sticker * (1.0 - isEnd));
-      float band = 0.84 + 0.3 * heapHash(vec2(floor(hp.y / 0.22), floor(hp.x / 0.9)));
+      // T-4168: soft, not a grid of 0.22 by 0.9 m blocks
+      float band = 0.86 + 0.26 * heapNoise(vec2(hp.x * 1.1, hp.y / 0.3));
       float lod2 = 1.0 - smoothstep(0.15, 0.45, hpw.y / 0.22);
       c *= mix(0.68, t, lod) * mix(1.0, band, lod2) * (0.92 + 0.16 * heapNoise(hp * 1.3));
+      c = heapLumberWeather(c, hp, hxz, 0.0);
     } else if (hk == 5) {
-      // a lift's top: boards side by side, a shade each
-      float b = heapHash(floor(hxz / 0.2));
-      c *= 0.85 + 0.25 * b;
+      // a lift's top: boards side by side, a shade each; T-4168: in soft drifts, not 0.2 m squares
+      float b = heapNoise(hxz * 2.6) * 0.6 + heapNoise(hxz * 0.45 + 3.1) * 0.4;
+      c *= 0.84 + 0.28 * b;
+      c = heapLumberWeather(c, vec2(hxz.x, 9.0), hxz, 1.0);
     } else if (hk == 6) {
       // a rick's face: the log ends, round and split, pale end grain inside a ring of bark
       vec2 q = hp / 0.165;

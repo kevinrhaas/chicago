@@ -2,7 +2,7 @@
   "structure_id": "great_central_depot_1871",
   "view": "loc_stereo_1s01449",
   "glb": "assets/gltf/great_central_depot_1871__depot_1856_1871.glb",
-  "glb_sha256": "4a496a1344ccb510e449aae23336514eb7499a31f587ccd9995baca97a0843f3",
+  "glb_sha256": "6267be220709613e64b87e11b695abf0229a69207abc0c9ed251e00cfde2fe97",
   "camera_sha256": "20764458943a708f09901f2d469f3d07592364da18301ac1afa6df657d5a3cb9",
   "photo_sha256": "6468cbcb0336a68a9bb3d2043ced8a8e6f3526e9693626821eb3dd57bf0f5901",
   "side_by_side": "docs/RESEARCH/photo-match/great_central_depot_1871/loc_stereo_1s01449-side-by-side.jpg",
@@ -26,6 +26,10 @@
     },
     {
       "what": "The shed behind the front and its roof are hidden behind the screen in this view.",
+      "status": "not shown"
+    },
+    {
+      "what": "T-4166 added the north-east corner tower (from Davis's view); it stands at the far end, out of this view, and nothing the stereograph shows moved.",
       "status": "not shown"
     }
   ],

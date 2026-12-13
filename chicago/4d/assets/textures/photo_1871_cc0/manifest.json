@@ -158,6 +158,18 @@
         90.8,
         64.9
       ]
+    },
+    "limestone_ashlar_pale": {
+      "tile_m": [
+        3.0,
+        3.0
+      ],
+      "url": "https://polyhaven.com/a/sandstone_blocks_08",
+      "mean_basecolor_srgb": [
+        188.5,
+        176.9,
+        159.0
+      ]
     }
   },
   "detail": {

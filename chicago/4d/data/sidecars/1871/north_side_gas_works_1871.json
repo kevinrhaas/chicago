@@ -1,0 +1,992 @@
+{
+  "id": "north_side_gas_works_1871",
+  "phase": "gas_works_1867_1871",
+  "name": "The Chicago Gas Light and Coke Company's North Side works",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/north_side_gas_works_1871__gas_works_1867_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1867-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "Built in 1867 (Andreas vol. 2, p. 702); the scene's phase ends with the fire, which the works survived."
+  },
+  "change_note": "",
+  "history": "The gas company built these works in 1867 when the city's demand outgrew the old South Side works. In the fire the South Side works burned, but men saved these.",
+  "placement": {
+    "local_e": -735.0,
+    "local_n": 1635.0,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "davis_harpers_1871_birds_eye_view",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'New works on the North Side, on the block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby streets' (Andreas vol. 2, p. 702). Crosby and Hobbie Streets are drawn on the 1871 plan; Haines Street is drawn only on Goose Island and Hawthorne Avenue not at all, so the block's north-west and west sides are carried on from them and the canal bank (inferred); Davis's key 31 stands on the canal's east bank here. The footprint's origin is local E -735.00 N 1635.00.",
+    "symbolic_location": "The block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby Streets, on the North Branch canal.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        173.5,
+        0.0
+      ],
+      [
+        105.4,
+        112.3
+      ],
+      [
+        0.0,
+        54.4
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "note": "The whole block, as Andreas says the works filled it; its north-west and west sides follow the untraced Haines Street and Hawthorne Avenue (inferred)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "reconstructed",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "'The North Side works were saved by great exertions' (Andreas vol. 2, p. 702), though the fire burned the North Division round them."
+        },
+        "blocks": [
+          {
+            "name": "the retort house",
+            "box": [
+              4.0,
+              6.0,
+              22.0,
+              46.0
+            ],
+            "storeys": [
+              5.5,
+              4.5
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.25,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 4.0,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 8,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.6,
+                    "h": 3.0,
+                    "sill": 1.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 8,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.6,
+                    "h": 3.0,
+                    "sill": 1.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    9.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 3.6,
+                    "h": 4.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.4,
+                    "h": 2.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "The long retort house by the canal, two storeys of brick with a stack at its end, as Davis draws the works' tall building behind the gasholders; its size and openings are reconstructed."
+          },
+          {
+            "name": "the retort house's ridge ventilator",
+            "box": [
+              11.8,
+              8.0,
+              14.2,
+              44.0
+            ],
+            "z0": 14.0,
+            "storeys": [
+              1.2
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 0.7,
+              "eave": 0.3,
+              "covering": "slate",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 10,
+                  "margin": 1.5
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.6,
+                    "h": 0.7,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 10,
+                  "margin": 1.5
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.6,
+                    "h": 0.7,
+                    "sill": 0.25,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "The louvred ventilator along the retort house's ridge (reconstructed)."
+          },
+          {
+            "name": "the purifying house",
+            "box": [
+              28.0,
+              8.0,
+              48.0,
+              26.0
+            ],
+            "storeys": [
+              6.0
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.2,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.4,
+              "covering": "slate",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.3,
+                    "h": 2.4,
+                    "sill": 1.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.3,
+                    "h": 2.4,
+                    "sill": 1.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    9.0
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 3.0,
+                    "h": 3.6,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": "blank"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "The smaller works building beside it, as Davis draws a lower block left of the retort house; size reconstructed."
+          },
+          {
+            "name": "the office",
+            "box": [
+              136.0,
+              4.0,
+              146.0,
+              13.0
+            ],
+            "storeys": [
+              3.5,
+              3.3
+            ],
+            "wall": "brick_red",
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.4,
+              "material": "stone_trim",
+              "brackets": 0.9
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 2.2,
+              "eave": 0.4,
+              "covering": "tin_dark"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.0,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 2,
+                  "margin": 2.5
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.2,
+                    "sill": 0.9,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.0,
+                    "sill": 0.8,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "W": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2"
+            ],
+            "note": "The works' office at the gate on Crosby Street (reconstructed)."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the south gasholder's tank",
+            "at": [
+              75.0,
+              28.0
+            ],
+            "z0": 0.0,
+            "plan": "round",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 30.0,
+                "h": 5.5,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "the south gasholder's round brick tank, as Davis draws two gasholders side by side at key 31; their width is read off his drawing against the canal, the tank's height reconstructed."
+          },
+          {
+            "name": "the south gasholder's bell",
+            "at": [
+              75.0,
+              28.0
+            ],
+            "z0": 5.8,
+            "plan": "round",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 29.0,
+                "h": 5.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 2.0,
+              "covering": "tin_dark"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "the south gasholder's iron bell standing up out of the tank (reconstructed)."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              90.6,
+              28.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              82.8,
+              41.51
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              67.2,
+              41.51
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              59.4,
+              28.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              67.2,
+              14.49
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the south gasholder's guide column",
+            "at": [
+              82.8,
+              14.49
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the south gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's tank",
+            "at": [
+              108.0,
+              56.0
+            ],
+            "z0": 0.0,
+            "plan": "round",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 28.0,
+                "h": 5.5,
+                "cornice_proj": 0.3
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "the north gasholder's round brick tank, as Davis draws two gasholders side by side at key 31; their width is read off his drawing against the canal, the tank's height reconstructed."
+          },
+          {
+            "name": "the north gasholder's bell",
+            "at": [
+              108.0,
+              56.0
+            ],
+            "z0": 5.8,
+            "plan": "round",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 27.0,
+                "h": 6.5,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 2.0,
+              "covering": "tin_dark"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "the north gasholder's iron bell standing up out of the tank (reconstructed)."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              122.6,
+              56.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              115.3,
+              68.64
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              100.7,
+              68.64
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              93.4,
+              56.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              100.7,
+              43.36
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the north gasholder's guide column",
+            "at": [
+              115.3,
+              43.36
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "wrought_iron",
+            "stages": [
+              {
+                "w": 0.6,
+                "h": 15.0,
+                "cornice": false
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "One of the upright guide columns round the north gasholder, as Davis draws posts standing up round each holder; their number and height are reconstructed."
+          },
+          {
+            "name": "the chimney",
+            "at": [
+              26.0,
+              40.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 2.6,
+                "h": 3.0,
+                "cornice_proj": 0.15
+              },
+              {
+                "w": 2.0,
+                "h": 25.0,
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "The works' tall chimney, as Davis draws a smoking stack by the gasholders."
+          },
+          {
+            "name": "the retort house's stack",
+            "at": [
+              13.0,
+              49.0
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.8,
+                "h": 18.0,
+                "cornice_proj": 0.2
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "davis_harpers_1871_birds_eye_view",
+              "andreas_1885_v2"
+            ],
+            "note": "The stack at the retort house's end, as Davis draws it."
+          }
+        ],
+        "note": "The Chicago Gas Light and Coke Company's North Side works of 1867, built to what Davis draws at his key 31 (two framed gasholders, a two-storey retort house with its stack, a smaller works building and a tall chimney by the North Branch canal). Every size is reconstructed.",
+        "sources": [
+          "davis_harpers_1871_birds_eye_view",
+          "andreas_1885_v2",
+          "colbert_chamberlin_1871_great_conflagration"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "davis_harpers_1871_birds_eye_view",
+        "andreas_1885_v2",
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "note": "The Chicago Gas Light and Coke Company's North Side works of 1867, built to what Davis draws at his key 31 (two framed gasholders, a two-storey retort house with its stack, a smaller works building and a tall chimney by the North Branch canal). Every size is reconstructed."
+    },
+    "function": {
+      "value": "factory",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2",
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "note": "The Chicago Gas Light and Coke Company's North Side gas works (Andreas vol. 2; 'North Side Gas-works', Colbert and Chamberlin's list)."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "'The demand had become so great in 1867, that the Chicago Gas Light and Coke Company erected new works on the North Side' (Andreas vol. 2, p. 702)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "colbert_chamberlin_1871_great_conflagration",
+      "citation": "Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration. Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman & Co., 1871.",
+      "url": "https://archive.org/details/chicagogreatconf1871colb",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "A citywide ratio of building materials before the fire: in spring 1868, 35,654 wooden buildings to 3,712 of brick and stone (about nine in ten wooden).",
+        "The city's 59,500 buildings in 1871 by division, with the West Division largest (29,400).",
+        "Descriptions that the West Side's burned blocks were nearly all frame, and that the South Division's burned centre held the city's most expensive structures."
+      ],
+      "what_it_does_not_supply": [
+        "A material for any particular lot, block or street; a material ratio by division or for 1871 itself; paint colours."
+      ]
+    },
+    {
+      "source_id": "davis_harpers_1871_birds_eye_view",
+      "citation": "Theodore R. Davis. Bird's-eye view of Chicago as it was before the Great Fire. Harper's Weekly, 1871, pp. 984-985. Library of Congress 74693213.",
+      "url": "https://www.loc.gov/item/74693213/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "The pre-fire city as one picture: the North Side and the West Side beyond the business district drawn as streets lined with dense trees, the business district without them.",
+        "A keyed list of 49 places the engraver judged landmarks."
+      ],
+      "what_it_does_not_supply": [
+        "Any single tree's place, kind or size; lot-by-lot buildings; measured heights.",
+        "A surveyed perspective: it is an artist's view drawn after the fire of the city before it."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE NORTH SIDE GAS WORKS, built by T-4166 for the 1871 scene: the Chicago Gas Light and Coke Company's works of 1867 'on the block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby streets', which had cost $300,000 by 1871 and 'were saved by great exertions' when the South Side works burned (Andreas vol. 2, p. 702). Davis's bird's-eye view of October 1871 marks them as key 31 on the North Branch canal: two gasholders standing in frames of upright posts, a two-storey works building with a stack and a tall chimney. The works' plan and sizes are reconstructed.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/north_side_gas_works_1871__gas_works_1867_1871.light.glb"
+  }
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-3532. Small decoded environmental loops; one streamed music cue at a time.
+import { roomToneFor, monthOf } from './room-tone.js';
 import { createHabitatAudio } from './habitat-audio.js';
 import { createTransportAudio } from './transport-audio.js';
 import { createWorkAudio } from './work-audio.js';
@@ -184,6 +185,9 @@ export const STATEMENT = Object.freeze({ xfade_s: 6, rise_s: 3, lead: 3.2, max_b
  *  starts at full or stops dead: a cue or track change fades out over `out_s` and the next rises
  *  over `in_s`; music turned off, a new year, or the jaunt's End fade it away over `out_s`. */
 export const MUSIC_FADE = Object.freeze({ out_s: 3, in_s: 3 });
+/** T-4172: the room tones' ids, and their own decoded budget (one or two short mono loops at 48 kHz). */
+export const ROOM_TONE = /^room-/;
+export const ROOM_TONE_BYTES = 4 * 1024 * 1024;
 
 export function createRecordedAudio({ ctx, ambience, effects, music, environment = () => ({}), workEnvironment = () => ({}),
   // T-4037: the walls between the listener and each sound (sound-walls.js), or a getter of them.
@@ -236,6 +240,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   function stopVoice(id) {
     const v = voices.get(id); if (!v) return;
     voices.delete(id); fade(v.gain.gain, 0);
+    // T-4172: a room's tone is let go with the room (its own small budget, ROOM_TONE_BYTES).
+    if (ROOM_TONE.test(id)) buffers.delete(id);
     v.source.onended = () => { v.source.disconnect(); v.filter?.disconnect(); v.gain.disconnect(); v.pan?.disconnect(); };
     v.source.stop(ctx.currentTime + 1.5);
   }
@@ -350,7 +356,8 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
   }
   function applyVoice(id) {
     const v = voices.get(id), t = targets.get(id); if (!v || !t) return;
-    const heard = v.filter ? wallsHeard(walls, v.pan ? t : null) : null;
+    // T-4172: a room's own tone is in the room with the listener, not through its walls.
+    const heard = v.filter && !t.room ? wallsHeard(walls, v.pan ? t : null) : null;
     fade(v.gain.gain, t.gain * duck * (heard?.gain ?? 1));
     if (heard) v.filter.frequency.setTargetAtTime(heard.hz, ctx.currentTime, 0.3);
     if (v.pan) {
@@ -419,8 +426,12 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       // Fixed pilot budget: three <=24s mono loops, under 14 MiB decoded.
       if (buffer.duration > 24 || buffer.numberOfChannels !== 1) throw Error('loop exceeds audio memory budget');
       const bytesDecoded = buffer.length * buffer.numberOfChannels * 4;
-      if (bytesDecoded + [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0) > 14 * 1024 * 1024)
-        throw Error('decoded cache exceeds 14 MiB audio memory budget');
+      // T-4172: a room's tone has its own small budget beside the out-of-doors loops', and is let go
+      // when the visitor leaves the room (stopVoice), so going indoors never crowds out the river.
+      const room = ROOM_TONE.test(id);
+      const held = [...buffers.entries()].filter(([k]) => ROOM_TONE.test(k) === room).reduce((n, [, b]) => n + b.length * b.numberOfChannels * 4, 0);
+      if (bytesDecoded + held > (room ? ROOM_TONE_BYTES : 14 * 1024 * 1024))
+        throw Error(`decoded cache exceeds ${room ? 'the room tone' : '14 MiB audio memory'} budget`);
       buffers.set(id, buffer); startVoice(id, buffer);
     } catch (e) {
       if (own === generation && e.name !== 'AbortError') { failed.add(id); report(`${id}: ${e.message}`); }
@@ -577,6 +588,9 @@ export function createRecordedAudio({ ctx, ambience, effects, music, environment
       // library, but cannot imply water movement absent from the scene.
       if ((kind === 'river' || kind === 'lake') && catalog.assets.find(a => a.id === kind)?.runtime_enabled !== false)
         targets.set(kind, { ...wet, gain: (kind === 'lake' ? .32 : .22) * (1 - wet.distance / 64) ** 2 });
+      // T-4172 (L16): the room the visitor stands in, its own sound by its kind (room-tone.js).
+      const tone = roomToneFor(catalog, year, env.room ?? null, monthOf(env.time?.date));
+      if (tone) targets.set(tone.id, { gain: tone.gain, room: true });
       for (const id of [...voices.keys()]) if (!targets.has(id)) stopVoice(id);
       for (const id of targets.keys()) { void want(id); applyVoice(id); }
     } else {

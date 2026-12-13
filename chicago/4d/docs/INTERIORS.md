@@ -150,6 +150,48 @@ A house's principal floor stands at its stoop's or porch's landing, 0.34 to 1.36
 below): the outside draws the front door from the landing and the walls over a stone
 foundation, and steps up to the back door.
 
+## The rooms of a house (T-4078)
+
+The room library's v2 for a house: the entry and stair hall (`house_hall`), the front parlour
+and the double parlour behind it (`parlor`, opened to the back room through `sliding_doors`
+in the centre-hall plan), the dining room, the kitchen and its ell, the bedrooms (`chamber`),
+the roof chambers (`garret`, `attic_chamber`), the servant's room, the water closet and the
+privy. Each kind names in `basis` the records registered to cross-check it: the Clarke House
+booklet's hall, staircase and double parlour (p. 6) and its bedrooms upstairs (p. 7), the
+household guide of 1869 (Beecher and Stowe), Vaux (1857), Woodward (1869) and Bicknell (1872).
+No page or plate of the four books has been read here, so every kind stays `reconstructed`
+with `sources: []`, as the furniture kit's bases do; `basis` is its cross-check, not its proof.
+
+- **The kitchen ell.** An 1871 house is drawn as one block, so its kitchen range is the back
+  range. In a house of three bays or more whose flank bay is at least 1.8 m wide, about half
+  the time (`ELL_SHARE` 0.55) that bay is partitioned off the kitchen on its bay line as the
+  back kitchen (`kitchen_ell`: sink bench, tubs, water pail, wood box), through a door from the
+  kitchen; the back door stays the kitchen's. A door already in that stretch of the kitchen's
+  front wall (a side hall's, along that flank) opens into the ell instead. 1,919 of the 4,942
+  houses `tools/test_interiors_early.mjs` samples have one (2026-12-12).
+- **Over the ell.** On the first floor, most often (`OVER_ELL_SHARE` 0.8), a brick or stone
+  house has its bath room and water closet there (`water_closet`), where the range's boiler and
+  the city's water reach, and a frame house its servant's room (`servants_room`), each through
+  a door from the chamber over the kitchen, which keeps a door of its own from the chamber in
+  front of it where the side hall's door now opens into the room over the ell. No flight to
+  the roof stands in a water closet (`lib/roof.mjs`). Of the sample, 761 servant's rooms and
+  75 water closets.
+- **The privy.** A recipe only: the yard privy over its vault, with a peg shelf by its door.
+  The 1871 town draws no yard outbuildings, so no plan holds one; it waits for the outside to
+  draw one, as the side hall waits for its door. Its seat waits for a piece of its own (the
+  kit's plank bench would stand in the 2.4 m kept clear inside an outside door).
+- **Its own seed.** The ell is drawn from `<seed>:ell`, so a house without one is planned byte
+  for byte as before; with one, its rooms under the roof may be laid out again round it.
+
+`tools/test_interiors_house_rooms.mjs` renders each of the ticket's kinds standalone (a room
+of that kind alone, entered from a hall 1.6 m deep or, the hall and the privy, from outside,
+a window in its back): planned and checked, furnished with its first group in (the bed, the
+stove, the water closet), dressed, modelled for 1871 and assembled into the meshes the page
+draws, in node. It then holds the placer to the ell's place and doors in every eighth house,
+and furnishes a sample of the houses with an ell: every room still walked from the street. A
+frame drawn in a browser is not part of it: no headless browser is installed where it was
+written.
+
 ## Stables, sheds, warehouses and works (T-4084)
 
 `interiors/lib/works.mjs` plans every stable, industrial_shed, warehouse and factory
@@ -1504,3 +1546,43 @@ inner doorways (no model has a drawer and only street doors are hung).
 `tools/test_interiors_inspect.mjs` holds the copy to `data/sources`, every inspectable thing of a
 building of each kit to its sources (a grade other than reconstructed names one; the card cites
 each by name), the pick's box geometry, and the page's pick and lamps.
+
+## Fake rooms behind the town's windows (T-4076, T-4077)
+
+The tickets: "Render each room kind once, lit by day and by lamp, into a compressed cubemap
+atlas" (acceptance: "built by command at publish and fits the I02 budget") and "A fake-room
+shader on every window of every context and named building samples the room kind its plan puts
+there; lamps at night" (acceptance: "No draw-call increase. The same room kind is seen outside and
+inside the slice").
+
+- **The atlas.** `interiors/lib/fake-rooms.mjs paintAtlas` draws every kind of the year's library
+  once, as a box 4.2 by 3.6 m and 4.8 m deep seen square through its window in a one-point view
+  (back wall the middle half of the cell), so a single tap answers any face a ray meets: the
+  kind's floor, walls and ceiling finishes (ALBEDO, FINISH_CLASS), its furnishings as blocks, a
+  door, the light falling in through the window by day in RGB, and its lamp's light over that in A
+  (lamps.json, by mount). Not a cubemap: six faces of 20 kinds would cost six times the cells for
+  the same picture through a window. 20 kinds, 64 px cells, 320 by 256 px: about 100 KB of PNG,
+  0.42 MB on the GPU with mips, under 1 % of the phone's 40 MB interiors kit.
+- **Which room.** `roomTable` plans up to 16 of the town's buildings of each kit form, as the town
+  places them (`townBuildings`: the street walls' restyles and fill), with `door.mjs planFor`, the
+  planner the page walks, and keeps for each side, storey and bay the kind most of those plans put
+  behind that window. Planning every building at load would cost seconds; the table is about
+  12 KB. 92 % of the town's planned windows show the kind their own plan has (the stables, whose
+  plans vary most, 62 to 69 %); the slice's every window does
+  (`tools/test_interiors_fake_rooms.mjs`).
+- **Built at publish.** `tools/bake_fake_rooms.mjs` writes `interiors/fake-rooms/1871.png` and
+  `.json` into the site (`tools/publish.sh`); `tools/check_published.mjs` bakes again and compares.
+  Nothing is kept in the repository, so the table is always the planners' of the day. Without the
+  files the page keeps its dark panes.
+- **The shader, no new draw.** `renderers/web/js/fake-rooms-1871.js` adds to the glass the town
+  already shades (`city-weather-1871.js weatherCity`): the near forms' windows and shop fronts read
+  their form from a one-byte instance attribute on their own meshes and the kind from the table at
+  the face's side, storey and bay; a detail front's pane carries its kind in its colour's blue
+  (`city-fronts.js`); the eye's ray is carried into the box behind the glass and the atlas read
+  where it meets a face. The T-4144 blinds, lace and shop shows hang in front of it. At night a
+  share of the rooms (`LIT_BY_HOUR`, ours) glows with its lamp, window by window; the far forms'
+  panes only glow.
+- **What is ours** (L-interiors-generated-4055): the rooms are the library's generated kinds, and
+  the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
+  forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
+  keep their dark glass.
