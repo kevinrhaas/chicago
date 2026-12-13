@@ -87,6 +87,7 @@ export default register('hud', {
   'train.why.train': 'a train ahead',
   'train.why.end': 'the end of the line',
   'train.why.buffer': 'the buffer stop',
+  'train.why.bridge': 'the swing bridge is open',
   'train.off': 'Get off',
   'train.down': 'Climb down',
   // T-3560: in the saddle (riding.js), on the travel bar.

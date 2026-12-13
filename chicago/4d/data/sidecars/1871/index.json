@@ -121,6 +121,12 @@
       "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
     },
     {
+      "id": "adams_house_1871",
+      "name": "The Adams House, Lake Street and Michigan Avenue",
+      "sidecar": "sidecars/1871/adams_house_1871.json",
+      "asset": "gltf/adams_house_1871__hotel_1858_1871.glb"
+    },
+    {
       "id": "alexian_brothers_hospital_1871",
       "name": "Alexian Brothers' Hospital, North Franklin Street",
       "sidecar": "sidecars/1871/alexian_brothers_hospital_1871.json",
@@ -589,6 +595,12 @@
       "asset": "gltf/gillett_stable_1871__stable_1871.glb"
     },
     {
+      "id": "grace_methodist_church_1871",
+      "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue",
+      "sidecar": "sidecars/1871/grace_methodist_church_1871.json",
+      "asset": "gltf/grace_methodist_church_1871__church_1868_1871.glb"
+    },
+    {
       "id": "grand_pacific_hotel_1871",
       "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
       "sidecar": "sidecars/1871/grand_pacific_hotel_1871.json",
@@ -599,6 +611,12 @@
       "name": "The Great Central Depot",
       "sidecar": "sidecars/1871/great_central_depot_1871.json",
       "asset": "gltf/great_central_depot_1871__depot_1856_1871.glb"
+    },
+    {
+      "id": "great_central_depot_passenger_house_1871",
+      "name": "The Great Central Depot's passenger house",
+      "sidecar": "sidecars/1871/great_central_depot_passenger_house_1871.json",
+      "asset": "gltf/great_central_depot_passenger_house_1871__passenger_house_1856_1871.glb"
     },
     {
       "id": "green_room_saloon_1871",
@@ -755,6 +773,12 @@
       "name": "Jones School, Clark and Harrison Streets",
       "sidecar": "sidecars/1871/jones_school_1871.json",
       "asset": "gltf/jones_school_1871__school_1871.glb"
+    },
+    {
+      "id": "kam_synagogue_1871",
+      "name": "Kehilath Anshe Maarab synagogue, Wabash Avenue and Peck Court",
+      "sidecar": "sidecars/1871/kam_synagogue_1871.json",
+      "asset": "gltf/kam_synagogue_1871__synagogue_1868_1871.glb"
     },
     {
       "id": "kinzie_school_1871",
@@ -995,6 +1019,12 @@
       "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets",
       "sidecar": "sidecars/1871/north_presbyterian_church_1871.json",
       "asset": "gltf/north_presbyterian_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "north_side_gas_works_1871",
+      "name": "The Chicago Gas Light and Coke Company's North Side works",
+      "sidecar": "sidecars/1871/north_side_gas_works_1871.json",
+      "asset": "gltf/north_side_gas_works_1871__gas_works_1867_1871.glb"
     },
     {
       "id": "nursery_half_orphan_asylum_1871",
@@ -1489,10 +1519,22 @@
       "asset": "gltf/tribune_building_1871__office_1869_1871.glb"
     },
     {
+      "id": "trinity_east_neighbour_1871",
+      "name": "The brick house east of Trinity Church, Jackson Street",
+      "sidecar": "sidecars/1871/trinity_east_neighbour_1871.json",
+      "asset": "gltf/trinity_east_neighbour_1871__house_by_1871.glb"
+    },
+    {
       "id": "trinity_episcopal_church_1871",
       "name": "Trinity Church (Episcopal), Jackson Street",
       "sidecar": "sidecars/1871/trinity_episcopal_church_1871.json",
       "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb"
+    },
+    {
+      "id": "trinity_west_neighbour_1871",
+      "name": "The brick block west of Trinity Church, Jackson Street",
+      "sidecar": "sidecars/1871/trinity_west_neighbour_1871.json",
+      "asset": "gltf/trinity_west_neighbour_1871__block_by_1871.glb"
     },
     {
       "id": "union_park_congregational_church_1871",

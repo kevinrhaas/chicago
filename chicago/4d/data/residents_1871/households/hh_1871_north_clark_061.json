@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_061",
  "scene": "1871",
- "name": "The Rich household at 125 Ohio",
+ "name": "The Mnller household at 148 N. LaSalle",
  "head": "hh_1871_north_clark_061_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_047_s_06",
+   "place_or_structure_id": "context1871_core_0141_008_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Rich at 125 Ohio (p. 753); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John B. Mnller at 148 N. LaSalle (p. 649); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 753",
-   "claim": "The head of the household as the alphabetical directory prints them: Rich William, wellborer, r. 125 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 649",
+   "claim": "The head of the household as the alphabetical directory prints them: Mnller John B., civil engineer, r. 148 N. LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_061_1",
-   "name": "William Rich",
+   "name": "John B. Mnller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 753: printed 'Rich William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 649: printed 'Mnller John B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 753)",
+     "value": "As Edwards' 1871 directory prints it (p. 649)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "125 Ohio",
+     "value": "148 N. LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 753",
-     "claim": "Rich William, wellborer, r. 125 Ohio"
+     "locator": "p. 649",
+     "claim": "Mnller John B., civil engineer, r. 148 N. LaSalle"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Rich living at 125 Ohio (p. 753). He was born about 1828 in Westphalia and came to Chicago about 1864. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John B. Mnller living at 148 N. LaSalle (p. 649). He was born about 1828 in Westphalia and came to Chicago about 1864. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_2",
-   "name": "Dorothea Rich",
+   "name": "Dorothea Mnller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_3",
-   "name": "Catharina Rich",
+   "name": "Catharina Mnller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_north_clark_061_4",
-   "name": "Magdalena Rich",
+   "name": "Magdalena Mnller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -49,7 +49,14 @@ EW = ("Lake Street", "Randolph Street", "Washington Street", "Madison Street", "
 PHOTO = [{"name": "Speed's Block", "face": "dearborn_e_washington_madison", "along": 0.8,
           "source_id": "chm_ichi_050225_dearborn_north_from_madison_1871",
           "locator": "the photograph's SPEED'S BLOCK, lettered across the arcaded front on the east side of Dearborn, "
-                     "the second building north of the Madison corner"}]
+                     "the second building north of the Madison corner"},
+         # T-4168: the corner block in the photograph's right foreground wears the journal's name on a raised
+         # band between its upper storeys. Edwards 1871 lists the Real Estate & Building Journal (T. A. Hungerford
+         # & Co.) at 160 Washington, its office; the band's place on this corner rests on the photograph alone
+         {"name": "Chicago Real Estate Journal", "face": "dearborn_e_washington_madison", "along": 0.95,
+          "source_id": "chm_ichi_050225_dearborn_north_from_madison_1871",
+          "locator": "the photograph's CHICAGO REAL ESTATE JOURNAL, lettered on a raised band between the upper "
+                     "storeys of the corner block in its right foreground, the east side of Dearborn at Madison"}]
 
 
 def face_of(faces, street, side=None, cross=None, num=None):

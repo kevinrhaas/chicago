@@ -31,7 +31,17 @@ const num = (n) => NUMBERS[n] ?? String(n);
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const lowerFirst = (s) => (s && /^(A|An|The) /.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const an = (w) => `${/^(?:[aeio]|u(?!ni|se|su|r[aeiou]))/i.test(w) ? 'an' : 'a'} ${w}`;
-const firstName = (name) => String(name ?? '').replace(/^(Mrs?\.|Miss|Dr\.|Rev\.)\s+/, '').split(/\s+/)[0] ?? '';
+// T-4172: a married woman the record names by her husband ("Mrs. Edson Keith") is said as Mrs. Keith,
+// not by his first name.
+const firstName = (name) => {
+  const n = String(name ?? '').trim();
+  if (/^Mrs\.\s+\S+\s+\S/.test(n)) return `Mrs. ${n.split(/\s+/).slice(-1)[0]}`;
+  return n.replace(/^(Mrs?\.|Miss|Dr\.|Rev\.)\s+/, '').split(/\s+/)[0] ?? '';
+};
+/** T-4172: a calling as a record keeps it ("hotel_keeper", "none_recorded", "waitress, house") said in a sentence. */
+const callingWords = (c) => String(c ?? '').trim().replace(/^none.*/i, '').replace(/_/g, ' ').replace(/^(.+), (?:private )?house$/i, '$1 in a private house');
+/** T-4172: an age the record states (an age band a decade wide, as 1835's, is no age to tell). */
+const statedAge = (age, span) => ((span ?? 0) > 1 ? null : age);
 const surnameOf = (name) => String(name ?? '').trim().split(/\s+/).slice(-1)[0] ?? '';
 const plural = (s) => (/(s|x|z|ch|sh)$/.test(s) ? `${s}es` : `${s}s`);
 const STATES = new Set(['Alabama', 'Arkansas', 'California', 'Connecticut', 'Delaware', 'Georgia', 'Illinois', 'Indiana', 'Iowa',
@@ -40,7 +50,7 @@ const STATES = new Set(['Alabama', 'Arkansas', 'California', 'Connecticut', 'Del
   'Tennessee', 'Vermont', 'Virginia', 'Wisconsin']);
 
 // The directory's calling as said in a sentence, where the book's word is short or run together.
-const CALLINGS = { with: '', saloon: 'saloon keeper', furniture: 'furniture dealer', hardware: 'hardware dealer',
+const CALLINGS = { with: '', 'forwarding and commission': 'forwarding and commission merchant', saloon: 'saloon keeper', furniture: 'furniture dealer', hardware: 'hardware dealer',
   restaurant: 'restaurant keeper', confectionery: 'confectioner', lumber: 'lumber dealer', realestate: 'real estate dealer',
   'real estate': 'real estate dealer', laundry: 'laundress', shocmkr: 'shoemaker', bootmkr: 'bootmaker',
   shippingclk: 'shipping clerk', shipcarpenter: 'ship carpenter', brassfinisher: 'brass finisher', harnessmaker: 'harness maker',
@@ -56,11 +66,12 @@ export function lifeFacts(model, { sex = null } = {}) {
   const me = (m.kin ?? []).find((k) => k.id === m.id) ?? null;
   const own = (m.story ?? []).join(' ');
   const house = String(m.houseStory ?? '');
-  const age = m.age ?? Number(Object.entries(facts).find(([k]) => /^Age in/.test(k))?.[1]?.match(/\d+/)?.[0] ?? NaN);
+  const age = (m.ageSpan ?? 0) > 1 ? NaN : m.age ?? Number(Object.entries(facts).find(([k]) => /^Age in/.test(k))?.[1]?.match(/\d+/)?.[0] ?? NaN);
   const bornIn = facts['Born in'] || (/\d/.test(facts.Born ?? '') ? '' : facts.Born ?? '');
-  const calling = String(facts.Calling || facts.Work || '').trim();
+  const calling = callingWords(facts.Calling || facts.Work || '');
   const lower = calling.toLowerCase();
-  const said = lower in CALLINGS ? CALLINGS[lower] : lower;
+  // T-4172: the calling's own words, first letter small ("private, Heald's company, First Infantry").
+  const said = lower in CALLINGS ? CALLINGS[lower] : calling.charAt(0).toLowerCase() + calling.slice(1);
   const where = (text) => text.match(/\b(?:household lives|their family|family|lives) ((?:in the blocks|on the|by the|near the|near) [^.]+?)(?:\.|, and )/)?.[1] ?? '';
   return {
     id: m.id ?? null,
@@ -89,7 +100,7 @@ export function lifeFacts(model, { sex = null } = {}) {
       ?? (['head', 'wife', 'son', 'daughter'].includes(me?.relationship) ? house.match(/\bchurch is ((?:Sts?\. )?[^.]+)\./) : null))?.[1] ?? '',
     shops: own.match(/goes down town to the stores, to (.+?) and along the street/)?.[1] ?? '',
     sundays: /Sunday afternoons to (?:herself|himself)/.test(own),
-    kin: (m.kin ?? []).filter((k) => k.id !== m.id),
+    kin: (m.kin ?? []).filter((k) => k.id !== m.id).map((k) => ({ ...k, age: statedAge(k.age, k.ageSpan) })),
   };
 }
 
@@ -97,7 +108,11 @@ const kinOf = (f, ...rels) => f.kin.filter((k) => rels.includes(k.relationship))
 const ageWords = (a) => (a == null ? '' : a < 1 ? 'a baby' : num(a));
 /** "Matthew, who is seven, and Sarah, who is five", or the eldest and the youngest of a long list. */
 function namesWithAges(list) {
-  const kids = [...list].sort((a, b) => (b.age ?? 0) - (a.age ?? 0));
+  // T-4172: a child the record names by the surname alone is counted, not named; with no ages the
+  // record's own order stands (eldest first, as a household lists them), so no eldest is named twice.
+  const named = list.filter((k) => firstName(k.name) && firstName(k.name) !== surnameOf(k.name));
+  const kids = named.every((k) => k.age == null) ? named : [...named].sort((a, b) => (b.age ?? 0) - (a.age ?? 0));
+  if (!kids.length) return 'their names are not written down';
   const one = (k) => (k.age == null ? firstName(k.name) : k.age < 1 ? `${firstName(k.name)}, who is a baby` : `${firstName(k.name)}, who is ${num(k.age)}`);
   if (kids.length > 4) return `the eldest is ${one(kids[0])}, and the youngest is ${one(kids[kids.length - 1])}`;
   if (kids.length === 1) return one(kids[0]);
@@ -148,7 +163,7 @@ function rootsFacts(f) {
     ? `${kid || f.rel === 'son' || f.rel === 'daughter' ? 'we' : 'I'} came to Chicago about ${f.came}${ageAt < 2 ? ', when I was a baby' : ageAt < 16 ? `, when I was ${num(ageAt)}` : ''}`
     : '';
   if (kid) {
-    const out = [f.age != null && f.age >= 1 ? `I'm ${num(f.age)} years old.` : ''];
+    const out = [f.age != null && f.age >= 1 ? `I'm ${num(f.age)} ${f.age === 1 ? 'year' : 'years'} old.` : ''];
     if (place) out.push(`I was born ${place}${came ? `, and ${came}` : ''}.`);
     return out.filter(Boolean).join(' ');
   }
@@ -168,7 +183,8 @@ function workFacts(f, cls, coloured) {
     else if (f.callingKey === 'widow') out.push("I'm a widow.");
     else out.push(pick([`I'm ${an(f.callingSaid)}.`, `I work as ${an(f.callingSaid)}.`], `${f.id}:calling`));
   }
-  if (cls === 'servant' && f.kin.some((k) => k.relationship === 'head')) {
+  // T-4172: a servant with no library class (a year without its library) says whose house too.
+  if ((cls === 'servant' || (!cls && f.rel === 'servant')) && f.kin.some((k) => k.relationship === 'head')) {
     const head = kinOf(f, 'head')[0];
     out.push(`I work for the ${plural(surnameOf(head.name))}, and I live in${f.sundays ? '. My Sunday afternoons are my own' : ''}.`);
   }
@@ -194,7 +210,7 @@ function familyFacts(f) {
   const servants = kinOf(f, 'servant');
   const surname = surnameOf(head?.name ?? f.name);
   const children = (we) => (kids.length ? `${we} ${num(kids.length)} ${kids.length === 1 ? 'child' : 'children'}: ${namesWithAges(kids)}.` : '');
-  const work = (k) => { const c = String(k?.occupation ?? '').toLowerCase(); const s = c in CALLINGS ? CALLINGS[c] : c; return s ? an(s) : ''; };
+  const work = (k) => { const c = callingWords(k?.occupation).toLowerCase(); const s = c in CALLINGS ? CALLINGS[c] : c; return s ? an(s) : ''; };
   if (f.lodging && (f.rel === 'boarder' || f.rel === 'head')) {
     const others = f.kin.length;
     out.push(`I lodge in ${lowerFirst(f.household)}${others ? `, with ${num(others)} other ${f.kin.every((k) => k.sex !== 'f') ? 'men' : 'lodgers'}` : ''}.`);
@@ -226,7 +242,8 @@ function familyFacts(f) {
     }
   } else if (f.rel === 'boarder') {
     if (head) out.push(`I board with the ${plural(surname)}.`);
-  } else if (f.rel === 'servant' && kids.length) {
+  } else if (f.rel === 'servant' && kids.length && f.sex === 'f' && (!f.callingKey || /servant|nurse|maid|domestic|girl/.test(f.callingKey))) {
+    // T-4172: only a hired girl or a nurse minds the children (a coachman or a cook does not)
     out.push(`They have ${num(kids.length)} ${kids.length === 1 ? 'child' : 'children'}, and I help to mind ${kids.length === 1 ? 'that one' : 'them'}.`);
   }
   if ((f.rel === 'head' || f.rel === 'wife') && boarders.length && !f.lodging) {
@@ -234,7 +251,8 @@ function familyFacts(f) {
   }
   if ((f.rel === 'head' || f.rel === 'wife') && servants.length) {
     const s = servants[0];
-    out.push(`We keep a hired girl, ${firstName(s.name)}${s.born && !STATES.has(s.born) ? `, from ${country(s.born)}` : ''}.`);
+    const named = firstName(s.name) && firstName(s.name) !== surnameOf(s.name) ? `, ${firstName(s.name)}` : '';
+    out.push(`We keep ${s.sex === 'm' ? 'a hired man' : 'a hired girl'}${named}${s.born && !STATES.has(s.born) ? `, from ${country(s.born)}` : ''}.`);
   }
   return out.filter(Boolean).join(' ');
 }
@@ -300,5 +318,7 @@ export function lifeStory(lib, model, { date = null, sex = null } = {}) {
     text,
     segments: picked.map((s) => s.id),
     say: picked.filter((s) => s.voice !== 'later').flatMap((s) => s.text ?? []),
+    // T-4172: whether the record says where they come from (a story without it is thin outside 1871)
+    rooted: !!facts[0],
   };
 }

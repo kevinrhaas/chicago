@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/fauxpress/sounds/42139/",
+  "creator": "fauxpress",
+  "description": "Old Scots Clock - Ticking",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "8f502fb05d1b5c372f3cfa74f49da5de5b9fb75456892ebf0acc665f3e0f7f49",
+  "download_url": "https://cdn.freesound.org/previews/42/42139_317797-hq.mp3",
+  "file_sha256": "889622967f81b08c91c53b5b336d8cd5c6f7609693d0889d8156fa12f7033919",
+  "file_bytes": 216768,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

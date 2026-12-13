@@ -177,6 +177,8 @@ export const GROUP_M = 6;
 export const POTTER = Object.freeze({ off_m: [1.4, 3.0], spots: 2 });
 /** T-3553: a job's haul to a named spot further than this (m) is, for the crowd, a walk to and fro. */
 export const HAUL_WALK_M = 4;
+/** T-4172 (L9): a haul's thing (human-tasks.js `haul`) as crowd.js draws it afar (its LOADS). */
+export const HAUL_LOADS = Object.freeze({ crate: 'crate', sack: 'sack', keg: 'keg', boards: 'boards', armful: 'armful', bricks: null, pail: null });
 /** What a post is: the span's own words say the person keeps a watch there. */
 export const POST_RE = /\b(sentry|sentinel|sentries|guard|watch|post|picket|lookout)\b/i;
 /** T-3505: a gathering's beat (each knot its own, seconds), how long it lasts, the chance each of
@@ -2421,8 +2423,15 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         const haul = !span.to_point && span.activity === 'work' && span.spots?.[0];
         const far = haul && Math.hypot(haul.local_e - at.e, haul.local_n - at.n) > HAUL_WALK_M ? haul : null;
         const to = span.to_point ?? far;
+        // T-4172 (L9, left by PR 2607: "distant figures walking a haul carry nothing"): what the
+        // haul is (human-tasks.js, the same kind their whole figure takes up near), carried afar.
+        let load = null;
+        if (far) {
+          const kind = taskFor(span.doing, { scene: inside?.scene ?? null, id: String(entry.person), month: Number(String(today ?? '').slice(5, 7)) || null });
+          load = HAUL_LOADS[TASKS[kind]?.haul] ?? null;
+        }
         out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: far ? 'walk' : (span.activity ?? 'stand'),
-          to: to ? { e: to.local_e, n: to.local_n } : null });
+          to: to ? { e: to.local_e, n: to.local_n } : null, ...(load ? { load, laden: 'out' } : {}) });
       }
       out.sort((a, b) => a.d - b.d);
       if (out.length > limit) out.length = limit;

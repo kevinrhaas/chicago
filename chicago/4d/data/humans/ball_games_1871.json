@@ -1,0 +1,282 @@
+{
+ "note": "T-4172 (W12): the White Stockings' home games of 1871 at their Lake Park grounds and the crowd that came to them (ball-crowd-1871.js). The dates are Baseball-Reference's schedule (the deciding game of 30 October was played in Brooklyn, after the fire); the last game before the fire, 29 September, began at 3:05 before at least 7,000 (SABR, after the Tribune of 30 September). Every other game's crowd (`share` of the grounds' places), the hours the crowd came and went, and where each stood are reconstructed (L-1871-ball-crowd-4172): the stands fill first, then the lines beside the field, then the ropes along the outfield fences.",
+ "structure": "white_stockings_ball_grounds_1871",
+ "sources": [
+  "baseball_reference_1871_schedule",
+  "sabr_wolf_1871_09_29_last_game_before_fire",
+  "chicago_tribune_1871_01_28_base_ball_grounds"
+ ],
+ "liberty": "L-1871-ball-crowd-4172",
+ "placement": {
+  "local_e": 1136.1,
+  "local_n": -414.0,
+  "rotation_deg": 358.58
+ },
+ "hours": {
+  "come": [
+   "14:00",
+   "15:05"
+  ],
+  "go": [
+   "17:05",
+   "17:40"
+  ]
+ },
+ "games": [
+  {
+   "date": "1871-05-08",
+   "visitors": "Cleveland Forest Citys",
+   "share": 0.4
+  },
+  {
+   "date": "1871-05-16",
+   "visitors": "Washington Olympics",
+   "share": 0.4
+  },
+  {
+   "date": "1871-05-19",
+   "visitors": "Washington Olympics",
+   "share": 0.4
+  },
+  {
+   "date": "1871-05-22",
+   "visitors": "Rockford Forest Citys",
+   "share": 0.4
+  },
+  {
+   "date": "1871-06-24",
+   "visitors": "Rockford Forest Citys",
+   "share": 0.4
+  },
+  {
+   "date": "1871-06-30",
+   "visitors": "Washington Olympics",
+   "share": 0.4
+  },
+  {
+   "date": "1871-07-04",
+   "visitors": "Rockford Forest Citys",
+   "share": 0.9
+  },
+  {
+   "date": "1871-07-07",
+   "visitors": "Boston Red Stockings",
+   "share": 0.7
+  },
+  {
+   "date": "1871-07-14",
+   "visitors": "Philadelphia Athletics",
+   "share": 0.75
+  },
+  {
+   "date": "1871-07-28",
+   "visitors": "New York Mutuals",
+   "share": 0.4
+  },
+  {
+   "date": "1871-08-01",
+   "visitors": "New York Mutuals",
+   "share": 0.4
+  },
+  {
+   "date": "1871-08-05",
+   "visitors": "Fort Wayne Kekiongas",
+   "share": 0.4
+  },
+  {
+   "date": "1871-08-10",
+   "visitors": "Cleveland Forest Citys",
+   "share": 0.4
+  },
+  {
+   "date": "1871-08-16",
+   "visitors": "Washington Olympics",
+   "share": 0.4
+  },
+  {
+   "date": "1871-09-18",
+   "visitors": "Philadelphia Athletics",
+   "share": 0.75
+  },
+  {
+   "date": "1871-09-29",
+   "visitors": "Boston Red Stockings",
+   "share": 1.0,
+   "crowd": "at least 7,000",
+   "began": "15:05",
+   "sources": [
+    "sabr_wolf_1871_09_29_last_game_before_fire"
+   ]
+  }
+ ],
+ "look_at": [
+  34.5,
+  105.5
+ ],
+ "gates": [
+  [
+   1.5,
+   83.0
+  ],
+  [
+   65.5,
+   137.0
+  ],
+  [
+   101.9,
+   137.0
+  ]
+ ],
+ "tiers": [
+  {
+   "line": [
+    [
+     8.65,
+     131.6
+    ],
+    [
+     62,
+     131.6
+    ]
+   ],
+   "n": 10,
+   "rise": 0.42,
+   "tread": 0.78,
+   "z0": 0.5,
+   "aisles": [
+    15.0,
+    41.0
+   ]
+  },
+  {
+   "line": [
+    [
+     8.65,
+     90.0
+    ],
+    [
+     8.65,
+     131.6
+    ]
+   ],
+   "n": 10,
+   "rise": 0.42,
+   "tread": 0.78,
+   "z0": 0.5,
+   "aisles": [
+    14.0,
+    28.0
+   ]
+  },
+  {
+   "line": [
+    [
+     5.6,
+     28.0
+    ],
+    [
+     5.6,
+     76.0
+    ]
+   ],
+   "n": 7,
+   "rise": 0.38,
+   "tread": 0.75,
+   "z0": 0.4,
+   "aisles": [
+    16.0,
+    32.0
+   ]
+  },
+  {
+   "line": [
+    [
+     69.0,
+     134.2
+    ],
+    [
+     92.0,
+     134.2
+    ]
+   ],
+   "n": 7,
+   "rise": 0.38,
+   "tread": 0.75,
+   "z0": 0.4,
+   "aisles": [
+    11.5
+   ]
+  }
+ ],
+ "tier_apart_m": 0.62,
+ "standing": [
+  {
+   "name": "first-base line",
+   "box": [
+    7.0,
+    6.0,
+    21.0,
+    88.0
+   ],
+   "per_m2": 0.55,
+   "fill": [
+    0.3,
+    0.8
+   ]
+  },
+  {
+   "name": "third-base line",
+   "box": [
+    28.0,
+    119.5,
+    92.0,
+    129.5
+   ],
+   "per_m2": 0.55,
+   "fill": [
+    0.3,
+    0.8
+   ],
+   "clear": [
+    [
+     29.5,
+     124.0,
+     42.5,
+     128.5
+    ]
+   ]
+  },
+  {
+   "name": "right-field rope",
+   "box": [
+    28.0,
+    2.5,
+    104.0,
+    8.0
+   ],
+   "per_m2": 0.45,
+   "fill": [
+    0.78,
+    1.0
+   ]
+  },
+  {
+   "name": "left-field rope",
+   "box": [
+    100.0,
+    10.0,
+    105.5,
+    108.0
+   ],
+   "per_m2": 0.45,
+   "fill": [
+    0.78,
+    1.0
+   ]
+  }
+ ],
+ "tier_fill": [
+  0.0,
+  0.45
+ ]
+}
