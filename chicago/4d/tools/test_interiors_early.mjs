@@ -350,7 +350,9 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
-    '1871 houses': [4936, 'e1d2c976efe50c845925047511a5855a1bc33528d17d829abb6aecfd2db737ec'],
+    // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
+    '1871 houses': [4936, '609911dfc08a3a7b01c6a615150c5a919d81709f339281186683996cbef7cc58'],
     '1871 works': [9909, '595d50c8ac48a4bd0c546e39fe4ddada521f3c8811f49e7d8ea4dfc14253337d'],
   });
 });
