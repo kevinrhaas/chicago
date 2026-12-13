@@ -30,6 +30,7 @@
  * water; no photograph of the river's surface that day exists.
  */
 import * as THREE from 'three';
+import { ULTRA } from './ultra.js';
 
 /** The shoreline north to south (plan.json `shoreline`, local E/N metres): west of it is river. */
 const SHORE = [[1107.63, 1423.39], [1345.52, 1070.66], [1547.08, 644.06], [1695.25, 315.91], [1622.54, 184.61],
@@ -100,6 +101,8 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
     chiRivM = max(chiRivM, chiRivH);
     // the lagoon and the basin are the shore work's
     chiRivM *= 1.0 - step(${LAGOON[0].toFixed(1)}, chiRivEN.x) * step(chiRivEN.x, ${LAGOON[1].toFixed(1)}) * step(chiRivEN.y, ${LAGOON[2].toFixed(1)});
+    // T-4174: Ultra's reflections take the river at a third of the lake's weight (ultra.js).
+    chiUltraW = mix(chiUltraW, ${ULTRA.riverWeight.toFixed(2)}, chiRivM);
     // derivatives first, in uniform control flow
     float chiRivPx = length(fwidth(vChiWorld.xz));
     if (chiRivM > 0.001) {

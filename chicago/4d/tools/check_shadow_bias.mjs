@@ -39,7 +39,7 @@ function check(world, main) {
   assert.deepEqual(lengths, [], `no shadow bias is written as a length: ${lengths.join(' | ')}`);
   const derived = [...world.matchAll(/Object\.assign\(light\.shadow, shadowBiasFor\(([^;]+)\)\);/g)];
   assert.ok(derived.length >= 2, `the biases are derived at boot and by setShadowRig (found ${derived.length})`);
-  const rigBody = world.slice(world.indexOf('setShadowRig(metres)'));
+  const rigBody = world.slice(world.indexOf('setShadowRig(metres') /* T-4174: (metres, mapScale) */);
   assert.match(rigBody.slice(0, rigBody.indexOf('return {')),
     /Object\.assign\(light\.shadow, shadowBiasFor\(shadowRig\.texelM\)\)/,
     'setShadowRig re-derives the biases from the texel it just set');

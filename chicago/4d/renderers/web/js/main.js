@@ -245,6 +245,7 @@ import { resolveSharpness } from './sharpness.js';
 import { createFrameGovernor, GOVERNOR } from './frame-governor.js';
 import { keepSkinsCurrent } from './skins-current.js';
 import { createSharpen, sharpenWanted } from './sharpen.js';
+import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
 import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
@@ -2473,7 +2474,9 @@ async function boot() {
     if (!governorLine) return;
     governorLine.textContent = describeDrawing({ detail: detailLevel, state, multisample,
       quality: drawingQuality ?? sharpnessCap, pendingAntialias: resolveAntialias(readStoredSettings(), weakDesktop, params) ? 'on' : 'off',
-      weakScale: GOVERNOR.weakScale, weakStillScale: GOVERNOR.weakStillScale });
+      weakScale: GOVERNOR.weakScale, weakStillScale: GOVERNOR.weakStillScale })
+      // T-4174: and Ultra's light, when it is drawn.
+      + (ultraWanted({ on: ultraOn, detail: detailLevel }) ? ` ${t('settings.graphics.now.ultra')}` : '');
   };
   const governor = createFrameGovernor({ tier: detailLevel, weak: bootPacing === 'fast',
     enabled: bootPacing !== 'fixed', onChange: (state) => paintDrawing(state) });
@@ -2481,6 +2484,12 @@ async function boot() {
   // the Sharpness above, so the stretch to the window costs less of the town's detail.
   const sharpen = createSharpen(renderer);
   let sharpenOn = resolveSharpen(readStoredSettings().sharpen, params.get('sharpen'));
+  // T-4174: Ultra (ultra.js) — ambient occlusion, reflections on water and a finer sun shadow map
+  // on top of Full, for a computer that is not saving memory, and only where the visitor picked it.
+  device.ultraEligible = ultraEligible({ coarse, headset, lowMem, weak: weakDesktop });
+  let ultraOn = resolveUltra(readStoredSettings().ultra, params.get('ultra'), device.ultraEligible);
+  const ultra = createUltra(renderer, { multisample });
+  const ultraShadow = (level) => ultraOn && level === 'full';
   function applySharpness(value) {
     if (value !== undefined) {
       graphicsQuality = value;
@@ -4024,7 +4033,8 @@ async function boot() {
    */
   function applyShadowTier(level) {
     const want = DETAIL[level] ?? DETAIL.full;
-    const rig = world.setShadowRig(want.shadowReachM);
+    // T-4174: Ultra draws Full's reach on a finer map (ultra.js ULTRA.shadowMapScale).
+    const rig = world.setShadowRig(want.shadowReachM, ultraShadow(level) ? ULTRA.shadowMapScale : 1);
     const casts = want.furnitureCastsShadow !== false;
     shadowCasters.on = want.castersTowardView === true;
     // T-3249: where the tier says so, a structure piece casts from its clustered
@@ -5862,6 +5872,12 @@ async function boot() {
         paintDrawing();
       } else if (key === 'sharpen') {
         sharpenOn = resolveSharpen(value, params.get('sharpen'));
+      } else if (key === 'ultra') {
+        // T-4174: Ultra on or off, live: the frame's passes and the sun's finer map.
+        ultraOn = resolveUltra(value === true, params.get('ultra'), device.ultraEligible);
+        if (!ultraOn) ultra.release();
+        applyShadowTier(detailLevel);
+        paintDrawing();
       } else if (key === 'detail') {
         crashGuard.chosen('detail');
         applyDetail(value);
@@ -11837,7 +11853,14 @@ async function boot() {
       // second frame on Balanced): a frame that skips the sun's shadow map still poses every body
       // for the view (skins-current.js).
       keepSkinsCurrent(renderer);
-      confidence.render(renderer, scene3d, camera);
+      // T-4174: on Ultra the town is drawn into Ultra's own frame, then shaded onto the canvas.
+      const ultraFrame = ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }) && ultra.begin();
+      try {
+        confidence.render(renderer, scene3d, camera);
+      } finally {
+        if (ultraFrame) ultra.end(camera);
+      }
+      if (!ultraFrame && ultra.target) ultra.release();
       api.interiorEntry?.afterRender?.();
       if (sharpenWanted({ enabled: sharpenOn, scale: governor.scale, xr: renderer.xr.isPresenting })) sharpen.apply();
       else sharpen.release();
@@ -12225,6 +12248,9 @@ async function boot() {
      *  `stats` its copy's size; `setSharpen(on)` is Settings' switch, for this page only. */
     sharpen,
     setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
+    /** T-4174: Ultra (ultra.js) on or off for a harness, past the device's offer; `set` its strengths. */
+    ultra,
+    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -12283,6 +12309,9 @@ async function boot() {
       enumerable: true },
     /** T-4038: whether the sharpen pass is switched on, and whether it ran on the last frame. */
     sharpenState: { get: () => ({ on: sharpenOn, ...sharpen.stats }), enumerable: true },
+    /** T-4174: whether Ultra is chosen, whether it is drawn now, and its frame's size. */
+    ultraState: { get: () => ({ on: ultraOn, eligible: device.ultraEligible, drawn: ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }),
+      shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**
