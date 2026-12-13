@@ -10917,7 +10917,7 @@ async function boot() {
     pauseOk: () => !(gateOpen || popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu?.active
       || guideMe.active || api.timeNav?.isOpen
       || [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"], .pic-viewer, .trek-modal, '
-        + '.tale-card, .term-tip, .tour, #nearby-panel, .ik-clear, #jaunt-stops, .tb-ask')]
+        + '.tale-card, [class~="term-tip"], .tour, #nearby-panel, .ik-clear, #jaunt-stops, .tb-ask')]
         .some((el) => !el.hidden && (el.checkVisibility?.() ?? true))),
     // T-2618: the rail's apps (js/apps/), and what they read the page through. An app
     // takes what it needs from `ctx` — the api object included — and never imports main.js.
