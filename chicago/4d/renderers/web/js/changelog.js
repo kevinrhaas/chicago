@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3761, ts: '2026-12-13T03:21:40.306Z', date: 'Dec 12, 2026, 9:21 PM CT', title: 'Downloaded years stay put, and the town is described aloud', kind: 'improvement',
+    items: [
+      'After an update, a year you loaded before comes mostly from your device.',
+      'Settings › Display › Describe the town tells a screen reader where you stand and what you see.',
+      'Jaunt flights rise over trees and round towers; class rosters fit a narrow Navigator.',
+    ] },
   { v: 3760, ts: '2026-12-13T02:11:29.468Z', date: 'Dec 12, 2026, 8:11 PM CT', title: 'Horse car drivers lead their horses round at line ends', kind: 'improvement',
     items: [
       'At each end of a run the driver gets down, unhooks the team and leads the horses round the car.',
