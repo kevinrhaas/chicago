@@ -1,0 +1,8 @@
+{
+  "title": "1871: Booksellers' Row stops at its alley; Court House clear",
+  "kind": "fix",
+  "items": [
+    "Booksellers' Row no longer runs into the alley behind State Street, so no blank red wall blocks the view up it from Madison.",
+    "Arriving at the Court House square looks across Clark Street at the Court House, no longer from under a shop awning."
+  ]
+}
