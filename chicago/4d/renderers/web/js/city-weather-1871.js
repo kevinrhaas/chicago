@@ -371,7 +371,7 @@ function fragmentBody(atlas, front) {
     // T-4179: the district's coal smoke, and the street's band (heaviest at the foot, gone by 2.5 to 4 m)
     float cwSmoke = cwSmokeAt(vCwP);
     float cwHt = vCwP.y - uCwGround;
-    float cwBand = 1.0 - smoothstep(0.25, 2.4 + 1.6 * cwB.r, cwHt);
+    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwHt);
     vec3 cwT = diffuseColor.rgb;
     vec3 cwTint = vec3(1.0);
     #if defined(USE_COLOR)
@@ -429,12 +429,12 @@ function fragmentBody(atlas, front) {
         cwC = mix(cwC, cwC * vec3(0.74, 0.7, 0.63) * (0.9 + 0.2 * cwF.g), cwWear * 0.55);
         cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b) * cwSmoke;
         // T-4179: the white lead greys under the smoke, in blotches, more where the district burns more coal
-        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.86, 0.84, 0.8), 0.32 * cwAge * cwSmoke * (0.5 + 0.5 * cwB.r));
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.8, 0.78, 0.74), clamp(0.45 * (0.4 + 0.6 * cwAge) * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.7));
       } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
         // masonry: soft-coal smoke, heavier the higher the wall stands (T-4144), and its runs down the face
         // T-4179: the smoke greys and dulls the masonry's own colour (the red brick most), by district
-        float cwSoot = cwSmoke * (0.1 + 0.9 * cwAge) * (0.16 + 0.14 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g);
-        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.42 * cwSmoke * (0.4 + 0.6 * cwAge), 0.0, 0.55));
+        float cwSoot = clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.26 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58);
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.58 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.72));
         if (cwFam > 1.5) cwC = mix(cwC, cwC * vec3(0.84, 0.8, 0.72), 0.55 * cwAge); // pale stone yellows and greys
         if (cwFam > 3.5) {
           // painted brick: the paint chalks, and flakes where the weather beats, the red brick showing
@@ -443,14 +443,14 @@ function fragmentBody(atlas, front) {
           cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
         }
         cwC *= 1.0 - cwSoot;
-        cwC *= 1.0 - min(0.6, 0.42 * cwAge * cwSmoke) * smoothstep(0.42, 0.8, cwS.b);
-        cwC *= 1.0 - 0.2 * cwAge * cwSmoke * smoothstep(0.6, 0.95, cwF.b);
+        cwC *= 1.0 - min(0.62, 0.5 * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.36, 0.74, cwS.b);
+        cwC *= 1.0 - 0.3 * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.55, 0.9, cwF.b);
       } else {
         cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
       }
       // T-4179: the street's band: road dust, mud and the smoke that lies low, heaviest at the foot,
       // ragged at its top edge, and a blotched film of it a storey up
-      cwC = mix(cwC, cwC * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * cwF.g), clamp(cwBand * (0.38 + 0.3 * cwAge) * cwSmoke, 0.0, 0.72) * (0.7 + 0.3 * cwB.g));
+      cwC = mix(cwC, cwC * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * cwF.g), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (0.7 + 0.3 * cwB.g));
       // the street's mud, splashed up the lowest metre
       float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.55 + 0.35 * cwAge);
       cwC = mix(cwC, cwC * vec3(0.48, 0.42, 0.34), cwMud);
@@ -504,7 +504,7 @@ function partsBody() {
     #endif
     float cwAge = 0.25 + 0.75 * cwNoise(vCwP.xz * 0.11 + 7.3);
     float cwSmoke = cwSmokeAt(vCwP);
-    float cwBand = 1.0 - smoothstep(0.25, 2.4 + 1.6 * cwB.r, cwH);
+    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwH);
     if (cwCell.y < 0.5 && cwCell.x < 2.5) {
       // glazing: a pane's own two seeds ride its vertex colour's green and blue over its red (the
       // red is the front's char, city-fire.js, which scales all three alike)
@@ -523,13 +523,13 @@ function partsBody() {
       float canvas = step(2.5, cwCell.y) * step(cwCell.x, 0.5);
       c *= 1.0 + (cwB.r - 0.5) * 0.35 * cwAge;
       // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
-      c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), 0.35 * cwSmoke * (0.4 + 0.6 * cwAge) * (1.0 - canvas));
-      c *= 1.0 - cwSmoke * (0.1 + 0.9 * cwAge) * (0.14 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g) * (1.0 - 0.5 * canvas);
+      c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
+      c *= 1.0 - clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.24 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58) * (1.0 - 0.5 * canvas);
       c *= 1.0 - min(0.6, 0.4 * cwAge * cwSmoke) * smoothstep(0.42, 0.82, cwS.b) * cwWall;
       // a sill's, a hood's, a cornice's top holds black soot; a soffit is in its own smoke-shadow
       c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(smoothstep(0.6, 0.9, cwN.y) * 0.6 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.85) * (1.0 - canvas));
       c *= 1.0 - 0.3 * cwSmoke * smoothstep(0.6, 0.9, -cwN.y) * (1.0 - canvas);
-      c = mix(c, c * vec3(0.5, 0.45, 0.39), clamp(cwBand * (0.38 + 0.3 * cwAge) * cwSmoke, 0.0, 0.72) * (1.0 - canvas));
+      c = mix(c, c * vec3(0.5, 0.45, 0.39), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (1.0 - canvas));
       // a season's sun and soot on the duck: stains and a darker hem
       c = mix(c, c * vec3(0.8, 0.74, 0.62), canvas * cwAge * (0.35 * smoothstep(0.4, 0.8, cwF.r) + 0.25 * cwS.a));
       float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
@@ -634,22 +634,22 @@ function structureBody(kind) {
     float csD = uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(vCsP.x, -vCsP.z) - uCwSootBox.xy) * uCwSootBox.zw).r : 0.5;
     float csSmoke = 0.42 + 0.88 * csD;
     float csH = vCsP.y - uCsGround;
-    float csBand = 1.0 - smoothstep(0.25, 2.4 + 1.6 * csB.r, csH);
+    float csBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * csB.r, csH);
     float csWall = 1.0 - smoothstep(0.45, 0.7, csUp);
     vec3 c = diffuseColor.rgb;
     float csLum = dot(c, vec3(0.2126, 0.7152, 0.0722));
     ${masonry ? `
     // the stone and brick grey and dull under the smoke, blotched, with rain runs down the face
-    c = mix(c, vec3(csLum) * vec3(1.02, 0.97, 0.9), clamp(0.4 * csSmoke, 0.0, 0.55) * (0.6 + 0.4 * csB.r));
-    c *= 1.0 - csSmoke * (0.14 + 0.12 * smoothstep(3.0, 20.0, csH)) * (0.7 + 0.6 * csB.g);
-    c *= 1.0 - min(0.55, 0.38 * csSmoke) * smoothstep(0.42, 0.8, csS.b) * csWall;` : paint ? `
+    c = mix(c, vec3(csLum) * vec3(1.02, 0.97, 0.9), clamp(0.55 * csSmoke, 0.0, 0.72) * (0.6 + 0.4 * csB.r));
+    c *= 1.0 - clamp(csSmoke * (0.24 + 0.16 * smoothstep(3.0, 20.0, csH)) * (0.6 + 0.8 * csB.g), 0.0, 0.58);
+    c *= 1.0 - min(0.6, 0.45 * csSmoke) * smoothstep(0.36, 0.74, csS.b) * csWall;` : paint ? `
     // the paint greys under the smoke and is streaked
-    c = mix(c, vec3(csLum) * vec3(0.86, 0.84, 0.8), 0.3 * csSmoke * (0.5 + 0.5 * csB.r));
-    c *= 1.0 - 0.18 * csSmoke * smoothstep(0.5, 0.9, csS.b) * csWall;` : `
+    c = mix(c, vec3(csLum) * vec3(0.8, 0.78, 0.74), clamp(0.42 * csSmoke * (0.5 + 0.5 * csB.r), 0.0, 0.7));
+    c *= 1.0 - 0.26 * csSmoke * smoothstep(0.42, 0.82, csS.b) * csWall;` : `
     // the iron's paint dulls and rusts at its feet
     c = mix(c, c * vec3(0.8, 0.7, 0.6), 0.3 * csSmoke * smoothstep(0.5, 0.8, csB.r));`}
     // the street's band at the foot, and its mud splashed up the lowest metre
-    c = mix(c, c * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * csF.g), clamp(csBand * 0.5 * csSmoke, 0.0, 0.72));
+    c = mix(c, c * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * csF.g), clamp(csBand * 0.62 * csSmoke, 0.0, 0.8));
     c = mix(c, c * vec3(0.5, 0.44, 0.36), (1.0 - smoothstep(0.08, 0.55 + 0.6 * csF.r, csH)) * 0.6);
     // what faces up holds black soot
     c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * csF.g), clamp(smoothstep(0.6, 0.9, csN.y) * 0.55 * csSmoke * (0.5 + 0.5 * csB.r), 0.0, 0.85));

@@ -696,13 +696,13 @@ function addGrime(material, grime, scale, offset, strength = 1) {
  * how dark and wet the mud is (0 dry dust, 1 black muck). Reconstructed (L-1871-street-dress-3807).
  */
 export const GROUND_WEAR = Object.freeze({
-  woodblock: { mud: 0.5, dung: 0.6, dark: 0.55 },
-  samuels: { mud: 0.3, dung: 0.45, dark: 0.4 },
-  setts: { mud: 0.55, dung: 0.6, dark: 0.7 },
-  crossing: { mud: 0.75, dung: 0.35, dark: 0.6 },
-  plank: { mud: 0.35, dung: 0.08, dark: 0.45 },
-  flags: { mud: 0.32, dung: 0.06, dark: 0.35 },
-  kerb: { mud: 0.4, dung: 0, dark: 0.5 },
+  woodblock: { mud: 0.75, dung: 0.8, dark: 0.6 },
+  samuels: { mud: 0.5, dung: 0.6, dark: 0.45 },
+  setts: { mud: 0.75, dung: 0.8, dark: 0.7 },
+  crossing: { mud: 0.95, dung: 0.45, dark: 0.65 },
+  plank: { mud: 0.6, dung: 0.12, dark: 0.5 },
+  flags: { mud: 0.55, dung: 0.1, dark: 0.42 },
+  kerb: { mud: 0.6, dung: 0, dark: 0.55 },
 });
 const glf = x => (Number.isInteger(x) ? `${x}.0` : String(x));
 export function addGroundWear(material, name) {
@@ -723,11 +723,13 @@ export function addGroundWear(material, name) {
 	{
 		vec4 gwB = texture2D( uGwTile, vGwP * 0.043 );
 		vec4 gwF = texture2D( uGwTile, vGwP * 0.29 + 0.53 );
-		float gwMud = smoothstep( 0.5, 0.74, gwB.r * 0.62 + gwF.r * 0.38 ) * ${glf(w.mud)};
+		float gwMud = smoothstep( 0.44, 0.68, gwB.r * 0.62 + gwF.r * 0.38 ) * ${glf(w.mud)};
 		vec3 gwDry = vec3( 0.2, 0.15, 0.095 ), gwWet = vec3( 0.06, 0.045, 0.028 );
 		vec3 gwMudC = mix( gwDry, gwWet, clamp( ${glf(w.dark)} * ( 0.55 + 0.9 * ( gwF.g - 0.5 ) ) + 0.3 * ( gwB.g - 0.5 ), 0.0, 1.0 ) );
 		diffuseColor.rgb = mix( diffuseColor.rgb, gwMudC * ( 0.85 + 0.3 * gwF.b ), gwMud * ( 0.6 + 0.4 * gwF.g ) );
-		float gwDung = smoothstep( 0.86, 0.93, gwF.a ) * smoothstep( 0.35, 0.65, gwB.b ) * ${glf(w.dung)};
+		// a film of the street's dirt over all of it, thicker in broad patches
+		diffuseColor.rgb *= 1.0 - ${glf(w.dark)} * 0.32 * smoothstep( 0.3, 0.72, gwB.g );
+		float gwDung = smoothstep( 0.74, 0.84, gwF.a ) * smoothstep( 0.35, 0.65, gwB.b ) * ${glf(w.dung)};
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.05, 0.038, 0.02 ), gwDung );
 	}`);
   };
