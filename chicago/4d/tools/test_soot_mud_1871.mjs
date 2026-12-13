@@ -140,7 +140,7 @@ test('an 1871 landmark\'s walls grey and darken with the district; glass and oth
   assert.match(bsrc, /const soot = sootOf\.get\(k\);/);
 });
 
-// T-4179, the street trees: slimmer wood, bark run along it, a fuller mottled crown, at no cost.
+// T-4179, the street trees: slimmer wood, bark run along it, a mottled crown, at no cost.
 test('the 1871 street trees keep every triangle and draw call while their wood slims and their bark runs long', async () => {
   const { buildTreeTemplate } = await import(new URL('renderers/web/js/tree-model.js', here).href);
   const { SPECIES } = await import(new URL('renderers/web/js/trees.js', here).href);
@@ -197,6 +197,6 @@ test('the 1871 street trees keep every triangle and draw call while their wood s
   const o = { conf: 1, ...datedTreeCrown(elm, 77, season), season };
   assert.ok(span(buildTreeTemplate(streetHabit1871(elm, 'winter'), 77, 'near', o)) > 0.2);
   assert.equal(streetHabit1871(elm, 'winter').barkRun, 3.5);
-  assert.equal(streetHabit1871(elm, 'spring').leafScaleK, undefined, 'spring\'s tufts stay small');
+  for (const m of ['summer', 'fall', 'spring', 'winter']) assert.equal(streetHabit1871(elm, m).leafScaleK, undefined, 'the sprays keep the dated size (the 1.15x cut for memory)');
   assert.ok(streetHabit1871(elm, 'fall').mottle.k > 0, 'an October crown is mottled');
 });
