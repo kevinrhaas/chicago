@@ -1,0 +1,22 @@
+{
+  "id": "encyclopedia_of_chicago_douglas",
+  "type": "website",
+  "citation": "Encyclopedia of Chicago (Newberry Library / Chicago Historical Society), entry 388, \"Douglas\" (community area).",
+  "author": "Encyclopedia of Chicago",
+  "date": "2004-2005",
+  "describes_date": "1850-1990",
+  "repository": "Encyclopedia of Chicago",
+  "url": "https://www.encyclopedia.chicagohistory.org/pages/388.html",
+  "locator": "After the Civil War 'wealthy citizens like Joy Morton, founder of the Morton Salt Company, lived in Groveland Park and Woodland Park'; Douglas 'donated land to the Baptists who opened the first University of Chicago in 1860'.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-12 (T-4169) through a fetch of the page.",
+  "what_it_supplies": [
+    "that Groveland Park and Woodland Park were the residential parks of the Douglas neighbourhood after the Civil War"
+  ],
+  "what_it_does_not_supply": [
+    "either park's plan, planting or state in October 1871"
+  ]
+}

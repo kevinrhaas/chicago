@@ -94,6 +94,28 @@ function fleetMaterial(confidence) {
 }
 
 /**
+ * The near hulls' shadow (T-4172 L19, left by PR 2673): the shadow pass draws them through the
+ * same screen-door as the colour pass, so over the crossfade band a hull's shadow thins with her
+ * near mesh instead of standing whole until the band's outer edge and going at a stroke (the far
+ * mesh casts none). A dithered shadow map under the soft shadow filter reads as a lighter shadow.
+ */
+function fleetDepthMaterial() {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  mat.name = 'fleet-1871-depth';
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute vec3 aFleet;\nvarying float vFleetZ;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFleetZ = aFleet.z;');
+    shader.fragmentShader = 'varying float vFleetZ;\n' + shader.fragmentShader.replace('void main() {', `void main() {
+  if (vFleetZ < 0.999) {
+    float hz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (vFleetZ >= 0.0 ? hz >= vFleetZ : hz < -vFleetZ) discard;
+  }`);
+  };
+  mat.customProgramCacheKey = () => 'fleet-1871-depth-v1';
+  return mat;
+}
+
+/**
  * The lines' material: each vertex as much of a pixel as its rope or spar covers where it is
  * (aRope.x metres thick, uRopePx pixels per unit of thickness over distance), the small stuff
  * (aRope.y) gone outside uRopeFine, everything gone past uRopeFar; a spar's line (aRope.z) takes
@@ -156,7 +178,7 @@ function toEnu(p, x, z) {
 export function createFleet({
   doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
   hour = () => null, season = () => 'summer', fire = () => null,
-  city = () => null, people = () => null, pilot = () => null, rail = () => null,
+  city = () => null, people = () => null, pilot = () => null, rail = () => null, horse = () => null,
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
@@ -168,6 +190,7 @@ export function createFleet({
     river?.setClouds(tier !== 'light');
   };
   const mat = fleetMaterial(confidence);
+  const depthMat = fleetDepthMaterial();
   const rope = fleetRopeMaterial();
   const ropeU = rope.userData.ropeUniforms;
   const sources = doc.sources ?? {};
@@ -197,7 +220,7 @@ export function createFleet({
   out.census.vessels = vessels.length;
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
-  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail,
+  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail, horse,
     confidence, problems, season });
   helm.setPilot(pilot);
   group.add(helm.group);
@@ -228,6 +251,7 @@ export function createFleet({
       mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.castShadow = near;
+      if (near) mesh.customDepthMaterial = depthMat;
       mesh.receiveShadow = true;
       mesh.count = 0;
       mesh.visible = false;

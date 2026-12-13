@@ -144,6 +144,10 @@ for part in lib library light furniture; do
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
   fi
 done
+# T-4076/T-4077: the rooms behind the 1871 town's windows, baked from the library and its planner
+# (tools/bake_fake_rooms.mjs: an atlas of every room kind, day and lamplit, and each form's table of
+# which kind stands behind which window); renderers/web/js/fake-rooms-1871.js reads them.
+node tools/bake_fake_rooms.mjs --out "$SITE/interiors/fake-rooms" --year 1871
 if [ -d assets/textures/interiors_cc0 ]; then
   rm -rf "$SITE/data/textures/interiors_cc0"
   mkdir -p "$SITE/data/textures"

@@ -1,0 +1,27 @@
+{
+ "structure_id": "trinity_west_neighbour_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_trinity_church_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4166/andreas_1885_v2_p670_trinity_church.jpg",
+ "image_px": [
+  1310,
+  740
+ ],
+ "principal_px": [
+  655.0,
+  503.3
+ ],
+ "focal_px": 791.5,
+ "eye": [
+  86.37,
+  58.04,
+  1.7
+ ],
+ "yaw_deg": 239.12,
+ "sky": "overcast",
+ "solve": "Fitted by T-4166 to Andreas's engraving 'TRINITY EPISCOPAL CHURCH.' (vol. 2, p. 670), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n697) and committed at 1310 x 740 px. The view is from Jackson Street north-east of the church, looking south-west at its front and east side. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on seven points of the church already built to its own plate (trinity_episcopal_church_1871, camera jevne_almini_p60): the east tower's front corners at its foot and at its main cornice (21 m), the east tower's back corner at the cornice, its dome's finial (42.7 m), the west tower's front corner at its foot and the east wall's far eave (18.6 m). Residuals up to 20 px. The camera is moved into this block's footprint frame (its origin is the church frame's u -16.4, v 21.72). Read through it, the brick block beside the church's front stands four storeys, its cornice about 15 m up, and the house east of the church two storeys behind the board fence. UNCERTAINTY: high; the engraving is drawn, not photographed. Black and white; the light is read as overcast.",
+ "also_render": [
+  "trinity_episcopal_church_1871",
+  "trinity_east_neighbour_1871"
+ ]
+}

@@ -1,4 +1,58 @@
 export const CHANGELOG = [ // newest first
+  { v: 3778, ts: '2026-12-13T17:21:10.909Z', date: 'Dec 13, 2026, 11:21 AM CT', title: '1871 fronts carry coal soot; streets and walks carry mud', kind: 'improvement',
+    items: [
+      'Walls darken with soot by district, heaviest downtown and along the river, and in the street\'s band at their foot.',
+      'Sills, ledges and cornice tops hold black soot; cream stone trim greys with the wall.',
+      'Paving and plank crossings carry mud and dung; stone walks are smaller, worn, chipped stones.',
+    ] },
+  { v: 3777, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 at work: ball crowds, busy docks, burning notices, room sounds', kind: 'feature',
+    items: [
+      'On the White Stockings\' home dates the ball grounds fill; 29 September draws the biggest crowd.',
+      'River hands carry sacks, barrels and cases; gangs work the elevators and the track.',
+      'Wall notices burn with the fire; the water crib\'s lamp shows from shore on fire night.',
+      'Indoors you hear a clock, a stove or the horses; 1904\'s people tell their own story.',
+      'The year ticker runs every event; walking up to the crib keeper no longer stops you.',
+    ] },
+  { v: 3776, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 trains and horse cars wait for open swing bridges', kind: 'fix',
+    items: [
+      'Trains and horse cars stop short of a swing bridge turned for a boat; omnibuses give way to horse cars.',
+      'Horse-car rails turn with a swung street bridge; the Pack holds a five-cent fare the conductor takes.',
+      'Coaches are lit inside, ride views keep out of walls, and walked routes skirt the Washington Street tunnel.',
+    ] },
+  { v: 3775, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 outskirts: new streets, parks and lumber docks', kind: 'feature',
+    items: [
+      'Five streets the 1870 map names on the North and West Sides are now drawn.',
+      'Groveland, Woodland and Ellis parks are laid near the Douglas tomb, which now stands as it did in 1871.',
+      'The lumber slips have timber docks, and no stray sheds stand among the lumber piles.',
+    ] },
+  { v: 3774, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871 lumber, Court House stone and cemetery track', kind: 'improvement',
+    items: [
+      'Lumber piles weather pile by pile, and each lumber car\'s load and grime are its own.',
+      'The Court House wears photographed ashlar; the Fort Wayne depots\' slate roofs no longer look like grass.',
+      'North Clark\'s horse cars run beside the old cemetery, not over its graves; a corner block reads CHICAGO REAL ESTATE JOURNAL.',
+    ] },
+  { v: 3773, ts: '2026-12-13T17:04:34.457Z', date: 'Dec 13, 2026, 11:04 AM CT', title: '1871: the Adams House, Grace Church and more stand', kind: 'feature',
+    items: [
+      'The Adams House at Lake and Michigan, Grace Methodist Church on La Salle and the KAM synagogue on Wabash are built from engravings.',
+      'The Great Central Depot gains its lettered passenger house and corner tower; the North Side gas works stand by the canal.',
+      'Trinity Church\'s two neighbours on Jackson Street stand as Andreas pictured them.',
+    ] },
+  { v: 3772, ts: '2026-12-13T15:42:48.464Z', date: 'Dec 13, 2026, 9:42 AM CT', title: 'Rooms behind every 1871 window, lamplit at night', kind: 'feature',
+    items: [
+      'Each window of the 1871 town shows a room behind its glass: a shop, a parlour, a loft.',
+      'The room is the kind plans of buildings like it put there; the slice looks the same from outside and in.',
+      'After dark, lamps light a share of the rooms, more in the evening than late at night.',
+    ] },
+  { v: 3771, ts: '2026-12-13T15:21:13.922Z', date: 'Dec 13, 2026, 9:21 AM CT', title: '1871 houses get kitchen ells, servants\' rooms and water closets', kind: 'improvement',
+    items: [
+      'Many houses now have a back kitchen off the kitchen, with a servant\'s room or, in brick and stone houses, a water closet above.',
+      'Every room of a house names the period books it is checked against.',
+    ] },
+  { v: 3770, ts: '2026-12-13T15:16:26.441Z', date: 'Dec 13, 2026, 9:16 AM CT', title: '1871 loads in less memory, most on 32-bit browsers', kind: 'improvement',
+    items: [
+      'The distant ground is cut for drawing in one packed pass, so the load peaks lower.',
+      'On a 32-bit browser, people\'s clothes are fitted by the page itself instead of extra helpers.',
+    ] },
   { v: 3769, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871 review shots show the street\'s people and traffic', kind: 'chore',
     items: [
       'The fixed review shots, taken with the clock stopped, now show the people and passing teams a visitor standing there sees, instead of empty streets.',

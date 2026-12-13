@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_005",
  "scene": "1871",
- "name": "The Jones household at 302 W. Jackson",
+ "name": "The Whipple household at 107 S. Jefferson",
  "head": "hh_1871_west_madison_005_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5685_r_047",
+   "place_or_structure_id": "context1871_core_0184_035_s_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Hiram Jones at 302 W. Jackson (p. 481); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas H. Whipple at 107 S. Jefferson (p. 943); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 481",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones Hiram, bookkeeper, r. 302 W. Jackson. The rest of the household is reconstructed."
+   "locator": "p. 943",
+   "claim": "The head of the household as the alphabetical directory prints them: Whipple Thomas H., editor, r. 107 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_005_1",
-   "name": "Hiram Jones",
+   "name": "Thomas H. Whipple",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "editor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 481."
+    "note": "As Edwards' 1871 directory prints the calling, p. 943."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 481: printed 'Jones Hiram', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 943: printed 'Whipple Thomas H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 481)",
+     "value": "As Edwards' 1871 directory prints it (p. 943)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "302 W. Jackson",
+     "value": "107 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Editor",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 481",
-     "claim": "Jones Hiram, bookkeeper, r. 302 W. Jackson"
+     "locator": "p. 943",
+     "claim": "Whipple Thomas H., editor, r. 107 S. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Hiram Jones, bookkeeper, living at 302 W. Jackson (p. 481). He was born about 1831 in Indiana and came to Chicago about 1854. He works as a bookkeeper, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Thomas H. Whipple, editor, living at 107 S. Jefferson (p. 943). He was born about 1831 in Indiana and came to Chicago about 1854. He works as a editor, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_005_2",
-   "name": "Caroline Jones",
+   "name": "Caroline Whipple",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Indiana and came to Chicago about 1854. She keeps house for her husband Hiram and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1839 in Indiana and came to Chicago about 1854. She keeps house for her husband Thomas and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Madison Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   }

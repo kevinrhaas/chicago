@@ -1,0 +1,25 @@
+{
+  "id": "andreas_1885_v2_trinity_church_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'TRINITY EPISCOPAL CHURCH.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 670.",
+  "describes_date": "Trinity Episcopal Church, Jackson Street, before the fire of October 1871",
+  "locator": "p. 670, captioned 'TRINITY EPISCOPAL CHURCH.' (signed Blomgren Bros.): the church's front and east side from Jackson Street, its neighbours east behind a board fence and west along the street, carriages and people in front.",
+  "access_notes": "Read 2026-12-12 (T-4166) from the Internet Archive's page image of p. 670 (leaf n697); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4166/andreas_1885_v2_p670_trinity_church.jpg. A camera is solved on it in data/reference_views/trinity_west_neighbour_1871/.",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the church's neighbours: the brick house east of it behind a board fence, the tall brick block west of it and the row beyond"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

@@ -116,9 +116,10 @@ const insidePoly = (e, n, pts) => {
  *   fire () → minutes or null
  */
 export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city = () => null, people = () => null,
-  rail = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
+  rail = () => null, horse = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
   // The street bridges and (T-4117) the railways' river crossings, which swing for her as the streets' do.
-  const bridges = createSwingBridges({ city, rail, bed: (e, n) => bed(e, n), confidence, problems });
+  // T-4170: and the horse railways' rails on the street spans, and their cars, which wait for an open one
+  const bridges = createSwingBridges({ city, rail, horse, bed: (e, n) => bed(e, n), confidence, problems });
   /** The hands she carries, drawn with her. */
   const figures = new THREE.Group();
   figures.name = 'fleet-helm-hands';

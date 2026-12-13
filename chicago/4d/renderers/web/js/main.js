@@ -103,7 +103,7 @@ import { grownGroupName, liveCrowns, crownsEpoch } from './tree-instances.js'; /
 import { createPopup } from './popup.js';
 import { loadReaderText, readerCopy } from './reader-text.js';
 import { localCatalog, localJaunt } from './jaunt-language.js';
-import { showHumanRoleCard } from './human-role-card.js';
+import { showHumanRoleCard, closeWalkUpRoleCard } from './human-role-card.js';
 import { createWelcome } from './welcome.js';
 import { roamStarts, startChoice } from './roam-starts.js';
 import { startRow, addStartPick, splitPlaceLine } from './roam-start-pick.js';
@@ -145,6 +145,7 @@ import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
 import { createTownCrowd } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
+import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
@@ -159,6 +160,7 @@ import { createFrameFaults } from './frame-faults.js'; // T-4052
 import { createMetFoundWatch, placeIndex, sceneTitle, metFound, placeTitle } from './met-found.js';
 import { logbook } from './logbook.js'; // T-4118: the Log book (local only)
 import { pack as packItems, offersAt as packOffers, itemWords as packWords } from './pack-items.js'; // T-4118: the Pack
+import { setDriveWall } from './drive-view.js'; // T-4170: a ride's view from behind kept out of walls
 import { createFollow } from './follow.js';
 import { createPeopleLook } from './people-look.js';
 import { nearestFigure, personWins } from './figure-pick.js';
@@ -1991,7 +1993,9 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       groundAt: (e, n) => api.terrain?.surfaceHeight?.(e, n),
       // T-4161: the rain falling and each strike's thunder (weather-view.js heard).
       weather: api.weather?.heard ?? null,
-      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; } }),
+      get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
+      // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
+      get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
     workEnvironment: () => {
       const time = api.timeOfDay?.current, [h, m] = String(time?.hhmm ?? '').split(':').map(Number);
@@ -3846,6 +3850,8 @@ async function boot() {
     people: () => (api.humans ? { humans: api.humans, hands: (id) => api.fleetHands?.get(id) ?? [], decks: api.fleetDecks } : null),
     // T-4117: the railways' river crossings swing for her too, and wait for their trains.
     rail: () => (api.railway?.data ? { doc: api.railway.data, group: api.railway.group, trains: api.trains1871 } : null),
+    // T-4170 (L2): the horse railways' rails turn with a street span, and their cars wait while it is open.
+    horse: () => api.horseRailway ?? null,
   });
   scene3d.add(vessels.group);
   for (const thing of vessels.things) interactions.add(thing);
@@ -5003,9 +5009,15 @@ async function boot() {
   });
   api.humans.on('role_open', ({ roleCard, approach, instanceId }) => {
     if (approach && (hud.settings.walkUpCards !== true || walkUpBlocked())) return;
+    // T-4172 (L20, left by PR 2571): walking up to an unnamed figure (the crib's keeper) opens
+    // their card beside the walk, as a walked-into person card does: no menu raised, the
+    // pointer kept, and gone again on walking away (the `leave` below). A click still reads
+    // it as a page of the Nearby menu.
+    if (approach) { showHumanRoleCard(roleCard, { approach: true, owner: instanceId }); return; }
     if (nearbyMenu) nearbyMenu.role(roleCard, api.humans.actors?.find?.((a) => a.id === instanceId) ?? null);
     else showHumanRoleCard(roleCard);
   });
+  api.humans.on('leave', ({ instanceId }) => { if (instanceId) closeWalkUpRoleCard(instanceId); });
   // T-3887: the Man at the Crib (Colbert and Chamberlin p. 351) on the crib's deck, an
   // anonymous figure (data/humans/role_profiles/anonymous_adult_1871.json).
   if (api.tunnels1871?.walk?.keeperInstance) try {
@@ -5014,6 +5026,15 @@ async function boot() {
       const res = await fetch(new URL(`humans/role_profiles/${keeper.anonymous_profile_id}.json`, bases.dataBase));
       if (!res.ok) throw Error(`${res.status} ${keeper.anonymous_profile_id}`);
       api.humans.add(keeper, { profile: await res.json() });
+      // T-4172 (L15): on the fire night, while brands come down on the crib, the keeper sweeps
+      // them off the deck into the lake (C&C p. 351: he put them out with the lake's water);
+      // otherwise he stands by his door as on any night.
+      api.fire?.onFire?.(() => {
+        const a = api.humans.get(keeper.id), work = !!api.tunnels1871?.keeperAtWork?.();
+        if (!a) return;
+        if (work && a.task !== 'sweep') { a.setState?.('working'); a.setTask?.('sweep'); }
+        else if (!work && a.task) { a.setTask?.(null); a.setState?.('standing'); }
+      });
     }
   } catch (error) { problems.push(`tunnels: no keeper at the crib — ${error.message}`); }
   // Kevin 2026-12-07: a click picks the person for the Interact key, whichever thing is theirs
@@ -5319,6 +5340,19 @@ async function boot() {
         inside: (e, n) => (api.router?.built ? api.router.blockedAt(e, n) : null) });
       api.crowd.addSource({ outdoors: (v, within, limit) => depotCrowd.outdoors(v, within, limit) });
       api.depotCrowd = depotCrowd;
+      // T-4172 (W12, the leftovers list: "the ball grounds have no game-day crowd"): on the White
+      // Stockings' home dates of 1871 the Lake Park grounds fill through the afternoon, the stands
+      // first, and empty after the game (ball-crowd-1871.js; data/humans/ball_games_1871.json).
+      // The stands' rows are ground (decks), so the crowd stands on them and climbs them row by row.
+      const ballDoc = await getOptional('humans/ball_games_1871.json');
+      if (ballDoc?.games?.length) {
+        decks.push(...ballTierDecks(ballDoc, (e, n) => terrain.surfaceHeight(e, n)));
+        const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
+          tier: () => api.crowd?.tier ?? detailLevel,
+          off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
+        api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
+        api.ballCrowd = ballCrowd;
+      }
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
     }
@@ -5434,11 +5468,16 @@ async function boot() {
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
-    onBoard: (on) => {
+    onBoard: (on, ride) => {
       if (!on) return;
       api.travel?.stop?.('board');
       if (api.follow?.active) api.follow.stop('board');
       if (nearbyMenu?.active) nearbyMenu.close();
+      // T-4170 (L6): the Pack's five cents go to the conductor of a horse car (the 1858 ordinance's
+      // fare; an omnibus fare is in no record read, so it is not taken from the Pack)
+      if (ride?.kind === 'horsecar' && packItems.has('fare-1871') && packItems.drop('fare-1871')) {
+        setTimeout(() => hud.say(t('pack.spent')), 2200);
+      }
     },
   });
   interactions.add(transitRide.thing);
@@ -5726,10 +5765,22 @@ async function boot() {
     // about 100 MB, two kilometres a side round the visitor; past it travel flies, as in 1871.
     ...(lowMem ? { maxCells: ROUTE_CELLS_LOW_MEMORY } : {}),
     // T-3691: the 1871 context city's buildings, streets and plank walks (city-context.js).
-    extra: (box) => contextCity?.routeFeatures?.(box) ?? null,
+    extra: (box) => {
+      const got = contextCity?.routeFeatures?.(box) ?? null;
+      // T-4170 (L8): and the 1871 river tunnels' open cuts, railed off from the street.
+      const cuts = (api.tunnels1871?.walk?.cutFootprints?.() ?? []).filter((f) =>
+        f.pts.some(([e]) => e >= box.e0) && f.pts.some(([e]) => e <= box.e1)
+        && f.pts.some(([, n]) => n >= box.n0) && f.pts.some(([, n]) => n <= box.n1));
+      if (!cuts.length) return got;
+      return { ...(got ?? {}), footprints: [...(got?.footprints ?? []), ...cuts] };
+    },
   });
   let travel = null;
   api.router = router;
+  // T-4170 (L7): a ride's view from behind or above stays out of the town's walls (drive-view.js):
+  // the planner's footprints, read only once it is built and never over water (a bridge's river is
+  // not a wall).
+  setDriveWall((e, n) => router.built && !terrain.isWater(e, n) && router.blockedAt(e, n));
   api.standOccluders = standOccluders;
   const buildingBounds = buildings.instanceBounds();
 
@@ -7311,7 +7362,7 @@ async function boot() {
    * walked into, and a building held open in Inspect. The drawer, a building's floating
    * card and an open dialog count on both. */
   function walkUpBlocked() {
-    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]')) return true;
+    if (hud.panelOpen?.() || popup.openId || document.querySelector('dialog[open]:not(.walk-up)')) return true;
     if (!navigatorUi || navigatorUi.level === 0) return false;
     if (inspectingByHand()) return true;
     if (handInspect?.approach && navigatorUi.app === 'inspect') return false;
@@ -10415,11 +10466,15 @@ async function boot() {
     dataBase: bases.dataBase, sceneId: String(loaded.scene.id ?? YEAR), buildings,
     groundAt: (e, n) => terrain.surfaceHeight(e, n), lowSpec: lowMem,
     read: (r) => { void openReadable(r); }, problems,
+    // T-4172 (L14): a sheet the fire takes is no longer read; the fire put back returns it.
+    gone: (thing, isGone) => { if (!thing) return; if (isGone) interactions.remove(thing.id); else if (!interactions.get(thing.id)) interactions.add(thing); },
   })).then((layer) => {
     if (!layer.list.length) return;
     scene3d.add(layer.group);
     for (const thing of layer.things) interactions.add(thing);
-    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group,
+    // T-4172 (L14): sheets on a building the 1871 fire burns burn with it, minute by minute.
+    if (api.fire?.onFire) api.fire.onFire(() => { try { layer.burn(api.fire.stateAt); } catch { /* the fire's own */ } });
+    api.readables = { census: layer.census, list: layer.list, things: layer.things, group: layer.group, burn: layer.burn,
       pickAt: layer.pickAt, open: openReadable, close: () => readableNow?.close(), get card() { return readableNow; } };
     void readCard().then((card) => card.addLevels(layer.list));
   }).catch((err) => { problems.push(`readables: ${err.message}`); });

@@ -1231,6 +1231,12 @@ export function gameFor({ id = 'human', group = null, female = false, toddler = 
  */
 const VARIETY = Object.freeze({
   scrub: Object.freeze({ when: /scrubbing the step and the washing/i, of: [['scrub', 3], ['sweep', 3], ['beat_rug', 1.5], ['wash', 2]] }),
+  // T-4172 (L9, left by PR 2607: "cargo is carried as the town's crate"): the lake's freight over a
+  // gangway, along a deck, up a dock or between the wagons and a commission house's door is sacks,
+  // barrels and boxes, each hand at one of them by their id (salt, flour, pork and whisky came in
+  // barrels, grain and flour in sacks, merchandise in cases; Andreas vol. 2, the trade tables).
+  carry: Object.freeze({ when: /\bcargo\b|the goods (off|on|from|down|up|between)|trucking the goods|stacking the goods/i,
+    of: [['sack', 3], ['barrel', 3], ['carry', 2]] }),
 });
 
 /**

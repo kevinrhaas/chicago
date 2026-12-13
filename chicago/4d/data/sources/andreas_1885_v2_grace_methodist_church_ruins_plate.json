@@ -1,0 +1,26 @@
+{
+  "id": "andreas_1885_v2_grace_methodist_church_ruins_plate",
+  "type": "illustration",
+  "citation": "Wood engraving of the ruins of Grace Methodist Episcopal Church in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 425.",
+  "describes_date": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue, in ruins after the fire of October 1871",
+  "locator": "p. 425, the engraving of the church's ruins (signed Mak. Eng. Chi.): the long side with its buttresses and pointed windows, the gabled west end and the square tower at the corner, a man standing in the street before them.",
+  "access_notes": "Read 2026-12-12 (T-4166) from the Internet Archive's page image of p. 425 (leaf n430); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4166/andreas_1885_v2_p425_grace_methodist_ruins.jpg. A camera is solved on it in data/reference_views/grace_methodist_church_1871/.",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the church's long side, buttresses, windows and tower",
+    "its rock-faced stone walling"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

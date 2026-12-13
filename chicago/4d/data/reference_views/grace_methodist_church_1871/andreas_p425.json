@@ -1,0 +1,13 @@
+{
+ "structure_id": "grace_methodist_church_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_grace_methodist_church_ruins_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4166/andreas_1885_v2_p425_grace_methodist_ruins.jpg",
+ "image_px": [970, 790],
+ "principal_px": [485.0, 583.8],
+ "focal_px": 2179.9,
+ "eye": [-1.14, -100.91, 1.7],
+ "yaw_deg": 12.55,
+ "sky": "overcast",
+ "solve": "Fitted by T-4166 to Andreas's engraving of the church's ruins (vol. 2, p. 425), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n430) and committed at 970 x 790 px. The view is from across Chicago Avenue, looking at the long south side, the tall west end at the left and the tower at the corner of La Salle Street at the right. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on eight points: the west end's foot at both corners and its wall head at the left, the tower's foot and head at both corners, and the nave's wall head beside the tower. The building's width along Chicago Avenue is taken at 40 m (sized for a thousand seats, reconstructed), which sets the scale; the walls' heights are read through it (west end 21.5 m, nave 15 m, tower 23 m). Residuals up to 40 px (the nave's ruined wall head, which is broken). UNCERTAINTY: high; the engraving is drawn, not photographed, and its whole scale rests on the reconstructed width. Black and white; the light is read as overcast. The render is of the church standing; the engraving shows it as the fire left it, roofless."
+}

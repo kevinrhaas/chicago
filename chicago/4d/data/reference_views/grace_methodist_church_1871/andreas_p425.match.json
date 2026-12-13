@@ -1,0 +1,25 @@
+{
+  "structure_id": "grace_methodist_church_1871",
+  "view": "andreas_p425",
+  "glb": "assets/gltf/grace_methodist_church_1871__church_1868_1871.glb",
+  "glb_sha256": "f00e2726d77a338a843cf1b01dbed555a099fcc94a5267d63e52b98a983ae91b",
+  "camera_sha256": "2480a46ab6a36a0c16cbc9d5e3a9f7b5861a49d29987b2f34be8b87680247426",
+  "photo_sha256": "6e569bd1fc28d2febf0c52598ab3c461f65e4bff0ef3993aeacea26cacfdf4ed",
+  "side_by_side": "docs/RESEARCH/photo-match/grace_methodist_church_1871/andreas_p425-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The church's long south side to Chicago Avenue, its buttresses, its pointed windows in pairs and singles, the west end's tall window and pinnacle and the broad unfinished tower at the east end stand where the engraving of the ruins puts them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The engraving shows the walls after the fire, roofless and broken; the model is the church before it burned, with its roof and its walls whole. The fire leaves the walls standing (fate burned, left walls).",
+      "status": "not shown"
+    },
+    {
+      "what": "The buttresses' set-offs and the window tracery are simpler than the engraving's.",
+      "status": "within tolerance"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

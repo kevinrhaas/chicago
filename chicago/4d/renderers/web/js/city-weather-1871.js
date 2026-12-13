@@ -45,12 +45,26 @@
  * down, lace or a dark room, pane by pane. The far forms' dark panes are polished too. Still no
  * geometry and no texture: a few more operations a fragment on the same two taps.
  *
+ * T-4179 (the critic's 1871 walk, 2026-12-12: "facades look freshly painted with no soot or
+ * grime"): coal soot is laid by DISTRICT and by HEIGHT. A coarse soot field (`setSootField`, one
+ * byte a cell of about 170 m, built at load from the placements' own districts and blurred, a few
+ * kilobytes) makes the business district and the river's yards darker than the residential
+ * streets; on every wall the grime is heaviest in the street's band (the lowest two or three
+ * metres: the mud and dust of the roadway and the smoke that lies in it), the old masonry greys
+ * and loses its colour under the soot, and what faces up (sills, string courses, a cornice's
+ * crown, the step) holds a black deposit. The fronts' cream stone trim, which read new white
+ * on a brick front, wears the same soot and rain runs as the walls.
+ *
  * Everything here is a reconstruction (L-1871-city-weathering-4025): which building is how old,
  * which roof is tin and which gravel, the blinds' colours. The photographs show the kinds; they do
  * not record these buildings.
  */
 import * as THREE from 'three';
 import { grimeTexture } from './weathering.js';
+// T-4077: the rooms behind the glass (fake-rooms-1871.js)
+import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
+/** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
+const FAR_GLOW = 0.09;
 
 /** Atlas rows of the kit's wall families (city_context_emit.py): brick, frame, stone, boards. */
 const ROW = { brick: 0, timber: 1, stone: 2, weathered: 3, roofs: 4 };
@@ -63,6 +77,96 @@ const FAMILY = { brick: 0, frame: 1, clapboard: 1, timber: 1, stone: 2, painted:
 const FRONT_FAMILY = { ...FAMILY, painted: 4 };
 /** T-4144: the fronts' parts sheet (city_context_emit.py, 4 x 4): which cells are glazed, which are worn. */
 export const PARTS_GLASS = { shop_glass: [0, 0], shop_door: [1, 0], sash: [2, 0] };
+
+/**
+ * T-4179: how much coal smoke a district's walls take, 0 to 1: the business district and the river's
+ * yards and elevators most, the mixed shop-and-dwelling streets and the West Division's working
+ * neighbourhoods less, the residential avenues and the outskirts least. A reconstruction
+ * (L-1871-city-weathering-4025): the photographs show the kinds, not these numbers.
+ */
+export const DISTRICT_SOOT = Object.freeze({
+  central_business: 1, river_industry: 1, mixed_neighborhood: 0.62, west_residential: 0.5,
+  north_residential: 0.32, south_residential: 0.28, outer_settlement: 0.15, city: 0.5,
+});
+/** Cells a side of the soot field over the context's extent (about 170 m a cell). */
+export const SOOT_CELLS = 64;
+
+/**
+ * The soot field as bytes (`cells` x `cells`, row 0 at the extent's south): each cell the mean of its
+ * placements' DISTRICT_SOOT, an empty cell filled from its neighbours, then blurred twice over 3 x 3
+ * so a district's edge is a street or two wide, not a line. `rows` are {e, n, district}.
+ */
+export function sootGrid(rows, extent, cells = SOOT_CELLS) {
+  const [e0, e1] = extent?.e ?? [-1, 1], [n0, n1] = extent?.n ?? [-1, 1];
+  const sum = new Float32Array(cells * cells), count = new Float32Array(cells * cells);
+  for (const r of rows ?? []) {
+    const k = DISTRICT_SOOT[r?.district];
+    if (k === undefined || !Number.isFinite(r.e) || !Number.isFinite(r.n)) continue;
+    const i = Math.floor((r.e - e0) / (e1 - e0) * cells), j = Math.floor((r.n - n0) / (n1 - n0) * cells);
+    if (i < 0 || j < 0 || i >= cells || j >= cells) continue;
+    sum[j * cells + i] += k; count[j * cells + i] += 1;
+  }
+  let v = new Float32Array(cells * cells).fill(-1);
+  for (let c = 0; c < v.length; c++) if (count[c] > 0) v[c] = sum[c] / count[c];
+  // an empty cell (the lake, a park, the prairie) takes its built neighbours' mean, outward ring by ring
+  for (let pass = 0; pass < cells; pass++) {
+    let empty = 0;
+    const next = v.slice();
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+      if (v[j * cells + i] >= 0) continue;
+      let s = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const x = i + di, y = j + dj;
+        if (x < 0 || y < 0 || x >= cells || y >= cells || v[y * cells + x] < 0) continue;
+        s += v[y * cells + x]; n++;
+      }
+      if (n) next[j * cells + i] = s / n; else empty++;
+    }
+    v = next;
+    if (!empty) break;
+  }
+  for (let c = 0; c < v.length; c++) if (v[c] < 0) v[c] = DISTRICT_SOOT.city;
+  for (let pass = 0; pass < 2; pass++) {
+    const next = new Float32Array(v.length);
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+      let s = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const x = i + di, y = j + dj;
+        if (x < 0 || y < 0 || x >= cells || y >= cells) continue;
+        s += v[y * cells + x]; n++;
+      }
+      next[j * cells + i] = s / n;
+    }
+    v = next;
+  }
+  return Uint8Array.from(v, (x) => Math.round(255 * Math.min(1, Math.max(0, x))));
+}
+
+/** The shader's soot field: a one-texel default (the mixed districts' value) until the city sets it. */
+const sootDefault = new THREE.DataTexture(new Uint8Array([Math.round(255 * DISTRICT_SOOT.city)]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType);
+sootDefault.needsUpdate = true;
+const sootField = { value: sootDefault };
+/** The field's frame: e0, n0 and 1 / the extent's width and depth, so uv = ((e, n) - (e0, n0)) * (1/de, 1/dn). */
+const sootBox = { value: new THREE.Vector4(0, 0, 0, 0) };
+export const sootState = { field: sootField, box: sootBox };
+
+/**
+ * T-4179: lay the soot field from the city's placements (city-context.js, after the rows are read).
+ * Returns the texture for the caller to own and dispose (a few kilobytes on the GPU).
+ */
+export function setSootField(rows, extent, cells = SOOT_CELLS) {
+  const [e0, e1] = extent?.e ?? [0, 0], [n0, n1] = extent?.n ?? [0, 0];
+  if (!(e1 > e0) || !(n1 > n0)) return null;
+  const texture = new THREE.DataTexture(sootGrid(rows, extent, cells), cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
+  texture.name = 'city-1871-soot-field';
+  texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.needsUpdate = true;
+  sootField.value = texture;
+  sootBox.value.set(e0, n0, 1 / (e1 - e0), 1 / (n1 - n0));
+  return texture;
+}
 
 const patched = new WeakSet();
 
@@ -120,6 +224,7 @@ function vertexBody(atlas) {
       }
     #endif` : ''}
     vCwId = vec4(cwSeed, cwRow, cwCol, cwRoof);
+    ${atlas ? FR_VERT_BODY : ''}
   }`;
 }
 
@@ -165,6 +270,8 @@ uniform vec4 uCwHoldCut[${HOLD_CUT_MAX * 2}];
 uniform float uCwHoldY[${HOLD_CUT_MAX}];
 uniform float uCwHoldN;
 uniform sampler2D uCwGrime;
+uniform sampler2D uCwSoot;
+uniform vec4 uCwSootBox;
 uniform float uCwGround;
 uniform float uCwFamily;
 varying vec3 vCwP;
@@ -177,11 +284,21 @@ float cwNoise(vec2 p) {
   float c = fract(sin(dot(i + vec2(0.0, 1.0), k)) * 43758.5453), d = fract(sin(dot(i + vec2(1.0, 1.0), k)) * 43758.5453);
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+/** T-4179: the district's smoke at a point, 0.5 (the outskirts) to 1.3 (the business district). */
+float cwSmokeAt(vec3 p) {
+  float d = uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(p.x, -p.z) - uCwSootBox.xy) * uCwSootBox.zw).r : 0.5;
+  return 0.42 + 0.88 * d;
+}
 /** T-4144: what a pane shows: goods on shelves, a blind part way down, lace, or the dark room. */
-vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
+vec3 cwDarkRoom(vec2 l, float s2) {
   // the room behind: dark, warmer toward the floor
-  vec3 room = mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
+  return mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
+}
+/** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before; keep is
+ *  how much of the room still shows through the dressing (its lamplight shows through as much). */
+vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, out float keep) {
   vec3 c = room;
+  keep = 1.0;
   if (shop > 0.5 && s1 < 0.4) {
     // a shop window dressed with goods: shelves of bolts, boxes and jars, a show of them at the sill
     float rows = 5.0 + floor(s2 * 3.0);
@@ -194,9 +311,12 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
     float tall = 0.45 + 0.5 * fract(h * 7.3);
     float piece = step(1.0 - tall, fract(ry)) * step(0.06, fract(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))));
     float shelf = step(0.93, fract(ry));
-    float fill = step(0.22, l.y) * step(0.25, h);
+    // T-4077: with the room drawn behind, the show stands in the lower part of the window only
+    float from = uFrOn > 0.5 ? 0.58 : 0.22;
+    float fill = step(from, l.y) * step(0.25, h);
     c = mix(room, ware * (0.6 + 0.5 * l.y) * (0.8 + 0.4 * grain), fill * piece * 0.9);
-    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(0.22, l.y));
+    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(from, l.y));
+    keep = (1.0 - fill * piece * 0.9) * (1.0 - shelf * step(from, l.y));
   } else if (s1 < 0.72) {
     // a holland blind let part way down, its lath and pull at the foot
     float down = 0.18 + 0.62 * s2;
@@ -207,11 +327,13 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
     float lath = step(down - 0.025, l.y) * (1.0 - step(down + 0.005, l.y));
     c = mix(room, blind, on);
     c = mix(c, vec3(0.05, 0.035, 0.02), lath);
+    keep = (1.0 - on) * (1.0 - lath);
   } else if (shop < 0.5 && s1 < 0.88) {
     // lace at an upper window: pale panels either side, patterned
     float side = smoothstep(0.42, 0.3, abs(l.x - 0.5)) ;
     float lace = 0.6 + 0.4 * step(0.5, fract(l.x * 40.0 + floor(l.y * 30.0) * 0.5)) * step(0.4, fract(l.y * 30.0));
     c = mix(vec3(0.34, 0.33, 0.3) * lace, room, side);
+    keep = side + (1.0 - side) * 0.25;
   }
   return c;
 }
@@ -223,6 +345,13 @@ function fragmentBody(atlas, front) {
     vec3 cwN = normalize(vCwN);
     float cwUp = abs(cwN.y);
     float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
+    ${atlas ? `
+    // T-4077: an opening's size in metres, from the cell's own derivatives (taken here, where every
+    // fragment of a quad runs, before any branch)
+    vec2 frM = vec2(1.0);
+    #ifdef USE_MAP
+      frM = frMetric(vCwP, fract(vMapUv * 8.0), cwN);
+    #endif` : ''}
     if (uCwHoldN > 0.5) {
       bool cwFlat = cwUp > 0.9;
       // a wall counts a few centimetres nearer the outline than a flat face (HOLD_WALL)
@@ -260,6 +389,10 @@ function fragmentBody(atlas, front) {
     float cwSeed = vCwId.x;
     float cwAge = 0.2 + 0.8 * fract(cwSeed * 7.31);
     float cwFam = ${front ? 'uCwFamily' : 'vCwId.y < 3.5 ? vCwId.y : -1.0'};
+    // T-4179: the district's coal smoke, and the street's band (heaviest at the foot, gone by 2.5 to 4 m)
+    float cwSmoke = cwSmokeAt(vCwP);
+    float cwHt = vCwP.y - uCwGround;
+    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwHt);
     vec3 cwT = diffuseColor.rgb;
     vec3 cwTint = vec3(1.0);
     #if defined(USE_COLOR)
@@ -315,10 +448,14 @@ function fragmentBody(atlas, front) {
         float cwWear = smoothstep(0.74 - 0.07 * cwAge, 0.82 - 0.07 * cwAge, cwF.r * 0.45 + cwS.a * 0.35 + cwS.g * 0.2)
           * (0.3 + 0.7 * cwAge) * (0.45 + 0.55 * (1.0 - smoothstep(0.5, 4.0, cwH)));
         cwC = mix(cwC, cwC * vec3(0.74, 0.7, 0.63) * (0.9 + 0.2 * cwF.g), cwWear * 0.55);
-        cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b);
+        cwC *= 1.0 - 0.2 * cwAge * smoothstep(0.5, 0.9, cwS.b) * cwSmoke;
+        // T-4179: the white lead greys under the smoke, in blotches, more where the district burns more coal
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.8, 0.78, 0.74), clamp(0.45 * (0.4 + 0.6 * cwAge) * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.7));
       } else if (cwFam > -0.5 && cwFam < 2.5 || cwFam > 3.5) {
         // masonry: soft-coal smoke, heavier the higher the wall stands (T-4144), and its runs down the face
-        float cwSoot = cwAge * (0.14 + 0.2 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g);
+        // T-4179: the smoke greys and dulls the masonry's own colour (the red brick most), by district
+        float cwSoot = clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.26 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58);
+        cwC = mix(cwC, vec3(dot(cwC, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.02, 0.97, 0.9), clamp(0.58 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.72));
         if (cwFam > 1.5) cwC = mix(cwC, cwC * vec3(0.84, 0.8, 0.72), 0.55 * cwAge); // pale stone yellows and greys
         if (cwFam > 3.5) {
           // painted brick: the paint chalks, and flakes where the weather beats, the red brick showing
@@ -327,14 +464,17 @@ function fragmentBody(atlas, front) {
           cwC = mix(cwC, vec3(0.3, 0.13, 0.08) * (0.8 + 0.4 * cwF.g), cwFlake * (0.3 + 0.6 * cwAge));
         }
         cwC *= 1.0 - cwSoot;
-        cwC *= 1.0 - 0.42 * cwAge * smoothstep(0.45, 0.85, cwS.b);
-        cwC *= 1.0 - 0.18 * cwAge * smoothstep(0.6, 0.95, cwF.b);
+        cwC *= 1.0 - min(0.62, 0.5 * (0.4 + 0.6 * cwAge) * cwSmoke) * smoothstep(0.36, 0.74, cwS.b);
+        cwC *= 1.0 - 0.3 * (0.4 + 0.6 * cwAge) * cwSmoke * smoothstep(0.55, 0.9, cwF.b);
       } else {
         cwC *= 1.0 - 0.12 * cwAge * smoothstep(0.55, 0.9, cwS.b);
       }
+      // T-4179: the street's band: road dust, mud and the smoke that lies low, heaviest at the foot,
+      // ragged at its top edge, and a blotched film of it a storey up
+      cwC = mix(cwC, cwC * vec3(0.5, 0.45, 0.39) * (0.85 + 0.3 * cwF.g), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (0.7 + 0.3 * cwB.g));
       // the street's mud, splashed up the lowest metre
-      float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
-      cwC = mix(cwC, cwC * vec3(0.56, 0.5, 0.42), cwMud);
+      float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.55 + 0.35 * cwAge);
+      cwC = mix(cwC, cwC * vec3(0.48, 0.42, 0.34), cwMud);
       ${atlas ? `
       // T-4144: a dark pane of the kit's windows is glass, polished to take the sky
       if (vCwId.y < 3.5 || (vCwId.y > 4.5 && vCwId.y < 6.5)) {
@@ -343,15 +483,47 @@ function fragmentBody(atlas, front) {
         #ifdef USE_MAP
           // the shop window bay's plate glass (the sheet's fourth column, its four facade rows) is furnished
           vec2 cwA = fract(vMapUv) * 8.0, cwAl = fract(cwA);
-          if (floor(cwA.x) > 2.5 && floor(cwA.x) < 3.5 && cwA.y < 4.0 && cwGlass > 0.0) {
-            vec2 cwPaneL = vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0));
-            vec3 cwIn = cwPaneContent(cwPaneL, fract(cwSeed * 3.71) * 0.72, fract(cwSeed * 11.3), 1.0, cwF.g);
+          float cwColA = floor(cwA.x);
+          float cwShop = step(2.5, cwColA) * step(cwColA, 3.5);
+          // T-4077: and every window of the near forms (the window, second window and shop cells)
+          // shows the room its form's plans put behind it, lamplit at night (fake-rooms-1871.js)
+          float cwWin = uFrOn > 0.5 ? step(0.5, cwColA) * step(cwColA, 1.5) + step(5.5, cwColA) * step(cwColA, 6.5) : 0.0;
+          if (cwA.y < 4.0 && cwGlass > 0.0 && cwShop + cwWin > 0.5) {
+            vec2 cwPaneL = cwShop > 0.5 ? vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0))
+              : clamp(vec2((cwAl.x - 0.29) / 0.42, (cwAl.y - 0.19) / 0.6), 0.0, 1.0);
+            float cwS1 = cwShop > 0.5 ? fract(cwSeed * 3.71) * 0.72 : 0.4 + 0.6 * fract(cwSeed * 3.71);
+            float cwS2 = fract(cwSeed * 11.3);
+            vec3 cwRoom = cwDarkRoom(cwPaneL, cwS2), frNight = vec3(0.0);
+            if (uFrOn > 0.5) {
+              float frWid;
+              float frK = frNearKind(frWid);
+              float frWs = frHash(vec3(cwSeed * 97.0, frWid, 3.1));
+              if (frK < 0.0) { frK = frFallback(cwShop, floor(cwA.y), cwSeed); frWs = frHash(vec3(cwSeed * 97.0, floor(vCwP.xz * 0.35)) + vec3(0.0, floor(vCwP.y * 0.3), 0.0)); }
+              float frW = max(abs(frM.x) * ${ROOM.nearW.toFixed(3)}, ${ROOM.minW.toFixed(3)});
+              float frLamp;
+              vec3 frIn = frRoom(cwAl, frM, cwN, vCwP, vec4((frW - abs(frM.x)) * 0.5, 0.0, frW, abs(frM.y)), frK, step(0.5, fract(frWs * 7.7)), frLamp);
+              cwRoom = frIn * uFrDay;
+              frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+              cwS1 = cwShop > 0.5 ? cwS1 : 0.4 + 0.6 * fract(frWs * 5.3);
+              cwS2 = fract(frWs * 13.7);
+            }
+            float frKeep;
+            vec3 cwIn = cwPaneContent(cwPaneL, cwS1, cwS2, cwShop, cwF.g, cwRoom, frKeep);
             cwT = mix(cwT, cwIn * cwTint * 2.0, cwGlass);
             cwC = mix(cwC, cwIn * cwTint * 2.0, cwGlass);
+            frEmit += frNight * frKeep * cwGlass;
+          } else if (uFrOn > 0.5 && vCwId.y > 4.5 && cwGlass > 0.0) {
+            // a far form's pane: a lamplit room's mean glow at night, window by window
+            frEmit += uFrLamp * (${FAR_GLOW.toFixed(3)} * cwGlass * uFrGlow * step(frHash(vec3(floor(vMapUv * 96.0), cwSeed)), uFrShare));
           }
         #endif
       }` : ''}
       diffuseColor.rgb = mix(cwT, cwC, cwWall);
+    } else if (cwN.y > 0.6) {
+      // T-4179: what faces up on a wall (a sill's top, a plinth's, a ledge's) holds the soot that falls
+      // and the dust that blows, near black in the business district, and the street's mud at the foot
+      vec3 cwC = mix(cwT, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.8));
+      diffuseColor.rgb = mix(cwC, cwC * vec3(0.55, 0.48, 0.38), cwBand * 0.5);
     }
   }`;
 }
@@ -379,6 +551,10 @@ function partsBody() {
       cwK = max(vColor.rgb, vec3(0.002));
     #endif
     float cwAge = 0.25 + 0.75 * cwNoise(vCwP.xz * 0.11 + 7.3);
+    float cwSmoke = cwSmokeAt(vCwP);
+    float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwH);
+    // T-4077: a pane's size in metres, from the cell's own derivatives (before any branch)
+    vec2 frM = frMetric(vCwP, cwL, cwN);
     if (cwCell.y < 0.5 && cwCell.x < 2.5) {
       // glazing: a pane's own two seeds ride its vertex colour's green and blue over its red (the
       // red is the front's char, city-fire.js, which scales all three alike)
@@ -387,7 +563,29 @@ function partsBody() {
       float cwLum = dot(cwTx, vec3(0.2126, 0.7152, 0.0722));
       float cwPane = (1.0 - smoothstep(0.06, 0.1, cwLum)) * step(cwTx.r, cwTx.b * 1.1);
       float s1 = clamp((cwK.g / cwChar - 0.5) * 2.0, 0.0, 1.0), s2 = clamp((cwK.b / cwChar - 0.5) * 2.0, 0.0, 1.0);
-      vec3 c = cwPaneContent(cwL, s1, s2, step(cwCell.x, 0.5), cwF.g);
+      float cwShopP = step(cwCell.x, 0.5);
+      vec3 cwRoom = cwDarkRoom(cwL, s2), frNight = vec3(0.0);
+      if (uFrOn > 0.5) {
+        // T-4077: the blue carries the room kind its form's table puts behind the pane (city-fronts.js
+        // paneBlue), the blind's seed comes from the green's
+        float frK = floor(s2 * ${PANE_KINDS}.0);
+        float frWs = frHash(vec3(s1 * 131.0, floor(vCwP.xz * 0.5)));
+        if (frK > ${PANE_NONE}.0 - 0.5) frK = frFallback(1.0 - step(1.5, cwCell.x), uCwFamily, fract(s1 * 7.31));
+        s2 = fract(s1 * 91.7 + 0.13);
+        float frDoorish = step(0.5, cwCell.x) * step(cwCell.x, 1.5);
+        float ow = abs(frM.x), oh = abs(frM.y);
+        vec4 frBox = cwCell.x > 1.5
+          ? vec4(0.0, ${ROOM.sashSill.toFixed(3)}, max(ow * ${ROOM.sashW.toFixed(3)}, ${ROOM.minW.toFixed(3)}), max(oh + ${ROOM.sashOver.toFixed(3)}, ${ROOM.minH.toFixed(3)}))
+          : vec4(0.0, ${ROOM.shopSill.toFixed(3)} * (1.0 - frDoorish), max(ow + 1.2, 3.5), max(oh + ${ROOM.shopOver.toFixed(3)}, ${ROOM.shopMinH.toFixed(3)}));
+        frBox.x = (frBox.z - ow) * 0.5;
+        float frLamp;
+        vec3 frIn = frRoom(cwL, frM, cwN, vCwP, frBox, frK, step(0.5, fract(frWs * 7.7)), frLamp);
+        cwRoom = frIn * uFrDay;
+        frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+      }
+      float frKeep;
+      vec3 c = cwPaneContent(cwL, s1, s2, cwShopP, cwF.g, cwRoom, frKeep);
+      frEmit += frNight * frKeep * cwPane * cwChar;
       cwGlass = cwPane;
       diffuseColor.rgb = mix(cwTx * cwChar, c * cwChar * 2.1, cwPane);
     } else if (cwCell.y > 0.5 && cwCell.y < 1.5 && cwCell.x < 2.5 || cwCell.y > 2.5 && cwCell.y < 3.5 && cwCell.x < 1.5) {
@@ -396,8 +594,14 @@ function partsBody() {
       vec3 c = cwT;
       float canvas = step(2.5, cwCell.y) * step(cwCell.x, 0.5);
       c *= 1.0 + (cwB.r - 0.5) * 0.35 * cwAge;
-      c *= 1.0 - cwAge * (0.1 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.7 + 0.6 * cwB.g) * (1.0 - 0.5 * canvas);
-      c *= 1.0 - 0.36 * cwAge * smoothstep(0.45, 0.85, cwS.b) * cwWall;
+      // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
+      c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
+      c *= 1.0 - clamp(cwSmoke * (0.3 + 0.7 * cwAge) * (0.24 + 0.16 * smoothstep(3.0, 16.0, cwH)) * (0.6 + 0.8 * cwB.g), 0.0, 0.58) * (1.0 - 0.5 * canvas);
+      c *= 1.0 - min(0.6, 0.4 * cwAge * cwSmoke) * smoothstep(0.42, 0.82, cwS.b) * cwWall;
+      // a sill's, a hood's, a cornice's top holds black soot; a soffit is in its own smoke-shadow
+      c = mix(c, vec3(0.03, 0.026, 0.022) * (0.8 + 0.4 * cwF.g), clamp(smoothstep(0.6, 0.9, cwN.y) * 0.6 * cwSmoke * (0.5 + 0.5 * cwB.r), 0.0, 0.85) * (1.0 - canvas));
+      c *= 1.0 - 0.3 * cwSmoke * smoothstep(0.6, 0.9, -cwN.y) * (1.0 - canvas);
+      c = mix(c, c * vec3(0.5, 0.45, 0.39), clamp(cwBand * (0.5 + 0.3 * cwAge) * cwSmoke, 0.0, 0.8) * (1.0 - canvas));
       // a season's sun and soot on the duck: stains and a darker hem
       c = mix(c, c * vec3(0.8, 0.74, 0.62), canvas * cwAge * (0.35 * smoothstep(0.4, 0.8, cwF.r) + 0.25 * cwS.a));
       float cwMud = (1.0 - smoothstep(0.08, 0.55 + 0.6 * cwF.r, cwH)) * (0.5 + 0.35 * cwAge);
@@ -426,19 +630,22 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
-    shader.uniforms.uCwGrime = grime; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
+    shader.uniforms.uCwGrime = grime; shader.uniforms.uCwSoot = sootField; shader.uniforms.uCwSootBox = sootBox; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
+    Object.assign(shader.uniforms, FR);
     shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${VERT}`)
+      .replace('#include <common>', `#include <common>${VERT}${atlas ? FR_VERT_DECL : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${FRAG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      .replace('#include <common>', `#include <common>${FR_FRAG_DECL}${atlas ? FR_FRAG_NEAR : ''}${FRAG}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      // T-4077: the rooms' lamplight at night (fake-rooms-1871.js)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += frEmit;')
       // T-4144: glass is polished: it takes the environment's sky and street at a glancing look
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);');
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4144:${kind}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179:${kind}|${FAKE_ROOMS_PATCH}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

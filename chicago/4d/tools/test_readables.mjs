@@ -151,6 +151,35 @@ for (const scene of scenes) {
   }
   ok(Math.abs(cells[0].w / cells[0].h - 0.3 / 0.42) < 0.02, 'a sheet keeps its shape in the atlas');
 }
+// T-4172 (L14): a sheet on a building the fire burns goes with it, and comes back if the fire is put back.
+{
+  const doc = docs['1871'];
+  const gone = new Map();
+  const layer = await createReadables({ doc, sceneId: '1871', buildings, groundAt, document: fakeCanvasDoc,
+    gone: (thing, g) => gone.set(thing.id, g) });
+  const target = layer.things[0];
+  const [tx, tz] = [target.sheet.centre.x, -target.sheet.centre.z];
+  const at = (phase, extra = {}) => (e, n) => (Math.hypot(e - tx, n - tz) < 0.5 ? { phase, ...extra } : { phase: 'none' });
+  const paper = layer.group.children.find((m) => m.name === 'readables');
+  const area = (i) => { const p = paper.geometry.getAttribute('position').array; const a = i * 18;
+    return Math.hypot(p[a + 3] - p[a], p[a + 4] - p[a + 1], p[a + 5] - p[a + 2]); };
+  const w0 = area(0);
+  ok(layer.burn(at('before', { minutesToFront: 30 })) === 0 && area(0) === w0 && !gone.size, 'before the fire reaches it, a sheet is as it was');
+  layer.burn(at('burning', { char: 0.1, heat: 0.5 }));
+  const c = paper.geometry.getAttribute('color').array;
+  ok(area(0) === w0 && c[0] < 1 && c[0] > 0.05 && gone.get(target.id) === false, 'catching, the paper browns and can still be read');
+  ok(layer.burn(at('burning', { char: 0.5, heat: 1 })) === 1 && area(0) === 0 && gone.get(target.id) === true, 'burning, the paper is gone and no longer read');
+  ok(layer.pickAt(null, null) === null, 'a gone sheet is not picked');
+  layer.burn(at('burnt', { char: 1, heat: 0 }));
+  const boards = layer.group.children.find((m) => m.name === 'readable-boards');
+  if (boards && doc.readables[0].place.mount === 'board') {
+    const p = boards.geometry.getAttribute('position').array;
+    ok(p[0] === p[3] && p[1] === p[4] && p[2] === p[5], 'burnt out, its board and post are gone too');
+  }
+  ok(layer.burn(() => ({ phase: 'none' })) === 0 && area(0) === w0 && gone.get(target.id) === false, 'the fire put back, the sheet is back and read again');
+  layer.burn(at('burnt', { char: 1, heat: 0 }));
+  ok(area(0) === 0 && area(1) > 0, 'a sheet the fire never reached is untouched');
+}
 // Inert.
 {
   const layer = await createReadables({});

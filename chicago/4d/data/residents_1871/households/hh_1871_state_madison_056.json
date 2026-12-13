@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_056",
  "scene": "1871",
- "name": "Patrick Welch's lodging at 42 Adams",
+ "name": "Owen Ahern's lodging at 100 Madison",
  "head": "hh_1871_state_madison_056_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_s_r01",
+   "place_or_structure_id": "context1871_core_0116_007_s_r03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Welch at 42 Adams (p. 935); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Owen Ahern at 100 Madison (p. 70); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 935",
-   "claim": "The head of the household as the alphabetical directory prints them: Welch Patrick, rubber, Sherman Marble Co, r. 42 Adams. The rest of the household is reconstructed."
+   "locator": "p. 70",
+   "claim": "The head of the household as the alphabetical directory prints them: Ahern Owen, icecreamaikr. W. P. Brazelton & Co, r. 100 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_056_1",
-   "name": "Patrick Welch",
+   "name": "Owen Ahern",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 935: printed 'Welch Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 70: printed 'Ahern Owen', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 935)",
+     "value": "As Edwards' 1871 directory prints it (p. 70)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "42 Adams",
+     "value": "100 Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "Sherman Marble Co, 221 State",
+     "value": "W. P. Brazelton & Co, 237 W. Madison",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 935",
-     "claim": "Welch Patrick, rubber, Sherman Marble Co, r. 42 Adams"
+     "locator": "p. 70",
+     "claim": "Ahern Owen, icecreamaikr. W. P. Brazelton & Co, r. 100 Madison"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Welch living at 42 Adams (p. 935). He was born about 1838 in County Donegal, Ireland and came to Chicago about 1846. On a working day he leaves home in the morning for work at Sherman Marble Co, 221 State (the directory prints it). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Owen Ahern living at 100 Madison (p. 70). He was born about 1838 in County Donegal, Ireland and came to Chicago about 1846. On a working day he leaves home in the morning for work at W. P. Brazelton & Co, 237 W. Madison (the directory prints it). The family's church is Holy Family."
     ]
    }
   }
