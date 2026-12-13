@@ -60,6 +60,9 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { resolveBases } from './scene-loader.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';
+import { puddleGround } from './rain-wet.js';
+
+const PUDDLE_KINDS = new Set(['dirt', 'samuels', 'yard', 'flags']);
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -1131,6 +1134,8 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     dress(material, kind, tile);
     material.color.setRGB(tint, tint, tint);
     if (roughness != null) material.roughness = roughness;
+    // T-4161: the street's dirt, paving and yards hold standing water in the rain; planks and kerbs shed it.
+    if (PUDDLE_KINDS.has(kind)) puddleGround(material);
     confidence?.patch?.(material);
     materials.push(material);
     return material;

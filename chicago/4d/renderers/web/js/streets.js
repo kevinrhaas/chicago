@@ -31,6 +31,7 @@ import { vergeAt, trackAt } from './street-verge.js';
 // T-2703: the road's geometry turns through these, not Math's, so every engine —
 // and tools/prebuild_layers.mjs in Node — lays the same bits (portable-math.js).
 import { acos, atan2, cos, sin, exponentOf } from './portable-math.js';
+import { puddleGround } from './rain-wet.js';
 
 const STEP_M = 2.25;
 const LIFT_M = 0.022;
@@ -1840,6 +1841,7 @@ async function meshOf(surface, buf, confidence, aidUniform, grit, pieces = null)
     polygonOffsetFactor: -8,
     polygonOffsetUnits: -32,
   });
+  puddleGround(mat);   // T-4161: the road holds standing water in the rain (rain-wet.js)
   mat.name = `street-${surface}`;
   // R-BUG2 floor. `u` runs 0 -> 1 exactly across the track, so 1/fwidth(u) IS
   // the ribbon's width in screen pixels — no uniform, no viewport to keep in

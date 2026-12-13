@@ -101,7 +101,6 @@ const FINISH = {
   pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
   brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
 };
-const LEAF_COLOUR = 0x4b3626;
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
 export const ROOM_ORDER = -20;
 export const MASK_ORDER = -19;
@@ -209,12 +208,15 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         ? new THREE.MeshStandardMaterial({ color: 0xcfe2dc, roughness: 0.1, transparent: true, opacity: 0.22, depthWrite: false })
         : new THREE.MeshStandardMaterial({ color: FINISH[id] ?? 0xb0aaa0, roughness: 0.85 });
       m.name = `interior_${id}`;
+      m.defines = { ...(m.defines ?? {}), CHI_DRY: '' };   // T-4161: the rain never wets a room (rain-wet.js keepDry)
       surfaces?.apply(m, id);
       materials.set(id, m);
     }
     return materials.get(id);
   };
-  const leafMaterial = new THREE.MeshStandardMaterial({ color: LEAF_COLOUR, roughness: 0.6, name: 'interior_door_leaf' });
+  // The leaf is the rooms' own grained wood, lit by them (lightUp): a plain standard material
+  // took the street's light at the rooms' exposure and read as a cream slab (critic 3, 2026-12-12).
+  const leafMaterial = () => materialFor('grained_wood');
   const maskMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, name: 'interior_door_mask' });
   // Kevin 2026-12-11 (a glow on the doors you can open, use-outline.js createDoorGlow): the doorway's
   // mark for the line. The mask hides the leaf from the street, and the line drawn on the leaf with
@@ -373,12 +375,24 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     census.installMs.push(now() - t0);
     return entry;
   }
+  /** A box's UVs in metres, as assemble.mjs writes the rooms' (the surfaces repeat every tile_m). */
+  function metreUvs(geo) {
+    const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i += 1) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (Math.abs(n.getZ(i)) > 0.5) uv.setXY(i, x, y);
+      else if (Math.abs(n.getX(i)) > 0.5) uv.setXY(i, z, y);
+      else uv.setXY(i, x, z);
+    }
+    uv.needsUpdate = true;
+  }
   function hang(entry, d) {
     const leaf = D.leafOf(entry.res.plan, d);
     const h = leaf.head - leaf.foot;
     const geo = new THREE.BoxGeometry(leaf.width, h, D.LEAF_M);
     geo.translate(leaf.width / 2, h / 2, 0);
-    const mesh = new THREE.Mesh(geo, leafMaterial);
+    metreUvs(geo);
+    const mesh = new THREE.Mesh(geo, leafMaterial());
     mesh.renderOrder = ROOM_ORDER;
     mesh.name = `interior_leaf:${entry.id}:${d.portal}`;
     const pivot = new THREE.Object3D();
@@ -604,7 +618,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       } catch (error) { problems.push(`interiors: lamps drawn: ${error.message}`); entry.lampFix = null; }
     }
     const draw = LT.createEntryLight({ THREE, group: entry.group,
-      batches: [...entry.batches, ...(entry.furniture?.meshes ?? []), ...(entry.lampFix?.meshes ?? [])], glassT: LI.GLASS_T });
+      batches: [...entry.batches, ...(entry.furniture?.meshes ?? []), ...(entry.lampFix?.meshes ?? []),
+        ...[...(entry.doors?.values() ?? [])].map((d) => d.pivot.children[0]).filter(Boolean)], glassT: LI.GLASS_T });
     entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
     census.light.bakes++;
     census.light.probes = Math.max(census.light.probes, bake.layout.count);

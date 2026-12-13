@@ -30,10 +30,13 @@ import {
   SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
 } from './time-of-day.js';
 import { createNightSky } from './night-sky.js';
+import { installRainWet } from './rain-wet.js';
 
 // T-3921: the clouds' shadows go into three's lit-material chunks before anything
 // compiles (sky-clouds.js installCloudShade; off until the clouds' first picture).
 installCloudShade();
+// T-4161: and the rain's wet, the same way (rain-wet.js; nothing until the town is wet).
+installRainWet();
 
 const DEG = Math.PI / 180;
 
@@ -1103,6 +1106,11 @@ ${SKY_COMPOSITE_GLSL}
   // The density as installed; `setEyeAltitude` only ever thickens it from here.
   const hazeBaseDensity = scene.fog.density;
   let hazeAltStep = 0;
+  // T-4161: the haze in falling rain or snow, thicker by `density` and greyer by `grey` (0..1),
+  // and a lightning flash's share (0..1) of the sky's light, both 1/0 in dry weather.
+  const weatherHaze = { density: 1, grey: 0 };
+  let flash = 0;
+  const _hazeGrey = new THREE.Color();
 
   // The haze COLOUR is not this constant for long: `aim()` below replaces it
   // every time the view turns far enough, with the colour this scene's own sky
@@ -1202,6 +1210,11 @@ ${SKY_COMPOSITE_GLSL}
   let indoorStops = null;
   const indoorExposure = () => (indoor > 0 ? 2 ** (indoor * (indoorStops ?? INDOOR_EXPOSURE_STOPS)) : 1);
   const indoorFill = () => (indoor > 0 ? 1 + (INDOOR_FILL - 1) * indoor : 1);
+  // T-4161: a lightning flash lights the town from the whole sky for a moment; by night it is
+  // most of the light there is, by day a lift a storm's gloom makes plain.
+  const flashLift = () => (flash > 0 ? 1 + flash * (2.5 + 14 * (grade?.night ?? 0)) : 1);
+  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * flashLift();
+  const skyNow = () => sceneSkyExposure * skyHold() * (flash > 0 ? 1 + flash * (1.5 + 8 * (grade?.night ?? 0)) : 1);
   const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
   // rise by the sky's share only (the exposure would otherwise carry them its whole
@@ -1241,11 +1254,11 @@ ${SKY_COMPOSITE_GLSL}
       .lerp(new THREE.Vector3(...DUSK_SKY_ZENITH), grade.dusk).multiplyScalar(grade.moonSky);
     sky.material.uniforms.nightHorizon.value.set(...NIGHT_SKY_HORIZON)
       .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk).multiplyScalar(grade.moonSky);
-    scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
+    scene.environmentIntensity = envNow();
     sky.material.uniforms.lowSunSky.value = grade.lowSunSky;
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
-    sky.material.uniforms.skyExposure.value = sceneSkyExposure * skyHold();
+    sky.material.uniforms.skyExposure.value = skyNow();
     clouds?.setSun({ dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure });
     if (grade.sunK > 0) {
       // A sun on the horizon is held a degree up for the shadow map: a light from
@@ -1315,9 +1328,36 @@ ${SKY_COMPOSITE_GLSL}
       const a = Math.round(t * t * (3 - 2 * t) * 20) / 20;
       if (a === hazeAltStep) return;
       hazeAltStep = a;
-      scene.fog.density = hazeBaseDensity * (1 + 0.6 * a);
+      scene.fog.density = hazeBaseDensity * (1 + 0.6 * a) * weatherHaze.density;
       hazeBand = a > 0 ? 0.012 + 0.09 * a : 0;
     },
+    /**
+     * T-4161: falling rain or snow thickens the haze (`density`, a factor, 1 in dry weather) and
+     * greys it toward its own brightness (`grey`, 0..1), so the far town goes soft and colourless
+     * in a downpour or a snowfall. Written only when it changes.
+     */
+    setWeatherHaze({ density = 1, grey = 0 } = {}) {
+      const d = Math.max(1, Number(density) || 1), g = Math.min(1, Math.max(0, Number(grey) || 0));
+      if (d === weatherHaze.density && g === weatherHaze.grey) return false;
+      weatherHaze.density = d; weatherHaze.grey = g;
+      if (scene.fog) scene.fog.density = hazeBaseDensity * (1 + 0.6 * hazeAltStep) * d;
+      hazeSlot = -1;   // the next aim() writes the greyed colour
+      return true;
+    },
+    get weatherHaze() { return { ...weatherHaze }; },
+    /**
+     * T-4161: a lightning flash, 0 (none) to 1 (a near strike): the sky's fill and the sky itself
+     * lifted for its moment (lightning.js drives the envelope). Two uniforms; cheap each frame.
+     */
+    setFlash(k) {
+      const f = Math.min(1, Math.max(0, Number(k) || 0));
+      if (f === flash) return f;
+      flash = f;
+      scene.environmentIntensity = envNow();
+      sky.material.uniforms.skyExposure.value = skyNow();
+      return f;
+    },
+    get flash() { return flash; },
     /**
      * Point the haze at the sky the visitor is looking at — T-1631, and see
      * HORIZON_RING above for why the fog cannot be one colour.
@@ -1343,6 +1383,11 @@ ${SKY_COMPOSITE_GLSL}
       if (slot === hazeSlot) return false;
       hazeSlot = slot;
       scene.fog.color.copy(ring[slot]).multiplyScalar(skyHold());
+      if (weatherHaze.grey > 0) {
+        // T-4161: rain or snow takes the colour out of the distance (a touch darker, too).
+        const l = 0.2126 * scene.fog.color.r + 0.7152 * scene.fog.color.g + 0.0722 * scene.fog.color.b;
+        scene.fog.color.lerp(_hazeGrey.setRGB(l * 0.94, l * 0.95, l * 0.97), weatherHaze.grey);
+      }
       return true;
     },
     /** The environment map this rig installed, and the fill it delivers. */
@@ -1447,7 +1492,7 @@ ${SKY_COMPOSITE_GLSL}
       if (m === indoor) return m;
       indoor = m;
       renderer.toneMappingExposure = exposureNow();
-      scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
+      scene.environmentIntensity = envNow();
       return m;
     },
     get indoor() { return indoor; },
