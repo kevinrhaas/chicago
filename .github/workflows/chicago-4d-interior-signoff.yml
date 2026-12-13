@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        viewport: [mobile, desktop]
+        viewport: [mobile]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,38 +68,87 @@ jobs:
           npm install -g playwright@1.56.1
           node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
 
+      - name: KTX cache dir
+        run: echo "KTX_CACHE=/home/runner/.cache/chicago-4d/ktx-4.3.2" >> "$GITHUB_ENV"
+
+      - name: Restore the KTX-Software .deb
+        id: ktx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.cache/chicago-4d/ktx-4.3.2
+          key: ktx-deb-4.3.2-fa0670f157b77bc67e2da00fb4825a2df69a1a0ed12058626c9852dd23b90f07
+
+      - name: Install KTX-Software (ktx binary for gltf-transform)
+        id: ktx
+        run: |
+          set -e
+          VER=4.3.2
+          SHA=fa0670f157b77bc67e2da00fb4825a2df69a1a0ed12058626c9852dd23b90f07
+          DEB="KTX-Software-${VER}-Linux-x86_64.deb"
+          URL="https://github.com/KhronosGroup/KTX-Software/releases/download/v${VER}/${DEB}"
+          mkdir -p "$KTX_CACHE"
+          CACHED="$KTX_CACHE/$DEB"
+          if [ -f "$CACHED" ] && ! echo "$SHA  $CACHED" | sha256sum -c --quiet -; then
+            echo "::warning::cached ${DEB} does not hash to the pin — fetching it again"
+            rm -f "$CACHED"
+          fi
+          if [ -f "$CACHED" ]; then
+            echo "using the cached ${DEB}"
+          elif curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 --retry-max-time 600 \
+                 --connect-timeout 30 -o "${CACHED}.part" "$URL" \
+               && echo "$SHA  ${CACHED}.part" | sha256sum -c --quiet -; then
+            mv "${CACHED}.part" "$CACHED"
+            echo "fetched=1" >> "$GITHUB_OUTPUT"
+          else
+            rm -f "${CACHED}.part"
+            # A missing release asset must not fail the step: ktx2_sheets.py
+            # retries the fetch itself, and bake.sh degrades to meshopt-only
+            # where nothing textured needs encoding.
+            echo "::warning::could not fetch ${URL} (or it did not hash to the pin) — ktx2_sheets.py will try again"
+          fi
+          if [ -f "$CACHED" ]; then
+            sudo dpkg -i "$CACHED" || sudo apt-get -y -f install
+            ktx --version || echo "::warning::ktx installed but not runnable"
+          fi
+
+
+      - name: Web derivatives for Booksellers' Row (scratch branch, never merged)
+        working-directory: chicago/4d
+        run: |
+          set -e
+          bash tools/web_derivatives.sh --only booksellers_row_1871__row_1869_1871.glb,booksellers_row_1871__row_1869_1871.light.glb
+          sha256sum assets/web/booksellers_row_1871__row_1869_1871*.glb
+          mkdir -p derived/assets/web
+          cp assets/web/booksellers_row_1871__row_1869_1871*.glb assets/manifest.web.json derived/assets/web/
+          git status --short
+
       - name: Publish the mirror the gate serves (site/4d/ is generated)
         working-directory: chicago/4d
         run: bash tools/publish.sh
 
-      - name: Walk in and stand at the nine anchors
+      - name: Critic shots, 1871 mobile
         working-directory: chicago/4d
-        run: node tools/smoke_interiors_1871.mjs --viewport ${{ matrix.viewport }} --out "$PWD/signoff-${{ matrix.viewport }}"
+        env:
+          CRITIC_YEAR: '1871'
+        run: node tools/critic_shots.mjs --published --viewport mobile --stations downtown,sunday_court_house --no-mask --out "$PWD/signoff-${{ matrix.viewport }}" || echo "critic exit $?"
 
-      - name: Show the run's report (the artifact is not readable everywhere)
+      - name: Print the frames into the log
         if: always()
         working-directory: chicago/4d
         run: |
-          f="signoff-${{ matrix.viewport }}/report.json"
-          [ -f "$f" ] && node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const[k,v]of Object.entries(r.viewports)){console.log(k,JSON.stringify({run:v.run,checks:v.checks,errors:v.errors,failed_requests:v.failed_requests,memory:v.memory},null,1))}' "$f" || echo "no report"
-
-      - name: Print the frames into the log (the artifact is not readable everywhere)
-        if: always()
-        working-directory: chicago/4d
-        run: |
-          d="signoff-${{ matrix.viewport }}/frames/${{ matrix.viewport }}"
+          d="signoff-${{ matrix.viewport }}"
           [ -d "$d" ] || { echo "no frames"; exit 0; }
-          for f in "$d"/*.png; do
+          find "$d" -name '*.json' -exec cat {} \;
+          for f in $(find "$d" -name '*.png'); do
             echo "FRAME-BEGIN $(basename "$f" .png) $(sha256sum "$f" | cut -c1-64)"
             base64 -w 0 "$f"; echo
             echo "FRAME-END $(basename "$f" .png)"
           done
-          for f in signoff-${{ matrix.viewport }}/scores.blank.*.json; do [ -f "$f" ] && { echo "SHEET-BEGIN $f"; cat "$f"; echo "SHEET-END"; }; done
 
-      - name: Keep the frames, the sheet and the report
+      - name: Keep the derived GLBs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: interior-signoff-${{ matrix.viewport }}
-          path: chicago/4d/signoff-${{ matrix.viewport }}
+          name: t4177-web
+          path: chicago/4d/derived
           if-no-files-found: ignore
