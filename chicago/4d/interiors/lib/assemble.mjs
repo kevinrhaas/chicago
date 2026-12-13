@@ -23,6 +23,7 @@
 import { triangulate, signedArea, onSegment, strictlyInside } from './geometry.mjs';
 import { dormers } from './exterior.mjs';
 import { drawWindow, windowsOf, PLAIN } from './window.mjs';
+import { shapedCeiling } from './shapes.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
 /** The material classes of the interior kit (T-4063's library ids), in draw order. */
@@ -158,7 +159,9 @@ function subtract(pieces, poly) {
 export function ceilingPlanes(room, level, template, footprint) {
   const h = room.ceiling?.height_m ?? level.height_m;
   const flat = [{ halves: [], planes: [[0, 0, h]] }];
-  if (level.roof === undefined || !template || !['gable', 'hip', 'mansard'].includes(template.roof)) return flat;
+  // T-4080: a coved, mansard or sloped ceiling on a storey (shapes.mjs)
+  if (level.roof === undefined) return shapedCeiling(room) ?? flat;
+  if (!template || !['gable', 'hip', 'mansard'].includes(template.roof)) return flat;
   const t = template, tw = t.width_m, td = t.depth_m;
   const sx = (footprint.width_m ?? tw) / tw, sz = (footprint.depth_m ?? td) / td;
   const sy = (footprint.eave_m ?? t.eave_m) / t.eave_m;
@@ -624,7 +627,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
   const stairs = plan.stairs ?? [];
-  const portals = (plan.portals ?? []).filter((p) => p.kind !== 'blind' && p.kind !== 'stair_well' && p.kind !== 'void');
+  const portals = (plan.portals ?? []).filter((p) => p.kind !== 'blind' && p.kind !== 'stair_well' && (p.kind !== 'void' || voidWall(plan, p)));
   const notes = [];
   const regionsOf = new Map();
   // T-4071: each outside window's glazing as the town paints it, and what the sun can reach
@@ -692,7 +695,9 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         const ua = (o.edge[0][0] - p[0]) * d[0] + (o.edge[0][1] - p[1]) * d[1];
         const ub = (o.edge[1][0] - p[0]) * d[0] + (o.edge[1][1] - p[1]) * d[1];
         const u0 = Math.max(0, Math.min(ua, ub)), u1 = Math.min(len, Math.max(ua, ub));
-        const v0 = o.kind === 'open' ? -1 : o.sill_m, v1 = o.kind === 'open' ? 1e4 : o.head_m;
+        // T-4080: a void's sill and head are over the gallery's floor, the higher of the two
+        const lift = o.kind === 'void' ? Math.max(...o.rooms.map((id) => levels[rooms.get(id).level].floor_m)) - y0 : 0;
+        const v0 = o.kind === 'open' ? -1 : o.sill_m + lift, v1 = o.kind === 'open' ? 1e4 : o.head_m + lift;
         // T-4071: a window to the outside, drawn as the town paints it (window.mjs)
         if (o.kind === 'window' && o.rooms.includes('outside')) {
           const g = regionAt(regions, ...at((u0 + u1) / 2));
@@ -713,8 +718,10 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
             edge: [at(u0), at(u1)].map(([x, z]) => [round3(x), round3(z)]), sill_m: round3(w.form.sill), crown_m: round3(w.form.crown),
             spring_m: round3(w.form.spring), head: w.form.head, lights: w.form.lights, meeting: w.form.meeting, panes: w.lights,
             dressed: w.dressed });
+          // T-4080: a room that is not convex shades its own floor and walls (daylight.mjs)
+          const bent = convex(r.polygon) ? null : r.polygon;
           for (const pane of w.panes) daylight.panes.push({ room: r.id, level: L, window: o.id, n: inward,
-            pts: pane.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }) });
+            pts: pane.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }), ...(bent ? { outline: bent } : {}) });
           continue;
         }
         strips = subtractConvex(strips, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
@@ -800,6 +807,27 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
 }
 
 const round3 = (v) => Math.round(v * 1000) / 1000 + 0;
+
+/** Whether an outline turns one way at every corner. */
+function convex(poly) {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], c = poly[(i + 2) % poly.length];
+    const k = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+    if (Math.abs(k) < 1e-9) continue;
+    if (sign && Math.sign(k) !== sign) return false;
+    sign = Math.sign(k);
+  }
+  return true;
+}
+
+/** T-4080: a void cut through the wall a gallery shares with a double-height room (plan.mjs). */
+function voidWall(plan, p) {
+  const [a, b] = (p.rooms ?? []).map((id) => plan.rooms.find((r) => r.id === id));
+  if (!a || !b || a.level === b.level) return false;
+  const [lo, hi] = a.level < b.level ? [a, b] : [b, a];
+  return Number.isInteger(lo.spans_levels) && hi.level <= lo.level + lo.spans_levels;
+}
 
 /**
  * T-4071: whether a box along a wall is clear of the furniture of a room (T-4073's slots), for

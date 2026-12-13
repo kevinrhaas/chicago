@@ -9854,6 +9854,11 @@ step "Indoor critic anchors stand in the slice and every reference picture carri
 # building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
 step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
   node --test tools/test_interiors_walk.mjs
+# T-4080: rooms that are not boxes: one plan of each shape (an L, a bay, an alcove, a closet, a
+# chimney breast, coved, sloped and mansard ceilings, a double-height void, an archway and sliding
+# doors) walked and drawn through its portals, and the houses' closets, breasts and double parlours.
+step "One plan of each room shape walks cleanly and draws through its portals (T-4080)" \
+  node --test tools/test_interiors_shapes.mjs
 # T-4073: every room kind is furnished by rule from the period kit; doors, flights and the
 # walk grid stay clear (every room and flight still reached), every piece graded and sourced.
 step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \

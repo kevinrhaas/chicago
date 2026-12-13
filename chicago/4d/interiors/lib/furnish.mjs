@@ -306,6 +306,11 @@ export function furnishPlan(plan, opts) {
         for (const [e, sp] of spans) if (e === c.edge && c.s) c.key += 10 * Math.max(0, Math.min(c.s[1], sp[1]) - Math.max(c.s[0], sp[0]));
       }
     }
+    // T-4080: a stove or a hearth stands before its room's chimney breast (shapes.mjs)
+    if (r.chimney && piece.tags?.some((t) => HEARTH_TAGS.has(t))) {
+      const e = edgeIndex(r, r.chimney.edge);
+      for (const c of cands) if (c.edge === e) c.key += 1000;
+    }
     cands.sort((a, b) => b.key - a.key);
     const flat = !(piece.height > 0.03);
     const hung = anchor === 'hung';
