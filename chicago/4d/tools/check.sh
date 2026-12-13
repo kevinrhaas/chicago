@@ -7609,6 +7609,10 @@ step "the 1904 roadways are ground decals drawn in their stacking order, fades o
 selftest "the 1904 paving-order check fires with the roadways' depthWrite or draw order taken out (T-3389)" \
   node tools/test_street_paving_order.mjs --self-test
 
+# T-4179. The critic, 2026-12-12: 1871's fronts "freshly painted with no soot", its paving "too clean".
+step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \
+  node tools/test_soot_mud_1871.mjs
+
 # T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
 # ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
 # hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
@@ -9873,6 +9877,11 @@ step "Every furniture and dressing piece has a dated, referenced model, drawn in
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
   node --test tools/test_interiors_door.mjs
+# T-4094, T-4095: the people of a building, each on free floor of the room their hour puts them in
+# (the census over every kit: nobody in a wall, a piece, a flight or another), and a knock at the
+# slice's front door brings one of them to it on a working day, nobody on the Sunday.
+step "People indoors stand clear of walls and furniture; a knock brings one to the door (T-4094, T-4095)" \
+  node --test tools/test_interiors_people.mjs
 # T-4100: every 1904 Prairie Avenue K01 house is read from its generator into a shell and
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
