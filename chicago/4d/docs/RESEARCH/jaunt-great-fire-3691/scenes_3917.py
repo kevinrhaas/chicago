@@ -125,6 +125,14 @@ HARRISON_STAND, HARRISON_TARGET = (885.0, -1384.5), (905.0, -1352.0)
 # brick, whose lot against the church the town does not draw; and the small frame, drawn as the
 # cottage next east of the corner, which the stage blows up at BLAST_T.
 BY_CHURCH = 'context1871_core_0088_000_n_06'
+# T-4171 (PR 2681's leftover: "the idle engines at Harrison Street"): "Only two engines were in that
+# section of the city, and these were powerless from want of water" (claim 'harrison-powder'). The two
+# stand idle, no suction on and no line out: one on State Street just south of the corner, one at
+# the south kerb of Harrison east of the stand, each its driver up on the box and its men standing by
+# watching the house go. Which engines, the town teams the stage dresses as them, where they stand
+# and their crews are the staging's (L-1871-firemen-3830).
+IDLE_ENGINES = [('hay_wagon_dekoven_1871', (851.0, -1388.0), 0.0), ('grocer_wagon_twelfth_1871', (910.0, -1380.5), 270.0)]
+FIREMAN = 'anonymous_working_driver_1904'
 BLAST_T = 26.0
 POWDER_TEAM = 'express_wagon_south_clark_1871'
 KEGS = [(893.7, -1357.9), (895.1, -1358.1), (896.5, -1357.9)]
@@ -144,14 +152,41 @@ def harrison_cast(B):
                      'name': 'A man laying the powder (unnamed)', 'at': at, 'heading': 0.0, 'pose': 'crouch',
                      'beats': [{'t': 7.5 + i * 0.8, 'pose': 'stand'}, {'t': 8.2 + i * 0.8, 'walk': [mid, to], 'pace': 'run'},
                                {'t': 19.0, 'heading': B.hd(to, (895.5, -1348.5))}]})
+    return cast + idle_crews(B)
+
+
+def _off(at, heading, ahead, right):
+    """A point `ahead` m along `heading` from `at` and `right` m to its right."""
+    h = math.radians(heading)
+    return [round(at[0] + ahead * math.sin(h) + right * math.cos(h), 2), round(at[1] + ahead * math.cos(h) - right * math.sin(h), 2)]
+
+
+def idle_crews(B):
+    """T-4171: the two idle engines' men: the driver up on the box, the engineer at the boiler's
+    back and two firemen at the kerb side, all turned to the house the powder is set against."""
+    house = (895.5, -1348.5)
+    about = 'A man of one of the "only two engines" there, "powerless from want of water" (Andreas, vol. 2, p. 739); unnamed, his place reconstructed.'
+    cast = []
+    for k, (team, at, heading) in enumerate(IDLE_ENGINES):
+        side = 1 if heading == 0.0 else -1          # the kerb: east of State Street, south of Harrison
+        crew = lambda key, name, p, **kw: {'extra': f'{HARRISON}_engine{k}_{key}', 'dress': FIREMAN, 'wear': 'fireman_1871',
+                                          'name': name, 'about': about, 'at': p, **kw}
+        cast.append(crew('driver', 'The engine\'s driver (unnamed)', list(at), heading=heading, ride={'team': team, 'seat': [0.2, 1.49, 1.16], 'heading': 0.0}))
+        for key, name, p in [('engineer', 'The engine\'s engineer (unnamed)', _off(at, heading, -2.3, 0.4 * side)),
+                             ('fireman_a', 'A fireman standing by his engine (unnamed)', _off(at, heading, 0.6, 2.4 * side)),
+                             ('fireman_b', 'A fireman standing by his engine (unnamed)', _off(at, heading, -1.4, 2.6 * side))]:
+            assert B.clearance(p) >= 1.2, (key, p, round(B.clearance(p), 2))
+            cast.append(crew(key, name, p, heading=round(B.hd(p, house), 1), pose='stand'))
     return cast
 
 
 def harrison_teams(B):
     # The square box-wagon with the powder stands in the roadway before the house, and is driven off
     # east toward Wabash Avenue, out of the way, before it goes up.
+    # T-4171: the two engines without water stand idle (no `working`, no suction, no line).
     return [{'team': POWDER_TEAM, 'at': [906.0, -1374.2], 'heading': 90.0, 'load': 'load_powder',
-             'beats': [{'t': 3.0, 'walk': [[988.0, -1372.6]], 'pace': 'brisk'}]}]
+             'beats': [{'t': 3.0, 'walk': [[988.0, -1372.6]], 'pace': 'brisk'}]}] + \
+        [{'team': team, 'at': list(at), 'heading': heading, 'body': 'steamer'} for team, at, heading in IDLE_ENGINES]
 
 
 def harrison_props(B):

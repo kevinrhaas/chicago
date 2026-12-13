@@ -109,6 +109,7 @@ def walks():
 
 
 # ── the walk graph ──────────────────────────────────────────────────────────────────────────
+BRIDGE_JOIN_M = 30.0   # T-4172: a bridge's deck end joins the walk this near it
 JOIN_M = 24.0     # walk ends this near each other are joined: a corner, or across a street
 SNAP_M = 2.0
 
@@ -146,6 +147,38 @@ class WalkGraph:
                             if math.dist(p, (A[0] + ve * t, A[1] + vn * t)) <= max(5.0, W / 2 + 2):
                                 cuts[j].add(round(t, 4))
                                 links.append((p, j, round(t, 4)))
+        # T-4172 (L10, left by T-4023: "a walk to work does not cross a bridge"): each street bridge's
+        # deck (walk_decks 'bridge', its axis end to end) joins the walks at its two ends, so a way to
+        # work may cross the river by it as the town did.
+        self.bridges = 0
+        bridge_links = []
+        for d in _load(CONTEXT).get("walk_decks", []):
+            ax = d.get("axis_endpoints")
+            if d.get("kind") != "bridge" or not (isinstance(ax, list) and len(ax) == 2):
+                continue
+            ends_at = []
+            for p in ax:
+                key = (int(p[0] // C), int(p[1] // C))
+                best = None
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for j in cells.get((key[0] + dx, key[1] + dy), ()):
+                            _, A, B, _ = segs[j]
+                            ve, vn = B[0] - A[0], B[1] - A[1]
+                            l2 = ve * ve + vn * vn
+                            t = max(0.0, min(1.0, ((p[0] - A[0]) * ve + (p[1] - A[1]) * vn) / l2)) if l2 else 0.0
+                            q = (A[0] + ve * t, A[1] + vn * t)
+                            dd = math.dist(p, q)
+                            if dd <= BRIDGE_JOIN_M and (best is None or dd < best[0]):
+                                best = (dd, j, round(t, 4), q)
+                if best:
+                    ends_at.append(best)
+            if len(ends_at) == 2 and math.dist(ends_at[0][3], ends_at[1][3]) > 0.6 * math.dist(*ax):
+                (_, ja, ta, qa), (_, jb, tb, qb) = ends_at
+                cuts[ja].add(ta)
+                cuts[jb].add(tb)
+                bridge_links.append((ja, ta, jb, tb))
+                self.bridges += 1
         at = lambda k, t: (segs[k][1][0] + (segs[k][2][0] - segs[k][1][0]) * t, segs[k][1][1] + (segs[k][2][1] - segs[k][1][1]) * t)
         self.ends = {}
         for k, (sid, a, b, _) in enumerate(segs):
@@ -156,6 +189,8 @@ class WalkGraph:
             self.ends[sid] = (ids[0], ids[-1])
         for p, j, t in links:
             self.link(self.node(p), self.node(at(j, t)))
+        for ja, ta, jb, tb in bridge_links:
+            self.link(self.node(at(ja, ta)), self.node(at(jb, tb)))
         ends = {i for pair in self.ends.values() for i in pair}
         grid = collections.defaultdict(list)
         for i in ends:
@@ -272,8 +307,11 @@ def commute(home_near, work_near):
 
 
 # ── the yards ───────────────────────────────────────────────────────────────────────────────
-YARD_CAP = {"lumber": 6, "freight": 10, "elevator": 6, "mill": 8}
-MILLS = {"oriental_mills_1871", "south_side_gas_works_1871", "mccormick_reaper_works_1871", "north_chicago_rolling_mill_1871"}
+YARD_CAP = {"lumber": 6, "freight": 10, "elevator": 6, "mill": 8, "track": 4}
+MILLS = {"oriental_mills_1871", "south_side_gas_works_1871", "mccormick_reaper_works_1871", "north_chicago_rolling_mill_1871",
+         # T-4172 (L10, left by T-4023: "the packing houses ... have no hands of their own yet"): the
+         # slaughter and packing houses the landmarks draw, their yard hands as a works' are.
+         "morris_slaughter_house_1871", "works4007_turner_s_city_slaughter_house_j_s_smith__1871"}
 FREE_STEP_M = 1.0
 
 
@@ -424,6 +462,113 @@ def yard_places(L, kind):
             "spots": spots, "piles": piles}
 
 
+SIDECARS = ROOT / "data/sidecars/1871"
+# T-4172 (L10, left by T-4023: "the 11 elevators drawn as structures ... have no hands of their own"):
+# the grain elevators the 1871 scene draws as structures (data/sidecars/1871), each with its railway
+# track and box cars along its land face (composition `timbers` line, `a box car at the doors`).
+ELEVATOR_STRUCTURES = ("armour_dole_elevator_1871", "central_elevator_a_1871", "central_elevator_b_1871", "galena_elevator_1871",
+                       "illinois_river_elevator_1871", "munger_armour_elevator_1871", "national_elevator_1871",
+                       "rock_island_elevator_a_1871", "rock_island_elevator_b_1871", "wheeler_elevator_franklin_1871")
+
+
+def elevator_places(sid):
+    """An elevator structure's hands work at the box cars' doors, in the strip between its land face and the
+    track (the scoopers' and the sack men's ground), and come and go by its land face's door."""
+    path = SIDECARS / f"{sid}.json"
+    if not path.exists():
+        return None, None
+    side = json.loads(path.read_text())
+    pl = side["placement"]
+    th = math.radians(pl.get("rotation_deg") or 0)
+    c, s_ = math.cos(th), math.sin(th)
+    e0, n0 = pl.get("local_e") or 0, pl.get("local_n") or 0
+    to_world = lambda u, v: (e0 + u * c + v * s_, n0 - u * s_ + v * c)
+    comp = (side.get("attributes", {}).get("composition") or {}).get("value") or {}
+    cars = [b["box"] for b in comp.get("blocks", []) if "box car" in b.get("name", "")]
+    if not cars:
+        return None, side
+    face_u = max(p[0] for p in side["footprint"]["polygon"])
+    u = (face_u + min(b[0] for b in cars)) / 2          # the middle of the strip at the cars' doors
+    spots, piles = [], []
+    for b in cars:
+        vc = (b[1] + b[3]) / 2
+        for dv in (-2.2, 2.2):
+            se, sn = to_world(u, vc + dv)
+            pe, pn = to_world(u, vc + dv + (5.5 if dv > 0 else -5.5))
+            spots.append([r1(se), r1(sn), round(bearing(pe - se, pn - sn))])
+            piles.append([r1(pe), r1(pn), round(bearing(se - pe, sn - pn))])
+    vd = (cars[0][1] + cars[0][3]) / 2
+    leaf, step = to_world(face_u + 0.05, vd), to_world(face_u + 0.8, vd)
+    return {"door": {"leaf": [r1(leaf[0]), r1(leaf[1])], "step": [r1(step[0]), r1(step[1])],
+                     "outward_deg": round(bearing(step[0] - leaf[0], step[1] - leaf[1]), 1)},
+            "spots": spots, "piles": piles}, side
+
+
+# T-4172 (L10, left by T-4023: "rail track gangs have no hands"): a section gang works the track near each
+# railway freight house, its tool house: on the ballast shoulder a pace off the nearest track (never
+# between the rails, where the trains run), the ties and rails piled beside. Reconstructed.
+TRACK_SHOULDER_M = 2.6
+TRACK_FROM_M, TRACK_TO_M = 20.0, 140.0
+
+
+def _along(line, cum, q):
+    """The point `q` metres along a polyline, and its unit direction there."""
+    q = max(0.0, min(cum[-1], q))
+    for i in range(len(line) - 1):
+        if cum[i + 1] >= q and cum[i + 1] > cum[i]:
+            a, b = line[i], line[i + 1]
+            L = cum[i + 1] - cum[i]
+            t = (q - cum[i]) / L
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    a, b = line[-2], line[-1]
+    L = math.dist(a, b) or 1.0
+    return tuple(b), ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+
+
+def track_places(freight):
+    """The nearest stretch of track, TRACK_FROM_M to TRACK_TO_M from the freight house's door, with a free
+    ballast shoulder (clear of every other track) on one side: four places on it, a pile beside each."""
+    door = freight["places"]["door"]
+    de, dn = door["step"]
+    cands = []
+    for t in _load(RAILWAY).get("tracks", []):
+        line = t.get("centreline_local_m") or []
+        if len(line) < 2:
+            continue
+        cum = [0.0]
+        for i in range(len(line) - 1):
+            cum.append(cum[-1] + math.dist(line[i], line[i + 1]))
+        if cum[-1] < 40:
+            continue
+        best = None
+        for i in range(len(line) - 1):
+            a, b = line[i], line[i + 1]
+            L = cum[i + 1] - cum[i]
+            if L <= 0:
+                continue
+            t = max(0.0, min(1.0, ((de - a[0]) * (b[0] - a[0]) + (dn - a[1]) * (b[1] - a[1])) / (L * L)))
+            d = math.hypot(a[0] + (b[0] - a[0]) * t - de, a[1] + (b[1] - a[1]) * t - dn)
+            if best is None or d < best[0]:
+                best = (d, cum[i] + t * L)
+        if best and TRACK_FROM_M <= best[0] <= TRACK_TO_M:
+            cands.append((best[0], line, cum, max(14.0, min(cum[-1] - 14.0, best[1]))))
+    for _, line, cum, q0 in sorted(cands, key=lambda c: c[0]):
+        for sgn in (1, -1):
+            spots, piles = [], []
+            for k in (-1.5, -0.5, 0.5, 1.5):
+                (pe0, pn0), (ue, un) = _along(line, cum, q0 + k * 6.0)
+                ne, nn = -un * sgn, ue * sgn
+                se, sn = pe0 + ne * TRACK_SHOULDER_M, pn0 + nn * TRACK_SHOULDER_M
+                pe, pn = se + ne * 2.0, sn + nn * 2.0
+                if not (_off_rails((se, sn), clear=TRACK_SHOULDER_M - 0.2) and _off_rails((pe, pn), clear=TRACK_SHOULDER_M - 0.2)):
+                    break
+                spots.append([r1(se), r1(sn), round(bearing(ue, un))])
+                piles.append([r1(pe), r1(pn), round(bearing(-ue, -un))])
+            if len(spots) == 4:
+                return {"door": dict(door), "spots": spots, "piles": piles}
+    return None
+
+
 def yards():
     """[{id, kind, name, e, n, cap, places}] for every working ground of the 1871 landmarks."""
     if "yards" in _CACHE:
@@ -438,6 +583,19 @@ def yards():
             continue
         out.append({"id": L["id"], "kind": kind, "name": L["name"], "e": L["e"], "n": L["n"],
                     "cap": min(YARD_CAP[kind], 2 * len(places["spots"])), "places": places, "burned": bool(L.get("burned_1871"))})
+    for sid in ELEVATOR_STRUCTURES:
+        places, side = elevator_places(sid)
+        if not places:
+            continue
+        pl = side["placement"]
+        fate = (((side.get("attributes", {}).get("composition") or {}).get("value") or {}).get("fire") or {}).get("fate")
+        out.append({"id": sid, "kind": "elevator", "name": side.get("name", sid), "e": pl["local_e"], "n": pl["local_n"],
+                    "cap": min(YARD_CAP["elevator"], 2 * len(places["spots"])), "places": places, "burned": fate == "burned"})
+    for y in [y for y in out if y["kind"] == "freight"]:
+        places = track_places(y)
+        if places:
+            out.append({"id": f"{y['id']}_track", "kind": "track", "name": f"the track by {y['name'][0].lower() + y['name'][1:] if y['name'].startswith('The ') else y['name']}",
+                        "e": y["e"], "n": y["n"], "cap": min(YARD_CAP["track"], 2 * len(places["spots"])), "places": places, "burned": y["burned"]})
     _CACHE["yards"] = out
     return out
 

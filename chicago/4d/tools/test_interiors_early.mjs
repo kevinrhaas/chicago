@@ -343,11 +343,16 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // long enough, and half of what is left where it is not (a garret flight first tries
     // places with a landing at both ends), so the shops', houses' and works' stairs (and the
     // wells and halls around them) moved; 1835 and 1812 are as they were.
-    // T-4167 (2026-12-12): Pine Street ends at North Water Street instead of running through
-    // the McCormick works, so the town's fillers are laid again there (shops 9526 -> 9539,
-    // every eighth house 4942 -> 4945, works 9945 -> 9939); no planner code changed.
-    '1871 shops': [9539, '3884389e354dca84d74f9a8610da6032ac60dca3876774534f83ace49ccc3554'],
-    '1871 houses': [4945, 'ad15d3d334c490ded3a4b37a654f8a59a08c836ea434b235b68d3176add4cfa8'],
-    '1871 works': [9939, '204f5f14607997f3f1352a497488efb16b02b38385dd01cea8f1a88cdb4b5f7f'],
+    // T-4169: Mitchell's five missing streets, three parks, the Douglas tomb's ground, the lumber
+    // slips' docks and their yards take the generic buildings that stood on them (6 shops, 6 houses,
+    // 36 works fewer);
+    // the rest are planned as they were.
+    // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
+    // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
+    '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
+    // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
+    '1871 houses': [4936, '609911dfc08a3a7b01c6a615150c5a919d81709f339281186683996cbef7cc58'],
+    '1871 works': [9909, '595d50c8ac48a4bd0c546e39fe4ddada521f3c8811f49e7d8ea4dfc14253337d'],
   });
 });

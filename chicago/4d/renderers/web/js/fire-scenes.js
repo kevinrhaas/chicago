@@ -99,8 +99,8 @@ export const GROUPS = Object.freeze({
     { who: 'woman', carry: 'birdcage', doing: 'carrying a canary in its cage', along: -1.3, side: -0.4 }] },
   mattress: { after: 'A p. 734', pace: 1.1, tier: 'desktop', members: [
     { who: 'man', doing: 'carrying a sick neighbour', along: 0, side: 0, bearer: 'lead' },
-    { who: 'man', doing: 'carrying a sick neighbour', along: -2.1, side: 0, bearer: 'tail' },
-    { who: 'woman', doing: 'carried in her mattress, sick', along: -1.05, side: 0, borne: true }] },
+    { who: 'man', doing: 'carrying a sick neighbour', along: -2.45, side: 0, bearer: 'tail' },
+    { who: 'woman', doing: 'carried in her mattress, sick', along: -1.225, side: 0, borne: true }] },
   goods: { after: 'A pp. 729, 732', pace: 1.6, tier: 'desktop', members: [
     { who: 'man', carry: 'papers', doing: 'carrying his papers', along: 0, side: 0.2 },
     { who: 'woman', carry: 'basket', doing: 'carrying a basket', along: -0.9, side: -0.4 }] },

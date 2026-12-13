@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_057",
  "scene": "1871",
- "name": "Thomas Stafford's lodging at 217 Wabash av.",
+ "name": "Sidney G. Reynolds's lodging at 52 Jackson",
  "head": "hh_1871_state_madison_057_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_022_s_r03",
+   "place_or_structure_id": "context1871_core_0100_001_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Stafford at 217 Wabash av. (p. 848); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Sidney G. Reynolds at 52 Jackson (p. 751); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 848",
-   "claim": "The head of the household as the alphabetical directory prints them: Stafford Thomas, (McBain & Stafford), r. 217 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 751",
+   "claim": "The head of the household as the alphabetical directory prints them: Reynolds Sidney G., clerk Boweu. Hunt & Winslow \", r. 52 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_057_1",
-   "name": "Thomas Stafford",
+   "name": "Sidney G. Reynolds",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 35,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 751."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 848: printed 'Stafford Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 751: printed 'Reynolds Sidney G.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 848)",
+     "value": "As Edwards' 1871 directory prints it (p. 751)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "217 Wabash av.",
+     "value": "52 Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 107 W. Randolph",
+     "value": "A hardware and stove store at 260 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 848",
-     "claim": "Stafford Thomas, (McBain & Stafford), r. 217 Wabash av."
+     "locator": "p. 751",
+     "claim": "Reynolds Sidney G., clerk Boweu. Hunt & Winslow \", r. 52 Jackson"
     }
    ],
    "history": {
@@ -127,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Stafford living at 217 Wabash av. (p. 848). He was born about 1836 in Scotland and came to Chicago about 1862. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is St. James's."
+     "Edwards' 1871 directory prints Sidney G. Reynolds, clerk, living at 52 Jackson (p. 751). He was born about 1836 in Scotland and came to Chicago about 1862. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a hardware and stove store at 260 Clark. The family's church is St. James's."
     ]
    }
   }

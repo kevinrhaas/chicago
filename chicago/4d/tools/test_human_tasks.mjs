@@ -312,6 +312,20 @@ if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('
   if (new Set(names).size !== names.length) fail.push('an offer is listed twice');
   console.log(`  1871 children's games: ${JSON.stringify(games)}; housewives' mornings: ${[...chores].join(', ')}`);
 }
+// T-4172 (L9): the river's freight is sacks, barrels and cases by the hand, in 1871 only; the same hand always the same.
+{
+  const got = new Map();
+  for (let i = 0; i < 200; i++) {
+    const k = T.taskFor('carrying the cargo out of the hold, across the gangway to the pile on the quay', { scene: '1871', id: `p${i}`, month: 7 });
+    got.set(k, (got.get(k) ?? 0) + 1);
+  }
+  for (const k of ['sack', 'barrel', 'carry']) if (!(got.get(k) > 20)) fail.push(`1871 river cargo: too few at ${k} (${got.get(k) ?? 0} of 200)`);
+  if ([...got.keys()].some((k) => !['sack', 'barrel', 'carry'].includes(k))) fail.push(`1871 river cargo: ${[...got.keys()]}`);
+  const one = T.taskFor('carrying the cargo along the deck to the gangway', { scene: '1871', id: 'p7', month: 7 });
+  if (one !== T.taskFor('stowing the cargo, carrying it along the deck to the hatch', { scene: '1871', id: 'p7', month: 7 })) fail.push('1871 river cargo: one hand changes freight between spans');
+  if (T.taskFor('carrying the cargo along the deck to the gangway', { scene: '1835', id: 'p7', month: 7 }) !== 'carry') fail.push('river cargo outside 1871 changed');
+  if (T.taskFor('unloading the lumber, carrying the boards out of the hold', { scene: '1871', id: 'p7', month: 7 }) !== 'boards') fail.push('the lumber gangs no longer carry boards');
+}
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);

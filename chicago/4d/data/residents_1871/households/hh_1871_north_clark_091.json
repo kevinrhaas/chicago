@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_091",
  "scene": "1871",
- "name": "The Shean household at 183 Illinois",
+ "name": "The Foley household at 281 Huron",
  "head": "hh_1871_north_clark_091_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0096_024_n_03",
+   "place_or_structure_id": "context1871_core_0095_011_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jeremiah Shean at 183 Illinois (p. 816); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael J. Foley at 281 Huron (p. 325); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 816",
-   "claim": "The head of the household as the alphabetical directory prints them: Shean Jeremiah, shoemaker, r. 183 Illinois. The rest of the household is reconstructed."
+   "locator": "p. 325",
+   "claim": "The head of the household as the alphabetical directory prints them: Foley Michael J., dry goods, r. 281 Huron. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_091_1",
-   "name": "Jeremiah Shean",
+   "name": "Michael J. Foley",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 36,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "shoemaker",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 816."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 816: printed 'Shean Jeremiah', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 325: printed 'Foley Michael J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 816)",
+     "value": "As Edwards' 1871 directory prints it (p. 325)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "183 Illinois",
+     "value": "281 Huron",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Shoemaker",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 42 Michigan",
+     "value": "A dry goods store at 370 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 816",
-     "claim": "Shean Jeremiah, shoemaker, r. 183 Illinois"
+     "locator": "p. 325",
+     "claim": "Foley Michael J., dry goods, r. 281 Huron"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jeremiah Shean, shoemaker, living at 183 Illinois (p. 816). He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. He works as a shoemaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 42 Michigan. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael J. Foley living at 281 Huron (p. 325). He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. On a working day he leaves home in the morning for work at a dry goods store at 370 Clark. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_091_2",
-   "name": "Ellen Shean",
+   "name": "Ellen Foley",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. She keeps house for her husband Jeremiah and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "She was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. She keeps house for her husband Michael and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_091_3",
-   "name": "James Shean",
+   "name": "James Foley",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +291,7 @@
   },
   {
    "id": "hh_1871_north_clark_091_4",
-   "name": "Bernard Shean",
+   "name": "Bernard Foley",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

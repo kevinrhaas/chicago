@@ -23,7 +23,10 @@ let ones = new Float32Array(0);
 export function onesAttribute(count) {
   const n = Math.max(0, Math.floor(count));
   if (n > ones.length) ones = new Float32Array(Math.max(n, ones.length * 2, 1 << 16)).fill(1);
-  return new THREE.BufferAttribute(ones.subarray(0, n), 1);
+  const attr = new THREE.BufferAttribute(ones.subarray(0, n), 1);
+  // T-4164: said on the attribute, so upload-release.js knows its range without a scan.
+  attr.allOnes = true;
+  return attr;
 }
 
 /** QA: the length of the shared buffer (tools/test_shared_ones.mjs). */

@@ -27,6 +27,7 @@ import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
 import { weatherGroup } from './weather-settings.js';
+import { cloudExpertRows } from './cloud-settings.js';
 import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 import { expertOn } from './researcher.js';
@@ -61,6 +62,8 @@ const DEFAULT_SETTINGS = {
   // T-4038: Sharpen when softer — '' = never chosen (graphics-settings.js SHARPEN_DEFAULT),
   // true or false the visitor's choice. Only acts on a frame drawn below the Sharpness above.
   sharpen: '',
+  // T-4174: Ultra (ultra.js) — false until the visitor picks it under Scene detail; Auto clears it.
+  ultra: false,
   // R-A1. The road-legibility aid is OFF by default and off is the frame that
   // shipped before it existed. It is a viewing accommodation, not an
   // alternative reconstruction — see streets.js § R-A1 and ROADMAP R-A1.
@@ -629,11 +632,27 @@ export function createHud({
     // a phone running `light` must not display `Full`.
     // T-2547: after a crash the guard's step-down outranks the stored choice until
     // the visitor picks again, so show the level actually in force.
-    detail.value = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    // T-4174: Ultra, the fourth choice, on a computer only (ultra.js ultraEligible; main.js sets
+    // device.ultraEligible). It is Full detail plus Ultra's light: stored as detail 'full' and
+    // ultra true, so every reader of the detail level sees Full, and Auto never picks it.
+    if (device?.ultraEligible && !detail.querySelector('option[value="ultra"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'ultra';
+      opt.textContent = str('settings.graphics.ultra');
+      opt.title = str('settings.graphics.ultra.note');
+      detail.prepend(opt);
+    }
+    const shownDetail = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    detail.value = shownDetail === 'full' && settings.ultra === true && device?.ultraEligible ? 'ultra' : shownDetail;
     detail.addEventListener('change', () => {
-      settings.detail = detail.value;
+      const ultra = detail.value === 'ultra';
+      settings.detail = ultra ? 'full' : detail.value;
       // T-3542: a pick of the visitor's own clears a level kept after a failed switch.
       delete settings.detailKept;
+      if ((settings.ultra === true) !== ultra) {
+        settings.ultra = ultra;
+        onSetting?.('ultra', ultra);
+      }
       onSetting?.('detail', settings.detail);
       store(SET_KEY, JSON.stringify(settings));
     });
@@ -838,6 +857,10 @@ export function createHud({
     save: () => store(SET_KEY, JSON.stringify(settings)) });
   cloudsRow();
   wireToggle('s-clouds', 'clouds');
+  // T-4162: Expert cloud cover, wisps and their share in the water, under Clouds in the sky.
+  let cloudView = null;
+  const cloudRows = cloudExpertRows({ doc, after: $('row-clouds')?.nextElementSibling ?? $('row-clouds'),
+    settings, onSetting, save: () => store(SET_KEY, JSON.stringify(settings)) });
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -1115,7 +1138,13 @@ export function createHud({
     announceStructureVersion,
     settings,
     /** T-4035: bind Settings › Weather's status line to the live weather (weather-view.js). */
-    weatherStatus(view) { weatherRows?.paint(view); },
+    weatherStatus(view) {
+      weatherRows?.paint(view);
+      // T-4162: Auto's cover follows the weather's own.
+      if (view && view !== cloudView) { cloudView = view; view.onChange?.(() => cloudRows?.paint()); }
+    },
+    /** T-4162: bind Settings › Weather's Expert cloud rows to the live clouds (sky-clouds.js). */
+    cloudStatus(clouds) { cloudRows?.bind(clouds); },
     /** T-2656: the Settings app's rows (light or dark, Auto) for a test to read. */
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */

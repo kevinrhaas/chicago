@@ -97,6 +97,14 @@ ACCEL_S = 4.0              # renderers/web/js/horse-railway-1871.js ACCEL_S: the
 HORSE_NOSE_M = 1.4         # a leader's nose ahead of its middle (the renderer's car envelope)
 HOLD_CLEAR_M = 1.5         # kept between a waiting car's leaders and the crossover
 LIBERTY_3868 = "L-1871-horse-railways-3868"
+# T-4168: the plan breaks North Clark Street along the old City Cemetery's front, and the join
+# across the break ran the single track straight over the graves. The cemetery's parcels on the
+# plan stop "east of the actual North Clark alignment" (plan.json city_cemetery_remnants), so the
+# street's line past the cemetery is its west front, moved out by CEMETERY_FRONT_M
+PLAN = ROOT / "data" / "context" / "1871" / "plan.json"
+CEMETERY_PARCEL = "city_cemetery_remnants"
+CEMETERY_FRONT_M = 4.5     # the track's centre this far west of the parcel's front (graves 3 m inside it)
+LIBERTY_4168 = "L-1871-north-clark-cemetery-front-4168"
 
 EDWARDS = {"id": "edwards_chicago_directory_1871", "locator": "City Railway and Omnibus Routes, printed p. 53"}
 ANDREAS2 = {"id": "andreas_1885_v2", "locator": "City Railways, pp. 119-121"}
@@ -271,6 +279,15 @@ HORSE_PATH = {
               "reconstructed (L-1871-horse-railways-3844)."),
     "sources": [{"id": "andreas_1885_v2", "locator": "City Railways, p. 121"}],
 }
+# T-4168: where a track lies off the drawn streets (North Clark past the cemetery, a join round a
+# park) it has a roadbed of its own: a band of packed earth under it, drawn over the ground
+ROADBED = {
+    "width_m": 7.0, "tone": [0.70, 0.56, 0.40], "grade": "reconstructed", "liberty": LIBERTY_4168,
+    "basis": ("A horse railway is laid in a street; where the plan the city is drawn on has no street under a track "
+              "(it breaks North Clark Street along the old City Cemetery's front) the track gets a roadway of packed "
+              "earth about the width of a country road, so it never runs over grass or graves. Its width and tone are "
+              "reconstructed (L-1871-north-clark-cemetery-front-4168)."),
+}
 FIRE_WARP = {
     "after_catch_min": 20, "lift_max_m": 0.6, "grade": "attested",
     "shape_grade": "reconstructed",
@@ -295,18 +312,18 @@ FIRE_WARP = {
 # T-4113 redrew downtown to the 1868-9 Sanborn sheets and the households moved again, so six more
 # name the nearest neighbour whose dress is still cut for the same body. T-4117 re-drew the streets and
 # the directory's households moved once more, so three conductors take the next card on their street.
-# T-4167 laid the town's houses again (Pine Street, buildings off the walks), so one driver and four
-# conductors take the nearest card on their street still cut for the same body.
+# T-4169 drew five more streets, three parks and the lumber docks, and the households moved again, so one
+# driver and two conductors take the next card on their street that is still cut for the same body.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
                "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_018_1", "hh_1871_city_13_003_1",
                             "hh_1871_north_clark_022_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
-                            "hh_1871_water_works_008_1"]},
+                            "hh_1871_water_works_012_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_016_1", "hh_1871_south_wabash_038_1",
-                               "hh_1871_union_park_009_1", "hh_1871_union_park_003_1", "hh_1871_state_madison_107_1",
-                               "hh_1871_west_madison_048_1", "hh_1871_north_clark_082_1", "hh_1871_west_madison_092_1",
+                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_038_1",
+                               "hh_1871_union_park_009_1", "hh_1871_union_park_004_1", "hh_1871_state_madison_107_1",
+                               "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_092_1",
                                "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
@@ -388,23 +405,26 @@ OMNIBUS = {
 # Its stand at each end is the nearest point of the round to the building, with the building at its right.
 OMNIBUS_RUNS = [
     {"id": "omnibus_tremont_central", "hotel": "tremont_house_1871", "depot": "great_central_depot_1871",
-     "depot_door": [1283.0, -50.0],   # the train shed's west side, by its doors (the hacks' stand is south of it)
+     # T-4166: the passenger house's west front, where the omnibus sets down (it stands in the yard
+     # west of the shed, data/structures/great_central_depot_passenger_house_1871.json)
+     "depot_door": [1236.0, -92.5],
      "board": "TREMONT HOUSE — CENTRAL DEPOT", "cars": 2,
      "name": "The Tremont House to the Great Central Depot",
      "legs": [(["Lake Street"], "Clark Street", "end:e"),
               # the depot yard (data/landmarks/1871.json ic_depot_yard_ways_1871), as the omnibus drives it: in by the
-              # carriage way's right side, north-east past the north end of the hacks' stand to the lane along the train
-              # shed, then out through the Water Street gate. Start the bend north of the opening so the
-              # rounded driving line clears both gateposts before heading south down the back lane.
-              ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1224.0, -109.5], [1252.0, -89.0], [1266.0, -74.0],
-                        [1271.5, -56.0], [1277.0, -37.0], [1250.0, -14.0], [1216.0, 6.0], [1186.0, 9.6],
+              # Lake Street gate, north along the passenger house's west front (T-4166: the house stands between the
+              # gate and the hacks' stand, so the omnibus sets down at its door rather than at the shed's side),
+              # round its north end and out through the Water Street gate. Start the bend north of the opening so
+              # the rounded driving line clears both gateposts before heading south down the back lane.
+              ("lane", [[1140.0, -117.9], [1176.0, -117.9], [1205.0, -112.0], [1220.0, -80.0], [1233.0, -45.0],
+                        [1238.0, -25.0], [1216.0, 6.0], [1186.0, 9.6],
                         [1173.6, -1.4], [1173.6, -103.0], [1163.0, -111.1], [1140.0, -111.1]]),
               (["Lake Street"], "end:e", "Dearborn Street"),
               (["Dearborn Street"], "Lake Street", "Randolph Street"),
               (["Randolph Street"], "Dearborn Street", "Clark Street"),
               (["Clark Street"], "Randolph Street", "Lake Street")],
-     "way": ("East along Lake Street from the Tremont House, through the Lake Street gate to the train "
-             "shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
+     "way": ("East along Lake Street from the Tremont House, through the Lake Street gate to the passenger "
+             "house's door, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, "
              "Randolph and Clark to the hotel's door again.")},
     {"id": "omnibus_sherman_wells", "hotel": "sherman_house_1871", "depot": "northwestern_wells_depot_1871",
      # the head house at the depot ground's north-east corner on Wells Street (the depot is a
@@ -555,7 +575,37 @@ def load_plan():
         if d.get("kind") == "bridge" and d.get("axis_endpoints"):
             a, b = d["axis_endpoints"]
             by[f"bridge:{d['id']}"] = [(tuple(a), tuple(b))]
+    front = cemetery_front()
+    if front and "North Clark Street" in by:
+        by["North Clark Street"] += list(zip(front, front[1:]))
     return by
+
+
+def cemetery_front():
+    """T-4168: North Clark Street's line past the old City Cemetery, where the plan draws no street:
+    the cemetery parcel's west front (from its south-west corner at North Avenue round to its
+    north-west corner), moved CEMETERY_FRONT_M west, its ends carried onto the street's runs"""
+    if not PLAN.exists():
+        return None
+    park = next((q for q in json.loads(PLAN.read_text()).get("parks", []) if q.get("id") == CEMETERY_PARCEL), None)
+    if not park:
+        return None
+    poly = [tuple(q) for q in park["polygon"]]
+    if poly[0] == poly[-1]:
+        poly = poly[:-1]
+    n = len(poly)
+    mx = (min(q[0] for q in poly) + max(q[0] for q in poly)) / 2
+    west = [q[0] < mx for q in poly]
+    first = next(i for i in range(n) if west[i] and not west[i - 1])
+    run = []
+    for k in range(n):
+        if not west[(first + k) % n]:
+            break
+        run.append(poly[(first + k) % n])
+    run.sort(key=lambda q: q[1])     # south to north
+    # moved h to the right of a northward run's direction is east, into the parcel: move it left
+    moved = offset(run, -CEMETERY_FRONT_M)
+    return [(round(q[0], 2), round(q[1], 2)) for q in moved]
 
 
 def seg_closest(p, a, b):
@@ -1308,10 +1358,44 @@ def hack_runs(plan):
     return runs
 
 
+def drawn_streets():
+    """T-4168: the drawn streets and bridge decks as (a, b, half width)"""
+    ctx = json.loads(CONTEXT.read_text())
+    out = [(tuple(s["a"]), tuple(s["b"]), s.get("width_m", 12.0) / 2) for s in ctx["streets"]]
+    out += [(tuple(d["axis_endpoints"][0]), tuple(d["axis_endpoints"][1]), d.get("width_m", 16.0) / 2)
+            for d in ctx["walk_decks"] if d.get("axis_endpoints")]
+    return out
+
+
+def roadbed(centre, c, streets, step=3.0, bridge=24.0, least=9.0):
+    """T-4168: the runs of a track's centre that no drawn street or deck lies under, as polylines
+    (gaps under `bridge` m closed, runs under `least` m dropped, each carried 3 m into the street)"""
+    near = [(a, b, h) for a, b, h in streets
+            if min(a[0], b[0]) - 60 < max(p[0] for p in centre) and max(a[0], b[0]) + 60 > min(p[0] for p in centre)
+            and min(a[1], b[1]) - 60 < max(p[1] for p in centre) and max(a[1], b[1]) + 60 > min(p[1] for p in centre)]
+    runs, cur, s = [], None, 0.0
+    while s <= c[-1] + 1e-6:
+        p = at(centre, c, s)
+        off = not any(seg_closest(p, a, b)[1] <= h + 0.5 for a, b, h in near
+                      if abs(p[0] - a[0]) < 900 and abs(p[1] - a[1]) < 900)
+        if off:
+            if cur and s - cur[1] <= bridge:
+                cur[1] = s
+            else:
+                if cur:
+                    runs.append(cur)
+                cur = [s, s]
+        s += step
+    if cur:
+        runs.append(cur)
+    return [rnd(simplify(cut(centre, c, max(0.0, a - 3), min(c[-1], b + 3)), 0.2)) for a, b in runs if b - a >= least]
+
+
 def build():
     plan = load_plan()
     rails, sections, services = [], [], []
     centres = {}
+    plan_streets = drawn_streets()
     for line in LINES:
         pts, prev = [], None
         for names, frm, to in line["legs"]:
@@ -1330,6 +1414,9 @@ def build():
                "length_m": round(c[-1], 1), "sources": line["sources"], "note": line["note"],
                # T-3898: the line as the maps draw it
                "centre": rnd(simplify(centre, 0.6))}
+        bed = roadbed(centre, c, plan_streets)
+        if bed:
+            sec["roadbed"] = bed
         sections.append(sec)
         if line["track"] == "double":
             right, left = offset(centre, TRACK_HALF_M), offset(centre, -TRACK_HALF_M)
@@ -1400,7 +1487,7 @@ def build():
                  "basis": "Andreas vol. 2 p. 121: on Clark Street 'the first railway was laid, by spiking the rails to the planks, an additional thickness of plank being placed in the horse-path'; the flat rail's width and colour are reconstructed."},
         "track_half_spacing_m": TRACK_HALF_M,
         "companies": COMPANIES, "livery_grade": "reconstructed", "livery_basis": LIVERY_BASIS, "map_colour_basis": MAP_COLOUR_BASIS,
-        "horse_path": HORSE_PATH, "fire_warp": FIRE_WARP, "liberty_3844": LIBERTY_3844,
+        "horse_path": HORSE_PATH, "roadbed": ROADBED, "fire_warp": FIRE_WARP, "liberty_3844": LIBERTY_3844,
         "car": CAR, "crew": CREW, "hours": FIRE, "sections": sections, "not_laid": NOT_LAID,
         "services": services, "rails": rails,
         # T-3898

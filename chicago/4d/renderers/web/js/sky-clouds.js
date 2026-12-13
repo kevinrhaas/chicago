@@ -499,7 +499,22 @@ export const WATER_CLOUD_GLSL = /* glsl */`
   uniform float uCloudOn;
   uniform float uCloudGain;
   uniform float uCloudMid;
+  uniform float uCloudReflK;    // T-4162: Settings › Weather › Clouds in the water (1 as shipped)
+  uniform vec3 uMoonDir;        // T-4162: the Moon (night-sky.js), for its picture in the water
+  uniform vec3 uMoonCol;        //   its disc's mean light, 0 while it is not drawn
+  uniform vec2 uMoonSize;       //   its drawn angular radius, and the spread the water gives it (radians)
   ${PANO_GLSL}
+  // T-4162: the Moon mirrored. Its disc's light spread over a little more sky than the disc
+  // (the water's own unevenness), its energy kept: what each pixel's reflected ray sees.
+  vec3 chiMoonRefl(vec3 d) {
+    if (uMoonCol.r + uMoonCol.g + uMoonCol.b <= 0.0) return vec3(0.0);
+    float c = clamp(dot(normalize(d), uMoonDir), -1.0, 1.0);
+    if (c < 0.995) return vec3(0.0);
+    float th = acos(c);
+    float s = max(uMoonSize.y, uMoonSize.x);
+    float k = (uMoonSize.x * uMoonSize.x) / (2.0 * s * s);
+    return uMoonCol * (k * exp(-th * th / (2.0 * s * s)));
+  }
   vec4 chiCloudRefl(vec3 d) {
     float t = chiShell(cameraPosition, d, uCloudMid);
     if (uCloudOn <= 0.0 || t < 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
@@ -546,6 +561,10 @@ export function cloudSkyUniforms() {
     uCloudCubic: { value: 0 },
     uCloudFire: { value: new THREE.Vector3() },
     uCloudSunGap: { value: 1 },
+    uCloudReflK: { value: 1 },
+    uMoonDir: { value: new THREE.Vector3(0, 1, 0) },
+    uMoonCol: { value: new THREE.Vector3() },
+    uMoonSize: { value: new THREE.Vector2(0.0045, 0.008) },
   };
   return SHARED_UNIFORMS;
 }
@@ -723,9 +742,20 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
 
   // T-4035: Settings › Weather's cloud and wind (weather.js), or null for the season's own.
   let weatherCloud = null;
+  // T-4162: Settings › Weather's Expert cover and wisps (0..1), or null for what the
+  // season and the weather make.
+  const expert = { cover: null, wisp: null };
+  let lookNow = regime;
+  let holeBase = 1;
+  // T-4162: the Moon's light (world.js), which lights the clouds while the sun cannot.
+  const moonLight = { on: false, dir: new THREE.Vector3(0, 1, 0), elevDeg: -90, color: new THREE.Color(), k: 0 };
+  let lit = 'sun';
   function setRegime(date) {
     regime = CLOUD_REGIMES[cloudSeasonOf(date)] ?? CLOUD_REGIMES.summer;
-    const look = weatherCloud ? cloudLook(regime, weatherCloud.cover) : regime;
+    let look = weatherCloud ? cloudLook(regime, weatherCloud.cover) : regime;
+    if (expert.cover !== null) look = { ...look, coverage: expert.cover };
+    if (expert.wisp !== null) look = { ...look, wisp: expert.wisp };
+    lookNow = look;
     wind = weatherCloud?.wind ? new THREE.Vector2(...weatherCloud.wind) : new THREE.Vector2(...regime.wind);
     const m = marchMat.uniforms;
     m.uBase.value = look.base; m.uTop.value = look.top;
@@ -733,8 +763,9 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     m.uFlat.value = look.flat; m.uDensity.value = look.density;
     m.uWisp.value = look.wisp;
     // An overcast hides the sun: no clear gap round it, and its shadow is everywhere.
-    m.uHoleK.value = look.sunClear === false ? 0 : 1;
-    U.uCloudSunGap.value = m.uHoleK.value;
+    holeBase = look.sunClear === false || look.coverage > 0.9 ? 0 : 1;
+    m.uHoleK.value = holeBase;
+    U.uCloudSunGap.value = holeBase;
     U.uCloudMid.value = look.base + (look.top - look.base) * 0.3;
   }
 
@@ -757,8 +788,31 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     if (exp !== undefined) U.skyExposure.value = exp;
   }
 
+  /** Which light the clouds are lit by: the sun, or (T-4162) the Moon once the sun's
+   *  light at a cloud is less than the Moon's. */
+  function lightNow() {
+    const el = sun.elevDeg;
+    const sunK = SUN_AT_NOON * sun.exposure * smoothstep(-2.5, 5, el);
+    const moonK = moonLight.on ? SUN_AT_NOON * sun.exposure * moonLight.k * smoothstep(-1, 3, moonLight.elevDeg) : 0;
+    return moonK > sunK && moonK > 0 ? 'moon' : 'sun';
+  }
   function lightUniforms(eye) {
     const m = marchMat.uniforms;
+    lit = lightNow();
+    if (lit === 'moon') {
+      // The Moon lights them as it lights the town: the night key's own colour and
+      // strength (world.js applyGrade) against the noon sun's, in the sky's units. It
+      // is never kept clear of them: a cloud may cross the Moon.
+      m.uSunDir.value.copy(moonLight.dir).normalize();
+      m.uSunElev.value = moonLight.elevDeg * DEG;
+      const k = SUN_AT_NOON * sun.exposure * moonLight.k * smoothstep(-1, 3, moonLight.elevDeg);
+      m.uSunRad.value.set(moonLight.color.r * k, moonLight.color.g * k, moonLight.color.b * k);
+      m.uAmbientK.value = AMBIENT_K * gradeAt(sun.elevDeg).envBoost;
+      m.uHoleK.value = 0;
+      m.uHoleXZ.value.set(eye.x, eye.z);
+      return;
+    }
+    m.uHoleK.value = holeBase;
     m.uSunDir.value.copy(sun.dir).normalize();
     m.uSunElev.value = sun.elevDeg * DEG;
     // Sunlight at the cloud is the town's own key (world.js applyGrade: the noon sun,
@@ -873,8 +927,9 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
     const xf = shade.chiShadeXf.value, sh = shade.chiShadeShift.value;
     xf.set(shadeC[0].x, shadeC[0].y, shadeC[1].x, shadeC[1].y);
     if (front === 0) sh.set(shA, shZ, sbA, sbZ); else sh.set(sbA, sbZ, shA, shZ);
-    const el = sun.elevDeg;
-    const d = sun.dir;
+    const byMoon = lit === 'moon';
+    const el = byMoon ? moonLight.elevDeg : sun.elevDeg;
+    const d = byMoon ? moonLight.dir : sun.dir;
     const len = Math.hypot(d.x, d.y, d.z) || 1;
     shade.chiShadeSun.value.set(d.x / len, d.y / len, d.z / len, U.uCloudMid.value);
     // Soft by a low sun (its long shadows smear and its light is weak), gone by 4°.
@@ -916,6 +971,26 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
       // A new drift would jump the shown picture along: march afresh, as a new hour does.
       sunDirty = true;
     },
+    /**
+     * T-4162: Settings › Weather's Expert cloud cover and wisps, each 0..1 or null for
+     * the season's and the weather's own. A new cover marches a whole new picture.
+     */
+    setExpert({ cover = null, wisp = null } = {}) {
+      const c = cover === null || cover === undefined || !Number.isFinite(Number(cover)) ? null : Math.min(1, Math.max(0, Number(cover)));
+      const w = wisp === null || wisp === undefined || !Number.isFinite(Number(wisp)) ? null : Math.min(1, Math.max(0, Number(wisp)));
+      if (c === expert.cover && w === expert.wisp) return;
+      expert.cover = c; expert.wisp = w;
+      setRegime(sunDate);
+      sunDirty = true;
+    },
+    /** T-4162: the cover and wisps in force (what Auto shows), 0..1. */
+    get look() { return { cover: lookNow.coverage, wisp: lookNow.wisp, expert: { ...expert } }; },
+    /** T-4162: which light the shown picture is lit by ('sun' or 'moon'). */
+    get litBy() { return lit; },
+    /** T-4162: the clouds' share of the sky mirrored in the water, 1 as shipped (T-3959). */
+    setReflection(k) {
+      U.uCloudReflK.value = Math.min(2, Math.max(0, Number.isFinite(Number(k)) ? Number(k) : 1));
+    },
     /** T-3921: the shadows on the town alone (the cost harness's `cloudShade`). */
     get shadows() { return shadowsOn; },
     set shadows(v) { shadowsOn = !!v; if (!shadowsOn) shade.chiShadeP.value.w = 0; },
@@ -923,8 +998,15 @@ export function createSkyClouds({ renderer, sky, seed = '', lowSpec = false, pro
      * The sun moved (an hour or a season). The next update marches a whole new
      * picture at once, as the PMREM bake relights the town at once.
      */
-    setSun({ dir, elevDeg, date, exposure }) {
+    setSun({ dir, elevDeg, date, exposure, moon = null }) {
       sun.dir.copy(dir); sun.elevDeg = elevDeg;
+      // T-4162: the Moon's light ({ dir, elevDeg, color, k }: k the night key against the
+      // noon sun), or null while it is down.
+      moonLight.on = !!(moon && moon.k > 0);
+      if (moonLight.on) {
+        moonLight.dir.copy(moon.dir); moonLight.elevDeg = moon.elevDeg;
+        moonLight.color.copy(moon.color); moonLight.k = moon.k;
+      }
       if (exposure !== undefined) sun.exposure = exposure;
       sunDate = date;
       setRegime(date);

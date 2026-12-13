@@ -126,6 +126,7 @@
       ],
       "grade": "reconstructed",
       "sources": [],
+      "basis": { "sources": ["commission_chicago_landmarks_clarke_house", "vaux_1857_villas_and_cottages", "woodward_1869_national_architect"], "text": "The Clarke House booklet (p. 6) describes the centre hall and its staircase, kept clear; Vaux (1857) and Woodward (1869) are the plan books registered to cross-check where a hall and its stair stand. No page or plate of the plan books has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
       "note": "The entry and stair hall of a house, or a side passage where a cottage has one."
     },
     "parlor": {
@@ -142,7 +143,8 @@
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
       ],
       "grade": "reconstructed",
-      "sources": []
+      "sources": [],
+      "basis": { "sources": ["commission_chicago_landmarks_clarke_house", "vaux_1857_villas_and_cottages", "beecher_stowe_1869_american_womans_home"], "text": "The Clarke House booklet (p. 6) describes the double parlour divided by sliding doors, which the centre-hall plan opens between its front and back rooms; Vaux (1857) and the household guide of 1869 are registered to cross-check the front parlour and its furnishing. No page or plate of Vaux or the guide has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." }
     },
     "sitting_room": {
       "label": "Sitting room",
@@ -158,7 +160,8 @@
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
       ],
       "grade": "reconstructed",
-      "sources": []
+      "sources": [],
+      "basis": { "sources": ["vaux_1857_villas_and_cottages", "beecher_stowe_1869_american_womans_home"], "text": "Vaux (1857) and the household guide of 1869 are the records registered to cross-check the family's everyday room behind the parlour. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." }
     },
     "dining_room": {
       "label": "Dining room",
@@ -174,7 +177,8 @@
         { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }
       ],
       "grade": "reconstructed",
-      "sources": []
+      "sources": [],
+      "basis": { "sources": ["vaux_1857_villas_and_cottages", "woodward_1869_national_architect", "beecher_stowe_1869_american_womans_home"], "text": "Vaux (1857) and Woodward (1869) draw the dining room beside the kitchen, served through a door; the household guide of 1869 is registered for its furnishing. No page or plate of any of them has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." }
     },
     "kitchen": {
       "label": "Kitchen",
@@ -187,7 +191,8 @@
       "furnishing": ["cook_stove", "dresser", "kitchen_table", "sink_bench", "wood_box"],
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
-      "sources": []
+      "sources": [],
+      "basis": { "sources": ["beecher_stowe_1869_american_womans_home", "vaux_1857_villas_and_cottages"], "text": "The household guide of 1869 and Vaux (1857) are the records registered to cross-check the kitchen across the back of the house, its stove, sink and dresser. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." }
     },
     "chamber": {
       "label": "Chamber",
@@ -201,6 +206,7 @@
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
       "sources": [],
+      "basis": { "sources": ["commission_chicago_landmarks_clarke_house", "beecher_stowe_1869_american_womans_home"], "text": "The Clarke House booklet (p. 7) describes the six bedrooms upstairs; the household guide of 1869 is registered to cross-check a chamber's furnishing. No page or plate of the guide has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
       "note": "A bedroom, as the period called one. A cottage often has one on the ground floor."
     },
     "garret": {
@@ -214,6 +220,7 @@
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.03 }],
       "grade": "reconstructed",
       "sources": [],
+      "basis": { "sources": ["woodward_1869_national_architect", "bicknell_1872_village_builder", "vaux_1857_villas_and_cottages"], "text": "The pattern books of 1857 to 1872 are registered to cross-check the floored room under a gable or hip roof and the flight up to it. No page or plate of them has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
       "note": "The floored room under a gable or hip roof, its walls the knee walls and the slopes: a sleeping room for children, a lodger or a servant, or a store."
     },
     "attic_chamber": {
@@ -228,7 +235,70 @@
       "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
       "grade": "reconstructed",
       "sources": [],
+      "basis": { "sources": ["woodward_1869_national_architect", "bicknell_1872_village_builder"], "text": "Woodward (1869) and Bicknell (1872) are registered to cross-check the chambers a mansard roof was built to give, lit by its dormers. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
       "note": "A chamber under a mansard roof, lit by its dormers: the storey the mansard was built to give."
+    },
+    "kitchen_ell": {
+      "label": "Kitchen ell",
+      "levels": "ground",
+      "area_m2": [3, 25],
+      "min_width_m": 1.8,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_whitewashed", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.1, 0.4] },
+      "furnishing": ["sink_bench", "tubs", "water_pail", "wood_box"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "basis": { "sources": ["vaux_1857_villas_and_cottages", "woodward_1869_national_architect", "beecher_stowe_1869_american_womans_home"], "text": "Vaux (1857) and Woodward (1869) are the plan books registered to cross-check the back kitchen or wash room of a kitchen range, and the household guide of 1869 its sink and tubs. No page or plate of any of them has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
+      "note": "T-4078: the back kitchen of the kitchen range, its scullery, wash room and wood store, through a door from the kitchen. An 1871 house is drawn as one block, so its ell is the flank bay of the back range partitioned off the kitchen; a wing of its own waits for the outside to draw one."
+    },
+    "servants_room": {
+      "label": "Servant's room",
+      "levels": "upper",
+      "area_m2": [4, 25],
+      "min_width_m": 1.8,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_whitewashed", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.3, 0.7] },
+      "furnishing": ["iron_bedsteads", "washstand", "trunk", "chair"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.03 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "basis": { "sources": ["beecher_stowe_1869_american_womans_home", "vaux_1857_villas_and_cottages"], "text": "The household guide of 1869 and Vaux (1857) are the records registered to cross-check a servant's room over the kitchen, near the back stairs and the work. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
+      "note": "T-4078: the hired girl's room over the kitchen ell of a frame house of two storeys or more, through a door from the chamber over the kitchen. A garret under the roof may also sleep a servant."
+    },
+    "water_closet": {
+      "label": "Water closet",
+      "levels": "upper",
+      "area_m2": [1.2, 14],
+      "min_width_m": 1.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.5, 0.9], "curtains": true },
+      "furnishing": ["water_closet", "washbasin", "porcelain_bath"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.06, "materials": ["brick", "stone"] },
+        { "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.05 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "basis": { "sources": ["beecher_stowe_1869_american_womans_home", "woodward_1869_national_architect"], "text": "The household guide of 1869 and Woodward (1869) are the records registered to cross-check a bath room and water closet in the house, over the kitchen where the range's boiler and the city's water reach it. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
+      "note": "T-4078: the bath room with its water closet over the kitchen ell of a brick or stone house of two storeys or more, through a door from the chamber over the kitchen. A frame house or a cottage keeps its privy in the yard."
+    },
+    "privy": {
+      "label": "Privy",
+      "levels": "ground",
+      "area_m2": [1.2, 4],
+      "min_width_m": 0.9,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "rough_boards", "walls": "rough_boards", "ceiling": "rough_boards" },
+      "furnishing": ["pegs"],
+      "lamps": [{ "kind": "oil_lamp", "tags": ["kerosene"], "per_m2": 0.2 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "basis": { "sources": ["beecher_stowe_1869_american_womans_home", "vaux_1857_villas_and_cottages"], "text": "The household guide of 1869 and Vaux (1857) are the records registered to cross-check the privy of a house without a water closet. No page or plate of either has been read here (the scans are not reachable from the build), so the room stays reconstructed and the records are its cross-check, not its proof." },
+      "note": "T-4078: the yard privy over its vault, a peg and shelf by the door for the lantern and the paper. Its seat, a board across the back over the vault, waits for a piece of its own: the kit's plank bench would stand in the 2.4 m kept clear inside an outside door. The 1871 town draws no yard outbuildings, so no plan holds one yet: the kind waits for the outside to draw it, as the side hall waits for its door."
     },
     "stable_floor": {
       "label": "Stable",
@@ -241,7 +311,8 @@
       "furnishing": ["horse_stalls", "manger", "feed_bin", "harness_pegs"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
       "grade": "reconstructed",
-      "sources": []
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "colbert_chamberlin_1871_great_conflagration"],
+      "note": "T-4079: the stalls along the walls, open to a gangway. Sanborn's 1868-9 key marks stables among the buildings it maps, and Colbert and Chamberlin (p. 226) found the ground the fire crossed first 'thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds'. Neither shows a stable's inside, so the stalls are reconstructed."
     },
     "tack_room": {
       "label": "Harness room",
@@ -253,7 +324,96 @@
       "furnishing": ["harness_pegs", "saddle_rack", "bench", "stove"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.03 }],
       "grade": "reconstructed",
-      "sources": []
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "T-4079: the harness room partitioned off a stable's flank. Edwards' 1871 classified directory has headings for Saddle and Harness Makers, Horse Collars and Horse Shoers: the trade that filled one. No record read here shows the room; it is reconstructed."
+    },
+    "carriage_floor": {
+      "label": "Carriage floor",
+      "levels": "ground",
+      "area_m2": [8, 600],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["carriages", "harness_pegs", "water_trough"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }],
+      "grade": "reconstructed",
+      "sources": ["andreas_1885_v2_wrights_livery_stables_plate", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a livery's floor inside its street doors, where carriages stand shafts up and are run out; its stable is behind a cross wall. Andreas's plate of Wright's livery stables (State and Kinzie, burned 2:30 on the fire's night) draws its carriage doorways with carriages before them, and Edwards' 1871 directory classifies Livery, Boarding and Sale Stables (p. 1044). Neither shows the floor inside; it is reconstructed."
+    },
+    "hay_loft": {
+      "label": "Hay loft",
+      "levels": "roof",
+      "area_m2": [3, 600],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "sloped", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "rough_boards", "ceiling": "rafters" },
+      "furnishing": ["hay", "pitchfork", "hay_chute"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map"],
+      "note": "T-4079: the mow under a frame stable's gable, up a flight from its stable or carriage floor (lib/roof.mjs), floored only where the roof drawn stands a person up; a low stable's roof holds none. Sanborn's 1868-9 key marks stables and every building's height in storeys, the loft over the stalls among them. No record read here shows a loft's inside; it is reconstructed. Its one lantern is the risk the period's papers blamed for barn fires."
+    },
+    "forge_floor": {
+      "label": "Smithy",
+      "levels": "ground",
+      "area_m2": [8, 900],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "plank_and_earth", "walls": "rough_boards", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["forge_or_stove", "anvil", "coal_bin", "tool_rack", "workbench"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.012 }],
+      "grade": "reconstructed",
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "T-4079: a blacksmith's, horseshoer's or wheelwright's shop in a frame stable: the brick forge and its bellows against an outer wall, the anvil before it, coal, tools and a bench. Edwards' 1871 classified directory has headings for Blacksmiths, Horse Shoers, Steam Forges and Ship Smiths. No record read here shows a smithy's inside; it is reconstructed."
+    },
+    "hoist_floor": {
+      "label": "Hoist floor",
+      "levels": "upper",
+      "area_m2": [20, 1500],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["hoist_gear", "hoist_tackle", "crates_and_barrels", "rack_shelving"],
+      "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
+      "grade": "reconstructed",
+      "sources": ["loc_3c13719_south_water_east_from_market_1893", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a warehouse's top storey, where the hoist's crab, a geared hand winch, stands by the hoist doors whose rope runs over the beam outside. The 1893 view of South Water Street is cited for the trade's form only (loft doors and hoists); Edwards' 1871 directory classifies Storage and Commission Merchants. No record read here shows the gear; it is reconstructed."
+    },
+    "factory_floor": {
+      "label": "Factory floor",
+      "levels": "any",
+      "area_m2": [20, 1500],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
+      "windows": { "shutters": true },
+      "furnishing": ["line_shafting", "machines", "workbench", "stock_pile"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.01, "materials": ["brick", "stone"] },
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.01 }
+      ],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a storey of a brick works, its machines along the walls belted up to line shafting carried on brackets under the joists and driven from the engine in the boiler room. Sanborn's 1868-9 key marks steam boilers in the works it maps; Edwards' 1871 directory classifies Machinists, Foundries, Planing Mills and Wood Working Machinery. Neither shows a floor's inside; it is reconstructed."
+    },
+    "boiler_room": {
+      "label": "Boiler room",
+      "levels": "ground",
+      "area_m2": [8, 150],
+      "min_width_m": 3.6,
+      "ceiling": { "form": "open_joists", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "brick_limewashed", "ceiling": "joists" },
+      "furnishing": ["boiler_and_engine", "coal_bin"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02, "materials": ["brick", "stone"] },
+        { "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": ["sanborn_1868_9_chicago_insurance_map", "andreas_1885_v2_water_works", "edwards_chicago_directory_1871"],
+      "note": "T-4079: a works' boiler and engine, walled off the ground floor's flank with its coal. Sanborn's 1868-9 key marks steam boilers; Andreas (vol. 2, pp. 69-70) puts the Water Works' boiler rooms behind its engine house; Edwards' 1871 directory classifies Steam Boilers and Boiler Makers. None shows a works' boiler room inside; it is reconstructed."
     },
     "work_floor": {
       "label": "Workshop",
@@ -279,7 +439,7 @@
       "ceiling": { "form": "open_joists", "drop_m": 0 },
       "finishes": { "floor": "pine_boards", "walls": "brick_limewashed", "ceiling": "joists" },
       "windows": { "shutters": true },
-      "furnishing": ["crates_and_barrels", "rack_shelving", "platform_scale", "hand_truck"],
+      "furnishing": ["crates_and_barrels", "rack_shelving", "platform_scale", "hand_truck", "hoist_tackle"],
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
       "grade": "reconstructed",
       "sources": []

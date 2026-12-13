@@ -12,6 +12,7 @@ each `material.json` records every original's SHA-256). `python3 tools/photo_187
 | `brick_common` | Chicago common brick: soft-burnt, uneven, lime mortar (the city's walls, side and party walls) | 1.4 m | https://polyhaven.com/a/red_brick |
 | `brick_pressed` | pressed brick fronts: hard, dark, fine joints | 1.0 m | https://polyhaven.com/a/red_brick_03 |
 | `limestone_ashlar` | Athens (Joliet) limestone, 'Athens marble', dressed ashlar as new-cut | 3.0 m | https://polyhaven.com/a/sandstone_blocks_08 |
+| `limestone_ashlar_pale` | the same Athens stone a few seasons up, paler and less saturated: the Court House's buff ashlar (T-4168) | 3.0 m | https://polyhaven.com/a/sandstone_blocks_08 |
 | `limestone_sooted` | the same stone after a decade of soft-coal smoke: streaked and darkened | 3.0 m | https://polyhaven.com/a/large_sandstone_blocks |
 | `clapboard_painted` | painted lapped weatherboard (clapboard), seven boards to the tile at about 0.11 m | 0.8 m | https://ambientcg.com/view?id=WoodSiding009 |
 | `boards_weathered` | unpainted vertical boards gone grey: sheds, barns, board fences and the plank walks | 2.0 m | https://polyhaven.com/a/weathered_planks |

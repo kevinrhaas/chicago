@@ -51,6 +51,10 @@
  */
 import * as THREE from 'three';
 import { grimeTexture } from './weathering.js';
+// T-4077: the rooms behind the glass (fake-rooms-1871.js)
+import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
+/** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
+const FAR_GLOW = 0.09;
 
 /** Atlas rows of the kit's wall families (city_context_emit.py): brick, frame, stone, boards. */
 const ROW = { brick: 0, timber: 1, stone: 2, weathered: 3, roofs: 4 };
@@ -120,6 +124,7 @@ function vertexBody(atlas) {
       }
     #endif` : ''}
     vCwId = vec4(cwSeed, cwRow, cwCol, cwRoof);
+    ${atlas ? FR_VERT_BODY : ''}
   }`;
 }
 
@@ -130,9 +135,17 @@ function vertexBody(atlas) {
  * the room's exposure. While a building is held (interior-entry.js groundCut), every flat face of
  * the town's buildings a hand's breadth to half a metre over its ground floor, inside its walls,
  * is dropped. Its walls and the street's step stay, as do sills higher up.
+ * A neighbour's stone plinth stands 4 cm proud of its own outline (generators/city_context_emit.py),
+ * so across a party line it stood a centimetre inside the room's party wall, drawn 3 cm in
+ * (interiors/lib/assemble.mjs PARTY_INSET_M), and read as a pale skirting along it. So the town's
+ * walls are dropped too where they stand more than HOLD_WALL.in_m inside a held building's outline,
+ * in HOLD_WALL.band_m over its ground floor: the cut's outline (inset GROUND_CUT_INSET_M, 5 cm)
+ * grown by HOLD_WALL.grow_m, and only a wall facing into the room from the side it is nearest. The
+ * building's own walls stand on its outline, and its reveals face along it: they stay.
  */
 export const HOLD_CUT_MAX = 4;
 export const HOLD_CUT_BAND_M = [0.05, 0.5];
+export const HOLD_WALL = { in_m: 0.02, grow_m: 0.03, band_m: [-0.1, 1.2] };
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
@@ -170,10 +183,15 @@ float cwNoise(vec2 p) {
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 /** T-4144: what a pane shows: goods on shelves, a blind part way down, lace, or the dark room. */
-vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
+vec3 cwDarkRoom(vec2 l, float s2) {
   // the room behind: dark, warmer toward the floor
-  vec3 room = mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
+  return mix(vec3(0.012, 0.012, 0.013), vec3(0.03, 0.02, 0.013), l.y) * (0.7 + 0.6 * s2);
+}
+/** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before; keep is
+ *  how much of the room still shows through the dressing (its lamplight shows through as much). */
+vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, out float keep) {
   vec3 c = room;
+  keep = 1.0;
   if (shop > 0.5 && s1 < 0.4) {
     // a shop window dressed with goods: shelves of bolts, boxes and jars, a show of them at the sill
     float rows = 5.0 + floor(s2 * 3.0);
@@ -186,9 +204,12 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
     float tall = 0.45 + 0.5 * fract(h * 7.3);
     float piece = step(1.0 - tall, fract(ry)) * step(0.06, fract(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))));
     float shelf = step(0.93, fract(ry));
-    float fill = step(0.22, l.y) * step(0.25, h);
+    // T-4077: with the room drawn behind, the show stands in the lower part of the window only
+    float from = uFrOn > 0.5 ? 0.58 : 0.22;
+    float fill = step(from, l.y) * step(0.25, h);
     c = mix(room, ware * (0.6 + 0.5 * l.y) * (0.8 + 0.4 * grain), fill * piece * 0.9);
-    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(0.22, l.y));
+    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(from, l.y));
+    keep = (1.0 - fill * piece * 0.9) * (1.0 - shelf * step(from, l.y));
   } else if (s1 < 0.72) {
     // a holland blind let part way down, its lath and pull at the foot
     float down = 0.18 + 0.62 * s2;
@@ -199,11 +220,13 @@ vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain) {
     float lath = step(down - 0.025, l.y) * (1.0 - step(down + 0.005, l.y));
     c = mix(room, blind, on);
     c = mix(c, vec3(0.05, 0.035, 0.02), lath);
+    keep = (1.0 - on) * (1.0 - lath);
   } else if (shop < 0.5 && s1 < 0.88) {
     // lace at an upper window: pale panels either side, patterned
     float side = smoothstep(0.42, 0.3, abs(l.x - 0.5)) ;
     float lace = 0.6 + 0.4 * step(0.5, fract(l.x * 40.0 + floor(l.y * 30.0) * 0.5)) * step(0.4, fract(l.y * 30.0));
     c = mix(vec3(0.34, 0.33, 0.3) * lace, room, side);
+    keep = side + (1.0 - side) * 0.25;
   }
   return c;
 }
@@ -215,18 +238,40 @@ function fragmentBody(atlas, front) {
     vec3 cwN = normalize(vCwN);
     float cwUp = abs(cwN.y);
     float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
-    if (uCwHoldN > 0.5 && cwUp > 0.9) {
+    ${atlas ? `
+    // T-4077: an opening's size in metres, from the cell's own derivatives (taken here, where every
+    // fragment of a quad runs, before any branch)
+    vec2 frM = vec2(1.0);
+    #ifdef USE_MAP
+      frM = frMetric(vCwP, fract(vMapUv * 8.0), cwN);
+    #endif` : ''}
+    if (uCwHoldN > 0.5) {
+      bool cwFlat = cwUp > 0.9;
+      // a wall counts a few centimetres nearer the outline than a flat face (HOLD_WALL)
+      float cwGrow = cwFlat ? 0.0 : ${HOLD_WALL.grow_m.toFixed(3)};
       for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
         if (float(i) >= uCwHoldN) break;
         float cwHh = vCwP.y - uCwHoldY[i];
-        if (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)}) continue;
+        if (cwFlat && (cwHh < ${HOLD_CUT_BAND_M[0].toFixed(2)} || cwHh > ${HOLD_CUT_BAND_M[1].toFixed(2)})) continue;
+        if (!cwFlat && (cwHh < ${HOLD_WALL.band_m[0].toFixed(2)} || cwHh > ${HOLD_WALL.band_m[1].toFixed(2)})) continue;
         vec4 cwAB = uCwHoldCut[2 * i]; vec4 cwCD = uCwHoldCut[2 * i + 1];
         vec2 cwQ = vCwP.xz;
         float k1 = (cwAB.z - cwAB.x) * (cwQ.y - cwAB.y) - (cwAB.w - cwAB.y) * (cwQ.x - cwAB.x);
         float k2 = (cwCD.x - cwAB.z) * (cwQ.y - cwAB.w) - (cwCD.y - cwAB.w) * (cwQ.x - cwAB.z);
         float k3 = (cwCD.z - cwCD.x) * (cwQ.y - cwCD.y) - (cwCD.w - cwCD.y) * (cwQ.x - cwCD.x);
         float k4 = (cwAB.x - cwCD.z) * (cwQ.y - cwCD.w) - (cwAB.y - cwCD.w) * (cwQ.x - cwCD.z);
-        if ((k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0) || (k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0)) discard;
+        // each corner's turn gives the outline's sense; a point's distance in from each side, signed
+        float cwS = (cwAB.z - cwAB.x) * (cwCD.y - cwAB.w) - (cwAB.w - cwAB.y) * (cwCD.x - cwAB.z) >= 0.0 ? 1.0 : -1.0;
+        vec2 cwE1 = cwAB.zw - cwAB.xy, cwE2 = cwCD.xy - cwAB.zw, cwE3 = cwCD.zw - cwCD.xy, cwE4 = cwAB.xy - cwCD.zw;
+        vec4 cwD = cwS * vec4(k1 / max(length(cwE1), 1e-4), k2 / max(length(cwE2), 1e-4), k3 / max(length(cwE3), 1e-4), k4 / max(length(cwE4), 1e-4));
+        float cwIn = min(min(cwD.x, cwD.y), min(cwD.z, cwD.w));
+        if (cwIn < -cwGrow) continue;
+        if (cwFlat) discard;
+        // a wall only where it faces into the room from its nearest side: a neighbour's plinth across
+        // the party line, never the reveal of a doorway or a shop's recess, which face along it
+        vec2 cwE = cwIn == cwD.x ? cwE1 : cwIn == cwD.y ? cwE2 : cwIn == cwD.z ? cwE3 : cwE4;
+        vec2 cwInward = cwS * vec2(-cwE.y, cwE.x) / max(length(cwE), 1e-4);
+        if (dot(normalize(cwN.xz + 1e-5), cwInward) > 0.7) discard;
       }
     }
     // the face's own plane: along it and up it on a wall, the ground plane on a roof
@@ -320,11 +365,38 @@ function fragmentBody(atlas, front) {
         #ifdef USE_MAP
           // the shop window bay's plate glass (the sheet's fourth column, its four facade rows) is furnished
           vec2 cwA = fract(vMapUv) * 8.0, cwAl = fract(cwA);
-          if (floor(cwA.x) > 2.5 && floor(cwA.x) < 3.5 && cwA.y < 4.0 && cwGlass > 0.0) {
-            vec2 cwPaneL = vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0));
-            vec3 cwIn = cwPaneContent(cwPaneL, fract(cwSeed * 3.71) * 0.72, fract(cwSeed * 11.3), 1.0, cwF.g);
+          float cwColA = floor(cwA.x);
+          float cwShop = step(2.5, cwColA) * step(cwColA, 3.5);
+          // T-4077: and every window of the near forms (the window, second window and shop cells)
+          // shows the room its form's plans put behind it, lamplit at night (fake-rooms-1871.js)
+          float cwWin = uFrOn > 0.5 ? step(0.5, cwColA) * step(cwColA, 1.5) + step(5.5, cwColA) * step(cwColA, 6.5) : 0.0;
+          if (cwA.y < 4.0 && cwGlass > 0.0 && cwShop + cwWin > 0.5) {
+            vec2 cwPaneL = cwShop > 0.5 ? vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0))
+              : clamp(vec2((cwAl.x - 0.29) / 0.42, (cwAl.y - 0.19) / 0.6), 0.0, 1.0);
+            float cwS1 = cwShop > 0.5 ? fract(cwSeed * 3.71) * 0.72 : 0.4 + 0.6 * fract(cwSeed * 3.71);
+            float cwS2 = fract(cwSeed * 11.3);
+            vec3 cwRoom = cwDarkRoom(cwPaneL, cwS2), frNight = vec3(0.0);
+            if (uFrOn > 0.5) {
+              float frWid;
+              float frK = frNearKind(frWid);
+              float frWs = frHash(vec3(cwSeed * 97.0, frWid, 3.1));
+              if (frK < 0.0) { frK = frFallback(cwShop, floor(cwA.y), cwSeed); frWs = frHash(vec3(cwSeed * 97.0, floor(vCwP.xz * 0.35)) + vec3(0.0, floor(vCwP.y * 0.3), 0.0)); }
+              float frW = max(abs(frM.x) * ${ROOM.nearW.toFixed(3)}, ${ROOM.minW.toFixed(3)});
+              float frLamp;
+              vec3 frIn = frRoom(cwAl, frM, cwN, vCwP, vec4((frW - abs(frM.x)) * 0.5, 0.0, frW, abs(frM.y)), frK, step(0.5, fract(frWs * 7.7)), frLamp);
+              cwRoom = frIn * uFrDay;
+              frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+              cwS1 = cwShop > 0.5 ? cwS1 : 0.4 + 0.6 * fract(frWs * 5.3);
+              cwS2 = fract(frWs * 13.7);
+            }
+            float frKeep;
+            vec3 cwIn = cwPaneContent(cwPaneL, cwS1, cwS2, cwShop, cwF.g, cwRoom, frKeep);
             cwT = mix(cwT, cwIn * cwTint * 2.0, cwGlass);
             cwC = mix(cwC, cwIn * cwTint * 2.0, cwGlass);
+            frEmit += frNight * frKeep * cwGlass;
+          } else if (uFrOn > 0.5 && vCwId.y > 4.5 && cwGlass > 0.0) {
+            // a far form's pane: a lamplit room's mean glow at night, window by window
+            frEmit += uFrLamp * (${FAR_GLOW.toFixed(3)} * cwGlass * uFrGlow * step(frHash(vec3(floor(vMapUv * 96.0), cwSeed)), uFrShare));
           }
         #endif
       }` : ''}
@@ -356,6 +428,8 @@ function partsBody() {
       cwK = max(vColor.rgb, vec3(0.002));
     #endif
     float cwAge = 0.25 + 0.75 * cwNoise(vCwP.xz * 0.11 + 7.3);
+    // T-4077: a pane's size in metres, from the cell's own derivatives (before any branch)
+    vec2 frM = frMetric(vCwP, cwL, cwN);
     if (cwCell.y < 0.5 && cwCell.x < 2.5) {
       // glazing: a pane's own two seeds ride its vertex colour's green and blue over its red (the
       // red is the front's char, city-fire.js, which scales all three alike)
@@ -364,7 +438,29 @@ function partsBody() {
       float cwLum = dot(cwTx, vec3(0.2126, 0.7152, 0.0722));
       float cwPane = (1.0 - smoothstep(0.06, 0.1, cwLum)) * step(cwTx.r, cwTx.b * 1.1);
       float s1 = clamp((cwK.g / cwChar - 0.5) * 2.0, 0.0, 1.0), s2 = clamp((cwK.b / cwChar - 0.5) * 2.0, 0.0, 1.0);
-      vec3 c = cwPaneContent(cwL, s1, s2, step(cwCell.x, 0.5), cwF.g);
+      float cwShopP = step(cwCell.x, 0.5);
+      vec3 cwRoom = cwDarkRoom(cwL, s2), frNight = vec3(0.0);
+      if (uFrOn > 0.5) {
+        // T-4077: the blue carries the room kind its form's table puts behind the pane (city-fronts.js
+        // paneBlue), the blind's seed comes from the green's
+        float frK = floor(s2 * ${PANE_KINDS}.0);
+        float frWs = frHash(vec3(s1 * 131.0, floor(vCwP.xz * 0.5)));
+        if (frK > ${PANE_NONE}.0 - 0.5) frK = frFallback(1.0 - step(1.5, cwCell.x), uCwFamily, fract(s1 * 7.31));
+        s2 = fract(s1 * 91.7 + 0.13);
+        float frDoorish = step(0.5, cwCell.x) * step(cwCell.x, 1.5);
+        float ow = abs(frM.x), oh = abs(frM.y);
+        vec4 frBox = cwCell.x > 1.5
+          ? vec4(0.0, ${ROOM.sashSill.toFixed(3)}, max(ow * ${ROOM.sashW.toFixed(3)}, ${ROOM.minW.toFixed(3)}), max(oh + ${ROOM.sashOver.toFixed(3)}, ${ROOM.minH.toFixed(3)}))
+          : vec4(0.0, ${ROOM.shopSill.toFixed(3)} * (1.0 - frDoorish), max(ow + 1.2, 3.5), max(oh + ${ROOM.shopOver.toFixed(3)}, ${ROOM.shopMinH.toFixed(3)}));
+        frBox.x = (frBox.z - ow) * 0.5;
+        float frLamp;
+        vec3 frIn = frRoom(cwL, frM, cwN, vCwP, frBox, frK, step(0.5, fract(frWs * 7.7)), frLamp);
+        cwRoom = frIn * uFrDay;
+        frNight = frIn * frLamp * uFrLamp * (uFrGlow * step(frWs, uFrShare));
+      }
+      float frKeep;
+      vec3 c = cwPaneContent(cwL, s1, s2, cwShopP, cwF.g, cwRoom, frKeep);
+      frEmit += frNight * frKeep * cwPane * cwChar;
       cwGlass = cwPane;
       diffuseColor.rgb = mix(cwTx * cwChar, c * cwChar * 2.1, cwPane);
     } else if (cwCell.y > 0.5 && cwCell.y < 1.5 && cwCell.x < 2.5 || cwCell.y > 2.5 && cwCell.y < 3.5 && cwCell.x < 1.5) {
@@ -404,18 +500,21 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior.call(material, shader, renderer);
     if (!shader.fragmentShader.includes('#include <color_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
     shader.uniforms.uCwGrime = grime; shader.uniforms.uCwGround = ground; shader.uniforms.uCwFamily = fam; shader.uniforms.uCwMatch = match;
+    Object.assign(shader.uniforms, FR);
     shader.uniforms.uCwHoldCut = holdCut.quads; shader.uniforms.uCwHoldY = holdCut.floors; shader.uniforms.uCwHoldN = holdCut.count;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${VERT}`)
+      .replace('#include <common>', `#include <common>${VERT}${atlas ? FR_VERT_DECL : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>${FRAG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      .replace('#include <common>', `#include <common>${FR_FRAG_DECL}${atlas ? FR_FRAG_NEAR : ''}${FRAG}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      // T-4077: the rooms' lamplight at night (fake-rooms-1871.js)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += frEmit;')
       // T-4144: glass is polished: it takes the environment's sky and street at a glancing look
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);');
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4144:${kind}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4144:${kind}|${FAKE_ROOMS_PATCH}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

@@ -534,14 +534,50 @@ for (const scene of SCENES) {
   ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
   ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
   ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
-  // T-4167: the town's houses were laid again (Pine Street, buildings off the walks), and the
-  // West Madison hub now draws another directory resident where Dr. Dunne lived; the pin moves
-  // to a physician the town still draws, with the same four facts of his own record.
-  const doctor = rows.find((r) => r.id === 'hh_1871_north_clark_096_1');
-  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${doctor.file}`, import.meta.url)));
-  const doc = lifeStory(lib, personModel({ row: doctor, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
-  ok(/Rhine Province of Prussia/.test(doc.text[0]) && /physician/.test(doc.text[1]) && /Christina/.test(doc.text[2]) && /203 Ontario/.test(doc.text.join(' ')),
-    'the Baxter household\'s doctor tells his own life: the Rhine Province, a physician, his wife Christina, 203 Ontario');
+  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_038_1');
+  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${dunne.file}`, import.meta.url)));
+  const doc = lifeStory(lib, personModel({ row: dunne, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
+  // T-4169: his household is reconstructed round the directory's line, so his Irish county and his
+  // wife's name are whichever the town draws now (Galway and Delia before, Donegal and Hannah since
+  // T-4169 moved the households); his calling and address are the directory's.
+  const wife = hh.persons[1].name.split(' ')[0];
+  ok(/County \w+, Ireland/.test(doc.text[0]) && /physician/.test(doc.text[1]) && doc.text[2].includes(wife) && /105 W\. Adams/.test(doc.text.join(' ')),
+    `Dr. William Dunne tells his own life: an Irish county, a physician, his wife ${wife}, 105 W. Adams`);
+}
+
+// T-4172 (L18): every year's people tell their own record where it says where they come from and
+// two things more (text only; tale-teller.js); 1835's age bands are no ages to tell; a woman named
+// by her husband is Mrs. and her surname; a coachman is not the one who minds the children.
+{
+  const path = await import('node:path');
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory } = await import('../renderers/web/js/life-story.js');
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
+  const storyOf = (year, civil, id) => {
+    const doc = read(`data/sidecars/${year}/people.json`);
+    const row = doc.people.find((r) => r.id === id);
+    const hh = read(path.posix.join(doc.residents_root ?? 'data/residents', row.file));
+    return lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === id), household: hh, sceneYear: civil }), { date: `${year}-07-01` });
+  };
+  const doc = read('data/sidecars/1904/people.json');
+  let told = 0;
+  for (const row of doc.people) {
+    const hh = read(path.posix.join(doc.residents_root, row.file));
+    const s = lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: 1900 }), { date: '1904-07-01' });
+    if (s?.rooted && s.text.length >= 3) told++;
+    if (s) ok(!/_|none recorded|\bone years\b/.test(s.text.join(' ')), `1904 ${row.id}: said in words`);
+  }
+  ok(told >= 250, `1904: most people tell their own record (${told} of ${doc.people.length})`);
+  const j = storyOf('1904', 1900, 'glessner_john_j');
+  ok(j.rooted && /Zanesville/.test(j.text[0]) && /Frances/.test(j.text.join(' ')) && /1800 Prairie Avenue/.test(j.text.join(' ')), 'John J. Glessner: Zanesville, Frances, 1800 Prairie Avenue');
+  ok(!/Kate/.test(j.text.join(' ')), 'the Glessners keep one cook, not Kate Ryan');
+  const coach = storyOf('1904', 1900, 'pa1904_armour_mrs_philip_d_c1900_joseph_daniels').text.join(' ');
+  ok(/coachman/.test(coach) && !/mind them/.test(coach) && /Armours/.test(coach), 'a coachman works for the Armours and minds no children');
+  const keith = storyOf('1904', 1900, 'pa1904_keith_edson_jr_at_1906').text.join(' ');
+  ok(/my mother, Mrs\. Keith/.test(keith), `a mother named by her husband is Mrs. Keith (${keith.slice(0, 80)})`);
+  const chapin = storyOf('1835', 1835, 'rc_chapin_hannah').text.join(' ');
+  ok(!/years old|who is a baby/.test(chapin), '1835: an age band is no age to tell');
+  ok(!storyOf('1835', 1835, 'rc_chapin_hannah').rooted, '1835: a record with no birthplace is not told as their own (a town story, as before)');
 }
 
 console.log(`test_tales: ${checks} checks passed`);

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_028",
  "scene": "1871",
- "name": "The Harmon household at 150 Wells",
+ "name": "The Smith household at 317 Superior",
  "head": "hh_1871_north_clark_028_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_009_s_r05",
+   "place_or_structure_id": "context1871_core_0194_007_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Isaac N. Harmon at 150 Wells (p. 402); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles M. Smith at 317 Superior (p. 832); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 402",
-   "claim": "The head of the household as the alphabetical directory prints them: Harmon Isaac N., (Harmon, Messer & Co.), r. 150 Wells. The rest of the household is reconstructed."
+   "locator": "p. 832",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Charles M., (George C. Smith & Bro.), r. 317 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_028_1",
-   "name": "Isaac N. Harmon",
+   "name": "Charles M. Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 402: printed 'Harmon Isaac N.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 832: printed 'Smith Charles M.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 402)",
+     "value": "As Edwards' 1871 directory prints it (p. 832)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "150 Wells",
+     "value": "317 Superior",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 402",
-     "claim": "Harmon Isaac N., (Harmon, Messer & Co.), r. 150 Wells"
+     "locator": "p. 832",
+     "claim": "Smith Charles M., (George C. Smith & Bro.), r. 317 Superior"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Isaac N. Harmon living at 150 Wells (p. 402). He was born about 1834 in Wales and came to Chicago about 1851. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
+     "Edwards' 1871 directory prints Charles M. Smith living at 317 Superior (p. 832). He was born about 1834 in Wales and came to Chicago about 1851. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_028_2",
-   "name": "Mary Harmon",
+   "name": "Mary Smith",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband Isaac and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. James's."
+     "She was born about 1837 in Wales and came to Chicago about 1851. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a dry goods store on Randolph Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_028_3",
-   "name": "Elizabeth Harmon",
+   "name": "Elizabeth Smith",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_north_clark_028_4",
-   "name": "Thomas Harmon",
+   "name": "Thomas Smith",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -423,7 +423,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in County Kerry, Ireland. She is the hired girl of the Harmon household, living in, and has Sunday afternoons to herself."
+     "She was born about 1847 in County Kerry, Ireland. She is the hired girl of the Smith household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

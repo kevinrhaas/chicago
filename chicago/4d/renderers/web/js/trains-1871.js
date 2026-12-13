@@ -53,6 +53,8 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFireMap, minutesOf } from './fire-map.js';
 import { weather } from './weathering.js';
+import { LANG } from './strings/index.js';
+import { tripWordsEs } from './train-words-es.js'; // T-4170: the trains named in Spanish
 import { DRIVER_R, GAUGE_HALF, CRANK_R, DRIVERS_Z, LOCO, locoGeometry, driverGeometry, tenderGeometry, coachGeometry, boxGeometry,
   flatGeometry, locoFarGeometry, farBoxGeometry, wheelsetGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry,
   locoMotion, stockMaterial, coachMidGeometry, boxMidGeometry, flatMidGeometry, stackOfFuel, STACKS, ROOFS } from './train-stock-1871.js';
@@ -267,7 +269,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
 
   // materials: one for every body (vertex colours, the road's paint per instance where aLivery is 1)
   const bodyMat = stockMaterial(new THREE.MeshStandardMaterial({ name: '1871_trains_body', vertexColors: true, roughness: 0.78, metalness: 0.05 }));
-  weather(bodyMat, 'rolling');     // soot, cinders, road dust, faded and chipped paint, rust (weathering.js)
+  // soot, cinders, road dust, faded and chipped paint, rust (weathering.js); T-4168: each car its own (aWxSeed)
+  weather(bodyMat, 'rolling', { seeded: true });
   confidence?.patch?.(bodyMat);
   const shared = [bodyMat];
   const fuelOf = new Map(roadsList.map(r => [r.id, fuelOfRoad(r, roadsList)]));
@@ -305,7 +308,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const consistMax = {};
   for (const x of [...doc.trips, ...(doc.locals ?? [])]) for (const k of x.consist) consistMax[k] = Math.max(consistMax[k] ?? 0, x.consist.filter(y => y === k).length);
   const meshes = {};
-  const instanced = (geometry, capacity, name, shadow = true) => {
+  const instanced = (geometry, capacity, name, shadow = true, seeded = false) => {
+    // T-4168: a car body's mesh carries each instance's wear seed (weathering.js aWxSeed), set by put()
+    if (seeded) geometry.setAttribute('aWxSeed', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity)), 1).setUsage(THREE.DynamicDrawUsage));
     const m = new THREE.InstancedMesh(geometry, bodyMat, Math.max(1, capacity));
     m.name = name; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.count = 0;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -317,7 +322,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   let farCap = doc.standing.length;
   for (const [k, g] of Object.entries(kinds)) {
     const b = baseKind(k), cap = (counts[b] ?? 0) + MOVING_MAX * (consistMax[b] ?? 0);
-    meshes[k] = instanced(g, cap, `trains:${k}`);
+    meshes[k] = instanced(g, cap, `trains:${k}`, true, true);
     if (b === k) farCap += MOVING_MAX * (consistMax[k] ?? 0);
   }
   farCap += MOVING_MAX;   // the tenders
@@ -325,7 +330,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   // the standing cars by their mesh (a road's arched cars on their own), so each middle-distance mesh holds its own
   const midCounts = {};
   for (const c of doc.standing) { const mk = meshKind(c.kind, c.road); midCounts[mk] = (midCounts[mk] ?? 0) + 1; }
-  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, midCounts[k] ?? 0, `trains:${k}-mid`);
+  for (const [k, g] of Object.entries(midKinds)) midMeshes[k] = instanced(g, midCounts[k] ?? 0, `trains:${k}-mid`, true, true);
   const farBox = instanced(farBoxGeometry(), farCap, 'trains:far', false);
   const locoFar = Object.fromEntries(stacksUsed.map(st => [st, instanced(locoFarGeometry({ stack: st }), MOVING_MAX, `trains:loco-far_${st}`, false)]));
   const drivers = instanced(driverGeometry(), MOVING_MAX * 4, 'trains:drivers');
@@ -508,6 +513,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   function serviceWords(x) {
     const road = roadsList[roadIndex.get(x.road) ?? 0];
     const name = roadName(road);
+    if (LANG === 'es') return tripWordsEs({ dir: x.dir, kind: x.kind, t: x.t, road: x.kind === 'freight' && /freight/i.test(name) ? '' : name, bound: boundOf(x), local: !!x.local });
     if (x.local) return x.local.name ?? `the ${name} switching engine`;
     const hhmm = clockWordsOf(x.t);
     if (x.kind === 'freight') return x.dir === 'out' ? `the ${hhmm} ${name} freight` : `the ${name} freight in at ${hhmm}`;
@@ -709,11 +715,35 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       const end = dirS * (x.dir === 'out' ? 1 : -1) > 0 ? 'end' : 'buffer';
       if (room < lim && (end === 'end' || x.driven)) { lim = Math.max(0, room); why = end; }
     }
+    // T-4170: and, driven, a swing span open ahead (`bridge`)
+    if (who === 'others' && gateList.length) {
+      const g = gateAhead(x, head, dirS, lim);
+      if (g < lim) { lim = Math.max(0, g - GAP_M); why = 'bridge'; }
+    }
     for (let s = FREE_STEP; s <= lim; s += FREE_STEP) {
       const p = w.at(front + dirS * s, tmpG);
       if (blockedAt(p.e, p.n, x, who, me, mn, strict)) return { m: s - FREE_STEP, why: 'train' };
     }
     return { m: lim, why };
+  }
+  // ---- T-4170 (L1, left by T-4117): the railways' swing spans --------------------------------------
+  // A span swung open for a vessel (swing-bridges-1871.js) is no road: every train, the visitor's
+  // too, pulls up GAP_M short of it at its brake and goes on once it has swung shut. The bridges
+  // tell the trains which spans are not shut (`setGates`), as boxes: { c: [e, n], ue, un, half, wide }.
+  let gates = null, gateList = [];
+  /** Metres along x's way from its leading end going `dirS` to the first span not shut, out to `maxM`, or Infinity. */
+  function gateAhead(x, head, dirS, maxM) {
+    if (!gateList.length) return Infinity;
+    const [lo, hi] = spanOf(x, head);
+    const front = dirS > 0 ? hi : lo, w = x.way;
+    for (let s = 0; s <= maxM; s += FREE_STEP) {
+      const p = w.at(front + dirS * s, tmpG);
+      for (const g of gateList) {
+        const de = p.e - g.c[0], dn = p.n - g.c[1];
+        if (Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide) return s;
+      }
+    }
+    return Infinity;
   }
   /** Would a train whose cars span lo..hi of its way stand on or close to the visitor's train? */
   function nearVisitor(x, lo, hi) {
@@ -730,12 +760,19 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
    * and back to one at its pull. While it is below one the train's time-table runs late (`lag`).
    */
   function pace(x, dt, relL) {
-    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1) || !(dt > 0) || x.head === null) return;
+    if (!(vtrip || x.flag > 0 || x.stopAsked || x.boarding || x.rate < 1 || gateList.length) || !(dt > 0) || x.head === null) return;
     const h0 = headAt(x, relL), h1 = headAt(x, relL + 1);
     const vT = Math.abs(h1 - h0), dirS = Math.sign(h1 - h0);
     let want = 1;
     if (x.boarding || x.stopAsked || x.flag > 0) want = 0;
-    else if (dirS !== 0 && vtrip) {
+    // T-4170: a swing span open ahead: it pulls up short of it (the cheap test first: a span near at all)
+    else if (dirS !== 0 && gateList.length) {
+      const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
+      const p = x.way.at(x.head, tmpF);
+      if (gateList.some((g) => Math.hypot(g.c[0] - p.e, g.c[1] - p.n) < need + g.half + x.cons.length + 20)
+        && gateAhead(x, x.head, dirS, need + 6) < need) want = 0;
+    }
+    if (want === 1 && dirS !== 0 && vtrip) {
       const v = vT * x.rate, need = v * v / (2 * sp.brake_m_s2) + GAP_M;
       // a train far from the visitor's goes on unasked (the cheap test first)
       const vc = vtrip.head === null ? null : vtrip.way.at(vtrip.head, tmpF);
@@ -822,11 +859,12 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
 
   const cursor = {};
   const pose = {};
-  function put(mesh, m, color) {
+  function put(mesh, m, color, seed = 0) {
     const i = cursor[mesh.name] ?? 0;
     if (i >= mesh.instanceMatrix.count) return -1;
     mesh.setMatrixAt(i, m);
     if (color) mesh.setColorAt(i, color);
+    mesh.geometry.attributes.aWxSeed?.setX(i, seed);
     cursor[mesh.name] = i + 1;
     return i;
   }
@@ -849,17 +887,21 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const farM = new THREE.Matrix4(), farS = new THREE.Matrix4(), dM = new THREE.Matrix4(), dL = new THREE.Matrix4(), dR = new THREE.Matrix4();
   const cam = { x: 0, z: 0 };
   const motion = locoMotion(0), WHEELSET_R = 0.42, flipY = new THREE.Matrix4().makeRotationY(Math.PI);
-  function drawCar(kind, roadId, m, e, n, color, tier, roll = null, loco = false) {
+  // T-4168: a car's wear seed, steady for the car: a standing car's by its place in the yard, a train's by the trip and its place in it
+  const tripSeed = new WeakMap();
+  let tripSeeds = 0;
+  const seedOfTrip = (x) => { if (!tripSeed.has(x)) tripSeed.set(x, 1000 + 37 * ++tripSeeds); return tripSeed.get(x); };
+  function drawCar(kind, roadId, m, e, n, color, tier, roll = null, loco = false, seed = 0) {
     const d = Math.hypot(e - cam.x, n + cam.z);
     if (d < NEAR_M[tier]) {
       const mk = meshKind(kind, roadId);
       // a standing car (no roll) past MID_M is its middle-distance shape; a moving one keeps its turning wheels to NEAR_M
       if (roll === null && d >= MID_M[tier] && midMeshes[mk]) {
-        put(midMeshes[mk], m, color);
+        put(midMeshes[mk], m, color, seed);
         if (d < LETTER_M[tier]) letter(kind, roadId, m);
         return;
       }
-      put(meshes[mk], m, color);
+      put(meshes[mk], m, color, seed);
       roll ??= 0;
       for (const { z, r } of AXLES[mk]) {
         // the wheelset is drawn at 0.42 m; an engine truck's smaller wheels are the same set scaled about its axle
@@ -1061,6 +1103,8 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
     wheelsets, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
+    // T-4170: the swing spans not shut this frame
+    try { gateList = gates ? (gates() ?? []) : []; } catch { gateList = []; }
     if (!Number.isFinite(dt) || dt < 0) dt = 0;
     hide = hidden();
     group.visible = !hide;
@@ -1086,7 +1130,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     for (let i = 0; i < standing.length; i++) {
       const c = standing[i];
       if (inside && inside.standing === i) continue;
-      drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier);
+      drawCar(c.kind, c.road, c.m, c.e, c.n, c.color, tier, null, false, i + 1);
     }
     // moving trains
     movingCars.length = 0; carGrid.clear();
@@ -1101,7 +1145,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         const part = car.kind === 'loco' || car.kind === 'tender' ? 'loco' : (car.kind === 'coach' || car.kind === 'baggage') ? 'coach' : 'freight';
         const color = liveryOf(x.road, part);
         // T-3945 ride: the car the visitor's eye is inside is not drawn from outside (its inside is train-ride-1871.js's)
-        if (!(inside && inside.trip === x && inside.car === ci)) drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco');
+        if (!(inside && inside.trip === x && inside.car === ci)) drawCar(car.kind, x.road, tmpM, carTmp.e, carTmp.n, color, tier, x.roll, car.kind === 'loco', seedOfTrip(x) + ci);
         if (car.kind === 'loco' && Math.hypot(carTmp.e - cam.x, carTmp.n + cam.z) < SMOKE_M[tier]) {
           exhaust(x, tmpM, fuelOf.get(x.road) ?? 'wood', paused ? 0 : dt);
           rings.get(x).live = true;
@@ -1119,6 +1163,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
       m.count = cursor[m.name] ?? 0;
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      if (m.geometry.attributes.aWxSeed) m.geometry.attributes.aWxSeed.needsUpdate = true;
       m.castShadow = m !== smoke && m !== letters && m !== farBox && !Object.values(locoFar).includes(m) && tier === 'full';
     }
     if (letterCell) letterCell.needsUpdate = true;
@@ -1457,6 +1502,11 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     handBack,
     /** Is (e, n) within r of a running track? (A visitor is never put down on one.) */
     trackNear,
+    /** T-4170: fn() → the railway swing spans not shut now, [{ c: [e, n], ue, un, half, wide }]: no train runs onto one. */
+    setGates(fn) { gates = typeof fn === 'function' ? fn : null; },
+    /** T-4170: the trips standing for a span not shut (for the console and the tests). */
+    heldForGates() { return trips.filter((x) => x.state === 'shown' && x.head !== null && gateList.length && x.rate < 0.05
+      && gateAhead(x, x.head, x.dir === 'out' ? 1 : -1, 60) < 60).map((x) => x.id); },
     /** The trip the visitor is aboard, for the smoke and the console. */
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {

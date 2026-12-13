@@ -90,7 +90,8 @@ const GL_ARGS = GPU
   ? ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-zero-copy', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])]
   : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined,
-  channel: process.env.PW_CHANNEL || undefined, headless: !argv.includes('--headed'), args: GL_ARGS });
+  channel: process.env.PW_CHANNEL || undefined, headless: !argv.includes('--headed'), args: GL_ARGS,
+  ...(process.env.HTTPS_PROXY && argv.includes('--url') ? { proxy: { server: process.env.HTTPS_PROXY } } : {}) });
 const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(1_800_000);
 const errors = [];
@@ -99,6 +100,8 @@ await page.addInitScript((d) => {
   localStorage.setItem('chicago4d.detail', d);
   localStorage.setItem('chicago4d.entered', '1');
   localStorage.setItem('chicago4d.help.seen', '1');
+  localStorage.setItem('chicago4d.tour.done', '1');
+  localStorage.setItem('chicago4d.hintsSeen', JSON.stringify(['jaunt', 'jump', 'reconstructed', 'interact', 'follow']));
   const s = JSON.parse(localStorage.getItem('chicago4d.settings') || '{}');
   s.detail = d; s.quality = 'high';
   localStorage.setItem('chicago4d.settings', JSON.stringify(s));
@@ -114,7 +117,10 @@ await page.addInitScript((d) => {
 }, DETAIL);
 
 const t0 = Date.now();
-await page.goto(`${base}${ENTRY}?year=${YEAR}`, { waitUntil: 'domcontentloaded' });
+const URLBASE = value('--url', null);
+// --query adds to the address (`keep-geometry=1` keeps the page copies the export job reads).
+const QUERY = value('--query', '') ? `&${value('--query', '')}` : '';
+await page.goto(URLBASE ? `${URLBASE}walk/index.html?year=${YEAR}${QUERY}` : `${base}${ENTRY}?year=${YEAR}${QUERY}`, { waitUntil: 'domcontentloaded' });
 try {
   await page.waitForFunction(() => window.__chicago4d?.ready === true || window.__chicago4d?.error, null, { timeout: 1_800_000, polling: 2000 });
 } catch {}
@@ -185,15 +191,15 @@ function splinePose(keys, u, easeEnds = 0.15) {
 const posePath = (job, u) => (job.path === 'spline' ? splinePose(job.keys, u, job.ease_ends ?? 0.15) : keyPose(job.keys, u));
 const toTeleport = p => ({ local_e: p.e, local_n: p.n, yaw_deg: p.yaw, pitch_deg: p.pitch, altitude_m: p.alt });
 
-async function frame(pose, steps, ms, each = null, u = 0, ui = false) {
-  return page.evaluate(({ pose, steps, ms, each, u, ui }) => {
+async function frame(pose, steps, ms, each = null, u = 0, ui = false, png = false) {
+  return page.evaluate(({ pose, steps, ms, each, u, ui, png }) => {
     const api = window.__chicago4d;
     if (each) new Function('api', 'u', each)(api, u);
     api.setFly(typeof pose.altitude_m === 'number');
     api.walker.teleport(pose);
     for (let i = 0; i < steps; i++) { if (ms) window.__film.advance(ms / steps); api.step(); }
-    return ui ? 'ui' : api.renderer.domElement.toDataURL('image/jpeg', 0.95);
-  }, { pose, steps, ms, each, u, ui });
+    return ui ? 'ui' : png ? api.renderer.domElement.toDataURL('image/png') : api.renderer.domElement.toDataURL('image/jpeg', 0.95);
+  }, { pose, steps, ms, each, u, ui, png });
 }
 // With the interface showing, the frame is the page itself.
 const HIDE_CSS = 'body > *:not(#view):not(canvas) { visibility: hidden !important; }';
@@ -268,7 +274,7 @@ async function run(job) {
       await page.evaluate(() => { const s = document.createElement('style'); s.id = '__film-hide';
         s.textContent = 'body > *:not(#view):not(canvas) { visibility: hidden !important; }'; document.head.append(s); });
     } else {
-      save(path.resolve(CTL, 'out', job.out), await frame(pose, job.steps ?? 4, 0));
+      save(path.resolve(CTL, 'out', job.out), await frame(pose, job.steps ?? 4, 0, job.each ?? null, 0, false, job.png));
     }
     return job.out;
   }
@@ -301,6 +307,45 @@ async function run(job) {
     const bytes = encode(dir, path.join(CTL, 'out', job.id), fps, job.crf ?? 26);
     return { id: job.id, frames: n, seconds: (Date.now() - started) / 1000, bytes };
   }
+  if (job.type === 'export') {
+    // T-4173: the town around a pose, flattened to glTF for an offline path tracer
+    // (tools/pathtrace/). Optionally a still of the app's own frame from the same pose first.
+    if (job.setup) await run({ type: 'eval', js: job.setup });
+    const pose = toTeleport(solve(job.pose));
+    const raster = await frame(pose, job.steps ?? 8, 0, null, 0, false, true);
+    if (job.still) save(path.resolve(CTL, 'out', job.still), raster);
+    const src = fs.readFileSync(path.join(HERE, 'pathtrace', 'scene_export.js'), 'utf8');
+    const meta = await page.evaluate(async ({ src, opts }) => {
+      const THREE = await import('three');
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+      let utils = null; try { utils = await import('three/addons/utils/WebGLTextureUtils.js'); } catch {}
+      const mod = await import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      const { glb, meta, albedo, sky } = await mod.exportView(THREE, GLTFExporter, utils, window.__chicago4d, opts);
+      window.__ptGlb = new Uint8Array(glb);
+      meta.albedo = albedo; meta.sky = sky;
+      meta.bytes = glb.byteLength;
+      return meta;
+    }, { src, opts: job.opts ?? {} });
+    const file = path.resolve(CTL, 'out', job.out);
+    const fd = fs.openSync(file, 'w');
+    const CH = 16 << 20;
+    for (let at = 0; at < meta.bytes; at += CH) {
+      const b64 = await page.evaluate(async ({ at, CH }) => {
+        const part = window.__ptGlb.subarray(at, at + CH);
+        const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([part])); });
+        return url.slice(url.indexOf(',') + 1);
+      }, { at, CH });
+      fs.writeSync(fd, Buffer.from(b64, 'base64'));
+    }
+    fs.closeSync(fd);
+    await page.evaluate(() => { delete window.__ptGlb; });
+    { const vs = page.viewportSize(); meta.width = vs?.width ?? VW; meta.height = vs?.height ?? VH; } meta.pose = job.pose;
+    if (meta.sky) { save(file.replace(/\.glb$/, '-sky.png'), meta.sky); meta.sky = path.basename(file.replace(/\.glb$/, '-sky.png')); }
+    if (meta.albedo) { save(file.replace(/\.glb$/, '-albedo.png'), meta.albedo); meta.albedo = path.basename(file.replace(/\.glb$/, '-albedo.png')); }
+    fs.writeFileSync(file.replace(/\.glb$/, '.json'), JSON.stringify(meta, null, 1));
+    return { out: job.out, bytes: meta.bytes, counts: meta.counts };
+  }
+  if (job.type === 'viewport') { await page.setViewportSize({ width: job.w, height: job.h }); await new Promise(r => setTimeout(r, 500)); return page.evaluate(() => { const api = window.__chicago4d; api.step(); const c = api.renderer.domElement; return [c.width, c.height]; }); }
   if (job.type === 'quit') return 'bye';
   throw new Error(`unknown job type ${job.type}`);
 }

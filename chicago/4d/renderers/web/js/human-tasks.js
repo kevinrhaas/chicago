@@ -568,6 +568,19 @@ export const TASKS = Object.freeze({
       [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
     ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
   },
+  // T-4171: the men clearing a ruin after the Great Fire, shovelling its brick and ashes (after-fire.js).
+  shovel_rubble: {
+    cycle: 2.4, label: 'clearing the ruin', tool: { r: 'shovel' }, props: [['rubble_heap', 1.15, 0.1, 0]],
+    body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
+    hands: (u) => lineKeyed(u, 'r', [
+      [0, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+      [0.22, [0.02, 0, 1.08], [0.1, -0.58, 0.32]],
+      [0.42, [0.02, 0.32, 0.88], [0.12, -0.42, 0.14]],
+      [0.62, [-0.55, 0.42, 0.66], [0.06, -0.38, 0.1]],
+      [0.74, [-0.6, 0.3, 0.62], [0.06, -0.42, 0.1]],
+      [1, [0.02, 0.06, 0.92], [0.12, -0.5, 0.18]],
+    ], { top: [0, -0.4, -1], low: [0, 0.5, 1], reach: 0.9 }),
+  },
   shovel_grain: {
     cycle: 2.2, label: 'shovelling', tool: { r: 'shovel' }, props: [['grain_heap', 1.15, 0.1, 0]],
     body: (u, d) => standing(d, { tip: 18 + 14 * pulse(u, 0.22, 0.2), soft: 0.04 + 0.06 * pulse(u, 0.22, 0.2), stance: 0.38, look: -26 }),
@@ -1218,6 +1231,12 @@ export function gameFor({ id = 'human', group = null, female = false, toddler = 
  */
 const VARIETY = Object.freeze({
   scrub: Object.freeze({ when: /scrubbing the step and the washing/i, of: [['scrub', 3], ['sweep', 3], ['beat_rug', 1.5], ['wash', 2]] }),
+  // T-4172 (L9, left by PR 2607: "cargo is carried as the town's crate"): the lake's freight over a
+  // gangway, along a deck, up a dock or between the wagons and a commission house's door is sacks,
+  // barrels and boxes, each hand at one of them by their id (salt, flour, pork and whisky came in
+  // barrels, grain and flour in sacks, merchandise in cases; Andreas vol. 2, the trade tables).
+  carry: Object.freeze({ when: /\bcargo\b|the goods (off|on|from|down|up|between)|trucking the goods|stacking the goods/i,
+    of: [['sack', 3], ['barrel', 3], ['carry', 2]] }),
 });
 
 /**

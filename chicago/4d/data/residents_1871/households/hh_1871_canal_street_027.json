@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_027",
  "scene": "1871",
- "name": "The Magnus household at Market",
+ "name": "The Cunningham household at 265 Madison",
  "head": "hh_1871_canal_street_027_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0119_005_s_r11",
+   "place_or_structure_id": "context1871_core_0116_011_n_r08",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Magnus at Market (p. 599); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Cunningham at 265 Madison (p. 239); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 599",
-   "claim": "The head of the household as the alphabetical directory prints them: Magnus Henry, liquorranfr, r. Market. The rest of the household is reconstructed."
+   "locator": "p. 239",
+   "claim": "The head of the household as the alphabetical directory prints them: Cunningham Henry, woodengraver, W. D. Baker, r. 265 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_027_1",
-   "name": "Henry Magnus",
+   "name": "Henry Cunningham",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 599: printed 'Magnus Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 239: printed 'Cunningham Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 599)",
+     "value": "As Edwards' 1871 directory prints it (p. 239)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Market",
+     "value": "265 Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 599",
-     "claim": "Magnus Henry, liquorranfr, r. Market"
+     "locator": "p. 239",
+     "claim": "Cunningham Henry, woodengraver, W. D. Baker, r. 265 Madison"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Magnus living at Market (p. 599). He was born about 1844 in Sweden and came to Chicago about 1864. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Henry Cunningham living at 265 Madison (p. 239). He was born about 1844 in Sweden and came to Chicago about 1864. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_027_2",
-   "name": "Gunhild Magnus",
+   "name": "Gunhild Cunningham",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_canal_street_027_3",
-   "name": "Anders Magnus",
+   "name": "Anders Cunningham",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_canal_street_027_4",
-   "name": "Bertha Magnus",
+   "name": "Bertha Cunningham",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +350,7 @@
   },
   {
    "id": "hh_1871_canal_street_027_5",
-   "name": "Lars Magnus",
+   "name": "Lars Cunningham",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

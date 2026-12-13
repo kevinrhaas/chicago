@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Garuda1982/sounds/531429/",
+  "creator": "Garuda1982",
+  "description": "horse snort breathe eat recording",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "418dc63431628a19bb4bb636f133f8b09c69fe1c57a5709742406c44447f7189",
+  "download_url": "https://cdn.freesound.org/previews/531/531429_2061858-hq.mp3",
+  "file_sha256": "f84cb21270e1b6f154057d6d4064d380cd62dd6dc13587970027be9c857b4934",
+  "file_bytes": 736722,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // T-2164 — the arrival clock's download forecast. Runs in check.sh, no browser.
 import assert from 'node:assert/strict';
-import { createNetMeter, createForecast, expectedBytes, committedBytes } from '../renderers/web/js/boot-forecast.js';
+import { createNetMeter, createForecast, expectedBytes, committedBytes, fromDevice } from '../renderers/web/js/boot-forecast.js';
 import { BOOT_BYTES } from '../renderers/web/js/boot-bytes.js';
 import { createBoot } from '../renderers/web/js/boot-phases.js';
 import { createArrival, formatReadout } from '../renderers/web/js/arrival.js';
@@ -30,6 +30,19 @@ assert.equal(meter.busySeconds, 2, 'overlapping requests count their wall time o
 assert.ok(Math.abs(meter.rate() - (2e5 + 2.5e6) / (0.2 + 2)) < 1, 'prior blended with the measured link');
 for (let i = 0; i < 500; i++) meter.add({ encodedBodySize: 10, startTime: 10000 + i * 10, responseEnd: 10000 + i * 10 + 5 });
 assert.ok(Math.abs(meter.busySeconds - (2 + 500 * 0.005)) < 1e-9, 'folding old intervals keeps their time');
+
+// T-4165 (A1): what came off the device is told apart from what crossed the wire.
+assert.equal(fromDevice({ encodedBodySize: 1e6, transferSize: 0 }), true, 'a cache hit is from the device');
+assert.equal(fromDevice({ encodedBodySize: 1e6, transferSize: 310 }), true, 'a 304 (headers only) is from the device');
+assert.equal(fromDevice({ encodedBodySize: 1e6, transferSize: 1e6 + 400 }), false, 'a full response crossed the wire');
+assert.equal(fromDevice({ encodedBodySize: 1e6 }), false, 'no transferSize: never claimed as kept');
+assert.equal(fromDevice({ encodedBodySize: 0, transferSize: 0 }), false, 'an opaque cross-origin entry is not kept');
+const keptMeter = createNetMeter({ Observer: null });
+keptMeter.add({ encodedBodySize: 4e6, transferSize: 0, startTime: 0, responseEnd: 10 });
+keptMeter.add({ encodedBodySize: 2e6, transferSize: 300, startTime: 0, responseEnd: 40 });
+keptMeter.add({ encodedBodySize: 1e6, transferSize: 1e6 + 300, startTime: 0, responseEnd: 900 });
+assert.equal(keptMeter.bytes, 7e6, 'every body still counts toward the year');
+assert.equal(keptMeter.kept, 6e6, 'the cache hit and the 304 are kept bytes');
 
 // History: same build trusted, other builds and corrupt storage ignored.
 const store = (value = null) => ({ value, getItem() { return this.value; }, setItem(k, v) { this.value = v; } });
@@ -161,7 +174,11 @@ assert.ok(crawl.readings.every(r => r.eta >= 0.25 || r.year === 1835));
 }
 
 // The readout's strings: fixed shapes, so the strip never reflows.
-assert.deepEqual(formatReadout({ bytes: 3.2e6, total: 12.9e6, rate: 4.1e5, eta: 65.4 }), { bytes: '3.2 / 12.9 MB', rate: '0.4 MB/s', eta: 'About a minute' });
+assert.deepEqual(formatReadout({ bytes: 3.2e6, total: 12.9e6, rate: 4.1e5, eta: 65.4 }), { bytes: '3.2 / 12.9 MB', kept: '0.0 MB', rate: '0.4 MB/s', eta: 'About a minute' });
+// T-4165: a reload of a kept 1904: 151 MB in hand, 146 MB of it off the device, 5 MB downloaded.
+assert.deepEqual(formatReadout({ bytes: 151e6, total: 151e6, kept: 146e6 }, true).bytes, '5.0 / 5.0 MB', 'Download counts the wire only');
+assert.equal(formatReadout({ bytes: 151e6, total: 151e6, kept: 146e6 }, true).kept, '146 MB');
+assert.equal(formatReadout({ bytes: 2e6, total: 9e6, kept: 5e6 }).kept, '2.0 MB', 'kept never exceeds the bytes in hand');
 assert.equal(formatReadout({ bytes: 0, total: 0, rate: null, eta: NaN }).rate, '— MB/s');
 // Teen playtest, 2026-12-05: the time left in plain words, never "T-00:16".
 assert.equal(formatReadout({ eta: NaN }).eta, 'Working it out');

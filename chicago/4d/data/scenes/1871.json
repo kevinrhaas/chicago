@@ -263,7 +263,14 @@
     "cregan_stable_1871",
     "sheppard_stable_1871",
     "smith_flagg_stable_1871",
-    "millemann_stable_1871"
+    "millemann_stable_1871",
+    "adams_house_1871",
+    "grace_methodist_church_1871",
+    "kam_synagogue_1871",
+    "north_side_gas_works_1871",
+    "great_central_depot_passenger_house_1871",
+    "trinity_west_neighbour_1871",
+    "trinity_east_neighbour_1871"
   ],
   "lighting": {
     "local_time": "16:00",
@@ -363,9 +370,10 @@
       "id": "sunday_court_house",
       "label": "Clark Street, facing the Court House square",
       "short": "The Court House square",
-      "local_e": 592,
-      "local_n": -330,
-      "yaw_deg": 270
+      "local_e": 587.5,
+      "local_n": -306,
+      "yaw_deg": 240,
+      "pitch_deg": 8
     },
     {
       "id": "sunday_chamber",

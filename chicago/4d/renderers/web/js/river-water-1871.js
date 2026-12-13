@@ -30,6 +30,7 @@
  * water; no photograph of the river's surface that day exists.
  */
 import * as THREE from 'three';
+import { ULTRA } from './ultra.js';
 
 /** The shoreline north to south (plan.json `shoreline`, local E/N metres): west of it is river. */
 const SHORE = [[1107.63, 1423.39], [1345.52, 1070.66], [1547.08, 644.06], [1695.25, 315.91], [1622.54, 184.61],
@@ -100,6 +101,8 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
     chiRivM = max(chiRivM, chiRivH);
     // the lagoon and the basin are the shore work's
     chiRivM *= 1.0 - step(${LAGOON[0].toFixed(1)}, chiRivEN.x) * step(chiRivEN.x, ${LAGOON[1].toFixed(1)}) * step(chiRivEN.y, ${LAGOON[2].toFixed(1)});
+    // T-4174: Ultra's reflections take the river at a third of the lake's weight (ultra.js).
+    chiUltraW = mix(chiUltraW, ${ULTRA.riverWeight.toFixed(2)}, chiRivM);
     // derivatives first, in uniform control flow
     float chiRivPx = length(fwidth(vChiWorld.xz));
     if (chiRivM > 0.001) {
@@ -130,9 +133,11 @@ vec2 chiRivWave(vec2 p, float lambda, float a, float ang, float px) {
       chiRivRd.y = max(chiRivRd.y, 0.004);
       vec4 chiRivCl = uRivCloud > 0.5 ? chiCloudRefl(normalize(chiRivRd)) : vec4(0.0, 0.0, 0.0, 1.0);
       vec3 chiRivSky = uSky * chiRivCl.a + chiRivCl.rgb * (uCloudGain * 0.6);
-      chiRivSky = mix(uSky, chiRivSky, 0.5);
+      chiRivSky = mix(uSky, chiRivSky, clamp(0.5 * uCloudReflK, 0.0, 1.0));
       // the haze is a colour for distance, not the sky's light: by night the river gives back little
       chiRivSky *= mix(0.1, 0.62, uRivDay);
+      // T-4162: but the Moon it gives back, behind whatever cloud it mirrors
+      chiRivSky += chiMoonRefl(chiRivRd) * chiRivCl.a;
       float chiRivBank = smoothstep(0.03, 0.13, chiRivUp);
       chiRivBank = mix(chiRivBank, 0.55, chiRivFar);
       vec3 chiRivRefl = mix(chiRivBody * 0.45, chiRivSky, chiRivBank);

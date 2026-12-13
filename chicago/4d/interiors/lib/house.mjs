@@ -115,6 +115,70 @@ function clearOf(flights, x, z0, z1, need = 0.8) {
   return best;
 }
 
+/** T-4078: how often a house of three bays or more partitions a kitchen ell off its back range. */
+export const ELL_SHARE = 0.55;
+/** …and how often, with an ell and a storey over it, the room over the ell is its own. */
+export const OVER_ELL_SHARE = 0.8;
+
+/**
+ * T-4078: the kitchen ell. An 1871 house is drawn as one block, so its kitchen range is the
+ * back range: where a flank bay of it is wide enough, the bay is partitioned off the kitchen
+ * on its bay line (no wall cuts a window) as the back kitchen, through a door from the
+ * kitchen. Over it, on the first floor, a brick or stone house has its bath room and water
+ * closet, where the range's boiler and the city's water reach, and a frame house its
+ * servant's room, each through a door from the chamber over the kitchen. A door already in
+ * the ell's stretch of the kitchen's front wall now opens into the ell (the way on is through
+ * it), and where that leaves the chamber over the kitchen no door of its own, the chamber in
+ * front of it opens into it; a door across the partition line keeps the bay whole. It draws from its own seed (`<seed>:ell`), so a house without an ell plans as before.
+ */
+function layEll({ w, d, n, fb, bw, zK, t, kinds, rooms, portals, room, door, across, R }) {
+  if (!kinds.kitchen_ell || fb < 3 || bw < kinds.kitchen_ell.min_width_m || !R.chance(ELL_SHARE)) return;
+  const upKind = ['brick', 'stone'].includes(t.material) ? 'water_closet' : 'servants_room';
+  const first = R.chance(0.5) ? -1 : 1;
+  const sideOf = (s) => {
+    const xs = round(s < 0 ? -w / 2 + bw : w / 2 - bw);
+    const x0 = s < 0 ? round(-w / 2) : xs, x1 = s < 0 ? xs : round(w / 2);
+    const on = (id) => portals.filter((p) => p.rooms.includes(id) && p.edge.every(([, z]) => Math.abs(z - zK) < 1e-6));
+    const inside = (p) => p.edge.every(([x]) => x >= x0 + 0.05 && x <= x1 - 0.05);
+    const clear = (p) => p.edge.every(([x]) => x <= x0 - 0.05 || x >= x1 + 0.05);
+    return { s, xs, x0, x1, on, inside, clear };
+  };
+  // the side whose stretch of the kitchen's front wall no door crosses, the one with none first
+  const sides = [sideOf(first), sideOf(-first)]
+    .filter((S) => S.on('g_back').every((p) => S.inside(p) || S.clear(p)))
+    .sort((a, b) => a.on('g_back').filter(a.inside).length - b.on('g_back').filter(b.inside).length);
+  const S = sides[0];
+  if (!S) return;
+  const zMid = (zK + d / 2) / 2;
+  const split = (p, kind) => {
+    const back = rooms.find((r) => r.id === `${p}_back`);
+    back.polygon = S.s < 0 ? rect(S.xs, zK, round(w / 2), round(d / 2)) : rect(round(-w / 2), zK, S.xs, round(d / 2));
+    const id = room(`${p}_ell`, back.level, kind, rect(S.x0, zK, S.x1, round(d / 2)));
+    for (const q of S.on(`${p}_back`).filter(S.inside)) q.rooms = q.rooms.map((r) => (r === `${p}_back` ? id : r));
+    door(`${p}_back`, id, across(S.xs, zMid - 0.5, zMid + 0.5, 0.85));
+  };
+  split('g', 'kitchen_ell');
+  if (n < 2 || !kinds[upKind] || bw < kinds[upKind].min_width_m || !R.chance(OVER_ELL_SHARE)) return;
+  const up = S.on('f1_back');
+  if (!up.every((p) => S.inside(p) || S.clear(p))) return;
+  // the chamber over the kitchen keeps a door of its own, not only through the room over the
+  // ell: where the doors into it all fall in the ell's stretch (a side hall's, along that flank),
+  // the chamber in front of it opens into it
+  let own = null;
+  if (!up.some(S.clear)) {
+    const bx = S.s < 0 ? [S.xs, round(w / 2)] : [round(-w / 2), S.xs];
+    for (const r of rooms.filter((q) => q.level === 1 && q.kind !== 'house_hall' && q.id !== 'f1_back')) {
+      const xsOn = r.polygon.filter(([, z]) => Math.abs(z - zK) < 1e-6).map(([x]) => x);
+      if (xsOn.length < 2) continue;
+      const a = Math.max(Math.min(...xsOn), bx[0]) + 0.3, b = Math.min(Math.max(...xsOn), bx[1]) - 0.3;
+      if (b - a >= 0.85 && (!own || b - a > own.len)) own = { id: r.id, a, b, len: b - a };
+    }
+    if (!own) return;
+  }
+  split('f1', upKind);
+  if (own) door(own.id, 'f1_back', [[round((own.a + own.b) / 2 - 0.425), zK], [round((own.a + own.b) / 2 + 0.425), zK]]);
+}
+
 function layout(building, t, library, year, seed, { garret = true, roomy = false } = {}) {
   const R = rng(seed);
   const w = building.width_m, d = building.depth_m, h = building.eave_m;
@@ -147,7 +211,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
   let pn = 0;
   const portal = (kind, a, b, edge, extra = {}) => portals.push({
     id: `p${pn++}`, kind, rooms: [a, b], edge: edge.map(([x, z]) => [round(x), round(z)]),
-    sill_m: 0, head_m: 2.1, state: kind === 'window' ? 'fixed' : R.pick(['open', 'closed', 'ajar']),
+    sill_m: 0, head_m: 2.1, state: kind === 'window' ? 'fixed' : (extra.state ?? R.pick(['open', 'closed', 'ajar'])),
     grade: 'reconstructed', sources: [], ...extra,
   });
   const along = (z, x0, x1, width) => { const c = (x0 + x1) / 2; return [[c - width / 2, z], [c + width / 2, z]]; };
@@ -302,6 +366,11 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
       }
     }
   }
+
+  // T-4078: the kitchen ell, and over it a servant's room or a water closet.
+  const E = rng(hashSeed(`${seed}:ell`));
+  layEll({ w, d, n, fb, bw, zK, t, kinds, rooms, portals, room, across, R: E,
+    door: (a, b, edge) => portal('doorway', a, b, edge, { state: E.pick(['open', 'closed', 'ajar']) }) });
 
   const ex = exteriorOpenings(t, { width_m: w, depth_m: d, eave_m: h, attached });
 

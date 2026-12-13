@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_019",
  "scene": "1871",
- "name": "The Kuhn household at S. Canal",
+ "name": "The Warner household at 151 Market",
  "head": "hh_1871_canal_street_019_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_066_s_r06",
+   "place_or_structure_id": "context1871_core_0119_005_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frederick W. Kuhn at S. Canal (p. 525); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Warner at 151 Market (p. 925); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 525",
-   "claim": "The head of the household as the alphabetical directory prints them: Kuhn Frederick W., saddlery hardware, r. S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 925",
+   "claim": "The head of the household as the alphabetical directory prints them: Warner George, special policeman. Am. Emigrant Co, r. 151 Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_019_1",
-   "name": "Frederick W. Kuhn",
+   "name": "George Warner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 525: printed 'Kuhn Frederick W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 525)",
+     "value": "As Edwards' 1871 directory prints it (p. 925)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Canal",
+     "value": "151 Market",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 298 N. Wells",
+     "value": "A beat in the city's outer streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 525",
-     "claim": "Kuhn Frederick W., saddlery hardware, r. S. Canal"
+     "locator": "p. 925",
+     "claim": "Warner George, special policeman. Am. Emigrant Co, r. 151 Market"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frederick W. Kuhn living at S. Canal (p. 525). He was born about 1825 in Holstein and came to Chicago about 1851. On a working day he leaves home in the morning for work at a hardware and stove store at 298 N. Wells. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Warner living at 151 Market (p. 925). He was born about 1825 in Holstein and came to Chicago about 1851. On a working day he walks his beat, a beat in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_019_2",
-   "name": "Louise Kuhn",
+   "name": "Louise Warner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Holstein and came to Chicago about 1851. She keeps house for her husband Frederick and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is St. Michael's."
+     "She was born about 1832 in Holstein and came to Chicago about 1851. She keeps house for her husband George and their family on the West Side by the river, near Canal Street. On a weekday afternoon she goes down town to the stores, to a store on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

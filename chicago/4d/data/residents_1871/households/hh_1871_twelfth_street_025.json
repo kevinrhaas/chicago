@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_025",
  "scene": "1871",
- "name": "The Turner household at 493 Clark",
+ "name": "The Roth household at 119 W. 12th",
  "head": "hh_1871_twelfth_street_025_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_018_n_r01",
+   "place_or_structure_id": "context1871_core_0202_005_n_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Turner at 493 Clark (p. 900); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Roth at 119 W. 12th (p. 770); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 900",
-   "claim": "The head of the household as the alphabetical directory prints them: Turner George, Morris Coal Co, r. 493 Clark. The rest of the household is reconstructed."
+   "locator": "p. 770",
+   "claim": "The head of the household as the alphabetical directory prints them: Roth John, laborer, r. 119 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_025_1",
-   "name": "George Turner",
+   "name": "John Roth",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 49,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "laborer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 770."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 770: printed 'Roth John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 900)",
+     "value": "As Edwards' 1871 directory prints it (p. 770)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "493 Clark",
+     "value": "119 W. 12th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Laborer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 876 S. Halsted",
+     "value": "A lumber yard of the lumber district",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 900",
-     "claim": "Turner George, Morris Coal Co, r. 493 Clark"
+     "locator": "p. 770",
+     "claim": "Roth John, laborer, r. 119 W. 12th"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Turner living at 493 Clark (p. 900). He was born about 1822 in Württemberg and came to Chicago about 1856. On a working day he leaves home in the morning for work at a yard at 876 S. Halsted. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Roth, laborer, living at 119 W. 12th (p. 770). He was born about 1822 in Württemberg and came to Chicago about 1856. He works as a laborer, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a lumber yard of the lumber district. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_025_2",
-   "name": "Catharina Turner",
+   "name": "Catharina Roth",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1823 in Württemberg and came to Chicago about 1856. She keeps house for her husband George and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1823 in Württemberg and came to Chicago about 1856. She keeps house for her husband John and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_025_3",
-   "name": "Hermann Turner",
+   "name": "Hermann Roth",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -291,7 +302,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_025_4",
-   "name": "Theresa Turner",
+   "name": "Theresa Roth",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +371,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_025_5",
-   "name": "Philipp Turner",
+   "name": "Philipp Roth",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -434,7 +445,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_025_6",
-   "name": "Louise Turner",
+   "name": "Louise Roth",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -581,7 +592,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1843 in Saxony. He boards with the Turner household and works as a brewer."
+     "He was born about 1843 in Saxony. He boards with the Roth household and works as a brewer."
     ]
    }
   }

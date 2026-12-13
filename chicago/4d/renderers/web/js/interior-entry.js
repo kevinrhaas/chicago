@@ -362,6 +362,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     if (FD && res.furniture?.draws?.length) {
       entry.furniture = FD.furnitureOf(THREE, modelKitOf(), res.furniture, materialFor, ROOM_ORDER);
       for (const m of entry.furniture.meshes) group.add(m);
+      if (entry.furniture.contact) group.add(entry.furniture.contact);   // T-4075: the patches under what stands on the floor
       if (entry.graph) entry.furniture.show(new Set());
     }
     entry.walk = D.entryWalk(res, frame, { isOpen: (id) => entry.doors.get(id)?.isOpen() ?? false, ground });
@@ -960,6 +961,21 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     pickAt,
     pickAtBox: pickAt,
     pickAtAsync: (ndc, camera) => Promise.resolve(pickAt(ndc, camera)),
+    /**
+     * T-4172 (L16): the room the visitor stands in, { building, id, kind, fire } (the plan's room and
+     * its kind, rooms-<year>.json's `kinds`), or null out of doors; its sound is its own (room-tone.js).
+     */
+    get room() {
+      const s = visitor();
+      if (s.flying) return null;
+      for (const x of live()) {
+        if (!Array.isArray(x.view?.start) || !x.view.start.length) continue;
+        if (!D.inRoom(x.res, x.frame, s.e, s.n, s.groundY)) continue;
+        const r = x.res.plan.rooms[x.view.start[0]];
+        return r ? { building: x.id, id: r.id, kind: r.kind ?? null, fire: x.fire ?? null } : null;
+      }
+      return null;
+    },
     /** T-4096: the lamps of the room the visitor stands in, as an interact thing (or null). */
     get lamps() { return lampThing?.thing ?? null; },
     /** The street doors of the prepared buildings: { id (interact), building, portal, state, swing }. */

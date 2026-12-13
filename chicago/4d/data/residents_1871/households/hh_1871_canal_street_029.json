@@ -1,9 +1,17 @@
 {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
  "id": "hh_1871_city_04_008",
  "scene": "1871",
  "name": "The Gillard household at 50 Henry",
  "head": "hh_1871_city_04_008_1",
  "division": "city_04",
+========
+ "id": "hh_1871_canal_street_029",
+ "scene": "1871",
+ "name": "The Maurer household at Madison",
+ "head": "hh_1871_canal_street_029_1",
+ "division": "canal_street",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,6 +23,7 @@
  "associated_with": [
   {
    "kind": "home",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
    "place_or_structure_id": "context1871_curve_5507_l_144",
    "resolves_to": "context_building",
    "tier": "reconstructed",
@@ -24,6 +33,17 @@
  ],
  "arrival": {
   "value": "1853",
+========
+   "place_or_structure_id": "context1871_core_0116_014_n_r00",
+   "resolves_to": "context_building",
+   "tier": "reconstructed",
+   "source_id": "edwards_chicago_directory_1871",
+   "note": "Edwards' 1871 directory prints Daniel Maurer at Madison (p. 615); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+  }
+ ],
+ "arrival": {
+  "value": "1855",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +56,24 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
    "locator": "p. 356",
    "claim": "The head of the household as the alphabetical directory prints them: Gillard John, capt, r. 50 Henry. The rest of the household is reconstructed."
+========
+   "locator": "p. 615",
+   "claim": "The head of the household as the alphabetical directory prints them: Maurer Daniel, stereotvper, r. Madison. The rest of the household is reconstructed."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
   }
  ],
  "persons": [
   {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
    "id": "hh_1871_city_04_008_1",
    "name": "John Gillard",
+========
+   "id": "hh_1871_canal_street_029_1",
+   "name": "Daniel Maurer",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +82,7 @@
    ],
    "sex": "male",
    "age_band": {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "value": "31-31",
     "low": 31,
     "high": 31,
@@ -64,6 +95,14 @@
     "source_id": "edwards_chicago_directory_1871",
     "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
+========
+    "value": "47-47",
+    "low": 47,
+    "high": 47,
+    "tier": "reconstructed",
+    "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
@@ -81,25 +120,38 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillard John', read from the OCR text of the book."
+========
+    "note": "Edwards' 1871 alphabetical directory, p. 615: printed 'Maurer Daniel', read from the OCR text of the book."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    },
    "card_facts": [
     {
      "label": "Name",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "As Edwards' 1871 directory prints it (p. 356)",
+========
+     "value": "As Edwards' 1871 directory prints it (p. 615)",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "attested"
     },
     {
      "label": "Lives at",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "50 Henry",
+========
+     "value": "Madison",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "label": "Calling",
      "value": "Capt",
      "grade": "attested"
@@ -107,24 +159,41 @@
     {
      "label": "Age in 1871",
      "value": "About 31",
+========
+     "label": "Age in 1871",
+     "value": "About 47",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Born",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Bohemia",
+========
+     "value": "Connecticut",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Community",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Bohemian (read from the printed name)",
+========
+     "value": "American-born (read from the printed name)",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "locator": "p. 356",
      "claim": "Gillard John, capt, r. 50 Henry"
+========
+     "locator": "p. 615",
+     "claim": "Maurer Daniel, stereotvper, r. Madison"
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
     }
    ],
    "history": {
@@ -133,13 +202,22 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "Edwards' 1871 directory prints John Gillard, capt, living at 50 Henry (p. 356). He was born about 1840 in Bohemia and came to Chicago about 1853. He works as a capt, and the household lives in the city's outer streets. The family's church is St. Wenceslaus."
+========
+     "Edwards' 1871 directory prints Daniel Maurer living at Madison (p. 615). He was born about 1824 in Connecticut and came to Chicago about 1855. The family's church is Second Presbyterian."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
     ]
    }
   },
   {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
    "id": "hh_1871_city_04_008_2",
    "name": "Marie Gillard",
+========
+   "id": "hh_1871_canal_street_029_2",
+   "name": "Jane Maurer",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -149,9 +227,15 @@
    ],
    "sex": "female",
    "age_band": {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "value": "25-25",
     "low": 25,
     "high": 25,
+========
+    "value": "44-44",
+    "low": 44,
+    "high": 44,
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
@@ -171,7 +255,11 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "note": "No source names her: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+========
+    "note": "No source names her: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    },
    "card_facts": [
     {
@@ -181,17 +269,29 @@
     },
     {
      "label": "Age in 1871",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "About 25",
+========
+     "value": "About 44",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Born",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Bohemia",
+========
+     "value": "Connecticut",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Community",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Bohemian",
+========
+     "value": "American-born",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
@@ -207,13 +307,22 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "She was born about 1846 in Bohemia and came to Chicago about 1853. She keeps house for her husband John and their family in the city's outer streets. The family's church is St. Wenceslaus."
+========
+     "She was born about 1827 in Connecticut and came to Chicago about 1855. She keeps house for her husband Daniel and their family on the West Side by the river, near Canal Street. The family's church is Second Presbyterian."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
     ]
    }
   },
   {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
    "id": "hh_1871_city_04_008_3",
    "name": "Jan Gillard",
+========
+   "id": "hh_1871_canal_street_029_3",
+   "name": "Frederick Maurer",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,12 +332,26 @@
    ],
    "sex": "male",
    "age_band": {
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "value": "6-6",
     "low": 6,
     "high": 6,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
+========
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "errand boy",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    "present_on_scene_date": {
     "value": "present",
     "confidence": "reconstructed",
@@ -245,7 +368,11 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
     "note": "No source names him: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+========
+    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
    },
    "card_facts": [
     {
@@ -255,22 +382,43 @@
     },
     {
      "label": "Age in 1871",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "About 6",
+========
+     "value": "About 17",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Born",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Illinois",
+========
+     "value": "Connecticut",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Community",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "Bohemian",
+========
+     "value": "American-born",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     },
     {
      "label": "Work",
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "value": "At school",
+========
+     "value": "Errand boy",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware store on Madison Street",
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
      "grade": "reconstructed"
     }
    ],
@@ -281,7 +429,11 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
+<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_city_04_008.json
      "He was born about 1865 in Illinois and born in Chicago."
+========
+     "He was born about 1854 in Connecticut and came to Chicago about 1855. He lives at home and works as an errand boy. On a working day he goes down town to a hardware store on Madison Street."
+>>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_029.json
     ]
    }
   }

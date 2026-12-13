@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_022",
  "scene": "1871",
- "name": "The Lowe household at W. Lake",
+ "name": "The Allen household at 76 S. Pauline",
  "head": "hh_1871_union_park_022_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_015_s_05",
+   "place_or_structure_id": "context1871_core_0620_000_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Lowe at W. Lake (p. 564); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John M. Allen at 76 S. Pauline (p. 74); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 564",
-   "claim": "The head of the household as the alphabetical directory prints them: Lowe George, butcher, r. W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 74",
+   "claim": "The head of the household as the alphabetical directory prints them: Allen John M., carpenter, r. 76 S. Pauline. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_022_1",
-   "name": "George Lowe",
+   "name": "John M. Allen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 564."
+    "note": "As Edwards' 1871 directory prints the calling, p. 74."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 564: printed 'Lowe George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 74: printed 'Allen John M.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 564)",
+     "value": "As Edwards' 1871 directory prints it (p. 74)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Lake",
+     "value": "76 S. Pauline",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 410 Blue Island av.",
+     "value": "A frame building going up on the West Side near Union Park",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 564",
-     "claim": "Lowe George, butcher, r. W. Lake"
+     "locator": "p. 74",
+     "claim": "Allen John M., carpenter, r. 76 S. Pauline"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Lowe, butcher, living at W. Lake (p. 564). He was born about 1837 in Canada West and came to Chicago about 1858. He works as a butcher, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a meat market at 410 Blue Island av.. The family's church is St. James's."
+     "Edwards' 1871 directory prints John M. Allen, carpenter, living at 76 S. Pauline (p. 74). He was born about 1837 in Canada West and came to Chicago about 1858. He works as a carpenter, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a frame building going up on the West Side near Union Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_022_2",
-   "name": "Agnes Lowe",
+   "name": "Agnes Allen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Canada West and came to Chicago about 1858. She keeps house for her husband George and their family on the West Side near Union Park. The family's church is St. James's."
+     "She was born about 1842 in Canada West and came to Chicago about 1858. She keeps house for her husband John and their family on the West Side near Union Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_022_3",
-   "name": "Isabella Lowe",
+   "name": "Isabella Allen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_union_park_022_4",
-   "name": "Janet Lowe",
+   "name": "Janet Allen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_union_park_022_5",
-   "name": "Margaret Lowe",
+   "name": "Margaret Allen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

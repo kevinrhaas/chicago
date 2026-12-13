@@ -167,6 +167,14 @@ export const LOADS = Object.freeze({
   bundle: Object.freeze({ size: Object.freeze([0.42, 0.34, 0.36]), at: Object.freeze([0.2, 0.86, -0.02]), colours: Object.freeze([[0.541, 0.353, 0.282]]) }),
   bed: Object.freeze({ size: Object.freeze([0.95, 0.36, 0.36]), at: Object.freeze([0, 0.83, -0.24]), colours: Object.freeze([[0.78, 0.74, 0.66], [0.6, 0.52, 0.44], [0.66, 0.56, 0.5]]) }),
   trunk: Object.freeze({ size: Object.freeze([0.5, 0.42, 0.8]), at: Object.freeze([0.15, 0, -1.3]), colours: Object.freeze([[0.3, 0.2, 0.13], [0.22, 0.16, 0.12], [0.42, 0.3, 0.18]]) }),
+  // T-4172 (L9): the river front's and the drays' hauls, as the hand carries them near (human-tasks.js
+  // haul): a sack on the right shoulder, a keg hugged before the chest, a case carried before them,
+  // a load of boards on the shoulder along the way they go, an armful of wood before them.
+  sack: Object.freeze({ size: Object.freeze([0.36, 0.3, 0.62]), at: Object.freeze([0.16, 0.84, 0]), colours: Object.freeze([[0.72, 0.64, 0.5], [0.66, 0.58, 0.44], [0.78, 0.72, 0.6]]) }),
+  keg: Object.freeze({ size: Object.freeze([0.4, 0.52, 0.4]), at: Object.freeze([0, 0.5, 0.3]), colours: Object.freeze([[0.45, 0.32, 0.19], [0.52, 0.38, 0.22], [0.4, 0.29, 0.18]]) }),
+  crate: Object.freeze({ size: Object.freeze([0.5, 0.36, 0.38]), at: Object.freeze([0, 0.5, 0.3]), colours: Object.freeze([[0.6, 0.5, 0.36], [0.55, 0.45, 0.32], [0.66, 0.56, 0.4]]) }),
+  boards: Object.freeze({ size: Object.freeze([0.24, 0.1, 3.6]), at: Object.freeze([0.16, 0.86, 0.3]), colours: Object.freeze([[0.7, 0.58, 0.42], [0.64, 0.52, 0.36]]) }),
+  armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
 /** How often the people out of doors are read again (s), and how far the eye may move first. */
@@ -1240,6 +1248,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
         p.load = LOADS[o.load] ? o.load : null;
+        // T-4172 (L9): a haul to and fro is carried one way (from its place to the pile) and walked back empty.
+        p.ladenOut = o.laden === 'out';
         // T-3553: listed again while dissolving out (held, then let back): back in where they are.
         if (p.fading) { p.fading = false; p.gone = false; }
         if (p.going) {
@@ -1404,6 +1414,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     let x = (t + (p.shift ?? 0) + p.phase * period) % period;
     let a = p.from, b = p.to;
     if (x >= go + rest) { x -= go + rest; a = p.to; b = p.from; }
+    p.laden = a === p.from;
     if (x >= go) {
       // T-3553 (the owner, 2026-12-04: "odd turns"): at the end, they turn round to go back over
       // the last TURN_S of the pause, not in the frame they set off (a half turn in one frame).
@@ -1493,6 +1504,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // a tied cloth, round, not a box; a box stays the trunk's.
     const geometry = kind === 'bed'
       ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
+      // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
+      : kind === 'keg' ? new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), 8)
+      // a sack: a stuffed cloth, round-ended, lying along the shoulder
+      : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, 2, 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
       : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, h / 2, 0)
         : kind === 'trunk' ? trunkGeometry(w, h, d)
           : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
@@ -1520,6 +1535,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // scene is still (the smoke's restore captures wait for one); the town resumes with it.
   let wrote = false;
   let frameNo = 0, lastFar = 0, drawNo = 0;
+  // T-4178, HARNESS ONLY (setHeld): a held frame still reads and draws the people a visitor
+  // standing here would see, settled where the held clock puts them (no fade, no hand-over to
+  // whole figures, no time passing), so a critic's frozen frame is not an empty street.
+  let heldDraw = false;
 
   /**
    * Where `k` people out at one point (a household at its door, a company at its muster) stand:
@@ -1600,6 +1619,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       sources.add(src); readAt = -Infinity;
       return () => { if (sources.delete(src)) readAt = -Infinity; };
     },
+    /**
+     * T-4178, HARNESS ONLY: draw on held frames (the clock stopped) as on a running one, every
+     * fade settled at once and nobody handed to a whole figure, so a held frame shows the
+     * street as a visitor stopped there sees it, the same every time. `census().waiting`
+     * counts those drawn but not yet on screen (a body or a card still loading); a harness
+     * waits for 0. Never set by the application.
+     */
+    setHeld(on) { heldDraw = !!on; sortAt = -Infinity; return heldDraw; },
     /** Whether person `id` (a carded person not built) is drawn by this layer now. */
     draws(id) { const p = people.get(`d:${id}`); return !!p && p.v > 0; },
     /**
@@ -1648,7 +1675,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const showWalkers = showPeople && !!camera;
       if (!showWalkers && walkers?.count) for (const p of people.values()) if (p.walker) giveBack(p);
       if (!showPeople || !camera) return;
-      if (!(dt > 0) && wrote) return;
+      const still = heldDraw && !(dt > 0);
+      if (!(dt > 0) && wrote && !still) return;
       camera.getWorldPosition ? camera.getWorldPosition(eye) : eye.copy(camera.position);
       const v = visitor && Number.isFinite(visitor.e) ? { e: visitor.e, n: visitor.n } : { e: eye.x, n: -eye.z };
       // A figure let go back to the crowd is drawn again at once, from its day.
@@ -1668,7 +1696,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const caps = CAPS[tier] ?? CAPS.full;
       // Who is in a tier, nearest first, read again every SORT_S (or once the eye has moved
       // SORT_MOVE_M); the fades themselves run every frame, in time.
-      if (clock - sortAt > SORT_S || Math.abs(eye.x - sortEye.x) + Math.abs(eye.z - sortEye.z) > SORT_MOVE_M) {
+      if (still || clock - sortAt > SORT_S || Math.abs(eye.x - sortEye.x) + Math.abs(eye.z - sortEye.z) > SORT_MOVE_M) {
         sortAt = clock; sortEye.copy(eye);
         order.length = 0;
         const keeping = humans?.crowdKept != null && typeof humans.keeps === 'function';
@@ -1736,7 +1764,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const m0 = (MID[tier] ?? MID.full)[0];
         // T-3553: and a source's walker there (nobody's carded figure) is made a whole figure
         // walking on along their stretch (crowd-walkers.js), nearest first, within its cap.
-        if (walkers) {
+        if (walkers && !still) {
           let asked = 0;
           for (const p of order) {
             if (p.d >= m0 || asked >= HAND_PER_SORT) break;
@@ -1757,7 +1785,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (w) { p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1; } else p.refused = clock;
           }
         }
-        if (days?.materialize) {
+        if (days?.materialize && !still) {
           let asked = 0;
           for (const p of order) {
             if (p.d >= m0 || asked >= HAND_PER_SORT) break;
@@ -1784,7 +1812,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (!half) for (const l of loads.values()) l.mesh.count = 0;
       let nMid = 0, nFar = half ? lastFar : 0;
       const haveAtlas = ensureAtlas();
-      let baked = 0, bakeMs = 0, groundMs = 0;
+      let baked = 0, bakeMs = 0, groundMs = 0, waiting = 0;
+      const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
       const step = Math.max(0, dt || 0);
       drawNo++;
       for (const p of order) {
@@ -1819,13 +1848,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           }
         } else placeWalker(p, clock);
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
+        // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
+        if (still) { p.v = p.tv; p.t = p.tt; }
         p.v = p.tv > p.v ? Math.min(p.tv, p.v + step / FADE_S) : Math.max(p.tv, p.v - step / FADE_S);
         p.t = p.tt > p.t ? Math.min(p.tt, p.t + step / CROSS_S) : Math.max(p.tt, p.t - step / CROSS_S);
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
         if (p.wm <= 0 && p.wf <= 0) continue;
         const b = p.body ?? bodyFor(p.assetId);
-        if (b.status !== 'ready') { p.body = b.status === 'loading' ? null : b; continue; }
+        if (b.status !== 'ready') { if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; } p.body = b.status === 'loading' ? null : b; continue; }
         p.body = b;
         // At most one dress's pictures baked a frame (24 small draws).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
@@ -1892,6 +1923,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
+        if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
@@ -1904,7 +1936,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           }
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
-        if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5) {
+        if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
           const l = loadMesh(p.load);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
@@ -1939,11 +1971,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       lastFar = nFar;
       if (cardMesh && !half) {
         const shown = nFar > 0 && cardsReady();
+        if (nFar > 0 && !shown) { waiting++; waitingWhy.atlas++; }
         cardMesh.geometry.instanceCount = shown ? nFar : 0;
         cardMesh.visible = shown;
         for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
-      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris;
+      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).
       stats.ms = stats.ms * 0.9 + (performance.now() - f0 - bakeMs) * 0.1;
       if (bakeMs) stats.bakeMs = bakeMs;

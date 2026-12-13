@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_082",
  "scene": "1871",
- "name": "The Morrissey household at 112 Adams",
+ "name": "The Mandel household at ws. State, bet. Monroe and Adam",
  "head": "hh_1871_state_madison_082_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_020_n_r06",
+   "place_or_structure_id": "context1871_core_0193_033_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Morrissey at 112 Adams (p. 644); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Solomon Mandel at ws. State, bet. Monroe and Adam (p. 604); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 644",
-   "claim": "The head of the household as the alphabetical directory prints them: Morrissey John, bartender W. C. Hohray, r. 112 Adams. The rest of the household is reconstructed."
+   "locator": "p. 604",
+   "claim": "The head of the household as the alphabetical directory prints them: Mandel Solomon, bookkeeper, r. ws. State, bet. Monroe and Adam. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_082_1",
-   "name": "John Morrissey",
+   "name": "Solomon Mandel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bartender",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 644."
+    "note": "As Edwards' 1871 directory prints the calling, p. 604."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 644: printed 'Morrissey John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 604: printed 'Mandel Solomon', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 644)",
+     "value": "As Edwards' 1871 directory prints it (p. 604)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "112 Adams",
+     "value": "ws. State, bet. Monroe and Adam",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bartender",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A saloon at 183 Monroe",
+     "value": "An office at 242 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 644",
-     "claim": "Morrissey John, bartender W. C. Hohray, r. 112 Adams"
+     "locator": "p. 604",
+     "claim": "Mandel Solomon, bookkeeper, r. ws. State, bet. Monroe and Adam"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Morrissey, bartender, living at 112 Adams (p. 644). He was born about 1834 in Scotland and came to Chicago about 1861. He works as a bartender, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a saloon at 183 Monroe. The family's church is St. James's."
+     "Edwards' 1871 directory prints Solomon Mandel, bookkeeper, living at ws. State, bet. Monroe and Adam (p. 604). He was born about 1834 in Scotland and came to Chicago about 1861. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_082_2",
-   "name": "Christina Morrissey",
+   "name": "Christina Mandel",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Scotland and came to Chicago about 1861. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is St. James's."
+     "She was born about 1834 in Scotland and came to Chicago about 1861. She keeps house for her husband Solomon and their family in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_082_3",
-   "name": "James Morrissey",
+   "name": "James Mandel",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_state_madison_082_4",
-   "name": "Alexander Morrissey",
+   "name": "Alexander Mandel",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_state_madison_082_5",
-   "name": "Mary Morrissey",
+   "name": "Mary Mandel",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

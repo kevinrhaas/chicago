@@ -30,6 +30,7 @@ import {
   SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
 } from './time-of-day.js';
 import { createNightSky } from './night-sky.js';
+import { skyDirection as skyDirectionOf } from './sky-ephemeris.js';
 import { installRainWet } from './rain-wet.js';
 
 // T-3921: the clouds' shadows go into three's lit-material chunks before anything
@@ -964,6 +965,7 @@ ${SKY_COMPOSITE_GLSL}
   // to the reach, which is why holding the texel size is what lets them stand.
   const baseMap = lowSpec ? 2048 : 4096;
   light.shadow.mapSize.setScalar(baseMap);
+  leanShadowColour(light.shadow);
   // -0.0004 and 0.045 m at 4096 over ±240 m; a lowSpec device's 2048 gets twice
   // both, and `setShadowRig` re-derives them for each tier's map (T-3054).
   Object.assign(light.shadow, shadowBiasFor((2 * half) / baseMap));
@@ -1238,6 +1240,7 @@ ${SKY_COMPOSITE_GLSL}
   };
   const _keyNight = new THREE.Vector3();
   const _keyMoon = new THREE.Vector3();
+  const _keyMoonSky = new THREE.Vector3();
   let moonNow = { share: 0, up: 0, moon: null };
   function applyGrade() {
     // T-4032: the Moon where it stands at this date and hour, and its share of the night
@@ -1259,7 +1262,6 @@ ${SKY_COMPOSITE_GLSL}
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.skyExposure.value = skyNow();
-    clouds?.setSun({ dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure });
     if (grade.sunK > 0) {
       // A sun on the horizon is held a degree up for the shadow map: a light from
       // under the ground plane would cast every shadow through it.
@@ -1281,6 +1283,18 @@ ${SKY_COMPOSITE_GLSL}
       light.color.copy(nightColor);
       light.intensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
+    // T-4162: the clouds take the Moon's light while it is up (sky-clouds.js lightNow), as
+    // strong against the noon sun as the night key is: a moonlit cloud is as bright as a
+    // moonlit wall.
+    const moonLit = moonNow.up > 0 && moonNow.moon && grade.sunK <= 0;
+    clouds?.setSun({
+      dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure,
+      moon: moonLit ? {
+        dir: _keyMoonSky.set(...skyDirectionOf(moonNow.moon.azimuthDeg, moonNow.moon.elevationDeg)),
+        elevDeg: moonNow.moon.elevationDeg, color: nightColor,
+        k: (NIGHT_KEY * grade.nightK * grade.moonKey * moonNow.up) / SUN_INTENSITY,
+      } : null,
+    });
     scene.userData.chiSkyFill = FILL_UP.map((v) => v * grade.fillK * fillLift());
     groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
     renderer.toneMappingExposure = exposureNow();
@@ -1435,12 +1449,19 @@ ${SKY_COMPOSITE_GLSL}
      * step costs is reach, and it costs it where the visitor asked for a
      * cheaper frame.
      *
+     * T-4174: `mapScale` is Ultra's (ultra.js ULTRA.shadowMapScale): the same reach on a
+     * finer map, held under the context's largest texture. Every tier below it passes 1.
+     *
      * @param {number} metres half-width of the box, in metres
+     * @param {number} [mapScale] the map against this tier's own, at the same reach
      * @returns {{reachM:number, mapSize:number, texelM:number}} what took effect
      */
-    setShadowRig(metres) {
+    setShadowRig(metres, mapScale = 1) {
       const r = Math.max(1, Number(metres) || 0);
-      const map = Math.max(512, Math.round(baseMap * (r / SHADOW_REACH_M)));
+      const scale = Number.isFinite(mapScale) && mapScale > 0 ? mapScale : 1;
+      const maxMap = renderer.capabilities?.maxTextureSize || 4096;
+      const map = Math.min(scale === 1 ? Infinity : maxMap,
+        Math.max(512, Math.round(baseMap * scale * (r / SHADOW_REACH_M))));
       cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
       cam.updateProjectionMatrix();
       if (map !== light.shadow.mapSize.x) {
@@ -1643,4 +1664,33 @@ ${SKY_COMPOSITE_GLSL}
       sky.material.dispose();
     },
   };
+}
+
+/**
+ * T-4163 (the 1871 desktop memory row, 2026-12-12). THE SUN'S SHADOW MAP KEEPS NO COLOUR WORTH
+ * HAVING. three (0.185) makes a directional light's PCF map as a render target with a depth
+ * texture, which is all the lit shaders sample (`shadow.map.depthTexture || shadow.map.texture`),
+ * and with the render target's default RGBA8 colour texture beside it, the same size, which the
+ * shadow pass writes and nothing ever reads: 64 MB of GPU memory at a desktop's 4096², 16 MB at
+ * a phone's 2048². Each map three makes (at boot, and again whenever `setShadowRig` resizes it)
+ * is caught as it is assigned and its colour made one byte a texel (R8, colour-renderable in
+ * WebGL2): a quarter of the bytes, the depth and so every shadow unchanged. A VSM map (RG half
+ * float, which IS read) and a point light's cube are left as three makes them. `?lean-shadow=0`
+ * keeps three's own (the before).
+ */
+function leanShadowColour(shadow) {
+  try { if (new URLSearchParams(globalThis.location?.search ?? '').get('lean-shadow') === '0') return; } catch { /* no page */ }
+  let map = shadow.map ?? null;
+  Object.defineProperty(shadow, 'map', {
+    configurable: true, enumerable: true,
+    get() { return map; },
+    set(value) {
+      const t = value?.isWebGLRenderTarget && !value.isWebGLCubeRenderTarget ? value.texture : null;
+      if (t && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType) {
+        t.format = THREE.RedFormat;
+        t.generateMipmaps = false;
+      }
+      map = value;
+    },
+  });
 }

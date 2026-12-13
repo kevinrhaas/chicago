@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_011",
  "scene": "1871",
- "name": "James Mack's lodging at 87 Kinzie",
+ "name": "Michael Smith's lodging at 7 Illinois",
  "head": "hh_1871_kilgubbin_011_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0104_020_n_04",
+   "place_or_structure_id": "context1871_core_0096_029_n_19",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Mack at 87 Kinzie (p. 597); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Smith at 7 Illinois (p. 837); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 597",
-   "claim": "The head of the household as the alphabetical directory prints them: Mack James, carpenier, r. 87 Kinzie. The rest of the household is reconstructed."
+   "locator": "p. 837",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_011_1",
-   "name": "James Mack",
+   "name": "Michael Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 597: printed 'Mack James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 837: printed 'Smith Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 597)",
+     "value": "As Edwards' 1871 directory prints it (p. 837)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "87 Kinzie",
+     "value": "7 Illinois",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 597",
-     "claim": "Mack James, carpenier, r. 87 Kinzie"
+     "locator": "p. 837",
+     "claim": "Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Mack living at 87 Kinzie (p. 597). He was born about 1849 in County Cork, Ireland and came to Chicago about 1858. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Smith living at 7 Illinois (p. 837). He was born about 1849 in County Cork, Ireland and came to Chicago about 1858. The family's church is Holy Family."
     ]
    }
   }

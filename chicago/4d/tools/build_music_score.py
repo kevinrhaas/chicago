@@ -126,6 +126,25 @@ for era, use, colour in [
   ("1835", "the river town, 1820 to 1849", "a fast fiddle and fife over the orchestra, keyed bugle calls"),
   ("1812", "the fort, before 1820", "a fast Metis fiddle and harp over the orchestra, the cedar flute high above, wonder and wide open water, never a battle")]:
     cue(f"portal-{era or 'now'}", "portal", "statement", ["portage"], f"The arrival's time portal: {use}", portal(era, colour), None, era)
+# T-4176 (owner, 2026-12-12: "recut the trailer as an award winning video game movie trailer ...
+# fast cuts and lots of action"; "this is for the overall 4d chicago ... show the scope"; "intersperse
+# scenes across years ... build tension with scenes across years"): the trailer's score up to its
+# title card, 76 s laid on the cut's beats, which cross-cut the years (plan doc "4D Chicago
+# trailer"). The fixed Portage recording is spliced on at the title; this cue cuts to silence so the
+# fanfare enters clean. Two takes.
+TRAILER = "an epic action-adventure video game trailer score, cinematic and relentless, huge orchestral percussion and low brass hits"
+TRAILERN = ["soft", "ambient", "sleepy", "cheerful", "victory fanfare", "jazz", "comedy", "stereotyped tom-tom beat", "war whoops"]
+def trailer(colour):
+    return {"positive_global_styles": G + [TRAILER, colour], "negative_global_styles": N + TRAILERN, "sections": [
+      sec("Cold open", 6, "near silence at night by a great lake: one low sustained note, a high string harmonic, wind, a single distant bell"),
+      sec("Four cities", 12, "wide and wondrous: shimmering strings and soft horns rise, a hint of " + HOOK + ", a frontier cedar flute, a fiddle and a saxhorn each heard for a moment"),
+      sec("Life", 16, "a driving string ostinato at about 116 beats per minute builds bar by bar, flashes of fife, fiddle, cornet and ragtime piano over it, energy rising"),
+      sec("Tension", 10, "it darkens: a celesta mystery motif bending through a tritone, low string tremolo, rolling timpani like distant thunder, a ticking pizzicato like a clock"),
+      sec("The spark", 3, "everything drops out to a single held high violin note and one deep heartbeat drum"),
+      sec("The fire", 23, "full force: thundering orchestral drums, massive low brass hits on the cuts, racing strings, horns state the Portage hook in D minor, two cities burning a lifetime apart, enormous and tragic"),
+      sec("Ashes", 6, "it falls away to a solo cello over a held low note, then a fast rising swell that cuts off to silence")]}
+cue("trailer-4d-chicago-a", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title (the fixed Portage recording follows)", trailer("dark and driving, modern blockbuster trailer energy"), None, None)
+cue("trailer-4d-chicago-b", "trailer", "statement", ["portage", "mystery", "fort"], "The 4D Chicago trailer, up to its title: second take, heavier percussion", trailer("darker and heavier, relentless percussion, epic and cinematic"), None, None)
 out = {"version": 1,
  "about": "T-3710 (owner, 2026-11-20): the generated part of the Chicago 4D score, as ElevenLabs Music composition plans through fal (the owner picked ElevenLabs over MiniMax v2.5 and Stable Audio). The main theme is a FIXED recording the owner chose (THEME-FINAL-portage-main-title.mp3); the title, ident, stings and overtures are cut from or built around it, never regenerated. Themes and rules: the Chicago 4D Score doc (https://claude.ai/artifact/ACXQqZ3pvHqLpofx2ZuqUP). Nothing here is played by the app yet. Built by a script; re-run it rather than hand-editing.",
  "models": {"elevenlabs": {"endpoint": "fal-ai/elevenlabs/music", "price": {"usd": 0.6, "per": "minute", "rounded_up": True}, "duration_param": "music_length_ms", "duration_scale": 1000, "duration_range": [3, 600], "output": "audio", "plans": True, "extra": {"force_instrumental": True}}},

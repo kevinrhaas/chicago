@@ -151,6 +151,34 @@ for (const r of walk.rivers) {
           }
         }
       }
+      // T-4172 (L15): the railing twists once the fire has passed it, and stands straight before.
+      {
+        const rail = layer.group.getObjectByName('tunnels-1871:railIron').geometry.getAttribute('position');
+        const straight = Float32Array.from(rail.array);
+        const moved = () => { let d = 0; for (let i = 0; i < rail.array.length; i++) d = Math.max(d, Math.abs(rail.array[i] - straight[i])); return d; };
+        ok(layer.stats.railRuns >= 4, `(${detail}) every open cut's railing is a run of its own (${layer.stats.railRuns})`);
+        layer.setClock({ minute: () => 100, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(moved() === 0, `(${detail}) before the fire reaches a cut its railing stands straight`);
+        layer.setClock({ minute: () => 300, catchAt: () => 200 });
+        layer.update(1.1, null);
+        const bent = moved();
+        ok(bent > 0.05 && bent < 0.8 && layer.stats.railTwisted === layer.stats.railRuns, `(${detail}) after it, the railing is twisted (${bent.toFixed(2)} m at most)`);
+        layer.setClock({ minute: () => null });
+        layer.update(1.1, null);
+        ok(moved() === 0, `(${detail}) the fire put back, it stands straight again`);
+        // The keeper works and brands fall only on the fire night, from the fire map's hours at the shore.
+        const [b0, b1] = layer.brandHours(() => 200);
+        ok(b0 === 170 && b1 === 200 + 8 * 60, `(${detail}) brands come down on the crib from half an hour before the fire reaches the water works`);
+        layer.setClock({ minute: () => 400, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(layer.keeperAtWork() && layer.group.getObjectByName('tunnels-1871:crib-brands').visible, `(${detail}) on the fire night the keeper is at work among the brands`);
+        layer.setClock({ minute: () => 1200, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(!layer.keeperAtWork() && !layer.group.getObjectByName('tunnels-1871:crib-brands').visible, `(${detail}) by the next afternoon they are done`);
+        layer.setClock({ minute: () => null });
+        ok(!layer.keeperAtWork(), `(${detail}) and on any other night he stands by his door`);
+      }
       layer.dispose();
     }
   } finally {

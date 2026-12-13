@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/guyburns/sounds/558413/",
+  "creator": "guyburns",
+  "description": "Shovelling gravel and dirt at road cutting, Leith, Tasmania. Recorded on a Marantz PMD 661 with a Rode NT4 at 11:30 pm, 15 Feb 2021.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-12",
+  "source_page_sha256": "4e053f3095a279007bcacbfaae6f145d097eff3201686d70bf28b7cd9b2a38dd",
+  "download_url": "https://cdn.freesound.org/previews/558/558413_5454234-hq.mp3",
+  "file_sha256": "e448d004bbd71b757f7045ec2c4b72b4d59d8e71b1b556ba419883ed356c1cd5",
+  "file_bytes": 439824,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

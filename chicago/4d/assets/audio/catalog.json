@@ -6733,7 +6733,7 @@
         "sha256": "8ab476464f7d1280514f6a405988550f423b572e9fe3900b29b776cfba77ab48"
       },
       "provenance": "Real lake-water field recording on rocks at Manitoulin, summer 2008, per creator; Freesound HQ MP3 preview, not the original download. Used as a reconstructed acoustic proxy for the nearly still Chicago River; rocky lake substrate is not evidence of the historical river bank.",
-      "processing": "Full preview decoded to mono 48 kHz before sample-index crop 121\u2013145 s; 2-second linear end-to-start overlap; 22-second loop; unity gain; MP3 128 kbps. No EQ, normalization, denoising, gating, stretching or synthesis.",
+      "processing": "Full preview decoded to mono 48 kHz before sample-index crop 121–145 s; 2-second linear end-to-start overlap; 22-second loop; unity gain; MP3 128 kbps. No EQ, normalization, denoising, gating, stretching or synthesis.",
       "duration_s": 22,
       "url": "river.mp3",
       "delivery": {
@@ -6770,7 +6770,7 @@
       "id": "tavern-walla",
       "kind": "candidate",
       "category": "voices",
-      "title": "Indistinct tavern chatter \u2014 performed",
+      "title": "Indistinct tavern chatter — performed",
       "creator": "dazzamoo",
       "source_url": "https://freesound.org/people/dazzamoo/sounds/651364/",
       "license": "CC0-1.0",
@@ -7861,7 +7861,7 @@
       "id": "summer-cicada-proxy",
       "kind": "candidate",
       "category": "insects",
-      "title": "Summer cicada \u2014 Italian recording",
+      "title": "Summer cicada — Italian recording",
       "creator": "dethrok",
       "source_url": "https://freesound.org/people/dethrok/sounds/272169/",
       "license": "CC0-1.0",
@@ -8965,7 +8965,7 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
+      "placement_note": "Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy.",
       "fauna_references": [],
       "scene_placement": {
         "mode": "hoof-contact",
@@ -9254,7 +9254,7 @@
       "loop": false,
       "gain_applied": 0.7968029172642422,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms edge fades; excerpt requires event editing.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297\u20133.425s and6.710\u20136.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Runtime takes two waveform-bounded transients from the existing hosted recording (3.297–3.425s and6.710–6.870s), copies55,296float bytes at48kHz with2msedge fades and releases the full decode. No listening acceptance claimed; source contains two horses and the cuts are reconstructed individual-contact proxies. Snow uses gain/filter only, without synthesis, pitch shift or time stretch. T-3865: also the thirteen 1871 driven teams (data/transport/driven/loops.json) at 1871's four season dates and the fire night of 8-9 October, on the 1871 dirt, cobble and plank streets as the same declared proxy."
     },
     {
       "id": "hand-saw",
@@ -9397,7 +9397,7 @@
             ]
           }
         ],
-        "note": "A reconstructed nailing gesture uses the existing militia worker\u2019s actual spring repair and August 14 afternoon packing spans. Only the generated hammer\u2019s visible contact serial triggers this short recorded impact. No generic working state, absent person, hidden tool, unscheduled date or independent hammer loop produces sound."
+        "note": "A reconstructed nailing gesture uses the existing militia worker’s actual spring repair and August 14 afternoon packing spans. Only the generated hammer’s visible contact serial triggers this short recorded impact. No generic working state, absent person, hidden tool, unscheduled date or independent hammer loop produces sound."
       },
       "original_integrity": {
         "bytes": 455030,
@@ -9727,7 +9727,7 @@
       "excerpt_duration_s": 2.25,
       "fade_out_s": 0.8,
       "source_format": "Freesound HQ MP3 preview; not a lossless master",
-      "status": "reconstructed-bell-proxy",
+      "status": "trek-chime",
       "runtime_enabled": true,
       "candidate_eras": [
         "1871"
@@ -9742,43 +9742,12 @@
         "winter"
       ],
       "species_candidates": [],
-      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower.",
+      "placement_note": "One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): the Court House bell's stroke is now town-bell-1871, a cast-iron town alarm bell heard near; this strike stays as the treks' goal bell (trek-chime.js), pitched up, and is no longer placed in the city.",
       "fauna_references": [],
       "scene_placement": {
-        "mode": "struck-bell",
+        "mode": "trek-chime",
         "scene": "1871",
-        "gain": 0.3,
-        "half_m": 140,
-        "max_distance_m": 2400,
-        "lowpass_hz": [
-          9000,
-          1400
-        ],
-        "lowpass_far_m": 1500,
-        "at": {
-          "e": 516.7,
-          "n": -328.2,
-          "up_m": 30,
-          "structure": "cook_county_court_house_1871"
-        },
-        "windows": [
-          {
-            "from": "1871-10-08T21:28",
-            "to": "1871-10-08T22:00",
-            "pattern": "box",
-            "box": "342",
-            "stroke_s": 1.3,
-            "group_gap_s": 2.6,
-            "round_gap_s": 12
-          },
-          {
-            "from": "1871-10-08T22:00",
-            "to": "1871-10-09T01:30",
-            "pattern": "rung",
-            "stroke_s": 2.3
-          }
-        ],
-        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+        "note": "T-4171: played only by trek-chime.js, on the Effects level; the city's struck-bell is town-bell-1871."
       },
       "original_integrity": {
         "bytes": 1280160,
@@ -9793,7 +9762,7 @@
       "loop": false,
       "gain_applied": 1,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 0.8 s fade out on the decay.",
-      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower."
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a church bell from medium distance (the recording has faint birds). A proxy for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded. T-3865: struck on the fire clock from the Court House tower. T-4171 (2026-12-12): the Court House bell's stroke is now town-bell-1871, a cast-iron town alarm bell heard near; this strike stays as the treks' goal bell (trek-chime.js), pitched up, and is no longer placed in the city."
     },
     {
       "id": "wind-open-1871",
@@ -10524,6 +10493,535 @@
       "gain_applied": 0.6187932436334168,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 4.5 s fade out on the decay.",
       "provenance": "Freesound HQ MP3 preview; not a lossless master. A thunder clap at night, Owensboro, Kentucky, 26 June 2013 (Sony PCM-D50, per creator). T-4161: the other clap of a thunderstorm, heard by turns with thunder-strike; reconstructed (L-weather-auto-4035)."
+    },
+    {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-clock-1871",
+      "category": "buildings",
+      "title": "Old clock ticking",
+      "creator": "fauxpress",
+      "source_url": "https://freesound.org/people/fauxpress/sounds/42139/",
+      "original": "assets/audio/originals/intake/42139_317797-hq.mp3",
+      "evidence": "assets/audio/evidence/room-clock-1871.json",
+      "source_duration_s": 9.144,
+      "excerpt_start_s": 0.4,
+      "excerpt_duration_s": 8.035,
+      "loop_seam_s": 0.1,
+      "placement_note": "An eighteenth-century Scottish clock ticking, recorded close (the recording's own words). T-4172: the room tone of an 1871 house's parlor, sitting room, dining room, chamber and hall, and of a counting room or office: a clock on the mantel or the wall, the street muffled outside.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "parlor",
+          "sitting_room",
+          "dining_room",
+          "chamber",
+          "house_hall",
+          "counting_room",
+          "office"
+        ],
+        "gain": 0.09,
+        "note": "Heard while the visitor stands in such a room, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 216768,
+        "sha256": "889622967f81b08c91c53b5b336d8cd5c6f7609693d0889d8156fa12f7033919"
+      },
+      "duration_s": 7.935,
+      "url": "candidates/room-clock-1871.mp3",
+      "delivery": {
+        "bytes": 127917,
+        "sha256": "6ea45aeddfe80d0b4e9992441e56017093272a6afc1fb0214db1d313908b0db6"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.1-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. An eighteenth-century Scottish clock ticking, recorded close (the recording's own words). T-4172: the room tone of an 1871 house's parlor, sitting room, dining room, chamber and hall, and of a counting room or office: a clock on the mantel or the wall, the street muffled outside."
+    },
+    {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-stove-1871",
+      "category": "buildings",
+      "title": "Wood burning in a stove, its door shut",
+      "creator": "crowcountingman",
+      "source_url": "https://freesound.org/people/crowcountingman/sounds/611001/",
+      "original": "assets/audio/originals/intake/611001_10727842-hq.mp3",
+      "evidence": "assets/audio/evidence/room-stove-1871.json",
+      "source_duration_s": 27.816,
+      "excerpt_start_s": 4.0,
+      "excerpt_duration_s": 10.8,
+      "loop_seam_s": 0.8,
+      "placement_note": "Wood burning in a stove recorded through its shut door, with the hot iron ticking (the recording's own words). T-4172: the room tone of an 1871 kitchen, its cook stove alight every day of the year, and of a parlor or sitting room in the cold months, its parlor stove lit.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "kitchen"
+        ],
+        "cold_rooms": [
+          "parlor",
+          "sitting_room"
+        ],
+        "cold_months": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12
+        ],
+        "gain": 0.12,
+        "note": "Heard while the visitor stands in a kitchen, or in a parlor or sitting room from October to April, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 689952,
+        "sha256": "0e09cf1760a44c2d66dbc99566d88b0ce67260afeb092080385a5edbc8522b98"
+      },
+      "duration_s": 10.0,
+      "url": "candidates/room-stove-1871.mp3",
+      "delivery": {
+        "bytes": 160941,
+        "sha256": "511bbc87cbcddb8ff26359cf2cebec09cb7a97f932100e6130b72d09a2e60343"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.8-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Wood burning in a stove recorded through its shut door, with the hot iron ticking (the recording's own words). T-4172: the room tone of an 1871 kitchen, its cook stove alight every day of the year, and of a parlor or sitting room in the cold months, its parlor stove lit."
+    },
+    {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-stable-1871",
+      "category": "animals",
+      "title": "A horse breathing and eating in its stall",
+      "creator": "Garuda1982",
+      "source_url": "https://freesound.org/people/Garuda1982/sounds/531429/",
+      "original": "assets/audio/originals/intake/531429_2061858-hq.mp3",
+      "evidence": "assets/audio/evidence/room-stable-1871.json",
+      "source_duration_s": 31.033,
+      "excerpt_start_s": 14.5,
+      "excerpt_duration_s": 10.8,
+      "loop_seam_s": 0.8,
+      "placement_note": "A horse snorting, breathing and eating (the recording's own words). T-4172: the room tone of an 1871 stable floor and its tack room, the horses in their stalls.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "stable_floor",
+          "tack_room"
+        ],
+        "gain": 0.14,
+        "note": "Heard while the visitor stands on a stable floor or in its tack room, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 736722,
+        "sha256": "f84cb21270e1b6f154057d6d4064d380cd62dd6dc13587970027be9c857b4934"
+      },
+      "duration_s": 10.0,
+      "url": "candidates/room-stable-1871.mp3",
+      "delivery": {
+        "bytes": 160941,
+        "sha256": "9b801f146f395cf22d313e67e065be5ce2a23da68283a47b2c184f16f47348be"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.8-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A horse snorting, breathing and eating (the recording's own words). T-4172: the room tone of an 1871 stable floor and its tack room, the horses in their stalls."
+    },
+    {
+      "id": "fire-timber-1871",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Large roaring fire",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/483323/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/483323_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/fire-timber-1871.json",
+      "source_duration_s": 73.368,
+      "excerpt_start_s": 45,
+      "excerpt_duration_s": 14,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-fire-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "A large roaring fire with its crackle, and the crackle of a metal bucket in it (a sound-effects library recording; what burned is not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (a large timber fire)\"): the deep roar of the big buildings, blocks and yards alight, under the houses' roar.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fire-timber",
+        "scene": "1871",
+        "gain": 0.26,
+        "falloff_m": 60,
+        "size_m2": 1500,
+        "max_distance_m": 1500,
+        "saturate": 1.2,
+        "far_share": 0.2,
+        "lowpass_hz": [
+          6000,
+          350
+        ],
+        "lowpass_far_m": 600,
+        "note": "Each building alight larger than a quarter of 1500 m2 adds heat x (area / 1500 m2 - 0.25, up to 3) over 1 + (d / 60 m)^2, and the district beyond the nearest six a fifth of its share of the roar; the sum less 0.15 (a few houses and a district far off are the houses' roar alone) saturates (1 - e^(-x/1.2)) to the placement gain, heard from the weighted middle of the big fires, its top falling from 6 kHz to 350 Hz past 600 m. Silent before the fire and where only houses burn. Levels are reconstructed listening choices (L-city-audio-1871-3865).",
+        "floor": 0.15
+      },
+      "original_integrity": {
+        "bytes": 1669968,
+        "sha256": "28d750bb4850261e4c2b3e073912c05150e146565cadf1f439544e70a076f5e0"
+      },
+      "duration_s": 12.0,
+      "url": "candidates/fire-timber-1871.mp3",
+      "delivery": {
+        "bytes": 192813,
+        "sha256": "4539818ce73b060892a3f3938c2ec1866aad47f335d075e727713e092d0193cf"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A large roaring fire with its crackle, and the crackle of a metal bucket in it (a sound-effects library recording; what burned is not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (a large timber fire)\"): the deep roar of the big buildings, blocks and yards alight, under the houses' roar."
+    },
+    {
+      "id": "steamer-pump-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam fire engine pumping, water through the hose",
+      "creator": "robindouglasjohnson",
+      "source_url": "https://freesound.org/people/robindouglasjohnson/sounds/692937/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/692937_4452941-hq.mp3",
+      "evidence": "assets/audio/evidence/steamer-pump-1871.json",
+      "source_duration_s": 46.550204,
+      "excerpt_start_s": 28.6,
+      "excerpt_duration_s": 11,
+      "loop_seam_s": 1.5,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "The creator's sound of a horse-drawn, steam-pumped Victorian fire engine, made for an audio drama out of other CC0 recordings: only its last part is used, the pump at work and the water spraying (its approach and mechanical siren, which no 1871 engine had, are left out). A composite, not a recording of a steam fire engine. T-4171: the pumps of the fire department's steamers at work (fire-engines.js, T-3830).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "steamer-pump",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 18,
+        "max_distance_m": 220,
+        "lowpass_hz": [
+          12000,
+          1200
+        ],
+        "lowpass_far_m": 150,
+        "note": "Andreas vol. 2 p. 702: the department had \"seventeen steam engines\"; p. 711, the Little Giant's stream so strong \"one man could not hold the pipe\". The nearest steamer whose pumps are at work (a stage's `working` spells) is heard where it stands, falling off past 18 m and its top dulled with distance; an idle engine is silent. Levels and reach are reconstructed (L-city-audio-1871-3865)."
+      },
+      "original_integrity": {
+        "bytes": 1032270,
+        "sha256": "b9b62fc1bf87edbf6a8f87ae03bc52cdbd6a05d752d21eeabe4a2dbb209f81e3"
+      },
+      "duration_s": 9.5,
+      "url": "candidates/steamer-pump-1871.mp3",
+      "delivery": {
+        "bytes": 152877,
+        "sha256": "51f056df19bbefe770a3e49daf6268d680efc8a219299d0b2cd717547327a3f4"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 1.5-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The creator's sound of a horse-drawn, steam-pumped Victorian fire engine, made for an audio drama out of other CC0 recordings: only its last part is used, the pump at work and the water spraying (its approach and mechanical siren, which no 1871 engine had, are left out). A composite, not a recording of a steam fire engine. T-4171: the pumps of the fire department's steamers at work (fire-engines.js, T-3830)."
+    },
+    {
+      "id": "steamer-whistle-1871",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam whistle, two short blasts",
+      "creator": "mike_stranks",
+      "source_url": "https://freesound.org/people/mike_stranks/sounds/407394/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/407394_5385809-hq.mp3",
+      "evidence": "assets/audio/evidence/steamer-whistle-1871.json",
+      "source_duration_s": 9.864,
+      "excerpt_start_s": 4.55,
+      "excerpt_duration_s": 1.2,
+      "fade_out_s": 0.4,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-engine-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "Two short blasts of the steam whistle on a vintage traction engine (the same recording as steam-whistle-proxy, its loudest moment cut out). A traction engine's whistle stands for a fire engine's, whose own sound is not recorded. T-4171: a steamer at work whistling now and then.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "steamer-whistle",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 60,
+        "max_distance_m": 1200,
+        "lowpass_hz": [
+          12000,
+          1500
+        ],
+        "lowpass_far_m": 800,
+        "every_s": [
+          50,
+          130
+        ],
+        "note": "Each steamer at work whistles once, then again every 50 to 130 seconds (seeded by the engine), heard where it stands. That they whistled, and how often, is reconstructed (L-city-audio-1871-3865)."
+      },
+      "original_integrity": {
+        "bytes": 230400,
+        "sha256": "be11bdc2c9bc8c1f7835320cd412f4d60be20b39b79c16c7404d43e41f82f44e"
+      },
+      "duration_s": 1.2,
+      "url": "candidates/steamer-whistle-1871.mp3",
+      "delivery": {
+        "bytes": 20013,
+        "sha256": "8f5910da59d4e0909507ee874cb43e14dabb670d14f6140c31b9ad9a125e3fe0"
+      },
+      "loop": false,
+      "gain_applied": 0.9063260015283562,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 0.4 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Two short blasts of the steam whistle on a vintage traction engine (the same recording as steam-whistle-proxy, its loudest moment cut out). A traction engine's whistle stands for a fire engine's, whose own sound is not recorded. T-4171: a steamer at work whistling now and then."
+    },
+    {
+      "id": "town-bell-1871",
+      "kind": "candidate",
+      "category": "buildings",
+      "title": "Large cast-iron town bell, one strike",
+      "creator": "vquesada",
+      "source_url": "https://freesound.org/people/vquesada/sounds/489515/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/489515_9265419-hq.mp3",
+      "evidence": "assets/audio/evidence/town-bell-1871.json",
+      "source_duration_s": 12.24,
+      "excerpt_start_s": 1.5,
+      "excerpt_duration_s": 2.6,
+      "fade_out_s": 0.9,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-bell-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "One strike of a large cast-iron town bell, recorded where it hangs; the recordist describes it as a bell \"that would ring to announce to a group of citizens important events\" (its date and maker are not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (... a period alarm bell)\"): it stands for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded, in place of the church bell heard from a distance (bell-strike-1871).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "struck-bell",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 140,
+        "max_distance_m": 2400,
+        "lowpass_hz": [
+          9000,
+          1400
+        ],
+        "lowpass_far_m": 1500,
+        "at": {
+          "e": 516.7,
+          "n": -328.2,
+          "up_m": 30,
+          "structure": "cook_county_court_house_1871"
+        },
+        "windows": [
+          {
+            "from": "1871-10-08T21:28",
+            "to": "1871-10-08T22:00",
+            "pattern": "box",
+            "box": "342",
+            "stroke_s": 1.3,
+            "group_gap_s": 2.6,
+            "round_gap_s": 12
+          },
+          {
+            "from": "1871-10-08T22:00",
+            "to": "1871-10-09T01:30",
+            "pattern": "rung",
+            "stroke_s": 2.3
+          }
+        ],
+        "note": "Andreas vol. 2 pp. 711-712: at 9:28 the watchman Mathias Schaffer signalled Box 342 from the Court House tower; pp. 724-725: \"Schaffer and Denene caused the Court-house bell to be rung constantly until they were driven from the tower\", which was at half past one. Struck in the box's groups (3, 4, 2) until ten, then steadily; the groups, the hour the steady ringing began, its pace and the bell's height are reconstructed (L-city-audio-1871-3865)."
+      },
+      "original_integrity": {
+        "bytes": 275904,
+        "sha256": "a74742189cc3c105bf084d76eb991d7e23bf0736d44179cd7af4ef0b7c4aa47e"
+      },
+      "duration_s": 2.6,
+      "url": "candidates/town-bell-1871.mp3",
+      "delivery": {
+        "bytes": 42669,
+        "sha256": "23ea543ae1e4b73f7ef80dc56a112951ada3b00d745fe530e49a2318f37ecd2b"
+      },
+      "loop": false,
+      "gain_applied": 0.6216670188999301,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 0.9 s fade out on the decay.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. One strike of a large cast-iron town bell, recorded where it hangs; the recordist describes it as a bell \"that would ring to announce to a group of citizens important events\" (its date and maker are not given). T-4171, after T-3865's re-opening (\"a licensed recording nearer the sounds (... a period alarm bell)\"): it stands for the Court House's 10,849-pound fire-alarm bell, whose own sound is not recorded, in place of the church bell heard from a distance (bell-strike-1871)."
+    },
+    {
+      "id": "salvage-shovel-1871",
+      "kind": "candidate",
+      "category": "work",
+      "title": "Shovelling gravel and dirt",
+      "creator": "guyburns",
+      "source_url": "https://freesound.org/people/guyburns/sounds/558413/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "original": "assets/audio/originals/intake/558413_5454234-hq.mp3",
+      "evidence": "assets/audio/evidence/salvage-shovel-1871.json",
+      "source_duration_s": 18.181224,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 10.2,
+      "loop_seam_s": 1,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-visible-work-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "placement_note": "Shovelling gravel and dirt at a road cutting in Tasmania, at night (a field recording). T-4171: the shovel of a man at work with one, heard where he works: the men clearing the ruins after the fire (after-fire.js), and any 1871 figure shovelling.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "salvage-shovel",
+        "scene": "1871",
+        "gain": 0.22,
+        "max_distance_m": 30,
+        "note": "The nearest figure drawn at work with a shovel (human-tasks.js shovel, shovel_sand, shovel_grain, shovel_rubble), within 30 m, falling off as (1 - d / 30)^1.5. A level and reach chosen by ear (L-city-audio-1871-3865)."
+      },
+      "original_integrity": {
+        "bytes": 439824,
+        "sha256": "e448d004bbd71b757f7045ec2c4b72b4d59d8e71b1b556ba419883ed356c1cd5"
+      },
+      "duration_s": 9.2,
+      "url": "candidates/salvage-shovel-1871.mp3",
+      "delivery": {
+        "bytes": 148269,
+        "sha256": "bc98ba5ca6cb6103e4226ecfb7943fb5b5c884c79a99f3a8cb89497007b5101a"
+      },
+      "loop": true,
+      "gain_applied": 0.8015784435567141,
+      "processing": "Mono 48 kHz MP3 128 kbps; 1-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Shovelling gravel and dirt at a road cutting in Tasmania, at night (a field recording). T-4171: the shovel of a man at work with one, heard where he works: the men clearing the ruins after the fire (after-fire.js), and any 1871 figure shovelling."
     }
   ],
   "jaunt_score": {

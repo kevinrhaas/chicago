@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_064",
  "scene": "1871",
- "name": "The Klein household at 163 Clark",
+ "name": "The Gardner household at 74 Jackson",
  "head": "hh_1871_state_madison_064_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_032_n_r05",
+   "place_or_structure_id": "context1871_core_0100_002_s_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Bernard Klein at 163 Clark (p. 511); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Gardner at 74 Jackson (p. 345); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 511",
-   "claim": "The head of the household as the alphabetical directory prints them: Klein Bernard, (Meinhold & Co.), r. 163 Clark. The rest of the household is reconstructed."
+   "locator": "p. 345",
+   "claim": "The head of the household as the alphabetical directory prints them: Gardner Edward, lawyer, r. 74 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_064_1",
-   "name": "Bernard Klein",
+   "name": "Edward Gardner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 39,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "lawyer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 345."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 511: printed 'Klein Bernard', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 345: printed 'Gardner Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 511)",
+     "value": "As Edwards' 1871 directory prints it (p. 345)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "163 Clark",
+     "value": "74 Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Lawyer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -117,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 511",
-     "claim": "Klein Bernard, (Meinhold & Co.), r. 163 Clark"
+     "locator": "p. 345",
+     "claim": "Gardner Edward, lawyer, r. 74 Jackson"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Bernard Klein living at 163 Clark (p. 511). He was born about 1832 in Baden and came to Chicago about 1852. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Edward Gardner, lawyer, living at 74 Jackson (p. 345). He was born about 1832 in Baden and came to Chicago about 1852. He works as a lawyer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_064_2",
-   "name": "Margaretha Klein",
+   "name": "Margaretha Gardner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Baden and came to Chicago about 1852. She keeps house for her husband Bernard and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is St. Michael's."
+     "She was born about 1835 in Baden and came to Chicago about 1852. She keeps house for her husband Edward and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_064_3",
-   "name": "Bertha Klein",
+   "name": "Bertha Gardner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_064_4",
-   "name": "Sophia Klein",
+   "name": "Sophia Gardner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +356,7 @@
   },
   {
    "id": "hh_1871_state_madison_064_5",
-   "name": "Georg Klein",
+   "name": "Georg Gardner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -492,7 +503,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Wales. She is the hired girl of the Klein household, living in, and has Sunday afternoons to herself."
+     "She was born about 1851 in Wales. She is the hired girl of the Gardner household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

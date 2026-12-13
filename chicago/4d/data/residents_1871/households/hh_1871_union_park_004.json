@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_004",
  "scene": "1871",
- "name": "Edward T. Morley's lodging at 573 Fulton",
+ "name": "Thomas Cook's lodging at 507 W. Washington",
  "head": "hh_1871_union_park_004_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0470_000_n_07",
+   "place_or_structure_id": "context1871_curve_5700_r_173",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward T. Morley at 573 Fulton (p. 642); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Cook at 507 W. Washington (p. 223); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 642",
-   "claim": "The head of the household as the alphabetical directory prints them: Morley Edward T., railroad inspect, r. 573 Fulton. The rest of the household is reconstructed."
+   "locator": "p. 223",
+   "claim": "The head of the household as the alphabetical directory prints them: Cook Thomas, no calling printed, r. 507 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_004_1",
-   "name": "Edward T. Morley",
+   "name": "Thomas Cook",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 642: printed 'Morley Edward T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 223: printed 'Cook Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 642)",
+     "value": "As Edwards' 1871 directory prints it (p. 223)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "573 Fulton",
+     "value": "507 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 642",
-     "claim": "Morley Edward T., railroad inspect, r. 573 Fulton"
+     "locator": "p. 223",
+     "claim": "Cook Thomas, no calling printed, r. 507 W. Washington"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward T. Morley living at 573 Fulton (p. 642). He was born about 1852 in the North of Ireland and came to Chicago about 1856. The family's church is St. James's."
+     "Edwards' 1871 directory prints Thomas Cook living at 507 W. Washington (p. 223). He was born about 1852 in the North of Ireland and came to Chicago about 1856. The family's church is St. James's."
     ]
    }
   }

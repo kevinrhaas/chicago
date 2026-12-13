@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_013",
  "scene": "1871",
- "name": "The Long household at 288 State",
+ "name": "The Curran household at 23 Polk",
  "head": "hh_1871_south_wabash_013_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_025_s_r07",
+   "place_or_structure_id": "context1871_curve_0200_r_012",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward Long at 288 State (p. 560); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Curran at 23 Polk (p. 240); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 560",
-   "claim": "The head of the household as the alphabetical directory prints them: Long Edward, salesman, Hamlin, Hale & Co, r. 288 State. The rest of the household is reconstructed."
+   "locator": "p. 240",
+   "claim": "The head of the household as the alphabetical directory prints them: Curran John, hostler. W. S. Shoemaker, r. 23 Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_013_1",
-   "name": "Edward Long",
+   "name": "John Curran",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "hostler",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 560."
+    "note": "As Edwards' 1871 directory prints the calling, p. 240."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 560: printed 'Long Edward', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 240: printed 'Curran John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 560)",
+     "value": "As Edwards' 1871 directory prints it (p. 240)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 State",
+     "value": "23 Polk",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Hostler",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 145 S. Halsted",
+     "value": "Works at 5 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 560",
-     "claim": "Long Edward, salesman, Hamlin, Hale & Co, r. 288 State"
+     "locator": "p. 240",
+     "claim": "Curran John, hostler. W. S. Shoemaker, r. 23 Polk"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward Long, salesman, living at 288 State (p. 560). He was born about 1825 in Maine and came to Chicago about 1865. He works as a salesman, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a hardware and stove store at 145 S. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Curran, hostler, living at 23 Polk (p. 240). He was born about 1825 in Maine and came to Chicago about 1865. He works as a hostler, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at works at 5 Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_013_2",
-   "name": "Lucy Long",
+   "name": "Lucy Curran",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Maine and came to Chicago about 1865. She keeps house for her husband Edward and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1831 in Maine and came to Chicago about 1865. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_013_3",
-   "name": "Charles Long",
+   "name": "Charles Curran",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +297,7 @@
   },
   {
    "id": "hh_1871_south_wabash_013_4",
-   "name": "Daniel Long",
+   "name": "Daniel Curran",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

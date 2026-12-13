@@ -172,6 +172,15 @@ function fragmentWear(p) {
 }
 
 const VERT_DECL = '\nvarying vec3 vWxP;\nvarying vec3 vWxN;\n';
+/**
+ * T-4168 (`seeded`): the wear is tapped in the geometry's own frame, so every instance of one kind
+ * wore the same made pattern ("lumber up close still reads as a repeated pattern"). An instanced
+ * mesh whose geometry carries a per-instance `aWxSeed` (any number, steady for that car) has its
+ * taps moved by it across the tile, so each car wears its own; without the attribute it reads 0.
+ * Only across (x, z): road dust keeps to the geometry's height.
+ */
+const SEED_DECL = '\n#ifdef USE_INSTANCING\nattribute float aWxSeed;\n#endif\n';
+const SEED_SHIFT = '\n#ifdef USE_INSTANCING\nvWxP.xz += vec2(fract(aWxSeed * 0.6180340), fract(aWxSeed * 0.7548777 + 0.31)) * 41.0;\n#endif';
 const FRAG_DECL = `
 uniform sampler2D uWxGrime;
 varying vec3 vWxP;
@@ -197,7 +206,7 @@ const patched = new WeakSet();
  * material already has, and keys its program by the preset and that hook. Patch BEFORE a confidence
  * patch, which keys itself over whatever it finds. Returns the material.
  */
-export function weather(material, preset = 'goods') {
+export function weather(material, preset = 'goods', { seeded = false } = {}) {
   if (!material || patched.has(material)) return material;
   const p = typeof preset === 'string' ? PRESETS[preset] : preset;
   if (!p) throw Error(`weathering: no preset ${preset}`);
@@ -211,15 +220,15 @@ export function weather(material, preset = 'goods') {
     if (!shader.fragmentShader.includes('#include <roughnessmap_fragment>')) return;
     shader.uniforms.uWxGrime = uniform;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>' + VERT_DECL)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxP = transformed;\nvWxN = objectNormal;');
+      .replace('#include <common>', '#include <common>' + VERT_DECL + (seeded ? SEED_DECL : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWxP = transformed;\nvWxN = objectNormal;' + (seeded ? SEED_SHIFT : ''));
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>' + FRAG_DECL)
       .replace('#include <roughnessmap_fragment>', fragmentWear(p));
   };
   material.onBeforeCompile = hook;
   material.customProgramCacheKey = function customProgramCacheKey() {
-    return `chicago4d-weather:${name}${priorKey ? `|over:${priorKey}` : ''}`;
+    return `chicago4d-weather:${name}${seeded ? ':seeded' : ''}${priorKey ? `|over:${priorKey}` : ''}`;
   };
   material.userData.weathering = name;
   material.needsUpdate = true;

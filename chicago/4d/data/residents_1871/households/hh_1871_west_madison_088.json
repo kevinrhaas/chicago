@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_088",
  "scene": "1871",
- "name": "The Handley household at 42 N. Green",
+ "name": "The Harris household at 105 W. Madison",
  "head": "hh_1871_west_madison_088_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0526_007_n_04",
+   "place_or_structure_id": "context1871_core_0229_007_s_r09",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Kate Handley at 42 N. Green (p. 395); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Ada Harris at 105 W. Madison (p. 403); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 395",
-   "claim": "The head of the household as the alphabetical directory prints them: Handley Kate Mrs, no calling printed, r. 42 N. Green. The rest of the household is reconstructed."
+   "locator": "p. 403",
+   "claim": "The head of the household as the alphabetical directory prints them: Harris Ada Mrs, no calling printed, r. 105 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_088_1",
-   "name": "Mrs. Kate Handley",
+   "name": "Mrs. Ada Harris",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 395: printed 'Handley Kate Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 403: printed 'Harris Ada Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 395)",
+     "value": "As Edwards' 1871 directory prints it (p. 403)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "42 N. Green",
+     "value": "105 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Work",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 395",
-     "claim": "Handley Kate Mrs, no calling printed, r. 42 N. Green"
+     "locator": "p. 403",
+     "claim": "Harris Ada Mrs, no calling printed, r. 105 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Kate Handley living at 42 N. Green (p. 395). She was born about 1836 in Indiana and came to Chicago about 1853. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Ada Harris living at 105 W. Madison (p. 403). She was born about 1836 in Indiana and came to Chicago about 1853. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_088_3",
-   "name": "Caroline Handley",
+   "name": "Caroline Harris",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_west_madison_088_4",
-   "name": "Silas Handley",
+   "name": "Silas Harris",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
