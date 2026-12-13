@@ -46,6 +46,198 @@
   },
   "sheets": [
     {
+      "sheet": 1,
+      "canvas": 2,
+      "covers": "North Wells to North Dearborn Street across Superior, Huron and Erie Streets (North Division)",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz72s",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz72s",
+        "full_px": [7960, 5936],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1492],
+        "rendered_sha256": "95cf1dce8e71e3e61dfcba929f3de9ff792cc32b7bb2bc08cd4af141e740e2f6"
+      },
+      "controls": [
+        {
+          "id": "s1_w_sup",
+          "drawn": ["North Wells Street", "Superior Street"],
+          "pixel": [532, 474],
+          "what": "North Wells Street x Superior Street, centre of the street opening"
+        },
+        {
+          "id": "s1_w_hur",
+          "drawn": ["North Wells Street", "Huron Street"],
+          "pixel": [540, 795],
+          "what": "North Wells Street x Huron Street, centre of the street opening"
+        },
+        {
+          "id": "s1_w_erie",
+          "drawn": ["North Wells Street", "Erie Street"],
+          "pixel": [546, 1115],
+          "what": "North Wells Street x Erie Street, centre of the street opening"
+        },
+        {
+          "id": "s1_l_sup",
+          "drawn": ["North LaSalle Street", "Superior Street"],
+          "pixel": [980, 460],
+          "what": "North LaSalle Street x Superior Street, centre of the street opening"
+        },
+        {
+          "id": "s1_l_hur",
+          "drawn": ["North LaSalle Street", "Huron Street"],
+          "pixel": [980, 781],
+          "role": "check",
+          "what": "North LaSalle Street x Huron Street, centre of the street opening"
+        },
+        {
+          "id": "s1_l_erie",
+          "drawn": ["North LaSalle Street", "Erie Street"],
+          "pixel": [980, 1102],
+          "what": "North LaSalle Street x Erie Street, centre of the street opening"
+        },
+        {
+          "id": "s1_c_sup",
+          "drawn": ["North Clark Street", "Superior Street"],
+          "pixel": [1430, 448],
+          "what": "North Clark Street x Superior Street, centre of the street opening"
+        },
+        {
+          "id": "s1_c_hur",
+          "drawn": ["North Clark Street", "Huron Street"],
+          "pixel": [1430, 772],
+          "what": "North Clark Street x Huron Street, centre of the street opening"
+        },
+        {
+          "id": "s1_c_erie",
+          "drawn": ["North Clark Street", "Erie Street"],
+          "pixel": [1430, 1094],
+          "what": "North Clark Street x Erie Street, centre of the street opening"
+        },
+        {
+          "id": "s1_d_sup",
+          "drawn": ["North Dearborn Street", "Superior Street"],
+          "pixel": [1877, 440],
+          "what": "North Dearborn Street x Superior Street, centre of the street opening"
+        },
+        {
+          "id": "s1_d_hur",
+          "drawn": ["North Dearborn Street", "Huron Street"],
+          "pixel": [1877, 761],
+          "what": "North Dearborn Street x Huron Street, centre of the street opening"
+        },
+        {
+          "id": "s1_d_erie",
+          "drawn": ["North Dearborn Street", "Erie Street"],
+          "pixel": [1877, 1088],
+          "role": "check",
+          "what": "North Dearborn Street x Erie Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "readings": []
+    },
+    {
+      "sheet": 2,
+      "canvas": 3,
+      "covers": "North Wells to North Dearborn Street across Ohio, Indiana and Illinois Streets (North Division)",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz732",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz732",
+        "full_px": [7948, 5936],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1494],
+        "rendered_sha256": "ba1967600f22b3033cf5af9e83f2aae4fb20a03aa71fe550343d0f9c133aae56"
+      },
+      "controls": [
+        {
+          "id": "s2_w_ohio",
+          "drawn": ["North Wells Street", "Ohio Street"],
+          "pixel": [573, 432],
+          "what": "North Wells Street x Ohio Street, centre of the street opening"
+        },
+        {
+          "id": "s2_w_ind",
+          "drawn": ["North Wells Street", "Indiana Street"],
+          "pixel": [572, 756],
+          "what": "North Wells Street x Indiana Street, centre of the street opening"
+        },
+        {
+          "id": "s2_w_ill",
+          "drawn": ["North Wells Street", "Illinois Street"],
+          "pixel": [572, 1080],
+          "what": "North Wells Street x Illinois Street, centre of the street opening"
+        },
+        {
+          "id": "s2_l_ohio",
+          "drawn": ["North LaSalle Street", "Ohio Street"],
+          "pixel": [1016, 433],
+          "what": "North LaSalle Street x Ohio Street, centre of the street opening"
+        },
+        {
+          "id": "s2_l_ind",
+          "drawn": ["North LaSalle Street", "Indiana Street"],
+          "pixel": [1016, 757],
+          "role": "check",
+          "what": "North LaSalle Street x Indiana Street, centre of the street opening"
+        },
+        {
+          "id": "s2_l_ill",
+          "drawn": ["North LaSalle Street", "Illinois Street"],
+          "pixel": [1016, 1083],
+          "what": "North LaSalle Street x Illinois Street, centre of the street opening"
+        },
+        {
+          "id": "s2_c_ohio",
+          "drawn": ["North Clark Street", "Ohio Street"],
+          "pixel": [1457, 434],
+          "what": "North Clark Street x Ohio Street, centre of the street opening"
+        },
+        {
+          "id": "s2_c_ind",
+          "drawn": ["North Clark Street", "Indiana Street"],
+          "pixel": [1457, 759],
+          "what": "North Clark Street x Indiana Street, centre of the street opening"
+        },
+        {
+          "id": "s2_c_ill",
+          "drawn": ["North Clark Street", "Illinois Street"],
+          "pixel": [1457, 1085],
+          "what": "North Clark Street x Illinois Street, centre of the street opening"
+        },
+        {
+          "id": "s2_d_ohio",
+          "drawn": ["North Dearborn Street", "Ohio Street"],
+          "pixel": [1900, 430],
+          "what": "North Dearborn Street x Ohio Street, centre of the street opening"
+        },
+        {
+          "id": "s2_d_ind",
+          "drawn": ["North Dearborn Street", "Indiana Street"],
+          "pixel": [1900, 763],
+          "what": "North Dearborn Street x Indiana Street, centre of the street opening"
+        },
+        {
+          "id": "s2_d_ill",
+          "drawn": ["North Dearborn Street", "Illinois Street"],
+          "pixel": [1900, 1089],
+          "role": "check",
+          "what": "North Dearborn Street x Illinois Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "readings": []
+    },
+    {
       "sheet": 3,
       "canvas": 4,
       "covers": "South Water Street from Wells to Dearborn between Lake Street and the river, and the north bank from North Wells to North Dearborn, North Water to Michigan Street",
@@ -62,9 +254,561 @@
         "rendered_px": [2000, 1498],
         "rendered_sha256": "c22e3cadc2f119f22e23c763eb1473286e6a5cddd4604595f8c0b293e8145cc4"
       },
-      "controls": [],
-      "why_not_registered": "the only plan crossings drawn inside the sheet are North Clark at Kinzie and at North Water; Lake and the north-bank Wells crossings sit on the sheet edge with no opposite block face, and the plan has no South Water, LaSalle-Lake or Dearborn-Lake crossing",
+      "controls": [
+        {
+          "id": "s3_sw_las",
+          "drawn": ["South Water Street", "LaSalle Street"],
+          "pixel": [583, 537],
+          "what": "South Water Street x LaSalle Street, centre of the street opening"
+        },
+        {
+          "id": "s3_sw_clark",
+          "drawn": ["South Water Street", "Clark Street"],
+          "pixel": [583, 972],
+          "what": "South Water Street x Clark Street, centre of the street opening"
+        },
+        {
+          "id": "s3_lk_las",
+          "drawn": ["LaSalle Street", "Lake Street"],
+          "pixel": [142, 537],
+          "what": "LaSalle Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s3_lk_clark",
+          "drawn": ["Clark Street", "Lake Street"],
+          "pixel": [142, 972],
+          "role": "check",
+          "what": "Clark Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s3_sw_dear",
+          "drawn": ["South Water Street", "Dearborn Street"],
+          "pixel": [583, 1409],
+          "what": "South Water Street x Dearborn Street, centre of the street opening"
+        },
+        {
+          "id": "s3_lk_dear",
+          "drawn": ["Dearborn Street", "Lake Street"],
+          "pixel": [142, 1409],
+          "what": "Dearborn Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s3_sw_wells",
+          "drawn": ["South Water Street", "Fifth Avenue"],
+          "pixel": [583, 97],
+          "what": "South Water Street x Fifth Avenue, centre of the street opening"
+        },
+        {
+          "id": "s3_lk_wells",
+          "drawn": ["Fifth Avenue", "Lake Street"],
+          "pixel": [142, 97],
+          "what": "Fifth Avenue x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nl_k",
+          "drawn": ["North LaSalle Street", "Kinzie Street"],
+          "pixel": [1585, 547],
+          "what": "North LaSalle Street x Kinzie Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nc_k",
+          "drawn": ["North Clark Street", "Kinzie Street"],
+          "pixel": [1585, 982],
+          "what": "North Clark Street x Kinzie Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nl_nw",
+          "drawn": ["North LaSalle Street", "North Water Street"],
+          "pixel": [1300, 547],
+          "what": "North LaSalle Street x North Water Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nc_nw",
+          "drawn": ["North Clark Street", "North Water Street"],
+          "pixel": [1300, 982],
+          "what": "North Clark Street x North Water Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nl_m",
+          "drawn": ["North LaSalle Street", "Michigan Street"],
+          "pixel": [1915, 547],
+          "what": "North LaSalle Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nc_m",
+          "drawn": ["North Clark Street", "Michigan Street"],
+          "pixel": [1915, 982],
+          "role": "check",
+          "what": "North Clark Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nd_k",
+          "drawn": ["North Dearborn Street", "Kinzie Street"],
+          "pixel": [1585, 1422],
+          "what": "North Dearborn Street x Kinzie Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nd_m",
+          "drawn": ["North Dearborn Street", "Michigan Street"],
+          "pixel": [1915, 1422],
+          "what": "North Dearborn Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s3_nw_k",
+          "drawn": ["North Wells Street", "Kinzie Street"],
+          "pixel": [1585, 110],
+          "what": "North Wells Street x Kinzie Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "readings": []
+    },
+    {
+      "sheet": 4,
+      "canvas": 5,
+      "covers": null,
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz75m",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz75m",
+        "full_px": [7948, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1500],
+        "rendered_sha256": "9a12404a8d0437cec0a1e3b75b2fd164a92a2d86cf13e76c2d94dfde7998e20b"
+      },
+      "controls": [
+        {
+          "id": "s4_nw_mi",
+          "drawn": ["North Wells Street", "Michigan Street"],
+          "pixel": [28, 12],
+          "what": "North Wells Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s4_nw_ki",
+          "drawn": ["North Wells Street", "Kinzie Street"],
+          "pixel": [361, 12],
+          "what": "North Wells Street x Kinzie Street, centre of the street opening"
+        },
+        {
+          "id": "s4_nm_ki",
+          "drawn": ["North Market Street", "Kinzie Street"],
+          "pixel": [357, 906],
+          "what": "North Market Street x Kinzie Street, centre of the street opening"
+        },
+        {
+          "id": "s4_nm_mi",
+          "drawn": ["North Market Street", "Michigan Street"],
+          "pixel": [27, 906],
+          "what": "North Market Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s4_nf_mi",
+          "drawn": ["North Franklin Street", "Michigan Street"],
+          "pixel": [28, 465],
+          "role": "check",
+          "what": "North Franklin Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s4_w_lk",
+          "drawn": ["Fifth Avenue", "Lake Street"],
+          "pixel": [1715, 12],
+          "what": "Fifth Avenue x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s4_f_lk",
+          "drawn": ["Franklin Street", "Lake Street"],
+          "pixel": [1715, 470],
+          "what": "Franklin Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s4_w_sw",
+          "drawn": ["Fifth Avenue", "South Water Street"],
+          "pixel": [1278, 12],
+          "role": "check",
+          "what": "Fifth Avenue x South Water Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "Wells and Michigan Street centres at half the printed width from their one drawn face; the inset blocks at the right edge are not in this fit",
+      "readings": []
+    },
+    {
+      "sheet": 5,
+      "canvas": 6,
+      "covers": "The West Division by the river: North Clinton and North Canal Streets from West Randolph to West Kinzie Street, and West Lake to West Randolph Street from North Halsted to North Clinton",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz76w",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz76w",
+        "full_px": [7979, 5949],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1492],
+        "rendered_sha256": "c728fce23c55e05fab48f47ef06aa97c8729539415cd02243820c97e9cbd75bc"
+      },
+      "areas": [
+        {
+          "area": "south_lake_randolph",
+          "covers": "West Lake to West Randolph Street, North Halsted to North Clinton Street, with Eagle Street",
+          "controls": [
+            {
+              "id": "s5_south_lake_randolph_lake_desp",
+              "drawn": ["West Lake Street", "North Desplaines Street"],
+              "pixel": [1030, 966],
+              "what": "West Lake Street x North Desplaines Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_lake_jeff",
+              "drawn": ["West Lake Street", "North Jefferson Street"],
+              "pixel": [1465, 966],
+              "what": "West Lake Street x North Jefferson Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_lake_clinton",
+              "drawn": ["West Lake Street", "North Clinton Street"],
+              "pixel": [1902, 952],
+              "what": "West Lake Street x North Clinton Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_rand_desp",
+              "drawn": ["West Randolph Street", "North Desplaines Street"],
+              "pixel": [1030, 1466],
+              "what": "West Randolph Street x North Desplaines Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_rand_jeff",
+              "drawn": ["West Randolph Street", "North Jefferson Street"],
+              "pixel": [1465, 1464],
+              "what": "West Randolph Street x North Jefferson Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_eagle_desp",
+              "drawn": ["Eagle Street", "North Desplaines Street"],
+              "pixel": [1030, 1220],
+              "what": "Eagle Street x North Desplaines Street, centre of the street opening"
+            },
+            {
+              "id": "s5_south_lake_randolph_lake_union",
+              "drawn": ["West Lake Street", "North Union Street"],
+              "pixel": [607, 971],
+              "role": "check",
+              "what": "West Lake Street x North Union Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "Lake and Randolph faces drawn on one side only; centre at half the printed 80 ft",
+          "readings": []
+        },
+        {
+          "area": "north_clinton_canal",
+          "covers": "North Clinton and North Canal Streets to West Water Street and the river, West Randolph to West Kinzie Street (across West Lake, Fulton and Carroll Streets)",
+          "controls": [
+            {
+              "id": "s5_north_clinton_canal_cl_ra",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "West Randolph Street"
+              ],
+              "pixel": [23, 46],
+              "what": "North Clinton Street x West Randolph Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_cl_lk",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "West Lake Street"
+              ],
+              "pixel": [542, 46],
+              "what": "North Clinton Street x West Lake Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_cl_fu",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "Fulton Street"
+              ],
+              "pixel": [983, 46],
+              "what": "North Clinton Street x Fulton Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_cl_ki",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "West Kinzie Street"
+              ],
+              "pixel": [1927, 46],
+              "what": "North Clinton Street x West Kinzie Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_ca_lk",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Lake Street"
+              ],
+              "pixel": [542, 481],
+              "what": "North Canal Street x West Lake Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_ca_fu",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "Fulton Street"
+              ],
+              "pixel": [983, 481],
+              "role": "check",
+              "what": "North Canal Street x Fulton Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_ca_ra",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Randolph Street"
+              ],
+              "pixel": [23, 481],
+              "what": "North Canal Street x West Randolph Street, centre of the street opening"
+            },
+            {
+              "id": "s5_north_clinton_canal_ca_ki",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Kinzie Street"
+              ],
+              "pixel": [1927, 481],
+              "what": "North Canal Street x West Kinzie Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "North Clinton and Randolph/Kinzie centres at half the printed 80 ft from their one drawn face",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 6,
+      "canvas": 7,
+      "covers": "West Randolph to West Madison Street, North Halsted to North Clinton Street (West Division)",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz775",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz775",
+        "full_px": [7983, 5959],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1493],
+        "rendered_sha256": "02f151ddeecbdb677fd0e5d04a6af502747dea0dbf7129fc4086ca6bacdb8b9d"
+      },
+      "controls": [
+        {
+          "id": "s6_desp_mad",
+          "drawn": [
+            ["North Desplaines Street", "South Desplaines Street"],
+            "West Madison Street"
+          ],
+          "pixel": [1038, 1112],
+          "what": "North Desplaines Street x West Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s6_jeff_wash",
+          "drawn": [
+            ["North Jefferson Street", "South Jefferson Street"],
+            "West Washington Street"
+          ],
+          "pixel": [1481, 582],
+          "what": "North Jefferson Street x West Washington Street, centre of the street opening"
+        },
+        {
+          "id": "s6_jeff_mad",
+          "drawn": [
+            ["North Jefferson Street", "South Jefferson Street"],
+            "West Madison Street"
+          ],
+          "pixel": [1481, 1113],
+          "what": "North Jefferson Street x West Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s6_cl_wash",
+          "drawn": [
+            ["North Clinton Street", "South Clinton Street"],
+            "West Washington Street"
+          ],
+          "pixel": [1916, 588],
+          "what": "North Clinton Street x West Washington Street, centre of the street opening"
+        },
+        {
+          "id": "s6_cl_mad",
+          "drawn": [
+            ["North Clinton Street", "South Clinton Street"],
+            "West Madison Street"
+          ],
+          "pixel": [1915, 1112],
+          "role": "check",
+          "what": "North Clinton Street x West Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s6_desp_wash",
+          "drawn": [
+            ["North Desplaines Street", "South Desplaines Street"],
+            "West Washington Street"
+          ],
+          "pixel": [1038, 578],
+          "what": "North Desplaines Street x West Washington Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "readings": []
+    },
+    {
+      "sheet": 7,
+      "canvas": 8,
+      "covers": "South Canal to South Clinton Street from West Randolph to West Monroe; West Lake to Carroll Street, North Clinton to North Desplaines; insets of Lill's brewery and Armour's pork house",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz78f",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz78f",
+        "full_px": [7991, 5980],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1497],
+        "rendered_sha256": "c087433e0033bb95ed3b4e2c713eebf1c78a44e07389ac469848c64c31a59dab"
+      },
+      "areas": [
+        {
+          "area": "south_canal_clinton",
+          "covers": "South Canal to South Clinton Street, West Randolph to West Monroe Street, with West Water Street and the South Branch bank above",
+          "controls": [
+            {
+              "id": "s7_south_canal_clinton_ca_ra",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Randolph Street"
+              ],
+              "pixel": [30, 975],
+              "what": "North Canal Street x West Randolph Street, centre of the street opening"
+            },
+            {
+              "id": "s7_south_canal_clinton_ca_wa",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Washington Street"
+              ],
+              "pixel": [522, 975],
+              "what": "North Canal Street x West Washington Street, centre of the street opening"
+            },
+            {
+              "id": "s7_south_canal_clinton_ca_ma",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Madison Street"
+              ],
+              "pixel": [1047, 975],
+              "what": "North Canal Street x West Madison Street, centre of the street opening"
+            },
+            {
+              "id": "s7_south_canal_clinton_ca_mo",
+              "drawn": [
+                ["North Canal Street", "South Canal Street"],
+                "West Monroe Street"
+              ],
+              "pixel": [1577, 975],
+              "what": "North Canal Street x West Monroe Street, centre of the street opening"
+            },
+            {
+              "id": "s7_south_canal_clinton_cl_wa",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "West Washington Street"
+              ],
+              "pixel": [522, 1410],
+              "what": "North Clinton Street x West Washington Street, centre of the street opening"
+            },
+            {
+              "id": "s7_south_canal_clinton_cl_ma",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "West Madison Street"
+              ],
+              "pixel": [1047, 1410],
+              "role": "check",
+              "what": "North Clinton Street x West Madison Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "street centres read on the overview at half the drawn faces",
+          "readings": []
+        },
+        {
+          "area": "fulton_wayman",
+          "covers": "West Lake to Carroll Street, North Clinton to North Desplaines Street (across Fulton and Wayman Streets)",
+          "controls": [
+            {
+              "id": "s7_fulton_wayman_fu_cl",
+              "drawn": [
+                ["North Clinton Street", "South Clinton Street"],
+                "Fulton Street"
+              ],
+              "pixel": [1111, 436],
+              "what": "North Clinton Street x Fulton Street, centre of the street opening"
+            },
+            {
+              "id": "s7_fulton_wayman_fu_je",
+              "drawn": [
+                ["North Jefferson Street", "South Jefferson Street"],
+                "Fulton Street"
+              ],
+              "pixel": [1548, 436],
+              "what": "North Jefferson Street x Fulton Street, centre of the street opening"
+            },
+            {
+              "id": "s7_fulton_wayman_wa_je",
+              "drawn": [
+                ["North Jefferson Street", "South Jefferson Street"],
+                "Wayman Street"
+              ],
+              "pixel": [1548, 690],
+              "what": "North Jefferson Street x Wayman Street, centre of the street opening"
+            },
+            {
+              "id": "s7_fulton_wayman_fu_de",
+              "drawn": [
+                ["North Desplaines Street"],
+                "Fulton Street"
+              ],
+              "pixel": [1985, 436],
+              "what": "North Desplaines Street x Fulton Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "drawn with north at the foot of the sheet; Desplaines centre at the sheet edge",
+          "readings": []
+        },
+        {
+          "area": "brewery_inset",
+          "covers": "Inset: Lill's Chicago Brewery Co. on Pine Street by the lake",
+          "controls": [],
+          "why_not_registered": "an inset with one street lettered (Pine Street); a fit needs four crossings",
+          "readings": []
+        },
+        {
+          "area": "armour_inset",
+          "covers": "Inset: Armour & Co.'s pork house on a slip by Salt Street",
+          "controls": [],
+          "why_not_registered": "an inset on a slip lettering Salt Street only, which the 1871 town does not draw",
+          "readings": []
+        }
+      ]
     },
     {
       "sheet": 8,
@@ -83,8 +827,60 @@
         "rendered_px": [2001, 1495],
         "rendered_sha256": "5466db33451f8104eeea878894a2d8094ceec9d2ab7039b53ac07320fdd2ba74"
       },
-      "controls": [],
-      "why_not_registered": "the only plan crossings drawn inside the sheet are Franklin at Randolph, Washington and Madison, three in one line; Wells and Lake sit on the sheet edge, Market Street is not in the plan, and the plan's Franklin does not reach Lake",
+      "controls": [
+        {
+          "id": "s8_fr_ra",
+          "drawn": ["Franklin Street", "Randolph Street"],
+          "pixel": [591.6, 492.6],
+          "what": "Franklin Street x Randolph Street, centre of the street opening"
+        },
+        {
+          "id": "s8_fr_wa",
+          "drawn": ["Franklin Street", "Washington Street"],
+          "pixel": [1094.7, 490.5],
+          "what": "Franklin Street x Washington Street, centre of the street opening"
+        },
+        {
+          "id": "s8_fr_ma",
+          "drawn": ["Franklin Street", "Madison Street"],
+          "pixel": [1596.8, 490.5],
+          "what": "Franklin Street x Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s8_fr_lk",
+          "drawn": ["Franklin Street", "Lake Street"],
+          "pixel": [74.7, 490.5],
+          "what": "Franklin Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s8_we_ra",
+          "drawn": ["Fifth Avenue", "Randolph Street"],
+          "pixel": [591.6, 50.5],
+          "what": "Fifth Avenue x Randolph Street, centre of the street opening"
+        },
+        {
+          "id": "s8_we_ma",
+          "drawn": ["Fifth Avenue", "Madison Street"],
+          "pixel": [1596.8, 50.5],
+          "what": "Fifth Avenue x Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s8_mk_ra",
+          "drawn": ["Market Street", "Randolph Street"],
+          "pixel": [591.6, 960.0],
+          "role": "check",
+          "what": "Market Street x Randolph Street, centre of the street opening"
+        },
+        {
+          "id": "s8_mk_ma",
+          "drawn": ["Market Street", "Madison Street"],
+          "pixel": [1596.8, 957.9],
+          "role": "check",
+          "what": "Market Street x Madison Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "Lake and Wells centres at half the printed 80 ft from the drawn face; Market Street printed 140 ft wide",
       "readings": []
     },
     {
@@ -146,6 +942,20 @@
           "pixel": [1468.9, 975.9],
           "role": "fit",
           "what": "LaSalle St x Madison St, centre of the street opening"
+        },
+        {
+          "id": "s9_fifth_randolph",
+          "drawn": ["Fifth Avenue", "Randolph Street"],
+          "pixel": [519.0, 1417.0],
+          "role": "check",
+          "what": "Wells St (the town's Fifth Avenue) x Randolph St on the sheet's foot edge, centre at half the printed 80 ft below the drawn face; also a fit control on sheet 8 (T-4181 cross-sheet check)"
+        },
+        {
+          "id": "s9_fifth_madison",
+          "drawn": ["Fifth Avenue", "Madison Street"],
+          "pixel": [1469.0, 1417.0],
+          "role": "check",
+          "what": "Wells St (the town's Fifth Avenue) x Madison St on the sheet's foot edge, as above; also a fit control on sheet 8"
         }
       ],
       "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
@@ -558,14 +1368,47 @@
         "rendered_px": [2000, 1491],
         "rendered_sha256": "83d7c5acc176d8aec5d4fa07ede8fa6d11b92d7e92c5acd90139452c33455995"
       },
-      "controls": [],
-      "why_not_registered": "the only plan crossings drawn on the sheet are State at Lake and North State at Kinzie; the plan's Dearborn, Wabash and Michigan stop south of Lake Street, and South Water, Cass, Rush (other than its bridge approach) and Michigan Street north are not in it",
+      "controls": [
+        {
+          "id": "s11_wb_lk",
+          "drawn": ["Wabash Avenue", "Lake Street"],
+          "pixel": [1795, 515],
+          "what": "Wabash Avenue x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s11_st_lk",
+          "drawn": ["State Street", "Lake Street"],
+          "pixel": [1795, 1021],
+          "what": "State Street x Lake Street, centre of the street opening"
+        },
+        {
+          "id": "s11_wb_sw",
+          "drawn": ["Wabash Avenue", "South Water Street"],
+          "pixel": [1374, 515],
+          "what": "Wabash Avenue x South Water Street, centre of the street opening"
+        },
+        {
+          "id": "s11_st_sw",
+          "drawn": ["State Street", "South Water Street"],
+          "pixel": [1369, 1021],
+          "what": "State Street x South Water Street, centre of the street opening"
+        },
+        {
+          "id": "s11_ki_ns",
+          "drawn": ["Kinzie Street", "North State Street"],
+          "pixel": [397, 990],
+          "role": "check",
+          "what": "Kinzie Street x North State Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "Lake centre at half the printed 80 ft where the far face is not drawn",
       "readings": []
     },
     {
       "sheet": 12,
       "canvas": 13,
-      "covers": "The Illinois Central depot grounds and the Michigan Central freight depots between Michigan Avenue, the main river and the lake, with South Water Street and Central Avenue",
+      "covers": "The lake-front depot grounds east of Michigan Avenue from South Water Street to the river: the Illinois Central depot and freight house, the Michigan Central freight depots and Buckingham's elevators A and B",
       "identified_by": "The index map as summarised in the source record's note (T-4059); read on the sheet, 2026-12-08 (T-4060).",
       "status": "fetched",
       "pin": {
@@ -579,9 +1422,64 @@
         "rendered_px": [2000, 1498],
         "rendered_sha256": "a454fd354f88ab7df80755014a55599d61ec362ab9b945c4f184b86726285d28"
       },
-      "controls": [],
-      "why_not_registered": "no plan crossing is drawn on the sheet: the plan's Michigan Avenue stops south of Lake Street, and South Water Street and Central Avenue are not in it",
+      "controls": [
+        {
+          "id": "s12_mi_sw",
+          "drawn": ["Michigan Avenue", "South Water Street"],
+          "pixel": [651, 1445],
+          "what": "Michigan Avenue x South Water Street, centre of the street opening"
+        }
+      ],
+      "why_not_registered": "the only crossing of lettered streets the 1871 town draws on this sheet is Michigan Avenue at South Water Street; Central Avenue, the depot tracks and the lake-shore line are not streets in the town, so the depot grounds need a period depot or harbour plan as control, and are left for manual review",
       "readings": []
+    },
+    {
+      "sheet": 13,
+      "canvas": 14,
+      "covers": "North Water Street from St. Clair Street to the lake (lumber yards, the sugar refinery, McCormick's reaper works), with an inset at Michigan and Rush Streets",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz84k",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz84k",
+        "full_px": [7984, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1496],
+        "rendered_sha256": "268e121632577f3e04700be7d7e201cf925eb51755571af2cd0987bff843d98d"
+      },
+      "areas": [
+        {
+          "area": "north_water",
+          "covers": "North Water Street from St. Clair Street east toward the lake (lumber yards, the sugar refinery, McCormick reaper works)",
+          "controls": [
+            {
+              "id": "s13_north_water_sc_il",
+              "drawn": ["St. Clair Street", "Illinois Street"],
+              "pixel": [105, 25],
+              "what": "St. Clair Street x Illinois Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "St. Clair Street at Illinois Street, in the sheet's corner, is the one crossing the town draws; the town's St. Clair Street stops short of North Water Street and Seneca Street is not drawn",
+          "readings": []
+        },
+        {
+          "area": "michigan_rush",
+          "covers": "Inset: the north bank at Michigan and Rush Streets",
+          "controls": [
+            {
+              "id": "s13_michigan_rush_ru_mi",
+              "drawn": ["Rush Street", "Michigan Street"],
+              "pixel": [925, 1320],
+              "what": "Rush Street x Michigan Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "the inset letters Michigan and Rush Streets only, one crossing",
+          "readings": []
+        }
+      ]
     },
     {
       "sheet": 14,
@@ -722,6 +1620,797 @@
         {"id": "s14_b076", "pixel_polygon": [[1494.5, 935.6], [1509.3, 935.6], [1509.3, 961.4], [1494.5, 961.4]], "use": null, "storeys": 2, "construction": "frame"},
         {"id": "s14_b077", "pixel_polygon": [[1549.3, 924.6], [1576.2, 924.6], [1576.2, 956.2], [1549.3, 956.2]], "use": null, "storeys": 2, "construction": "frame"}
       ]
+    },
+    {
+      "sheet": 15,
+      "canvas": 16,
+      "covers": "State Street from Monroe Street south to Twelfth Street, a block's depth either side",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz864",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz864",
+        "full_px": [8008, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1489],
+        "rendered_sha256": "841087309c9a0885cdc488fd1a85c96c78a72e7a50774d52ece2c0ca7f0dabd2"
+      },
+      "areas": [
+        {
+          "area": "state_monroe_van_buren",
+          "covers": "State Street, Monroe to Van Buren",
+          "controls": [
+            {
+              "id": "s15_state_monroe_van_buren_mo",
+              "drawn": ["State Street", "Monroe Street"],
+              "pixel": [48, 1216],
+              "what": "State Street x Monroe Street, centre of the street opening"
+            },
+            {
+              "id": "s15_state_monroe_van_buren_ad",
+              "drawn": ["State Street", "Adams Street"],
+              "pixel": [565, 1216],
+              "what": "State Street x Adams Street, centre of the street opening"
+            },
+            {
+              "id": "s15_state_monroe_van_buren_ja",
+              "drawn": ["State Street", "Jackson Street"],
+              "pixel": [1090, 1214],
+              "what": "State Street x Jackson Street, centre of the street opening"
+            },
+            {
+              "id": "s15_state_monroe_van_buren_vb",
+              "drawn": ["State Street", "Van Buren Street"],
+              "pixel": [1605, 1214],
+              "what": "State Street x Van Buren Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "strip: controls in one line along State Street; Monroe centre at half the printed 66 ft from its one drawn face",
+          "readings": []
+        },
+        {
+          "area": "state_congress_peck",
+          "covers": "State Street, Congress Street to Peck Court",
+          "controls": [
+            {
+              "id": "s15_state_congress_peck_co",
+              "drawn": ["State Street", "Congress Street"],
+              "pixel": [268, 737],
+              "what": "State Street x Congress Street, centre of the street opening"
+            },
+            {
+              "id": "s15_state_congress_peck_hc",
+              "drawn": ["State Street", "Hubbard Court"],
+              "pixel": [1300, 737],
+              "what": "State Street x Hubbard Court, centre of the street opening"
+            },
+            {
+              "id": "s15_state_congress_peck_po",
+              "drawn": ["State Street", "Polk Street"],
+              "pixel": [1638, 737],
+              "what": "State Street x Polk Street, centre of the street opening"
+            },
+            {
+              "id": "s15_state_congress_peck_pc",
+              "drawn": ["State Street", "Peck Court"],
+              "pixel": [1808, 737],
+              "what": "State Street x Peck Court, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "strip: controls in one line along State Street",
+          "readings": []
+        },
+        {
+          "area": "state_eldridge_twelfth",
+          "covers": "State Street, Eldridge Court to Twelfth Street",
+          "controls": [
+            {
+              "id": "s15_state_eldridge_twelfth_el",
+              "drawn": ["State Street", "Eldridge Court"],
+              "pixel": [431, 278],
+              "what": "State Street x Eldridge Court, centre of the street opening"
+            },
+            {
+              "id": "s15_state_eldridge_twelfth_hm",
+              "drawn": ["State Street", "Harmon Court"],
+              "pixel": [947, 278],
+              "what": "State Street x Harmon Court, centre of the street opening"
+            },
+            {
+              "id": "s15_state_eldridge_twelfth_tw",
+              "drawn": ["State Street", "Twelfth Street"],
+              "pixel": [1659, 278],
+              "what": "State Street x Twelfth Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "three crossings at State Street (Eldridge Court, Harmon Court, Twelfth Street); Taylor Street does not cross State in the town's streets",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 16,
+      "canvas": 17,
+      "covers": "State Street from Twelfth to Eighteenth Street, a block's depth either side, with insets of works",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz87d",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz87d",
+        "full_px": [7972, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1498],
+        "rendered_sha256": "9b3a862f9d23e5782e919aac07fceba4084d29db30b18ce1cff3dd7d8cd711a6"
+      },
+      "areas": [
+        {
+          "area": "state_fifteenth_eighteenth",
+          "covers": "State Street, Fifteenth to Eighteenth Street",
+          "controls": [
+            {
+              "id": "s16_state_fifteenth_eighteenth_ei",
+              "drawn": ["State Street", "Eighteenth Street"],
+              "pixel": [106, 808],
+              "what": "State Street x Eighteenth Street, centre of the street opening"
+            },
+            {
+              "id": "s16_state_fifteenth_eighteenth_se",
+              "drawn": ["State Street", "Seventeenth Street"],
+              "pixel": [597, 808],
+              "what": "State Street x Seventeenth Street, centre of the street opening"
+            },
+            {
+              "id": "s16_state_fifteenth_eighteenth_si",
+              "drawn": ["State Street", "Sixteenth Street"],
+              "pixel": [1079, 800],
+              "what": "State Street x Sixteenth Street, centre of the street opening"
+            },
+            {
+              "id": "s16_state_fifteenth_eighteenth_fi",
+              "drawn": ["State Street", "Fifteenth Street"],
+              "pixel": [1825, 797],
+              "what": "State Street x Fifteenth Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "strip: controls in one line along State Street",
+          "readings": []
+        },
+        {
+          "area": "state_twelfth_fourteenth",
+          "covers": "State Street, Twelfth to Fourteenth Street",
+          "controls": [
+            {
+              "id": "s16_state_twelfth_fourteenth_fo",
+              "drawn": ["State Street", "Fourteenth Street"],
+              "pixel": [796, 275],
+              "what": "State Street x Fourteenth Street, centre of the street opening"
+            },
+            {
+              "id": "s16_state_twelfth_fourteenth_th",
+              "drawn": ["State Street", "Thirteenth Street"],
+              "pixel": [1500, 272],
+              "what": "State Street x Thirteenth Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "two crossings at State Street (Fourteenth and Thirteenth Streets); Twelfth Street at State falls on the sheet edge with no face drawn",
+          "readings": []
+        },
+        {
+          "area": "insets",
+          "covers": "Insets of works below the strip",
+          "controls": [],
+          "why_not_registered": "insets of works (the Burlington warehouses at State and Sixteenth Streets, Boomer's planing mill, Schneider's candle works, the Garden City flour mill, Lyon's distillery on Clybourne Place), each lettering one or two streets",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 17,
+      "canvas": 18,
+      "covers": "State Street from Eighteenth to Twenty-second Street, and Clark Street from Van Buren to Twelfth Street, a block's depth either side",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz88p",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz88p",
+        "full_px": [8007, 5959],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1489],
+        "rendered_sha256": "57bc69ac801572fa0bb908995a6d9112229a777dbe519aba950331cb7205f96b"
+      },
+      "areas": [
+        {
+          "area": "state_eighteenth_twentysecond",
+          "covers": "State Street, Eighteenth to Twenty-second Street",
+          "controls": [
+            {
+              "id": "s17_state_eighteenth_twentysecond_ei",
+              "drawn": ["State Street", "Eighteenth Street"],
+              "pixel": [28, 1212],
+              "what": "State Street x Eighteenth Street, centre of the street opening"
+            },
+            {
+              "id": "s17_state_eighteenth_twentysecond_tw",
+              "drawn": ["State Street", "Twentieth Street"],
+              "pixel": [972, 1208],
+              "what": "State Street x Twentieth Street, centre of the street opening"
+            },
+            {
+              "id": "s17_state_eighteenth_twentysecond_t1",
+              "drawn": ["State Street", "Twenty-first Street"],
+              "pixel": [1437, 1207],
+              "what": "State Street x Twenty-first Street, centre of the street opening"
+            },
+            {
+              "id": "s17_state_eighteenth_twentysecond_t2",
+              "drawn": ["State Street", "Twenty-second Street"],
+              "pixel": [1940, 1205],
+              "what": "State Street x Twenty-second Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "strip: controls in one line along State Street",
+          "readings": []
+        },
+        {
+          "area": "clark_van_buren_polk",
+          "covers": "Clark Street, Van Buren to Polk Street",
+          "controls": [
+            {
+              "id": "s17_clark_van_buren_polk_vb",
+              "drawn": ["Clark Street", "Van Buren Street"],
+              "pixel": [38, 710],
+              "what": "Clark Street x Van Buren Street, centre of the street opening"
+            },
+            {
+              "id": "s17_clark_van_buren_polk_ha",
+              "drawn": ["Clark Street", "Harrison Street"],
+              "pixel": [1002, 710],
+              "what": "Clark Street x Harrison Street, centre of the street opening"
+            },
+            {
+              "id": "s17_clark_van_buren_polk_po",
+              "drawn": ["Clark Street", "Polk Street"],
+              "pixel": [1960, 708],
+              "what": "Clark Street x Polk Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "three crossings at Clark Street (Van Buren, Harrison, Polk), in one line; a fit needs four",
+          "readings": []
+        },
+        {
+          "area": "clark_polk_twelfth",
+          "covers": "Clark Street, Polk to Twelfth Street",
+          "controls": [
+            {
+              "id": "s17_clark_polk_twelfth_po",
+              "drawn": ["Clark Street", "Polk Street"],
+              "pixel": [40, 190],
+              "what": "Clark Street x Polk Street, centre of the street opening"
+            },
+            {
+              "id": "s17_clark_polk_twelfth_ta",
+              "drawn": ["Clark Street", "Taylor Street"],
+              "pixel": [955, 190],
+              "what": "Clark Street x Taylor Street, centre of the street opening"
+            },
+            {
+              "id": "s17_clark_polk_twelfth_tw",
+              "drawn": ["Clark Street", "Twelfth Street"],
+              "pixel": [1910, 195],
+              "what": "Clark Street x Twelfth Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "three crossings at Clark Street (Polk, Taylor, Twelfth), in one line; a fit needs four",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 18,
+      "canvas": 19,
+      "covers": "Clark Street and Fourth Avenue from Twelfth to Fourteenth Street with the South Branch, the Rock Island freight depots and Flint & Thompson's elevators; insets of South Branch works",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/6q182z884",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:6q182z884",
+        "full_px": [7984, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1496],
+        "rendered_sha256": "82be45c079f98669a7d0de72873ee62249008748fd1c864b43fa5305a72b75c2"
+      },
+      "controls": [
+        {
+          "id": "s18_cl12",
+          "drawn": ["Clark Street", "Twelfth Street"],
+          "pixel": [1915, 800],
+          "what": "Clark Street x Twelfth Street, centre of the street opening"
+        },
+        {
+          "id": "s18_f414",
+          "drawn": ["Fourth Avenue", "Fourteenth Street"],
+          "pixel": [590, 1110],
+          "what": "Fourth Avenue x Fourteenth Street, centre of the street opening"
+        }
+      ],
+      "why_not_registered": "two crossings of the sheet's lettered streets are drawn in the town (Clark at Twelfth, Fourth Avenue at Fourteenth); Clark at Thirteenth and Fourteenth and Fourth Avenue at Twelfth are not crossings in the town's streets",
+      "readings": []
+    },
+    {
+      "sheet": 19,
+      "canvas": 20,
+      "covers": "Clark Street from Sixteenth to Eighteenth Street between Arnold and Butterfield Streets, with the South Branch lumber yards and insets of breweries and planing mills",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz89z",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz89z",
+        "full_px": [7972, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1495],
+        "rendered_sha256": "b702bb7e983e3e2f8f1de7974a0973182c53cc71dccfa7a5a6cb4493688366a3"
+      },
+      "controls": [],
+      "why_not_registered": "three crossings, all on Clark Street (Sixteenth, Seventeenth, Eighteenth); Arnold and Butterfield Streets, the sheet's other lettered streets, are not drawn in the town",
+      "readings": []
+    },
+    {
+      "sheet": 20,
+      "canvas": 21,
+      "covers": "Both banks of the South Branch from Madison to Van Buren Street (Market and South Canal Streets) and on to Polk Street, at the lumber-district scale; insets of North and South Branch works",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz90q",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz90q",
+        "full_px": [7984, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1493],
+        "rendered_sha256": "3b2a241121c240fcef73f98d7c9d14c6abaa65bc0d858366d7e9617b6bc21293"
+      },
+      "controls": [
+        {
+          "id": "s20_mk_ma",
+          "drawn": ["Market Street", "Madison Street"],
+          "pixel": [37, 680],
+          "what": "Market Street x Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s20_mk_ad",
+          "drawn": ["Market Street", "Adams Street"],
+          "pixel": [569, 680],
+          "what": "Market Street x Adams Street, centre of the street opening"
+        },
+        {
+          "id": "s20_mk_qu",
+          "drawn": ["Market Street", "Quincy Street"],
+          "pixel": [691, 680],
+          "what": "Market Street x Quincy Street, centre of the street opening"
+        },
+        {
+          "id": "s20_cn_ma",
+          "drawn": ["South Canal Street", "West Madison Street"],
+          "pixel": [37, 1122],
+          "what": "South Canal Street x West Madison Street, centre of the street opening"
+        },
+        {
+          "id": "s20_cn_ad",
+          "drawn": ["South Canal Street", "West Adams Street"],
+          "pixel": [562, 1122],
+          "role": "check",
+          "what": "South Canal Street x West Adams Street, centre of the street opening"
+        },
+        {
+          "id": "s20_cn_ja",
+          "drawn": ["South Canal Street", "West Jackson Street"],
+          "pixel": [808, 1122],
+          "what": "South Canal Street x West Jackson Street, centre of the street opening"
+        },
+        {
+          "id": "s20_cn_vb",
+          "drawn": ["South Canal Street", "West Van Buren Street"],
+          "pixel": [1066, 1122],
+          "what": "South Canal Street x West Van Buren Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "lumber-district scale (about 0.54 m per px); street centres at half the drawn faces",
+      "readings": []
+    },
+    {
+      "sheet": 21,
+      "canvas": 22,
+      "covers": "The South Branch lumber district from Polk Street to the Twelfth Street slips (Beach Street, Stewart Avenue), at the lumber-district scale; insets of tanneries and packers",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz910",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz910",
+        "full_px": [7972, 5948],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1492],
+        "rendered_sha256": "6b71e4ed0ec04f71c481842caae125e328a13140b087ca7fea6504b67b6016a4"
+      },
+      "controls": [],
+      "why_not_registered": "the lumber district's lettered streets (Beach Street, Stewart Avenue, Dodge, Stevenson and Maxwell Streets, Wells south of Polk) are not drawn in the town, which gives only Polk Street at Fifth Avenue and at Sherman Street; a period lumber-district plan is needed as control",
+      "readings": []
+    },
+    {
+      "sheet": 22,
+      "canvas": 23,
+      "covers": "The South Branch lumber district from Sixteenth to Twenty-first Street (Grove Street, Stewart Avenue), at the lumber-district scale; insets of mills",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz928",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz928",
+        "full_px": [8000, 5975],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1494],
+        "rendered_sha256": "31012d50e263f5281f213bbb5231e536f13be7b695365d465b63d589b323696a"
+      },
+      "controls": [],
+      "why_not_registered": "the lumber district's lettered streets (Grove, Blackwell, Purple, Seward Streets, Stewart and Washington Avenues) are not drawn in the town; only Clark at Sixteenth Street crosses",
+      "readings": []
+    },
+    {
+      "sheet": 23,
+      "canvas": 24,
+      "covers": "The South Branch at Halsted Street and Archer Road with the lumber slips, at the lumber-district scale; insets of works",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz93j",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz93j",
+        "full_px": [7996, 5996],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1500],
+        "rendered_sha256": "c18fbd265f287c9d45ba97f9ef537818a71a379987f2a3f883a94aa1b3fafda2"
+      },
+      "controls": [],
+      "why_not_registered": "the town draws one crossing among the sheet's lettered streets (Archer Road at Halsted Street); Jefferson, Grove, Todd, Cologne and Lime Streets are not drawn there",
+      "readings": []
+    },
+    {
+      "sheet": 24,
+      "canvas": 25,
+      "covers": "The West Side lumber slips south of West Twenty-second Street (Allen's, Mason's and the Ogden canals), at the lumber-district scale; insets of packers and planing mills",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz94t",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz94t",
+        "full_px": [7984, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1493],
+        "rendered_sha256": "b747713b62a3069559feccf7fe5f5836ac0fbedb2797b6b2fe50ae261c4eeccf"
+      },
+      "controls": [],
+      "why_not_registered": "the town draws one crossing on the sheet (West Twenty-second at South Morgan Street); Centre, Fisk, Quarry, Main and Cologne Streets are not drawn there",
+      "readings": []
+    },
+    {
+      "sheet": 25,
+      "canvas": 26,
+      "covers": "The West Side lumber slips by West Twenty-second Street from Laflin to Throop Street, at the lumber-district scale; insets of North Division breweries",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz953",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz953",
+        "full_px": [7996, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1494],
+        "rendered_sha256": "d9f989383a659990207f9937d5d96e040853f5a0bd512af102a02b6e169f607f"
+      },
+      "areas": [
+        {
+          "area": "lumber",
+          "covers": "The West Side lumber slips by West Twenty-second Street, Laflin to Throop Street",
+          "controls": [
+            {
+              "id": "s25_lumber_w22_lo",
+              "drawn": ["West Twenty-second Street", "South Loomis Street"],
+              "pixel": [935, 40],
+              "what": "West Twenty-second Street x South Loomis Street, centre of the street opening"
+            },
+            {
+              "id": "s25_lumber_w22_th",
+              "drawn": ["West Twenty-second Street", "South Throop Street"],
+              "pixel": [1160, 40],
+              "what": "West Twenty-second Street x South Throop Street, centre of the street opening"
+            }
+          ],
+          "why_not_registered": "two crossings, both on West Twenty-second Street (Loomis, Throop); Laflin and Lumber Streets are not drawn there",
+          "readings": []
+        },
+        {
+          "area": "north_division_insets",
+          "covers": "Insets of North Division breweries (Huck's, Schoenhofen's and others) on North State, Astor, Banks and Schiller Streets",
+          "controls": [],
+          "why_not_registered": "insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 26,
+      "canvas": 27,
+      "covers": "The North Branch's east bank from Kinzie to Ontario Street (North Market and Kingsbury Streets); insets of North Division works",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz96c",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz96c",
+        "full_px": [7948, 5960],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1500],
+        "rendered_sha256": "6967bcd0c79dee08876c78fc59c4924357693277ecfa244bb246b1f67d690519"
+      },
+      "controls": [
+        {
+          "id": "s26_mk_in",
+          "drawn": ["North Market Street", "Indiana Street"],
+          "pixel": [965, 20],
+          "what": "North Market Street x Indiana Street, centre of the street opening"
+        },
+        {
+          "id": "s26_mk_il",
+          "drawn": ["North Market Street", "Illinois Street"],
+          "pixel": [1305, 20],
+          "what": "North Market Street x Illinois Street, centre of the street opening"
+        },
+        {
+          "id": "s26_mk_mi",
+          "drawn": ["North Market Street", "Michigan Street"],
+          "pixel": [1648, 20],
+          "what": "North Market Street x Michigan Street, centre of the street opening"
+        },
+        {
+          "id": "s26_kb_oh",
+          "drawn": ["Kingsbury Street", "Ohio Street"],
+          "pixel": [635, 1045],
+          "what": "Kingsbury Street x Ohio Street, centre of the street opening"
+        },
+        {
+          "id": "s26_kb_on",
+          "drawn": ["Kingsbury Street", "Ontario Street"],
+          "pixel": [305, 1200],
+          "role": "check",
+          "what": "Kingsbury Street x Ontario Street, centre of the street opening"
+        },
+        {
+          "id": "s26_kb_in",
+          "drawn": ["Kingsbury Street", "Indiana Street"],
+          "pixel": [965, 887],
+          "what": "Kingsbury Street x Indiana Street, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "North Market Street centre 41 px north of its drawn south face (printed 74 ft); Kingsbury centre read across the diagonal",
+      "readings": []
+    },
+    {
+      "sheet": 27,
+      "canvas": 28,
+      "covers": "The North Branch's east bank along Kingsbury Street from Chicago Avenue to Ontario Street, and the west bank along West Water Street with the Chicago & North Western depots and elevator",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz97n",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz97n",
+        "full_px": [7948, 5972],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1503],
+        "rendered_sha256": "ed527991f2e2a6ac229223b174ab9309f96fc515abf3e0d1a7830f3ebce4d5b4"
+      },
+      "controls": [
+        {
+          "id": "s27_ki_ch",
+          "drawn": ["Kingsbury Street", "Chicago Avenue"],
+          "pixel": [480, 330],
+          "what": "Kingsbury Street x Chicago Avenue, centre of the street opening"
+        },
+        {
+          "id": "s27_ki_su",
+          "drawn": ["Kingsbury Street", "Superior Street"],
+          "pixel": [885, 330],
+          "what": "Kingsbury Street x Superior Street, centre of the street opening"
+        },
+        {
+          "id": "s27_ki_hu",
+          "drawn": ["Kingsbury Street", "Huron Street"],
+          "pixel": [1195, 330],
+          "role": "check",
+          "what": "Kingsbury Street x Huron Street, centre of the street opening"
+        },
+        {
+          "id": "s27_ki_er",
+          "drawn": ["Kingsbury Street", "Erie Street"],
+          "pixel": [1520, 330],
+          "what": "Kingsbury Street x Erie Street, centre of the street opening"
+        },
+        {
+          "id": "s27_la_ch",
+          "drawn": ["Larrabee Street", "Chicago Avenue"],
+          "pixel": [480, 742],
+          "what": "Larrabee Street x Chicago Avenue, centre of the street opening"
+        }
+      ],
+      "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+      "note": "street centres at half the drawn faces",
+      "readings": []
+    },
+    {
+      "sheet": 28,
+      "canvas": 29,
+      "covers": "The North Branch at Hawthorn Avenue and Indiana Avenue with the Chicago & North Western car shops and round houses by West Kinzie and North Halsted Streets; inset of the National elevator",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz98x",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz98x",
+        "full_px": [7972, 5984],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1501],
+        "rendered_sha256": "a7b924adfcf732575e594a2d613acc80697448564f694222a5e01abdcca8d015"
+      },
+      "controls": [],
+      "why_not_registered": "two crossings (West Kinzie at North Union and at North Halsted Street); Carroll Street, Hawthorn Avenue and North Branch Street are not drawn in the town here",
+      "readings": []
+    },
+    {
+      "sheet": 29,
+      "canvas": 30,
+      "covers": "Specials: the Michigan Southern & Northern Indiana passenger station and freight depots between Griswold and Sherman Streets, Van Buren to Polk; the Chicago & North Western and Burlington freight houses between West Fifteenth and West Sixteenth Streets",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz996",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz996",
+        "full_px": [7952, 5966],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1501],
+        "rendered_sha256": "77bbda84539e99e6ea363b788df431655aa3ecccea82062abf815ea175300a7b"
+      },
+      "areas": [
+        {
+          "area": "van_buren_polk",
+          "covers": "Special: the Michigan Southern & Northern Indiana passenger station and freight depots between Griswold and Sherman Streets, Van Buren to Polk Street",
+          "controls": [
+            {
+              "id": "s29_van_buren_polk_gr_vb",
+              "drawn": ["Griswold Street", "Van Buren Street"],
+              "pixel": [40, 1183],
+              "what": "Griswold Street x Van Buren Street, centre of the street opening"
+            },
+            {
+              "id": "s29_van_buren_polk_gr_ha",
+              "drawn": ["Griswold Street", "Harrison Street"],
+              "pixel": [975, 1183],
+              "what": "Griswold Street x Harrison Street, centre of the street opening"
+            },
+            {
+              "id": "s29_van_buren_polk_gr_po",
+              "drawn": ["Griswold Street", "Polk Street"],
+              "pixel": [1905, 1183],
+              "what": "Griswold Street x Polk Street, centre of the street opening"
+            },
+            {
+              "id": "s29_van_buren_polk_sh_po",
+              "drawn": ["Sherman Street", "Polk Street"],
+              "pixel": [1905, 1440],
+              "what": "Sherman Street x Polk Street, centre of the street opening"
+            }
+          ],
+          "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
+          "note": "Sherman Street's drawn line crosses Van Buren and Harrison twice (a jog), so only its Polk crossing is used",
+          "readings": []
+        },
+        {
+          "area": "west_fifteenth_sixteenth",
+          "covers": "Special: Chicago & North Western transfer houses and the Chicago, Burlington & Quincy freight depots between West Fifteenth and West Sixteenth Streets, with works on the North Branch",
+          "controls": [],
+          "why_not_registered": "a special lettering West Fifteenth and West Sixteenth Streets only, which run side by side; no cross street is lettered",
+          "readings": []
+        }
+      ]
+    },
+    {
+      "sheet": 30,
+      "canvas": 31,
+      "covers": "Specials: the Illinois Central machine shops at the lake; the Chicago & North Western shops at Chicago Avenue; the Union Hide & Leather Co. on Elston Road",
+      "identified_by": "Read on the sheet itself, 2026-12-13 (T-4181).",
+      "status": "fetched",
+      "pin": {
+        "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+        "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+        "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92h000x",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92h000x",
+        "full_px": [7970, 5953],
+        "request": "full/2000,/0/default.jpg",
+        "rendered_px": [2000, 1495],
+        "rendered_sha256": "c45245d72add91214d7a635ca850b33470846856d0978141c5095a22b9c8fe27"
+      },
+      "areas": [
+        {
+          "area": "specials",
+          "covers": "Specials: Illinois Central machine shops on Kankakee Avenue at the lake; Chicago & North Western shops at Chicago Avenue; Union Hide & Leather Co. on Elston Road at Wade Street",
+          "controls": [],
+          "why_not_registered": "specials lettering one or two streets each (Kankakee Avenue; Chicago Avenue; Elston Road with Wade, Union and West Erie Streets); the town draws no four of their crossings",
+          "readings": []
+        }
+      ]
     }
-  ]
+  ],
+  "index": {
+    "canvas": 1,
+    "pin": {
+      "source_url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+      "rights_statement": "No known copyright restrictions. No known restrictions on use.",
+      "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)",
+      "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/ht2501211",
+      "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:ht2501211",
+      "full_px": [7936, 5924],
+      "request": "full/2000,/0/default.jpg",
+      "rendered_px": [2000, 1493],
+      "rendered_sha256": "8c14dd66ee33056473b6c671039d7f58de4c232e1eebd73c51530c65e4228e4d"
+    },
+    "reads": "title, key, scale note, street index and the list of specials; numbered sheets 1-30 are canvases 2-31"
+  },
+  "trace_status": {
+    "9": "partial (T-4085): the main block round each 1871 building the town already drew, 186 outlines; buildings with no town building, wings, firm names and street numbers not read (T-4182)",
+    "10": "partial (T-4085): the main block round each 1871 building the town already drew, 136 outlines; as sheet 9 (T-4182)",
+    "14": "partial (T-4085): the main block round each 1871 building the town already drew, 74 outlines; as sheet 9 (T-4182)"
+  }
 }
