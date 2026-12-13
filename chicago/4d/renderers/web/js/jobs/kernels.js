@@ -4,12 +4,12 @@
  * the two paths cannot drift. A kernel is a pure function of typed arrays and
  * numbers that imports no bare specifier — see spatial-kernel.js for why.
  */
-import { partitionTriangles } from './spatial-kernel.js';
+import { partitionTriangles, partitionTrianglesPacked } from './spatial-kernel.js';
 import { latticeSlots } from './lattice-kernel.js';
 import { inflateGzip } from './inflate-kernel.js';
 import { slotZones, holdGround, dropGround, fieldRect } from './zone-kernel.js';
 
-export const KERNELS = { partitionTriangles, latticeSlots, inflateGzip, slotZones, holdGround, dropGround,
+export const KERNELS = { partitionTriangles, partitionTrianglesPacked, latticeSlots, inflateGzip, slotZones, holdGround, dropGround,
   fieldRect };
 
 /** The distinct ArrayBuffers under every typed array in a job's result. */

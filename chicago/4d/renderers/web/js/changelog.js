@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3770, ts: '2026-12-13T15:16:26.441Z', date: 'Dec 13, 2026, 9:16 AM CT', title: '1871 loads in less memory, most on 32-bit browsers', kind: 'improvement',
+    items: [
+      'The distant ground is cut for drawing in one packed pass, so the load peaks lower.',
+      'On a 32-bit browser, people\'s clothes are fitted by the page itself instead of extra helpers.',
+    ] },
   { v: 3769, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871 review shots show the street\'s people and traffic', kind: 'chore',
     items: [
       'The fixed review shots, taken with the clock stopped, now show the people and passing teams a visitor standing there sees, instead of empty streets.',

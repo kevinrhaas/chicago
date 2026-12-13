@@ -10,7 +10,7 @@
  * the material in one multi-draw, as buildings.js already does for roofs.
  */
 import * as THREE from 'three';
-import { partitionTriangles } from './jobs/spatial-kernel.js';
+import { partitionTriangles, partitionTrianglesPacked } from './jobs/spatial-kernel.js';
 import { jobsOnWorkers, runJob } from './jobs/pool.js';
 import { coalesceRuns } from './batch-coalesce.js';
 
@@ -113,6 +113,10 @@ export function batchPieces(pieces, material) {
     batch.addInstance(batch.addGeometry(piece));
     piece.dispose();
   }
+  return finishBatch(batch, pieces.length, count);
+}
+
+function finishBatch(batch, pieces, count) {
   batch.computeBoundingBox();
   batch.computeBoundingSphere();
   // T-3857: the ground's pieces never move or change shape, so their cull reads cached
@@ -131,8 +135,51 @@ export function batchPieces(pieces, material) {
   for (const attribute of [...Object.values(batch.geometry.attributes), batch.geometry.index]) {
     attribute?.clearUpdateRanges();
   }
-  batch.userData.spatialBatch = { cellM: CELL_M, pieces: pieces.length, triangles: count / 3 };
+  batch.userData.spatialBatch = { cellM: CELL_M, pieces, triangles: count / 3 };
   return batch;
+}
+
+/**
+ * T-4163 follow-up: the batch of a PACKED partition (spatial-kernel.js partitionTrianglesPacked),
+ * the same batch `batchPieces` makes of the same partition's pieces, array for array. Each piece
+ * is handed to the batch as views on the packed arrays through one geometry reused piece after
+ * piece, so no piece is ever an object or an array of its own.
+ */
+export function batchPacked(entries, packed, material) {
+  const { cells, arrays, index, vStart, vCount, iStart, iCount } = packed;
+  const indexed = !!index;
+  let vertices = 0;
+  for (let k = 0; k < cells; k++) vertices += vCount[k];
+  const count = indexed ? index.length : vertices;
+  const batch = new THREE.BatchedMesh(cells, vertices, indexed ? count : 0, material);
+  const piece = new THREE.BufferGeometry();
+  for (let k = 0; k < cells; k++) {
+    entries.forEach(([name, source], i) => {
+      const size = source.itemSize;
+      piece.setAttribute(name, new THREE.BufferAttribute(
+        arrays[i].subarray(vStart[k] * size, (vStart[k] + vCount[k]) * size), size, source.normalized));
+    });
+    if (indexed) piece.setIndex(new THREE.BufferAttribute(index.subarray(iStart[k], iStart[k] + iCount[k]), 1));
+    batch.addInstance(batch.addGeometry(piece));
+  }
+  piece.dispose();
+  return finishBatch(batch, cells, count);
+}
+
+/** `spatialPiecesAsync`'s partition, packed (above), on the job pool where the page has workers. */
+async function packedAsync(geometry, cells = {}) {
+  const { entries, job } = partitionJob(geometry, cells);
+  if (!jobsOnWorkers()) return { entries, packed: await runJob('partitionTrianglesPacked', job) };
+  const transfer = [];
+  const own = (array) => { const copy = array.slice(); transfer.push(copy.buffer); return copy; };
+  const sent = { ...job,
+    attributes: job.attributes.map((a) => ({ ...a, array: own(a.array) })),
+    index: job.index && own(job.index) };
+  try {
+    return { entries, packed: await runJob('partitionTrianglesPacked', sent, { transfer }) };
+  } catch {
+    return { entries, packed: partitionTrianglesPacked(job) };
+  }
 }
 
 export function spatialBatch(geometry, material) {
@@ -141,5 +188,7 @@ export function spatialBatch(geometry, material) {
 
 /** `spatialBatch` with its partition on the job pool; the same batch, resolved. */
 export async function spatialBatchAsync(geometry, material) {
-  return batchPieces(await spatialPiecesAsync(geometry), material);
+  // T-4163 follow-up: packed, so the page never holds the partition as thousands of pieces.
+  const { entries, packed } = await packedAsync(geometry);
+  return batchPacked(entries, packed, material);
 }
