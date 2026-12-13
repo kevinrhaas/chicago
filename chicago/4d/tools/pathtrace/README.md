@@ -2,7 +2,8 @@
 
 Offline, physically lit stills of the town, rendered from exactly what the app holds at one
 camera pose. Nothing here is loaded by the app or changes how it draws; Bill's PC and the
-phones keep the same renderer. The stills are for the gallery, the site and print.
+phones keep the same renderer. The stills are for the gallery, the site and print. A visitor sees nothing new in the app, so
+the tool carries no What's-New entry.
 
 **How it works.** The app draws with a raster renderer: shadow maps, a fill light, and
 shaders that paint the prairie, soot, weathering and signs. A path tracer instead follows
