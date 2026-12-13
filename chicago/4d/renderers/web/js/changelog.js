@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3765, ts: '2026-12-13T05:21:25.749Z', date: 'Dec 12, 2026, 11:21 PM CT', title: 'Long walks and first loads no longer freeze the town', kind: 'fix',
+    items: [
+      'Walks across town are planned while the town keeps moving; "Finding the way" shows meanwhile.',
+      'Long walks go on foot in stages instead of flying, on phones too.',
+      'On some Intel graphics the Great Fire and the days after no longer lose the picture.',
+    ] },
   { v: 3764, ts: '2026-12-13T03:54:29.209Z', date: 'Dec 12, 2026, 9:54 PM CT', title: 'Boat rigging fades in; 1904 neighbours stay out of shrubs', kind: 'fix',
     items: [
       'Ropes and ratlines on boats fade in as you fly closer instead of popping on.',
