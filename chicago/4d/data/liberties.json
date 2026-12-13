@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1482,
+  "count": 1479,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -176,10 +176,6 @@
     {
       "id": "chicago_american_office",
       "name": "The Chicago American Office"
-    },
-    {
-      "id": "chicago_city_railway_barn_1871",
-      "name": "Chicago City Railway car barn, State and Twentieth Streets"
     },
     {
       "id": "chicago_democrat_office",
@@ -4568,10 +4564,6 @@
     {
       "id": "west_approach_wagon_camp",
       "name": "The emigrants' wagon camp at the west approach"
-    },
-    {
-      "id": "west_division_railway_barn_1871",
-      "name": "West Division Railway car barn, West Madison Street at the city limits"
     },
     {
       "id": "western_hotel",
@@ -94779,45 +94771,6 @@
       ]
     },
     {
-      "id": "L-1871-union-shed-open-4184",
-      "title": "The Union Depot's passenger shed drawn open at both ends and walked into",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-13",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-13 (\"Create and work a to fix union depots shed\"), after earlier work opened the Wells Street and Michigan Southern sheds and left the Union Depot's a closed box with its coach standing inside, out of reach on foot."
-        },
-        {
-          "label": "What is attested",
-          "text": "the Pittsburgh, Fort Wayne & Chicago's passenger and freight depots south of Madison Street, and north of Adams Street \"the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars\" (Andreas v. 2, p. 705). No picture of the shed is read."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "the shed's form, as before (its size, board walls, gable roof and ridge lantern, “Churches, elevators, works and their stacks in the 1871 and 1904 context cities”); now that it is open at both ends where its tracks run in, each gable boarded down to the eaves over the open mouth; the inside faces of its long walls and their windows; the boards' underside of its roof; tie beams across under the roof about every 5 m; and the floor walked from either end to the coach standing at the platform."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a picture or a description of the Union Depot's train shed (its ends, its roof's trusses) would set those parts."
-        },
-        {
-          "label": "Review",
-          "text": "in 1871 go to the Union Depot (Canal and Madison) and walk south past the depot into the shed, to the Pittsburgh, Fort Wayne & Chicago coach standing at the platform."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-13 (T-4184)."
-        }
-      ],
-      "work_refs": [
-        "T-4184",
-        "T-4170"
-      ]
-    },
-    {
       "id": "L-1871-rail-leftovers-4170",
       "title": "Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views",
       "section": "per_subject",
@@ -95488,211 +95441,6 @@
       ],
       "work_refs": [
         "T-4160"
-      ]
-    },
-    {
-      "id": "L-1871-structures-off-walks-4167",
-      "title": "Named 1871 buildings set back onto the building lines of the streets the 1871 plan draws",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-12",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-12, filing the leftovers list (\"file all these pieces of work... start working them\"); the item: about 77 named 1871 structures stood on a plank walk or out in a roadway by their recorded footprints (PR 2809), most of them placed before the West and South Division streets were drawn from the 1870 map. the 1871 structures off streets generator --write moved 75 of them, each unturned, the shortest way off the walk or roadway onto the building line of the street it fronts (at most 24 m; Holy Family Church, St. Ignatius College, the First Congregational and Second Baptist churches moved furthest), and moved a touching neighbour with it where the move would have put one inside the other. Generated bird's-eye landmarks that stood inside a building the scene draws in full now step clear of it (the landmarks generator)."
-        },
-        {
-          "label": "What is attested or inferred, unchanged",
-          "text": "each building's address and the street it fronts, as its record already cites them."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "each building's new place along and back from its street (the first clear ground on the building line, not a surveyed lot); the record's position note says how far and which way it moved."
-        },
-        {
-          "label": "Not moved, in writing",
-          "text": "the Michigan Southern and Rock Island depot (its train house spans Van Buren to Jackson and laps the Van Buren walk by 0.7 m); the Moseley School and the Protestant Orphan Asylum (their lots lie between the two Michigan Avenues the plan draws south of Twenty-second Street, a doubling of the mapped and the platted line). Four generated works massings with no clear ground within 24 m stay noted on the walk."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a lot survey or Sanborn-type plan of 1869-71 for each would set its exact frontage."
-        },
-        {
-          "label": "Review",
-          "text": "python3 the 1871 structures off streets generator --check; stand on West Twelfth Street before Holy Family Church."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-12 (T-4167)."
-        }
-      ],
-      "work_refs": [
-        "T-4167"
-      ]
-    },
-    {
-      "id": "L-1871-institution-hedges-4167",
-      "title": "Hedges before the 1871 churches, schools, hospitals and asylums",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-12",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-09: \"Lots of things would have had greenery hedges along in front of buildings\"; PR 2809 laid them on house lots only, and the leftovers list (2026-12-12) asked for them at the churches and institutions too. the lay 1871 lots tool lays a clipped hedge along each street face of a church, school, college, hospital or asylum where at least 1.3 m of ground lies between its wall and the plank walk, half a metre in from the walk, with a gate opening on the middle of a long face; none in the business district or the river works."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "every hedge: which places had one, its line, height, gaps and gates. No picture or account of a particular church's hedge was read; the period's photographs of residential churches show low fences and planting before many, and none downtown."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a photograph of a church or school front of 1865-71 showing its railing or hedge would set it for that place."
-        },
-        {
-          "label": "Review",
-          "text": "python3 the lay 1871 lots tool --check; stand on Huron Street before St. James's Church, or Superior Street before Holy Name."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-12 (T-4167)."
-        }
-      ],
-      "work_refs": [
-        "T-4117",
-        "T-4167"
-      ]
-    },
-    {
-      "id": "L-1871-horse-car-barns-4167",
-      "title": "The Chicago City Railway's car barn at State and Twentieth and the West Division Railway's at the city limits on Madison Street",
-      "section": "per_subject",
-      "subjects": [
-        "chicago_city_railway_barn_1871",
-        "west_division_railway_barn_1871"
-      ],
-      "covers": [
-        {
-          "domain": "structure",
-          "structure": "chicago_city_railway_barn_1871",
-          "phase": null,
-          "aspect": "built"
-        },
-        {
-          "domain": "structure",
-          "structure": "chicago_city_railway_barn_1871",
-          "phase": "stable_1871",
-          "aspect": "footprint"
-        },
-        {
-          "domain": "structure",
-          "structure": "chicago_city_railway_barn_1871",
-          "phase": "stable_1871",
-          "aspect": "form.composition"
-        },
-        {
-          "domain": "structure",
-          "structure": "west_division_railway_barn_1871",
-          "phase": null,
-          "aspect": "built"
-        },
-        {
-          "domain": "structure",
-          "structure": "west_division_railway_barn_1871",
-          "phase": "stable_1871",
-          "aspect": "footprint"
-        },
-        {
-          "domain": "structure",
-          "structure": "west_division_railway_barn_1871",
-          "phase": "stable_1871",
-          "aspect": "form.composition"
-        }
-      ],
-      "recorded": "2026-12-12",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-12, filing the leftovers list; the item: \"horse-railway car barns and stables unplaced (PR 2696; no source read places one); search again, else write why\". Two were found and are built (the research notes on civic schools 1871)."
-        },
-        {
-          "label": "What is attested",
-          "text": "that the barns stood: Andreas (vol. 2, p. 695) has Field, Leiter & Co. resume business after the fire \"in the old horse-railway barn, at the corner of State and Twentieth streets\"; Edwards' 1871 alarm list has box 264, \"West Division Railway barn, city limits\", between the Lake and Leavitt and the Madison and Leavitt boxes, and the directory a superintendent of the West Division's barn."
-        },
-        {
-          "label": "What is inferred or reconstructed",
-          "text": "the State Street barn's corner (set on the north-east, fronting State Street); the West Division barn's place on Madison Street's north side in the last block before Western Avenue (the 1863 limits, where the line ends); both barns' forms (a long brick shed with a tall doorway for each track, stalls and a hay loft; 22 by 64 m), dates and sizes, under “The 1871 city's public and parish schools, asylums and homes, North Market Hall and its named livery stables, at their directory addresses, in the period's forms”'s types."
-        },
-        {
-          "label": "Not found",
-          "text": "the North Chicago Railway's barn and the South Side companies' car shop (the directory lists only their hands, with no place)."
-        },
-        {
-          "label": "How to resolve",
-          "text": "a Sanborn-type plan or a view of either barn, or a company report giving the lots."
-        },
-        {
-          "label": "Covers",
-          "text": "`chicago_city_railway_barn_1871.built`, `chicago_city_railway_barn_1871.stable_1871.footprint`, `chicago_city_railway_barn_1871.stable_1871.form.composition`, `west_division_railway_barn_1871.built`, `west_division_railway_barn_1871.stable_1871.footprint`, `west_division_railway_barn_1871.stable_1871.form.composition`."
-        },
-        {
-          "label": "Review",
-          "text": "stand on State Street at Twentieth, and on West Madison Street near Western Avenue."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-12 (T-4167)."
-        }
-      ],
-      "work_refs": [
-        "T-4167"
-      ]
-    },
-    {
-      "id": "L-1871-street-numbering-4167",
-      "title": "Old house numbers on every numbered 1871 street in the THEN line",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-12",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-12, filing the leftovers list; the item: \"1871 street numbers only on 71 block faces round jaunt stops (PR 2655)\". The THEN line now reads an old (pre-1909) number anywhere along a numbered street (the street numbering data, the 1871 street numbering generator), on the same numbering the occupancy and residents builds place the directory's firms and people by (“Every 1871 shop, business block and works given a use: the directory's businesses at their numbers, the rest an estimated trade, each with an estimated head count”). The directory's faces round the stops still win where they reach."
-        },
-        {
-          "label": "What is attested",
-          "text": "the numbering rule (Edwards 1871, p. 55, 'Numbering of the Houses') and the anchors the directory prints at corners and in its Street Guide."
-        },
-        {
-          "label": "What is inferred",
-          "text": "the numbers along the 14 anchored streets (State, Clark, Dearborn, LaSalle, Lake, Randolph, Madison, Washington, Wabash, Michigan, Kinzie, South Water, West Madison and West Randolph), spread evenly between their anchors."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "the numbers on the other 332 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says \"about\" before them."
-        },
-        {
-          "label": "How to resolve",
-          "text": "more anchors read from the directory (a corner a firm or resident prints with a number) move a street from \"about\" to inferred."
-        },
-        {
-          "label": "Review",
-          "text": "node the 1871 street numbering test; walk State Street south of Twentieth with the THEN line open."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-12 (T-4167)."
-        }
-      ],
-      "work_refs": [
-        "T-4167"
       ]
     },
     {
@@ -96454,6 +96202,86 @@
         "T-3844",
         "T-3868",
         "T-3553"
+      ]
+    },
+    {
+      "id": "L-own-words-1812-4186",
+      "title": "1812 and 1835 people tell their own story from their records, in their own words",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Kevin, 2026-12-13 (\"People in 1812 and 1835 still tell a town story, because their records are too thin\"). \"Tell me your story\" now tells every 1812 and 1835 person's own life wherever their record says two things of it (the walkthrough's life story code). The 133 people of 1812 with a written story (the stories data) tell it in the first person, as they would on 14 August 1812 (the own words data): only what the written story says had happened by then, each later paragraph said only on or after its day. The 1812 camp's people tell their reconstructed history (`history`, “Names, histories and the part on 15 August for every Potawatomi and Miami card of 1812, and three named men who came after the 14th”) sentence by sentence in the first person; a sentence not known to the turn is left untold, and the treaties they signed in 1815 and 1816 are no story of the day. 1835's people tell their household's record: where it came from, the year it came (the year a source reads, else \"about\" the year the household is carried at), why it came, its calling, family and side of the river, or for the strangers of the season and the garrison, where they sleep."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "every fact told is the record's: the written stories, the reconstructed histories, the household's origin, arrival, reason for coming and division as the household card shows them, each with its own grade there."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the wording, in the first person, of what the records say in the third; that a household's roots are said by its family (\"we came\", \"my family came\"), not by its boarders or hired hands; the date each 1812 paragraph is first said (an event's own day where a story gives it, else about the middle of its month)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a teller's own account (a memoir, a deposition) in their words."
+        },
+        {
+          "label": "Review",
+          "text": "node the tales test (the block); in 1812, ask John Kinzie, a soldier of Heald's company and someone of the camp; in 1835, ask a family on the south side."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13 (T-4186)."
+        }
+      ],
+      "work_refs": [
+        "T-4186"
+      ]
+    },
+    {
+      "id": "L-crowd-lives-4185",
+      "title": "The 1871 crowd's figures tell a life of their own, and its standing people can be greeted",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Kevin, 2026-12-13 (\"Crowd extras still can't tell stories\"). A figure of the 1871 crowd that no record names (a walker of the fire night or the days after, a spectator at the ball grounds, a refugee with what they saved) is someone to greet, as the walkers were since 2026-12-09; now the crowd's standing people near the visitor are made whole figures standing where they are too (the walkthrough's crowd walkers code `stand`), and \"Tell me your story\" tells each a life cut from the scene library's segments for a life like their stand-in's (sex, age, where from, what work: the walkthrough's life story code `extraLife`), picked by the figure's own key so they tell the same one each time."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "nothing of anyone's record: no name, no place, no family is told."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the life itself (the library's colour, “Tell me your story: a person's own life, cut together from segments that fit them”), and that a figure's kind of life is its stand-in's."
+        },
+        {
+          "label": "Not done (left over)",
+          "text": "the figures still have no name; their lives have no family slot (no record says one)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "none needed: a figure with a record is a carded person, and tells that."
+        },
+        {
+          "label": "Review",
+          "text": "node the crowd test (the block), node the tales test; on 29 September 1871 at four, walk up to the ball grounds' stands and greet a spectator."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13 (T-4185)."
+        }
+      ],
+      "work_refs": [
+        "T-4185"
       ]
     },
     {

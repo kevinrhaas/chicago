@@ -107,7 +107,7 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       title.textContent = tale.title;
       const told = tale.text.map((t) => make('p', null, t));
       body.replaceChildren(...(manner ? [make('p', 'ask-manner', manner)] : []), ...told);
-      note.textContent = life
+      note.textContent = tale.note ? tale.note : life
         ? 'A reconstructed life, told from what their record gives: where they were born, their work, their household and their age.'
         : own
         ? 'A reconstructed telling, from what is known of their life.'

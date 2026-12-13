@@ -105,14 +105,8 @@
     "residents/household:division_reconstructed.written_by_stage": {
       "records": 1335
     },
-    "residents/household:garrison.company": {
-      "records": 10
-    },
     "residents/household:garrison.establishment_enlisted": {
       "records": 2
-    },
-    "residents/household:garrison.formation": {
-      "records": 11
     },
     "residents/household:garrison.household_type": {
       "records": 11
@@ -128,9 +122,6 @@
     },
     "residents/household:garrison.officers_not_written": {
       "records": 2
-    },
-    "residents/household:garrison.regiment": {
-      "records": 11
     },
     "residents/household:garrison.seated": {
       "records": 9
