@@ -150,6 +150,48 @@ A house's principal floor stands at its stoop's or porch's landing, 0.34 to 1.36
 below): the outside draws the front door from the landing and the walls over a stone
 foundation, and steps up to the back door.
 
+## The rooms of a house (T-4078)
+
+The room library's v2 for a house: the entry and stair hall (`house_hall`), the front parlour
+and the double parlour behind it (`parlor`, opened to the back room through `sliding_doors`
+in the centre-hall plan), the dining room, the kitchen and its ell, the bedrooms (`chamber`),
+the roof chambers (`garret`, `attic_chamber`), the servant's room, the water closet and the
+privy. Each kind names in `basis` the records registered to cross-check it: the Clarke House
+booklet's hall, staircase and double parlour (p. 6) and its bedrooms upstairs (p. 7), the
+household guide of 1869 (Beecher and Stowe), Vaux (1857), Woodward (1869) and Bicknell (1872).
+No page or plate of the four books has been read here, so every kind stays `reconstructed`
+with `sources: []`, as the furniture kit's bases do; `basis` is its cross-check, not its proof.
+
+- **The kitchen ell.** An 1871 house is drawn as one block, so its kitchen range is the back
+  range. In a house of three bays or more whose flank bay is at least 1.8 m wide, about half
+  the time (`ELL_SHARE` 0.55) that bay is partitioned off the kitchen on its bay line as the
+  back kitchen (`kitchen_ell`: sink bench, tubs, water pail, wood box), through a door from the
+  kitchen; the back door stays the kitchen's. A door already in that stretch of the kitchen's
+  front wall (a side hall's, along that flank) opens into the ell instead. 1,919 of the 4,942
+  houses `tools/test_interiors_early.mjs` samples have one (2026-12-12).
+- **Over the ell.** On the first floor, most often (`OVER_ELL_SHARE` 0.8), a brick or stone
+  house has its bath room and water closet there (`water_closet`), where the range's boiler and
+  the city's water reach, and a frame house its servant's room (`servants_room`), each through
+  a door from the chamber over the kitchen, which keeps a door of its own from the chamber in
+  front of it where the side hall's door now opens into the room over the ell. No flight to
+  the roof stands in a water closet (`lib/roof.mjs`). Of the sample, 761 servant's rooms and
+  75 water closets.
+- **The privy.** A recipe only: the yard privy over its vault, with a peg shelf by its door.
+  The 1871 town draws no yard outbuildings, so no plan holds one; it waits for the outside to
+  draw one, as the side hall waits for its door. Its seat waits for a piece of its own (the
+  kit's plank bench would stand in the 2.4 m kept clear inside an outside door).
+- **Its own seed.** The ell is drawn from `<seed>:ell`, so a house without one is planned byte
+  for byte as before; with one, its rooms under the roof may be laid out again round it.
+
+`tools/test_interiors_house_rooms.mjs` renders each of the ticket's kinds standalone (a room
+of that kind alone, entered from a hall 1.6 m deep or, the hall and the privy, from outside,
+a window in its back): planned and checked, furnished with its first group in (the bed, the
+stove, the water closet), dressed, modelled for 1871 and assembled into the meshes the page
+draws, in node. It then holds the placer to the ell's place and doors in every eighth house,
+and furnishes a sample of the houses with an ell: every room still walked from the street. A
+frame drawn in a browser is not part of it: no headless browser is installed where it was
+written.
+
 ## Stables, sheds, warehouses and works (T-4084)
 
 `interiors/lib/works.mjs` plans every stable, industrial_shed, warehouse and factory
