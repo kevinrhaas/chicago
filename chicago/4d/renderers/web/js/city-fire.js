@@ -124,10 +124,12 @@ const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 }, uFireA
  */
 const SECTION_TOP_GLSL = `
 float fireSectionTop(float mode, float P, float seedB, float part, float j, float eave) {
+  // T-4164: no branches (step/mix): with them, D3D's shader compiler ran out of stack on this.
   float ord = 0.04 + 0.9 * (0.66 * fract(seedB * 7.31 + part * 0.381966) + 0.34 * fract(seedB * 13.7 + part * 0.7071 + j * 0.618034));
-  if (mode < 0.5 || P <= 0.0 || ord >= P) return eave;
   float jag = fract(seedB * 5.3 + part * 0.29 + j * 0.4142);
-  return mode < 1.5 ? 0.3 + 0.55 * jag : mode < 2.5 ? eave * (0.1 + 0.25 * jag) : eave * min(1.0, 0.42 + 0.4 * fract(seedB * 3.71) + 0.24 * jag);
+  float low = mix(0.3 + 0.55 * jag, mix(eave * (0.1 + 0.25 * jag), eave * min(1.0, 0.42 + 0.4 * fract(seedB * 3.71) + 0.24 * jag), step(2.5, mode)), step(1.5, mode));
+  float broken = step(0.5, mode) * (1.0 - step(P, 0.0)) * (1.0 - step(P, ord));
+  return mix(eave, low, broken);
 }
 float fireRag(float along, float seed) { return 0.45 * fract(sin(floor(along / 0.4) * 91.37 + seed * 173.0) * 43758.5453); }`;
 
@@ -295,15 +297,20 @@ const COLLAPSE_CUT = `{
         }`;
 /** The near kit material learns the heat packed in each instance's colour (see `pack`). */
 const patched = new WeakSet();
+/** T-4164: the near materials taught, so a change of roam (setAfter) can rebuild their programs. */
+const nearTaught = new Set();
 function teachNear(material) {
   if (!material || patched.has(material)) return;
   patched.add(material);
+  nearTaught.add(material);
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = function cityFireNear(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
     shader.uniforms.uFireTime = FIRE_UNIFORMS.uFireTime;
     shader.uniforms.uFireGain = FIRE_UNIFORMS.uFireGain;
     shader.uniforms.uFireAfter = FIRE_UNIFORMS.uFireAfter;
+    // T-4164: the after-fire roam's broken tops are their own program (see FIRE_AFTER below).
+    if (FIRE_UNIFORMS.uFireAfter.value > 0.5) shader.fragmentShader = '#define FIRE_AFTER\n' + shader.fragmentShader;
     shader.vertexShader = 'attribute float aFirePart;\nattribute vec3 aFireDetail;\n' + shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
         ${COLLAPSE_VARYINGS}`)
@@ -334,7 +341,7 @@ function teachNear(material) {
           vFireSeed = fract(position.x * 0.0173 + position.z * 0.0071) * 6.2831;
         #endif`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nuniform float uFireAfter;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;\n${SECTION_TOP_GLSL}
+      .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nuniform float uFireAfter;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;\n#ifdef FIRE_AFTER\n${SECTION_TOP_GLSL}\n#endif
         ${COLLAPSE_VARYINGS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float fireSootLight = 1.0;
@@ -352,35 +359,31 @@ function teachNear(material) {
           #endif
           if (shellOpen > 0.5 && mod(floor(floor(vFireG + 0.5) / 4.0), 2.0) > 0.5) discard;
           ${COLLAPSE_CUT}
-          // T-4150: after the fire, the broken tops slope and rag (SECTION_TOP_GLSL).
-          if (uFireAfter > 0.5) {
+          // T-4150: after the fire, the broken tops slope and rag (SECTION_TOP_GLSL). T-4164: compiled
+          // only into the after-fire roam's own program (FIRE_AFTER): on the fire night its HLSL blew
+          // the GPU process's stack on the UHD 630 PC (D3D11, STATUS_STACK_OVERFLOW, every context
+          // lost), though a uniform kept it off; and it discards once, at the end.
+          #ifdef FIRE_AFTER
+          {
+            // Walls told apart (aFirePart 1-4) break along their own run; a kit whose walls are not
+            // (no aFirePart, far detail off) breaks along x + z by the same stumps, never to its eave,
+            // so its lid goes with its roof. T-4164: one pair of section tops for both, no nesting.
             float faPart = floor(vFirePart + 0.5);
-            if (faPart > 0.5 && faPart < 4.5) {
-              float faG = floor(vFireG + 0.5);
-              float faMode = mod(faG, 4.0), faP = floor(faG / 16.0) / ${STEPS}.0;
-              float faAlong = faPart < 2.5 ? vFireLocal.z : vFireLocal.x;
-              float faS = (faAlong + 64.0) / ${SECTION_M}, faJ = floor(faS), faU = faS - faJ;
-              float faHere = fireSectionTop(faMode, faP, vFireSeedB, faPart, faJ, vFireEave);
-              float faNb = fireSectionTop(faMode, faP, vFireSeedB, faPart, faU < 0.5 ? faJ - 1.0 : faJ + 1.0, vFireEave);
-              if (min(faHere, faNb) < vFireEave - 0.01) {
-                float faTop = mix(min(faHere, faNb), faHere, smoothstep(0.0, 0.45, min(faU, 1.0 - faU))) - fireRag(faAlong, vFireSeedB);
-                if (vFireLocal.y > faTop) discard;
-              }
-            } else if (faPart < 0.5 && vFireDetail < 0.5) {
-              // A kit whose walls are not told apart (no aFirePart) broke too: along its walls either
-              // way (x + z), by the same stumps, and never to its eave, so its lid goes with its roof.
-              float fkG = floor(vFireG + 0.5);
-              float fkMode = mod(fkG, 4.0), fkP = floor(fkG / 16.0) / ${STEPS}.0;
-              if (mod(floor(fkG / 8.0), 2.0) > 0.5 && fkMode > 0.5 && fkP > 0.0) {
-                float fkAlong = vFireLocal.x + vFireLocal.z;
-                float fkS = (fkAlong + 128.0) / ${SECTION_M}, fkJ = floor(fkS), fkU = fkS - fkJ;
-                float fkHere = min(fireSectionTop(fkMode, fkP, vFireSeedB, 9.0, fkJ, vFireEave), 0.92 * vFireEave);
-                float fkNb = min(fireSectionTop(fkMode, fkP, vFireSeedB, 9.0, fkU < 0.5 ? fkJ - 1.0 : fkJ + 1.0, vFireEave), 0.92 * vFireEave);
-                float fkTop = mix(min(fkHere, fkNb), fkHere, smoothstep(0.0, 0.45, min(fkU, 1.0 - fkU))) - fireRag(fkAlong, vFireSeedB);
-                if (vFireLocal.y > fkTop) discard;
-              }
-            }
+            float faG = floor(vFireG + 0.5);
+            float faMode = mod(faG, 4.0), faP = floor(faG / 16.0) / ${STEPS}.0;
+            float faWalls = step(0.5, faPart) * step(faPart, 4.5);
+            float faKit = (1.0 - step(0.5, faPart)) * (1.0 - step(0.5, vFireDetail)) * step(0.5, mod(floor(faG / 8.0), 2.0)) * step(0.5, faMode) * (1.0 - step(faP, 0.0));
+            float faAlong = faWalls > 0.5 ? (faPart < 2.5 ? vFireLocal.z : vFireLocal.x) : vFireLocal.x + vFireLocal.z;
+            float faS = (faAlong + mix(128.0, 64.0, faWalls)) / ${SECTION_M}, faJ = floor(faS), faU = faS - faJ;
+            float faSec = mix(9.0, faPart, faWalls), faCap = mix(0.92 * vFireEave, 1.0e6, faWalls);
+            float faHere = min(fireSectionTop(faMode, faP, vFireSeedB, faSec, faJ, vFireEave), faCap);
+            float faNb = min(fireSectionTop(faMode, faP, vFireSeedB, faSec, faJ + (faU < 0.5 ? -1.0 : 1.0), vFireEave), faCap);
+            float faLow = min(faHere, faNb);
+            float faOn = faKit + faWalls * (1.0 - step(vFireEave - 0.01, faLow));
+            float faCut = mix(faLow, faHere, smoothstep(0.0, 0.45, min(faU, 1.0 - faU))) - fireRag(faAlong, vFireSeedB);
+            if (faOn > 0.5 && vFireLocal.y > faCut) discard;
           }
+          #endif
           // The soot (the owner, 2026-11-29): on a burnt-out shell (its openings empty), black
           // tongues up the wall in narrow runs, heavier toward the broken top, where the flames came
           // out of the openings and over the cornice; between the runs a little of the wall's own
@@ -411,7 +414,7 @@ function teachNear(material) {
       .replace('#include <opaque_fragment>', 'outgoingLight *= fireSootLight;\n#include <opaque_fragment>');
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v9`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v10${FIRE_UNIFORMS.uFireAfter.value > 0.5 ? '|after' : ''}`;
   // A kit the fire has not classified (or a tree) reads part 0: nothing of it is cut; T-3869: and
   // anything not a detail front reads no place on a stand-in.
   material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0], aFireDetail: [0, 0, 0] };
@@ -1678,6 +1681,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (JSON.stringify(next) === JSON.stringify(after)) return !!after;
       after = next;
       FIRE_UNIFORMS.uFireAfter.value = after ? 1 : 0;
+      // T-4164: the broken tops are compiled into the after-fire roam's program only (FIRE_AFTER).
+      for (const m of nearTaught) m.needsUpdate = true;
       for (const rec of recs) {
         if (rec.kind !== 'tree' && !rec.named) rec.wallsFall = hash01(`${rec.key}:walls`) < wallsFallShare();
         rec.cplan = null; rec.code = -1;

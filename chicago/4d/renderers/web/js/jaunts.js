@@ -442,7 +442,12 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
   // The teen playtest, 2026-12-05 ("After Finish: stuck 144 ft in the air"): when an outing
   // completes, `settle({ jaunt, stop })` sets the visitor down on the ground at its last stop
   // (the closing scene leaves them hovering over its last look). Optional.
-  settle = null }) {
+  settle = null,
+  // T-4164 (the owner, 2026-12-12; PRs 2285 and 2490 left it): the first jaunt of a visit froze
+  // the page while its stand and its first leg built the route grid (19 million cells in 1812,
+  // a window in 1871). `prepare(destination)` gets the first stop's ground ready off the frame
+  // (route.js warmLater); start() waits for it, alongside the opening's voice. Optional.
+  prepare = null }) {
   const sessionKey = scene === '1835' ? SESSION_KEY : `${SESSION_KEY}.${scene}`;
   let state = emptyState(), serial = 0, request, detailRequest, destroyed = false, previousMode;
   let storage = suppliedStorage;
@@ -633,11 +638,17 @@ export function createJaunts({ scene = '1835', load, resolve, place, travel, ent
       const jaunt = await load(id, { signal: request.signal });
       if (destroyed || generation !== serial) return false;
       if (!jaunt?.stops?.length || jaunt.review_required) throw new Error('Jaunt unavailable');
+      let ready = null;
+      try { ready = prepare ? Promise.resolve(prepare(jaunt.stops[0].destination)).catch(() => null) : null; } catch { ready = null; }
       // The owner, 2026-11-16: the opening is read on the way, so the flight lasts as long
       // (asked before the visitor is moved, so nothing is seen of the wait).
       let seconds = null;
       if (voiceover) {
         try { seconds = await voiceover(jaunt, 'opening', 'opening'); } catch { seconds = null; }
+        if (destroyed || generation !== serial) return false;
+      }
+      if (ready) {
+        await ready;
         if (destroyed || generation !== serial) return false;
       }
       const target = resolve(jaunt.stops[0].destination);
