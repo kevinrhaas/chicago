@@ -137,15 +137,15 @@
     },
     {
       "id": "sunday_court_house",
-      "local_e": 592,
-      "local_n": -330,
+      "local_e": 587.5,
+      "local_n": -306,
       "aerial": false,
       "inside": true,
       "ground_m": 3.2,
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 360,
+      "margin_m": 340,
       "inside_a_roof": null
     },
     {
