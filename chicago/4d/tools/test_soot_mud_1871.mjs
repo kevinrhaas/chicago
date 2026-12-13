@@ -91,3 +91,25 @@ test('ground wear chains under the street hooks, keys its program, and is laid o
   assert.ok(G.crossing.mud > G.plank.mud && G.woodblock.dung > G.flags.dung);
   assert.equal(S.addGroundWear(new THREE.MeshStandardMaterial(), 'dirt').userData.groundWear, undefined);
 });
+
+test('an 1871 landmark structure takes the soot by its role, keyed for the batches', async () => {
+  const B = await import(new URL('renderers/web/js/batch-material.js', here).href);
+  const a = new THREE.MeshStandardMaterial(), b = new THREE.MeshStandardMaterial(), glass = new THREE.MeshStandardMaterial();
+  W.sootStructure(a, 'marble_wall'); W.sootStructure(b, 'brick_wall'); W.sootStructure(glass, 'glass');
+  W.sootStructure(a, 'marble_wall'); // once only
+  assert.match(a.customProgramCacheKey(), /structure-soot-4179:masonry$/);
+  assert.equal(glass.onBeforeCompile, THREE.Material.prototype.onBeforeCompile, 'glass is left alone');
+  // two masonry materials wear the same patch and may share a batch; painted wood does not
+  assert.equal(JSON.stringify(B.captureHooks(a)), JSON.stringify(B.captureHooks(b)));
+  const wood = W.sootStructure(new THREE.MeshStandardMaterial(), 'clapboard');
+  assert.notEqual(JSON.stringify(B.captureHooks(a)), JSON.stringify(B.captureHooks(wood)));
+  const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>' };
+  a.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.uCwSoot, W.sootState.field);
+  assert.match(shader.vertexShader, /USE_BATCHING[\s\S]*batchingMatrix \* csW/);
+  assert.match(shader.fragmentShader, /csBand[\s\S]*smoothstep\(0\.6, 0\.9, csN\.y\)/);
+  // every wall role the 1871 structures' generator names is covered
+  for (const role of ['brick_wall', 'marble_wall', 'stone_wall', 'stone_trim', 'clapboard', 'iron']) assert.ok(W.STRUCTURE_SOOT_ROLES[role]);
+  const src = fs.readFileSync(new URL('renderers/web/js/buildings.js', here), 'utf8');
+  assert.match(src, /record\.sidecar\?\.scene === '1871'\) sootStructure\(material, bodyRole\)/);
+});
