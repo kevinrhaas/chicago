@@ -90,7 +90,7 @@ async function heap(cdp) {
 // Points of a stand's frame (x, y from the top left, as fractions) whose drawing layer the
 // run reads, for a critic's question on what draws there: critic 3 (2026-12-12) asked about a
 // dark panel beside the back store's back door.
-const PROBES = { back_store: [[0.58, 0.53], [0.42, 0.53]] };
+const PROBES = { back_store: [[0.58, 0.53], [0.05, 0.715], [0.77, 0.657]] };
 const mib = (b) => Math.round((b / 1048576) * 10) / 10;
 
 /**
@@ -424,9 +424,12 @@ async function run(o) {
                       const c = off(mats, look);
                       if (!moved(c, base)) continue;
                       const each = [];
-                      if (mats.length <= 60) for (const m of mats) {
+                      if (mats.length <= (fx === 0.5 && fy === 0.92 ? 60 : 200)) for (const m of mats) {
                         const cm = off([m], look);
-                        if (moved(cm, base)) each.push({ material: m.name || m.type, to: cm });
+                        if (!moved(cm, base)) continue;
+                        const by = [];
+                        g.traverse((o) => { if (by.length < 3 && [].concat(o.material ?? []).includes(m)) by.push(o.name || o.type); });
+                        each.push({ material: m.name || m.type, to: cm, meshes: by });
                       }
                       layers.push({ layer: g.name || g.type, materials: mats.length, to: c, each });
                     }

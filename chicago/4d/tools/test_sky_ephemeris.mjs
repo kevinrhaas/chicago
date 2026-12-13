@@ -112,6 +112,41 @@ const dRa = (star.raDeg - hms(tp.ra)) * 3600; const dDec = (star.decDeg - dms(tp
 rows.push(`Meeus 21.b theta Persei  ${dRa.toFixed(2)}" in RA, ${dDec.toFixed(2)}" in Dec; 12.a GMST ${((gm - ex.gmst.deg) * 3600).toFixed(3)}"`);
 if (Math.abs(dRa) > 0.1 || Math.abs(dDec) > 0.1) fails.push(`theta Persei precessed ${dRa.toFixed(2)}", ${dDec.toFixed(2)}" off`);
 
+// T-4162: the planets and the Moon's libration against JPL Horizons (geocentric, apparent).
+const MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+const jdOfHz = (ut) => {
+  const [, y, mo, d, t] = /^(\d{4})-(\w{3})-(\d{2}) (\d{2}:\d{2})/.exec(ut);
+  return E.julianDay(`${y}-${String(MON[mo]).padStart(2, '0')}-${d}`, t, 0);
+};
+const wrap = (x) => ((x + 540) % 360) - 180;
+let planetRows = 0; let moonRows = 0;
+for (const h of checks.jpl_horizons?.rows ?? []) {
+  const jd = jdOfHz(h.ut);
+  if (h.body === 'moon') {
+    const L = E.moonLibration(jd);
+    const dl = wrap(L.l - h.sub_observer_lon_deg); const db = L.b - h.sub_observer_lat_deg;
+    const dp = wrap(L.P - h.north_pole_pa_deg);
+    rows.push(`${h.ut} moon libration l ${L.l.toFixed(2)} b ${L.b.toFixed(2)} P ${L.P.toFixed(2)}  Horizons off ${dl.toFixed(2)}, ${db.toFixed(2)}, ${dp.toFixed(2)} deg`);
+    if (Math.abs(dl) > 0.25 || Math.abs(db) > 0.25 || Math.abs(dp) > 0.25) fails.push(`${h.ut} libration off Horizons by ${dl.toFixed(2)}, ${db.toFixed(2)}, ${dp.toFixed(2)} deg`);
+    moonRows++;
+    continue;
+  }
+  const p = E.planetAt(h.body, jd);
+  const dRa = wrap(p.raDeg - h.ra_app_deg) * Math.cos(h.dec_app_deg * Math.PI / 180) * 60;
+  const dDec = (p.decDeg - h.dec_app_deg) * 60;
+  const dMag = p.magnitude - h.v_mag;
+  rows.push(`${h.ut} ${h.body.padEnd(8)} ${dRa.toFixed(2)}' RA, ${dDec.toFixed(2)}' Dec, magnitude ${p.magnitude.toFixed(2)} (Horizons ${h.v_mag})`);
+  // Schlyter states about one arc minute for the outer planets; 4' is a sixth of the
+  // Moon's width. His magnitudes are older than Horizons' (Mallama's): half a magnitude.
+  if (Math.hypot(dRa, dDec) > 4) fails.push(`${h.body} ${h.ut}: ${Math.hypot(dRa, dDec).toFixed(1)}' off Horizons`);
+  if (Math.abs(dMag) > 0.5) fails.push(`${h.body} ${h.ut}: magnitude ${dMag.toFixed(2)} off Horizons`);
+  planetRows++;
+}
+if (!planetRows || !moonRows) fails.push('no JPL Horizons rows to check the planets and libration against');
+// The planets the town draws all come back from planetsAt, placed over the town.
+const night = E.planetsAt(E.julianDay('1871-10-09', '04:00', 0), lat, lon);
+if (night.length !== 5 || night.some((p) => !Number.isFinite(p.elevationDeg))) fails.push('planetsAt does not place the five planets');
+
 // The night grade's inputs hold their bounds.
 const full = { elevationDeg: 60, magnitude: -12.73 };
 const down = { elevationDeg: -5, magnitude: -12.73 };
@@ -136,4 +171,4 @@ if (fails.length) {
   for (const f of fails) console.log(`FAIL: ${f}`);
   process.exit(1);
 }
-console.log(`OK: sky ephemeris agrees with the Naval Observatory (${checks.usno_oneday.days.length} days), Espenak (${checks.espenak_phases.phases.length} phases) and Meeus's examples`);
+console.log(`OK: sky ephemeris agrees with the Naval Observatory (${checks.usno_oneday.days.length} days), Espenak (${checks.espenak_phases.phases.length} phases), Meeus's examples and JPL Horizons (${planetRows} planet places, ${moonRows} librations)`);

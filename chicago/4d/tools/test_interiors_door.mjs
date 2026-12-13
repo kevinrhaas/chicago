@@ -575,6 +575,19 @@ test('the town\'s stone base under a held ground floor is cut out with the field
   assert.match(shader.fragmentShader, /uCwHoldCut\[2 \* i\][\s\S]*discard/);
   assert.equal(W.setHoldCut([]), 0);
   assert.equal(W.holdCutState.count.value, 0);
+  // a neighbour's plinth, proud of its own outline, is dropped where it stands inside the room's
+  // party wall, and the building's own walls, on its outline, stay
+  const { GROUND_CUT_INSET_M } = await import('../renderers/web/js/interior-entry.js');
+  const { PARTY_INSET_M } = await import('../interiors/lib/assemble.mjs');
+  const { in_m, grow_m } = W.HOLD_WALL;
+  assert.ok(Math.abs(GROUND_CUT_INSET_M - grow_m - in_m) < 1e-9, `the cut's outline ${GROUND_CUT_INSET_M} m in, grown ${grow_m} m, is ${in_m} m in`);
+  assert.ok(in_m > 0 && in_m < PARTY_INSET_M, `walls dropped ${in_m} m in: inside the outline, outside the party face's ${PARTY_INSET_M} m`);
+  let wide = -Infinity;
+  for (const p of g.meshes[node.mesh].primitives) for (const v of read(p.attributes.POSITION)) if (v[1] < 0.31) wide = Math.max(wide, Math.abs(v[0]));
+  const proud = wide - t.width_m / 2;
+  assert.ok(proud > PARTY_INSET_M, `the plinth stands ${proud.toFixed(3)} m proud, inside the party face: the case this cuts`);
+  assert.ok(proud * b.width_m / t.width_m > in_m || b.width_m === undefined, 'and on the slice\'s own lot');
+  assert.match(shader.fragmentShader, /dot\(normalize\(cwN\.xz[^)]*\), cwInward\) > 0\.7\) discard/);
 });
 
 // T-4075 (Kevin, 2026-12-11: "when I open a door from the outside it does not appear to be open
