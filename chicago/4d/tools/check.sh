@@ -9603,6 +9603,9 @@ selftest "…and a misspelt locked term, a retired or renamed word, an id and a 
   python3 tools/check_strings.py --self-test
 step "string table: sections register and extend, placeholders fill, no key ever shown (T-2624)" \
   node tools/test_strings.mjs
+# T-4188 (Kevin, 2026-12-13): the arrival wears the Navigator's rail and its tips.
+step "the arrival's rail shows the simple Navigator's apps, lights only come on, every tip has its words (T-4188)" \
+  node tools/test_gate_device.mjs
 
 # T-2668 (NAV-1003). The visitor-UI lint: no file path, link, id, snake_case word, ticket
 # number, or the words "tier", "ticket" or "order book" in what a visitor reads — the string

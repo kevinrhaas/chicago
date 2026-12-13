@@ -47,6 +47,7 @@ import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
+import { mountGateRail, mountTips, captureFold } from './gate-device.js';
 import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
@@ -2163,6 +2164,19 @@ const arrival = createArrival({
   onWelcome: () => api.welcome?.show(),
 });
 api.arrival = arrival;
+// T-4188 (Kevin, 2026-12-13): the arrival IS the Navigator: its rail down the card's left side,
+// lighting as the trip fills, and a tip card while you travel (js/gate-device.js). Presentation
+// only, so a failure here leaves the arrival as it was.
+try {
+  const card = gate.querySelector('.gate-card');
+  const gateRail = mountGateRail({ card, apps: NAVIGATOR_APPS, year: CIVIL_YEAR ?? YEAR });
+  const gateTips = mountTips({ host: card, after: card?.querySelector('.arrival-instrument'),
+    touch: () => document.body.classList.contains('touch-first') });
+  const lightRail = () => gateRail?.progress((Number(gateBar?.getAttribute('aria-valuenow')) || 0) / 100);
+  if (gateRail && gateBar) new MutationObserver(lightRail).observe(gateBar, { attributes: true, attributeFilter: ['aria-valuenow'] });
+  bootController.on('ready', () => { gateRail?.arrived(); gateTips?.stop(); });
+  api.gateDevice = { rail: gateRail, tips: gateTips };
+} catch (err) { problems.push(`gate device: ${err?.message ?? err}`); }
 // Start alongside scene loading; optional presentation never joins the ready barrier.
 if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json', resolveBases().dataBase));
 // T-2611: the time-stream captions — this destination's deck of landmark years, shown as
@@ -8718,6 +8732,9 @@ async function boot() {
     gateOpen = false;
     visualClockReset = true;
     enteredWorld = true;
+    // T-4188: the card's ghost glides left and folds into the docked Navigator (below, once docked).
+    let fold = null;
+    try { fold = gate.hidden ? null : captureFold(gate.querySelector('.gate-card')); } catch { fold = null; }
     gate.hidden = true;
     hudRoot.inert = false;
     hud.show();
@@ -8727,6 +8744,7 @@ async function boot() {
     // T-2617: into the town with the Navigator docked (§07: Free roam docks it), and
     // the probe looks again at whatever the eye has just been set down in front of.
     navigatorUi?.dock();
+    try { fold?.play(document.getElementById('navigator')); } catch { /* the town is in either way */ }
     target?.invalidate();
     targetTag?.setEnabled(true);
     backends.activate(coarse ? touch : pointerlock);
