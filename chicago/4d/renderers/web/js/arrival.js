@@ -101,10 +101,15 @@ export function etaWords(eta) {
   return t('arrival.eta.minutes', { n: Math.round(eta / 60) });
 }
 /** The readout's figures: fixed-width, so the device never reflows as they change. */
-export function formatReadout({ bytes = 0, total = 0, rate = null, eta = null } = {}, ready = false) {
+export function formatReadout({ bytes = 0, total = 0, kept = 0, rate = null, eta = null } = {}, ready = false) {
   const mb = n => (n / MB).toFixed(n >= 100 * MB ? 0 : 1);
+  // T-4165 (A1): what this device already held is not a download. "Download" counts the wire
+  // alone, and "From this device" what came off the device's own copy (cache hits and 304s).
+  const held = Math.max(0, Math.min(kept, bytes));
+  const net = bytes - held;
   return {
-    bytes: `${mb(bytes)} / ${mb(Math.max(bytes, total))} MB`,
+    bytes: `${mb(net)} / ${mb(Math.max(net, total - held))} MB`,
+    kept: `${mb(held)} MB`,
     rate: rate == null ? '— MB/s' : `${(rate / MB).toFixed(rate >= 10 * MB ? 0 : 1)} MB/s`,
     eta: ready ? t('arrival.readout.locked') : etaWords(eta),
   };
@@ -195,6 +200,9 @@ export function createArrival({
     readoutAt = at;
     const text = formatReadout(forecast.readout(at), done);
     for (const [key, el] of Object.entries(readoutFields)) if (el.textContent !== text[key]) el.textContent = text[key];
+    // T-4165: the "From this device" row shows once a megabyte has come off the device's copy.
+    const keptRow = readoutFields.kept?.parentElement;
+    if (keptRow) keptRow.hidden = !(forecast.readout(at).kept >= MB);
   }
   let forecastProgress = 0;
   let failed = false;

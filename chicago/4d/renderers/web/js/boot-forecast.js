@@ -62,12 +62,25 @@ export function expectedBytes({ year = '', device = 'desktop', detail = 'full', 
   return result;
 }
 
+/**
+ * T-4165 (A1): did this response's body come from the device rather than over the wire? A
+ * cache hit crosses nothing (transferSize 0); a 304 crosses its headers only, fewer bytes
+ * than the body it vouches for. A response read in full crosses its body and its headers.
+ * Where the browser gives no transferSize, or gives none of the sizes (a cross-origin file
+ * with no Timing-Allow-Origin), the answer is no: the readout never claims a saving it
+ * cannot see.
+ */
+export function fromDevice(entry, size = Number(entry?.encodedBodySize) || 0) {
+  const wire = entry?.transferSize;
+  return typeof wire === 'number' && Number.isFinite(wire) && size > 0 && wire < size;
+}
+
 /** Live link meter from Resource Timing. `rate()` is wire bytes per busy second. */
 export function createNetMeter({ Observer = globalThis.PerformanceObserver,
   connection = globalThis.navigator?.connection, onEntry = () => {} } = {}) {
   const hinted = Number(connection?.downlink) > 0 ? connection.downlink * 125000 : null;
   const prior = hinted ?? DEFAULT_RATE;
-  let bytes = 0, requests = 0;
+  let bytes = 0, requests = 0, kept = 0;
   // Merged [start, end] intervals in ms: the time anything was on the wire.
   const busy = [];
   let closed = 0;
@@ -90,10 +103,13 @@ export function createNetMeter({ Observer = globalThis.PerformanceObserver,
       // in the units a connection is sold in; a cache hit still reports its size.
       const size = Number(entry.encodedBodySize) || Number(entry.decodedBodySize) || Number(entry.transferSize) || 0;
       bytes += size; requests += 1;
+      if (fromDevice(entry, size)) kept += size;
       addInterval(Number(entry.startTime) || 0, Number(entry.responseEnd) || 0);
       api.onEntry({ bytes: size, at: Number(entry.responseEnd) || 0, entry });
     },
     get bytes() { return bytes; },
+    /** T-4165: of `bytes`, those this device already held (a cache hit or a 304). */
+    get kept() { return kept; },
     get requests() { return requests; },
     get busySeconds() { return busy.reduce((s, [a, b]) => s + (b - a), closed) / 1000; },
     get hinted() { return hinted; },
@@ -250,7 +266,7 @@ export function createForecast({ boot, meter, bytes = {}, now = () => performanc
       if (shownTotal == null) shownTotal = forecastTotal;
       else if (bytesNow > shownTotal) shownTotal = Math.max(forecastTotal, bytesNow * 1.05);
       if (essential().every(p => p.endedAt != null || p.error)) shownTotal = bytesNow;
-      return { bytes: bytesNow, total: Math.max(bytesNow, shownTotal),
+      return { bytes: bytesNow, total: Math.max(bytesNow, shownTotal), kept: meter?.kept || 0,
         rate: meter ? meter.rate() : null, eta: eta(at), pace };
     },
     /** On ready: remember this build's bytes per phase for the next visit. */
