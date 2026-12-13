@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 3769, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871 review shots show the street\'s people and traffic', kind: 'chore',
+    items: [
+      'The fixed review shots, taken with the clock stopped, now show the people and passing teams a visitor standing there sees, instead of empty streets.',
+    ] },
+  { v: 3768, ts: '2026-12-13T12:00:16.313Z', date: 'Dec 13, 2026, 6:00 AM CT', title: '1871: Booksellers\' Row stops at its alley; Court House clear', kind: 'fix',
+    items: [
+      'Booksellers\' Row no longer runs into the alley behind State Street, so no blank red wall blocks the view up it from Madison.',
+      'Arriving at the Court House square looks across Clark Street at the Court House, no longer from under a shop awning.',
+    ] },
   { v: 3767, ts: '2026-12-13T08:02:17.282Z', date: 'Dec 13, 2026, 2:02 AM CT', title: 'Ultra graphics: shade in corners and reflections on water', kind: 'feature',
     items: [
       'Settings › Graphics › Scene detail has Ultra for strong computers: Full, plus soft shade in corners, under eaves and around people.',
