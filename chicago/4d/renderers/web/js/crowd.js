@@ -1798,6 +1798,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       let nMid = 0, nFar = half ? lastFar : 0;
       const haveAtlas = ensureAtlas();
       let baked = 0, bakeMs = 0, groundMs = 0, waiting = 0;
+      const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
       const step = Math.max(0, dt || 0);
       drawNo++;
       for (const p of order) {
@@ -1840,7 +1841,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
         if (p.wm <= 0 && p.wf <= 0) continue;
         const b = p.body ?? bodyFor(p.assetId);
-        if (b.status !== 'ready') { if (b.status === 'loading' || b.status === 'warming') waiting++; p.body = b.status === 'loading' ? null : b; continue; }
+        if (b.status !== 'ready') { if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; } p.body = b.status === 'loading' ? null : b; continue; }
         p.body = b;
         // At most one dress's pictures baked a frame (24 small draws).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
@@ -1907,7 +1908,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
         }
-        if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) waiting++;
+        if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
@@ -1955,12 +1956,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       lastFar = nFar;
       if (cardMesh && !half) {
         const shown = nFar > 0 && cardsReady();
-        if (nFar > 0 && !shown) waiting++;
+        if (nFar > 0 && !shown) { waiting++; waitingWhy.atlas++; }
         cardMesh.geometry.instanceCount = shown ? nFar : 0;
         cardMesh.visible = shown;
         for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
-      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting;
+      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).
       stats.ms = stats.ms * 0.9 + (performance.now() - f0 - bakeMs) * 0.1;
       if (bakeMs) stats.bakeMs = bakeMs;

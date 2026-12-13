@@ -621,6 +621,8 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
      * 0 once the street a held frame shows has every team it will draw.
      */
     pending() { return disposed || !draws(tier) ? 0 : building.size + loading; },
+    /** T-4178, for a harness: what `pending()` counts, by name (the rows being built, loads in flight, rows waiting for their spawn to clear). */
+    pendingWhy() { return { building: [...building.keys()], loading, deferred: [...deferred.keys()] }; },
     update(dt, cameraPosition, { paused = false, reducedMotion = false, hidden = false, visualDt = dt,
       elapsedFrame = false, motionFrame = true, hour = null, held = false } = {}) {
       if (disposed) return;
