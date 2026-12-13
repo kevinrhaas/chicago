@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3760, ts: '2026-12-13T02:11:29.468Z', date: 'Dec 12, 2026, 8:11 PM CT', title: 'Horse car drivers lead their horses round at line ends', kind: 'improvement',
+    items: [
+      'At each end of a run the driver gets down, unhooks the team and leads the horses round the car.',
+      'He hooks them on at the other end and climbs back to the reins.',
+      'The horses draw on traces and a bar under each dash, so no harness vanishes on the way round.',
+    ] },
   { v: 3759, ts: '2026-12-12T23:58:15.996Z', date: 'Dec 12, 2026, 5:58 PM CT', title: '1871 on a computer uses about 300 MB less memory', kind: 'improvement',
     items: [
       'The town\'s shapes are kept once, on the graphics card, instead of twice.',
