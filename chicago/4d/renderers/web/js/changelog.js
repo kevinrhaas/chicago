@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3767, ts: '2026-12-13T08:02:17.282Z', date: 'Dec 13, 2026, 2:02 AM CT', title: 'Ultra graphics: shade in corners and reflections on water', kind: 'feature',
+    items: [
+      'Settings › Graphics › Scene detail has Ultra for strong computers: Full, plus soft shade in corners, under eaves and around people.',
+      'On Ultra, ships, banks and bridges are reflected in the lake and river, and sun shadows are crisper.',
+    ] },
   { v: 3766, ts: '2026-12-13T07:01:31.658Z', date: 'Dec 13, 2026, 1:01 AM CT', title: 'Great Fire: steamers heard, one sheet of fire from above', kind: 'improvement',
     items: [
       'Steam fire engines pump and whistle, a big fire roars under the houses, and a town bell rings the alarm.',
