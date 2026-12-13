@@ -39,6 +39,7 @@ import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
 import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
+import { streetHabit1871 } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -512,6 +513,9 @@ export async function createStreetTrees({
   };
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
+  // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
+  // along it, a fuller and mottled crown (street-trees-1871.js). Every other year as it was.
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
 
   /* ---- the material: the grown trees' own, so the two read as one wood --- */
   // T-2743: the elms are the American elm the 1835 timber grows from
@@ -571,7 +575,7 @@ export async function createStreetTrees({
         const nextContext = [], nextPlaced = [];
         let candidate = null, nextCanopies = [];
         if (wantMode !== 'hidden') {
-          const spec = elmSpec(wantMode, date);
+          const spec = habit(elmSpec(wantMode, date), wantMode);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
@@ -596,7 +600,7 @@ export async function createStreetTrees({
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
-            const kSpec = outerSpec(g.id, wantMode, date);
+            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode);
             const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
             for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
             kinds.push({ g, spec: kSpec, start: slot0, k });
