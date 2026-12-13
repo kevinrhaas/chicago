@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_13_006",
  "scene": "1871",
- "name": "The Bennett household at 270 S. Jefferson",
+ "name": "The Roach household at 321 S. Desplaines",
  "head": "hh_1871_city_13_006_1",
  "division": "city_13",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_027_n_07",
+   "place_or_structure_id": "context1871_core_0180_013_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Harry Bennett at 270 S. Jefferson (p. 115); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Roach at 321 S. Desplaines (p. 759); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 115",
-   "claim": "The head of the household as the alphabetical directory prints them: Bennett Harry, gasfitter, r. 270 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 759",
+   "claim": "The head of the household as the alphabetical directory prints them: Roach John, marble polisher, r. 321 S. Desplaines. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_13_006_1",
-   "name": "Harry Bennett",
+   "name": "John Roach",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 115: printed 'Bennett Harry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 759: printed 'Roach John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 115)",
+     "value": "As Edwards' 1871 directory prints it (p. 759)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "270 S. Jefferson",
+     "value": "321 S. Desplaines",
      "grade": "attested"
     },
     {
@@ -105,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 336 S. Canal",
+     "value": "A smithy at 235 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 115",
-     "claim": "Bennett Harry, gasfitter, r. 270 S. Jefferson"
+     "locator": "p. 759",
+     "claim": "Roach John, marble polisher, r. 321 S. Desplaines"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Harry Bennett living at 270 S. Jefferson (p. 115). He was born about 1820 in Michigan. On a working day he leaves home in the morning for work at a smithy at 336 S. Canal. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Roach living at 321 S. Desplaines (p. 759). He was born about 1820 in Michigan. On a working day he leaves home in the morning for work at a smithy at 235 S. Canal. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_006_2",
-   "name": "Louisa Bennett",
+   "name": "Louisa Roach",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in Michigan. She keeps house for her husband Harry and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1828 in Michigan. She keeps house for her husband John and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_006_3",
-   "name": "Walter Bennett",
+   "name": "Walter Roach",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

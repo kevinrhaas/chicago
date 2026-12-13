@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_022",
  "scene": "1871",
- "name": "The Schuster household at 219 Oak",
+ "name": "The Goebel household at 130 N. State",
  "head": "hh_1871_north_clark_022_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0153_015_n_06",
+   "place_or_structure_id": "context1871_core_0143_014_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Theodore Schuster at 219 Oak (p. 804); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick Goebel at 130 N. State (p. 361); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 804",
-   "claim": "The head of the household as the alphabetical directory prints them: Schuster Theodore, carpenter, r. 219 Oak. The rest of the household is reconstructed."
+   "locator": "p. 361",
+   "claim": "The head of the household as the alphabetical directory prints them: Goebel Frederick, (Kaye & Goebel), r. 130 N. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_022_1",
-   "name": "Theodore Schuster",
+   "name": "Frederick Goebel",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 48,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "carpenter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 804."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 804: printed 'Schuster Theodore', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 361: printed 'Goebel Frederick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 804)",
+     "value": "As Edwards' 1871 directory prints it (p. 361)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "219 Oak",
+     "value": "130 N. State",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Carpenter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the North Side near Clark Street and Chicago Avenue",
+     "value": "An office at Dearborn",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 804",
-     "claim": "Schuster Theodore, carpenter, r. 219 Oak"
+     "locator": "p. 361",
+     "claim": "Goebel Frederick, (Kaye & Goebel), r. 130 N. State"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Theodore Schuster, carpenter, living at 219 Oak (p. 804). He was born about 1823 in Württemberg and came to Chicago about 1866. He works as a carpenter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a frame building going up on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frederick Goebel living at 130 N. State (p. 361). He was born about 1823 in Württemberg and came to Chicago about 1866. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_022_2",
-   "name": "Johanna Schuster",
+   "name": "Johanna Goebel",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Württemberg and came to Chicago about 1866. She keeps house for her husband Theodore and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1831 in Württemberg and came to Chicago about 1866. She keeps house for her husband Frederick and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

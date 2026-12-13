@@ -79,6 +79,10 @@ LIBRARY = {
                      role="boulder pavement: rounded lake boulders set in sand"),
     "dirt": dict(site="polyhaven", id="brown_mud_dry", tile_m=1.3, desat=0.1, gain=1.0,
                  role="dry trodden street dirt"),
+    # T-4168: the Court House's walls (generators/archetypes/landmark_1871.py `finish: photo`): the same
+    # scan, paler and greyer, at the buff of the K02 Bedford ashlar the Court House wore before
+    "limestone_ashlar_pale": dict(site="polyhaven", id="sandstone_blocks_08", tile_m=3.0, desat=0.5, gain=1.2,
+                                  role="Athens (Joliet) limestone, 'Athens marble', a few seasons up: the Court House's pale buff ashlar"),
 }
 #: The street tiles' photographic detail: grey high-pass luminance, mean 128.
 DETAIL = {"wood": "boards_weathered", "dirt": "dirt", "stone": "limestone_ashlar"}

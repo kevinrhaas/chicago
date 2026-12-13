@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_023",
  "scene": "1871",
- "name": "George B. Swift's lodging at 307 W. Monroe",
+ "name": "Albert H. Wiser's lodging at 144 S. Peoria",
  "head": "hh_1871_west_madison_023_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0663_005_s_10",
+   "place_or_structure_id": "context1871_core_0621_001_n_16",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George B. Swift at 307 W. Monroe (p. 874); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Albert H. Wiser at 144 S. Peoria (p. 961); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 874",
-   "claim": "The head of the household as the alphabetical directory prints them: Swift George B., (Swift, Davey & Co.>, r. 307 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 961",
+   "claim": "The head of the household as the alphabetical directory prints them: Wiser Albert H., (A.H. Wiser & Co.), r. 144 S. Peoria. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_023_1",
-   "name": "George B. Swift",
+   "name": "Albert H. Wiser",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 874: printed 'Swift George B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 961: printed 'Wiser Albert H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 874)",
+     "value": "As Edwards' 1871 directory prints it (p. 961)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "307 W. Monroe",
+     "value": "144 S. Peoria",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 945 W. Lake",
+     "value": "An office at 344 W. Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 874",
-     "claim": "Swift George B., (Swift, Davey & Co.>, r. 307 W. Monroe"
+     "locator": "p. 961",
+     "claim": "Wiser Albert H., (A.H. Wiser & Co.), r. 144 S. Peoria"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George B. Swift living at 307 W. Monroe (p. 874). He was born about 1844 in Ohio and came to Chicago about 1850. On a working day he leaves home in the morning for work at an office at 945 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Albert H. Wiser living at 144 S. Peoria (p. 961). He was born about 1844 in Ohio and came to Chicago about 1850. On a working day he leaves home in the morning for work at an office at 344 W. Harrison. The family's church is Second Presbyterian."
     ]
    }
   }

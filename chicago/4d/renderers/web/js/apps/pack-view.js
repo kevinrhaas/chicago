@@ -44,6 +44,15 @@ export function useItem(id, use, ctx = {}, { doc = globalThis.document } = {}) {
       return ok;
     });
   }
+  if (use === 'stops') {
+    // T-4170: the fare's Use: Go to on its Stops filter, where the horse-car stops are listed
+    if (!nav?.select) return false;
+    return Promise.resolve(nav.select('goto', { focus: true })).then((ok) => {
+      const chip = doc?.querySelector?.('#welcome-kinds [data-kind="stop"]');
+      if (chip && !chip.hidden && chip.getAttribute?.('aria-pressed') !== 'true') chip.click?.();
+      return ok;
+    });
+  }
   if (use === 'read') {
     const r = ctx.api?.readables?.list?.find?.((x) => x.id === it.readable);
     if (!r) return false;

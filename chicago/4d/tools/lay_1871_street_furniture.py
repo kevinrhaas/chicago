@@ -278,7 +278,7 @@ def park_trees_1871():
                           "scale": r2((0.6 if young else 0.95) + phase("sc" + key) * 0.35)})
         cards[p["id"]] = {"name": f"A tree of {p['name']}", "note": p["tree_note"], "structure": None,
                           "sources": [s["id"] for s in p["sources"]], "tier": "attested", "position_tier": "reconstructed",
-                          "liberty": doc["liberty"], "trees": len(p["trees"])}
+                          "liberty": p.get("liberty", doc["liberty"]), "trees": len(p["trees"])}
     return trees, cards
 
 

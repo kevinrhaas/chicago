@@ -1,0 +1,85 @@
+{
+  "structure_id": "trinity_west_neighbour_1871",
+  "view": "andreas_p670",
+  "glb": "assets/gltf/trinity_west_neighbour_1871__block_by_1871.glb",
+  "glb_sha256": "2125de8ceac2b5cdcaf0c74355217e331ad49e2a46c888113fdd2961d189fcf3",
+  "camera_sha256": "221a306261c75e9e2aab7deb231de983f9ff3d6b5416373b6ef569bde83378c3",
+  "photo_sha256": "06ea404fb21f5b507314274eefafc4b24955012e59f37681f25f7a16d64ac5a6",
+  "rendered_members": [
+    {
+      "structure_id": "trinity_west_neighbour_1871",
+      "glb": "assets/gltf/trinity_west_neighbour_1871__block_by_1871.glb",
+      "placement": {
+        "local_e": 1024.13,
+        "local_n": -980.88,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "block_by_1871"
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "2125de8ceac2b5cdcaf0c74355217e331ad49e2a46c888113fdd2961d189fcf3"
+    },
+    {
+      "structure_id": "trinity_episcopal_church_1871",
+      "glb": "assets/gltf/trinity_episcopal_church_1871__church_1861_1871.glb",
+      "placement": {
+        "local_e": 1040.53,
+        "local_n": -1002.6,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "church_1861_1871"
+      },
+      "position": [
+        16.399999999999864,
+        0,
+        21.720000000000027
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "c4383105574af0f5e6bce748a8a4a01518e89aa74fc408f84b164f6f5c8b555c"
+    },
+    {
+      "structure_id": "trinity_east_neighbour_1871",
+      "glb": "assets/gltf/trinity_east_neighbour_1871__house_by_1871.glb",
+      "placement": {
+        "local_e": 1057.03,
+        "local_n": -1015.2,
+        "rotation_deg": 0,
+        "scene": "1871",
+        "target_date": "1871-10-08",
+        "phase": "house_by_1871"
+      },
+      "position": [
+        32.899999999999864,
+        0,
+        34.32000000000005
+      ],
+      "rotation_y": 0,
+      "glb_sha256": "a0c4e1e26cb3ff45130297a3ed26dc23b7c0074bd72fc1708efdc9e553dd30eb"
+    }
+  ],
+  "group_sha256": "ad688295dd200fda8e54c1bc440c257590978089086177caa7639455c79b4f6b",
+  "side_by_side": "docs/RESEARCH/photo-match/trinity_west_neighbour_1871/andreas_p670-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The brick block beside Trinity's front and the low two-storey house beyond the church's far corner stand where the engraving shows them through the camera solved on the church.",
+      "status": "fixed"
+    },
+    {
+      "what": "The east house sits a little left of the engraving's, and its roof line is a few pixels lower.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Trees, fence, carriages and people in front of the church are the scene's.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

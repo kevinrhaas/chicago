@@ -403,6 +403,31 @@ export function horsePathGeometries(doc, height, pieces) {
 }
 
 /**
+ * T-4168: the roadbed where a track runs off the drawn streets (the section's `roadbed` runs, from
+ * tools/lay_horse_railways_1871.py): a band of packed earth under it, lighter down the middle where
+ * the wheels and hoofs keep it bare, laid in short pieces so it follows the ground. One geometry.
+ */
+export function roadbedGeometry(doc, height) {
+  const bed = doc.roadbed, runs = (doc.sections ?? []).flatMap(s => s.roadbed ?? []);
+  if (!bed || !runs.length) return null;
+  const w = bed.width_m ?? 7, tone = new THREE.Color().setRGB(...(bed.tone ?? [0.70, 0.56, 0.40]), THREE.SRGBColorSpace);
+  const edge = tone.clone().multiplyScalar(0.86), crown = tone.clone().multiplyScalar(1.06);
+  const out = { pos: [], col: [], conf: [] };
+  for (const run of runs) {
+    for (let i = 1; i < run.length; i++) {
+      const a = run[i - 1], b = run[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 4));
+      for (let k = 0; k < n; k++) {
+        const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
+        const q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
+        for (const side of [-1, 1]) ribbonInto(out, p, q, side * w * 0.36, w * 0.28, 0.03, height, edge, 1);
+        ribbonInto(out, p, q, 0, w * 0.44, 0.032, height, crown, 1);
+      }
+    }
+  }
+  return bufferOf(out.pos, out.col, out.conf);
+}
+
+/**
  * T-3844: one piece's rails as the fire left them (Andreas vol. 2 p. 753: "forced up, by longitudinal
  * expansion, to the height of two feet above the ground, and the formerly straight rails bent into
  * every manner of curve"; Colbert p. 389, "like huge pot-bails"; Sheahan and Upton p. 100, "perfect
@@ -1248,6 +1273,14 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     group.add(mesh);
     return mesh;
   };
+  // T-4168: packed earth under the track where no street lies under it
+  const bedGeometry = roadbedGeometry(doc, ground);
+  if (bedGeometry) {
+    const bedMat = new THREE.MeshStandardMaterial({ name: '1871_horse_railway_roadbed', vertexColors: true, roughness: .97, metalness: 0,
+      polygonOffset: true, polygonOffsetFactor: DECAL_OFFSET.factor, polygonOffsetUnits: DECAL_OFFSET.units });
+    confidence?.patch?.(bedMat);
+    meshOf(bedGeometry, bedMat, 'horse-railway:roadbed', TRACK_ORDER - .04);
+  }
   let pieces = trackPieces(doc, { gradeOf });
   // T-3844: on the light tier the horse path and the rails are one multiplied draw a cell (merged)
   const merged = coarse || detail() === 'light';
@@ -1835,6 +1868,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const ahead = line.omnibus ? line.path.at((pose.s + 3) % line.path.length, tmp2) : line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
     const aheadPose = { e: ahead.e, n: ahead.n, yaw: yawOf(ahead.de, ahead.dn) };
     const mine = printOf(aheadPose, .2, line), now = printOf(pose, 0, line);
+    if (gateList.length && onOpenSpan(mine) && !onOpenSpan(now)) return 'the open bridge';
     const v = visitor();
     if (v && Number.isFinite(v.e)) {
       const sq = { corners: [[v.e - .35, v.n - .35], [v.e + .35, v.n - .35], [v.e + .35, v.n + .35], [v.e - .35, v.n + .35]], w: v.e - .35, e: v.e + .35, s: v.n - .35, n: v.n + .35 };
@@ -1851,6 +1885,23 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       if (Array.isArray(p)) { const x = p[0]; if (x?.corners && overlaps(mine, x) && !overlaps(now, x)) return 'a team'; continue; }
       if (p?.corners && overlaps(mine, p) && !overlaps(now, p)) return o.word ?? 'a team';
     }
+    // T-4170 (L5, left by T-3898): an omnibus, hack or carriage yields to a horse car where it crosses
+    // the car's track: a car under way claims its track GIVE_WAY_M on past its leaders (as obstacles()
+    // gives the town's teams), so the omnibus pulls up short of a coming car and goes on once it is by.
+    // One already over the rails (its body in the car's way now) drives on clear of them. The cars
+    // keep their times: they never wait for an omnibus, so the two never wait for each other. A car
+    // standing (a State Street car at its Lake Street end stands across the crossing) is waited out
+    // as a car ahead is, however long it stands; one coming is given up on like a team.
+    if (line.omnibus) for (const other of lines) {
+      if (other.omnibus) continue;
+      const env = envelopeOf(other);
+      for (const o of other.cars) {
+        if (!o.built || !o.pose) continue;
+        const going = !o.pose.dwell && o.pose.speed > .05;
+        const p = going ? footprintOfPose({ e: o.pose.e, n: o.pose.n, yaw: o.pose.yaw }, [env[0] - .3, env[1], env[2] + .3, env[3] + GIVE_WAY_M], 0) : printOf(o.pose, 0, other);
+        if (overlaps(mine, p) && !overlaps(now, p)) return going ? 'a horse car' : 'a standing horse car';
+      }
+    }
     // T-4141: a hack or carriage also waits for any other car, omnibus or carriage standing in its way
     // (the cars and omnibuses keep their times; it is the hackman who pulls up)
     if (line.car === hacks && hacks) for (const other of lines) {
@@ -1862,6 +1913,24 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       }
     }
     return carAhead(line, c, pose);
+  }
+  // T-4170 (L2): a street swing span turned for a vessel (swing-bridges-1871.js) is no road: the cars,
+  // omnibuses and hacks pull up short of it and wait, as long as it is open, as for the car ahead.
+  let gates = null, gateList = [];
+  /** Does a print's footprint reach a span not shut? */
+  function onOpenSpan(print) {
+    if (!gateList.length || !print?.corners) return false;
+    for (const g of gateList) for (const p of print.corners) {
+      const de = p[0] - g.c[0], dn = p[1] - g.c[1];
+      if (Math.abs(de * g.ue + dn * g.un) < g.half && Math.abs(-de * g.un + dn * g.ue) < g.wide) return true;
+    }
+    return false;
+  }
+  /** A car of `line` at `pose` coming onto an open span (its print a few metres on reaching it, its print now not). */
+  function spanAhead(line, pose) {
+    if (!gateList.length || !pose || pose.dwell || !((pose.tableSpeed ?? pose.speed) > .05)) return false;
+    const ahead = line.omnibus ? line.path.at((pose.s + 3) % line.path.length, tmp2) : line.path.at(Math.min(line.path.length, pose.s + 3), tmp2);
+    return onOpenSpan(printOf({ e: ahead.e, n: ahead.n, yaw: yawOf(ahead.de, ahead.dn) }, .2, line)) && !onOpenSpan(printOf(pose, 0, line));
   }
   /** The car (or omnibus) of the line close ahead of car c on its track, as a word, or null. */
   function carAhead(line, c, pose) {
@@ -2122,6 +2191,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     const showCars = running && !hide && !hidden();
     if (!paused) clock += dt;
     const reach = REACH[level], cap = CAP[level], hackCap = HACK_CAP[level];
+    // T-4170: the street spans not shut this frame
+    try { gateList = gates ? (gates() ?? []) : []; } catch { gateList = []; }
     const want = [], wantHacks = [];
     if (!paused) frame++;
     // Kevin, 2026-12-09 (BRAKE_S): a car's time slips at the rate its brake is on, which rises
@@ -2161,7 +2232,9 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       // reappear right on top of us"): a car of a double line or an omnibus run out of sight is held
       // behind the car ahead too, as a drawn one is (wayClear). Before, only drawn cars were: a car
       // making up its time unseen ran on through the one ahead, standing or ridden, and was drawn there.
-      if (!line.single) for (const c of line.cars) if (!c.built) c.wantHold = !!carAhead(line, c, c.pose);
+      if (!line.single) for (const c of line.cars) if (!c.built) c.wantHold = !!carAhead(line, c, c.pose) || spanAhead(line, c.pose);
+      // T-4170: a single line's cars stand together while one of them, drawn or not, waits for an open span
+      else if (gateList.length && line.cars.some((c) => !c.built && spanAhead(line, c.pose))) line.holding = true;
     }
     want.sort((a, b) => a.nearness - b.nearness);
     wantHacks.sort((a, b) => a.nearness - b.nearness);
@@ -2186,7 +2259,7 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
       // (Kevin, 2026-12-09: after 25 s a car ran on through the car in front, the one he rode).
       if (!paused) {
         const why = wayClear(line, c, c.pose);
-        const behind = why === 'the car ahead' || why === 'the omnibus ahead' || why === 'the carriage ahead';
+        const behind = why === 'the car ahead' || why === 'the omnibus ahead' || why === 'the carriage ahead' || why === 'the open bridge' || why === 'a standing horse car';
         if (why && (behind || c.held < HOLD_GIVE_UP_S)) {
           if (!behind) c.held += dt;
           c.why = why;
@@ -2200,6 +2273,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
   return {
     group, doc,
     update,
+    /** T-4170: fn() → the street swing spans not shut, [{ c: [e, n], ue, un, half, wide }]: no car drives onto one. */
+    setGates(fn) { gates = typeof fn === 'function' ? fn : null; },
     get running() { return running; },
     /** What a team must not drive into: each built car, its horses and its platforms. */
     obstacles() {

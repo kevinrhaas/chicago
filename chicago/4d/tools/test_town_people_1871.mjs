@@ -177,7 +177,8 @@ for (const p of doc.people) {
   else if (!/_town$/.test(p.routine)) {
     const w = works[p.work];
     // T-4023: and the hands of the yards, freight houses, elevators and mills, and the dray stands' men.
-    assert(w && /_(shop|porter|dray|carpenter|mason|hod|lumber|coal|cooper|works|office|police|newsboy|freight|elevator|mill|dray_stand)$/.test(p.routine), `${p.person} has a trade's week and a place for it (${p.routine})`);
+    // T-4172 (L10): and the section gangs on the track by the freight houses.
+    assert(w && /_(shop|porter|dray|carpenter|mason|hod|lumber|coal|cooper|works|office|police|newsboy|freight|elevator|mill|dray_stand|track)$/.test(p.routine), `${p.person} has a trade's week and a place for it (${p.routine})`);
     if (!/_newsboy$/.test(p.routine)) assert(Math.hypot(w.near[0] - p.near[0], w.near[1] - p.near[1]) < 9000, `${p.person} walks to work (${p.work})`);
   } else assert(works[p.work] && inTown(works[p.work].near), `${p.person} works at a place down town`);
 }

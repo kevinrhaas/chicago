@@ -74,7 +74,75 @@
       "jevne_almini_1866_chicago_illustrated",
       "andreas_1885_v2"
     ],
-    "note": "The head house 52.7 m on Jackson Street (Sheahan's 173 feet) by 20.3 m (the plate through its camera; Sheahan gives 63 feet, 19.2 m), set against the lane on Griswold Street's line, 5 m short of Sherman Street's building line; the car-shed behind it 54.9 m wide (Sheahan's 180 feet with the platforms under its roof), run to Van Buren Street's building line, 120 m from Jackson Street's. Sheahan gives the shed 542 feet and the whole 605 feet (184 m) and Andreas the shed 542 feet, which the block between Jackson and Van Buren Streets cannot hold; whether the shed ran on across Van Buren Street is not established, and the scene keeps Van Buren Street open, so the shed is cut at its building line."
+    "note": "The head house 52.7 m on Jackson Street (Sheahan's 173 feet) by 20.3 m (the plate through its camera; Sheahan gives 63 feet, 19.2 m), set against the lane on Griswold Street's line, 5 m short of Sherman Street's building line; the car-shed behind it 54.9 m wide (Sheahan's 180 feet with the platforms under its roof), run to Van Buren Street's building line, 120 m from Jackson Street's. Sheahan gives the shed 542 feet and the whole 605 feet (184 m) and Andreas the shed 542 feet, which the block between Jackson and Van Buren Streets cannot hold; whether the shed ran on across Van Buren Street is not established, and the scene keeps Van Buren Street open, so the shed is cut at its building line.",
+    "passages": [
+      {
+        "kind": "train shed",
+        "polygon": [
+          [
+            -54.2,
+            -119.4
+          ],
+          [
+            -45.4,
+            -119.4
+          ],
+          [
+            -45.4,
+            -120.6
+          ],
+          [
+            -35.4,
+            -120.6
+          ],
+          [
+            -35.4,
+            -119.4
+          ],
+          [
+            -16.4,
+            -119.4
+          ],
+          [
+            -16.4,
+            -120.6
+          ],
+          [
+            -6.4,
+            -120.6
+          ],
+          [
+            -6.4,
+            -119.4
+          ],
+          [
+            -0.7,
+            -119.4
+          ],
+          [
+            -0.7,
+            -20.9
+          ],
+          [
+            -54.2,
+            -20.9
+          ]
+        ],
+        "open_edges": [
+          [
+            2,
+            3
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "floor_m": 0.0,
+        "clear_m": 7.6,
+        "note": "T-4170: the car-shed floor inside its stone walls, entered through the two open track arches of its south end and stopping at the head house's back wall; clear to the arches' spring less a margin. Walking in is how the scene is visited, not a claim about who could."
+      }
+    ]
   },
   "attributes": {
     "composition": {
@@ -1021,6 +1089,15 @@
                 "confidence": "reconstructed"
               },
               "N": "blank"
+            },
+            "inner": {
+              "faces": [
+                "S",
+                "E",
+                "W"
+              ],
+              "thick": 0.6,
+              "wall": "limestone_pale"
             }
           }
         ],
@@ -1672,6 +1749,211 @@
           "jevne_almini_1866_michigan_southern_depot_plate",
           "jevne_almini_1866_chicago_illustrated",
           "andreas_1885_v2"
+        ],
+        "slabs": [
+          {
+            "pts": [
+              [
+                -54.3,
+                -119.4,
+                8.7
+              ],
+              [
+                -54.3,
+                -20.26,
+                8.7
+              ],
+              [
+                -51.4,
+                -20.26,
+                8.7
+              ],
+              [
+                -51.4,
+                -119.4,
+                8.7
+              ]
+            ],
+            "t": 0.05,
+            "material": "boards",
+            "confidence": "reconstructed",
+            "note": "T-4170: the underside of the car-shed's roof, a flat strip under its dormers along each wall and the slope above, and the inside of its south gable, seen from the platforms (reconstructed)."
+          },
+          {
+            "pts": [
+              [
+                -51.4,
+                -119.4,
+                8.7
+              ],
+              [
+                -51.4,
+                -20.26,
+                8.7
+              ],
+              [
+                -27.45,
+                -20.26,
+                18.92
+              ],
+              [
+                -27.45,
+                -119.4,
+                18.92
+              ]
+            ],
+            "t": 0.05,
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -27.45,
+                -119.4,
+                18.92
+              ],
+              [
+                -27.45,
+                -20.26,
+                18.92
+              ],
+              [
+                -3.5,
+                -20.26,
+                8.7
+              ],
+              [
+                -3.5,
+                -119.4,
+                8.7
+              ]
+            ],
+            "t": 0.05,
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -3.5,
+                -119.4,
+                8.7
+              ],
+              [
+                -3.5,
+                -20.26,
+                8.7
+              ],
+              [
+                -0.6,
+                -20.26,
+                8.7
+              ],
+              [
+                -0.6,
+                -119.4,
+                8.7
+              ]
+            ],
+            "t": 0.05,
+            "material": "boards",
+            "confidence": "reconstructed"
+          },
+          {
+            "pts": [
+              [
+                -54.3,
+                -119.3,
+                8.7
+              ],
+              [
+                -0.6,
+                -119.3,
+                8.7
+              ],
+              [
+                -27.45,
+                -119.3,
+                18.9
+              ],
+              [
+                -27.45,
+                -119.3,
+                18.9
+              ]
+            ],
+            "t": 0.05,
+            "material": "marble_wall",
+            "confidence": "reconstructed"
+          }
+        ],
+        "passages": [
+          {
+            "kind": "train shed",
+            "polygon": [
+              [
+                -54.2,
+                -119.4
+              ],
+              [
+                -45.4,
+                -119.4
+              ],
+              [
+                -45.4,
+                -120.6
+              ],
+              [
+                -35.4,
+                -120.6
+              ],
+              [
+                -35.4,
+                -119.4
+              ],
+              [
+                -16.4,
+                -119.4
+              ],
+              [
+                -16.4,
+                -120.6
+              ],
+              [
+                -6.4,
+                -120.6
+              ],
+              [
+                -6.4,
+                -119.4
+              ],
+              [
+                -0.7,
+                -119.4
+              ],
+              [
+                -0.7,
+                -20.9
+              ],
+              [
+                -54.2,
+                -20.9
+              ]
+            ],
+            "open_edges": [
+              [
+                2,
+                3
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "clear_m": 7.6,
+            "note": "T-4170: the car-shed floor inside its stone walls, entered through the two open track arches of its south end and stopping at the head house's back wall; clear to the arches' spring less a margin. Walking in is how the scene is visited, not a claim about who could."
+          }
         ]
       },
       "confidence": "attested",

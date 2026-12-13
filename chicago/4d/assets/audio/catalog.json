@@ -10495,6 +10495,200 @@
       "provenance": "Freesound HQ MP3 preview; not a lossless master. A thunder clap at night, Owensboro, Kentucky, 26 June 2013 (Sony PCM-D50, per creator). T-4161: the other clap of a thunderstorm, heard by turns with thunder-strike; reconstructed (L-weather-auto-4035)."
     },
     {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-clock-1871",
+      "category": "buildings",
+      "title": "Old clock ticking",
+      "creator": "fauxpress",
+      "source_url": "https://freesound.org/people/fauxpress/sounds/42139/",
+      "original": "assets/audio/originals/intake/42139_317797-hq.mp3",
+      "evidence": "assets/audio/evidence/room-clock-1871.json",
+      "source_duration_s": 9.144,
+      "excerpt_start_s": 0.4,
+      "excerpt_duration_s": 8.035,
+      "loop_seam_s": 0.1,
+      "placement_note": "An eighteenth-century Scottish clock ticking, recorded close (the recording's own words). T-4172: the room tone of an 1871 house's parlor, sitting room, dining room, chamber and hall, and of a counting room or office: a clock on the mantel or the wall, the street muffled outside.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "parlor",
+          "sitting_room",
+          "dining_room",
+          "chamber",
+          "house_hall",
+          "counting_room",
+          "office"
+        ],
+        "gain": 0.09,
+        "note": "Heard while the visitor stands in such a room, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 216768,
+        "sha256": "889622967f81b08c91c53b5b336d8cd5c6f7609693d0889d8156fa12f7033919"
+      },
+      "duration_s": 7.935,
+      "url": "candidates/room-clock-1871.mp3",
+      "delivery": {
+        "bytes": 127917,
+        "sha256": "6ea45aeddfe80d0b4e9992441e56017093272a6afc1fb0214db1d313908b0db6"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.1-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. An eighteenth-century Scottish clock ticking, recorded close (the recording's own words). T-4172: the room tone of an 1871 house's parlor, sitting room, dining room, chamber and hall, and of a counting room or office: a clock on the mantel or the wall, the street muffled outside."
+    },
+    {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-stove-1871",
+      "category": "buildings",
+      "title": "Wood burning in a stove, its door shut",
+      "creator": "crowcountingman",
+      "source_url": "https://freesound.org/people/crowcountingman/sounds/611001/",
+      "original": "assets/audio/originals/intake/611001_10727842-hq.mp3",
+      "evidence": "assets/audio/evidence/room-stove-1871.json",
+      "source_duration_s": 27.816,
+      "excerpt_start_s": 4.0,
+      "excerpt_duration_s": 10.8,
+      "loop_seam_s": 0.8,
+      "placement_note": "Wood burning in a stove recorded through its shut door, with the hot iron ticking (the recording's own words). T-4172: the room tone of an 1871 kitchen, its cook stove alight every day of the year, and of a parlor or sitting room in the cold months, its parlor stove lit.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "kitchen"
+        ],
+        "cold_rooms": [
+          "parlor",
+          "sitting_room"
+        ],
+        "cold_months": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12
+        ],
+        "gain": 0.12,
+        "note": "Heard while the visitor stands in a kitchen, or in a parlor or sitting room from October to April, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 689952,
+        "sha256": "0e09cf1760a44c2d66dbc99566d88b0ce67260afeb092080385a5edbc8522b98"
+      },
+      "duration_s": 10.0,
+      "url": "candidates/room-stove-1871.mp3",
+      "delivery": {
+        "bytes": 160941,
+        "sha256": "511bbc87cbcddb8ff26359cf2cebec09cb7a97f932100e6130b72d09a2e60343"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.8-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Wood burning in a stove recorded through its shut door, with the hot iron ticking (the recording's own words). T-4172: the room tone of an 1871 kitchen, its cook stove alight every day of the year, and of a parlor or sitting room in the cold months, its parlor stove lit."
+    },
+    {
+      "kind": "candidate",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-12",
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-room-tone-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "species_candidates": [],
+      "fauna_references": [],
+      "id": "room-stable-1871",
+      "category": "animals",
+      "title": "A horse breathing and eating in its stall",
+      "creator": "Garuda1982",
+      "source_url": "https://freesound.org/people/Garuda1982/sounds/531429/",
+      "original": "assets/audio/originals/intake/531429_2061858-hq.mp3",
+      "evidence": "assets/audio/evidence/room-stable-1871.json",
+      "source_duration_s": 31.033,
+      "excerpt_start_s": 14.5,
+      "excerpt_duration_s": 10.8,
+      "loop_seam_s": 0.8,
+      "placement_note": "A horse snorting, breathing and eating (the recording's own words). T-4172: the room tone of an 1871 stable floor and its tack room, the horses in their stalls.",
+      "scene_placement": {
+        "mode": "room-tone",
+        "scene": "1871",
+        "rooms": [
+          "stable_floor",
+          "tack_room"
+        ],
+        "gain": 0.14,
+        "note": "Heard while the visitor stands on a stable floor or in its tack room, never through its walls; reconstructed (L-1871-room-tone-4172)."
+      },
+      "original_integrity": {
+        "bytes": 736722,
+        "sha256": "f84cb21270e1b6f154057d6d4064d380cd62dd6dc13587970027be9c857b4934"
+      },
+      "duration_s": 10.0,
+      "url": "candidates/room-stable-1871.mp3",
+      "delivery": {
+        "bytes": 160941,
+        "sha256": "9b801f146f395cf22d313e67e065be5ce2a23da68283a47b2c184f16f47348be"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 0.8-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A horse snorting, breathing and eating (the recording's own words). T-4172: the room tone of an 1871 stable floor and its tack room, the horses in their stalls."
+    },
+    {
       "id": "fire-timber-1871",
       "kind": "candidate",
       "category": "environment",

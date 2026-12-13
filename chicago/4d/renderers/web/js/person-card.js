@@ -58,6 +58,8 @@ const valueOf = (block) => (block && typeof block === 'object' ? block.value : b
 const sexWord = (s) => (/^(f|female|woman)$/i.test(String(s ?? '')) ? 'f' : /^(m|male|man)$/i.test(String(s ?? '')) ? 'm' : null);
 /** A household entry's age at the scene date, where its record gives one: its age band's low end. */
 const ageOf = (x) => { const v = x?.age_band?.low ?? x?.age; const a = Number(v); return v != null && v !== '' && Number.isFinite(a) ? a : null; };
+/** T-4172: how wide a record's age band is (0: a year it states; 1835's bands span a decade or more). */
+const ageSpanOf = (x) => { const b = x?.age_band; if (!b || !Number.isFinite(Number(b.low))) return 0; return Number.isFinite(Number(b.high)) ? Number(b.high) - Number(b.low) : 99; };
 const gradeOf = (block, fallback) => (block && typeof block === 'object' && block.confidence) || fallback || null;
 
 /** "The Glessner household at 1800 Prairie Avenue" → "The Glessner household". */
@@ -310,10 +312,11 @@ export function personModel({ row, person = null, household = null, citations = 
     kin: (Array.isArray(household?.persons) ? household.persons : []).map((x) => ({ id: x.id ?? null, name: String(x.name ?? ''),
       relationship: String(x.relationship ?? ''), occupation: String(valueOf(x.occupation) ?? '').replace(/^none.*/, ''), grade: x.grade ?? null,
       // Kevin 2026-12-11: Tell me your story names their family with their ages (life-story.js).
-      sex: sexWord(x.sex), age: ageOf(x), born: String((x.card_facts ?? []).find?.((f) => f?.label === 'Born')?.value ?? '') })),
+      sex: sexWord(x.sex), age: ageOf(x), ageSpan: ageSpanOf(x), born: String((x.card_facts ?? []).find?.((f) => f?.label === 'Born')?.value ?? '') })),
     // Kevin 2026-12-11: who is telling their own story, and the household's own name and year come.
     sex: sexWord(p.sex ?? row?.sex),
     age: ageOf(p),
+    ageSpan: ageSpanOf(p),
     householdId: household?.id ?? row?.household ?? null,
     // The household's own reconstructed history (its head's and wife's), where Tell me your story reads
     // the household's church, neighbourhood and year of coming for a child or a lodger whose own is short.

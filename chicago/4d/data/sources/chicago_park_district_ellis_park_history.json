@@ -1,0 +1,23 @@
+{
+  "id": "chicago_park_district_ellis_park_history",
+  "type": "website",
+  "citation": "Chicago Park District, \"Ellis (Samuel) Park\", park page, 'History'.",
+  "author": "Chicago Park District",
+  "date": "accessed 2026-12-12",
+  "describes_date": "1855-1962",
+  "repository": "chicagoparkdistrict.com",
+  "url": "https://www.chicagoparkdistrict.com/parks-facilities/ellis-samuel-park",
+  "locator": "'In 1855, Ellis subdivided his land holdings between 31st and 39th Streets, from Lake Michigan to South Park Boulevard (now Martin Luther King Drive)', and 'donated a wedge-shaped parcel to the city for use as a public park'; in 1906 the Special Park Commission reclaimed it and Jens Jensen redesigned the three-acre park; in 1962 the Park District bought land east, west and north of the original park.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-12 (T-4169).",
+  "what_it_supplies": [
+    "the park's gift in 1855, its wedge shape and its size of about three acres",
+    "that it was not improved until 1906"
+  ],
+  "what_it_does_not_supply": [
+    "the wedge's exact bounds in 1871"
+  ]
+}

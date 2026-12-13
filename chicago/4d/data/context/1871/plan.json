@@ -6420,6 +6420,210 @@
       "through_core": true
     },
     {
+      "id": "north_grove_street_1870",
+      "name": "Grove Street",
+      "points": [
+        [
+          -652.87,
+          3810.43
+        ],
+        [
+          -453.25,
+          3810.51
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          1050.5,
+          428.001
+        ],
+        [
+          1099.511,
+          427.999
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-outskirts-4169. The course and its ends are read from the 1870 map; each end is held on the 1871 context's own cross street nearest the map's, the map's fit being good only to about 40 m. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4169: read on the 1870 raster at ten times its scale (x 1030-1130, y 395-470). The map letters 'N. Grove St.' in the block north of a short east-west street one block north of Sophia Street, its two edge lines at raster y 426-430, from the unlettered north-south street at x 1050 east to the street the context draws as Larrabee Street; west of x 1050 the block runs on unbroken. The 1871 context drew no street here: today's centreline file carries none on this line. Mitchell prints each short street's name in the block on its north side, as 'Sophia' stands over the context's Sophia Street here.",
+      "overlay": "T-4169",
+      "through_core": true
+    },
+    {
+      "id": "thorn_street_1870",
+      "name": "Thorn Street",
+      "points": [
+        [
+          -449.77,
+          3606.62
+        ],
+        [
+          -248.78,
+          3606.68
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          1100.132,
+          477.698
+        ],
+        [
+          1149.478,
+          477.701
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-outskirts-4169. The course and its ends are read from the 1870 map; each end is held on the 1871 context's own cross street nearest the map's, the map's fit being good only to about 40 m. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4169: read on the 1870 raster at twelve times its scale (x 1090-1160, y 455-495). The map letters 'Thorn' in the block north of a short east-west street midway between Sophia Street and the next street south, its edge lines at raster y 476-480, from the street the context draws as Larrabee Street east to its Hurlbut Street. The 1871 context drew no street here: today's centreline file carries none on this line.",
+      "overlay": "T-4169",
+      "through_core": true
+    },
+    {
+      "id": "gardner_street_1870",
+      "name": "Gardner Street",
+      "points": [
+        [
+          -829.26,
+          2114.37
+        ],
+        [
+          -506.47,
+          2114.5
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          1005.25,
+          841.402
+        ],
+        [
+          1084.501,
+          841.399
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-outskirts-4169. The course and its ends are read from the 1870 map; each end is held on the 1871 context's own cross street nearest the map's, the map's fit being good only to about 40 m. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4169: read on the 1870 raster at nine times its scale (x 995-1090, y 820-860). The map letters 'Gardner' between Rees and Vedder Streets, on the north side of a narrow east-west street whose edge lines stand at raster y 839-843, from Halsted Street east to a short north-south lane at x 1085 where it stops. The 1871 context drew no street here: today's centreline file carries none on this line.",
+      "overlay": "T-4169",
+      "through_core": true
+    },
+    {
+      "id": "nursery_street_1870",
+      "name": "Nursery Street",
+      "points": [
+        [
+          -2050.73,
+          3890.74
+        ],
+        [
+          -2007.38,
+          3859.18
+        ],
+        [
+          -1937.77,
+          3781.25
+        ],
+        [
+          -1860.33,
+          3691.61
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          707.393,
+          408.303
+        ],
+        [
+          718.0,
+          415.999
+        ],
+        [
+          735.001,
+          435.001
+        ],
+        [
+          753.911,
+          456.857
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-outskirts-4169. The course and its ends are read from the 1870 map; each end is held on the 1871 context's own cross street nearest the map's, the map's fit being good only to about 40 m. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4169: read on the 1870 raster at eleven to twelve times its scale (x 700-770, y 400-470). The map letters 'Nursery' along a diagonal street running south-east, parallel to Clybourn Avenue and a block north-east of it, from Asylum Place (raster y 404) to Grape Street (y 454); the line follows the lettering's centre, the street's edges being too fine to read apart from the letters at this raster's scale. The 1871 context drew no street here: today's centreline file carries none on this line.",
+      "overlay": "T-4169",
+      "through_core": true
+    },
+    {
+      "id": "crooked_street_1870",
+      "name": "Crooked Street",
+      "points": [
+        [
+          -2055.84,
+          3463.48
+        ],
+        [
+          -1968.87,
+          3463.3
+        ],
+        [
+          -1915.85,
+          3446.9
+        ]
+      ],
+      "width_m": 13,
+      "walk_m": 2.3,
+      "surface": "dirt",
+      "source_pixels": [
+        [
+          705.648,
+          512.447
+        ],
+        [
+          727.001,
+          512.499
+        ],
+        [
+          740.0,
+          516.501
+        ]
+      ],
+      "sources": [
+        "mitchell_1870_chicago_map"
+      ],
+      "grade": "inferred",
+      "liberties": "L-1871-outskirts-4169. The course and its ends are read from the 1870 map; each end is held on the 1871 context's own cross street nearest the map's, the map's fit being good only to about 40 m. Width, walks and surface are the city's common street reconstruction.",
+      "projection": "mitchell_1870_affine_28fit_8check",
+      "raster_reading_note": "T-4169: read on the 1870 raster at fourteen times its scale (x 690-750, y 495-525). The map letters 'Crooked' north of a short street between Southport Avenue and the Clybourn Place block, its edge lines near raster y 511-515, running east from Southport Avenue and then bending south-east, as its name says, towards the diagonal blocks by Jones Street. The 1871 context drew no street here: today's centreline file carries none on this line.",
+      "overlay": "T-4169",
+      "through_core": true
+    },
+    {
       "id": "blue_island_avenue_1870_north",
       "name": "Blue Island Avenue",
       "points": [
@@ -8962,6 +9166,19 @@
     }
   ],
   "slips_note": "T-3880. The lumber district's slips: Colbert & Chamberlin (1871) p. 119, 'In 1862 the South Branch Dock Company began to excavate the row of slips between Halstead and Reuben Streets, on the north bank of the south branch'; p. 163; Andreas (1885) v. 2 p. 582. Mitchell's 1870 map draws and names six of them. Each is water to its 20 m width (L-lumber-slips-3880). T-4005: three more, cut into the Illinois Central's made ground at the river's mouth (Slip A, Slip B and the outer slip), from the Corps of Engineers' August 1869 harbour chart (L-1871-river-mouth-slips-4005).",
+  "lumber_yards": [
+    {"landmark": "lumber_district_yard_1_1871", "at": [-969, -4107.5], "w": 40, "d": 100},
+    {"landmark": "lumber_district_yard_2_1871", "at": [-1059, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_3_1871", "at": [-1251, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_4_1871", "at": [-1452, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_5_1871", "at": [-1594, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_6_1871", "at": [-1690, -4107.5], "w": 52, "d": 100},
+    {"landmark": "lumber_district_yard_7_1871", "at": [-1777.77, -4109.35], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_8_1871", "at": [-1875, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_9_1871", "at": [-1986, -4107.5], "w": 56, "d": 100},
+    {"landmark": "lumber_district_yard_10_1871", "at": [-2084, -4116], "w": 56, "d": 100}
+  ],
+  "lumber_yards_note": "T-4169. The piling grounds of research.json's lumber_district_yard_* landmarks (their at.local and form w by d, bearing 0), copied here because the emitter does not read the landmarks: no generic lot stands in one, so no stand-in building rises among the piles. Kept equal to research.json by tools/check_city_1871.py.",
   "hand_trees": {
     "_doc": "T-3888: trees planted by hand where a landmark's own pictures show them, added to the city's scattered trees (generators/city_1871_emit.py trees()). Positions and sizes reconstructed from the pictures named; kind deciduous.",
     "groups": [
