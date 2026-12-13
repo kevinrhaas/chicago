@@ -145,11 +145,40 @@ export function looksOf(looks, assetBase = null) {
   };
 }
 
+/** T-4186: a household record's arrival, origin, reason for coming and division, as values. */
+function householdRoots(hh, community = null) {
+  if (!hh || typeof hh !== 'object') return null;
+  const value = (c) => (c && typeof c === 'object' ? c.value ?? null : null);
+  const arrival = hh.arrival && typeof hh.arrival === 'object' ? hh.arrival : null;
+  // A year the record reads (a source's "came in 1833") rather than a bound (somebody was here
+  // by then) is said as the year they came; a bound, as the year the household is carried at.
+  // Only a record that carries the roots claims (1835's: origin, arrival year, reason) is read for
+  // them; a later household's arrival is when it came to its house, not to Chicago.
+  const claims = !!(hh.origin || hh.arrival_year || hh.reason_for_coming);
+  const read = claims && arrival && arrival.confidence === 'attested' && /^\d{4}/.test(String(arrival.value ?? ''));
+  const year = !claims ? null : read ? Number(String(arrival.value).slice(0, 4)) : Number(value(hh.arrival_year)) || null;
+  const out = {
+    from: value(hh.origin) ? String(value(hh.origin)) : '',
+    came: year,
+    cameRead: !!read,
+    why: value(hh.reason_for_coming) ? String(value(hh.reason_for_coming)) : '',
+    // The origin a model drew (no source says it) beside the people the card names them of.
+    drawn: !!(hh.origin && typeof hh.origin === 'object' && hh.origin.tier === 'reconstructed'),
+    community: community ? String(community) : '',
+    side: typeof hh.division === 'string' ? hh.division : '',
+    // 1835's strangers of the season (T-1353) and its garrison (T-1349), as their records file them.
+    stay: hh.transient && typeof hh.transient === 'object' ? { cohort: String(hh.transient.cohort_row ?? ''), sleeps: String(hh.transient.sleeping_place ?? '') } : null,
+    garrison: hh.garrison && typeof hh.garrison === 'object' && hh.garrison.regiment
+      ? { company: Number(hh.garrison.company) || null, regiment: String(hh.garrison.regiment), formation: String(hh.garrison.formation ?? '') } : null,
+  };
+  return out.from || out.came || out.why || out.side || out.stay || out.garrison ? out : null;
+}
+
 /**
  * The card, from the directory's row and (once it is read) the household record's own entry
  * for this person and the scene's citation join. Every part is optional but the row.
  */
-export function personModel({ row, person = null, household = null, citations = null, sceneYear = null, face = null, looks = null, assetBase = null, told = null } = {}) {
+export function personModel({ row, person = null, household = null, citations = null, sceneYear = null, face = null, looks = null, assetBase = null, told = null, ownWords = null } = {}) {
   const p = person ?? {};
   const grade = p.grade ?? row?.grade ?? null;
   const relationship = p.relationship ?? row?.relationship ?? '';
@@ -279,6 +308,12 @@ export function personModel({ row, person = null, household = null, citations = 
     id: p.id ?? row?.id ?? null,
     year,
     name: p.name ?? row?.name ?? '',
+    // T-4186: what the household's record says of where it came from, when and why (the
+    // household card's Came to Chicago, Came from and Why they came rows), and the part of the
+    // town it lives in; and the person's story in their own words where one is written
+    // (data/residents_<scene>/own_words.json). "Tell me your story" tells them (life-story.js).
+    roots: householdRoots(household, row?.community ?? null),
+    ownWords: Array.isArray(ownWords) ? ownWords : null,
     grade,
     place: PLACE[relationship] ?? capital(words(relationship)),
     household: householdName,

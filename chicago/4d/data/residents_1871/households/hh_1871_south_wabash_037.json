@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_037",
  "scene": "1871",
- "name": "The Morris household at 316 3d av.",
+ "name": "The Cole household at 74 Polk",
  "head": "hh_1871_south_wabash_037_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0196_002_n_01",
+   "place_or_structure_id": "context1871_core_0162_006_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William K. Morris at 316 3d av. (p. 644); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Cole at 74 Polk (p. 212); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 644",
-   "claim": "The head of the household as the alphabetical directory prints them: Morris William K., policeman, Ist prect, r. 316 3d av.. The rest of the household is reconstructed."
+   "locator": "p. 212",
+   "claim": "The head of the household as the alphabetical directory prints them: Cole William, wagonmaker, r. 74 Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_037_1",
-   "name": "William K. Morris",
+   "name": "William Cole",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "policeman",
+    "value": "wagonmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 644."
+    "note": "As Edwards' 1871 directory prints the calling, p. 212."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 644: printed 'Morris William K.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 212: printed 'Cole William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 644)",
+     "value": "As Edwards' 1871 directory prints it (p. 212)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "316 3d av.",
+     "value": "74 Polk",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Policeman",
+     "value": "Wagonmaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A beat on the South Side near Clark Street",
+     "value": "A smithy at 1100 State",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 644",
-     "claim": "Morris William K., policeman, Ist prect, r. 316 3d av."
+     "locator": "p. 212",
+     "claim": "Cole William, wagonmaker, r. 74 Polk"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William K. Morris, policeman, living at 316 3d av. (p. 644). He was born about 1826 in Massachusetts and came to Chicago about 1867. He works as a policeman, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he walks his beat, a beat on the South Side near Clark Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Cole, wagonmaker, living at 74 Polk (p. 212). He was born about 1826 in Massachusetts and came to Chicago about 1867. He works as a wagonmaker, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a smithy at 1100 State. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_037_2",
-   "name": "Helen Morris",
+   "name": "Helen Cole",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_3",
-   "name": "Mary Morris",
+   "name": "Mary Cole",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_4",
-   "name": "Emma Morris",
+   "name": "Emma Cole",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_south_wabash_037_5",
-   "name": "James Morris",
+   "name": "James Cole",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -32,8 +32,8 @@
     "note": "Occupied by the end of the 1860s; burned 9 October 1871 (Andreas vol. 2)."
    },
    "position": {
-    "utm_e": 447788.3,
-    "utm_n": 4636835.071,
+    "utm_e": 447788.373,
+    "utm_n": 4636835.072,
     "rotation_deg": 359.4,
     "symbolic_location": "South-east corner of Madison and Dearborn Streets.",
     "confidence": "inferred",
@@ -41,7 +41,7 @@
      "andreas_1885_v2_buildings",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Its Madison Street front on the south building line of Madison Street and its Dearborn Street front on the east building line of Dearborn Street, at the corner Andreas gives it (vol. 2, p. 492). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 715.6 N -560.73.",
+    "note": "Its Madison Street front on the south building line of Madison Street and its Dearborn Street front on the east building line of Dearborn Street, at the corner Andreas gives it (vol. 2, p. 492). The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 715.6 N -560.73. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.1 E, +0.0 N), unturned, to stand on the building line of Dearborn Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or frontage the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

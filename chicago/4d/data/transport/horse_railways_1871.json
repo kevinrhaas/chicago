@@ -126,9 +126,9 @@
    "asset_id": "mahoney_patrick_1835",
    "dress_of": [
     "hh_1871_dekoven_059_1",
-    "hh_1871_canal_street_018_1",
+    "hh_1871_canal_street_020_1",
     "hh_1871_city_13_003_1",
-    "hh_1871_north_clark_013_1",
+    "hh_1871_north_clark_020_1",
     "hh_1871_state_madison_033_1",
     "hh_1871_west_madison_006_1",
     "hh_1871_city_11_006_1",
@@ -141,8 +141,8 @@
    "asset_id": "glessner_john_j_1904",
    "dress_of": [
     "hh_1871_city_05_005_1",
-    "hh_1871_archer_road_017_1",
-    "hh_1871_south_wabash_038_1",
+    "hh_1871_archer_road_018_1",
+    "hh_1871_south_wabash_039_1",
     "hh_1871_union_park_009_1",
     "hh_1871_union_park_004_1",
     "hh_1871_state_madison_107_1",
@@ -12754,7 +12754,7 @@
     "hotel": "tremont_house_1871",
     "depot": "great_central_depot_1871",
     "stand_from_door_m": [
-     35.2,
+     35.6,
      19.8
     ],
     "way": "East along Lake Street from the Tremont House, through the Lake Street gate to the passenger house's door, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, Randolph and Clark to the hotel's door again.",
@@ -12765,7 +12765,7 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      732.17,
+      732.83,
       -117.9
      ],
      [
@@ -13259,7 +13259,7 @@
     ],
     "cusp_m": [
      0.0,
-     503.29
+     502.63
     ],
     "length_m": 1747.18,
     "sources": [
@@ -13286,7 +13286,7 @@
     "hotel": "sherman_house_1871",
     "depot": "northwestern_wells_depot_1871",
     "stand_from_door_m": [
-     34.4,
+     34.3,
      20.3
     ],
     "way": "South on Clark Street from the Sherman House, west on Washington, north on Fifth Avenue over the Wells Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and over the Clark Street bridge.",
@@ -13297,8 +13297,8 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      575.28,
-      -220.39
+      575.2,
+      -213.09
      ],
      [
       577.16,
@@ -13903,7 +13903,7 @@
     ],
     "cusp_m": [
      0.0,
-     2009.54
+     2016.84
     ],
     "length_m": 2690.73,
     "sources": [
@@ -13941,8 +13941,8 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      839.98,
-      -857.18
+      839.99,
+      -857.9
      ],
      [
       842.25,
@@ -14251,7 +14251,7 @@
     ],
     "cusp_m": [
      0.0,
-     972.74
+     972.02
     ],
     "length_m": 1512.48,
     "sources": [
@@ -14736,7 +14736,7 @@
     "board": "Hacks round the Court House square, Lake and State Streets",
     "stand_from_door_m": [
      13.3,
-     35.3
+     35.6
     ],
     "way": "North on Clark Street past the hacks' rank, east along Lake Street, south on State Street and back west by Madison.",
     "headway_s": 110,
@@ -14932,7 +14932,7 @@
     ],
     "cusp_m": [
      0.0,
-     329.94
+     330.61
     ],
     "length_m": 1299.03,
     "sources": [

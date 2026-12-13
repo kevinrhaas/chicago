@@ -4900,6 +4900,12 @@ async function boot() {
   })();
   const eraWhere = createWhere({ streets, grid: streetGrid?.grid ?? null, lines: contextStreetLines,
     junctions: contextCity?.junctions?.() ?? [], fronts: contextCity?.directoryFaces?.() ?? [] });
+  // T-4167: past the directory's faces, the 1871 streets' own old numbering for the THEN line.
+  if (String(loaded.scene.id) === '1871') {
+    fetch(new URL('context/1871/street_numbering.json', bases.dataBase))
+      .then((res) => (res.ok ? res.json() : null)).then((doc) => { if (doc) eraWhere.setNumbering?.(doc); })
+      .catch(() => {});
+  }
   const navigation = createNavigation({
     root: hudRoot, terrain, registry: loaded.registry, streets, year: loaded.scene.id ?? YEAR, where: eraWhere,
     // A year may carry its mapped streets and footprints in its context layer.
@@ -9452,18 +9458,36 @@ async function boot() {
   }
   // T-3929: a person's card model (person-card.js personModel), from the directory row, their
   // household record, the scene's citations and their written story; null where no row names them.
+  // T-4186: a person's story in their own words (data/residents_<scene>/own_words.json: 1812's
+  // named people, as they would tell it on the scene's day), for "Tell me your story". Read once,
+  // the first time someone is asked; no file is none.
+  let personOwnWords = null;
+  async function ownWordsOf(id) {
+    const root = String((await peopleDirectory.load())?.residents_root ?? '').replace(/^data\//, '');
+    if (!root || !id) return null;
+    personOwnWords ??= fetch(new URL(`${root}/own_words.json`, resolveBases().dataBase), { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null)).then((doc) => doc?.words ?? {}).catch(() => ({}));
+    return (await personOwnWords)?.[id] ?? null;
+  }
   async function personRecordModel(id) {
     const row = (await peopleDirectory.load().catch(() => null))?.people?.find((r) => r.id === id);
     if (!row?.file) return null;
-    const [{ personModel }, household, citations, told] = await Promise.all([
+    // T-4186: 1835's records are the residents layer's (data/residents/, the letter-list cohort
+    // packed), read as its People section reads them; until now no 1835 person had a record to
+    // tell their story from.
+    const fromResidents = draws('residents') && !(await peopleDirectory.load().catch(() => null))?.residents_root;
+    const [{ personModel }, household, citations, told, ownWords] = await Promise.all([
       import('./person-card.js'),
-      householdRecord(row.file).catch(() => null),
+      (fromResidents
+        ? import('./letter-list-roster.js').then(({ readHouseholdRecord }) => readHouseholdRecord(resolveBases().dataBase, row.file, { cohort: !!row.letter_list_only }))
+        : householdRecord(row.file)).catch(() => null),
       ensureResidentCitations().catch(() => null),
       personStory(id).catch(() => null),
+      ownWordsOf(id).catch(() => null),
     ]);
     const person = (household?.persons ?? []).find((one) => one.id === id) ?? null;
     if (!person) return null;
-    return personModel({ row, person, household, citations, sceneYear: CIVIL_YEAR, told });
+    return personModel({ row, person, household, citations, sceneYear: CIVIL_YEAR, told, ownWords });
   }
   // One public person-card route for figure picks, firms, Go to and Navigator.
   // The existing later-scene reader follows the directory's own residents_root.

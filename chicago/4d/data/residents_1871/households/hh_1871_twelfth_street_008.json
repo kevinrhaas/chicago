@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_008",
  "scene": "1871",
- "name": "The Gardner household at 548 Wabash av.",
+ "name": "The Turner household at 493 Clark",
  "head": "hh_1871_twelfth_street_008_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_010_s_11",
+   "place_or_structure_id": "context1871_core_0052_018_n_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Gardner at 548 Wabash av. (p. 345); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Turner at 493 Clark (p. 900); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 345",
-   "claim": "The head of the household as the alphabetical directory prints them: Gardner William, Kilvcrlayer, C. P. Goggeshall Gardner , clerk, r. 548 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 900",
+   "claim": "The head of the household as the alphabetical directory prints them: Turner George, Morris Coal Co, r. 493 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_008_1",
-   "name": "William Gardner",
+   "name": "George Turner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 345: printed 'Gardner William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 345)",
+     "value": "As Edwards' 1871 directory prints it (p. 900)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "548 Wabash av.",
+     "value": "493 Clark",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 180 Kinzie",
+     "value": "A yard at 470 Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 345",
-     "claim": "Gardner William, Kilvcrlayer, C. P. Goggeshall Gardner , clerk, r. 548 Wabash av."
+     "locator": "p. 900",
+     "claim": "Turner George, Morris Coal Co, r. 493 Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Gardner living at 548 Wabash av. (p. 345). He was born about 1813 in Mecklenburg and came to Chicago about 1856. On a working day he leaves home in the morning for work at a commission house at 180 Kinzie. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Turner living at 493 Clark (p. 900). He was born about 1813 in Mecklenburg and came to Chicago about 1856. On a working day he leaves home in the morning for work at a yard at 470 Clark. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_008_2",
-   "name": "Theresa Gardner",
+   "name": "Theresa Turner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Mecklenburg and came to Chicago about 1856. She keeps house for her husband William and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1816 in Mecklenburg and came to Chicago about 1856. She keeps house for her husband George and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   }

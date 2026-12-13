@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_055",
  "scene": "1871",
- "name": "The Stahl household at 178 S. Peoria",
+ "name": "The Russell household at 60 N. Halsted",
  "head": "hh_1871_west_madison_055_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0621_002_s_14",
+   "place_or_structure_id": "context1871_core_0138_011_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Edward L. Stahl at 178 S. Peoria (p. 849); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Benjamin F. Russell at 60 N. Halsted (p. 775); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 849",
-   "claim": "The head of the household as the alphabetical directory prints them: Stahl Edward L., drugs. 173 Van Buren, r. 178 S. Peoria. The rest of the household is reconstructed."
+   "locator": "p. 775",
+   "claim": "The head of the household as the alphabetical directory prints them: Russell Benjamin F., (Russell & Simmons), r. 60 N. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_055_1",
-   "name": "Edward L. Stahl",
+   "name": "Benjamin F. Russell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 849: printed 'Stahl Edward L.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 775: printed 'Russell Benjamin F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 849)",
+     "value": "As Edwards' 1871 directory prints it (p. 775)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "178 S. Peoria",
+     "value": "60 N. Halsted",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "173 Van Buren",
+     "value": "An office at 17 N. Peoria",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 849",
-     "claim": "Stahl Edward L., drugs. 173 Van Buren, r. 178 S. Peoria"
+     "locator": "p. 775",
+     "claim": "Russell Benjamin F., (Russell & Simmons), r. 60 N. Halsted"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Edward L. Stahl living at 178 S. Peoria (p. 849). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at 173 Van Buren (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Benjamin F. Russell living at 60 N. Halsted (p. 775). He was born about 1826 in Ohio and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 17 N. Peoria. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_055_2",
-   "name": "Lucy Stahl",
+   "name": "Lucy Russell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Edward and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1827 in Ohio and came to Chicago about 1858. She keeps house for her husband Benjamin and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

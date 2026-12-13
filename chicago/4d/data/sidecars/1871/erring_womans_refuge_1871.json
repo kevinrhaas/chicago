@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1283.028,
-    "local_n": -5338.923,
+    "local_e": 1274.894,
+    "local_n": -5338.606,
     "rotation_deg": 269.29,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Erring Woman's Refuge - Indiana av. cor. 31st' (the directory). Corner and frame reconstructed. Its middle stands at local E 1283.0 N -5338.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Erring Woman's Refuge - Indiana av. cor. 31st' (the directory). Corner and frame reconstructed. Its middle stands at local E 1283.0 N -5338.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 8.1 m (-8.1 E, +0.3 N), unturned, to stand on the building line of Indiana Avenue as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Corner of Indiana Avenue and Thirty-first Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

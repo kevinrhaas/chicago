@@ -32,15 +32,15 @@
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
    },
    "position": {
-    "utm_e": 446860.698,
-    "utm_n": 4635883.402,
+    "utm_e": 446860.701,
+    "utm_n": 4635883.001,
     "rotation_deg": 359.11,
     "symbolic_location": "Between Canal and Clinton Streets south of Harrison, behind St. Paul's Church.",
     "confidence": "inferred",
     "sources": [
      "andreas_1885_v2"
     ],
-    "note": "Eighty feet west of the main mill, its south-west corner beside the church's north-east corner (Andreas vol. 2, p. 717). The footprint's origin is local E -212.0 N -1512.4.",
+    "note": "Eighty feet west of the main mill, its south-west corner beside the church's north-east corner (Andreas vol. 2, p. 717). The footprint's origin is local E -212.0 N -1512.4. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of with huntoon_house_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Laid out from the accounts' description of the block against the 1871 plan's streets; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

@@ -50,6 +50,8 @@ const NEAR_BAND = 0.3;
 /** Past this a hull is a speck in the haze: Balanced and Light let her go (Full draws every one) over the last FAR_BAND of it. */
 const FAR_M = { full: Infinity, balanced: 4200, light: 2800 };
 const FAR_BAND = 0.15;
+/** T-4187: a Detail change eases the hulls between their old and new detail over this long (s). */
+const RETIER_S = 1.2;
 /** Lines read a little heavier than their bare width (a photograph's halation round a dark line on the sky). */
 const ROPE_GAIN = 1.6;
 /** The small stuff (ratlines, running gear) is gone this far inside the near band's edge (a hull's half length). */
@@ -185,9 +187,15 @@ export function createFleet({
   let tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
   // T-4145: the river and the harbour the port lies in, as water and not a mirror (river-water-1871.js).
   const river = patchRiverWater(terrain?.water?.material, { windFrom: doc.wind?.from_bearing ?? 225, clouds: tier !== 'light', daylight: vesselLight });
+  // T-4187 (Kevin 2026-12-13: "Changing Detail still needs a reload before ships pick it up"): a
+  // Detail change takes the new reach, cap and far edge at once, but eases the hulls' share of each
+  // detail over RETIER_S, so no hull leaves the near set, or the far draw, at a stroke.
+  let retier = 0;
   out.setDetail = level => {
+    const was = tier;
     if (!coarse && Object.hasOwn(NEAR_M, level)) tier = level;
     river?.setClouds(tier !== 'light');
+    if (tier !== was) retier = RETIER_S;
   };
   const mat = fleetMaterial(confidence);
   const depthMat = fleetDepthMaterial();
@@ -340,6 +348,7 @@ export function createFleet({
   // `balanced` are as they were.
   const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), hullSphere = new THREE.Sphere();
   let clock = 0, lineIn = 0;
+  const eased = { edge: null, reach: null, far: null };
   out.update = (dt, camera) => {
     river?.update(dt);
     if (!camera) return;
@@ -391,11 +400,33 @@ export function createFleet({
     // The nearest take the full template, coming in over a band whose outer edge is the near
     // reach or, where more hulls than the cap lie inside it, the cap-th nearest's distance (which
     // moves smoothly as the visitor walks, so no hull leaves the near set at a stroke).
-    const cap = NEAR_CAP[tier], reach = NEAR_M[tier];
+    const cap = NEAR_CAP[tier];
+    let reach = NEAR_M[tier];
     const inReach = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d);
-    const edge = inReach.length >= cap ? inReach[cap - 1].d : reach;
+    let edge = inReach.length >= cap ? inReach[cap - 1].d : reach;
+    let farM = FAR_M[tier];
+    // T-4187: after a Detail change the near edge and the far edge travel to the new level's
+    // (Full's "none" as just past the farthest hull), and the hulls they pass cross over on the
+    // usual bands.
+    let farNone = 1;
+    for (const v of vessels) if (v.d > farNone) farNone = v.d;
+    farNone = farNone / (1 - FAR_BAND) + 1;
+    if (retier > 0 && eased.edge != null) {
+      const k = Math.min(1, dt / retier);
+      retier = Math.max(0, retier - dt);
+      eased.edge += (edge - eased.edge) * k;
+      eased.reach += (reach - eased.reach) * k;
+      eased.far += ((farM === Infinity ? farNone : farM) - eased.far) * k;
+      if (retier > 0) {
+        edge = eased.edge; reach = eased.reach;
+        farM = eased.far;
+      }
+    } else retier = 0;
+    eased.edge = edge; eased.reach = reach;
+    eased.far = farM === Infinity ? farNone : farM;
+    out.census.retier = retier;
     const band = Math.max(1, Math.min(reach * NEAR_BAND, edge / 3));
-    const farM = FAR_M[tier], farIn = farM * (1 - FAR_BAND);
+    const farIn = farM * (1 - FAR_BAND);
     for (const m of meshes.values()) if (m) m.used = 0;
     let drawn = 0, sailing = 0, nearN = 0, culled = 0;
     const cullFar = tier === 'light';

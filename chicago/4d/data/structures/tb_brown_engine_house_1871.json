@@ -32,15 +32,15 @@
     "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 444513.925,
-    "utm_n": 4637233.249,
+    "utm_e": 444514.095,
+    "utm_n": 4637229.45,
     "rotation_deg": 179.29,
     "symbolic_location": "South side of West Lake Street near Paulina Street.",
     "confidence": "reconstructed",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "No. 611 West Lake Street (the directory). The police sub-station at 'West Lake and Paulina streets' is No. 600 West Lake Street in the same directory, so No. 611 is across the way near the Paulina corner; the alarm list's box No. 261 has an engine house 'Lake street, near Reuben' (Reuben the next street east). Odd numbers on the south side is reconstructed. Its middle stands at local E -2558.8 N -162.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "No. 611 West Lake Street (the directory). The police sub-station at 'West Lake and Paulina streets' is No. 600 West Lake Street in the same directory, so No. 611 is across the way near the Paulina corner; the alarm list's box No. 261 has an engine house 'Lake street, near Reuben' (Reuben the next street east). Odd numbers on the south side is reconstructed. Its middle stands at local E -2558.8 N -162.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.8 m (+0.2 E, -3.8 N), unturned, to stand on the building line of West Lake Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

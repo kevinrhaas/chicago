@@ -26,15 +26,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1213.725,
-    "local_n": -703.546,
+    "local_e": -1213.476,
+    "local_n": -721.9,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
       "jevne_almini_1866_second_baptist_plate",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "The footprint's origin is the church's south-west corner; its north-east corner stands at local E -1182.54 N -683.71, 2.0 m back of Morgan Street's west building line and 1.0 m back of Monroe Street's south line as the 1871 scene draws them (Monroe Street the 1870 plan's arterial, 24 m and 3 m walks; Morgan Street the scene's grid line there, 12 m and 2.3 m walks). The corner is the letterpress's and the directory's; the setbacks are the plate's fenced strips, reconstructed. The plate's camera, solved, stands 68 m east of the front in Monroe Street's line, short of Sangamon Street where the letterpress says the view was taken.",
+    "position_note": "The footprint's origin is the church's south-west corner; its north-east corner stands at local E -1182.54 N -683.71, 2.0 m back of Morgan Street's west building line and 1.0 m back of Monroe Street's south line as the 1871 scene draws them (Monroe Street the 1870 plan's arterial, 24 m and 3 m walks; Morgan Street the scene's grid line there, 12 m and 2.3 m walks). The corner is the letterpress's and the directory's; the setbacks are the plate's fenced strips, reconstructed. The plate's camera, solved, stands 68 m east of the front in Monroe Street's line, short of Sangamon Street where the letterpress says the view was taken. T-4167 (Kevin, 2026-12-12): moved 18.4 m (+0.2 E, -18.4 N), unturned, to stand on the building line of West Monroe Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-west corner of South Morgan and West Monroe Streets, its front to Morgan Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -32,15 +32,15 @@
     "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
    },
    "position": {
-    "utm_e": 447887.815,
-    "utm_n": 4636709.733,
+    "utm_e": 447887.805,
+    "utm_n": 4636708.483,
     "rotation_deg": 269.51,
     "symbolic_location": "West side of State Street just south of Monroe Street.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'Yott Francis, 180 State' (the classified list; 'Yott Frank, livery stable, 180 State' in the alphabetical). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Monroe (176) at 34 numbers to a block; even west. Its middle stands at local E 815.1 N -686.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'Yott Francis, 180 State' (the classified list; 'Yott Frank, livery stable, 180 State' in the alphabetical). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Monroe (176) at 34 numbers to a block; even west. Its middle stands at local E 815.1 N -686.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 1.2 m (-0.0 E, -1.2 N), unturned, to stand on the building line of Monroe Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

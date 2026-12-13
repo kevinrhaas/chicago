@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 228.356,
-    "local_n": -366.278,
+    "local_e": 230.56,
+    "local_n": -366.248,
     "rotation_deg": 359.18,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Nau Charles, livery stable, 215 Washington' (both lists). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Fifth Avenue (182) at 34 numbers to a block (Franklin about 216); odd north. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 228.4 N -366.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Washington Street, derived from the street control; this building fronts the building line of the 1871 scene's Washington Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 4 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (4.0 m north) would set it back from the walk it fronts. Refused rather than repaired (T-3955).",
+    "position_note": "'Nau Charles, livery stable, 215 Washington' (both lists). Placed on the scene's own model of the 1871 street numbers (data/context/1871/directory_fronts.json `numbering`), carried on past Fifth Avenue (182) at 34 numbers to a block (Franklin about 216); odd north. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 228.4 N -366.3, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Washington Street, derived from the street control; this building fronts the building line of the 1871 scene's Washington Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 4 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (4.0 m north) would set it back from the walk it fronts. Refused rather than repaired (T-3955). T-4167 (Kevin, 2026-12-12): moved 2.2 m (+2.2 E, +0.0 N), unturned, to stand on the building line of Franklin Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North side of Washington Street just east of Franklin Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

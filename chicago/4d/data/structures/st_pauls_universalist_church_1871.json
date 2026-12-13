@@ -34,8 +34,8 @@
     "note": "Standing when the lithograph was drawn (1866); burned on 9 October 1871 (Andreas vol. 2). The range opens at the picture."
    },
    "position": {
-    "utm_e": 448006.33,
-    "utm_n": 4636315.6,
+    "utm_e": 448006.325,
+    "utm_n": 4636315.839,
     "rotation_deg": 0.0,
     "symbolic_location": "North-west corner of Wabash Avenue and Van Buren Street (Sheahan: 'south-west'; see the note)",
     "confidence": "inferred",
@@ -45,7 +45,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "THE TEXTS DISAGREE ON THE CORNER. Sheahan's letterpress says 'the south-west corner of Wabash Avenue and Van Buren street'. The 1871 directory gives the church at 'Wabash av. nw. cor. Van Buren'; Andreas (vol. 2) has the Society buy, in May 1866, 'a lot on the corner of Wabash Avenue and Van Buren Street, adjoining the church-lot on the north', for the pastor's house, which the directory puts at 267 Wabash Avenue, an odd number and so on the avenue's west side north of Van Buren; and the plate draws the side along the cross street at the front's left hand, which, on a front facing east, is its south side. Three against one: the church is set on the north-west corner, its front on Wabash Avenue's west building line and its side on Van Buren Street's north building line, both from the 1871 plan. A massing block in data/landmarks/research.json had it on the south-east corner fronting west.",
+    "note": "THE TEXTS DISAGREE ON THE CORNER. Sheahan's letterpress says 'the south-west corner of Wabash Avenue and Van Buren street'. The 1871 directory gives the church at 'Wabash av. nw. cor. Van Buren'; Andreas (vol. 2) has the Society buy, in May 1866, 'a lot on the corner of Wabash Avenue and Van Buren Street, adjoining the church-lot on the north', for the pastor's house, which the directory puts at 267 Wabash Avenue, an odd number and so on the avenue's west side north of Van Buren; and the plate draws the side along the cross street at the front's left hand, which, on a front facing east, is its south side. Three against one: the church is set on the north-west corner, its front on Wabash Avenue's west building line and its side on Van Buren Street's north building line, both from the 1871 plan. A massing block in data/landmarks/research.json had it on the south-east corner fronting west. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, +0.2 N), unturned, to stand on the building line of Van Buren Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (data/context/1871.json, traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this church is in data/traces."

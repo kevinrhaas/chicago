@@ -37,8 +37,8 @@
     "note": "Completed 28 August 1865 and dedicated on the 30th (Andreas vol. 2, p. 358; Chicago Illustrated); destroyed between one and two o'clock on the morning of 9 October 1871, when the flames broke in the west windows near the south end and seized the roof and cornices (Andreas vol. 2, p. 368)."
    },
    "position": {
-    "utm_e": 447547.59,
-    "utm_n": 4636932.31,
+    "utm_e": 447547.634,
+    "utm_n": 4636936.843,
     "rotation_deg": 359.53,
     "symbolic_location": "South-east corner of LaSalle and Washington Streets, facing the Court House square across Washington Street.",
     "confidence": "inferred",
@@ -46,7 +46,7 @@
      "jevne_almini_1866_chicago_illustrated",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The footprint's south-west corner (local E 474.89, N -463.49). The building's north-west corner is set where the 1871 plan's LaSalle Street east line (centre E 464.44 + 10 m) meets Washington Street's south line (centre N -396.32 - 12 m), the corner Chicago Illustrated names; the front is squared to Washington Street's bearing on the plan (89.53 degrees). The plan's streets are traced from Mitchell's 1870 map, so the corner is good to that tracing (a few metres), not to a survey.",
+    "note": "The footprint's south-west corner (local E 474.89, N -463.49). The building's north-west corner is set where the 1871 plan's LaSalle Street east line (centre E 464.44 + 10 m) meets Washington Street's south line (centre N -396.32 - 12 m), the corner Chicago Illustrated names; the front is squared to Washington Street's bearing on the plan (89.53 degrees). The plan's streets are traced from Mitchell's 1870 map, so the corner is good to that tracing (a few metres), not to a survey. T-4167 (Kevin, 2026-12-12): moved 4.5 m (+0.0 E, +4.5 N), unturned, to stand on the building line of Calhoun Place as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move. Its Washington Street front now laps the 1835 plat's Washington Street corridor by 0.51 m, refused in writing (tools/corridor_intrusion_baseline.json `refused`): the plan's line is the street a visitor walks.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (themselves traced from Mitchell's 1870 map) at the corner Chicago Illustrated names; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
