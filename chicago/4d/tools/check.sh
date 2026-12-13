@@ -558,8 +558,12 @@ step "Jaunt optional context and route notes (T-1257)" \
   node tools/test_leg_notes.mjs
 step "Jaunt flies to its start, welcome, final stop and readable road notes (T-3432)" \
   node tools/test_jaunt_start_finish.mjs
-step "Jaunt flights and Fly rides rise over the buildings and chimneys in their way (T-3734)" \
+step "Jaunt flights and Fly rides rise over the buildings, chimneys and trees in their way, and round a lone tower (T-3734, T-4165)" \
   node tools/test_flight_clearance.mjs
+step "The town is told in words for a screen reader, once on coming to rest somewhere new (T-4165)" \
+  node tools/test_town_reader.mjs
+selftest "Published files keep their cache tags from deploy to deploy when their bytes do not change (T-4165)" \
+  node tools/stamp_stable_mtimes.mjs --self-test
 step "Jaunt resources, Revise, endings and saved-session replay (T-1256)" \
   node tools/test_jaunt_mechanics.mjs
 step "Jaunts hold the everyday people out but for those each stop calls for, and give them back (T-3495)" \
