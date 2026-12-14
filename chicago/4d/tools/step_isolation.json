@@ -6330,6 +6330,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_gate_device.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_gate_frame.mjs": {
       "wrote": [],
       "wrote_ignored": []
