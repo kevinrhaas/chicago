@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1486,
+  "count": 1487,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96614,6 +96614,44 @@
       ],
       "work_refs": [
         "T-4111"
+      ]
+    },
+    {
+      "id": "L-1871-interior-trades-4083",
+      "title": "An 1871 shop is furnished for the business its card names",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work (Kevin's go-ahead on the last interiors pieces of work, 2026-12-14). Every 1871 shop block that can be entered (a frame shop or a commercial block of two to six storeys, 9,088 of them) is put to the use of one business: the firm its sign letters, else the business Edwards' 1871 directory lists at it, else the trade its sign letters, else the trade estimated for it. Its street rooms are furnished and dressed from that trade's recipe (interiors/library/the trades 1871 data, read by interiors/lib/the business tool); over a frame shop or a two-storey block with no firm listed upstairs, the keeper's family lives above."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "which trade a building keeps, where the directory lists it (the occupancy data, kind L, from Edwards' 1871 directory) or its sign names a firm (the walkthrough's city signs 1871 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "each trade's recipe (which counters, shelves, cases, stock and fittings a grocer, saloon, meat market, druggist, barber and the rest keep, and in what order they take the walls); the new pieces (bar and back bar, barber's chair, butcher's block, meat rail, shoe shelving), drawn on the kit's shared models; the estimated trades (kinds E and D) for buildings no listing or sign names; that a small shop's keeper lives over it."
+        },
+        {
+          "label": "How to resolve",
+          "text": "an 1871 Chicago trade catalogue, store photograph or insurance inventory of a shop's fittings, trade by trade."
+        },
+        {
+          "label": "Review",
+          "text": "node --test the interiors business test; in 1871 walk into a saloon, a grocer and a meat market on Clark or State and climb the stair of a frame shop."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14 (T-4083)."
+        }
+      ],
+      "work_refs": [
+        "T-4083"
       ]
     },
     {
