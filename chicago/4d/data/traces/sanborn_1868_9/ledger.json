@@ -4,10 +4,11 @@
   "note": "One row per printed sheet of the 1868-9 atlas and its index (31 canvases). source: what the sheet shows and the scratch copy it was read from (never committed). interpretation_1871: whether and how well each sheet or area is registered to the 1871 town's drawn streets, and how far it is traced. Written by tools/register_sanborn_1868_9.py from inputs.json and registration.json.",
   "summary": {
     "sheets": 30,
-    "registered": 14,
-    "partly_registered": 5,
-    "not_registered": 11,
-    "traced": 3
+    "registered": 17,
+    "partly_registered": 9,
+    "not_registered": 4,
+    "traced": 6,
+    "buildings_traced": 3896
   },
   "rows": [
     {
@@ -74,6 +75,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -116,6 +118,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -158,7 +161,8 @@
           }
         ],
         "footprints_read": 0,
-        "trace": "not traced"
+        "buildings_traced": 475,
+        "trace": "traced (T-4182): 475 outlines, storeys read on 372, 106 on a building the 1871 town draws, 369 on none"
       }
     },
     {
@@ -200,6 +204,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -263,6 +268,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -305,6 +311,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -385,6 +392,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -427,7 +435,8 @@
           }
         ],
         "footprints_read": 0,
-        "trace": "not traced"
+        "buildings_traced": 603,
+        "trace": "traced (T-4182): 603 outlines, storeys read on 421, 105 on a building the 1871 town draws, 498 on none"
       }
     },
     {
@@ -467,7 +476,8 @@
           }
         ],
         "footprints_read": 186,
-        "trace": "partial (T-4085): the main block round each 1871 building the town already drew, 186 outlines; buildings with no town building, wings, firm names and street numbers not read (T-4182)"
+        "buildings_traced": 691,
+        "trace": "traced (T-4182): 691 outlines, storeys read on 443, 165 on a building the 1871 town draws, 526 on none"
       }
     },
     {
@@ -507,7 +517,8 @@
           }
         ],
         "footprints_read": 136,
-        "trace": "partial (T-4085): the main block round each 1871 building the town already drew, 136 outlines; as sheet 9 (T-4182)"
+        "buildings_traced": 632,
+        "trace": "traced (T-4182): 632 outlines, storeys read on 339, 148 on a building the 1871 town draws, 484 on none"
       }
     },
     {
@@ -549,7 +560,8 @@
           }
         ],
         "footprints_read": 0,
-        "trace": "not traced"
+        "buildings_traced": 374,
+        "trace": "traced (T-4182): 374 outlines, storeys read on 264, 97 on a building the 1871 town draws, 277 on none"
       }
     },
     {
@@ -576,15 +588,21 @@
         }
       },
       "interpretation_1871": {
-        "status": "not registered",
+        "status": "registered",
         "areas": [
           {
             "area": "whole sheet",
-            "registered": false,
-            "reason": "1 fit controls; a fit needs 4: the only crossing of lettered streets the 1871 town draws on this sheet is Michigan Avenue at South Water Street; Central Avenue, the depot tracks and the lake-shore line are not streets in the town, so the depot grounds need a period depot or harbour plan as control, and are left for manual review"
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27042635,
+            "rms_m": 0.35,
+            "max_residual_m": 0.46,
+            "held_out_rms_m": 0.76,
+            "control_geometry": "spread"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -627,15 +645,16 @@
           {
             "area": "north_water",
             "registered": false,
-            "reason": "1 fit controls; a fit needs 4: St. Clair Street at Illinois Street, in the sheet's corner, is the one crossing the town draws; the town's St. Clair Street stops short of North Water Street and Seneca Street is not drawn"
+            "reason": "1 fit controls; a fit needs 4: St. Clair Street at Illinois Street is the one crossing the town draws; St. Clair and Illinois Streets give turn but no scale, Seneca Street has no successor line, and the sheet's North Water Street, about 100 m south of Illinois at the atlas's 50 ft scale, does not fall on the town's North Water Street (today's line, about 150 m south of Illinois), so it cannot serve as control; this disagreement is for T-4183"
           },
           {
             "area": "michigan_rush",
             "registered": false,
-            "reason": "1 fit controls; a fit needs 4: the inset letters Michigan and Rush Streets only, one crossing"
+            "reason": "1 fit controls; a fit needs 4: the lower plan is drawn with north at the foot: North Water, Michigan (Hubbard today), Pine (Michigan Avenue north of the river) and Rush Streets; its faces are too faint to read to the metre on this rendering and Pine Street has no line the town draws by that name"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -676,7 +695,8 @@
           }
         ],
         "footprints_read": 74,
-        "trace": "partial (T-4085): the main block round each 1871 building the town already drew, 74 outlines; as sheet 9 (T-4182)"
+        "buildings_traced": 1121,
+        "trace": "traced (T-4182): 1121 outlines, storeys read on 898, 101 on a building the 1871 town draws, 1020 on none"
       }
     },
     {
@@ -717,7 +737,7 @@
         ]
       },
       "interpretation_1871": {
-        "status": "partly registered",
+        "status": "registered",
         "areas": [
           {
             "area": "state_monroe_van_buren",
@@ -741,11 +761,17 @@
           },
           {
             "area": "state_eldridge_twelfth",
-            "registered": false,
-            "reason": "3 fit controls; a fit needs 4: three crossings at State Street (Eldridge Court, Harmon Court, Twelfth Street); Taylor Street does not cross State in the town's streets"
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.28087986,
+            "rms_m": 2.58,
+            "max_residual_m": 5.4,
+            "held_out_rms_m": 4.11,
+            "control_geometry": "spread"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -801,8 +827,13 @@
           },
           {
             "area": "state_twelfth_fourteenth",
-            "registered": false,
-            "reason": "2 fit controls; a fit needs 4: two crossings at State Street (Fourteenth and Thirteenth Streets); Twelfth Street at State falls on the sheet edge with no face drawn"
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.26658064,
+            "rms_m": 1.01,
+            "max_residual_m": 1.66,
+            "held_out_rms_m": 4.38,
+            "control_geometry": "spread"
           },
           {
             "area": "insets",
@@ -811,6 +842,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -852,7 +884,7 @@
         ]
       },
       "interpretation_1871": {
-        "status": "partly registered",
+        "status": "registered",
         "areas": [
           {
             "area": "state_eighteenth_twentysecond",
@@ -866,16 +898,27 @@
           },
           {
             "area": "clark_van_buren_polk",
-            "registered": false,
-            "reason": "3 fit controls; a fit needs 4: three crossings at Clark Street (Van Buren, Harrison, Polk), in one line; a fit needs four"
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.27204557,
+            "rms_m": 1.58,
+            "max_residual_m": 2.76,
+            "held_out_rms_m": 2.44,
+            "control_geometry": "spread"
           },
           {
             "area": "clark_polk_twelfth",
-            "registered": false,
-            "reason": "3 fit controls; a fit needs 4: three crossings at Clark Street (Polk, Taylor, Twelfth), in one line; a fit needs four"
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.29205317,
+            "rms_m": 1.95,
+            "max_residual_m": 3.68,
+            "held_out_rms_m": 6.2,
+            "control_geometry": "spread"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -900,18 +943,40 @@
           ],
           "rendered_sha256": "82be45c079f98669a7d0de72873ee62249008748fd1c864b43fa5305a72b75c2",
           "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
-        }
-      },
-      "interpretation_1871": {
-        "status": "not registered",
+        },
         "areas": [
           {
-            "area": "whole sheet",
+            "area": "clark_fourth_avenue",
+            "covers": "Clark Street and Fourth Avenue from Twelfth to Fourteenth Street, with the South Branch, the Rock Island freight depots and Flint & Thompson's elevators"
+          },
+          {
+            "area": "insets",
+            "covers": "The framed insets above and below the plan: works on the North Branch, on Archer Avenue and Wallace Street, on West Pearson and North Wells Street, on Scott Street and on Wallace and McGregor Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "clark_fourth_avenue",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.28152463,
+            "rms_m": 2.15,
+            "max_residual_m": 3.74,
+            "held_out_rms_m": 3.04,
+            "check_rms_m": 0.34,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
             "registered": false,
-            "reason": "2 fit controls; a fit needs 4: two crossings of the sheet's lettered streets are drawn in the town (Clark at Twelfth, Fourth Avenue at Fourteenth); Clark at Thirteenth and Fourteenth and Fourth Avenue at Twelfth are not crossings in the town's streets"
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -936,18 +1001,39 @@
           ],
           "rendered_sha256": "b702bb7e983e3e2f8f1de7974a0973182c53cc71dccfa7a5a6cb4493688366a3",
           "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
-        }
-      },
-      "interpretation_1871": {
-        "status": "not registered",
+        },
         "areas": [
           {
-            "area": "whole sheet",
+            "area": "clark_sixteenth_eighteenth",
+            "covers": "Clark Street from Sixteenth to Eighteenth Street between Arnold and Butterfield Streets, and the South Branch lumber and coal yards north to Burnside Street"
+          },
+          {
+            "area": "insets",
+            "covers": "The framed insets above and below the plan: planing mills, breweries and packing houses on Franklin, Burnside, South Canal and West Twelfth Streets and elsewhere"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "clark_sixteenth_eighteenth",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.28575588,
+            "rms_m": 1.54,
+            "max_residual_m": 2.29,
+            "held_out_rms_m": 2.77,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: three crossings, all on Clark Street (Sixteenth, Seventeenth, Eighteenth); Arnold and Butterfield Streets, the sheet's other lettered streets, are not drawn in the town"
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -990,6 +1076,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1014,18 +1101,39 @@
           ],
           "rendered_sha256": "6b71e4ed0ec04f71c481842caae125e328a13140b087ca7fea6504b67b6016a4",
           "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
-        }
-      },
-      "interpretation_1871": {
-        "status": "not registered",
+        },
         "areas": [
           {
-            "area": "whole sheet",
+            "area": "south_branch_polk_twelfth",
+            "covers": "The South Branch lumber district from Polk Street to the Twelfth Street slips, between Wells and Sherman Streets and Beach Street and Stewart Avenue"
+          },
+          {
+            "area": "insets",
+            "covers": "The insets: a distillery and tannery on the North Branch (upper left), works on Indiana Avenue and Twenty-second Street (right), and the North Division horse railway stables and tanneries on Division Street, Elston Road, Maple Street and Archer Avenue (along the foot)"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "south_branch_polk_twelfth",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.54673839,
+            "rms_m": 1.03,
+            "max_residual_m": 2.03,
+            "held_out_rms_m": 3.05,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: the lumber district's lettered streets (Beach Street, Stewart Avenue, Dodge, Stevenson and Maxwell Streets, Wells south of Polk) are not drawn in the town, which gives only Polk Street at Fifth Avenue and at Sherman Street; a period lumber-district plan is needed as control"
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1058,10 +1166,11 @@
           {
             "area": "whole sheet",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: the lumber district's lettered streets (Grove, Blackwell, Purple, Seward Streets, Stewart and Washington Avenues) are not drawn in the town; only Clark at Sixteenth Street crosses"
+            "reason": "0 fit controls; a fit needs 4: the district's lettered streets (Grove, Blackwell, Purple and Seward Streets, Stewart and Washington Avenues) were later taken by railway yards and have no successor line; the numbered streets cross the sheet at a slant and today's lines for them stop east of the river"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1094,10 +1203,11 @@
           {
             "area": "whole sheet",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: the town draws one crossing among the sheet's lettered streets (Archer Road at Halsted Street); Jefferson, Grove, Todd, Cologne and Lime Streets are not drawn there"
+            "reason": "0 fit controls; a fit needs 4: Halsted Street, Archer Road and Grove Street are the only lines with successors, and they cross each other off the sheet; Jefferson, Todd, Cologne and Lime Streets have no successor line here"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1122,18 +1232,39 @@
           ],
           "rendered_sha256": "b747713b62a3069559feccf7fe5f5836ac0fbedb2797b6b2fe50ae261c4eeccf",
           "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
-        }
-      },
-      "interpretation_1871": {
-        "status": "not registered",
+        },
         "areas": [
           {
-            "area": "whole sheet",
+            "area": "lumber_slips",
+            "covers": "The West Side lumber slips south of West Twenty-second Street from Centre Avenue to Morgan Street (Allen's, Mason's and Joy's canals) down to the South Branch and Lumber Street"
+          },
+          {
+            "area": "insets",
+            "covers": "The insets in the left column and along the foot: planing mills, pork houses and the Union Rolling Mill on Quarry Street, Archer Avenue and Twenty-second Street, and the planing mills by Twenty-second and Loomis Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "lumber_slips",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.57316999,
+            "rms_m": 2.94,
+            "max_residual_m": 4.33,
+            "held_out_rms_m": 7.39,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: the town draws one crossing on the sheet (West Twenty-second at South Morgan Street); Centre, Fisk, Quarry, Main and Cologne Streets are not drawn there"
+            "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets (Quarry, Cologne and Main Streets have no successor line); none has four crossings or street lines the town or today's centrelines draw"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1171,12 +1302,17 @@
         ]
       },
       "interpretation_1871": {
-        "status": "not registered",
+        "status": "partly registered",
         "areas": [
           {
             "area": "lumber",
-            "registered": false,
-            "reason": "2 fit controls; a fit needs 4: two crossings, both on West Twenty-second Street (Loomis, Throop); Laflin and Lumber Streets are not drawn there"
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.59588769,
+            "rms_m": 1.31,
+            "max_residual_m": 2.03,
+            "held_out_rms_m": 2.59,
+            "control_geometry": "spread"
           },
           {
             "area": "north_division_insets",
@@ -1185,6 +1321,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1227,6 +1364,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1269,6 +1407,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1293,18 +1432,39 @@
           ],
           "rendered_sha256": "a7b924adfcf732575e594a2d613acc80697448564f694222a5e01abdcca8d015",
           "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
-        }
-      },
-      "interpretation_1871": {
-        "status": "not registered",
+        },
         "areas": [
           {
-            "area": "whole sheet",
+            "area": "kinzie_union_halsted",
+            "covers": "The Chicago & North Western car shops (Galena Division) between West Kinzie and Carroll Streets, North Union to North Halsted Street"
+          },
+          {
+            "area": "north_branch",
+            "covers": "The North Branch at Hawthorn Avenue, North Branch Street and Indiana Avenue, with the railway shops and round houses below, and the inset on Market Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "kinzie_union_halsted",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27554654,
+            "rms_m": 1.86,
+            "max_residual_m": 2.77,
+            "held_out_rms_m": 4.5,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "north_branch",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: two crossings (West Kinzie at North Union and at North Halsted Street); Carroll Street, Hawthorn Avenue and North Branch Street are not drawn in the town here"
+            "reason": "0 fit controls; a fit needs 4: Hawthorn Avenue, North Branch Street and the sheet's Indiana Avenue have no line the town or today's centrelines draw here, and Larrabee Street enters only at the sheet corner"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1361,6 +1521,7 @@
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     },
@@ -1399,10 +1560,11 @@
           {
             "area": "specials",
             "registered": false,
-            "reason": "0 fit controls; a fit needs 4: specials lettering one or two streets each (Kankakee Avenue; Chicago Avenue; Elston Road with Wade, Union and West Erie Streets); the town draws no four of their crossings"
+            "reason": "0 fit controls; a fit needs 4: three specials: the Illinois Central machine shops letter Kankakee Avenue only; the Union Hide & Leather works letter Elston Road and Wade Street, which has no successor line; the Chicago & North Western shops give one crossing (Union at West Erie Street) and two street lines, an exact fit with no check whose scale comes out 5 per cent below the atlas's, so it is not used"
           }
         ],
         "footprints_read": 0,
+        "buildings_traced": 0,
         "trace": "not traced"
       }
     }

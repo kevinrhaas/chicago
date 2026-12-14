@@ -269,6 +269,32 @@ a theatre, the Tribune, an engine house, marble works and the Custom House). Whe
 follow the sheets, so those interiors can follow them too, is the owner's to decide; this
 ticket changes no kit, lot or exterior.
 
+### Every building on the sheets, traced (T-4182)
+
+T-4085's readings are the main block round each building the town already drew. T-4182 traces
+every building a registered sheet draws: `data/traces/sanborn_1868_9/tracings/sheet_NN.json`
+holds each outline the sheet's walls close, read on the full-resolution scan, with its
+construction from the key's colours, its storeys (null with `figure` saying why: none found,
+not legible, or two figures in one outline where the scan's party wall did not close) and any
+printed name. `tools/register_sanborn_1868_9.py` projects them with their sheet's fit into
+`tracings.json` and names the 1871 structures, town buildings and T-4085 readings each falls on;
+`ledger.json` carries each sheet's counts. No generator reads `tracings.json` yet, so neither
+the exteriors nor the interiors above change; T-4183 draws the town to it.
+
+T-4182 also registers the sheets the town's named crossings could not hold (the owner asked,
+2026-12-13). Two more kinds of control join T-4181's: a crossing of today's City centrelines
+(`modern`, the lines the 1871 streets are drawn on) where the town draws the street unnamed or
+the sheet letters an old name, and a pick on one street's centre line (`line`), which holds the
+fit across that street only. A fit needs four controls and either two crossings, or one
+crossing and three street lines; a sheet at the lumber districts' smaller scale carries its own
+expected scale. This added the river-front depot grounds (sheet 12), Clark Street and Fourth
+Avenue south of Twelfth (18), Clark from Sixteenth to Eighteenth (19), the South Branch lumber
+district from Polk to Twelfth (21), the West Side slips by Twenty-second Street (24, 25), the
+North Western car shops by Kinzie and Halsted (28) and the State and Clark Street strips on
+15-17. Sheets 13, 22, 23 and 30 and the framed insets stay out, each with its reason in the
+ledger; one is a disagreement for T-4183 (sheet 13 puts North Water Street east of St. Clair
+some 50 m north of the town's).
+
 ### The exteriors follow the sheets (T-4113)
 
 The owner chose on 2026-12-08 to match the sheets. `generators/city_1871_emit.py`
