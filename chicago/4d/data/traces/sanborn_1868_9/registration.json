@@ -6109,6 +6109,12 @@
           "covers": "Insets of North Division breweries (Huck's, Schoenhofen's and others) on North State, Astor, Banks and Schiller Streets",
           "registered": false,
           "reason": "0 fit controls; a fit needs 4: insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)"
+        },
+        {
+          "area": "other_insets",
+          "covers": "Insets of planing mills by Twenty-second Street and North Dearborn and North Clark Streets (Wiggins & Co., Pomeroy & Co., Sinclair & Rose) and Stein, Hirsch & Co.'s starch factory by the North Branch",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets, some with no successor line; none has four crossings or street lines the town or today's centrelines draw"
         }
       ]
     },
