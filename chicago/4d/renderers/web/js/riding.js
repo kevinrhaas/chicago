@@ -645,6 +645,15 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
       for (const h of staged) if (h.placed && h.built?.root?.visible !== false) out.push({ id: h.row.id, word: 'a horse', print: print(h.pose.e, h.pose.n, h.pose.bearing) });
       return out;
     },
+    /** T-4109: the saddle horses, riders and stage horses as bodies for the people on foot to keep out of (team-bodies.js). */
+    bodies() {
+      const out = [];
+      const body = (id, p) => ({ id, e: p.e, n: p.n, yaw: horseYaw(p.bearing), env: RIDER_ENVELOPE });
+      for (const h of horses) if (!h.away) out.push(body(`saddle-horse:${h.row.id}`, h.pose));
+      for (const r of riders) if (r.built) out.push(body(`rider:${r.row.id}`, r.pose));
+      for (const h of staged) if (h.placed && h.built?.root?.visible !== false) out.push(body(`stage-horse:${h.row.id}`, h.pose));
+      return out;
+    },
     /** T-4118: 'chase' (behind the horse), 'helm' (the saddle) or 'overhead'. */
     get view() { return cam.view; },
     get gait() { const g = riding?.built?.gait; return !riding ? null : !g?.moving ? 'standing' : g.name ?? (g.trot > .5 ? 'trot' : 'walk'); },
@@ -985,6 +994,8 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           const drape = drapeRider({ meshes, kindOf: m => garmentKind(m, asset ?? actor.instance?.appearance?.asset_id).kind, tack: b.tack,
             seatHalfDeg: b.tack.spec.saddle.seat_half_angle_deg, press: pressZone(b.tack.spec.saddle) });
           b.rider = { actor, pose, drape, borrowed: true };
+          // T-4109: in the saddle, the spacing pass never moves them (human-spacing.js fixed).
+          actor.mounted = true;
           poseRider(h);
           return true;
         },
@@ -993,6 +1004,7 @@ export async function mountRiding({ sceneId, dataBase, moduleBase = new URL('../
           const r = b.rider;
           if (!r) return;
           b.rider = null;
+          r.actor.mounted = false;
           r.pose.release(); r.drape?.dispose();
           r.actor.root.removeFromParent();
           parent?.add?.(r.actor.root);
