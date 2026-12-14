@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // George B. Post's Manufactures and Liberal Arts Building. Official Views
 // plates 1–3, 5, 21 and 56, and Flinn, Official Guide (1893), pp. 91–93.
 // A face runs counterclockwise round the mapped plan. Positive z goes in.
@@ -76,7 +77,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   // The west and south photographs show a segmental ground arcade under
   // taller half-round windows. The large opening is split in three lights.
   function arcade(a,b,count) {
-    const {length,panel,band,face,window,arch}=frame(a,b);
+    const {length,xy,panel,band,face,window,arch}=frame(a,b);
     const z=2.2, back=light?2.26:3.055;
     const pitch=length/count, r=pitch*.383, spring=12.956;
     const head=16.39, crown=cap-1.06;
@@ -150,7 +151,8 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
         face(trim,[k-.189,u-.965,z],[k+.189,u-.965,z],[k+.53,u-.33,z],[k-.53,u-.33,z]);
         face(stone,[k-.53,u-.33,z],[k+.53,u-.33,z],[k+.151,u,z],[k-.151,u,z]);
         panel(k-.057,k+.057,z,u,u+4.45,metal);
-        face(metal,[k,u+3.526,z],[k+2.633,u+3.144,z],[k,u+4.32,z]);
+        roofFlag(vertex,xy(k,z),xy(k+2.633,z),datum+u+4.32,.794,light,
+          {colors:[metal],tip:0});
       }
     }
   }
@@ -254,23 +256,11 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     }
     const h=top+(corner?8.77:6.965);
     post(x,z,corner?top:y+1.077,h,.081,.062,metal,light?3:4);
-    // Short strips, folded about the pole and turned into the prevailing
-    // wind. Keep fabric within the plan even on the last bay.
     const dir=index<2?1:-1;
-    const flag=(l,r,a,b,c)=>{
-      const wave=u=>u===0?z:z+u*.211;
-      const at=(u,v)=>[x+dir*u,h-v-.18*sin(u*1.97),wave(u)];
-      const p=at(l,b),q=at(r,b),s=at(r,a),t=at(l,a);
-      face(c,p,q,s,t); face(c,t,s,q,p);
-    };
     const tint=index%2?'#79433b':'#415769';
-    flag(0,4.73,.042,2.32,tint);
-    if (!light) {
-      const point=(u,v)=>[x+dir*u,h-v-.18*sin(u*1.97),z+u*.211-.051];
-      const a=point(0,1.419),b=point(4.73,1.419),c=point(4.73,.927),d=point(0,.927);
-      if (dir>0) face(trim,a,b,c,d);
-      else face(trim,a,d,c,b);
-    }
+    roofFlag(vertex,f.xy(x,z),f.xy(x+dir*4.73,z+.998),datum+h-.042,2.278,light,light
+      ? {colors:[tint]}
+      : {colors:[tint,trim,tint],edges:[0,.389,.605,1]});
   }
 
   function pavilionFace(a,b,top,corner) {

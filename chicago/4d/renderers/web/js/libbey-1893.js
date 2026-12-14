@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 // Libbey Glass on the 1893 Midway. The Field Museum's GN90799d_CON_198w
@@ -515,34 +516,9 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
   function mast(x,z,y,top,length=0,striped=false) {
     profile(x,z,light?4:6,[[y,.062],[top,.039,bronze]],bronze);
     if(!length)return;
-    const width=length*.54;
-    const stripes=striped?13:1, count=light?4:8;
-    const p=(u,v)=>[x+length*u,z+length*(.186*u+.065*Math.sin(u*pi*3)),
-      top-.26-width*v-length*(.43*u+.034*Math.sin(2.8*pi*u))];
-    const cloth=(a,b,c,d,tint)=>{
-      for(const points of [[a,b,c,d],[d,c,b,a]]) face(tint,...points);
-    };
-    for(let i=0;i<count;i++)for(let j=0;j<stripes;j++){
-      const a=i/count,b=(i+1)/count,c=j/stripes,d=(j+1)/stripes;
-      const canton=i<count/2&&j<7;
-      cloth(p(a,d),p(b,d),p(b,c),p(a,c),striped?(canton?blue:j%2?trim:flagRed):flagRed);
-    }
-    if(!light&&striped)for(let j=0;j<6;j++){
-      const n=j===0||j===5?8:7;
-      for(let i=0;i<n;i++){
-        const a=(i+.5)/n*.5, b=(j+.5)/6*7/13;
-        for(const s of signs){
-          const star=(u,v)=>{
-            const q=p(u,v);
-            q[1]+=.032*s;
-            return q;
-          };
-          const l=star(a-.013,b),r=star(a+.013,b),t=star(a,b-.033);
-          if(s<0)face(trim,l,r,t);
-          else face(trim,r,l,t);
-        }
-      }
-    }
+    roofFlag(vertex,xy(x,z),xy(x+length,z+length*.186),datum+top-.26,length*.54,light,striped
+      ? {colors:[flagRed,trim],bands:13,canton:blue,split:.5,stars:true}
+      : {colors:[flagRed]});
   }
   mast(3.25,3.25,25.26,32.09,5.07);
   mast(31.1,3.25,25.26,31.88);

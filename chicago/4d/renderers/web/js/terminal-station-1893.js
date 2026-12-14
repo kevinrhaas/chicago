@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // Atwood's Terminal Railway Station. Official Views, plate 36, looks
 // obliquely across the central loggia. The wide station photograph also
 // shows the five bays in each end wing. See the Court of Honor notes.
@@ -338,21 +339,9 @@ export function drawTerminal(record, datum, bottom, { light, draw, strip, vertex
   }
   function flag(x,z,high,striped) {
     post(x,z,17.89,high,.11,bronze,.71,5);
-    const bands = striped?13:1;
-    const columns = light?2:3;
-    const tip = (i,j) => {
-      const t = i/columns;
-      const drop = (striped?1.87:1.22-1.05*t)*j/bands+.24+t*.81;
-      return [x+3.26*t,high-drop,z+.29*Math.sin(i*2.1)];
-    };
-    for (let i=0;i<columns;i++) {
-      for (let j=0;j<bands;j++) {
-        const tint = striped?(i===0 && j<7?'#2c4160':j%2?trim:'#a74738'):'#a56d32';
-        const p = tip(i,j), q = tip(i+1,j), r = tip(i+1,j+1), s = tip(i,j+1);
-        face(tint,s,r,q,p);
-        face(tint,p,q,r,s);
-      }
-    }
+    roofFlag(vertex,xy(x,z),xy(x+3.26,z),datum+high-.24,striped?1.87:1.22,light,striped
+      ? {colors:['#a74738',trim],bands:13,canton:'#2c4160',split:1/3}
+      : {colors:['#a56d32'],tip:.14});
   }
   // Small paired silhouettes at the flagstaff feet stand for the carved
   // groups above the arch piers. Their identities are left unresolved.

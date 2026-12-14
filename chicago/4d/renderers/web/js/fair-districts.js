@@ -201,10 +201,11 @@ function coverSlots(light) {
   return [[452,8,748,1008],[1216,8,824,1008],[452,1032,748,1008],[1216,1032,824,1008]];
 }
 
-function batch(light, modern, material, decks, halls, flags, walkEdges, topiary) {
-  const vertices = [], colors = [], ranges = [], uv = [];
+function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth) {
+  const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
   const palette = new Map();
-  function vertex(p, y, tint, u=.94, v=.5) {
+  function vertex(p, y, tint, u=.94, v=.5, wind) {
+    if (tagFairCloth && wind) cloth[vertices.length / 3] = wind;
     uv.push(u,v);
     vertices.push(p[0], y, -p[1]);
     if (!palette.has(tint)) palette.set(tint, new THREE.Color(tint).toArray());
@@ -359,6 +360,7 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary)
         }
       }
       geo.computeBoundingSphere();
+      if (cloth.length) tagFairCloth(geo, cloth);
       const piece = new THREE.Mesh(geo,material);
       piece.name = 'context:fair:district:' + key;
       piece.castShadow = !light;
@@ -392,8 +394,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (let i=1;i<path.length;i++) walls.push({a:path[i-1],b:path[i]});
     }
   }
-  const halls = districts[0].year === '1893'
-    ? (await import('./exhibition-halls-1893.js')).halls : null;
+  const { halls, tagFairCloth } = districts[0].year === '1893'
+    ? await import('./exhibition-halls-1893.js') : {};
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
   const map=await openingAtlas(modern,portrait,covers,detail==='light');
@@ -419,7 +421,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth));
         chunks.get(key).add(record, datum, bottom);
       }
       buildings++;

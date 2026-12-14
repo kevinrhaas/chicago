@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // Adler & Sullivan, Transportation Building. Official Views 39 and 41,
 // Flinn's Official Guide pp. 109 and 115. All dimensions in metres.
 import { lettering } from './fair-signs-1893.js';
@@ -56,16 +57,8 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   // single-sided batch. Keep the stripes even in the distant silhouette.
   function flag(x,z,y,h,w) {
     post(x,z,.067,y,h,bronze,4);
-    const n=light?3:7, m=light?2:5;
-    function at(i,j) {
-      const p=i/m;
-      return [x+.048+w*.41*p, h-.25-w*(.45*p+.64*j/n+.061*sin(p*6)),z+w*(p+.102*sin(p*8))];
-    }
-    for (let j=0;j<n;j++) for (let i=0;i<m;i++) {
-      const color=(i<m*.4 && j<n*.52)?'#2a4464':j%2?trim:'#af3c32';
-      const p=at(i,j),q=at(i,j+1),r=at(i+1,j+1),s=at(i+1,j);
-      face(color,p,q,r,s);face(color,s,r,q,p);
-    }
+    roofFlag(vertex,xy(x,z),xy(x+w*.41,z+w),datum+h-.25,w*.64,light,
+      {colors:['#af3c32',trim],bands:light?3:7,canton:'#2a4464'});
   }
   // A semicircle with a separate moulding face and a return into the
   // opening. Rotate with the wall by changing the local frame.

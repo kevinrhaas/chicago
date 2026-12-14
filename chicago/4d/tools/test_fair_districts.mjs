@@ -70,6 +70,35 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       assert.equal(pieces.length,7);
       assert.equal(footprints.filter(f=>f.id.startsWith('grand_basin_')).length,6);
       const eye=new THREE.PerspectiveCamera(65,1,.1,500);
+      // At the Court the street flags and flags on the buildings must
+      // respond to the same gust. Non-cloth vertices have a zero span.
+      const cloth=city.group.children.filter(m=>m.geometry.hasAttribute('aFairCloth'));
+      assert.ok(cloth.some(m=>m.name.includes(':district:')));
+      assert.ok(cloth.some(m=>m.name.includes(':administration-')));
+      assert.equal(cloth.filter(m=>m.isInstancedMesh).reduce((n,m)=>n+m.count,0),95);
+      const flag=cloth.find(m=>m.isInstancedMesh);
+      const shader={vertexShader:THREE.ShaderLib.standard.vertexShader,
+        fragmentShader:THREE.ShaderLib.standard.fragmentShader,uniforms:{}};
+      flag.material.onBeforeCompile(shader);
+      assert.match(shader.vertexShader,/chiFairFly\(fairFrame/);
+      const {uFairBeat,uFairAir}=shader.uniforms;
+      const start=uFairBeat.value;
+      city.update(.05,eye,0);
+      assert.equal(uFairBeat.value,start);
+      assert.equal(uFairAir.value,0);
+      city.update(.05,eye,6);
+      assert.ok(uFairAir.value>0 && uFairBeat.value!==start);
+      for(const {geometry} of cloth) {
+        const attr=geometry.getAttribute('aFairCloth');
+        assert.equal(attr.count,geometry.getAttribute('position').count);
+        let pinned=0,free=0;
+        for(let i=0;i<attr.count;i++) {
+          if (!attr.getW(i)) continue;
+          assert.ok(attr.getZ(i)>=0 && attr.getZ(i)<=Math.abs(attr.getW(i))+2);
+          if (attr.getZ(i)) free++; else pinned++;
+        }
+        assert.ok(pinned && free);
+      }
       const {sites,water_m}=city.doc.fair_basin;
       assert.equal(sites.length,4);
       for (const site of sites) {
@@ -132,6 +161,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       assert.ok(geometry.index.array.every(i=>i<pos.count));
       assert.ok(material.map?.isDataTexture);
       assert.equal(material.map.image.width,detail==='light'?128:sceneId==='1933'?512:256);
+      if (sceneId==='1893') {
+        assert.equal(material.normalMap.image.width,material.map.image.width);
+        assert.ok(material.normalMap.image.data.some((v,i)=>i%4===0 && v<120));
+        assert.ok(material.map.image.data.some((v,i)=>i%4===0 && v!==material.map.image.data[i+2]));
+      }
       for (let v=0;v<pos.count;v++) {
         const x=pos.getX(v), n=-pos.getZ(v);
         assert.ok(dry(x,n),'walk on dry ground');

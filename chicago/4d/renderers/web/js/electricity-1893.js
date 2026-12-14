@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // Van Brunt & Howe. Jackson's southeast view, Official Views 28 and 29
 // and the Official Guide, pp. 66–68 and 72. Heights are from grade.
 // Local x increases east along the south portico, z goes toward the lagoon.
@@ -475,11 +476,8 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   function flag(f,u) {
     const [x,z]=f.at(u,1.13);
     spindle(x,z,eave,28.45,.085,.055,bronze,4);
-    const tip=f.p(u,28.22,1.14), base=f.p(u,26.28,1.14);
-    const q=f.p(u-2.65,25.94,1.48), r=f.p(u-2.65,27.86,1.48);
-    const tint=u%3>1?'#8a4840':'#3e5363';
-    face(tint,tip,base,q,r);
-    face(tint,r,q,base,tip);
+    roofFlag(vertex,xy([x,z]),xy(f.at(u-2.65,1.48)),datum+28.22,1.94,light,
+      {colors:[u%3>1?'#8a4840':'#3e5363']});
     if(!light) {
       spindle(x,z,28.42,28.75,.13,.07,gold,5);
       f.block(u-.27,u+.27,.52,1.62,eave-.13,eave+.72,trim);

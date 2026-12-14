@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 // Wah Mee Exposition Co., north side of the Midway. The Buel photograph
@@ -156,27 +157,9 @@ export function drawChinese(record, datum, bottom, { light, vertex, strip, slab,
   }
   function flag(x,z,y,top,striped) {
     mast(x,z,.032,y,top,wood);
-    const point=(t,h)=>[x+2.37*t+h*.34,top-.16-1.28*t-.56*t*t-h,z+.34*Math.sin(t*5)];
-    const cloth=(p,q,r,s,c)=>{
-      face(c,p,q,r,s); face(c,s,r,q,p);
-    };
-    if (striped) {
-      for(let i=0;i<13;i++) {
-        const y=i*.098, h=y+.098;
-        for (let j=0;j<3;j++) {
-          const a=j/3, b=(j+1)/3;
-          const c=(!j && i<7)?'#364c65':i%2?pale:red;
-          cloth(point(a,h),point(b,h),point(b,y),point(a,y),c);
-        }
-      }
-    } else {
-      for (let j=0;j<3;j++) {
-        const a=j/4,b=a+.25;
-        cloth(point(a,1.62*(1-a)),point(b,1.62*(1-b)),point(b,0),point(a,0),j===1?red:wood);
-      }
-      const p=point(.75,.405), q=point(1,0), r=point(.75,0);
-      face(red,p,q,r); face(red,r,q,p);
-    }
+    roofFlag(vertex,at(x,z),at(x+2.37,z),datum+top-.16,striped?1.274:1.62,light,striped
+      ? {colors:[red,pale],bands:13,canton:'#364c65',split:1/3}
+      : {colors:[wood,red,wood,red],bands:1,vertical:true,tip:0});
   }
 
   function tower(x) {

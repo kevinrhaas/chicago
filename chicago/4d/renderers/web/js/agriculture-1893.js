@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // McKim, Mead & White. Jackson's North Front fixes the arch counts and
 // axis spacing. His entrance and colonnade photographs resolve the orders,
 // attic and low steps of the corner roofs. Dimensions in metres.
@@ -141,14 +142,9 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     const w=h*.46;
     if(light)panel(x-.105,x+.105,z,y,y+h,bronze);
     else ring(x,z,y,y+h,.095,.071,4,bronze);
-    const n=light?2:5, bands=striped?7:3;
-    const at=(i,j)=>[x-w*i/n,y+h-.24-w*(.58*j/bands+.23*i/n-.052*sin(tau*i/n)),z+.56*sin(tau*i/n)];
-    for(let i=0;i<n;i++)for(let j=0;j<bands;j++) {
-      const color=striped && i<n*.43 && j<4?'#466274':j%2?edge:striped?'#aa5042':'#8b7456';
-      const p=at(i+1,j+1),q=at(i,j+1),r=at(i,j),s=at(i+1,j);
-      face(color,p,q,r,s);
-      face(color,s,r,q,p);
-    }
+    roofFlag(vertex,xy(x,z),xy(x-w,z),datum+y+h-.24,w*.58,light,striped
+      ? {colors:['#aa5042',edge],bands:7,canton:'#466274',split:.43}
+      : {colors:['#8b7456',edge,'#8b7456']});
   }
 
   // Three round heads over a smaller nine-bay order. Each upper opening

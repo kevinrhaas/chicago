@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // Midway Plaisance, 1893. The bamboo entrance follows the photograph
 // "Entrance to the Java Village". Official Views 96 shows the Samoan fale.
 import { lettering } from './fair-signs-1893.js';
@@ -462,8 +463,8 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     house(0,9.62,10.08,w-1,6.15,9.79,true,true);
     for(const x of [-16.8,16.8]) {
       rod([x,8.9,9.62],[x,11.31,9.62],.034,dark);
-      const a=[x,10.39,9.62],b=[x-1.99,10.56,9.86],c=[x-2.08,11.1,9.86],p=[x,11.26,9.62];
-      face('#a84b3b',b,a,p,c);face('#a84b3b',c,p,a,b);
+      roofFlag(vertex,project(x,9.62),project(x-2.08,9.86),datum+11.26,.87,light,
+        {colors:['#a84b3b'],tip:.62});
     }
     house(-8,-7.58,5.8,14.79,3.18,6.05,true);
     house(15,-8.18,6.38,6.75,3.05,6.08);

@@ -33,9 +33,10 @@ export function sculpture() {
       point(...t, n, color);
       indices.push(i, i+2, i+3);
     }
+    return i;
   }
   function tri(p, r, s, color) { face(p, r, s, color); }
-  function quad(p, r, s, t, color) { face(p, r, s, color, t); }
+  function quad(p, r, s, t, color) { return face(p, r, s, color, t); }
 
   function box([x,y,z], [sx,sy,sz], color, yaw=0) {
     const c = Math.cos(yaw), s = Math.sin(yaw);

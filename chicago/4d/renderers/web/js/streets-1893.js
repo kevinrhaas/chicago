@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawNeighbor } from './neighbor-1893.js';
 import { drawHotel } from './hotel-1893.js';
+import { tagFairCloth } from './fair-wind-1893.js';
 
 const forms = {
   cottage:[7.2,12.6,'Cottage'], house:[7.5,14.5,'House'], flat:[8.2,17,'Flats'],
@@ -78,8 +79,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   }
   const {hotel}=plan;
   const g=sculpture();
-  drawHotel(g,light,hotel.parts);
+  const cloth=drawHotel(g,light,hotel.parts);
   const building=new THREE.Mesh(g.geometry(),material);
+  tagFairCloth(building.geometry,cloth);
   building.name='context:fair:hotel_59th_1893';
   building.receiveShadow=true;
   building.castShadow=!light;

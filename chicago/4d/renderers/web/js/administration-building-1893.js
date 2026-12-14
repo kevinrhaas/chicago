@@ -3,6 +3,8 @@
 // plate 23 shows the arched sashes, terrace, paneled dome and roof flags.
 // Repeat those exterior motifs on the unseen sides. No photographic texture.
 import * as THREE from 'three';
+import { flagPanels } from './roof-cloth-1893.js';
+import { tagFairCloth } from './fair-wind-1893.js';
 
 const quarter = Math.PI / 2;
 const plaster = 0xf3e9d6, trim = 0xfff8e9, cornice = 0xd5c6ac;
@@ -24,6 +26,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   // Index planar faces together. Single-sided relief strips replace solid
   // boxes wherever a wall conceals the back. The entire building draws once.
   const vertices = [], colors = [], indices = [], palette = new Map();
+  const cloth = [];
   let s = 0, c = 1;
   function turn(angle) {
     s = Math.sin(angle);
@@ -131,23 +134,19 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   function flag(x, z, base, striped) {
     const h = striped ? 7.16 : 6.54;
     course(x, z, base, .112, base + h, .082, bronze, 5);
-    // A single prevailing breeze over all four elevations.
-    const bands = striped ? 13 : 3;
-    function point(i, k) {
-      const w = [0, .47, .43, .08][i], d = i*.93;
-      const fold = .55 + Math.sin(i * 1.7) * .095 + i * .35;
-      const drop = striped ? 2 * k / bands + fold : (2.05 - i * .61) * k / bands + fold + i * .3;
-      return [x + c*w - s*d, base + h - drop, z + s*w + c*d];
-    }
-    for (let j = 0; j < bands; j++) {
-      for (let i = 0; i < 3; i++) {
-        const stripe = i === 0 && j < 7 ? 0x263c58 : j % 2 ? trim : 0xb6463e;
-        const color = striped ? stripe : [0x374f69, highlight, 0x374f69][j];
-        const a = point(i, j + 1), b = point(i + 1, j + 1), d = point(i, j), e = point(i + 1, j);
-        facet(color, a, b, e, d);
-        facet(color, d, e, b, a);
-      }
-    }
+    // facet turns each elevation into the building frame. Store the
+    // attachment in that same frame, before the building's map bearing.
+    const poleX = x*c + z*s, poleZ = z*c - x*s;
+    const fly = [x + c*.08 - s*2.79, z + s*.08 + c*2.79];
+    flagPanels((color, ...points) => {
+      const start = vertices.length / 3;
+      points.forEach(({wind}, i) => {
+        cloth[start+i] = [poleX, poleZ, wind[2], wind[3]];
+      });
+      facet(color, ...points.map(p => p.xyz));
+    }, [x,z], fly, base + h - .55, striped ? 2 : 2.05, light, striped
+      ? {colors:[0xb6463e, trim], bands:13, canton:0x263c58, split:1/3}
+      : {colors:[0x374f69, highlight, 0x374f69], tip:.107});
   }
 
   // Abbreviated raised crests stand in for the sculptural groups. Wing
@@ -383,6 +382,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   // Reconstructed exterior on the confidence channel, separately from its
   // attested building identity. No textures or additional render passes.
   geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(count).fill(1), 1));
+  tagFairCloth(geometry, cloth);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);

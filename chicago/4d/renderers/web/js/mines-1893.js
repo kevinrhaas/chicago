@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // S. S. Beman's Mines and Mining Building. The two lagoon plates give the
 // front proportions and Jackson's south entrance shows the carved surround.
 export function drawMines(record, datum, bottom, {light, strip, vertex}) {
@@ -363,35 +364,12 @@ export function drawMines(record, datum, bottom, {light, strip, vertex}) {
       }
     }
   }
-  // Striped standards and smaller pennants, shown furled out along the
-  // facade. Reverse faces keep the cloth visible from the gallery side.
+  // Striped standards and smaller pennants seen from the gallery.
   function flag(x,z,lo,h,stars,sign) {
     turn(x,z,light?4:6,[[lo,.117],[h,.061,bronze],[h+.15,0,gold]]);
-    const cloth=(u,v) => [x+sign*u,h-.31-v-u*.32,z+.36*sin(1.8*u)];
-    const colors=stars?['#9b443d',white]:['#343d55',gold,'#953832'];
-    const stripes=stars?13:3, n=light?1:3, w=stars?5.47:3.7;
-    for (let j=0;j<stripes;j++) for (let i=0;i<n;i++) {
-      const l=i*w/n, r=(i+1)*w/n;
-      const tint=colors[j%colors.length], y=j*2.87/stripes, t=(j+1)*2.87/stripes;
-      const p=cloth(l,y), q=cloth(r,y), a=cloth(r,t), b=cloth(l,t);
-      face(tint,p,q,a,b); face(tint,b,a,q,p);
-    }
-    if (stars) {
-      for (let i=0;i<n;i++) {
-        const l=i*w/n, r=Math.min((i+1)*w/n,w*.4);
-        if (l>=r) break;
-        const patch=(u,v) => {
-          const pt=cloth(u,v);
-          pt[2]=z+.36*(sin(1.8*l)+(sin(1.8*(i+1)*w/n)-sin(1.8*l))*(u-l)*n/w);
-          return pt;
-        };
-        for (const s of [-1,1]) {
-          const p=[patch(l,0),patch(r,0),patch(r,1.53),patch(l,1.53)];
-          for (const a of p) a[2]+=s*.037;
-          face('#354667',...(s*sign>0?p:p.reverse()));
-        }
-      }
-    }
+    roofFlag(vertex,xy(x,z),xy(x+sign*(stars?5.47:3.7),z),datum+h-.31,2.87,light,stars
+      ? {colors:['#9b443d',white],bands:13,canton:'#354667'}
+      : {colors:['#343d55',gold,'#953832']});
   }
   function lantern(x,z,y,standard,bare=true) {
     const w=standard?1.78:1.39, h=standard?3.93:2.36;

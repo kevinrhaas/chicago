@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // W. L. B. Jenney's Horticultural Building. Official Views 43 and 57,
 // Jackson's East Entrance, the Brooklyn Museum panorama, and Flinn pp. 79–84.
 // Build directly into the district's pickable, vertex-coloured tile.
@@ -67,10 +68,9 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   }
 
   function flag(f,x,z,y,h,sign) {
-    const {post,face}=f;
-    post(x,z,y,h,.054,.034,bronze,light?3:4);
-    const p=[x,h-1.381,z],q=[x+sign*.736,h-1.814,z+.164],r=[x,h-.075,z];
-    face(zinc,p,q,r); face(zinc,p,r,q);
+    f.post(x,z,y,h,.054,.034,bronze,light?3:4);
+    roofFlag(vertex,f.xy(x,z),f.xy(x+sign*.736,z+.164),datum+h-.075,1.306,light,
+      {colors:[zinc],tip:0});
   }
 
   function crest(f,x,y,z,r) {
@@ -293,8 +293,9 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     const f=frame(center,[center[0]+1,center[1]]);
     f.post(0,0,summit-.073,summit+1.321,.672,.18,bronze,8);
     f.post(0,0,summit+1.315,summit+10.723,.091,.056,bronze,6);
-    const tip=[0,summit+10.553,0],tail=[-.43,summit+3.437,1.225],outer=[-.865,summit+5.297,-.293];
-    f.face(zinc,tip,outer,tail); f.face(zinc,tail,outer,tip);
+    // Approximate the long hanging streamer stretched out by the wind.
+    roofFlag(vertex,f.xy(0,0),f.xy(-5.92,1.225),datum+summit+10.553,1.79,light,
+      {colors:[zinc],tip:0});
   }
 
   function cupola(f,x,z) {

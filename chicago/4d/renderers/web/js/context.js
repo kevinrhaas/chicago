@@ -393,6 +393,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     footprints.push(...rail.footprints);
   }
+  const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
     let plantings;
@@ -403,7 +404,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       ]);
       plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
     }
-    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail, fairYear, flags, plantings);
+    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
+      fairYear, flags, plantings, wind?.tagFairCloth);
     for (const mesh of furnishings.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -418,6 +420,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     };
     footprints.push(...furnishings.footprints);
     if (furnishings.decks.length) (out.decks ??= []).push(...furnishings.decks);
+  }
+  if (wind) {
+    const { finishFairSurfaces } = await import('./fair-materials-1893.js');
+    finishFairSurfaces(meshes,confidence);
+    const cloth = wind.installFairWind(meshes);
+    const before = out.update;
+    out.update = (dt,camera,windMps) => {
+      before?.(dt,camera);
+      cloth.update(dt,windMps);
+    };
+    out.disposeFairWind = cloth.dispose;
   }
   // A stair can be entered at its foot and left at any level landing.
   // Keep the high sides out of the walker's free downhill rule.
@@ -576,6 +589,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.streetLines = () => streets.map(({ a: [e0, n0], b: [e1, n1], name }) => ({ e0, n0, e1, n1, name }));
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
+    out.disposeFairWind?.();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
     for (const material of new Set(meshes.map(m=>m.material))) material.dispose();
   };

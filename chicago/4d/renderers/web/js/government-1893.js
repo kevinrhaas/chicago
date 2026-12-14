@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // US Government Building. Werner's Columbian Gallery shows the west
 // portal from the lagoon. The shorter fronts have paired square turrets.
 export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak }) {
@@ -235,14 +236,8 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     mast(x,z,.078,base,base+height,shade);
     const tip=base+height;
     const f=front(x,z,.6,-.8);
-    function cloth(u,v,a,b,color,offset) {
-      const point=(k,t)=>f.p(k,tip-t+k*.18,offset+k*.12);
-      const p=point(u,b), q=point(v,b), r=point(v,a), s=point(u,a);
-      face(color,p,q,r,s); face(color,s,r,q,p);
-    }
-    for (let j=0;j<13;j++) cloth(-4.53,0,.29+j*.17,.46+j*.17,j%2?ivory:'#a43d36',0);
-    cloth(-1.96,0,.28,1.48,'#354766',-.035);
-    cloth(-1.96,0,.28,1.48,'#354766',.035);
+    roofFlag(vertex,at(x,z),at(...f.uv(-4.53,-.54)),datum+tip-.29,2.21,light,
+      {colors:['#a43d36',ivory],bands:13,canton:'#354766',split:.433});
   }
   function eagle(f,x,y,scale=1) {
     const pt=(u,h,d)=>f.p(x+scale*u,y+scale*h,1.16+d);

@@ -6085,6 +6085,13 @@ async function boot() {
     // T-4161: the splashes land on the ground under the visitor; lightning is dimmed for reduced motion.
     ground: () => (walker.state.flying ? null : walker.state.groundY), reducedMotion: () => reducedMotion() });
   hud.weatherStatus?.(api.weather);
+  // The gust uniform used by plants has a nonzero sway floor. Keep the
+  // actual speed for the fair flags, including manual calm.
+  let fairWindMps;
+  if (YEAR === '1893') {
+    fairWindMps = api.weather.current.windMps;
+    api.weather.onChange(w => { fairWindMps = w.windMps; });
+  }
   // T-4180: the 1871 coal smoke round the eye (coal-smoke-1871.js), from the soot field T-4179
   // lays (city-weather-1871.js, already loaded by the city): a haze that thickens with distance,
   // a paler sky, a dimmer sun and weaker shadows. None during the fire roam; none in other years.
@@ -11931,7 +11938,7 @@ async function boot() {
     // ground's reach holds back is a function of where the eye ended up this
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
-    contextCity.update?.(dt, camera);
+    contextCity.update?.(dt, camera, fairWindMps);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);

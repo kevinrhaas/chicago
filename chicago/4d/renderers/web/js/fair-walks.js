@@ -1,38 +1,12 @@
 /** Fair promenades. The paving is keyed to the world grid, so a court reads
  * continuously across joins between districts. The 1933 layer adds shared close-up grain. */
+import { finish1893 } from './fair-paving-1893.js';
 import * as THREE from 'three';
 
 const palette = {
   '1893': { edging:'#95785e', court:'#e4d6bb', terrace:'#cfb891', promenade:'#dbc39c', path:'#c4aa80' },
   '1933': { edging:'#ac6240', court:'#e2d2b8', terrace:'#dcc5a3', promenade:'#c7bcaa', path:'#c2ad90' }
 };
-
-// A repeat spans eight metres. Offset the joints of successive courses and
-// vary the tone of whole slabs independently from the aggregate in the surface.
-function paving1893(finish, light, size) {
-  const pixels = new Uint8Array(size * size * 4);
-  const stone = finish !== 'path';
-  const columns = finish === 'edging' ? 12 : 8;
-  const rows = finish === 'court' ? 8 : 12;
-  let seed = 18931933;
-  const noise = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296) - .5;
-  const shades = Array.from({ length: columns * rows }, noise);
-  for (let y = 0; y < size; y++) {
-    const t = y * rows / size, j = Math.floor(t);
-    for (let x = 0; x < size; x++) {
-      const s = x * columns / size + (j % 2) * .5, i = Math.floor(s);
-      const joint = Math.min((s-i)/columns, (t-j)/rows) * size;
-      const slab = shades[j*columns + i % columns];
-      const brightness = stone
-        ? 235 + slab*21 + noise()*16 - (joint < .82 ? (light ? 38 : 65) : 0)
-        : 225 + noise()*58 + slab*7;
-      const k = (y*size+x)*4;
-      pixels[k] = pixels[k+1] = pixels[k+2] = Math.min(255, brightness);
-      pixels[k+3] = 255;
-    }
-  }
-  return pixels;
-}
 
 // The southward Midway photographs and the views at the 23rd Street
 // entrance show broad, lightly mottled surfaces. Joint spacing and the
@@ -85,10 +59,9 @@ function paving1933(finish, size) {
   return pixels;
 }
 
-function finishTexture(finish, light, year) {
-  const modern=year==='1933';
-  const size=light ? 128 : modern ? 512 : 256;
-  const pixels=modern ? paving1933(finish,size) : paving1893(finish,light,size);
+function finish1933(finish, light, material) {
+  const size = light ? 128 : 512;
+  const pixels = paving1933(finish, size);
   const map = new THREE.DataTexture(pixels, size, size);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   map.generateMipmaps = true;
@@ -96,7 +69,8 @@ function finishTexture(finish, light, year) {
   map.magFilter = THREE.LinearFilter;
   map.anisotropy = light ? 1 : 4;
   map.needsUpdate = true;
-  return map;
+  material.map = map;
+  material.addEventListener('dispose', () => map.dispose());
 }
 
 export function fairWalks(doc, ground, confidence, detail) {
@@ -119,13 +93,13 @@ export function fairWalks(doc, ground, confidence, detail) {
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(flags, 1));
     geometry.setIndex(triangles.split(' ').map(Number));
-    const map = finishTexture(finish, detail === 'light', year);
     const material = new THREE.MeshStandardMaterial({
-      map, color:palette[year][finish], roughness:1,
+      color:palette[year][finish], roughness:1,
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2
     });
+    if (year === '1893') finish1893(finish, detail === 'light', material);
+    else finish1933(finish, detail === 'light', material);
     confidence?.patch(material);
-    material.addEventListener('dispose', () => map.dispose());
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
     mesh.name = 'context:fair:walk:' + finish;
