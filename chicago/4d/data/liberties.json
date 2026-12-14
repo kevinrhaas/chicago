@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1490,
+  "count": 1491,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96758,6 +96758,40 @@
       ],
       "work_refs": [
         "T-4075"
+      ]
+    },
+    {
+      "id": "L-1893-exhibition-elevations",
+      "title": "The twelve hall exteriors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw individual façades, roof profiles, glazing, sculpture silhouettes and ornament for twelve 1893 exhibition buildings. Keep each in its original district tile with the same ground plan and public name."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1893 Union News plan and Flinn’s Official Guide give the plans and principal dimensions. Jackson’s views and the Official Views plates show the elevations. The linked photographs, camera controls and discussion are in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The registered outlines come from an illustrated map. Hidden returns, depths, ornament, statue forms, fabric, glass and colours are estimates. The reference photographs show particular sides. A flag or finial can rise above a mapped roof without changing the walking plan. The cropped views leave uncertainty in camera height, lens and shift."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare with additional photographs of the returns and working sections for the lanterns, clerestories and long roof ridges. Recheck the visible arch and column counts from the main walks."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": [
+        "T-4203"
       ]
     },
     {

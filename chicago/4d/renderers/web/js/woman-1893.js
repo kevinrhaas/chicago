@@ -1,0 +1,513 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Sophia Hayden's Woman's Building. Plate 45 is the view across the lagoon.
+// The shaded first-floor walks, hanging gardens and central clerestory
+// are open geometry in the existing district batch.
+export function drawWoman(record,datum,bottom,{light,strip,vertex}) {
+  const [hall,rotunda,portico] = record.parts;
+  const hull=hall.pts;
+  const {sin,cos,PI,hypot} = Math;
+  const length=(a,b)=>hypot(b[0]-a[0],b[1]-a[1]);
+  const half=length(hull[7],hull[0])/2, depth=length(hull[7],hull[6]);
+  const base=bottom-datum;
+  const wall=hall.wall, trim='#fff9eb', stone='#c9bba4', shade='#a69781';
+  const shadow='#62564b', sill='#ddceb8', dark='#302e2c', sash='#838d92';
+  const tile='#9e4c38', rib='#758786', glass=rotunda.roof, garden='#566344';
+  // The side pavilions project beyond the recessed center. Respect both
+  // three-metre setbacks in the registered twelve-corner footprint.
+  const wing=half-24.1, end=8.59, eave=14.74, rail=18.30, belt=8.02;
+  let xy;
+  function orient(i,j,k,l) {
+    const p=hull[i],q=hull[j],r=hull[k],s=hull[l];
+    const width=length(p,q), depth=length(p,s);
+    xy=(x,z)=>{
+      const u=x/width+.5,v=z/depth;
+      const at=i=>((1-u)*p[i]+u*q[i])*(1-v)+((1-u)*s[i]+u*r[i])*v;
+      return [at(0),at(1)];
+    };
+  }
+  function v([x,y,z],color) { vertex(xy(x,z),datum+y,color); }
+  function face(color,a,b,c,d) {
+    v(a,color); v(b,color); v(c,color);
+    if (d) { v(a,color); v(c,color); v(d,color); }
+  }
+  function panel(a,b,z,y,h,color) { strip(xy(a,z),xy(b,z),datum+y,datum+h,color); }
+  function lid(a,b,f,t,y,color) {
+    face(color,[a,y,f],[b,y,f],[b,y,t],[a,y,t]);
+  }
+  // Return the two short edges of a moulding as well as its soffit.
+  function ledge(a,b,f,t,y,h,color) {
+    panel(a,b,f,y,h,color);
+    lid(a,b,f,t,h,color);
+    lid(b,a,f,t,y,shade);
+    strip(xy(b,f),xy(b,t),datum+y,datum+h,color);
+    strip(xy(a,t),xy(a,f),datum+y,datum+h,color);
+  }
+  function box(a,b,f,t,y,h,color) {
+    ledge(a,b,f,t,y,h,color);
+    panel(b,a,t,y,h,color);
+  }
+  function opening(a,b,z,y,h,tint=sash,door=false) {
+    const l=xy(a,z),r=xy(b,z),lo=datum+y,hi=datum+h;
+    const u=(door?113:1)/256,w=u+109/256;
+    vertex(l,lo,tint,u,0); vertex(r,lo,tint,w,0); vertex(r,hi,tint,w,1);
+    vertex(l,lo,tint,u,0); vertex(r,hi,tint,w,1); vertex(l,hi,tint,u,1);
+  }
+  function stem(x,z,y,h,a,b,color,n=light?4:7) {
+    const at=(i,r)=>xy(x+r*sin(i*2*PI/n),z-r*cos(i*2*PI/n));
+    for (let i=0;i<n;i++)
+      strip(at(i,a),at(i+1,a),datum+y,datum+h,color,at(i+1,b),at(i,b));
+  }
+  function oval(x,y,z,w,h,color,n=6) {
+    const at=i=>[x+w*cos(i*2*PI/n),y+h*sin(i*2*PI/n),z];
+    for (let i=0;i<n;i++) face(color,at(i),at(i+1),[x,y,z-.075]);
+  }
+  function bead(x,y,u,v,w,z,tint) {
+    const k=w*.5/hypot(u-x,v-y),dx=(v-y)*k,dy=(x-u)*k;
+    face(tint,[x+dx,y+dy,z],[u+dx,v+dy,z],[u-dx,v-dy,z],[x-dx,y-dy,z]);
+  }
+  function column(x,z,y,h,r) {
+    stem(x,z,y,h,r,r*.82,trim);
+    const dx=1.49*r;
+    if (light) {
+      panel(x-dx,x+dx,z-r,h-.3,h,wall);
+      return;
+    }
+    stem(x,z,h-.33,h,r*.91,r*1.58,wall,6);
+    box(x-dx,x+dx,z-dx,z+dx,y,y+.18,wall);
+    panel(x-dx,x+dx,z-dx,h-.14,h,trim);
+  }
+  function railings(a,b,z,y,h,n) {
+    panel(a,b,z,y,y+.12,sill);
+    panel(a,b,z,y+h-.12,y+h,trim);
+    const dx=(b-a)/n;
+    for (let j=0;j<n;j++) {
+      const x=a+dx*(j+.5), r=dx*.26;
+      if (light) panel(x-r,x+r,z,y+.12,y+h-.12,wall);
+      else {
+        const p=(u,t)=>[x+u*r,y+h*t,z];
+        face(wall,p(-1,.11),p(1,.11),p(.52,.33),p(-.52,.33));
+        face(trim,p(-.52,.33),p(.52,.33),p(1,.62),p(-1,.62));
+        face(wall,p(-1,.62),p(1,.62),p(.44,.9),p(-.44,.9));
+      }
+    }
+  }
+  function sashWindow(x,z,y,h,w) {
+    opening(x-w/2,x+w/2,z,y,h);
+    const edge=w/2+.14;
+    panel(x-edge,x+edge,z-.016,y-.13,y,stone);
+    panel(x-edge,x+edge,z-.024,h,h+.22,trim);
+    if (!light) {
+      for (const s of [-1,1]) {
+        const u=x+s*(w/2+.06);
+        panel(u-.075,u+.075,z-.023,y,h,stone);
+      }
+      panel(x-edge-.07,x+edge+.07,z-.041,h+.22,h+.31,shade);
+      panel(x-.07,x+.07,z-.06,y,h,sill);
+    }
+  }
+  // Inset round-headed windows on the end wings and clerestory.
+  function roundLight(x,z,y,h,r,top,tint=sash) {
+    // A negative radius faces the other side of the roof.
+    const sign=Math.sign(r);
+    opening(x-r,x+r,z,y,h,tint);
+    const n=light?4:8;
+    const arc=(j,a,b)=>[x-a*cos(j*PI/n),h+b*sin(j*PI/n),z];
+    for (let j=0;j<n;j++) {
+      face(dark,arc(j+1,r,top),arc(j,r,top),[x,h,z]);
+      if (!light)
+        face(trim,arc(j,r,top),arc(j+1,r,top),arc(j+1,r+sign*.16,top+.16),arc(j,r+sign*.16,top+.16));
+    }
+    if (!light) {
+      panel(x-r,x+r,z-sign*.03,h-.05,h+.09,sill);
+      panel(x-r-sign*.15,x+r+sign*.15,z-sign*.04,y-.17,y,stone);
+    }
+  }
+  function arch(x,r,spring,h,f,t,n) {
+    const at=(i,w,z)=>[x-w*cos(i*PI/n),spring+w*sin(i*PI/n),z];
+    for (let i=0;i<n;i++) {
+      const p=at(i,r,f),q=at(i+1,r,f);
+      face(wall,p,q,[q[0],h,f],[p[0],h,f]);
+      face(stone,p,at(i,r,t),at(i+1,r,t),q);
+      if (!light)
+        face(trim,at(i,r,f-.04),at(i+1,r,f-.04),at(i+1,r+.13,f-.04),at(i,r+.13,f-.04));
+    }
+  }
+  function arcade(l,r) {
+    const f=4.89,t=7.84,spring=5.37,floor=1.28;
+    const pitch=(r-l)/9;
+    ledge(l,r,f-.14,t,base,floor,sill);
+    panel(l,r,t-.04,floor,belt,shadow);
+    for (let i=0;i<9;i++) {
+      const x=l+pitch*(i+.5);
+      arch(x,pitch*.5,spring,7.72,f,t,light?5:9);
+      opening(x-.95,x+.95,t-.08,2.07,5.91);
+      if (!light) {
+        panel(x-.99,x+.99,t-.12,2,2.18,sill);
+        panel(x-.99,x+.99,t-.12,5.83,6.08,wall);
+      }
+    }
+    for (let i=0;i<=9;i++) {
+      const x=l+i*pitch;
+      column(x,f+.18,floor,spring,.19);
+      if (!light) panel(x-.35,x+.35,f-.12,spring-.19,spring+.04,trim);
+    }
+    railings(l,r,f-.09,floor,.81,light?35:61);
+    ledge(l,r,f-.35,t,7.56,belt,trim);
+    // The windows are recessed behind the balustraded second-storey walk.
+    ledge(l,r,7.57,t,belt,14.14,wall);
+    for (let i=0;i<7;i++) {
+      const x=l+(r-l)*(i+.5)/7;
+      sashWindow(x,7.50,9.48,12.81,1.60);
+      if (!light) {
+        for (const u of [-1,1]) panel(x+u*1.28-.14,x+u*1.28+.14,7.45,8.96,13.43,trim);
+        panel(x-.8,x+.8,7.42,12.48,12.58,sill);
+      }
+    }
+    railings(l,r,f-.16,belt,.93,light?31:61);
+    panel(r,l,f-.10,belt+.78,belt+.92,sill);
+    panel(r,l,f-.10,belt,belt+.14,stone);
+    for (let i=0;i<=7;i++) {
+      const x=l+(r-l)*i/7;
+      panel(x-.22,x+.22,f-.19,belt,belt+1.08,trim);
+      if (!light) oval(x,belt+1.22,f-.14,.26,.33,wall);
+    }
+    ledge(l,r,5.73,8.2,13.78,eave,trim);
+    panel(l,r,5.71,14.02,14.21,shade);
+  }
+  function relief(z) {
+    // Small groups in shallow relief, stepped down under the rake.
+    for (let i=-5;i<=5;i++) {
+      const x=i*.98,h=2.06-.295*Math.abs(i), s=i<0?1:-1;
+      const y=eave+.11, l=x+s*h*.093;
+      face(trim,[x-.42,y,z],[x+.42,y,z],[l+.25,y+.74*h,z],[l-.25,y+.74*h,z]);
+      oval(l,y+.84*h,z-.04,.18,.135*h,trim);
+      for (const a of [-1,1])
+        bead(l,y+.62*h,l+a*.49,y+.48*h,.12,z-.06,sill);
+    }
+    for (let i=0;i<12;i++) {
+      const a=-6+i;
+      bead(a,13.97,a+.5,13.74,.071,z,shade);
+      bead(a+.5,13.74,a+1,13.97,.071,z,shade);
+    }
+  }
+  function central() {
+    const f=5.54,t=9.36,pitch=2.95,spring=5.48;
+    // Broad stair, three deep bays and four freestanding Ionic shafts.
+    for (let j=0;j<8;j++) {
+      const side=7.75-.16*j;
+      ledge(-side,side,3.08+j*.291,t,base,.163*(j+1),j%2?sill:wall);
+    }
+    panel(-end,end,t,base,13.32,shadow);
+    for (const i of [-1,0,1]) {
+      const x=i*pitch;
+      arch(x,pitch/2,spring,7.75,f,t,light?7:13);
+      roundLight(x,t-.074,1.38,5.24,1.10,.88);
+      opening(x-1.08,x+1.08,t-.10,1.34,3.88,'#756653',true);
+      panel(x-1.16,x+1.16,t-.15,3.81,3.99,sill);
+      panel(x-.058,x+.058,t-.17,1.29,6.08,shadow);
+      opening(x-.95,x+.95,t-.09,8.03,12.41);
+      if (!light) panel(x-.069,x+.069,t-.13,8.02,12.44,stone);
+    }
+    for (const x of [-1.5,-.5,.5,1.5].map(i=>i*pitch)) {
+      column(x,f+.23,1.3,spring,.226);
+      column(x,3.99,belt+.79,13.25,.222);
+      box(x-.45,x+.45,3.55,4.46,belt,belt+.92,wall);
+      if (!light) {
+        for (const s of [-1,1]) oval(x+s*.22,spring-.17,f-.18,.14,.145,trim);
+        oval(x,spring+1.4,f-.09,.23,.24,stone);
+      }
+    }
+    for (const sign of [-1,1]) {
+      const l=sign<0?-end:pitch*1.5, r=sign<0?-pitch*1.5:end;
+      ledge(l,r,f,t,base,7.73,wall);
+      strip(xy(sign*4.425,sign<0?f:t),xy(sign*4.425,sign<0?t:f),datum+1.25,datum+spring,stone);
+      const center=sign*(end-1.18);
+      box(center-1.18,center+1.18,3.48,8.15,base,13.39,wall);
+      for (const k of [-1,1]) {
+        const x=center+k*.66;
+        ledge(x-.31,x+.31,3.28,3.58,1.28,13.25,trim);
+        for (const y of [1.18,7.32,8.64,12.95])
+          panel(x-.39,x+.39,3.22,y,y+.32,sill);
+      }
+    }
+    ledge(-end,end,3.21,t,7.61,belt,trim);
+    railings(-6.29,6.29,3.65,belt,.81,light?22:44);
+    box(-end,end,3.23,t,13.20,eave,wall);
+    panel(-end,end,3.17,13.38,13.48,shade);
+    panel(-end,end,3.16,14.26,14.41,shade);
+    const peak=17.69, back=3.34+length(portico.pts[1],portico.pts[2]);
+    face(stone,[-end,eave,3.29],[end,eave,3.29],[0,peak,3.29]);
+    face(wall,[end,eave,back],[-end,eave,back],[0,peak,back]);
+    for (const s of [-1,1]) {
+      const x=s*end;
+      bead(x,eave,0,peak,.37,3.1,trim);
+      const a=[x,eave,3.29],b=[0,peak,3.29],c=[0,peak,back],d=[x,eave,back];
+      if (s<0) face(portico.roof,a,b,c,d); else face(portico.roof,b,a,d,c);
+    }
+    oval(0,peak+.27,3.19,.38,.51,trim,9);
+    if (!light) {
+      relief(3.145);
+      for (let j=-15;j<=15;j++) {
+        const x=j*.54;
+        panel(x-.109,x+.109,3.117,14.41,14.62,trim);
+      }
+      for (const i of [-1.5,-.5,.5,1.5]) {
+        for (const k of [-1,1]) {
+          const x=i*pitch+k*.186;
+          bead(x,12.89,x+k*.133,13.17,.111,3.53,sill);
+          oval(x+k*.096,13.12,3.47,.115,.11,trim);
+        }
+      }
+    }
+  }
+  // A light third-storey screen runs around both roof gardens. The wider
+  // center bays have a rail and a shaded planting bed behind the posts.
+  function gardenScreen(l,r,z,count,narrow) {
+    const low=eave+.24, high=rail-.27;
+    ledge(l,r,z,z+.66,eave-.05,low,sill);
+    ledge(l,r,z,z+.66,high,rail,trim);
+    const step=(r-l)/count;
+    for (let i=0;i<=count;i++) {
+      const x=l+i*step, w=i===0||i===count?.21:.12;
+      if (light) {
+        panel(x-w,x+w,z+.12,low,high,trim);
+        panel(x+w,x-w,z+.22,low,high,wall);
+      }
+      else box(x-w,x+w,z+.12,z+.45,low,high,trim);
+    }
+    panel(l,r,z+.22,low+.72,low+.83,stone);
+    panel(r,l,z+.29,low+.72,low+.83,stone);
+    if (!narrow) {
+      for (let i=0;i<count;i++) {
+        const x=l+(i+.5)*step, u=x-step*.41,w=x+step*.41;
+        panel(u,w,z+1.6,low,low+.44,stone);
+        oval(x,low+.64,z+1.66,step*.47,.48,garden,light?4:7);
+        if (!light) oval(x-.18,low+.84,z+1.48,step*.29,.47,'#758457',7);
+      }
+    }
+  }
+  function group(x,z) {
+    // A small silhouette in the round at each end of the garden railing.
+    box(x-.83,x+.83,z-.7,z+.7,rail-.16,rail+.39,wall);
+    const y=rail+.39;
+    stem(x,z,y,y+1.46,.56,.25,wall,light?4:6);
+    stem(x,z,y+1.46,y+2.15,.25,.39,trim,5);
+    stem(x,z,y+2.15,y+2.44,.38,.14,wall,5);
+    stem(x,z,y+2.44,y+2.85,.22,.17,wall,5);
+    if (!light) stem(x,z,y+2.85,y+2.99,.17,.025,sill,5);
+    for (const s of [-1,1]) {
+      const u=x+s*1.16;
+      const wing=[[x,y+1.67,z],[u,y+2.53,z-.19],[u+s*.25,y+3.49,z+.16],[x,y+2.17,z]];
+      face(trim,...wing); face(trim,...wing.reverse());
+      if (!light) {
+        stem(x+s*.55,z-.29,y,y+.93,.37,.21,sill,5);
+        oval(x+s*.55,y+1.09,z-.45,.196,.247,trim);
+      }
+    }
+  }
+  // Arnold's East Loggia shows a glazed panel door at the end of the
+  // upper walk. The reveal is on the inner face of each projecting wing.
+  function balconyDoor(s) {
+    const jamb=(u,y,d)=>[s*(wing-d),y,6.22-s*u];
+    const inset=(l,r,y,h,d,tint)=>{
+      face(tint,jamb(l,y,d),jamb(r,y,d),jamb(r,h,d),jamb(l,h,d));
+    };
+    inset(-1.22,1.22,8.03,12.86,.052,trim);
+    inset(-.91,.91,8.04,12.64,.082,shade);
+    inset(-.82,.82,8.04,12.48,.108,dark);
+    inset(-.79,.79,10.72,10.81,.13,sill);
+    inset(-1.32,1.32,12.81,13.13,.16,trim);
+    if (!light) {
+      for (const y of [8.26,9.29]) {
+        inset(-.64,.64,y,y+.89,.15,shadow);
+        inset(-.56,.56,y+.07,y+.82,.17,dark);
+      }
+      for (let i=-2;i<=2;i++) {
+        const x=i*.31;
+        inset(x-.025,x+.025,10.86,12.45,.15,sash);
+      }
+      inset(-.79,.79,11.59,11.64,.16,sash);
+    }
+  }
+  function pavilion(s) {
+    balconyDoor(s);
+    const x=s*(half-12.05),l=x-12.05,r=x+12.05;
+    // One grouped triple on each floor and two isolated upper lights.
+    for (let j=-1;j<=1;j++) {
+      const p=x+j*3.34;
+      roundLight(p,.47,3.15,5.54,1.32,1.28);
+      sashWindow(p,.46,9.72,12.75,1.46);
+    }
+    if (!light) {
+      for (let j=-1.5;j<=1.5;j++) {
+        const u=x+j*3.34;
+        panel(u-.211,u+.211,.396,9.24,13.26,trim);
+        panel(u-.38,u+.38,.372,13.04,13.29,sill);
+        panel(u-.31,u+.31,.339,9.07,9.27,sill);
+        panel(u-.165,u+.165,.39,3.09,5.57,sill);
+        panel(u-.25,u+.25,.35,5.42,5.65,trim);
+      }
+    }
+    for (const k of [-1,1]) {
+      sashWindow(x+k*9.22,.46,10.45,12.87,1.05);
+      const u=x+k*6.48;
+      ledge(u-.76,u+.76,.24,.7,base,eave-.23,wall);
+      ledge(u-.81,u+.81,.15,.84,13.27,13.56,trim);
+      group(u,1.01);
+      if (!light) {
+        panel(u-.47,u+.47,.20,9.08,13.24,sill);
+        panel(u-.42,u+.42,.16,9.16,13.24,wall);
+      }
+    }
+    ledge(l,r,.22,1.21,base,.68,stone);
+    ledge(l,r,.14,1.24,7.56,belt,trim);
+    ledge(l,r,.03,1.41,14.04,eave,trim);
+    panel(l,r,.08,13.29,13.68,sill);
+    panel(l,r,.05,14.11,14.28,shade);
+    gardenScreen(l+.42,x-6.48,.29,4,true);
+    gardenScreen(x-6.48,x+6.48,.29,5,false);
+    gardenScreen(x+6.48,r-.42,.29,4,true);
+    for (const k of [-1,1]) {
+      const u=x+k*6.48;
+      ledge(u-.85,u+.85,.16,1.75,eave,rail,wall);
+    }
+    if (!light) for (let i=-10;i<=10;i++) {
+      const u=x+i*1.06;
+      bead(u-.49,13.27,u,12.99,.11,.23,stone);
+      bead(u,12.99,u+.49,13.27,.11,.23,stone);
+    }
+  }
+  function endGarden(span) {
+    // Two short returns keep the roof walks legible on the flyover.
+    // The gaps lead back to the glazed hall. Leave the central view open.
+    for (const sign of [-1,1]) {
+      const x=sign*(span-12.05);
+      box(x-11.55,x+11.55,.66,23.93,14.2,eave-.08,hall.roof);
+      box(x-11.55,x+11.55,23.55,23.93,eave-.08,eave+.38,sill);
+      for (const dz of [1.8,6.7,11.56,16.46,21.36]) {
+        const u=x-sign*11.37;
+        box(u-.21,u+.21,dz-.21,dz+.21,eave-.09,eave+.91,trim);
+        if (dz<21) box(u-.12,u+.12,dz,dz+4.91,eave+.54,eave+.72,wall);
+      }
+      // Low shades behind the open colonnades, drawn as pitched cloth.
+      const a=x-6.02,b=x+6.02;
+      const awning=(f,t,y,h)=>{
+        face('#c5a984',[a,y,f],[b,y,f],[b,h,t],[a,h,t]);
+        face(shade,[a,h,t],[b,h,t],[b,y,f],[a,y,f]);
+      };
+      awning(1.61,4.9,16.96,17.77);
+      awning(4.9,8.2,17.77,16.96);
+      for (const i of [-1,1]) for (const d of [1.81,8.04])
+        stem(x+i*5.86,d,eave-.1,17.06,.098,.098,shadow,4);
+      if (!light) {
+        for (let i=0;i<6;i++) {
+          const u=x+(i-2.5)*1.92;
+          panel(u-.92,u+.92,1.64,16.69,17.02,sill);
+        }
+      }
+    }
+  }
+  function endFront() {
+    const span=depth/2;
+    endGarden(span);
+    for (const s of [-1,1]) {
+      const x=s*18.59;
+      for (let j=-2;j<=2;j++) {
+        const u=x+j*3.58;
+        roundLight(u,.465,3.22,5.3,1.29,1.32);
+        sashWindow(u,.45,9.52,12.88,1.56);
+      }
+      for (const k of [-1,1]) {
+        const u=x+k*9.82;
+        ledge(u-.61,u+.61,.31,.68,base,eave-.18,wall);
+      }
+    }
+    for (const i of [-1,0,1]) {
+      const x=i*3.52;
+      roundLight(x,.4,1.19,5.15,1.36,1.48);
+      opening(x-1.26,x+1.26,.34,1.15,3.53,'#716657',true);
+      sashWindow(x,.36,9.48,12.77,1.59);
+    }
+    ledge(-span,span,.2,1.36,base,.78,sill);
+    ledge(-span,span,.11,1.37,7.58,belt,trim);
+    ledge(-span,span,.04,1.5,14.04,eave,trim);
+    for (const s of [-1,1]) {
+      const x=s*5.87;
+      ledge(x-.99,x+.99,.19,.78,.13,eave,wall);
+      group(x,1.03);
+      ledge(x-.74,x+.74,.29,1.69,eave,rail,wall);
+      gardenScreen(x>0?x+.7:-span+.37,x>0?span-.37:x-.7,.34,11,false);
+    }
+    gardenScreen(-5.4,5.4,.34,5,true);
+  }
+  function front() {
+    central();
+    arcade(-wing,-end);
+    arcade(end,wing);
+    pavilion(-1); pavilion(1);
+    // Low pitched gallery roofs on either side of the portico.
+    for (const s of [-1,1]) {
+      const a=s<0?-wing:end,b=s<0?-end:wing;
+      face(tile,[a,eave,5.85],[b,eave,5.85],[b,16.09,14.12],[a,16.09,14.12]);
+      panel(a,b,14.1,14.09,16.09,sill);
+      const x=s*end;
+      const pts=[[x,eave,5.85],[x,16.09,14.12],[x,eave,14.12]];
+      face(wall,...pts); face(wall,...pts.reverse());
+      if (!light) for (let i=1;i<=4;i++) {
+        const u=a+i*(b-a)/5;
+        face(shade,[u-.06,eave+.03,5.85],[u+.06,eave+.03,5.85],
+          [u+.06,16.14,14.12],[u-.06,16.14,14.12]);
+      }
+    }
+  }
+  function clerestory() {
+    // The rotunda sits beneath a longer glazed roof in
+    // plate 45. Alternate clear and muted panels mark the iron glazing bars.
+    const mid=depth/2, l=28.2;
+    const halfRoof=length(rotunda.pts[0],rotunda.pts[1])/2+2.25;
+    const f=mid-halfRoof,t=mid+halfRoof,h=20.83,peak=24.76;
+    box(-l,l,f,t,14.05,h,wall);
+    for (const s of [-1,1]) {
+      const z=s<0?f:t;
+      panel(l*s,-l*s,z+s*.13,h-.58,h-.34,shade);
+      panel(l*s,-l*s,z+s*.12,h-.32,h,trim);
+      for (const x of [-19.84,0,19.84]) {
+        for (let j=0;j<4;j++) {
+          const u=x+(j-1.5)*2.38;
+          roundLight(u,z+s*.04,16.81,18.37,-s*1.03,.67);
+        }
+      }
+      // End gables on the short axis of the hall.
+      const x=s*l;
+      const gable=[[x,h,f],[x,h,t],[x,peak,mid]];
+      if (s<0) gable.reverse();
+      face(sill,...gable);
+      for (let j=0;j<10;j++) {
+        const a=-l+j*2*l/10,b=a+2*l/10;
+        const pts=[[a,h,z],[b,h,z],[b,peak,mid],[a,peak,mid]];
+        if (s>0) pts.reverse();
+        face(j%2===0?glass:'#93afb8',...pts);
+        const strip=[[a,h+.07,z],[a+.19,h+.07,z],[a+.19,peak+.07,mid],[a,peak+.07,mid]];
+        if (s>0) strip.reverse();
+        face(rib,...strip);
+      }
+    }
+    box(-l-.12,l+.12,mid-.19,mid+.19,peak-.12,peak+.17,rib);
+  }
+  orient(7,0,1,6);
+  // These blocks terminate at the back walls of the arcades so the
+  // courtyard recesses and the roof terraces remain open in both modes.
+  box(-wing,wing,9.44,depth-9.44,base,14.19,hall.roof);
+  for (const s of [-1,1]) {
+    const l=s<0?-half+.54:wing,r=s<0?-wing:half-.54;
+    box(l,r,.54,depth-.54,base,14.21,wall);
+    lid(l,r,.55,depth-.55,14.23,hall.roof);
+    const a=s<0?-wing:end,b=s<0?-end:wing;
+    box(a,b,7.9,depth-7.9,base,14.22,sill);
+  }
+  clerestory();
+  front();
+  orient(1,6,7,0); front();
+  orient(0,1,6,7); endFront();
+  orient(6,7,0,1); endFront();
+}

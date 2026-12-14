@@ -1,5 +1,7 @@
 # 1893 Court of Honor, railroad terminal and lakefront
 
+See the [photographic comparisons](ELEVATIONS.md) for the rebuilt elevations. The dimensions below describe the initial map records.
+
 The 39 exterior records here surround the separately modeled Administration Building. The district includes the two sides of the Grand Basin, the halls west of the North Canal, the terminal tracks’ head houses and service strip, and the lakefront as far south as Forestry. The north and Midway districts continue from there.
 
 ## Plan
@@ -21,10 +23,10 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 | Machinery and its plant | 84–86 | Three arched spans, ivory plaster and towers along the Court. Heights are estimated from the view on page 86. |
 | Manufactures and Liberal Arts | 91–93 | 66-foot walls, 97-foot corner pavilions, 132-foot central pavilions and a 245.6-foot roof. The proportions of the main roof follow the 382-foot truss span. |
 | Mines and Mining | 103–104 | Raised clerestory and corner pavilions, with heights estimated from the illustration. |
-| Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The modeled envelope cannot show the full series of gilded arches. |
+| Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The elevation now includes the concentric gilded arches. |
 | Storage, concessions, terminal and lakeside exhibits | 164–167 | Storage-house observatory, convent location, Leather Building galleries, Krupp Pavilion turrets and terminal layout. Heights, colors and roof pitches are reconstructed. |
 
-The district represents exteriors and broad roof profiles. It omits interiors, flagpoles, statuary, the quadriga, carved ornament and machinery. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
+The district represents exteriors. Selected elevations include flagpoles and simplified sculptural details. Interiors, the quadriga, exact carved ornament and working machinery are absent. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
 
 ## Where the terrain limits the plan
 

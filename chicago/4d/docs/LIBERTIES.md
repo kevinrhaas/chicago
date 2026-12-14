@@ -50503,3 +50503,12 @@ strengths.
 **Ticket:** T-4075.
 **Review:** in 1871 enter the Lake Street slice (north side between State and Dearborn), look up where the walls meet the ceiling, look along the first-floor hall at the flight, and at the tools on the upper floors' work tables.
 **Recorded:** 2026-12-14 (T-4075).
+
+### L-1893-exhibition-elevations — The twelve hall exteriors
+
+**Decision:** Draw individual façades, roof profiles, glazing, sculpture silhouettes and ornament for twelve 1893 exhibition buildings. Keep each in its original district tile with the same ground plan and public name.
+**Evidence:** The 1893 Union News plan and Flinn’s Official Guide give the plans and principal dimensions. Jackson’s views and the Official Views plates show the elevations. The linked photographs, camera controls and discussion are in docs/RESEARCH/worlds-fairs/1893/ELEVATIONS.md.
+**What is reconstructed:** The registered outlines come from an illustrated map. Hidden returns, depths, ornament, statue forms, fabric, glass and colours are estimates. The reference photographs show particular sides. A flag or finial can rise above a mapped roof without changing the walking plan. The cropped views leave uncertainty in camera height, lens and shift.
+**How to resolve:** Compare with additional photographs of the returns and working sections for the lanterns, clerestories and long roof ridges. Recheck the visible arch and column counts from the main walks.
+**Ticket:** T-4203.
+**Recorded:** 2026-12-14.
