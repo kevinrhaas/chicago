@@ -8,6 +8,32 @@ Already done or not reproduced: the Water Works' ground and yard ground in boxes
 
 Cost: site 782.83 to 783.21 MB (budget 790). Pictures: desktop renders in the cloud, not measured on a phone or a UHD 630.
 
+## Street doors in Nearby (14 December 2026)
+
+Nearby now puts Open door directly beneath the matching building’s Examine row. It becomes Close door in place. Only a reachable door can appear, and a street entrance belongs to the ground-floor card. A named household visit still works, and story choices can still use Knock.
+
+Checked in 1871 at the Billiard & Sample Room on Lake Street in local Chromium with keyboard, mouse and touch emulation. Examine opened the correct business. Opening and closing kept the same menu and focus. The gamepad, household, interaction, accessibility and jaunt checks passed.
+
+## Interior walls and shelving (14 December 2026)
+
+At Fifth Avenue and Randolph Street the back of a sales room shelf shared the plaster’s plane. It flickered through the open rack in the stockroom when both rooms were visible. The furniture planner now places each piece by its actual depth and leaves 5 mm clear of the wall or baseboard, allowing for inset side walls. Furniture, its contents and the walking checks use the same placement.
+
+Reproduced in local Chromium with the 1871 shop at 9:15 on 15 July. Checked the repair at 279° and 318° from the stockroom and from the sales room. The furniture test covers both pieces and the inset wall.
+
+## Pedestrians and indoor lighting (14 December 2026)
+
+The street crowd now gives residents room, including someone stopped in conversation. The 1871 routes check the short turns into and out of storefronts as well as the length of the walk. Walkers also check the display when choosing which side to pass on.
+
+People in furnished interiors use the building’s lighting grid. Skin and cloth highlights follow the room’s light. Each figure owns its material copies so the same clothes can still be worn outdoors.
+
+Checked the 1871 Lake Street shops at 9:15 on 15 July in local Chromium. A walker sent straight toward William Chapman passed on the open side, at least 0.64 m away, with the barrels on the other side. The daylight view at 177 Lake Street retained face and clothing detail. These are local renderer checks. The full release gate remains untested.
+
+## Interact button (14 December 2026)
+
+The desktop layout in kit.css used to place every Interact prompt beside the crosshair. That position is now optional. Settings › Display also offers a hand icon or a hidden menu button. R still opens Nearby. Picks and pending actions keep their labels. Touch keeps a tappable button, and switching Letter keys off restores the icon if the button was hidden.
+
+Checked the 1893 scene in Chromium at 3410×1314, 1280×800 and 390×780 with touch emulation. Verified the right edge, the icon, R, persistence after reload and the fallback with Letter keys off. The full release gate and physical touch devices remain untested.
+
 ## T-4013 — the formal 1871 city smoke run end to end; phone sign close-ups and a blocked South Branch quay fixed (14 December 2026)
 
 `tools/smoke_city_1871.mjs` (T-3654) had been corrected in #2683 (scene provenance against the manifest, the human layer checked for foreign years, river lots in the census, confidence grades read through the production memory release), but no uninterrupted run on a current build was on record. Run on dev 4abb9ac2a, published, at 390×780 and 1280×800 and all three tiers, both viewports now complete every assertion: provenance, census (58,932 rows + 136 wall fronts + 406 river lots − 1,535 overlaps), townspeople, confidence hide/restore (188,178 of 304,200 phone pixels change, none after restore), pick, a card with 11 citation links, walking, 22 bridges both ways and all 574 quays.

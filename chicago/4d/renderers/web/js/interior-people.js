@@ -108,6 +108,7 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
     try {
       actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
     } catch (error) { problems.push(`interior people: ${id} could not be made (${error?.message ?? error})`); return null; }
+    actor.roomLight = x.light?.draw;
     actor.e = w.e; actor.n = w.n; actor.heading = w.heading; actor.standY = w.y;
     // drawn by the rooms' own cull (show), never the street's (street-through.js keeps it whole)
     if (actor.root?.userData) actor.root.userData.streetKeep = true;
@@ -335,7 +336,7 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
         const root = f.actor.root;
         if (!root) continue;
         const i = roomIndex(x, f.room);
-        const want = !!root.visible && (x.view?.all || rooms.has(i));
+        const want = !!root.visible && f.actor.roomLight?.lit !== false && (x.view?.all || rooms.has(i));
         const n = want ? drawsOf(f) : 0;
         if (!want || used + n > budget) { root.visible = false; continue; }
         used += n; shown++;

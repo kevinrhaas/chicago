@@ -254,6 +254,29 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   assert.match(three, /float atlasDepth {2}= 7\.0 \* paddedSlices;/);
 });
 
+test('room occupants share the building light without changing an outdoor dress', () => {
+  const light = LT.createEntryLight({ THREE, group: new THREE.Group(), batches: [] });
+  const base = new THREE.MeshStandardMaterial(), street = { value: 1 };
+  base.customProgramCacheKey = () => 'cloth';
+  base.onBeforeCompile = (s) => {
+    s.uniforms.uFigK = street;
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '$&\n#define RE_Direct chiSkinDirect');
+  };
+  const mesh = new THREE.Mesh(undefined, [base, base]), owned = [];
+  light.lightFigure(mesh, owned);
+  const m = mesh.material[0], sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  m.onBeforeCompile(sh);
+  assert.notEqual(m, base);
+  assert.deepEqual(owned, [m]);
+  assert.equal(mesh.material[1], m);
+  assert.match(m.customProgramCacheKey(), /^cloth\|.*figure$/);
+  assert.equal(sh.uniforms.uIPGrid, light.uniforms.uIPGrid);
+  assert.equal(sh.uniforms.uFigK.value, 0);
+  assert.equal(street.value, 1);
+  assert.match(sh.fragmentShader, /#define RE_Direct chiSkinDirect[\s\S]*#undef RE_Direct\n#include <lights_fragment_begin>/);
+  m.dispose(); base.dispose(); mesh.geometry.dispose(); light.dispose();
+});
+
 // --- 4. the bake ----------------------------------------------------------------------------------
 
 /** Up to n buildings of a kit that plan, spread across the town. */

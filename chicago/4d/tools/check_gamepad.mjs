@@ -21,7 +21,7 @@ const web = path.join(root, 'renderers/web');
 const at = (p) => import(pathToFileURL(path.join(web, p)).href);
 const gp = await at('js/controls/gamepad.js');
 const { controller, createControllerProfile, controlRows } = await at('js/controls/controller-profile.js');
-const { createNearbyMenu } = await at('js/nearby-menu.js');
+const { createNearbyMenu, nearbyEntrance } = await at('js/nearby-menu.js');
 const { createIntent, createBackendSwitch, controlScheme } = await at('js/controls/intent.js');
 const { createDesktopKeyCapture, padEvents } = await at('js/controls/keyboard.js');
 const { CONTROL_SHEETS, SCHEMES } = await at('js/controls/sheet.js');
@@ -363,6 +363,23 @@ check('Back restores the dock after Examine opens a mounted card synchronously',
   m.open(); m.choose(row); m.back();
   assert.equal(screen, 'dock');
   assert.equal(m.view.focus, 'examine');
+});
+
+check('Nearby pairs a physical door with its own street-level card and keeps named visits', () => {
+  const thing = { kind: 'door', structureId: 'shop' };
+  const open = { id: 'open' }, close = { id: 'close' }, ask = { id: 'ask:resident' }, knock = { id: 'knock' };
+  const actions = [ask, open, knock];
+  const entry = nearbyEntrance(thing, actions, null);
+  assert.equal(entry.placeId, 'context:1871:shop');
+  assert.equal(entry.swing, open);
+  assert.deepEqual(entry.visits, [ask]);
+  assert.deepEqual(actions, [ask, open, knock], 'the underlying Knock action is untouched');
+  const house = nearbyEntrance(thing, [close], { id: 'shop' });
+  assert.equal(house.placeId, 'shop');
+  assert.equal(house.swing, close);
+  assert.equal(nearbyEntrance(thing, [knock]), null, 'a call without a physical door stays a call');
+  assert.equal(nearbyEntrance({ kind: 'gate' }, [open]), null);
+  assert.equal(nearbyEntrance({ kind: 'carriage' }, [{ id: 'open', cabDoor: true }]), null);
 });
 
 check('Nearby keeps the selected subject and restores it one level at a time', () => {

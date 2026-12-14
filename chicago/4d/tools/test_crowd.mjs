@@ -635,6 +635,10 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   for (let t = 0; t < 4; t += 0.1) stepL();
   const eyeE = camera.position.x;
   const liveL = made.filter((a) => !a.disposed);
+  const spaced = light.spacingActors();
+  ok(liveL.length && liveL.every((a) => spaced.includes(a)), 'whole walkers join the residents for spacing');
+  ok(spaced.length > liveL.length && new Set(spaced.map((a) => a.id)).size === spaced.length,
+    'nearby walkers beyond the figure cap also join, each once');
   const coarseNear = light.sample(60).filter((p) => Math.hypot(p.e - eyeE, p.n) < 12 && p.wm > 0.5 && (p.fade ?? 1) >= 1);
   const furthest = Math.max(...liveL.map((a) => Math.hypot(a.e - eyeE, a.n)));
   ok(liveL.length <= CAP.light, `a phone's cap holds (${liveL.length} of ${CAP.light})`);

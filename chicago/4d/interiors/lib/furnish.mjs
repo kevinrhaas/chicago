@@ -32,11 +32,15 @@
 
 import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
+import { wallFaceInset, SKIRTING } from './assemble.mjs';
 import { area, signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
 export const FURNISH = 'furnish/1';
 const WALK = 1, BLOCK = 2;
+// Partitions have no thickness. A furniture back flush with one face
+// flickers through the other when both rooms are visible through a door.
+const WALL_GAP_M = 0.005;
 const STEP = 0.2;            // candidate spacing along a wall or over a floor
 const WINDOW_M = 0.3;        // no piece taller than a window's sill stands nearer it than this
 const SURFACE = 'surface';   // a piece a lamp may stand on
@@ -230,12 +234,15 @@ export function furnishPlan(plan, opts) {
         } else {
           for (let t = run.s0 + gap + w / 2; t <= run.s1 - gap - w / 2 + 1e-9; t += STEP) ts.push(t);
         }
-        const dd = anchor === 'hung' ? 0.02 : d;
+        // Measure to the back of the actual piece, including hung pieces.
+        // Floor furniture also clears the baseboard and any inset party wall.
+        const face = wallFaceInset(plan, r, run.edge);
+        const back = Math.max(offset, face + (anchor === 'hung' ? 0 : SKIRTING.proud_m) + WALL_GAP_M);
         for (const t of ts) {
-          const at = [run.a[0] + run.u[0] * t + run.n[0] * (offset + dd / 2), run.a[1] + run.u[1] * t + run.n[1] * (offset + dd / 2)];
+          const at = [run.a[0] + run.u[0] * t + run.n[0] * (back + d / 2), run.a[1] + run.u[1] * t + run.n[1] * (back + d / 2)];
           // a piece stood off its wall (a stove) keeps the gap behind it clear; a counter's is its aisle
           const full = offset > 0 && !piece.end_gap_m
-            ? { at: [run.a[0] + run.u[0] * t + run.n[0] * (offset + dd) / 2, run.a[1] + run.u[1] * t + run.n[1] * (offset + dd) / 2], d: offset + dd } : null;
+            ? { at: [run.a[0] + run.u[0] * t + run.n[0] * (back + d) / 2, run.a[1] + run.u[1] * t + run.n[1] * (back + d) / 2], d: back + d } : null;
           out.push({ at, u: run.u, n: run.n, w, d, full, edge: run.edge, s: [t - w / 2, t + w / 2], score: run.s1 - run.s0 });
         }
       }

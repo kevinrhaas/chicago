@@ -488,6 +488,15 @@ const faceMask = (u, v) => {
   // A pictured person whose sheet says how far its hair stands out: the twin's uniforms carry it.
   const tall = body(Object.assign(new THREE.MeshStandardMaterial(), { name: 'skin' }), null), grownBody = body(tall.material, grownSheet);
   const gs = compile(grownBody.material);
+  {
+    const { createEntryLight } = await import('../interiors/lib/lit.mjs');
+    const light = createEntryLight({ THREE, group: new THREE.Group(), batches: [] });
+    const mesh = new THREE.Mesh(undefined, grownBody.material), owned = [];
+    light.lightFigure(mesh, owned);
+    assert(compile(mesh.material).fragmentShader.includes('chiSkinSheen.y * chiRim * irradiance'), 'skin takes its edge light from the room');
+    assert(compile(grownBody.material).fragmentShader.includes('chiSkinSheen.y * chiRim * 3.0'), 'the shared outdoor skin keeps its fill');
+    mesh.material.dispose(); mesh.geometry.dispose(); light.dispose();
+  }
   assert.deepEqual(gs.uniforms.chiLikeGrow.value.toArray(), [0, 1.64, 0.03, 0.05]);
   assert.equal(gs.uniforms.chiLikeAxis.value, 0.07);
   assert.deepEqual(gs.uniforms.chiLikeHat.value.toArray().slice(1), [LIKENESS.under_hat_m, 528 / 768, 566 / 1024]);

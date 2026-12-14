@@ -93,7 +93,7 @@ export const POST_RAMP_M = 1.8;
 export const POST_JOIN_M = 3.6;
 /** The radius of what stands on a walk, by street-furniture kind (m); kinds not listed lie flat. */
 export const POST_R = Object.freeze({ gas_lamp: 0.15, utility_pole: 0.18, hitching_post: 0.1, barber_pole: 0.12,
-  carriage_block: 0.45, fire_alarm_box: 0.2, fire_hydrant: 0.2, packing_case: 0.5, barrel: 0.35, crate: 0.4, sack: 0.35 });
+  carriage_block: 0.45, fire_alarm_box: 0.2, fire_hydrant: 0.2, packing_case: 0.55, barrel: 0.35, crate: 0.44, sack: 0.35 });
 
 /**
  * The columns of every landmark's porch that stand on the ground ([{ e, n, r }]), from the scene's
@@ -132,7 +132,8 @@ export function furniturePosts(records) {
   const out = [];
   for (const f of records ?? []) {
     const r = POST_R[f?.kind];
-    if (r && (f.place ?? 'walk') === 'walk' && Number.isFinite(f.e) && Number.isFinite(f.n)) out.push({ e: f.e, n: f.n, r });
+    // The renderer supplies kind_defaults.place = 'front' for storefront goods.
+    if (r && (f.place == null || f.place === 'walk' || f.place === 'front') && Number.isFinite(f.e) && Number.isFinite(f.n)) out.push({ e: f.e, n: f.n, r });
   }
   return out;
 }
@@ -146,6 +147,30 @@ export function postGrid(posts, cell = 8) {
     cells.get(k).push(p);
   }
   return { cell, cells, count: posts?.length ?? 0 };
+}
+
+// The short turns between the building front and the lane cross the walk.
+// Find a clear opening before laying the lane, moving inward along the same block.
+function clearEnd(c, s, dir, inward, grid) {
+  if (!grid?.count) return s;
+  const curb = c.width / 2, depth = Math.max(0.5, c.walk) + ENDS_M;
+  const pad = depth / 2 + POST_CLEAR_M + 0.6, C = grid.cell;
+  for (let step = 0; step <= 6; step += 0.5) {
+    const at = s + step * inward;
+    const [e, n, de, dn] = alongChain(c, at);
+    const me = e + dn * dir * (curb + depth / 2), mn = n - de * dir * (curb + depth / 2);
+    let blocked = false;
+    for (let i = Math.floor((me - pad) / C); i <= Math.floor((me + pad) / C); i++) {
+      for (let j = Math.floor((mn - pad) / C); j <= Math.floor((mn + pad) / C); j++) {
+        for (const p of grid.cells.get(`${i},${j}`) ?? []) {
+          const x = p.e - me, y = p.n - mn, r = p.r + POST_CLEAR_M;
+          if (Math.abs(x * de + y * dn) < r && Math.abs(x * dn - y * de) < depth / 2 + r) blocked = true;
+        }
+      }
+    }
+    if (!blocked) return at;
+  }
+  return null;
 }
 
 /**
@@ -343,8 +368,10 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         if (!held || held.sig !== sig) {
           // Round what stands on the walk (Kevin 2026-12-14): never off it, a body's half-width in.
           const inner = c.width / 2 + 0.3, outer = c.width / 2 + Math.max(0.6, c.walk) - 0.3;
-          const ln = aroundPosts(stretch(c, s0, s1, side), grid, inner - side, outer - side);
-          paths.set(key, held = { sig, lane: ln, path: withEnds(c, s0, s1, ln), clear: laneClear(ln) });
+          const start = clearEnd(c, s0, way, way, grid), end = clearEnd(c, s1, way, -way, grid);
+          if (start == null || end == null) { paths.set(key, { sig, clear: false }); continue; }
+          const ln = aroundPosts(stretch(c, start, end, side), grid, inner - side, outer - side);
+          paths.set(key, held = { sig, lane: ln, path: withEnds(c, start, end, ln), clear: laneClear(ln) });
         }
         if (!held.clear) continue;
         const [h0, h1] = held.lane;

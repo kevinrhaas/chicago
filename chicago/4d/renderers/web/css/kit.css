@@ -90,7 +90,7 @@ html .trek-banner .tb-end::before { content: ""; width: 14px; height: 14px; flex
 /* ======================================================================================
    T-4188 piece 3 (Kevin's "Mix B and C"): four zones, one job each.
    Left, the device (browsing). Top left, the tracker (what you are doing now). By the
-   reticle, the prompts (what you can do here). Escape with nothing open, the pause screen
+   right edge or reticle, the prompts (what you can do here). Escape with nothing open, the pause screen
    (the device over the whole screen). A phone keeps its own layout: the sheet is its device
    and its pause, and the travel bar stays above the sheet where a thumb reaches its Stop.
    ====================================================================================== */
@@ -116,13 +116,25 @@ html .trek-banner .tb-end::before { content: ""; width: 14px; height: 14px; flex
   html .tracker > .travel-banner[data-kind="ride"] .tb-dist > .tb-seg:first-child { flex: 1 1 100%; }
 }
 
-/* ---- prompts by the reticle: the Interact key, its list and Let go ------------------------ */
+/* Settings > Display. By default walk.css and controller.css keep the key and list on the
+   right. Only the generic menu key gets quieter. Picks and action prompts keep their words. */
+html:not([data-tour]):not([data-nearby]) [data-interact-button="hidden"] > #btn-interact[data-menu="true"]:not([data-selected]) {
+  display: none;
+}
+[data-interact-button="compact"] > #btn-interact[data-menu="true"]:not([data-selected]) {
+  width: var(--hud-row); justify-content: center; padding: 8px;
+  box-shadow: none;
+}
+[data-interact-button="compact"] > #btn-interact[data-menu="true"]:not([data-selected]) > :is(.ik-what, kbd) {
+  display: none;
+}
 @media (min-width: 621px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
-  html .quick-column, html[data-nearby] .quick-column {
-    /* on the crosshair's line, just clear of the "Click to look around" tag under it */
-    right: auto; left: calc(50% + 118px); top: calc(50% - 20px); transform: none; justify-items: start;
+  html .quick-column[data-interact-button="centre"] {
+    /* Leave room for the widest Nearby page even on a narrow desktop. */
+    right: auto; left: min(calc(50% + 118px), calc(100% - 332px)); top: calc(50% - 20px);
+    transform: none; justify-items: start;
   }
-  html .nearby-panel { justify-self: start; }
+  [data-interact-button="centre"] > .nearby-panel { justify-self: start; }
   html .quick-column > .quick-interact { border-radius: var(--kit-key-radius); }
 }
 

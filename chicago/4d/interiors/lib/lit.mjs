@@ -241,6 +241,38 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   return {
     uniforms,
     get lit() { return lit; },
+    // Each body owns its copies. A dress can also be worn on the street or in another
+    // building, and all three need different light even when they share a shader program.
+    lightFigure(root, owned) {
+      const copies = new Map();
+      function roomMaterial(base) {
+        if (!base?.isMeshStandardMaterial) return base;
+        if (copies.has(base)) return copies.get(base);
+        const m = base.clone();
+        const prior = base.onBeforeCompile, key = base.customProgramCacheKey();
+        m.onBeforeCompile = function (shader, renderer) {
+          // Keep the face, hair and weave hooks. Skin and hair redefine RE_Direct
+          // after the physical chunk, so turn it off just before the light loop.
+          prior.call(this, shader, renderer);
+          patchShader(shader, uniforms);
+          shader.fragmentShader = '#define IP_FIGURE\n' + shader.fragmentShader.replace(
+            '#include <lights_fragment_begin>', '#undef RE_Direct\n#include <lights_fragment_begin>');
+          // The skin shader gives the soft edge of a face a constant outdoor fill.
+          // Indoors that edge sees the same irradiance as the rest of the face.
+          if (shader.uniforms.chiSkinSheen) shader.fragmentShader = shader.fragmentShader.replace(
+            'chiSkinSheen.y * chiRim * 3.0', 'chiSkinSheen.y * chiRim * irradiance');
+          // Some shared materials have already been worn under street lamps.
+          if (shader.uniforms.uFigK) shader.uniforms.uFigK = { value: 0 };
+        };
+        m.customProgramCacheKey = () => key + '|' + LIT_KEY + '|figure';
+        copies.set(base, m);
+        owned.push(m);
+        return m;
+      }
+      root.traverse((o) => {
+        if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(roomMaterial) : roomMaterial(o.material);
+      });
+    },
     /** What the two textures hold on the GPU (bytes). */
     get bytes() { return (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0); },
     apply(value, layout) {
