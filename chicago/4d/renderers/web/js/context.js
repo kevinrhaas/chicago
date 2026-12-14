@@ -240,6 +240,10 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail) {
     const { createAdministrationBuilding } = await import('./administration-building-1893.js');
     return createAdministrationBuilding(spec, ground, confidence, detail);
   }
+  if (spec.id === 'hall_of_science_1933') {
+    const { createHallOfScience } = await import('./hall-of-science-1933.js');
+    return createHallOfScience(spec, ground, confidence, detail);
+  }
   throw new Error(`Unknown fair landmark: ${spec.id}`);
 }
 
