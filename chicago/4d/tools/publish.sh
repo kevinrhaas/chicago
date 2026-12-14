@@ -1007,9 +1007,10 @@ fi
 # the same compact delivery. Only the published copies are changed.
 # T-4202: reuse the same whitespace-only pass on enclosures and gardens to
 # fit both fair neighbourhoods within the 790 MiB site budget.
+# T-4208: compact the published reconstruction tables by the same rule.
 python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
-  "$SITE/data/reconstruction" "$SITE/data/businesses" \
-  "$SITE/data/enclosures/"*.json "$SITE/data/gardens" \
+  "$SITE/data/businesses" \
+  "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
   "$SITE/data/context/1893.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path

@@ -2186,8 +2186,8 @@
     },
     {
       "id": "north_entrance_rest",
-      "label": "North Entrance rest room",
-      "note": "A small service room stood at the northern tip of the curved entrance. Its height is estimated.",
+      "label": "North Entrance concession",
+      "note": "Sanborn marks a small concession at the northern tip of the curved entrance. Its abbreviation suggests a restaurant. The height is estimated.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -2384,9 +2384,11 @@
     {
       "id": "north_entrance_booths",
       "label": "North Entrance ticket booths",
-      "note": "A half circle of ticket booths marked the entrance. The mapped projecting blocks locate these kiosks. The gaps and heights are reconstructed.",
+      "note": "Blue and red pylons marked a half circle of ticket booths. The April plan shows five projections. The canopy profile and tower heights are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {

@@ -156,14 +156,13 @@ function playground(parts,datum,bottom,api) {
   }
 }
 
-// The fair's Historical Group, guide pp.128–132. Its two-storey log buildings
-// have hipped roofs. The small Lincoln Group replicas have low pitched roofs.
-function historical(parts,datum,bottom,api,cabins) {
+// Fort Dearborn, Guide pp.128–131. The two-storey log buildings have hipped roofs.
+function fort(parts,datum,bottom,api) {
   const {strip,slab,light}=api;
   const frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const pts=p.pts,c=centre(pts),h=p.height_m;
-    if (!cabins && i>=7) {
+    if (i>=7) {
       block(pts,bottom,datum+h,'#694831','#bd9067',api);
       edges(pts,(a,b)=>{
         const f=frame(a,b);
@@ -178,9 +177,9 @@ function historical(parts,datum,bottom,api,cabins) {
       });
       continue;
     }
-    const tower=!cabins && i<2;
-    const eave=h*(tower?.68:cabins?.69:.76);
-    const wood=cabins?'#875531':'#764e34';
+    const tower=i<2;
+    const eave=h*(tower ? .68 : .76);
+    const wood='#764e34';
     block(pts,bottom,datum+eave,wood,wood,api);
     edges(pts,(a,b)=>{
       const f=frame(a,b),w=f.w;
@@ -191,7 +190,7 @@ function historical(parts,datum,bottom,api,cabins) {
         f.panel(-extra,w+extra,y,y+dy*.82,k%3===0?'#a4764f':'#95613d',.045);
         f.panel(0,w,y+dy*.82,y+dy-.006,'#d4b793',.055);
       }
-      const levels=cabins?1:2;
+      const levels=2;
       const bays=Math.max(1,Math.floor(w/2.8));
       for(let j=0;j<levels;j++) for(let k=0;k<bays;k++) {
         const x=w*(k+.5)/bays;
@@ -206,23 +205,6 @@ function historical(parts,datum,bottom,api,cabins) {
       }
     });
     const skirt=pts.map(p=>mix(c,p,1.085));
-    if (cabins) {
-      // A continuous ridge rather than the later pyramidal pavilions.
-      const short=Math.hypot(...pts[0].map((x,j)=>x-pts[1][j])) <
-                  Math.hypot(...pts[1].map((x,j)=>x-pts[2][j])) ? 0 : 1;
-      const ridge=[0,2].map(k=>mix(skirt[short+k],skirt[(short+k+1)%4],.5));
-      edges(skirt,(a,b,k)=>{
-        const slope=(k+4-short)%4;
-        if (slope%2) {
-          const near=((skirt.indexOf(a)+4-short)%4)<2?0:1;
-          strip(a,b,datum+eave,datum+h,p.roof,ridge[1-near],ridge[near]);
-        } else {
-          api.vertex(a,datum+eave,wood); api.vertex(b,datum+eave,wood);
-          api.vertex(ridge[slope/2],datum+h,wood);
-        }
-      });
-      continue;
-    }
     const cap=pts.map(p=>mix(c,p,tower?.48:.57));
     edges(skirt,(a,b)=>strip(a,b,datum+eave,datum+h,p.roof,cap[skirt.indexOf(b)],cap[skirt.indexOf(a)]));
     slab(cap,datum+h,p.roof);
@@ -232,7 +214,6 @@ function historical(parts,datum,bottom,api,cabins) {
         datum+h-.82,datum+h+.52,'#cbb9a4','#7e6b5b',api);
     }
   }
-  if (cabins) return;
   // The 70-foot mast and the fifteen stripes of the replica period flag.
   const e=2295.2,n=-4515.6,top=datum+21.336;
   block(ring(e,n,.113,8),bottom,top,'#ae895d',cream,api);
@@ -378,7 +359,6 @@ export function drawConcession(record,datum,bottom,api) {
     case 'time_fortune_1933': return publishers(...args);
     case 'firestone_1933': return firestone(...args);
     case 'enchanted_island': return playground(...args);
-    case 'fort_dearborn_1933': return historical(...args,false);
-    case 'lincoln_group_cabins': return historical(...args,true);
+    case 'fort_dearborn_1933': return fort(...args);
   }
 }

@@ -1,0 +1,23 @@
+{
+  "id": "chicagology_midway_views",
+  "type": "photograph",
+  "citation": "Chicagology. The Midway and The Midway, looking south.",
+  "author": "Photographers unidentified",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair13/",
+  "locator": "The Midway, midway.jpg. The Midway, looking south, midwaysouth.jpg.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). midway.jpg 0f1b74d87ec015677bb5b63e534b9c399b5c7054da8d6e7de81bd61bacebcc53. midwaysouth.jpg eeb5d86d624e959c4fe064df5326dc7d176308b3cb4d22208a76d074251987f7. The page does not establish an exposure date. Check the structures against the 1933 guide and insurance drawings before use.",
+  "what_it_supplies": [
+    "Carter’s frontage, figures and central head, the order of the three show fronts south of Carter toward Ripley’s, and the Midway awnings, towers and shop roofs."
+  ],
+  "what_it_does_not_supply": [
+    "Identification of every concession or confirmation that the pictured finishes were present on July 1, 1933."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "kf_miniature_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry. Miniature village on the Midway, Chicago.",
+  "author": "Kaufmann & Fabry",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair36/",
+  "locator": "Photograph of the timbered tavern in The Official Pictures of A Century of Progress Exposition Chicago. The original caption uses the historical fair name for this attraction.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). midgetvillage.jpg 0f94d79510702c6f1f3fcdc385e007ee1e2318dd2c1b64c8db26457576d16fda. The picture is not independently dated to the opening season. The 1933 guide and Sanborn plan fix the concession.",
+  "what_it_supplies": [
+    "The two projecting bays beside the tavern gable, leaded panes and timber framing above a counter opening."
+  ],
+  "what_it_does_not_supply": [
+    "Exact position of the photographed building, other elevations or dimensions. The number of inhabitants in the accompanying text conflicts with the 1933 guide."
+  ]
+}

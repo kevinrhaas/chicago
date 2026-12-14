@@ -295,6 +295,91 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         piece.material.dispose();
       }
     }
+    if (sceneId==='1933') {
+      // T-4206. Raised canopies and scenic fronts share the exhibit pick.
+      // The rock garden is solid, but the passages between booths stay open.
+      const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
+      const groups = {
+        north_entrance_rest: 1,
+        north_entrance_comfort_rooms: 2,
+        north_entrance_booths: 5,
+        sinclair_exhibit: 2,
+        gate_23rd_1933: 5,
+        oriental_village_1933: 24,
+        midway_miniature_village: 7,
+        dance_ship_1933: 1,
+        midway_games: 3,
+        ride_booths: 3,
+        midway_washrooms: 1,
+        lincoln_drive_booths: 5,
+        midway_funhouse: 1,
+        flying_turns_entrance: 1,
+        lincoln_group_cabins: 3,
+        midway_show_fronts: 3,
+        carters_mystery_show: 1,
+        rutledge_tavern_1933: 1,
+        wigwam_1933: 1,
+        entrance_31st_north: 1,
+        entrance_31st_south: 1,
+        south_gate_services: 1,
+        south_guard_room: 1,
+        south_gate_stand: 1,
+        south_entrance: 2,
+      };
+      for (const [id,count] of Object.entries(groups)) {
+        const building=sites.find(b=>b.id===id);
+        assert.equal(building.parts.length,count,id);
+        const layer=await createFairDistricts([{year:sceneId,buildings:[building]}],()=>0,null,detail);
+        assert.equal(layer.pieces.length,1,id);
+        assert.deepEqual(layer.footprints.map(f=>f.pts),building.parts.map(p=>p.pts),id);
+        const [{piece,pick}]=layer.pieces;
+        const geometry=piece.geometry;
+        const position=geometry.getAttribute('position');
+        assert.equal(position.count,geometry.getAttribute('_confidence').count,id);
+        const faces=(geometry.index ?? position).count/3;
+        assert.ok(faces>24*count,id+' missing facade');
+        const normal=geometry.getAttribute('normal');
+        for(let j=0;j<normal.count;j++) {
+          assert.ok(Math.hypot(normal.getX(j),normal.getY(j),normal.getZ(j))>.99,id+' degenerate face '+Math.floor(j/3));
+        }
+        for (const index of [0,Math.floor(faces/2),faces-1]) assert.equal(pick(index).id,id);
+        geometry.computeBoundingBox();
+        const height=geometry.boundingBox.max.y;
+        if (id==='carters_mystery_show') assert.ok(Math.abs(height-9.77)<.01);
+        if (id==='gate_23rd_1933') assert.ok(height>30);
+        if (id==='sinclair_exhibit') {
+          assert.ok(building.parts[1].pts.every(([e,n])=>dry(e,n)));
+          assert.ok(building.source_ids.includes('kf_sinclair_1933'));
+        }
+        geometry.dispose();
+        piece.material.dispose();
+      }
+      // Project the 934 x 557 Midway photograph back at the two neighboring
+      // structures. Test the signs against the sky at the same pixel columns.
+      const shows='midway_show_fronts', carter='carters_mystery_show';
+      const buildings=sites.filter(b=>b.id===shows || b.id===carter);
+      const street=await createFairDistricts([{year:sceneId,buildings}],()=>0,null,detail);
+      const shot=new THREE.PerspectiveCamera(25.26,934/557,.1,150);
+      shot.position.set(2243.23,2.026,4465.64);
+      shot.rotation.set(THREE.MathUtils.degToRad(1.06),THREE.MathUtils.degToRad(-205.85),0,'YXZ');
+      shot.updateMatrixWorld();
+      const ray=new THREE.Raycaster();
+      function hitAt(x,y) {
+        ray.setFromCamera({x:2*x/934-1,y:1-2*y/557},shot);
+        const [hit]=ray.intersectObjects(street.pieces.map(p=>p.piece));
+        return hit && street.pieces.find(p=>p.piece===hit.object).pick(hit.faceIndex).id;
+      }
+      // Ripley’s crest, rounded billboard, Carter’s head and outer figure.
+      for (const [x,sky,sign,id] of [[121,30,94,shows],[436,93,146,shows],
+                                    [696,20,60,carter],[875,22,149,carter]]) {
+        assert.equal(hitAt(x,sky),undefined,id+' skyline');
+        assert.equal(hitAt(x,sign),id,id+' sign');
+      }
+      for (const {piece} of street.pieces) {
+        piece.geometry.dispose();
+        piece.material.dispose();
+      }
+    }
     if (sceneId==='1893') {
       // The tower spans above the footpath. The original lot rectangle must
       // no longer stop the walker or fill the gap on the map.

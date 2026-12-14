@@ -1,0 +1,32 @@
+# The Midway stalls and the Florida Show
+
+The [April 1933 Sanborn plan, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) is the starting point for these twelve outlines. Each retains its own walking boundary. Locations below are pixels from the top left of the 6342 × 7605 scan. The four groups appear in `data/traces/fairgrounds/1933/lagoon.json`.
+
+## Between the bus station and the rides
+
+**Games buildings** (`midway_games`, x 3620–3860, y 6483–6659). The sheet names the North and South Games Buildings and marks each 11 feet. A dashed row labelled “Booths” separates two lanes. The reconstruction gives the middle row the same height, opens it toward both lanes and repeats counters on the inward faces of the two outer buildings. The rectangular traces simplify a rounded end and a notch beside the Scenic Railway.
+
+The [Official Guide, pp. 185–187](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists a variety of Midway games. Edward A. Hock’s entry on p. 186 includes Hoop-la, Rollaball Alley and Fish Pond. The painted hoops and shelf displays suggest that range of games without assigning a particular tenant to a bay. The word GAMES is inferred.
+
+**Ride stands** (`ride_booths`, x 3955–4288, y 6306–6641). One stands behind The Barrels and two face Leif Eriksen Drive. The [southward Midway photograph](https://chicagology.com/centuryprogress/1933fair13/) shows a striped shelter and open counters at lower left, with Lindy Loop and Bozo across the way. Its date is uncertain. It informs the awning and counter details of the booths and games lanes. The picture cannot identify every stand or establish the paint colors.
+
+**Washrooms** (`midway_washrooms`, x 3483–3661, y 6688–6780). The April drawing says “Toilets,” 12 feet, plaster board on wood studding. The stepped end is simplified. The two entrances, clerestory vents, entrance hoods and lettering are estimates.
+
+## Opposite the Lincoln Group
+
+The five parts of `lincoln_drive_booths` follow the drive. The square beside Rutledge Tavern at x 4968–5022, y 5994–6046 matches the low roof immediately beside the stockade gate on [Newberry 416716](<https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_%22_A_Century_Of_Progress.%22_(NBY_416716).jpg>) and the [color version, 417270](<https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_Chicago_Worlds_Fair_(NBY_417270).jpg>). The model uses a blue-grey pyramid roof on plank walls. Its 4.15 m peak and openings toward the court are inferred. See the [Lincoln Group](LINCOLN.md) for the adjacent buildings.
+
+Across the drive at x 5047–5135, y 6231–6268, Sanborn draws a narrow structure on the street immediately in front of the bleachers labelled “Florida Alligator.” The [Official Guide, p. 185](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists Florida and Canada Amusements Corporation’s alligator show. [Newberry 415681, COP1329](<https://commons.wikimedia.org/wiki/File:Alligator_Farm_(NBY_415681).jpg>) and [417576, COP329](<https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg>) reproduce the same view. The first card carries a 1933 copyright line, the second names the 1933 fair. Neither gives the exposure date.
+
+The reconstruction provisionally identifies that narrow structure as the Florida Show entrance. The cards show thatch with horizontal bindings and a ragged fringe, two smaller canopies, a rail, a flag and a raised board reading FLORIDA SHOW above ALLIGATOR WRESTLING. The measured street width in the trace is 13.26 m. Scaling the roof against it gives an estimated 2.65 m eave and 5.81 m ridge. The cards give no side elevation or paint colors. Two palms take their positions from the front view. The open bleachers are omitted. The other three drive stalls retain generic counters and estimated finishes.
+
+## Review views
+
+Positions are metres east and north of the model origin. Use a 1.65 m eye above the district datum and an aspect ratio of 1.6. Angles are degrees, with positive pitch upward.
+
+| View | East | North | Yaw | Pitch | Vertical field of view |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Florida Show from the drive | 2271 | -4585 | 252 | 5.25 | 37 |
+| North game lane | 2165 | -4394 | 248 | 3 | 43 |
+| Stand near Carter’s | 2222.5 | -4468.4 | 251 | 1 | 34 |
+| Washroom frontage | 2142 | -4380 | 253 | 1.8 | 68 |
