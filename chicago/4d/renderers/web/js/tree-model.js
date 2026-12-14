@@ -32,6 +32,7 @@
  */
 
 import * as THREE from 'three';
+import { blossom } from './blossom.js';
 
 /** T-2784: the open plain's shrubs draw their stems with fewer sides at the
  *  near level (the trunk's, the stems', the twigs'), since a cane is a few
@@ -773,7 +774,11 @@ function growSkeleton(spec, arch, rnd) {
       // Gravitropism, signed by the species: climbing limbs, sagging limbs, and
       // the twig ends hanging under their own leaves.
       const hang = order >= 2 ? -arch.droop * t * 0.9 : 0;
-      d = norm(add(d, add(kink, [0, (rise * segL) + hang * 0.5, 0])));
+      // Side shoots seek light along the open crown axis. The instancer
+      // aligns that side to gaps between neighbouring trees and buildings.
+      const seek = order > 0 && !arch.core && H > 3 ? .06*t : 0;
+      d = norm(add(d, add(kink, [seek*Math.cos(leanA),
+        rise*segL + hang*.5 + seek*.46, seek*Math.sin(leanA)])));
       // Keep inside the crown: a branch that would leave the envelope turns back
       // along it rather than poking a stick into the sky.
       let next = add(p, mul(d, segL));
@@ -1031,7 +1036,7 @@ function growElm(spec, arch, rnd) {
     for (let i = 1; i <= n; i++) {
       const t = i / n;
       const a = a0 + (a1 - a0) * Math.pow((i - 0.5) / n, bend);
-      b += (rnd() - 0.5) * wander * 0.6;
+      b += (rnd() - .5)*wander*.6 + .055*t*Math.sin(leanA-b);
       const d = norm(add([Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)],
         mul(randUnit(rnd), wander * 0.10)));
       p = add(p, mul(d, L / n));
@@ -1583,7 +1588,8 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
             * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
         const p = add(ring.p, mul(nrm, ring.r * buttress));
         // Darker low on the bole and on the underside of a limb.
-        const ao = 0.72 + 0.28 * clamp01((p[1] + 1.5) / 6) * (0.80 + 0.20 * (nrm[1] * 0.5 + 0.5));
+        const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
+        const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
         buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, barkV(ring.v)), flex);
       }
     }
@@ -1704,13 +1710,20 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     const base = buf.count;
     const faceN = buf.sprays
       ? norm(add(mul(outward, 0.78), mul(norm(cross(across, along)), 0.22))) : n;
+    // Twist the tip in opposite directions on either side. Retain four
+    // corners and a real crease along the diagonal on every close spray.
+    const bladeN = norm(cross(across, along));
+    const curl = buf.sprays ? .19 : 0;
     for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
       const cu = flip ? 0.5 - tu : tu - 0.5;
       const cv = tv - 0.15;
       const p = add(root, add(mul(across, cu * width), mul(along, cv * height)));
-      const cornerN = norm(add(faceN,
-        add(mul(across, cu * 0.36), mul(along, (tv - 0.5) * 0.28))));
-      buf.vert(p, cornerN, colour, atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
+      const lift = curl * cu * cv;
+      const cornerN = norm(add(faceN, add(mul(across, cu * .36 - curl * cv),
+        mul(along, (tv - .5) * .28 - curl * cu))));
+      p[1] -= height * curl * cv * cv * .55;
+      buf.vert(add(p, mul(bladeN, width * lift)), cornerN, colour,
+        atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
     }
     buf.tri(base, base + 1, base + 2);
     buf.tri(base, base + 2, base + 3);
@@ -1728,8 +1741,31 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     (p) => p === at ? buf.sprays.flexOf(p) : flex + 0.15 * 0.18);
   for (const [along, turn, pitch] of [[0.12, -0.55, -0.38], [0.55, 0.48, 0.32], [1, -0.24, -0.16]]) {
     const root = add(at, mul(shoot, along));
+    const anchorFlex = lerp(buf.sprays.flexOf(at),flex+.027,along);
     const across = norm(add(side, mul(cardN, turn)));
-    quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
+    if (!buf.sprays.blade) {
+      quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
+      continue;
+    }
+    // Close garden leaves use one folded lamina, with a procedural margin
+    // and midrib. Their UVs occupy a separate range left of the spray atlas.
+    const family = buf.sprays.blade;
+    const length = Math.min(h * .62, [0,.078,.16,.10][family]);
+    const width = length * [0,.57,.72,1.08][family];
+    const heading = norm(add(add(t, mul(across,turn*1.8)), [0,pitch,0]));
+    const up = norm(add([0,1,0],mul(outward,.82)));
+    const right = norm(cross(heading,up));
+    const base = buf.count;
+    for (const v of [0,.5,1]) for (const u of [0,1]) {
+      const along = add(root,mul(heading,length*v));
+      const p = add(along,mul(right,width*(u-.5)));
+      p[1] += length*(.55*v-.67*v*v);
+      const normal = norm(add(up, add(mul(right,(.5-u)*.66),mul(heading,1.34*v-.55))));
+      buf.vert(p,normal,mul(colour, .37+.31*v),[u-family*2,v],anchorFlex+.13*v);
+    }
+    for(const i of [base,base+2]) {
+      buf.tri(i,i+1,i+3); buf.tri(i,i+3,i+2);
+    }
   }
 }
 
@@ -1806,7 +1842,7 @@ export function buildTreeTemplate(spec, seed, lod = 'near', options = {}) {
 }
 
 function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
-  coarse = false, fullSprays = false, season = null } = {}) {
+  coarse = false, fullSprays = false, rootLimit = 0, season = null } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
   const rnd = mulberry32(seed);
@@ -1830,7 +1866,25 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   // ground does not move at all (T-2810).
   const stiff = spec.dead === 'log' ? 0 : spec.dead ? 0.35 : 1;
   const flexOf = (p) => clamp01((p[1] / Math.max(1, sk.H)) * 0.55 + Math.hypot(p[0], p[2]) / Math.max(1, sk.R) * 0.25) * 0.6 * stiff;
-  if (fullSprays && !coarse && lod === 'near') leaves.sprays = { wood, barkTile, tint: barkUpper, flexOf };
+  if (fullSprays && !coarse && lod === 'near') leaves.sprays = { wood, barkTile, tint: barkUpper, flexOf,
+    blade: {rosa_garden:1,hydrangea_arborescens:2,pelargonium_bed:3}[spec.arch ?? spec.speciesId] };
+  // Low, asymmetric woody ridges descend through the planting plane.
+  // Confine street buttresses to the soil opening. No floating root ends.
+  // The planting layer supplies the available ground radius. Requesting
+  // extra leaves alone must leave the bare skeleton and wood unchanged.
+  const closeWood = rootLimit > 0 && !!leaves.sprays;
+  if (closeWood && sk.H > 3 && !arch.core && !spec.dead) {
+    const rootRand = mulberry32(seed ^ 0x3bbd);
+    const r = sk.dbh * .5 * woodK;
+    const ground = spec.sinkM ?? .2;
+    for (let j=0;j<6;j++) {
+      const angle=j*Math.PI/3+rootRand()*.47;
+      const point=(d,y,a=angle)=>[d*Math.cos(a),ground+y,d*Math.sin(a)];
+      const reach = Math.min(rootLimit, r * (2.35 + rootRand() * 1.4));
+      tube(wood,{pts:[point(.52*r,1.18*r),point(.76*reach,.19*r),point(reach,-.1,angle+.17)],
+        rad:[.46*r,.24*r,0],pointTip:true},4,barkTile,mul(barkTint,.68),()=>0);
+    }
+  }
   // Coarser levels walk every second (mid) or fourth (far) node of a limb:
   // the same limb, in fewer, longer segments.
   const stride = lod === 'near' ? 1 : lod === 'mid' ? 2 : lod === 'far' ? 4 : 8;
@@ -1865,7 +1919,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // (T-3429: a bare elm's far limbs keep the far stride, so its branches seat on them.)
     const k = (lod === 'far' || lod === 'distant') && b.order > 0 && !(wintry && lod === 'far') ? stride * 2 : stride;
     const drawnB = k > 1 ? decimate(b, k) : b;
-    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, fullSprays && !coarse);
+    tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood);
     drawnWood.push(drawnB);
   }
 
@@ -2010,7 +2064,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         card(leaves, c.at, c.dir, c.r * 2.2 * leafScale * ks, clumpTile, colour, outward, flex, lrnd, facing);
       } else {
         for (let i = 0; i < 2; i++) {
-          const jit = mul(randUnit(lrnd), c.r * 0.55 * ks);
+          const jit = mul(randUnit(lrnd), leaves.sprays?.blade ? 0 : c.r * 0.55 * ks);
           card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * leafScale * ks, i === 0 ? clumpTile : sunTile, colour, outward, flex, lrnd);
         }
       }
@@ -2071,6 +2125,25 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       const r = (bloom.size_m[0] + (bloom.size_m[1] - bloom.size_m[0]) * brnd()) / 2;
       const fc = linearRGB((br << 16) | (bg << 8) | bb).map((v) => v * BLOOM_FLAT_GAIN * (0.85 + brnd() * 0.3));
       const top = add(at, [0, shaped.lift * r, 0]);
+      if (shaped === BLOOM_SHAPES.head) top[1] += .44*r;
+      // Spend the close head's sphere budget on folded petals. The small
+      // autumn rose hips remain fruit. A separate seed keeps other heads
+      // and the branch skeleton fixed when this plant changes detail.
+      if (lod === 'near' && !(bloom.shape === 'cup' && bloom.size_m[1] <= .03)) {
+        const age = mulberry32(leafSeeds.get(c) ^ 0x582a)();
+        const rank = bloom.shape === 'head' ? .42+.58*age : age;
+        const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, .5, .5);
+        const axis = norm(add(outward, [0, .4 + rank * .75, 0]));
+        const stalkFlex = flexOf(c.at);
+        tube(wood, {pts:[c.at, top], rad:[r*.047, r*.065]}, 3,
+          barkTile, mul(dark, 4.5), p => p === top ? stalkFlex+.11 : stalkFlex);
+        blossom(bloom.shape, top, axis, r, rank,
+          (p,n,k,pollen) => wood.vert(p,n,pollen ? [1.92,.97,.08] : mul(fc,k),uv,stalkFlex+.11),
+          (a,b,d) => wood.tri(a,b,d), true);
+        // Consume the same sequence as the coarse rosette.
+        for (let f=0; f<shaped.florets; f++) randUnit(brnd);
+        continue;
+      }
       const segs = lod === 'near' ? shaped.segs : [4, 3];
       if (shaped.florets) {
         for (let f = 0; f < shaped.florets; f++) {

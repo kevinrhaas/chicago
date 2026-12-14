@@ -583,7 +583,7 @@ export async function createFrontYards({
       if (disposed || mine !== buildRevision) return;
       try {
         const lvl = YARD_LEVELS[wantDetail] ? wantDetail : 'full';
-        const grown = new TreeInstances({ level: lvl, shadowM: SHADOW_M[lvl], name: 'front-yards',
+        const grown = new TreeInstances({ level: lvl, shadowM: SHADOW_M[lvl], name: 'front-yards', groundAt, confidence,
           levels: YARD_LEVELS, cull: true, fadeS: FADE_S });
         for (const p of placed) {
           if (p.tub && wantMode !== 'summer') continue;
@@ -600,7 +600,7 @@ export async function createFrontYards({
           }
           const spec = seasonSpec(p.plant, specOf(p.plant, p.conf), wantMode, date);
           const own = spec.own && p.w ? { crownW: [p.w, p.w], own: `${p.h}x${p.w}` } : {};
-          grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null });
+          grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null, raised: !!p.tub });
         }
         const pause = grow(); if (pause) await pause;
         const candidate = await grown.build({ ...mats, checkpoint: grow,

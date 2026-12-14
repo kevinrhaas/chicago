@@ -184,6 +184,14 @@ vec3 chiSeason(vec3 c, vec2 xz, float kind, float up) {
   if (uChiLitter > 0.0 && kind > 0.75) {
     float lit = chiSeasonNoise(xz * 1.9) * 0.55 + chiSeasonNoise(xz * 7.3) * 0.45;
     float leaf = smoothstep(0.58, 0.66, lit) * uChiLitter * grass;
+    // Resolve individual curled blades inside a patch at walking distance.
+    vec2 grid = xz*7.;
+    float seed = chiSeasonHash(floor(grid));
+    float angle = 6.283*seed;
+    vec2 p = mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*(fract(grid)-.5);
+    float shape = abs(p.y)+p.x*p.x*1.75+.028*sin(29.*p.x);
+    float closeLeaf = (1.-smoothstep(.198,.224,shape))*step(.28,seed);
+    leaf *= mix(.25+.75*closeLeaf,1.,smoothstep(.08,.7,fwidth(grid.x)+fwidth(grid.y)));
     vec3 leafC = mix(vec3(0.46, 0.30, 0.05), vec3(0.24, 0.12, 0.04), chiSeasonNoise(xz * 21.0));
     c = mix(c, leafC, leaf);
   }

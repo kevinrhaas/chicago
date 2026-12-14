@@ -50558,3 +50558,11 @@ strengths.
 **Ticket:** T-4175.
 **Review:** `data/reference_views/standard_club_house_1871/andreas_p409.match.json`; at 16:00 on 8 October 1871 stand at Michigan Avenue and Thirteenth Street and look south-west; on Canal Street between Jackson and Van Buren Streets (the mill in ruins); and on the south fork's west bank south of Archer Avenue.
 **Recorded:** 2026-12-14 (T-4175).
+
+### L-planting-detail — Leaves, flowers and light across the six landscapes
+
+**Decision:** Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges.
+**Evidence:** The existing plant lists, planting plans, dated tree and garden recipes and fair furnishings supply the locations, species where identified, heights, colours and seasons. No new planting records were added.
+**What is reconstructed:** Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory.
+**How to resolve:** Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds.
+**Recorded:** 2026-12-14.

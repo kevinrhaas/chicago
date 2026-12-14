@@ -294,7 +294,16 @@ if (chiWall > 0.5) {
   // A planting's yaw turns its branches, not the town's wind. Keep the previous
   // displacement's length (sqrt(.42²+.26²)), scaled by the plant's height, while
   // converting the common compass vector back through its own planting frame.
+  // Heavy wood follows the broad swell. Smaller limbs lag the trunk and
+  // the terminal shoot nods across the wind. Match all shadow passes.
   float chiSize = length(chiWindFrame[1]);
+  float twig = smoothstep(.18,.89,chiFlex);
+  float forkPhase = dot(chiW, vec3(.37,.26,-.31)) - 1.8*twig;
+  float branch = sin(uWind*2.12+forkPhase) - sin(forkPhase);
+  float tip = sin(uWind*3.27+forkPhase*1.7) - sin(forkPhase*1.7);
+  float wave = chiGust * twig * (.027*branch + .011*tip) * chiSize;
+  vec2 crossWind = vec2(-chiWindDirection.y,chiWindDirection.x);
+  transformed += chiWindToLocal(vec3(crossWind.x*wave, -.37*wave, crossWind.y*wave), chiWindFrame);
   vec2 chiDelta = chiWindDirection * (chiS * chiFlex * 0.4939636 * chiSize);
   transformed += chiWindToLocal(vec3(chiDelta.x, 0.0, chiDelta.y), chiWindFrame);
 }
@@ -302,9 +311,9 @@ ${leaves ? `
 // A small, faster leaf motion over the shared branch sway. Its rest offset is
 // zero at clock zero, and wall vines retain their outward-only deformation.
 if (uChiLeafFlutter > 0.5) {
-  float chiPhase = chiW.x * 1.7 + chiW.z * 1.3;
+  float chiPhase = chiW.x * 1.7 + chiW.z * 1.3 + chiW.y * 2.3;
   float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
-    * 0.014 * chiFlex * (1.0 - chiWall) * chiGust;
+    * 0.019 * chiFlex * chiFlex * (1.0 - chiWall) * chiGust;
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
     * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));
   transformed += chiWindToLocal(vec3(chiLeafDelta.x, 0.0, chiLeafDelta.y), chiWindFrame);

@@ -1,6 +1,21 @@
 /** Period planting and street furniture. Broadleaf trees use the same
  * grown, seasonal crowns and distance levels as the other Chicago years. */
 import * as THREE from 'three';
+import { blossom } from './blossom.js';
+import { fairPlantSeason } from './fair-plant-season.js';
+
+const plants = new Set(['flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
+
+// Only the living portion bends. The pots, gravel and ground stay put.
+// Seasonal detail is a viewing reconstruction, shared by both expositions.
+function plantingMaterial() {
+  const mat = new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.68});
+  mat.onBeforeCompile = shader => {
+    fairPlantSeason(shader, { blades: true });
+  };
+  return mat;
+}
+
 
 const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
@@ -13,13 +28,19 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, flying, tubHeight) {
+function model(kind, tint, light, flying, tubHeight, aspect = 1) {
+  let part=0, root=0;
+  const tags=[], leafUv=[];
   const points=[], colors=[], palette=new Map();
   const accent = tint ?? '#b14830';
   const iron = tint ?? steel;
   const sides = light ? 5 : 9;
   function tri(a,b,c,color) {
-    points.push(...a,...b,...c);
+    for(const p of [a,b,c]) points.push(p[0],p[1],p[2]);
+    if (plants.has(kind)) for (const p of [a,b,c]) {
+      tags.push(part,clamp((p[1]-root)/(1-root),0,1));
+      leafUv.push(p[3]??0,p[4]??-1);
+    }
     if (!palette.has(color)) palette.set(color,new THREE.Color(color).toArray());
     const rgb=palette.get(color);
     colors.push(...rgb,...rgb,...rgb);
@@ -52,10 +73,36 @@ function model(kind, tint, light, flying, tubHeight) {
     taper(x,z,y-r,r,r*.3,r*.3,3.33,color,n,0,0,false);
     taper(x,z,y,r,r,r,.3,color,n);
   }
-  function flower(x,y,z,r,i) {
-    const green = ['#33562e','#48672e','#62853b','#819a48'][i%4];
-    taper(x,z,y,r*1.5,r*.65,r*.65,1.4,green,5);
-    if (!light || !(i%2)) globe(x,y+r*1.6,z,r*.68,i%4 ? accent : canvas);
+  function shoot(x,y,z,r,i) {
+    part=i%3 ? 3 : 2;
+    const a=i*2.39996, h=r*(1.53+.39*Math.cos(a*4));
+    const cx=x+.21*r*Math.cos(a)/aspect, cz=z+.21*r*Math.sin(a);
+    // The lower petioles keep their stem through spring and autumn.
+    const upperPart=part;
+    part=1;
+    taper(x,z,y,h*.56,.05*r/aspect,.05*r,.78,'#4a662d',3,(cx-x)*.56,(cz-z)*.56,false);
+    part=upperPart;
+    taper(x+(cx-x)*.56,z+(cz-z)*.56,y+h*.56,h*.44,.039*r/aspect,.039*r,.7,
+      '#4a662d',3,(cx-x)*.44,(cz-z)*.44,false);
+    part=1;
+    for(let j=0;j<(light?4:9);j++) {
+      const t=a+j*2.4, dx=Math.cos(t)*r/aspect, dz=Math.sin(t)*r;
+      const f=j*.057;
+      const p=(v,w)=>[x+(cx-x)*f+v*dx-.40*w*dz/aspect,
+        y+h*(f+.94*v-.72*v*v+.097*Math.sin(i+j)*v-.075*w*w),
+        z+(cz-z)*f+v*dz+.40*w*dx*aspect,w,v];
+      const green=['#345023','#537c2d','#769939','#3d6124'][(i+j)%4];
+      for(const t0 of [0,.5]) quad(p(t0,-1),p(t0,1),p(t0+.5,1),p(t0+.5,-1),green);
+    }
+    part=i%3 ? 3 : 2;
+    const tint=new THREE.Color(i%7 ? accent : canvas);
+    const rank=.5+.5*Math.sin(i*48.7);
+    const size=r*(.30+.24*rank);
+    const axis=new THREE.Vector3(.72*Math.sin(a),1,.72*Math.cos(a)).normalize().toArray();
+    blossom('single',[cx*aspect,y+h,cz],axis,size,rank,
+      (p,n,k,pollen)=>({p:[p[0]/aspect,p[1],p[2]],k,pollen}),
+      (a,b,c)=>tri(a.p,b.p,c.p,a.pollen?'#ffbf42':tint.clone().multiplyScalar((a.k+b.k+c.k)/3).getHex()));
+    part=0;
   }
   function planter(base) {
     box(0,0,0,base*.84,base,base*.84,walnut,1.22);
@@ -301,6 +348,7 @@ function model(kind, tint, light, flying, tubHeight) {
   } else if (kind==='palm') {
     planter(.182);
     taper(0,0,.18,.49,.035,.035,.58,walnut,6,.035);
+    part=1; root=.65;
     for(let i=0;i<(light?8:15);i++) {
       const a=i*2.4, r=.23+.032*(i%6);
       const frond=(t,side)=>[.035+r*t*Math.cos(a)-side*Math.sin(a),.65+(.95-(i%5)*.095)*t-.76*t*t,
@@ -322,6 +370,7 @@ function model(kind, tint, light, flying, tubHeight) {
     if(pot) planter(.17);
     pole(0,0,0,.57,.037,walnut);
     // A spire with upright sprays, rather than separate horizontal tiers.
+    part=1; root=.18;
     const sprays=light ? 19 : 41;
     pole(0,0,.18,.82,pot?.095:.18,'#1e412d',0);
     for(let i=0;i<sprays;i++) {
@@ -336,16 +385,35 @@ function model(kind, tint, light, flying, tubHeight) {
         light?4:6,-x*.54,-z*.54);
     }
   } else if (kind==='hedge'||kind==='flowerbed') {
-    const flowers=kind==='flowerbed';
-    box(0,0,0,1,flowers?.58:.89,1,flowers?'#3d5929':'#365632',.96);
-    if(!flowers) box(0,.89,0,.96,.11,.96,leaf,.87);
-    for(let i=0;i<(light?7:18);i++) {
-      const x=(i%6-2.5)/6, z=((i*5)%7-3)/8;
-      box(x,flowers?.57:.91,z,.14,.11+(i%4)*.033,.18,i%2?'#507134':'#738842',.76);
-      if(flowers) box(x,.705+(i%3)*.056,z,.122,.172,.141,i%5?accent:canvas,.84);
+    if (kind==='flowerbed') {
+      box(0,0,0,1,.18,1,'#49352a',.99);
+      root=.17;
+      const rows=light?3:6, cols=Math.ceil(rows*aspect);
+      // Staggered clumps, kept round across narrow and wide beds.
+      for (let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+        const k=i+j*cols;
+        const x=(i+.5+.23*Math.sin(6.7*k))/cols-.5;
+        const z=(j+.5+.22*Math.cos(4.1*k))/rows-.5;
+        // A broad bed is several times deeper than it is high.
+        shoot(x,.17,z,.148,k);
+      }
+    } else {
+      part=1;
+      box(0,0,0,.96,.8,.88,'#304e29',.9);
+      for(let i=0;i<(light?12:35);i++) {
+        const x=(i%7-3)/7, z=((i*7)%11-5)/13;
+        globe(x,.78+.065*Math.sin(i*4),z,.147,i%2?'#45682c':'#668241');
+      }
     }
   } else if(kind==='shrub') {
-    for(let i=0;i<6;i++) globe(.375*Math.cos(i*2.4),.39+(i%3)*.117,.375*Math.sin(i*2.4),.44,i%2?leaf:'#43602b');
+    part=1;
+    for(let i=0;i<(light?13:38);i++) {
+      const t=i*2.4, r=.43*Math.sqrt(i/(light?13:38));
+      const y=.77-1.85*r*r+.056*Math.sin(7.2*i);
+      const x=r*Math.cos(t), z=r*Math.sin(t);
+      taper(x*.48,z*.48,.015,y,.152,.152,1.46,'#35572a',5,x*.52,z*.52,false);
+      globe(x,y,z,.189,i%2?leaf:'#40612c');
+    }
   } else if(kind==='planter'||kind==='urn') {
     if(kind==='urn') {
       pole(0,0,0,.102,.245,limestone,.86);
@@ -353,12 +421,19 @@ function model(kind, tint, light, flying, tubHeight) {
       pole(0,0,.35,.231,.167,lightStone,2.2);
       pole(0,0,.58,.06,.393,limestone);
     } else planter(.59);
-    for(let i=0;i<(light?4:10);i++) flower(.244*Math.cos(i*2.4),.62,.244*Math.sin(i*2.4),.136+(i%3)*.024,i);
+    root=.613;
+    const count=light?10:32;
+    for(let i=0;i<count;i++) {
+      const d=.291*Math.sqrt(i/count);
+      shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
+    }
   } else throw new Error('Unknown fair furnishing: '+kind);
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
   g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(points.length/3).fill(1),1));
+  if(leafUv.length) g.setAttribute('gardenLeaf',new THREE.Float32BufferAttribute(leafUv,2));
+  if(tags.length) g.setAttribute('fairPlant',new THREE.Float32BufferAttribute(tags,2));
   g.computeVertexNormals();
   return g;
 }
@@ -452,6 +527,8 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
 
   const decks=[], seats=new Map();
   const terraces=rows.filter(row=>row[0]==='lido_floor');
+  const foliage=plantingMaterial();
+  confidence?.patch(foliage);
   for (const [i, row] of rows.entries()) {
     const [kind,e,n,h,yaw,tint,width,depth]=row;
     const y=ground(e,n), angle=yaw*PI/180;
@@ -465,8 +542,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     if (plantings && planted.has(kind)) continue;
     const w=wide.has(kind)?width:kind==='bench'?1:h, d=wide.has(kind)?depth:kind==='bench'?1:h;
-    const key=kind+':'+(tint??'');
-    if (!groups.has(key)) groups.set(key,{ kind, tint, instances:[] });
+    const aspect=kind==='flowerbed'?clamp(Math.round(w/d),1,6):1;
+    const key=kind+':'+(tint??'')+':'+aspect;
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -479,7 +557,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     }
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
-    groups.get(key).instances.push({e,n,xform,range,reach:kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+    groups.get(key).instances.push({e,n,xform,range,closeM:34+.5*Math.hypot(w,d),reach:kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
     if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
       const halfW=kind==='bandstand'?.51:.5;
       const halfD=booths.has(kind)?.35:halfW;
@@ -491,18 +569,24 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
   }
-  for(const {kind,tint,instances} of groups.values()) {
-    const geo=model(kind,tint,light,flying,plantings?.TUB_HEIGHT);
-    const surface=kind==='pool' && tint ? readingPool(confidence) : material;
-    if (plantings && surface===material) plantings.applyFairFinish(geo,material,kind);
-    const mesh=new THREE.InstancedMesh(geo,surface,instances.length);
-    // The tub and the tree are one surveyed placement.
-    mesh.name=plantings && kind==='cypress'?'context:fair:tree-tub':'context:fair:furnishing:'+kind;
-    mesh.receiveShadow=true;
-    mesh.castShadow=!light&&(booths.has(kind)||kind==='bandstand'||kind==='cypress'||kind==='lido'||kind==='lido_wall');
-    for(const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
-    mesh.computeBoundingSphere();
-    pieces.push({mesh,instances});
+  for(const {kind,tint,aspect,instances} of groups.values()) {
+    // Keep the same pots and seasonal shader at both distances. Use the
+    // compact planting beyond the bed's far edge plus walking distance.
+    const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
+    for (const distant of split ? [false, true] : [false]) {
+      const geo = model(kind, tint, light || distant, flying, plantings?.TUB_HEIGHT, aspect);
+      const living = plants.has(kind) && !(plantings && kind === 'cypress');
+      const surface = kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
+      if (plantings && surface === material) plantings.applyFairFinish(geo,material,kind);
+      const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
+      mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
+      mesh.receiveShadow = true;
+      mesh.castShadow = !light && (booths.has(kind) || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
+      mesh.computeBoundingSphere();
+      if (distant) { mesh.count = 0; mesh.visible = false; }
+      pieces.push({mesh, instances, split, distant});
+    }
   }
   confidence?.patch(material);
   let lastE=Infinity,lastN=Infinity;
@@ -513,10 +597,13 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     if((lastE-e)**2+(lastN-n)**2<36) return;
     lastE=e; lastN=n;
     if (flying) flags.cull(e,n);
-    for(const {mesh,instances} of pieces) {
+    for(const {mesh,instances,split,distant} of pieces) {
       let count=0;
       for(const t of instances) {
-        if(t.range ? t.range.visible : (t.e-e)**2+(t.n-n)**2<t.reach**2) mesh.setMatrixAt(count++,t.xform);
+        const d2 = (t.e-e)**2 + (t.n-n)**2;
+        if (t.range ? !t.range.visible : d2 >= t.reach**2) continue;
+        if (split && (d2 >= t.closeM**2) !== distant) continue;
+        mesh.setMatrixAt(count++,t.xform);
       }
       mesh.count=count;
       mesh.visible=count>0;

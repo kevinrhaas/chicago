@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-const root=path.resolve(new URL('..',import.meta.url).pathname);
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url));
 const {chromium}=createRequire(import.meta.url)('playwright');
 const exports=['plantMaterial','tuftGeometry','forbGeometry','cardGeometry','spikeGeometry','spireGeometry',
   'panicleGeometry','rayGeometry','pompomGeometry','domeGeometry','corymbGeometry','compoundGeometry'];

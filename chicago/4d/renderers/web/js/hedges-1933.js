@@ -1,6 +1,7 @@
 /** Reconstructed summer planting. Layout and heights come from the fair
  * rows. Foliage type and clipping are garden interpretations. */
 import * as T from 'three';
+import { fairPlantSeason } from './fair-plant-season.js';
 import { patchLeafLight } from './leaf-light.js';
 
 const TAU=Math.PI*2, {sin,cos}=Math;
@@ -172,6 +173,12 @@ export function createHedges(rows,ground,confidence,detail,topiary=[]) {
           (uv.x>.65 ? p.xz : uv.y>.68 ? p.xy : p.zy)*2.9;
         #endif`);
     };
+    const prepare = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader,renderer) => {
+      prepare.call(mat,shader,renderer);
+      fairPlantSeason(shader,{hedge:true});
+    };
+    mat.customProgramCacheKey = () => 'fair-hedges-1933-' + i;
     patchLeafLight(mat,{lowSpec:light});
     confidence?.patch(mat);
     mat.addEventListener('dispose',()=>map.dispose());
