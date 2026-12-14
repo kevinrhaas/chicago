@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3808, ts: '2026-12-14T16:46:26.462Z', date: 'Dec 14, 2026, 10:46 AM CT', title: 'Explore the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk between the North Entrance ticket booths and look for the towers at 23rd Street.',
+      'Find four dinosaurs above Sinclair’s rock garden, then follow the Midway past the miniature village, Dance Ship and Carter’s Temple of Mystery.',
+      'Visit Rutledge Tavern and the Wigwam in the Lincoln Group.',
+    ] },
   { v: 3807, ts: '2026-12-14T15:44:55.256Z', date: 'Dec 14, 2026, 9:44 AM CT', title: 'Walk through the gates of the 1893 Midway', kind: 'feature',
     items: [
       'Look up between the Chinese Village towers. Cross to Old Vienna, then follow the Ferris Wheel toward Cairo’s paired obelisks.',
