@@ -100,7 +100,7 @@ export const FACADE_ALBEDO = 0.6;
  * o the probe's view of the room's windows and openings, the weights' mean 1 over the room, so
  * its flux is the sphere's. Ours, set by eye against the critic's "evenly lit" (Dec 11 2026): a
  * shop's back is about a third as bright as its front, as a daylight factor falls off.
- * T-4191 (the critic's lighting about 3 of 10, Dec 13 2026: the rooms still read evenly lit)
+ * The T-4075 fix round (Dec 14 2026) steepened it to share 0.85, power 0.9; T-4191 (the critic's lighting about 3 of 10, Dec 13 2026: the rooms still read evenly lit)
  * makes it all fall-off (SHARE 1, no even part left) at POWER 0.6 (about the distance to the
  * glass to the -1.2), with an opening weighed by the light beyond it (`glow` below), and the
  * shadows' lift a toe that leaves the lit part alone (compose): the slice's sales floor in its

@@ -50450,7 +50450,7 @@ strengths.
 **Decision:** Set the Administration Building on the west side of the Grand Basin and face the normal 1893 arrival toward it.
 **What is attested:** The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44.
 **What is inferred:** The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances.
-**What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The simplified silhouette omits sculpture and flags.
+**What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work.
 **How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
 **Ticket:** T-4110.
 **Recorded:** 2026-12-13.
@@ -50465,3 +50465,41 @@ strengths.
 **Ticket:** T-4111.
 **Review:** Walk from the 1933 Hall of Science stop toward the lagoon and back. Check the open side and compare the north terrace from Leif Eriksen Drive.
 **Recorded:** 2026-12-13.
+
+### L-1871-interior-trades-4083 — An 1871 shop is furnished for the business its card names
+
+**Decision:** T-4083 (Kevin's go-ahead on the last interiors tickets, 2026-12-14). Every 1871 shop block that can be entered (a frame shop or a commercial block of two to six storeys, 9,088 of them) is put to the use of one business: the firm its sign letters, else the business Edwards' 1871 directory lists at it, else the trade its sign letters, else the trade estimated for it. Its street rooms are furnished and dressed from that trade's recipe (`interiors/library/trades-1871.json`, read by `interiors/lib/business.mjs`); over a frame shop or a two-storey block with no firm listed upstairs, the keeper's family lives above.
+**What is read, not invented:** which trade a building keeps, where the directory lists it (data/context/1871/occupancy.json, kind L, from Edwards' 1871 directory) or its sign names a firm (city-signs-1871.js).
+**What is reconstructed:** each trade's recipe (which counters, shelves, cases, stock and fittings a grocer, saloon, meat market, druggist, barber and the rest keep, and in what order they take the walls); the new pieces (bar and back bar, barber's chair, butcher's block, meat rail, shoe shelving), drawn on the kit's shared models; the estimated trades (kinds E and D) for buildings no listing or sign names; that a small shop's keeper lives over it.
+**How to resolve:** an 1871 Chicago trade catalogue, store photograph or insurance inventory of a shop's fittings, trade by trade.
+**Ticket:** T-4083.
+**Review:** `node --test tools/test_interiors_business.mjs`; in 1871 walk into a saloon, a grocer and a meat market on Clark or State and climb the stair of a frame shop.
+**Recorded:** 2026-12-14 (T-4083).
+
+### L-1893-exhibition-districts — Jackson Park and Midway exhibition buildings
+
+**Decision:** Show the mapped state, territorial and national sites, principal halls, Midway concessions and southern exhibits as exterior reconstructions. Split the Midway walk around the wheel and its boarding platform.
+**Evidence:** Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See docs/RESEARCH/worlds-fairs/1893 and data/traces/fairgrounds/1893.
+**What is reconstructed:** Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates.
+**How to resolve:** Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites.
+**Ticket:** T-4189.
+**Recorded:** 2026-12-13.
+
+### L-1933-exhibition-districts — The lagoon, northern entrance and southern fairgrounds
+
+**Decision:** Draw the buildings and fair attractions supported by the registered Sanborn sheets and the guide, keeping the lagoon open below the Sky Ride. Use the 1933 approach to the Field Museum in place of the older line across the aquarium.
+**Evidence:** April 1933 Sanborn exhibition map, the official visitor guide and the Kaufmann and Fabry panorama. See docs/RESEARCH/worlds-fairs/1933 and data/traces/fairgrounds/1933.
+**What is reconstructed:** The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates.
+**How to resolve:** Compare the plan with season photographs, measured elevations and dated changes to individual exhibits. Preserve a distinction between the 1933 season and the 1934 reopening.
+**Ticket:** T-4189.
+**Recorded:** 2026-12-13.
+
+### L-1871-interior-cornice-soffit-4075 — Cornices, plastered stair soffits and bench tools in the 1871 rooms
+
+**Decision:** T-4075's one fix round after the first critic score (Kevin's pick, 2026-12-14, "One fix round, then landmarks"). Every finished room (plastered or papered walls) under a flat plastered ceiling gets a plaster cove cornice (`interiors/lib/assemble.mjs CORNICE`, 24 cm down the wall and 18 cm out along the ceiling, made shallower over a wall whose window or door casings rise near the ceiling); the underside of every flight and its head are lathed and plastered; tools laid on a bench are drawn as wooden handles with iron heads (`models.json tool_row`).
+**What is read, not invented:** nothing particular to any one building: no record of these rooms' cornices, soffits or tools survives.
+**What is reconstructed:** that a plain cove cornice ran round a commercial block's finished rooms and offices, its profile and size; that a flight over a hall was plastered beneath; the tools' number, size and shapes. All three follow the builders' manuals already cited for the interiors' trim (Woodward 1869, Bicknell 1872) in kind, not in any measured detail.
+**How to resolve:** a photograph or measured drawing of an 1860s Chicago commercial interior showing its cornice and stair; a period hardware catalogue for bench tools.
+**Ticket:** T-4075.
+**Review:** in 1871 enter the Lake Street slice (north side between State and Dearborn), look up where the walls meet the ceiling, look along the first-floor hall at the flight, and at the tools on the upper floors' work tables.
+**Recorded:** 2026-12-14 (T-4075).

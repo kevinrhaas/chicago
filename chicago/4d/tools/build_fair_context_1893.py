@@ -223,11 +223,22 @@ def main():
     args = cli.parse_args()
     water = read(args.epoch / "water_mask.geojson")
     geometry = read(args.epoch / "heightfield.json")
-    doc = compile_context(read(args.readings), water, geometry)
+    readings = read(args.readings)
+    if not args.no_massing:
+        fork = read(ROOT / "data/traces/fairgrounds/1893/midway-fork.json")
+        readings["features"] = [segment for feature in readings["features"]
+                                for segment in (fork if feature["properties"]["id"] == "midway_spine" else [feature])]
+    doc = compile_context(readings, water, geometry)
     if not args.no_massing:
         doc["background_massing"] = compile_storefront_massing(read(args.massing), doc, water, geometry)
         doc["fair_landmark"] = compile_administration(read(ADMINISTRATION), read(FIELD_NOTES),
                                                        water, geometry, doc)
+        from fair_districts import compile_districts
+        doc["fair_districts"] = compile_districts("1893", doc, water)
+        from fair_walks import compile_walks
+        doc["fair_walks"] = compile_walks("1893", doc, water)
+        from fair_planting import compile_planting
+        doc["fair_furnishings"] = compile_planting("1893", doc, water)
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:

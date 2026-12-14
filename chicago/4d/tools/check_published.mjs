@@ -87,7 +87,7 @@ const COPIES = [
   ['data/guide/', 'data/guide/'],
   ['data/residents/', 'data/residents/'],
   // T-3265: a later scene's own household cards, which a person's card in Inspect › People reads;
-  // copied verbatim by publish.sh's loop over data/residents_<scene>/ (1871's town: 9.5 MB, T-3690).
+  // copied by publish.sh's loop over data/residents_<scene>/ and compacted below.
   ['data/residents_1812/', 'data/residents_1812/'],
   ['data/residents_1904/', 'data/residents_1904/'],
   ['data/residents_1871/', 'data/residents_1871/'],
@@ -281,6 +281,16 @@ const TRANSFORMED = [
     gate: 'tools/strip_page_comments.mjs --check (check.sh) asserts the PUBLISHED page is the source with '
         + 'exactly those two transforms and nothing else, byte for byte, and that every year door is it plus '
         + 'its <base>; tools/test_dev_preview.mjs asserts the stamp the dev preview rewrites' },
+  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1933))\.json$/,
+    what: 'T-4189: the fair context and household cards ship without indentation',
+    gate: 'Every published field, including the order of each list, must equal its authored value',
+    verify: rel => {
+      const src = path.join(REPO, rel);
+      if (!existsSync(src)) return rel + ': missing source for compact record';
+      const record = JSON.parse(readFileSync(src, 'utf8'));
+      const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+      return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
+    } },
   { re: /^data\/residents\/letter_list\/[^/]+\.json$/,
     what: 'tools/pack_letter_list.py packs the letter-list cohort into a roster of the strings it '
         + 'repeats and a shard per initial, and takes those households\' own files out (T-0438)',

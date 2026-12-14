@@ -524,7 +524,8 @@ export function dressPlan(plan, opts) {
   for (const r of rooms) {
     const li = layerIx.get(keyOf(r));
     if (li === undefined) continue;
-    const fam = familyOf(kit, plan.year, r.kind);
+    // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's family
+    const fam = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
     if (!fam) unmapped.add(r.kind);
     for (const e of fam?.entries ?? []) {
       const piece = pieces.get(e.piece);

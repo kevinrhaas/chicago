@@ -77,9 +77,13 @@ export function interiorsWanted(search = globalThis.location?.search ?? '') {
  * windows in its party walls.
  */
 export function recordOfRow(r, rowValue = null) {
-  const row = rowValue ? rowValue(r.row, 'row', undefined) : r.row && !Array.isArray(r.row) ? r.row.row : undefined;
+  const read = (key) => (rowValue ? rowValue(r.row, key, undefined) : r.row && !Array.isArray(r.row) ? r.row[key] : undefined);
+  const row = read('row');
+  // T-4083: and the storeys a Sanborn sheet reads for it (T-4113 `sheet_storeys`), so a building the
+  // town draws with its sheet's one storey is planned with one, not the kit's two inside it
+  const sheet = read('sheet_storeys');
   return { id: r.id, kit: r.t?.id, e: r.e, n: r.n, width_m: r.w, depth_m: r.d, eave_m: r.h,
-    bearing_deg: r.bearing, base_m: r.base, row: row ?? undefined };
+    bearing_deg: r.bearing, base_m: r.base, row: row ?? undefined, ...(sheet != null ? { sheet_storeys: sheet } : {}) };
 }
 
 /** How often the town round the visitor is read for a door to prepare (seconds), and how far they move between reads. */
@@ -87,8 +91,10 @@ export const SCAN_S = 0.25;
 export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
-/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. */
-export const GROUND_CUT_INSET_M = 0.05;
+/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. 5 cm
+ *  left the field's sunlit edge showing as a white line along the shop's skirting (critic round 1,
+ *  2026-12-14), and at 1 cm still showed: 2 mm, the outline itself under the walls. */
+export const GROUND_CUT_INSET_M = 0.002;
 /** A building takes a held one's place only if it is this much nearer the visitor (m). */
 export const SWAP_M = 2;
 
@@ -147,12 +153,18 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
     json(at('furniture/dressing-kit.json')), json(at('furniture/models.json'))]).catch(() => null);
   const furniture = furnishing?.[0] ?? null;
   const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
+  // T-4083: the business placer, its trades table and the shop blocks' trades (optional: without
+  // them a shop keeps its rooms' own furnishing, whatever its trade)
+  const trading = kits ? await Promise.all([import(at('lib/business.mjs')), json(at(`library/trades-${year}.json`)),
+    json(at(`library/shops-${year}.json`))]).catch(() => null) : null;
+  if (trading) kits.trades = trading[1];
+  const business = trading ? { lib: trading[0], shops: trading[2] } : null;
   // T-4096: what a visitor can inspect inside, and the records its cards cite (optional: without them nothing inside answers a pick)
   const inspecting = await Promise.all([import(at('lib/inspect.mjs')), json(at('furniture/sources.json'))]).catch(() => null);
   const inspect = inspecting ? { lib: inspecting[0], sources: inspecting[1]?.sources ?? {} } : null;
   // T-4094: who of the town is indoors where, and who answers a knock (optional: without it the rooms stand empty)
   const occupants = await import(at('lib/occupants.mjs')).catch(() => null);
-  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect, occupants };
+  return { door, job, batched, kit, library, cells, light, lit, daylight, lamps, lampDraw, outlook, surfaces, furniture, kits, inspect, occupants, business };
 }
 
 /**
@@ -307,12 +319,23 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const s = visitor(), [fe, fn] = frontOf(r), [xe, xn] = frontOf(far.r);
     return Math.hypot(fe - s.e, fn - s.n) + SWAP_M < Math.hypot(xe - s.e, xn - s.n);
   }
+  /**
+   * T-4083: the trade a shop keeps, as its card gives it: its sign's firm (city-context.js
+   * signOf, the fronts' sign plans), the directory's listing at it, its sign's trade, the estimate
+   * (the shop index, interiors/library/shops-<year>.json). Null without the business placer.
+   */
+  function businessFor(r) {
+    const BZ = libs.business;
+    if (!BZ || !libs.kits?.trades) return null;
+    const sign = city()?.signOf?.(r.id) ?? null, shop = BZ.lib.shopTrade(BZ.shops, r.id);
+    return BZ.lib.businessOf(BZ.lib.factsOf({ sign, shop }), libs.kits.trades);
+  }
   function start(r) {
     const building = recordOf(r), template = templates.get(r.t.id);
     census.jobs++;
     if (inReachOf(r)) census.jobsInReach++;
     const t0 = now();
-    const promise = Promise.resolve().then(() => run({ building, template, library, kits: FD ? libs.kits : null }));
+    const promise = Promise.resolve().then(() => run({ building, template, library, kits: FD ? libs.kits : null, business: businessFor(r) }));
     pending = { id: r.id, promise };
     promise.then((res) => {
       if (pending?.id === r.id) pending = null;

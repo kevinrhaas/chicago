@@ -1,0 +1,5165 @@
+{
+  "references": [
+    {
+      "title": "1933 Official Guide, Home and Industrial Arts Group",
+      "url": "https://archive.org/details/officialguideboo00centu/page/72/mode/1up",
+      "reading": "The House of Tomorrow photograph on printed p. 72 looks across a low strip of planting toward the dark ground floor, outside stair and shaded middle floor. No tall specimen blocks this facade. The Florida and Masonite views show small shrubs and lightly crowned young trees."
+    },
+    {
+      "title": "1933 Official Guide, The Breathing Dome",
+      "url": "https://archive.org/details/officialguideboo00centu/page/45/mode/1up",
+      "reading": "The entrance photograph on printed p. 45 shows a broad open walk next to a long dense low planting, with slender, widely separated saplings silhouetted against the drum. The side gallery photograph on p. 46 shows projecting bands above a narrow grass verge and a young tree."
+    },
+    {
+      "title": "1933 Official Guide, The Chrysler Motors Building",
+      "url": "https://archive.org/details/officialguideboo00centu/page/52/mode/1up",
+      "reading": "The view on printed p. 52 looks along a straight narrow path, with low dark borders, toward tall parallel pylons. At right, a slender dark post carries three stacked, flared square shades."
+    },
+    {
+      "title": "1933 Official Guide, The General Motors Building",
+      "url": "https://archive.org/details/officialguideboo00centu/page/51/mode/1up",
+      "reading": "The view on printed p. 51 shows long, low, regularly trimmed planting in front of the showrooms and narrow upright shrubs at the smaller doorway. The adjoining text describes a formal garden surrounded by willows."
+    },
+    {
+      "title": "1933 Official Guide, A Fairyland of Flowers",
+      "url": "https://archive.org/details/officialguideboo00centu/page/78/mode/1up",
+      "reading": "Printed p. 78 describes the dahlia gardens around Home and Industrial Arts and the fair’s clipped lawns, shrub masses and transplanted maples, elms, lindens, horse chestnuts and Lombardy poplars. These are period planting descriptions rather than a tree inventory."
+    },
+    {
+      "title": "1933 Official Guide, Information Booths and concession register",
+      "url": "https://archive.org/details/officialguideboo00centu/page/145/mode/1up",
+      "reading": "Printed p. 145 places service booths at accessible points and concessions. The register on p. 185 records sandwich stands and shops throughout the grounds. These text sources establish uses. The shapes and precise sites of additional booths are estimated."
+    },
+    {
+      "title": "1933 Official Guide, A Corner of the Horticultural Area",
+      "url": "https://archive.org/details/officialguideboo00centu/page/150/mode/1up",
+      "reading": "Mario Scacheri’s photograph on printed p. 150 shows a mix of small deciduous trees with clear trunks, loose masses of shrubs and low plants along a garden path. Printed p. 80 mentions garden seats. The plant groupings and seats serve as analogues for paths farther south."
+    },
+    {
+      "title": "1933 Official Guide, The Glass Block Building",
+      "url": "https://archive.org/details/officialguideboo00centu/page/70/mode/1up",
+      "reading": "Printed p. 70 identifies Owens-Illinois as a landscape pavilion for the nurseries supplying the model home district. It displayed flowers, equipment and garden furniture. The low beds around this entrance are an interpretation."
+    },
+    {
+      "title": "Sanborn, A Century of Progress, April 1933",
+      "url": "https://www.loc.gov/resource/g4104cm.g017901933/?sp=5",
+      "reading": "Image 5 places concessions on the drive south of the Wings of a Century audience, and shows additional concession buildings at the South Entrance. These are already buildings in the scene. The smaller secondary stands face the same circulation route."
+    }
+  ],
+  "notes": [
+    "Period photographs from the exposition’s own guide inform tree scale, clipped garden beds, open views to entrances and the stacked-cap lighting profile. These monochrome views give neither a planting schedule nor a full lamp plan. The positions, colors and heights are visual estimates on the registered 1933 plan.",
+    "Low color beds and shrubs indicate the model home dahlia gardens. Trees in long beds by the dome reproduce the photographed rhythm. The deciduous form at General Motors stands in for willows. The conifer and upright forms represent narrow specimens, with species uncertain.",
+    "Street lights repeat the Chrysler lamp at intervals along the promenade. The benches, additional service stands and awnings illustrate the guide’s visitor services at likely stopping points. Each stand’s exact operator and appearance remain uncertain."
+  ],
+  "sites": [
+    {
+      "kind": "flowerbed",
+      "e": 2338.92,
+      "n": -4774.41,
+      "height": 0.44,
+      "yaw": 258.51,
+      "ref": 7,
+      "color": "#b53743",
+      "width": 10.68,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2343.17,
+      "n": -4794.3,
+      "height": 0.44,
+      "yaw": 255.78,
+      "ref": 7,
+      "color": "#efac3d",
+      "width": 9.65,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2346.74,
+      "n": -4812.52,
+      "height": 0.44,
+      "yaw": 255.78,
+      "ref": 0,
+      "color": "#c65835",
+      "width": 7.11,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2350.74,
+      "n": -4828.27,
+      "height": 0.44,
+      "yaw": 255.78,
+      "ref": 0,
+      "color": "#b53743",
+      "width": 7.11,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2352.57,
+      "n": -4843.79,
+      "height": 0.44,
+      "yaw": 255.78,
+      "ref": 0,
+      "color": "#b53743",
+      "width": 9.65,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2357.31,
+      "n": -4862.5,
+      "height": 0.44,
+      "yaw": 255.78,
+      "ref": 0,
+      "color": "#f1dba1",
+      "width": 9.65,
+      "depth": 1.15
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2363.42,
+      "n": -4865.93,
+      "height": 0.44,
+      "yaw": 165.78,
+      "ref": 0,
+      "color": "#efac3d",
+      "width": 6.1,
+      "depth": 1.15
+    },
+    {
+      "kind": "shrub",
+      "e": 2342.33,
+      "n": -4780.62,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2344.2,
+      "n": -4788.01,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2348.46,
+      "n": -4811.03,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2352.71,
+      "n": -4827.78,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2354.23,
+      "n": -4842.06,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2354.98,
+      "n": -4845.02,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2359.47,
+      "n": -4862.74,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2361.82,
+      "n": -4863.72,
+      "height": 0.66,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "planter",
+      "e": 2342.05,
+      "n": -4771.26,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2349.53,
+      "n": -4796.62,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2349.31,
+      "n": -4806.1,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2354.44,
+      "n": -4830.48,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2359.4,
+      "n": -4839.7,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2369.21,
+      "n": -4863.94,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "planter",
+      "e": 2363.81,
+      "n": -4869.5,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#b53743"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2358.14,
+      "n": -4832.69,
+      "height": 4.8,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "deciduous",
+      "e": 2366.52,
+      "n": -4871.96,
+      "height": 5.7,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "standard",
+      "e": 2334.55,
+      "n": -4774.74,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2341.43,
+      "n": -4806.01,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2348.3,
+      "n": -4837.28,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2357.31,
+      "n": -4879.01,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2317.59,
+      "n": -4786.37,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2325.85,
+      "n": -4827.25,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2330.86,
+      "n": -4853.22,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2340.36,
+      "n": -4894.83,
+      "height": 5.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2307.33,
+      "n": -4814.12,
+      "height": 0.51,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 12.19,
+      "depth": 1.6
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2314.43,
+      "n": -4839.05,
+      "height": 0.51,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 11.68,
+      "depth": 1.6
+    },
+    {
+      "kind": "hedge",
+      "e": 2302.36,
+      "n": -4821.41,
+      "height": 0.75,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 6.6,
+      "depth": 0.95
+    },
+    {
+      "kind": "hedge",
+      "e": 2305.85,
+      "n": -4835.19,
+      "height": 0.75,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 6.6,
+      "depth": 0.95
+    },
+    {
+      "kind": "planter",
+      "e": 2313.73,
+      "n": -4814.6,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "planter",
+      "e": 2303.39,
+      "n": -4817.22,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "bench",
+      "e": 2308.32,
+      "n": -4815.97,
+      "height": 1,
+      "yaw": 165.78,
+      "ref": 6
+    },
+    {
+      "kind": "planter",
+      "e": 2319.22,
+      "n": -4836.26,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "planter",
+      "e": 2308.88,
+      "n": -4838.88,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "bench",
+      "e": 2313.68,
+      "n": -4837.14,
+      "height": 1,
+      "yaw": 345.78,
+      "ref": 6
+    },
+    {
+      "kind": "kiosk",
+      "e": 2324.9,
+      "n": -4840.06,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "awning",
+      "e": 2315.1,
+      "n": -4780.71,
+      "height": 2.85,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2317.43,
+      "n": -4852.96,
+      "height": 0.47,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 12.7,
+      "depth": 1.3
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2330.63,
+      "n": -4879.22,
+      "height": 0.51,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#c65835",
+      "width": 4.57,
+      "depth": 1.15
+    },
+    {
+      "kind": "deciduous",
+      "e": 2327.87,
+      "n": -4882.8,
+      "height": 5,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2325.19,
+      "n": -4853.61,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2318.92,
+      "n": -4855.73,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2325.77,
+      "n": -4880.71,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2326.74,
+      "n": -4876.28,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2300.21,
+      "n": -4862.56,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2300.36,
+      "n": -4871.43,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2301.74,
+      "n": -4878.94,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "shrub",
+      "e": 2302.66,
+      "n": -4857.75,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "hedge",
+      "e": 2322.88,
+      "n": -4863.11,
+      "height": 0.58,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 7.11,
+      "depth": 0.98
+    },
+    {
+      "kind": "hedge",
+      "e": 2325.5,
+      "n": -4873.45,
+      "height": 0.58,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 4.06,
+      "depth": 0.98
+    },
+    {
+      "kind": "bench",
+      "e": 2301.74,
+      "n": -4839.64,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2277.42,
+      "n": -4862.57,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2278.92,
+      "n": -4868.48,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2280.42,
+      "n": -4874.39,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#f1dba1",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2281.91,
+      "n": -4880.3,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#c65835",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2283.41,
+      "n": -4886.21,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2284.91,
+      "n": -4892.12,
+      "height": 0.65,
+      "yaw": 345.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 16.76,
+      "depth": 2.65
+    },
+    {
+      "kind": "hedge",
+      "e": 2267.9,
+      "n": -4871.54,
+      "height": 0.83,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 15.75,
+      "depth": 1.08
+    },
+    {
+      "kind": "hedge",
+      "e": 2272.64,
+      "n": -4890.25,
+      "height": 0.83,
+      "yaw": 255.78,
+      "ref": 4,
+      "width": 12.7,
+      "depth": 1.08
+    },
+    {
+      "kind": "deciduous",
+      "e": 2332.1,
+      "n": -4895.35,
+      "height": 5.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2322.08,
+      "n": -4898.0,
+      "height": 5.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2312.06,
+      "n": -4900.64,
+      "height": 6.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2302.04,
+      "n": -4903.29,
+      "height": 5.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2292.02,
+      "n": -4905.93,
+      "height": 5.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2282.0,
+      "n": -4908.57,
+      "height": 6.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2331.87,
+      "n": -4898.56,
+      "height": 0.82,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2325.71,
+      "n": -4900.12,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2319.56,
+      "n": -4901.68,
+      "height": 0.94,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2313.4,
+      "n": -4903.24,
+      "height": 0.82,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2307.25,
+      "n": -4904.8,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2301.09,
+      "n": -4906.36,
+      "height": 0.94,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2294.94,
+      "n": -4907.92,
+      "height": 0.82,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2288.78,
+      "n": -4909.48,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2282.63,
+      "n": -4911.04,
+      "height": 0.94,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "bench",
+      "e": 2289.12,
+      "n": -4860.13,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2292.36,
+      "n": -4872.94,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2296.11,
+      "n": -4887.71,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "standard",
+      "e": 2263.39,
+      "n": -4866.13,
+      "height": 4.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2270.75,
+      "n": -4895.18,
+      "height": 4.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2247.65,
+      "n": -4799.9,
+      "height": 4.3,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "deciduous",
+      "e": 2251.65,
+      "n": -4815.66,
+      "height": 4.3,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "deciduous",
+      "e": 2255.51,
+      "n": -4830.92,
+      "height": 4.3,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "deciduous",
+      "e": 2258.76,
+      "n": -4843.72,
+      "height": 4.3,
+      "yaw": 75.78,
+      "ref": 0
+    },
+    {
+      "kind": "deciduous",
+      "e": 2385.21,
+      "n": -4898.14,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2390.17,
+      "n": -4907.36,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2384.24,
+      "n": -4903.63,
+      "height": 0.75,
+      "yaw": 241.74,
+      "ref": 4,
+      "width": 10.47,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2397.16,
+      "n": -4937.03,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2397.9,
+      "n": -4945.1,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2398.63,
+      "n": -4953.17,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2399.37,
+      "n": -4961.23,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2400.1,
+      "n": -4969.3,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2395.18,
+      "n": -4954.04,
+      "height": 0.75,
+      "yaw": 264.8,
+      "ref": 4,
+      "width": 32.4,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2400.39,
+      "n": -4982.85,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2401.12,
+      "n": -4991.23,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2401.84,
+      "n": -4999.6,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2402.57,
+      "n": -5007.98,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2398.03,
+      "n": -4996.29,
+      "height": 0.75,
+      "yaw": 265.05,
+      "ref": 4,
+      "width": 25.22,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2410.18,
+      "n": -5040.11,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2413.78,
+      "n": -5048.1,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2417.38,
+      "n": -5056.1,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2420.98,
+      "n": -5064.1,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2424.58,
+      "n": -5072.09,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2413.93,
+      "n": -5056.97,
+      "height": 0.75,
+      "yaw": 245.77,
+      "ref": 4,
+      "width": 35.07,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2430.42,
+      "n": -5086.86,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2435.12,
+      "n": -5093.7,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2439.82,
+      "n": -5100.54,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2444.53,
+      "n": -5107.39,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2434.02,
+      "n": -5097.99,
+      "height": 0.75,
+      "yaw": 235.5,
+      "ref": 4,
+      "width": 24.91,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2456.83,
+      "n": -5141.47,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2459.48,
+      "n": -5149.32,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2462.12,
+      "n": -5157.16,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2464.76,
+      "n": -5165.01,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2467.4,
+      "n": -5172.85,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2458.67,
+      "n": -5158.04,
+      "height": 0.75,
+      "yaw": 251.38,
+      "ref": 4,
+      "width": 33.11,
+      "depth": 1.2
+    },
+    {
+      "kind": "deciduous",
+      "e": 2471.52,
+      "n": -5187.01,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2474.59,
+      "n": -5195.01,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2477.67,
+      "n": -5203.0,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2480.74,
+      "n": -5211.0,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2483.82,
+      "n": -5219.0,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2474.22,
+      "n": -5203.88,
+      "height": 0.75,
+      "yaw": 248.97,
+      "ref": 4,
+      "width": 34.27,
+      "depth": 1.2
+    },
+    {
+      "kind": "bench",
+      "e": 2387.55,
+      "n": -4899.12,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2397.75,
+      "n": -4926.93,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2402.58,
+      "n": -4972.87,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2409.22,
+      "n": -5009.43,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2442.16,
+      "n": -5098.03,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2468.36,
+      "n": -5164.23,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2481.31,
+      "n": -5207.06,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2371.77,
+      "n": -4913.34,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2378.38,
+      "n": -4937.34,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2392.16,
+      "n": -5008.26,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#b53743",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2406.77,
+      "n": -5070.05,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2418.74,
+      "n": -5115.23,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2431.95,
+      "n": -5161.14,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2446.15,
+      "n": -5210.99,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2456.88,
+      "n": -5251.24,
+      "height": 0.46,
+      "yaw": 255.78,
+      "ref": 4,
+      "color": "#efac3d",
+      "width": 8.64,
+      "depth": 1.5
+    },
+    {
+      "kind": "elm",
+      "e": 2346.24,
+      "n": -4963.56,
+      "height": 6.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2348.97,
+      "n": -4975.13,
+      "height": 7.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2351.69,
+      "n": -4986.7,
+      "height": 7.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2354.41,
+      "n": -4998.28,
+      "height": 6.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2357.14,
+      "n": -5009.85,
+      "height": 7.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2359.86,
+      "n": -5021.42,
+      "height": 7.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2374.21,
+      "n": -5078.04,
+      "height": 7.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2376.57,
+      "n": -5085.83,
+      "height": 8.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2378.94,
+      "n": -5093.61,
+      "height": 7.4,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2381.31,
+      "n": -5101.4,
+      "height": 7.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2383.67,
+      "n": -5109.18,
+      "height": 8.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2294.9,
+      "n": -4934.65,
+      "height": 6.1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2297.04,
+      "n": -4945.18,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2299.19,
+      "n": -4955.7,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2301.33,
+      "n": -4966.23,
+      "height": 6.1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2303.48,
+      "n": -4976.76,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2305.62,
+      "n": -4987.28,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2307.76,
+      "n": -4997.81,
+      "height": 6.1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2309.91,
+      "n": -5008.34,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2312.05,
+      "n": -5018.86,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "standard",
+      "e": 2351.07,
+      "n": -4932.99,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2359.7,
+      "n": -4971.16,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2369.07,
+      "n": -5012.27,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2379.81,
+      "n": -5056.71,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2390.3,
+      "n": -5100.17,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2400.77,
+      "n": -5139.43,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2418.71,
+      "n": -5199.87,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2428.93,
+      "n": -5238.15,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2439.03,
+      "n": -5275.94,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2366.83,
+      "n": -4929.0,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2375.45,
+      "n": -4967.16,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2384.83,
+      "n": -5008.28,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2395.56,
+      "n": -5052.72,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2406.05,
+      "n": -5096.17,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2416.53,
+      "n": -5135.44,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2434.46,
+      "n": -5195.87,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2444.69,
+      "n": -5234.16,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2454.79,
+      "n": -5271.94,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2346.51,
+      "n": -4931.53,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2369.37,
+      "n": -5030.01,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2392.83,
+      "n": -5122.58,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2393.3,
+      "n": -5153.38,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2402.15,
+      "n": -5184.15,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "bench",
+      "e": 2365.48,
+      "n": -5006.37,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2377.35,
+      "n": -5059.43,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2385.33,
+      "n": -5088.85,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2414.49,
+      "n": -5191.5,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2418.36,
+      "n": -5206.77,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2429.47,
+      "n": -5252.68,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "hedge",
+      "e": 2468.05,
+      "n": -5276.71,
+      "height": 0.87,
+      "yaw": 299.7,
+      "ref": 3,
+      "width": 19.04,
+      "depth": 1.75
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2465.59,
+      "n": -5277.33,
+      "height": 0.46,
+      "yaw": 299.7,
+      "ref": 3,
+      "color": "#f1dba1",
+      "width": 19.04,
+      "depth": 1.45
+    },
+    {
+      "kind": "hedge",
+      "e": 2468.8,
+      "n": -5300.36,
+      "height": 0.87,
+      "yaw": 252.41,
+      "ref": 3,
+      "width": 17.3,
+      "depth": 1.75
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2466.34,
+      "n": -5300.98,
+      "height": 0.46,
+      "yaw": 252.41,
+      "ref": 3,
+      "color": "#f1dba1",
+      "width": 17.3,
+      "depth": 1.45
+    },
+    {
+      "kind": "hedge",
+      "e": 2476.35,
+      "n": -5329.1,
+      "height": 0.87,
+      "yaw": 253.49,
+      "ref": 3,
+      "width": 12.71,
+      "depth": 1.75
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2473.88,
+      "n": -5329.72,
+      "height": 0.46,
+      "yaw": 253.49,
+      "ref": 3,
+      "color": "#f1dba1",
+      "width": 12.71,
+      "depth": 1.45
+    },
+    {
+      "kind": "hedge",
+      "e": 2488.74,
+      "n": -5370.76,
+      "height": 0.87,
+      "yaw": 253.18,
+      "ref": 3,
+      "width": 22.37,
+      "depth": 1.75
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2486.28,
+      "n": -5371.39,
+      "height": 0.46,
+      "yaw": 253.18,
+      "ref": 3,
+      "color": "#f1dba1",
+      "width": 22.37,
+      "depth": 1.45
+    },
+    {
+      "kind": "hedge",
+      "e": 2511.32,
+      "n": -5399.89,
+      "height": 0.87,
+      "yaw": 208.14,
+      "ref": 3,
+      "width": 23.37,
+      "depth": 1.75
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2508.85,
+      "n": -5400.51,
+      "height": 0.46,
+      "yaw": 208.14,
+      "ref": 3,
+      "color": "#f1dba1",
+      "width": 23.37,
+      "depth": 1.45
+    },
+    {
+      "kind": "deciduous",
+      "e": 2489.92,
+      "n": -5238.94,
+      "height": 7,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2483.54,
+      "n": -5246.84,
+      "height": 6.9,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2477.15,
+      "n": -5254.75,
+      "height": 6.5,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2470.77,
+      "n": -5262.65,
+      "height": 7,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2573.76,
+      "n": -5414.72,
+      "height": 7,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2564.49,
+      "n": -5418.11,
+      "height": 6.4,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2555.22,
+      "n": -5421.51,
+      "height": 7.1,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2545.95,
+      "n": -5424.91,
+      "height": 7,
+      "yaw": 255.78,
+      "ref": 3
+    },
+    {
+      "kind": "standard",
+      "e": 2475.76,
+      "n": -5280.25,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2473.65,
+      "n": -5313.28,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2484.38,
+      "n": -5357.72,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2496.07,
+      "n": -5389.34,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2508.48,
+      "n": -5417.64,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "planter",
+      "e": 2479.52,
+      "n": -5338.51,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 3,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "planter",
+      "e": 2484.5,
+      "n": -5356.12,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 3,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "planter",
+      "e": 2480.47,
+      "n": -5290.59,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 3,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "planter",
+      "e": 2515.43,
+      "n": -5395.44,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 3,
+      "color": "#f1dba1"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2391.41,
+      "n": -5255.52,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2390.12,
+      "n": -5275.23,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2382.89,
+      "n": -5288.07,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2377.62,
+      "n": -5296.22,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2398.84,
+      "n": -5305.51,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2423.21,
+      "n": -5261.08,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2418.75,
+      "n": -5251.73,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2409.7,
+      "n": -5234.64,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "hedge",
+      "e": 2417.0,
+      "n": -5263.44,
+      "height": 0.8,
+      "yaw": 261.18,
+      "ref": 4,
+      "width": 64.8,
+      "depth": 1.4
+    },
+    {
+      "kind": "shrub",
+      "e": 2376.04,
+      "n": -5263.08,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2375.94,
+      "n": -5273.06,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2369.41,
+      "n": -5272.1,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2374.38,
+      "n": -5283.41,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2346.76,
+      "n": -5277.84,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2337.03,
+      "n": -5276.64,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2331.23,
+      "n": -5274.44,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "standard",
+      "e": 2384.93,
+      "n": -5155.5,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2389.59,
+      "n": -5186.29,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2392.43,
+      "n": -5228.53,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2398.12,
+      "n": -5273.73,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2413.27,
+      "n": -5308.67,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2420.17,
+      "n": -5348.32,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2438.65,
+      "n": -5388.17,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2456.75,
+      "n": -5422.36,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2472.96,
+      "n": -5442.88,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2437.8,
+      "n": -5314.5,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2443.01,
+      "n": -5326.81,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2396.77,
+      "n": -5313.9,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2399.28,
+      "n": -5325.84,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2359.94,
+      "n": -5313.27,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2359.36,
+      "n": -5325.47,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2322.13,
+      "n": -5319.19,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2322.4,
+      "n": -5326.45,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2372.25,
+      "n": -5310.15,
+      "height": 3.15,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "awning",
+      "e": 2387.46,
+      "n": -5328.83,
+      "height": 2.85,
+      "yaw": 75.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "bench",
+      "e": 2421.89,
+      "n": -5231.03,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2430.75,
+      "n": -5268.08,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2389.85,
+      "n": -5305.17,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2454.7,
+      "n": -5360.52,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2462.31,
+      "n": -5388.47,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2471.35,
+      "n": -5403.47,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "hedge",
+      "e": 2489.61,
+      "n": -5488.97,
+      "height": 0.87,
+      "yaw": 340.81,
+      "ref": 2,
+      "width": 11.73,
+      "depth": 3.2
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2488.86,
+      "n": -5486.01,
+      "height": 0.55,
+      "yaw": 340.81,
+      "ref": 4,
+      "color": "#c65835",
+      "width": 11.73,
+      "depth": 1.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2493.48,
+      "n": -5504.23,
+      "height": 0.87,
+      "yaw": 340.81,
+      "ref": 2,
+      "width": 11.73,
+      "depth": 3.2
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2492.73,
+      "n": -5501.28,
+      "height": 0.55,
+      "yaw": 340.81,
+      "ref": 4,
+      "color": "#c65835",
+      "width": 11.73,
+      "depth": 1.4
+    },
+    {
+      "kind": "standard",
+      "e": 2483.15,
+      "n": -5472.79,
+      "height": 7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2488.85,
+      "n": -5482.87,
+      "height": 7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2497.19,
+      "n": -5509.58,
+      "height": 7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2493.65,
+      "n": -5518.34,
+      "height": 7,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "poplar",
+      "e": 2429.83,
+      "n": -5440.19,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2431.79,
+      "n": -5447.42,
+      "height": 7.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2433.75,
+      "n": -5454.65,
+      "height": 7.6,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2435.72,
+      "n": -5461.88,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2437.68,
+      "n": -5469.12,
+      "height": 7.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2425.09,
+      "n": -5384.27,
+      "height": 6.3,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2429.8,
+      "n": -5392.51,
+      "height": 6.6,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2434.51,
+      "n": -5400.75,
+      "height": 6.3,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2439.21,
+      "n": -5408.99,
+      "height": 6.6,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2419.53,
+      "n": -5399.57,
+      "height": 0.9,
+      "yaw": 252.88,
+      "ref": 2,
+      "width": 40.18,
+      "depth": 1.4
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2416.14,
+      "n": -5399.64,
+      "height": 0.55,
+      "yaw": 253.39,
+      "ref": 4,
+      "color": "#c65835",
+      "width": 36.6,
+      "depth": 1.55
+    },
+    {
+      "kind": "hedge",
+      "e": 2430.79,
+      "n": -5453.31,
+      "height": 0.85,
+      "yaw": 253.29,
+      "ref": 2,
+      "width": 35.08,
+      "depth": 1.6
+    },
+    {
+      "kind": "shrub",
+      "e": 2409.91,
+      "n": -5336.77,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2407.83,
+      "n": -5340.96,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2417.0,
+      "n": -5358.55,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2413.72,
+      "n": -5372.48,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2439.8,
+      "n": -5438.19,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2444.01,
+      "n": -5444.46,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2457.35,
+      "n": -5455.75,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2456.87,
+      "n": -5460.06,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2449.51,
+      "n": -5468.22,
+      "height": 1.15,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "standard",
+      "e": 2423.3,
+      "n": -5441.32,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2433.87,
+      "n": -5472.7,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2402.37,
+      "n": -5369.07,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2405.15,
+      "n": -5390.37,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2415.96,
+      "n": -5418.55,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2418.67,
+      "n": -5532.62,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2512.01,
+      "n": -5441.9,
+      "height": 3.15,
+      "yaw": 255.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "awning",
+      "e": 2519.61,
+      "n": -5469.84,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "bench",
+      "e": 2514.02,
+      "n": -5453.96,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2516.25,
+      "n": -5460.73,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2534.58,
+      "n": -5528.92,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2558.02,
+      "n": -5613.12,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "elm",
+      "e": 2526.21,
+      "n": -5452.45,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2529.44,
+      "n": -5462.8,
+      "height": 6.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2532.68,
+      "n": -5473.16,
+      "height": 7.3,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2535.92,
+      "n": -5483.52,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2539.15,
+      "n": -5493.88,
+      "height": 6.9,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2542.39,
+      "n": -5504.24,
+      "height": 7.3,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "elm",
+      "e": 2545.63,
+      "n": -5514.6,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2523.51,
+      "n": -5456.27,
+      "height": 1.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2525.38,
+      "n": -5462.5,
+      "height": 0.86,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2527.25,
+      "n": -5468.72,
+      "height": 1.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2529.11,
+      "n": -5474.94,
+      "height": 0.86,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2530.98,
+      "n": -5481.16,
+      "height": 1.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2532.85,
+      "n": -5487.39,
+      "height": 0.86,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2534.72,
+      "n": -5493.61,
+      "height": 1.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2536.59,
+      "n": -5499.83,
+      "height": 0.86,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2538.45,
+      "n": -5506.05,
+      "height": 1.1,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2540.32,
+      "n": -5512.27,
+      "height": 0.86,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2548.19,
+      "n": -5508.18,
+      "height": 7.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2550.6,
+      "n": -5516.31,
+      "height": 6.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2553.01,
+      "n": -5524.43,
+      "height": 8.5,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "poplar",
+      "e": 2555.42,
+      "n": -5532.55,
+      "height": 7.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2544.98,
+      "n": -5561.66,
+      "height": 0.7,
+      "yaw": 253.77,
+      "ref": 4,
+      "width": 28.97,
+      "depth": 1.2
+    },
+    {
+      "kind": "hedge",
+      "e": 2559.35,
+      "n": -5604.92,
+      "height": 0.7,
+      "yaw": 252.35,
+      "ref": 4,
+      "width": 25.44,
+      "depth": 1.2
+    },
+    {
+      "kind": "standard",
+      "e": 2453.12,
+      "n": -5327.39,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2462.46,
+      "n": -5358.04,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2473.92,
+      "n": -5399.15,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2489.12,
+      "n": -5450.84,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2504.88,
+      "n": -5446.85,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2500.32,
+      "n": -5486.78,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2516.08,
+      "n": -5482.79,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2512.89,
+      "n": -5526.04,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2528.65,
+      "n": -5522.04,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2523.47,
+      "n": -5559.51,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2539.23,
+      "n": -5555.52,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2536.03,
+      "n": -5596.68,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2551.79,
+      "n": -5592.69,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2548.97,
+      "n": -5635.32,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2564.73,
+      "n": -5631.33,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2560.17,
+      "n": -5669.16,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2575.92,
+      "n": -5665.17,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "hedge",
+      "e": 2543.75,
+      "n": -5643.25,
+      "height": 0.81,
+      "yaw": 241.74,
+      "ref": 1,
+      "width": 29.32,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2539.12,
+      "n": -5634.64,
+      "height": 5.2,
+      "yaw": 241.74,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2543.75,
+      "n": -5643.25,
+      "height": 6.3,
+      "yaw": 241.74,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2548.38,
+      "n": -5651.86,
+      "height": 5.8,
+      "yaw": 241.74,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2557.77,
+      "n": -5674.8,
+      "height": 0.81,
+      "yaw": 252.71,
+      "ref": 1,
+      "width": 28.49,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2554.95,
+      "n": -5665.74,
+      "height": 5.2,
+      "yaw": 252.71,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2557.77,
+      "n": -5674.8,
+      "height": 6.3,
+      "yaw": 252.71,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2560.59,
+      "n": -5683.87,
+      "height": 5.8,
+      "yaw": 252.71,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2567.73,
+      "n": -5706.86,
+      "height": 0.81,
+      "yaw": 253.05,
+      "ref": 1,
+      "width": 21.36,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2566.17,
+      "n": -5701.76,
+      "height": 5.2,
+      "yaw": 253.05,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2569.29,
+      "n": -5711.97,
+      "height": 6.3,
+      "yaw": 253.05,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2576.13,
+      "n": -5733.82,
+      "height": 0.81,
+      "yaw": 251.83,
+      "ref": 1,
+      "width": 14.77,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2574.98,
+      "n": -5730.31,
+      "height": 5.2,
+      "yaw": 251.83,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2577.28,
+      "n": -5737.32,
+      "height": 6.3,
+      "yaw": 251.83,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2587.27,
+      "n": -5767.41,
+      "height": 0.81,
+      "yaw": 251.69,
+      "ref": 1,
+      "width": 14.26,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2586.15,
+      "n": -5764.03,
+      "height": 5.2,
+      "yaw": 251.69,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2588.39,
+      "n": -5770.8,
+      "height": 6.3,
+      "yaw": 251.69,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2558.36,
+      "n": -5781.55,
+      "height": 0.81,
+      "yaw": 298.29,
+      "ref": 1,
+      "width": 16.54,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2560.32,
+      "n": -5777.91,
+      "height": 5.2,
+      "yaw": 298.29,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2556.4,
+      "n": -5785.19,
+      "height": 6.3,
+      "yaw": 298.29,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2534.87,
+      "n": -5794.32,
+      "height": 0.81,
+      "yaw": 345.78,
+      "ref": 1,
+      "width": 18.29,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2539.3,
+      "n": -5793.19,
+      "height": 5.2,
+      "yaw": 345.78,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2530.44,
+      "n": -5795.44,
+      "height": 6.3,
+      "yaw": 345.78,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2511.6,
+      "n": -5663.19,
+      "height": 0.81,
+      "yaw": 344.59,
+      "ref": 1,
+      "width": 24.39,
+      "depth": 2.05
+    },
+    {
+      "kind": "deciduous",
+      "e": 2519.43,
+      "n": -5661.02,
+      "height": 5.2,
+      "yaw": 344.59,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2511.6,
+      "n": -5663.19,
+      "height": 6.3,
+      "yaw": 344.59,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "deciduous",
+      "e": 2503.76,
+      "n": -5665.35,
+      "height": 5.8,
+      "yaw": 344.59,
+      "ref": 1,
+      "planted": true
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2560.48,
+      "n": -5675.16,
+      "height": 0.46,
+      "yaw": 252.35,
+      "ref": 1,
+      "color": "#f1dba1",
+      "width": 25.44,
+      "depth": 1.42
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2570.19,
+      "n": -5706.24,
+      "height": 0.46,
+      "yaw": 253.05,
+      "ref": 1,
+      "color": "#f1dba1",
+      "width": 21.36,
+      "depth": 1.42
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2578.59,
+      "n": -5733.19,
+      "height": 0.46,
+      "yaw": 251.83,
+      "ref": 1,
+      "color": "#f1dba1",
+      "width": 14.77,
+      "depth": 1.42
+    },
+    {
+      "kind": "flowerbed",
+      "e": 2589.73,
+      "n": -5766.79,
+      "height": 0.46,
+      "yaw": 251.69,
+      "ref": 1,
+      "color": "#f1dba1",
+      "width": 14.26,
+      "depth": 1.42
+    },
+    {
+      "kind": "standard",
+      "e": 2547.99,
+      "n": -5659.99,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2560.91,
+      "n": -5692.35,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2570.12,
+      "n": -5722.5,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2581.57,
+      "n": -5757.33,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2582.74,
+      "n": -5778.52,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2546.31,
+      "n": -5787.75,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2521.68,
+      "n": -5791.89,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2492.98,
+      "n": -5678.65,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2529.02,
+      "n": -5661.65,
+      "height": 6.2,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "bench",
+      "e": 2551.85,
+      "n": -5671.06,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2555.08,
+      "n": -5681.77,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2538.43,
+      "n": -5789.75,
+      "height": 1,
+      "yaw": 345.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2528.71,
+      "n": -5792.73,
+      "height": 1,
+      "yaw": 345.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2576.82,
+      "n": -5773.73,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2582.76,
+      "n": -5784.8,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2587.34,
+      "n": -5790.45,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2550.65,
+      "n": -5798.7,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2537.98,
+      "n": -5804.53,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2518.76,
+      "n": -5803.12,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2508.62,
+      "n": -5792.06,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2505.97,
+      "n": -5655.44,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2488.48,
+      "n": -5658.82,
+      "height": 6.7,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2570.39,
+      "n": -5766.98,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2573.36,
+      "n": -5772.51,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2576.82,
+      "n": -5775.82,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2585.0,
+      "n": -5789.47,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2541.41,
+      "n": -5797.38,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2538.09,
+      "n": -5798.74,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2517.03,
+      "n": -5802.5,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2515.06,
+      "n": -5800.91,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "kiosk",
+      "e": 2535.53,
+      "n": -5654.24,
+      "height": 3.15,
+      "yaw": 165.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2549.87,
+      "n": -5783.18,
+      "height": 3.15,
+      "yaw": 345.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "planter",
+      "e": 2537.93,
+      "n": -5671.97,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2529.79,
+      "n": -5668.79,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2562.48,
+      "n": -5760.59,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2548.61,
+      "n": -5776.16,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2539.63,
+      "n": -5780.01,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2517.22,
+      "n": -5784.64,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2482.14,
+      "n": -5679.3,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "planter",
+      "e": 2476.64,
+      "n": -5692.74,
+      "height": 0.95,
+      "yaw": 75.78,
+      "ref": 4,
+      "color": "#efac3d"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2447.52,
+      "n": -5600.56,
+      "height": 5.8,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2450.83,
+      "n": -5611.56,
+      "height": 6.4,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2454.14,
+      "n": -5622.57,
+      "height": 6.8,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2457.45,
+      "n": -5633.57,
+      "height": 5.4,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2460.77,
+      "n": -5644.57,
+      "height": 5.8,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2464.08,
+      "n": -5655.58,
+      "height": 6.4,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2515.06,
+      "n": -5571.39,
+      "height": 5.6,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2517.49,
+      "n": -5579.95,
+      "height": 5.9,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2519.92,
+      "n": -5588.5,
+      "height": 5.6,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2518.25,
+      "n": -5567.44,
+      "height": 7.2,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2521.42,
+      "n": -5576.85,
+      "height": 6.5,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2524.59,
+      "n": -5586.27,
+      "height": 7.2,
+      "yaw": 255.78,
+      "ref": 1
+    },
+    {
+      "kind": "hedge",
+      "e": 2509.92,
+      "n": -5582.13,
+      "height": 0.8,
+      "yaw": 255.78,
+      "ref": 1,
+      "width": 27.43,
+      "depth": 1.65
+    },
+    {
+      "kind": "shrub",
+      "e": 2498.33,
+      "n": -5542.62,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2499.58,
+      "n": -5545.45,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2500.82,
+      "n": -5548.28,
+      "height": 1.05,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2492.26,
+      "n": -5568.26,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2493.13,
+      "n": -5570.66,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2494.0,
+      "n": -5573.06,
+      "height": 1.05,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2494.87,
+      "n": -5575.46,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2495.74,
+      "n": -5577.86,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2501.95,
+      "n": -5594.1,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2502.75,
+      "n": -5596.42,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2503.54,
+      "n": -5598.73,
+      "height": 1.05,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2504.34,
+      "n": -5601.04,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2505.13,
+      "n": -5603.36,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2505.93,
+      "n": -5605.67,
+      "height": 1.05,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2520.23,
+      "n": -5608.33,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2521.1,
+      "n": -5610.73,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2521.97,
+      "n": -5613.13,
+      "height": 1.05,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2522.84,
+      "n": -5615.53,
+      "height": 0.95,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2523.71,
+      "n": -5617.93,
+      "height": 0.84,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "standard",
+      "e": 2430.76,
+      "n": -5561.31,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2435.99,
+      "n": -5577.81,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2441.96,
+      "n": -5597.25,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2447.95,
+      "n": -5618.79,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2453.81,
+      "n": -5641.94,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2460.53,
+      "n": -5662.24,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2471.57,
+      "n": -5687.21,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2545.03,
+      "n": -5619.34,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "bench",
+      "e": 2438.61,
+      "n": -5588.15,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2443.85,
+      "n": -5610.92,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2450.58,
+      "n": -5633.32,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2456.93,
+      "n": -5654.24,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2535.99,
+      "n": -5643.64,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2531.01,
+      "n": -5628.13,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2483.84,
+      "n": -5592.93,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2487.87,
+      "n": -5581.95,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2506.0,
+      "n": -5626.61,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2500.38,
+      "n": -5641.66,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2491.78,
+      "n": -5651.18,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2498.66,
+      "n": -5529.43,
+      "height": 6.1,
+      "yaw": 75.78,
+      "ref": 1
+    },
+    {
+      "kind": "shrub",
+      "e": 2514.49,
+      "n": -5622.89,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2506.63,
+      "n": -5633.26,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2506.18,
+      "n": -5643.86,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2498.58,
+      "n": -5657.31,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2492.75,
+      "n": -5644.64,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2499.54,
+      "n": -5648.69,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "kiosk",
+      "e": 2593.16,
+      "n": -5683.13,
+      "height": 3.15,
+      "yaw": 255.78,
+      "ref": 5,
+      "color": "#c65835"
+    },
+    {
+      "kind": "awning",
+      "e": 2612.57,
+      "n": -5745.28,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 5,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "standard",
+      "e": 2579.7,
+      "n": -5675.53,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2587.41,
+      "n": -5697.68,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2597.63,
+      "n": -5733.87,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2610.69,
+      "n": -5770.91,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2622.01,
+      "n": -5805.25,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2636.06,
+      "n": -5846.23,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2647.39,
+      "n": -5882.66,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2660.92,
+      "n": -5915.38,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2673.96,
+      "n": -5946.14,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2687.86,
+      "n": -5978.25,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2634.08,
+      "n": -5766.03,
+      "height": 6.45,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2637.05,
+      "n": -5777.07,
+      "height": 5.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2640.02,
+      "n": -5788.11,
+      "height": 6.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2642.99,
+      "n": -5799.14,
+      "height": 6.45,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2645.96,
+      "n": -5810.18,
+      "height": 5.7,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2648.94,
+      "n": -5821.22,
+      "height": 6.2,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2651.91,
+      "n": -5832.25,
+      "height": 6.45,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "hedge",
+      "e": 2632.57,
+      "n": -5775.58,
+      "height": 0.9,
+      "yaw": 263.09,
+      "ref": 4,
+      "width": 19.97,
+      "depth": 1.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2641.01,
+      "n": -5815.1,
+      "height": 0.9,
+      "yaw": 253.01,
+      "ref": 4,
+      "width": 31.53,
+      "depth": 1.4
+    },
+    {
+      "kind": "shrub",
+      "e": 2658.86,
+      "n": -5847.26,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2660.99,
+      "n": -5851.88,
+      "height": 1.23,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2663.11,
+      "n": -5856.49,
+      "height": 0.71,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2665.24,
+      "n": -5861.1,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2667.37,
+      "n": -5865.71,
+      "height": 1.23,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2669.5,
+      "n": -5870.33,
+      "height": 0.71,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "shrub",
+      "e": 2671.63,
+      "n": -5874.94,
+      "height": 1.12,
+      "yaw": 255.78,
+      "ref": 4
+    },
+    {
+      "kind": "bench",
+      "e": 2622.2,
+      "n": -5789.48,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2633.76,
+      "n": -5820.61,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2651.18,
+      "n": -5872.79,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2656.77,
+      "n": -5888.66,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2667.36,
+      "n": -5926.33,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "awning",
+      "e": 2623.71,
+      "n": -5799.57,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#c65835"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2640.5,
+      "n": -5847.2,
+      "height": 3.15,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "awning",
+      "e": 2653.44,
+      "n": -5887.93,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#c65835"
+    },
+    {
+      "kind": "awning",
+      "e": 2685.62,
+      "n": -5971.48,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#c65835"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2600.73,
+      "n": -5816.4,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2610.08,
+      "n": -5849.14,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2624.13,
+      "n": -5890.12,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2636.04,
+      "n": -5916.45,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2641.88,
+      "n": -5933.31,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2658.77,
+      "n": -5975.14,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2676.77,
+      "n": -6015.12,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "standard",
+      "e": 2603.41,
+      "n": -5808.39,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2619.58,
+      "n": -5853.55,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2634.0,
+      "n": -5896.01,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2658.44,
+      "n": -5949.02,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2681.05,
+      "n": -6005.13,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2713.31,
+      "n": -6039.4,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2697.55,
+      "n": -6043.39,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2739.48,
+      "n": -6095.12,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2723.73,
+      "n": -6099.12,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2764.67,
+      "n": -6149.0,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2748.91,
+      "n": -6153.0,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2786.5,
+      "n": -6195.87,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2770.74,
+      "n": -6199.86,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2806.86,
+      "n": -6243.11,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2791.1,
+      "n": -6247.11,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2830.05,
+      "n": -6291.21,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2814.29,
+      "n": -6295.2,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2854.11,
+      "n": -6340.66,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2838.35,
+      "n": -6344.65,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2878.29,
+      "n": -6388.5,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2862.53,
+      "n": -6392.5,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2716.98,
+      "n": -6031.13,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2721.19,
+      "n": -6037.4,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2755.67,
+      "n": -6109.36,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2772.66,
+      "n": -6143.31,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2802.17,
+      "n": -6201.86,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2810.1,
+      "n": -6216.62,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2842.39,
+      "n": -6298.56,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2865.66,
+      "n": -6330.39,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2874.21,
+      "n": -6347.61,
+      "height": 6.4,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "bench",
+      "e": 2683.57,
+      "n": -6023.36,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2726.09,
+      "n": -6106.38,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2777.82,
+      "n": -6217.46,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2817.04,
+      "n": -6306.03,
+      "height": 1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2833.17,
+      "n": -6227.01,
+      "height": 5.9,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2842.09,
+      "n": -6241.52,
+      "height": 5.9,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2854.25,
+      "n": -6270.93,
+      "height": 5.9,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2851.33,
+      "n": -6282.15,
+      "height": 5.9,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "deciduous",
+      "e": 2844.83,
+      "n": -6289.56,
+      "height": 5.9,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2837.25,
+      "n": -6232.79,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2838.5,
+      "n": -6235.62,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2840.12,
+      "n": -6244.11,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2841.87,
+      "n": -6251.01,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2833.13,
+      "n": -6253.75,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2833.15,
+      "n": -6260.03,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2837.74,
+      "n": -6269.87,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2850.31,
+      "n": -6269.83,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2849.22,
+      "n": -6275.87,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "shrub",
+      "e": 2837.29,
+      "n": -6282.56,
+      "height": 1.1,
+      "yaw": 75.78,
+      "ref": 6
+    },
+    {
+      "kind": "bench",
+      "e": 2842.87,
+      "n": -6254.95,
+      "height": 1,
+      "yaw": 255.78,
+      "ref": 6
+    },
+    {
+      "kind": "standard",
+      "e": 2834.57,
+      "n": -6278.01,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "kiosk",
+      "e": 2871.19,
+      "n": -6366.72,
+      "height": 3.15,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#2b747f"
+    },
+    {
+      "kind": "awning",
+      "e": 2876.88,
+      "n": -6372.61,
+      "height": 2.85,
+      "yaw": 255.78,
+      "ref": 8,
+      "color": "#c65835"
+    },
+    {
+      "kind": "standard",
+      "e": 2883.56,
+      "n": -6380.35,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2885.93,
+      "n": -6389.71,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2892.38,
+      "n": -6402.75,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2871.95,
+      "n": -6411.07,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "standard",
+      "e": 2858.57,
+      "n": -6387.21,
+      "height": 5.8,
+      "yaw": 75.78,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2897.69,
+      "n": -6369.96,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2893.73,
+      "n": -6364.68,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2882.64,
+      "n": -6362.25,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2886.69,
+      "n": -6357.55,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2846.21,
+      "n": -6373.58,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "deciduous",
+      "e": 2836.08,
+      "n": -6364.62,
+      "height": 6.6,
+      "yaw": 75.78,
+      "ref": 4
+    },
+    {
+      "kind": "conifer",
+      "e": 2472.09,
+      "n": -5269.62,
+      "height": 2.75,
+      "yaw": 299.7,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2464.01,
+      "n": -5283.8,
+      "height": 2.75,
+      "yaw": 299.7,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2466.6,
+      "n": -5293.41,
+      "height": 2.75,
+      "yaw": 252.41,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2471.0,
+      "n": -5307.31,
+      "height": 2.75,
+      "yaw": 252.41,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2474.93,
+      "n": -5324.31,
+      "height": 2.75,
+      "yaw": 253.49,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2477.77,
+      "n": -5333.89,
+      "height": 2.75,
+      "yaw": 253.49,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2485.89,
+      "n": -5361.35,
+      "height": 2.75,
+      "yaw": 253.18,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2491.58,
+      "n": -5380.16,
+      "height": 2.75,
+      "yaw": 253.18,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2502.22,
+      "n": -5395.02,
+      "height": 2.75,
+      "yaw": 208.14,
+      "ref": 3,
+      "planted": true
+    },
+    {
+      "kind": "conifer",
+      "e": 2520.43,
+      "n": -5404.76,
+      "height": 2.75,
+      "yaw": 208.14,
+      "ref": 3,
+      "planted": true
+    }
+  ],
+  "views": [
+    {
+      "e": 2336.07,
+      "n": -4863.43,
+      "yaw": 66.47,
+      "pitch": 7,
+      "ref": 0,
+      "label": "Keck’s shaded house across the model home gardens"
+    },
+    {
+      "e": 2600.58,
+      "n": -5770.33,
+      "yaw": 296.38,
+      "pitch": 16,
+      "ref": 1,
+      "label": "Sapling border in front of the suspended dome"
+    },
+    {
+      "e": 2461.35,
+      "n": -5568.28,
+      "yaw": 344.79,
+      "pitch": 12.54,
+      "ref": 2,
+      "label": "Chrysler Motors from the south approach"
+    }
+  ]
+}

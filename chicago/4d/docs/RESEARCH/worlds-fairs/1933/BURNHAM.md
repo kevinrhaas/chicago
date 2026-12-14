@@ -1,0 +1,71 @@
+# North Entrance and Northerly Island, 1933
+
+## Evidence
+
+The north district contains 19 structures or groups in 61 parts. The Field Museum, Shedd Aquarium and Adler Planetarium were already landmarks when the fair opened. New fair buildings line the Avenue of Flags and the island. Buildings can have overlapping components, such as an upper tower within a lower roof. The three booth and comfort-room groups have separate outlines so that visitors can walk through the gaps.
+
+[Sanborn’s April 1933 plan, image 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) supplies the ground readings. Credit Library of Congress, Geography and Map Division, Sanborn Maps Collection. The JPEG 2000 scan is 6,342 by 7,605 pixels. Its SHA-256 digest matches the committed record in `data/traces/century_progress_1933/sanborn_inputs.json`. Pixel pairs start at the upper left and use the original full image. This first sheet has zero mosaic offset. The registration uses the four Field Museum corners and the center of Adler’s original shell. Its 1.49 m RMS describes those fit controls, not independent building accuracy. Corners and returns read from thick lines are approximate. Regular polygons, rounded ends and the stadium bend are interpolated between readings.
+
+The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) adds information about the season. Page numbers below are printed page numbers.
+
+| Structure | Placement and exterior |
+| --- | --- |
+| Administration Building | Pages 23 and 25–26 describe the E-shaped blue and yellow headquarters with a silver entrance. The map sets the principal 26-, 35- and 45-foot levels. Lower projections and trim are interpreted. |
+| Adler Planetarium | Pages 42–43 show the granite building with a stepped shell and dome. Sanborn marks 26 feet at the shell and 60 at the dome. The lower setback and roof color are approximate. |
+| Field Museum and Shedd Aquarium | Pages 43–44 illustrate both facades. The museum corners reproduce the registration controls. The 57-foot reading and illustrated pediment inform its massing. The 74-foot upper cap is an estimate. Shedd’s projecting entrance and eight-sided crown use the mapped 45- and 60-foot levels. |
+| Foods and Agricultural Building and Dairy Building | Pages 73 and 76 describe the food exhibits and color organ. The map supplies the long irregular footprint, terraces and central roof levels. Dairy uses the map’s 50-foot tower mark. |
+| Illinois Host House, Italy, Czechoslovakia and Sweden | Pages 91–92 and 95 corroborate the pavilions. Sanborn worked from plans for several. The guide gives a 70-foot tower over Illinois, a yellow cube in Sweden, and an aviation theme in Italy. Roof profiles and other color choices are estimates. |
+| Sears, Roebuck Building | Page 101 describes a windowless hall and a 150-foot tower. This pass follows the guide for the total height and uses the lower square and upper round outlines in the plan. Sanborn’s 96-foot mark is treated as a lower stage. |
+| Soldier Field | Page 116 describes a concrete horseshoe. The plan shows 4 feet at the field edge, 40-foot stands and 70-foot colonnades on opposite sides. The semicircle joins the two shoulders using a separate radius for each rim. Stone colors, seat bands, column spacing, shafts and rear openings are reconstructed. The pitch and north mouth stay open. There are no navigable seats or interiors. |
+
+Sanborn also locates the north pumping station, comfort rooms, entrance booths and beach dressing rooms. Where a height is illegible or absent, a 10- to 12-foot single storey is assumed. Five projecting booth blocks stand in for the curved gate, with openings kept for the approach. A projected Polish pavilion near the esplanade, proposals along the beach, possible roofless transport stops and cable anchorages remain unresolved. U.S. Government and States buildings cross into image 2 and belong to the adjacent district.
+
+## Roosevelt Road at the Field Museum
+
+The earlier Roosevelt approach used the USGS sheet surveyed before the Shedd Aquarium opened. Its last 10.5 m wide band crosses the mapped 1933 aquarium. Image 1 instead shows Roosevelt Road coming from Inner Drive, following the central reservation and turning toward the North Entrance between the aquarium and the Field Museum. The replacement keeps seven readings and six segments. The first reading is the Inner Drive junction, the next three follow Roosevelt through the median, and the final three follow the turn to the entrance. The road is represented as a single band. Its width is approximate. No new connection across the railroad is assumed.
+
+Applying the sheet 1 readings in `context_inputs.json` and running `python3 tools/build_fair_context_1933.py` retains 40 mapped routes and 235 dry segments. The replacement road band clears the museum by 49.61 m, the aquarium by 67.41 m and the entrance booths by 31.39 m.
+
+## Checks
+
+All 61 parts have positive, simple footprints outside water and the street bands. The nearest water clearance is 9.94 m at the pumping station. The closest standing anchor is 25.86 m from the headquarters. Building groups are disjoint from each other and the Hall of Science. A geometry probe of Soldier Field found one mesh in each detail tier, 6,968 triangles in Full and 3,476 in Light. Downward rays hit the terraces at 26 stations and both colonnade tops. Eleven rays along the centerline from the north end to the start of the bend left the field clear.
+
+## Pedestrian surfaces
+
+The [walk survey](../../../../data/traces/fairgrounds/1933/burnham-walks.json) records 84 lines and areas in local metres before clipping.
+
+The April 1933 Sanborn plan, image 1, locates the North Entrance, Leif Eriksen Drive, rapid transit lane, Fourteenth Street, museum and planetarium circles, esplanade, two bridge landings, island lagoon walk and four paths through the lawns opposite Foods and Agriculture. The linework uses the existing local registration.
+
+Estimated widths represent the open space for visitors. The museum and stadium terraces, secondary links, pavilion courts and shore walks are reconstructed from the mapped frontages and banks. Paving limits and finishes are interpretive. The circulation layer also covers vehicle routes shared with pedestrians.
+
+The two North Bridge landings stop at their respective banks. Crossing the lagoon requires an elevated deck. The stadium pitch, the central lawns and most of the bathing beach stay unpaved.
+
+## Period views and planting
+
+The [placement register](../../../../data/traces/fairgrounds/1933/burnham-details.json) lists 599 items. Each entry points to its reference by index, starting at zero.
+
+- [Official Guide, 1933 — Avenue of Flags](https://archive.org/details/officialguideboo00centu/page/n24/mode/1up) — Page 17 looks along an open avenue. Pairs of tall, inward-sloping staffs carry long, loose banners. Triangular braces rise on pale supports. Dark, vertically louvered fixtures repeat at pedestrian level. The color plate two leaves before page 195 shows the fabric blowing across the axis and slim green trees framing the end.
+
+- [Official Guide, 1933 — First trip through the fair](https://archive.org/details/officialguideboo00centu/page/n208/mode/1up) — Page 195 describes the round plaza just inside the gate. American flags surrounded a loudspeaker, souvenir and refreshment stands formed a semicircle and brilliant red flags edged in yellow lined both sides of the avenue. This is a written description of the view.
+
+- [Official Guide, 1933 — Field Museum and Adler Planetarium](https://archive.org/details/officialguideboo00centu/page/n50/mode/1up) — Page 43 shows a broad, open approach to the planetarium steps. Below, a photo looking along the museum facade shows slim lamp posts in front of open lawn, with low edges at the stairs and the columns in full view.
+
+- [Official Guide, 1933 — Shedd Aquarium and the Terrazzo Esplanade](https://archive.org/details/officialguideboo00centu/page/n51/mode/1up) — Page 44 shows a low, open foreground and slim posts beside the aquarium. On the same page the guide describes twelve shallow pools with monthly mosaics on the rising walk from the bridge to Adler.
+
+- [Official Guide, 1933 — Dairy Building](https://archive.org/details/officialguideboo00centu/page/n85/mode/1up) — Page 76 shows a tall young tree in front of the low wing, slender trees at the edges and low horizontal planted borders. The tower rises clear of the trees.
+
+- [Official Guide, 1933 — Sears, Roebuck Building](https://archive.org/details/officialguideboo00centu/page/n110/mode/1up) — Page 101 shows the ramp and tower rising behind a young spreading tree, two upright trees and a bank of low shrubs. The guide describes the landscaped grounds and visitor services.
+
+- [Official Guide, 1933 — A Fairyland of Flowers](https://archive.org/details/officialguideboo00centu/page/n87/mode/1up) — Page 78 describes transplanted maples, elms, lindens, horse chestnuts and Lombardy poplars in rows and clumps, with hedge-bordered lawns, flowering shrubs and beds of annuals. It identifies a planting palette for the grounds as a whole.
+
+- [Official Guide, 1933 — Eating places on the grounds](https://archive.org/details/officialguideboo00centu/page/n144/mode/1up) — Page 133 locates an outdoor dining room at the west end of the North Bridge, overlooking the lake and lagoon. It also describes food service at Sears and at the Italian and Czechoslovakian pavilions.
+
+- [Official Guide, 1933 — Second trip through the fair](https://archive.org/details/officialguideboo00centu/page/n221/mode/1up) — Page 208 takes visitors over the North Bridge, along the Terrazzo Promenade to Adler and then toward Jantzen Beach and the Dairy Building. The guide mentions novelty and souvenir stands in the German-American Building.
+
+- [Kaufmann & Fabry, A Century of Progress Exposition, Chicago, 1933](https://www.loc.gov/resource/pan.6a27910/) — In the left part of the panorama, paired rows of slanting staffs stand out against the North Bridge. The line extends toward the Hall of Science. The north island skyline is low and the Adler dome is exposed. The view compresses depth.
+
+The 1933 guide photographs and color plate establish the silhouettes of flags, plantings and lamps. Its text supplies the flag colors, stand arrangement, dining location and number of pools. Repeated objects follow the walks traced from Sanborn image 1. Positions, heights and spacings are estimates, including the numbers of poles, lamps and stalls.
+
+The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.
+
+The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings and the North Bridge deck require separate architectural work.

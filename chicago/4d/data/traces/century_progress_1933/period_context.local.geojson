@@ -87,9 +87,9 @@
         "name": "Roosevelt Road at Field Museum",
         "district": "roosevelt",
         "role": "street",
-        "describes": "1926",
+        "describes": "1933-04",
         "sources": [
-          "usgs_jackson_park_quadrangle_1929"
+          "sanborn_1933_century_progress"
         ],
         "checked_in_1933": [
           "sanborn_1933_century_progress",
@@ -100,32 +100,32 @@
         "type": "LineString",
         "coordinates": [
           [
-            1379.3,
-            -2105.8
+            1458.271,
+            -2140.938
           ],
           [
-            1555.3,
-            -2109.8
+            1630.564,
+            -2137.206
           ],
           [
-            1595.3,
-            -2105.8
+            1722.229,
+            -2139.128
           ],
           [
-            1675.3,
-            -2089.8
+            1801.328,
+            -2141.091
           ],
           [
-            1759.3,
-            -2097.8
+            1831.721,
+            -2167.974
           ],
           [
-            1859.3,
-            -2117.8
+            1876.218,
+            -2213.291
           ],
           [
-            1939.3,
-            -2149.8
+            1889.624,
+            -2244.478
           ]
         ]
       }

@@ -1,0 +1,381 @@
+/** Period planting and street furniture. Broadleaf trees use the same
+ * grown, seasonal crowns and distance levels as the other Chicago years. */
+import * as THREE from 'three';
+
+const PI = Math.PI, TAU = 2*PI;
+const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
+const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437';
+const treeKinds = new Set(['elm','deciduous','poplar']);
+const wide = new Set(['flowerbed','hedge','pool','balustrade','rope']);
+const booths = new Set(['kiosk','awning']);
+const banners = new Set(['flag','us_flag','avenue_flag','banner']);
+const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
+
+// The models face local -Z. Heights are fractions of the surveyed height.
+// Scale across the front and along the sides independently for beds and rails.
+function model(kind, tint, light) {
+  const points=[], colors=[], palette=new Map();
+  const accent = tint ?? '#b14830';
+  const iron = tint ?? steel;
+  const sides = light ? 5 : 9;
+  function tri(a,b,c,color) {
+    points.push(...a,...b,...c);
+    if (!palette.has(color)) palette.set(color,new THREE.Color(color).toArray());
+    const rgb=palette.get(color);
+    colors.push(...rgb,...rgb,...rgb);
+  }
+  function quad(a,b,c,d,color) {
+    tri(a,b,c,color);
+    tri(a,c,d,color);
+  }
+  function ring(x,y,z,rx,rz,n,angle) {
+    return Array.from({length:n},(_,i)=>[x+rx*Math.cos(i*TAU/n+angle),y,z+rz*Math.sin(i*TAU/n+angle)]);
+  }
+  function taper(x,z,y,h,rx,rz,scale,color,n=sides,dx=0,dz=0,closed=true) {
+    const bottom=ring(x,y,z,rx,rz,n,PI/n);
+    const top=ring(x+dx,y+h,z+dz,rx*scale,rz*scale,n,PI/n);
+    for (let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      if (scale) quad(bottom[i],top[i],top[j],bottom[j],color);
+      else tri(bottom[i],top[i],bottom[j],color);
+      if (scale && closed && i>0 && i<n-1) tri(top[0],top[j],top[i],color);
+    }
+  }
+  function box(x,y,z,w,h,d,color,scale=1,dx=0,dz=0) {
+    taper(x,z,y,h,w/Math.SQRT2,d/Math.SQRT2,scale,color,4,dx,dz);
+  }
+  function pole(x,z,y,h,r,color,scale=1,n=sides) {
+    taper(x,z,y,h,r,r,scale,color,n);
+  }
+  function globe(x,y,z,r,color) {
+    const n=light?5:8;
+    taper(x,z,y-r,r,r*.3,r*.3,3.33,color,n,0,0,false);
+    taper(x,z,y,r,r,r,.3,color,n);
+  }
+  function flower(x,y,z,r,i) {
+    const green = ['#33562e','#48672e','#62853b','#819a48'][i%4];
+    taper(x,z,y,r*1.5,r*.65,r*.65,1.4,green,5);
+    if (!light || !(i%2)) globe(x,y+r*1.6,z,r*.68,i%4 ? accent : canvas);
+  }
+  function planter(base) {
+    box(0,0,0,base*.84,base,base*.84,walnut,1.22);
+    for(const t of [.09,.86]) box(0,t*base,0,base*1.06,.095*base,base*1.06,steel);
+    if (!light) for (let i=-1;i<=1;i++) for (const k of [-1,1]) {
+      box(i*.25*base,0,k*.423*base,.03*base,base,.025*base,brass,1,0,k*.091*base);
+    }
+  }
+
+  if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
+    const modern=kind==='standard'||kind==='speaker';
+    const stem=modern?.012:.015;
+    pole(0,0,0,.046,.043,iron,.85);
+    pole(0,0,.045,.16,.033,iron,.57);
+    pole(0,0,.2,.635,stem,iron,.65);
+    if (!light) for(const y of [.044,.183,.207,.76,.81]) pole(0,0,y,.012,y<.19?.033:.021,iron);
+    if (kind==='standard') {
+      box(0,.812,0,.07,.172,.07,lightStone);
+      for(let i=0;i<3;i++) box(0,.85+i*.058,0,.11+i*.035,.025,.11+i*.035,iron,1.16);
+    } else if (kind==='speaker') {
+      for(let i=0;i<4;i++) {
+        const t=i*PI/2;
+        box(0,.83,0,.06,.035,.06,iron,2.1,.13*Math.cos(t),.13*Math.sin(t));
+      }
+      box(0,.88,0,.15,.1,.15,limestone,.45);
+    } else if (kind==='lantern') {
+      pole(0,0,.8,.032,.022,iron,2.2,4);
+      for (let i=0;i<4;i++) {
+        const x=i%2?1:-1,z=i<2?1:-1;
+        box(.027*x,.825,.027*z,.006,.108,.006,iron,1,.014*x,.014*z);
+      }
+      taper(0,0,.84,.055,.012,.012,3,canvas);
+      pole(0,0,.895,.031,.036,lightStone,.79);
+      pole(0,0,.925,.014,.075,iron,.83,4);
+      pole(0,0,.939,.038,.066,iron,.2,4);
+      pole(0,0,.975,.025,.009,brass,0);
+    } else {
+      if (kind==='cluster') for (let i=0;i<4;i++) {
+        const x=.096*Math.cos(i*PI/2),z=.096*Math.sin(i*PI/2);
+        box(0,.75,0,.018,.083,.018,iron,.8,x,z);
+        globe(x,.866,z,.046,canvas);
+      }
+      pole(0,0,.81,.08,.014,iron,1.7);
+      globe(0,.942,0,.058,lightStone);
+    }
+  } else if (banners.has(kind)) {
+    if (kind==='avenue_flag') {
+      const width=.38;
+      box(0,0,0,.012,1,.012,limestone,.28,0,-width);
+      box(0,0,-.115,.009,.44,.009,limestone,.75,0,-.052);
+      pole(0,-width,.99,.026,.006,brass,0);
+      // The flag hangs from the sloping staff, its gold hem pointing down.
+      for(let i=0;i<8;i++) {
+        const pt=(k,f)=>[.016*Math.sin(k*1.1+f)*f,.635+k*.044-f*(.32+k*.013),-width*(.635+k*.044)+.026*f];
+        quad(pt(i,0),pt(i+1,0),pt(i+1,.966),pt(i,.966),accent);
+        quad(pt(i,.966),pt(i+1,.966),pt(i+1,1),pt(i,1),'#e8b83b');
+      }
+    } else {
+      pole(0,0,0,1,.009,steel,.48,5);
+      globe(0,1,0,.011,brass);
+      if (kind==='banner') {
+        box(.079,.965,0,.205,.012,.012,brass);
+        box(.082,.448,0,.14,.51,.006,accent);
+        box(.082,.461,-.004,.141,.02,.006,canvas);
+      } else {
+        const stripes=kind==='us_flag'?13:1;
+        const p=(i,j)=>[i*.036,.966-j*.153/stripes-.012*Math.sin(i*.43),.024*Math.sin(i*1.13)];
+        for (let i=0;i<8;i++) for(let j=0;j<stripes;j++) {
+          const color = stripes===1?accent:i<3&&j<7?'#234264':j%2?canvas:'#bb3230';
+          quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),color);
+        }
+      }
+    }
+  } else if (kind==='bench') {
+    for(const x of [-.76,.76]) {
+      box(x,0,0,.09,.48,.48,steel);
+      box(x,.44,.21,.067,.52,.065,steel,1,0,.09);
+    }
+    for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,walnut);
+    for(let i=0;i<3;i++) box(0,.61+i*.125,.235+i*.02,1.9,.106,.045,walnut);
+  } else if (booths.has(kind)) {
+    const stall=kind==='awning';
+    box(0,0,0,.97,.36,.68,stall?walnut:limestone);
+    box(0,.345,0,1.02,.034,.74,accent);
+    for(const x of [-.464,.464]) for(const z of [-.305,.305]) box(x,.37,z,.046,.37,.046,walnut);
+    if (!stall) {
+      box(0,.374,.311,.95,.35,.034,walnut);
+      box(0,.705,0,1.15,.055,.85,accent);
+      box(0,.76,0,1.15,.24,.85,canvas,.04);
+      for(let i=0;i<12;i++) box((i-5.5)*.094,.655,-.413,.092,.05,.02,i%2?canvas:accent,.56);
+    } else {
+      for(let i=0;i<11;i++) {
+        const x=(i-5)*.104, color=i%2?canvas:accent;
+        for(const k of [-1,1]) {
+          box(x,.715,k*.411,.104,.276,.029,color,1,0,-k*.411);
+          box(x,.612,k*.41,.104,.103,.026,color);
+        }
+      }
+    }
+    if(!light) for(let i=0;i<6;i++) box((i-2.5)*.134,.38,-.19,.117,.057,.14,i%2?'#bf8334':'#813f28');
+  } else if (kind==='parasol') {
+    pole(0,0,0,1,.014,walnut);
+    const edge=ring(0,.81,0,.53,.53,12,0);
+    for (let i=0;i<12;i++) {
+      const a=edge[i],b=edge[(i+1)%12],color=i%2?accent:canvas;
+      tri(a,b,[0,1,0],color);
+      tri(a,b,[(a[0]+b[0])/2,.734,(a[2]+b[2])/2],color);
+    }
+  } else if (kind==='rope') {
+    for(let i=0; i<=4; i++) box(i*.25-.5,0,0,.012,1,.8,iron);
+    for(const y of [.42,.86]) box(0,y,0,1,.025,.14,iron);
+  } else if (kind==='bandstand') {
+    // Official Views, plate 26. The stairs face -Z and extend to radius .86.
+    const roof='#59645e', shadow='#686b5d';
+    pole(0,0,0,.259,.51,limestone,1,8);
+    pole(0,0,.259,.019,.522,lightStone,1,8);
+    const col=ring(0,0,0,.494,.494,8,PI/8);
+    for (let i=0;i<8;i++) {
+      const [x,,z]=col[i], [u,,v]=col[(i+1)%8];
+      pole(x,z,.278,.312,.017,lightStone,.78,light?5:8);
+      pole(x,z,.546,.033,.018,limestone,1.48,6);
+      if (i===5) continue;
+      // Wide rectangular openings below the band platform.
+      const at=(t,h,r)=>[(x+(u-x)*t)*r,h,(z+(v-z)*t)*r];
+      quad(at(.15,.08,1.036),at(.15,.205,1.036),at(.85,.205,1.036),at(.85,.08,1.036),shadow);
+      for (const y of [.28,.36]) {
+        quad(at(0,y,.996),at(0,y+.012,.996),at(1,y+.012,.996),at(1,y,.996),lightStone);
+      }
+      const bars=light?5:10;
+      for(let j=1;j<bars;j++) {
+        const t=j/bars;
+        pole(x+(u-x)*t,z+(v-z)*t,.29,.075,.008,limestone,1,4);
+      }
+    }
+    const count=light?8:16;
+    for(let i=0;i<count;i++) {
+      const y=.278*(i+1)/count, d=.395/count;
+      box(0,0,-.845+(i+.5)*d,.343,y,d+.002,limestone);
+      box(0,y-.005,-.845+(i+.5)*d,.342,.005,d+.004,shadow);
+    }
+    for(const x of [-.18,.18]) {
+      box(x,0,-.817,.042,.128,.047,lightStone);
+      box(x,.092,-.817,.034,.276,.037,lightStone,1,0,.365);
+      for(let i=0;i<6;i++) box(x,.03+.046*i,-.814+.061*i,.013,.077,.014,limestone);
+    }
+    pole(0,0,.57,.02,.522,lightStone,1,8);
+    pole(0,0,.59,.046,.515,shadow,1,8);
+    pole(0,0,.636,.028,.688,lightStone,1,8);
+    pole(0,0,.664,.1,.657,roof,.6,8);
+    pole(0,0,.764,.058,.398,roof,.29,8);
+    pole(0,0,.82,.074,.101,shadow,1,8);
+    pole(0,0,.894,.052,.113,roof,.27,8);
+    globe(0,.973,0,.027,brass);
+
+  } else if (kind==='balustrade') {
+    box(0,0,0,1,.18,.93,limestone);
+    box(0,.82,0,1,.18,1,lightStone);
+    for (const x of [-.475,.475]) box(x,.18,0,.05,.64,.94,limestone);
+    for (let i=0;i<15;i++) {
+      const x=(i-7)*.059;
+      box(x,.18,0,.031,.33,.57,limestone,.63);
+      box(x,.51,0,.0195,.31,.36,lightStone,1.59);
+    }
+  } else if (kind==='pool') {
+    box(0,0,0,1,.77,1,limestone);
+    box(0,.77,0,.94,.03,.94,'#4b969c');
+    for(const i of [-1,1]) {
+      box(.48*i,.77,0,.04,.23,1,lightStone);
+      box(0,.77,.48*i,.92,.23,.04,lightStone);
+    }
+  } else if (kind==='palm') {
+    planter(.182);
+    taper(0,0,.18,.49,.035,.035,.58,walnut,6,.035);
+    for(let i=0;i<(light?8:15);i++) {
+      const a=i*2.4, r=.23+.032*(i%6);
+      const frond=(t,side)=>[.035+r*t*Math.cos(a)-side*Math.sin(a),.65+(.95-(i%5)*.095)*t-.76*t*t,
+        r*t*Math.sin(a)+side*Math.cos(a)];
+      for(let j=0;j<5;j++) {
+        const t=j/5, u=(j+1)/5, w=.044*Math.sin(PI*t), v=.044*Math.sin(PI*u);
+        quad(frond(t,-w),frond(t,w),frond(u,v),frond(u,-v),i%3?leaf:'#81964c');
+        if(!light && j>0) for (const k of [-1,1]) {
+          const tip=frond(u,.096*k);
+          tip[1]-=.085;
+          tri(frond(t,0),frond(u,0),tip,i%2?leaf:'#617b36');
+        }
+      }
+    }
+  } else if (kind==='conifer'||kind==='cypress') {
+    const pot=kind==='cypress';
+    if(pot) planter(.17);
+    pole(0,0,0,.57,.037,walnut);
+    // A spire with upright sprays, rather than separate horizontal tiers.
+    const sprays=light ? 19 : 41;
+    pole(0,0,.18,.82,pot?.095:.18,'#1e412d',0);
+    for(let i=0;i<sprays;i++) {
+      const t=i/sprays, angle=i*2.4;
+      const taperK=Math.pow(1-t,pot?.65:.85);
+      const r=taperK*(pot?.075:.126)*(1+.13*Math.sin(i*8.1));
+      const x=r*Math.cos(angle),z=r*Math.sin(angle);
+      const y=.18+t*.75;
+      const tip=Math.min(1-y,(.16+.11*Math.cos(i*5.7)**2)*(.5+taperK));
+      const u=pot?.76:1;
+      taper(x,z,y,tip,r*u,r*u,0,['#2a5031','#335834','#45633c','#26452c'][i%4],
+        light?4:6,-x*.54,-z*.54);
+    }
+  } else if (kind==='hedge'||kind==='flowerbed') {
+    const flowers=kind==='flowerbed';
+    box(0,0,0,1,flowers?.58:.89,1,flowers?'#3d5929':'#365632',.96);
+    if(!flowers) box(0,.89,0,.96,.11,.96,leaf,.87);
+    for(let i=0;i<(light?7:18);i++) {
+      const x=(i%6-2.5)/6, z=((i*5)%7-3)/8;
+      box(x,flowers?.57:.91,z,.14,.11+(i%4)*.033,.18,i%2?'#507134':'#738842',.76);
+      if(flowers) box(x,.705+(i%3)*.056,z,.122,.172,.141,i%5?accent:canvas,.84);
+    }
+  } else if(kind==='shrub') {
+    for(let i=0;i<6;i++) globe(.375*Math.cos(i*2.4),.39+(i%3)*.117,.375*Math.sin(i*2.4),.44,i%2?leaf:'#43602b');
+  } else if(kind==='planter'||kind==='urn') {
+    if(kind==='urn') {
+      pole(0,0,0,.102,.245,limestone,.86);
+      pole(0,0,.101,.25,.123,limestone,.71);
+      pole(0,0,.35,.231,.167,lightStone,2.2);
+      pole(0,0,.58,.06,.393,limestone);
+    } else planter(.59);
+    for(let i=0;i<(light?4:10);i++) flower(.244*Math.cos(i*2.4),.62,.244*Math.sin(i*2.4),.136+(i%3)*.024,i);
+  } else throw new Error('Unknown fair furnishing: '+kind);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(points.length/3).fill(1),1));
+  g.computeVertexNormals();
+  return g;
+}
+
+// Ground contact is confined to the immediate foot of each object. This
+// soft ambient shade stays put as the sun moves. No ground or routing changes.
+function contactMarks(rows, ground) {
+  const geo=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
+  const bytes=new Uint8Array(32*32*4);
+  for(let i=0;i<1024;i++) {
+    const r=Math.hypot(i%32-15.5,Math.floor(i/32)-15.5)/16;
+    bytes.set([255,255,255,Math.round(120*Math.max(0,1-r*r)**3)],i*4);
+  }
+  const map=new THREE.DataTexture(bytes,32,32);
+  map.minFilter=map.magFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  const mat=new THREE.MeshBasicMaterial({color:'#382e25',map,transparent:true,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  mat.addEventListener('dispose',()=>map.dispose());
+  const mesh=new THREE.InstancedMesh(geo,mat,rows.length);
+  mesh.name='context:fair:contact';
+  const m=new THREE.Matrix4();
+  rows.forEach(([kind,e,n,h,yaw,,width,depth],i)=>{
+    const span=treeKinds.has(kind)?clamp(h*.54,1.6,6):booths.has(kind)?h*2:
+      banners.has(kind)?.95:kind==='bench'?3.3:kind==='bandstand'?h*1.55:clamp(h*.58,1.55,2.2);
+    const w=wide.has(kind)?width*1.45:span;
+    const d=wide.has(kind)?Math.min(depth*2.1,5):kind==='bench'?1.65:span;
+    m.makeRotationY(-yaw*PI/180);
+    m.scale(new THREE.Vector3(w,1,d));
+    m.setPosition(e,ground(e,n)+.101,-n);
+    mesh.setMatrixAt(i,m);
+  });
+  mesh.computeBoundingSphere();
+  return mesh;
+}
+
+// The camera can cross a district instantly during a Jaunt. Update the visible
+// instance lists on the next frame, never rebuild geometry on a teleport.
+export function furnishFair(rows, ground, confidence, detail) {
+  const light=detail==='light', groups=new Map(), stems=[], footprints=[], pieces=[];
+  const up=new THREE.Vector3(0,1,0), mat=new THREE.Matrix4(), scale=new THREE.Vector3();
+  const q=new THREE.Quaternion(), pos=new THREE.Vector3();
+  const material = new THREE.MeshStandardMaterial({ vertexColors:true, side:THREE.DoubleSide, roughness:.92 });
+  confidence?.patch(material);
+  for (const [i, row] of rows.entries()) {
+    const [kind,e,n,h,yaw,tint,width,depth]=row;
+    const y=ground(e,n), angle=yaw*PI/180;
+    if (treeKinds.has(kind)) {
+      stems.push({e,n,y,h,crownW:kind==='elm'?null:h*(kind==='poplar'?.29:.7)});
+      continue;
+    }
+    const w=wide.has(kind)?width:kind==='bench'?1:h, d=wide.has(kind)?depth:kind==='bench'?1:h;
+    const key=kind+':'+(tint??'');
+    if (!groups.has(key)) groups.set(key,{ kind, tint, instances:[] });
+    const xform=mat.compose(pos.set(e,y-.012,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
+    groups.get(key).instances.push({e,n,xform,reach:clamp(h*(light?57:85),light?115:175,light?650:980)});
+    if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand') {
+      const halfW=kind==='bandstand'?.51:.5;
+      const halfD=booths.has(kind)?.35:halfW;
+      const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+        const v=new THREE.Vector3(a*halfW,0,b*halfD).applyMatrix4(xform);
+        return [v.x,-v.z];
+      });
+      footprints.push({id:'furnishing:'+i,pts,top:y+h});
+    }
+  }
+  for(const {kind,tint,instances} of groups.values()) {
+    const geo=model(kind,tint,light);
+    const mesh=new THREE.InstancedMesh(geo,material,instances.length);
+    mesh.name='context:fair:furnishing:'+kind;
+    mesh.receiveShadow=true;
+    mesh.castShadow=!light&&(booths.has(kind)||kind==='bandstand'||kind==='cypress');
+    for(const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
+    mesh.computeBoundingSphere();
+    pieces.push({mesh,instances});
+  }
+  let lastE=Infinity,lastN=Infinity;
+  function update(dt,camera) {
+    if(!camera?.position) return;
+    const e=camera.position.x,n=-camera.position.z;
+    if((lastE-e)**2+(lastN-n)**2<36) return;
+    lastE=e; lastN=n;
+    for(const {mesh,instances} of pieces) {
+      let count=0;
+      for(const t of instances) {
+        if((t.e-e)**2+(t.n-n)**2<t.reach**2) mesh.setMatrixAt(count++,t.xform);
+      }
+      mesh.count=count;
+      mesh.visible=count>0;
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+  }
+  return {meshes:[...pieces.map(p=>p.mesh),contactMarks(rows,ground)],stems,footprints,update};
+}

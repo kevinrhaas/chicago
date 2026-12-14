@@ -359,6 +359,12 @@ def main():
         replace_oakwood_approaches(readings, read(args.oakwood))
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
     runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
+    from fair_districts import compile_districts
+    runtime["fair_districts"] = compile_districts("1933", runtime, water)
+    from fair_walks import compile_walks
+    runtime["fair_walks"] = compile_walks("1933", runtime, water)
+    from fair_planting import compile_planting
+    runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
     for path, document in ((args.readings, readings), (args.output, runtime)):
         text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.check:
