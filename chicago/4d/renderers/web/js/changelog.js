@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3795, ts: '2026-12-14T05:44:37.232Z', date: 'Dec 13, 2026, 11:44 PM CT', title: '1871 signs stay sharp up close on phones', kind: 'fix',
+    items: [
+      'Shop boards near you on a phone are lettered sharp again instead of staying blurred.',
+      'The coal yard at the foot of West Washington Street sits on the bank, so you can walk onto its South Branch dock.',
+    ] },
   { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
     items: [
       'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
