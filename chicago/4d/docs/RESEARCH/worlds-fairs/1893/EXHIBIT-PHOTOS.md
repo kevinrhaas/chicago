@@ -2,13 +2,13 @@
 
 Use **Go to → Photos** for the ten standing views. Try the Chinese Village entrance. Read the three lines of lettering between the towers, then cross the promenade to Old Vienna. In **Inspect**, the Overview gives a visitor's account and a source. The Photos tab shows the dated view, its credit, a larger copy and, where available, **From this spot**.
 
-[207 visitor notes](exhibits.json) cover the 202 district entries, the Administration Building and the four Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
+[207 visitor notes](../../../../data/traces/fairgrounds/1893/exhibits.json) cover the 202 district entries, the Administration Building and the four Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
 
 Two corrections to the south boundary follow Union News keys 1m (S-26) and 1h (S-27). The square beside the oil tank vault is the pump house and the adjoining wedge at the track is Engle’s garbage furnace. The dwelling at 1i is farther west beside the silos. The internal plot identifiers stay stable.
 
 ## The twenty-three original views
 
-The [image-store change](https://github.com/kevinrhaas/chicago-images/pull/17) preserves credited display copies and thumbnails outside the scene. Scans can differ in cropping from the complete archive page. [Camera controls](sightlines.json) and the [image library](../../../../../prairie_1904_v1/research/images/stream-fair-1893-references.json) identify the exact working scans by digest. No picture is generated from the model.
+The [image-store change](https://github.com/kevinrhaas/chicago-images/pull/17) preserves credited display copies and thumbnails outside the scene. Scans can differ in cropping from the complete archive page. [Camera controls](../../../../data/traces/fairgrounds/1893/sightlines.json) and the [image library](../../../../../prairie_1904_v1/research/images/stream-fair-1893-references.json) identify the exact working scans by digest. No picture is generated from the model.
 
 The ten standing views use the fitted east and north coordinates and the ray through the center of the scan, accounting for off-center crops. The visitor stays at walking height. Camera elevation, roll, lens, frame edges and screen aspect can differ from the historical photograph. A fitted viewpoint is an estimate. The twelve other photographs remain available on their exhibits when the camera is elevated, over water or obstructed. The Stock Pavilion is an architectural drawing.
 

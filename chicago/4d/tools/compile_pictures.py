@@ -563,9 +563,13 @@ WALK_1893 = {"electricity", "woman", "illinois", "chinese", "vienna", "german",
 
 
 def add_exposition(doc, images, sources):
-    folder = ROOT / "docs/RESEARCH/worlds-fairs/1893"
+    # The sparse browser builds omit research documents. Like 1933, keep
+    # both compiler inputs with the fair survey.
+    folder = ROOT / "data/traces/fairgrounds/1893"
     notes = load_json(folder / "exhibits.json")
     controls = load_json(folder / "sightlines.json")
+    if not isinstance(notes, dict) or not isinstance(controls, dict):
+        raise ValueError(f"Missing 1893 exhibits.json or sightlines.json in {folder}")
     context = load_json(ROOT / "data/context/1893.json")
     sites = [b for district in context["fair_districts"] for b in district["buildings"]]
     sites.extend(context["fair_basin"]["sites"])

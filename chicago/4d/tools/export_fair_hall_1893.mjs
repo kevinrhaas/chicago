@@ -11,7 +11,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const [key,photo]=process.argv.slice(2);
-const readings=JSON.parse(fs.readFileSync('docs/RESEARCH/worlds-fairs/1893/sightlines.json'));
+const readings=JSON.parse(fs.readFileSync('data/traces/fairgrounds/1893/sightlines.json'));
 if (!photo || !Object.hasOwn(readings,key)) {
   throw Error('Usage: node tools/export_fair_hall_1893.mjs <'+Object.keys(readings).join('|')+'> <photo>');
 }

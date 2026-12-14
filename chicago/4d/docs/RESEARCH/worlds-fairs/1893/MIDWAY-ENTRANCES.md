@@ -12,7 +12,7 @@ The [ground plan](../../../../data/traces/fairgrounds/1893/midway.json) keeps th
 
 ## Camera comparison
 
-Use the [measurements and scan hashes](sightlines.json) with the [export and comparison commands](ELEVATIONS.md#repeating-a-view). Substitute the key below and the exact reference scan. Each row measures the projection of selected landmarks in the image, in pixels. It does not score the whole building. A close fit to a single front leaves considerable uncertainty about depth. The comparison uses the actual Full mesh on plain ground. Street furniture and neighbouring buildings appear separately in the walkthrough.
+Use the [measurements and scan hashes](../../../../data/traces/fairgrounds/1893/sightlines.json) with the [export and comparison commands](ELEVATIONS.md#repeating-a-view). Substitute the key below and the exact reference scan. Each row measures the projection of selected landmarks in the image, in pixels. It does not score the whole building. A close fit to a single front leaves considerable uncertainty about depth. The comparison uses the actual Full mesh on plain ground. Street furniture and neighbouring buildings appear separately in the walkthrough.
 
 | View | Key | Width × height | Points | RMS (px) | Largest error (px) |
 | --- | --- | ---: | ---: | ---: | ---: |
