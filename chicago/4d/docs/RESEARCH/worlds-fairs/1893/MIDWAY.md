@@ -4,6 +4,8 @@ The district contains 73 records with 196 plan and overhead parts. The Ferris Wh
 
 See [Midway entrances](MIDWAY-ENTRANCES.md) for the elevation survey and comparison photographs.
 
+See [South of Machinery Hall](SOUTH-ELEVATIONS.md) for the elevation survey and comparison photographs.
+
 ## Reading the plans
 
 Pixel coordinates start at the upper left of the [Union News plan](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg) at 5949 × 4338. The same affine transform used for the terrain in `field-notes.json` places each reading in local east and north metres. The fit to 11 control points has a 7.31 m root mean square error. Millimetre rounding keeps the calculations reproducible. Several metres of uncertainty remain.

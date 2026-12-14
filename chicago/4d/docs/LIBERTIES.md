@@ -50539,3 +50539,12 @@ strengths.
 **How to resolve:** Use measured plans and overlapping views across the same part of the promenade. Check roof depths, the castle in the German Village and the extent of the rear enclosures.
 **Ticket:** T-4205.
 **Recorded:** 2026-12-14.
+
+### L-1893-south-exhibition-elevations — The three southern exhibition buildings
+
+**Decision:** Follow the Stock Pavilion illustration and the photographs of the Dairy and Anthropological buildings on their existing exhibition footprints.
+**Evidence:** The registered Union News plan locates the three buildings. Flinn gives the dimensions of the Anthropological Building. The southern photographic survey records the picture sources and measured controls.
+**What is reconstructed:** The profile of the Stock Pavilion comes from a perspective illustration. Heights, colours, hidden elevations, the pattern of the roof covering and much of the relief are estimated. These are exterior studies.
+**How to resolve:** Locate sections through the stands and roof trusses, and photographs showing the opposite façades from the stock grounds and the lake.
+**Ticket:** T-4207.
+**Recorded:** 2026-12-14.

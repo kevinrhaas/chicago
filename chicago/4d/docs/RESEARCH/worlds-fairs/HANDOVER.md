@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
+
+Start by the oval Stock Pavilion. Follow the outdoor exhibits to the Dairy and Anthropological buildings. Keep the Stock Pavilion drawing distinct from the photographic views. Check the return elevations and the lake-facing sides next.
+
 **1893 · [Midway entrances](1893/MIDWAY-ENTRANCES.md) (T-4205)**
 
 Walk east from Cottage Grove through the new Midway gates. Test both sides of the ticket booth at Java Village. Compare the fronts at street level with the recorded photographs. The roofs behind the German gate and the interior court layouts need more evidence.
