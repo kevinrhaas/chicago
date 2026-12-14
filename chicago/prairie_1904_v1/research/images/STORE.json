@@ -3,7 +3,7 @@
  "base_url": "https://kevinrhaas.github.io/chicago-images/prairie-1904/files/",
  "prefix": "research/images/files/",
  "repository": "kevinrhaas/chicago-images",
- "bytes": 169907748,
+ "bytes": 175166904,
  "files": {
   "a16-aic-lantern-fort-dearborn-monument-thumb.jpg": {
    "bytes": 16725,
@@ -4996,6 +4996,190 @@
   "early-moss-1884-st-marys.jpg": {
    "bytes": 570620,
    "sha256": "f8e09b8e14f3d0ae56ae7664233b631b142f92009d09f0e0f2c6c11e88730571"
+  },
+  "fair-1893-agriculture-thumb.jpg": {
+   "bytes": 14581,
+   "sha256": "0af18733e9d98e01de40465e524f401562f2e936972c097fbfe8ba9752d227ca"
+  },
+  "fair-1893-agriculture.jpg": {
+   "bytes": 93904,
+   "sha256": "03a88fb1c8383bc16eabbeff8d7c9eca653ac094aae72034902456d7c340dd11"
+  },
+  "fair-1893-anthropology-thumb.jpg": {
+   "bytes": 26351,
+   "sha256": "a2b9a0a6ce58a936931aa609de2899945f8eb6eb396dec54f40c3cfa9265d9d9"
+  },
+  "fair-1893-anthropology.jpg": {
+   "bytes": 243046,
+   "sha256": "442a3f52929c90cdc9a19966bb97b28c1ff50a3bbb0e2c275cabf52c22be37c4"
+  },
+  "fair-1893-arts-thumb.jpg": {
+   "bytes": 20708,
+   "sha256": "ad10ea21a0480948fb547efddd9bb7ddd6cbc560414015feb3143d8f4c1e24cf"
+  },
+  "fair-1893-arts.jpg": {
+   "bytes": 119422,
+   "sha256": "3447772b9053ff23510ad518f5c8f7609417105672dcc1ac6f830409f97c3274"
+  },
+  "fair-1893-cairo-minaret-thumb.jpg": {
+   "bytes": 14878,
+   "sha256": "8e53541fa9d4b0f7299dc14f26897f76708b49ae2f7021da367e76b862dc4217"
+  },
+  "fair-1893-cairo-minaret.jpg": {
+   "bytes": 155695,
+   "sha256": "6aae737ca999fcb9d364f0d2b9f0b65b4bfd585d3c27f7c86c1bbb2340e70070"
+  },
+  "fair-1893-cairo-thumb.jpg": {
+   "bytes": 19429,
+   "sha256": "9b1387e4fa4d283536aef63d73ff0df7d0932e9a564df80493a3cfa9ba337f3f"
+  },
+  "fair-1893-cairo.jpg": {
+   "bytes": 216286,
+   "sha256": "b8fc23b502cff5c0189fab7c1134a312203d4458b4a9d4eddc533d7e7e13800d"
+  },
+  "fair-1893-chinese-thumb.jpg": {
+   "bytes": 25148,
+   "sha256": "2adca44e25f37d4c2a61c471b6e2e0ded11e09595976bcabb9741c6b990e8926"
+  },
+  "fair-1893-chinese.jpg": {
+   "bytes": 286913,
+   "sha256": "406ae325324628e2c110ed8465a3220e19019f264fd92cf9f5ec1716e2291bde"
+  },
+  "fair-1893-dairy-thumb.jpg": {
+   "bytes": 16227,
+   "sha256": "b0a9e582769aa238aef847cec3ea692ec5fc25d2a14f52b0d2e030922571d116"
+  },
+  "fair-1893-dairy.jpg": {
+   "bytes": 143511,
+   "sha256": "4ee5c573b11d729d168d56e54cf293b7e7026a87df8cc90a33a6705d525ca81c"
+  },
+  "fair-1893-electricity-thumb.jpg": {
+   "bytes": 24477,
+   "sha256": "b6a3ce3b4e4970dc7bb194ea5cf0c2f938af380a3b42ccb1790a2a19766512d8"
+  },
+  "fair-1893-electricity.jpg": {
+   "bytes": 168899,
+   "sha256": "f6024bda692ab213a45f692dac386d31f68aacae61990b684b81bbc5700fbf0f"
+  },
+  "fair-1893-german-thumb.jpg": {
+   "bytes": 26479,
+   "sha256": "26bba11c3a56d8b14724a36fa9403fa901352f461e32b6f2e0308cd42a13e027"
+  },
+  "fair-1893-german.jpg": {
+   "bytes": 195912,
+   "sha256": "e6979f5ba6cd7134ee6f0635989882d2360748e6bcae65222bf69f2447e43ac8"
+  },
+  "fair-1893-government-thumb.jpg": {
+   "bytes": 18629,
+   "sha256": "9122eefac9bfb80dcd0ef36f071c06055ac8340bce4de219a60cee033a8fce65"
+  },
+  "fair-1893-government.jpg": {
+   "bytes": 154671,
+   "sha256": "96f6b74f065ea06d02f96e12850b1b3df495ff65cc357670dc9a1f450e8fc535"
+  },
+  "fair-1893-horticulture-thumb.jpg": {
+   "bytes": 26559,
+   "sha256": "07e8eeeae92d11d656b9524f2cfc624dc9d07ed2c845aa97156a1a74e20b7ea1"
+  },
+  "fair-1893-horticulture.jpg": {
+   "bytes": 274001,
+   "sha256": "5fcc6b5330b3ae22c71cb6c3c40e58ce299dfe328f4f2b8017b53c4d50e20b98"
+  },
+  "fair-1893-illinois-thumb.jpg": {
+   "bytes": 14617,
+   "sha256": "bf566c6521bbdb7e04949e6c8d86ef69cb1cceb517c26b75c448546d37f1ba46"
+  },
+  "fair-1893-illinois.jpg": {
+   "bytes": 189899,
+   "sha256": "a0b09f68e1d61016b64a50d46a29a234b1ce45c755ba48bd8f7748f26f1089b9"
+  },
+  "fair-1893-japan-thumb.jpg": {
+   "bytes": 23487,
+   "sha256": "c1b469c77c85bbe0f948d5b7aade414e2a477e96ecb2bf626873a4a73ac843b9"
+  },
+  "fair-1893-japan.jpg": {
+   "bytes": 248555,
+   "sha256": "b9ff6d1bee620c7f80c4660601822625ac9d5f25408ab40a9b13a6f76bbd3364"
+  },
+  "fair-1893-java-thumb.jpg": {
+   "bytes": 37136,
+   "sha256": "1856f79b936195665160f009f2d0fcbaffafc0be218246a4654887567889be8e"
+  },
+  "fair-1893-java.jpg": {
+   "bytes": 407348,
+   "sha256": "90ed4f848f377e7e0be80af659ebdb1f182ba3919318bf604a92ae3d6f41b26b"
+  },
+  "fair-1893-libbey-field-thumb.jpg": {
+   "bytes": 27921,
+   "sha256": "573b1eed7a58ffbcdcf6109fa579a10af512c7ef702dd14a4c9d37e7b7112f35"
+  },
+  "fair-1893-libbey-field.jpg": {
+   "bytes": 71721,
+   "sha256": "1fbf8df0613a1f3023cf6e572426c94444fb51ce3d8d0d6615f59d6b76fc0e0b"
+  },
+  "fair-1893-libbey-thumb.jpg": {
+   "bytes": 26099,
+   "sha256": "1db6f2831141e0cb93a813884e32e0994143989e6367b3d12dad20df9c35ee58"
+  },
+  "fair-1893-libbey.jpg": {
+   "bytes": 170325,
+   "sha256": "949e11ebaa80a64f3b863acc1e878e2ffbdd90c5f4a38591e15d2cdfb1f228e3"
+  },
+  "fair-1893-machinery-thumb.jpg": {
+   "bytes": 21467,
+   "sha256": "ec296328a7e802ffa44a6c6d07e1153b657561e11cb7e01ad2caca2897cbaa38"
+  },
+  "fair-1893-machinery.jpg": {
+   "bytes": 191784,
+   "sha256": "c1770cd189463517136d8b173b383dd3ce05e83979d1791a3394c34c24f1240d"
+  },
+  "fair-1893-manufactures-thumb.jpg": {
+   "bytes": 24577,
+   "sha256": "51ef95aaa70f3154ea3aa88883746e678b144084280cc6e4d4e83fb39cc265e6"
+  },
+  "fair-1893-manufactures.jpg": {
+   "bytes": 301134,
+   "sha256": "8979f72274a1a719279db968a6cc0bf272b1c8b34a0a74ae55ed0e9b13adc565"
+  },
+  "fair-1893-mines-thumb.jpg": {
+   "bytes": 19637,
+   "sha256": "64c80c71d6485d3ca35c0f613adc9b4a5315ae69ed6794929d650f8603845a8e"
+  },
+  "fair-1893-mines.jpg": {
+   "bytes": 228709,
+   "sha256": "1afc9e1a3b54d5ff1eb2b1802d7d7c16b815036e9a3c7acac9b57a81608273fe"
+  },
+  "fair-1893-stock-thumb.jpg": {
+   "bytes": 24867,
+   "sha256": "e8788ffbdf3f1358e59f1e1003cc7affae91b152a4bab16581df68c8082aa61a"
+  },
+  "fair-1893-stock.jpg": {
+   "bytes": 140646,
+   "sha256": "07e7cc3bdfd55a85bb56141b8488587893c7cd83e25621b062ff3a5839e95fa7"
+  },
+  "fair-1893-transportation-thumb.jpg": {
+   "bytes": 28209,
+   "sha256": "c5e93c8bdb8cf04aee336a41ac3b3b85923715c5564a7bf73215a5da9f49eedf"
+  },
+  "fair-1893-transportation.jpg": {
+   "bytes": 278716,
+   "sha256": "9ba07ccae8de61a3a40fbce8ce4fff3ba41b50818e17a66c164fa076064db610"
+  },
+  "fair-1893-vienna-thumb.jpg": {
+   "bytes": 26500,
+   "sha256": "aab805968d6595c26a842b31d9f96183b26f9cf177edf3fb47f6ac953162a1d1"
+  },
+  "fair-1893-vienna.jpg": {
+   "bytes": 234044,
+   "sha256": "71fd6eb01f4dc3376a2724abdfbedff6d284f3d173378ae7005c5f770c5ede65"
+  },
+  "fair-1893-woman-thumb.jpg": {
+   "bytes": 21921,
+   "sha256": "e5c1dc62343eb7481b2585ad59e136e3ea00cdee2d07576bb2ffa50400392ffe"
+  },
+  "fair-1893-woman.jpg": {
+   "bytes": 214111,
+   "sha256": "bc53123e4dd38aa28c554450de1088af36b5f8cc0c6547258b65c0a9e3fe7dfb"
   },
   "np-1630-school-directory-1905-06-louisa-brust-thumb.jpg": {
    "bytes": 26992,

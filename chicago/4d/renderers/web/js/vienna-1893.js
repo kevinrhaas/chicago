@@ -2,6 +2,8 @@
 // Old Vienna, Austrian Village, Midway no. 7. Official Views 106, 108
 // and 109, Graham's colour view and the detailed Midway plan.
 // Local x follows the photographed face left to right, z runs into the lot.
+import { lettering } from './fair-signs-1893.js';
+
 export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
   // Additional gate collision polygons are represented by the arch below.
   const [west,south,east]=record.parts;
@@ -82,18 +84,141 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     return {L,D,xy,at,face,panel,walls,box,stroke,window,hip,top,chimney};
   }
 
-  // Outline letters painted on the horizontal board at the wicket, plate 106.
-  function legend(f,text,x,y,z,width,height,t) {
-    const strokes={
-      W:['0016233640'],T:['0040','2026'],'-':['0343'],O:['100105163645413010'], L:['000646'], D:['06003041453606'],
-      V:['002640'], I:['0040','2026','0646'], E:['40000646','0333'],
-      N:['06004640'], A:['062046','1333'], 2:['01103041420646'],
-      5:['4000033344453606'], C:['411001051646'],
+  // The left wall bill in plate 106 uses a broken script. These are pen
+  // paths drawn for that text, in a grid with 8-unit bodies, 13-unit
+  // ascenders and up to 3 units below the baseline.
+  function fraktur(f,text,x,y,z,w,h) {
+    const normal=[[1,7,2,8,3,7,3,1,4,0]];
+    const bowl=[2,7,5,8,7,7,7,1,4,0,2,1,2,7];
+    const a=[[2,6,4,8,7,7,7,1,8,0],[7,6,2,4,2,1,4,0,7,2]];
+    const paths={
+      A:[[1,9,1,11,3,13,6,13,11,10,11,1,12,0],[2,1,4,0,6,2,6,12],[3,6,11,6]],
+      E:[[10,11,7,13,3,12,1,8,1,4,4,1,8,0,11,2],[6,12,4,9,6,4,4,1],[5,7,10,8]],
+      G:[[10,10,8,13,5,13,2,10,1,7,2,3,5,0,9,0,12,3,12,6,11,8,7,7],[7,12,5,9,7,4,5,1],[9,7,9,1]],
+      J:[[2,9,1,11,3,13,7,13,11,12,9,10,9,3,6,0,2,0,1,2,3,4,5,3],[6,12,6,4]],
+      S:[[11,11,8,13,4,13,2,11,2,9,5,7,9,6,11,4,11,2,8,0,4,0,1,2,2,4,4,4],[6,13,4,10,6,8],[6,6,8,4,6,1]],
+      W:[[1,11,2,13,5,13,7,11,5,6,5,4,8,0,11,4,10,10,12,12,13,11],
+        [11,4,15,0,18,4,18,9,16,11,18,13,20,12],[1,6,5,7]],
+      a,ä:[...a,[3,10,4,11],[6,10,7,11]],
+      b:[[4,13,2,11,2,1,5,0,8,2,8,7,6,8,2,6]],
+      c:[[7,6,5,8,2,7,2,1,5,0,7,2]],
+      d:[[2,12,4,13,8,9,8,1,5,0,2,1,2,7,6,8,8,7]],
+      e:[[2,4,7,6,5,8,2,7,2,1,5,0,7,1]],
+      g:[bowl,[7,2,8,-1,6,-3,3,-3,1,-2,3,-1]],
+      h:[[4,13,2,11,2,1,3,0],[2,6,6,8,8,7,8,1,6,-2,4,-3]],
+      i:[...normal,[2,10,3,11,4,10,3,9,2,10]],
+      k:[[4,13,2,11,2,1,3,0],[2,6,6,8,8,7,3,4,6,4,8,1,9,0]],
+      l:[[4,13,2,11,2,1,4,0,5,1]],
+      n:[...normal,[3,6,6,8,8,7,8,1,9,0]],
+      o:[bowl],
+      r:[...normal,[3,6,6,8,8,6]],
+      s:[[8,7,5,8,2,6,2,5,7,3,7,1,4,0,1,1],[2,1,7,7]],
+      t:[[4,11,3,9,3,1,5,0,7,2],[1,7,7,7]],
+      u:[...normal,[4,0,8,2],[7,8,8,7,8,1,9,0]],
+      v:[...normal,[4,0,8,2,8,7,6,8]],
+      ß:[[1,-2,2,0,2,11,5,13,8,12,8,10,5,7,8,6,9,2,6,0,4,1]],
+      '-':[[1,5,5,5]], '.':[[1,1,2,0,3,1,2,2,1,1]],
+      ':':[[1,1,2,0,3,1,2,2,1,1],[1,5,2,4,3,5,2,6,1,5]],
+      ' ':[],
     };
-    const pitch=width/text.length;
-    for (let j=0;j<text.length;j++) for (const line of strokes[text[j]]||[]) {
-      const p=i=>[x-width/2+pitch*(j+.135+Number(line[i])*.1825),y+height*(1-Number(line[i+1])/6)];
-      for (let i=2;i<line.length;i+=2) f.stroke(...p(i-2),...p(i),z,.126*pitch,t);
+    const width=c=>({A:14,E:13,G:14,J:13,S:13,W:22,i:6,l:6,e:9,c:9,t:9,' ':6,'.':5,':':5,'-':6}[c]||11);
+    const sx=w/[...text].reduce((n,c)=>n+width(c),0),sy=h/13;
+    let left=x-w/2;
+    for (const c of text) {
+      for (const path of paths[c]) for (let k=2;k<path.length;k+=2) {
+        const a=path[k-2],b=path[k-1],u=path[k],v=path[k+1];
+        const dx=u-a,dy=v-b;
+        const weight=.32+.77*Math.abs(dy)/hypot(dx,dy);
+        const s=weight/hypot(dx,dy),j=dy*s,i=-dx*s;
+        const p=(l,t,d)=>[left+(l+d*j)*sx,y+(t+d*i)*sy,z];
+        f.face(soot,p(a,b,1),p(u,v,1),p(u,v,-1),p(a,b,-1));
+      }
+      left+=sx*width(c);
+    }
+  }
+
+  // Scrolls and shaded turnover at the edges of the painted cloth.
+  function flourish(f,x,y,z,rx,ry,d) {
+    const p=(t,w)=> {
+      const curve=PI*(.19+t*2.44),r=1.03-.82*t+w;
+      return [x+d*rx*r*cos(curve),y+ry*r*sin(curve),z];
+    };
+    const n=light?9:18;
+    for (let i=0;i<n;i++) {
+      const a=i/n,b=(i+1)/n;
+      const q=[p(a,-.17),p(a,.124),p(b,.124),p(b,-.17)];
+      f.face(i<n*.47?ash:oak,...(d<0?q.reverse():q));
+    }
+  }
+
+  function altWien(f,c) {
+    const {panel,face}=f;
+    const sheet='#f0e2c9';
+    // The irregular cut edges expand at the middle and curl at the foot.
+    const ends=[[.791,1.373],[.984,1.654],[1.354,1.598],[1.753,1.483],
+      [2.059,1.583],[2.412,1.727],[2.687,1.642],[2.837,1.493],
+      [3.163,1.652],[3.49,1.467],[3.797,1.277],[4.142,1.221]];
+    for (let i=1;i<ends.length;i++) {
+      const [a,r]=ends[i-1],[b,s]=ends[i];
+      face(sheet,[c-r,a,.047],[c+r,a,.047],[c+s,b,.047],[c-s,b,.047]);
+    }
+    for (const d of sides) {
+      flourish(f,c+d*1.414,3.824,.038,.324,.229,-d);
+      flourish(f,c+d*1.586,1.017,.038,.277,.303,d);
+      flourish(f,c+d*1.067,1.614,.036,.28,.23,d);
+      if (!light) {
+        flourish(f,c+d*.739,1.477,.035,.343,.141,-d);
+        f.stroke(c+d*1.582,1.241,c+d*1.575,2.016,.033,.048,ash);
+        f.stroke(c+d*1.297,3.778,c+d*1.506,3.561,.033,.041,ash);
+      }
+    }
+    panel(c-.658,c+.658,.038,1.754,1.781,beam);
+    if (!light) {
+      // The curled ribbon under the city name has a dark central fold.
+      for (const d of sides) {
+        const ribbon=(a,b,c,e,t)=>face(t,...(d===1?[a,b,c,e]:[e,c,b,a]));
+        const p=(v,b)=>[c+d*v,b,.028];
+        for (let i=0;i<7;i++) {
+          const a=.74*i/7,b=.74*(i+1)/7;
+          const edge=t=>1.387+.146*(1-sin(t*PI/.74));
+          ribbon(p(a,edge(a)),p(b,edge(b)),p(b,edge(b)+.078),p(a,edge(a)+.078),oak);
+        }
+        f.stroke(c+d*.02,1.489,c+d*.02,1.76,.032,.023,shadow);
+      }
+    }
+    fraktur(f,'Alt-Wien.',c,3.521,.022,1.987,.361);
+    fraktur(f,'Wien',c,1.891,.021,1.183,.344);
+    fraktur(f,'vor',c-.951,.982,.021,.509,.264);
+    lettering(face,'200',c-.132,.979,.018,.744,.311,soot,'roman');
+    fraktur(f,'Jahren.',c+.806,.979,.021,.908,.271);
+    if (!light) {
+      fraktur(f,'Eine genaue architektonische',c,3.105,.024,2.875,.307);
+      fraktur(f,'Wiedergabe von Straßen u.',c,2.693,.024,2.942,.308);
+      fraktur(f,'Gebäuden von:',c-.385,2.262,.024,2.178,.301);
+      flourish(f,c+1.12,2.131,.031,.308,.223,1);
+    }
+  }
+
+  // Plate 108 gives the English version on the opposite side of the gate.
+  function englishBill(f,x) {
+    const {face,panel}=f;
+    const paper='#e7d5b1';
+    panel(x-1.465,x+1.465,.462,.827,4.18,oak);
+    panel(x-1.425,x+1.425,.441,.898,4.117,paper);
+    for (const d of sides) {
+      flourish(f,x+d*1.527,4.121,.407,.263,.313,d);
+      flourish(f,x+d*1.216,.801,.409,.367,.267,-d);
+      f.stroke(x+d*1.394,1.132,x+d*1.397,3.703,.42,.044,ash);
+    }
+    flourish(f,x-.148,.682,.413,.355,.28,1);
+    lettering(face,'OLD VIENNA',x,3.509,.391,2.544,.386,soot,'roman');
+    lettering(face,'VIENNA',x,2.018,.393,1.772,.311,soot,'roman');
+    lettering(face,'200 YEARS AGO.',x,1.052,.393,2.316,.318,soot,'roman');
+    if (!light) {
+      lettering(face,'AN EXACT ARCHITECTURAL',x,3.087,.394,2.613,.268,soot);
+      lettering(face,'REPRODUCTION OF STREETS',x,2.721,.394,2.627,.247,soot);
+      lettering(face,'AND BUILDINGS OF',x-.386,2.379,.394,1.833,.231,soot);
+      lettering(face,'AS IT ACTUALLY APPEARED',x,1.572,.394,2.614,.255,soot);
     }
   }
 
@@ -350,19 +475,8 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
           panel(Math.max(l,a)+.008,Math.min(r,b)-.008,.504,.453*j,.453*j+.437,ashlar[(j+3*k)%5]);
         }
       }
-      // Painted wall advertisements. Only the words readable in plate
-      // 108 are picked out. Decorative borders stand in for the woodcuts.
-      for (const x of [7.007,15.471]) {
-        panel(x-1.284,x+1.284,.475,.295,3.481,oak);
-        panel(x-1.213,x+1.213,.447,.351,3.418,paper);
-        legend(f,'OLD VIENNA',x,2.727,.413,2.226,.419,cap);
-        for (const d of sides) stroke(x+d*1.097,2.568,x+d*1.097,.511,.418,.046,rust);
-        for (let j=0;j<7;j++) {
-          const u=.714+.214*j,w=.713+.184*cos(j*1.67);
-          panel(x-w,x+w,.424,u,u+.051,oak);
-        }
-      }
     }
+    englishBill(f,14.392);
     for (const d of sides) {
       const l=d<0?-3.493:1.784,r=d<0?-1.784:3.493;
       box(l,r,.552,2.343,low,2.71,oak);
@@ -370,14 +484,40 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
       panel(l+.159,r-.159,.51,1.12,2.266,soot);
       panel(l+.128,r-.128,.494,1.046,1.129,brass);
       panel(l+.096,r-.096,.5,.246,.958,green);
-      if (!light) legend(f,'25 C',(l+r)*.5,.432,.461,1.048,.346,paper);
+      const x=(l+r)*.5;
+      panel(l+.115,r-.115,.477,1.037,2.395,green);
+      if (d<0) {
+        // The arched lettering is on the small booth, separate from
+        // the large drop-shadow capitals on the canopy.
+        const curved=(t,...ps)=>face(t,...ps.map(([u,v,z])=>[u,v-.424*(u-x)**2,z]));
+        lettering(curved,'ENTREE',x,1.831,.424,1.242,.248,paper);
+        stroke(x+.317,2.096,x+.421,2.166,.416,.039,paper);
+      } else {
+        panel(l+.145,l+.567,.434,1.474,2.208,soot);
+        panel(l+.154,l+.576,.419,2.194,2.291,paper);
+      }
+      lettering(face,'25',x+(d>0 ? .205 : -.035),1.341,.411,.545,.379,paper,'roman');
+      if (!light) {
+        for (let j=0;j<3;j++) {
+          const h=.217*j+.298;
+          panel(l+.15,r-.15,.461,h,h+.079,oak);
+        }
+        for (const u of [l+.133,r-.133]) panel(u-.046,u+.046,.392,.329,2.512,oak);
+      }
+    }
+    if (!light) {
+      // The number is legible on the small square over the passage.
+      panel(-.269,.269,2.165,3.742,4.233,paper);
+      lettering(face,'34',0,3.805,2.13,.363,.235,shadow,'block');
     }
     box(1.808,1.921,.241,.654,2.685,3.981,oak);
     box(3.277,3.395,.241,.654,2.685,3.981,oak);
     box(.573,3.415,.216,.493,3.695,4.381,shadow);
-    panel(.687,3.112,.188,3.845,4.282,paper);
-    panel(.598,3.378,.165,4.304,4.353,brass);
-    legend(f,'OLD VIENNA',1.8995,3.903,.154,2.334,.308,soot);
+    panel(.687,3.112,.188,3.845,4.282,ash);
+    box(.548,3.462,.111,.558,4.315,4.39,paper);
+    panel(.598,3.378,.165,3.771,3.839,brass);
+    lettering(face,'OLD VIENNA',1.853,3.886,.126,2.174,.306,soot,'block');
+    lettering(face,'OLD VIENNA',1.893,3.92,.102,2.174,.306,paper,'block');
     // Counter-shutters and bays on the court side of the bridge.
     for (const [l,r] of [[-8.235,-3.493],[3.493,8.082],[8.082,18.198]]) {
       const g=frame(f.xy(r,8.312),f.xy(l,8.312),f.xy(r,3.337));
@@ -552,28 +692,10 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     }
     rampart(front,.029,end);
     // The scroll-framed Alt-Wien bill appears on the left of plate 106.
-    const center=end-3.226;
-    panel(center-1.453,center+1.453,.062,.68,3.948,paper);
-    panel(center-1.593,center+1.593,.051,1.001,3.63,paper);
-    for (const v of [1.391,3.289]) {
-      for (const d of sides) {
-        const p=(j,r)=>[center+d*1.387+r*cos(PI*j/6),v+r*sin(PI*j/6),.04];
-        for (let j=0;j<12;j++) {
-          front.face(paper,[center+d*1.387,v,.04],p(j,.377),p(j+1,.377));
-          if (!light) front.face(beam,p(j,.355),p(j,.377),p(j+1,.377),p(j+1,.355));
-        }
-      }
-    }
-    legend(front,'ALT-WIEN',center,3.336,.031,2.41,.398,shadow);
-    if (!light) {
-      legend(front,'WIEN',center,1.317,.026,1.507,.399,shadow);
-      for (let j=0;j<4;j++) for (let i=0;i<17;i++) {
-        const x=center-1.231+i*.143;
-        const y=2.019+.284*j;
-        if (i%6!==0) panel(x,x+.097,.028,y,y+.052+.078*cos(i+j)**2,beam);
-      }
-      for (const y of [1.098,1.845,3.159]) panel(center-1.217,center+1.217,.021,y,y+.042,beam);
-    }
+    altWien(front,end-3.168);
+    // Plate 108 shows a second long nameboard further down the wall.
+    panel(end-15.934,end-9.807,.068,2.162,3.279,paper);
+    lettering(front.face,'OLD VIENNA',end-12.871,2.355,.034,5.644,.689,soot,'roman');
 
     const g=frame(d,a,c);
     shop(g,9.486,16.736,14.261,8.489,12.68,6,true,2);

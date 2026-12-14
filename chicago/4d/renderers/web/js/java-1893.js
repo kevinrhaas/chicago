@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Midway Plaisance, 1893. The bamboo entrance follows the photograph
 // "Entrance to the Java Village". Official Views 96 shows the Samoan fale.
+import { lettering } from './fair-signs-1893.js';
+
 export function drawJava(record,datum,bottom,{light,vertex}) {
   const {sin,cos,PI,hypot,abs}=Math;
   const pale='#eed9a3',cane='#ba8548',wood='#7e4f2c',dark='#52321e';
@@ -37,30 +39,13 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     const ring=(p,i)=>p.map((x,k)=>x+r*(u[k]*cos(2*PI*i/n)+v[k]*sin(2*PI*i/n)));
     for(let i=0;i<n;i++) face(tint,ring(a,i),ring(b,i),ring(b,i+1),ring(a,i+1));
   }
-  // Flat strokes for painted lettering and fine openwork.
+  // Flat strokes for fine openwork.
   function stroke(p,q,w,tint,back=false) {
     const dx=q[0]-p[0],dy=q[1]-p[1],k=w/hypot(dx,dy);
     const offset=(a,s)=>[a[0]-dy*k*s,a[1]+dx*k*s,a[2]];
     const a=offset(p,-1),b=offset(q,-1),c=offset(q,1),d=offset(p,1);
     face(tint,a,b,c,d);
     if(back)face(tint,d,c,b,a);
-  }
-  const alphabet={
-    A:'0016 1620 0222',C:'2606 0600 0020',E:'2606 0600 0323 0020',
-    F:'0006 0626 0323',G:'2606 0600 0020 2023 2313',H:'0006 0323 2026',
-    I:'0626 1610 0020',J:'0626 2621 2110 1001',L:'0600 0020',
-    O:'0006 0626 2620 2000',R:'0006 0626 2623 2303 0320',
-    S:'2606 0603 0323 2320 2000',T:'0626 1610',V:'0610 1026',
-    '2':'0626 2623 2303 0300 0020','0':'0006 0626 2620 2000'
-  };
-  function paint(label,x,y,z,width,h,tint) {
-    const cell=width/label.length;
-    for(let i=0;i<label.length;i++) {
-      const glyph=alphabet[label[i]];
-      if(!glyph)continue;
-      const at=(a,b)=>[x+cell*(i-label.length/2+.18+.32*a),y+h*b/6,z];
-      for(const s of glyph.split(' ')) stroke(at(s[0],s[1]),at(s[2],s[3]),Math.min(.077*h,.074*cell),tint);
-    }
   }
   function spindle(x,z,profile,tint,n=light?5:8) {
     const at=([y,r],j)=>[x+r*sin(2*PI*j/n),y,z-r*cos(2*PI*j/n)];
@@ -75,6 +60,61 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
       return [x+rx*r*cos(t),y+ry*r*sin(t),z];
     }
     for(let i=0;i<n;i++)stroke(at(i),at(i+1),w,tint);
+  }
+
+  // Both price boards in the entrance photograph advertise the theatre,
+  // coffee by the cup or package, and 20-cent admission. Reproduce the
+  // sign painter's bowed lines while keeping each stroke on the board.
+  function priceBoard(x) {
+    box(x-.796,x+.796,2.584,2.796,base,2.05,dark);
+    panel(x-.76,x+.76,2.566,.043,2.004,'#dfcfac');
+    const line=(text,y,w,h,lift=0,style='sans')=>{
+      const bend=([u,v,z])=>[u,v+lift*(1-(2*(u-x)/w)**2),z];
+      lettering((t,...p)=>face(t,...p.map(bend)),text,x,y,2.55,w,h,ink,style);
+    };
+    line('JAVA',1.734,1.21,.206,0,'block');
+    line('•VILLAGE•',1.565,1.389,.119,0,'block');
+    line('JAVANESE THEATRE',1.329,1.412,.124,.088);
+    line('AND',1.286,.193,.043);
+    line('DANCING GIRLS.',1.106,1.406,.134);
+    // Light omits the two smallest lines of sales copy.
+    if(light) {
+      line('JAVA COFFEE',.772,1.402,.165,.119);
+      line('& TEA',.676,.61,.132);
+    } else {
+      line('JAVA COFFEE',.834,1.402,.146,.113);
+      line('& TEA',.813,.485,.093);
+      line('SOLD IN CUPS & PACKAGES',.666,1.416,.103);
+      line('DIRECT FROM THE PLANTERS.',.526,1.418,.094);
+    }
+    line('ADMITTANCE.',.348,.819,.077,.073);
+    lettering(face,'20',x-.177,.115,2.55,.519,.233,ink,'roman');
+    lettering(face,'CTS.',x+.307,.127,2.55,.386,.143,ink);
+    if(!light) {
+      for(const u of [x-.731,x+.731]) {
+        spindle(u,2.688,[[2.025,.046],[2.118,.103],[2.201,.031]],ink,5);
+      }
+      panel(x-.805,x+.805,2.542,2.007,2.04,mat);
+      panel(x-.801,x+.801,2.542,.032,.064,mat);
+    }
+  }
+  // Distinct numbering systems on the two fence placards. The number
+  // on the left belongs to the village, the one on the right to a guide.
+  function placards() {
+    const sign=(x,y,w,h)=>panel(x-w/2,x+w/2,2.55,y,y+h,cream);
+    const paint=(text,x,y,w,h)=>lettering(face,text,x,y,2.536,w,h,ink);
+    sign(-7.532,1.39,.531,.515);
+    sign(7.639,1.258,.722,.417);
+    paint('13',-7.532,1.425,.175,.132);
+    paint('NO. 9',7.639,1.503,.313,.132);
+    paint('VILLAGE',-7.532,1.767,.47,.091);
+    paint('NUMBER',-7.532,1.607,.448,.099);
+    for(const s of [-1,1]) {
+      const x=-7.532+s*.181;
+      panel(x-.056,x+.056,2.535,1.477,1.486,ink);
+    }
+    paint('OFFICIAL GUIDE BOOK',7.639,1.374,.649,.084);
+    paint('MIDWAY PLAISANCE',7.639,1.294,.549,.051);
   }
 
   // Tapered four-pole towers, crossed ties and lobed ironwork inserts.
@@ -121,19 +161,10 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     // The entrance boards in the photograph give a 20-cent admission.
     const X=s*6.44;
     if(s>0) project=(x,z)=>entrance(6.13+.603*(x-X),z);
-    box(X-.796,X+.796,2.584,2.796,base,2.05,dark);
-    panel(X-.76,X+.76,2.566,.043,2.004,cream);
-    paint('JAVA',X,1.72,2.55,1.26,.207,ink);
-    paint('VILLAGE',X,1.48,2.55,1.33,.174,ink);
-    paint('20 CTS',X,.113,2.55,1.27,.226,ink);
-    if(!light) {
-      paint('THEATRE',X,1.15,2.55,1.25,.162,ink);
-      paint('JAVA COFFEE',X,.878,2.55,1.386,.151,ink);
-      paint('TEA',X,.65,2.55,.62,.145,ink);
-    }
-    for(const y of [.492,1.393])panel(X-.7,X+.7,2.555,y,y+.021,dark);
+    priceBoard(X);
     project=entrance;
   }
+  if(!light) placards();
   // Woven fence panels end short of the neighboring lots, keeping
   // both alternate approaches clear.
   for(const [a,b] of [[-16,-7.25],[7.25,14.4]]) {
@@ -316,15 +347,18 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     weave(-1.01,1.10,1.423,.04,.92,.187,mat);
     weave(-1.01,-.43,1.42,1.05,2.17,.095,mat);
     weave(.51,1.09,1.42,1.05,2.17,.095,mat);
-    panel(.49,1.045,1.398,1.18,1.326,cream);
-    paint('20 CTS',.768,1.209,1.391,.518,.092,ink);
+    for(const x of [-.719,.769]) {
+      const y=x<0?1.306:1.18;
+      panel(x-.269,x+.269,1.398,y,y+.195,cream);
+      lettering(face,'ADMISSION 20C',x,y+.053,1.383,.506,.082,ink);
+    }
   }
   for(const x of [-1.06,1.14])rod([x,.97,1.33],[x,.97,5.33],.035,cane);
   rod([-1.06,.97,1.33],[1.14,.97,1.33],.035,cane);
   box(-.684,.764,1.039,1.137,2.206,2.634,wood);
   panel(-.656,.736,1.029,2.229,2.612,cream);
   panel(-.624,.704,1.019,2.255,2.584,ink);
-  paint('JAVA VILLAGE',.04,2.326,1.006,1.27,.198,cream);
+  lettering(face,'JAVA VILLAGE',.04,2.324,1.006,1.264,.18,cream);
   // Short thatched hood and looped swags over the ticket window.
   face(rush,[-1.138,2.075,.165],[1.204,2.075,.165],[1.204,2.255,1.143],[-1.138,2.255,1.143]);
   panel(-1.138,1.204,.165,1.994,2.075,wood);
@@ -460,7 +494,7 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     panel(-17.3,17.3,-d+.84,2.76,3.04,dark);
     face(straw,[-17.3,3.04,-d+.84],[17.3,3.04,-d+.84],[17.3,3.68,-6.07],[-17.3,3.68,-6.07]);
     box(-5.4,5.4,-d+.68,-d+.97,2.59,3.78,wood,dark);
-    paint('JAVA COFFEE',0,2.79,-d+.65,9.96,.77,cream);
+    lettering(face,'JAVA COFFEE',0,2.79,-d+.65,9.96,.77,cream);
   });
 
   // Official Views plate 96: low post ring on the oval edge, short raised

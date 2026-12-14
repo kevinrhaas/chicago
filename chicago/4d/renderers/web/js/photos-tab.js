@@ -77,6 +77,7 @@ function sortYear(p) {
 
 /** A visitor caption, never the catalogue title. */
 export function captionOf(p) {
+  if (p?.exhibit_caption) return p.exhibit_caption;
   if (typeof p?.caption === 'string' && p.caption.trim()) return p.caption.trim();
   const subject = t(`photos.view.${VIEW_KEY[p?.view] ?? 'other'}`);
   const noun = t(`photos.kind.${KIND_KEY[p?.kind] ?? 'other'}`);
@@ -86,7 +87,9 @@ export function captionOf(p) {
 /** The tile's credit: its creator, else its holder (the holder's first clause). */
 export function creditOf(p) {
   const holder = String(p?.holder ?? '').split(' — ')[0].trim();
-  return String(p?.creator ?? '').trim() || holder || '';
+  const creator = String(p?.creator ?? '').trim();
+  if (p?.exhibit_caption && creator && holder && creator !== holder) return creator + ' · ' + holder;
+  return creator || holder || '';
 }
 
 /** A camera position and heading in the footprint or scene frame. */
@@ -211,6 +214,8 @@ function tile(doc, pics, p, { onSpot }) {
     b.setAttribute('aria-label', t(estimate ? 'photos.estimate.label' : 'photos.spot.label', { caption }));
     b.addEventListener('click', () => onSpot(p));
     li.append(b);
+  } else if (p.view_note) {
+    li.append(el(doc, 'p', 'ph-credit', p.view_note));
   }
   return li;
 }

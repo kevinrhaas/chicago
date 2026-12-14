@@ -485,6 +485,43 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.equal(city.pickAt({x:0,y:0},camera)?.id,id);
       }
     }
+
+    if (sceneId==='1893') {
+      // After publish.sh, verify the actual Inspect document and every
+      // camera position at walking height in both district detail levels.
+      const { spotTarget } = await import('../renderers/web/js/photos-tab.js');
+      const doc = JSON.parse(await readFile(new URL('pictures/1893.json', dataBase)));
+      const all = [...sites, city.doc.fair_landmark, ...city.doc.fair_basin.sites];
+      assert.equal(Object.keys(doc.exhibits).length, all.length);
+      for (const site of all) {
+        assert.equal(city.exhibitRecord(site.id)?.sidecar.name, site.label);
+        const note = doc.exhibits[site.id];
+        assert.ok(note.text && note.page && doc.exhibitSources[note.source].url, site.id);
+      }
+      let count = 0, stands = 0;
+      for (const [id, pictures] of Object.entries(doc.by_structure)) {
+        const record = city.exhibitRecord(id);
+        for (const picture of pictures) {
+          count++;
+          assert.ok(picture.held.t && picture.held.f && picture.holder && picture.url);
+          const pose = spotTarget(picture, record.sidecar.placement);
+          if (!pose) { assert.ok(picture.view_note); continue; }
+          stands++;
+          assert.equal(picture.kind, 'PHOTO');
+          const {e,n,yaw,pitch} = pose;
+          assert.ok(dry(e,n), picture.id);
+          walker.teleport({local_e:e,local_n:n,yaw_deg:yaw,pitch_deg:pitch});
+          assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1, picture.id);
+          camera.position.set(e, field.sample(e,n)+1.65, -n);
+          camera.rotation.set(pitch*Math.PI/180, -yaw*Math.PI/180, 0, 'YXZ');
+          camera.updateMatrixWorld();
+          assert.ok([-.25,0,.1,.2,.3,.4,.5,.6,.7].some(y =>
+            city.pickAt({x:0, y},camera)?.id === id), picture.id+' misses its exhibit');
+        }
+      }
+      assert.deepEqual([count,stands],[23,10]);
+      console.log('1893', detail, all.length, 'exhibit notes,', count, 'pictures,', stands, 'standing views');
+    }
     if (detail==='full') full=city.census.triangles;
     else assert.ok(city.census.triangles<full);
     console.log(sceneId,detail,sites.length,'district entries,',footprints.length,'map pieces,',city.census.meshes,'meshes,',city.census.triangles,'triangles');

@@ -337,6 +337,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     streets.push(...lines);
   }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
+  const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
   const topiary=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
@@ -445,7 +446,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   // The fair buildings are batched by ground tile and have no individual
   // registry entry. A photo destination and a tap must open the same card.
   const fairSites = new Map();
-  if (landmark?.id === 'hall_of_science_1933') {
+  if (historic) {
+    for (const district of out.doc.fair_districts ?? []) {
+      for (const building of district.buildings) fairSites.set(building.id, building);
+    }
+    if (landmark) fairSites.set(landmark.id, landmark);
+    for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
+  } else if (landmark?.id === 'hall_of_science_1933') {
     for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
       if (site) fairSites.set(site.id, site);
@@ -458,6 +465,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       research_note: massing.note,
     };
     if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
+    if (historic) {
+      // The 1893 camera offsets in compile_pictures.py use the first
+      // surveyed vertex, or the landmark's own east/north coordinates.
+      const origin = massing.parts?.[0]?.pts?.[0] ?? [massing.e, massing.n];
+      if (origin.every(Number.isFinite)) {
+        sidecar.placement.local_e = origin[0];
+        sidecar.placement.local_n = origin[1];
+      }
+      return { id: massing.id, sidecar };
+    }
     const sources = massing.source_ids ?? [];
     const plan = sources.filter(id => id === 'sanborn_1933_century_progress');
     if (plan.length) sidecar.placement.position_sources = plan;
@@ -465,6 +482,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     return { id: massing.id, fairSite: true, sidecar };
   }
   out.fairRecord = id => fairSites.has(id) ? recordFor(fairSites.get(id)) : null;
+  // Only the 1893 exhibits supply placements for camera offsets.
+  if (historic) out.exhibitRecord = out.fairRecord;
   out.pickAt = (ndc, camera) => {
     if (!camera) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);

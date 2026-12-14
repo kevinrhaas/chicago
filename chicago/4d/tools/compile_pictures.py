@@ -545,6 +545,91 @@ def add_place_names(out, names):
     return out
 
 
+
+# The fair is a set of named buildings in a district mesh, without individual
+# sidecar files. Join by explicit exhibit and sightline, never by title or lot.
+# Only the reviewed pedestrian cameras below may offer From this spot.
+GALLERY_1893 = {
+    "stock": "This is an architectural drawing. It has no camera position.",
+    **dict.fromkeys(("machinery", "mines", "transportation", "arts", "japan"),
+                    "The fitted camera position is over water."),
+    **dict.fromkeys(("horticulture", "manufactures", "government"),
+                    "The photograph was fitted from an elevated viewpoint."),
+    **dict.fromkeys(("agriculture", "cairo", "cairo_minaret", "libbey_field"),
+                    "The fitted view overlaps another exhibit."),
+}
+WALK_1893 = {"electricity", "woman", "illinois", "chinese", "vienna", "german",
+             "java", "libbey", "dairy", "anthropology"}
+
+
+def add_exposition(doc, images, sources):
+    folder = ROOT / "docs/RESEARCH/worlds-fairs/1893"
+    notes = load_json(folder / "exhibits.json")
+    controls = load_json(folder / "sightlines.json")
+    context = load_json(ROOT / "data/context/1893.json")
+    sites = [b for district in context["fair_districts"] for b in district["buildings"]]
+    sites.extend(context["fair_basin"]["sites"])
+    sites.append(context["fair_landmark"])
+    by_id = {b["id"]: b for b in sites}
+    if set(by_id) != set(notes) or len(sites) != len(notes):
+        raise ValueError("1893 exhibit notes must identify every site exactly once")
+    titles = {"flinn_1893_official_guide": "Flinn, Official Guide (1893)",
+              "union_news_jackson_park_1893": "Union News fair plan (1893)",
+              "tribune_ferris_wheel_1893": "Chicago Tribune (1893)",
+              "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)"}
+    doc["exhibitSources"] = {k: {"title": title, "url": sources[k]["url"]} for k, title in titles.items()}
+    doc["exhibits"] = {}
+    for sid, (text, source, page) in notes.items():
+        if not text.strip() or source not in titles or not page.strip():
+            raise ValueError(f"Missing visitor text or source locator for {sid}")
+        doc["exhibits"][sid] = {"text": text, "source": source, "page": page}
+    if not images:
+        return
+    seen = set()
+    for row in images["images"]:
+        key = row.get("fair_1893_sightline")
+        if not key:
+            continue
+        sid = row["fair_1893_structure"]
+        view = controls[key]
+        if key in seen or sid != view["structure_id"]:
+            raise ValueError(f"Duplicate or mismatched 1893 plate {key}")
+        seen.add(key)
+        picture = library_entry(row, images["image_store"])
+        picture.pop("_sort")
+        picture["street"] = False
+        # Several views have the same kind and orientation. Give the two
+        # Cairo and Libbey plates their distinct, reviewed display titles.
+        picture["exhibit_caption"] = row["title"]
+        if not picture.get("held") or not picture["holder"] or not picture["url"]:
+            raise ValueError(f"Missing held copy or credit for {key}")
+        if key in WALK_1893:
+            if row["kind"] != "photograph":
+                raise ValueError(f"A drawn view cannot have a photo spot ({key})")
+            # Local ENU axes. Retain the survey's height for evidence. As for
+            # Prairie photographs, visitors stand at their own eye height.
+            u, v = by_id[sid]["parts"][0]["pts"][0]
+            e, n = view["origin_en"]
+            x, y, h = (value / view["scale"] for value in view["eye"])
+            # The scans include shift and cropping. Aim at the ray through
+            # the image center, which can differ from the optical axis.
+            right, up, axis = view["basis_right_up_forward"]
+            w, height = view["image_px"]
+            cx, cy = view["principal_px"]
+            forward = [a + (r * (w / 2 - cx) + b * (cy - height / 2)) / view["focal_px"]
+                       for a, r, b in zip(axis, right, up)]
+            picture["spot"] = {
+                "u": round(e + x - u, 4), "v": round(n + y - v, 4), "h": round(h, 3),
+                "bearing": round(math.degrees(math.atan2(forward[0], forward[1])) % 360, 4),
+                "pitch": round(math.degrees(math.atan2(forward[2], math.hypot(*forward[:2]))), 4),
+            }
+        else:
+            picture["view_note"] = GALLERY_1893[key]
+        doc["by_structure"].setdefault(sid, []).append(picture)
+    if seen != WALK_1893 | GALLERY_1893.keys() or WALK_1893 & GALLERY_1893.keys():
+        raise ValueError("Every registered 1893 plate needs a unique viewpoint decision")
+
+
 def add_fair_pictures(out):
     """Scene positions for fair exteriors that have no individual house placement."""
     doc = out["1933"]
@@ -589,7 +674,9 @@ def main():
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    out = add_place_names(derive(*read_tree()), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    inputs = read_tree()
+    out = add_place_names(derive(*inputs), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    add_exposition(out["1893"], inputs[0], inputs[2])
     add_fair_pictures(out)
     if not IMAGES.exists():
         print(f"   note: {IMAGES.relative_to(ROOT.parent)} is absent — 1904 has only its cited sources")

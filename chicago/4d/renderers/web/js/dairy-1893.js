@@ -128,21 +128,41 @@ export function drawDairy(record, datum, bottom, { light, vertex, strip, slab })
     const mid=.677;
     for(const s of signs) {
       const u=s>0?x+mid:x-r, v=s>0?x+r:x-mid;
-      f.sash(u,v,base,spring,inset);
+      if(door) f.panel(u,v,base,spring,glass,inset);
+      else f.sash(u,v,base,spring,inset);
       f.panel(u,v,2.149,2.194,trim,inset-.027);
       const a=s>0?x:x-mid, b=a+mid;
-      f.sash(a,b,base,spring+.654,inset-.034,door);
-      f.panel(x+s*mid-.047,x+s*mid+.047,base,spring+.665,trim,inset-.06);
-      if(!light) {
-        const u=x+s*mid*.5;
-        f.panel(u-.024,u+.024,spring+.654,spring+r*.94,frame,inset-.044);
-        f.panel(a+.04,b-.04,2.137,2.195,trim,inset-.061);
-        if(door) {
-          f.panel(a+.056,b-.056,base+.069,1.398,stone,inset-.051);
-          f.panel(a+.111,b-.111,base+.127,1.33,tan,inset-.063);
-          f.panel(x+s*.1-.024,x+s*.1+.024,1.687,1.816,iron,inset-.068);
+      if(door) {
+        // Arnold's southwest view shows opaque panels across the bottom
+        // of the paired doors and sidelights. The fanlights remain clear.
+        const top=spring+.654, waist=1.604;
+        f.panel(u,v,base,waist,stone,inset-.034);
+        f.panel(a,b,base,top,trim,inset-.034);
+        f.panel(a+.07,b-.07,waist,top-.067,glass,inset-.042);
+        f.panel(a+.07,b-.07,base+.116,waist-.089,tan,inset-.044);
+        if(!light) {
+          f.panel(u+.046,v-.046,base+.128,waist-.089,tan,inset-.047);
+          f.panel(u+.046,v-.046,waist-.143,waist-.089,ash,inset-.051);
+          f.panel(u+.046,v-.046,base+.128,base+.154,trim,inset-.051);
+          f.panel(u+.04,u+.071,base+.154,waist-.143,ash,inset-.051);
+          f.panel(v-.07,v-.04,base+.154,waist-.143,trim,inset-.051);
+          f.panel(a+.066,b-.066,top-.097,top-.067,reveal,inset-.044);
+          f.panel(a+.066,a+.093,waist,top-.097,reveal,inset-.044);
+          f.panel(u,v,waist-.061,waist+.033,trim,inset-.057);
+          // Light catches the bottom edge of each recessed wood panel.
+          f.panel(a+.078,b-.078,base+.117,base+.155,stone,inset-.049);
+          f.panel(a+.078,b-.078,waist-.138,waist-.089,ash,inset-.049);
+          f.panel(a+.076,a+.104,base+.156,waist-.138,ash,inset-.049);
+          f.panel(b-.105,b-.076,base+.156,waist-.138,stone,inset-.049);
+          const pull=x+s*.121;
+          f.panel(pull-.024,pull+.024,1.488,1.592,iron,inset-.068);
         }
+      } else {
+        f.sash(a,b,base,spring+.654,inset-.034);
       }
+      f.panel(x+s*mid-.047,x+s*mid+.047,base,spring+.665,trim,inset-.06);
+      if(!light) f.panel(u-.024,u+.024,spring+.654,spring+r*.94,frame,inset-.044);
+      if(door||!light) f.panel(a+.04,b-.04,2.137,2.195,trim,inset-.061);
     }
     f.panel(x-r,x+r,spring-.036,spring+.026,frame,inset-.025);
     f.panel(x-mid-.026,x+mid+.026,spring+.625,spring+.709,trim,inset-.092);

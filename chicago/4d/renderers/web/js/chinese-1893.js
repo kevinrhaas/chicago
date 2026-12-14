@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { lettering } from './fair-signs-1893.js';
+
 // Wah Mee Exposition Co., north side of the Midway. The Buel photograph
 // shows six stepped galleries on each tower. Arnold shows the returns,
 // the open upper rooms and the gallery behind the entrance.
@@ -220,32 +222,6 @@ export function drawChinese(record, datum, bottom, { light, vertex, strip, slab,
     flag(x,z,18.7,x<0?23.32:22.74,false);
   }
 
-  // The English wording is legible above the entrance on both plates.
-  // Strokes keep the lettering in the same atlas and pick range as the wall.
-  function notice(f,line,height,width,size) {
-    const glyphs = {
-      A:'002640 1333', B:'0006364543330300304123', C:'4536160501103041',
-      D:'00062645412000', E:'46060040 0323', G:'450605010030414323',
-      H:'0006 0343 4046', I:'0040 2026 0646', J:'0646 36311001',
-      L:'060040', M:'0006224640', N:'00064046', O:'010516364541301001',
-      P:'00063645443303', R:'00063645443303 2340', S:'46160504133342413000',
-      T:'0646 2620', U:'060110304146', V:'062046', W:'0610223046',
-      X:'0640 0046', Z:'06460040', '.':'2021',
-    };
-    const step=width/line.length;
-    for(let i=0;i<line.length;i++) {
-      const glyph=glyphs[line[i]];
-      if (!glyph) continue;
-      const x=(i+.15)*step-width/2;
-      for (const path of glyph.split(' ')) {
-        for (let k=2;k<path.length;k+=2) {
-          const u=t=>x+Number(path[t])*step*.174, v=t=>height+Number(path[t])*size/6;
-          f.stroke(u(k-2),v(k-1),u(k),v(k+1),size*.107,pale,-.028);
-        }
-      }
-    }
-  }
-
   // Sloping tile courses and paired fish-shaped ornaments on the short ridge.
   function canopy() {
     const y=8.69, top=11.16, z=2.4;
@@ -322,15 +298,25 @@ export function drawChinese(record, datum, bottom, { light, vertex, strip, slab,
       const x=s*3.72;
       f.panel(x-.33,x+.33,4.76,5.61,brass);
       f.panel(x-.292,x+.292,4.79,5.58,red,-.015);
-      f.stroke(x-.14,5.14,x,5.47,.045,gold,-.03);
-      f.stroke(x,5.47,x+.14,5.14,.045,gold,-.03);
-      f.stroke(x+.14,5.14,x,4.9,.045,gold,-.03);
-      f.stroke(x,4.9,x-.14,5.14,.045,gold,-.03);
+      // The Buel plate has paired framed ornaments flanking the sign.
+      // Only the pale outline of a seated figure resolves at this scale.
+      const v=(dx,h)=>f.p(x+dx*s,h,-.042);
+      const form=(a,b,c,d)=>s>0?face(gold,a,b,c,d):face(gold,b,a,d,c);
+      form(v(-.18,4.87),v(.17,4.87),v(.14,4.96),v(-.16,4.96));
+      form(v(-.13,4.95),v(.11,4.95),v(.062,5.26),v(-.029,5.3));
+      form(v(-.11,5.34),v(.018,5.28),v(.064,5.42),v(-.043,5.47));
+      f.stroke(x-.154*s,5.06,x+.012*s,5.23,.048,gold,-.04);
+      f.stroke(x-.172*s,4.88,x-.172*s,5.36,.018,gold,-.04);
+      f.panel(x-.193,x+.193,4.84,4.874,pale,-.038);
     }
-    notice(f,'WAH MEE EXPOSITION CO.',5.335,6.51,.245);
+    // Buel's frontal plate and Arnold's oblique view show the same line
+    // breaks. Fine horizontals and heavier stems on the first line only.
+    const paint='#fbe7bb';
+    lettering(face,'WAH MEE EXPOSITION CO.',0,5.326,.988,6.4,.258,paint,'roman');
+    lettering(face,'CHINESE VILLAGE  CHINESE THEATRE',0,5.084,.988,5.21,.161,paint);
+    lettering(face,'JOSS HOUSE  BAZAAR   TEA GARDEN',0,4.82,.988,5.91,.173,paint);
+    for (const s of signs) f.panel(3*s-.26,3*s+.26,5.144,5.168,brass,-.035);
     if (!light) {
-      notice(f,'CHINESE VILLAGE  CHINESE THEATRE',5.083,5.43,.142);
-      notice(f,'JOSS HOUSE  BAZAAR  TEA GARDEN',4.82,5.925,.157);
       for (let i=0;i<27;i++) {
         const x=-4.16+i*.311;
         f.stroke(x,4.44,x+.143,4.23,.077,red,.111);

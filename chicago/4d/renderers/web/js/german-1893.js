@@ -2,6 +2,8 @@
 // German Village, Midway. Official Views 99 fixes the entrance grouping.
 // Plate 100 and Fiedler's corner view inform the castle silhouette. Retain
 // the four mapped masses and leave the intervening courts open.
+import { lettering } from './fair-signs-1893.js';
+
 export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
   const [range, west, entrance, east] = record.parts;
   const base=bottom-datum, tau=2*Math.PI;
@@ -211,20 +213,42 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
     cone(0,1.4,10.98,11.15,.066,.184,6,bronze);
     for(const s of [-1,1])cone(s*2.22,4.63,11.46,12,.049,.018,5,bronze);
   }
-  // Painted Ticket Office lettering on both little pent roofs.
+  // Plate 99. Both ticket hoods carry the same narrow mixed-case legend.
+  // A lower-case stencil preserves the high ascenders and hyphen.
   function ticket(x) {
-    const marks={
-      T:[[0,4,4,4],[2,4,2,0]], I:[[2,0,2,4]],
-      C:[[4,4,0,4],[0,4,0,0],[0,0,4,0]],
-      K:[[0,0,0,4],[0,2,4,4],[0,2,4,0]],
-      E:[[4,4,0,4],[0,4,0,0],[0,2,3,2],[0,0,4,0]],
-      O:[[0,4,4,4],[4,4,4,0],[4,0,0,0],[0,0,0,4]],
-      F:[[4,4,0,4],[0,4,0,0],[0,2,3,2]]
+    // Centers measured in the two openings of plate 99.
+    const leftBay=x<0;
+    x+=leftBay ? .18 : .107;
+    const y=leftBay ? 3.035 : 2.999;
+    const letters={
+      T:[[0,10,8,10],[4,10,4,0],[2,0,6,0]],
+      i:[[1,6,2,6,2,0],[1,0,3,0],[2,8,2,9]],
+      c:[[5,5,4,6,2,6,1,5,1,1,2,0,4,0,5,1]],
+      k:[[1,10,1,0],[1,2,5,6],[2,3,5,0]],
+      e:[[1,3,5,3,5,5,4,6,2,6,1,5,1,1,2,0,4,0,5,1]],
+      t:[[2,9,2,1,3,0,4,1],[0,6,4,6]],
+      '-':[[1,4,4,4]],
+      O:[[2,10,5,10,6,9,6,1,5,0,2,0,1,1,1,9,2,10]],
+      f:[[2,0,2,9,3,10,5,10,5,9],[0,6,4,6],[0,0,4,0]],
     };
-    panel(x-.83,x+.83,1.27,2.91,3.22,lime);
-    if(!light)for(const [j,c] of [...'TICKET OFFICE'].entries()) {
-      const u=x+(j-6.34)*.122;
-      for(const [a,b,d,e] of marks[c]||[])beam(u+.021*a,2.964+b*.05,u+.021*d,2.964+e*.05,.011,1.246,black);
+    const word='Ticket-Office';
+    const advances=[10,5,7,7,7,6,6,9,7,7,5,7,7];
+    const width=1.073,unit=width/advances.reduce((a,b)=>a+b);
+    let left=x-.5*width;
+    box(x-.663,x+.663,1.289,1.519,2.866,y+.286,timber,true);
+    panel(x-.593,x+.593,1.271,2.909,y+.249,'#fff4df');
+    for (const [j,c] of [...word].entries()) {
+      for (const p of letters[c]) for (let i=2;i<p.length;i+=2) {
+        const l=left+unit*p[i-2],r=left+unit*p[i];
+        const a=y+.0214*p[i-1],b=y+.0214*p[i+1];
+        beam(l,a,r,b,l===r ? .0127 : .009,1.243,black);
+      }
+      left+=unit*advances[j];
+    }
+    if (!light) for (const d of [-1,1]) {
+      const u=x+d*.609;
+      box(u-.037,u+.037,1.236,1.392,2.874,y+.255,oak,true);
+      disc(u,y+.228,1.207,.052,beamEnd,6);
     }
   }
   function office(l,r) {
@@ -240,21 +264,40 @@ export function drawGerman(record, datum, bottom, { light, strip, vertex }) {
     ticket(x);
     for(const u of [x-.26,x+.26])panel(u-.021,u+.021,1.34,1.17,2.57,tan);
     for(const y of [1.46,1.87,2.29])panel(x-.63,x+.63,1.331,y,y+.046,tan);
-    if(!light&&r>0)for(const u of [x-1.07,x+1.07]){
-      panel(u-.21,u+.21,1.319,1.61,2.16,lime);
-      const ink=(a,b,c,d)=>beam(u+a,b,u+c,d,.012,1.287,black);
-      ink(-.16,1.96,-.09,1.96);
-      ink(-.09,1.96,-.09,1.89);
-      ink(-.09,1.89,-.16,1.81);
-      ink(-.16,1.81,-.09,1.81);
-      ink(.035,1.96,-.041,1.96);
-      ink(-.041,1.96,-.041,1.89);
-      ink(-.041,1.89,.035,1.89);
-      ink(.035,1.89,.035,1.81);
-      ink(.035,1.81,-.041,1.81);
-      ink(.16,1.91,.093,1.91);
-      ink(.093,1.91,.093,1.81);
-      ink(.093,1.81,.16,1.81);
+    // The two cards flanking the east window are distinct. The price
+    // is on the left. The right card advertises the daily concerts.
+    if (r>0) for (const s of [-1,1]) {
+      const u=x+1.036*s+.062;
+      panel(u-.229,u+.229,1.333,1.26,2.49,'#fff4df');
+      if(s<0) lettering(face,'25¢',u,1.678,1.296,.357,.203,black,'roman');
+      else {
+        lettering(face,'2',u,1.633,1.298,.201,.313,black,'block');
+        if(!light) {
+          lettering(face,'DAILY',u,2.021,1.298,.38,.141,black,'roman');
+          lettering(face,'CONCERTS',u,1.463,1.298,.404,.107,black,'roman');
+        }
+      }
+    }
+    // Shingled hood, braced against the frame. Keep the stencil clear
+    // above its upper edge as in the oblique view.
+    if (!light) {
+      for (let j=0;j<8;j++) {
+        const u=.765+j*.078, v=2.557+j*.043875;
+        face(dark,[x-.876,v,u],[x+.876,v,u],
+          [x+.876,v+.011,u+.0195],[x-.876,v+.011,u+.0195]);
+        for (let k=0;k<10;k++) {
+          const a=x-.813+(k+.47*(j%2))*.168;
+          face(stone,[a,v+.012,u+.019],[a+.019,v+.012,u+.019],
+            [a+.019,v+.042,u+.073],[a,v+.042,u+.073]);
+        }
+      }
+      for(const d of [-1,1]) {
+        const u=x+.726*d;
+        const p=[u,2.013,1.378],q=[u,2.517,.836];
+        const r=[u,2.55,.957],t=[u,2.185,1.442];
+        face(oak,p,q,r,t);
+        face(oak,t,r,q,p);
+      }
     }
     face(slate,[x-.88,2.55,.76],[x+.88,2.55,.76],[x+.88,2.91,1.4],[x-.88,2.91,1.4]);
     box(x-.9,x+.9,.73,.84,2.47,2.56,timber,true);

@@ -17434,7 +17434,7 @@
         },
         {
           "id": "dwelling_south",
-          "label": "South boundary dwelling",
+          "label": "South Pump House",
           "note": "The Union News map locates this structure. Its height and finishes are approximate.",
           "parts": [
             {
@@ -17469,7 +17469,7 @@
         },
         {
           "id": "south_pump_house",
-          "label": "South Pump House",
+          "label": "Engle’s Garbage Furnace",
           "note": "The Union News map locates this structure. Its height and finishes are approximate.",
           "parts": [
             {

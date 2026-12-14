@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adler & Sullivan, Transportation Building. Official Views 39 and 41,
 // Flinn's Official Guide pp. 109 and 115. All dimensions in metres.
+import { lettering } from './fair-signs-1893.js';
+
 export function drawTransportation(record, datum, bottom, { light, strip, vertex }) {
   const [hall, nave, lantern, door] = record.parts;
   const [a,b,c,d] = hall.pts;
@@ -67,10 +69,12 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   }
   // A semicircle with a separate moulding face and a return into the
   // opening. Rotate with the wall by changing the local frame.
-  function arch(at,x,y,r,R,z,back,color,inside,n,fill) {
+  function arch(at,x,y,r,R,z,back,color,inside,n,fill,outer=color) {
     function p(i,s,t) { return at(x-s*cos(pi*i/n),y+s*sin(pi*i/n),t); }
     for (let i=0;i<n;i++) {
-      face(color,p(i,r,z),p(i+1,r,z),p(i+1,R,z),p(i,R,z));
+      const a=p(i,r,z), b=p(i+1,r,z), c=p(i+1,R,z), d=p(i,R,z);
+      point(a,color); point(b,color); point(c,outer);
+      point(a,color); point(c,outer); point(d,outer);
       if (back!==z) face(inside,p(i,r,z),p(i,r,back),p(i+1,r,back),p(i+1,r,z));
       if (fill) face(fill,at(x,y,back),p(i+1,r,back),p(i,r,back));
     }
@@ -250,42 +254,109 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   const polar=(t,r,z)=>[-r*cos(t),spring+r*sin(t),z];
   for(let i=0;i<5;i++) {
     const r=archR[i+1], R=archR[i], z=zRing[i];
-    arch(front,0,spring,r,R,z,zRing[i+1],i?brass:gold,shade,segments);
+    arch(front,0,spring,r,R,z,zRing[i+1],i?brass:gilt,shade,segments,null,i?shade:gold);
     arch(front,0,spring,r,r+.17,z-.032,z-.032,highlight,null,segments);
     for(let j=0;j<segments;j++) {
-      const t=(j+.5)*pi/segments, w=pi/segments*.4, m=(r+R)*.5;
-      const tip=polar(t,R-.12,z-.067),heel=polar(t,r+.26,z-.067);
-      const left=polar(t-w,m,z-.052),right=polar(t+w,m,z-.052);
-      face(i?gold:brass,left,heel,right,tip);
-      if (!light) {
-        const lo=polar(t,m-.18,z-.09),hi=polar(t,m+.19,z-.09);
-        face(gilt,polar(t-w*.38,m,z-.115),lo,polar(t+w*.38,m,z-.115),hi);
-        if (!i) {
-          const a=polar(t,r+.43,z-.091), b=polar(t,R-.34,z-.091);
-          face(highlight,polar(t-w*.77,m,z-.079),a,lo);
-          face(highlight,hi,polar(t+w*.77,m,z-.079),b);
+      const t=(j+.5)*pi/segments, w=pi/segments*.4;
+      // Jackson's closer view shows barred, tapering crests in the
+      // outer band. Inner leaves catch light beneath the preceding lip.
+      const pt=(u,v,d)=>polar(t+u*w,r+v*(R-r),z-d);
+      if (!i) {
+        face(bronze,pt(-.75,.46,.072),pt(0,.105,.086),pt(.75,.46,.072));
+        face(brass,pt(-.87,.51,.052),pt(.14,.45,.098),pt(.86,.97,.057));
+        face(highlight,pt(-.87,.51,.052),pt(.86,.97,.057),pt(-.23,.83,.084));
+        if (!light) {
+          face(bronze,pt(-.27,.69,.135),pt(.28,.71,.132),pt(.81,.96,.119));
+          for(const f of [.24,.335,.425]) {
+            const d=(f-.1)*2.2;
+            face(gilt,pt(-d,f,.11),pt(d,f,.11),pt(d,f+.037,.11),pt(-d,f+.037,.11));
+          }
+          face(gilt,pt(-.12,.13,.137),pt(.13,.13,.137),pt(0,.54,.133));
+        }
+      } else {
+        face(i%2?gold:buff,pt(-1,.43,.058),pt(0,.14,.085),pt(1,.43,.058),pt(0,.77,.09));
+        if (!light) {
+          face(umber,pt(-.5,.41,.112),pt(0,.19,.112),pt(.5,.41,.112),pt(0,.58,.112));
+          for (const s of [-1,1]) {
+            const a=pt(.82*s,.25,.116), b=pt(.96*s,.57,.11);
+            face(gilt,pt(0,.17,.135),s>0?a:b,s>0?b:a);
+          }
         }
       }
     }
   }
-  block(-surround,-13.05,2.05,aisle+.12,base,21.1,gilt);
-  block(13.05,surround,2.05,aisle+.12,base,21.1,gilt);
-  // Spandrels and the radial mural rays above the outer arch.
+  block(-surround,-13.05,2.05,aisle+.12,base,18.46,gilt);
+  block(13.05,surround,2.05,aisle+.12,base,18.46,gilt);
+  // Spandrels and the inscription strips above the outer arch.
   for(let i=0;i<segments;i++) {
     const p=polar(i*pi/segments,13.05,2.05),q=polar((i+1)*pi/segments,13.05,2.05);
     face(peach,p,q,[q[0],18.47,2.05],[p[0],18.47,2.05]);
   }
+  // Jackson's 1893 Golden Door print, read from the lagoon. Each line
+  // keeps its own strip width, lettering width and cap height in metres.
+  // The two sides differ, especially the small seventh line at left.
+  const bacon=[
+    ['THERE BE THREE THINGS WHICH MAKE A NATION',7.96,7.53,.258],
+    ['GREAT AND PROSPEROUS---',6.37,5.12,.277],
+    ['A FERTILE SOIL',5.43,3.16,.298],
+    ['BUSY WORK SHOPS.',4.46,3.4,.266],
+    ['AND EASY CONVEYANCE',3.62,3.35,.244],
+    ['FOR MEN AND GOODS',3.12,2.78,.222],
+    ['FROM PLACE TO PLACE',2.48,2.17,.178],
+    ['BACON',1.89,1.37,.302],
+  ];
+  const macaulay=[
+    ['OF ALL INVENTIONS THE ALPHABET AND',7.93,7.17,.275],
+    ['THE PRINTING PRESS ALONE EXCEPTED.',6.79,6.42,.276],
+    ['THOSE INVENTIONS WHICH',5.72,5.13,.28],
+    ['ABRIDGE DISTANCE',4.84,3.8,.281],
+    ['HAVE DONE',3.91,2.39,.283],
+    ['MOST FOR',3.19,1.95,.288],
+    ['CIVILIZATION',2.61,2.24,.267],
+    ['MACAULAY.',2.03,1.85,.281],
+  ];
   for (const sign of [-1,1]) {
-    for(let j=0;j<8;j++) {
-      const y=11.7+j*.85;
-      const end=Math.sqrt(13.18**2-(y-spring)**2);
-      const a=sign*12.84, b=sign*end;
-      if(end<12.8) panel(Math.min(a,b),Math.max(a,b),2.016,y,y+.32,gilt);
+    const lines=sign<0?bacon:macaulay;
+    const edge=sign*12.96;
+    for(let j=0;j<lines.length;j++) {
+      const [text,span,width,height]=lines[j];
+      const y=17.41-j*.742, t=y+.46, end=edge-sign*span;
+      const x=(edge+end)/2;
+      if(j>0) {
+        // Darker back of a folded ribbon joins the exposed faces.
+        const a=[edge,y+.742,2.03], b=[end,y,2.03];
+        const c=[end,t,2.03], d=[edge,t+.742,2.03];
+        if(sign<0) face(buff,a,b,c,d);
+        else face(buff,d,c,b,a);
+      }
+      if(j===0 || j===7) {
+        const top=j===0;
+        const u=top?end:edge, v=top?end+sign*2.54:edge-sign*.96;
+        const h=top?t:y;
+        const a=[u,h,2.03], b=[v,h,2.03], c=[v,h+(top ? .185 : -.33),2.03];
+        if(sign<0) face(buff,b,a,c);
+        else face(buff,a,b,c);
+      }
+      panel(Math.min(edge,end),Math.max(edge,end),1.995,y,t,highlight);
+      if(light) continue;
+      const baseline=(y+t-height)/2;
+      lettering(face,text,x,baseline,1.954,width,height,shade);
+      if(j===0 || j===6) {
+        // Quotation marks sit above the cap shoulders.
+        const mark=x+(j===0?-1:1)*(width/2+.044);
+        if(sign>0 && j===6) panel(mark-.022,mark+.022,1.954,baseline,baseline+.045,shade);
+        for(const d of [-.019,.019]) {
+          panel(mark+d-.012,mark+d+.012,1.954,baseline+height*.76,baseline+height*1.04,shade);
+        }
+      }
     }
-    block(sign*14.55-1.26,sign*14.55+1.26,1.91,2.08,4.54,18.61,gold);
+    block(sign*14.55-1.26,sign*14.55+1.26,1.91,2.08,4.54,18.46,gold);
     block(sign*13.32-.095,sign*13.32+.095,1.87,2.08,4.54,18.61,bronze);
   }
   block(-16.65,16.65,1.91,aisle+.12,18.46,21.1,gold);
+  panel(-13.4,13.4,1.84,18.24,18.48,bronze);
+  panel(-13.2,13.2,1.83,18.1,18.24,gilt);
+  panel(-16.64,16.64,1.82,21,21.14,shade);
   block(-16.85,16.85,1.77,aisle+.03,21.1,21.34,brass);
   block(-19.55,19.55,.12,aisle+.17,21.34,21.77,bronze);
   block(-19.4,19.4,.18,aisle+.09,21.77,23.59,gold);
@@ -296,7 +367,7 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
     if(!light) block(x-.21,x+.21,.09,1.87,21.02,21.36,bronze);
   }
   function rosette(x,y,z,r) {
-    const n=light?4:8;
+    const n=6;
     disc(x,y,z,r,brass,n);
     disc(x,y,z-.016,r*.84,gilt,n);
     if (!light) for(let i=0;i<n;i++) {
@@ -312,36 +383,156 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
     diamond(x,22.68,.111,.62,.62,gilt);
     if(!light) rosette(x,22.68,.097,.36);
   }
-  for(let i=-5;i<=5;i++) rosette(i*2.71,19.81,1.86,1.28);
-  for(const s of [-1,1]) {
-    for(let i=0;i<5;i++) rosette(s*14.85,6.56+i*2.68,1.87,1.22);
-    // Stepped bases under the recessed arches. Repeated relief plaques
-    // mark the location of Boyle's historical panels.
-    block(s>0?5.43:-16.65,s>0?16.65:-5.43,2.21,aisle+.05,base,spring,gold);
-    for(const [x,w] of [[8.01,2.4],[13.28,2.56]]) {
-      panel(s*x-w,s*x+w,2.13,1.22,4.53,brass);
-      panel(s*x-w+.23,s*x+w-.23,2.08,1.44,4.29,gilt);
+  // Twelve large roundels across the header in plate 41. The Field
+  // Museum close-up shows curling, three-part tracery inside the circles.
+  const scrollPitch=2.69;
+  function scroll(x,y) {
+    if(!light) disc(x,y,1.82,1.3,gilt,12);
+    disc(x,y,1.79,1.21,brass,light?8:12);
+    for(let i=0;i<3;i++) {
+      const t=i*2*pi/3+pi/2;
+      const p=(a,b,d=1.725)=>[x+a*cos(t)-b*sin(t),y+a*sin(t)+b*cos(t),d];
+      if(light) {
+        face(gilt,p(0,0),p(.75,-.48),p(1.18,-.08),p(.53,.22));
+        face(gold,p(.13,.22),p(.98,.24),p(.48,.76));
+      } else {
+        function curl(j,w) {
+          const a=pi*(.69-j*.288), r=.62-j*.059+w;
+          return p(.595+r*cos(a),r*sin(a),1.73-w*.17);
+        }
+        for(let j=0;j<8;j++) {
+          face(j<4?highlight:gilt,curl(j,.064),curl(j,-.064),curl(j+1,-.064),curl(j+1,.064));
+        }
+        face(highlight,p(.14,-.14,1.68),p(.76,-.4,1.68),p(.54,-.13,1.68));
+        face(gilt,p(.23,.52),p(.7,.55),p(.58,.94));
+      }
+    }
+    diamond(x,y,1.65,.25,.25,highlight);
+  }
+  function stud(x,y) {
+    if (light) diamond(x,y,1.78,.17,.17,brass);
+    else {
+      disc(x,y,1.78,.206,brass,6);
+      diamond(x,y,1.735,.13,.13,gilt);
+    }
+  }
+  // Shallow silhouettes stand in for the historical reliefs. Jackson
+  // and The Columbian Gallery show spoked vehicles among the figures.
+  function procession(x,z,s,y,wide) {
+    const axle=x-s*(wide?1.48:.86), cy=y+.78;
+    if(wide || s<0) {
+      const n=light?7:12;
+      disc(axle,cy,z,.743,brass,n);
+      disc(axle,cy,z-.035,.63,gilt,n);
       if(!light) {
-        for(let j=-1;j<=1;j++) {
-          const u=s*x+j*1.24;
-          diamond(u,2.72,2.01,.62,.96,peach);
-          disc(u,3.67,1.99,.28,brass,6);
+        for(let i=0;i<10;i++) {
+          const a=2*pi*i/10;
+          face(buff,[axle,cy,z-.06],[axle+.65*cos(a-.102),cy+.65*sin(a-.102),z-.054],
+            [axle+.65*cos(a+.102),cy+.65*sin(a+.102),z-.054]);
+        }
+        disc(axle,cy,z-.08,.12,brass,6);
+      }
+    }
+    const offsets=wide?[-3.68,-2.58,-.47,.4,1.6,2.7,3.54]:
+      s<0?[-1.83,.08,.97,1.83]:[-1.75,-.65,.28,1.58];
+    for(const u of offsets) {
+      const a=x+s*u, h=y+1.93+.187*sin(u*4+s);
+      const v=a+.218*cos(u*2), f=h-.38, hem=y+.63+.19*cos(u*3);
+      disc(v,h,z-.11,.187,brass,light?4:6);
+      face(brass,[a-.29,hem,z-.09],[a+.29,hem,z-.09],[v+.175,h-.14,z-.09],[v-.184,h-.14,z-.09]);
+      if(!light) {
+        face(buff,[a-.2,hem+.065,z-.143],[a+.19,hem+.044,z-.143],[v+.12,h-.172,z-.143]);
+        face(gold,[v-.08,h-.062,z-.16],[v+.165,h-.026,z-.16],[v-.06,h+.152,z-.16]);
+      }
+      for(const side of [-1,1]) {
+        const end=a+side*(.19+.125*sin(u*3)), knee=a+.12*side;
+        face(brass,[end-.069,y+.03,z-.082],[end+.078,y+.03,z-.082],
+          [knee+.093,hem+.05,z-.082],[knee-.097,hem+.05,z-.082]);
+        if(!light) {
+          const l=v+side*.355, b=f-.253+.31*sin(u*2+side);
+          face(brass,[v,f-.07*side,z-.164],[l,b-.066*side,z-.16],[l,b+.066*side,z-.16],[v,f+.07*side,z-.164]);
         }
       }
     }
+  }
+  for(let i=-5.5;i<6;i++) scroll(i*scrollPitch,19.81);
+  for(let i=-5;i<=5;i++) for(const s of [-1,1]) stud(i*scrollPitch,19.81+s*.99);
+  for(const s of [-1,1]) {
+    const column=s*scrollPitch*5.5;
+    for(let i=1;i<=5;i++) {
+      scroll(column,19.81-i*scrollPitch);
+      if (!light) for (const side of [-1,1]) stud(column+side*.99,19.81-(i-.5)*scrollPitch);
+    }
+    // Inset reliefs over the stepped courses of the portal base.
+    const l=s>0?5.43:-11.06, r=s>0?11.06:-5.43;
+    block(l,r,2.21,aisle+.05,base,spring,gold);
+    panel(l,r,2.14,.48,1.1,brass);
+    panel(l,r,2.06,.76,1.02,gilt);
+    panel(l,r,2.1,4.59,4.77,bronze);
+    panel(l+.18,r-.18,2.13,1.22,4.53,brass);
+    panel(l+.39,r-.39,2.08,1.44,4.29,gilt);
+    procession(s*8.24,1.99,s,1.62,false);
     flag(14.02*s,.45,25,40.7,3.35);
   }
   // Recessed tympanum, fan, lettering and three doorways.
   arch(front,0,spring,3.02,5.43,6.45,6.69,bronze,gold,segments,brass);
   arch(front,0,spring,2.92,3.14,6.38,6.38,gilt,null,segments);
-  for(let i=0;i<13;i++) {
-    const t=pi*(i+.5)/13;
-    face(gold,polar(t-.093,4.2,6.39),polar(t,3.15,6.38),polar(t+.093,4.2,6.39),polar(t,5.26,6.38));
+  for(let i=0;i<19;i++) {
+    const t=pi*(i+.5)/19;
+    face(brass,polar(t-.077,4.2,6.39),polar(t,3.15,6.38),polar(t+.077,4.2,6.39),polar(t,5.26,6.38));
+    if (!light) {
+      face(gold,polar(t-.061,4.06,6.36),polar(t,3.18,6.33),polar(t+.061,4.06,6.36));
+      face(bronze,polar(t-.041,4.05,6.27),polar(t,3.51,6.28),polar(t+.041,4.05,6.27),polar(t,4.76,6.33));
+    }
   }
+  // Tympanum relief, guided by G. W. Peters' Golden Doorway detail.
+  // A winged figure rises against a radiating field above two horse heads.
+  const relief=(u,v,z=6.53)=>[u,spring+v,z];
+  for(let i=0;i<25;i++) {
+    const t=pi*(i+.5)/25;
+    face(i%2?gilt:gold,polar(t-.058,2.93,6.62),relief(0,.04,6.6),polar(t+.058,2.93,6.62));
+  }
+  for(const s of [-1,1]) {
+    function figure(tint,...pts) {
+      const shape=pts.map(([x,y,d])=>relief(s*x,y,d));
+      face(tint,...(s>0?shape:shape.reverse()));
+    }
+    figure(brass,[.08,1.67],[.54,1.66],[1.21,2.21],[.29,2.07]);
+    figure(highlight,[.06,1.79,6.46],[.69,1.92,6.46],[1.17,2.19,6.46]);
+    figure(bronze,[.08,1.95,6.43],[.61,2.08,6.43],[.77,2.26,6.43],[.53,2.17,6.43]);
+    figure(bronze,[.45,.12],[1.27,.19],[1.29,1.38],[.98,1.2]);
+    figure(bronze,[1.08,1.08,6.5],[1.62,.74,6.5],[1.7,.87,6.5],[1.35,1.31,6.5]);
+    figure(bronze,[1.32,1.22],[1.54,1.49],[1.21,1.29]);
+    figure(gilt,[.61,.24,6.46],[1.12,.51,6.46],[1.19,1.27,6.46]);
+    figure(highlight,[1.22,1.15,6.45],[1.63,.82,6.45],[1.35,1.21,6.45]);
+    if(!light) {
+      for(let i=0;i<4;i++) {
+        const y=.67+.147*i;
+        figure(brass,[.37,y-.26,6.5],[.83,y-.09,6.5],[1.09,y+.14,6.5]);
+      }
+      disc(1.35*s,spring+1.12,6.41,.061,shade,5);
+      disc(1.98*s,spring+.94,6.43,.128,brass,6);
+      figure(brass,[1.64,.12],[2.25,.14],[2.09,.71],[1.93,.85]);
+      figure(highlight,[1.67,.32,6.41],[2.05,.49,6.41],[1.95,.79,6.41]);
+    }
+    for(let i=0;i<4;i++) {
+      const x=i*.64+.04;
+      figure(brass,[x,.05,6.39],[x+.65,.05,6.39],[x+.51,.29,6.4],[x+.33,.35,6.43]);
+      figure(gilt,[x+.06,.085,6.34],[x+.48,.23,6.34],[x+.31,.28,6.34]);
+    }
+  }
+  disc(0,spring+2.18,6.38,.145,bronze,8);
+  diamond(0,spring+1.77,6.38,.228,.328,bronze);
+  face(bronze,relief(-.17,1.62,6.36),relief(.09,.85,6.36),relief(.16,1.61,6.36));
+  face(brass,relief(-.45,1.27,6.35),relief(.19,1.45,6.35),relief(.06,1.62,6.35));
   panel(-5.43,5.43,7.64,0,spring,ink);
   for(const x of [-1.78,1.78]) post(x,6.82,.32,.2,3.29,stone,8);
   block(-5.43,5.43,6.36,7.65,3.24,spring,bronze);
-  panel(-4.71,4.71,6.28,3.52,4.45,gold);
+  panel(-4.71,4.71,6.28,3.52,4.45,gilt);
+  for(const x of [-5.05,5.05]) {
+    panel(x-.295,x+.295,6.28,3.59,4.37,gold);
+    diamond(x,3.98,6.21,.19,.22,bronze);
+  }
   for (let i=0;i<4;i++) block(-5.4,5.4,1.3+i*1.21,7.67,base,.08*(i+1),stone,trim);
   // Octagonal observation gallery, three openings per face on the lower
   // tier. The inset drum above carries a single stepped opening per face.
@@ -406,18 +597,58 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   // Twin domed kiosks beside the portal.
   for(const side of [-1,1]) {
     const x=side*17.92;
-    block(x-3.25,x+3.25,.57,aisle+.06,base,4.68,gold);
+    const l=side<0?-21.17:11.06, r=side<0?-11.06:21.17;
+    block(l,r,.57,aisle+.06,base,spring,gold);
     block(x-3.46,x+3.46,.31,aisle,4.68,6.02,gilt);
-    block(x-1.84,x+1.84,2.62,6.85,6.02,8.59,shade);
-    for (let i=-1;i<=1;i++) {
-      post(x+1.6*i,1.32,.165,6.02,8.55,trim);
+    block(x-1.45,x+1.45,2.62,6.85,6.02,8.59,shade);
+    // Arcaded balcony, splayed capitals and a projecting fascia.
+    for (const offset of [-1.65,-.675,.675,1.65]) {
+      const u=x+offset;
+      post(u,1.32,.103,6.02,7.62,trim);
+      course(u,1.32,7.4,7.65,.13,.218,brass,light?4:6);
+    }
+    function kioskArch(at,u,r,R,z,t,n) {
+      arch(at,u,7.62,r,R,z,t,gilt,brass,n);
+      const rim=i=>at(u-R*cos(pi*i/n),7.62+R*sin(pi*i/n),z);
+      for(let i=0;i<n;i++) {
+        face(gold,rim(i),rim(i+1),at(u-R*cos(pi*(i+1)/n),8.55,z),at(u-R*cos(pi*i/n),8.55,z));
+      }
+    }
+    for(const offset of [-1.1625,0,1.1625]) {
+      const R=offset ? .4875 : .675;
+      kioskArch(front,x+offset,R-.107,R,1.28,light?1.28:1.64,light?4:6);
+    }
+    panel(x-3.38,x+3.38,.262,4.77,5.93,brass);
+    panel(x-3.27,x+3.27,.228,4.86,5.83,buff);
+    if(!light) {
+      for(let j=-4;j<=4;j++) {
+        diamond(x+j*.716,5.33,.155,.359,.42,brass);
+        diamond(x+j*.716,5.33,.12,.27,.24,gilt);
+      }
+      for(const s of [-1,1]) {
+        const at=(u,v,r)=>[x+s*r,v,2.91+s*u];
+        for(const u of [-.8,.8]) kioskArch(at,u,.676,.8,1.65,1.4,4);
+        band(at,-2.5,2.5,3.5,4.77,5.93,brass);
+        band(at,-2.4,2.4,3.54,4.86,5.83,buff);
+        for(let j=-2;j<=2;j++) {
+          const u=j*.91;
+          face(gilt,at(u-.42,5.35,3.58),at(u,4.96,3.58),at(u+.42,5.35,3.58),at(u,5.74,3.58));
+        }
+        for(const i of [0,1]) {
+          const z=2.91+i*1.6;
+          post(x+s*1.6,z,.117,6.02,7.64,trim);
+          course(x+s*1.6,z,7.4,7.65,.134,.255,brass,6);
+        }
+      }
     }
     block(x-2.25,x+2.25,.65,5.16,8.55,8.96,gilt);
     dome(x,2.95,8.96,1.46,1.57,gold,light?8:12,light?2:4);
     post(x,2.95,.096,10.32,10.94,brass);
-    panel(x-2.71,x+2.71,.46,1.04,4.39,brass);
-    panel(x-2.5,x+2.5,.4,1.26,4.2,peach);
-    for(let i=-2;i<=2;i++) diamond(x+i,2.74,.35,.53,.84,gilt);
+    panel(l+.24,r-.24,.46,1.04,4.39,brass);
+    panel(l+.46,r-.46,.4,1.26,4.2,gilt);
+    panel(l,r,.39,.46,.94,brass);
+    panel(l,r,.32,.74,.92,gilt);
+    procession((l+r)/2,.33,side,1.39,true);
   }
   // The plate reads TRANSPORTATION EXHIBIT. Short strokes are cheaper
   // here than a separate texture or material for the one inscription.

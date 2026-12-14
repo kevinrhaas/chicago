@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [Exhibit pictures, lettering and visitor notes](1893/EXHIBIT-PHOTOS.md) (T-4209)**
+
+Choose **Go to → Photos** for ten standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two façades. The second camera looks through an adjacent lot in the model, so only the first offers **From this spot**. Check the original drawing at the Stock Pavilion and the new lettering at Java Village. Each of the 207 exhibit records has a sourced description. Work next on the remaining photographs and exterior details. Interiors are deferred.
+
 **1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
 
 Start by the oval Stock Pavilion. Follow the outdoor exhibits to the Dairy and Anthropological buildings. Keep the Stock Pavilion drawing distinct from the photographic views. Check the return elevations and the lake-facing sides next.
