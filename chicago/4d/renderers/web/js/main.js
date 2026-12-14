@@ -5475,7 +5475,7 @@ async function boot() {
       w: pe - BODY_R_M, e: pe + BODY_R_M, s: pn - BODY_R_M, n: pn + BODY_R_M } }));
   api.spacing = createHumanSpacing({ humans: api.humans, teams: api.teamBodies,
     crowd: () => api.crowd?.spacingActors?.(),
-    goods: (api.streetFurniture?.walkGoods ?? []).map((p) => ({ ...p, r: POST_R[p.kind] })),
+    goods: (api.streetFurniture?.walkGoods ?? []).map((item) => ({ ...item, r: POST_R[item.kind] })),
     visitor: () => ({ e: walker.state.e, n: walker.state.n }),
     // T-3553: and nobody walks into the visitor on foot; they go round.
     // A stander steps aside only when the visitor keeps walking into them.
