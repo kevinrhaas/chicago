@@ -47,6 +47,8 @@ import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
 import { createGateFrame } from './gate-frame.js';
 import { createArrival } from './arrival.js';
+import { mountGateRail, mountTips, captureFold } from './gate-device.js';
+import { mountTracker } from './tracker.js';
 import { civilYearFromSceneId } from './scene-presentation.js';
 import { createJourney } from './journey.js';
 import { fieldLog, count as countField } from './field-log.js'; // T-2660
@@ -2163,6 +2165,19 @@ const arrival = createArrival({
   onWelcome: () => api.welcome?.show(),
 });
 api.arrival = arrival;
+// T-4188 (Kevin, 2026-12-13): the arrival IS the Navigator: its rail down the card's left side,
+// lighting as the trip fills, and a tip card while you travel (js/gate-device.js). Presentation
+// only, so a failure here leaves the arrival as it was.
+try {
+  const card = gate.querySelector('.gate-card');
+  const gateRail = mountGateRail({ card, apps: NAVIGATOR_APPS, year: CIVIL_YEAR ?? YEAR });
+  const gateTips = mountTips({ host: card, after: card?.querySelector('.arrival-instrument'),
+    touch: () => document.body.classList.contains('touch-first') });
+  const lightRail = () => gateRail?.progress((Number(gateBar?.getAttribute('aria-valuenow')) || 0) / 100);
+  if (gateRail && gateBar) new MutationObserver(lightRail).observe(gateBar, { attributes: true, attributeFilter: ['aria-valuenow'] });
+  bootController.on('ready', () => { gateRail?.arrived(); gateTips?.stop(); });
+  api.gateDevice = { rail: gateRail, tips: gateTips };
+} catch (err) { problems.push(`gate device: ${err?.message ?? err}`); }
 // Start alongside scene loading; optional presentation never joins the ready barrier.
 if (YEAR === '1835') void arrival.content?.load(new URL('loading/statuses.json', resolveBases().dataBase));
 // T-2611: the time-stream captions — this destination's deck of landmark years, shown as
@@ -6607,6 +6622,9 @@ async function boot() {
     e.preventDefault();
     guideMe.cancel('escape');
   }, { capture: true });
+  // T-4188: the tracker at the top left (js/tracker.js) holds a trek's banner and the travel
+  // bar, beside the Navigator's rail; made before the treks so their banner is born in it.
+  try { api.tracker = mountTracker(); } catch (error) { problems.push(`tracker: ${error.message}`); }
   // T-4123 — Treks (js/treks-host.js; Kevin, 2026-12-09): short walks with goals, read from
   // data/treks/<year>.json. The visitor walks; the trek gives street-name directions, keeps the
   // time and the stars, and asks "End trek?" on Esc. Loaded after the town, in a year with treks.
@@ -8747,6 +8765,9 @@ async function boot() {
     gateOpen = false;
     visualClockReset = true;
     enteredWorld = true;
+    // T-4188: the card's ghost glides left and folds into the docked Navigator (below, once docked).
+    let fold = null;
+    try { fold = gate.hidden ? null : captureFold(gate.querySelector('.gate-card')); } catch { fold = null; }
     gate.hidden = true;
     hudRoot.inert = false;
     hud.show();
@@ -8756,6 +8777,7 @@ async function boot() {
     // T-2617: into the town with the Navigator docked (§07: Free roam docks it), and
     // the probe looks again at whatever the eye has just been set down in front of.
     navigatorUi?.dock();
+    try { fold?.play(document.getElementById('navigator')); } catch { /* the town is in either way */ }
     target?.invalidate();
     targetTag?.setEnabled(true);
     backends.activate(coarse ? touch : pointerlock);
@@ -10937,6 +10959,13 @@ async function boot() {
     // building card first when one is open.
     keysActive: () => !gateOpen,
     escFree: () => (document.getElementById('panel')?.hidden ?? true) && !popup.openId,
+    // T-4188: Escape pauses only when the town is quiet: no card, list, question, picture,
+    // pick, guide, time machine or tour that the press would otherwise close.
+    pauseOk: () => !(gateOpen || popup.openId || hud.panelOpen() || navigation.fullOpen || nearbyMenu?.active
+      || guideMe.active || api.timeNav?.isOpen
+      || [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"], .pic-viewer, .trek-modal, '
+        + '.tale-card, [class~="term-tip"], .tour, #nearby-panel, .ik-clear, #jaunt-stops, .tb-ask')]
+        .some((el) => !el.hidden && (el.checkVisibility?.() ?? true))),
     // T-2618: the rail's apps (js/apps/), and what they read the page through. An app
     // takes what it needs from `ctx` — the api object included — and never imports main.js.
     apps: NAVIGATOR_APPS,

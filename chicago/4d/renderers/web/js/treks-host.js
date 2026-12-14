@@ -54,7 +54,7 @@ export async function mountTreks({
     lightOn = !!on; beacon.setLight(lightOn);
     try { storage?.setItem?.(LIGHT_KEY, lightOn ? 'on' : 'off'); } catch { /* not kept */ }
   }
-  const banner = mountTrekBanner({ doc, parent: doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn,
+  const banner = mountTrekBanner({ doc, parent: doc?.getElementById?.('tracker') ?? doc?.body, onEnd: () => end(), onLight: setLight, light: () => lightOn,
     // T-4153: a choice at a goal, picked on the card: its outcome moves the pack and the clock.
     onChoose: (goalId, choiceId) => { const out = run?.choose?.(goalId, choiceId) ?? null; if (out) paint(); return out; } });
 
