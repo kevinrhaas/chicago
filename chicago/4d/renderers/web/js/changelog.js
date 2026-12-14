@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3816, ts: '2026-12-14T21:07:18.377Z', date: 'Dec 14, 2026, 3:07 PM CT', title: 'Seasonal leaves and flowers across six eras', kind: 'change',
+    items: [
+      'Look closely at a rose, hydrangea or geranium in 1904 to see how the petals gather around each stem.',
+      'Tree crowns reach into gaps, thin twigs move in gusts and autumn leaves collect under the canopy.',
+      'The fair gardens grow individual leaves and flowers that change with the season.',
+    ] },
+  { v: 3815, ts: '2026-12-14T21:07:18.377Z', date: 'Dec 14, 2026, 3:07 PM CT', title: 'Quicker door access and a clearer street view', kind: 'change',
+    items: [
+      'Interact moves right. Settings › Display can move, shrink or hide it. Open door sits below the matching business in Nearby.',
+      'Passers-by step around people in conversation, crates and barrels.',
+      'Indoor lighting preserves detail in faces and clothing. Shelves in the next room no longer flicker through the wall.',
+    ] },
   { v: 3814, ts: '2026-12-14T19:05:58.948Z', date: 'Dec 14, 2026, 1:05 PM CT', title: '1871 places for the Great Fire stories', kind: 'feature',
     items: [
       'Pinkerton\'s agency and the three abstract firms: signs and cards at their 1871 addresses, saying how their books were saved.',
