@@ -13,6 +13,12 @@ import { drawWoman } from './woman-1893.js';
 import { drawIllinois } from './illinois-1893.js';
 import { drawGovernment } from './government-1893.js';
 import { drawJapan } from './japan-1893.js';
+import { drawCairo } from './cairo-1893.js';
+import { drawJava } from './java-1893.js';
+import { drawVienna } from './vienna-1893.js';
+import { drawGerman } from './german-1893.js';
+import { drawChinese } from './chinese-1893.js';
+import { drawLibbey } from './libbey-1893.js';
 
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
@@ -27,4 +33,10 @@ export const halls = new Map([
   ['illinois_building', drawIllinois],
   ['us_government', drawGovernment],
   ['foreign_japan', drawJapan],
+  ['midway_18', drawCairo],
+  ['midway_24', drawJava],
+  ['midway_7', drawVienna],
+  ['midway_21', drawGerman],
+  ['midway_8', drawChinese],
+  ['midway_29', drawLibbey],
 ]);

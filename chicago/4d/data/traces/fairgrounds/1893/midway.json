@@ -250,7 +250,7 @@
     {
       "id": "midway_8",
       "label": "Chinese Village and Theater",
-      "note": "The guide lists a theater and a temple here. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The entrance to the theater and temple stood between two tiered towers. This reconstruction follows the open front in a period photograph. Tower heights and colours are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -317,7 +317,7 @@
               -11085.357
             ]
           ],
-          "height_m": 8,
+          "height_m": 18.74,
           "style": "pavilion",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -338,7 +338,54 @@
               986,
               1454
             ]
-          ]
+          ],
+          "base_m": 3.55
+        },
+        {
+          "pts": [
+            [
+              2971.1,
+              -11097.772
+            ],
+            [
+              2977.55,
+              -11097.728
+            ],
+            [
+              2977.496,
+              -11085.298
+            ],
+            [
+              2971.046,
+              -11085.342
+            ]
+          ],
+          "height_m": 3.55,
+          "style": "flat",
+          "note": "Ground beneath the paired gallery towers."
+        },
+        {
+          "pts": [
+            [
+              2981.55,
+              -11097.7
+            ],
+            [
+              2988.0,
+              -11097.656
+            ],
+            [
+              2987.946,
+              -11085.226
+            ],
+            [
+              2981.496,
+              -11085.27
+            ]
+          ],
+          "height_m": 3.55,
+          "style": "flat",
+          "note": "Ground beneath the paired gallery towers."
         }
       ]
     },
@@ -779,7 +826,7 @@
     {
       "id": "midway_18",
       "label": "Street in Cairo",
-      "note": "The fair guide describes a theater and a replica Egyptian temple along this street. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The temple front with paired obelisks faces the wheel. The minaret and street shops follow period photographs. Their relative positions and depth are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -804,7 +851,7 @@
               -11028.242
             ]
           ],
-          "height_m": 9,
+          "height_m": 14.58,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -846,7 +893,7 @@
               -11042.42
             ]
           ],
-          "height_m": 11,
+          "height_m": 16.93,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -888,7 +935,7 @@
               -11047.875
             ]
           ],
-          "height_m": 20,
+          "height_m": 29.65,
           "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -930,7 +977,7 @@
               -11047.667
             ]
           ],
-          "height_m": 10,
+          "height_m": 10.83,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -1064,7 +1111,7 @@
     {
       "id": "midway_21",
       "label": "German Village",
-      "note": "The village included a museum and concert garden. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The eagle gateway and timbered wings face the Midway. The village also included a museum and concert garden. The castle and garden-facing wings are fitted to the mapped enclosure.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1194,7 +1241,8 @@
               1803,
               1419
             ]
-          ]
+          ],
+          "base_m": 3.18
         },
         {
           "pts": [
@@ -1237,13 +1285,59 @@
               1394
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3445.55,
+              -11085.568
+            ],
+            [
+              3453.549812,
+              -11085.513153
+            ],
+            [
+              3453.444812,
+              -11061.292153
+            ],
+            [
+              3445.445,
+              -11061.347
+            ]
+          ],
+          "height_m": 3.18,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3457.069729,
+              -11085.48902
+            ],
+            [
+              3474.138,
+              -11085.372
+            ],
+            [
+              3474.033,
+              -11061.151
+            ],
+            [
+              3456.964729,
+              -11061.26802
+            ]
+          ],
+          "height_m": 3.18,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
         }
       ]
     },
     {
       "id": "midway_24",
       "label": "Javanese and South Sea exhibits",
-      "note": "The map assigns ground on both sides of the Midway to these exhibits. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The entrance towers flank two passages past a ticket booth. The village stands on the north side of the avenue. This reconstruction estimates the spacing, materials and position within the concession.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1458,6 +1552,167 @@
               1537
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3692.089,
+              -11080.266
+            ],
+            [
+              3694.479,
+              -11080.249
+            ],
+            [
+              3694.461,
+              -11076.079
+            ],
+            [
+              3692.071,
+              -11076.096
+            ]
+          ],
+          "height_m": 3.08,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3687.634,
+              -11079.016
+            ],
+            [
+              3688.994,
+              -11079.007
+            ],
+            [
+              3688.983,
+              -11076.387
+            ],
+            [
+              3687.623,
+              -11076.396
+            ]
+          ],
+          "height_m": 10.0,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3697.544,
+              -11081.358
+            ],
+            [
+              3698.904,
+              -11081.349
+            ],
+            [
+              3698.888,
+              -11077.519
+            ],
+            [
+              3697.528,
+              -11077.528
+            ]
+          ],
+          "height_m": 10.0,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3686.014,
+              -11079.027
+            ],
+            [
+              3687.634,
+              -11079.016
+            ],
+            [
+              3687.633,
+              -11078.726
+            ],
+            [
+              3686.013,
+              -11078.737
+            ]
+          ],
+          "height_m": 2.05,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3698.894,
+              -11078.939
+            ],
+            [
+              3700.514,
+              -11078.928
+            ],
+            [
+              3700.513,
+              -11078.638
+            ],
+            [
+              3698.893,
+              -11078.649
+            ]
+          ],
+          "height_m": 7.8,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3677.264,
+              -11079.087
+            ],
+            [
+              3686.014,
+              -11079.027
+            ],
+            [
+              3686.013,
+              -11078.737
+            ],
+            [
+              3677.263,
+              -11078.797
+            ]
+          ],
+          "height_m": 1.77,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3700.514,
+              -11078.928
+            ],
+            [
+              3707.664,
+              -11078.879
+            ],
+            [
+              3707.663,
+              -11078.589
+            ],
+            [
+              3700.513,
+              -11078.638
+            ]
+          ],
+          "height_m": 1.77,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
         }
       ]
     },
@@ -1612,7 +1867,7 @@
     {
       "id": "midway_29",
       "label": "Libbey Glass Company",
-      "note": "Visitors watched glass being molded, blown and cut. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Visitors watched glass being molded, blown and cut. Photographs show two pointed corner towers, round windows and a chimney. The rear of the factory is inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1637,7 +1892,7 @@
               -11023.92
             ]
           ],
-          "height_m": 12,
+          "height_m": 30.48,
           "style": "gable",
           "wall": "#b0654c",
           "roof": "#564e4d",
@@ -1983,7 +2238,7 @@
     {
       "id": "midway_7",
       "label": "Old Vienna",
-      "note": "The fair guide calls the Austrian Village a re-creation of old Vienna. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The towered entrance frames the passage into the courtyard. The Austrian Village plan and photographs inform the gateway. The rear wings and exact position are approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -2114,6 +2369,167 @@
               1538
             ]
           ]
+        },
+        {
+          "pts": [
+            [
+              3031.8163,
+              -11135.0241
+            ],
+            [
+              3027.0715,
+              -11135.0566
+            ],
+            [
+              3027.1051,
+              -11142.8285
+            ],
+            [
+              3031.85,
+              -11142.796
+            ]
+          ],
+          "height_m": 11.697,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3027.0793,
+              -11136.8596
+            ],
+            [
+              3025.1913,
+              -11136.8725
+            ],
+            [
+              3025.2205,
+              -11143.6125
+            ],
+            [
+              3027.1084,
+              -11143.5995
+            ]
+          ],
+          "height_m": 17.718,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3021.9814,
+              -11136.8946
+            ],
+            [
+              3020.0934,
+              -11136.9075
+            ],
+            [
+              3020.1226,
+              -11143.6475
+            ],
+            [
+              3022.0106,
+              -11143.6345
+            ]
+          ],
+          "height_m": 17.718,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3020.0856,
+              -11135.1045
+            ],
+            [
+              3015.4967,
+              -11135.136
+            ],
+            [
+              3015.5304,
+              -11142.9079
+            ],
+            [
+              3020.1193,
+              -11142.8765
+            ]
+          ],
+          "height_m": 7.24,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3015.4967,
+              -11135.136
+            ],
+            [
+              3005.381,
+              -11135.2054
+            ],
+            [
+              3005.4146,
+              -11142.9773
+            ],
+            [
+              3015.5304,
+              -11142.9079
+            ]
+          ],
+          "height_m": 12.895,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3027.0715,
+              -11135.0686
+            ],
+            [
+              3025.3625,
+              -11135.0803
+            ],
+            [
+              3025.3703,
+              -11136.8713
+            ],
+            [
+              3027.0793,
+              -11136.8596
+            ]
+          ],
+          "height_m": 3.21,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3021.7946,
+              -11135.1048
+            ],
+            [
+              3020.0857,
+              -11135.1165
+            ],
+            [
+              3020.0934,
+              -11136.9075
+            ],
+            [
+              3021.8024,
+              -11136.8958
+            ]
+          ],
+          "height_m": 3.21,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
         }
       ]
     },

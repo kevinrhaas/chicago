@@ -157,6 +157,51 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         m=>m.name.startsWith('context:fair:rail:')),false);
       assert.ok(spans.some(h=>h.point.y>5 && h.point.y<9),'Illinois Central deck');
       assert.ok(spans.some(h=>h.point.y>10),'Elevated deck');
+      // Check the concession approaches in local metres. Collision alone
+      // misses a closed facade drawn across a gap in the map polygons.
+      const passage = [
+        ['midway_8', 2979.55,-11104, 2979.49,-11082],
+        ['midway_7', 3023.55,-11116, 3023.64,-11151],
+        ['midway_21',3455.36,-11100, 3455.17,-11052],
+        ['midway_24',3690.53,-11096, 3690.47,-11071],
+        ['midway_24',3696.00,-11096, 3695.94,-11071],
+      ];
+      const tiles=city.group.children.filter(m=>m.name.startsWith('context:fair:district:'));
+      for (const [id,e0,n0,e1,n1] of passage) {
+        const at=(e,n)=>new THREE.Vector3(e,field.sample(e,n)+1.65,-n);
+        const from=at(e0,n0), to=at(e1,n1), span=from.distanceTo(to);
+        const sight=new THREE.Raycaster(from,to.sub(from).normalize(),0,span);
+        assert.equal(sight.intersectObjects(tiles,false).length,0,id+' clear at eye level');
+        const ground=new THREE.Raycaster(at(e1,n1),new THREE.Vector3(0,-1,0),0,2.5);
+        assert.ok(ground.intersectObjects(paving,false).length,id+' paved court');
+      }
+      const walk = (path,label) => {
+        walker.teleport({local_e:path[0][0],local_n:path[0][1]});
+        const s=walker.state;
+        let metres=0;
+        for(const [east,north] of path.slice(1)) {
+          walker.teleport({yaw_deg:Math.atan2(east-s.e,north-s.n)*180/Math.PI});
+          const distance=()=>Math.hypot(east-s.e,north-s.n);
+          while (distance()>.2) {
+            const before=distance();
+            walker.update(.05,move);
+            const step=before-distance();
+            assert.ok(step>.01 && !s.flying && dry(s.e,s.n),label+' blocked at '+s.e+', '+s.n);
+            metres+=step;
+          }
+        }
+        return metres;
+      };
+      for (const [id,e0,n0,e1,n1] of passage) {
+        const length=walk([[e0,n0],[e1,n1],[e0,n0]],id);
+        assert.ok(length>2*Math.abs(n1-n0)-1,id+' through and back');
+      }
+      const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));
+      const [north,south]=fork.map(f=>f.geometry.coordinates);
+      const avenue=walk(north,'Midway promenade');
+      const branch=walk(south,'south of the wheel');
+      assert.ok(avenue>1600 && branch>125);
+      console.log('1893',detail,'Midway',avenue.toFixed(1),'m and south fork',branch.toFixed(1),'m');
     }
     assert.equal(tour.stops.length,10);
     for (const stop of [scene.spawn,...tour.stops.map(s=>scene.anchors.find(a=>a.id===s.destination.id))]) {
@@ -333,6 +378,26 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       for (const {piece} of street.pieces) {
         piece.geometry.dispose();
         piece.material.dispose();
+      }
+    }
+    if (sceneId==='1893') {
+      // The tower spans above the footpath. The original lot rectangle must
+      // no longer stop the walker or fill the gap on the map.
+      for (const id of ['midway_8:2','midway_21:3']) assert.ok(!ids.has(id),id);
+      for (const id of ['midway_7:5','midway_7:6','midway_24:6','midway_24:7',
+                        'midway_24:8','midway_8:3','midway_8:4','midway_21:5','midway_21:6']) {
+        assert.ok(ids.has(id),id+' missing gate boundary');
+      }
+      // Pick the towers and roofs on the actual shared district tiles.
+      for (const [id,e,n] of [
+        ['midway_8',2973,-11093], ['midway_7',3023.6,-11139],
+        ['midway_18',3206,-11057], ['midway_21',3455.31,-11084],
+        ['midway_24',3693.2,-11078.2], ['midway_29',3873,-11060],
+      ]) {
+        camera.position.set(e,80,-n);
+        camera.lookAt(e,0,-n);
+        camera.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},camera)?.id,id);
       }
     }
     if (detail==='full') full=city.census.triangles;

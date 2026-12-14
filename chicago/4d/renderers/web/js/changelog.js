@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3807, ts: '2026-12-14T15:44:55.256Z', date: 'Dec 14, 2026, 9:44 AM CT', title: 'Walk through the gates of the 1893 Midway', kind: 'feature',
+    items: [
+      'Look up between the Chinese Village towers. Cross to Old Vienna, then follow the Ferris Wheel toward Cairo’s paired obelisks.',
+      'Pass under the German Village eagle, circle the Java ticket booth and find the tall chimney behind the Libbey Glass dome.',
+    ] },
   { v: 3806, ts: '2026-12-14T15:17:01.534Z', date: 'Dec 14, 2026, 9:17 AM CT', title: 'Shop rooms darken toward the back, away from their windows', kind: 'improvement',
     items: [
       'Daylight inside 1871 buildings now falls off from the glass, so a deep shop\'s back reads dim.',

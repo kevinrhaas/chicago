@@ -89,6 +89,31 @@
       "title": "Jewell Halligan, Moorish Palace façade, published 1894",
       "url": "https://commons.wikimedia.org/wiki/File:Moorish_Palace_Facade.JPG",
       "reading": "The oblique view shows the entry sign and canopy, striped towers, arched upper openings, shaded arcade and diamond pattern on the dome."
+    },
+    {
+      "title": "Entrance to Old Vienna, Official Views 106",
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_To_Old_Vienna--On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_106.jpg",
+      "reading": "Plate 106 shows lamp standards beside the Austrian entrance. The spacing on the court is reconstructed."
+    },
+    {
+      "title": "German Village entrance, Official Views 99",
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_To_The_German_Village,_On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_99.jpg",
+      "reading": "Plate 99 shows a single lamp on the right of the eagle gate. Reconstructed on the east side of its approach."
+    },
+    {
+      "title": "Chinese Theatre and Joss House, Buel",
+      "url": "https://commons.wikimedia.org/wiki/File:Chinese_Theatre_and_Joss_House_-_Chicago_World%27s_Fair_1893.jpg",
+      "reading": "A street lamp is visible beside the eastern tower at the entrance. Its estimated position leaves the central passage open."
+    },
+    {
+      "title": "Libbey Glass Factory, Conkey",
+      "url": "https://commons.wikimedia.org/wiki/File:Libbey_Glass_Factory_Exhibit_mv2.webp",
+      "reading": "Tree crowns overlap the east-side porthole windows and the towers in the oblique photograph. The planted positions and canopy sizes are estimates."
+    },
+    {
+      "title": "Libbey Glass Factory, Field Museum GN90799d_CON_198w",
+      "url": "https://www.flickr.com/photos/field_museum_library/3572762887/",
+      "reading": "Striped stands flank the approach to the front arch. Leave a clear lane between them."
     }
   ],
   "notes": [
@@ -97,7 +122,8 @@
     "The canopy and booth types abstract several roof profiles. Ground flags suggest the vertical rhythm of flags seen overhead. Modern visitor routes and the original 1893 rail crossings share one scene grade.",
     "Mature trees concentrate in the northern Midway plots, with smaller trees and a few nursery groups at the west entrance. Tree and shrub species, exact outlines and planting density are estimates. No plants obscure the open central axis.",
     "The 60th Street booths inform both sides of the east railway approach. The Stock Pavilion and Libbey planting groups are lower-confidence readings of period drawings. South of the exhibition fronts the stock aisles, railway works and service yards remain largely open. The southern lamp spacing is extrapolated from the Anthropology photograph.",
-    "The low post and wire borders use short rope segments. The paired entrance tents and service gate booths use the generic kiosk shape. Their treatment at 67th Street extrapolates from the photographed 60th Street gate."
+    "The low post and wire borders use short rope segments. The paired entrance tents and service gate booths use the generic kiosk shape. Their treatment at 67th Street extrapolates from the photographed 60th Street gate.",
+    "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances."
   ],
   "sites": [
     {
@@ -1407,9 +1433,19 @@
     },
     {
       "kind": "rope",
-      "e": 3457.79,
-      "n": -11092.57,
-      "width": 35.14,
+      "e": 3445.71,
+      "n": -11092.654,
+      "width": 10.98,
+      "depth": 0.12,
+      "height": 0.55,
+      "yaw": 359.6,
+      "ref": 0
+    },
+    {
+      "kind": "rope",
+      "e": 3467.38,
+      "n": -11092.503,
+      "width": 15.96,
       "depth": 0.12,
       "height": 0.55,
       "yaw": 359.6,
@@ -1457,9 +1493,19 @@
     },
     {
       "kind": "rope",
-      "e": 3701.39,
-      "n": -11090.91,
-      "width": 36.33,
+      "e": 3684.863,
+      "n": -11091.025,
+      "width": 3.275,
+      "depth": 0.12,
+      "height": 0.55,
+      "yaw": 359.6,
+      "ref": 0
+    },
+    {
+      "kind": "rope",
+      "e": 3710.028,
+      "n": -11090.85,
+      "width": 19.055,
       "depth": 0.12,
       "height": 0.55,
       "yaw": 359.6,
@@ -3352,9 +3398,19 @@
     },
     {
       "kind": "rope",
-      "e": 3024.64,
-      "n": -11126.26,
-      "width": 26.2,
+      "e": 3015.27,
+      "n": -11126.325,
+      "width": 7.46,
+      "depth": 0.12,
+      "height": 0.55,
+      "yaw": 359.6,
+      "ref": 10
+    },
+    {
+      "kind": "rope",
+      "e": 3032.97,
+      "n": -11126.202,
+      "width": 9.54,
       "depth": 0.12,
       "height": 0.55,
       "yaw": 359.6,
@@ -4870,6 +4926,76 @@
       "yaw": 180,
       "ref": 12,
       "color": "#867464"
+    },
+    {
+      "kind": "lantern",
+      "e": 3030.17,
+      "n": -11132.7,
+      "height": 6.1,
+      "yaw": 180,
+      "ref": 18,
+      "color": "#32403d"
+    },
+    {
+      "kind": "lantern",
+      "e": 3013.22,
+      "n": -11131.85,
+      "height": 6.1,
+      "yaw": 180,
+      "ref": 18,
+      "color": "#32403d"
+    },
+    {
+      "kind": "lantern",
+      "e": 3461.01,
+      "n": -11090.1,
+      "height": 6.1,
+      "yaw": 180,
+      "ref": 19,
+      "color": "#32403d"
+    },
+    {
+      "kind": "lantern",
+      "e": 2982.2,
+      "n": -11099.4,
+      "height": 6.9,
+      "yaw": 180,
+      "ref": 20,
+      "color": "#32403d"
+    },
+    {
+      "kind": "deciduous",
+      "e": 3888.8,
+      "n": -11080.07,
+      "height": 8.3,
+      "yaw": 180,
+      "ref": 21
+    },
+    {
+      "kind": "deciduous",
+      "e": 3908.8,
+      "n": -11069.42,
+      "height": 7.5,
+      "yaw": 180,
+      "ref": 21
+    },
+    {
+      "kind": "awning",
+      "e": 3866.82,
+      "n": -11080.42,
+      "height": 3.3,
+      "yaw": 180,
+      "ref": 22,
+      "color": "#8f5a3c"
+    },
+    {
+      "kind": "awning",
+      "e": 3880.46,
+      "n": -11080.25,
+      "height": 3.3,
+      "yaw": 180,
+      "ref": 22,
+      "color": "#8f5a3c"
     }
   ],
   "views": [
