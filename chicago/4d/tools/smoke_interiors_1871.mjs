@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { generatePlan } from '../interiors/lib/generate.mjs';
 import { standsFor, judgeRun, withFrames } from '../interiors/lib/signoff.mjs';
 import { asPlaced, checkAnchors, blankScoresheet } from '../interiors/lib/critic.mjs';
+import { asRecorded, placeBusiness } from '../interiors/lib/business.mjs';
 import { decodeBuildings } from './smoke_city_1871.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -267,6 +268,12 @@ async function run(o) {
           }, b.id);
           runRec.plan_digest = createHash('sha256').update(at.plan).digest('hex');
           const plan = JSON.parse(at.plan);
+          // T-4083: the page puts the slice to its business's use; the sheet's plan is put to the same one
+          if (plan.business) {
+            const trades = readRepo('interiors/library/trades-1871.json');
+            const used = placeBusiness(g.plan, asRecorded(plan.business, trades), trades, { kit: repoBuilding.kit });
+            runRec.sheet_digest = createHash('sha256').update(JSON.stringify(used)).digest('hex');
+          }
           if (at.door) {
             // stand 1.5 m out from the door, open it, and walk in 3 m past it
             const out = [at.door.at[0] - at.frame.e, at.door.at[1] - at.frame.n], ol = Math.hypot(...out);
@@ -448,6 +455,7 @@ async function run(o) {
           await page.evaluate(() => { for (const [el, v] of window.__shotHidden ?? []) v ? el.style.setProperty('visibility', v) : el.style.removeProperty('visibility'); window.__shotHidden = null; });
           const sheet = blankScoresheet({ plan, building: { ...b, base_m: at.frame.y }, anchorsDoc, references,
             readings: anchorsChecked.anchors, planDigest: runRec.plan_digest, viewport: vp.name, harness: 'tools/smoke_interiors_1871.mjs' });
+          if (plan.business) sheet.business = plan.business;   // T-4083: critic_interiors.mjs --score plans with it
           fs.writeFileSync(path.join(o.out, `scores.blank.${vp.name}.json`), `${JSON.stringify(withFrames(sheet, row.frames, vp.name), null, 2)}\n`);
           // T-4097, after the frames (the fire chars the rooms): the street through the walls, and the fire arriving
           // the lowest floor's, the one farthest from the street door, clear of the leaf's sweep (the

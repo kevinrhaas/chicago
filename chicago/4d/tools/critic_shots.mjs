@@ -77,6 +77,8 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { measure, decodePng } from './critic_metrics.mjs';
+// T-4180 (visible): which build the frames are of, and whether its 1871 looks are in it
+import { looksOf, missingLooks, looksLine, buildStamp } from './critic_looks.mjs';
 
 async function loadPlaywright() {
   let ns;
@@ -117,6 +119,8 @@ const PICK = value('--stations', '').split(',').map((s) => s.trim()).filter(Bool
 // the one that counts coneflowers as grass — so it is opt-OUT, and a run that
 // opts out says so.
 const NO_MASK = flag('--no-mask');
+// T-4180 (visible): shoot a published mirror built from another commit than the checkout, on purpose.
+const STALE_OK = flag('--stale-ok');
 // T-4178: how long a station waits for the held street's people and teams to load. The
 // first station pays for the town's loading: on the CI runner a team near downtown took
 // 166 s to be built (90 s left it still loading), the stations after it a few seconds.
@@ -280,6 +284,24 @@ const base = `http://127.0.0.1:${PORT}${ENTRY}?year=${YEAR}`;
 
 if (PUBLISHED && !fs.existsSync(path.join(ROOT, 'walk', 'index.html'))) {
   console.error(`no published mirror at ${ROOT} — run tools/publish.sh first`);
+  process.exit(2);
+}
+
+// T-4180 (visible): WHICH BUILD THESE FRAMES ARE OF. A rescore once compared two runs that were
+// both of a build without the change under review, and nothing in either run said so
+// (critic_looks.mjs). The commit is printed and kept in the manifest, and a mirror built from
+// another commit than the checkout is refused: tools/publish.sh writes build.json from HEAD.
+const gitHead = (() => {
+  try { return execSync('git rev-parse HEAD', { cwd: APP, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
+})();
+const mirrorVersion = (() => {
+  if (!PUBLISHED) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'build.json'), 'utf8')).version ?? null; } catch { return null; }
+})();
+const build = buildStamp({ published: PUBLISHED, mirrorVersion, head: gitHead });
+if (build.stale && !STALE_OK) {
+  console.error(`the published mirror at ${ROOT} was built from ${mirrorVersion}, but the checkout is ${gitHead}: `
+    + 'run tools/publish.sh first (or pass --stale-ok to shoot it anyway)');
   process.exit(2);
 }
 
@@ -469,6 +491,8 @@ async function round(viewportName, viewport, dir) {
         + `(${JSON.stringify(arrived.streetsWhy)})`);
     }
 
+    // T-4180 (visible): what this frame is drawn with, read from the live page (critic_looks.mjs)
+    const looks = await page.evaluate(`(${looksOf.toString()})(window.__chicago4d)`).catch(() => null);
     const canvas = (await page.$('#view')) ?? (await page.$('canvas'));
     const png = await canvas.screenshot({ path: path.join(dir, `${st.id}.png`) });
     const sha = crypto.createHash('sha256').update(png).digest('hex');
@@ -559,13 +583,19 @@ async function round(viewportName, viewport, dir) {
       ...(arrived.streetsWhy ? { streets_waiting: arrived.streetsWhy } : {}),
       sha256: sha,
       png: path.relative(OUT, path.join(dir, `${st.id}.png`)),
+      looks,
     });
     console.log(`  ${viewportName.padEnd(7)} ${st.id.padEnd(18)} `
       + `pitch ${arrived.pitchDeg.toFixed(1).padStart(6)}°  `
       + `bearing ${arrived.bearingDeg.toFixed(0).padStart(4)}°  `
       + `draws ${String(arrived.drawCalls).padStart(3)}  `
       + `people ${arrived.peopleMid ?? '-'}+${arrived.peopleFar ?? '-'}  teams ${arrived.teams}  ${sha.slice(0, 12)}`);
+    if (YEAR === '1871') console.log(`  ${''.padEnd(7)} ${''.padEnd(18)} ${looksLine(looks)}`);
   }
+  // T-4180 (visible): a look every station read as absent is not in the build these frames are of
+  const { missing, unread } = missingLooks(shots.map((s) => s.looks), YEAR);
+  for (const m of missing) problems.push(`${viewportName}: NOT IN THIS BUILD (${build.version ?? 'unknown'}): ${m.ticket} ${m.what}`);
+  for (const m of unread) console.log(`  (${m.ticket} ${m.marker}: no station could read it)`);
 
   if (errors.length) problems.push(`${viewportName}: ${errors.length} page error(s): ${errors[0]}`);
   await browser.close();
@@ -576,10 +606,12 @@ async function round(viewportName, viewport, dir) {
 
 console.log(`critic shots — ${PUBLISHED ? 'PUBLISHED mirror (compressed assets)' : 'source tree'}`
   + ` · ${STATIONS.length} stations · out ${OUT}`);
+console.log(`build ${build.version ?? 'unknown'}${PUBLISHED ? ` (mirror build.json; checkout ${gitHead?.slice(0, 9) ?? 'unknown'})` : ' (checkout)'}`
+  + (build.stale ? ' — STALE MIRROR, shot on --stale-ok' : ''));
 if (ONLY) console.log(`NOT THE FULL SET — viewports filtered to "${ONLY}"`);
 if (PICK.length) console.log(`NOT THE FULL SET — stations filtered to ${PICK.join(', ')}`);
 
-const manifest = { target: PUBLISHED ? 'published' : 'source', year: YEAR, viewports: {} };
+const manifest = { target: PUBLISHED ? 'published' : 'source', year: YEAR, build, viewports: {} };
 
 for (const [name, viewport] of VIEWPORTS) {
   console.log(`\n${name} ${viewport.width}x${viewport.height}:`);

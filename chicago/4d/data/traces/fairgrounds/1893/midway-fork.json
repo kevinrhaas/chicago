@@ -1,0 +1,122 @@
+[
+  {
+    "type": "Feature",
+    "id": "midway_spine",
+    "properties": {
+      "id": "midway_spine",
+      "name": "Midway Plaisance spine",
+      "role": "fair_walk",
+      "confidence": "inferred",
+      "source_ids": [
+        "raymond_whitcomb_jackson_park_1893",
+        "union_news_jackson_park_1893",
+        "tribune_ferris_wheel_1893"
+      ]
+    },
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2570.59,
+          -11104.8
+        ],
+        [
+          2836.74,
+          -11104.01
+        ],
+        [
+          3115.69,
+          -11108.506
+        ],
+        [
+          3122.758,
+          -11090.143
+        ],
+        [
+          3149.513,
+          -11079.325
+        ],
+        [
+          3222.173,
+          -11078.827
+        ],
+        [
+          3229.379,
+          -11092.366
+        ],
+        [
+          3230.0,
+          -11104.39
+        ],
+        [
+          3379.6,
+          -11102.56
+        ],
+        [
+          3641.51,
+          -11104.88
+        ],
+        [
+          3882.32,
+          -11104.81
+        ],
+        [
+          4018.57,
+          -11102.35
+        ],
+        [
+          4183.33,
+          -11101.31
+        ]
+      ]
+    }
+  },
+  {
+    "type": "Feature",
+    "id": "midway_ferris_south",
+    "properties": {
+      "id": "midway_ferris_south",
+      "name": "Midway Plaisance, south of the Ferris Wheel",
+      "role": "fair_walk",
+      "confidence": "inferred",
+      "source_ids": [
+        "raymond_whitcomb_jackson_park_1893",
+        "union_news_jackson_park_1893",
+        "tribune_ferris_wheel_1893"
+      ]
+    },
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          3115.69,
+          -11108.506
+        ],
+        [
+          3117.546,
+          -11124.444
+        ],
+        [
+          3122.354,
+          -11134.455
+        ],
+        [
+          3152.156,
+          -11139.567
+        ],
+        [
+          3223.032,
+          -11139.673
+        ],
+        [
+          3232.51,
+          -11127.792
+        ],
+        [
+          3230.0,
+          -11104.39
+        ]
+      ]
+    }
+  }
+]

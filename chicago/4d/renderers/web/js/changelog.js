@@ -1,4 +1,47 @@
 export const CHANGELOG = [ // newest first
+  { v: 3799, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Nothing to see yet: street checks name their build', kind: 'chore',
+    items: [
+      'The 1871 coal smoke, shop windows and street trees already draw on phones; nothing here changes a frame.',
+      'The critic\'s street photographs now say which build they show and whether its smoke, walls, fronts and trees are in it.',
+    ] },
+  { v: 3798, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Step inside any 1871 building, in every district', kind: 'feature',
+    items: [
+      'Downtown and the river\'s works and yards: every shop, block, warehouse and works has its rooms.',
+      'The North, South and West Sides and the mixed blocks between: every house opens onto its rooms.',
+      'Out to the outer settlement: all 58,932 buildings of 1871 can be entered.',
+    ] },
+  { v: 3797, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 shops are furnished for the trade they keep', kind: 'feature',
+    items: [
+      'Step into a saloon, grocer, meat market, barber or druggist and find its own counters, cases and stock.',
+      'The trade is the one the building\'s card names: its sign, its directory listing, or an estimate.',
+      'Over a small shop, the keeper\'s family lives upstairs.',
+    ] },
+  { v: 3796, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 rooms get plaster cornices and darker far corners', kind: 'improvement',
+    items: [
+      'Finished rooms have a plaster cornice under the ceiling, and stairs a plastered underside.',
+      'Rooms darken toward the back and into their corners, away from the windows.',
+      'No more white line along shop skirtings or round arched windows; bench tools have handles.',
+    ] },
+  { v: 3795, ts: '2026-12-14T05:44:37.232Z', date: 'Dec 13, 2026, 11:44 PM CT', title: '1871 signs stay sharp up close on phones', kind: 'fix',
+    items: [
+      'Shop boards near you on a phone are lettered sharp again instead of staying blurred.',
+      'The coal yard at the foot of West Washington Street sits on the bank, so you can walk onto its South Branch dock.',
+    ] },
+  { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
+    items: [
+      'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
+    ] },
+  { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
+    items: [
+      'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
+      'In 1893, circle the Ferris Wheel or walk from the Elevated to the Water Gate.',
+      'In 1933, visit the Avenue of Flags, Sky Ride and House of Tomorrow. Select an exhibit for its sources.',
+    ] },
+  { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
+    items: [
+      'Walk through the open court between two long wings and look up at the carillon tower.',
+      'The tour stops here too. Turn toward the lagoon to see how the hall framed the water.',
+    ] },
   { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
     items: [
       'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',

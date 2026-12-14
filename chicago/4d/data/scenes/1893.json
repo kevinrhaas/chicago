@@ -10,7 +10,8 @@
   "layers": [
     "terrain",
     "water",
-    "context"
+    "context",
+    "street_trees"
   ],
   "structure_ids": [],
   "spawn": {
@@ -63,7 +64,7 @@
       "id": "jaunt_ferris_wheel_site",
       "label": "Ferris Wheel site on the Midway",
       "short": "Ferris Wheel site",
-      "local_e": 3230.0,
+      "local_e": 3230.5,
       "local_n": -11104.39,
       "yaw_deg": 270
     },

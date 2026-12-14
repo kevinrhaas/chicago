@@ -434,7 +434,10 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "Wells and Michigan Street centres at half the printed width from their one drawn face; the inset blocks at the right edge are not in this fit",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "works_insets", "area": null, "covers": "Insets at the right edge: P. Fortune & Bro's brewery on West Van Buren Street, B. Loewenthal & Co.'s tobacco factory, E. R. Gard's foundry and machine shop, F. Sturges & Co.'s tin ware factory and C. Younts & Co.'s distillery, each framed apart from the plan", "pixel_polygon": [[1772, 0], [2000, 0], [2000, 1500], [1675, 1500], [1675, 1118], [1772, 1118]]}
+      ]
     },
     {
       "sheet": 5,
@@ -588,6 +591,10 @@
           "note": "North Clinton and Randolph/Kinzie centres at half the printed 80 ft from their one drawn face",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "clinton_canal", "area": "north_clinton_canal", "covers": "The upper plan: North Clinton and North Canal Streets from West Randolph to West Kinzie Street and the river bank, without the detached piece of West Water Street framed at the right", "pixel_polygon": [[0, 0], [2000, 0], [2000, 925], [1745, 925], [1745, 630], [1065, 630], [1065, 925], [0, 925]]},
+        {"frame": "lake_randolph", "area": "south_lake_randolph", "covers": "The lower plan: West Lake to West Randolph Street, North Halsted to North Clinton Street, with Eagle Street", "pixel_polygon": [[0, 925], [2000, 925], [2000, 1500], [0, 1500]]}
       ]
     },
     {
@@ -808,6 +815,12 @@
           "why_not_registered": "an inset on a slip lettering Salt Street only, which the 1871 town does not draw",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "brewery_inset", "area": "brewery_inset", "covers": "Inset at the upper left: Lill's Chicago Brewery Co. on Pine Street by the lake", "pixel_polygon": [[0, 0], [1044, 0], [1044, 456], [0, 456]]},
+        {"frame": "fulton_wayman", "area": "fulton_wayman", "covers": "The upper right plan: West Lake to Carroll Street, North Clinton to North Desplaines Street", "pixel_polygon": [[1044, 0], [2000, 0], [2000, 1000], [1662, 1000], [1662, 1188], [1175, 1188], [1044, 1050]]},
+        {"frame": "armour_inset", "area": "armour_inset", "covers": "Inset at the lower right: Armour & Co.'s pork house on a slip by Salt Street", "pixel_polygon": [[1662, 1000], [2000, 1000], [2000, 1500], [1662, 1500]]},
+        {"frame": "south_canal_clinton", "area": "south_canal_clinton", "covers": "The lower plan: South Canal to South Clinton Street from West Randolph to West Monroe, with West Water Street and the South Branch bank", "pixel_polygon": [[0, 456], [1044, 456], [1044, 1050], [1175, 1188], [1662, 1188], [1662, 1500], [0, 1500]]}
       ]
     },
     {
@@ -881,7 +894,10 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "Lake and Wells centres at half the printed 80 ft from the drawn face; Market Street printed 140 ft wide",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "monroe_inset", "area": null, "covers": "Inset: Monroe Street from Wells to Market Street, framed below the river and matched to the plan only by the A-B line", "pixel_polygon": [[0, 1198], [1092, 1198], [1092, 1500], [0, 1500]]}
+      ]
     },
     {
       "sheet": 9,
@@ -1403,7 +1419,10 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "Lake centre at half the printed 80 ft where the far face is not drawn",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "dearborn_inset", "area": null, "covers": "Inset: the block on South Dearborn Street from Lake to South Water Street, framed at the right edge and matched to the plan only by the A-B line", "pixel_polygon": [[1778, 808], [2000, 808], [2000, 1500], [1778, 1500]]}
+      ]
     },
     {
       "sheet": 12,
@@ -1642,6 +1661,9 @@
         {"id": "s14_b075", "pixel_polygon": [[1445.1, 936.4], [1461.4, 936.4], [1461.4, 955.9], [1445.1, 955.9]], "use": null, "storeys": 1, "construction": "frame"},
         {"id": "s14_b076", "pixel_polygon": [[1494.5, 935.6], [1509.3, 935.6], [1509.3, 961.4], [1494.5, 961.4]], "use": null, "storeys": 2, "construction": "frame"},
         {"id": "s14_b077", "pixel_polygon": [[1549.3, 924.6], [1576.2, 924.6], [1576.2, 956.2], [1549.3, 956.2]], "use": null, "storeys": 2, "construction": "frame"}
+      ],
+      "frames": [
+        {"frame": "works_insets", "area": null, "covers": "Insets at the right edge: Sugg, Lesser & Co.'s furniture factory on South Canal Street, Schillo's foundry, F. Bartholomae's brewery and ice house, and Downer & Bemis' brewery on Twenty-third Street, each framed apart from the plan", "pixel_polygon": [[1668, 0], [2000, 0], [2000, 1500], [1668, 1500]]}
       ]
     },
     {
@@ -1786,6 +1808,11 @@
           "readings": [],
           "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
         }
+      ],
+      "frames": [
+        {"frame": "eldridge_twelfth", "area": "state_eldridge_twelfth", "covers": "The top strip: State Street from Eldridge Court to Twelfth Street", "pixel_polygon": [[0, 0], [2000, 0], [2000, 452], [0, 452]]},
+        {"frame": "congress_peck", "area": "state_congress_peck", "covers": "The middle strip: State Street from Congress Street to Peck Court", "pixel_polygon": [[0, 452], [2000, 452], [2000, 925], [0, 925]]},
+        {"frame": "monroe_van_buren", "area": "state_monroe_van_buren", "covers": "The bottom strip: State Street from Monroe to Van Buren Street", "pixel_polygon": [[0, 925], [2000, 925], [2000, 1500], [0, 1500]]}
       ]
     },
     {
@@ -1899,6 +1926,11 @@
           "why_not_registered": "insets of works (the Burlington warehouses at State and Sixteenth Streets, Boomer's planing mill, Schneider's candle works, the Garden City flour mill, Lyon's distillery on Clybourne Place), each lettering one or two streets",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "twelfth_fourteenth", "area": "state_twelfth_fourteenth", "covers": "The top strip: State Street from Twelfth to Fourteenth Street", "pixel_polygon": [[0, 0], [2000, 0], [2000, 540], [0, 540]]},
+        {"frame": "fifteenth_eighteenth", "area": "state_fifteenth_eighteenth", "covers": "The middle strip: State Street from Fifteenth to Eighteenth Street", "pixel_polygon": [[0, 540], [2000, 540], [2000, 1075], [0, 1075]]},
+        {"frame": "insets", "area": "insets", "covers": "Insets of works below the strip: the Burlington warehouses, Boomer's mill, Schneider's candle works, Smith, Rumsford & Co.'s mill, Jewett's factory and Lyon's distillery", "pixel_polygon": [[0, 1075], [2000, 1075], [2000, 1500], [0, 1500]]}
       ]
     },
     {
@@ -2068,6 +2100,11 @@
           "readings": [],
           "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
         }
+      ],
+      "frames": [
+        {"frame": "clark_polk_twelfth", "area": "clark_polk_twelfth", "covers": "The top strip: Clark Street from Polk to Twelfth Street", "pixel_polygon": [[0, 0], [2000, 0], [2000, 494], [0, 494]]},
+        {"frame": "clark_van_buren_polk", "area": "clark_van_buren_polk", "covers": "The middle strip: Clark Street from Van Buren to Polk Street", "pixel_polygon": [[0, 494], [2000, 494], [2000, 902], [1470, 902], [1470, 938], [0, 938]]},
+        {"frame": "state_eighteenth_twentysecond", "area": "state_eighteenth_twentysecond", "covers": "The bottom strip: State Street from Eighteenth to Twenty-second Street", "pixel_polygon": [[0, 938], [1470, 938], [1470, 902], [2000, 902], [2000, 1500], [0, 1500]]}
       ]
     },
     {
@@ -2154,6 +2191,11 @@
           "why_not_registered": "each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "plan", "area": "clark_fourth_avenue", "covers": "The plan: the South Branch, Clark Street and Fourth Avenue from Twelfth to Fourteenth Street", "pixel_polygon": [[0, 482], [862, 482], [862, 452], [1180, 452], [1180, 345], [1512, 345], [1512, 0], [2000, 0], [2000, 1150], [390, 1150], [390, 1500], [0, 1500]]},
+        {"frame": "top_insets", "area": "insets", "covers": "The framed insets above the plan", "pixel_polygon": [[0, 0], [1512, 0], [1512, 345], [1180, 345], [1180, 452], [862, 452], [862, 482], [0, 482]]},
+        {"frame": "bottom_insets", "area": "insets", "covers": "The framed insets below Fourth Avenue", "pixel_polygon": [[390, 1150], [2000, 1150], [2000, 1500], [390, 1500]]}
       ]
     },
     {
@@ -2232,6 +2274,12 @@
           "why_not_registered": "each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "plan", "area": "clark_sixteenth_eighteenth", "covers": "The plan: Clark Street from Sixteenth to Eighteenth Street, the lumber yards and the South Branch", "pixel_polygon": [[0, 580], [950, 580], [950, 0], [1370, 0], [1370, 510], [2000, 510], [2000, 1500], [990, 1500], [990, 1130], [0, 1130]]},
+        {"frame": "top_insets", "area": "insets", "covers": "The framed insets above Arnold Street and at the top right", "pixel_polygon": [[0, 0], [950, 0], [950, 580], [0, 580]]},
+        {"frame": "top_right_insets", "area": "insets", "covers": "The framed breweries at the top right", "pixel_polygon": [[1370, 0], [2000, 0], [2000, 510], [1370, 510]]},
+        {"frame": "bottom_insets", "area": "insets", "covers": "The framed insets below Butterfield Street", "pixel_polygon": [[0, 1130], [990, 1130], [990, 1500], [0, 1500]]}
       ]
     },
     {
@@ -2298,7 +2346,14 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "lumber-district scale (about 0.54 m per px); street centres at half the drawn faces",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "brewery_inset", "area": null, "covers": "Inset at the top left: Rush & Brand's brewery, Doggett's and Mueller Bros.' breweries and Kodisch's malt house on Cedar, Elm and Astor Streets by the lake shore, framed apart from the plan", "pixel_polygon": [[0, 0], [760, 0], [760, 610], [0, 610]]},
+        {"frame": "tannery_insets", "area": null, "covers": "Insets at the top: Corey, Clarke & Co.'s tannery on the North Branch by Halsted Street, and the Garden City and Wolf Bros.' tanneries by the North Branch Canal, framed apart from the plan", "pixel_polygon": [[760, 0], [1480, 0], [1480, 420], [1215, 420], [1215, 460], [760, 460]]},
+        {"frame": "factory_insets", "area": null, "covers": "Insets at the top right: Rosnow Bros.' wagon factory on North Market Street and R. Burdett & Co.'s organ factory on Sedgwick Street, framed apart from the plan", "pixel_polygon": [[1480, 0], [2000, 0], [2000, 245], [1480, 245]]},
+        {"frame": "north_side_insets", "area": null, "covers": "Insets along the foot: Smith & Bender's brewery on Lanabee Street, works on Orchard Street, Illinois, Wendell and Division Streets and Mears & Co.'s lumber by North Water Street, framed apart from the plan", "pixel_polygon": [[0, 1172], [1245, 1172], [1245, 1500], [0, 1500]]},
+        {"frame": "ogden_slip_insets", "area": null, "covers": "Insets at the foot right: the Ogden Slip with L. Franz & Co.'s lumber yard, Law & Co.'s coal yard and the Chicago Steam Forge Works, Pfeifer & Hunter's and C. Hull's wagon shops by Butler Street and Archer Avenue, framed apart from the plan", "pixel_polygon": [[1420, 958], [2000, 958], [2000, 1500], [1245, 1500], [1245, 1180]]}
+      ]
     },
     {
       "sheet": 21,
@@ -2381,6 +2436,12 @@
           "why_not_registered": "each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "south_branch_polk_twelfth", "area": "south_branch_polk_twelfth", "covers": "The plan: the South Branch lumber district from Polk Street to the Twelfth Street slips, Beach Street and Stewart Avenue along its foot", "pixel_polygon": [[0, 385], [490, 385], [490, 0], [2000, 0], [2000, 360], [1800, 360], [1800, 620], [1640, 620], [1640, 885], [1550, 885], [1550, 1095], [0, 1095]]},
+        {"frame": "distillery_inset", "area": "insets", "covers": "Inset at the top left: Mears' distillery and the Packing and Eisendrath's tanneries on the North Branch, framed apart from the plan", "pixel_polygon": [[0, 0], [490, 0], [490, 385], [0, 385]]},
+        {"frame": "indiana_insets", "area": "insets", "covers": "Insets at the right: Herring's safe factory on Indiana Avenue and Fourteenth Street, E. D. Palmer & Co.'s livery and Curtis & Co.'s packing house by Michigan Avenue and Twenty-second Street, framed apart from the plan", "pixel_polygon": [[1800, 360], [2000, 360], [2000, 885], [1640, 885], [1640, 620], [1800, 620]]},
+        {"frame": "foot_insets", "area": "insets", "covers": "Insets along the foot: the North Division City Horse Railroad stable on North Clark Street, tanneries on Division Street and Elston Road, the Cotton Rolling Factory, Seibert's brewery and preserving works on Archer Avenue, and Warren's and McConnell Bros.' tanneries on Elston Road, framed apart from the plan", "pixel_polygon": [[0, 1095], [1550, 1095], [1550, 885], [2000, 885], [2000, 1500], [0, 1500]]}
       ]
     },
     {
@@ -2488,6 +2549,11 @@
           "why_not_registered": "each inset letters one or two streets (Quarry, Cologne and Main Streets have no successor line); none has four crossings or street lines the town or today's centrelines draw",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "lumber_slips", "area": "lumber_slips", "covers": "The plan: the lumber slips south of West Twenty-second Street from Throop's Canal to Joy's Canal, down to the South Branch, with the south bank by Main, Cologne and Quarry Streets drawn on with it", "pixel_polygon": [[600, 0], [2000, 0], [2000, 1500], [1300, 1500], [1300, 1210], [765, 1210], [765, 1500], [445, 1500], [445, 960], [600, 960]]},
+        {"frame": "left_insets", "area": "insets", "covers": "Insets in the left column: Bradner, Charnley's & Co.'s and Pettit & Co.'s planing mills on Quarry Street, James Turner's and A. Bell's (Armour's) pork houses, Benedict, Classen & Co.'s planing mill, the Co-operative Foundry, the Union Rolling Mill and the Chicago Plate & Bar Mill Co.", "pixel_polygon": [[0, 0], [600, 0], [600, 960], [445, 960], [445, 1500], [0, 1500]]},
+        {"frame": "foot_inset", "area": "insets", "covers": "Inset at the foot: Sugar, Pound & Co.'s and Hair & Gilmore's planing mills by Twenty-second and Loomis Streets, framed apart from the plan", "pixel_polygon": [[765, 1210], [1300, 1210], [1300, 1500], [765, 1500]]}
       ]
     },
     {
@@ -2566,7 +2632,20 @@
           "controls": [],
           "why_not_registered": "insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)",
           "readings": []
+        },
+        {
+          "area": "other_insets",
+          "covers": "Insets of planing mills by Twenty-second Street and North Dearborn and North Clark Streets (Wiggins & Co., Pomeroy & Co., Sinclair & Rose) and Stein, Hirsch & Co.'s starch factory by the North Branch",
+          "controls": [],
+          "why_not_registered": "each inset letters one or two streets, some with no successor line; none has four crossings or street lines the town or today's centrelines draw",
+          "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "lumber", "area": "lumber", "covers": "The plan: the West Side lumber slips by West Twenty-second Street from Arnold's Canal to Throop's Canal, down to the South Branch", "pixel_polygon": [[880, 0], [2000, 0], [2000, 1165], [1570, 1165], [1570, 1500], [880, 1500]]},
+        {"frame": "brewery_insets", "area": "north_division_insets", "covers": "Insets in the left column: J. A. Huck's, Anthony & Co.'s, Schoenhofen's, Miller's and other North Division breweries and malt houses on North State, Astor, Banks, Schiller, Dearborn and Franklin Streets", "pixel_polygon": [[0, 0], [880, 0], [880, 890], [490, 890], [490, 1500], [0, 1500]]},
+        {"frame": "planing_insets", "area": "other_insets", "covers": "Insets at the foot of the left column: Wiggins & Co.'s, Pomeroy & Co.'s and Sinclair & Rose's planing mills by Twenty-second Street and North Dearborn and North Clark Streets", "pixel_polygon": [[490, 890], [880, 890], [880, 1500], [490, 1500]]},
+        {"frame": "starch_inset", "area": "other_insets", "covers": "Inset at the foot right: Stein, Hirsch & Co.'s starch factory by the North Branch, framed apart from the plan", "pixel_polygon": [[1570, 1165], [2000, 1165], [2000, 1500], [1570, 1500]]}
       ]
     },
     {
@@ -2627,7 +2706,12 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "North Market Street centre 41 px north of its drawn south face (printed 74 ft); Kingsbury centre read across the diagonal",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "packing_inset", "area": null, "covers": "Inset at the top left: the Pittsburgh, Fort Wayne & Chicago freight depot and Culbertson, Blair & Co.'s packing house on Arthur and West Tenth Streets, framed apart from the plan", "pixel_polygon": [[0, 0], [892, 0], [892, 492], [0, 492]]},
+        {"frame": "sheet_4_inset", "area": null, "covers": "Inset at the top right, east of Michigan Street, framed apart and keyed to sheet 4", "pixel_polygon": [[1690, 0], [2000, 0], [2000, 398], [1690, 398]]},
+        {"frame": "breweries_insets", "area": null, "covers": "Insets below the North Branch: Schmidt, Krolls & Co.'s brewery between Oak and Oakwood Streets, K. G. Schmidt's brewery on Grand Place, Sigmund's tobacco works on North Avenue and Westermann & Shoeninger's baby carriage factory on North Wells Street, each framed apart from the plan", "pixel_polygon": [[1062, 1500], [1062, 1195], [2000, 725], [2000, 1500]]}
+      ]
     },
     {
       "sheet": 27,
@@ -2752,6 +2836,10 @@
           "why_not_registered": "Hawthorn Avenue, North Branch Street and the sheet's Indiana Avenue have no line the town or today's centrelines draw here, and Larrabee Street enters only at the sheet corner",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "car_shops", "area": "kinzie_union_halsted", "covers": "The framed plan at the lower left: the Chicago & North Western car shops between West Kinzie and Carroll Streets, North Union to North Halsted Street", "pixel_polygon": [[0, 466], [298, 466], [554, 566], [554, 1500], [0, 1500]]},
+        {"frame": "north_branch", "area": "north_branch", "covers": "The rest of the sheet: the North Branch at Hawthorn Avenue and Indiana Avenue, with its insets on Market Street and of the National Elevator", "pixel_polygon": [[0, 0], [2000, 0], [2000, 1500], [554, 1500], [554, 566], [298, 466], [0, 466]]}
       ]
     },
     {
@@ -2812,6 +2900,10 @@
           "why_not_registered": "a special lettering West Fifteenth and West Sixteenth Streets only, which run side by side; no cross street is lettered",
           "readings": []
         }
+      ],
+      "frames": [
+        {"frame": "passenger_station", "area": "van_buren_polk", "covers": "The special below West Sixteenth Street: the Michigan Southern & Northern Indiana passenger station and freight depots, Van Buren to Polk Street", "pixel_polygon": [[0, 1142], [2000, 1142], [2000, 1500], [0, 1500]]},
+        {"frame": "transfer_depots", "area": "west_fifteenth_sixteenth", "covers": "The special above: the North Western transfer houses and Burlington freight depots between West Fifteenth and West Sixteenth Streets, with works on the North Branch", "pixel_polygon": [[0, 0], [2000, 0], [2000, 1142], [0, 1142]]}
       ]
     },
     {
