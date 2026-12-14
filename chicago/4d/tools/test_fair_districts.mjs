@@ -196,6 +196,16 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const length=walk([[e0,n0],[e1,n1],[e0,n0]],id);
         assert.ok(length>2*Math.abs(n1-n0)-1,id+' through and back');
       }
+      // Follow the measured south walk. A section of the oval is enough to
+      // catch the stand growing over the path. Keep the arena off the route.
+      const {features}=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-walks.json',dataBase)));
+      const route=name=>features.find(f=>f.name===name);
+      const ring=route('Stock Pavilion oval').polygon;
+      const stock=walk([...ring,ring[0]],'Stock Pavilion oval');
+      const southWalk=walk([...route('Outdoor exhibits to Anthropology').line,
+                            ...route('Dairy and ethnographic exhibits').line.slice(1)],'southern exhibits');
+      assert.ok(stock>300 && southWalk>630);
+      console.log('1893',detail,'Stock Pavilion',stock.toFixed(1),'m and south exhibits',southWalk.toFixed(1),'m');
       const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));
       const [north,south]=fork.map(f=>f.geometry.coordinates);
       const avenue=walk(north,'Midway promenade');
@@ -393,6 +403,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         ['midway_8',2973,-11093], ['midway_7',3023.6,-11139],
         ['midway_18',3206,-11057], ['midway_21',3455.31,-11084],
         ['midway_24',3693.2,-11078.2], ['midway_29',3873,-11060],
+        ['stock_pavilion',5051,-12279], ['dairy_1893',5469,-12313],
+        ['anthropology',5521,-12411],
       ]) {
         camera.position.set(e,80,-n);
         camera.lookAt(e,0,-n);

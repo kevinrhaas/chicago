@@ -19,6 +19,9 @@ import { drawVienna } from './vienna-1893.js';
 import { drawGerman } from './german-1893.js';
 import { drawChinese } from './chinese-1893.js';
 import { drawLibbey } from './libbey-1893.js';
+import { drawDairy } from './dairy-1893.js';
+import { drawAnthropology } from './anthropology-1893.js';
+import { drawStock } from './stock-1893.js';
 
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
@@ -39,4 +42,7 @@ export const halls = new Map([
   ['midway_21', drawGerman],
   ['midway_8', drawChinese],
   ['midway_29', drawLibbey],
+  ['dairy_1893', drawDairy],
+  ['anthropology', drawAnthropology],
+  ['stock_pavilion', drawStock],
 ]);
