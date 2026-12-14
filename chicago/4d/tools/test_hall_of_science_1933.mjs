@@ -53,8 +53,12 @@ for (const detail of ['full', 'light']) {
   assert.ok(Math.abs(hall.geometry.boundingBox.max.y - ground - 176 * .3048) < .01);
   const routes = city.routeFeatures({ e0: 1900, e1: 2100, n0: -3150, n1: -2850 });
   const parts = city.doc.fair_landmark.footprints.map(part => part.pts);
-  assert.deepEqual(routes.footprints.map(part => part.pts), parts);
-  assert.deepEqual(city.mapFootprints(), parts);
+  assert.deepEqual(routes.footprints.filter(part => part.id.startsWith('hall_of_science_1933:')).map(part => part.pts), parts);
+  const districtPlans = city.doc.fair_districts.flatMap(d => d.buildings.flatMap(
+    b => b.parts.filter(part => !part.base_m).map(part => part.pts)));
+  const booths = city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints
+    .filter(f=>f.id.startsWith('furnishing:')).map(f=>f.pts);
+  assert.deepEqual(city.mapFootprints(), [...parts, ...districtPlans, ...booths]);
 
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
   const walker = createWalker({ camera, terrain, spawn: scene.spawn });
