@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3789, ts: '2026-12-14T01:26:09.774Z', date: 'Dec 13, 2026, 7:26 PM CT', title: 'The Administration Building overlooks the 1893 Grand Basin', kind: 'feature',
+    items: [
+      'Look up at the gilded dome, then walk toward the arched entrances between the four office pavilions.',
+    ] },
   { v: 3788, ts: '2026-12-14T00:26:06.430Z', date: 'Dec 13, 2026, 6:26 PM CT', title: 'One device: the arrival folds into the Navigator, Esc pauses', kind: 'feature',
     items: [
       'Loading wears the Navigator\'s rail with tips, then folds into the docked rail.',
