@@ -125,7 +125,7 @@ test('built whole, one shop of each trade: furnished from its recipe, every rout
     for (let k = 0; k < I.n; k++) placed[I.room[k]]?.add(I.names[I.piece[k]]);
     res.plan.rooms.forEach((r, i) => {
       if (!r.use) return;
-      const own = r.use.furnishing.flatMap((g) => groupOf(kits.period, 1871, r.kind, g).map((e) => e.piece));
+      const own = r.use.furnishing.flatMap((g) => groupOf(kits.period, 1871, null, g).map((e) => e.piece));
       assert.ok(own.some((p) => placed[i].has(p)), `${trade} ${b.id} ${r.id} (${r.kind}): nothing of its recipe stands`);
       if (r.kind === 'sales_room') {
         const lead = r.use.furnishing.slice(0, 2).flatMap((g) => groupOf(kits.period, 1871, r.kind, g).map((e) => e.piece));

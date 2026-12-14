@@ -9904,6 +9904,10 @@ step "Every furniture and dressing piece has a dated, referenced model, drawn in
 # home above a small shop; the shop index the page reads is what the occupancy layer gives today.
 step "Every 1871 shop is furnished for the trade its card names, the keeper living above (T-4083)" \
   node --test tools/test_interiors_business.mjs
+# T-4098: 1871's interiors open district by district: every building of every district has a planner
+# and plans (central business and river industry whole, every 8th building elsewhere).
+step "Every 1871 district: its buildings enterable and planned, none failing (T-4098)" \
+  node --test tools/test_interiors_districts.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
