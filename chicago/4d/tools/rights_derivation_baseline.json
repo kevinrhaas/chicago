@@ -2633,7 +2633,7 @@
       "blocked_sources": [
         "wikipedia_holy_family_church_chicago"
       ],
-      "sole_support": true,
+      "sole_support": false,
       "confidence": "inferred"
     },
     "holy_family_church_1871/church_1866_1871/form.composition": {
@@ -7084,7 +7084,7 @@
         "chicagology_2140_photo_a",
         "chicagology_2140_photo_b"
       ],
-      "sole_support": true,
+      "sole_support": false,
       "confidence": "inferred"
     },
     "tucker_smith_house_2140_prairie/as_mapped_1904/form.principal_floor_m": {
@@ -7197,6 +7197,14 @@
         "chicagology_2140_photo_b"
       ],
       "sole_support": true,
+      "confidence": "inferred"
+    },
+    "union_rolling_mill_1871/rolling_mill_1862_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "greatchicagofire_org_union_rolling_mill"
+      ],
+      "sole_support": false,
       "confidence": "inferred"
     },
     "walker_house_1720_prairie/as_mapped_1904/form.boundary": {
