@@ -381,7 +381,9 @@
       ],
       "resolves": [
         "chicago/4d/data/traces/sanborn_1868_9/registration.json",
-        "chicago/4d/data/traces/sanborn_1868_9/readings.json"
+        "chicago/4d/data/traces/sanborn_1868_9/readings.json",
+        "chicago/4d/data/traces/sanborn_1868_9/ledger.json",
+        "chicago/4d/data/traces/sanborn_1868_9/tracings.json"
       ],
       "verify": [
         "python3",

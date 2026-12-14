@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-4060/T-4181: register the 1868-9 Sanborn sheets in the project datum, and keep the sheet ledger.
 
-    python3 tools/register_sanborn_1868_9.py              write registration.json, ledger.json (and readings.json)
+    python3 tools/register_sanborn_1868_9.py              write registration.json, ledger.json, readings.json, tracings.json
     python3 tools/register_sanborn_1868_9.py --check      verify the committed outputs re-derive
     python3 tools/register_sanborn_1868_9.py --self-test  fit, refuse and match on made-up sheets
 
@@ -20,7 +20,16 @@ placement falls inside them, into readings.json, which is written only once a re
 T-4181 adds a leave-one-out residual for every fit control, a cross-sheet check where two
 registered sheets picked the same crossing, and ledger.json: one row per printed sheet and the
 index, the source (what the sheet is) kept apart from its 1871 interpretation (registration,
-trace status).
+trace status). T-4182 traces every building a registered sheet draws: tracings/sheet_NN.json holds
+the outlines in the same 2000-px rendering's pixels with the storeys, construction and lettering
+read on them, and tracings.json their projection, with the 1871 structures, town buildings and
+T-4085 readings each falls on. tracings.json is data only: no generator reads it (T-4183 will).
+T-4182 also registers the sheets the town's named streets could not hold: `modern` = two of
+today's centreline names (data/context/1871/modern_clip*.json, the lines the 1871 streets are
+drawn on, T-3684), for streets the town draws unnamed or the sheet letters by an old name, and
+`line` = one pick on a street's centre, which holds the fit across that street only (a
+strip's cross streets, a lumber slip's long straight streets). A sheet or area drawn at the
+lumber-district scale carries its own `expected_m_per_px`.
 """
 from __future__ import annotations
 
@@ -39,8 +48,11 @@ INPUT_PATH = TRACE_DIR / "inputs.json"
 REGISTRATION_PATH = TRACE_DIR / "registration.json"
 READINGS_PATH = TRACE_DIR / "readings.json"
 LEDGER_PATH = TRACE_DIR / "ledger.json"
+TRACINGS_DIR = TRACE_DIR / "tracings"
+TRACINGS_PATH = TRACE_DIR / "tracings.json"
 PLAN_PATH = ROOT / "data/context/1871/plan.json"
 DRAWN_PATH = ROOT / "data/context/1871.json"
+MODERN_PATHS = (ROOT / "data/context/1871/modern_clip.json", ROOT / "data/context/1871/modern_clip_south.json")
 DRAWN_SAME_POINT_M = 3.0
 SOURCES_DIR = ROOT / "data/sources"
 SIDECARS_1871 = ROOT / "data/sidecars/1871"
@@ -94,6 +106,18 @@ def drawn_streets(document):
     return named
 
 
+def modern_streets(paths=MODERN_PATHS):
+    """Today's centrelines, name -> [(a, b)], from the clips the 1871 streets are drawn on."""
+    named = {}
+    for path in paths:
+        document = read_json(path)
+        for row in document["segments"]:
+            points = row[-1]
+            named.setdefault(document["names"][row[0]], []).extend(
+                ((points[i], points[i + 1]), (points[i + 2], points[i + 3])) for i in range(0, len(points) - 2, 2))
+    return named
+
+
 def drawn_crossing(drawn, first, second):
     """The one crossing of two drawn streets (each a name or a list of names for one street);
     None when they miss or cross at points more than DRAWN_SAME_POINT_M apart (a jog)."""
@@ -122,7 +146,49 @@ def street_targets(inputs, plan):
     return table
 
 
-def target_of(control, plan_streets, drawn=None):
+def _named(control, kind, lookup, what):
+    first, second = control[kind]
+    for name in (first if isinstance(first, list) else [first]) + (second if isinstance(second, list) else [second]):
+        if lookup is None or name not in lookup:
+            raise ValueError(f"Control {control['id']} names a street {what} does not draw: {name}")
+    point = drawn_crossing(lookup, first, second)
+    if point is None:
+        raise ValueError(f"Control {control['id']}: {first} and {second} do not cross once in {what}'s streets")
+    return point
+
+
+def line_segments(control, drawn=None, modern=None):
+    """The segments of the one street a `line` control lies on."""
+    spec = control["line"]
+    (kind, name), = spec.items()
+    lookup, what = (drawn, "the 1871 town") if kind == "drawn" else (modern, "the City's centrelines")
+    if kind not in ("drawn", "modern") or lookup is None or name not in lookup:
+        raise ValueError(f"Control {control['id']} names a street {what} does not draw: {name}")
+    return lookup[name]
+
+
+def foot_on(segments, point):
+    """The foot of `point` on the line of the street's nearest segment, and that line's unit
+    normal. Past a street's end the line runs on: a sheet may draw a street a little beyond
+    where today's centreline stops, and only the offset across it is measured."""
+    best = None
+    for a, b in segments:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length2 = dx * dx + dy * dy
+        if length2 == 0:
+            continue
+        t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / length2
+        clamped = max(0.0, min(1.0, t))
+        d = math.dist((a[0] + clamped * dx, a[1] + clamped * dy), point)
+        if best is None or d < best[0]:
+            length = math.sqrt(length2)
+            best = (d, (a[0] + t * dx, a[1] + t * dy), (-dy / length, dx / length))
+    return best[1], best[2]
+
+
+def target_of(control, plan_streets, drawn=None, modern=None):
+    if "modern" in control:
+        return _named(control, "modern", modern, "the City's centrelines")
     if "drawn" in control:
         first, second = control["drawn"]
         for name in (first if isinstance(first, list) else [first]) + (second if isinstance(second, list) else [second]):
@@ -158,6 +224,46 @@ def fit_similarity(pairs):
     return a, b, c, f
 
 
+def fit_mixed(points, lines):
+    """A similarity from point pairs [(pixel, target)] and line picks [(pixel, segments)]: a line
+    pick adds one row, its fitted point's offset across the street's nearest segment. The
+    segment is chosen from the fit so far, so the fit is iterated until the choice settles."""
+    if len(points) >= 2:
+        coefficients = fit_similarity(points)
+    else:
+        # One crossing: start from each street's segment nearest that crossing (a sheet covers a
+        # few hundred metres, where these streets run straight), then let the choice settle.
+        anchor = points[0][1]
+        rows, values = list(similarity_rows(*points[0][0])), list(anchor)
+        for (x, y), segments in lines:
+            foot, (ne, nn) = foot_on(segments, anchor)
+            row_e, row_n = similarity_rows(x, y)
+            rows.append(tuple(ne * p + nn * q for p, q in zip(row_e, row_n)))
+            values.append(ne * foot[0] + nn * foot[1])
+        solution, _, rank, _ = np.linalg.lstsq(np.array(rows, float), np.array(values, float), rcond=None)
+        if rank != 4:
+            raise ValueError("Controls do not determine a similarity")
+        coefficients = tuple(map(float, solution))
+    for _ in range(8):
+        rows, values = [], []
+        for (x, y), (e, n) in points:
+            rows.extend(similarity_rows(x, y))
+            values.extend((e, n))
+        for (x, y), segments in lines:
+            foot, (ne, nn) = foot_on(segments, apply(coefficients, (x, y)))
+            row_e, row_n = similarity_rows(x, y)
+            rows.append(tuple(ne * p + nn * q for p, q in zip(row_e, row_n)))
+            values.append(ne * foot[0] + nn * foot[1])
+        solution, _, rank, _ = np.linalg.lstsq(np.array(rows, float), np.array(values, float), rcond=None)
+        if rank != 4:
+            raise ValueError("Controls do not determine a similarity")
+        settled = tuple(map(float, solution))
+        if max(abs(p - q) for p, q in zip(settled, coefficients)) < 1e-9:
+            return settled
+        coefficients = settled
+    return coefficients
+
+
 def apply(coefficients, pixel):
     a, b, c, f = coefficients
     x, y = pixel
@@ -165,7 +271,12 @@ def apply(coefficients, pixel):
 
 
 def control_streets(control):
-    return control["drawn"] if "drawn" in control else control["target"]
+    if "line" in control:
+        return ["line", *control["line"].values()]
+    for kind in ("modern", "drawn"):
+        if kind in control:
+            return control[kind]
+    return control["target"]
 
 
 def spread_ratio(points):
@@ -177,27 +288,46 @@ def spread_ratio(points):
     return float(values[1] / values[0]) if values[0] > 0 else 0.0
 
 
-def register_sheet(sheet, plan, fit_spec, rms_limit, drawn=None):
+def register_sheet(sheet, plan, fit_spec, rms_limit, drawn=None, modern=None):
     streets = {s["id"]: s["points"] for s in plan["streets"]}
     fits = [c for c in sheet["controls"] if c.get("role", "fit") == "fit"]
     checks = [c for c in sheet["controls"] if c.get("role") == "check"]
     if len(fits) < fit_spec["min_fit_controls"]:
         return None, f"{len(fits)} fit controls; a fit needs {fit_spec['min_fit_controls']}"
-    coefficients = fit_similarity([(c["pixel"], target_of(c, streets, drawn)) for c in fits])
+    if not any("line" not in c for c in fits):
+        return None, "no crossing among the fit controls; street-line picks alone do not place a sheet"
+    if sum(1 for c in fits if "line" not in c) < 2 and sum(1 for c in fits if "line" in c) < 3:
+        return None, "one crossing needs at least three street-line picks to hold scale and turn"
+
+    def solve(controls):
+        points = [(c["pixel"], target_of(c, streets, drawn, modern)) for c in controls if "line" not in c]
+        lines = [(c["pixel"], line_segments(c, drawn, modern)) for c in controls if "line" in c]
+        return fit_mixed(points, lines) if lines else fit_similarity(points)
+
+    def miss(coefficients, control):
+        fitted = apply(coefficients, control["pixel"])
+        if "line" in control:
+            target, _ = foot_on(line_segments(control, drawn, modern), fitted)
+        else:
+            target = target_of(control, streets, drawn, modern)
+        return fitted, target
+
+    coefficients = solve(fits)
     a, b, c, f = coefficients
     scale = math.hypot(a, b)
-    low, high = fit_spec["expected_m_per_px"]
+    low, high = sheet.get("expected_m_per_px") or fit_spec["expected_m_per_px"]
     if not low <= scale <= high:
         raise ValueError(f"Sheet {sheet['sheet']}: scale {scale:.4f} m/px outside {low}-{high}")
 
     def residuals(controls):
         out = []
         for control in controls:
-            fitted, target = apply(coefficients, control["pixel"]), target_of(control, streets, drawn)
+            fitted, target = miss(coefficients, control)
             out.append({
                 "id": control["id"], "streets": control_streets(control), "pixel": control["pixel"],
                 "what": control.get("what", ""), "fitted_en_m": round_point(fitted),
                 "target_en_m": round_point(target), "residual_m": round(math.dist(fitted, target), 2),
+                **({"kind": "line"} if "line" in control else {"kind": "modern"} if "modern" in control else {}),
             })
         return out
 
@@ -218,18 +348,32 @@ def register_sheet(sheet, plan, fit_spec, rms_limit, drawn=None):
         "residuals": fit_points,
         "checks": check_points,
     }
+    if sheet.get("expected_m_per_px"):
+        fit["expected_m_per_px"] = sheet["expected_m_per_px"]
+    kinds = {}
+    for control in fits:
+        kind = next((k for k in ("line", "modern", "drawn") if k in control), "target")
+        kinds[kind] = kinds.get(kind, 0) + 1
+    if set(kinds) & {"line", "modern"}:
+        fit["control_kinds"] = kinds
     if check_points:
         fit["check_rms_m"] = round(math.sqrt(math.fsum(p["residual_m"] ** 2 for p in check_points) / len(check_points)), 2)
-    if any("drawn" in c for c in fits):
+    if set(kinds) - {"target"}:
         # T-4181: a held-out residual for every fit control (refit without it) and the spread of
-        # the controls, so a fit from one line of crossings (a strip) says so.
+        # the controls, so a fit from one line of crossings (a strip) says so. T-4182: a control
+        # whose removal leaves too little to fit has no held-out residual (null).
         loo = []
         for i, control in enumerate(fits):
-            rest = [(c["pixel"], target_of(c, streets, drawn)) for j, c in enumerate(fits) if j != i]
-            refit = fit_similarity(rest)
-            loo.append(round(math.dist(apply(refit, control["pixel"]), target_of(control, streets, drawn)), 2))
+            rest = [c for j, c in enumerate(fits) if j != i]
+            points = sum(1 for c in rest if "line" not in c)
+            if points < 1 or (points < 2 and len(rest) - points < 3):
+                loo.append(None)
+                continue
+            fitted, target = miss(solve(rest), control)
+            loo.append(round(math.dist(fitted, target), 2))
         fit["held_out_m"] = loo
-        fit["held_out_rms_m"] = round(math.sqrt(math.fsum(v * v for v in loo) / len(loo)), 2)
+        known = [v for v in loo if v is not None]
+        fit["held_out_rms_m"] = round(math.sqrt(math.fsum(v * v for v in known) / len(known)), 2) if known else None
         ratio = spread_ratio([c["pixel"] for c in fits])
         fit["control_spread"] = round(ratio, 3)
         fit["control_geometry"] = "one line (a strip: across-street positions rest on the line's direction)" if ratio < 0.05 else "spread"
@@ -279,9 +423,9 @@ def _coeffs(fit):
     return (k["a"], -k["b"], k["c"], k["f"])
 
 
-def register_part(part, label, plan, inputs, rms_limit, structures, drawn, readings):
+def register_part(part, label, plan, inputs, rms_limit, structures, drawn, readings, modern=None):
     """Fit one sheet or one area of a sheet; returns its registration fields."""
-    fit, reason = register_sheet(part, plan, inputs["fit"], rms_limit, drawn)
+    fit, reason = register_sheet(part, plan, inputs["fit"], rms_limit, drawn, modern)
     if fit is None:
         if part.get("readings"):
             raise ValueError(f"{label} has readings but no fit ({reason})")
@@ -302,7 +446,7 @@ def register_part(part, label, plan, inputs, rms_limit, structures, drawn, readi
             "footprints_matched": sum(1 for r in projected if r["structures_1871"])}
 
 
-def build(inputs, plan, source, structures, drawn=None):
+def build(inputs, plan, source, structures, drawn=None, modern=None):
     cleared, why = rights(source)
     rms_limit = plan["map_control"]["registration_planning_allowance_m"]
     sheets, readings = [], []
@@ -317,15 +461,16 @@ def build(inputs, plan, source, structures, drawn=None):
                 raise ValueError(f"Sheet {sheet['sheet']} is read although its rights are not cleared: {why}")
             row.update(registered=False, reason=f"not used: {why}")
         elif parts is None:
-            row.update(register_part(sheet, f"Sheet {sheet['sheet']}", plan, inputs, rms_limit, structures, drawn, readings))
+            row.update(register_part(sheet, f"Sheet {sheet['sheet']}", plan, inputs, rms_limit, structures, drawn, readings, modern))
         else:
             if sheet.get("controls") or sheet.get("readings"):
                 raise ValueError(f"Sheet {sheet['sheet']} has areas and also sheet-wide controls or readings")
             areas = []
             for part in parts:
-                result = register_part({**part, "sheet": sheet["sheet"], "status": sheet["status"]},
+                scale = {"expected_m_per_px": sheet["expected_m_per_px"]} if sheet.get("expected_m_per_px") else {}
+                result = register_part({**scale, **part, "sheet": sheet["sheet"], "status": sheet["status"]},
                                        f"Sheet {sheet['sheet']} area {part['area']}", plan, inputs, rms_limit,
-                                       structures, drawn, readings)
+                                       structures, drawn, readings, modern)
                 areas.append({"area": part["area"], "covers": part["covers"], **result})
             row["registered"] = any(a["registered"] for a in areas)
             if not row["registered"]:
@@ -372,6 +517,8 @@ def cross_sheet_checks(sheets):
             if not part.get("registered"):
                 continue
             for point in part["fit"]["residuals"] + part["fit"]["checks"]:
+                if point.get("kind") == "line":
+                    continue
                 key = json.dumps(sorted(json.dumps(v) for v in point["streets"]))
                 seen.setdefault(key, []).append((sheet["sheet"], part.get("area"), point))
     out = []
@@ -385,7 +532,137 @@ def cross_sheet_checks(sheets):
     return out
 
 
-def ledger(inputs, registration):
+def _bbox(ring):
+    es, ns = [p[0] for p in ring], [p[1] for p in ring]
+    return min(es), max(es), min(ns), max(ns)
+
+
+def _centroid(ring):
+    a = cx = cy = 0.0
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        k = x0 * y1 - x1 * y0
+        a += k; cx += (x0 + x1) * k; cy += (y0 + y1) * k
+    if abs(a) < 1e-9:
+        return [sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)]
+    return [cx / (3 * a), cy / (3 * a)]
+
+
+BEYOND_CONTROLS_M = 40.0
+
+
+def _hull(points):
+    pts = sorted(set(map(tuple, points)))
+    if len(pts) < 3:
+        return pts
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
+                out.pop()
+            out.append(p)
+        return out
+    lower, upper = half(pts), half(reversed(pts))
+    return lower[:-1] + upper[:-1]
+
+
+def _outside_by(point, hull):
+    """How far a point lies outside the controls' hull, in metres (0 inside)."""
+    if len(hull) >= 3 and inside(point, [list(p) for p in hull]):
+        return 0.0
+    best = math.inf
+    for a, b in zip(hull, hull[1:] + hull[:1]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.dist(point, (a[0] + t * dx, a[1] + t * dy)))
+    return best
+
+
+TRACING_FIGURES = {"read", "none found", "not legible", "differs within the outline"}
+TRACING_CONSTRUCTION = {"brick", "frame", None}
+
+
+def project_tracings(inputs, registration, tracings, structures, town, readings):
+    """T-4182: project each traced sheet's outlines with its fit and say what each falls on."""
+    fits = {}
+    for row in registration["sheets"]:
+        if row.get("registered") and not row.get("areas"):
+            fits[row["sheet"]] = row["fit"]
+    pins = {s["sheet"]: s.get("pin", {}) for s in inputs["sheets"]}
+    town_boxes = [(b["id"], b["e"], b["n"]) for b in town]
+    by_sheet = {}
+    for r in (readings or {}).get("footprints", []):
+        by_sheet.setdefault(r["sheet"], []).append((r["id"], _centroid(r["polygon_local_en_m"])))
+    out, census = [], {}
+    for number, doc in sorted(tracings.items()):
+        if doc["sheet"] != number:
+            raise ValueError(f"tracings/sheet_{number:02d}.json says it is sheet {doc['sheet']}")
+        if number not in fits:
+            raise ValueError(f"Sheet {number} is traced but has no single fit to project it with")
+        full = pins[number].get("full_px")
+        if doc["rendering"]["rendered_px"] != full:
+            raise ValueError(f"Sheet {number}'s tracing was read on {doc['rendering']['rendered_px']} px, not the full {full} px scan")
+        if abs(doc["rendering"]["to_fit_px"] - 2000 / full[0]) > 1e-6:
+            raise ValueError(f"Sheet {number}'s tracing does not scale to the 2000-px rendering its fit was picked on")
+        k = _coeffs(fits[number])
+        hull = _hull([pt["target_en_m"] for pt in fits[number]["residuals"] + fits[number]["checks"]])
+        seen, rows = set(), []
+        for b in doc["buildings"]:
+            if b["id"] in seen or not b["id"].startswith(f"s{number}_t"):
+                raise ValueError(f"Tracing {b['id']} is repeated or not named for sheet {number}")
+            seen.add(b["id"])
+            if b["figure"] not in TRACING_FIGURES or (b["figure"] == "read") != (b["storeys"] is not None):
+                raise ValueError(f"Tracing {b['id']}: storeys {b['storeys']!r} and figure {b['figure']!r} disagree")
+            if b["construction"] not in TRACING_CONSTRUCTION or len(b["pixel_polygon"]) < 3:
+                raise ValueError(f"Tracing {b['id']} has an unknown construction or fewer than three corners")
+            ring = [round_point(apply(k, p)) for p in b["pixel_polygon"]]
+            e0, e1, n0, n1 = _bbox(ring)
+            hits = [i for i, e, n in town_boxes if e0 <= e <= e1 and n0 <= n <= n1 and inside((e, n), ring)]
+            beyond = _outside_by(_centroid(ring), hull)
+            rows.append({"id": b["id"], "sheet": number, "polygon_local_en_m": ring,
+                         "beyond_controls_m": round(beyond, 1) if beyond > BEYOND_CONTROLS_M else 0,
+                         "structures_1871": [sid for sid, point in structures if inside(point, ring)],
+                         "town_buildings": hits,
+                         "readings": [rid for rid, c in by_sheet.get(number, []) if e0 <= c[0] <= e1 and n0 <= c[1] <= n1 and inside(c, ring)],
+                         "construction": b["construction"], "storeys": b["storeys"], "figure": b["figure"],
+                         "use_label": b["use_label"], "lettering": b["lettering"], "note": b["note"],
+                         "grade": "inferred", "describes": "1868-1869", "sources": [inputs["map_source"]]})
+        carried = {rid for r in rows for rid in r["readings"]}
+        census[str(number)] = {
+            "traced": len(rows),
+            "storeys_read": sum(1 for r in rows if r["figure"] == "read"),
+            "storeys_not_legible": sum(1 for r in rows if r["figure"] == "not legible"),
+            "storeys_none_found": sum(1 for r in rows if r["figure"] == "none found"),
+            "storeys_differ_within": sum(1 for r in rows if r["figure"] == "differs within the outline"),
+            "brick": sum(1 for r in rows if r["construction"] == "brick"),
+            "frame": sum(1 for r in rows if r["construction"] == "frame"),
+            "no_colour": sum(1 for r in rows if r["construction"] is None),
+            "lettered": sum(1 for r in rows if r["use_label"]),
+            "matched": sum(1 for r in rows if r["town_buildings"] or r["structures_1871"]),
+            "unmatched": sum(1 for r in rows if not (r["town_buildings"] or r["structures_1871"])),
+            "town_buildings_on_sheet_traced": len({t for r in rows for t in r["town_buildings"]}),
+            "beyond_controls": sum(1 for r in rows if r["beyond_controls_m"]),
+            "readings_carried": len(carried), "readings_on_sheet": len(by_sheet.get(number, [])),
+            "dropped": doc.get("dropped", {}),
+        }
+        out.extend(rows)
+    if not out:
+        return None, census
+    return ({"source_id": inputs["map_source"], "describes": inputs["describes"], "scene": "1871", "ticket": "T-4182",
+             "coordinate_system": "local_enu_m",
+             "note": "Every building the traced 1868-9 Sanborn sheets draw, each outline the sheet's walls close, projected with its sheet's fit (registration.json). storeys is the lower figure on the outline (feet over stories), null with `figure` saying why; construction from the key's colours (pink brick, yellow frame, green special hazard frame unless edged pink, uncoloured null); use_label the name printed on it as written. town_buildings and structures_1871 are the 1871 buildings whose centre or placement falls inside; readings the T-4085 readings whose centre does. beyond_controls_m, where not 0, is how far an outline's centre lies outside the hull of the street crossings its sheet was fitted and checked on (over 40 m): its place is extrapolated, as across the river from a sheet's controls. Inferred for 1871, never attested. Data only: no generator reads this file (T-4183 will).",
+             "census": census, "buildings": out}, census)
+
+
+def read_tracings():
+    found = {}
+    if TRACINGS_DIR.exists():
+        for path in sorted(TRACINGS_DIR.glob("sheet_*.json")):
+            doc = read_json(path)
+            found[int(path.stem.split("_")[1])] = doc
+    return found
+
+
+def ledger(inputs, registration, census=None):
     """T-4181: one row per printed sheet and the index. `source` is what the sheet is and where it
     came from; `interpretation_1871` is what this project made of it (registration, tracing)."""
     rows = {s["sheet"]: s for s in registration["sheets"]}
@@ -424,17 +701,23 @@ def ledger(inputs, registration):
             areas.append(entry)
         read = row.get("footprints_read", 0) + sum(p.get("footprints_read", 0) for p in row.get("areas", []))
         trace = traced.get(str(sheet["sheet"])) or ("not traced" if not read else f"{read} footprints read")
+        c = (census or {}).get(str(sheet["sheet"]))
+        if c:
+            trace = (f"traced (T-4182): {c['traced']} outlines, storeys read on {c['storeys_read']}, "
+                     f"{c['matched']} on a building the 1871 town draws, {c['unmatched']} on none")
         status = ("registered" if len(registered) == len(parts) else
                   "partly registered" if registered else "not registered")
         out.append({"sheet": sheet["sheet"], "canvas": sheet["canvas"], "source": source,
-                    "interpretation_1871": {"status": status, "areas": areas, "footprints_read": read, "trace": trace}})
+                    "interpretation_1871": {"status": status, "areas": areas, "footprints_read": read,
+                                            "buildings_traced": c["traced"] if c else 0, "trace": trace}})
     return {"source_id": registration["source_id"], "ticket": "T-4181",
             "note": "One row per printed sheet of the 1868-9 atlas and its index (31 canvases). source: what the sheet shows and the scratch copy it was read from (never committed). interpretation_1871: whether and how well each sheet or area is registered to the 1871 town's drawn streets, and how far it is traced. Written by tools/register_sanborn_1868_9.py from inputs.json and registration.json.",
             "summary": {"sheets": len(inputs["sheets"]),
                         "registered": sum(1 for r in out[1:] if r["interpretation_1871"]["status"] == "registered"),
                         "partly_registered": sum(1 for r in out[1:] if r["interpretation_1871"]["status"] == "partly registered"),
                         "not_registered": sum(1 for r in out[1:] if r["interpretation_1871"]["status"] == "not registered"),
-                        "traced": sum(1 for r in out[1:] if r["interpretation_1871"]["footprints_read"])},
+                        "traced": sum(1 for r in out[1:] if r["interpretation_1871"]["footprints_read"] or r["interpretation_1871"]["buildings_traced"]),
+                        "buildings_traced": sum(r["interpretation_1871"]["buildings_traced"] for r in out[1:])},
             "rows": out}
 
 
@@ -444,6 +727,14 @@ def round_point(point):
 
 def serialize(document):
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
+def serialize_rows(document, key):
+    """One record per line under `key`, so a tracing's diff stays one line per building."""
+    head = {k: v for k, v in document.items() if k != key}
+    text = json.dumps(head, indent=2, ensure_ascii=False)
+    rows = ",\n".join("    " + json.dumps(r, ensure_ascii=False) for r in document[key])
+    return text[:-2] + f',\n  "{key}": [\n{rows}\n  ]\n}}\n'
 
 
 def self_test():
@@ -537,9 +828,62 @@ def self_test():
             assert why in str(error), error
         else:
             raise AssertionError(f"a control was accepted although {why}")
+    # T-4182: today's centrelines (`modern`) and street-line picks (`line`) recover the same fit,
+    # one crossing with three street lines is enough, and lines alone or too few are refused.
+    modern = {f"M NS{i}": v for i, v in ((i, drawn[f"NS{i}"]) for i in range(4))}
+    modern.update({f"M EW{j}": drawn[f"EW{j}"] for j in range(4)})
+    mixed = [{"id": "m11", "modern": ["M NS1", "M EW1"], "pixel": pixel_of((100.0, 100.0))},
+             {"id": "m32", "drawn": ["NS3", "EW2"], "pixel": pixel_of((300.0, 200.0))},
+             {"id": "ln0", "line": {"modern": "M NS0"}, "pixel": pixel_of((0.0, 260.0))},
+             {"id": "ln3", "line": {"drawn": "EW3"}, "pixel": pixel_of((420.0, 300.0))}]
+    for controls, ok in ((mixed, True), ([mixed[0]] + mixed[2:] + [{"id": "ln2", "line": {"drawn": "NS2"}, "pixel": pixel_of((200.0, -40.0))}], True),
+                         ([mixed[0]] + mixed[2:], False), ([c for c in mixed if "line" in c] * 2, False)):
+        registration, _ = build({**inputs, "sheets": [{**two, "areas": [{**good, "controls": controls}]}]},
+                                plan, source, structures, drawn, modern)
+        part = registration["sheets"][0]["areas"][0]
+        assert part["registered"] is ok, (ok, part)
+        if ok:
+            assert abs(part["fit"]["scale_m_per_px"] - 0.28) < 1e-6 and part["fit"]["rms_m"] < 0.01, part["fit"]
+            assert part["fit"]["control_kinds"].get("line") and any(r.get("kind") == "line" for r in part["fit"]["residuals"])
+    lumber = {**two, "areas": [{**good, "controls": mixed, "expected_m_per_px": [0.45, 0.75]}]}
+    try:
+        build({**inputs, "sheets": [lumber]}, plan, source, structures, drawn, modern)
+    except ValueError as error:
+        assert "outside 0.45-0.75" in str(error), error
+    else:
+        raise AssertionError("a fit outside the sheet's own expected scale was accepted")
+    # T-4182: a traced sheet projects with its own fit and names what each outline falls on;
+    # a tracing that disagrees with itself or with its rendering is refused.
+    registration, readings = build(test_inputs, plan, source, structures)
+    pin = {"full_px": [8000, 6000]}
+    t_inputs = {**test_inputs, "sheets": [{**sheet, "pin": pin}]}
+    ring = reading["pixel_polygon"]
+    traced = {"sheet": 99, "rendering": {"rendered_px": [8000, 6000], "to_fit_px": 0.25},
+              "buildings": [{"id": "s99_t0000", "pixel_polygon": ring, "construction": "brick", "storeys": 4,
+                             "figure": "read", "use_label": "", "lettering": "", "note": ""},
+                            {"id": "s99_t0001", "pixel_polygon": [[p[0] + 2000, p[1]] for p in ring], "construction": "frame",
+                             "storeys": None, "figure": "not legible", "use_label": "", "lettering": "", "note": ""}]}
+    town = [{"id": "town_one", "e": 562.0, "n": -518.0}]
+    doc, census = project_tracings(t_inputs, registration, {99: traced}, structures, town, readings)
+    first = doc["buildings"][0]
+    assert first["structures_1871"] == ["inside_one"] and first["town_buildings"] == ["town_one"], first
+    assert first["readings"] == ["t_footprint"] and first["grade"] == "inferred", first
+    assert census["99"]["matched"] == 1 and census["99"]["unmatched"] == 1 and census["99"]["readings_carried"] == 1, census
+    assert doc["buildings"][1]["beyond_controls_m"] > 40, doc["buildings"][1]
+    for broken, why in (({**traced, "rendering": {"rendered_px": [4000, 3000], "to_fit_px": 0.5}}, "not the full"),
+                        ({**traced, "buildings": [{**traced["buildings"][0], "storeys": None}]}, "disagree"),
+                        ({**traced, "buildings": traced["buildings"][:1] * 2}, "repeated")):
+        try:
+            project_tracings(t_inputs, registration, {99: broken}, structures, town, readings)
+        except ValueError as error:
+            assert why in str(error), error
+        else:
+            raise AssertionError(f"a tracing was accepted although {why}")
     print("Sanborn 1868-9 registration self-test OK · similarity recovered at 0.28 m/px · "
           "uncleared rights, thin control and a bad pick refused · footprint keyed to its structure · "
-          "drawn-street controls, areas, held-out residuals, one-line strips and cross-sheet checks")
+          "drawn-street controls, areas, held-out residuals, one-line strips and cross-sheet checks · "
+          "today's centrelines, street-line picks and a sheet's own scale · "
+          "tracings projected, matched and refused when inconsistent")
 
 
 def main():
@@ -553,9 +897,16 @@ def main():
             return
         inputs = read_json(INPUT_PATH)
         source = read_json(SOURCES_DIR / f"{inputs['map_source']}.json")
-        drawn = drawn_streets(read_json(DRAWN_PATH))
-        registration, readings = build(inputs, read_json(PLAN_PATH), source, structures_1871(SIDECARS_1871), drawn)
-        products = {REGISTRATION_PATH: serialize(registration), LEDGER_PATH: serialize(ledger(inputs, registration))}
+        town = read_json(DRAWN_PATH)
+        drawn = drawn_streets(town)
+        structures = structures_1871(SIDECARS_1871)
+        registration, readings = build(inputs, read_json(PLAN_PATH), source, structures, drawn, modern_streets())
+        tracings, census = project_tracings(inputs, registration, read_tracings(), structures, town["buildings"], readings)
+        products = {REGISTRATION_PATH: serialize(registration), LEDGER_PATH: serialize(ledger(inputs, registration, census))}
+        if tracings:
+            products[TRACINGS_PATH] = serialize_rows(tracings, "buildings")
+        elif TRACINGS_PATH.exists():
+            raise ValueError(f"{TRACINGS_PATH.relative_to(ROOT)} exists but no sheet is traced")
         if readings:
             products[READINGS_PATH] = serialize(readings)
         elif READINGS_PATH.exists():
@@ -572,7 +923,8 @@ def main():
     print(f"1868-9 Sanborn registration OK · {s['sheets_registered']} of {s['sheets_in_scope']} "
           f"sheets registered ({s['areas_registered']} fits) · {s['fit_controls']} fit controls · {s['footprints_read']} footprints read, "
           f"{s['footprints_matched']} matched to 1871 structures · "
-          f"{len(registration['street_targets_en_m'])} street targets")
+          f"{len(registration['street_targets_en_m'])} street targets"
+          + (f" · {sum(c['traced'] for c in census.values())} buildings traced on {len(census)} sheets" if census else ""))
 
 
 if __name__ == "__main__":
