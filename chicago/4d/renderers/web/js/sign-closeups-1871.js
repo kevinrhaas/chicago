@@ -106,6 +106,8 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
   uploader.name = 'context:1871:sign-closeups';
   uploader.frustumCulled = false; uploader.renderOrder = -1e6; uploader.raycast = () => {};
   uploader.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  // T-4013: every 1871 context mesh carries its grade, this empty one included.
+  uploader.geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(0), 1));
   uploader.onBeforeRender = (renderer) => {
     screenH = renderer.getDrawingBufferSize(at).y || screenH;
     while (pending.length) {
@@ -177,7 +179,12 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
     const g = new THREE.BufferGeometry();
     o.mesh.geometry = g;
     o.mesh.visible = list.length > 0;
-    if (!list.length) return;
+    if (!list.length) {
+      // T-4013: an emptied overlay still carries a (zero-length) grade like every context mesh.
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+      g.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(0), 1));
+      return;
+    }
     const src = mesh.geometry.attributes, tris = trianglesOf(mesh);
     const count = list.reduce((n, e) => n + e.range.v1 - e.range.v0 + 1, 0);
     const P = new Float32Array(count * 3), UV = new Float32Array(count * 2);
@@ -209,7 +216,10 @@ export function createSignCloseups({ detail = 'full', sources, makeMaterial }) {
   const overlayFor = (mesh) => {
     let o = overlays.get(mesh);
     if (!o) {
-      const m = new THREE.Mesh(new THREE.BufferGeometry(), material);
+      const empty = new THREE.BufferGeometry();
+      empty.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+      empty.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(0), 1));
+      const m = new THREE.Mesh(empty, material);
       m.name = `${mesh.name}:closeups`; m.raycast = () => {}; m.receiveShadow = true; m.castShadow = false; m.visible = false;
       m.userData = { closeups: true, triangles: 0 };
       mesh.add(m);
