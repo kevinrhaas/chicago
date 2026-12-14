@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3801, ts: '2026-12-14T08:12:09.230Z', date: 'Dec 14, 2026, 2:12 AM CT', title: 'People step aside for horses and wagons', kind: 'fix',
+    items: [
+      'People on foot wait for a passing team, step out of its road, and walk round one standing, in every year.',
+      'On the fire night the crowd no longer passes through the fire engines\' horses.',
+    ] },
   { v: 3800, ts: '2026-12-14T07:07:11.630Z', date: 'Dec 14, 2026, 1:07 AM CT', title: 'Loading sound button works, night people no longer glow', kind: 'fix',
     items: [
       'The sound button on the loading screen turns the loading music off and on.',
