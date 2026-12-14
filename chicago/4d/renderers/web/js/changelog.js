@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3817, ts: '2026-12-14T21:35:47.001Z', date: 'Dec 14, 2026, 3:35 PM CT', title: 'Explore the 1893 fair from the station to the Court', kind: 'feature',
+    items: [
+      'Find ten original viewpoints in Go to → Photos. Examine exhibits for pictures, stories and lettering from the fair.',
+      'Watch flags turn with the wind. Look for flowers in carved urns and light on the plaster, timber and paving.',
+      'Climb the elevated station stairs and cross the concourse. Try the bandstands, exhibition entrances and neighborhood stoops.',
+    ] },
   { v: 3816, ts: '2026-12-14T21:07:18.377Z', date: 'Dec 14, 2026, 3:07 PM CT', title: 'Seasonal leaves and flowers across six eras', kind: 'change',
     items: [
       'Look closely at a rose, hydrangea or geranium in 1904 to see how the petals gather around each stem.',
