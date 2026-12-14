@@ -2,7 +2,7 @@
 // Sophia Hayden's Woman's Building. Plate 45 is the view across the lagoon.
 // The shaded first-floor walks, hanging gardens and central clerestory
 // are open geometry in the existing district batch.
-export function drawWoman(record,datum,bottom,{light,strip,vertex}) {
+export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
   const [hall,rotunda,portico] = record.parts;
   const hull=hall.pts;
   const {sin,cos,PI,hypot} = Math;
@@ -193,13 +193,16 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex}) {
   function central() {
     const f=5.54,t=9.36,pitch=2.95,spring=5.48;
     // Broad stair, three deep bays and four freestanding Ionic shafts.
-    for (let j=0;j<8;j++) {
+    const treads=Array.from({length:8},(_,j)=>[3.08+j*.291,.163*(j+1)]);
+    for (const [j,[z,h]] of treads.entries()) {
       const side=7.75-.16*j;
-      ledge(-side,side,3.08+j*.291,t,base,.163*(j+1),j%2?sill:wall);
+      ledge(-side,side,z,t,base,h,j%2?sill:wall);
     }
     panel(-end,end,t,base,13.32,shadow);
     for (const i of [-1,0,1]) {
       const x=i*pitch;
+      const clear=pitch/2-.226*1.49;
+      stair?.(xy,{left:x-clear,right:x+clear,end:t-.17,treads});
       arch(x,pitch/2,spring,7.75,f,t,light?7:13);
       roundLight(x,t-.074,1.38,5.24,1.10,.88);
       opening(x-1.08,x+1.08,t-.10,1.34,3.88,'#756653',true);

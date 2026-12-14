@@ -177,6 +177,7 @@ function stoop(g,light,x,z,width,depth,floor,style,porch) {
   const n=Math.round(floor/.17), tread=.30, h=floor/n, half=width*.5;
   g.box([x,(floor-.124)/2,z+depth/2],[width,floor+.124,depth],paintStep);
   const span=porch ? .65 : .75;
+  const walk={x,z,half,depth,porch,n,tread,h,span};
   const steps=face(g,[x-span,z+depth],[x+span,z+depth]);
   for (let i=1;i<n;i++) {
     const top=floor-i*h;
@@ -195,7 +196,7 @@ function stoop(g,light,x,z,width,depth,floor,style,porch) {
       g.box([u,.494,z+depth+.3*(n-1)],[.077,.988,.077],IRON);
       g.rod([u,floor+.79,z+depth-.062],[u,.989,z+depth+.3*(n-1)],.046,.046,IRON,4,false);
     }
-    return;
+    return walk;
   }
   const y=floor+2.5;
   g.box([x,y+.079,z+depth*.5+.091],[width+.36,.158,depth+.182],style.roof);
@@ -220,6 +221,29 @@ function stoop(g,light,x,z,width,depth,floor,style,porch) {
         g.quad([u,floor,next],[u,floor,next+.066],[u,floor+.83,next+.066],[u,floor+.83,next],trim);
       }
     }
+  }
+  return walk;
+}
+
+// Only open the stair and the clear part of the landing. Keep the lot's
+// other edges, the projecting bay, the posts, rails and closed door solid.
+// The instance can be scaled differently in all three dimensions.
+export function neighborStairs(decks,footprint,matrix,walk,lotFront) {
+  const {x,z,half,depth,porch,n,tread,h,span}=walk;
+  const m=matrix.elements;
+  const pt=(u,v)=>[m[12]+m[0]*(x+u)+m[8]*(z+v),-m[14]-m[2]*(x+u)-m[10]*(z+v)];
+  const gap=n>=4 ? .66 : span;
+  const opening=half-(porch ? .311 : 0);
+  const turn=depth-(porch ? .311 : n>=4 ? .102 : 0);
+  // corners() starts at the street edge, from local -X to +X.
+  footprint.pts.splice(1,0,
+    pt(-gap,lotFront-z),pt(-gap,turn),pt(-opening,turn),pt(-opening,.11),
+    pt(opening,.11),pt(opening,turn),pt(gap,turn),pt(gap,lotFront-z));
+  for(let i=0;i<n;i++) {
+    const a=i===0?0:depth+(i-1)*tread, b=depth+i*tread;
+    const w=i===0?half:span;
+    decks.push({id:footprint.id+':stoop:'+(n-i),kind:'step',y:m[13]+m[5]*(n-i)*h,
+      pts:[pt(-w,b),pt(w,b),pt(w,a),pt(-w,a)]});
   }
 }
 
@@ -485,7 +509,7 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
         sash(head,(k+.5)*span,floor+j*band+.705,middle?1.25:1.037,wh,style,detail,k+v+j);
       }
     }
-    stoop(g,light,0,front,2.126,landing,floor,style,false);
+    const walk=stoop(g,light,0,front,2.126,landing,floor,style,false);
     entry(head,half,floor,2.453,style,!light);
     head.course(half-1.028,floor+2.675,2.056,.149,.449,style.trim,true);
     if (!light) {
@@ -496,24 +520,25 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
         }
       }
     }
-    return;
+    return walk;
   }
   if (flat) {
     const x=direction*width*.29;
     bay(g,light,-direction*.183*width,front,.51*width,floor,h,floors,style);
     entry(head,x+half,floor,2.347,style,!light);
-    stoop(g,light,x,front,1.923,landing,floor,style,false);
+    const walk=stoop(g,light,x,front,1.923,landing,floor,style,false);
     for (let j=1;j<floors;j++) {
       sash(head,x+half,floor+band*j+.619,1.018,Math.min(1.803,band-1.407),style,light?1:2,v+j);
     }
-    return;
+    return walk;
   }
   const porchWidth=porch?Math.min(width*.62,5.2):1.857;
-  stoop(g,light,0,front,porchWidth,landing,floor,style,porch);
+  const walk=stoop(g,light,0,front,porchWidth,landing,floor,style,porch);
   entry(head,half,floor,Math.min(2.279,band-.389),style,!light);
   for (let j=0;j<floors;j++) for (let k=0;k<3;k++) {
     if (!j && k===1) continue;
     const x=width*(k+.5)/3, y=floor+band*j;
     sash(head,x,y+.75,Math.min(1,width*.15),Math.min(1.9,band-1.269),style,light?1:2,j+k+v);
   }
+  return walk;
 }

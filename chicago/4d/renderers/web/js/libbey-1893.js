@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
+import { lettering } from './fair-signs-1893.js';
+
 // Libbey Glass on the 1893 Midway. The Field Museum's GN90799d_CON_198w
 // and the southeast Conkey photograph show the factory as built. Both
 // show round lights and a tall stack in place of the design's arched wing.
@@ -79,33 +82,36 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
     }
   }
 
-  // Physical strokes keep the trade signs visible in the shared district
-  // material, even when displaying the light geometry.
-  function sign(text,x,z,y,width,h,color=dark) {
-    const letters={
-      A:'043064 1353',B:'04005061625203636404',C:'6100030464',E:'60000464 0252',
-      G:'6001031454636232',I:'1060 3034 1464',L:'000464',M:'0400326064',N:'04006460',
-      O:'100103145463615010',R:'04005061625202 3264',S:'600002626404',T:'0060 3034',
-      U:'000314546360',Y:'003260 3234'
-    };
-    const pitch=width/text.length;
-    for(let i=0;i<text.length;i++) {
-      const l=x+(i-text.length*.5)*pitch;
-      if(text[i]==='.'||text[i]==='•') {
-        const u=l+pitch*.5,v=y+h*(text[i]==='.'?.08:.48);
-        panel(u-.09,u+.09,z,v-.084,v+.084,color);
-      }
-      if(!letters[text[i]])continue;
-      for (const path of letters[text[i]].split(' ')) {
-        const loc=j=>[l+pitch*(.16+.112*Number(path[j])),y+h*(1-Number(path[j+1])*.25)];
-        for(let j=2;j<path.length;j+=2) {
-          const [a,b]=loc(j-2), [c,d]=loc(j);
-          const r=Math.min(h*.074,.079)/Math.hypot(c-a,d-b);
-          const u=(b-d)*r,v=(c-a)*r;
-          face(color,[a-u,z,b-v],[c-u,z,d-v],[c+u,z,d+v],[a+u,z,b+v]);
-        }
+  function sign(text,x,z,y,w,h,style) {
+    const point=([u,v,d])=>[u,d,v];
+    lettering((c,a,b,p,q)=>face(c,point(a),point(b),point(p),point(q)),
+      text,x,y,z,w,h,dark,style);
+  }
+
+  // The narrow, widely spaced capitals on the central panel have their
+  // own proportions. Coordinates follow the 50-unit cap height and the
+  // letter positions on the Field Museum's straight-on view.
+  function nameplate() {
+    const p=(u,v)=>[axis+(u-123)*.029,.222,8.89+v*.03];
+    const stroke=(l,r,b,t,dx=0)=>face(dark,p(l,b),p(r,b),p(r+dx,t),p(l+dx,t));
+    stroke(0,5,0,50);
+    stroke(5,27,0,5);
+    stroke(41,46,0,50);
+    for (const x of [70,119]) {
+      stroke(x,x+5,0,50);
+      for (const y of [0,22.5,45]) stroke(x+5,x+14,y,y+5);
+      for (const center of [13.75,36.25]) {
+        const n=light?6:10;
+        const arc=(i,r)=>p(x+14+r*Math.sin(i*pi/n),center-r*Math.cos(i*pi/n));
+        for (let i=0;i<n;i++) face(dark,arc(i,13.75),arc(i+1,13.75),arc(i+1,8.75),arc(i,8.75));
       }
     }
+    stroke(170,175,0,50);
+    for (const y of [0,22.5,45]) stroke(175,y===22.5?185:197,y,y+5);
+    stroke(221,226,0,19);
+    stroke(221,226,18,50,-11);
+    stroke(221,226,18,50,11);
+    stroke(241,247,0,6);
   }
 
   // In the Conkey photograph the lower sash pairs sit directly under
@@ -126,7 +132,16 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
         if(!light) face(wall,edge(i+1,.77,.135),edge(i,.77,.135),edge(i,.85,.035),edge(i+1,.85,.035));
       }
     }
-    if(label)sign('LIBBEY • GLASS • CO.',(l+r)/2,z-.05,8.25,r-l-1.12,.77);
+    if(label) {
+      const width=r-l-1.12, at=t=>l+.56+width*t;
+      sign('LIBBEY',at(.172),z-.05,8.25,width*.344,.77,'block');
+      sign('GLASS',at(.589),z-.05,8.25,width*.304,.77,'block');
+      sign('CO.',at(.916),z-.05,8.25,width*.168,.77,'roman');
+      for(const x of [at(.39),at(.787)]) {
+        const rim=i=>[x+.105*Math.cos(i*pi/4),z-.05,8.64+.112*Math.sin(i*pi/4)];
+        for(let j=0;j<8;j++)face(dark,[x,z-.05,8.64],rim(j),rim(j+1));
+      }
+    }
   }
 
   // The original mapped polygon remains a continuous paved foundation.
@@ -204,8 +219,12 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
         panel(u-.52,u+.52,.894,h-.08,h,shadow);
       }
     }
-    for(const y of [.69,4.09,7.94,9.51]) band(l,r,1.42,y);
-    sign(s<0?'AMERICAN':'CUT GLASS.',x,1.42,8.39,6.12,.89);
+    for(const y of [.69,4.09]) band(l,r,1.42,y);
+    // Shallow projecting signboards leave the final period of CUT GLASS.
+    // visible past the tower in the southeast view.
+    block(l+.024,r-.024,1.245,1.64,7.958,9.566,wall,stone);
+    for(const y of [7.94,9.51]) band(l,r,1.17,y);
+    sign(s<0?'AMERICAN':'CUT GLASS.',x-(s<0 ? .219 : .083),1.18,8.426,s<0?5.31:5.51,.784);
     rail(l,r,1.46,9.91,.96,20);
     for(let i=0;i<=3;i++) {
       const u=l+(r-l)*i/3;
@@ -229,7 +248,8 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
     panel(axis-2.22,axis+2.22,.91,.13,spring,dark);
     for(let i=-1;i<=1;i++)glass(axis+i*1.38-.61,axis+i*1.38+.61,.86,.13,3.21,true,'#6f4931');
     panel(axis-2.29,axis+2.29,.78,3.16,3.31,trim);
-    if(!light)sign('ENTRANCE',axis,.765,3.45,3.26,.32,trim);
+    // The tents obscure the inscription on the lower fascia.
+    panel(axis-2.23,axis+2.23,.78,3.81,3.91,trim);
     const edge=(i,r,z)=>[axis+r*Math.cos(pi*i/n),z,spring+r*Math.sin(pi*i/n)];
     const courses=light?[[2.16,.86],[2.53,.68],[2.92,.61],[3.36,.42],[3.87,.33],[4,.26]]:
       [[2.16,.86],[2.32,.83],[2.45,.72],[2.57,.74],[2.76,.63],[2.94,.64],
@@ -252,8 +272,12 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
       panel(Math.min(u,v),Math.max(u,v),.26,spring,8.46,wall);
       if (!light) for(let i=0;i<3;i++) {
         const a=axis+s*(3.67-.5*i), b=6.52+.47*i;
-        face(stone,[a-.36,.196,b],[a,.196,b-.36],[a+.36,.196,b],[a,.196,b+.36]);
-        face(trim,[a-.17,.15,b],[a,.15,b-.17],[a+.17,.15,b],[a,.15,b+.17]);
+        // Approximate the paired sprays of relief beside the arch.
+        const leaf=(j,r,z)=>[a+r*Math.cos(j*pi/4),z,b+r*Math.sin(j*pi/4)];
+        for(let j=0;j<8;j++) {
+          face(stone,leaf(j-.5,.134,.242),leaf(j,.371,.223),leaf(j+.5,.134,.242),leaf(j,.046,.178));
+          face(trim,leaf(j,.137,.176),leaf(j,.36,.224),leaf(j+.5,.134,.215));
+        }
       }
     }
     for(let i=-6;i<=6;i++) {
@@ -264,11 +288,14 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
       const h=.034+j*.307, w=Math.sqrt(2.16**2-h*h);
       panel(axis-w,axis+w,.795,spring+h,spring+h+.05,stone);
     }
-    sign('LIBBEY.',axis,.207,8.93,7.45,1.52);
+    nameplate();
     for(const s of signs) {
-      const x=axis+s*4.09, y=9.66;
-      const at=(i,r)=>[x+r*Math.cos(i*pi/7),.215,y+r*Math.sin(i*pi/7)];
-      for(let i=0;i<14;i++) face(stone,at(i+1,.43),at(i,.43),at(i,.56),at(i+1,.56));
+      const x=axis+s*4.23, y=9.66;
+      const at=(i,r,z)=>[x+r*Math.cos(i*pi/7),z,y+r*Math.sin(i*pi/7)];
+      for(let i=0;i<14;i++) {
+        face(i<7?trim:shadow,at(i+1,.38,.172),at(i,.38,.172),at(i,.48,.26),at(i+1,.48,.26));
+        if(!light)face(i<7?shadow:trim,at(i+1,.324,.26),at(i,.324,.26),at(i,.38,.172),at(i+1,.38,.172));
+      }
     }
     band(l,r,.21,8.54);
     block(l-.27,r+.27,.082,2.78,10.91,11.19,trim);
@@ -405,7 +432,16 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
       profile(x,z,n,[[y,r+.03],[y+.049,r+.015,seam]]);
     }
     if(!light)for(let i=0;i<n;i++){
-      face(roof,[...place(i,2.37),21.32],[...place(i+.054,2.37),21.32],[x,z,25.4]);
+      // Tile joints taper between the ridges of each octagonal face.
+      const join=(t,r,h)=>{
+        const a=place(i,r),b=place(i+1,r);
+        return [(1-t)*a[0]+t*b[0],(1-t)*a[1]+t*b[1],h];
+      };
+      for(let j=0;j<7;j++) {
+        const t=j/7,w=j===0 ? .047 : .019;
+        face(j===0?roof:seam,join(t,2.344,21.32),join(t+w,2.344,21.32),
+          join(t+w,.29,25),join(t,.29,25));
+      }
     }
   }
   tower(3.25);
@@ -480,34 +516,9 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
   function mast(x,z,y,top,length=0,striped=false) {
     profile(x,z,light?4:6,[[y,.062],[top,.039,bronze]],bronze);
     if(!length)return;
-    const width=length*.54;
-    const stripes=striped?13:1, count=light?4:8;
-    const p=(u,v)=>[x+length*u,z+length*(.186*u+.065*Math.sin(u*pi*3)),
-      top-.26-width*v-length*(.43*u+.034*Math.sin(2.8*pi*u))];
-    const cloth=(a,b,c,d,tint)=>{
-      for(const points of [[a,b,c,d],[d,c,b,a]]) face(tint,...points);
-    };
-    for(let i=0;i<count;i++)for(let j=0;j<stripes;j++){
-      const a=i/count,b=(i+1)/count,c=j/stripes,d=(j+1)/stripes;
-      const canton=i<count/2&&j<7;
-      cloth(p(a,d),p(b,d),p(b,c),p(a,c),striped?(canton?blue:j%2?trim:flagRed):flagRed);
-    }
-    if(!light&&striped)for(let j=0;j<6;j++){
-      const n=j===0||j===5?8:7;
-      for(let i=0;i<n;i++){
-        const a=(i+.5)/n*.5, b=(j+.5)/6*7/13;
-        for(const s of signs){
-          const star=(u,v)=>{
-            const q=p(u,v);
-            q[1]+=.032*s;
-            return q;
-          };
-          const l=star(a-.013,b),r=star(a+.013,b),t=star(a,b-.033);
-          if(s<0)face(trim,l,r,t);
-          else face(trim,r,l,t);
-        }
-      }
-    }
+    roofFlag(vertex,xy(x,z),xy(x+length,z+length*.186),datum+top-.26,length*.54,light,striped
+      ? {colors:[flagRed,trim],bands:13,canton:blue,split:.5,stars:true}
+      : {colors:[flagRed]});
   }
   mast(3.25,3.25,25.26,32.09,5.07);
   mast(31.1,3.25,25.26,31.88);

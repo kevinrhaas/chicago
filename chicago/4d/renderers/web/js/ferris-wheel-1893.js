@@ -3,6 +3,8 @@
 // carried by one tapering tower on either side of a north/south axle.
 // The cars hang vertically from their own pivots, even on the upper arc.
 import * as THREE from 'three';
+import { flagPanels } from './roof-cloth-1893.js';
+import { tagFairCloth } from './fair-wind-1893.js';
 
 const foot = 0.3048;
 const rim = 125 * foot;
@@ -25,6 +27,7 @@ export function createCustom(building, ground, confidence, detail) {
   const n = feet.reduce((sum, p) => sum + p[1], 0) / feet.length;
   const base = Math.min(...feet.map(([x, y]) => ground(x, y)));
   const positions = [], colors = [], normals = [], indices = [];
+  const cloth = [];
   const unitBox = new THREE.BoxGeometry();
   const drum = new THREE.CylinderGeometry(0.5, 0.5, 1, light ? 12 : 24);
   const up = new THREE.Vector3(0, 1, 0);
@@ -76,23 +79,21 @@ export function createCustom(building, ground, confidence, detail) {
     const z = sign * 6.35;
     box(0, axle + 1.95, z, 0.12, 5.9, 0.12, 0xddd1af);
     box(0, axle + 4.98, z, 0.19, 0.19, 0.19, ocher);
-    // Striped flags with a dark canton. Dividing the cloth into facets
-    // gives a wind-bent silhouette from the Midway as well as overhead.
-    const cloth = [[0, 0], [-1.9, 0.26], [-3.3, 0.03], [-4.8, 0.45]];
-    const band = 0.194;
-    for (let j = 1; j < cloth.length; j++) {
-      const [x0, dz0] = cloth[j - 1], [x1, dz1] = cloth[j];
-      const section = Math.hypot(x1 - x0, dz1 - dz0);
-      turn.setFromAxisAngle(up, Math.atan2(dz1 - dz0, x0 - x1));
-      for (let stripe = 0; stripe < 13;) {
-        const canton = j === 1 && stripe === 0;
-        const size = canton ? 7 : 1;
-        stamp(unitBox, canton ? 0x354970 : (stripe % 2 ? 0xf6edda : 0xa33835),
-          (x0 + x1) / 2, axle + 4.7 - band * (stripe + size / 2), z + (dz0 + dz1) / 2,
-          section + 0.008, band * size, 0.032, turn);
-        stripe += size;
+    // Each bearing carries a striped standard with a dark canton.
+    flagPanels((tint, ...points) => {
+      const start = positions.length / 3;
+      const [a,b,c] = points.map(p => p.xyz);
+      const nz = Math.sign((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]));
+      rgb.setHex(tint);
+      for (const {xyz,wind} of points) {
+        cloth[positions.length / 3] = wind;
+        positions.push(...xyz);
+        normals.push(0, 0, nz);
+        colors.push(rgb.r, rgb.g, rgb.b);
       }
-    }
+      indices.push(start, start+1, start+2, start, start+2, start+3);
+    }, [0,z], [-4.8,z], axle + 4.7, 13*.194, light,
+    {colors:[0xa33835, 0xf6edda], bands:13, canton:0x354970});
     const cover = 0x66817a;
     const steps = light ? 6 : 10;
     for (const direction of [-1, 1]) {
@@ -214,6 +215,7 @@ export function createCustom(building, ground, confidence, detail) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(positions.length / 3).fill(1), 1));
   geometry.setIndex(indices);
+  tagFairCloth(geometry, cloth);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.67 });
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);

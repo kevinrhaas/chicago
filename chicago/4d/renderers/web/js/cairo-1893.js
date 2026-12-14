@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { lettering } from './fair-signs-1893.js';
+
 // Street in Cairo. The temple occupies the west end, the mosque stands to
 // the left of the exhibit walk and the two-storey kiosk faces down it.
 // Orient the local front to each lane, following all four registered corners.
@@ -141,14 +143,25 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
     box(start,end,.32,4.4,.1,2.66,sand);
     for (let i=0;i<4;i++) screen(start+1.71+i*2.85,4.211,3.72,4.94,.51);
     const edge=s*8.39;
-    box(edge-.72,edge+.72,.02,1.78,.1,5.9,stucco);
+    box(edge-.72,edge+.72,.079,1.78,.1,5.9,stucco);
     box(edge-.87,edge+.87,.005,1.86,5.87,6.09,sand);
   }
   box(-2.03,2.03,4.66,6,.1,6.49,sand);
   panel(-.76,.76,4.6,.43,4.12,dark);
   for (let j=0;j<3;j++) box(-1.06,1.06,3.7+j*.26,4.7,.1,.21+j*.11,stucco);
   box(-.81,.81,4.51,4.67,2.28,4.05,stone);
-  panel(-.27,.27,4.486,2.21,2.92,ivory);
+  // The close view of the Egyptian Theatre resolves this little card
+  // above the opening and the striped booth's projecting ticket notice.
+  panel(-.291,.291,4.486,2.31,2.82,ivory);
+  lettering(face,'19',0,2.353,4.453,.212,.144,dark,'roman');
+  if (!light) {
+    lettering(face,'CATALOGUE',0,2.677,4.453,.523,.088,dark);
+    lettering(face,'NUMBER',0,2.537,4.453,.464,.105,dark);
+    for (const s of [-1,1]) panel(s*.185-.045,s*.185+.045,4.449,2.422,2.437,umber);
+    panel(-.204,.204,4.48,2.89,3.27,stucco);
+    face(umber,[-.079,2.954,4.45],[.079,2.954,4.45],[.146,3.25,4.45],[-.146,3.25,4.45]);
+    panel(-.099,.099,4.423,3.127,3.169,ochre);
+  }
   strip(xy(-2,4.59),xy(2,4.59),datum+6.08,datum+7.07,ochre,xy(2.27,3.92),xy(-2.27,3.92));
   box(-2.31,2.31,3.88,5.17,7.05,7.18,stucco);
   panel(-1.61,1.61,4.08,6.51,6.74,blue);
@@ -158,6 +171,50 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
   for (let j=0;j<9;j++) panel(1.86,2.97,2.592,.22+j*.29,.34+j*.29,stucco);
   panel(2.12,2.68,2.56,1.21,1.81,dark);
   box(1.8,3.03,2.56,3.93,2.83,2.99,roof);
+  panel(1.54,2.35,2.54,1.962,2.614,umber);
+  lettering(face,'TICKET',1.945,2.357,2.516,.69,.166,ivory);
+  lettering(face,'OFFICE',1.945,2.124,2.516,.67,.166,ivory);
+  // Looking down from the Wheel, the west gate is hyphenated.
+  lettering(face,'CAIRO-STREET',14.729,5.51,4.207,7.435,.726,dark);
+  // The photographed placard above the booth is badly faded. The
+  // close-up confirms the two lines starting with SACRED. The side
+  // view of the west pylon resolves the temple name and spelling.
+  box(1.887,2.995,2.61,2.689,2.951,4.187,umber);
+  panel(1.917,2.965,2.581,2.996,4.142,ivory);
+  lettering(face,'LUKSOR',2.441,3.765,2.549,.645,.123,dark,'roman');
+  if (!light) {
+    lettering(face,'EGYPTIAN TEMPLE',2.441,3.935,2.549,.956,.131,umber);
+    panel(2.182,2.7,2.549,3.661,3.682,wood);
+    lettering(face,'SACRED TOMBS',2.441,3.429,2.549,.886,.097,wood);
+    lettering(face,'SACRED MUSIC',2.441,3.254,2.549,.886,.097,wood);
+  }
+  // Right jamb. The lower line fades out, so stop at SOUVENIR.
+  const jamb=8.727;
+  panel(jamb-.339,jamb+.339,.049,.43,5.78,ivory);
+  let level=4.267;
+  for (const ch of 'TINTYPE PHOTOS') {
+    if (ch!==' ') lettering(face,ch,jamb,level,.013,ch==='I' ? .176 : .286,.201,dark,'roman');
+    level-=.253;
+  }
+  if (!light) {
+    const word=(text,y,w,h,slope=0)=>{
+      const slant=([x,b,z])=>[x,b+(x-jamb)*slope,z];
+      const draw=(ink,...quad)=>face(ink,...quad.map(slant));
+      lettering(draw,text,jamb,y,.013,w,h,dark);
+    };
+    for (let i=0;i<4;i++) {
+      const dx=.079*cos(PI*i/4),dy=.079*sin(PI*i/4);
+      line(jamb-dx,5.682-dy,jamb+dx,5.682+dy,.018,.012,umber);
+    }
+    word('HAVE',5.435,.482,.126);
+    word('YOUR',5.302,.364,.083);
+    word('PICTURE',5.057,.569,.165,.254);
+    word('TAKEN',4.914,.365,.086,.157);
+    word('ON A',4.77,.324,.103);
+    word('DONKEY',4.581,.536,.144);
+    word('A SUITABLE',.789,.585,.119,.196);
+    word('SOUVENIR',.564,.581,.168);
+  }
   function lathe(x,z,levels,n=light?8:16,phase=0) {
     const at=(i,r)=>xy(x+r*sin(i*2*PI/n+phase),z-r*cos(i*2*PI/n+phase));
     for (let k=1;k<levels.length;k++) {
@@ -258,24 +315,15 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
       if (!light) panel(l,r,f,y-.11,y,c);
     }
   }
-  function sign(x,y,z) {
-    // CAIRO in the exterior photographs. The letters are drawn with
-    // strokes so they can share the district atlas and pick range.
-    const glyphs=[
-      [[.78,.93],[.26,.93],[.07,.75],[.07,.2],[.27,.03],[.79,.03]],
-      [[1.05,0],[1.42,.97],[1.84,0]],
-      [[1.18,.36],[1.66,.36]],
-      [[2.23,.91],[2.23,.04]],[[2.04,.94],[2.43,.94]],[[2.04,.03],[2.43,.03]],
-      [[2.82,0],[2.82,.94],[3.29,.94],[3.49,.8],[3.49,.63],[3.31,.46],[2.82,.46]],
-      [[3.12,.46],[3.54,0]],
-      [[4.1,.94],[4.49,.94],[4.69,.71],[4.69,.27],[4.49,.03],[4.1,.03],[3.9,.27],[3.9,.71],[4.1,.94]],
-    ];
-    for (const stroke of glyphs) for (let i=1;i<stroke.length;i++) {
-      const [a,b]=stroke[i-1],[u,v]=stroke[i];
-      line(x+a,y+b,x+u,y+v,.108,z-i*.002,dark);
-    }
+  // LOC 2014645371: dark, heavy capitals with square feet, to the
+  // right under the grilled opening. The entrance wall opposite has
+  // the contrasting Roman letters shown in Official Views 103.
+  lettering(face,'CAIRO',1.35,1.949,.069,4.37,1.28,dark,'block');
+  for(let j=0;j<6;j++) {
+    const x=3.54+.25*j,y=3.393+.21*j;
+    panel(x-.019,x+.019,.049,3.27,4.58,sand);
+    panel(3.41,4.93,.047,y-.021,y+.021,sand);
   }
-  sign(-3.5,2.33,.08);
   box(3.6,5.49,.054,1.26,.1,2.75,wood);
   for (let i=0;i<7;i++) panel(3.6,5.49,.031,.29+.32*i,.44+.32*i,ivory);
   panel(4.12,4.97,.008,1.13,1.85,dark);
@@ -433,7 +481,7 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
     const x=-half+2.04+i*.85;
     box(x-.23,x+.23,1.58,1.96,10.42,10.83,ivory);
   }
-  sign(-half+3.65,5.43,1.566);
+  lettering(face,'CAIRO',-half+6.118,5.43,1.566,4.925,.903,dark,'roman');
   panel(-half+3.85,-half+8.29,1.56,.12,4.53,umber);
   panel(-half+4.24,-half+7.88,1.53,.12,4.17,dark);
   if (!light) for (let j=0;j<12;j++) {

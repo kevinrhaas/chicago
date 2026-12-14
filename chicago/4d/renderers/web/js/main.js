@@ -5933,6 +5933,7 @@ async function boot() {
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
     standFor: framing, router, terrain, places: gotoPlaces,
+    exhibitRecord: id => contextCity?.exhibitRecord?.(id),
   });
   api.destinations = destinations;
   const hud = createHud({
@@ -6086,6 +6087,13 @@ async function boot() {
     // T-4161: the splashes land on the ground under the visitor; lightning is dimmed for reduced motion.
     ground: () => (walker.state.flying ? null : walker.state.groundY), reducedMotion: () => reducedMotion() });
   hud.weatherStatus?.(api.weather);
+  // The gust uniform used by plants has a nonzero sway floor. Keep the
+  // actual speed for the fair flags, including manual calm.
+  let fairWindMps;
+  if (YEAR === '1893') {
+    fairWindMps = api.weather.current.windMps;
+    api.weather.onChange(w => { fairWindMps = w.windMps; });
+  }
   // T-4180: the 1871 coal smoke round the eye (coal-smoke-1871.js), from the soot field T-4179
   // lays (city-weather-1871.js, already loaded by the city): a haze that thickens with distance,
   // a paler sky, a dimmer sun and weaker shadows. None during the fire roam; none in other years.
@@ -7921,7 +7929,9 @@ async function boot() {
         void api.fromSpot?.(resolved.of, resolved.picture);
         hud.setPanel(false);
         const open = () => openBuilding(resolved.of, { photo: resolved.picture?.id ?? resolved.id });
-        if (resolved.picture?.spot?.frame === 'scene') queueMicrotask(open);
+        // The fair cards must open after Go to docks, including the
+        // 1893 cameras whose coordinates are relative to an exhibit.
+        if (resolved.picture?.spot?.frame === 'scene' || contextCity?.exhibitRecord?.(resolved.of)) queueMicrotask(open);
         else open();
       } });
     }
@@ -8884,7 +8894,8 @@ async function boot() {
     // same fair card here, with the chosen picture only for a Photos row.
     if (destination?.kind === 'place' && destination.from?.startsWith('fair:')) {
       openBuilding(destination.id);
-    } else if (destination?.kind === 'photo' && destination.picture?.spot?.frame === 'scene') {
+    } else if (destination?.kind === 'photo' && destination.picture &&
+        (destination.picture.spot?.frame === 'scene' || contextCity?.exhibitRecord?.(destination.of))) {
       void api.fromSpot?.(destination.of, destination.picture);
       openBuilding(destination.of, { photo: destination.picture.id });
     }
@@ -11000,7 +11011,8 @@ async function boot() {
   // T-2645: the Photos tab's From this spot — where a solved camera of the building says the
   // picture was taken, facing its way, with Show me's glide and outline. Never anywhere else.
   function fromSpotFor(id, picture) {
-    const target = spotTarget(picture, loaded.registry.get(id)?.sidecar?.placement);
+    const target = spotTarget(picture, loaded.registry.get(id)?.sidecar?.placement)
+      ?? spotTarget(picture, contextCity?.exhibitRecord?.(id)?.sidecar?.placement);
     if (!target) return Promise.resolve(false);
     travel?.stop?.('show-me');
     showMeId = id;
@@ -11959,7 +11971,7 @@ async function boot() {
     // ground's reach holds back is a function of where the eye ended up this
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
-    contextCity.update?.(dt, camera);
+    contextCity.update?.(dt, camera, fairWindMps);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);

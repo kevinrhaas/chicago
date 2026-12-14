@@ -208,7 +208,7 @@ function render(root, ctx) {
     img.loading = 'lazy';
     img.src = plate.src;
     const cap = el(doc, 'figcaption', 'insp-credit',
-      [plate.p.date, plate.p.creator ?? plate.p.holder].filter(Boolean).join(' · '));
+      [plate.p.date, plate.p.creator ?? plate.p.holder, plate.p.exhibit_caption && plate.p.creator && plate.p.holder].filter(Boolean).join(' · '));
     fig.append(img, cap);
     page.append(fig);
   }
@@ -232,20 +232,21 @@ function render(root, ctx) {
   // The fair has authored site notes in its context layer. Preserve their
   // historical qualifications even when the note is longer than the
   // template for a building without a summary.
+  const exhibit = ctx.picturesDoc?.exhibits?.[id];
   const fairNote = record?.fairSite ? s?.research_note : null;
-  let lead = sum?.summary ?? fairNote ?? opening.lead;
-  if (!sum && !fairNote && lead && !fitsFrontPage(lead)) {
+  let lead = exhibit?.text ?? sum?.summary ?? fairNote ?? opening.lead;
+  if (!exhibit && !sum && !fairNote && lead && !fitsFrontPage(lead)) {
     const today = s?.attributes?.present_status?.value ? String(s.attributes.present_status.value) : '';
     lead = fallbackSummary(s, { kind: opening.kind[0] ?? '', today }).text;
   }
   if (lead) {
     const p = el(doc, 'p', 'insp-summary', lead);
-    if (!sum && !fairNote) p.dataset.composed = '';
+    if (!exhibit && !sum && !fairNote) p.dataset.composed = '';
     // T-4118 (the owner, 2026-12-09, of First Baptist's "It was a church. Built in 1866.": "maybe
     // at least a paragraph"): the opening goes on into a paragraph, each sentence from a field the
     // record holds (fallback-summary.js `overviewMore`). Each is its own text node after the
     // opening's, so the opening keeps its reading-age retellings and a sentence its translation.
-    const more = s && !fairNote ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
+    const more = s && !exhibit && !fairNote ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
     let added = 0;
     for (const t of more) { p.append(doc.createTextNode(` ${t}`)); added += 1; }
     if (added) p.dataset.more = String(added);
@@ -257,6 +258,16 @@ function render(root, ctx) {
     const facts = el(doc, 'section', 'insp-sec');
     facts.innerHTML = objectFacts;
     page.append(facts);
+  }
+
+  if (exhibit) {
+    const source = ctx.picturesDoc.exhibitSources[exhibit.source];
+    const credit = el(doc, 'a', 'insp-credit', [source.title, exhibit.page].filter(Boolean).join(' · '));
+    credit.href = source.url;
+    credit.target = '_blank';
+    credit.rel = 'noopener';
+    page.append(credit);
+    if (s?.research_note) page.append(el(doc, 'p', 'nav-sub', s.research_note));
   }
 
   // 4. Key facts.

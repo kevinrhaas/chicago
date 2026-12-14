@@ -1,3 +1,20 @@
+import { flagPanels } from './roof-cloth-1893.js';
+import { exteriorStairs } from './fair-stairs-1893.js';
+
+const verandaDepth=3.68, nosing=3.70;
+const treads=Array.from({length:5},(_,i)=>[i*.286,.18*(i+1)]);
+
+// Two flights under the veranda roof. The central post divides the
+// entrance, so keep a separate approach to each pair of closed doors.
+export function hotelStairs(decks,footprint,datum,front) {
+  const base=front.n-front.d/2+verandaDepth-nosing;
+  const xy=(x,z)=>[front.e+x,base+z];
+  const outer=front.w/20-.26;
+  for(const [left,right] of [[-outer,-.24],[.24,outer]]) {
+    exteriorStairs(decks,footprint,datum,xy,{left,right,end:nosing-.15,treads});
+  }
+}
+
 // 59th Street facing the Midway. The first part includes the full veranda.
 // Remaining parts in order: two short wings, dining wing, service block,
 // east wing, laundry and the low engine room inside the service court.
@@ -5,7 +22,7 @@ export function drawHotel(g, light, parts) {
   const [front, west, inner, hall, service, east, laundry, engine] = parts;
   const left = p => p.e-p.w/2, right = p => p.e+p.w/2;
   const south = p => -p.n+p.d/2, north = p => -p.n-p.d/2;
-  const x0=left(front), x1=right(front), z0=south(front)-3.68;
+  const x0=left(front), x1=right(front), z0=south(front)-verandaDepth;
   const buff='#cda978', trim='#efdab1', stone='#dac49d', base='#91816d';
   const felt='#5b5855', lead='#666b67', dark='#704c32', shadow='#795d44';
   const box=(x,y,z,w,h,d,color)=>g.box([x,y,z],[w,h,d],color);
@@ -173,32 +190,20 @@ export function drawHotel(g, light, parts) {
       } else veranda.panel(c,1.35,span,.88,0,'#af936a');
     }
   }
-  for(let i=0;i<5;i++) {
-    const h=.18*(i+1);
-    box(front.e,h/2-.065,z0+3.5-i*.286,2*span,h+.13,.29,base);
-    box(front.e,h-.038,z0+3.53-i*.286,2*span,.076,.34,stone);
+  for(const [z,h] of treads) {
+    box(front.e,h/2-.065,z0+nosing-.20-z,2*span,h+.13,.29,base);
+    box(front.e,h-.038,z0+nosing-.17-z,2*span,.076,.34,stone);
   }
 
   // Raised roof panels, central and corner crowns from the engraved view.
+  const cloth=[];
   function flag(x,z,h) {
     g.rod([x,15.6,z],[x,h,z],.085,.055,stone,5,false);
-    const waves=light?4:8, stripes=light?7:13;
-    let previous;
-    for(let j=0;j<=waves;j++) {
-      const k=j/waves, a=x+3.45*k, b=h-.18-.71*k+.13*Math.sin(k*7);
-      const c=z+.35*Math.sin(k*7), point=f=>[a,b-1.72*f,c];
-      if(j) {
-        for(let r=0;r<stripes;r++)g.quad(previous((r+1)/stripes),point((r+1)/stripes),
-          point(r/stripes),previous(r/stripes),r%2?'#efe5cb':'#ad503e');
-        if(k<=.5) {
-          for(const s of [-.026,.026]) {
-            const offset=f=>previous(f).map((v,i)=>i===2?v+s:v);
-            g.quad(offset(.54),[a,b-.93,c+s],[a,b,c+s],offset(0),'#3e5264');
-          }
-        }
-      }
-      previous=point;
-    }
+    flagPanels((tint,...points)=>{
+      const start=g.quad(...points.map(p=>p.xyz),tint);
+      points.forEach(({wind},i)=>{cloth[start+i]=wind;});
+    },[x,z],[x+3.45,z],h-.18,1.72,light,
+      {colors:['#ad503e','#efe5cb'],bands:light?7:13,canton:'#3e5264',split:.5,reverse:false});
   }
   for(const x of [x0+4.16,front.e,x1-4.16]) {
     const t=x-x0, h=x===front.e?18.4:17.68;
@@ -259,4 +264,5 @@ export function drawHotel(g, light, parts) {
   }
   box(engine.e,10.21,-engine.n,1.58,12.2,1.58,'#935d41');
   box(engine.e,16.25,-engine.n,1.84,.33,1.84,dark);
+  return cloth;
 }

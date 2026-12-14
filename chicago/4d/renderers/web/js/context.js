@@ -270,6 +270,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   if (out.doc.neighborhood) {
     const { streetFronts } = await import('./streets-1893.js');
     neighbors = streetFronts(out.doc,ground,detail,confidence,corners);
+    (out.decks ??= []).push(...neighbors.decks);
     footprints.push(...neighbors.footprints);
     for (const {mesh,owner} of neighbors.pieces) {
       out.group.add(mesh);
@@ -337,6 +338,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     streets.push(...lines);
   }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
+  const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
   const topiary=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
@@ -384,7 +386,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
-    const rail = fairRail(out.doc,ground,detail,confidence);
+    const rail = fairRail(out.doc,ground,detail,confidence,footprints);
+    (out.decks ??= []).push(...rail.decks);
     for (const mesh of rail.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -392,6 +395,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     footprints.push(...rail.footprints);
   }
+  const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
     let plantings;
@@ -402,7 +406,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       ]);
       plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
     }
-    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail, fairYear, flags, plantings);
+    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
+      fairYear, flags, plantings, wind?.tagFairCloth);
     for (const mesh of furnishings.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -417,6 +422,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     };
     footprints.push(...furnishings.footprints);
     if (furnishings.decks.length) (out.decks ??= []).push(...furnishings.decks);
+  }
+  if (wind) {
+    const { finishFairSurfaces } = await import('./fair-materials-1893.js');
+    finishFairSurfaces(meshes,confidence);
+    const cloth = wind.installFairWind(meshes);
+    const before = out.update;
+    out.update = (dt,camera,windMps) => {
+      before?.(dt,camera);
+      cloth.update(dt,windMps);
+    };
+    out.disposeFairWind = cloth.dispose;
   }
   // A stair can be entered at its foot and left at any level landing.
   // Keep the high sides out of the walker's free downhill rule.
@@ -445,7 +461,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   // The fair buildings are batched by ground tile and have no individual
   // registry entry. A photo destination and a tap must open the same card.
   const fairSites = new Map();
-  if (landmark?.id === 'hall_of_science_1933') {
+  if (historic) {
+    for (const district of out.doc.fair_districts ?? []) {
+      for (const building of district.buildings) fairSites.set(building.id, building);
+    }
+    if (landmark) fairSites.set(landmark.id, landmark);
+    for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
+  } else if (landmark?.id === 'hall_of_science_1933') {
     for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
       if (site) fairSites.set(site.id, site);
@@ -458,6 +480,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       research_note: massing.note,
     };
     if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
+    if (historic) {
+      // The 1893 camera offsets in compile_pictures.py use the first
+      // surveyed vertex, or the landmark's own east/north coordinates.
+      const origin = massing.parts?.[0]?.pts?.[0] ?? [massing.e, massing.n];
+      if (origin.every(Number.isFinite)) {
+        sidecar.placement.local_e = origin[0];
+        sidecar.placement.local_n = origin[1];
+      }
+      return { id: massing.id, sidecar };
+    }
     const sources = massing.source_ids ?? [];
     const plan = sources.filter(id => id === 'sanborn_1933_century_progress');
     if (plan.length) sidecar.placement.position_sources = plan;
@@ -465,6 +497,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     return { id: massing.id, fairSite: true, sidecar };
   }
   out.fairRecord = id => fairSites.has(id) ? recordFor(fairSites.get(id)) : null;
+  // Only the 1893 exhibits supply placements for camera offsets.
+  if (historic) out.exhibitRecord = out.fairRecord;
   out.pickAt = (ndc, camera) => {
     if (!camera) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
@@ -557,6 +591,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.streetLines = () => streets.map(({ a: [e0, n0], b: [e1, n1], name }) => ({ e0, n0, e1, n1, name }));
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
+    out.disposeFairWind?.();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
     for (const material of new Set(meshes.map(m=>m.material))) material.dispose();
   };

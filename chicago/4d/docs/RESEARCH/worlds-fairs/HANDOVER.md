@@ -6,6 +6,18 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [The elevated station and the exterior stairs](1893/NEIGHBORHOOD.md#walking-the-steps) (T-4214)**
+
+Find the elevated terminal by the Transportation Annex. Walk up between the two ticket booths, cross the covered concourse, then come down an outside stair. The track edge is closed. Also try the bandstands, the exhibition steps and the stoops at 64th and Oglesby. Doors to interiors remain closed.
+
+**1893 · [Court of Honor, from the paving to the flags](1893/COURT-SURFACES.md) (T-4212)**
+
+Start near the south bandstand, face Administration and try changing the wind in Settings. Look for the fluted urns and trailing flowers beside the musicians’ platform. Compare *Official Views* plate 26 from the stair side. The flag designs, surface colors, paving joints and individual plantings are estimates.
+
+**1893 · [Exhibit pictures, lettering and visitor notes](1893/EXHIBIT-PHOTOS.md) (T-4209)**
+
+Choose **Go to → Photos** for ten standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two façades. The second camera looks through an adjacent lot in the model, so only the first offers **From this spot**. Check the original drawing at the Stock Pavilion and the new lettering at Java Village. Each of the 207 exhibit records has a sourced description. Work next on the remaining photographs and exterior details. Interiors are deferred.
+
 **1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
 
 Start by the oval Stock Pavilion. Follow the outdoor exhibits to the Dairy and Anthropological buildings. Keep the Stock Pavilion drawing distinct from the photographic views. Check the return elevations and the lake-facing sides next.
@@ -73,6 +85,7 @@ The [Terminal Station](1893/HONOR.md), [Moorish Palace](1893/MIDWAY.md), [Fisher
 ```sh
 python3 tools/build_fair_context_1893.py --check
 python3 tools/build_fair_context_1933.py --check
+python3 tools/compile_pictures.py
 node tools/test_fair_districts.mjs
 node tools/test_court_walk_1893.mjs
 node tools/test_north_walk_1893.mjs
@@ -91,7 +104,7 @@ Each district note links its survey. The context generators join the walks, subt
 
 The six district notes link photographic references, site registers and camera positions. Read each plate alongside its survey. These are reconstructions of selected views. A repeated lantern or a row of benches uses the photographed type, with individual positions inferred from the plan. The scene does not reproduce every detail of a photograph.
 
-**1893** has 1,731 placements, including 323 broadleaf trees, 482 lanterns, 214 benches, 100 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The two bandstands stand farther inland on the forecourt. The Raymond plan identifies the paired symbols at the water as electric fountains. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
+**1893** has 1,960 placements, including 543 broadleaf trees, 486 lanterns, 214 benches, 102 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The two bandstands stand farther inland on the forecourt. The Raymond plan identifies the paired symbols at the water as electric fountains. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
 
 **T-4198** adds the [Grand Basin sculptures and fountains](1893/GRAND-BASIN.md). Walk from Administration toward the water for the rowers, then choose Night for the paired electric displays. For the next comparison, check the shoreline steps and the landing approaches against period water-level views before moving the bank.
 

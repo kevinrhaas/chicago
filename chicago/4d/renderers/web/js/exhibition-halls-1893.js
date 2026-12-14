@@ -23,6 +23,8 @@ import { drawDairy } from './dairy-1893.js';
 import { drawAnthropology } from './anthropology-1893.js';
 import { drawStock } from './stock-1893.js';
 
+export { tagFairCloth } from './fair-wind-1893.js';
+
 export const halls = new Map([
   ['manufactures_liberal_arts', drawManufactures],
   ['electricity_building', drawElectricity],

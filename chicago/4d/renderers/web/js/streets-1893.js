@@ -2,8 +2,9 @@
 // Only the local plans and approaches determine where buildings go.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
-import { drawNeighbor } from './neighbor-1893.js';
-import { drawHotel } from './hotel-1893.js';
+import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
+import { drawHotel, hotelStairs } from './hotel-1893.js';
+import { tagFairCloth } from './fair-wind-1893.js';
 
 const forms = {
   cottage:[7.2,12.6,'Cottage'], house:[7.5,14.5,'House'], flat:[8.2,17,'Flats'],
@@ -15,7 +16,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   const {neighborhood:plan,background_massing:shops}=doc;
   const material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.91});
   confidence?.patch(material);
-  const pieces=[], footprints=[], groups=new Map();
+  const pieces=[], footprints=[], decks=[], groups=new Map();
   const up=new THREE.Vector3(0,1,0), q=new THREE.Quaternion();
   const p=new THREE.Vector3(), scale=new THREE.Vector3();
 
@@ -37,18 +38,20 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     };
     if (!groups.has(key)) {
       const shape=sculpture(), distant=sculpture();
-      drawNeighbor(shape,light,kind,width,depth,nominal,variant);
+      const walk=drawNeighbor(shape,light,kind,width,depth,nominal,variant);
       drawNeighbor(distant,'far',kind,width,depth,nominal,variant);
       const geo=shape.geometry();
       geo.computeBoundingBox();
-      groups.set(key,{geo,shell:distant.geometry(),rows:[]});
+      groups.set(key,{geo,shell:distant.geometry(),walk,rows:[]});
     }
     const group=groups.get(key);
     // Local +Z toward the street. Scale the whole porch with its lot.
     const rot=q.setFromAxisAngle(up,(180-angle)*Math.PI/180);
     const matrix=new THREE.Matrix4().compose(p.set(e,y,-n),rot,scale.set(w/width,h/nominal,d/depth));
     group.rows.push({matrix,record});
-    footprints.push({id:record.id,pts,top:y+group.geo.boundingBox.max.y*scale.y});
+    const footprint={id:record.id,pts,top:y+group.geo.boundingBox.max.y*scale.y};
+    if(group.walk) neighborStairs(decks,footprint,matrix,group.walk,depth/2);
+    footprints.push(footprint);
   }
   plan.rows.forEach(row=>insert(row));
   // Keep the 13 registered plans. The four long side lots face Stony Island.
@@ -78,8 +81,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   }
   const {hotel}=plan;
   const g=sculpture();
-  drawHotel(g,light,hotel.parts);
+  const cloth=drawHotel(g,light,hotel.parts);
   const building=new THREE.Mesh(g.geometry(),material);
+  tagFairCloth(building.geometry,cloth);
   building.name='context:fair:hotel_59th_1893';
   building.receiveShadow=true;
   building.castShadow=!light;
@@ -89,6 +93,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   hotel.parts.forEach(({e,n,w,d,bearing_deg},i)=>{
     footprints.push({id:hotel.id+':'+i,pts:corners(e,n,w,d,bearing_deg),
       top:building.position.y+building.geometry.boundingBox.max.y});
+    if(i===0) hotelStairs(decks,footprints.at(-1),building.position.y,hotel.parts[0]);
   });
 
   const last=new THREE.Vector3(Infinity,Infinity,Infinity);
@@ -111,5 +116,5 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
       }
     }
   }
-  return {pieces,footprints,update};
+  return {pieces,footprints,decks,update};
 }

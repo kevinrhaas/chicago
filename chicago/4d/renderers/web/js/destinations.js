@@ -155,7 +155,7 @@ function ownsPicture(p, sid, name) {
 export const isStop = (p) => /^stop:/.test(String(p?.id ?? '')) || /^Railway station\b/.test(String(p?.sub ?? ''));
 
 export function createDestinations({ scene, index, registry, people, positionOf, businesses = null,
-  directoryRows = [], standFor = null, router = null, terrain = null, places = null } = {}) {
+  directoryRows = [], standFor = null, router = null, terrain = null, places = null, exhibitRecord = null } = {}) {
   const targets = [];
   const titleOf = id => registry?.has?.(id) ? displayName(registry.get(id)?.sidecar ?? {}, id).title : null;
   const position = id => {
@@ -274,8 +274,9 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     const thumb = (file) => { try { return base && file ? new URL(file, base).href : null; } catch { return null; } };
     const found = new Map();
     for (const [sid, list] of Object.entries(doc.by_structure)) {
-      const place = structureAt(sid);
-      const placement = registry?.get(sid)?.sidecar?.placement;
+      const exhibit = exhibitRecord?.(sid)?.sidecar;
+      const place = structureAt(sid) ?? (exhibit ? { label: exhibit.name } : null);
+      const placement = registry?.get(sid)?.sidecar?.placement ?? exhibit?.placement;
       // 1933 fair buildings live in the context mesh. Their fitted cameras
       // are already in scene coordinates, independent of a house placement.
       const fair = doc.scene === '1933' && !!doc.names?.[sid];

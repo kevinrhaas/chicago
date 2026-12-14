@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ho-o-den on Wooded Island. Official Views plates 54 (west) and 55 (south).
 // Each of the six registered quads bounds one roof, including its overhang.
-export function drawJapan(record, datum, bottom, { light, strip, vertex }) {
+export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:flight }) {
   const cedar='#774b35', dark='#3c2820', beam='#523125', oak='#b18a64';
   const paper='#eddfc5', cream='#fff1ce', screen='#756d5f', deep='#261f1e';
   const ash='#a59b88', cap='#3c4954', trim='#c9b681', edge='#2a333c';
@@ -198,7 +198,7 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex }) {
         side*(across?v:u),side*(across?u:-v),across?t:r,across?r:t,y,h,color,top
       );
       const panel=(l,r,v,y,h,color)=>face(color,at(l,y,v),at(r,y,v),at(r,h,v),at(l,h,v));
-      const wall=reach-.88,width=half-.88;
+      const wall=reach-(core&&!across&&side<0 ? 1.11 : .88),width=half-.88;
       const bays=end&&!across ? 6 : Math.max(2,Math.round(2*width/1.7));
       const step=2*width/bays;
       const stair=core&&!across&&side<0;
@@ -209,7 +209,14 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex }) {
         if(stair&&abs(x)<1.49) continue;
         post(x,reach-.67,.057,.057,base,.737,dark);
       }
-      if(stair) for(let i=0;i<6;i++) post(0,reach+.274-i*.19,1.485,.095,base,level*(i+1)/6,cedar,oak);
+      if(stair) {
+        const treads=Array.from({length:6},(_,i)=>[i*.19,level*(i+1)/6]);
+        const front=reach+.369;
+        for(const [z,h] of treads) post(0,front-z-.095,1.485,.095,base,h,cedar,oak);
+        // A short landing in front of the shutter. The secondary hall
+        // and the rails on either side of the opening remain closed.
+        flight?.((x,z)=>xy(x,front-z),{left:-1.48,right:1.48,end:front-wall-.132,treads},index);
+      }
       for(const s of [-1,1]) {
         // The lower central roof crosses the hall off-centre. Meet the
         // adjoining veranda rail at each return rather than running past it.

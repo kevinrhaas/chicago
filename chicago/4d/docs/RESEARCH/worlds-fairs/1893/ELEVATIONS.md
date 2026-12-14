@@ -6,7 +6,7 @@ These are exterior reconstructions in the [Court](HONOR.md) and [northern distri
 
 ## Reading the comparisons
 
-For each building the review uses a photograph, measured pixels and corresponding points on the registered building. Each point in [the readings](sightlines.json) is east, north, height above grade in metres, then x and y from the upper left in pixels. The camera is fitted by robust least squares with perspective, lens shift, pitch and roll. Many cameras fit a nearly flat façade. The solved eye is useful for comparing the view and does not locate the photographer with certainty.
+For each building the review uses a photograph, measured pixels and corresponding points on the registered building. Each point in [the readings](../../../../data/traces/fairgrounds/1893/sightlines.json) is east, north, height above grade in metres, then x and y from the upper left in pixels. The camera is fitted by robust least squares with perspective, lens shift, pitch and roll. Many cameras fit a nearly flat façade. The solved eye is useful for comparing the view and does not locate the photographer with certainty.
 
 The table gives the root mean square distance between the projected controls and the points on the photograph. This measures the camera fit. It does not measure the distance between every modeled detail and its counterpart. Retain the error and the photograph’s size when comparing two views. Each review uses the actual Full building on a plain ground plane. The surrounding landscape, water and other exhibition buildings are intentionally outside that render.
 

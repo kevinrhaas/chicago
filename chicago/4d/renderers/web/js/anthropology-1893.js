@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { lettering } from './fair-signs-1893.js';
+
 // Anthropological Building. The upper sash groups, projecting pole
 // supports and raised corner blocks follow exterior photograph 2160.
 // Interior 2161 supplies the louvred daylight openings and glazed pitches.
@@ -100,33 +102,32 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
     if(!light)block(u-.073,u+.073,z-.073,z+.073,23.45,23.62,shade);
   }
 
-  // Stroke lettering follows each archivolt in the same vertex batch.
-  function lettering(text,len,height,locate) {
-    if(light)return;
-    const letters={
-      A:'043064 1353',Æ:'04204044 2050 2252 2464',C:'6100030464',D:'04004061634404',
-      E:'60000464 0252',G:'6001031454636232',H:'0004 6064 0262',I:'0060 3034 0464',
-      K:'0004 600264',L:'000464',M:'0400326064',N:'04006460',O:'100103145463615010',
-      P:'04005061625202',R:'04005061625202 3264',S:'600002626404',T:'0060 3034',
-      W:'0014325460',Y:'003260 3234'
+  // Photograph 2160 shows the outer capitals continuing down the
+  // straight jambs. Use distance along the middle of the painted band
+  // so the spacing stays even where the arch meets the uprights.
+  function signsOverDoor(x,spring,radius,outer,main) {
+    // Light retains the large arch signs on the two photographed sides.
+    if(light&&side>1)return;
+    const f=setback, middle=(radius+outer)/2, half=pi*middle/2;
+    const height=main ? .346 : .491;
+    const letter=([u,v])=>{
+      const arc=Math.max(-half,Math.min(half,u));
+      const r=middle+v-height/2, a=arc/middle;
+      return [x+r*Math.sin(a),f-.194,spring+r*Math.cos(a)-Math.abs(u-arc)];
     };
-    const pitch=len/text.length;
-    for(let i=0;i<text.length;i++) {
-      if(!letters[text[i]])continue;
-      for (const line of letters[text[i]].split(' ')) {
-        const pos=k=>[(i+.155+.115*Number(line[k]))*pitch-len*.5,height*(1-Number(line[k+1])*.25)];
-        for (let j=2;j<line.length;j+=2) {
-          const [a,b]=pos(j-2),[c,d]=pos(j);
-          const r=Math.min(.022,height*.062)/Math.hypot(c-a,d-b);
-          const u=(b-d)*r,v=(c-a)*r;
-          face(ink,locate(a-u,b-v),locate(c-u,d-v),locate(c+u,d+v),locate(a+u,b+v));
-        }
-      }
-    }
+    const curved=(c,a,b,p,q)=>face(c,letter(a),letter(b),letter(p),letter(q));
+    lettering(curved,main?'ANTHROPOLOGY':'ARCHÆOLOGY ETHNOLOGY',
+      0,0,0,main?6.31:2*half+1.21,height,ink,light?'sans':'roman');
+    if(light)return;
+    const flat=([u,v])=>[x+u,f+.096,3.99+v];
+    const plaque=(c,a,b,p,q)=>face(c,flat(a),flat(b),flat(p),flat(q));
+    const h=main ? .301 : .36;
+    lettering(plaque,main?'MAN AND HIS WORKS':'ANTHROPOLOGY',0,-h/2,0,1.81,h,ink,'roman');
   }
-  function entrance(x,central) {
+
+  function entrance(x,main,radius) {
     const f=setback, t=f+.56, spring=4.54;
-    const radius=central?1.94:1.61, outer=2.44;
+    const outer=2.44;
     const n=light?10:20;
     // The projecting arch encloses a deep, glazed fanlight and a flat
     // name panel. The doorway stays on the existing walking boundary.
@@ -156,18 +157,26 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
       pane(b-.264,b+.264,t-.072,1.04,3.34,sash);
       if (!light) {
         const k=x+s*(outer-.096);
-        panel(k-.102,k+.102,f-.2,3.53,3.74,shade);
+        const rim=i=>[k+.106*Math.cos(i*pi/4),f-.158,3.635+.106*Math.sin(i*pi/4)];
+        for(let i=0;i<8;i++)face(i<4?stone:shade,[k,f-.25,3.635],rim(i),rim(i+1));
+        panel(Math.min(u,v),Math.max(u,v),f-.165,3.565,3.621,stone);
         block(u-.073,u+.073,f-.07,f+.24,.55,3.62,white);
       }
     }
     panel(l,r,t-.25,3.35,3.63,stone);
     panel(l,r,t-.28,4.31,4.45,wall);
     block(x-1.04,x+1.04,f+.14,t-.08,3.59,4.39,white);
-    lettering(central?'ANTHROPOLOGY':'ARCHÆOLOGY ETHNOLOGY',
-      central?6.37:6.68,central?.354:.476,
-      (u,y)=>[x+Math.sin(u/2.12)*(radius+.14+y),f-.18,spring+Math.cos(u/2.12)*(radius+.14+y)]);
-    lettering(central?'MAN AND HIS WORKS':'ANTHROPOLOGY',1.91,.369,
-      (u,y)=>[x+u,f+.098,3.8+y]);
+    if(!light) {
+      panel(x-1.02,x+1.02,f+.118,3.646,3.711,shade);
+      panel(x-1.02,x+1.02,f+.118,4.277,4.342,stone);
+      for(const s of signs) {
+        const u=x+s*.976;
+        panel(u-.036,u+.036,f+.113,3.664,4.32,stone);
+      }
+    }
+    // Flinn p. 52 records the main entrance inscription. Repeat that
+    // on the short ends, and the photographed wording on the long side.
+    signsOverDoor(x,spring,radius,outer,main);
     for(let i=0;i<4;i++){
       const w=outer+.17-i*.116;
       block(x-w,x+w,.044+i*.339,t+.075,.026+i*.145,.174+i*.145,iron,steel);
@@ -189,16 +198,12 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
       panel(l,r,f-.048,.031,1.024,stone);
       panel(l,r,f-.105,1.01,1.118,white);
     };
-    const jamb=(x,central)=>{
-      const w=central?1.94:1.61;
-      panel(x-w,x+w,f,7.314,14.66,wall);
-      entrance(x,central);
-    };
     let prior=f;
     for(const x of [f+7.06,width/2,width-f-7.06]) {
-      const central=x===width/2,w=central?1.94:1.61;
+      const main=x===width/2&&side%2===0,w=main?1.94:1.61;
       facade(prior,x-w);
-      jamb(x,central);
+      panel(x-w,x+w,f,7.314,14.66,wall);
+      entrance(x,main,w);
       prior=x+w;
     }
     facade(prior,width-f);

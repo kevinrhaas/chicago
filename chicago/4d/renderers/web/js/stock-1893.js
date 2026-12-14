@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { roofFlag } from './roof-cloth-1893.js';
 // Stock Pavilion. Field Museum Library GN90799d_CON_095w records the
 // elevation. The inset ring on Union News and Kilburn's stereo 8391
 // inform the roof over the stands, open toward the exhibition yard.
@@ -193,26 +194,11 @@ export function drawStock(record, datum, bottom, { light, strip, vertex, slab })
     };
     for(let j=0;j<n;j++)strip(pole(j,.059),pole(j+1,.059),y(16.94),y(high),bronze,pole(j+1,.036),pole(j,.036));
     const length=1.72+.29*Math.sin(i*7.5);
-    const cloth=(u,v,d=0)=>[u*length/width,high-.22-u*(.36+u*.66)-1.34*v,wall+d+.007*Math.sin(7*u+i*.45)*u];
-    function band(x,u,l,r,color,d=0) {
-      const p=cloth(x,r,d), q=cloth(u,r,d), s=cloth(u,l,d), t=cloth(x,l,d);
-      face(color,p,q,s,t);
-      face(color,p,t,s,q);
-    }
-    if(i%4===0&&!light) {
-      for(let j=0;j<13;j++) {
-        const tint=j%2?cream:'#9a3a30';
-        band(.43,1,j/13,(j+1)/13,tint);
-        if(j>=7)band(0,.43,j/13,(j+1)/13,tint);
-      }
-      band(0,.43,0,7/13,'#314865');
-    } else if(light) band(0,1,0,1,['#92433c',teal,chalk][i%3]);
-    else {
-      const tint=i%3===1?teal:chalk;
-      band(0,.47,0,1,tint);
-      band(.47,.78,0,1,tint);
-      band(.78,1,0,1,i%3===1?chalk:'#c2a075');
-    }
+    const tint=i%3===1?teal:chalk;
+    const design=light ? {colors:[['#92433c',teal,chalk][i%3]]}
+      : i%4===0 ? {colors:['#9a3a30',cream],bands:13,canton:'#314865',split:.43}
+      : {colors:[tint,tint,tint,i%3===1?chalk:'#c2a075'],bands:1,vertical:true};
+    roofFlag(vertex,xy(0,wall),xy(length/width,wall),y(high-.22),1.34,light,design);
   }
   function gallery() {
     // The roof pitches away from the yard. The stand and its front

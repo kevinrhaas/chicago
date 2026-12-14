@@ -1,0 +1,443 @@
+/** July planting. Official Views, Court of Honor and Administration Building,
+ * for the silhouettes. Flinn pp. 81–82 for the season's flowering plants.
+ * The cultivars, stone profiles and colors are interpretive. */
+import * as THREE from 'three';
+
+const { cos, sin, PI }=Math;
+const turn=PI*2;
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]];
+const at=(p,a,r,h,s=0)=>[p[0]+r*cos(a)-s*sin(a),p[1]+h,p[2]+r*sin(a)+s*cos(a)];
+const origin=[0,0,0];
+const greens=[0x376136,0x527b30,0x395e26,0x6b8434,0x587f47,0x2c5331];
+export const planted=new Set(['urn','planter','flowerbed','hedge','shrub']);
+
+// Generate one instanced prototype per tier. Petals in the bedding display
+// are tinted independently, leaving the foliage between them green.
+export function fairFlowers(kind,tint,light,close) {
+  const body={p:[],c:[],tags:[]}, petals={p:[],c:[],tags:[]}, palette=new Map();
+  let target=body, stoneVertices=0, part=1;
+  // A single season tag covers a whole head, down to its pollen.
+  // Keep a third of the clumps flowering in the autumn viewing mode.
+  const season=i=>i%3?3:2;
+  let seed=kind==='urn'?139:kind==='planter'?37:287;
+  function rand() {
+    seed=Math.imul(1664525,seed)+1013904223>>>0;
+    return seed/4294967296;
+  }
+  const pick=a=>a[Math.floor(rand()*a.length)];
+  function ink(hex) {
+    if (!palette.has(hex)) palette.set(hex,new THREE.Color(hex).toArray());
+    return palette.get(hex);
+  }
+  function point(v,rgb,k) {
+    const {p,c}=target;
+    p.push(v[0],v[1],v[2]);
+    c.push(rgb[0]*k,rgb[1]*k,rgb[2]*k);
+    target.tags.push(part);
+  }
+  function tri(a,b,d,col,i=1,j=i,k=i) {
+    const rgb=ink(col);
+    point(a,rgb,i); point(b,rgb,j); point(d,rgb,k);
+  }
+  function quad(a,b,d,e,col,i=1,j=i,k=i,l=j) {
+    tri(a,b,d,col,i,j,k);
+    tri(a,d,e,col,i,k,l);
+  }
+  function stem(a,b,r,col=0x547035) {
+    const t=Math.atan2(b[2]-a[2],b[0]-a[0]);
+    if (light||r<.004||!close) {
+      quad(at(a,t,0,0,-r),at(a,t,0,0,r),at(b,t,0,0,r*.72),at(b,t,0,0,-r*.72),col,.53,.62,.95,.79);
+      return;
+    }
+    const rib=(q,taper,i)=>at(q,t,r*taper*cos(turn*i/3),0,r*taper*sin(turn*i/3));
+    for (let i=0;i<3;i++) {
+      quad(rib(a,1,i),rib(b,.68,i),rib(b,.68,i+1),rib(a,1,i+1),col,.55,.93,.93,.55);
+    }
+  }
+  // A turned shell with a reeded neck and spoon-shaped flutes below
+  // the bead. Dark fillets and the hollow inside the rim catch little sun.
+  function stone() {
+    const count=close?(light?24:45):10, ivory=0xf0e3cd;
+    const section=close?[
+      [0,.226,.51],[.016,.229,.68],[.042,.229,.92],[.054,.22,1.02],[.06,.203,.77],
+      [.067,.203,.65],[.076,.198,1],[.08,.181,.9],[.097,.169,.8],[.12,.136,.75],
+      [.14,.124,.69],[.148,.124,.44],[.151,.129,.61],[.163,.13,1],[.173,.115,.72],
+      [.184,.104,.77,.005],[.245,.095,.75,.008],[.295,.11,.58,.007],[.31,.119,.5],
+      [.317,.138,.73],[.328,.141,.69],[.333,.137,.44],[.339,.135,.43],
+      [.348,.176,.56],[.37,.209,.66,.006],[.408,.262,.81,.014],[.459,.307,.9,.017],
+      [.51,.335,.95,.014],[.544,.347,.94,.009],[.554,.349,.74],[.558,.357,.7],
+      [.566,.36,1],[.571,.353,.71],[.58,.352,.54],[.585,.364,.61],[.596,.381,.8],
+      [.613,.388,.98],[.628,.38,1.05],[.637,.369,1.04],[.637,.338,.94],[.631,.33,.59],
+      [.598,.327,.27]
+    ]:[
+      [0,.222,.63],[.055,.218,1],[.147,.116,.69],[.279,.101,.81],[.355,.178,.56],
+      [.462,.308,.82],[.565,.352,.93],[.581,.35,.64],[.594,.385,.83],[.63,.38,1],[.63,.326,.86]
+    ];
+    const ring=([y,r,l,groove=0])=>Array.from({length:count},(_,i)=>{
+      const recessed=groove&&i%3===0;
+      return [at(origin,turn*i/count,r-(recessed?groove:0),y),l*(recessed?.66:1)];
+    });
+    let last=ring(section[0]);
+    for (let k=1;k<section.length;k++) {
+      const next=ring(section[k]);
+      for (let i=0;i<count;i++) {
+        const j=(i+1)%count;
+        quad(last[i][0],next[i][0],next[j][0],last[j][0],ivory,last[i][1],next[i][1],next[j][1],last[j][1]);
+      }
+      last=next;
+    }
+    stoneVertices=body.p.length/3;
+    for (let i=0;i<count;i++) tri(last[i][0],[0,.617,0],last[(i+1)%count][0],0x412d1c);
+  }
+
+  function tub() {
+    // Splayed, boarded sides with raised stiles and iron hoops.
+    for(let i=0;i<4;i++) {
+      const a=PI*i/2;
+      const face=(u,y,z=0)=>at(origin,a,.243+y*.102+z,y,u*(.243+y*.102+z));
+      const band=(u,v,y,h,col,z=0)=>{
+        quad(face(u,y,z),face(u,h,z),face(v,h,z),face(v,y,z),col,.69,.98,.98,.69);
+      };
+      band(-1,1,0,.61,0x43271b);
+      const boards=close?7:3;
+      for(let k=0;k<boards;k++) {
+        band(2*k/boards-.99,2*(k+1)/boards-1.009,.008,.609,k%2?0x865433:0x926342,.002);
+      }
+      for (const d of [-1,1]) band(d*.84,d,0,.61,0x754329,.01);
+      for (const y of [.062,.493,.578]) {
+        band(-1,1,y,y+.037,0x2c2925,.013);
+        band(-1,1,y+.033,y+.038,0x65563d,.014);
+        if (close) for(const t of [-.924,.924]) band(t-.017,t+.017,y+.011,y+.023,0xcd9753,.016);
+      }
+      quad(face(-1,.615,.013),face(-1,.615,-.023),face(1,.615,-.023),face(1,.615,.013),0xa9794e);
+      tri(face(-1,.614),[0,.585,0],face(1,.614),0x41271d);
+    }
+  }
+  // Spreading blades with a folded midrib. The inner blades stand erect.
+  function blades() {
+    const n=close?(light?25:39):17;
+    for(let i=0;i<n;i++) {
+      const f=i/n, a=i*2.39996, r=.025+f*.35, h=.383-f*.118+rand()*.069;
+      const bend=.03+.19*f, width=.011+f*.016, twist=rand()-.5;
+      const color=pick([0x638035,0x678742,0x415c2a,0x426233,0x456125]);
+      const v=(t,s)=>at([0,.613,0],a+.36*t*twist,r*(.12+.88*t),h*t+bend*t*(1-t)-bend*t*t,
+        s*width*(1-t*t));
+      if (!close) {
+        tri(v(.15,1.9),v(.15,-1.9),v(1,0),color,.4,.49,1.3);
+        continue;
+      }
+      const parts=light?4:7;
+      for(let j=0;j<parts;j++) {
+        const x=j/parts,y=(j+1)/parts;
+        for (const s of [-1,1]) {
+          const mid=t=>add(v(t,0),[0,-.009*(1-t),0]);
+          const k=(.32+.99*x)*(s<0?.76:1);
+          if(j===parts-1) tri(mid(x),v(x,s),mid(y),color,k,k*1.11,k*1.22);
+          else quad(mid(x),v(x,s),v(y,s),mid(y),color,k,k*1.2,k*1.34,k*1.12);
+        }
+      }
+    }
+  }
+
+  // A palmate, shallowly scalloped leaf. The darker band follows its ribs.
+  function leaf(p,a,r,lift,col,detail,shade=1) {
+    const v=(t,s,h)=>at(p,a,r*t,r*(lift*t+h),s*r);
+    const n=detail?18:close?10:6;
+    const rim=(j,f)=>{
+      const t=turn*j/n;
+      const l=j%2?1:(detail?.838:.791);
+      return v(.31+f*.77*l*cos(t),.91*l*f*sin(t),
+        .29*f-.29*f*f*(1+cos(t))+.092*(j%2)*f+.147*sin(3*t)*f);
+    };
+    const mid=v(.28,0,0);
+    for(let i=0;i<n;i++) {
+      const b=rim(i,1),d=rim((i+1)%n,1);
+      if(detail) {
+        const u=rim(i,.58), w=rim((i+1)%n,.58);
+        const dark=i%2?.47:.26;
+        tri(mid,u,w,col,1.15*shade,dark*shade,.62*shade);
+        quad(u,b,d,w,col,dark*shade,.96*shade,shade*1.19,.62*shade);
+        if(i%2) {
+          const rib=add(mid,[0,.0012,0]);
+          const tip=add(b,[0,.0012,0]);
+          const side=at(rib,a+turn*i/n,.0016,0,.0026);
+          tri(rib,tip,side,0x97af58,.73,.38,.69);
+        }
+      } else tri(mid,b,d,col,.46*shade,.94*shade,1.03*shade);
+    }
+  }
+  // Petals spread over an inclined receptacle. Some heads face the path,
+  // others the sky. Keep an ochre eye and a dark throat even in Light.
+  function bloom(center,a,r,tilt,col,detail) {
+    const sx=cos(tilt),sy=sin(tilt), t0=rand()*turn;
+    function v(t,w,h) {
+      return at(center,a,r*(w*cos(t)*sx+h*sy),r*(h*sx-w*cos(t)*sy),r*w*sin(t));
+    }
+    const n=5;
+    for (let i=0;i<n;i++) {
+      const t=t0+i*turn/n, rise=.214+rand()*.271;
+      const u=v(t-.64,.496,.158), w=v(t+.64,.553,.171);
+      const b=v(t-.42,.886,rise),d=v(t+.43,.83,rise+.03);
+      if (!close) {
+        tri(center,v(t-.7,.873,.25),v(t+.7,.84,.235),col,.33,1.23,1.09);
+      } else if (detail) {
+        const tip=v(t,1.026,rise+.052);
+        tri(center,u,w,col,.28,.62,.71);
+        tri(u,tip,w,col,.62,1.39,.71);
+        if (bed) {
+          tri(u,b,tip,col,.62,1.15,1.28);
+          tri(w,tip,d,col,.71,1.29,1.18);
+        } else {
+          const left=v(t-.51,.715,rise-.02),right=v(t+.537,.678,rise);
+          quad(u,left,b,tip,col,.62,.89,1.22,1.37);
+          quad(w,tip,d,right,col,.71,1.39,1.21,.91);
+        }
+      } else {
+        const tip=v(t,1.031,rise+.079);
+        tri(center,v(t-.521,.795,rise),tip,col,.22,1.18,1.39);
+        tri(center,tip,v(t+.537,.78,rise+.03),col,.22,1.39,.98);
+      }
+    }
+    if (!close) return;
+    // Keep the pollen yellow in the beds, independent of petal tint.
+    if (bed) target=body;
+    const count=detail?5:3;
+    for(let i=0;i<count;i++) {
+      const t=t0+i*turn/count;
+      tri(v(0,0,.253),v(t,.204,.091),v(t+turn/count,.204,.091),0xffbf37,1.53,.83,.41);
+    }
+  }
+  function bouquet() {
+    const radius=kind==='urn'?.345:.29;
+    const colors=tint?[tint,0xfff6e5,0xffd3bb,0xe79c94]:[0xc32031,0xe3312e,0xe74a37,0xb41230];
+    const count=close?(light?24:28):13;
+    for(let i=0;i<count;i++) {
+      const a=i*2.39996, d=i%3, length=radius*(.68+.17*d)+rand()*.039;
+      const base=at(origin,a,.116,.591);
+      const end=at(origin,a,length,.718+rand()*.107-.029*d);
+      const green=pick(greens), flower=i%8===0?0xffedc6:pick(colors);
+      if (!close) {
+        const high=add(end,[0,.072,0]);
+        stem(base,high,.009);
+        leaf(end,a,.141,-.43,green,false);
+        part=season(i);
+        bloom(high,a,.071,.89,flower,false);
+        part=1;
+        continue;
+      }
+      stem(base,end,.008);
+      for (let j=0;j<(light?3:5);j++) {
+        const t=a+j*2.41;
+        const u=at(end,t,.048+rand()*.039,-.036+rand()*.044);
+        leaf(u,t,.055+rand()*.044,rand()-.89,j%2?green:pick(greens),!light&&j===0);
+        stem(end,u,.003);
+      }
+      if (i%4===1) continue;
+      const head=at(end,a,.028+rand()*.047,.049+rand()*.067);
+      part=season(i);
+      stem(end,head,.004,0x77832f);
+      const florets=light?6:8;
+      for(let j=0;j<florets;j++) {
+        const f=j/florets,t=a+j*2.4;
+        const v=at(head,t,Math.sqrt(f)*.058,.051*(1-f));
+        stem(head,v,.0018,0x6e6d39);
+        bloom(v,t,.027+rand()*.011,f*1.38,j%4===1&&i%8?pick(colors):flower,!light);
+      }
+      part=1;
+    }
+    // Arching sprays of ivy geranium over the edge, longer on alternate sides.
+    const sprays=close?12:8;
+    for(let i=0;i<sprays;i++) {
+      const a=i*turn/sprays+rand()*.22;
+      let tip=at(origin,a,radius*.71,.613);
+      const edge=kind==='urn'?.39:.316/Math.max(Math.abs(cos(a)),Math.abs(sin(a)));
+      const drop=.112+rand()*.199;
+      const n=close?(light?5:8):3;
+      for(let j=1;j<=n;j++) {
+        const t=j/n;
+        const next=at(origin,a,edge+.043-.102*(1-t)**3,.62+.138*sin(PI*t)-t**2*drop,.044*sin(4*t));
+        stem(tip,next,.004);
+        const tilt=a+(j%2?1.19:-1.19)+.41*sin(i+j);
+        leaf(next,tilt,(.095-.034*t)*(close?1:1.29),-.51-t*.5,pick(greens),close&&!light&&j===n-1,.91);
+        tip=next;
+      }
+      if (i%3===2) {
+        part=season((i-2)/3);
+        bloom(tip,a,.047,1.39,pick(colors),close);
+        if(close) {
+          const floret=at(tip,a,.008,.043,-.055);
+          stem(tip,floret,.0018);
+          bloom(floret,a-.24,.033,1.28,pick(colors),true);
+        }
+        part=1;
+      }
+    }
+  }
+  // The regular planting plan has irregular edges at leaf scale. Build the
+  // beds in metres before normalizing so the flowers are roughly circular.
+  const bed=kind==='flowerbed', hedge=kind==='hedge';
+  const W=bed?6:hedge?5.5:1, D=bed?2.52:hedge?1.25:1, H=bed?.58:hedge?.96:1;
+  // A dark, planted core under the outermost leaves. Irregular heights
+  // between shoots break up the outline at the foot and the crown.
+  function core(x,z,rx,rz,h,a,col) {
+    const ring=(q,y)=>Array.from({length:7},(_,i)=>{
+      const t=i*turn/7+a, k=q*(.86+.18*rand());
+      return [x+k*rx*cos(t),h*(y+.114*rand()*y),z+k*rz*sin(t)];
+    });
+    const low=ring(.876,0), mid=ring(1,.38), top=ring(.83,.743);
+    for(let i=0;i<7;i++) {
+      const j=(i+1)%7;
+      if (bed) part=0; // fixed lower skirt below the shoots
+      quad(low[i],mid[i],mid[j],low[j],col,.144,.43,.34,.144);
+      part=1;
+      quad(mid[i],top[i],top[j],mid[j],col,.43,.67,.76,.34);
+      tri(top[i],top[j],[x,h,z],col,.67,.76,.81);
+    }
+  }
+
+  function bushes() {
+    const n=hedge?9:6;
+    for(let i=0;i<n;i++) {
+      const a=i*2.4;
+      const x=hedge?(i-4)*.56:.199*cos(a), z=hedge?.033*sin(a):.182*sin(a);
+      core(x,z,hedge?.50:.41,hedge?.495:.406,hedge?.885:.571+.178*rand(),a,pick(greens));
+    }
+    if (!hedge) core(0,0,.523,.472,.872,0,0x3d6128);
+    const shoots=close?(hedge?(light?358:558):(light?181:306)):21;
+    for (let i=0;i<shoots;i++) {
+      const a=i*2.4,t=rand(), r=.538+.018*sin(t*PI)-.497*t**6;
+      const end=hedge&&i%8===0;
+      const z=hedge?(end||t>.703?(rand()-.5)*.919:(i%2?.486:-.486)):r*sin(a);
+      const x=hedge?(end?(i%16?-2.57:2.57):(rand()-.5)*5.23):r*cos(a);
+      const base=[x,hedge?Math.min(.76,.03+t*1.02):.046+t*.769,z];
+      const out=end?(i%16?PI:0):hedge?(i%2?1.54:-1.54):a;
+      const twig=at(base,out,.054,.069+rand()*.067);
+      if (close) stem(base,twig,.0037);
+      const leaves=close?(light?4:5):2;
+      for(let j=0;j<leaves;j++) {
+        const b=a+j*2.39;
+        const v=at(twig,b,.012,-j*.024);
+        const color=pick(greens);
+        const len=(.086+rand()*.056)*(close?1:1.39);
+        const lift=(rand()-.56)*.16+.081*t;
+        const m=at(v,b,len,lift);
+        const shade=.52+t*.48;
+        const u=at(v,b,len*.43,lift*.42+.018,.061),w=at(v,b,len*.46,lift*.45+.011,-.061);
+        if(close&&j%2===0) {
+          const l=at(v,b,len*.78,lift*.82+.019,.039),r=at(v,b,len*.81,lift*.82+.01,-.04);
+          quad(v,u,l,m,color,.21,.86*shade,shade,1.17*shade);
+          quad(v,m,r,w,color,.21,1.23*shade,1.01*shade,.83*shade);
+        } else quad(v,u,m,w,color,.23,.92*shade,1.27*shade,.82*shade);
+      }
+    }
+  }
+
+  function bedding() {
+    const n=close?9:6, m=close?3:2;
+    for(let i=0;i<n;i++) for(let j=0;j<m;j++) {
+      const x=(i-(n-1)*.5)*5.68/n, z=(j-(m-1)*.5)*2.2/m;
+      core(x,z,4.7/n,1.555/m,.234+rand()*.071,i+j,pick(greens));
+    }
+    const nx=close?(light?13:17):10, nz=close?(light?5:7):4;
+    for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) {
+      const x=((i+.5+rand()*.552-.276)/nx-.5)*W*.96;
+      const z=((j+.5+rand()*.552-.276)/nz-.5)*D*.952;
+      const y=.143+rand()*.087,a=rand()*turn;
+      const base=[x,y,z], tip=at(base,a,.097,.217+rand()*.118);
+      const flower=season(i*nz+j);
+      part=flower;
+      stem(base,tip,.008);
+      part=1;
+      if (close) {
+        const leaves=light?2:3;
+        for(let k=0;k<leaves;k++) {
+          const t=a+2.39*k;
+          leaf(at(base,t,.055,.064+k*.033),t,.124+rand()*.057,.39-rand()*.42,pick(greens),false);
+        }
+      }
+      part=flower;
+      target=petals;
+      bloom(tip,a,close?.073+rand()*.045:.141,.36+rand()*.83,0xffffff,close&&!light);
+      target=body;
+      part=1;
+    }
+    if (close) {
+      const n=light?35:57;
+      for (const edge of [-1,1]) for (let i=0;i<n;i++) {
+        const t=(i+rand())/n;
+        const p=t<.7?[(t/.7-.5)*W,.163+rand()*.103,edge*1.092]:[edge*2.806,.165+rand()*.082,(t-.85)*D*3.13];
+        const a=(t<.7?PI/2:0)+(edge===1?0:PI)+rand()-.5;
+        leaf(p,a,.125+rand()*.074,-.3-rand()*.419,pick(greens),false,.82);
+      }
+    }
+  }
+
+  if (bed) bedding();
+  else if (hedge||kind==='shrub') bushes();
+  else {
+    part=0;
+    if(kind==='urn') stone();
+    else tub();
+    part=1;
+    blades();
+    bouquet();
+  }
+  // Estimate ambient shade once per prototype. Store the heights of
+  // overhanging leaves on a small grid. A leaf above a vertex darkens
+  // it most at contact and gradually less towards the canopy edge.
+  function shade() {
+    const {p,c}=body;
+    const bins=new Float32Array(64*64), scale=35;
+    const index=i=>32+Math.floor(scale*p[i])+64*(32+Math.floor(scale*p[i+2]));
+    for(let i=0;i<p.length;i+=3) {
+      const k=index(i);
+      bins[k]=Math.max(bins[k],p[i+1]);
+    }
+    for(let i=0;i<p.length;i+=3) {
+      const k=index(i), y=p[i+1];
+      if (y<.374) continue;
+      let shade=0;
+      for(let u=-1;u<=1;u++) for(let v=-1;v<=1;v++) {
+        const d=bins[k+u+64*v]-y;
+        if (d>.016) shade+=Math.min(1,29*d)*Math.max(0,1-2*d);
+      }
+      const value=1-.075*shade;
+      c[i]*=value; c[i+1]*=value; c[i+2]*=value;
+    }
+  }
+  if (close&&(kind==='urn'||kind==='planter')) shade();
+
+  function geometry({p,c,tags}) {
+    if (!p.length) return null;
+    if (bed||hedge) for(let i=0;i<p.length;i+=3) {
+      p[i]/=W; p[i+1]/=H; p[i+2]/=D;
+    }
+    const g=new THREE.BufferGeometry();
+    // Flex in normalized height, including trailing foliage below the rim.
+    const pot=kind==='urn'||kind==='planter', root=pot?.613:bed?.26:0;
+    const parts=new Float32Array(tags.length*2);
+    for(let i=0;i<tags.length;i++) {
+      const h=p[i*3+1]-root;
+      parts[2*i]=tags[i];
+      if(tags[i]) parts[2*i+1]=Math.min(1,Math.max(0,pot?Math.abs(h):h)/(1-root));
+    }
+    g.setAttribute('fairPlant',new THREE.BufferAttribute(parts,2));
+    // These leaves already have folded outlines and ribs in their mesh.
+    g.setAttribute('gardenLeaf',new THREE.BufferAttribute(new Int8Array(parts.length).fill(-1),2));
+    g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+    g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+    g.computeVertexNormals();
+    // Round the turned fillets without averaging into recessed flutes.
+    const normals=g.getAttribute('normal');
+    for (let i=0;i<stoneVertices;i++) {
+      const x=p[3*i], z=p[3*i+2], u=normals.getX(i),v=normals.getZ(i);
+      const r=Math.hypot(x,z), k=(x*u+z*v)/(r*r);
+      if (Math.abs(x*v-z*u)>.194*r) continue;
+      const y=normals.getY(i), len=Math.hypot(k*r,y);
+      normals.setXYZ(i,k*x/len,y/len,k*z/len);
+    }
+    return g;
+  }
+  return {body:geometry(body),petals:geometry(petals)};
+}
