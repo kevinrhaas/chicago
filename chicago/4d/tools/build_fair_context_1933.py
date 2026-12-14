@@ -5,10 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
-from math import dist
+from math import cos, dist, pi, sin
 from pathlib import Path
 
-from shapely.geometry import LineString, Point, box, shape
+from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -282,6 +282,60 @@ def context_ribbons(readings, water, heightfield):
     }
 
 
+def hall_of_science(inputs, registration, water):
+    """Project the Sanborn parts independently, keeping the lagoon side open."""
+    if inputs["source_id"] != registration["source_id"] or registration["registered_map_date"] != "1933-04":
+        raise ValueError("Hall of Science requires the registered April 1933 plan")
+    a, b, c, d, e, f = (registration["fit"]["coefficients"][axis] for axis in "abcdef")
+    dx, dy = registration["mosaic"]["offset_x_y_px"][str(inputs["image"])]
+
+    def local(point):
+        x, y = point[0] + dx, point[1] + dy
+        return [round(a * x + b * y + c, 3), round(d * x + e * y + f, 3)]
+
+    footprints = []
+    wet = unary_union([shape(item["geometry"]) for item in water["features"]])
+
+    def add(name, points, feet):
+        outline = Polygon(points)
+        if not outline.is_valid or outline.area < 1 or outline.intersects(wet) or feet <= 0:
+            raise ValueError(f"invalid or wet Hall of Science footprint: {name}")
+        footprints.append({"id": name, "pts": points, "height_m": round(feet * 0.3048, 3)})
+
+    for part in inputs["parts"]:
+        add(part["id"], [local(point) for point in part["pixels"]], part["height_ft"])
+
+    terrace = inputs["circular_terrace"]
+    center = local(terrace["center"])
+    outer, inner = (dist(center, local(terrace[key])) for key in ("outer", "inner"))
+
+    def rim(radius, i):
+        angle = i * pi / 16
+        return [round(center[0] + radius * cos(angle), 3), round(center[1] + radius * sin(angle), 3)]
+
+    # Divide the ring into wedges so the map, collision and renderer share its open well.
+    for i in range(32):
+        add(f"ring_{i}", [rim(outer, i), rim(outer, i + 1), rim(inner, i + 1), rim(inner, i)],
+            terrace["height_ft"] + (terrace["pylons_ft"] if i >= 16 else 0))
+    # Keep a continuous dry walk from the bank through the Jaunt stop to the rostrum.
+    court = LineString([local(pixel) for pixel in inputs["court_walk"]]).buffer(2)
+    shell = unary_union([Polygon(part["pts"]) for part in footprints])
+    if shell.geom_type != "Polygon":
+        raise ValueError("disconnected Hall of Science wings")
+    if court.intersects(wet) or court.intersects(shell):
+        raise ValueError("Hall of Science court walk is obstructed")
+    return {
+        "id": "hall_of_science_1933", "label": "Hall of Science", "confidence": "reconstructed",
+        "source_ids": [inputs["source_id"], inputs["guide_id"]],
+        "liberty": "L-1933-hall-of-science",
+        "note": ("Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan "
+                 "locates the wings. The 1933 fair guide describes a 176-foot carillon tower. "
+                 "The colors, relief and terrace details are approximate. Exterior only."),
+        "footprints": footprints,
+        "terrace_height_m": round(terrace["height_ft"] * 0.3048, 3),
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, default=TRACE / "context_inputs.json")
@@ -304,6 +358,13 @@ def main():
                                      for item in water["features"]):
         replace_oakwood_approaches(readings, read(args.oakwood))
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
+    runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
+    from fair_districts import compile_districts
+    runtime["fair_districts"] = compile_districts("1933", runtime, water)
+    from fair_walks import compile_walks
+    runtime["fair_walks"] = compile_walks("1933", runtime, water)
+    from fair_planting import compile_planting
+    runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
     for path, document in ((args.readings, readings), (args.output, runtime)):
         text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.check:

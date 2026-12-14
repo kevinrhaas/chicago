@@ -72,6 +72,12 @@ const DEG = Math.PI / 180;
  * near the horizon. That is HORIZON_RESTORE below.
  */
 const SKY_EXPOSURE = 0.045;
+/**
+ * T-4180: the 1871 coal smoke's veil over the sky is the sky's own brightness times this, in the
+ * smoke's grey-brown: a pale, milky sky rather than a darker one. Reconstructed by eye
+ * (L-1871-city-weathering-4025), not measured.
+ */
+export const VEIL_LIFT = 1.15;
 
 /**
  * The calibrated exposure the whole scene is graded at, and the one number the
@@ -880,11 +886,21 @@ ${SKY_COMPOSITE_GLSL}
   // T-4180: and the 1871 coal smoke's veil over the whole dome (coal-smoke-1871.js), paler and
   // greyer toward the horizon; 0 (nothing) in every other scene and from above the smoke.
   sky.material.uniforms.uHazeVeil = { value: 0 };
+  // T-4180 (look check, 2026-12-14): the veil's own colour. Mixed toward the haze's colour the dome
+  // went DARKER and duller (the fog colour sits well under the sky's brightness: 0x6d6e72 at State
+  // and Madison), a deeper blue where the period's views show a pale, milky sky. So the veil takes
+  // the sky's own brightness, lifted a little (VEIL_LIFT), never under the haze's, in the smoke's
+  // grey-brown (`uVeilTint`, coal.tint scaled to unit luminance).
+  sky.material.uniforms.uVeilTint = { value: new THREE.Vector3(1, 1, 1) };
   sky.material.fragmentShader = sky.material.fragmentShader
-    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;\n\t\tuniform float uHazeVeil;')
+    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;\n\t\tuniform float uHazeVeil;\n\t\tuniform vec3 uVeilTint;')
     .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
 			if ( uHazeBand > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, 1.0 - smoothstep( 0.0, uHazeBand, direction.y ) );
-			if ( uHazeVeil > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, uHazeVeil * ( 1.0 - 0.5 * smoothstep( 0.0, 0.7, direction.y ) ) );`);
+			if ( uHazeVeil > 0.0 ) {
+				const vec3 veilLuma = vec3( 0.2126, 0.7152, 0.0722 );
+				vec3 veilColor = uVeilTint * max( dot( gl_FragColor.rgb, veilLuma ) * ${VEIL_LIFT.toFixed(2)}, dot( uHazeColor, veilLuma ) );
+				gl_FragColor.rgb = mix( gl_FragColor.rgb, veilColor, uHazeVeil * ( 1.0 - 0.35 * smoothstep( 0.0, 0.7, direction.y ) ) );
+			}`);
   if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
   const hazeRGB = new THREE.Color();
   sky.onBeforeRender = (r, drawn) => {
@@ -893,6 +909,10 @@ ${SKY_COMPOSITE_GLSL}
     if (drawn !== scene || !scene.fog || !(band > 0 || coal.veil > 0)) { u.uHazeBand.value = 0; u.uHazeVeil.value = 0; return; }
     u.uHazeBand.value = band;
     u.uHazeVeil.value = coal.veil;
+    if (coal.veil > 0) {
+      const [tr, tg, tb] = coal.tint, l = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb || 1;
+      u.uVeilTint.value.set(tr / l, tg / l, tb / l);
+    }
     scene.fog.color.getRGB(hazeRGB, r.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : r.outputColorSpace);
     u.uHazeColor.value.set(hazeRGB.r, hazeRGB.g, hazeRGB.b);
   };

@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
+    items: [
+      'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
+      'In 1893, circle the Ferris Wheel or walk from the Elevated to the Water Gate.',
+      'In 1933, visit the Avenue of Flags, Sky Ride and House of Tomorrow. Select an exhibit for its sources.',
+    ] },
+  { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
+    items: [
+      'Walk through the open court between two long wings and look up at the carillon tower.',
+      'The tour stops here too. Turn toward the lagoon to see how the hall framed the water.',
+    ] },
   { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
     items: [
       'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',

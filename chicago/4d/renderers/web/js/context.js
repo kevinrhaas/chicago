@@ -240,6 +240,10 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail) {
     const { createAdministrationBuilding } = await import('./administration-building-1893.js');
     return createAdministrationBuilding(spec, ground, confidence, detail);
   }
+  if (spec.id === 'hall_of_science_1933') {
+    const { createHallOfScience } = await import('./hall-of-science-1933.js');
+    return createHallOfScience(spec, ground, confidence, detail);
+  }
   throw new Error(`Unknown fair landmark: ${spec.id}`);
 }
 
@@ -264,6 +268,32 @@ async function addFairMassing(out, ground, confidence, meshes, detail) {
       footprints.push({ id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m });
     }
   }
+  if (out.doc.fair_districts?.length) {
+    const { createFairDistricts } = await import('./fair-districts.js');
+    const result = await createFairDistricts(out.doc.fair_districts, ground, confidence, detail);
+    for (const { piece, pick } of result.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      const geo = piece.geometry;
+      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
+    }
+    out.census.buildings += result.buildings;
+    footprints.push(...result.footprints);
+  }
+  if (out.doc.fair_furnishings?.length) {
+    const { furnishFair } = await import('./fair-furnishings.js');
+    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail);
+    for (const mesh of furnishings.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count * mesh.count / 3;
+    }
+    out.census.trees = furnishings.stems.length;
+    out.treeStems = () => furnishings.stems;
+    out.update = furnishings.update;
+    footprints.push(...furnishings.footprints);
+  }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
   const bounds = indexFootprints(footprints);
@@ -283,7 +313,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail) {
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
     const hit = raycaster.intersectObjects(targets, false)[0];
     if (!hit) return null;
-    const massing = pickable.get(hit.object);
+    const owner = pickable.get(hit.object);
+    const massing = typeof owner === 'function' ? owner(hit.faceIndex) : owner;
     const sidecar = {
       name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
       placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
@@ -332,6 +363,14 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
       }
     }
   }
+  if (doc.fair_walks?.length) {
+    const { fairWalks } = await import('./fair-walks.js');
+    for (const mesh of fairWalks(doc, ground, confidence, detail)) {
+      group.add(mesh);
+      meshes.push(mesh);
+      census.triangles += mesh.geometry.index.count / 3;
+    }
+  }
   await addFairMassing(out, ground, confidence, meshes, detail);
   census.meshes = meshes.length;
   census.street_km = Math.round(streetLength / 100) / 10;
@@ -339,7 +378,8 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.streetLines = () => streets.map(({ a: [e0, n0], b: [e1, n1], name }) => ({ e0, n0, e1, n1, name }));
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
-    for (const mesh of meshes) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose?.(); }
+    for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
+    for (const material of new Set(meshes.map(m=>m.material))) material.dispose();
   };
   return out;
 }
