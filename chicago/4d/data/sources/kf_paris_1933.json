@@ -1,0 +1,24 @@
+{
+  "id": "kf_paris_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry. Streets of Paris, Chicago, 1933.",
+  "author": "Kaufmann & Fabry Co. (entrance photograph)",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair09/",
+  "archived_url": null,
+  "locator": "First plate, streetsparis.jpg, credited to The Official Pictures of A Century of Progress Exposition Chicago. See also streetsofparis2.jpg (Official Guide) and streetsparisnight.jpg (night view, photographer not given).",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Consulted for the architecture. Rights in the reproductions have not been established. No image is distributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Entrance reproduction SHA-256 aeb2f43631daba1d374c1b172d41f1392d1f81b4b106b14459dbba66d13ab931. The closing-day photograph on this page is captioned 1934 despite the filename. Excluded.",
+  "what_it_supplies": [
+    "The liner entrance, two stacks, rows of openings, canopy, flags and lettering on the flanking walls."
+  ],
+  "what_it_does_not_supply": [
+    "A measured height for the stacks, the wall colors or a map of the shops."
+  ]
+}

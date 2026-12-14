@@ -69,6 +69,26 @@
       "title": "Official Guide, 1933, pp. 120–121, Sky-Ride",
       "reading": "The night design view credited to Robinson & Steinman shows the crossed stays and a tapered lattice above the car cables, silhouetted against the sky. Clusters of low structures flank the high towers. The picture does not establish individual furniture positions.",
       "url": "https://archive.org/details/officialguideboo00centu"
+    },
+    {
+      "title": "Official Guide, 1933, p. 85, Federal Building",
+      "url": "https://archive.org/details/officialguideboo00centu/page/85/mode/1up",
+      "reading": "Page 85 shows the flutes and swept upper edges of three white pylons. Page 87 shows the low wings framing the group across the lagoon. The depth and number of grooves are inferred."
+    },
+    {
+      "title": "Official Guide, 1933, p. 103, Havoline Thermometer from the gate",
+      "url": "https://archive.org/details/officialguideboo00centu/page/103/mode/1up",
+      "reading": "Three faces display a graduated scale with ten-foot numerals. The night photograph gives the form of the steps and intervals. No temperature has been assigned to July 1."
+    },
+    {
+      "title": "Official Guide, 1933, p. 53, Electrical Building water gate",
+      "url": "https://archive.org/details/officialguideboo00centu/page/53/mode/1up",
+      "reading": "The gateway view and lagoon photograph on p. 56 show the flat crowns on the six pylons. The relief subjects on pp. 53–54 have no measured elevations."
+    },
+    {
+      "title": "Official Guide, 1933, p. 102, Firestone Singing Color Fountain",
+      "reading": "The pool was 100 feet long and 15 feet wide. The raised view shows six sprays arranged along its axis in the garden inside the bent factory building.",
+      "url": "https://archive.org/details/officialguideboo00centu/page/n111/mode/1up"
     }
   ],
   "notes": [
@@ -5347,6 +5367,16 @@
       "height": 0.88,
       "yaw": 90,
       "ref": 7
+    },
+    {
+      "kind": "pool",
+      "e": 1991.285,
+      "n": -3696.26,
+      "height": 0.22,
+      "yaw": 0,
+      "ref": 17,
+      "width": 4.57,
+      "depth": 30.48
     }
   ],
   "views": [
@@ -5373,6 +5403,30 @@
       "pitch": 26,
       "ref": 13,
       "label": "West Sky Ride station at the Avenue of Flags"
+    },
+    {
+      "e": 2310,
+      "n": -2745,
+      "yaw": 85,
+      "pitch": 24,
+      "ref": 14,
+      "label": "Federal Building from the west plaza"
+    },
+    {
+      "e": 2093,
+      "n": -3790,
+      "yaw": 53,
+      "pitch": 24,
+      "ref": 15,
+      "label": "Havoline Thermometer from the gate"
+    },
+    {
+      "e": 2304,
+      "n": -3092,
+      "yaw": 168,
+      "pitch": 23,
+      "ref": 16,
+      "label": "Electrical Building water gate"
     }
   ]
 }

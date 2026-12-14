@@ -367,6 +367,36 @@ def north_bridge(trace, registration, water):
     }
 
 
+def lagoon_bridges(traces, registration, water, hall):
+    """Read each point against its own scan. End extensions meet the dry courts."""
+    a, b, c, d, e, f = (registration["fit"]["coefficients"][axis] for axis in "abcdef")
+    wet = unary_union([shape(item["geometry"]) for item in water["features"]])
+    occupied = unary_union([Polygon(item["pts"]) for item in hall["footprints"]])
+    bridges = []
+    for trace in traces:
+        axis = []
+        for image, u, v in trace["axis_px"]:
+            dx, dy = registration["mosaic"]["offset_x_y_px"][str(image)]
+            x, y = u + dx, v + dy
+            axis.append([round(a*x+b*y+c, 3), round(d*x+e*y+f, 3)])
+        line = LineString(axis)
+        if not line.is_simple or not wet.contains(line.interpolate(.5, normalized=True)):
+            raise ValueError(f"Bad lagoon crossing: {trace['id']}")
+        start, finish = trace["ends_m"]
+        path = LineString([start, *axis, finish])
+        if not path.is_simple or path.distance(occupied) < trace["width_m"]/2:
+            raise ValueError(f"Obstructed landing: {trace['id']}")
+        for side, first, last in trace.get("shop_runs", []):
+            if side not in (-1, 1) or not 0 <= first < last <= path.length:
+                raise ValueError(f"Invalid booth row: {trace['id']}")
+        for end in trace["ends_m"]:
+            if Point(end).distance(wet) < trace["width_m"]/2:
+                raise ValueError(f"Wet landing: {trace['id']}")
+        record = {key: value for key, value in trace.items() if key != "axis_px"}
+        bridges.append({**record, "axis": axis, "confidence": "reconstructed"})
+    return bridges
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, default=TRACE / "context_inputs.json")
@@ -393,6 +423,8 @@ def main():
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
     runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
     runtime["north_bridge"] = north_bridge(read(TRACE / "north_bridge.json"), registration, water)
+    runtime["lagoon_bridges"] = lagoon_bridges(
+        read(TRACE / "lagoon_bridges.json"), registration, water, runtime["fair_landmark"])
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
     from fair_walks import compile_walks

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "science_bridge_1933",
+    "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide"],
+    "label": "Science Bridge",
+    "axis_px": [[2, 657, 4481], [2, 855, 3653]],
+    "ends_m": [[2096, -2925.8], [2269, -2932]],
+    "width_m": 15.9,
+    "bays": 17,
+    "open_approach_m": 9,
+    "rail_height_m": 1.1,
+    "note": "The 1933 guide sends visitors over Science Bridge between the Hall of Science and the Hall of Social Science. The April map labels a wooden bridge. The boardwalk, low rails, support spacing and short connections to the dry approaches are reconstructed."
+  },
+  {
+    "id": "venetian_bridge_1933",
+    "source_ids": ["sanborn_1933_century_progress", "century_of_progress_1933_official_guide"],
+    "label": "Venetian Bridge",
+    "axis_px": [[3, 58, 5244], [3, 64, 5112], [3, 52, 5052], [3, 55, 4873], [3, 33, 4745], [2, 6341, 4642], [2, 6272, 4538], [2, 6170, 4462], [2, 6075, 4403], [2, 5988, 4372], [2, 5840, 4340]],
+    "ends_m": [[2194, -3797.8], [2341, -3684]],
+    "width_m": 16,
+    "bays": 23,
+    "rail_height_m": 1.1,
+    "shop_front_ft": 19,
+    "shop_runs": [[-1, 16, 47], [1, 6, 139], [-1, 180, 206], [1, 169, 206]],
+    "note": "The 1933 guide describes glass display windows and 19-foot shopfronts on the Twenty-third Street crossing. The curved timber deck follows Sanborn images 2 and 3. Booths follow the shaded rows. The shop count, gaps, window divisions, merchandise, finishes and exact curve at the map fold are inferred."
+  }
+]

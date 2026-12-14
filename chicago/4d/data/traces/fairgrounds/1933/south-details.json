@@ -44,6 +44,16 @@
       "title": "Sanborn, A Century of Progress, April 1933",
       "url": "https://www.loc.gov/resource/g4104cm.g017901933/?sp=5",
       "reading": "Image 5 places concessions on the drive south of the Wings of a Century audience, and shows additional concession buildings at the South Entrance. These are already buildings in the scene. The smaller secondary stands face the same circulation route."
+    },
+    {
+      "title": "Official Guide, 1933, p. 62, Maya Temple stair",
+      "url": "https://archive.org/details/officialguideboo00centu/page/62/mode/1up",
+      "reading": "The photograph shows the broad stair, parallel handrails, deep doors, two bands of small openings and taller relief panels. The relief blocks indicate strong shadows. Individual carvings are unresolved."
+    },
+    {
+      "title": "Official Guide, 1933, p. 67, Home Planning Hall conifers",
+      "reading": "Tall narrow evergreens bracket the entrance to Home Planning Hall. The heights and offsets from the entrance are estimates.",
+      "url": "https://archive.org/details/officialguideboo00centu/page/n76/mode/1up"
     }
   ],
   "notes": [
@@ -5204,6 +5214,22 @@
       "yaw": 344.79,
       "ref": 2,
       "color": "#354040"
+    },
+    {
+      "kind": "cypress",
+      "e": 2317.9,
+      "n": -4804.7,
+      "height": 6.8,
+      "yaw": 0,
+      "ref": 10
+    },
+    {
+      "kind": "cypress",
+      "e": 2314.2,
+      "n": -4786.6,
+      "height": 6.8,
+      "yaw": 0,
+      "ref": 10
     }
   ],
   "views": [
@@ -5230,6 +5256,22 @@
       "pitch": 12.54,
       "ref": 2,
       "label": "Chrysler Motors from the south approach"
+    },
+    {
+      "e": 2329,
+      "n": -5264,
+      "yaw": 155,
+      "pitch": 10,
+      "ref": 9,
+      "label": "Maya Temple stair from the north"
+    },
+    {
+      "e": 2420,
+      "n": -5440,
+      "yaw": 50,
+      "pitch": 10,
+      "ref": 3,
+      "label": "General Motors looking northeast"
     }
   ]
 }
