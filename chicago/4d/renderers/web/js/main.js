@@ -90,7 +90,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { createNearbyMenu, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
+import { createNearbyMenu, nearbyEntrance, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
 import { iconSvg } from './menu-icons.js';
 import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
@@ -145,7 +145,7 @@ import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
-import { createTownCrowd, porchPosts, furniturePosts } from './town-crowd-1871.js';
+import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
@@ -5474,6 +5474,8 @@ async function boot() {
     print: { corners: [[pe - BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn + BODY_R_M], [pe - BODY_R_M, pn + BODY_R_M]],
       w: pe - BODY_R_M, e: pe + BODY_R_M, s: pn - BODY_R_M, n: pn + BODY_R_M } }));
   api.spacing = createHumanSpacing({ humans: api.humans, teams: api.teamBodies,
+    crowd: () => api.crowd?.spacingActors?.(),
+    goods: (api.streetFurniture?.walkGoods ?? []).map((item) => ({ ...item, r: POST_R[item.kind] })),
     visitor: () => ({ e: walker.state.e, n: walker.state.n }),
     // T-3553: and nobody walks into the visitor on foot; they go round.
     // A stander steps aside only when the visitor keeps walking into them.
@@ -10162,8 +10164,10 @@ async function boot() {
     if (thing) rows.push(...nearbyActions(thing));
     return rows;
   }
+  const placeTitle = (place) => splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building')[0];
+  const examinePlace = (place) => place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id);
   function placeRows(place) {
-    const rows = [examineRow(() => (place.found ? inspectHit(place.found, 'hand') : openBuilding(place.id)))];
+    const rows = [examineRow(() => examinePlace(place))];
     for (const thing of place.things) if (interactions.get(thing.id) === thing) rows.push(...nearbyActions(thing));
     return rows;
   }
@@ -10295,7 +10299,7 @@ async function boot() {
     if (flying) return [];
     const near = interactions.nearby(e, n, walker.bearingDeg);
     const dist = (at) => (at ? Math.hypot(at[0] - e, at[1] - n) : Infinity);
-    const people = new Map(), places = new Map(), others = [], around = new Map();
+    const people = new Map(), places = new Map(), doors = [], others = [], around = new Map();
     const placeOf = (id, record) => {
       if (!places.has(id)) places.set(id, { id, record, things: [], d: Infinity, found: null, ahead: false });
       return places.get(id);
@@ -10306,6 +10310,14 @@ async function boot() {
       if (thing.kind === 'transit') { transit = thing; continue; }
       if (thing.kind === 'person') { people.set(thing.actor ?? thing.id, { thing, actor: thing.actor ?? null, name: thing.name, d }); continue; }
       const record = thing.structureId && loaded.registry.get(thing.structureId);
+      if (thing.kind === 'door') {
+        const entrance = nearbyEntrance(thing, interactions.actionsOf(thing), record);
+        if (entrance) {
+          if (record) placeOf(entrance.placeId, record);
+          doors.push({ ...entrance, d });
+          continue;
+        }
+      }
       if (record) { const place = placeOf(thing.structureId, record); place.things.push(thing); place.d = Math.min(place.d, d); }
       else others.push({ thing, d });
     }
@@ -10355,22 +10367,43 @@ async function boot() {
     const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
     const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
     const rows = [];
-    // The nearest door first, a press away, unless its thing has its own row below (Kevin
-    // 2026-12-07, "Open carriage door" above "Glessner brougham" whose page held it too: "these
-    // seem duplicative"): each thing is listed once, and its door is on its page.
-    const nearest = interactions.nearest(e, n, walker.bearingDeg);
-    const offer = nearest && interactions.offer(nearest);
-    const doorAction = offer && [offer.action, ...(offer.more ?? [])].find((a) => isDoorAction(nearest, a));
-    const listed = nearest && (others.some((o) => o.thing === nearest) || [...places.values()].some((place) => place.things?.includes(nearest)));
-    if (doorAction && !listed) {
-      const row = actionRow(nearest, doorAction, { id: `${nearest.id}/door`, door: true });
-      const place = nearest.structureId && sceneTitle(loaded.registry, nearest.structureId);
-      rows.push({ ...row, detail: [nearest.name, place && splitTitle(place)[0]].filter(Boolean).join(' · '), aim: () => aimThing(nearest) });
-    }
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
     // press away, since it will not wait.
     if (transit) for (const action of interactions.actionsOf(transit)) {
       rows.push({ ...actionRow(transit, action, { id: `transit/${action.id}` }), detail: transit.name, aim: () => aimThing(transit) });
+    }
+    // Match the actual structure, never the next shop along or a sign advertising an
+    // upstairs tenant. Keep a selected storefront even if the look passes through its door.
+    const entrances = new Map();
+    for (const door of doors) {
+      const id = door.placeId;
+      let place = places.get(id);
+      if (!place && id && handInspect?.id === id && handInspect.record) {
+        place = placeOf(id, handInspect.record);
+        place.found = { kind: 'record', layer: 'building', hit: { id, record: handInspect.record } };
+      }
+      const key = place ?? door;
+      if (!entrances.has(key)) entrances.set(key, { place, leaves: [] });
+      entrances.get(key).leaves.push(door);
+    }
+    for (const { place, leaves } of entrances.values()) {
+      if (place) {
+        places.delete(place.id);
+        const title = placeTitle(place);
+        place.d = Math.min(place.d, leaves[0].d);
+        rows.push({ id: `b:${place.id}`, title, detail: `Examine · ${where(place)}`, icon: 'Architecture',
+          aim: () => aimThing(leaves[0].thing), read: () => examinePlace(place) });
+        for (const thing of place.things) others.push({ thing, d: dist(thing.at) });
+      }
+      for (const { thing, swing, visits, d } of leaves) {
+        const aim = () => aimThing(thing);
+        const row = actionRow(thing, swing, { id: `${thing.id}/door`, door: true });
+        rows.push({ ...row, detail: [thing.name, distanceWords(d)].join(' · '), aim });
+        for (const visit of visits) {
+          const call = actionRow(thing, visit, { id: `${thing.id}/${visit.id}` });
+          rows.push({ ...call, detail: thing.name, aim });
+        }
+      }
     }
     for (const who of [...people.values()].sort((a, b) => (!!b.close - !!a.close) || order(a, b))) {
       const key = who.thing?.id ?? who.actor?.personId ?? who.actor?.id ?? who.name;
@@ -10378,7 +10411,7 @@ async function boot() {
         aim: () => aimPerson(who.actor ?? who.thing?.actor, who.thing, who.found), rows: () => personRows(who) }));
     }
     for (const place of [...places.values()].sort(order)) {
-      const [title] = splitTitle(place.found ? tagName(place.found.hit) : sceneTitle(loaded.registry, place.id) ?? 'A building');
+      const title = placeTitle(place);
       // Faced at its door where it has one in reach, else where the look met its front.
       const aim = () => aimThing(place.things.find((t) => interactions.get(t.id) === t && t.at)) ?? aimLevel(place.found?.at);
       rows.push(oneChoice({ id: `b:${place.id}`, title, detail: where(place), icon: 'Architecture', aim, rows: () => placeRows(place) }));

@@ -21,6 +21,7 @@ import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
 import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom, EXPERT_SETTINGS_TABS } from './settings-app.js';
 import { wireSettingsSearch } from './settings-search.js'; // T-4048
+import { letterKeysOn, onLetterKeysChange } from './letter-keys.js';
 import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
@@ -84,6 +85,7 @@ const DEFAULT_SETTINGS = {
   // 'centre' under the crosshair (T-2627's place), 'bottom' — and whether it 'fade's after a
   // few seconds (default, T-2736) or is 'always' shown while the building is in the reticle.
   lookTagPlace: 'right', lookTagHold: 'fade',
+  interactButton: 'right',
   // T-4034 (owner, 2026-12-06, after The Dark Mod's frob outline: "lets make that an option we
   // can turn on or off"): a fine light line round the door, gate, person or team Interact would
   // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
@@ -873,6 +875,23 @@ export function createHud({
   wireToggle('s-name-cards-inferred', 'nameCardsInferred');
   wireToggle('s-name-cards-reconstructed', 'nameCardsReconstructed');
   wireSelect('s-look-tag-place', 'lookTagPlace', 'right');
+  // Keep Nearby reachable without R. A temporary fallback must not overwrite a saved choice.
+  const interactButton = $('s-interact-button');
+  if (interactButton) {
+    if (isTouch) interactButton.querySelectorAll('[value="centre"], [value="hidden"]').forEach((option) => option.remove());
+    const hidden = interactButton.querySelector('[value="hidden"]');
+    function paintInteractButton() {
+      if (hidden) hidden.disabled = !letterKeysOn();
+      interactButton.value = settings.interactButton;
+      if (interactButton.selectedIndex < 0) interactButton.value = 'right';
+      if (hidden?.disabled && hidden.selected) interactButton.value = 'compact';
+      $('quick-column')?.setAttribute('data-interact-button', interactButton.value);
+    }
+    wireSelect('s-interact-button', 'interactButton', 'right');
+    interactButton.addEventListener('change', paintInteractButton);
+    if (hidden) onLetterKeysChange(paintInteractButton);
+    paintInteractButton();
+  }
   wireSelect('s-pick-mark', 'pickMark', 'card');
   wireSelect('s-look-tag-hold', 'lookTagHold', 'fade');
   // T-2741: the toggle names the scene's own year — "1904 / current street names" — not

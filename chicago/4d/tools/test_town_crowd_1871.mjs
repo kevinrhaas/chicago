@@ -283,9 +283,19 @@ for (const tier of ['full', 'balanced', 'light']) {
   const porch = porchPosts(sidecars);
   const mcv = porch.filter((p) => p.e > 750 && p.e < 778 && p.n > -540 && p.n < -538);
   ok(mcv.length === 9, `McVicker's Theatre's nine colonnade columns on Madison Street's walk (${mcv.length})`);
-  const furniture = JSON.parse(fs.readFileSync(new URL('../data/street_furniture/1871.json', import.meta.url), 'utf8')).items;
+  const doc = JSON.parse(fs.readFileSync(new URL('../data/street_furniture/1871.json', import.meta.url), 'utf8'));
+  const furniture = doc.items.map((it) => ({ ...doc.item_defaults, ...doc.kind_defaults[it.kind], ...it }));
   const posts = [...porch, ...furniturePosts(furniture)];
   ok(posts.length > 5000, `the posts the lanes step round (${posts.length})`);
+  // Lake Street at 9:15. Include both turns across the walk, where a clear
+  // lane could still send a passer-by straight through a storefront display.
+  const { toPath } = await import('../renderers/web/js/fire-crowd.js');
+  const goods = furniturePosts(furniture.filter((f) => f.group != null));
+  const lake = createTownCrowd({ streets, hour: () => 9.25, date: () => '1871-07-15', people: inside.people, posts })
+    .outdoors({ e: 361, n: -123 }, 200, 2000);
+  ok(lake.length > 1000 && goods.length > 100, 'busy Lake Street and stocked storefronts');
+  const hits = lake.filter((o) => goods.some((p) => toPath(o.path, p.e, p.n) < p.r + 0.30));
+  ok(!hits.length, `routes crossing goods including their ends: ${hits.length} of ${lake.length}`);
   hour = 20; date = '1871-10-08';
   const near = (list, lanes, pad) => {
     let n = 0;
