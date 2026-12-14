@@ -547,9 +547,8 @@ fi
 # A later scene's own household cards (data/residents_<scene>/, T-2702) — 1904's 71
 # Prairie Avenue households, 1812's one — are what a person's card in Inspect › People
 # reads (T-3265): its directory row points at the household file, and the record is
-# what the card renders. Copied verbatim (690 KB together): unlike the 1835 layer they
-# are small enough not to need the minifying above, and tools/check_published.mjs
-# compares them byte for byte (a new scene's directory needs its row there).
+# what the card renders. T-4189: omit indentation in the mirror, as for
+# 1835. check_published.mjs holds the parsed records to the authored files.
 for own in data/residents_*/; do
   [ -d "$own/households" ] || continue
   name=$(basename "$own")
@@ -1004,11 +1003,14 @@ fi
 # T-3548: keep the larger neighborhood roster within the existing delivery budget.
 # Only JSON whitespace changes; check_published compares complete parsed values,
 # alongside the existing household-note and boot-sidecar transformations.
-python3 - "$SITE/data/humans" "$SITE/data/sidecars" <<'COMPACT_PEOPLE'
+# T-4189. The exhibition context and each town's household cards can use
+# the same compact delivery. Only the published copies are changed.
+python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
+  "$SITE/data/context/1893.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
-for folder in sys.argv[1:]:
-    for file in Path(folder).rglob('*.json'):
+for source in map(Path, sys.argv[1:]):
+    for file in ([source] if source.is_file() else source.rglob('*.json')):
         value = json.loads(file.read_text())
         file.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n')
 COMPACT_PEOPLE

@@ -12,6 +12,13 @@
   "rights_note": "Nineteenth-century U.S. publication. The reproduction record marks the original public domain. The raster is linked and the scene uses independent coordinate readings.",
   "asset_use": "geometry",
   "verified": true,
-  "what_it_supplies": ["Mapped relation of shore, lagoons, basins, inlets and the dry Midway during the fair", "Street intersections for registration and validation"],
-  "what_it_does_not_supply": ["Measured ground elevations", "Exact widths and levels of concealed water passages"]
+  "what_it_supplies": [
+    "Mapped relation of shore, lagoons, basins, inlets and the dry Midway during the fair",
+    "Street intersections for registration and validation",
+    "Numbered fair buildings and mapped exhibit and concession outlines across Jackson Park and the Midway."
+  ],
+  "what_it_does_not_supply": [
+    "Measured ground elevations",
+    "Exact widths and levels of concealed water passages"
+  ]
 }
