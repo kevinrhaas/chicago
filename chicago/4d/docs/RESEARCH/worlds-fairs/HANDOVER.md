@@ -2,9 +2,13 @@
 
 December 14, 2026
 
-Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. The surrounding city can wait.
+Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. Use the existing neighbourhood as a backdrop while refining the exhibition grounds.
 
 ## Where to start
+
+**1893 · Twelve exhibition halls (T-4203)**
+
+Begin with the paired towers of Machinery Hall. Look back across the basin at the arched entrance of Electricity. Continue to the Golden Door, Horticulture and Wooded Island, then take the northern walk to Fine Arts. [Photographs and camera readings](1893/ELEVATIONS.md) document the rebuilt exteriors and the remaining discrepancies. The mapped routes and footprints are unchanged. Check the side views of the lanterns and the full height of Manufactures against a second plate before adjusting its ridge.
 
 **1893 · Administration Building (T-4110)** · [PR #2917](https://github.com/kevinrhaas/chicago/pull/2917)
 

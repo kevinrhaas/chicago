@@ -56,7 +56,7 @@ function openingAtlas(modern) {
   return texture;
 }
 
-function batch(light, modern, material) {
+function batch(light, modern, material, halls) {
   const vertices = [], colors = [], ranges = [], uv = [];
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5) {
@@ -188,7 +188,7 @@ function batch(light, modern, material) {
   }
   return {
     add(record, datum, bottom) {
-      const facade = facades.get(record.id);
+      const facade = halls?.get(record.id) ?? facades.get(record.id);
       if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak});
       else for (const part of record.parts) draw(part,datum,bottom);
       ranges.push({ end: vertices.length / 9, record });
@@ -222,6 +222,8 @@ export async function createFairDistricts(districts, ground, confidence, detail)
   const chunks = new Map(), pieces = [], footprints = [];
   let buildings = 0;
   const modern=districts[0].year==='1933';
+  const halls = districts[0].year === '1893'
+    ? (await import('./exhibition-halls-1893.js')).halls : null;
   const map=openingAtlas(modern);
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
   material.addEventListener('dispose',()=>map.dispose());
@@ -244,7 +246,7 @@ export async function createFairDistricts(districts, ground, confidence, detail)
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,halls));
         chunks.get(key).add(record, datum, bottom);
       }
       buildings++;
