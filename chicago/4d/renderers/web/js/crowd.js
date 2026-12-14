@@ -152,6 +152,9 @@ export const KERB_SNAP_M = 2;
  * a jump of the source's clock (`minute`) of more than ROUTE_CUT_MIN, is everyone simply placed.
  */
 export const ROUTE_CUT_MIN = 5;
+/** T-4109: a body's half-width kept off a team; how fast (m/s) and how far (m) one steps out of a
+ *  moving team's way, and how fast the step is let go again once it has passed. */
+const ASIDE_BODY_M = 0.3, ASIDE_M_S = 1.8, ASIDE_MAX_M = 3.5, ASIDE_RELAX_M_S = 0.4;
 /** T-4141: how far ahead of a far walker (m) a step is looked at for a train going by (setSolid). */
 export const SOLID_AHEAD_M = 0.6;
 /**
@@ -1392,6 +1395,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
    * a function of the clock and their own phase, so only those drawn are ever placed.
    */
   function placeWalker(p, t) {
+    // T-4109: where their walk has them, without last frame's step out of a team's way (asideOfTeams).
+    if (p.ae || p.an) { p.e -= p.ae ?? 0; p.n -= p.an ?? 0; }
     if (p.route) { placeRoute(p, t); return; }
     // T-3553: on the way in at their door; then gone in its doorway (`gone`: dissolved out there).
     if (p.going) {
@@ -1437,11 +1442,43 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       p.shift = (p.shift ?? 0) - (t - pt); p.e = pe; p.n = pn; p.walk = 0;
     }
   }
+  /**
+   * T-4109 (the owner, 2026-12-08: "a person walks through a horse"): one of this layer's people in
+   * a moving team's way (`solid.clearOf`, team-bodies.js) steps out of it, square across its heading
+   * (the side they are walking to first), a step at a time, and lets the step go again once it has
+   * gone by. Kept as an offset (`ae`, `an`) over where their walk puts them.
+   */
+  function asideOfTeams(p, dt) {
+    let ae = p.ae ?? 0, an = p.an ?? 0;
+    if (!solid?.clearOf && !ae && !an) return;
+    const to = solid?.clearOf?.(p.e + ae, p.n + an, ASIDE_BODY_M) ?? null;
+    if (to) {
+      let q = to[0];
+      if (p.walk && to.length > 1 && Number.isFinite(p.heading)) {
+        const h = p.heading * Math.PI / 180, fe = Math.sin(h), fn = Math.cos(h);
+        const time = (c) => { const de = c.e - (p.e + ae), dn = c.n - (p.n + an), L = Math.hypot(de, dn) || 1e-6;
+          return L / Math.max(0.2, ASIDE_M_S + (p.pace ?? PACE_M_S) * (de * fe + dn * fn) / L); };
+        q = time(to[1]) < time(to[0]) ? to[1] : to[0];
+      }
+      let de = q.e - (p.e + ae), dn = q.n - (p.n + an);
+      const L = Math.hypot(de, dn), most = (ASIDE_M_S + (p.walk ? (p.pace ?? PACE_M_S) : 0)) * dt;
+      if (L > most) { de *= most / L; dn *= most / L; }
+      if (Math.hypot(ae + de, an + dn) <= ASIDE_MAX_M) { ae += de; an += dn; }
+    } else if (ae || an) {
+      const L = Math.hypot(ae, an), k = Math.max(0, L - ASIDE_RELAX_M_S * dt) / L;
+      const re = ae * k, rn = an * k;
+      if (!solid?.blocks?.(p.e + re, p.n + rn, ASIDE_BODY_M)) { ae = Math.abs(re) < 1e-4 ? 0 : re; an = Math.abs(rn) < 1e-4 ? 0 : rn; }
+    }
+    p.ae = ae; p.an = an;
+    p.e += ae; p.n += an;
+  }
   /** T-4141: whether a step on from (pe, pn) along (de, dn) goes into what the people keep off (and they are not in it). */
   function intoSolid(p, pe, pn, de, dn) {
     const L = Math.hypot(de, dn);
     if (!(L > 0)) return false;
-    try { return !!solid(p.e + (de / L) * SOLID_AHEAD_M, p.n + (dn / L) * SOLID_AHEAD_M) && !solid(pe, pn); } catch { return false; }
+    const e = p.e + (de / L) * SOLID_AHEAD_M, n = p.n + (dn / L) * SOLID_AHEAD_M;
+    // T-4109: a function carrying `step` says itself whether the step is refused (a horse team's way).
+    try { return solid.step ? !!solid.step(e, n, pe, pn) : !!solid(e, n) && !solid(pe, pn); } catch { return false; }
   }
 
   /** T-3816: a path to walk one way, again and again: its points and the ground covered to each. */
@@ -1638,6 +1675,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     placeOf(id) {
       const p = people.get(`d:${id}`);
       return p && p.v > 0 && !p.going && !p.route ? { e: p.e, n: p.n, heading_deg: p.heading ?? 0 } : null;
+    },
+    /** T-4109: everyone drawn now within `r` m of (e, n), where they are drawn, for the harness. */
+    near(e, n, r = 30) {
+      const out = [];
+      for (const p of people.values()) if (p.v > 0 && !p.gone && Math.abs(p.e - e) < r && Math.abs(p.n - n) < r) out.push({ key: p.key, e: p.e, n: p.n, walk: p.walk ?? 0, fade: p.loopFade ?? 1 });
+      return out;
     },
     /** T-3816: the nearest `n` drawn now (where, how far, the weights), for the harness. */
     sample(n = 5) {
@@ -1846,13 +1889,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
-          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1;
+          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
           // T-3553: seen here, so whatever moves the figure moves it as someone seen (human-spacing.js).
           a.crowdShown = p.v > 0;
-          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading; p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0; p.ae = 0; p.an = 0;
         } else if (p.handing) {
           // Handed over: drawn here until their figure stands; then the figure is theirs and
           // this layer lets them go (no fade: the same person, in place).
@@ -1867,10 +1910,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             // Scott): drawn where the figure is, with the room the others make it (spaceE/N,
             // human-spacing.js), not left on the spot it was handed over at.
             p.walk = a.state === 'walking' || a.path || a.route ? 1 : 0;
-            if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); }
+            if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
           }
-        } else placeWalker(p, clock);
+        } else { placeWalker(p, clock); asideOfTeams(p, step); }
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
         // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
         if (still) { p.v = p.tv; p.t = p.tt; }

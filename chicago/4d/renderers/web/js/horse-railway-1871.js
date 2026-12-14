@@ -2276,6 +2276,12 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     /** T-4170: fn() → the street swing spans not shut, [{ c: [e, n], ue, un, half, wide }]: no car drives onto one. */
     setGates(fn) { gates = typeof fn === 'function' ? fn : null; },
     get running() { return running; },
+    /** T-4109: each built car, omnibus, hack and carriage with its horses, for the people on foot to keep out of (team-bodies.js). */
+    bodies() {
+      const out = [];
+      for (const line of lines) for (const c of line.cars) if (c.built && c.pose) out.push({ id: `horse-car:${c.id}`, e: c.pose.e, n: c.pose.n, yaw: c.pose.yaw, env: envelopeOf(line) });
+      return out;
+    },
     /** What a team must not drive into: each built car, its horses and its platforms. */
     obstacles() {
       const out = [];

@@ -20,7 +20,8 @@
  *   - a walker lets its offset go again as it walks on (RELAX_M_S), where that brings no one
  *     nearer than MIN_M; a stander keeps it (letting it go would slide them over the ground);
  *   - a figure on a walked path with heights of its own (a tread, a sill: `standY`), towed by a
- *     team, seated or indoors is never moved, but others keep clear of it;
+ *     team, seated, in a saddle (`mounted`, T-4109) or indoors is never moved, but others keep
+ *     clear of it;
  *   - T-3520 (owner, 2026-11-08: "people can stand and break the wall of the mat walls"): no one
  *     stands in a wall the walker does not keep (`keepOut`: the camps' lodges, [{ pts }] in local
  *     E/N). A figure whose body would reach into one is moved out past its edge by BODY_R_M, as a
@@ -45,6 +46,17 @@
  *     of them and nearer their line than MIN_M is passed by a step to the side (the right when
  *     dead ahead, so two meeting both keep right and part), a share each when both are walking
  *     at each other, the whole step when the other stands or walks away.
+ *
+ *   - T-4109 (the owner, 2026-12-08: "a person walks through a horse ... fix people walking
+ *     through horses overall"): the horse teams are bodies too (`teams`, team-bodies.js). Anyone
+ *     in a moving team's way (its body, or the road just ahead of it) steps aside, square across
+ *     its heading to the nearer side (the other where a wall is there), at TEAM_STEP_M_S, up to
+ *     TEAM_MAX_M, so a team never drives through a person standing in the road; a walker about to
+ *     step into it waits for it instead (humans.js keepOff). A walker whose line runs into a
+ *     STANDING team within TEAM_AHEAD_M walks round its nearer end (not a stage's own figures,
+ *     who walk to its teams on purpose: a pipeman to the engine's outlet). No push of any other pass
+ *     takes anyone into a team, and a step aside is let go only once clear of it. One who can
+ *     step nowhere is listed (`inTeamsWay`) for the team to wait for (town-transport.js obstacles).
  *
  * Only figures within REACH_M of the visitor are spaced: no one further off is seen. Cost: a hash
  * of those figures into 1 m cells and a look at the nine cells about each, ~2 us a figure.
@@ -73,6 +85,13 @@ export const WALL_MAX_M = 6;
  *  AHEAD_M at a walk each. */
 export const AHEAD_M = 2.6;
 export const SIDESTEP_M_S = 1.1;
+/** T-4109: how fast a drawn figure steps out of a moving team's way (m/s), and how far it may go;
+ *  how far ahead a walker looks for a standing team to walk round (m). */
+export const TEAM_STEP_M_S = 1.8;
+export const TEAM_MAX_M = 3.5;
+export const TEAM_AHEAD_M = 4;
+/** A walk's pace (m/s), for which side of a team a walker crossing its way reaches sooner. */
+const WALK_M_S = 1.3;
 const CELL = 1;
 
 function hashAngle(key) {
@@ -87,7 +106,7 @@ const shownNow = (a) => (!!a.root?.visible && !!a.inRange) || !!a.crowdShown;
 /** Whether the figure is walking now (its own walk, a path under way). */
 const walking = (a) => (a.path ? !a.path.arrived : a.state === 'walking');
 /** Whether the figure may be moved at all. */
-const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated';
+const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated' || !!a.mounted;
 
 /**
  * @param {object} o
@@ -131,8 +150,12 @@ export function wallsFrom(list) {
   });
 }
 
-export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null } = {}) {
+export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, teams = null } = {}) {
   const walls = wallsFrom(keepOut);
+  /** T-4109: whether a body at (e, n) is in a team, or in a moving one's way. */
+  const inTeam = teams ? (e, n) => teams.blocks(e, n, BODY_R_M) || teams.at(e, n) : null;
+  /** T-4109: those in a moving team's way who could step nowhere this frame. */
+  let stuck = [];
   const stats = { figures: 0, pairs: 0, moved: 0, worst_m: 0 };
   const where = (a) => ({ e: a.e + (a.spaceE ?? 0), n: a.n + (a.spaceN ?? 0) });
 
@@ -143,7 +166,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     // figures (jaunt-stage.js, not in the town's list: `more`) are people too. At Crosby's on the
     // fire night three fleeing walked through a fourth standing, frame after frame.
     const extra = more?.() ?? null;
-    for (const a of extra?.length ? new Set(humans.actors.concat(extra)) : humans.actors) {
+    const staged = extra?.length ? new Set(extra) : null;
+    for (const a of staged ? new Set(humans.actors.concat(extra)) : humans.actors) {
+      // T-4109: a stage's figures walk to its teams on purpose (a pipeman to the engine's outlet).
+      a.staged = !!staged?.has(a);
       if (a.disposed || a.indoors || !a.root) continue;
       if (humans.isHeld?.(a)) continue;
       if (humans.external?.(a.personId) === a) continue;     // a driver on his seat
@@ -214,7 +240,9 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (seen && settle) continue;           // a drawn figure takes one step a frame
       const most = seen ? rate * dt : Infinity;
       if (len > most) { e *= most / len; n *= most / len; }
-      const cap = walls.length && keepOutOf(walls, a.e, a.n) ? WALL_MAX_M : MAX_M;
+      // T-4109: never pulled in past an offset it already has (a step aside for a team, up to
+      // TEAM_MAX_M): that would be a jump back toward the team in one frame.
+      const cap = Math.max(q.cap ?? (walls.length && keepOutOf(walls, a.e, a.n) ? WALL_MAX_M : MAX_M), Math.hypot(a.spaceE, a.spaceN));
       const ok = (de, dn) => {
         let se = a.spaceE + de, sn = a.spaceN + dn;
         const off = Math.hypot(se, sn);
@@ -222,6 +250,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (clearOf && !walking(a) && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) return null;
+        if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) return null;
         return [se, sn];
       };
       // T-3553 (the owner, 2026-12-04: children overlapping at the garrison door): pushed toward a
@@ -268,11 +297,61 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           if (!want || ahead < want.ahead) want = { ahead, e: re * side * need, n: rn * side * need };
         }
       }
+      // T-4109: a standing team in their line is walked round, by its nearer end.
+      const round = a.staged ? null : teams?.roundOf(pa.e, pa.n, a.heading, TEAM_AHEAD_M, BODY_R_M) ?? null;
+      if (round && (!want || round.ahead < want.ahead)) want = { ...round, cap: TEAM_MAX_M };
       if (!want) continue;
       a.givingWay = true;
-      push.set(a, { e: want.e, n: want.n });
+      push.set(a, { e: want.e, n: want.n, cap: want.cap });
     }
     if (push.size) apply(push, dt, false, SIDESTEP_M_S);
+  }
+
+  /**
+   * T-4109: anyone in a moving team's way steps out of it, square across its heading, to the
+   * nearer side unless something stands there; one who cannot is listed for the team to wait for.
+   */
+  function clearTeams(list, dt) {
+    stuck = [];
+    for (const a of list) {
+      if (fixed(a)) continue;
+      const p = where(a);
+      let to = teams.clearOf(p.e, p.n, BODY_R_M);
+      if (!to) continue;
+      // A walker already crossing goes on out the side they are walking to, not back against
+      // their own stride (which reads as walking on the spot): the side reached sooner first.
+      const striding = walking(a) && !a.waitingFor;
+      if (striding && Number.isFinite(a.heading) && to.length > 1) {
+        const h = a.heading * Math.PI / 180, fe = Math.sin(h), fn = Math.cos(h);
+        const time = (q) => { const de = q.e - p.e, dn = q.n - p.n, L = Math.hypot(de, dn) || 1e-6;
+          return L / Math.max(0.2, TEAM_STEP_M_S + WALK_M_S * (de * fe + dn * fn) / L); };
+        to = [...to].sort((x, y) => time(x) - time(y));
+      }
+      const seen = shownNow(a);
+      let done = false;
+      for (const q of to) {
+        let e = q.e - p.e, n = q.n - p.n;
+        // A walker's own stride goes on under them (their walk is theirs), so they step the faster.
+        const len = Math.hypot(e, n), most = seen ? (TEAM_STEP_M_S + (striding ? WALK_M_S : 0)) * dt : Infinity;
+        if (len > most) { e *= most / len; n *= most / len; }
+        let se = a.spaceE + e, sn = a.spaceN + n;
+        const off = Math.hypot(se, sn);
+        if (off > TEAM_MAX_M + 1e-6) continue;
+        // Where they are going must be standable: not a wall, a building, a stair or another team.
+        if (walls.length && keepOutOf(walls, q.e, q.n)) continue;
+        if (blockedAt && blockedAt(q.e, q.n)) continue;
+        if (clearOf && !walking(a) && clearOf(q.e, q.n)) continue;
+        if (teams.blocks(q.e, q.n, BODY_R_M)) continue;
+        a.spaceE = se; a.spaceN = sn;
+        a.givingWay = true;
+        a.place?.();
+        stats.moved++;
+        stats.teams++;
+        done = true;
+        break;
+      }
+      if (!done) stuck.push(a);
+    }
   }
 
   /** T-3520: anyone whose body reaches into a keep-out wall is moved out past it. */
@@ -351,6 +430,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (!walks && clearOf && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
+      if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) continue;
       a.spaceE = se; a.spaceN = sn;
       a.place?.();
       stats.moved++;
@@ -371,6 +451,9 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       let clear = !(walls.length && keepOutOf(walls, p.e, p.n)) && !(clearOf && !walking(a) && clearOf(p.e, p.n));
       // T-3553: and not back into the visitor's way.
       if (clear && v && Math.hypot(p.e - v.e, p.n - v.n) < VISITOR_M) clear = false;
+      // T-4109: and not back into a team, or a moving one's way.
+      if (clear && inTeam && inTeam(p.e, p.n)) clear = false;
+      if (clear && teams && !a.staged && walking(a) && Number.isFinite(a.heading) && teams.roundOf(p.e, p.n, a.heading, TEAM_AHEAD_M, BODY_R_M)) clear = false;
       for (const b of neighbours(grid, p)) {
         if (b === a) continue;
         const q = where(b);
@@ -390,7 +473,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (!humans || humans.shown === false || !(dt >= 0)) return;
       const list = gather();
       stats.figures = list.length;
-      stats.moved = 0; stats.walls = 0; stats.stairs = 0; stats.visitor = 0;
+      stats.moved = 0; stats.walls = 0; stats.stairs = 0; stats.visitor = 0; stats.teams = 0;
       let last = null;
       // Out of the walls first; the passes after never push anyone back into one.
       if (walls.length) clearWalls(list, dt);
@@ -400,6 +483,9 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       if (v) clearVisitor(list, v, dt);
       // T-3553: walkers step aside for whoever is in their way before they meet.
       giveWay(list, dt);
+      // T-4109: and everyone out of a moving team's way (after giveWay, which clears the flag).
+      if (teams) clearTeams(list, dt);
+      else stuck = [];
       // Figures not drawn are settled at once; a few passes take a crowd apart.
       for (let i = 0; i < ITERATIONS; i++) {
         last = pass(list, dt, i > 0);
@@ -423,5 +509,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     },
     /** Where a figure stands now, offset and all (local ENU). */
     where,
+    /** T-4109: those in a moving team's way who could not step out of it this frame, where they stand. */
+    inTeamsWay() { return stuck.map((a) => ({ id: a.id, ...where(a) })); },
   };
 }
