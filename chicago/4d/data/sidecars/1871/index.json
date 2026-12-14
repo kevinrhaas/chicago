@@ -853,6 +853,12 @@
       "asset": "gltf/long_john_engine_house_1871__engine_house_1871.glb"
     },
     {
+      "id": "lull_holmes_planing_mill_1871",
+      "name": "Lull & Holmes's planing mill",
+      "sidecar": "sidecars/1871/lull_holmes_planing_mill_1871.json",
+      "asset": "gltf/lull_holmes_planing_mill_1871__planing_mill_by_1871.glb"
+    },
+    {
       "id": "madison_dearborn_sw_corner_block_1871",
       "name": "Four-storey block, Madison and Dearborn Streets (south-west corner)",
       "sidecar": "sidecars/1871/madison_dearborn_sw_corner_block_1871.json",
@@ -1453,6 +1459,12 @@
       "asset": "gltf/st_vincent_house_of_providence_1871__asylum_1871.glb"
     },
     {
+      "id": "standard_club_house_1871",
+      "name": "The Standard Club (Standard Hall), Relief and Aid Society headquarters",
+      "sidecar": "sidecars/1871/standard_club_house_1871.json",
+      "asset": "gltf/standard_club_house_1871__club_house_1870_1871.glb"
+    },
+    {
       "id": "state_street_block_north_of_field_leiter_1871",
       "name": "Brick store block north of Field, Leiter & Co., State Street",
       "sidecar": "sidecars/1871/state_street_block_north_of_field_leiter_1871.json",
@@ -1553,6 +1565,12 @@
       "name": "Union Park Police Sub-Station, West Lake and Paulina Streets",
       "sidecar": "sidecars/1871/union_park_police_station_1871.json",
       "asset": "gltf/union_park_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "union_rolling_mill_1871",
+      "name": "The Union Rolling Mill",
+      "sidecar": "sidecars/1871/union_rolling_mill_1871.json",
+      "asset": "gltf/union_rolling_mill_1871__rolling_mill_1862_1871.glb"
     },
     {
       "id": "unity_church_unitarian_1871",

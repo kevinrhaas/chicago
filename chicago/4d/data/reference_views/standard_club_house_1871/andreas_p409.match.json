@@ -1,0 +1,37 @@
+{
+  "structure_id": "standard_club_house_1871",
+  "view": "andreas_p409",
+  "glb": "assets/gltf/standard_club_house_1871__club_house_1870_1871.glb",
+  "glb_sha256": "9375ca250ef8b7b88e3e59bfbab283c2712bcabc614124166d18f75eccf4e933",
+  "camera_sha256": "3ca5cad49455c716c2dc6bfd2d30dafb77c5dd6f62ef0edf5fec6bc91c604362",
+  "photo_sha256": "ba3a77b53b3cfe5b74fc504c0581da2b637933728596c0fa49b9e4e1ee078de5",
+  "side_by_side": "docs/RESEARCH/photo-match/standard_club_house_1871/andreas_p409-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The two-storey house on its raised basement stands as engraved through the solved camera: the pale five-bay front to Michigan Avenue, the long ten-bay brick side to Thirteenth Street, the bracketed cornice round both, the corner pilasters, the five chimneys along the side wall.",
+      "status": "fixed"
+    },
+    {
+      "what": "The front's openings: four round-arched windows and the arched door in the middle bay in the ground storey, five round-arched windows above, the small basement windows, the stoop up to the door and the iron railing along the areaway either side of it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The carved hoods, the medallions in the frieze and the scrolls over the windows are drawn in the engraving; the model gives plain arched hoods and brackets. Under a foot of relief at the street.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The cornice top reads about 15 px lower at the front's south corner than the engraving draws it; the far end's cornice is drawn soft (the solve's largest residual, 10 px).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the engraving is black and white. The front is built pale stone against a red brick side, as the engraving's light front and hatched side suggest (reconstructed, L-1871-story-places-4175).",
+      "status": "not shown"
+    },
+    {
+      "what": "The frame house beside the front and the street, kerb and hydrant are the town's, not this building's; the trees in front are not planted.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

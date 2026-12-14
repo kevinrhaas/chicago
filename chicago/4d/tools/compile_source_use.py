@@ -94,7 +94,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # read 420 568 on dev's 420 000; 428 000, the compressed first-open limit unchanged, nothing cut.
 # T-4199 (2026-12-14): the two fairs' combined register of period references
 # reaches 428 399 bytes. Keep the full citations and the 120 KB compressed limit.
-INDEX_BUDGET = 436_000
+# T-4175 (2026-12-14): the mill and relief-office sources together with the
+# new fair photographs take 437 436 raw bytes. Keep every citation and allow
+# the next 4 KB increment. The 120 KB compressed first-open limit still applies.
+INDEX_BUDGET = 440_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

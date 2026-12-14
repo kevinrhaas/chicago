@@ -792,8 +792,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Church's two neighbours, seven 1871 landmarks with their phone twins.
 # 1663 -> 1667 on 2026-12-13 (T-4167): the Chicago City Railway's and the West Division
 # Railway's car barns, two 1871 landmarks with their phone twins.
+# 1667 -> 1673 on 2026-12-14 (T-4175): Standard Hall, the Lull & Holmes planing mill
+# and the Union Rolling Mill, three 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1667,
+    "assets": 1673,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

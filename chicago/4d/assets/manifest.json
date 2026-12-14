@@ -6298,6 +6298,27 @@
       "phase_id": "engine_house_1871",
       "structure_id": "long_john_engine_house_1871"
     },
+    "lull_holmes_planing_mill_1871__planing_mill_by_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 436324,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "728c647228f021d709c2af212db8350bec42f65bb601265571d44bfabbf707fc",
+      "kind": "generated",
+      "phase_id": "planing_mill_by_1871",
+      "structure_id": "lull_holmes_planing_mill_1871"
+    },
+    "lull_holmes_planing_mill_1871__planing_mill_by_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 402624,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "728c647228f021d709c2af212db8350bec42f65bb601265571d44bfabbf707fc",
+      "kind": "generated",
+      "phase_id": "planing_mill_by_1871",
+      "structure_id": "lull_holmes_planing_mill_1871"
+    },
     "madison_dearborn_sw_corner_block_1871__block_by_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -14811,6 +14832,27 @@
       "phase_id": "asylum_1871",
       "structure_id": "st_vincent_house_of_providence_1871"
     },
+    "standard_club_house_1871__club_house_1870_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1269252,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "2d173c1bf93540ed4818a3fa15060c4f72606ea4781128cd899c95456e68f322",
+      "kind": "generated",
+      "phase_id": "club_house_1870_1871",
+      "structure_id": "standard_club_house_1871"
+    },
+    "standard_club_house_1871__club_house_1870_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1084840,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "2d173c1bf93540ed4818a3fa15060c4f72606ea4781128cd899c95456e68f322",
+      "kind": "generated",
+      "phase_id": "club_house_1870_1871",
+      "structure_id": "standard_club_house_1871"
+    },
     "state_street_block_north_of_field_leiter_1871__store_block_1868_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -15045,7 +15087,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "7c0f2d2882647b626c73a9f78aed53a288cce0c3e7042f2998bb1f5a6dc9550c",
+      "inputs_sha256": "a352dc303588f9a01976e0f1d971f08a8f5cb82b86ec51be3ea049219e94ae83",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -15381,6 +15423,27 @@
       "phase_id": "police_station_1871",
       "structure_id": "union_park_police_station_1871"
     },
+    "union_rolling_mill_1871__rolling_mill_1862_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 879256,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "d6319ad55b5aaa8e5fc35dafcbd477dbf6b673471e603e5e2464c3c6c2f75df5",
+      "kind": "generated",
+      "phase_id": "rolling_mill_1862_1871",
+      "structure_id": "union_rolling_mill_1871"
+    },
+    "union_rolling_mill_1871__rolling_mill_1862_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 726696,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "d6319ad55b5aaa8e5fc35dafcbd477dbf6b673471e603e5e2464c3c6c2f75df5",
+      "kind": "generated",
+      "phase_id": "rolling_mill_1862_1871",
+      "structure_id": "union_rolling_mill_1871"
+    },
     "unity_church_unitarian_1871__church_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -15693,7 +15756,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "7c0f2d2882647b626c73a9f78aed53a288cce0c3e7042f2998bb1f5a6dc9550c",
+      "inputs_sha256": "a352dc303588f9a01976e0f1d971f08a8f5cb82b86ec51be3ea049219e94ae83",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

@@ -1,0 +1,28 @@
+{
+  "id": "andreas_1886_v3_standard_club_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'STANDARD CLUB HOUSE.' in A. T. Andreas, History of Chicago, vol. 3 (Chicago: A. T. Andreas, 1886), p. 409.",
+  "describes_date": "the Standard Club's house of 1870 at Michigan Avenue and Thirteenth Street, as it stood in the 1880s (the club repaired and refurnished it in 1872 and still used it in 1886)",
+  "locator": "p. 409, captioned 'STANDARD CLUB HOUSE.' in the 'Social Progress' chapter beside the club's history: a two-storey Italianate house on a raised basement seen from across the avenue, a pale five-bay front with round-arched windows and a central arched door up a stoop, a long brick side of ten bays with corner pilasters, a bracketed cornice, five chimneys along the side wall, an iron railing along the front's areaway, and a frame house beside it.",
+  "access_notes": "Read in T-4175 (2026-12-14) from the Internet Archive's page image of p. 409 (item historyofchicago03andruoft, leaf 443, 2482 x 3334 px); the engraving cropped at x 190-1190, y 1030-2110 and committed as data/sources/assets/landmarks_1871_t4175/andreas_1886_v3_p409_standard_club.jpg. A camera is solved on it in data/reference_views/standard_club_house_1871/.",
+  "note": "Drawn about fifteen years after the fire, after the club's 1872 repairs; the repairs are described as repairing and refurnishing, so the house's form is taken as the 1871 one. Its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the house's front and side, storeys and bays",
+    "the round-arched openings, the stoop and the areaway railing",
+    "the cornice and the chimneys along the side wall"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour",
+    "which corner of the crossing the house stood on"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1886 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1886",
+  "repository": "Internet Archive, item historyofchicago03andruoft.",
+  "url": "https://archive.org/details/historyofchicago03andruoft"
+}
