@@ -228,8 +228,21 @@ test('the kit: every room kind has a family, every piece a layer, a place, a gra
       }
     }
   }
+  // a trade's dressing (T-4083) dresses a shop's rooms by the business that keeps them
+  const byTrade = new Set();
+  for (const y of YEARS) {
+    const tf = path.join(ROOT, `interiors/library/trades-${y}.json`);
+    if (!fs.existsSync(tf)) continue;
+    const t = JSON.parse(fs.readFileSync(tf, 'utf8'));
+    for (const r of [...Object.values(t.trades).flatMap((x) => Object.values(x.rooms)), ...Object.values(t.above).flatMap((a) => [a.first, a.rest]).filter(Boolean)]) {
+      if (!r.dressing) continue;
+      assert.ok(dk.families[r.dressing], `${y} trades: no dressing family ${r.dressing}`);
+      byTrade.add(r.dressing);
+      for (const e of dk.families[r.dressing]) { assert.ok(pieces.get(e.piece), `${r.dressing}: piece ${e.piece}`); used.add(e.piece); }
+    }
+  }
   assert.deepEqual(dk.pieces.filter((p) => !used.has(p.id)).map((p) => p.id), [], 'pieces no room uses');
-  assert.deepEqual(Object.keys(dk.families).filter((f) => !Object.values(dk.kinds).includes(f) && !Object.values(dk.by_year).some((m) => Object.values(m).includes(f))), [], 'families no kind uses');
+  assert.deepEqual(Object.keys(dk.families).filter((f) => !byTrade.has(f) && !Object.values(dk.kinds).includes(f) && !Object.values(dk.by_year).some((m) => Object.values(m).includes(f))), [], 'families no kind uses');
 });
 
 test('the slice: every room dressed in all four layers, the rooms the critic anchors see among them', () => {

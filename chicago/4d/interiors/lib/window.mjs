@@ -202,15 +202,18 @@ export function drawWindow(ctx) {
     if (faces.includes('r')) side(cls, [ub, va], [ub, vb], wa, wb, [1, 0], tag);
   };
 
-  // the reveal: the wall's edge round the opening, lined
-  const lining = wallClass;
+  // the reveal: the wall's edge round the opening, lined; in a cased window the lining is the
+  // casing's wood (T-4075 critic round 1: a plaster soffit under a wooden arch read as a white seam)
+  const C = Math.max(0, Math.min(SASH.casing_m, room - 0.03));
+  const shop = glazing.kind === 'shop';
+  const cased = fine && !shop && C > 0.02 && clear(u0 - C, u1 + C, sill, crown + C, SASH.lining_m);
+  const lining = cased ? 'grained_wood' : wallClass;
   for (let i = 0; i < outline.length; i++) {
     const a = outline[i], b = outline[(i + 1) % outline.length];
     side(lining, a, b, 0, SASH.lining_m, inwardOf(a, b), tags.sash);
   }
 
   // the sash: its frame, its bars, its glass
-  const shop = glazing.kind === 'shop';
   const fr = SASH.frame_m, inner = insetConvex(outline, outline.map((_, i) => (i === 0 ? SASH.bottom_m : fr)));
   const w0 = SASH.back_m, w1 = SASH.face_m;
   for (let i = 0; i < outline.length; i++) {
@@ -249,9 +252,7 @@ export function drawWindow(ctx) {
 
   const lights = panes.length;
   // the finished room's casing, stool and apron
-  const C = Math.max(0, Math.min(SASH.casing_m, room - 0.03));
   let casingTop = crown;
-  const cased = fine && !shop && C > 0.02 && clear(u0 - C, u1 + C, sill, crown + C, SASH.lining_m);
   if (cased) {
     const outer = insetConvex(outline, outline.map((_, i) => (i === 0 ? 0 : -C)));
     for (let i = 1; i < outline.length; i++) {

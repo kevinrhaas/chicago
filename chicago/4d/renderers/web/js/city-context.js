@@ -1680,6 +1680,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return JSON.stringify(record.sidecar.attributes)!==before;
   };
   out.occupancyOf=id=>occupancy.doc ? occupancyOf(occupancy,id) : null;
+  // T-4083: the sign plan a front letters (its firm and trade), for the business placer inside.
+  out.signOf=id=>fronts?.signPlans?.get(id) ?? farSigns?.plans?.get(id) ?? null;
   out.residentsOf=id=>residents.doc ? residentsOf(residents,id) : null;
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
