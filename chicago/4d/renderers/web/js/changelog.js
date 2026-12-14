@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3804, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'Explore Hyde Park and Woodlawn outside the 1893 fair', kind: 'feature',
+    items: [
+      'Leave the Midway for the veranda on 59th Street, the shops at Stony Island and the residential blocks along Oglesby.',
+      'Follow the Illinois Central or fly over the Terminal Station tracks. Select a house to see which details are estimates.',
+    ] },
+  { v: 3803, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'See the 1893 Republic and the Court of Honor fountains', kind: 'feature',
+    items: [
+      'Look east over the Grand Basin for the gilded Republic. From the Water Gate look back toward Columbia and her rowers.',
+      'Walk along the west bank to inspect the fountain terraces. Choose Night to see the electric jets in ruby, blue and yellow.',
+    ] },
   { v: 3802, ts: '2026-12-14T10:28:02.207Z', date: 'Dec 14, 2026, 4:28 AM CT', title: 'Tour twelve exhibition halls at the 1893 fair', kind: 'feature',
     items: [
       'Look across the Grand Basin for Machinery Hall’s paired towers, then follow the lagoon to the gilded arches of the Golden Door.',
