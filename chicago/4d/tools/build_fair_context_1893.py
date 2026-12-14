@@ -212,6 +212,43 @@ def compile_administration(source, field_notes, water, geometry, context):
     }
 
 
+def compile_basin(doc, water, epoch):
+    """Register the projecting terraces and one offshore plinth on the Court axis."""
+    survey = read(ROOT / 'data/traces/fairgrounds/1893/grand-basin.json')
+    water = unary_union([shape(feature["geometry"]) for feature in water["features"]])
+    west = Polygon(doc['fair_landmark']['footprints'][0]['pts']).centroid
+    gate = next(b for d in doc['fair_districts'] for b in d['buildings'] if b['id'] == 'peristyle')
+    north, south = (p['pts'] for p in gate['parts'])
+    # Take the midpoint of the four inward corners, not the whole colonnade.
+    corners = [north[1], north[2], south[3], south[0]]
+    end = Point(*(sum(axis)/4 for axis in zip(*corners)))
+    de, dn = end.x - west.x, end.y - west.y
+    length = hypot(de, dn)
+    de, dn = de / length, dn / length
+    bearing = degrees(atan2(de, dn))
+    if abs(survey['axis']['yaw'] - bearing) > .001:
+        raise ValueError('Check Grand Basin control after a change to the Water Gate or Administration')
+    sites = []
+    for key, record in survey['centers'].items():
+        along, right = record['along_m'], record['right_m']
+        e = round(west.x + along*de + right*dn, 3)
+        n = round(west.y + along*dn - right*de, 3)
+        if hypot(e - record['e'], n - record['n']) > .002:
+            raise ValueError(f'{key}: control point drifted')
+        radius = record['radius_m']
+        base = Point(e,n).buffer(radius)
+        if key == 'republic':
+            if not water.covers(base):
+                raise ValueError('The Republic must stand in open water')
+        elif not (base.intersects(water) and not water.covers(base)):
+            raise ValueError(f'{key}: expected a projecting shore terrace')
+        site = {k:record[k] for k in ('id','label','model','note','source_ids','radius_m')}
+        site.update(e=e, n=n, bearing=round(bearing + (180 if key=='republic' else 0), 5),
+                    confidence='reconstructed')
+        sites.append(site)
+    return dict(water_m=read(epoch / 'heightfield.json')['water_surface_m'], sites=sites)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--readings", type=Path, default=READINGS)
@@ -225,6 +262,11 @@ def main():
     geometry = read(args.epoch / "heightfield.json")
     readings = read(args.readings)
     if not args.no_massing:
+        traces = ROOT / "data/traces/fairgrounds/1893"
+        extra = read(traces / "streets.geojson")
+        if extra["coordinate_frame"] != readings["coordinate_frame"]:
+            raise ValueError("Additional street traces have a different origin")
+        readings["features"].extend(extra["features"])
         fork = read(ROOT / "data/traces/fairgrounds/1893/midway-fork.json")
         readings["features"] = [segment for feature in readings["features"]
                                 for segment in (fork if feature["properties"]["id"] == "midway_spine" else [feature])]
@@ -235,10 +277,15 @@ def main():
                                                        water, geometry, doc)
         from fair_districts import compile_districts
         doc["fair_districts"] = compile_districts("1893", doc, water)
-        from fair_walks import compile_walks
-        doc["fair_walks"] = compile_walks("1893", doc, water)
+        doc["fair_basin"] = compile_basin(doc, water, args.epoch)
         from fair_planting import compile_planting
         doc["fair_furnishings"] = compile_planting("1893", doc, water)
+        rail = read(traces / "rail-yard.json")
+        doc["fair_rail"] = {k:rail[k] for k in ("lines", "platforms", "source_ids", "note")}
+        from fair_neighbors_1893 import compile_neighbors
+        from fair_walks import compile_walks
+        walls, paths = compile_neighbors(doc, water, geometry)
+        doc["fair_walks"] = compile_walks("1893", doc, water, walls, paths)
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:

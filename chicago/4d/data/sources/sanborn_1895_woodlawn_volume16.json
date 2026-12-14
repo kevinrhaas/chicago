@@ -1,0 +1,24 @@
+{
+  "id": "sanborn_1895_woodlawn_volume16",
+  "type": "map",
+  "citation": "Sanborn-Perris Map Co. Chicago, vol. 16, 1895. Library of Congress.",
+  "author": "Sanborn-Perris Map Co.",
+  "date": "1895",
+  "describes_date": "1895",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/resource/g4104cm.g01790189516/?sp=44",
+  "locator": "Sheets 4–10, 19–22, 27–32, 39–46 and 53–60. Compare sheet 9 at 59th and Washington, sheet 31 at 63rd and Madison and sheet 44 east of Oglesby Avenue immediately south of 64th.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Public-domain insurance maps in the Library of Congress Sanborn Maps Collection.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Block-by-block contrast between clustered development and open lots, including the differences between 62nd and 63rd streets.",
+    "An L-shaped hotel envelope on 59th, and numbered house footprints, storeys and material on Oglesby."
+  ],
+  "what_it_does_not_supply": [
+    "Proof that individual walls or tenants shown in 1895 were present in July 1893.",
+    "Temporary lodgings or fair facilities removed before the insurance survey."
+  ]
+}
