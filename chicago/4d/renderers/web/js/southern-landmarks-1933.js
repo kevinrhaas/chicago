@@ -1,3 +1,4 @@
+import { applyFairFinish } from './fair-materials-1933.js';
 /** Southern fair exteriors. All coordinates use the registered Sanborn parts.
  * The guide shows the steel masts over the Travel and Transport drum on
  * printed p. 45 and the House of Tomorrow's terrace and solarium on p. 72.
@@ -7,7 +8,7 @@ import * as THREE from 'three';
 const stone = 0xf2e3c2, cream = 0xffefd3, metal = 0x81969e, trim = 0x425965;
 const glass = 0x315264, sky = 0x597d8b, ochre = 0xd88d46, red = 0xb64534;
 
-export function createCustom(building, ground, confidence, detail) {
+export function createCustom(building, ground, confidence, detail, access) {
   const parts = building.parts;
   const light = detail === 'light';
   const positions = [], colors = [], color = new THREE.Color();
@@ -83,15 +84,34 @@ export function createCustom(building, ground, confidence, detail) {
       if (i === 7) {
         // An exterior flight at the left of the photograph reaches the
         // hangar roof. Tread count and the depth of the return are estimates.
-        const steps = light ? 8 : 16, run = 4.32 / steps;
+        const steps = 16, run = 4.32 / steps;
+        const deck = (id, pts, y, kind='step') => access?.decks.push({
+          id:building.id+':'+id, kind, pts, y:base+y, noFall:true
+        });
         for (let j = 0; j < steps; j++) {
           const t = 5.25 - j * run;
           const top = a * (j + 1) / steps;
           band(t - run, t, .12, 1.48, -.24, top - .065, trim);
           band(t - run, t + .04, .09, 1.54, top - .065, top, cream);
+          // The nosing overlaps the preceding tread by four centimetres.
+          deck('stair:'+j,[xy(t+.04,.09),xy(t+.04,1.63),xy(t-run,1.63),xy(t-run,.09)],top);
         }
         // The landing returns along the side and overlaps the low wing roof.
         band(-6.6, .93, -1.45, 3.08, -.24, a - .03, trim);
+        deck('return',[xy(-6.6,-1.45),xy(-6.6,1.63),xy(.93,1.63),xy(.93,-1.45)],a-.03);
+        deck('hangar',hangar.pts,a,'terrace');
+        // At the two intersections of the landing with the hangar, stop
+        // each parapet so the passage across the join remains open.
+        const h = hangar.pts;
+        function joint(p, q, r, s) {
+          const side = ([x,y]) => (x-r[0])*(s[1]-r[1])-(y-r[1])*(s[0]-r[0]);
+          const t = side(p)/(side(p)-side(q));
+          return p.map((x,i)=>x+t*(q[i]-x));
+        }
+        access?.walkEdges(hangar,
+          [xy(5.29,1.63),xy(-6.6,1.63),joint(h[1],h[2],xy(-6.6,1.63),xy(-6.6,-1.45)),
+            h[1],h[0],h[7],h[6],h[5],h[4],h[3],joint(h[2],h[3],xy(-6.6,-1.45),xy(.93,-1.45)),
+            xy(.93,-1.45),xy(.93,.09),xy(5.29,.09)]);
       }
     });
     for (const [pts, bottom, top] of [[main.pts, a, b], [solarium.pts, b, c]]) {
@@ -236,6 +256,7 @@ export function createCustom(building, ground, confidence, detail) {
     new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
+  applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:' + building.id;

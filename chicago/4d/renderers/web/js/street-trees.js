@@ -513,6 +513,7 @@ export async function createStreetTrees({
   };
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
+  const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
   const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
@@ -584,7 +585,7 @@ export async function createStreetTrees({
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
           const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
-            variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
+            variants: (count) => Math.max(1, Math.min(variants, fair ? (count < 30 ? 1 : 2) : 3, count)), levels: LV, fadeS: FADE_S,
             castFar: true, cullPerM: wantDetail === 'light' ? LIGHT_CULL_PER_M : null });
           for (const p of placed) {
             const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
@@ -593,10 +594,12 @@ export async function createStreetTrees({
           }
           // T-3760: an explicitly generic proxy, with the context record's own card.
           const contextSpec = { ...spec, speciesId: 'context_deciduous', common: 'Generic deciduous tree', h: [20, 20] };
+          const canopy = fair?.fairCanopy(spec, outerSpec, wantMode, date);
           for (const t of background) {
             const y = t.y + (levelAt?.(t.e, t.n) ?? 0);
-            const h = grown.add(t.crownW ? contextSpec : spec, t.e, y, -t.n, t.h / ELM_MID_H,
-              { lodK: CONTEXT_LOD_K, crownW: t.crownW ?? null });
+            const planting = canopy?.[t.fairKind];
+            const h = grown.add(planting ?? (t.crownW ? contextSpec : spec), t.e, y, -t.n, t.h / ELM_MID_H,
+              { lodK: planting ? 1.24 : CONTEXT_LOD_K, crownW: t.crownW ?? null });
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
           // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.

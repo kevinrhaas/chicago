@@ -1,0 +1,29 @@
+{
+  "id": "time_hirohito_1932",
+  "type": "illustration",
+  "citation": "TIME. Japan’s Son of Heaven. U.S. edition, vol. XIX, no. 23, June 6, 1932, front cover.",
+  "author": "TIME. The publisher identifies Emperor Hirohito and gives no individual artist credit.",
+  "date": "1932-06-06",
+  "describes_date": "1932-06-06",
+  "repository": "TIME Vault and TIME cover archive",
+  "url": "https://content.time.com/time/covers/0,16641,19320606,00.html",
+  "archived_url": "https://static.time.com/v3/assets/bltea6093859af6183b/blt0672c10bcbe2d94b/698764d8e53abaffb84d57a3/1550478.jpg?branch=production",
+  "locator": "Front cover. Full scan 1095 × 1550 pixels. The inset portrait crop uses pixel coordinates (left, top, width, height) of (237, 506, 662, 797).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "This U.S. issue is identified as public domain for lack of renewal. See https://commons.wikimedia.org/wiki/File:Emperor_Hirohito_Time_Magazine_June_6_1932_Front_cover.jpg and https://onlinebooks.library.upenn.edu/webbin/cinfo/time .",
+  "rights_checked": {
+    "date": "2026-12-14",
+    "method": "Checked the issue-specific PD-US-not-renewed statement on Wikimedia Commons and the University of Pennsylvania Libraries catalogue of U.S. copyright renewals. The first renewed TIME issue was January 29, 1934. The first renewed contribution listed appeared April 11, 1940.",
+    "outcome": "The published TIME cover is public domain in the United States. This finding applies only to this issue."
+  },
+  "asset_use": "texture",
+  "verified": true,
+  "access_notes": "Checked the original color cover and publisher’s issue record. Full scan SHA-256 6e44430c118be5d299a1425ad478d43d22be4432004964549356642168264f90.",
+  "what_it_supplies": [
+    "The imperial portrait, ceremonial robes, tablet, colors and ornamental surrounds of the issue corresponding to the lagoon panel. The panel photograph suggests the figure was reversed, with the tablet at the viewer’s right."
+  ],
+  "what_it_does_not_supply": [
+    "Exact pavilion colors or the date of the lagoon photograph. The lower part of the panel is obscured in that view."
+  ]
+}

@@ -6,7 +6,7 @@
 
 The two 32-foot wings enclose the court on the north and south. The western hall carries a 60-foot exterior reading, with 45-foot shoulders and lower stepped roofs. The main floor terrace sits over a 14-foot circular base with an open central well. The 16-foot apron, rounded returns and west ramps are simplified into adjoining masses. The lower north annex takes the adjacent terrace scale. Those choices preserve the open side rather than covering the court with a collision box.
 
-The dry [Jaunt stand](JAUNT-STOPS.md) at pixel (1000, 5000) doubles as the ordinary arrival. It faces southwest toward the tower. The mainland lagoon bank remains a separate destination. The original drive reaches the north approach. The elevated ramp, passage through the Hall and bridges are outside this exterior pass.
+The dry [Jaunt stand](JAUNT-STOPS.md) at pixel (1000, 5000) doubles as the ordinary arrival. It faces southwest toward the tower. The mainland lagoon bank remains a separate destination. The original drive reaches the north approach. The final incline and steps lead up to the north landing. The longer raised approach and passage through the Hall remain outside this exterior pass.
 
 ## Height and color evidence
 
@@ -20,7 +20,7 @@ The separate [Official Book of the Fair, an Introduction](https://archive.org/de
 
 Run `python3 tools/build_fair_context_1933.py --check` from the 4D root. The compiler verifies a connected plan on dry ground and a four-metre-wide clear walk through the court stand. The same footprint rings feed rendering, route heights, the map and walker collision. The complete Hall is one context mesh. Its scene-specific renderer loads only when the context names this building.
 
-Run `node tools/test_hall_of_science_1933.mjs` for both detail tiers. The test loads the committed heightfield and context, checks the tower and entrance view, walks around the north wing to the Jaunt stop and tests both court walls.
+Run `node tools/test_hall_of_science_1933.mjs` for both detail tiers. The test loads the committed heightfield and context, checks the tower and entrance view, walks around the north wing to the Jaunt stop and tests both court walls. It also compares the entrance walk surfaces against the rendered mesh, climbs and descends each sector and the centre seam, and tests the well parapet at a sprint.
 
 ## Hall of Science exterior and carillon
 
@@ -30,6 +30,14 @@ The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) s
 - Page 22 shows the north approach with a broad central stair, a side railing, dark recesses and pale upright fins. Pages 27 and 79 show the deep eaves, narrow piers around the open belfry, three small projecting trays, stepped corner cap and thin finial.
 - Pages 197–198 give a 176-foot tower at the southwest corner, steel frame and plywood construction, red and white on the east, and blue and white on the north and south. Painted surface panels and fine joints suggest that construction. The available photographs do not establish readable lettering for the court.
 
-The model retains the April Sanborn plan, mapped roof heights, existing terrace height and 176-foot limit including the mast. The guide photographs inform the relief shapes, carillon profile, pilasters, dark entrance strips and shallow canopies. The tower’s corner orientation, proportions within the overall height, panel count, colors, glazing, trim, stair count and rail heights are reconstructions. The north stair is visual detail within the terrace footprint. The terrace and interiors remain closed to walking.
+The model retains the April Sanborn plan, mapped roof heights, existing terrace height and 176-foot limit including the mast. The guide photographs inform the relief shapes, carillon profile, pilasters, dark entrance strips and shallow canopies. The tower’s corner orientation, proportions within the overall height, panel count, colors, glazing, trim, stair count and rail heights are reconstructions. The walkable part of the north entrance occupies the same four terrace sectors as the rendered incline, twelve 18 cm steps and upper landing. The well parapet and outer rails bound this path. The remaining terrace and interiors stay closed.
 
 The local Hall test passed in Full and Light with the garden scene. It checked the initial pick, map outlines, 312.1 m of dry walking, both wing collisions, maximum height and mesh limits. The single opaque mesh contains 12,324 triangles in Full and 7,518 in Light. Separate WebGL renders checked the carillon from the arrival point with and without the cypresses, the Great Hall from across the court and the north approach.
+
+## North entrance from the Avenue of Flags
+
+[Official Guide, p. 22](https://archive.org/details/officialguideboo00centu/page/n29/mode/1up) and [Kaufmann & Fabry, UIC 50](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/50) show the same group of visitors on the approach. The wider print reveals the small bars on the stepped towers. [UIC 1131](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1131), [1133](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1133) and [1135](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1135) show the entrance in March and April 1932. The empty approach makes it easier to count twelve fins and eleven recessed bays. The side views show glazing on both levels. The UIC images remain study references.
+
+The [Official Book, p. 25](https://archive.org/details/officialbookoffa00century) gives 59 feet for the fins and 52 feet for the curved walls above the terrace. The model sets back the three overlapping wall returns within the [April Sanborn](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) terrace, exposing the full fins and doorways. The two stepped crowns rise an estimated 3.6 m above the fins, based on their relative heights in the front and side views. They are decorative parts of the mesh. The map, walking boundaries, central well and carillon height are unchanged.
+
+[Newberry COP11, NBY 416377](https://commons.wikimedia.org/wiki/File:Hall_Of_Science-North_Entrance_(NBY_416377).jpg) shows the pale towers, stepped joints, red projecting hoods and blue recesses. Its catalog gives only the decade. The guide, p. 197, confirms the blue and white north elevation. Paint shades, joints, glazing divisions and lower door positions remain estimates. Only the final incline and stairs fit inside the existing terrace. The longer approach and foreground planting remain incomplete. The view from the avenue approximates the guide's framing, with more of the lower doors visible and less of the carillon above the fins.

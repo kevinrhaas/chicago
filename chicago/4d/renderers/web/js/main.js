@@ -7392,8 +7392,13 @@ async function boot() {
   // `open` with approach). It is shown, not held: the pointer stays locked, focus stays on
   // the town so WASD still walks, E and a click aim at the town as usual, and walking out of
   // the person's reach puts it away. Clicking or tabbing into it makes it the visitor's own.
+  // A destination can name a fair building that belongs to the context
+  // mesh. An arrival and a deep link need the same card as a direct pick.
+  function buildingRecord(id) {
+    return loaded.registry.get(id) ?? contextCity?.fairRecord?.(id);
+  }
   function inspectRecord(id) {
-    const record = (handInspect?.id === id && handInspect.record) || loaded.registry.get(id);
+    const record = (handInspect?.id === id && handInspect.record) || buildingRecord(id);
     if (record || !id?.startsWith('business_1871_')) return record;
     const row = destinations.byId('business', id.slice('business_1871_'.length));
     return row?.directory ? directoryRecord(row) : null;
@@ -7404,7 +7409,7 @@ async function boot() {
     const record = directoryRecord(row);
     return !!openBuilding(record.id, { record });
   }
-  function openBuilding(id, { person = null, photo = null, approach = false, record = loaded.registry.get(id) } = {}) {
+  function openBuilding(id, { person = null, photo = null, approach = false, record = buildingRecord(id) } = {}) {
     if (!record?.sidecar || !navigatorUi?.has?.('inspect')) return pick(id);
     if (popup.openId) popup.close();
     void ensureReaderText(); // T-2825: Inspect reads the record as the card says it
@@ -7895,17 +7900,27 @@ async function boot() {
       return false;
     }
     api.townTransport?.cancelDriverApproaches();
+    if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
+    if (resolved.kind === 'place' && resolved.from?.startsWith('fair:')) {
+      return travel.go(resolved, { onArrive: () => {
+        hud.setPanel(false);
+        // Instant travel arrives before the Go to picker docks. Open
+        // Inspect once that click has finished, so it stays visible.
+        queueMicrotask(() => openBuilding(resolved.id));
+      } });
+    }
     // T-3436: a photo view is walked, ridden or flown to like any place, and its last turn is
     // the Photos tab's From this spot: the camera's own spot and facing, the building outlined.
     // The building's card then opens on its Photos tab with that picture large (the owner,
     // 2026-11-07: "pop open the photo in the card ... see the larger version and be able to
     // open in new window").
-    if (resolved.directory) return travel.go({ ...resolved, kind: 'place' }, { onArrive: () => inspectBusiness(resolved.id) });
     if (resolved.kind === 'photo') {
       return travel.go(resolved, { onArrive: () => {
         void api.fromSpot?.(resolved.of, resolved.picture);
         hud.setPanel(false);
-        openBuilding(resolved.of, { photo: resolved.picture?.id ?? resolved.id });
+        const open = () => openBuilding(resolved.of, { photo: resolved.picture?.id ?? resolved.id });
+        if (resolved.picture?.spot?.frame === 'scene') queueMicrotask(open);
+        else open();
       } });
     }
     return travel.go(resolved.structureId
@@ -8863,6 +8878,14 @@ async function boot() {
     if (firstEntry && !api.tour?.running) api.tour?.resume();
     // T-2664: the far year of a first Jump says, once, how to go back.
     if (firstEntry && jumpedIn) hints.show('jump');
+    // A Go to selection from Home skips the travel callback. Show the
+    // same fair card here, with the chosen picture only for a Photos row.
+    if (destination?.kind === 'place' && destination.from?.startsWith('fair:')) {
+      openBuilding(destination.id);
+    } else if (destination?.kind === 'photo' && destination.picture?.spot?.frame === 'scene') {
+      void api.fromSpot?.(destination.of, destination.picture);
+      openBuilding(destination.of, { photo: destination.picture.id });
+    }
     return true;
   }
   let jauntPreview, jauntRuntime, jauntPanel, jauntReady, jauntReturnId;

@@ -27,3 +27,11 @@ For a repeatable check, fit a perspective camera to the following approximate la
 | Standing figures | (553, 171), (902, 137) |
 | Rounded top, left spring and foot | (436, 107), (338, 253), (340, 351) |
 | Ripley right foot, pier, high sign and left skyline | (168, 341), (170, 130), (121, 81), (8, 178) |
+
+## Lettering on the Midway
+
+Look at the far left of the [Library of Congress street photograph, LC-USZ62-30120](https://www.loc.gov/pictures/item/2017658565/). The north board at Flying Turns uses heavy, slanted small capitals with a taller F and T. Their long arms reach over the letters beside them. The model repeats this lettering on the long face. The north board is the only face that can be read clearly.
+
+The top plate on [leaf n29 of Official Pictures](https://archive.org/details/officialpicture0chic/page/n29/mode/1up) shows the village tavern. The lower-case blackletter, high curved T, two dividers and smaller plain capitals reading GRILL and RESTAURANT are visible. The title pages credit Kaufmann & Fabry and bear a 1934 copyright notice. The photograph is a comparison for the 1933–34 fair. Its exposure date is unknown.
+
+Both signs use newly drawn letter shapes in the geometry. The photographs informed their proportions and spacing. Fine stroke endings and paint colors remain estimates.

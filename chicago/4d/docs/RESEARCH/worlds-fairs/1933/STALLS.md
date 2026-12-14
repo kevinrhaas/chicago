@@ -26,7 +26,13 @@ Positions are metres east and north of the model origin. Use a 1.65 m eye above 
 
 | View | East | North | Yaw | Pitch | Vertical field of view |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Florida Show from the drive | 2271 | -4585 | 252 | 5.25 | 37 |
+| Florida Show from the drive | 2269.6 | -4582.5 | 240.9 | 7 | 33.25 |
 | North game lane | 2165 | -4394 | 248 | 3 | 43 |
 | Stand near Carter’s | 2222.5 | -4468.4 | 251 | 1 | 34 |
 | Washroom frontage | 2142 | -4380 | 253 | 1.8 | 68 |
+
+## Florida Show lettering
+
+The two cards reproduce a single view. On a straightened crop of [NBY 415681](<https://commons.wikimedia.org/wiki/File:Alligator_Farm_(NBY_415681).jpg>), the board spans roughly 160 source pixels. The model places each letter by eye along that view. Narrow I strokes, broad W forms and the closely spaced lower line follow the print. Thatch hides parts of the upper letters. Their tips, stroke widths and paint colors remain estimates.
+
+[NBY 417576](<https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg>) shows the heavy overhang above the board, three bindings across the front slope, two lower shelters and a low rail offset to the left. The model retains the main roof ridge at 5.81 m and carries the fringe above the sign to roughly 6.5 m. The palms lean with the wind. The foreground planting, canopy depths and flag shape are approximate. The image does not locate the free-standing pole and ropes reliably enough to add them to the drive.

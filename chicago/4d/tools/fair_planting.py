@@ -8,8 +8,8 @@ from shapely.prepared import prep
 from fair_districts import DIRECTORIES, ROOT, read
 
 KINDS = set('elm deciduous poplar conifer cypress palm shrub hedge flowerbed planter urn globe cluster lantern '
-            'standard flag us_flag avenue_flag banner bench kiosk awning parasol pool speaker balustrade rope bandstand'.split())
-BEDS = {'hedge', 'flowerbed', 'pool', 'balustrade', 'rope'}
+            'standard flag us_flag avenue_flag banner bench kiosk awning parasol pool speaker balustrade rope bandstand lido lido_floor lido_wall'.split())
+BEDS = {'hedge', 'flowerbed', 'pool', 'balustrade', 'rope', 'lido', 'lido_floor', 'lido_wall'}
 
 
 def outline(kind, e, n, height, yaw, width, depth):
@@ -38,6 +38,7 @@ def compile_planting(year, context, water):
         obstacles.append(rotate(box(e-w, n-d, e+w, n+d), -m['bearing_deg']))
     reserved = prep(unary_union(obstacles))
     result, seen, solids = [], set(), []
+    terraces, tables = [], []
     for name in DIRECTORIES[year]:
         doc = read(source / (name + '-details.json'))
         if not doc['notes'] or not doc['sites'] or not doc['references']:
@@ -51,18 +52,24 @@ def compile_planting(year, context, water):
             color = item.get('color')
             w, d = (item[k] for k in ('width','depth')) if kind in BEDS else (0, 0)
             key = (kind, e, n)
-            if (kind not in KINDS or key in seen or not 0 <= item['ref'] < len(doc['references'])
+            if (kind not in KINDS or (kind.startswith('lido') and year!='1933') or key in seen or not 0 <= item['ref'] < len(doc['references'])
                     or not all(isfinite(x) for x in (e,n,h,yaw,w,d)) or not 0 < h < 60
                     or (color and not re.fullmatch(r'#[a-fA-F0-9]{6}', color))
                     or (kind in BEDS and min(w,d) <= 0)):
                 raise ValueError(f'Invalid planting or furnishing at {key}')
             seen.add(key)
             foot = outline(kind,e,n,h,yaw,w,d)
+            if kind == 'lido_floor':
+                terraces.append(foot)
+            elif kind == 'lido':
+                tables.append(foot)
             if reserved.intersects(foot) or any(p.distance(foot)<.7 for p in stops):
                 raise ValueError(f'Furnishing obstructs a building, water or a visitor stop: {key}')
-            if kind in {'bandstand','balustrade','kiosk','awning','pool'}:
+            if kind in {'bandstand','balustrade','kiosk','awning','pool','lido','lido_wall'}:
                 if any(other.intersection(foot).area>.05 for other in solids):
                     raise ValueError(f'Overlapping stands or rails at {key}')
                 solids.append(foot)
             result.append([kind,e,n,h,yaw,color,w,d])
+    if any(not any(deck.contains(table) for deck in terraces) for table in tables):
+        raise ValueError('A Lido setting is missing a supporting terrace')
     return result

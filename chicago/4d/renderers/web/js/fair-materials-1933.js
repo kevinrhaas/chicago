@@ -1,0 +1,434 @@
+/**
+ * A common set of finishes for the Century of Progress. The existing geometry,
+ * paint colours and atlas say where the surfaces are. Grain, joints, relief,
+ * reflectance and changes of tone at grade are visual estimates. One shared
+ * texture array and two bytes per vertex keep the picking and draw ranges intact.
+ */
+import * as THREE from 'three';
+
+const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9;
+const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68];
+const px=128, count=px*px;
+const mix=(a,b,t)=>a+t*(b-a);
+const smooth=t=>t*t*(3-2*t);
+const clamp=t=>Math.min(1,Math.max(0,t));
+const byte=v=>Math.round(255*clamp(v));
+
+// A periodic field with independent grain lengths across and along the face.
+function field(nx,ny,random) {
+  const tile=Float32Array.from({length:nx*ny},random);
+  const result=new Float32Array(count);
+  for (let j=0;j<px;j++) {
+    const v=j*ny/px, l=Math.floor(v), y=smooth(v-l);
+    const a=l*nx, b=(l+1)%ny*nx;
+    for (let i=0;i<px;i++) {
+      const u=i*nx/px, s=Math.floor(u), t=(s+1)%nx, x=smooth(u-s);
+      result[j*px+i]=mix(mix(tile[a+s],tile[a+t],x),mix(tile[b+s],tile[b+t],x),y);
+    }
+  }
+  return result;
+}
+
+function courses(x,period,width) {
+  const d=x-period*Math.round(x/period);
+  return Math.max(0,1-Math.abs(d)/width);
+}
+
+// R is linear-light gain centred at .5, GB encode the two components of
+// the surface slope. A is roughness. Adjacent layers can never bleed into
+// one another through the mip chain, even along a thin projecting cornice.
+function makeTexture() {
+  let seed=1933;
+  function random() {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/2147483648-1;
+  }
+  const cloud=field(4,4,random), coarse=field(16,16,random);
+  const medium=field(48,48,random), fine=field(96,96,random);
+  const fibres=field(9,105,random), streak=field(64,5,random);
+  const chip=Float32Array.from({length:count},random);
+  const data=new Uint8Array(count*4*metres.length);
+  const relief=new Float32Array(count);
+  function paint(layer,slope,finish) {
+    let offset=layer*count*4;
+    for (let y=0;y<px;y++) for (let x=0;x<px;x++) {
+      const k=y*px+x;
+      const [gain,height,rough]=finish(k,x,y);
+      relief[k]=height;
+      data[offset++]=byte(gain*.5);
+      offset+=2;
+      data[offset++]=byte(rough);
+    }
+    offset=layer*count*4;
+    for (let y=0;y<px;y++) for (let x=0;x<px;x++) {
+      const dx=relief[y*px+(x+px-1)%px]-relief[y*px+(x+1)%px];
+      const dy=relief[((y+px-1)%px)*px+x]-relief[((y+1)%px)*px+x];
+      data[offset+1]=byte(.5+slope*dx);
+      data[offset+2]=byte(.5+slope*dy);
+      offset+=4;
+    }
+  }
+
+  // Fine aggregate and trowel marks. Reserve the narrow straight joints
+  // for painted sheets, away from the rendered plaster and sculpted work.
+  paint(PLASTER,.12,i=>{
+    const grit=.48*chip[i]+.48*fine[i]+.29*medium[i];
+    const nap=.5*coarse[i]+.5*cloud[i];
+    return [1+.17*grit+.12*nap,.54*grit+.15*nap,.89+.055*fine[i]];
+  });
+  paint(PANEL,.105,(i,x,y)=>{
+    const joint=Math.max(courses(x,64,.85),courses(y,128,1));
+    const tooth=.47*chip[i]+.36*fine[i]+.34*streak[i];
+    return [1-.19*joint+.091*tooth+.052*coarse[i],.21*tooth-joint,.68+.07*fine[i]];
+  });
+  const beds=Float32Array.from({length:32},random);
+  paint(STONE,.2,(i,x,y)=>{
+    const row=Math.floor(y/16), u=x+16*(row%2);
+    const joint=Math.max(courses(u,32,.84),courses(y,16,.92));
+    const block=beds[row*4+Math.floor(u/32)%4];
+    const pits=.32*chip[i]+.41*fine[i]+.32*medium[i]+.55*coarse[i];
+    return [1-.25*joint+.09*block+.18*pits,.22*pits-.85*joint,.85+.07*block];
+  });
+  paint(WOOD,.125,(i,x,y)=>{
+    // Growth rings bend across fibres with a longer wavelength along the log.
+    const grain=Math.sin(y*2*Math.PI*33/px+5*cloud[i]+.51*coarse[i]);
+    const line=.47*grain+.72*fibres[i]+.19*chip[i];
+    return [1+.33*line+.14*cloud[i]+.12*coarse[i],line*.48,.81+.075*grain];
+  });
+  paint(ROCK,.22,(i,x,y)=>{
+    const bed=6*Math.sin(y*Math.PI/8+cloud[i]*2)+4*coarse[i]+2*medium[i];
+    const fissure=courses(y+.52*bed,16,1.31);
+    const chips=.48*medium[i]+.33*fine[i]+.29*chip[i]+.52*coarse[i];
+    return [1+.37*chips+.17*cloud[i]-.28*fissure,.62*chips-.39*fissure,.92];
+  });
+  paint(ROOF,.13,(i,x,y)=>{
+    const lap=courses(y,32,.9), grit=.59*chip[i]+.33*fine[i]+.38*medium[i];
+    return [1+.2*grit+.13*coarse[i]-.23*lap,.33*grit-lap,.87+.07*grit];
+  });
+  paint(GLASS,.035,i=>{
+    const wipe=.62*streak[i]+.33*cloud[i]+.18*fine[i];
+    return [1+.13*wipe,.14*wipe,.32+.047*wipe];
+  });
+  paint(METAL,.036,i=>{
+    const brush=.42*fibres[i]+.2*chip[i]+.48*cloud[i];
+    return [1+.12*brush,.22*brush,.55+.064*brush];
+  });
+
+  paint(SHINGLE,.14,(i,x,y)=>{
+    const row=Math.floor(y/16);
+    const joint=courses(x+(row%2)*8,16,.85);
+    const lap=courses(y,16,1.11);
+    const cut=streak[i]*.62+chip[i]*.26+coarse[i]*.41;
+    return [1-.21*joint-.33*lap+.24*cut,.23*cut-.58*joint-.91*lap,.84];
+  });
+
+  // Estimated hand lettering and scenic paint. Broken bristle tracks
+  // catch raking light in the last few metres. The coat has no panel
+  // seams through the artwork and only a broad, matte highlight.
+  paint(MURAL,.15,(i,x,y)=>{
+    const theta=y*2*Math.PI*29/px+coarse[i]*1.5+cloud[i]*4;
+    const bristles=.48*fibres[i]+.26*streak[i]+.18*Math.sin(theta);
+    const stroke=.66*bristles+.23*medium[i]+.11*chip[i];
+    return [1+.18*stroke+.045*coarse[i],stroke*.65,.91+.055*bristles];
+  });
+
+  return finishMap(data,px);
+}
+
+function finishMap(data,size) {
+  const texture=new THREE.DataArrayTexture(data,size,size,metres.length);
+  texture.name='Century of Progress finishes';
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.magFilter=THREE.LinearFilter;
+  texture.generateMipmaps=true;
+  texture.anisotropy=4;
+  texture.needsUpdate=true;
+  return texture;
+}
+
+// Reuse the CC0 Poly Haven white stucco scan and the photographed materials
+// already shipped for 1871. The construction photographs establish the type
+// of exterior. These present-day samples supply grain, never whole facades.
+async function scannedFinish(base) {
+  const {resolveBases}=await import('./scene-loader.js');
+  const root=resolveBases().assetBase;
+  const size=navigator.deviceMemory<=4 ? 256 : 512;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  function read(img,layer=0) {
+    // The undercoat comes from a canvas. Using an undefined source size
+    // silently leaves the last photograph in the readback buffer.
+    const w=img.naturalWidth ?? img.width;
+    ctx.drawImage(img,0,w*layer,w,w,0,0,size,size);
+    return ctx.getImageData(0,0,size,size).data;
+  }
+  const plaster='interiors_cc0/masters/lime_plaster/lime_plaster_';
+  const [paint,normal,strip]=await Promise.all([plaster+'basecolor.jpg',plaster+'normal_gl.jpg',
+    'photo_1871_cc0/detail/surfaces_strip.jpg'].map(async path=>{
+      const img=new Image();
+      img.decoding='async';
+      img.src=new URL('textures/'+path,root).href;
+      await img.decode();
+      return img;
+    }));
+  const lime=read(paint), slopes=read(normal);
+  // All samples are in linear gain around the building's own color.
+  // The photographic material replaces the small-scale pattern, leaving
+  // the original construction joints in place on painted sheet walls.
+  const output=new Uint8ClampedArray(size*size*4*metres.length);
+  const grain=new Float32Array(size*size);
+  const samples=[
+    // layer of surfaces_strip (negative for stucco), contrast, relief, undercoat
+    [-1,4.7,.44,1.1],[-1,3.1,.24,1.35],[1,.54,.18,.48],[3,.80,.17,.58],
+    [7,.49,.23,.78],[8,.48,.14,.84],[-1,.86,.018,.88],[6,.18,.036,1.1],
+    [4,.73,.18,.42],[-1,.96,.11,1]
+  ];
+  // Interpolate the undercoat in canvas space before folding in the
+  // scan. Treat packed values as opaque, so roughness stays independent.
+  const source=document.createElement('canvas');
+  source.width=source.height=px;
+  const small=source.getContext('2d');
+  const packed=small.createImageData(px,px);
+  const original=base.image.data;
+  for (let k=0;k<samples.length;k++) {
+    const [layer,gain,bump,depth]=samples[k], photo=layer<0 ? lime : read(strip,layer);
+    packed.data.set(original.subarray(k*count*4,(k+1)*count*4));
+    for (let c=3;c<packed.data.length;c+=4) packed.data[c]=255;
+    small.putImageData(packed,0,0);
+    const under=read(source);
+    let total=0;
+    for (let i=0;i<grain.length;i++) {
+      // The long axis of the scanned boards runs along V. Our grain follows local U.
+      const j=k===WOOD ? (i%size)*size+Math.floor(i/size) : i;
+      const value=photo[j*4+1];
+      total+=value;
+      grain[i]=value;
+    }
+    const grey=total/grain.length;
+    for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+      const i=y*size+x;
+      const u=x*px/size|0,v=y*px/size|0;
+      const a=i*4, b=(k*size*size+i)*4;
+      const delta=(grain[i]-grey)*gain;
+      const dx=layer<0 ? slopes[i*4]-128 :
+        grain[y*size+(x+size-1)%size]-grain[y*size+(x+1)%size];
+      const dy=layer<0 ? 128-slopes[i*4+1] :
+        grain[(i+size*size-size)%grain.length]-grain[(i+size)%grain.length];
+      output[b]=Math.max(52,128+(under[a]-128)*depth+delta);
+      output[b+1]=128+(under[a+1]-128)*depth+bump*dx;
+      output[b+2]=128+(under[a+2]-128)*depth+bump*dy;
+      output[b+3]=original[((k*px+v)*px+u)*4+3]-.34*delta;
+    }
+    // Yield between layers while the visitor continues the walk.
+    if (k%2) await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return finishMap(new Uint8Array(output.buffer),size);
+}
+
+// The facade modules give their windows, metalwork and scenery distinct
+// pigments. Match those values in the same working colour space as the mesh.
+// This keeps blue enamel lettering and dark door recesses out of the glass.
+function key(r,g,b) {
+  return Math.round(r*1023)*1048576+Math.round(g*1023)*1024+Math.round(b*1023);
+}
+function pigments(list) {
+  return new Set(list.map(hex=>{
+    const {r,g,b}=new THREE.Color(hex);
+    return key(r,g,b);
+  }));
+}
+const panes=pigments([
+  0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
+  0x617c83,0x45616b,0x53626a,0x45606a,0x46606a,0x52717b,0x315264,
+  0x597d8b,0x364c56,0x435966,0x567188,0x557377,0x86adbc,0x486276,
+  0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8, // Time and Fortune reading room
+  0x54646b,0x5a7884,0x416277,0x638699,0x52616a,0x738e9c,
+]);
+const stack=pigments([0x9e896e,0xbda88c,0xcbb9a4]);
+const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d]);
+const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197]);
+const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
+const masonry=new Set(['adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
+  'maya_temple','soldier_field']);
+const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
+  'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed']);
+const plaster=new Set(['florida_tropical_house','streets_paris','oriental_village_1933',
+  'hall_of_religion','christian_science_pavilion','italian_pavilion',
+  'midway_miniature_village','heidelberg_1933','sinclair_exhibit']);
+
+function assign(geometry,records) {
+  const {position,color,normal,uv}=geometry.attributes;
+  const rgb=color.array, p=position.array;
+  const finish=new Uint8Array(position.count*2);
+  let first=0;
+  for (const {record,datum,end} of records) {
+    const id=record.id;
+    const wall=timber.has(id) ? WOOD : masonry.has(id) ? STONE :
+      plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
+    for (let i=first;i<end*3;i+=3) {
+      const k=i*3, r=rgb[k], g=rgb[k+1], b=rgb[k+2];
+      const paint=key(r,g,b);
+      const up=normal.array[k+1];
+      const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
+      const atlas=uv && uv.array[i*2]<.88;
+      let layer=wall;
+      if (id==='time_fortune_1933' && uv && uv.array[i*2]>1.69) layer=MURAL;
+      // The matte bristle layer also gives the painted parasols their
+      // short fibres. Keep chair slats and poles in the wood finish.
+      else if (id==='lido' && canvas.has(paint)) layer=MURAL;
+      else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
+      else if (panes.has(paint)) layer=GLASS;
+      else if (metal.has(paint)) layer=METAL;
+      else if (id==='sinclair_exhibit' && clay.has(paint)) layer=ROCK;
+      else if (wall===WOOD) {
+        if (stack.has(paint)) layer=STONE;
+        else if (Math.max(r,g,b)<.035) layer=PLASTER;
+        else if (up>.52 && up<.99 && low>1.9) layer=SHINGLE;
+        else {
+          // A tall board or porch post takes grain along the post. The
+          // flag rotates the tangent frame, including the two normal slopes.
+          const h=Math.max(p[k+1],p[k+4],p[k+7])-Math.min(p[k+1],p[k+4],p[k+7]);
+          const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
+          const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
+          if (h*h>2*(dx*dx+dz*dz)) layer=WOOD+16;
+        }
+      }
+      else if (wall!==METAL && wall!==STONE && up>.62 && low>2.1) layer=ROOF;
+      else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
+      else if (wall===PANEL && r>.44 && g>r*.78 && b>r*.56) layer=PLASTER;
+      for (let j=i;j<i+3;j++) {
+        finish[2*j]=layer;
+        finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
+      }
+    }
+    first=end*3;
+  }
+  geometry.setAttribute('aFairFinish',new THREE.BufferAttribute(finish,2));
+}
+
+const vertex=/* glsl */`
+attribute vec2 aFairFinish;
+varying vec4 vFairUv;
+varying vec3 vFairT;
+const float fairMetres[${metres.length}]=float[${metres.length}](${metres.map(n=>n.toFixed(3))});
+`;
+const project=/* glsl */`
+  vec3 fairN=normal;
+  vec3 fairT=abs(fairN.y)>.98 || dot(fairN,fairN)<.5 ? vec3(1.,0.,0.) : normalize(vec3(fairN.z,0.,-fairN.x));
+  if (aFairFinish.x>=16.) fairT=cross(fairN,fairT);
+  vec3 fairB=cross(fairN,fairT);
+  vec3 fairPos=position;
+  #ifdef USE_INSTANCING
+    // Furnishings use a scaled local model. Resolve it in metres first.
+    fairPos*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+  #endif
+  vec2 fairUv=vec2(dot(fairPos,fairT),dot(fairPos,fairB));
+  float fairLayer=mod(aFairFinish.x,16.);
+  vFairUv=vec4(fairUv/fairMetres[int(fairLayer)],fairLayer,aFairFinish.y*.25);
+  #ifdef USE_INSTANCING
+    fairT=normalize(mat3(instanceMatrix)*fairT);
+  #endif
+  vFairT=normalMatrix*fairT;
+`;
+const fragment=/* glsl */`
+precision highp sampler2DArray;
+uniform sampler2DArray uFairSurfaces;
+varying vec4 vFairUv;
+varying vec3 vFairT;
+`;
+const finish=/* glsl */`
+  vec4 fairTexel=texture(uFairSurfaces,vFairUv.xyz);
+  // A second, slower change of tone spreads across several panels.
+  float fairWash=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.29,.13),0.)).r-.5;
+  float fairGlass=1.-step(.5,abs(vFairUv.z-${GLASS}.));
+  vec3 fairEye=normalize(vViewPosition);
+  #ifdef FLAT_SHADED
+    vec3 fairFace=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+  #else
+    vec3 fairFace=normalize(vNormal);
+  #endif
+  vec3 fairReflection=reflect(-fairEye,fairFace);
+  float fairSky=smoothstep(-.07,.23,dot(fairReflection,viewMatrix[1].xyz)+.22*fairWash);
+  float fairGrazing=1.-abs(dot(fairEye,fairFace));
+  vec3 fairGlint=mix(vec3(.64,.67,.68),vec3(2.06,2.35,2.64),fairSky);
+  fairGlint+=.66*fairGrazing*fairGrazing;
+  float fairBase=1.-smoothstep(0.,.84,vFairUv.w);
+  if (abs(vFairUv.z-${MURAL}.)<.5) {
+    // Treat the cover pigments as opaque scenic paint in linear light.
+    // A warm ground lifts the shadows. Blend subtle value steps in the
+    // midtones to retain the eyes, small folds and highlights at distance.
+    vec3 tone=sqrt(max(diffuseColor.rgb,vec3(0.)));
+    vec3 paint=floor(24.*tone+.5)/24.;
+    tone=mix(tone,paint,.34);
+    diffuseColor.rgb=tone*tone*vec3(.90,.87,.83)+vec3(.018,.016,.013);
+  }
+  // Sun on a wall reveals variations over a larger area than one tile.
+  // Broad changes of value and tint break up repeated bays. Dirt gathers
+  // along the last metre of wall, heavier in the low points.
+  float fairBloom=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.124,.08)+.32,0.)).r-.5;
+  float fairGrime=clamp(fairBase*(.28+fairWash*.7),0.,.48);
+  float fairWeather=vFairUv.z>8.5 ? .23 : 1.;
+  vec3 fairCast=vec3(1.12,1.,.72)*fairWash+vec3(.39,.63,.85)*fairBloom;
+  diffuseColor.rgb*=2.*fairTexel.r*(1.+fairWeather*fairCast-vec3(.87,1.,1.18)*fairGrime);
+  #ifdef USE_COLOR
+    // Pale colored glass diffuses the reflection from the sky.
+    fairGlass*=1.-.75*smoothstep(.32,.46,vColor.g);
+  #endif
+  diffuseColor.rgb*=mix(vec3(1.),fairGlint,fairGlass);
+`;
+const surface=/* glsl */`
+  vec2 fairSlope=fairTexel.gb*2.-1.;
+  normal=normalize(normal+vFairT*fairSlope.x+cross(normal,vFairT)*fairSlope.y);
+  roughnessFactor=fairTexel.a;
+`;
+
+let shared=null, users=0;
+function fairMap() {
+  if (shared) return shared;
+  shared={value:makeTexture()};
+  if (typeof Image!=='undefined' && typeof document!=='undefined') {
+    const uniform=shared, base=shared.value;
+    scannedFinish(base).then(texture=>{
+      uniform.value=texture;
+      base.dispose();
+    }).catch(()=>{}); // The generated finish also works offline.
+  }
+  return shared;
+}
+const patched=new WeakSet();
+function patch(material) {
+  if (patched.has(material)) return;
+  patched.add(material);
+  const texture=fairMap();
+  users++;
+  const release=()=>{
+    material.removeEventListener('dispose',release);
+    // Keep the decoded layer data for a repeat visit.
+    if (--users===0) texture.value.dispose();
+  };
+  material.addEventListener('dispose',release);
+  const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-1';
+  material.onBeforeCompile=function(shader,renderer) {
+    prior.call(material,shader,renderer);
+    shader.uniforms.uFairSurfaces=texture;
+    shader.vertexShader=vertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
+    // Finish before colour and confidence tint. Keep the original window and
+    // door atlas, depth pass, discard paths and ghost alpha untouched.
+    shader.fragmentShader=fragment+shader.fragmentShader
+      .replace('#include <color_fragment>',finish+'#include <color_fragment>')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+surface);
+  };
+}
+
+// Fair meshes are non-indexed triangles with metre coordinates. Call after
+// computeVertexNormals and before patching the shared confidence material.
+export function applyFairFinish(geometry,material,building) {
+  if (typeof building==='string') {
+    geometry.computeBoundingBox();
+    assign(geometry,[{record:{id:building},datum:geometry.boundingBox.min.y,end:geometry.attributes.position.count/3}]);
+  } else assign(geometry,building);
+  patch(material);
+}

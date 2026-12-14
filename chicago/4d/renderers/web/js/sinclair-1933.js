@@ -132,7 +132,26 @@ export function drawSinclair(record,datum,bottom,api) {
     sweep([[...high(x,9.91,.009),.093],[...high(x,8.54,-1.94),.16]],dark,5);
   }
   const letters=signWriter(0,{light,vertex:([x,d],y,t)=>v(high(x,y,d),t)});
-  letters({xy:(x,d)=>[.12+.656*x,d*.48]},'SINCLAIR',0,9.67,.62,'#fff0ca');
+  // The pale outline of a long-necked dinosaur breaks both edges of
+  // the board between C and L on the Kaufmann & Fabry view (n18).
+  const enamel='#fff0ca';
+  const mascot=[[1.45,10.8],[1.6,10.9],[1.78,10.88],[1.7,10.72],
+    [1.71,10.56],[1.87,10.32],[2.03,10.11],[2.1,9.82],[2.27,9.61],
+    [2.54,9.43],[2.8,9.36],[2.91,9.46],[2.87,9.34],[2.73,9.27],
+    [2.51,9.29],[2.08,9.49],[2.1,9.31],[1.91,9.31],[1.92,9.6],
+    [1.85,9.64],[1.8,9.31],[1.62,9.31],[1.7,9.48],[1.68,9.89],
+    [1.73,10.16],[1.53,10.55],[1.55,10.74],[1.45,10.74],[1.45,10.8]];
+  // Raised perimeter with a dark inset. The narrow tail curls back to
+  // the right. The tiny feet and head are inferred from the silhouette.
+  const symbol={xy:(x,d)=>[x,.012+.22*d]};
+  letters(symbol,'D',0,0,1,enamel,{glyphs:{D:[mascot]},radius:.025});
+  const logo={xy:(x,d)=>[.12+.682*x,.055+.46*d]};
+  const bold={radius:.114,advance:1.035,glyphs:{
+    A:[[[.07,.03],[.4,.89],[.5,.89],[.83,.03]],[[.22,.34],[.69,.34]]],
+    L:[[[.13,1],[.13,.11],[.83,.11]]]
+  }};
+  letters(logo,'SINC',0,9.7,.568,enamel,bold);
+  letters(logo,'LAIR',2.62,9.7,.568,enamel,bold);
 
   const plaque=(l,r,z,b,h,t)=>quad([l,b,z],[r,b,z],[r,h,z],[l,h,z],t);
   hill(bed,[-1,-4],[[bottom-datum,1,0],[.08,.99,.045],[.16,.94,0]]);
@@ -211,7 +230,9 @@ export function drawSinclair(record,datum,bottom,api) {
   const face={xy:(x,d)=>en(-1.144+x*.754,3.09+d*.06)};
   for (const x of [-1.14,-.552]) plaque(x,x+.057,3.07,.12,.86,'#4a3c30');
   word(face,'ENTRANCE',.02,1.126,.098,dark);
-  word(face,'SINCLAIR',0,.927,.104,dark);
+  word(face,'S',-.019,.936,.149,dark,{radius:.09});
+  word(face,'INCLAIR',.1,.951,.106,dark,{radius:.114});
+  if(!light) word(face,'FREE ADMISSION',.061,.835,.051,'#735444',{inlay:true});
 
   // The guide shows short spotlights at the base of the display.
   if (!light) for (const [x,z,h] of [[-3.29,2.95,1.04],[-1.71,3.24,.53],[4.86,3.08,.54]]) {

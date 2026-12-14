@@ -122,6 +122,11 @@ export function drawParis(record,datum,bottom,api) {
         const p=xy(x+direction*.55,2.32), q=xy(x+direction*.76,2.32);
         const tip=xy(x+direction*.73-.44,2.52);
         const tint=direction<0 ? '#bd4134':direction ? navy:paper;
+        if (api.flags) {
+          const foot=xy(x+direction*.76*(1-.46/(y-2.71)),2.3);
+          api.flags.fly(head,at(y),.5,.46,tint,{foot,tip:.04});
+          continue;
+        }
         vertex(p,at(y-.46),tint); vertex(q,at(y),tint); vertex(tip,at(y-.43),tint);
         vertex(tip,at(y-.43),tint); vertex(q,at(y),tint); vertex(p,at(y-.46),tint);
       }

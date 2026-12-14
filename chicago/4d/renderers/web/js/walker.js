@@ -430,11 +430,13 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   // point-in-polygon can still say yes for it; then every point asks every deck,
   // exactly as before. No dataset deck is like that.
   let deckGridAll = false;
+  let guardedSteps = false;
   const deckKey = (ix, iy) => (ix + 32768) * 65536 + (iy + 32768);
   function decksNear(e, n) {
     if (deckGridLength !== decks.length) {
       deckGrid = new Map();
       deckGridAll = false;
+      guardedSteps = decks.some(d => d?.noFall);
       for (const d of decks) {
         if (!d?.pts?.length) continue;
         let w = Infinity, s = Infinity, east = -Infinity, north = -Infinity;
@@ -537,8 +539,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   }
 
   /** T-3319: does a step from (e0, n0) to (e1, n1) pass through a wall that blocks? */
-  function crossesWall(e0, n0, e1, n1) {
-    for (const fp of enclosures()) {
+  function crossesWall(e0, n0, e1, n1, barriers) {
+    for (const fp of barriers) {
       for (const w of fp.walls) {
         if (wallBlocks(w) && segmentsCross([e0, n0], [e1, n1], w.a, w.b)) return true;
       }
@@ -585,8 +587,48 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     return { e, n };
   }
 
+  // On a marked flight, a fall beyond a single step is an edge.
+  // Elsewhere the existing free downhill rule still applies.
+  function canStep(e, n, to, here) {
+    const rise = surfaceAt(to.e, to.n) - here;
+    if (rise > WALK.stepUp) return false;
+    if (guardedSteps && rise < -WALK.stepUp) {
+      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts)) return false;
+    }
+    return true;
+  }
+
+  // At a sprint on a long frame one stride can span several narrow
+  // treads. Test each rise without changing the visitor's overall speed.
+  function walkStride(e, n, de, dn) {
+    const length = Math.hypot(de, dn);
+    const stairs = guardedSteps &&
+        (decksNear(e,n).some(d => d.noFall) || decksNear(e+de,n+dn).some(d => d.noFall));
+    // Context walls live in the city's spatial index. Collect them once
+    // per stride near a stair, so even a long stride across a low tread
+    // cannot finish on the other side of the aisle's rail. Check long
+    // strides at the rear walls too, beyond the stair landing.
+    let barriers = enclosures();
+    if (guardedSteps && contextFootprints && (stairs || length >= WALK.radius)) {
+      const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls);
+      if (walls.length) barriers = barriers.concat(walls);
+    }
+    if (stairs && length > .10) {
+      const count = Math.ceil(length / .10);
+      let ok = true;
+      for (let i=0;i<count;i++) {
+        const step = tryStep(e, n, de / count, dn / count, barriers);
+        if (!step.ok) ok = false;
+        e = step.e;
+        n = step.n;
+      }
+      return {e,n,ok};
+    }
+    return tryStep(e, n, de, dn, barriers);
+  }
+
   /** One axis at a time, so you slide along a slope instead of sticking to it. */
-  function tryStep(e, n, de, dn) {
+  function tryStep(e, n, de, dn, barriers) {
     let ok = true;
     const here = surfaceAt(e, n);
     let next = { e, n };
@@ -594,13 +636,13 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     // T-3319: and never through an enclosure's wall, or a gate that is shut.
     if (de !== 0) {
       const cand = { e: e + de, n };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(e, n, cand.e, cand.n)
+      if (canStep(e, n, cand, here) && !crossesWall(e, n, cand.e, cand.n, barriers)
           && (terrain.walkSegment?.(e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
     if (dn !== 0) {
       const cand = { e: next.e, n: n + dn };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(next.e, n, cand.e, cand.n)
+      if (canStep(next.e, n, cand, here) && !crossesWall(next.e, n, cand.e, cand.n, barriers)
           && (terrain.walkSegment?.(next.e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
@@ -858,7 +900,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         const dx = (fx * f + rx * s) * speed * dt;
         const dz = (fz * f + rz * s) * speed * dt;
 
-        const step = tryStep(state.e, state.n, dx, -dz);   // world -z is north
+        const step = walkStride(state.e, state.n, dx, -dz);   // world -z is north
         state.blocked = !step.ok;
         state.e = step.e;
         state.n = step.n;

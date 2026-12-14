@@ -14,6 +14,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
+const { WALK } = await import('../renderers/web/js/travel-settings.js');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 
@@ -77,6 +78,63 @@ for (const detail of ['full', 'light']) {
   walker.teleport(scene.spawn);
   camera.updateMatrixWorld();
   assert.equal(city.pickAt({ x: 0, y: 0 }, camera)?.id, 'hall_of_science_1933');
+
+  // The four Hall wedges remain on the map. Only the well and rail edges
+  // bar entry. The incline, each tread and the landing are actual mesh tops.
+  {
+    const decks=city.decks.filter(d=>d.kind==='hall-step'||d.kind==='hall-terrace');
+    assert.equal(decks.length,4*(1+12+1));
+    assert.equal(decks.filter(d=>d.kind==='hall-step').length,48);
+    for (const d of decks) {
+      assert.ok(d.noFall);
+      const [e,n]=d.pts.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0]);
+      const y=walker.surfaceAt(e,n);
+      const ray=new THREE.Raycaster(new THREE.Vector3(e,y+.12,-n),new THREE.Vector3(0,-1,0));
+      const top=ray.intersectObject(hall,false)[0];
+      assert.ok(top && Math.abs(top.point.y-y)<.002,d.id+' surface');
+    }
+    const walls=routes.footprints.filter(f=>f.id.startsWith('hall_of_science_1933:') && f.walls);
+    assert.deepEqual(walls.map(f=>f.walls.length),[2,1,1,2]);
+    const centre=([x,y],[e,n])=>[(x+e)/2,(y+n)/2];
+    // Include the central seam between two wedges and long sprint frames.
+    const axes=walls.map(({pts:[a,b,c,d]})=>[centre(a,b),centre(c,d)]);
+    axes.push([walls[1].pts[1],walls[1].pts[2]]);
+    for (const [a,b] of axes) {
+      const point=t=>a.map((v,i)=>v+(b[i]-v)*t);
+      const foot=point(-.09), high=point(.91);
+      for (const [start,end] of [[foot,high],[high,foot]]) {
+        const [e,n]=end;
+        walker.teleport({local_e:start[0],local_n:start[1],
+          yaw_deg:Math.atan2(e-start[0],n-start[1])*180/Math.PI});
+        const remaining=()=>Math.hypot(walker.state.e-e,walker.state.n-n);
+        const sign=end===high ? 1 : -1;
+        let rises=0;
+        while (remaining()>.2) {
+          const y=walker.state.groundY, before=remaining();
+          walker.update(.05,move);
+          const rise=(walker.state.groundY-y)*sign;
+          if (rise>.15) rises++;
+          assert.ok(before-remaining()>.01 && rise>=-.001 && rise<.21,'Hall entrance at '+walker.state.e+', '+walker.state.n);
+        }
+        assert.equal(rises,12);
+      }
+    }
+    // Walk across all radial joins and out towards each flank.
+    for (const sign of [-1,1]) {
+      walker.teleport({local_e:1970.899,local_n:-2918,yaw_deg:sign*90});
+      for (let i=0;i<8;i++) walker.update(.1,{...move,sprint:true});
+      const distance=(walker.state.e-1970.899)*sign;
+      assert.ok(distance>5.8 && distance<6.7,'Hall landing edge '+distance);
+      assert.equal(walker.state.groundY,decks.at(-1).y);
+    }
+    walker.teleport({local_e:1970.899,local_n:-2894,yaw_deg:180});
+    for (let i=0;i<60;i++) walker.update(.1,{...move,sprint:true});
+    assert.ok(walker.state.n>-2919.7 && walker.state.n<-2919,'stopped at Hall well');
+    assert.equal(walker.state.groundY,decks.at(-1).y);
+    walker.teleport({yaw_deg:0});
+    for (let i=0;i<60;i++) walker.update(.1,{...move,sprint:true});
+    assert.ok(walker.state.n>-2896,'back down to ground');
+  }
 
   // Turn in place at each bend, continuing from the last step.
   const { state } = walker;
@@ -209,11 +267,37 @@ for (const detail of ['full', 'light']) {
       }
     }
   }
+  // Time–Fortune, 1933. Cross the two levels in both directions, including
+  // the short flights beside the lagoon windows. Check the actual tread tops.
+  {
+    const floors=city.group.children.filter(m=>m.name==='context:fair:furnishing:lido_floor');
+    const terraces=city.decks.filter(d=>d.kind==='terrace' && d.id.startsWith('furnishing:'));
+    assert.ok(terraces.length>=9);
+    for (const deck of terraces) {
+      const [e,n]=deck.pts.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0]);
+      const ray=new THREE.Raycaster(new THREE.Vector3(e,deck.y+.05,-n),new THREE.Vector3(0,-1,0));
+      const hit=ray.intersectObjects(floors,false)[0];
+      assert.ok(hit && Math.abs(hit.point.y-deck.y)<.001,deck.id);
+      assert.equal(walker.surfaceAt(e,n),deck.y);
+    }
+    const south=[2030.889,-3222.838], north=[2030.142,-3191.847];
+    for(const [[local_e,local_n],[e,n]] of [[south,north],[north,south]]) {
+      walker.teleport({local_e,local_n,yaw_deg:Math.atan2(e-local_e,n-local_n)*180/Math.PI});
+      const distance=()=>Math.hypot(state.e-e,state.n-n);
+      while(distance()>.2) {
+        const before=distance(), y=state.groundY;
+        walker.update(.05,move);
+        assert.ok(dry(state.e,state.n) && before-distance()>.01,'blocked Time–Fortune aisle');
+        assert.ok(Math.abs(y-state.groundY)<.161,'Time–Fortune step too high');
+      }
+    }
+  }
   // The upper platform and the drawn Sears incline must match the walk at
   // every course. Start outside the ramp and walk continuously to the doors.
   const ramp=city.decks.filter(d=>d.id.startsWith('sears_roebuck:approach:'));
   assert.equal(ramp.length,21);
-  const door=city.group.children.filter(m=>m.name.startsWith('context:fair:district:'));
+  const door=city.group.children.filter(m=>m.name.startsWith('context:fair:district:') ||
+    m.name==='context:fair:house_of_tomorrow');
   const treads=city.decks.filter(d=>d.kind==='step');
   for (const id of ['field_museum_natural_history','john_g_shedd_aquarium','adler_planetarium',
     'home_planning_hall','italian_pavilion','swedish_pavilion']) {
@@ -227,15 +311,103 @@ for (const detail of ['full', 'light']) {
     assert.ok(tread && Math.abs(tread.point.y-step.y)<.01,step.id);
     assert.equal(walker.surfaceAt(e,n),step.y);
   }
-  walker.teleport({local_e:1948,local_n:-2516.5,yaw_deg:270});
-  let previous=state.groundY;
-  for (let i=0;i<160;i++) {
-    walker.update(.05,move);
-    assert.ok(state.groundY>=previous && state.groundY-previous<.05);
-    previous=state.groundY;
+  // All five bays under each pediment are open from the top landing.
+  // Sprint at the bronze doors and at the six stone column bases, checking
+  // the stop against a forward ray just above the visible portico floor.
+  const porches=city.decks.filter(d=>/^(field_museum_natural_history|john_g_shedd_aquarium):.*:portico$/.test(d.id));
+  assert.equal(porches.length,3);
+  for (const porch of porches) {
+    const [a,b,,d]=porch.pts;
+    const depth=Math.hypot(d[0]-a[0],d[1]-a[1]);
+    const de=(d[0]-a[0])/depth, dn=(d[1]-a[1])/depth;
+    const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    for (let j=-5;j<=5;j++) {
+      const column=j%2!==0, label=porch.id+' bay '+j;
+      // In the door bays, aim at the bronze leaf beside the narrow mullion.
+      const u=.5+j/(2*6.35)+(column ? 0 : .2/width);
+      const e=a[0]+u*(b[0]-a[0])-.8*de, n=a[1]+u*(b[1]-a[1])-.8*dn;
+      walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(de,dn)*180/Math.PI});
+      const ray=new THREE.Raycaster(new THREE.Vector3(e,porch.y+.1,-n),new THREE.Vector3(de,0,-dn),0,4);
+      const hit=ray.intersectObjects(door,false)[0];
+      assert.ok(hit && Math.abs(hit.distance-.8-(column ? -.11*depth/2.45 : depth-.06))<.005,label);
+      const advanced=()=>de*(state.e-e)+dn*(state.n-n);
+      for(let i=0;i<8;i++) walker.update(.05,{...move,sprint:true});
+      assert.ok(Math.abs(advanced()+WALK.radius-hit.distance)<.02,label);
+      assert.equal(state.groundY,porch.y,label);
+      if (column) continue;
+      for(let i=0;i<8 && advanced()>.4;i++) walker.update(.05,{...move,sprint:true,forward:-1});
+      assert.ok(advanced()<=.4 && state.groundY===porch.y,label+' return to landing');
+    }
   }
-  assert.ok(state.e>1935 && state.e<1936);
-  assert.equal(state.groundY,ramp.at(-1).y);
+  // The far side of the Field Museum remains closed, even on a long
+  // sprint stride away from any stair or portico.
+  {
+    const [,a,b]=city.doc.fair_districts.flatMap(d=>d.buildings)
+      .find(b=>b.id==='field_museum_natural_history').parts[0].pts;
+    const e=(a[0]+b[0])/2, n=(a[1]+b[1])/2;
+    const w=Math.hypot(b[0]-a[0],b[1]-a[1]), de=(a[1]-b[1])/w,dn=(b[0]-a[0])/w;
+    walker.teleport({local_e:e-1.4*de,local_n:n-1.4*dn,yaw_deg:Math.atan2(de,dn)*180/Math.PI});
+    for(let i=0;i<8;i++) walker.update(.05,{...move,sprint:true});
+    assert.ok((state.e-e)*de+(state.n-n)*dn<=-WALK.radius+.001);
+  }
+  // The three museum stairs must connect to the pavement all the way to
+  // the landing, including the long stride taken on a slow frame.
+  const museumFlights=new Map();
+  for (const step of treads) {
+    if (!/^(adler_planetarium|field_museum_natural_history|john_g_shedd_aquarium):/.test(step.id)) continue;
+    const name=step.id.slice(0,step.id.lastIndexOf(':'));
+    if (!museumFlights.has(name)) museumFlights.set(name,[]);
+    museumFlights.get(name).push(step);
+  }
+  const centerOf=d=>d.pts.reduce(([x,y],[e,n])=>[x+e/d.pts.length,y+n/d.pts.length],[0,0]);
+  for (const [name,flight] of museumFlights) {
+    const [footE,footN]=centerOf(flight[0]), [topE,topN]=centerOf(flight.at(-1));
+    const len=Math.hypot(topE-footE,topN-footN);
+    const de=(topE-footE)/len,dn=(topN-footN)/len;
+    for (const sprint of [false,true]) for (const ascent of [true,false]) {
+      const start=ascent ? -1 : len;
+      const end=ascent ? len : -1;
+      walker.teleport({local_e:footE+start*de,local_n:footN+start*dn,
+        yaw_deg:Math.atan2(de,dn)*180/Math.PI+(ascent?0:180)});
+      const left=()=>Math.hypot(footE+end*de-state.e,footN+end*dn-state.n);
+      const intent={...move,sprint};
+      const maxFrame=sprint ? .05 : .022;
+      for(let ticks=0;left()>.065 && ticks<500;ticks++) {
+        const before=left();
+        walker.update(Math.min(maxFrame,before/(sprint?WALK.sprintSpeed:WALK.speed)),intent);
+        assert.ok(left()<before-.005,name+' blocked at '+state.e+', '+state.n);
+      }
+      assert.ok(left()<.07 && dry(state.e,state.n),name);
+      if(ascent) assert.equal(state.groundY,flight.at(-1).y,name);
+      else assert.ok(state.groundY<flight[0].y,name);
+    }
+  }
+  const searsDoors=treads.filter(d=>d.id.startsWith('sears_roebuck:entry:'));
+  assert.equal(searsDoors.length,3);
+  for (const entrance of searsDoors) for (const sprint of [false,true]) {
+    const [a,b,c,d]=entrance.pts;
+    const back=[(c[0]+d[0])/2,(c[1]+d[1])/2];
+    const de=(a[0]-d[0])/1.92,dn=(a[1]-d[1])/1.92;
+    walker.teleport({local_e:back[0]+14*de,local_n:back[1]+14*dn,
+      yaw_deg:Math.atan2(-de,-dn)*180/Math.PI});
+    const left=()=>Math.hypot(back[0]-state.e,back[1]-state.n);
+    for (const forward of [1,-1]) {
+      const intent={...move,sprint,forward};
+      for (let i=0;i<160;i++) {
+        const previous=state.groundY;
+        walker.update(.05,intent);
+        const rise=forward*(state.groundY-previous);
+        assert.ok(rise>=-1e-6 && rise<(sprint ? .09 : .05),'continuous Sears incline');
+        if (forward<0 && left()>=14) break;
+      }
+      if (forward>0) {
+        assert.ok(left()>.2 && left()<.6,entrance.id+' stops at its recessed door');
+        assert.equal(state.groundY,ramp.at(-1).y);
+      } else {
+        assert.ok(left()>=14 && state.groundY<ramp[0].y,'return to street');
+      }
+    }
+  }
   // T-4202. Preserve the measured Prairie Avenue subset in both tiers,
   // including the ability to distinguish it from approximate block infill.
   const masses=city.doc.background_massing.masses;
@@ -261,6 +433,36 @@ for (const detail of ['full', 'light']) {
     for (let i=0;i<position.count;i++) {
       assert.ok(dry(position.getX(i),-position.getZ(i)),'rail bed inside dry terrain');
     }
+  }
+  // Suburban catenary stays inside the six-track Illinois Central bundle.
+  // Support feet belong between tracks. Keep the crossing sites clear.
+  {
+    const geo=city.group.getObjectByName('context:fair:railway:catenary').geometry;
+    const v=geo.getAttribute('position');
+    assert.ok(v.count/3<(detail==='light'?6500:13000));
+    const ic=city.doc.rail_yards.groups[0].line;
+    const distance=(e,n,x,y,u,w)=>{
+      const a=u-x,b=w-y,t=Math.max(0,Math.min(1,((e-x)*a+(n-y)*b)/(a*a+b*b)));
+      return Math.hypot(e-x-a*t,n-y-b*t);
+    };
+    const roads=city.doc.batches.filter(b=>b.id!=='illinois_central');
+    const feet=new Set();
+    let contact=false, beam=false;
+    for (let i=0;i<v.count;i++) {
+      const e=v.getX(i),n=-v.getZ(i),h=v.getY(i)-field.sample(e,n);
+      assert.ok(dry(e,n) && h>-.01 && h<8.6);
+      if (h>5.7 && h<5.9) contact=true;
+      if (h>8.2) beam=true;
+      // The eased bed is up to 2.75 m away from the mapped polyline.
+      assert.ok(ic.some(([x,y],j)=>j && distance(e,n,...ic[j-1],x,y)<11.7));
+      if (h>.01) continue;
+      const key=e+','+n;
+      if (feet.has(key)) continue;
+      feet.add(key);
+      for (const b of roads) for (const [x,y,u,w] of b.rows)
+        assert.ok(distance(e,n,x,y,u,w)>b.width_m/2+5,'portal in street');
+    }
+    assert.ok(contact && beam && feet.size>100);
   }
   for (const sheet of ['20','28','35',undefined]) {
     const m=masses.find(m=>m.sheet===sheet);

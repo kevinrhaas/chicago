@@ -15,11 +15,11 @@
  * EACH PICTURE CARRIES
  *   - its YEAR from the data (`years`, the library's own earliest and latest): "1888",
  *     "1887–1892", "1887 or later"; "Undated" where the data has no year. Never guessed.
- *   - a CAPTION templated from its recorded view and kind ("The back, a photo."), never cut
- *     from its archival title, which is a catalogue line. The full title is in the viewer.
+ *   - a CAPTION written for the view, else one templated from its recorded view and kind.
+ *     The unabridged archival title is in the viewer.
  *   - its CREDIT.
- *   - "FROM THIS SPOT" only where a solved camera of this building (data/reference_views/,
- *     the image gate) records where it was taken (`spot`). It stands the visitor there,
+ *   - "FROM THIS SPOT" for a solved camera or a labelled estimate of a fair viewpoint.
+ *     It stands the visitor at the recorded position (`spot`),
  *     facing the way the camera faced, with Show me's glide (show-me.js; a cut with reduced
  *     motion). On foot, at eye height: the camera's own height is not used.
  *
@@ -75,8 +75,9 @@ function sortYear(p) {
   return lo ?? hi;
 }
 
-/** The templated caption: what the picture shows and what kind of picture it is. */
+/** A visitor caption, never the catalogue title. */
 export function captionOf(p) {
+  if (typeof p?.caption === 'string' && p.caption.trim()) return p.caption.trim();
   const subject = t(`photos.view.${VIEW_KEY[p?.view] ?? 'other'}`);
   const noun = t(`photos.kind.${KIND_KEY[p?.kind] ?? 'other'}`);
   return t('photos.cap', { subject, noun });
@@ -88,7 +89,7 @@ export function creditOf(p) {
   return String(p?.creator ?? '').trim() || holder || '';
 }
 
-/** A recorded spot, or null: a solved camera's position and heading in the footprint frame. */
+/** A camera position and heading in the footprint or scene frame. */
 export function spotOf(p) {
   const s = p?.spot;
   if (!s || ![s.u, s.v, s.bearing].every(Number.isFinite)) return null;
@@ -99,10 +100,12 @@ export function spotOf(p) {
  * Where From this spot stands the visitor: the spot carried from the building's footprint
  * frame into the field by its placement (the same turn walker.js and navigation.js give a
  * footprint: clockwise from north by `rotation_deg`), facing the camera's bearing turned
- * the same way. Null without a spot or a placement.
+ * the same way. Fair sites can instead give east and north directly in the scene
+ * frame. Those are estimates at walking height, independent of building placement.
  */
 export function spotTarget(p, placement) {
   const s = spotOf(p);
+  if (p?.spot?.frame === 'scene') placement = { local_e: 0, local_n: 0 };
   if (!s || !placement || !Number.isFinite(placement.local_e) || !Number.isFinite(placement.local_n)) return null;
   const turn = Number.isFinite(placement.rotation_deg) ? placement.rotation_deg : 0;
   const cos = Math.cos(turn * DEG), sin = Math.sin(turn * DEG);
@@ -201,9 +204,11 @@ function tile(doc, pics, p, { onSpot }) {
   open.append(img, badge);
   li.append(open, el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   if (spotOf(p) && onSpot) {
+    const estimate = p.spot.frame === 'scene';
+    if (estimate) li.append(el(doc, 'p', 'ph-credit', t('photos.estimate')));
     const b = el(doc, 'button', 'ph-spot', t('photos.spot'));
     b.type = 'button';
-    b.setAttribute('aria-label', t('photos.spot.label', { caption }));
+    b.setAttribute('aria-label', t(estimate ? 'photos.estimate.label' : 'photos.spot.label', { caption }));
     b.addEventListener('click', () => onSpot(p));
     li.append(b);
   }
@@ -236,7 +241,8 @@ function hero(doc, pics, p) {
   }
   open.append(img, el(doc, 'span', 'ph-year', year));
   const cap = el(doc, 'figcaption', 'ph-hero-cap');
-  cap.append(el(doc, 'span', 'ph-hero-k', t('photos.here')), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
+  const where = p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here');
+  cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   const a = el(doc, 'a', 'ph-hero-full', t('photos.full'));
   a.href = full;
   a.target = '_blank';

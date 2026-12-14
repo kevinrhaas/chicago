@@ -1,0 +1,23 @@
+{
+  "id": "uic_hall_of_science_north_1933",
+  "type": "photograph",
+  "citation": "North Entrance of the Hall of Science and three construction views of the north entrance. Century of Progress records, Chicago.",
+  "author": "Kaufmann & Fabry Co. (item 50). The other photographers are unidentified.",
+  "date": "1932, 1933–1934",
+  "describes_date": "1932–1934",
+  "repository": "University of Illinois Chicago Library, Special Collections and University Archives, Century of Progress records via CARLI",
+  "url": "https://collections.carli.illinois.edu/digital/collection/uic_cop/id/50",
+  "locator": "UIC 50, COP_17_0002_00023_022, 1933-1934. https://collections.carli.illinois.edu/digital/collection/uic_cop/id/50 UIC 1131, COP_17_0008_00286_001, March 14, 1932. https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1131 UIC 1133, COP_17_0008_00286_004, 1932-03-28. https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1133 UIC 1135, COP_17_0008_00286_008, 1932-04-07. https://collections.carli.illinois.edu/digital/collection/uic_cop/id/1135",
+  "tier": 1,
+  "rights_status": "restricted",
+  "rights_note": "UIC marks each image In Copyright – Educational Use Permitted (https://rightsstatements.org/vocab/InC-EDU/1.0/). Consultation only. No UIC scan or texture is distributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The wider print in item 50 matches the view printed in the 1933 Official Guide, p. 22. The March and April 1932 photographs show earlier construction stages. CARLI default JPEG SHA-256 values. UIC 50 e636b84c43a1ce3cbe04578fe428e16525404631d23cd2b57a536cb6494ee923. UIC 1131 3ad5f3a22ba471c2be7b63bd7a5c8a3c325d37e5abd0ef238e9e8b512697a228. UIC 1133 b673a9a6b18273e01fb11894acbbcb484b1a248833845eae7cfd885f04e4cd75. UIC 1135 fd3dec4c2bb1c720267201d70a715342493e1d285479ed8fa2910c49a492c209.",
+  "what_it_supplies": [
+    "The twelve upright pylons around the eleven dark recesses, two dark grooves on each pale face, stepped end towers, linear joints, lower glazing, handrails and stairs."
+  ],
+  "what_it_does_not_supply": [
+    "Paint colors, surveyed camera poses, exact dimensions of the stepped caps or final landscaping."
+  ]
+}

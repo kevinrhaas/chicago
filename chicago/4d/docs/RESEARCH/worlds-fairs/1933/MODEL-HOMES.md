@@ -14,7 +14,7 @@ The dark entry and lettering span roughly a third of the photographed wall, and 
 
 The guide describes Robert Law Weed’s house on printed page 70. Its photograph on printed page 72, PDF leaf 82, shows deep shade under the low projecting wing and a high three-part opening beside it. On image 4, the narrow two-storey centre joins two low wings. This supports placing the shaded entrance towards the inland drive and the double-height living room behind the tall glass. The text places a tiled loggia on the water side. The reconstruction uses the recess between the two projecting ends there.
 
-The colour, depth of the inland recess, arrangement of the other windows, rails on the roof decks and pattern of the loggia paving are estimates. The 1933 photograph gives little detail in the shadows. The walkable area ends at the mapped exterior of `florida_tropical_house`.
+The colour, depth of the inland recess, arrangement of the other windows, rails on the roof decks and pattern of the loggia paving are estimates. The 1933 photograph gives little detail in the shadows. The visitor can cross the recessed entrance and the tiled loggia of `florida_tropical_house` up to the glass walls. The rises of 9 cm at the portico and 10 cm at the loggia follow the modeled paving. Both dimensions are estimates.
 
 ## Owens-Illinois Glass Block Building
 

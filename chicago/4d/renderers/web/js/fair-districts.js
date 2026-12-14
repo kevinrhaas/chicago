@@ -2,6 +2,7 @@
  * ground tile, with a range per building so a visitor can still pick one
  * pavilion. The same plan drives both detail levels and the walking map. */
 import * as THREE from 'three';
+import { applyFairFinish } from './fair-materials-1933.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
@@ -16,6 +17,7 @@ import { drawModelHome } from './model-homes-1933.js';
 import { drawConcession } from './concessions-1933.js';
 import { drawHorticulture } from './horticulture-1933.js';
 import { drawPageant } from './pageant-1933.js';
+import { drawRailDisplay } from './rail-display-1933.js';
 import { drawParis } from './paris-1933.js';
 import { drawInternational } from './international-pavilions-1933.js';
 
@@ -79,6 +81,7 @@ const facades = new Map([
   ['owens_illinois_glass', drawModelHome],
   ['florida_tropical_house', drawModelHome],
   ['johns_manville', drawModelHome],
+  ['travel_rail_exhibit_1933', drawRailDisplay],
   ['pageant_stage', drawPageant],
   ['pageant_stage_north', drawPageant],
   ['pageant_stage_south', drawPageant],
@@ -116,14 +119,15 @@ const lowRoof = '#727a74', oxidized = '#557772', red = '#b6452c';
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
-function openingAtlas(modern) {
-  const w=256, h=256, bytes=new Uint8Array(w*h*4);
+async function openingAtlas(modern,portrait,covers,light) {
+  const dim=covers ? (light ? 1024 : 2048) : 256;
+  const w=covers ? dim : portrait ? 512 : 256, h=dim, bytes=new Uint8Array(w*h*4);
   const put=(x,y,v)=>{
     const k=(y*w+x)*4;
     bytes[k]=bytes[k+1]=bytes[k+2]=Math.max(0,Math.min(255,Math.floor(v)));
     bytes[k+3]=255;
   };
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+  for(let y=0;y<256;y++) for(let x=0;x<256;x++) {
     const u=x%112, glass=x<112;
     if(x>=224) { put(x,y,255); continue; }
     const frame = u<4 || u>=108 || y<5 || y>=250;
@@ -137,7 +141,52 @@ function openingAtlas(modern) {
     const v=frame?92:panel?(bar<4||y>56||y<10)?62:101:muntin?modern?53:186:pane;
     put(x,y,v);
   }
+  // The original windows and doors occupy the lower left 256 x 256.
+  // Keep their UVs stable. Pack painted scenery beside them with padding
+  // at the mip boundaries. No additional material, draw call or pick mesh.
+  if (portrait || covers) {
+    const linear=Array.from({length:256},(_,q)=>Math.round(255*new THREE.Color(q/255,0,0)
+      .convertSRGBToLinear().r));
+    async function paint(file,slots) {
+      if (typeof Image==='undefined') return;
+      const image=new Image();
+      image.src=new URL(file,import.meta.url).href;
+      try {
+        await image.decode();
+        const canvas=document.createElement('canvas');
+        const ctx=canvas.getContext('2d');
+        for (const [x0,y0,width,height,part=0] of slots) {
+          canvas.width=width;
+          canvas.height=height;
+          // Fortune's two original illustrations share a single file.
+          const sw=image.width/slots.length;
+          ctx.drawImage(image,part*sw,0,sw,image.height,0,0,width,height);
+          const rgba=ctx.getImageData(0,0,width,height).data;
+          for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+            const from=(y*width+x)*4, to=((y0+height-1-y)*w+x0+x)*4;
+            for (let c=0;c<3;c++) bytes[to+c]=linear[rgba[from+c]];
+            bytes[to+3]=255;
+          }
+        }
+      } catch {
+        // A missing picture must leave a readable, opaque framed sign.
+        for (const [x0,y0,width,height] of slots) {
+          for(let y=y0;y<y0+height;y++) for(let x=x0;x<x0+width;x++) put(x,y,65);
+        }
+      }
+    }
+    const jobs=[];
+    if(portrait) jobs.push(paint('./carter-poster-1933.webp',[[269,0,128,256]]));
+    if(covers) {
+      const slots=coverSlots(light);
+      jobs.push(paint('./time-roosevelt-1933.webp',[slots[0]]),
+        paint('./time-hirohito-1932.webp',[slots[2]]),
+        paint('./fortune-scenes-1933.webp',[slots[1],[...slots[3],1]]));
+    }
+    await Promise.all(jobs);
+  }
   const texture=new THREE.DataTexture(bytes,w,h);
+  texture.repeat.set(256/w,256/h);
   texture.minFilter=THREE.LinearMipmapLinearFilter;
   texture.magFilter=THREE.LinearFilter;
   texture.generateMipmaps=true;
@@ -145,7 +194,14 @@ function openingAtlas(modern) {
   return texture;
 }
 
-function batch(light, modern, material, decks, halls) {
+// Each side reads TIME on the viewer’s left. The lagoon photograph
+// reverses the emperor’s portrait relative to the print, but not its type.
+function coverSlots(light) {
+  if (light) return [[410,6,286,500],[706,6,312,500],[410,518,286,500],[706,518,312,500]];
+  return [[452,8,748,1008],[1216,8,824,1008],[452,1032,748,1008],[1216,1032,824,1008]];
+}
+
+function batch(light, modern, material, decks, halls, flags, walkEdges, topiary) {
   const vertices = [], colors = [], ranges = [], uv = [];
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5) {
@@ -278,9 +334,9 @@ function batch(light, modern, material, decks, halls) {
   return {
     add(record, datum, bottom) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks});
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary});
       else for (const part of record.parts) draw(part,datum,bottom);
-      ranges.push({ end: vertices.length / 9, record });
+      ranges.push({ end: vertices.length / 9, record, datum });
     },
     finish(key) {
       const geo = new THREE.BufferGeometry();
@@ -289,6 +345,19 @@ function batch(light, modern, material, decks, halls) {
       geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
       geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       geo.computeVertexNormals();
+      if (modern) applyFairFinish(geo,material,ranges);
+      if (modern && ranges.some(r=>r.record.id==='time_fortune_1933')) {
+        const slots=coverSlots(light), coords=geo.getAttribute('uv');
+        for(let i=0;i<coords.count;i++) {
+          const u=coords.getX(i);
+          if (u<1.69) continue;
+          const index=Math.floor((u-1.69)/.85);
+          const [x,y,w,h]=slots[index];
+          const t=(u-1.7-index*.85)/.75;
+          coords.setXY(i,(x+2+(index===2 ? 1-t : t)*(w-4))/256,
+            (y+2+coords.getY(i)*(h-4))/256);
+        }
+      }
       geo.computeBoundingSphere();
       const piece = new THREE.Mesh(geo,material);
       piece.name = 'context:fair:district:' + key;
@@ -307,16 +376,29 @@ const specialists = {
   southern_landmark: () => import('./southern-landmarks-1933.js'),
 };
 
-export async function createFairDistricts(districts, ground, confidence, detail) {
+export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {
   const chunks = new Map(), pieces = [], footprints = [], decks = [];
   let buildings = 0;
   const modern=districts[0].year==='1933';
+  // Some 1933 exteriors include the stairs and open terrace in the traced
+  // part. Keep that outline on the map, constrain the walker and route
+  // planner to the actual walls, and leave the stair mouths open.
+  const byPart = new Map();
+  function walkEdges(part, ...paths) {
+    const footprint = byPart.get(part);
+    if (!footprint) throw new Error('No ground footprint for fair terrace');
+    const walls = footprint.walls ??= [];
+    for (const path of paths) {
+      for (let i=1;i<path.length;i++) walls.push({a:path[i-1],b:path[i]});
+    }
+  }
   const halls = districts[0].year === '1893'
     ? (await import('./exhibition-halls-1893.js')).halls : null;
-  const map=openingAtlas(modern);
+  const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
+  const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
+  const map=await openingAtlas(modern,portrait,covers,detail==='light');
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
   material.addEventListener('dispose',()=>map.dispose());
-  confidence?.patch(material);
   for (const district of districts) {
     for (const record of district.buildings) {
       const pts = record.parts.flatMap(part => part.pts);
@@ -325,22 +407,25 @@ export async function createFairDistricts(districts, ground, confidence, detail)
       const bottom = Math.min(...heights) - .15;
       for (const [i,part] of record.parts.entries()) {
         if (!part.base_m && part.walkable !== true) {
-          footprints.push({id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m});
+          const fp = {id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m};
+          footprints.push(fp);
+          if (modern) byPart.set(part,fp);
         }
       }
       if (record.custom) {
         const { createCustom } = await specialists[record.custom]();
-        for (const piece of await createCustom(record,ground,confidence,detail)) {
+        for (const piece of await createCustom(record,ground,confidence,detail,{decks,walkEdges})) {
           pieces.push({ piece, pick: () => record });
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary));
         chunks.get(key).add(record, datum, bottom);
       }
       buildings++;
     }
   }
   for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
+  confidence?.patch(material);
   return { pieces, footprints, buildings, decks };
 }

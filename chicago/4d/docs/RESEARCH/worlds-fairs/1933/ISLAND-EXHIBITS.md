@@ -16,9 +16,11 @@ The 12-foot perimeter, 18-foot shoulder, 24-foot stepped sections and 30-foot sp
 
 ## Dairy Building
 
-`dairy_exhibit` occupies pixels 3931–4212 across and 2188–2443 down. [Guide pp. 76–77](https://archive.org/details/officialguideboo00centu/page/n85/mode/2up) (PDF 86–87) describe a broad approach near the north bridge, a darkened theater and a restaurant overlooking the lagoon. The photograph shows a pale balcony, a low roof on slender supports, a largely blank rounded wall behind it and a narrow vertical element carrying a flagstaff. View Book PDF 65 identifies the predominantly white building.
+The white and silver exterior follows the [1933 Official Guide, p. 76](https://archive.org/details/officialguideboo00centu/page/n85/mode/1up). The photograph shows a balcony on three slim supports, a horizontal rail, two unequal tower peaks, three slots wrapping around the leading corner and a diagonal pattern on the shorter pier. A [construction photograph, p. 47](https://archive.org/details/officialbookoffa00century/page/47/mode/1up) resolves the flight of steps on the east side of the balcony. It also shows the roof steps and the bare flagstaff. The decorative pattern, stair dimensions, dark openings and staff length are estimates.
 
-The Sanborn sets the lower hall at 20 feet, the drum at 35 feet and the tower at 50 feet. The lower plan stays on the survey points. The upper wall eases around the corners of the surveyed chords. The south and west gallery treatment follows the orientation of the tower relative to the drum and the restaurant’s outlook. The opening widths, north entry details, dark returns, staff and flag proportions are estimates.
+The April Sanborn plan supplies the outline and the 20-foot gallery roof. Its 35-foot drum and 50-foot tower remain in the source records. The pre-exposition book predicted a 69-foot tower on [p. 48](https://archive.org/details/officialbookoffa00century/page/48/mode/1up). The [Official Guide, p. 208](https://archive.org/details/officialguideboo00centu/page/n221/mode/1up) gives a building height of 48 feet and a tower height of 76 feet. The reconstruction uses those later heights for the visible drum and tower. The guide also describes plaster board and gypsum board in white and silver.
+
+The estimated viewpoint is on the lawn south of the building, looking north-northwest across the promenade. A perspective fit used both gallery corners at ground and canopy level, three points on the stepped tower and two points on the right wing. On the 1,244 × 969 guide image the nine landmarks gave a root mean square distance of 18 pixels using the guide heights, compared with 94 using the Sanborn heights. The largest remaining difference is at the upper right roof, which rises about 41 pixels above the photographic estimate. Several ground points are partly hidden by plants. This fit tests the proportions and does not establish the exact lens or location.
 
 ## Illinois Host House
 
@@ -34,7 +36,7 @@ These are starting viewpoints for comparison in local east and north metres, wit
 | --- | ---: | ---: | ---: | ---: |
 | Foods from the northwest | 2380 | −2414 | 132° | 6° |
 | Relief above the west entrance | 2391 | −2532 | 90° | 21° |
-| Dairy from the south | 2330 | −2466 | 350° | 11° |
+| Dairy from the south | 2346.9 | −2497 | 340.4° | 9.47° |
 | Host House from the southeast | 1932 | −2678 | 320° | 14° |
 
 Both graphics settings use the same footprints and heights. Light keeps the stepped roofs, relief outlines, canopy profiles and lettering while reducing the number of curve segments, panel joints and glazing bars. The three records remain exterior reconstructions. Roof terraces and interiors have no visitor access in this pass.

@@ -1,3 +1,4 @@
+import { ShapeUtils, Vector2 } from 'three';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -125,13 +126,62 @@ export function drawMiniature(record,datum,bottom,api) {
       for(const side of [-1,1]) diagonal(f,x,1.28,x+side*.48,2.09,.093,wood,.162);
     }
     ledge(0,width,2.04,2.12,dark,.28);
-    // Lettering condensed to the central sign visible between the two bays.
-    panel(1.65,width-1.65,2.11,2.38,wood,.069);
-    word(f,'THE TAVERN',m-.93,2.152,.177,cream);
-    if(!light) {
-      word(f,'GRILL',2.071,2.19,.095,cream);
-      word(f,'RESTAURANT',m+1.01,2.19,.087,cream);
+    // Official Pictures, top plate on n29. Small plain capitals flank
+    // a blackletter title. The right-hand legend takes more of the board.
+    panel(1.65,width-1.65,2.11,2.39,'#211e1b',.069);
+    for (const x of [m-1.048,m+.836])
+      panel(x-.014,x+.014,2.15,2.34,cream,.098);
+    word(f,'GR',m-1.802,2.179,.126,cream);
+    word(f,'I',m-1.569,2.179,.126,cream);
+    word(f,'LL',m-1.481,2.179,.126,cream);
+    word(f,'RESTAURANT',m+.925,2.188,.093,cream);
+
+    // A painted wordmark with broken curves, broad downstrokes, and
+    // diamond terminals. Coordinates below are tenths of a cap height.
+    function ink(x,pts) {
+      const path=pts.map(([u,v])=>new Vector2(u,v));
+      for (const tri of ShapeUtils.triangulateShape(path,[])) for (const k of tri) {
+        const p=path[k];
+        point(xy(m-.87+(x+p.x)*.0217,.104),2.143+p.y*.0218,cream);
+      }
     }
+    function capitalT(x) {
+      ink(x,[[0,8.33],[1,9.74],[2.94,10],[6.82,9.37],[9.08,9.46],
+        [7.94,8.16],[6,7.96],[2,8.62]]);
+      ink(x,[[4.4,7.83],[2.5,5.94],[2.37,3.67],[3.38,1.95],[5.24,1.23],
+        [7.19,1.47],[8.46,2.48],[8.68,2.1],[7.29,.56],[5.25,-.1],
+        [2.61,.26],[.57,2.15],[.04,4.36],[.85,6.4],[2.67,7.69]]);
+      ink(x,[[4.12,4.23],[4.12,7.26],[6.12,8.4],[6.12,4.14],[3.59,2.58],[3.18,3.02]]);
+    }
+    function stem(x) {
+      ink(x,[[0,6.52],[1.31,7.57],[2.33,6.81],[2.33,1.55],[2.96,1.04],
+        [1.63,0],[.36,.86],[.36,6.01]]);
+    }
+    function arch(x) {
+      ink(x,[[1.86,5.31],[4.68,7.52],[6.25,6.53],[6.25,1.91],[6.95,1.27],
+        [5.46,0],[4.26,.97],[4.26,5.52],[3.59,5.93],[2.06,4.64]]);
+    }
+    function smallE(x) {
+      ink(x,[[.19,5.33],[3.96,7.51],[6.1,4.81],[2.09,2.49],[3.86,1.53],
+        [5.81,2.52],[6.12,2.13],[3,0],[.12,1.39],[.12,1.88],[2.18,3.42],
+        [3.82,4.54],[2.28,6.13],[2.28,3.79],[.19,2.38]]);
+    }
+    capitalT(0);
+    ink(10,[[0,9.1],[2.32,10.12],[2.32,1.56],[2.96,.97],[1.58,0],[.34,.74],[.34,8.67]]);
+    arch(10);
+    smallE(17.91);
+    capitalT(27);
+    ink(37,[[.22,5.56],[3.52,7.52],[5.32,6.94],[6.4,7.37],[6.4,1.68],
+      [7.02,1.12],[5.71,.06],[4.43,1.02],[4.43,5.96],[2.36,6.54],[2.36,1.77],
+      [3.12,1.24],[4.03,1.81],[4.33,1.36],[2.06,.01],[.22,1.16]]);
+    ink(44.22,[[0,6.39],[1.39,7.52],[2.59,6.53],[2.59,1.76],[4.65,1.09],[4.65,5.96],
+      [3.86,6.51],[5.25,7.53],[6.57,6.42],[6.57,1.82],[3.32,0],[.66,1.17],[.66,5.92]]);
+    smallE(51.73);
+    stem(58.34);
+    ink(58.34,[[1.83,5.76],[3.97,7.5],[5.12,6.77],[6.25,6.96],
+      [5.08,5.17],[3.11,5.76],[1.94,4.99]]);
+    stem(64.87);
+    arch(64.87);
     ledge(0,width,y-.096,y+.023,wood,.145);
     for(const height of [2.39,2.87]) panel(0,width,height,height+.088,wood,.051);
     for(const x of [m-.78,m,m+.78]) panel(x-.048,x+.048,2.38,y,wood,.064);

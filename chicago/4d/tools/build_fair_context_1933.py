@@ -326,7 +326,8 @@ def hall_of_science(inputs, registration, water):
         raise ValueError("Hall of Science court walk is obstructed")
     return {
         "id": "hall_of_science_1933", "label": "Hall of Science", "confidence": "reconstructed",
-        "source_ids": [inputs["source_id"], inputs["guide_id"]],
+        "source_ids": [inputs["source_id"], inputs["guide_id"],
+                       "uic_hall_of_science_north_1933", "newberry_hall_of_science_north_1933"],
         "liberty": "L-1933-hall-of-science",
         "note": ("Paul Cret’s Hall of Science framed a three-acre court. The April Sanborn plan "
                  "locates the wings. The 1933 fair guide describes a 176-foot carillon tower. "

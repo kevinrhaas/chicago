@@ -1,3 +1,4 @@
+import { motorSigns } from './general-motors-signs-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 /** Century of Progress exteriors. Guide photographs, printed pp. 62, 85,
@@ -19,11 +20,13 @@ export function facadeFrame(datum, {strip, vertex, slab}) {
       strip(p,q,lo,hi,tint);
       strip(s,p,lo,hi,side);
       strip(q,r,lo,hi,side);
-      slab([p,q,r,s],hi,side);
+      const top=[p,q,r,s];
+      slab(top,hi,side);
       if (low > 0) {
         vertex(s,lo,side); vertex(r,lo,side); vertex(q,lo,side);
         vertex(s,lo,side); vertex(q,lo,side); vertex(p,lo,side);
       }
+      return top;
     }
     return {w,xy,panel,ledge};
   };
@@ -38,64 +41,200 @@ function around(pts,visit) {
   pts.forEach((p,i)=>area>0 ? visit(p,next(i),i) : visit(next(i),p,i));
 }
 
-// Sears was air conditioned and windowless. Keep the long wings blank below
-// their projecting brows. The 96-foot stage carries the circular upper shaft.
+// Sears. The guide photograph on p. 101 shows the incline, three deep bays
+// and the south end of the windowless wing. Kaufmann & Fabry's avenue view
+// clarifies the corner piers, the inscriptions and the little dome.
+const searsCaps={
+  S:[[[.316,.888],[.273,.957],[.206,.984],[.131,.97],[.079,.911],
+      [.058,.83],[.066,.742],[.107,.659],[.251,.407],[.303,.294],
+      [.316,.199],[.299,.121],[.254,.058],[.183,.026],[.103,.04],[.045,.103]]],
+  E:[[[.312,.963],[.058,.963],[.058,.04],[.324,.04]],[[.058,.556],[.271,.556]]],
+  A:[[[.015,.008],[.182,.972],[.353,.008]],[[.064,.239],[.307,.239]]],
+  R:[[[.047,.006],[.047,.964],[.15,.964],[.218,.95],[.275,.895],
+      [.305,.803],[.307,.715],[.29,.629],[.245,.558],[.185,.52],[.05,.51]],
+      [[.14,.51],[.333,.012]]]
+};
+
+function searsApproach(record,datum,bottom,api,{xy,w}) {
+  const {vertex,strip,decks}=api;
+  const point=(x,t)=>xy(w/2+x,11.2-10*t);
+  const quad=(a,b,c,d,tint)=>{
+    const add=([p,h])=>vertex(p,h,tint);
+    add(a); add(b); add(c); add(a); add(c); add(d);
+  };
+  // The continuous plane meets each of the walker’s 21 samples at its
+  // midpoint. The landing at the doors is level. Rise and run are inferred.
+  const row=(x,t,rise=0)=>[point(x,t),datum+(t>=1 ? .82 : .02+.80*t)+rise];
+  const half=5.35;
+  for (let i=0;i<=20;i++) {
+    const t=i/20, u=i===20 ? 1.12 : (i+1)/20;
+    const a=point(-half,t), b=point(half,t), c=point(half,u), d=point(-half,u);
+    decks.push({id:record.id+':approach:'+i,kind:'step',pts:[a,b,c,d],y:row(0,(t+u)/2)[1]});
+  }
+  strip(point(-half,0),point(half,0),bottom,datum+.02,ash);
+  for (const [t,u] of [[0,1],[1,1.12]]) {
+    quad(row(-half,t),row(half,t),row(half,u),row(-half,u),ivory);
+    for (const side of [-1,1]) {
+      const x=side*half;
+      const [a,b]=side===1 ? [t,u] : [u,t];
+      quad([point(x,a),bottom],[point(x,b),bottom],row(x,b),row(x,a),ash);
+    }
+  }
+  // Raised parapets and a contrasting handrail along the two inclines.
+  for (const side of [-1,1]) {
+    const x=side*half, outer=x+side*.26;
+    api.walkEdges(record.parts[2],[point(x,0),point(x,1)]);
+    const [l,r]=side===1 ? [x,outer] : [outer,x];
+    const [a,b]=side===1 ? [0,1] : [1,0];
+    quad([point(outer,a),bottom],[point(outer,b),bottom],row(outer,b,.62),row(outer,a,.62),ash);
+    quad(row(x,b),row(x,a),row(x,a,.62),row(x,b,.62),ivory);
+    quad(row(l,0,.62),row(r,0,.62),row(r,1,.62),row(l,1,.62),ivory);
+    strip(point(l,0),point(r,0),bottom,datum+.64,ivory);
+    strip(point(r,1),point(l,1),bottom,datum+1.44,ivory);
+    const rail=x+side*.09;
+    // A shallow seam separates the pale cap from the retaining wall.
+    const lip=outer+side*.019;
+    quad(row(lip,a,.42),row(lip,b,.42),row(lip,b,.485),row(lip,a,.485),bronze);
+    for (const offset of [-.048,.048]) {
+      const j=rail+offset;
+      const [s,e]=offset>0 ? [0,1] : [1,0];
+      quad(row(j,s,.81),row(j,e,.81),row(j,e,.897),row(j,s,.897),bronze);
+    }
+    quad(row(rail-.048,0,.897),row(rail+.048,0,.897),
+      row(rail+.048,1,.897),row(rail-.048,1,.897),bronze);
+    quad(row(rail+.048,0,.81),row(rail-.048,0,.81),
+      row(rail-.048,1,.81),row(rail+.048,1,.81),bronze);
+    strip(point(rail-.048,0),point(rail+.048,0),datum+.83,datum+.917,bronze);
+    strip(point(rail+.048,1),point(rail-.048,1),datum+1.63,datum+1.717,bronze);
+    for (const t of [.025,.34,.66,.975]) {
+      const post=[point(rail-.04,t-.004),point(rail+.04,t-.004),
+        point(rail+.04,t+.004),point(rail-.04,t+.004)];
+      around(post,(p,q)=>strip(p,q,row(rail,t,.606)[1],row(rail,t,.86)[1],bronze));
+    }
+  }
+}
+
 export function drawSears(record,datum,bottom,api) {
   const {strip,slab,light}=api;
-  const frame=facadeFrame(datum,api);
+  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const parts=record.parts;
-  for (const [i,part] of parts.entries()) {
-    const {pts,height_m:h,wall}=part;
-    const base=i===5 ? parts[4].height_m : i===4 ? parts[2].height_m : 0;
+  const dark='#49474a', metal='#b2bab9';
+  // Surfaces of revolution for the two low wing ends and the tower cap.
+  function turned(e,n,profile,cap) {
+    const count=light ? 16 : 32;
+    const circle=r=>Array.from({length:count},(_,i)=>{
+      const a=i*2*Math.PI/count;
+      return [e+Math.cos(a)*r,n+Math.sin(a)*r];
+    });
+    let prev=circle(profile[0][0]), low=profile[0][1];
+    for (const [radius,h,color] of profile.slice(1)) {
+      const row=circle(radius);
+      for (let i=0;i<count;i++) {
+        const j=(i+1)%count;
+        strip(prev[i],prev[j],datum+low,datum+h,color,row[j],row[i]);
+      }
+      prev=row; low=h;
+    }
+    slab(prev,datum+low,cap);
+  }
+
+  for (const [i,part] of parts.slice(0,4).entries()) {
+    const {height_m:h,wall}=part;
+    let pts=part.pts;
+    if (i===0) {
+      // The short rectangles past the circles at either end are marked
+      // BST on the plan. Keep a low plinth across the full footprint.
+      around(pts,(a,b)=>strip(a,b,bottom,datum+1.58,dark));
+      slab(pts,datum+1.58,ash);
+      pts=pts.map((p,k)=>mix(p,pts[3-k],.078));
+    }
     around(pts,(a,b,j)=>{
-      const {w,panel,ledge,xy}=frame(a,b);
-      strip(a,b,base ? datum+base : bottom,datum+h,wall);
-      if (i===5) {
-        panel(0,w,h-3.5,h-.48,shade,.025);
-        ledge(0,w,h-.48,h,bronze,.16);
-        ledge(0,.22,h-3.5,h-.46,ivory,.12);
-        // Diagonal braces below the dark crown.
-        const p=xy(.16,.085), q=xy(w,.085);
-        const y=datum+h-3.5;
-        strip(p,q,y,y+.23,ivory,q,p);
-        const left=y+(j%2 ? 2.74 : 0), right=y+(j%2 ? 0 : 2.74);
-        api.vertex(p,left,ivory); api.vertex(q,right,ivory); api.vertex(q,right+.24,ivory);
-        api.vertex(p,left,ivory); api.vertex(q,right+.24,ivory); api.vertex(p,left+.24,ivory);
-      } else if (i===4) {
-        for (const x of [.38,w-.68]) ledge(x,x+.3,base,h,ivory,.18,ash);
-        if (!light) for (const x of [1.03,w-1.17]) panel(x,x+.14,base,h,ash,.04);
-      } else {
-        panel(0,w,0,.34,ash,.03);
-        ledge(0,w,h-1.29,h-.48,shade,.47,bronze);
-        ledge(0,w,h-.48,h-.33,ivory,.55,ash);
-        if (i===2 && j===7) {
-          for (const fraction of [.34,.5,.66]) {
-            const x=fraction*w;
-            panel(x-1.27,x+1.27,.02,4.9,shade,.04);
-            ledge(x-1.45,x-1.24,0,5.05,ivory,.28,ash);
-            panel(x-.045,x+.045,0,3.15,ash,.06);
-          }
-          ledge(.22*w,.78*w,4.85,5.18,ivory,1.55,ash);
-          // The grade is inferred from the photograph on p. 101. A series of
-          // shallow walk surfaces follows the incline up to the three doors.
-          const point=(side,t)=>xy(w/2+side*5.35,11.2-10*t);
-          for (let k=0;k<=20;k++) {
-            const start=k/20, end=(k+1)/20;
-            const a=point(-1,start), b=point(1,start);
-            const c=k===20 ? xy(w/2+5.35) : point(1,end);
-            const d=k===20 ? xy(w/2-5.35) : point(-1,end);
-            const y=datum+.04*(k+1);
-            strip(a,b,k ? y-.04 : bottom,y,ash);
-            strip(b,c,bottom,y,ash);
-            strip(d,a,bottom,y,ash);
-            slab([a,b,c,d],y,ivory);
-            api.decks.push({id:record.id+':approach:'+k,kind:'step',pts:[a,b,c,d],y});
-          }
+      const face=frame(a,b), {w,panel,ledge,xy}=face;
+      if (i===2 && j===7) {
+        // Recess the three openings inside the plan. A deep head over
+        // each opening casts the triangular shadow in the guide.
+        const head=7.89, depth=-1.92;
+        const jambs=[xy(0)];
+        let end=0;
+        for (const dx of [-3.7,0,3.7]) {
+          const center=w/2+dx, l=center-1.46, r=center+1.46;
+          strip(xy(end),xy(l),bottom,datum+h,wall);
+          strip(xy(l),xy(r),datum+head,datum+h,wall);
+          strip(xy(l),xy(l,depth),bottom,datum+head,ash);
+          strip(xy(r,depth),xy(r),bottom,datum+head,ash);
+          strip(xy(l,depth),xy(r,depth),bottom,datum+head,'#615e5a');
+          strip(xy(r),xy(l),datum+head,datum+head,ash,xy(l,depth),xy(r,depth));
+          panel(l+.14,r-.14,.82,3.31,'#25343a',depth+.03);
+          for (const s of [l+.14,center,r-.2]) panel(s,s+.055,.82,3.31,metal,depth+.055);
+          panel(l+.14,r-.14,3.28,3.38,metal,depth+.06);
+          const pts=[xy(l),xy(r),xy(r,depth),xy(l,depth)];
+          slab(pts,datum+.82,ash);
+          api.decks.push({id:record.id+':entry:'+dx,kind:'step',pts,y:datum+.82});
+          jambs.push(pts[0],pts[3],pts[2],pts[1]);
+          end=r;
         }
+        strip(xy(end),xy(w),bottom,datum+h,wall);
+        // The rest of the footprint stays solid. Replace just the front
+        // edge with the recessed thresholds and the strips between them.
+        api.walkEdges(part,pts,[...jambs,xy(w)]);
+        searsApproach(record,datum,bottom,api,face);
+        return;
+      }
+      strip(a,b,i===0 ? datum+1.58 : bottom,datum+h,wall);
+      if (i!==0) panel(0,w,0,.34,ash,.03);
+      if (i<=1) {
+        ledge(0,w,h-1.35,h-.53,shade,.22,bronze);
+        for (const y of [h-1.13,h-.85,h-.57]) ledge(0,w,y-.072,y,bronze,.53,ash);
       }
     });
     slab(pts,datum+h,part.roof);
   }
+
+  // Both end circles appear on Sanborn. Their parapets sit above the long
+  // fascia in the guide. The projected height and shallow roof are estimates.
+  for (const [e,n] of [[1922.62,-2476.38],[1922.87,-2559.17]]) {
+    turned(e,n,[[4.63,-.08],[4.63,1.65,dark],[4.63,8.01,ivory],[4.7,8.13,bronze],
+      [4.6,8.24,ivory],[3.1,8.73,ash],[.65,8.97,ivory]],ivory);
+  }
+
+  const tower=parts[4], crown=parts[5], h=crown.height_m;
+  const base=parts[2].height_m, rim=h-4.72, sill=rim-3.51;
+  // Keep the 150-foot peak. The two views support a square casing rising
+  // past the mapped 96-foot stage, with only the summit exposed as round.
+  around(tower.pts,(a,b,j)=>{
+    const face=frame(a,b), {w,panel,ledge,xy}=face;
+    strip(a,b,datum+base,datum+rim,tower.wall);
+    const left=w*.185, right=w*.815;
+    panel(left,right,base,rim,dark,.026);
+    ledge(left,right,sill-.062,sill,bronze,.12);
+    for (const [l,r] of [[0,left],[right,w]]) {
+      ledge(l,r,base,base+.84,bronze,1.16,ash);
+      ledge(l,r,base+.84,base+.98,ash,1.22);
+      ledge(l,r,sill-.06,sill+.015,bronze,.067);
+      ledge(l,r,rim-.09,rim,ash,.09);
+    }
+    if (j!==2 && j!==3) return;
+    // Original narrow capitals informed by the two readable tower faces.
+    const size=3.38;
+    const front={xy:(x,out)=>xy(x,.047+out)};
+    word(front,'SEARS',(w-size*2.105)/2,sill+.065,size,ivory,
+      {glyphs:searsCaps,radius:.039,advance:.436,depth:.26});
+    for (const [name,y,height,width] of [['ROEBUCK',sill-1.86,1.15,6.64],
+      ['AND',sill-3.51,1.02,2.87],['CO',sill-5.11,1,1.83]]) {
+      const k=width/((name.length*1.07-.17)*height);
+      word({xy:(x,d)=>xy((w-width)/2+x*k,d+.045)},name,0,y,height,ivory,{radius:.046});
+    }
+  });
+  slab(tower.pts,datum+rim,tower.roof);
+  const [e,n]=crown.pts.reduce(([x,y],[u,v])=>[x+u/crown.pts.length,y+v/crown.pts.length],[0,0]);
+  const cap=[[5.72,rim],[5.72,rim+.93,dark],[5.81,rim+1.12,bronze],[3.57,rim+1.12,ash]];
+  const steps=light ? 4 : 8;
+  for (let i=1;i<=steps;i++) {
+    const angle=i*1.51/steps;
+    cap.push([3.57*Math.cos(angle),rim+1.12+(h-rim-1.12)*Math.sin(angle),metal]);
+  }
+  cap.push([.11,h,metal]);
+  turned(e,n,cap,metal);
 }
 
 export function drawFederal(record,datum,bottom,api) {
@@ -167,6 +306,10 @@ export function drawMaya(record,datum,bottom,api) {
     ledge(0,w,rise-.34,rise-.1,lightStone,.19,earth);
   });
   slab(base,landing,stone);
+  // The terrace is a landing, with the upper hall closed on all sides.
+  // Keep the traced stair mouth open and the high edges impassable.
+  api.walkEdges(terrace,[...t.slice(2),t[0],t[1]],[...hall.pts,hall.pts[0]]);
+  api.decks.push({id:record.id+':terrace',kind:'terrace',noFall:true,pts:base,y:landing});
   const stair=(x,s)=>mix(mix(t[1],t[2],x),mix(t[0],t[3],x),s);
   const steps=20;
   for (let i=0;i<steps;i++) {
@@ -175,12 +318,14 @@ export function drawMaya(record,datum,bottom,api) {
     const corners=[stair(0,s),stair(1,s),stair(1,end),stair(0,end)];
     strip(corners[0],corners[1],i ? datum+rise*s : bottom,high,i%3===0 ? stone : terrace.roof);
     slab(corners,high,i%3===0 ? stone : terrace.roof);
+    api.decks.push({id:record.id+':stair:'+i,kind:'step',pts:corners,y:high});
     strip(corners[1],corners[2],bottom,high,terrace.wall);
     strip(corners[3],corners[0],bottom,high,terrace.wall);
   }
   // Three sloping rails on a line of uprights, as seen from the drive.
   for (let i=0;i<=8;i++) {
     const x=i/8;
+    if (i>0 && i<8) api.walkEdges(terrace,[stair(x,0),stair(x,1)]);
     for (const h of [.42,.68,.94]) {
       const a=stair(x,0), b=stair(x,1);
       for (const sign of [-1,1]) {
@@ -273,7 +418,8 @@ export function drawAdministration(record,datum,bottom,api) {
       ledge(x-.52,x+.52,h-3,h-2.6,bronze,.62);
       ledge(x-.32,x+.32,h-2.6,h-2,ivory,.42);
     }
-    ledge(0,w,0,.19,ash,.84);
+    const stoop=ledge(0,w,0,.19,ash,.84);
+    api.decks.push({id:record.id+':stoop',kind:'step',pts:stoop,y:datum+.19});
   });
   api.slab(front.pts,datum+h,front.roof);
 }
@@ -336,43 +482,48 @@ export function drawHavoline(record,datum,bottom,api) {
 // The guide's south view shows a striped GM shaft and separate signs on
 // the curved display windows and on the smaller entrance to the right.
 export function drawGeneralMotors(record,datum,bottom,api) {
-  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
+  const frame=facadeFrame(datum,api), label=motorSigns(datum,api);
   const [hall,plant,lobby,tower]=record.parts;
   const silver='#b7c6c7', glass='#435966';
-  const label=(face,text,y,size)=>{
-    const x=(face.w-size*(text.length*1.07-.17))/2;
-    word(face,text,x,y,size);
-  };
   api.draw(plant,datum,bottom);
   around(hall.pts,(a,b,j)=>{
     const face=frame(a,b), {w,ledge,panel}=face;
     const h=hall.height_m;
     api.strip(a,b,bottom,datum+h,hall.wall);
     panel(0,w,.1,.58,ash,.04);
-    if (j>=11 && j<=21) {
+    if (j>=11 && j<=21 && j!==18) {
       panel(.1,w-.1,.71,4.22,glass,.055);
       ledge(0,w,4.22,4.55,ivory,.89,bronze);
       const n=Math.ceil(w/(api.light ? 3 : 1.3));
       for (let k=1;k<n;k++) panel(k*w/n-.055,k*w/n+.055,.72,4.2,silver,.08);
       if (!api.light) panel(.1,w-.1,3.61,3.69,silver,.09);
       ledge(.06,.51,.3,h,ivory,.34,ash);
-      if (j===15) label(face,'BUICK',4.89,1.81);
-      if (j===16) label(face,'FRIGIDAIRE',4.89,1.54);
-    } else if (j===25) {
+      if (j===13) label(face,'CHEVROLET',4.74,1.78,w*.89);
+      if (j===14) label(face,'OLDSMOBILE',4.74,2.17,w*.81);
+      if (j===15) label(face,'BUICK',4.74,2.2,w*.73);
+      if (j===16) label(face,'FRIGIDAIRE',4.74,2.2,w*.86);
+    } else if (j===18) {
+      // The two lines of capitals face the camera beyond Frigidaire in
+      // the guide. Fit the five uprights on the southwest showroom bay,
+      // with the rails extending over the angled bays to either side.
       panel(w*.36,w*.64,0,3.12,shade,.06);
       for (let k=0;k<5;k++) {
         const x=w*(.23+k*.135);
-        panel(x-.8,x+.8,3.7,6.34,glass,.06);
-        ledge(x-1,x-.8,3.5,h,ivory,.37,ash);
+        panel(x-.52,x+.52,3.7,6.34,glass,.06);
+        ledge(x-.75,x-.53,3.5,h,ivory,.37,ash);
       }
       ledge(w*.13,w*.88,6.49,6.78,ivory,.92,bronze);
+      // Two rows of dark panels behind the blades carrying the sign.
+      ledge(w*.16,w*.84,h,13.54,ivory,.08,ash);
       for (let k=0;k<=4;k++) {
         const x=w*(.2+k*.15);
+        if (k<4) for (const y of [7.58,10.34]) panel(x+.19,x+w*.15-.19,y,y+2.23,glass,.105);
         ledge(x-.19,x+.19,h,13.6,ivory,.32,ash);
       }
-      for (const y of [13.6,16.18]) ledge(w*.08,w*.92,y-.2,y,bronze,.12);
-      label(face,'MOTORS',13.73,2.1);
-      label(face,'GENERAL',16.34,2.1);
+      for (const x of [w*.21,w*.79]) ledge(x-.055,x+.055,13.6,17.15,bronze,.07);
+      for (const y of [13.6,17.15]) ledge(w/2-8.54,w/2+8.54,y-.13,y,bronze,.12);
+      label(face,'MOTORS',13.6,2.7,16.4);
+      label(face,'GENERAL',17.15,2.7,17);
     } else if (w>5) {
       for (let k=2;k<w-1;k+=3) panel(k-.69,k+.69,2,4.8,glass,.06);
     }
@@ -393,7 +544,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
         if (!api.light) panel(x-.13,x+.13,lo,h,ivory,.45);
       }
       for (const y of [lo+9,h-8]) ledge(0,w,y-.15,y+.15,ivory,.49,ash);
-      if (w>17) label(face,'GM',h+.1,3.6);
+      if (w>17) label(face,'GM',h,5.15,w*.66);
     });
     api.slab(part.pts,datum+h,part.roof);
   }

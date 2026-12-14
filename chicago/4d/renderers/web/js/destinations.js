@@ -276,10 +276,14 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     for (const [sid, list] of Object.entries(doc.by_structure)) {
       const place = structureAt(sid);
       const placement = registry?.get(sid)?.sidecar?.placement;
-      if (!place || !placement) continue;
+      // 1933 fair buildings live in the context mesh. Their fitted cameras
+      // are already in scene coordinates, independent of a house placement.
+      const fair = doc.scene === '1933' && !!doc.names?.[sid];
+      if ((!place || !placement) && !fair) continue;
       const name = doc.names?.[sid] || shortTitle(place.label);
       for (const p of Array.isArray(list) ? list : []) {
         if (!p?.held || !creditOf(p)) continue;
+        if (p.spot?.frame === 'scene' && !fair) continue;
         const spot = spotTarget(p, placement);
         if (!spot) continue;
         const own = ownsPicture(p, sid, name);
@@ -302,9 +306,9 @@ export function createDestinations({ scene, index, registry, people, positionOf,
       const year = yearLabel(p), caption = captionOf(p).replace(/\.$/, '');
       const row = { kind: 'photo', group: 'photos', id: p.id, of: sid, label: `${name} · ${year}`,
         sub: caption, credit: shortCredit(creditOf(p)), thumb: thumb(p.held.t), picture: p,
-        address: place.address, owner: place.owner, presence: null,
+        address: place?.address, owner: place?.owner, presence: null,
         e: spot.e, n: spot.n, local_e: spot.e, local_n: spot.n, yaw_deg: spot.yaw, pitch_deg: spot.pitch,
-        search: normal([name, place.label, year, caption, creditOf(p), p.title, 'photo view'].filter(Boolean).join(' ')) };
+        search: normal([name, place?.label, year, caption, creditOf(p), p.title, 'photo view'].filter(Boolean).join(' ')) };
       targets.push(row); keyed.set(`photo:${p.id}`, row); n++;
     }
     return n;
@@ -336,7 +340,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     }
     if (t.kind === 'place' || t.directory) {
       if (t.directory && !router?.blockedAt) return null;
-      const open = openNear(t.e, t.n, !!t.directory);
+      const open = openNear(t.e, t.n, !!t.directory || t.from?.startsWith('fair:'));
       if (!open) return null;
       const y = terrain?.surfaceHeight(open.e, open.n);
       return { ...t, e: open.e, n: open.n, local_e: open.e, local_n: open.n,

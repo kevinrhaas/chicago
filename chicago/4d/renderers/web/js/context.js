@@ -250,14 +250,14 @@ function addFairBackground(out, ground, confidence, meshes, detail) {
 }
 
 // Only fetch the landmark geometry when its fair is open.
-async function fairLandmarkMeshes(spec, ground, confidence, detail) {
+async function fairLandmarkMeshes(spec, ground, confidence, detail, walk) {
   if (spec.id === 'administration_building_1893') {
     const { createAdministrationBuilding } = await import('./administration-building-1893.js');
     return createAdministrationBuilding(spec, ground, confidence, detail);
   }
   if (spec.id === 'hall_of_science_1933') {
     const { createHallOfScience } = await import('./hall-of-science-1933.js');
-    return createHallOfScience(spec, ground, confidence, detail);
+    return createHallOfScience(spec, ground, confidence, detail, walk);
   }
   throw new Error(`Unknown fair landmark: ${spec.id}`);
 }
@@ -301,9 +301,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       out.census.triangles+=mesh.geometry.getAttribute('position').count/3;
     }
     await prairieSurfaces(meshes);
+    if (out.doc.date.startsWith('1933')) {
+      const {finish1933Paving}=await import('./fair-walks.js');
+      await finish1933Paving(meshes,detail);
+    }
   }
+  const landmarkWalk = { decks: [], walls: new Map() };
   if (landmark) {
-    const pieces = await fairLandmarkMeshes(landmark, ground, confidence, detail);
+    const pieces = await fairLandmarkMeshes(landmark, ground, confidence, detail, landmarkWalk);
     for (const piece of pieces) {
       out.group.add(piece);
       meshes.push(piece);
@@ -315,7 +320,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     for (const [index, part] of landmark.footprints.entries()) {
       const pts = part.pts ?? corners(part.e, part.n, part.w, part.d, part.bearing_deg);
       const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
-      footprints.push({ id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m });
+      const fp = { id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m };
+      if (landmarkWalk.walls.has(part)) fp.walls = landmarkWalk.walls.get(part);
+      footprints.push(fp);
     }
   }
   for (const bridge of [out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? [])].filter(Boolean)) {
@@ -329,9 +336,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     footprints.push(...rails);
     streets.push(...lines);
   }
+  const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
+  const topiary=[];
+  const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
+  if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
   if (out.doc.fair_districts?.length) {
     const { createFairDistricts } = await import('./fair-districts.js');
-    const result = await createFairDistricts(out.doc.fair_districts, ground, confidence, detail);
+    const result = await createFairDistricts(out.doc.fair_districts, ground, confidence, detail, flags, topiary);
     for (const { piece, pick } of result.pieces) {
       out.group.add(piece);
       meshes.push(piece);
@@ -383,7 +394,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   }
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
-    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail);
+    let plantings;
+    if (fairYear==='1933') {
+      const [{createFairFlowers},{createHedges},{applyFairFinish},trees]=await Promise.all([
+        import('./fair-flowers-1933.js'),import('./hedges-1933.js'),import('./fair-materials-1933.js'),
+        import('./fair-trees-1933.js')
+      ]);
+      plantings={createFairFlowers,createHedges,applyFairFinish,topiary,...trees};
+    }
+    const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail, fairYear, flags, plantings);
     for (const mesh of furnishings.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -393,9 +412,21 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     out.treeStems = () => furnishings.stems;
     out.update = (dt,camera) => {
       furnishings.update(dt,camera);
+      flags?.update(dt);
       if (camera?.position) neighbors?.update(camera);
     };
     footprints.push(...furnishings.footprints);
+    if (furnishings.decks.length) (out.decks ??= []).push(...furnishings.decks);
+  }
+  // A stair can be entered at its foot and left at any level landing.
+  // Keep the high sides out of the walker's free downhill rule.
+  if (fairYear==='1933') for (const d of out.decks ?? []) {
+    if (d.kind==='step' || d.id?.startsWith('furnishing:')) d.noFall=true;
+  }
+  if (flags) for (const mesh of flags.finish()) {
+    out.group.add(mesh);
+    meshes.push(mesh);
+    out.census.triangles+=mesh.geometry.index.count/3;
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
@@ -411,6 +442,29 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
 
   const raycaster = new THREE.Raycaster();
   const targets = [...pickable.keys()];
+  // The fair buildings are batched by ground tile and have no individual
+  // registry entry. A photo destination and a tap must open the same card.
+  const fairSites = new Map();
+  if (landmark?.id === 'hall_of_science_1933') {
+    for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
+      ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
+      if (site) fairSites.set(site.id, site);
+    }
+  }
+  function recordFor(massing) {
+    const sidecar = {
+      name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
+      placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
+      research_note: massing.note,
+    };
+    if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
+    const sources = massing.source_ids ?? [];
+    const plan = sources.filter(id => id === 'sanborn_1933_century_progress');
+    if (plan.length) sidecar.placement.position_sources = plan;
+    sidecar.attributes = { appearance: { value: massing.note, confidence: massing.confidence, sources } };
+    return { id: massing.id, fairSite: true, sidecar };
+  }
+  out.fairRecord = id => fairSites.has(id) ? recordFor(fairSites.get(id)) : null;
   out.pickAt = (ndc, camera) => {
     if (!camera) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
@@ -418,12 +472,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     if (!hit) return null;
     const owner = pickable.get(hit.object);
     const massing = typeof owner === 'function' ? owner(hit.faceIndex,hit.instanceId) : owner;
-    const sidecar = {
-      name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
-      placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
-      research_note: massing.note,
-    };
-    return { id: massing.id, record: { id: massing.id, sidecar }, point: hit.point.clone(), distance: hit.distance };
+    return { id: massing.id, record: recordFor(massing), point: hit.point.clone(), distance: hit.distance };
   };
 }
 

@@ -1,3 +1,4 @@
+import { applyFairFinish } from './fair-materials-1933.js';
 /** The 1933 concrete horseshoe. Sanborn image 1 supplies the outline, heights and
  * colonnade limits. Rows, entrances, piers, colors and shadow gaps are reconstructed.
  * One opaque batch. The pitch stays open all the way to the north end. */
@@ -114,6 +115,7 @@ export function createCustom(building, ground, confidence, detail) {
     new Float32Array(position.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 });
+  applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:soldier-field-1933';

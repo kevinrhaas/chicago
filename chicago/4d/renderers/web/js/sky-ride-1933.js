@@ -1,3 +1,4 @@
+import { applyFairFinish } from './fair-materials-1933.js';
 /** 1933 Sky Ride. Two map anchors, one mesh and a clear span for passage.
  * The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
  * proportions and observation decks follow the Kaufmann & Fabry view.
@@ -150,6 +151,7 @@ export function createCustom(building, ground, confidence, detail) {
     new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .76 });
+  applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:sky-ride-1933';

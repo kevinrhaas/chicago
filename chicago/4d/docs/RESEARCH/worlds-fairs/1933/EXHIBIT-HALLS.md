@@ -6,11 +6,23 @@ T-4199. The four entries remain part of the [lagoon district](LAGOON.md). Their 
 
 Read `general_exhibits` against [Sanborn image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) at Leif Eriksen Drive. Four numbered halls extend from a long gallery. The survey marks steps in height at 16, 24, 38 and 45 feet and a 34-foot rounded end. The [Official Guide](https://archive.org/details/officialguideboo00centu) on printed page 97, PDF leaf 107, and the [Official View Book](https://archive.org/details/officialviewbook00cent) on PDF leaf 25 count five pavilions. The plan gives four repeated street fronts and a differently shaped end. A fifth identical tower would require further evidence.
 
-* The photograph on printed page 97 shows a horizontal rib pattern beside a tall flat panel and bent brackets beneath a thin canopy. Twenty-three courses approximate the spacing in the image. The guide supplies no shop drawing.
+* The photograph on printed page 97 shows a horizontal rib pattern beside a tall flat panel and bent brackets beneath a thin canopy. Twenty-four courses approximate the spacing in the image. The guide supplies no shop drawing.
 * The Kaufmann & Fabry photograph on printed page 99, PDF leaf 109, shows a sequence of upright slabs, lower shoulders and rounded returns above broad terrace edges. The opposite side is visible in the [1933 Kaufmann & Fabry panorama](https://www.loc.gov/resource/pan.6a27910/), above the railroad. On the long rear wall, broad mostly dark surfaces replace the former continuous glazing. Upright seams divide the sides of each hall.
 * Leaf 25 of the View Book suggests the blue, gold, green and red palette. Exact shades, corner radii, glass widths, door counts and panel sizes are reconstructed. The highest wall stays within the 45-foot cap. The image's raised terrace approaches, ramps and connection to the Hall of Science still need walkable profiles.
 
-For the view down the row, look southwest from local east 1981 m, north −3184 m, heading 210°. For a closer view of the ribs, stand at 1981 m, −3224 m and face 286°.
+For the view down the row, look southwest from local east 1981 m, north −3184 m, heading 210°.
+
+### General Exhibits entrance detail
+
+The [Official Guide, printed page 97](https://archive.org/details/officialguideboo00centu/page/n106/mode/1up) shows a tall light slab with a dark vertical joint. The flutes sit to the right beside a narrow, dark return. In [Kaufmann & Fabry’s street view, printed page 99](https://archive.org/details/officialguideboo00centu/page/n108/mode/1up), the fluted strip appears to the left of each slab. An east–west slab with flutes at its eastern end on both faces accounts for both views. The reconstruction uses that interpretation. The close-up does not identify the pavilion or establish the compass direction by itself.
+
+The [American Asphalt Paint Co. illustration, third image](https://chicagology.com/centuryprogress/1933fair40/) shows three rails turning above a low terrace wall. Hooked supports descend to round attachments on the wall. A separate roof projects over the entrance. The illustrated arrangement and the [View Book, PDF page 25](https://archive.org/details/officialviewbook00cent/page/n24/mode/1up) help place the blue shoulder and rounded outer wall. Colours, depths, precise rail bends and the position of the pole remain estimates. In the photograph the pole continues out of frame. In the model it stops at the 45-foot roof limit.
+
+The four fronts retain their [April Sanborn plan](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) outlines and 45-foot caps. The 38-foot hall remains visible behind the small stepped wall. The number of ribs is estimated from the photographed spacing. Twenty-four courses span the full height above the soffit, with about twenty-two visible above the sloping line of the canopy in this view. The canopy and rails project beyond the base. Terrace access and the ramps remain unresolved.
+
+For the close-up stand on the promenade south of the first front at local east 1965.01 m, north −3233.58 m. Face 326.56° and look up 28.55°. Use the 1.68 m standing eye height, a 54.87° vertical field of view and the photograph’s 786 × 978 aspect ratio. This is a fitted viewpoint. The original camera station is unknown.
+
+Source records include `sanborn_1933_century_progress`, `century_of_progress_1933_official_guide`, `century_of_progress_1933_official_view_book`, `kaufmann_fabry_century_progress_panorama_1933` and `chicagology_general_exhibits_1933`.
 
 ## Court of States
 
