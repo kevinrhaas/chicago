@@ -1,0 +1,24 @@
+{
+  "id": "newberry_rail_display_2768",
+  "type": "photograph",
+  "citation": "Photographer unidentified. The Royal Scot, The Burlington, Century of Progress International Exposition, Chicago. 1933–34. Newberry Library, NBY 2768.",
+  "author": "Photographer unidentified",
+  "date": "1933–1934",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Chicago, Burlington & Quincy Railroad records, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:The_Royal_Scot,_The_Burlington,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2768).jpg",
+  "archived_url": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2768",
+  "locator": "CB&Q A-5-3, Record Group A-5, Box 88, Folder 4011. Front view of two locomotives flanking one roofed display platform.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The file-specific Wikimedia Commons statement identifies the photograph as public domain in the United States because its copyright was not renewed. Credit the Newberry Library.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Inspected the original Commons file. SHA-256 e8ee766cc35f411e208113b578008aa7875f049e51e9c6b80b5b2f9b85ff8844. The catalogue gives 1933/1934. Compared with the 1933 Official Guide and April Sanborn plan.",
+  "what_it_supplies": [
+    "The Royal Scot stands on the left and Burlington No. 3000 on the right. The image shows their contrasting boilers, lamps, buffers and pilot, a mesh sign, a flat canopy on open cross-braced supports and steps to a raised passage."
+  ],
+  "what_it_does_not_supply": [
+    "A dated exposure, colors, track numbers, the allocation of other exhibits or measured platform dimensions."
+  ]
+}

@@ -2,7 +2,7 @@
 
 The [lagoon survey](../../../../data/traces/fairgrounds/1933/lagoon.json) places the buildings on the west side of the lagoon. [Sanborn image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) shows the Chinese Lama Temple and Japanese Pavilion near Sixteenth Street, with the newspaper pavilion and Hall of Religion farther south. The map dates to April 1933. The Japanese Pavilion and Hall of Religion carry the qualification “From plans.”
 
-The [exterior renderer](../../../../renderers/web/js/lagoon-temples-1933.js) uses those outlines in both Full and Light. The district still handles selection and solid footprints. Stairs, doors, glazed panels and recessed entrances are exterior details. The four buildings have no accessible interiors.
+The [exterior renderer](../../../../renderers/web/js/lagoon-temples-1933.js) uses those outlines in both Full and Light. The district still handles selection and solid footprints. The [Jehol stairs and veranda](STAIRS.md) are walkable. Doors, glazed panels and recessed entrances are exterior details. The four buildings have no accessible interiors.
 
 ## What the pictures establish
 
@@ -14,7 +14,7 @@ The [exterior renderer](../../../../renderers/web/js/lagoon-temples-1933.js) use
 
 The guide on printed p. 66 and pp. 196–197 gives a 70-foot square, a 60-foot height, a 4-foot pedestal and 28 exterior columns of red lacquer, each 16 feet high. The model fits seven intervals to each side of the irregular mapped veranda. Its 60 feet include the pedestal and finial. The 35-foot mark in the inner square is treated as a transition between roof tiers. The relation of that mark to the gilded roof remains uncertain.
 
-The guide describes two decks of gilded copper shingles and grilles in red, blue, yellow and gold. The color plate supplies the flared corners, green crossbeams, stair placement and upper red bands. The grille pattern, riser count, roof curvature and finial profile are approximate. The cornice animals and individual shingles are unresolved. The model represents the visible faces of the wall posts and omits the concealed supports and interior columns.
+The guide describes two decks of gilded copper shingles and grilles in red, blue, yellow and gold. The color plate supplies the flared corners, green crossbeams, stair placement and upper red bands. The grille pattern, riser count, roof curvature and finial profile are approximate. The reconstructed wall sits far enough back under the eaves to allow a circuit behind the red posts. The cornice animals and individual shingles are unresolved. The model represents the visible faces of the wall posts and omits the concealed supports and interior columns.
 
 ## Japanese Pavilion · `japanese_pavilion`
 

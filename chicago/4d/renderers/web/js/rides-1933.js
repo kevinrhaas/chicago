@@ -1,3 +1,4 @@
+import { ShapeUtils, Vector2 } from 'three';
 // April Sanborn image 3. For the source of each elevation see RIDES.md.
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
@@ -89,17 +90,54 @@ export function drawRides(record,datum,bottom,api) {
     north.ledge(centre-2.92,centre+2.92,sign,sign+.98,blue,.06);
     frame(d,a).panel(centre-2.92,centre+2.92,sign,sign+.98,blue,0);
     north.panel(centre-2.82,centre+2.82,sign+.09,sign+.89,ivory,.085);
-    const name='FLYING TURNS';
-    for (let i=0;i<name.length;i++)
-      word(north,name[i],centre-2.32+i*.39,sign+.27,
-        i===0 || i===7 ? .45 : .34,blue);
+    // FLYING TURNS uses broad oblique small capitals. The extended F
+    // and T bars project over the adjacent letters. Units are tenths of
+    // the initial height, with a separate bearing for each character.
+    function flyingTurns(face,x,y,size) {
+      const stroke=(left,points)=>{
+        const path=points.map(([u,v])=>new Vector2(left+u+.16*v,v));
+        for(const tri of ShapeUtils.triangulateShape(path,[])) for(const k of tri) {
+          const p=path[k];
+          vertex(face.xy(x+(p.x-48)*size,.116),at(y+p.y*size),blue);
+        }
+      };
+      stroke(0,[[0,10],[22,10],[22,8.4],[5.8,8.4],[5.8,5.6],[11,5.6],
+        [11,4],[5.8,4],[5.8,0],[2.6,0],[2.6,8.4],[0,8.4]]);
+      stroke(12.3,[[0,0],[0,6.6],[2.35,6.6],[2.35,1.3],[5.6,1.3],[5.6,0]]);
+      stroke(17.2,[[0,6.6],[2.8,6.6],[4.6,4],[6.4,6.6],[8,6.6],[5.3,2.9],
+        [5.3,0],[2.9,0],[2.9,2.9]]);
+      stroke(26,[[0,0],[0,6.6],[2.35,6.6],[2.35,0]]);
+      const n=[[0,0],[0,6.6],[1.6,6.6],[5.68,3],[5.68,6.6],[7.1,6.6],
+        [7.1,0],[5.66,0],[1.4,3.85],[1.4,0]];
+      stroke(30.2,n);
+      stroke(39,[[7.2,5.56],[5.72,6.62],[3.3,6.74],[1.36,6],[.18,4.66],[0,2.83],
+        [.7,1.24],[2.3,.2],[4.45,-.1],[6.95,.42],[6.95,3.16],[4.08,3.16],
+        [4.08,2.18],[5.04,2.18],[5.04,1.18],[3.7,1.12],[2.55,1.92],[2.32,3.35],
+        [2.72,4.85],[3.95,5.55],[5.34,5.5],[6.53,4.65]]);
+      stroke(51,[[0,10],[21.7,10],[21.7,8.4],[6.18,8.4],[6.18,0],
+        [2.98,0],[2.98,8.4],[0,8.4]]);
+      stroke(60,[[0,6.6],[2.38,6.6],[2.38,2.1],[2.84,1.28],[4.2,1.14],[5.09,1.92],
+        [5.09,6.6],[6.8,6.6],[6.8,2.08],[6.32,.94],[5.1,.16],[3.23,-.1],[1.36,.21],[0,1.48]]);
+      stroke(68.4,[[0,0],[0,6.6],[4,6.6],[5.8,6.14],[6.56,4.86],[6.27,3.64],
+        [4.78,2.94],[7.52,0],[4.76,0],[2.25,2.9],[2.25,3.57],[3.77,3.57],
+        [4.26,4.19],[4.26,4.93],[3.6,5.46],[2.24,5.46],[2.24,0]]);
+      stroke(77.3,n);
+      stroke(86.1,[[6.55,5.86],[5.28,6.59],[2.92,6.78],[.94,6.15],[.18,5.1],
+        [.6,4],[4.01,1.78],[3.71,1.19],[2.32,1.08],[.42,1.86],[0,.8],[1.92,.03],
+        [4.61,-.09],[6.32,.64],[6.93,1.7],[6.52,2.72],[2.95,4.97],[3.44,5.54],
+        [4.83,5.52],[6.04,4.97]]);
+    }
+    flyingTurns(north,centre,sign+.25,.0485);
     panel(mid-4.25,mid+4.25,h+.16,rim-.18,ivory,.06);
-    word(front,name,mid-3.9,h+.36,.61,blue);
-
+    flyingTurns(front,mid,h+.29,.077);
     // The two long pennants stream across the canopy toward the lake.
     for (const x of [.19,w-.19]) {
       block(x-.11,x+.11,-.32,-.10,rim,h+6.08,red);
       block(x-.04,x+.04,-.25,-.17,h+6.08,h+9.22,metal);
+      if (api.flags) {
+        api.flags.fly(xy(x,-.21),at(h+9.15),2.84,.59,red,{tip:.42});
+        continue;
+      }
       const n=light ? 1 : 5;
       const tip=(t,top)=>[xy(x+.17*Math.sin(6*t),-.21-2.84*t),
         at(h+9.15-.08*t-(top ? 0 : .59-.34*t))];

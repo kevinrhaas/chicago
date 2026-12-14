@@ -89,12 +89,34 @@
       "title": "Official Guide, 1933, p. 102, Firestone Singing Color Fountain",
       "reading": "The pool was 100 feet long and 15 feet wide. The raised view shows six sprays arranged along its axis in the garden inside the bent factory building.",
       "url": "https://archive.org/details/officialguideboo00centu/page/n111/mode/1up"
+    },
+    {
+      "title": "Time and Fortune Building at the Century of Progress, Newberry Library postcard COP1382 (NBY 417708)",
+      "reading": "The angled lagoon view shows two groups of yellow and black parasols over chairs on reddish paving. The dark walls turn at the break between the terraces. The card is undated and the printed colors are approximate.",
+      "url": "https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_417708).jpg"
+    },
+    {
+      "title": "Time and Fortune from the lagoon, reproduced by Chicagology",
+      "reading": "A straight-on view shows a high solid wall south of the open book and a lower row of parasols north of it. The height difference and the returns at the ends remain estimates.",
+      "url": "https://chicagology.com/centuryprogress/1933fair11/"
+    },
+    {
+      "title": "Time and Fortune Building at the Century of Progress, Newberry Library postcard COP1381 (NBY 416249), © 1933 R H D Co.",
+      "reading": "The street illustration shows a broad rectangular pool between low hedges and a smaller raised basin below the colored glass. The two rectangles guide the relative sizes and positions.",
+      "url": "https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_416249).jpg"
+    },
+    {
+      "title": "Official Guide, 1933, p. 104, The Time-Fortune Building",
+      "reading": "Below the street window, the night photograph shows a reversed reflection of the diagonally patterned panes between two bright horizontal rims.",
+      "url": "https://archive.org/details/officialguideboo00centu/page/n113/mode/1up"
     }
   ],
   "notes": [
     "The view through cypresses is a re-creation of the framing on page 79 from the current arrival point. The photograph does not fix the camera position or the trees to this pavement. Raised tubs and a second pair are interpretive.",
     "Beds and tree clumps follow named gardens and the edges of registered April Sanborn footprints and walks. Plant varieties follow the fair-wide list where possible. Individual locations, sizes, bloom colors, lamp profiles, flags and booth finishes are estimates.",
-    "The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown."
+    "The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown.",
+    "The guide on page 104 describes the tables, chairs and Lido parasols. The two terrace levels, furniture counts, stair locations and wall lines are inferred from the lagoon photograph and postcard.",
+    "The street pool at Time and Fortune follows the reflected glass in the guide photograph and the two levels illustrated on COP1381. Its dimensions, hedge heights and the positions of the nearby bench and lamp are inferred."
   ],
   "sites": [
     {
@@ -3460,20 +3482,40 @@
       "color": "#667e88"
     },
     {
-      "kind": "flowerbed",
-      "e": 1991.94,
-      "n": -3204.0,
-      "height": 0.78,
-      "yaw": 90,
-      "ref": 3,
-      "color": "#bf4c63",
-      "width": 10.15,
-      "depth": 1.32
+      "kind": "pool",
+      "e": 2000.2,
+      "n": -3209.04,
+      "height": 0.61,
+      "yaw": -90,
+      "ref": 20,
+      "color": "#50878d",
+      "width": 18.6,
+      "depth": 8.4
+    },
+    {
+      "kind": "hedge",
+      "e": 1998.94,
+      "n": -3199.29,
+      "height": 0.41,
+      "yaw": 0,
+      "ref": 20,
+      "width": 13.13,
+      "depth": 0.55
+    },
+    {
+      "kind": "hedge",
+      "e": 1998.94,
+      "n": -3218.79,
+      "height": 0.41,
+      "yaw": 0,
+      "ref": 20,
+      "width": 13.13,
+      "depth": 0.55
     },
     {
       "kind": "standard",
       "e": 1995.81,
-      "n": -3209.5,
+      "n": -3220.26,
       "height": 4.95,
       "yaw": 270,
       "ref": 5,
@@ -3481,22 +3523,11 @@
     },
     {
       "kind": "bench",
-      "e": 1996.61,
-      "n": -3205.8,
+      "e": 1994.86,
+      "n": -3197.75,
       "height": 0.94,
       "yaw": 270,
       "ref": 4
-    },
-    {
-      "kind": "flowerbed",
-      "e": 1991.5,
-      "n": -3218,
-      "height": 0.78,
-      "yaw": 90,
-      "ref": 3,
-      "color": "#c04630",
-      "width": 10.15,
-      "depth": 1.32
     },
     {
       "kind": "standard",
@@ -3996,58 +4027,374 @@
       "ref": 3
     },
     {
-      "kind": "parasol",
-      "e": 2029,
-      "n": -3194,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#d75936"
+      "kind": "lido_floor",
+      "e": 2033.1273,
+      "n": -3213.1965,
+      "height": 0.76,
+      "yaw": -91.38,
+      "width": 12.13,
+      "depth": 6.96,
+      "ref": 18
     },
     {
-      "kind": "parasol",
-      "e": 2032.5,
-      "n": -3201.0,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#cb7e33"
+      "kind": "lido_floor",
+      "e": 2033.9286,
+      "n": -3200.7836,
+      "height": 0.14,
+      "yaw": -91.38,
+      "width": 12.65,
+      "depth": 9.16,
+      "ref": 18
     },
     {
-      "kind": "parasol",
-      "e": 2032.5,
-      "n": -3208.0,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#d5ab42"
+      "kind": "lido_floor",
+      "e": 2027.315,
+      "n": -3195.7315,
+      "height": 0.14,
+      "yaw": -91.38,
+      "width": 3.89,
+      "depth": 3.82,
+      "ref": 18
     },
     {
-      "kind": "parasol",
-      "e": 2032.5,
-      "n": -3215.0,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#c04630"
+      "kind": "lido_floor",
+      "e": 2030.2723,
+      "n": -3194.1298,
+      "height": 0.14,
+      "yaw": -91.38,
+      "width": 0.83,
+      "depth": 2.17,
+      "ref": 18
     },
     {
-      "kind": "parasol",
-      "e": 2030,
-      "n": -3222,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#bf4c63"
+      "kind": "lido_floor",
+      "e": 2030.8834,
+      "n": -3219.4974,
+      "height": 0.61,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
     },
     {
-      "kind": "parasol",
-      "e": 2023,
-      "n": -3227,
-      "height": 2.75,
-      "yaw": 90,
-      "ref": 7,
-      "color": "#bf4c63"
+      "kind": "lido_floor",
+      "e": 2030.892,
+      "n": -3219.8573,
+      "height": 0.46,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_floor",
+      "e": 2030.9007,
+      "n": -3220.2172,
+      "height": 0.31,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_floor",
+      "e": 2030.9094,
+      "n": -3220.5771,
+      "height": 0.16,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_floor",
+      "e": 2030.5826,
+      "n": -3207.011,
+      "height": 0.605,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_floor",
+      "e": 2030.5739,
+      "n": -3206.6511,
+      "height": 0.45,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_floor",
+      "e": 2030.5652,
+      "n": -3206.2912,
+      "height": 0.295,
+      "yaw": -91.38,
+      "width": 0.36,
+      "depth": 2.17,
+      "ref": 18
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2036.5363,
+      "n": -3213.1144,
+      "height": 1.46,
+      "yaw": -91.38,
+      "width": 12.21,
+      "depth": 0.22,
+      "ref": 19
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2034.2664,
+      "n": -3219.1658,
+      "height": 1.46,
+      "yaw": -91.38,
+      "width": 0.22,
+      "depth": 4.61,
+      "ref": 19
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2033.9776,
+      "n": -3207.1793,
+      "height": 1.46,
+      "yaw": -91.38,
+      "width": 0.22,
+      "depth": 4.61,
+      "ref": 19
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2037.6016,
+      "n": -3207.092,
+      "height": 0.78,
+      "yaw": -91.38,
+      "width": 0.22,
+      "depth": 2.2,
+      "ref": 18
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2038.4363,
+      "n": -3200.635,
+      "height": 0.78,
+      "yaw": -91.38,
+      "width": 12.65,
+      "depth": 0.22,
+      "ref": 18
+    },
+    {
+      "kind": "lido_wall",
+      "e": 2034.7676,
+      "n": -3194.5066,
+      "height": 0.78,
+      "yaw": -91.38,
+      "width": 0.22,
+      "depth": 6.82,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.7905,
+      "n": -3217.901,
+      "height": 2.52,
+      "yaw": -91.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2035.292,
+      "n": -3217.797,
+      "height": 2.52,
+      "yaw": -88.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.6974,
+      "n": -3214.5734,
+      "height": 2.52,
+      "yaw": -86.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2035.1893,
+      "n": -3215.2879,
+      "height": 2.52,
+      "yaw": -95.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.5912,
+      "n": -3211.5731,
+      "height": 2.52,
+      "yaw": -87.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2035.0934,
+      "n": -3212.617,
+      "height": 2.52,
+      "yaw": -93.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.4813,
+      "n": -3208.7771,
+      "height": 2.52,
+      "yaw": -88.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2035.0251,
+      "n": -3210.1652,
+      "height": 2.52,
+      "yaw": -97.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.3074,
+      "n": -3204.6842,
+      "height": 2.52,
+      "yaw": -95.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2034.7657,
+      "n": -3204.5269,
+      "height": 2.52,
+      "yaw": -91.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2037.2938,
+      "n": -3205.7564,
+      "height": 2.52,
+      "yaw": -88.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.2205,
+      "n": -3201.71,
+      "height": 2.52,
+      "yaw": -93.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2034.7402,
+      "n": -3201.9731,
+      "height": 2.52,
+      "yaw": -86.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2037.2584,
+      "n": -3203.0867,
+      "height": 2.52,
+      "yaw": -95.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.1661,
+      "n": -3199.0153,
+      "height": 2.52,
+      "yaw": -97.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2034.7156,
+      "n": -3199.1868,
+      "height": 2.52,
+      "yaw": -87.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2037.1974,
+      "n": -3200.3258,
+      "height": 2.52,
+      "yaw": -93.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2032.1279,
+      "n": -3196.0806,
+      "height": 2.52,
+      "yaw": -91.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2034.6899,
+      "n": -3196.7458,
+      "height": 2.52,
+      "yaw": -88.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
+    },
+    {
+      "kind": "lido",
+      "e": 2037.1067,
+      "n": -3197.3871,
+      "height": 2.52,
+      "yaw": -97.38,
+      "width": 1.92,
+      "depth": 1.92,
+      "ref": 18
     },
     {
       "kind": "kiosk",
@@ -5335,38 +5682,6 @@
       "color": "#efcac1",
       "width": 6,
       "depth": 1.8
-    },
-    {
-      "kind": "bench",
-      "e": 2031,
-      "n": -3198,
-      "height": 0.88,
-      "yaw": 90,
-      "ref": 7
-    },
-    {
-      "kind": "bench",
-      "e": 2033,
-      "n": -3204,
-      "height": 0.88,
-      "yaw": 90,
-      "ref": 7
-    },
-    {
-      "kind": "bench",
-      "e": 2033,
-      "n": -3211,
-      "height": 0.88,
-      "yaw": 90,
-      "ref": 7
-    },
-    {
-      "kind": "bench",
-      "e": 2033,
-      "n": -3219,
-      "height": 0.88,
-      "yaw": 90,
-      "ref": 7
     },
     {
       "kind": "pool",

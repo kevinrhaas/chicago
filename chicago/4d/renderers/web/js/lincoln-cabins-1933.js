@@ -30,31 +30,61 @@ function timber(ctx,p,q,r,tint) {
   }
 }
 
-// The hand on the nameboard has a tall looped L and an extended baseline.
-// Construct short overlapping brush strokes on the street side of the board.
+// NBY 416716, 417270 and 417642. The tall slanting A runs directly
+// into the loop of the L. The strokes use an 800 x 200 rectified grid.
 function nameboard(ctx,f) {
   const {vertex,at}=ctx, x=f.w/2;
   f.ledge(x-3.97,x+3.97,7.29,9.12,bark,.12);
   ctx.strip(f.xy(x+3.97),f.xy(x-3.97),at(7.29),at(9.12),bark);
-  f.panel(x-3.78,x+3.78,7.42,8.98,'#d49e51',.13);
-  f.panel(x-3.72,x+3.72,7.48,8.92,dark,.14);
-  const stroke=path=>{
-    for(let i=1;i<path.length;i++) {
-      const [a,b]=path[i-1],[c,d]=path[i];
-      const dx=c-a,dy=d-b,k=.039/Math.hypot(dx,dy);
-      const point=(u,v,s)=>vertex(f.xy(x+(u-3)*1.1+s*dy*k,.16),at(7.65+v-s*dx*k),'#ffe8b0');
-      point(a,b,1);point(c,d,1);point(c,d,-1);
-      point(a,b,1);point(c,d,-1);point(a,b,-1);
+  f.panel(x-3.84,x+3.84,7.36,9.04,'#eed498',.13);
+  f.panel(x-3.73,x+3.73,7.45,8.95,'#1a1615',.14);
+  const ink=(u,v)=>vertex(f.xy(x+(u-400)*.00932,.161),at(8.95-v*.0075),'#fff0c8');
+  // Each cubic describes two handles, its endpoint and the new brush
+  // radius. Offset both edges along the normal to the pen's direction.
+  const stroke=([a,b,r],...curves)=>{
+    let last;
+    const n=ctx.light?4:9;
+    for(const [c,d,e,g,h,j,w] of curves) {
+      for(let k=last?1:0;k<=n;k++) {
+        const t=k/n,s=1-t;
+        const u=s*s*s*a+3*s*t*(s*c+t*e)+t*t*t*h;
+        const v=s*s*s*b+3*s*t*(s*d+t*g)+t*t*t*j;
+        const dx=s*s*(c-a)+2*s*t*(e-c)+t*t*(h-e);
+        const dy=s*s*(d-b)+2*s*t*(g-d)+t*t*(j-g);
+        const radius=(r*s+t*w)/Math.hypot(dx,dy);
+        const l=[u-radius*dy,v+radius*dx],q=[u+radius*dy,v-radius*dx];
+        if(last) {
+          ink(...last[0]);ink(...l);ink(...q);
+          ink(...last[0]);ink(...q);ink(...last[1]);
+        }
+        last=[l,q];
+      }
+      a=h;b=j;r=w;
     }
   };
-  stroke([[.12,.06],[.28,.16],[.74,.21],[1.18,.61],[1.34,1.1],[1.06,1.16],[.57,.84],[.55,.63],[.73,.57]]);
-  stroke([[.26,.14],[.72,.1],[1.28,.04],[2.5,.16],[4.8,.1],[5.99,.19]]);
-  stroke([[1.04,.26],[1.49,.54],[1.33,.27],[1.52,.27],[1.94,.56],[1.79,.26],
-    [2.19,.55],[2.34,.54],[2.18,.29],[2.36,.26],[2.87,.55],[3.06,.54],[3.01,.45]]);
-  stroke([[2.82,.49],[2.62,.31],[2.91,.25],[3.57,.53],[3.4,.29],[3.59,.25],
-    [3.88,.48],[3.57,.53],[4.16,.46],[4.75,.98],[4.65,1.08],[4.41,.87],
-    [4.04,.31],[4.32,.29],[4.77,.54],[4.63,.26],[5.08,.54],[5.25,.56],[5.06,.29],[5.44,.35],[5.77,.6]]);
-  stroke([[1.58,.71],[1.66,.8]]);
+  // A, the cross stroke and the tall loop of the L
+  stroke([11,150,6],[39,183,70,166,103,122,8],[142,70,196,21,209,26,9],
+    [219,30,178,90,165,119,12],[153,144,141,163,137,182,9]);
+  stroke([134,97,5],[121,102,126,119,153,116,7],[204,111,271,89,312,62,5],
+    [338,40,342,16,319,24,7],[292,34,272,84,265,125,10],
+    [261,160,251,170,227,159,8],[202,147,222,137,250,151,9],
+    [274,163,299,162,321,143,7]);
+  // i and n
+  stroke([328,108,8],[314,139,296,171,337,153,10],[357,143,376,112,380,113,6],
+    [384,114,363,153,366,158,10],[379,147,421,95,424,118,8],
+    [427,141,405,169,469,146,8]);
+  for(let k=0;k<8;k++) {
+    const dot=t=>ink(343+10*Math.cos(t),79-13*Math.sin(t));
+    ink(343,79);dot(k*Math.PI/4);dot((k+1)*Math.PI/4);
+  }
+  // c, oval o and the return leading into the l
+  stroke([504,126,8],[512,105,486,102,468,125,10],[431,172,497,164,528,137,7]);
+  stroke([563,116,8],[550,91,507,135,523,152,11],[538,170,582,137,559,115,9],
+    [575,115,595,115,615,103,7],[668,79,691,42,670,44,7],
+    [646,43,590,130,605,149,10],[625,173,652,126,670,114,7]);
+  // The final n trails upwards to the frame.
+  stroke([671,110,9],[665,122,653,145,651,153,10],[665,141,690,105,707,111,7],
+    [720,115,701,142,718,149,11],[740,158,766,133,786,113,5]);
 }
 
 function gate(ctx,corner) {
@@ -208,6 +238,9 @@ function cabin(ctx,part,i) {
     }
   }
   if(porch) {
+    // The Indiana home has a roofed porch at grade. The survey includes
+    // it in the outline. Keep the four posts and actual wall solid.
+    ctx.walkEdges(part,[...outline,outline[0]]);
     const p=front.xy;
     strip(p(0),p(front.w),at(2.35),at(2.7),oak,p(front.w,-inset),p(0,-inset));
     strip(p(front.w),p(0),at(2.35),at(2.7),bark,p(0,-inset),p(front.w,-inset));
@@ -217,6 +250,8 @@ function cabin(ctx,part,i) {
     }
     for(const t of [.02,.34,.66,.98]) {
       const pt=p(t*front.w,-.103);
+      const post=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>p(t*front.w+x*.112,-.103+z*.103));
+      ctx.walkEdges(part,[...post,post[0]]);
       timber(ctx,[...pt,0],[...pt,2.35],.123,chip);
     }
   }

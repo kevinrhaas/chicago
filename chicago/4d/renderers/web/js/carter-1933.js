@@ -5,6 +5,31 @@ import { signWriter } from './exhibition-signs-1933.js';
 
 const ivory='#ffedca', ochre='#c88b4b', blue='#253c52', ink='#201f24';
 const bronze='#845338', gold='#e1b46e', green='#3a746d', red='#963824';
+// The upper fascia has square, hollow capitals. The lower stencil
+// interrupts even the spines of E and the cross strokes on T.
+const fascia={
+  C:[[[.79,.71],[.79,.9],[.1,.9],[.1,.1],[.79,.1],[.79,.29]]],
+  A:[[[.08,.03],[.4,.89],[.5,.89],[.82,.03]],[[.19,.33],[.71,.33]]],
+  R:[[[.11,0],[.11,.9],[.76,.9],[.76,.48],[.11,.48]],[[.45,.48],[.81,.04]]],
+  T:[[[0,.9],[.89,.9]],[[.445,.9],[.445,0]]],
+  E:[[[.8,.9],[.11,.9],[.11,.1],[.8,.1]],[[.11,.51],[.7,.51]]],
+  H:[[[.12,0],[.12,1]],[[.78,0],[.78,1]],[[.12,.49],[.78,.49]]],
+  G:[[[.78,.7],[.78,.9],[.11,.9],[.11,.1],[.78,.1],[.78,.48],[.43,.48]]]
+};
+const stencil={
+  E:[[[.16,0],[.16,1]],...[.14,.51,.86].map(y=>[[.4,y],[.82,y]])],
+  F:[[[.16,0],[.16,1]],[[.4,.86],[.82,.86]],[[.4,.51],[.78,.51]]],
+  T:[[[0,.86],[.23,.86]],[[.45,0],[.45,1]],[[.67,.86],[.9,.86]]],
+  M:[[[.15,0],[.15,1]],[[.3,.94],[.48,.43],[.66,.94]],[[.81,0],[.81,1]]],
+  P:[[[.15,0],[.15,1]],[[.39,.86],[.69,.86],[.77,.77],[.77,.6],[.69,.5],[.39,.5]]],
+  R:[[[.15,0],[.15,1]],[[.39,.86],[.7,.86],[.77,.76],[.77,.6],[.68,.5],[.39,.5]],[[.48,.49],[.8,.06]]],
+  L:[[[.16,1],[.16,.14],[.45,.14]],[[.54,.14],[.87,.14]]],
+  O:[[[.39,.86],[.23,.86],[.15,.73],[.15,.27],[.23,.14],[.39,.14]],
+     [[.51,.86],[.67,.86],[.75,.73],[.75,.27],[.67,.14],[.51,.14]]],
+  S:[[[.4,.86],[.2,.86],[.14,.7],[.21,.57],[.68,.43],[.76,.3],[.69,.14],[.51,.14]],
+     [[.5,.86],[.76,.86]],[[.14,.14],[.4,.14]]]
+};
+
 export function drawCarter(record,datum,bottom,api) {
   const {strip,vertex,slab,light}=api;
   const [{pts:p,height_m:roof}]=record.parts;
@@ -62,9 +87,20 @@ export function drawCarter(record,datum,bottom,api) {
       pos+=(s.length+1)*1.07*size;
     }
   }
-  textAt('CARTER',mid-3.58,6.48,.54,blue);
-  textAt('THE GREAT',mid+3.55,6.49,.393,blue);
-  textAt('TEMPLE OF MYSTERY',mid,4.64,.35,red);
+  // Independent height and advance accommodate the narrow, tall letters.
+  function marquee(label,center,y,width,height,glyphs,outlined) {
+    const face={xy:(x,d)=>xy(center-width/2+x*width/(label.length-.1),d)};
+    const style={advance:1,glyphs,depth:outlined ? .083 : .093,radius:outlined ? .1 : .115};
+    const scaled={xy:(x,d)=>face.xy(x/height,d)};
+    word(scaled,label,0,y,height,ink,style);
+    if(outlined) word(scaled,label,0,y,height,ivory,
+      {...style,radius:.045,frontOffset:.014,inlay:true});
+  }
+  marquee('CARTER',mid-3.58,6.36,3.35,.79,fascia,true);
+  marquee('THE GREAT',mid+3.55,6.36,3.94,.79,fascia,true);
+  marquee('TEMPLE',mid-2.11,4.53,2.1,.65,stencil,false);
+  marquee('OF',mid-.61,4.61,.63,.49,stencil,false);
+  marquee('MYSTERY',mid+1.51,4.53,3.26,.65,stencil,false);
   for(let k=0;k<29;k++) {
     const x=mid-3.35+k*6.7/29;
     tri([x,4.42],[x+.115,4.17],[x+.23,4.42],k%2?gold:red,.11);
@@ -81,9 +117,15 @@ export function drawCarter(record,datum,bottom,api) {
     const x=mid+dir*4.08;
     panel(x-.59,x+.59,1.53,4.19,blue,.067);
     panel(x-.48,x+.48,1.64,4.07,red,.081);
+    // Painted portrait inside the frame. The separate header and jambs
+    // remain relief. UVs above 1 select the 1933 extension of openingAtlas.
+    for (const [dx,h,u,v] of [[-.45,1.7,1.07,.02],[.45,1.7,1.53,.02],[.45,3.59,1.53,.98],
+        [-.45,1.7,1.07,.02],[.45,3.59,1.53,.98],[-.45,3.59,1.07,.98]]) {
+      vertex(xy(x+dx,.102),datum+h,'#fff9ea',u,v);
+    }
     if(!light) {
       textAt('CARTER',x,3.67,.137,ivory);
-      tri([x-.42,1.78],[x+.42,1.78],[x,3.43],gold,.092);
+
     }
     for(let i=0;i<16;i++){
       const t=mid+dir*(3.36+i*.226);

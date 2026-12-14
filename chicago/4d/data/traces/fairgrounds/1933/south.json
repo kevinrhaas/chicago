@@ -10,7 +10,7 @@
     {
       "id": "owens_illinois_glass",
       "label": "Owens-Illinois Glass Block Building",
-      "note": "A garden pavilion of painted glass blocks. The fair guide gives the shaft as 50 feet, used here. The earlier Sanborn plan gives 60 feet. The colors are approximate.",
+      "note": "Owens-Illinois built this garden pavilion for James W. Owen Nurseries. Paint supplied the color on otherwise clear glass blocks, each about the size of a paving brick. The tower here rises 50 feet as described in the fair guide. The earlier Sanborn plan marks 60 feet.",
       "parts": [
         {
           "pts": [
@@ -253,7 +253,7 @@
     {
       "id": "florida_tropical_house",
       "label": "Florida Tropical House",
-      "note": "The lake-side loggia and a double-height room were features of Robert Law Weed’s house. The setback follows the April plan, with estimated floor heights and color.",
+      "note": "Miami architect Robert Law Weed designed this house for a Florida climate. A tiled, sheltered terrace faced the lake, and most of the roof served as a sun deck. A 1933 photograph shows the deep shade of the projecting wing. The railings and paving pattern are estimates.",
       "parts": [
         {
           "pts": [
@@ -399,7 +399,7 @@
     {
       "id": "house_of_tomorrow",
       "label": "House of Tomorrow",
-      "note": "George Fred Keck placed glass walls around a central service mast, with an airplane hangar at ground level and a solarium above. The April circles are modeled as twelve-sided sections. Window spacing and finishes are reconstructed.",
+      "note": "George Fred Keck asked visitors to imagine a glass house with its own airplane hangar. Look for the outdoor stair, the broad roof deck and the smaller glass sunroom above. The plan shows circles. The model uses twelve sides, with approximate window spacing and stair details.",
       "parts": [
         {
           "pts": [
@@ -701,7 +701,7 @@
     {
       "id": "home_planning_hall",
       "label": "Home Planning Hall",
-      "note": "The main gallery and a lower side wing occupy the T-shaped plan across from the model homes. Sanborn marks 34 and 28 feet. The facade treatment is approximate.",
+      "note": "Across the drive from the model houses, manufacturers demonstrated everything from plumbing and heating to refrigeration. Five tall fins frame the entrance in a 1933 photograph. The main hall rises 34 feet on the Sanborn plan, the side wing 28. The canopy depth and colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -831,7 +831,7 @@
     {
       "id": "home_planning_residence",
       "label": "Sample residence beside Home Planning Hall",
-      "note": "The insurance plan shows a one-story sample house without naming its sponsor. The low roof and colors are inferred.",
+      "note": "Beside Home Planning Hall, this one-story sample house offered another example of home design. Look for the short projections that break up its outline on the April insurance plan. The plan gives no sponsor or house name, and the low roof and paint colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -1028,7 +1028,7 @@
     {
       "id": "planning_toilets",
       "label": "Comfort station near the model homes",
-      "note": "Sanborn records 10-foot walls of plasterboard on wood. The finish is inferred.",
+      "note": "People touring the model homes could find restrooms along the inland fence. Look for the shallow projection that breaks up one long wall of this roughly 90-foot building. Sanborn records 10-foot walls of plasterboard on wood. The door and window positions are uncertain.",
       "parts": [
         {
           "pts": [
@@ -1113,7 +1113,7 @@
     {
       "id": "maya_temple",
       "label": "Maya Temple",
-      "note": "The fair displayed a reproduction of part of the Nunnery at Uxmal in Yucatán. A 12-foot terrace and a 40-foot main section follow Sanborn. Steps, handrails and bands of relief follow a guide photograph. Individual carvings are unresolved.",
+      "note": "A Tulane University expedition studied a section of the Nunnery at Uxmal in Yucatán for this fair reproduction. Look above the broad stair for the band of raised panels. The 12-foot terrace follows Sanborn, and a 1933 photograph guides the railings. The individual carvings remain uncertain.",
       "parts": [
         {
           "pts": [
@@ -1243,7 +1243,7 @@
     {
       "id": "entrance_31st_north",
       "label": "31st Street entrance, north booth",
-      "note": "The 10-foot entrance buildings flank the viaduct. The finish is inferred.",
+      "note": "Here visitors reached the fair from the 31st Street viaduct. General admission cost 50 cents for adults and 25 cents for children aged three to twelve. Sanborn puts this shorter of two ticket booths near the Maya Temple and marks it 10 feet high. Its lettering and colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -1290,13 +1290,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "entrance_31st_south",
       "label": "31st Street entrance, south booth",
-      "note": "The 10-foot entrance buildings flank the viaduct. The finish is inferred.",
+      "note": "The south side of the 31st Street entrance had the longer ticket booth, about 58 feet along the passage. Look for the shallow projection on the far side. Sanborn shows a 10-foot building and a dashed extension toward its neighbor. The passage stays open here, and the finish is approximate.",
       "parts": [
         {
           "pts": [
@@ -1381,7 +1382,7 @@
     {
       "id": "general_motors",
       "label": "General Motors Building",
-      "note": "Albert Kahn’s lakeside hall housed a working assembly line behind its showrooms. The guide gives a 177-foot tower, one foot above the plan reading. The stepped front and colors are simplified.",
+      "note": "Albert Kahn designed this lakeside hall for General Motors. Visitors could watch a complete automobile assembly line behind the showrooms. The guide gives the striped tower a height of 177 feet, one foot above the April plan. The sign sizes and spacing of the window panes are estimates.",
       "parts": [
         {
           "pts": [
@@ -1833,13 +1834,14 @@
       ],
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
       "id": "palwaukee_kiosk",
       "label": "Kiosk beside the Pal-Waukee site",
-      "note": "An unnamed one-story booth is drawn along the drive near the proposed field. Height and color are estimates.",
+      "note": "The fair guide advertised transfers by amphibious plane from Chicago’s Municipal Airport to Pal-Waukee on the grounds. Sanborn places a small one-story booth beside the proposed airport site. The plan leaves its use, height and connection to the air service uncertain.",
       "parts": [
         {
           "pts": [
@@ -1886,13 +1888,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "chrysler_motors",
       "label": "Chrysler Motors Building",
-      "note": "A long viewing terrace joined the demonstration rooms to a circular exhibition hall. The eight pylons follow the 100- and 116-foot markings on Sanborn. Round walls and finishes are approximate.",
+      "note": "From the long terrace, visitors watched Chrysler cars undergo endurance tests on the proving ground to the west. The circular hall displayed the latest models. Sanborn marks two groups of pylons at 100 and 116 feet. A photograph guides the lettering, but the colors and railings are approximate.",
       "parts": [
         {
           "pts": [
@@ -3436,7 +3439,7 @@
     {
       "id": "air_show",
       "label": "Air Show Building",
-      "note": "Sanborn locates a steel-framed pavilion beside the air show. Its stepped roof follows the April plans. Finish and central feature are inferred.",
+      "note": "The Air Show traced the development of airships and airplanes. The guide lists more than 150 model planes built by local schoolchildren. The April plan shows a steel frame and stepped roof for this pavilion. The appearance of the central roof feature and the paint colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -3666,13 +3669,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "travel_and_transport",
       "label": "Travel and Transport Building",
-      "note": "Twelve steel towers carried the roof by suspension cables. The official guide called it the dome that breathes. The guide places it 125 feet above ground. The towers, trusses and exterior details are reconstructed.",
+      "note": "Twelve steel towers and suspension cables held the roof clear of the transport exhibits. As loads changed, the roof could rise or fall up to 18 inches, earning it the name “the dome that breathes.” The guide gives a height of 125 feet. The mast tops and cable angles are estimates.",
       "parts": [
         {
           "pts": [
@@ -4155,7 +4159,7 @@
     {
       "id": "pageant_stage",
       "label": "Wings of a Century stage",
-      "note": "Wings of a Century played on a four-foot stage with the lake as a backdrop. The apron, positions of the speakers and theater track are approximate.",
+      "note": "Wings of a Century brought horses, wagons and trains onto a triple stage against the backdrop of Lake Michigan. A band played alongside two lecture stands. Sanborn gives the stage a height of four feet. The curve of the apron and the positions of the stands are estimates.",
       "parts": [
         {
           "pts": [
@@ -4298,7 +4302,7 @@
     {
       "id": "pageant_grandstand",
       "label": "Wings of a Century grandstand",
-      "note": "The open grandstand faced the lake and pageant stage. Seating, aisles and finishes are estimates from the plan and an illustration.",
+      "note": "Spectators faced Lake Michigan across the tracks of the transport pageant. The 1933 guide lists admission at 40 cents for adults and 25 cents for children. Sanborn marks an open grandstand. The tiers, aisles and striped banners follow the broad arrangement of a period illustration.",
       "parts": [
         {
           "pts": [
@@ -4482,7 +4486,7 @@
     {
       "id": "pageant_stage_north",
       "label": "Pageant stage, north wing",
-      "note": "Sanborn shows a twelve-foot structure in plasterboard siding. Its color is estimated.",
+      "note": "This low wing framed the north end of the open stage for Wings of a Century. The guide describes a cast of 200 actors and 70 horses. Sanborn records 12-foot walls with plasterboard siding. A period illustration suggests the broad panels of color, but the door positions are uncertain.",
       "parts": [
         {
           "pts": [
@@ -4537,7 +4541,7 @@
     {
       "id": "pageant_stage_south",
       "label": "Pageant stage, south wing",
-      "note": "Sanborn shows a twelve-foot structure in plasterboard siding. Its color is estimated.",
+      "note": "The southern wing framed the transport pageant at the end of the stage nearest the South Entrance. Ten trains took part in the spectacle, according to the fair guide. The April plan shows a 12-foot structure. A period illustration suggests the colors but leaves the roof finish unclear.",
       "parts": [
         {
           "pts": [
@@ -4592,7 +4596,7 @@
     {
       "id": "pageant_toilets_north",
       "label": "Grandstand comfort station, north end",
-      "note": "The insurance plan gives the 12-foot height. Colors and openings are inferred.",
+      "note": "Spectators at Wings of a Century had restrooms at both ends of the grandstand. The smaller north station stood between the seats and the Air Show. The insurance plan shows a nearly square building with 12-foot walls. The door locations and exterior colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -4645,7 +4649,7 @@
     {
       "id": "pageant_toilets_south",
       "label": "Grandstand comfort station, south end",
-      "note": "The insurance plan gives the 12-foot height. Colors and openings are inferred.",
+      "note": "This restroom building served the south end of the outdoor theater. It had a longer frontage than its companion at the north end. The April plan gives both buildings 12-foot walls and identifies plasterboard siding here. The windows and colors are approximate.",
       "parts": [
         {
           "pts": [
@@ -4698,7 +4702,7 @@
     {
       "id": "south_concession_1",
       "label": "South concession stand 1",
-      "note": "Sanborn shows a row of three one-story stands beside the drive. Sponsor, finish and exact height are unknown.",
+      "note": "Visitors heading south from the pageant passed three concessions in a row beside the drive. This first stand was the shortest, about 50 feet long on the insurance plan. The dashed line along its front suggests an open counter. The vendor, goods and roof height remain unknown.",
       "parts": [
         {
           "pts": [
@@ -4751,7 +4755,7 @@
     {
       "id": "south_concession_2",
       "label": "South concession stand 2",
-      "note": "Sanborn shows a row of three one-story stands beside the drive. Sponsor, finish and exact height are unknown.",
+      "note": "The middle concession occupied a long, narrow strip beside the drive. Its frontage measured about 64 feet, but the building was only about 13 feet deep. The April plan groups all three stands under a single label. The operator, goods for sale and colors are uncertain.",
       "parts": [
         {
           "pts": [
@@ -4804,7 +4808,7 @@
     {
       "id": "south_concession_3",
       "label": "South concession stand 3",
-      "note": "Sanborn shows a row of three one-story stands beside the drive. Sponsor, finish and exact height are unknown.",
+      "note": "At the south end of the concession row, the longest stand stretched about 69 feet along the drive. Like its two neighbors, it had a dashed line across the front on the April insurance plan. This may indicate an open sales front. The vendor and height remain uncertain.",
       "parts": [
         {
           "pts": [
@@ -4857,7 +4861,7 @@
     {
       "id": "south_road_kiosk",
       "label": "Kiosk on Leif Eriksen Drive",
-      "note": "The small booth appears on the plan beyond the concession row. Its purpose and height are inferred.",
+      "note": "Beyond the three concessions on Leif Eriksen Drive, Sanborn shows a single square booth about 12 feet across. Its small size sets it apart from the long stands nearby. The plan gives no tenant or activity, so its use as a kiosk and its height are both estimates.",
       "parts": [
         {
           "pts": [
@@ -4910,7 +4914,7 @@
     {
       "id": "rail_display_toilets",
       "label": "Comfort station beside the rail displays",
-      "note": "The twelve-foot walls were clad in plasterboard. The roof finish is approximate.",
+      "note": "Visitors could inspect trains including Britain’s Royal Scot at the free outdoor railway exhibition. This comfort station stood beside the display tracks. Sanborn marks the notch at one corner and gives the plasterboard walls a height of 12 feet. The roof finish is uncertain.",
       "parts": [
         {
           "pts": [
@@ -4973,13 +4977,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "south_transformer",
       "label": "Transformer house by the poultry grounds",
-      "note": "Sanborn shows a small transformer house beside the National Poultry Council lot. Height is inferred.",
+      "note": "This small transformer house served the fair’s electrical system beside the National Poultry Council grounds. The nearby poultry show featured an international egg-laying contest. Sanborn marks the narrow building on the poultry plot but gives no height or equipment details.",
       "parts": [
         {
           "pts": [
@@ -5026,13 +5031,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "domestic_animals",
       "label": "Domestic Animals Building",
-      "note": "The insurance plan marks a 14-foot, one-story hall with plasterboard siding. Its final roof shape and colors are uncertain.",
+      "note": "Holton and Johns ran the Progress of Domestic Animals show on Leif Eriksen Drive. Adults paid 10 cents to see animals including horses, dogs and cattle. The April insurance plan shows a single story with 14-foot plasterboard walls. The final roof profile and colors remain uncertain.",
       "parts": [
         {
           "pts": [
@@ -5079,13 +5085,14 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ]
     },
     {
       "id": "receiving_shed",
       "label": "Receiving shed",
-      "note": "A twelve-foot shed faces the freight sidings. The adjoining four-foot wood platform is omitted.",
+      "note": "Freight reached the south grounds by rail. This receiving shed stretched about 145 feet beside the sidings but measured less than 20 feet across. The April plan gives a 12-foot height and shows a four-foot wooden loading platform alongside. The platform is omitted here.",
       "parts": [
         {
           "pts": [
@@ -5138,7 +5145,7 @@
     {
       "id": "south_gate_services",
       "label": "South Entrance concessions and comfort station",
-      "note": "Sanborn shows a combined concession and comfort station with ten-foot plasterboard walls.",
+      "note": "Arrivals at the South Entrance could stop at a concession or use the restrooms in this building beside the gate. Look for the series of short returns along its wall facing the approach. Sanborn gives the plasterboard walls a height of 10 feet. The counter and doors are estimates.",
       "parts": [
         {
           "pts": [
@@ -5255,7 +5262,7 @@
     {
       "id": "south_guard_room",
       "label": "South Entrance guard room",
-      "note": "Sanborn labels this small ten-foot building as a guard room. The finish is approximate.",
+      "note": "Fair guards had a separate room beside the inland gate building at the South Entrance. Look for the short offsets along the outer wall of this small structure. The insurance plan labels its use and marks a height of 10 feet. The door positions and paint colors are approximate.",
       "parts": [
         {
           "pts": [
@@ -5340,7 +5347,7 @@
     {
       "id": "south_gate_stand",
       "label": "South Entrance stand",
-      "note": "A one-story stand on the inland side of the entrance. The height is estimated.",
+      "note": "A stand on the inland side of the South Entrance faced visitors near the gate and guard room. The April plan shows a single story about 39 feet long and just 11 feet deep. It leaves the operator and goods for sale unnamed. The sales windows and roof height are estimates.",
       "parts": [
         {
           "pts": [
@@ -5393,7 +5400,7 @@
     {
       "id": "south_entrance",
       "label": "South Entrance",
-      "note": "Two 28-foot buildings flank the drive. The crossed bay between them is interpreted as an overhead link. The opening stays clear.",
+      "note": "The fair ran buses in a fenced lane between the North and South entrances. Here, two 28-foot buildings frame the drive. Sanborn marks a crossed bay between them, interpreted here as an overhead link with room to pass beneath. Its lettering and colors are estimates.",
       "parts": [
         {
           "pts": [
@@ -5483,7 +5490,229 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
+      ]
+    },
+    {
+      "id": "travel_rail_exhibit_1933",
+      "label": "Railroad Exhibition",
+      "note": "Visitors could inspect the Royal Scot, Burlington No. 3000 and other trains free of charge. A photograph places these two engines beside the same roofed platform. The 1933 guide’s diagram differs on their order. The two shelters follow the April plan. Train lengths, colors and positions are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "newberry_rail_display_2768",
+        "newberry_rail_display_2791"
+      ],
+      "parts": [
+        {
+          "sheet": 5,
+          "pixels": [
+            [
+              741,
+              6444.0
+            ],
+            [
+              1842,
+              6397.5
+            ],
+            [
+              1842,
+              6366.5
+            ],
+            [
+              741,
+              6413.0
+            ]
+          ],
+          "pts": [
+            [
+              2529.509,
+              -5831.465
+            ],
+            [
+              2577.593,
+              -5992.361
+            ],
+            [
+              2582.172,
+              -5991.2
+            ],
+            [
+              2534.088,
+              -5830.305
+            ]
+          ],
+          "base_m": 4.45,
+          "height_m": 4.77,
+          "style": "flat",
+          "wall": "#66716d",
+          "roof": "#434b48"
+        },
+        {
+          "sheet": 5,
+          "pixels": [
+            [
+              737,
+              6353.0
+            ],
+            [
+              1838,
+              6311.0
+            ],
+            [
+              1838,
+              6280.0
+            ],
+            [
+              737,
+              6322.0
+            ]
+          ],
+          "pts": [
+            [
+              2542.801,
+              -5827.468
+            ],
+            [
+              2590.221,
+              -5988.532
+            ],
+            [
+              2594.8,
+              -5987.371
+            ],
+            [
+              2547.38,
+              -5826.307
+            ]
+          ],
+          "base_m": 4.45,
+          "height_m": 4.77,
+          "style": "flat",
+          "wall": "#66716d",
+          "roof": "#434b48"
+        },
+        {
+          "pts": [
+            [
+              2524.506,
+              -5830.372
+            ],
+            [
+              2572.562,
+              -5991.174
+            ],
+            [
+              2575.628,
+              -5990.258
+            ],
+            [
+              2527.572,
+              -5829.455
+            ]
+          ],
+          "height_m": 4.57,
+          "style": "flat",
+          "wall": "#314439",
+          "roof": "#363e41"
+        },
+        {
+          "pts": [
+            [
+              2533.694,
+              -5827.939
+            ],
+            [
+              2580.218,
+              -5983.616
+            ],
+            [
+              2582.862,
+              -5982.825
+            ],
+            [
+              2536.338,
+              -5827.149
+            ]
+          ],
+          "height_m": 4.04,
+          "style": "flat",
+          "wall": "#762d31",
+          "roof": "#363e41"
+        },
+        {
+          "pts": [
+            [
+              2541.198,
+              -5836.425
+            ],
+            [
+              2581.858,
+              -5972.48
+            ],
+            [
+              2584.752,
+              -5971.615
+            ],
+            [
+              2544.092,
+              -5835.561
+            ]
+          ],
+          "height_m": 4.18,
+          "style": "flat",
+          "wall": "#30475e",
+          "roof": "#363e41"
+        },
+        {
+          "pts": [
+            [
+              2551.975,
+              -5839.467
+            ],
+            [
+              2587.767,
+              -5959.233
+            ],
+            [
+              2590.651,
+              -5958.371
+            ],
+            [
+              2554.859,
+              -5838.605
+            ]
+          ],
+          "height_m": 4.17,
+          "style": "flat",
+          "wall": "#3d5145",
+          "roof": "#363e41"
+        },
+        {
+          "pts": [
+            [
+              2583.271,
+              -5927.178
+            ],
+            [
+              2592.147,
+              -5956.88
+            ],
+            [
+              2595.184,
+              -5955.973
+            ],
+            [
+              2586.308,
+              -5926.271
+            ]
+          ],
+          "height_m": 4.5,
+          "style": "flat",
+          "wall": "#2b3233",
+          "roof": "#363e41"
+        }
       ]
     }
   ],
@@ -5499,10 +5728,6 @@
     {
       "label": "Pal-Waukee Airport",
       "reason": "A dashed outline does not establish an airport building footprint."
-    },
-    {
-      "label": "Travel and Transport track platforms",
-      "reason": "Narrow dashed strips along the tracks are shown as open-sided. The roof form and support locations remain uncertain."
     },
     {
       "label": "Goodyear, All Africa, National Poultry Council and Days of ’49",

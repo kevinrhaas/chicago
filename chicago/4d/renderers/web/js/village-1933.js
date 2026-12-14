@@ -290,13 +290,17 @@ export function drawVillage(record,datum,bottom,api) {
       if (light && !front && (i<3 || i===7 || i>=13)) return;
       const portals=front ? (i===15 ? [1,9,14] : i===10 ? [1,8] : [1]) : [];
       gallery(f,eave,front,portals);
-      if(front && !light) {
+      if(front && (!light || api.flags)) {
         const count=Math.ceil(w/12);
         for(let k=0;k<count;k++) {
           const x=(k+.5)*w/count;
           const pole=f.xy(x,-.48);
           const tip=f.xy(x+1,-.32);
           spire(pole,eave-.15,1.91,.063);
+          if (api.flags) {
+            api.flags.fly(pole,at(eave+1.52),1.01,.83,k%2?tile:blue);
+            continue;
+          }
           strip(pole,tip,at(eave+.69),at(eave+1.52),k%2?tile:blue);
           strip(tip,pole,at(eave+.69),at(eave+1.52),k%2?tile:blue);
         }

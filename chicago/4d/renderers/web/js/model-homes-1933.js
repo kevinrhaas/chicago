@@ -1,6 +1,6 @@
 /** Home and Industrial Arts, 1933. Exterior readings and limits are in
  * docs/RESEARCH/worlds-fairs/1933/MODEL-HOMES.md. All four exteriors use the
- * district tile's original picks, datum, roof heights and solid plan. */
+ * district tile's original picks, datum, roof heights and mapped plan. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -76,7 +76,14 @@ function florida(record,datum,bottom,api) {
   rear.panel(0,rear.w,bottom-datum,h,'#965e55');
   glazing(rear,.26,rear.w-.23,.12,2.58,4,light);
   const portico=[p[2],p[3],p[4],corner];
+  // Keep the roof on the map, but turn the wall behind the covered
+  // entrance back to the glazing. The open edges have a low sill.
+  api.walkEdges(low,[p[0],p[1],corner,...p.slice(4),p[0]]);
+  api.decks.push({id:record.id+':portico',kind:'step',pts:portico,y:datum+.09});
   slab(portico,datum+.09,stone);
+  for (const [a,b] of [[corner,p[2]],[p[2],p[3]],[p[3],p[4]]]) {
+    strip(a,b,bottom,datum+.09,stone);
+  }
   // The district slab helper always makes an upward-facing surface.
   // Reverse the underside triangles to close the recess from street level.
   for (const i of [0,2,1,0,3,2]) api.vertex(portico[i],datum+h-.26,'#886859');
@@ -113,6 +120,7 @@ function florida(record,datum,bottom,api) {
   // Tile-paved waterside loggia between the two projecting wings, p. 70.
   const f=frame(p[8],p[9]), d=1.88;
   const floor=[p[7],p[0],p[9],p[8]];
+  api.decks.push({id:record.id+':loggia',kind:'step',pts:floor,y:datum+.1});
   slab(floor,datum+.1,'#c08364');
   strip(p[7],p[0],bottom,datum+.1,stone);
   if (!light) {
@@ -127,6 +135,8 @@ function florida(record,datum,bottom,api) {
   for (const x of [.19,f.w-.19]) {
     const post=frame(f.xy(x-.08,d-.16),f.xy(x+.08,d-.16));
     post.ledge(0,post.w,.1,h-.16,cream,.16,stone);
+    const a=post.xy(0,0);
+    api.walkEdges(low,[a,post.xy(post.w,0),post.xy(post.w,.16),post.xy(0,.16),a]);
   }
 }
 
@@ -223,10 +233,15 @@ function planningHall(record,datum,bottom,api) {
       }
       const mid=w/2, opening=w*.157;
       panel(mid-opening,mid+opening,.4,3.54,'#392c29',.05);
+      // On the landing the two projecting piers sit in front of the
+      // door line. Follow their returns without changing the roof outline.
+      const entry=[pts[0],pts[1]];
       for (const side of [-1,1]) {
         const x=mid+side*opening;
         ledge(x-.41,x+.41,.04,h,white,.42,stone);
+        entry.push(xy(x-.41),xy(x-.41,.42),xy(x+.41,.42),xy(x+.41));
       }
+      api.walkEdges(part,[...entry,...pts.slice(2),pts[0]]);
       for (const side of [-1,0,1]) {
         const x=mid+side*2.38;
         glazing(f,x-.94,x+.94,.5,2.92,2,light,.086);

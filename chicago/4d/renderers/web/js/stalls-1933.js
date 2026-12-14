@@ -39,11 +39,21 @@ export function drawStalls(record,datum,bottom,api) {
   // Front of the Florida Show. The ridge length and the little canopies
   // are estimates from a single photograph printed on two cards.
   function florida(p) {
-    const f=frame(p[1],p[0]), {w,xy,panel,ledge}=f;
-    const c=w/2, thatch='#99652d', straw='#ddaf63';
+    const {w,xy,panel,ledge}=frame(p[1],p[0]);
+    const c=w/2, thatch='#926333', straw='#d9b277';
+    const shake=i=>Math.sin(2.47*i+1.07*Math.sin(i*.81));
+    const reed=i=>['#a77a40',thatch,'#b78c4f','#bf9152','#a77538'][Math.round(2+2*shake(i))];
+    const left=c-5.38, right=c+2.67, rail=c-2.15;
+    // Ruled surfaces for the two kinds of palm thatch. Adjacent bundles
+    // share a ridge. Each has its own ragged cutoff below the fold.
+    const mat=(a,b,c,d,tint)=>{
+      for(const [u,v,z] of [a,b,c,a,c,d]) vertex(xy(u,v),y(z),tint);
+    };
     course(p,atGrade,2.65,'#64422d');
-    panel(.28,w-.28,.04,2.58,shadow,.04);
-    for (const x of [.42,2.4,c-2.23,c+2.23,w-2.4,w-.42])
+    panel(.28,w-.28,.04,2.58,'#282321',.04);
+    for(const [u,v] of [[left,rail-1.81],[rail-1.81,rail+1.81],[right,w-.42]])
+      panel(u,v,.02,2.1,'#201d1a',.054);
+    for (const x of [.42,left,rail-1.81,rail+1.81,right,w-.42])
       ledge(x-.075,x+.075,.03,2.61,wood,.17);
     const mid=mix(p[0],p[2],.5);
     const base=p.map(v=>mix(v,mid,-.085));
@@ -55,75 +65,199 @@ export function drawStalls(record,datum,bottom,api) {
       const edge=frame(a,b);
       const n=Math.ceil(edge.w/(light ? .52 : .121));
       for(let i=0;i<n;i++) {
-        const u=i/n,v=(i+1)/n,col=[thatch,'#936531','#b78747','#bf914e','#a8793f'][i%5];
+        const u=i/n,v=(i+1)/n,col=reed(i);
         const l=mix(a,b,u),r=mix(a,b,v);
         if (L===R) {
           vertex(l,h(0),col);vertex(r,h(0),col);vertex(L,h(1),col);
         } else strip(l,r,h(0),h(1),col,mix(L,R,v),mix(L,R,u));
-        edge.panel(u*edge.w,v*edge.w,2.32-.035*(i%4),2.65,col,0);
+        const lo=2.31+.08*shake(i+3);
+        edge.panel(u*edge.w,v*edge.w,lo,2.65,col,0);
+        if(j===0&&!light) {
+          const start=u*edge.w, end=v*edge.w;
+          vertex(edge.xy(start,.017),y(2.69),reed(i+8));
+          vertex(edge.xy(end+.045*shake(i),.044),y(lo-.083),reed(i+8));
+          vertex(edge.xy(end,.017),y(2.69),reed(i+8));
+        }
       }
-      for(const t of [.19,.4,.61,.82])
-        strip(mix(a,L,t),mix(b,R,t),h(t)+.04,h(t)+.122,straw,mix(b,R,t+.026),mix(a,L,t+.026));
-    }
-    // Palm trunks rest against the wall. Fronds reach over the eaves.
-    for (const s of [-1,1]) {
-      const height=s>0?5.36:5.97;
-      const stem=(t,j)=>{
-        const r=.13-.071*t,a=j*Math.PI/3;
-        return xy(c+s*(c-.38-1.04*t*t)+r*Math.cos(a),.21+.24*t+r*Math.sin(a));
-      };
-      for(let j=0;j<8;j++) {
-        const a=j/8,b=(j+1)/8;
-        for(let k=0;k<6;k++)
-          strip(stem(a,k+1),stem(a,k),y(height*a),y(height*b),j%2?dark:wood,stem(b,k),stem(b,k+1));
-      }
-      for(let j=0;j<(light?5:11);j++) {
-        const a=j*2.4, len=1.65+.28*(j%3);
-        const point=(t,d)=>xy(c+s*(c-1.42)+t*len*Math.cos(a)-d*Math.sin(a),
-          .45+t*len*Math.sin(a)+d*Math.cos(a));
-        const high=t=>y(height+t*(1.7-3.05*t+.31*(j%4)));
-        for(let k=0;k<5;k++) {
-          const a=k/5,b=(k+1)/5;
-          const size=t=>.08+.19*Math.sin(Math.PI*t)-.055*t;
-          const col=['#445d31','#4e632e','#718141'][j%3];
-          for(const side of [-1,1]) {
-            const al=point(a,size(a)*side),ar=point(a,-size(a)*side);
-            const bl=point(b,size(b)*side),br=point(b,-size(b)*side);
-            strip(al,ar,high(a),high(b),col,br,bl);
-          }
+      // Three bindings sag across the face of the roof.
+      for(const level of [.21,.425,.644]) {
+        const count=j===0?12:1;
+        const rise=t=>level-.019*Math.sin(Math.PI*t)+.006*Math.sin(11*t);
+        const pt=(t,u)=>mix(mix(a,L,u),mix(b,R,u),t);
+        for(let i=0;i<count;i++) {
+          const l=i/count,r=(i+1)/count,t=rise(l),u=rise(r);
+          const point=(x,k)=>vertex(pt(x,k),h(k)+.049,straw);
+          point(l,t);point(r,u);point(r,u+.018);
+          point(l,t);point(r,u+.018);point(l,t+.018);
         }
       }
     }
-    // The two lower flares flank the waist-high enclosure.
-    for(const x of [c-3.52,c+3.52]) {
-      const lip=[xy(x-1.05,.77),xy(x+1.05,.77),xy(x+1.05,-1),xy(x-1.05,-1)];
-      peak(lip,y(2.07),xy(x,.32),y(2.66),straw);
-      course([...lip].reverse(),1.9,2.07,thatch);
-      ledge(x-.94,x+.94,.08,.94,'#645331',.32,wood);
-      if (!light) for(let k=0;k<21;k++) {
-        const d=x+k*.1;
-        panel(d-1.05,d-.98,1.85-.045*(k%3),2.07,straw,.78);
-        panel(d-1.04,d-.99,.16,.87+.037*(k%4),wood,.34);
+    // NBY 417576. Two palms stand against the wall. The wind carries
+    // the fronds to the left, nearly parallel with the flag.
+    const leaf=(a,b,c,d,col)=>{
+      mat(a,b,c,d,col);
+      mat(d,c,b,a,col);
+    };
+    for (const s of [-1,1]) {
+      const height=s>0?4.26:4.58;
+      const trunk=t=>s>0?w-1.36-.78*t+.09*Math.sin(t*3.14):.165-1.33*t*t;
+      const sides=light?6:9, rings=light?14:28;
+      const stem=(t,j,lip)=>{
+        const a=j*2*Math.PI/sides;
+        const r=.124-.048*t+.035*(1-t)**12+.041*t**8+lip;
+        return [trunk(t)+r*Math.cos(a),.21+.24*t+r*Math.sin(a),height*t];
+      };
+      // Raised collars around the trunk mark the fallen leaf bases.
+      const bark=['#967553','#94704e','#8b7055','#ad8960','#765c45'];
+      for(let j=0;j<rings;j++) {
+        const a=j/rings,b=(j+1)/rings,step=light?b:b-.16/rings,lip=light?0:.012;
+        for(let k=0;k<sides;k++) {
+          mat(stem(a,k+1,0),stem(a,k,0),stem(step,k,lip),stem(step,k+1,lip),bark[(k*3+j*7)%5]);
+          if(!light) mat(stem(step,k+1,lip),stem(step,k,lip),stem(b,k,0),stem(b,k+1,0),dark);
+        }
       }
-      ledge(x-.086,x+.086,.06,2.09,wood,.27);
+      const greens=['#31522b','#65813a','#526b32','#8a964a','#425d29'];
+      const count=light?10:16, parts=light?6:13;
+      for(let j=0;j<count;j++) {
+        const rank=j/count, a=j*2.4+s*.48, cs=Math.cos(a),sn=Math.sin(a);
+        const reach=.51+rank*.94;
+        const rise=2.1-3.43*rank+.24*shake(j+s);
+        const wind=s>0?1.13:.23;
+        // Each curved rib carries two rows of tapered, drooping leaflets.
+        const rib=(t,d=0,drop=0)=>[
+          trunk(1)+(reach*cs-wind*(.42+.58*t))*t-sn*d,
+          .45+.81*reach*sn*t+cs*d,
+          height+rise*t+(1.94+rank*1.62)*t*(1-t)-drop,
+        ];
+        const n=light?4:7;
+        for(let k=0;k<n;k++) {
+          const a=k/n,b=(k+1)/n,w=.011+.026*(1-a);
+          leaf(rib(a,-w),rib(a,w),rib(b,w),rib(b,-w),greens[(j+1)%5]);
+        }
+        for(let k=0;k<parts;k++) for (const side of [-1,1]) {
+          const t=.094+.812*(k+.16*side)/parts;
+          const spread=(.13+.23*Math.sin(3.2*t)+.055*shake(k+j))*side;
+          const dip=.09+.2*t+.123*rank+.054*shake(2*k+s);
+          const width=light?.127:.062, reach=.18-.09*t;
+          const joint=rib(t),l=rib(t+reach*.4,.58*spread,.19*dip);
+          const r=rib(t+reach*.4+width,.58*spread,.25*dip);
+          const tip=rib(t+reach,spread,dip);
+          leaf(joint,l,tip,r,greens[(k+(side+1)+j*3)%5]);
+        }
+        if (!light) {
+          const d=.14*cs;
+          leaf([trunk(.96)-.06,.44,height-.25],[trunk(1)+d,.45+.14*sn,height+.18],
+            rib(.17,.06),[trunk(.96)+.06,.46,height-.22],j%3?wood:thatch);
+        }
+      }
     }
-    for(const z of [.18,.89]) ledge(c-2.26,c+2.26,z,z+.09,straw,.29);
-    for(let i=-2;i<=2;i++) {
-      const x=c+i*1.1;
-      panel(x-.045,x+.045,.1,1,dark,.31);
+    // Small palm-thatched shelters sit asymmetrically beneath the eaves.
+    for(const x of [left,right]) {
+      const lip=[xy(x-1.17,.74),xy(x+1.17,.74),xy(x+1.17,-1),xy(x-1.17,-1)];
+      peak(lip,y(2.07),xy(x,.32),y(2.66),thatch);
+      course([...lip].reverse(),1.94,2.07,thatch);
+      ledge(x-.91,x+.91,.02,.92,'#645331',.32,wood);
+      const n=light?11:32;
+      for(let k=0;k<n;k++) {
+        const a=2*k/n-1,b=2*(k+1)/n-1;
+        const ridge=t=>[x+.22*t,.36,2.712-.082*t*t];
+        const fold=t=>[x+1.19*t,.83,2.36-.19*t*t];
+        const tip=t=>[x+1.27*t,.84,1.92-.09*t*t+.09*shake(k)];
+        mat(fold(a),fold(b),ridge(b),ridge(a),reed(k+1));
+        mat(tip(a),tip(b),fold(b),fold(a),reed(k));
+        if(!light) {
+          const d=x-.92+k*1.84/n;
+          panel(d,d+.046,.07,.96+.08*shake(k),reed(k+6),.34);
+          const [u,,z]=tip(a),[r,,h]=fold(a);
+          mat([u-.058*shake(k),.871,z-.09],[u+.041,.871,z+.022],
+            [r+.027,.858,h],[r-.008,.858,h],reed(k+4));
+        }
+      }
+      ledge(x-.068,x+.068,.06,2.09,wood,.27);
     }
-    const sign=frame(xy(c-2.13,-1.25),xy(c+2.13,-1.25));
-    sign.ledge(0,4.26,4.69,5.72,dark,.097);
-    word(sign,'FLORIDA SHOW',.16,light?5.05:5.18,.31,ivory);
-    if(!light) word(sign,'ALLIGATOR WRESTLING',.17,4.84,.194,ivory);
-    const staff=frame(xy(c-.044,-2.36),xy(c+.044,-2.36));
-    staff.ledge(0,.088,5.78,7.71,dark,.085);
-    const flag=[xy(c-1.25,-2.41),xy(c-.69,-2.24),xy(c,-2.32)];
-    for(let i=0;i<2;i++) {
-      const level=y(7.1);
-      strip(flag[i],flag[i+1],level,level+.49,blue);
-      strip(flag[i+1],flag[i],level,level+.49,blue);
+    for(const z of [.09,.787]) ledge(rail-1.8,rail+1.8,z,z+.081,straw,.29);
+    for(const x of [rail-1.8,rail,rail+1.8])
+      panel(x-.034,x+.034,.02,.89,straw,.31);
+    if(!light) for(let i=1;i<32;i++) {
+      const x=rail-1.8+i*.1125;
+      panel(x,x+.018,.17,.79,'#816e4f',.282);
     }
+    // Low fans visible in the shade, behind the rail and to the right.
+    for(const x of [rail-.85,right-1.29,right+.92,c+4.47]) {
+      const count=light?8:18;
+      for(let k=0;k<count;k++) {
+        const a=k*2.4,dx=.67*Math.sin(a),d=.19+.057*Math.cos(a);
+        const tint=['#52603a','#596337','#748047'][k%3];
+        const peak=1.39-.46*Math.abs(dx)+.21*shake(k+x);
+        const l=[x+dx*.58-.063,d,.79*peak], r=[l[0]+.126,d,l[2]];
+        const base=[x+.086*Math.sin(3*a),d-.009,.03];
+        const tip=[x+dx,d+.032,peak-.29*Math.abs(dx)];
+        mat(base,r,tip,l,tint);
+        if(!light) {
+          const m=x+dx*.75,high=.875*peak;
+          mat([x,d-.009,.06],[m+.049,d+.013,high],
+            [x+dx*1.23,d+.037,high-.18],[m-.049,d+.013,high],tint);
+        }
+      }
+    }
+    // NBY 415681 and 417576. Character centres on a rectified 800-unit
+    // sign. Condense the hand-painted capitals with a narrow I and broad W.
+    const sign=frame(xy(c-1.88,-1.25),xy(c+1.88,-1.25));
+    sign.ledge(0,3.76,4.71,5.74,'#503d33',.097);
+    sign.panel(.028,3.732,4.746,5.707,'#544738',.103);
+    const glyphs={
+      A:[[[.04,0],[.38,.94],[.51,.94],[.87,0]],[[.21,.3],[.7,.3]]],
+      W:[[[.02,1],[.18,.08],[.24,.08],[.45,.69],[.66,.08],[.72,.08],[.88,1]]],
+      N:[[[.1,0],[.1,.98]],[[.09,.95],[.81,.05]],[[.8,.02],[.8,1]]],
+      F:[[[.11,0],[.11,.93],[.81,.93]],[[.12,.54],[.67,.54]]],
+      L:[[[.11,1],[.11,.08],[.8,.08]]]
+    };
+    const line=(text,centres,z,h,scale)=>[...text].forEach((ch,i)=>{
+      const centre=centres[i]*.0047;
+      const width=scale*(ch==='W'?1.24:ch==='L'||ch==='F'?.91:1);
+      const face={xy:(u,d)=>sign.xy(centre+width*(u/h-.45),d)};
+      word(face,ch,0,z,h,ivory,{inlay:true,radius:.103,depth:.123,glyphs});
+    });
+    line('FLORIDASHOW',[46,113,185,258,308,360,428,518,595,669,743],5.19,.385,.247);
+    line('ALLIGATORWRESTLING',[34,77,120,151,186,229,267,307,349,411,460,502,
+      546,585,632,667,703,748],4.84,.247,.163);
+    // The cap of thatch overhangs the board and hangs below its corners.
+    const n=light?22:60;
+    const ridgeTop=t=>[c+1.61*t,-2.38,6.47-.38*t*t+.063*Math.sin(35*t)];
+    const brow=t=>[c+2.31*t,-1.04,6.236-.73*Math.pow(t,6)+.067*Math.sin(31*t)];
+    for(let i=0;i<n;i++) {
+      const a=2*i/n-1,b=2*(i+1)/n-1;
+      const tip=t=>[c+2.54*t,-.948,5.697-.079*shake(i)-1.175*Math.pow(t,10)];
+      mat(brow(a),brow(b),ridgeTop(b),ridgeTop(a),reed(i+5));
+      mat(tip(a),tip(b),brow(b),brow(a),reed(i));
+      if(!light) {
+        const [u,d,z]=tip(a),[r,,h]=brow(a);
+        mat([u-.064*shake(i+1),d+.028,z-.089],[u+.037,d+.026,z+.031],
+          [r+.034,-1.021,h],[r-.004,-1.021,h],reed(i+3));
+      }
+    }
+    // Close the cap against the pitched rear roof and the sign backing.
+    const skirt=t=>[c+2.39*t,-1.69,4.31];
+    for(let i=0;i<n;i++) {
+      const a=2*i/n-1,b=2*(i+1)/n-1;
+      mat(skirt(a),skirt(b),brow(b),brow(a),'#6f4729');
+      if(Math.abs(a)>.812) {
+        const fringe=t=>[c+2.44*t,-.991,4.65+.17*shake(i)];
+        mat(fringe(a),fringe(b),brow(b),brow(a),i%2?thatch:'#795330');
+      }
+      mat(ridgeTop(a),ridgeTop(b),[c+1.61*b,-2.38,5.69],[c+1.61*a,-2.38,5.69],thatch);
+    }
+    for(const t of [-1,1]) mat(skirt(t),brow(t),ridgeTop(t),[c+1.61*t,-2.38,5.69],thatch);
+    const staff=frame(xy(c-.029,-2.36),xy(c+.029,-2.36));
+    staff.ledge(0,.058,5.78,8.86,dark,.061);
+    if(api.flags) return api.flags.fly(xy(c,-2.33),y(8.75),1.17,.58,blue,{tip:.22});
+    const flag=[xy(c-1.16,-2.41),xy(c-.63,-2.24),xy(c,-2.32)];
+    const pt=(i,t)=>vertex(flag[i],y(7.93+.12*i+t*(.13+.225*i)),blue);
+    for(let i=0;i<2;i++) for(const dir of [0,1]) {
+      const l=i+dir,r=i+1-dir;
+      pt(l,0);pt(r,0);pt(r,1);pt(l,0);pt(r,1);pt(l,1);
+    }
+
   }
 
   function comfort({w,panel,ledge,...face},h,front) {

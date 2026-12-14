@@ -281,8 +281,8 @@ const TRANSFORMED = [
     gate: 'tools/strip_page_comments.mjs --check (check.sh) asserts the PUBLISHED page is the source with '
         + 'exactly those two transforms and nothing else, byte for byte, and that every year door is it plus '
         + 'its <base>; tools/test_dev_preview.mjs asserts the stamp the dev preview rewrites' },
-  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1933)|(?:enclosures|reconstruction)\/[^/]+|gardens\/.+|businesses\/.+)\.json$/,
-    what: 'T-4189, T-4202, T-4175: fair context, household cards, enclosures, reconstruction tables, gardens and business records ship without indentation',
+  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1933)|(?:enclosures|reconstruction)\/[^/]+|gardens\/.+|(?:businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
+    what: 'T-4189, T-4202, T-4175: fair context, household cards, enclosures, reconstruction tables, gardens, businesses, reading, signage, street grids and back yards ship without indentation',
     gate: 'Every published field, including the order of each list, must equal its authored value',
     verify: rel => {
       const src = path.join(REPO, rel);

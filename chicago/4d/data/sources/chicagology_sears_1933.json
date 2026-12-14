@@ -1,0 +1,24 @@
+{
+  "id": "chicagology_sears_1933",
+  "type": "photograph",
+  "citation": "Chicagology. Sears, Roebuck & Co. Building. Two exterior views on the Avenue of Flags.",
+  "author": "Kaufmann & Fabry Co. for the avenue view. Guide photographer unidentified.",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair15/",
+  "locator": "The Sears, Roebuck & Co. Building, searsbuilding2.jpg, credited on the page to The Official Pictures of A Century of Progress Exposition Chicago, Kaufmann & Fabry Co. Sears, Roebuck & Co. Building, searsbuildingguidebook.jpg, also seen on printed p. 101 of the Official Guide.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). searsbuilding2.jpg 8de6190030cc7463da061516d3d52b0bc91c85100ec797df3d0b1ee8339dba71. searsbuildingguidebook.jpg 9a41c23efccbcc18dbccabf20710b8d8be563bdc9608601db9f842bd39f86b9c. The second image agrees with the 1933 guide view. The exposures differ in foreground planting and visible approaches. The adjacent January 1932 architectural drawing predates construction and was excluded.",
+  "what_it_supplies": [
+    "The continuous square shaft, two faces with SEARS over ROEBUCK, AND and CO., dark vertical panels, round cornice and domed cap.",
+    "Three deep entrance bays, banded eaves, rounded end tower and inclined approach with raised edges."
+  ],
+  "what_it_does_not_supply": [
+    "The precise date of either exposure, dimensions of the exterior letters, paint colors, all sides of the tower or a complete plan of the ramps."
+  ]
+}

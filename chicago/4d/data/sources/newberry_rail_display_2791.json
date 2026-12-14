@@ -1,0 +1,24 @@
+{
+  "id": "newberry_rail_display_2791",
+  "type": "photograph",
+  "citation": "Chicago Aerial Survey Co.. Aerial View of the Century of Progress International Exposition, Chicago. 1933–34. Newberry Library, NBY 2791.",
+  "author": "Chicago Aerial Survey Co.",
+  "date": "1933–1934",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Chicago, Burlington & Quincy Railroad records, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg",
+  "archived_url": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2791",
+  "locator": "CB&Q A-5-3, Record Group A-5, Box 88, Folder 4013. Look north from the rail junction toward the round Travel and Transport Building. The two dark roofs are in the foreground. The area examined starts at pixel (85, 1104) in the 3600 × 2287 scan and spans 1480 × 788 pixels.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The file-specific Wikimedia Commons statement identifies the photograph as public domain in the United States because its copyright was not renewed. Credit the Newberry Library.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Inspected the original Commons file. SHA-256 eb434a500a749e8fc8eed815f262dd848325e37a0586e196a4fc6a5e21a4ba48. The catalogue gives 1933/1934. Compared with the 1933 Official Guide and April Sanborn plan.",
+  "what_it_supplies": [
+    "Two long narrow roofs, the open gaps between the parked trains and the arrangement of the rail junction south of the platforms."
+  ],
+  "what_it_does_not_supply": [
+    "Precise train identities or sizes, a day of exposure, roof pitches or a measured alignment."
+  ]
+}

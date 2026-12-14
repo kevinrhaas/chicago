@@ -1,0 +1,29 @@
+{
+  "id": "time_fdr_1933",
+  "type": "photograph",
+  "citation": "O. J. Jordan. Franklin D. Roosevelt, Man of the Year. TIME, U.S. edition, vol. XXI, no. 1, January 2, 1933, front cover.",
+  "author": "O. J. Jordan, credited by TIME",
+  "date": "1933-01-02",
+  "describes_date": "1933-01-02",
+  "repository": "TIME cover archive and Wikimedia Commons",
+  "url": "https://content.time.com/time/covers/0,16641,19330102,00.html",
+  "archived_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Franklin_D._Roosevelt_on_Time_cover_1933.webp",
+  "locator": "Front cover. Full scan 1899 × 2560 pixels. The inset portrait crop uses pixel coordinates (left, top, width, height) of (384, 822, 1158, 1410).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "This U.S. issue is identified as public domain for lack of renewal. See https://commons.wikimedia.org/wiki/File:Franklin_D._Roosevelt_on_Time_cover_1933.webp and https://onlinebooks.library.upenn.edu/webbin/cinfo/time .",
+  "rights_checked": {
+    "date": "2026-12-14",
+    "method": "Checked the issue-specific PD-US-not-renewed statement on Wikimedia Commons and the University of Pennsylvania Libraries catalogue of U.S. copyright renewals. The first renewed TIME issue was January 29, 1934. The first renewed contribution listed appeared April 11, 1940.",
+    "outcome": "The published TIME cover is public domain in the United States. This finding applies only to this issue."
+  },
+  "asset_use": "texture",
+  "verified": true,
+  "access_notes": "Checked the original color cover and publisher’s issue record. Full scan SHA-256 cb3d81fd54d3302cd62682d398fc51e748a0cd95100c1099e7803c31ee1e8c8b.",
+  "what_it_supplies": [
+    "The color portrait, ornamental borders and lettering of the issue corresponding to the street panel. The broad white collar is on the viewer’s right in the cover and in Kaufmann & Fabry’s daylight photograph."
+  ],
+  "what_it_does_not_supply": [
+    "The panel’s painted colors, exact crop, tie details and backdrop. The printed issue alone does not document its use on the building."
+  ]
+}

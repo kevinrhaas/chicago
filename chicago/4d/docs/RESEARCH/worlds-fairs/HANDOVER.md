@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
+
+Start by the oval Stock Pavilion. Follow the outdoor exhibits to the Dairy and Anthropological buildings. Keep the Stock Pavilion drawing distinct from the photographic views. Check the return elevations and the lake-facing sides next.
+
 **1893 · [Midway entrances](1893/MIDWAY-ENTRANCES.md) (T-4205)**
 
 Walk east from Cottage Grove through the new Midway gates. Test both sides of the ticket booth at Java Village. Compare the fronts at street level with the recorded photographs. The roofs behind the German gate and the interior court layouts need more evidence.
@@ -25,6 +29,12 @@ The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, th
 **1933 · Hall of Science (T-4111)** · [PR #2918](https://github.com/kevinrhaas/chicago/pull/2918)
 
 [Enter the Century of Progress](https://dev.chicago.polecat.live/4d/dev/1933/) in the same open court used by the Hall of Science Jaunt stop. Look southwest for the carillon tower, then turn east toward the lagoon between the wings. The former lagoon-bank arrival remains a separate destination. The April Sanborn plan supplies the footprint. The guide gives the tower’s overall height of 176 feet. Sanborn also prints 125 feet near the tower. Which level this mark refers to remains uncertain. The exterior has approximate finishes and no interior passage. [Plan, elevations and sources](1933/HALL-OF-SCIENCE.md)
+
+## Walking the 1933 fair (T-4208, T-4210, T-4211, T-4213)
+
+[Start with the photographs](1933/README.md). In **Go to → Places**, select a site, then open **Inspect → Photos**. The 32 ground views with **From this spot** have estimated camera positions. The 121 entries cover 117 exhibit groups, three bridges and the Hall of Science.
+
+Try the north stairs at the Hall of Science, then walk around [Time and Fortune](1933/TIME-FORTUNE.md) to see the different covers facing the lagoon. Follow the [walk notes](1933/WALK.md) for the flags, planting, paving and stepped approaches. Compare the [rail platforms](1933/RAIL-DISPLAY.md) with the Newberry views. The exact train lengths and the roof supports remain open questions.
 
 ## Comparing the 1933 exteriors
 
@@ -48,7 +58,7 @@ See [22 exterior studies and four desktop and phone comparisons](1933/VIEWS.md).
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
 | 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 65 | 244 | 8 |
-| 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
+| 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 33 | 85 | 6 |
 
 **1893.** From the west bank, look over the Grand Basin to the Peristyle. On the Midway, the path now forks around the Ferris Wheel and its 36 cars. The north district includes the state and territorial grounds, Fine Arts, the foreign exhibits and Wooded Island. The recorded plan has 35 routes and 160 dry segments, including the seven additional street alignments.
 

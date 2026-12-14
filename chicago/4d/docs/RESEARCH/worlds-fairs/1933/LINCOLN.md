@@ -6,7 +6,7 @@ T-4206 reconstructs the exteriors of Rutledge Tavern and the Wigwam at the 1933 
 
 [Sanborn’s April 1933 plan, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) supplies the outlines and height marks. The model uses the existing six-point tavern outline and four-point Wigwam outline in `data/traces/fairgrounds/1933/lagoon.json`. The tavern trace simplifies several small steps on the map. Both buildings retain their mapped walking boundaries.
 
-Eight postcards from the Newberry Library’s Curt Teich Postcard Archives inform the elevations (`newberry_lincoln_group_1933`).
+Ten postcards from the Newberry Library’s Curt Teich Postcard Archives inform the elevations (`newberry_lincoln_group_1933`).
 
 - [NBY 417580, card 34-A](<https://upload.wikimedia.org/wikipedia/commons/a/a7/Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago%2C_Century_Of_Progress%2C..._%28NBY_417580%29.jpg>) shows the two front towers, corner trim, horizontal siding, three doors along the long face and two more on the north end. It bears the 1933 fair name.
 - [NBY 417475, card 7015-102](<https://commons.wikimedia.org/wiki/File:Replica_Of_The_Wigwam,_(A_Two-Fifths_Size_Model_Of_Original)_Historic_Convention_Hall_In_Which..._(NBY_417475).jpg>) describes a two-fifths replica and shows the opposite end of the hall behind the stockade. The curved crown carries the name WIGWAM. Two faint arches appear beyond the three glazed upper windows. The model treats them as blind panels.
@@ -28,10 +28,18 @@ Three small rectangles line the drive opposite the Wigwam. Sanborn names the gro
 
 ## Timber entrance
 
-The elevated views show a dark sign with a light script “Lincoln” between timber frames. Its neighbors are the [pyramid-roofed kiosk](STALLS.md) and the low cabin. The model spans the 16.30 m between their traced corners. The opening, script, bracing and pole heights are estimates. The kiosk and cabin carry the supports to keep the two crossing walks open. A separate stand visible in the photographs awaits a location.
+The elevated views show a dark sign with a light script “A Lincoln” between timber frames. Its neighbors are the [pyramid-roofed kiosk](STALLS.md) and the low cabin. The model spans the 16.30 m between their traced corners. The opening, script, bracing and pole heights are estimates. The kiosk and cabin carry the supports to keep the two crossing walks open. A separate stand visible in the photographs awaits a location.
 
-The 6 m Fort and cabin walk follows this frontage and meets the 7 m Wigwam and Lincoln Group approach here. The model keeps their paths and the building footprints unchanged. In both detail levels the four full-height gate posts fall within the kiosk and cabin outlines. The lowest gate triangle extending outside those outlines starts at least 3.17 m above the cabin datum. Pointed timber sections follow the backs of the cabins. The photographs show a continuous stockade, but the model leaves gaps between the buildings until the fence and walks can be reconciled.
+The 6 m Fort and cabin walk follows this frontage and meets the 7 m Wigwam and Lincoln Group approach here. The model keeps their paths and the building footprints unchanged. Walkers can pass between the four posts of the Indiana home and reach the log wall under the roof. The porch is modeled at grade. In both detail levels the four full-height gate posts fall within the kiosk and cabin outlines. The lowest gate triangle extending outside those outlines starts at least 3.17 m above the cabin datum. Pointed timber sections follow the backs of the cabins. The photographs show a continuous stockade, but the model leaves gaps between the buildings until the fence and walks can be reconciled.
 
 ## Fort Dearborn pageant
 
 Across the drive, Sanborn marks a single-story 20-foot structure at x 4844–4966, y 6235–6445. The [Official Guide, p. 184](https://archive.org/details/officialguideboo00centu/page/n195/mode/1up) (PDF leaf 196, lower right) lists Black-Partridge Pageants, Inc. for “The Fort Dearborn Massacre” and associated sales of booklets and postcards. This supports the identification of `fort_pageant`. The pageant building retains its approximate exterior pending a reliable street view.
+
+## Lettering from the 1933 cards
+
+[NBY 415272](<https://commons.wikimedia.org/wiki/File:The_Wigwam,_Lincoln_Group_(NBY_415272).jpg>) carries a 1933 copyright line and shows WIGWAM on both the north and west arches. [NBY 415160](<https://commons.wikimedia.org/wiki/File:The_Wigwam,_Abraham_Lincoln_Group,_Chicago_Worlds_Fair_(NBY_415160).jpg>) shows the same view in color. NBY 417475 confirms the south sign. The model follows this lettered appearance. Card 34-A shows bare north and west arches. The dates of the installation and the individual exposures remain unknown.
+
+The dark block capitals span about half the width of each head. The model turns the letters with the curve and follows the narrow I, broad W and open G visible in the prints. On the gateway, the sloping A joins the tall L of “A Lincoln”. The script follows enlarged, straightened crops of NBY 416716 and 417642, checked against NBY 417270. The border, brush widths, small joins and colors are estimates. The monochrome gate image resolves the inscription in fewer than 60 pixels across.
+
+The model also follows the lettered view for the arched tower louvres and two tiers of narrow, closed panels beneath them. NBY 417475 shows similar panels at the south end. The model repeats the louvres on the sides facing each other and leaves the unseen back faces plain. NBY 415272 and 415160 clarify the north elevation. Of the five upper arches, three contain glazed windows. The siding continues across the other two. A narrow doorway stands between the two rearmost ground-floor windows.

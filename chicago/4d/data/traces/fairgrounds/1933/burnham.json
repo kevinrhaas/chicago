@@ -10,7 +10,7 @@
     {
       "id": "adler_planetarium",
       "label": "Adler Planetarium and Astronomical Museum",
-      "note": "The 1933 guide shows a stepped granite shell and dome. The twelve sides and 60-foot dome height follow the April plan. The roof finish is approximate.",
+      "note": "Once an hour, a Zeiss projector showed visitors the night sky beneath Adler’s dome. The guide describes rainbow granite and shows the west steps facing the Terrazzo Esplanade. The twelve sides and 60-foot dome height follow the April map. The metal finish and spacing of the bands are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -439,7 +439,7 @@
     {
       "id": "north_beach_dressing_rooms",
       "label": "North beach dressing rooms",
-      "note": "Sanborn shows this changing room near the beach. The roof and single-storey height are estimates.",
+      "note": "Bathers could change here near the north end of the island beach. The April map labels the dressing rooms and shows a long, narrow strip with a wider section halfway along the landward side. The single story follows the map, though its height, roof and colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -524,7 +524,7 @@
     {
       "id": "foods_agriculture",
       "label": "Foods and Agricultural Building",
-      "note": "Exhibits on farming and food stretched along the lagoon. The stepped plan and roof levels follow Sanborn. The fair guide gives a length of 658 feet.",
+      "note": "This 658-foot hall traced changes in farming, food production and farm machinery. Visitors could rest on roof terraces overlooking the lagoon. A 1933 photograph shows the ribbed roof over the north entrance, and the April map gives the stepped roof heights. The colors are approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -1218,7 +1218,7 @@
     {
       "id": "foods_agriculture_toilet",
       "label": "Comfort station by the Agricultural Building",
-      "note": "Sanborn places this 12-foot building between the exhibit hall and the beach. The finish is approximate.",
+      "note": "This public toilet stood between the agricultural exhibits and the beach. The April insurance map identifies its construction as plasterboard on wooden studs. The small notch at one corner and the 12-foot height follow the map. The wall and roof colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -1287,11 +1287,12 @@
     {
       "id": "dairy_exhibit",
       "label": "Dairy Building",
-      "note": "A color organ accompanied scenes of dairying. The fair guide shows a rounded hall and a narrow tower. The tower uses the 50-foot mark on Sanborn.",
+      "note": "A performer at a Clavilux keyboard used colored light to accompany an eight-minute pageant about dairying. Look for the three dark slots that curve around the white tower. The fair guide gives the tower a height of 76 feet. The April plan shows 50 feet.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "century_of_progress_1933_official_view_book"
+        "century_of_progress_1933_official_view_book",
+        "century_of_progress_1933_pre_exposition_guide"
       ],
       "parts": [
         {
@@ -1580,7 +1581,7 @@
     {
       "id": "field_museum_natural_history",
       "label": "Field Museum of Natural History",
-      "note": "The Field Museum stood across from the fair entrance. Four corners anchor the 1933 registration. The pediments and arrangement of the window bays are approximate.",
+      "note": "The Field Museum stood just west of the fair’s north gate. Its natural history collections included finds from expeditions around the world. The guide photograph shows six columns across the portico and two rows of windows along the wings. The stair count and roof ornaments remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -1849,7 +1850,7 @@
     {
       "id": "john_g_shedd_aquarium",
       "label": "John G. Shedd Aquarium",
-      "note": "The aquarium stood beside the North Entrance. Sanborn records a 40-foot main block and a 60-foot octagonal crown. Roof slopes follow the guide illustration approximately.",
+      "note": "Shedd displayed fish from lakes, rivers and oceans in settings that recalled their natural habitats. Look above the long walls for the octagonal roof. The April map puts the main roof at 40 feet and the crown at 60 feet. The slope of the roof and the finial’s shape are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -2134,7 +2135,7 @@
     {
       "id": "north_pumping_station",
       "label": "South Park pumping station",
-      "note": "The Sanborn plan labels this low concrete pumping station beside the north crossing. Its exterior colors are reconstructed.",
+      "note": "South Park’s pump house stood in a narrow strip between the water and a steel fence near the north crossing. Sanborn’s map identifies the low, square building as fireproof concrete construction and gives a height of 12 feet. The map leaves the roof finish and exterior colors uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -2187,9 +2188,10 @@
     {
       "id": "north_entrance_rest",
       "label": "North Entrance concession",
-      "note": "Sanborn marks a small concession at the northern tip of the curved entrance. Its abbreviation suggests a restaurant. The height is estimated.",
+      "note": "A small concession adjoined the north end of the ticket booths. The abbreviation on the April map suggests a restaurant. The guide places Eitel’s Rotisserie near the west end of the bridge, though its exact building is uncertain. The roof height and colors here are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -2240,7 +2242,7 @@
     {
       "id": "north_entrance_comfort_rooms",
       "label": "North Entrance comfort rooms",
-      "note": "The April plan shows a pair of facilities across the entrance court. Their walls are represented at the mapped 12 feet.",
+      "note": "Two public toilets served visitors across the entrance court from the ticket booths. The April map shows two angular, 12-foot buildings along a curve. Sanborn drew them from plans, so the finished entrances and the shape of the connecting roof remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -2384,7 +2386,7 @@
     {
       "id": "north_entrance_booths",
       "label": "North Entrance ticket booths",
-      "note": "Blue and red pylons marked a half circle of ticket booths. The April plan shows five projections. The canopy profile and tower heights are estimates.",
+      "note": "Visitors bought tickets between blue and red pylons and stepped into a round plaza ringed with souvenir and refreshment stands. The April map shows five projecting booths on the entrance curve. The guide records the colors, but the pylons’ height and the shape of the canopy are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -2611,7 +2613,7 @@
     {
       "id": "administration_1933",
       "label": "Administration Building",
-      "note": "Fair headquarters stood just inside the North Entrance. The guide describes an E-shaped building in ultramarine blue, yellow and silver. Finishes are approximate.",
+      "note": "The fair’s organizers used their headquarters to try out lighting and color effects. Just inside the north gate, a silver entrance broke up the ultramarine and yellow front of this E-shaped building. The guide shows the entrance by day and night. The lamp heights and exact paint colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -2998,10 +3000,11 @@
     {
       "id": "sears_roebuck",
       "label": "Sears, Roebuck Building",
-      "note": "Visitors could check their parcels, find a room or get a meal here. The season guide describes a windowless building and a 150-foot tower. The square and round stages follow the April plan. The projecting bands and crown details are approximate.",
+      "note": "Fairgoers could check parcels, get help finding a hotel or eat on the roof at Sears. A large ventilation plant circulated air through the windowless building. Photographs show the company name on two sides of the square tower beneath a shallow dome. The sign mounts and ramp slope are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "chicagology_sears_1933"
       ],
       "parts": [
         {
@@ -3387,7 +3390,7 @@
     {
       "id": "illinois_host_house",
       "label": "Illinois Host House",
-      "note": "A 70-foot tower rose over this silver and gold reception building. The guide describes rooms devoted to Abraham Lincoln. The April plan supplies the wings.",
+      "note": "Illinois welcomed visitors here and devoted three rooms to Abraham Lincoln. Governor Henry Horner and the state commission also had offices here. The guide describes the silver and gold building and its 70-foot tower. The two disks at the crown follow a photograph, though their depth is uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -3846,7 +3849,7 @@
     {
       "id": "swedish_pavilion",
       "label": "Swedish Pavilion",
-      "note": "The fair guide describes a yellow cube with an exhibition gallery. Its two roof levels follow the April plan. Exact finishes are unknown.",
+      "note": "Sweden displayed glass, furniture and textiles made through partnerships between artists and manufacturers. The guide describes a yellow cube beyond a plaza of sculpture by Carl Milles. The two roof levels follow Sanborn’s April drawing from plans. The precise shade of yellow is uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -3944,7 +3947,7 @@
     {
       "id": "czechoslovak_pavilion",
       "label": "Czechoslovakian Pavilion",
-      "note": "Glass, porcelain and needlework were on display here. Sanborn drew this pavilion from plans. The curved wall and color are approximate.",
+      "note": "Across from Italy, Czechoslovakia exhibited Bohemian glass, garnet jewelry, porcelain and needlework. The fair guide also lists an adjoining café. A period illustration suggests the glazed corner and long sign. Sanborn drew the pavilion from plans, so the finished glazing remains uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -4090,7 +4093,7 @@
     {
       "id": "italian_pavilion",
       "label": "Italian Pavilion",
-      "note": "This building commemorated a transatlantic flight. Its wings follow the April insurance plan. The rounded ends and finishes are reconstructed.",
+      "note": "Fascist Italy used the pavilion to promote its engineering and aviation programs. Its design anticipated Italo Balbo’s transatlantic seaplane flight to Chicago. A guide photograph shows round windows and the ITALIA sign. The sign’s height is uncertain because the published figure and photograph disagree.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -4383,9 +4386,10 @@
     {
       "id": "avenue_of_flags_booths",
       "label": "Avenue of Flags booths",
-      "note": "Three small booths lined the lagoon side of Leif Eriksen Drive. The April plan gives the outlines. Their height and paint are estimated.",
+      "note": "Three narrow booths stood on the lagoon side of Leif Eriksen Drive, the fair’s Avenue of Flags. The April map shows three evenly spaced rectangles with openings toward the drive. It leaves their wares unidentified. The roof color and the 10-foot height are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -4522,7 +4526,7 @@
     {
       "id": "soldier_field",
       "label": "Soldier Field",
-      "note": "Pageants and athletics filled this open concrete horseshoe. The court stays open to the north. The April plan gives 40-foot stands and 70-foot colonnades. Seating tiers and columns are simplified.",
+      "note": "Chicago’s memorial to its war dead served as a gathering place for pageants and athletic meets during the fair. The concrete horseshoe opens to the north. The April insurance map gives the stands a height of 40 feet and the colonnades 70 feet. The seating tiers and columns are simplified.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"

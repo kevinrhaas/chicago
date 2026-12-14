@@ -1,5 +1,7 @@
 # Chicago 1933 · Midway and entrances
 
+See also [archival pictures and sign studies](PHOTOS.md) for later comparisons.
+
 These renderings follow the fair from the North Entrance to the southern gates. The first two views use cameras fitted to historical photographs. Each reference opens the original source or its catalogue entry. The historical images remain with their collections.
 
 [Sinclair camera and six reference points](SINCLAIR.md) · [Midway camera and fifteen reference points](MIDWAY.md) · [April insurance plan](https://www.loc.gov/item/sanborn01790_190/)

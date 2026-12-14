@@ -662,6 +662,133 @@ async function places1904(ground) {
   return out;
 }
 
+// ---- 1933 --------------------------------------------------------------------------------
+// The fair lives in context.js. Keep one destination for each inspectable
+// site, independent of the photographs or the camera matches it may have.
+async function places1933(ground) {
+  const ctx = await readJson('data/context/1933.json');
+  const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: d.label })));
+  const science = ctx.fair_landmark;
+  entries.push({ ...science, parts: science.footprints, sub: 'Mainland lagoon bank' });
+  const bridges = [ctx.north_bridge, ...ctx.lagoon_bridges];
+  const { obstacles, hf, water } = ground;
+  const shape = m => m.pts ?? rect1904(m.e, m.n, m.w, m.d, m.bearing_deg);
+  for (const site of entries) {
+    for (const part of site.parts) obstacles.add({ id: site.id, poly: shape(part) });
+  }
+  for (const m of ctx.background_massing.masses) obstacles.add({ id: 'city', poly: shape(m) });
+  // Keep clear of trees and kiosks even in Light. Low beds and pools
+  // exclude a stand but do not screen the view across a planted court.
+  const beds = obstacleIndex();
+  for (const [kind, e, n, h, angle, , width, depth] of ctx.fair_furnishings) {
+    const low = ['flowerbed', 'hedge', 'pool', 'bench', 'planter', 'shrub'].includes(kind);
+    const span = ['kiosk', 'awning'].includes(kind) ? h : kind === 'bench' ? 2.4 : 1;
+    (low ? beds : obstacles).add({ id: kind, poly: rect1904(e, n, width || span, depth || span, angle) });
+  }
+
+  // Use the rendered promenade and court triangles, in centimetres, to
+  // prefer a paved stand. The narrow border strips carry no new destinations.
+  const paving = obstacleIndex();
+  for (const walk of ctx.fair_walks) {
+    if (walk.finish === 'edging') continue;
+    const xy = walk.en_cm.split(' ').map(Number);
+    const ix = walk.triangles.split(' ').map(Number);
+    for (let i = 0; i < ix.length; i += 3) {
+      paving.add({ id: 'walk', poly: ix.slice(i, i + 3).map(k => [xy[2 * k] / 100, xy[2 * k + 1] / 100]) });
+    }
+  }
+  const free = makeFree(ground);
+  const dry = p => free.ok(p) && !beds.hit(p) &&
+    [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([x, y]) => hf.sample(p[0] + x, p[1] + y) > water + .15);
+  const offset = (p, to, m) => p.map((v, i) => v + m * (v - to[i]) / dist(p, to));
+  const out = [];
+  // Keep the approaches and their rails clear. Stand on a bank and
+  // face along the first span, including on the curved Venetian Bridge.
+  for (const b of bridges) {
+    const a = b.axis, ends = b.ends_m ?? [offset(a[0], a[1], b.apron_m[0]), offset(a.at(-1), a.at(-2), b.apron_m[1])];
+    const path = [ends[0], ...a, ends[1]];
+    for (let i = 1; i < path.length; i++) {
+      const u = path[i - 1], v = path[i];
+      obstacles.add({ id: b.id, poly: rect1904(...centroid([u, v]), b.width_m + 1, dist(u, v) + 1, bearing(u, v)) });
+    }
+    let stand;
+    for (const [p, end] of [[ends[0], a[0]], [ends[1], a.at(-1)]]) {
+      for (let m = 7; m <= 28; m++) {
+        const pt = offset(p, end, m).map(r2);
+        if (!dry(pt)) continue;
+        stand = { ...row({ id: b.id, label: b.label, sub: 'Lagoon crossing', glyph: 'bridge',
+          at: end, from: 'fair:' + b.id }, pt), pitch_deg: -4 };
+        break;
+      }
+      if (stand) break;
+    }
+    if (!stand) throw new Error(b.id + ': no dry approach');
+    out.push(stand);
+  }
+
+  // Favour the visitor entrances over the long blank side walls. These
+  // are approximate approach bearings, independent of period camera fits.
+  const approach = {
+    north_entrance_booths: 160, south_entrance: 330, sinclair_exhibit: 225,
+    oriental_village_1933: 160, midway_miniature_village: 90, dance_ship_1933: 95,
+    midway_games: 250, ride_booths: 250, wigwam_1933: 135, rutledge_tavern_1933: 70,
+    lincoln_group_cabins: 70, flying_turns_entrance: 155, pageant_stage: 70,
+  };
+  // Two modelled gates and the stage apron have short fronts. Prefer
+  // their actual part and edge over the larger side or backstage walls.
+  const entry = { oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6] };
+  // Aim at the Sky Ride loading deck and the low stage. The dinosaurs
+  // in the Sinclair garden also sit below their building's roofline.
+  const aim = { sky_ride_1933: 3, pageant_stage: -4, sinclair_exhibit: 4, havoline_thermometer: 20 };
+  // Try the long faces of the principal buildings first. Aim at a point
+  // on a real wall, since a group's centroid can fall in the lake.
+  const area = poly => Math.abs(poly.reduce((s, [x, y], i) => {
+    const q = poly[(i + 1) % poly.length];
+    return s + x * q[1] - y * q[0];
+  }, 0));
+  for (const site of entries) {
+    const [primary, edge] = entry[site.id] ?? [];
+    const parts = site.parts.filter(p => !p.base_m && !p.walkable).map(part => ({
+      poly: shape(part), top: part.height_m, preferred: part === site.parts[primary],
+    })).sort((a, b) => b.preferred - a.preferred || area(b.poly) - area(a.poly));
+    let best;
+    for (const [rank, { poly, top, preferred }] of parts.entries()) {
+      if (rank >= 4 && best) break;
+      const back = Math.max(viewBack(poly, centroid(poly)), Math.min(42, 1.35 * top));
+      const front = approach[site.id];
+      const place = { id: site.id, label: site.label, sub: site.sub, glyph: 'arch',
+        own: site.id, poly, top, from: 'fair:' + site.id };
+      for (const [i, a] of poly.entries()) {
+        const b = poly[(i + 1) % poly.length], len = dist(a, b);
+        if (len < .1) continue;
+        const normal = [(b[1] - a[1]) / len, (a[0] - b[0]) / len];
+        for (const t of [.5, .25, .75]) {
+          const at = a.map((v, k) => v + (b[k] - v) * t);
+          for (const side of [-1, 1]) {
+            const point = m => at.map((v, k) => r2(v + normal[k] * side * m));
+            if (inPolygon(point(.1), poly)) continue;
+            for (const factor of [1, 1.4, 2, .72, .5, .3]) {
+              const p = point(back * factor);
+              if (!dry(p) || !clearTo(p, at, place, obstacles)) continue;
+              // Keep enough space to see the nearest wing of a group.
+              const near = parts.some(part => polyEdgeDist(p, part.poly) < 4);
+              const angle = front == null ? 0 : 1 - Math.cos((front - bearing(p, at)) / DEG);
+              const score = (preferred && i === edge ? -4 : 0) + angle * 2 + (near ? 2 : 0) +
+                Math.abs(Math.log(factor)) + rank * .34 + Math.abs(.5 - t) +
+                (paving.inOther(p, null) ? 0 : 1.2) + 4 / Math.max(len, 2);
+              if (!best || score < best.score) best = { score, target: row({ ...place, at }, p) };
+            }
+          }
+        }
+      }
+    }
+    if (!best) throw new Error(site.id + ': no clear visitor stand');
+    if (site.id in aim) best.target.pitch_deg = aim[site.id];
+    out.push(best.target);
+  }
+  return out;
+}
+
 // ---- the file ----------------------------------------------------------------------------
 const INPUTS = {
   1812: ['data/scenes/1812.json'],
@@ -669,12 +796,14 @@ const INPUTS = {
   1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
     'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
     'data/transport/horse_railways_1871.json', 'renderers/web/js/tunnels-1871-walk.js'],
+  1933: ['data/scenes/1933.json', 'data/context/1933.json'],
   1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
 };
 
 export async function derive(scene) {
   const ground = await sceneGround(scene);
-  const places = scene === '1871' ? await places1871(ground) : scene === '1904' ? await places1904(ground) : [];
+  const places = scene === '1871' ? await places1871(ground) : scene === '1904' ? await places1904(ground)
+    : scene === '1933' ? await places1933(ground) : [];
   // A stand the rules refuse is a bug in this tool, never a row.
   const free = makeFree(ground);
   const bad = places.map((p) => [p.id, free.why([p.e, p.n])]).filter(([, w]) => w);

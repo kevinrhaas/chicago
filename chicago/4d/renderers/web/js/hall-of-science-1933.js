@@ -1,3 +1,4 @@
+import { applyFairFinish } from './fair-materials-1933.js';
 /** Paul Cret's Hall of Science. The plan and heights come from the fair context
  * compiler. See docs/RESEARCH/worlds-fairs/1933/HALL-OF-SCIENCE.md for the
  * distinction between mapped walls and the relief suggested by the photographs.
@@ -9,7 +10,7 @@ const cream = 0xf3ebde, bright = 0xfff8ec, shade = 0x52616a;
 const glass = 0x3c5461, silver = 0xbfc8c5, sky = 0x738e9c;
 const red = 0xbf4333, blue = 0x356185, dark = 0x253749, steel = 0x719197;
 
-export function createHallOfScience(spec, ground, confidence, detail) {
+export function createHallOfScience(spec, ground, confidence, detail, walk) {
   const positions = [], colors = [];
   const color = new THREE.Color();
   const light = detail === 'light';
@@ -177,10 +178,12 @@ export function createHallOfScience(spec, ground, confidence, detail) {
   }
 
   const stepHeight = spec.footprints.find(p => p.id === 'west').height_m;
-  function sides(part, base, top) {
+  function sides(part, base, top, recess) {
     const { id, pts } = part;
     for (let i = 0; i < pts.length; i++) {
-      const a = pts[(i + 1) % pts.length], b = pts[i];
+      const next = (i + 1) % pts.length;
+      const a = recess?.corner === next ? recess.start : pts[next];
+      const b = recess?.corner === i ? recess.end : pts[i];
       const face = facade(a, b);
       const { length, block, panel, canopy } = face;
       const hall = id === 'great_hall' || id === 'west';
@@ -205,26 +208,7 @@ export function createHallOfScience(spec, ground, confidence, detail) {
           (id === 'north_return' && i >= 6) ||
           (id === 'south_return' && i >= 5 && i <= 7) ||
           (id === 'annex' && i === 4)) continue;
-      if (id === 'north_block' && i === 3) {
-        // The entrance seen across the circular deck is shadowed between
-        // pale projecting uprights. Continue the vertical rhythm down to the doors.
-        const deck = base + spec.terrace_height_m;
-        panel(0, length - .06, .065, deck, top - .28, blue);
-        const bays = 9;
-        const span = length / bays;
-        for (let j = 0; j < bays; j++) {
-          const x = (j + .5 - bays / 2) * span;
-          panel(x, span - .9, .15, deck, deck + 3.6, glass);
-          panel(x, span - .9, .18, deck + 2.8, deck + 2.92, steel);
-          panel(x, .12, .18, deck, deck + 2.8, silver);
-          block(x - span * .5, .84, 1.18, 1.22, deck, top, ivory);
-          if (!light) {
-            panel(x - span * .5, .16, 1.22, deck, top - .39, silver);
-            canopy(x, span - .86, .69, deck + 3.61, .13, bright);
-          }
-        }
-        continue;
-      }
+      if (id === 'north_block' && i === 3) continue;
       if (id === 'rostrum') {
         block(0, length, .15, .2, base - .28, base + .52, stone);
         panel(0, length, .09, base + .52, top - .55, shade);
@@ -280,51 +264,235 @@ export function createHallOfScience(spec, ground, confidence, detail) {
     }
   }
 
-  // The guide's north approach (p. 22) has a low stair in the center
-  // and railings at the sides. Keep the steps inside the deck segments.
-  // The entire terrace remains an exterior object for walking and picking.
+  const rings = spec.footprints.filter(p => p.id.startsWith('ring_'));
+  const west = rings[16].pts[0], east = rings[0].pts[0];
+  const center = [(west[0] + east[0]) / 2, west[1]];
+  const radius = (east[0] - west[0]) / 2;
+  const radial = (angle, setback) => [
+    center[0] + (radius - setback) * Math.cos(angle),
+    center[1] + (radius - setback) * Math.sin(angle),
+  ];
+
+  // Three wing corners overlap the terrace in the survey trace. A straight
+  // wall through the deck would close the entrance. Trim the visible returns
+  // to the back of the curved wall, retaining the underlying plan and well.
+  function setBack({ id, pts }) {
+    const corner = { west: 0, north_block: 3, north: 4 }[id];
+    if (corner === undefined) return;
+    const inside = pts[corner];
+    const cut = outside => {
+      const dx = outside[0] - inside[0], dy = outside[1] - inside[1];
+      const x = inside[0] - center[0], y = inside[1] - center[1];
+      const a = dx * dx + dy * dy, b = x * dx + y * dy;
+      const c = x * x + y * y - (radius - 1) ** 2;
+      const t = (Math.sqrt(b * b - a * c) - b) / a;
+      return [inside[0] + dx * t, inside[1] + dy * t];
+    };
+    const start = cut(pts[(corner + pts.length - 1) % pts.length]);
+    const end = cut(pts[(corner + 1) % pts.length]);
+    const angle = ([x, y]) => Math.atan2(y - center[1], x - center[0]);
+    const arc = [start], step = Math.PI / 16;
+    for (let i = Math.ceil(angle(start) / step); i * step < angle(end); i++) {
+      arc.push(radial(i * step, 1));
+    }
+    return { corner, start, end, outline: [...pts.slice(0, corner), ...arc, end, ...pts.slice(corner + 1)] };
+  }
+
+  // UIC 1131 and 1133 give twelve fins and eleven glazed bays. Both heights
+  // above the terrace are from p. 25 of the Official Book (59 and 52 ft).
+  function northBay(segment, deck, top) {
+    const angle = (segment + .5) * Math.PI / 16;
+    const tip = radial(angle, 6.25);
+    const { block, panel } = facade([tip[0] - Math.sin(angle), tip[1] + Math.cos(angle)],
+      [tip[0] + Math.sin(angle), tip[1] - Math.cos(angle)]);
+    block(0, 1.91, 0, 5.94, deck, top, bright);
+    for (const sign of [-1, 1]) {
+      panel(sign * .52, .21, .036, deck + .1, top, dark);
+      if (!light) block(sign * .37, .094, .115, .127, deck, top, ivory);
+    }
+    if (segment === 29) return;
+    const bay = facade(radial(angle + Math.PI / 16, 2.8), radial(angle, 2.8));
+    const w = bay.length, lintel = deck + 2.84, head = deck + 52 * .3048;
+    bay.block(0, w + .06, 0, 2.67, deck, head, 0x224878);
+    bay.panel(0, w, .027, deck, lintel, glass);
+    bay.panel(0, w, .046, deck + 2.17, deck + 2.27, silver);
+    for (let j = -2; j <= 2; j++) {
+      bay.panel(j, .068, .054, deck, lintel, silver);
+      if (!light && j < 2) {
+        bay.panel(j + .5, .92, .057, deck + .91, deck + .98, steel);
+        bay.panel(j + .5, .92, .055, deck + 2.3, lintel - .043, sky);
+      }
+    }
+    bay.block(0, w, .18, .2, lintel, deck + 4.59, cream);
+    bay.panel(0, w, .20, deck + 4.46, deck + 4.59, shade);
+    bay.panel(0, w, .046, head - .67, head, dark);
+    bay.panel(0, w, .064, head - .58, head - .1, silver);
+    if (!light) {
+      for (let i = -5; i <= 5; i++) bay.panel(i * .46, .08, .08, head - .59, head, dark);
+      for (let j = -1; j <= 1; j++) bay.panel(j * 1.42, .032, .05, deck + 4.6, head - .67, blue);
+    }
+  }
+
+  // Stepped ends facing the approach. The right-angled joints turn across
+  // successive planes. NBY 416377 shows red on the small projecting hoods.
+  function endTower(sign, deck, top) {
+    const x = center[0] + sign * 31.44, y = center[1] - .88;
+    const { block, panel } = facade([x + 1, y], [x - 1, y]);
+    // The terminal crowns stand higher than the twelve fins in both the
+    // side and head-on views. Only this additional relief is estimated.
+    const crown = top + 3.6;
+    block(0, 7.36, -3.04, 8.75, deck, crown - 2.55, cream);
+    for (let i = 0; i < 3; i++) {
+      const offset = sign * (.78 - i * .78);
+      block(offset, 5.67, -i * 1.22, 3.31, deck, crown - (2 - i) * 1.2, ivory);
+    }
+    const front = crown - 2.4;
+    // Narrow joints turn down twice, then meet the vertical next to the
+    // three small projecting bars. Read from the front of NBY 416377.
+    const h = (a, b, y) => panel(sign * ((a + b) / 2 - 2.05), b - a, .042, front - y - .077, front - y, shade);
+    const v = (x, a, b) => panel(sign * (x - 2.05), .078, .034, front - b, front - a, shade);
+    v(2, 0, 16.18);
+    v(4, 0, 16.18);
+    v(3, 0, 1);
+    h(3, 4, 1);
+    for (const row of [0, 4, 8, 12]) {
+      h(0, 2, row + 1);
+      h(0, 1, row + 2);
+      h(2, 5.66, row + 2);
+      v(1, row + 2, row + 3);
+      h(1, 3, row + 3);
+      v(3, row + 3, row + 4);
+      h(3, 5.66, row + 4);
+    }
+    for (let j = 0; j < 2; j++) {
+      const y = front + j * 1.2, d = .052 - j * 1.22;
+      panel(sign * (.78 - j * .78), 5.67, d, y - .102, y, shade);
+      block(sign * 2.58, .14, d + .07, .16, j ? front : deck + 4, y, dark);
+    }
+    for (let k = 0; k < 3; k++) {
+      block(sign * 2.58, .89, .37, .51, front - .63 - k * .24, front - .49 - k * .24, shade);
+    }
+    block(-sign * 3.71, 2.21, -2.53, 5.56, deck, crown - 5.4, cream);
+    panel(-sign * 3.74, .91, -2.48, deck + 6, crown - 6.04, dark);
+    block(0, 6.44, 1.7, 2.97, deck + 2.91, deck + 3.12, red);
+    block(sign * 2.58, 2.38, 1.18, 1.34, deck + 6.29, deck + 6.51, red);
+    block(sign * 2.58, 2.23, .62, .73, deck + 3.15, deck + 3.99, red);
+    for (let j = -1; j <= 1; j++) {
+      block(sign * 2.58 + j * .91, .084, .48, .095, deck + 3.96, deck + 6.3, shade);
+    }
+    panel(0, 3.95, .07, deck, deck + 2.91, glass);
+    for (let j = -1; j <= 1; j++) panel(j, .09, .094, deck, deck + 2.91, silver);
+  }
+
+  // The long approach in the guide continues beyond the mapped deck.
+  // Show only the final incline and steps, compressed to the four wedges.
+  function approach(part, segment, base, deck) {
+    const [a, b, c, d] = part.pts;
+    const surface = (label, pts, y, heightAt) => walk?.decks.push({
+      id: spec.id + ':' + part.id + ':' + label, pts, y, heightAt,
+      noFall: true, kind: typeof label === 'number' ? 'hall-step' : 'hall-terrace',
+    });
+    const mix = (v, w, t) => v.map((x, i) => x + (w[i] - x) * t);
+    const edge = t => [mix(a, d, t), mix(b, c, t)];
+    const rise = deck - 2.16;
+    const [l, r] = edge(.61);
+    if (walk) {
+      // Interpolate perpendicular to this wedge's outer edge. The well
+      // parapet and two outside rails stop a walker. Radial joins stay open.
+      const de = b[0] - a[0], dn = b[1] - a[1];
+      const run = (e, n) => de * (n - a[1]) - dn * (e - a[0]);
+      const slope = (rise - base) / run(...l);
+      surface('incline', [a, b, r, l], rise, (e, n) => base + run(e, n) * slope);
+      const walls = [{ a: c, b: d, half: .38 }];
+      if (segment === 6) walls.push({ a, b: d, half: .286 });
+      if (segment === 9) walls.push({ a: b, b: c, half: .286 });
+      walk.walls.set(part, walls);
+    }
+    // Neighbouring deck segments close both sides of the inclined paving.
+    for (const p of [a, b, r, a, r, l]) {
+      vertex(p, p === a || p === b ? base : rise, segment === 7 || segment === 8 ? stone : cream);
+    }
+    const steps = 12;
+    for (let j = 0; j < steps; j++) {
+      const [p, q] = edge(.61 + j * .2 / steps);
+      const [u, v] = edge(.61 + (j + 1) * .2 / steps);
+      const riser = rise + (deck - rise) * (j + 1) / steps;
+      const tread = [p, q, v, u];
+      prism(tread, base - 1, riser, stone, ivory);
+      surface(j + 1, tread, riser);
+      if (!light) {
+        const { panel, length } = facade(p, q);
+        panel(0, length, .014, riser - .045, riser, ivory);
+      }
+    }
+    const landing = [...edge(.81), c, d];
+    prism(landing, base - 1, deck, ivory, ivory);
+    surface('landing', landing, deck);
+    if (segment === 6 || segment === 9) {
+      const side = segment === 6 ? facade(d, a) : facade(b, c);
+      const run = side.length * .81, mid = (segment === 6 ? 1 : -1) * (side.length - run) / 2;
+      side.block(mid, run, .01, .28, deck, deck + .24, ivory);
+      side.block(mid, run, .024, .31, deck + .24, deck + .32, shade);
+      for (const h of [.51, .74, .97]) side.block(mid, run, -.065, .07, deck + h, deck + h + .06, silver);
+      const posts = light ? 8 : 13;
+      for (let j = 0; j <= posts; j++) {
+        side.block(mid + (run - .16) * (j / posts - .5), .076, -.06, .08, deck + .32, deck + 1.03, steel);
+      }
+    }
+  }
+
+  // Window groups and pairs of doors below the terrace in UIC 1131
+  // and NBY 416377. Their exact divisions and extent are approximate.
+  function lowerEntrance({ length, panel, block }, deck, index) {
+    const foot = deck - spec.terrace_height_m;
+    const frame = 0x64442a, doors = index > 2, units = doors ? 5 : 4;
+    const bay = (length - .82) / units;
+    panel(0, length - .74, .064, foot, foot + 2.88, doors ? frame : dark);
+    block(0, length, .43, .49, foot + 2.89, foot + 3.08, ivory);
+    panel(0, length, .46, foot + 2.87, foot + 2.93, dark);
+    for (let i = 0; i < units; i++) {
+      const x = (i + .5 - units / 2) * bay;
+      panel(x, bay - (doors ? .23 : .12), .081, foot + (doors ? .51 : .19), foot + 2.77, glass);
+      if (!light) {
+        panel(x, bay - (doors ? .24 : .13), .092, foot + 1.62, foot + 2.68, sky);
+        panel(x, bay - .08, .115, foot + 1.21, foot + 1.34, doors ? frame : dark);
+        if (!doors) panel(x, .076, .106, foot + .19, foot + 1.21, dark);
+        if (doors) panel(x + (i % 2 ? -.34 : .34), .065, .132, foot + .91, foot + 1.29, silver);
+      }
+    }
+    if (!light) {
+      for (const side of [-1, 1]) block(side * (length / 2 - .23), .39, .29, .32, foot, foot + 2.89, cream);
+    }
+  }
+
   function terrace(part, base, top) {
     const [a, b, c, d] = part.pts;
     const segment = Number(part.id.slice(5));
     const deck = base + spec.terrace_height_m;
     if (segment >= 6 && segment <= 9) {
-      const mix = (v, w, t) => v.map((x, i) => x + (w[i] - x) * t);
-      const edge = t => [mix(a, d, t), mix(b, c, t)];
-      const steps = light ? 12 : 22;
-      for (let j = 0; j < steps; j++) {
-        const [l, r] = edge(j * .39 / steps);
-        const [p, q] = edge((j + 1) * .39 / steps);
-        const riser = base + (deck - base) * (j + 1) / steps;
-        prism([l, r, q, p], base - 1, riser, stone, ivory);
-        if (!light) {
-          const { panel, length } = facade(l, r);
-          panel(0, length, .014, riser - .045, riser, ivory);
-        }
+      approach(part, segment, base, deck);
+    } else prism(part.pts, base - 1, deck, ivory, stone);
+    const well = facade(c, d);
+    well.block(0, well.length + .08, 0, .34, deck, deck + 1.06, ivory);
+    well.block(0, well.length + .1, .04, .42, deck + 1.06, deck + 1.19, dark);
+    if (segment >= 16) {
+      if (segment >= 18 && segment <= 29) northBay(segment, deck, top);
+      else if (segment === 16 || segment === 31) endTower(segment === 16 ? -1 : 1, deck, top);
+    } else if (segment < 6 || segment > 9) {
+      const face = facade(a, b);
+      const { block, length, panel } = face;
+      const index = Math.min(segment, 15 - segment);
+      if (index >= 1 && index <= 4) lowerEntrance(face, deck, index);
+      for (const rise of [.6, 1.6, 2.6, 3.6]) {
+        panel(0, length, .03, deck - rise, deck - rise + .18, sky);
       }
-      prism([...edge(.39), c, d], base - 1, deck, ivory, ivory);
-      return;
-    }
-    prism(part.pts, base - 1, deck, ivory, stone);
-    if (part.height_m > spec.terrace_height_m) {
-      const { block, length, panel } = facade(b, a);
-      const outer = Math.min(segment - 16, 31 - segment);
-      const blade = outer < 2 ? 2.4 : 1.26;
-      block(0, length + .1, 2.6, 2.65, deck, top - 2.6, blue);
-      block(0, blade, 6, 4.4, deck, top, ivory);
-      panel(0, .29, 6.04, deck, top - .3, steel);
-      panel(0, blade, 6.06, top - .36, top - .22, silver);
-      if (outer < 2) {
-        block(0, 5.8, 4.3, 2.7, deck, top - 1.45, cream);
-        block(0, 4.1, 5.1, 2.2, deck, top - .74, ivory);
+      for (const rise of [.31, .54, .77, 1]) {
+        block(0, length, -.08, .12, deck + rise, deck + rise + .06, silver);
       }
-    } else {
-      const { block, length, panel } = facade(a, b);
-      panel(0, length, .03, deck - 1.06, deck - .25, blue);
-      panel(0, length, .05, deck - .57, deck - .47, silver);
-      for (const rise of [.51, .97]) {
-        block(0, length, -.08, .12, deck + rise, deck + rise + .096, silver);
+      const posts = light ? 3 : 5;
+      for (let i = 0; i < posts; i++) {
+        block(length * ((i + .5) / posts - .5), .083, -.09, .11, deck, deck + 1.03, steel);
       }
-      for (const t of [-.45, 0, .45]) block(length * t, .094, -.09, .11, deck, deck + 1, steel);
     }
   }
 
@@ -338,8 +506,9 @@ export function createHallOfScience(spec, ground, confidence, detail) {
       terrace(part, base, top);
     } else {
       const ramp = id.includes('ramp') || id === 'terrace_base';
-      prism(pts, base - 1, top, ramp ? stone : ivory, roof);
-      if (!ramp) sides(part, base, top);
+      const recess = setBack(part);
+      prism(recess?.outline ?? pts, base - 1, top, ramp ? stone : ivory, roof);
+      if (!ramp) sides(part, base, top, recess);
     }
   }
   const geometry = new THREE.BufferGeometry();
@@ -349,6 +518,7 @@ export function createHallOfScience(spec, ground, confidence, detail) {
     new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
+  applyFairFinish(geometry, material, spec.id);
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:hall-of-science-1933';

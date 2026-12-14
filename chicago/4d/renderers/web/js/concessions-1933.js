@@ -22,45 +22,250 @@ function ring(e,n,r,count) {
   });
 }
 
-// Guide p.104. The west reading-room window is a luminous grid between
-// deep jambs. Its two cover panels are raised on the set-back upper towers.
-function publishers(parts,datum,bottom,api) {
-  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
-  for (const [i,p] of parts.entries()) {
-    block(p.pts,bottom,datum+p.height_m,i<2?'#dddbc9':'#715048',p.roof,api);
-    edges(p.pts,(a,b,j)=>{
-      const f=frame(a,b), h=p.height_m, w=f.w;
-      f.ledge(0,w,h-.32,h,cream,.21);
-      if (i>=2) {
-        if (j!==2) return;
-        const label=i===2?'TIME':'FORTUNE', size=(w-.45)/(label.length*1.07);
-        f.panel(.05,w-.05,6.23,h-.24,red,.035);
-        f.panel(.26,w-.26,6.45,h-.42,i===2?'#c6ad8f':'#457478',.05);
-        f.panel(.26,w-.26,h-1.96,h-.42,cream,.075);
-        f.panel(.26,w-.26,h-2.08,h-1.96,red,.08);
-        word(f,label,.29,h-1.19-size/2,size);
-        // A dark vignette and a diagonal colour field stand in for the
-        // illustrated covers. No guessed cover subject or publication date.
-        if (!api.light) for (let k=0;k<16;k++) {
-          const t=(k+.5)/16;
-          const x=w*(.15+t*.7);
-          const d=i===2?Math.sqrt(1-(t*2-1)**2):t;
-          f.panel(x-.115,x+.115,7.3-d*.8,7.5+2.85*d,i===2?'#79645b':'#293c55',.09);
-        }
-      } else if (!i && w>12) {
-        const l=w*.23,r=w*.77;
-        f.panel(0,w,.25,4.8,glass,.06);
-        f.ledge(0,w,4.74,5.13,'#6a8790',.48);
-        for (const x of [.05,.13,.19,.81,.87,.95]) f.ledge(x*w-.18,x*w+.18,.18,4.77,cream,.26);
-        const cols=api.light?9:18;
-        for (let k=0;k<cols;k++) for (let t=0;t<5;t++) {
-          const tint=['#b9dbca','#e8bc72','#fff4cd','#90bac5'][(k*7+t*t)%4];
-          f.panel(l+(r-l)*k/cols+.05,l+(r-l)*(k+1)/cols-.05,.52+t*.82,1.28+t*.82,tint,.12);
-        }
-        f.ledge(l-.24,r+.24,.23,.49,cream,.37);
-      }
-    });
+// Official Guide p.104 and Official Picture Book (1934), Time and Fortune.
+// Sign dimensions follow the proportions of the boards in the photographs.
+// Coordinates are in cap heights, with separate advances for narrow letters.
+function masthead(f,word,slot,y,light) {
+  const fortune=slot%2, gold=slot===3;
+  const arc=(x,y,w,h,a,b,n)=>Array.from({length:n+1},(_,i)=>{
+    const t=(a+(b-a)*i/n)*Math.PI/180;
+    return [x+w*Math.cos(t),y+h*Math.sin(t)];
+  });
+  const glyphs=fortune ? {
+    F:[[[0,0],[0,1],[.59,1]],[[0,.57],[.48,.57]]],
+    o:[arc(.94,.461,.357,.43,0,360,16)],
+    r:[[[1.46,0],[1.46,.88]],[[1.46,.55],[1.59,.79],[1.85,.92]]],
+    t:[[[1.98,.87],[2.39,.87]],[[2.11,1.05],[2.11,.16],[2.18,.05],[2.37,.05]]],
+    u:[[[2.54,.9],...arc(2.85,.34,.31,.31,180,360,8)],[[3.16,.9],[3.16,0]]],
+    n:[[[3.4,0],[3.4,.9]], [...arc(3.72,.58,.32,.31,180,0,8),[4.04,0]]],
+    e:[[[4.28,.49],[4.92,.49],...arc(4.6,.47,.32,.43,15,325,15)]]
+  } : {
+    T:[[[.02,.87],[.02,.99],[.88,.99],[.88,.87]],[[.45,.99],[.45,.015]],[[.33,.015],[.57,.015]]],
+    I:[[[1.32,0],[1.32,1]],[[1.2,1],[1.44,1]],[[1.2,0],[1.44,0]]],
+    M:[[[1.77,0],[1.84,1],[2.26,.16],[2.69,1],[2.75,0]],[[1.66,0],[1.88,0]],[[2.64,0],[2.86,0]]],
+    E:[[[3.82,.87],[3.82,.99],[3.22,.99],[3.22,.015],[3.82,.015],[3.82,.14]],[[3.22,.535],[3.72,.535]]]
+  };
+  const size=fortune?1.065:1.075, title=fortune?'Fortune':'TIME';
+  const x=(f.w-(fortune?4.92:3.84)*size)/2;
+  if(!light) word(f,title,x,y,size,gold?'#f9c867':fortune?'#161f26':'#fffdf2',
+    {advance:0,glyphs,radius:.077,depth:.089,inlay:true});
+  word(f,title,x,y,size,fortune&&!gold?'#fff1cb':'#211f2c',
+    {advance:0,glyphs,radius:fortune ? .042:.047,depth:.135});
+  if(!fortune && !light) {
+    const line='THE WEEKLY NEWSMAGAZINE', size=.106;
+    word(f,line,(f.w-(line.length*1.07-.17)*size)/2,y-.31,size,'#392922',
+      {depth:.085,inlay:true,glyphs:{Z:[[[.04,.96],[.84,.96],[.04,.04],[.84,.04]]]}});
   }
+}
+
+function magazine(f,slot,h,datum,api) {
+  const fortune=slot%2, {w,xy,panel,ledge}=f;
+  const y=h-9.6, paper='#fff3d9', edge=slot===3?'#eaaf45':fortune?'#a17f54':'#ae382a';
+  // 1933 picture atlas, west TIME/Fortune then lagoon TIME/Fortune.
+  const u0=[1.70,2.55,3.40,4.25][slot], width=fortune?5.72:3.72;
+  const x=(w-width)/2, low=y+(fortune ? .43:1.78), high=low+(fortune?6.82:5.1);
+  panel(0,w,y,h,edge,.008);
+  const rim=fortune ? .14:.4;
+  panel(rim,w-rim,y+rim,h-rim,shadow,.019);
+  panel(rim+.055,w-rim-.055,y+rim+.055,h-rim-.055,paper,.031);
+  panel(x-.078,w-x+.078,low-.074,high+.074,edge,.044);
+  const corner=(i,j)=>api.vertex(xy(i?w-x:x,.061),datum+(j?high:low),'#ffffff',u0+.75*i,j);
+  corner(0,0);corner(1,0);corner(1,1);
+  corner(0,0);corner(1,1);corner(0,1);
+  ledge(rim,w-rim,high+.09,high+.145,edge,.085);
+  if (fortune) {
+    panel(.3,w-.3,h-1.89,h-.34,slot===3?'#2b2226':'#395259',.049);
+    if(slot===3) panel(.36,w-.36,h-1.83,h-.4,'#edb146',.064);
+    panel(.37,w-.37,h-2.08,h-2.01,edge,.045);
+  } else {
+    panel(.56,w-.56,h-2.48,h-2.44,edge,.051);
+    panel(x,w-x,low-.39,low-.36,'#a9927b',.046);
+    // Paired leaves in the two ornamental borders.
+    if(!api.light) for (const left of [.89,w-.89]) for(let i=0;i<7;i++) {
+      const k=low+.06+i*.72;
+      panel(left-.02,left+.02,k,k+.56,'#a27d57',.05);
+      for (const s of [-1,1]) for(let j=0;j<2;j++) {
+        const base=k+.13+j*.21, a=left+s*.032, b=left+s*(.205-j*.045);
+        api.strip(xy(a-.036,.052),xy(a+.036,.052),datum+base,datum+base+.16,
+          j?edge:'#7f7966',xy(b+.06,.052),xy(b-.06,.052));
+      }
+    }
+  }
+  masthead(f,signWriter(datum,api),slot,h-(fortune?1.69:1.91),api.light);
+}
+
+// Tall colored-glass lights, each with the same stepping diagonal inserts.
+function readingWindow(f,light) {
+  const {w,panel,ledge}=f, l=w/2-4.91, r=w-l, dx=(r-l)/17;
+  const shades=['#a3cdd0','#d5ded0','#f9e1a9','#c1d7ca','#efe8c8'];
+  panel(l-2.54,r+2.54,.12,5.02,'#203637',.041);
+  for(let i=0;i<17;i++) {
+    const x=l+i*dx;
+    for(let j=0;j<4;j++) {
+      const y=j ? .98+(j-1)*1.32:.17, h=j?1.32:.67;
+      panel(x+.023,x+dx-.023,y+.024,y+h-.025,shades[(i*3+j)%5],.069);
+      if(!light) for(let k=0;k<4;k++) {
+        const a=x+.035+(.045+k*.225)*dx, b=y+h*(.055+k*.255);
+        panel(a,a+.093,b,b+h*.124,k%2?'#966349':'#3d6368',.082);
+      }
+    }
+  }
+  ledge(l-.62,r+.62,.57,.81,'#d1d6c9',.46);
+  ledge(l-.76,r+.76,.8,.91,cream,.5);
+  for(const s of [-1,1]) for(let k=0;k<3;k++) {
+    const a=w/2+s*(5.28+1.43*k), b=k===2 ? .16:.34;
+    ledge(a-b,a+b,.12,5.01,k===2?cream:'#90acb1',.39-k*.082,'#51727c');
+  }
+}
+
+
+function terraceWindows(f,datum,api) {
+  const {w,panel,ledge,xy}=f;
+  const pitch=2.92, mid=w/2-1.86;
+  panel(mid-6.8,mid+6.8,.08,5,'#87562e',.046);
+  for(let i=-2;i<=2;i++) {
+    const x=mid+pitch*i;
+    ledge(x-.88,x+.88,.15,5,'#e4ba54',.15,'#b08b43');
+    panel(x-.49,x+.49,.21,4.86,'#e4d39e',.168);
+    if(!api.light) for(let j=0;j<6;j++) {
+      const y=.34+j*.76;
+      panel(x-.42,x+.42,y,y+.685,'#fcf0d2',.178);
+      panel(x-.094,x+.094,y+.28,y+.48,'#92a8b1',.19);
+    }
+    if(i===2) continue;
+    const a=x+.89, b=x+pitch-.89;
+    panel(a,b,.06,5,'#27262c',.075);
+    for(let j=0;j<4;j++) {
+      const y=datum+.1+j*1.2;
+      api.strip(xy(a+.035,.338),xy(b-.035,.338),y,y+1.159,
+        j%2?'#47403a':'#53473e',xy(b-.035,.091),xy(a+.035,.091));
+    }
+  }
+  ledge(mid-6.81,mid+6.81,4.91,5.02,'#715448',.45);
+}
+// The two pages project at an angle. The murals are indicated by broad
+// color fields only. The people and scenes in the photograph are unresolved.
+function book(f,frame,datum,api) {
+  const {w,xy}=f, mid=w/2;
+  const v=[xy(.08,.47),xy(mid,.083),xy(w-.08,.47)];
+  block([...v,xy(w-.08),xy(.08)],datum+.4,datum+4.94,cream,cream,api);
+  for(const i of [0,1]) {
+    const p=frame(v[i],v[i+1]), l=.149, r=p.w-l;
+    p.panel(l,r,.58,4.76,i?'#c57351':'#526975',.024);
+    if (api.light) continue;
+    const tint=i?'#664743':'#bac7ad';
+    api.strip(p.xy(l,.04),p.xy(r,.04),datum+.58,datum+(i?2.45:1.98),
+      tint,p.xy(r-i*.84,.04),p.xy(l+(1-i)*.84,.04));
+    p.panel(l,r,.58,1.04,i?'#aebbae':'#d4b178',.06);
+    p.panel(l,r,1.12,1.21,i?cream:'#3c5152',.069);
+    // Suggestions of the diagonal bands, dark silhouettes and pale sky.
+    const band=(a,b,y,h,shift,tint,d)=>api.strip(p.xy(a,d),p.xy(b,d),
+      datum+y,datum+h,tint,p.xy(b+shift,d),p.xy(a+shift,d));
+    const unit=r-l;
+    for(const t of [.15,.25,.44,.52,.76]) {
+      const x=l+t*unit;
+      band(x,x+.082*unit,1.24,1.73+t*.72,-.08,i?'#d6b783':'#30464b',.074);
+    }
+    band(l+unit*.51,l+unit*.72,2.08,3.32,-unit*.13,i?'#483f40':'#bb9e78',.085);
+    band(l+.16,l+.25,3.79,4.62,unit*.55,'#ecd8ac',.055);
+    band(l+.31,l+.39,3.69,4.52,unit*.55,'#e2c6a5',.055);
+    band(l+.05,l+.23,.68,1.97,unit*.78,'#ecdcc4',.088);
+  }
+}
+
+
+function diamonds(f,lo,hi,d,datum,api) {
+  if(api.light) return;
+  const n=Math.round(f.w/.65), w=f.w/n, rows=Math.round((hi-lo)/.96), h=(hi-lo)/rows;
+  const point=(x,y,c)=>api.vertex(f.xy(x,d),datum+y,c);
+  for(let i=0;i<n;i++) for(let j=0;j<rows;j++) {
+    const x=(i+.5)*w, y=lo+(j+.5)*h;
+    for(const s of [-1,1]) {
+      const c=(i+j)%2===0 && rows>1?(s===1?'#daa858':'#f3cf77'):(s===1?'#49657a':'#819baa');
+      point(x,y-s*h*.442,c);
+      point(x+s*w*.347,y,c);
+      point(x,y+s*h*.442,c);
+    }
+  }
+}
+
+function publishers(parts,datum,bottom,api) {
+  const frame=facadeFrame(datum,api), [body,spine,time]=parts;
+  const H=body.height_m, h=spine.height_m, top=time.height_m;
+  const width=frame(time.pts[2],time.pts[3]).w, canopy=top-9.6;
+  const b=body.pts, s=spine.pts;
+  block(b,bottom,datum+canopy,'#e6dfcb','#70574c',api);
+  block([10,9,8,5,4,3,2,11].map(i=>b[i]),datum+canopy,datum+H,'#ede6d5',body.roof,api);
+  for(const [i,j] of [[2,11],[8,5]]) {
+    const f=frame(b[i],b[j]);
+    f.panel(0,f.w,canopy,H,'#ece2c5',.025);
+    diamonds(f,canopy,H,.047,datum,api);
+  }
+  const roof=[mix(s[0],s[1],.12),mix(s[1],s[0],.13),mix(s[2],s[3],.13),mix(s[3],s[2],.12)];
+  block(roof,datum+H,datum+h,'#425c74',spine.roof,api);
+  edges(roof,(a,b)=>{
+    const f=frame(a,b);
+    f.ledge(0,f.w,h-.11,h,'#41566c',.08);
+    if(f.w>12) for(let k=-3;k<=3;k++) {
+      const x=f.w/2+k*2.17;
+      f.ledge(x-.11,x+.11,h-.22,h,'#f4e7c9',.19);
+    }
+  });
+  // Two double-sided signboards, set over the canopies. Each view reads
+  // TIME on the left. The April plan gives the roof heights but omits the signs.
+  const axis=frame(mix(s[0],s[3],.5),mix(s[1],s[2],.5));
+  for (const south of [0,1]) {
+    const center=south?axis.w-2.12:2.17;
+    const edge=(i,d)=>axis.xy(center+(i-.5)*width,d);
+    const pts=[edge(0,.42),edge(1,.42),edge(1,-.42),edge(0,-.42)];
+    block(pts,datum+canopy,datum+top,'#a23c2c','#e8bf89',api);
+    magazine(frame(pts[0],pts[1]),south,top,datum,api);
+    magazine(frame(pts[2],pts[3]),3-south,top,datum,api);
+  }
+  edges(body.pts,(a,b,j)=>{
+    const f=frame(a,b), {w,xy,panel,ledge}=f;
+    if(j===3 || j===9) {
+      const lagoon=j===3;
+      if(lagoon) {
+        terraceWindows(f,datum,api);
+        book(frame(xy(w-5.54),xy(w)),frame,datum,api);
+      } else {
+        readingWindow(f,api.light);
+        for(const s of [-1,1]) {
+          const x=w/2+s*(w/2-1.28);
+          panel(x-.96,x+.96,.24,4.86,cream,.075);
+          panel(x-.82,x+.82,.36,4.72,'#3c575b',.088);
+          panel(x-.82,x+.82,.36,1.15,'#a37c54',.1);
+        }
+      }
+      ledge(0,w,.06,.17,'#86745e',.19);
+      ledge(0,w,4.99,H,lagoon?'#ede4d1':'#aec1bf',.24,'#64808b');
+      ledge(0,w,H-.09,H,cream,.36);
+      diamonds(f,5,6,.259,datum,api);
+    } else if(j%2===0 && j!==0 && j!==6) {
+      book(f,frame,datum,api);
+      diamonds(f,5,6,.056,datum,api);
+    } else {
+      const end=j===0||j===6;
+      panel(0,w,.06,canopy,glass,.065);
+      const count=end?10:4;
+      for(let k=0;k<count;k++) {
+        const l=w*k/count, r=w*(k+1)/count;
+        panel(l+.023,r-.023,.12,canopy-.24,k%2?'#263739':'#2d4245',.093);
+        panel(l+.023,r-.023,2.31,2.42,glass,.12);
+        const corner=end ? k===0||k===count-1 : (j===5||j===11 ? k===0 : k===count-1);
+        if(api.light && corner) panel(l,r,.13,canopy-.23,'#ae4935',.14);
+        if(!api.light && corner) for(let i=0;i<2;i++) for(let m=0;m<4;m++) {
+          const x=l+i*(r-l)/2;
+          panel(x,x+(r-l)/2,.13+m*.69,.82+m*.69,(m+i)%2?'#e1d5bb':'#b0412b',.137);
+        }
+      }
+      const d=end?1.58:.86, lip=end ? .88:0;
+      ledge(-lip,w+lip,canopy-.18,canopy+(end ? .009:0),'#b0412b',d,'#68473a');
+      if(!api.light) for(let x=.042-lip;x<w+lip-.2;x+=.39) panel(x,x+.19,
+        canopy-.152,canopy-.024,cream,d+.023);
+    }
+  });
 }
 
 // The north side of the sign faces the garden. The pool itself is in
@@ -217,6 +422,7 @@ function fort(parts,datum,bottom,api) {
   // The 70-foot mast and the fifteen stripes of the replica period flag.
   const e=2295.2,n=-4515.6,top=datum+21.336;
   block(ring(e,n,.113,8),bottom,top,'#ae895d',cream,api);
+  if (api.flags) return api.flags.fly([e,n],top-.18,4.3,2.25,cream,{sheet:2});
   const segments=light?4:12;
   for(let i=0;i<segments;i++) {
     const xy=t=>[e+t*4.3,n+.27*Math.sin(8*t)];
@@ -349,7 +555,8 @@ function heidelberg([part],datum,bottom,api) {
   }
   const mast=xy(mid,-.68);
   block(ring(...mast,.065,6),level(8.6),level(14.1),slate,gold,api);
-  strip(mast,xy(mid+1.29,-.49),level(12.1),level(13.92),blue);
+  if (api.flags) api.flags.fly(mast,level(13.92),1.3,1.82,blue);
+  else strip(mast,xy(mid+1.29,-.49),level(12.1),level(13.92),blue);
 }
 
 export function drawConcession(record,datum,bottom,api) {

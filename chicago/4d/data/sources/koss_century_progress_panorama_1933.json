@@ -1,0 +1,24 @@
+{
+  "id": "koss_century_progress_panorama_1933",
+  "type": "photograph",
+  "citation": "Panorama of A Century of Progress Exposition, Chicago, 1933. Library of Congress ds.05672.",
+  "author": "Unidentified photographer. Harry Koss is the copyright claimant.",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/pictures/item/2007663371/",
+  "archived_url": "https://hdl.loc.gov/loc.pnp/ds.05672",
+  "locator": "PAN SUBJECT – Events no. 17 (F size), ds.05672. At left, follow the tracks under the labeled 18th Street bridge. At right, examine the lattice spans beside the printed title.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress reports no known restrictions on publication and no renewal found in the Copyright Office.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Examined the 19,742 × 3,018 px JPEG via Wikimedia Commons. SHA-256 44b98862df925dbe981de9c4050544f18952d7419157cb90b76260db9171e36f. The catalog gives October 30, 1933 as the copyright deposit date.",
+  "what_it_supplies": [
+    "1933 check on the open steel lattice and repeated spans over the Illinois Central approach, adjoining lots and bridge openings."
+  ],
+  "what_it_does_not_supply": [
+    "An exact exposure date or a scaled track and equipment schedule."
+  ]
+}

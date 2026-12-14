@@ -44,7 +44,8 @@ const letters = {
 export function signWriter(datum, {vertex,light}) {
   const at = dy => datum + dy;
   const bronze = '#443b36', enamel = '#253439';
-  return function word(face, label, x, y, size, tint=enamel) {
+  return function word(face, label, x, y, size, tint=enamel, style={}) {
+    const {radius=.057, advance=1.07, glyphs={}, frontOffset=0, inlay=false, depth}=style;
     const {xy} = face;
     function stroke(path, offset, course) {
       const normal = (a,b) => {
@@ -57,8 +58,8 @@ export function signWriter(datum, {vertex,light}) {
         const after=path[i+1] ?? (closed ? path[1] : null);
         const u=before ? normal(before,p) : normal(p,after);
         const v=after ? normal(p,after) : u;
-        const k=.057/Math.max(.26, 1+u[0]*v[0]+u[1]*v[1]);
-        const edge=sign => [x + size*(offset*1.07 + p[0] + sign*(u[0]+v[0])*k),
+        const k=radius/Math.max(.26, 1+u[0]*v[0]+u[1]*v[1]);
+        const edge=sign => [x + size*(offset*advance + p[0] + sign*(u[0]+v[0])*k),
                             at(y + size*(p[1] + sign*(u[1]+v[1])*k))];
         return [edge(-1),edge(1)];
       });
@@ -67,8 +68,8 @@ export function signWriter(datum, {vertex,light}) {
         point(a,z1,tint); point(b,z1,tint); point(c,z2,tint);
         point(a,z1,tint); point(c,z2,tint); point(d,z2,tint);
       }
-      const front=(light ? .12 : .17) + course*.008;
-      if (!light && !closed) {
+      const front=(depth ?? (light ? .12 : .17)) + frontOffset + course*.008;
+      if (!light && !inlay && !closed) {
         const [a,b]=joints[0], [c,d]=joints[joints.length-1];
         quad(a,b,b,a,front,0,bronze);
         quad(d,c,c,d,front,0,bronze);
@@ -76,12 +77,12 @@ export function signWriter(datum, {vertex,light}) {
       for (let i=1; i<joints.length; i++) {
         const [a,b]=joints[i-1], [c,d]=joints[i];
         quad(a,c,d,b,front,front,tint);
-        if (!light) {
+        if (!light && !inlay) {
           quad(c,a,a,c,front,0,bronze);
           quad(b,d,d,b,front,0,bronze);
         }
       }
     }
-    for (let i=0; i<label.length; i++) letters[label[i]].forEach((p,j) => stroke(p,i,j));
+    for (let i=0; i<label.length; i++) (glyphs[label[i]] ?? letters[label[i]]).forEach((p,j) => stroke(p,i,j));
   };
 }

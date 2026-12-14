@@ -10,7 +10,7 @@
     {
       "id": "sky_ride_1933",
       "label": "Sky Ride",
-      "note": "Its two steel towers linked the mainland and Northerly Island. The guide gives a height of 628 feet, with rocket cars at the 200-foot level. April outlines guide the spacing. The bracing, colors and positions of the cars are reconstructed.",
+      "note": "Rocket cars carried passengers across the lagoon 200 feet above the ground. Visitors could also ride to the upper platforms of the two 628-foot steel towers. The April insurance map locates the towers. The bracing, paint and positions of the cars are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -109,7 +109,7 @@
     {
       "id": "chinese_lama_temple",
       "label": "Bendix Lama Temple",
-      "note": "A replica of the Golden Pavilion of Jehol stood beside the Sky Ride. The guide gives 60 feet to the top. The roof curves and bracket spacing are reconstructed.",
+      "note": "Workers assembled this replica of the Golden Pavilion of Jehol beside the Sky Ride. It displayed Buddhist art, including textiles and wood carvings. The guide counts 28 red pillars beneath a gilded copper roof. The curves of the eaves and the spacing of the brackets are approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -209,7 +209,7 @@
     {
       "id": "japanese_pavilion",
       "label": "Japanese Pavilion",
-      "note": "The April plan shows the exhibition hall with two garden wings. The fair guide places tea service at its garden. Roofs and colors are interpretive.",
+      "note": "Japanese builders brought their own tools and materials to Chicago. Visitors saw lacquerware and porcelain and could take tea in the garden. The April map shows two wings extending toward the garden. The porch depths and green roof color follow illustrations and remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -367,7 +367,7 @@
     {
       "id": "sky_ride_office",
       "label": "Office by the Sky Ride",
-      "note": "The sheet edge cuts through this office. The model includes the visible section only.",
+      "note": "Look for this small office near the mainland end of the Sky Ride on 16th Street. The April insurance map cuts through the building at the edge of the sheet. Only the visible section appears here. The map does not identify the staff who used it or show the entrance.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -420,7 +420,7 @@
     {
       "id": "press_publishers_club",
       "label": "Press and Publishers Club",
-      "note": "Three wings fan out from a round club room on the April plan. The projections and exterior colors are approximate.",
+      "note": "Three wings spread out from the central block of the Press Building and Publishers Club. The April map shows a 40-foot circular feature above the lower roof. The surveyors worked from plans, so the completed outline and the appearance of that raised section are uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -830,7 +830,7 @@
     {
       "id": "exhibits_fire_station",
       "label": "Fire station and garage by General Exhibits",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "The fair’s fire department had a station with a garage beside General Exhibits. On the April map, the garage occupies the broader part of the irregular outline, near the perimeter fence. The building here follows the 20-foot height mark. Door positions and finishes are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -907,7 +907,7 @@
     {
       "id": "fire_house_store",
       "label": "Fire station storehouse",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "This long, narrow storehouse stood beside the fire department garage along the fairground fence. The insurance map labels it as storage and shows a small projection at one end. It gives no inventory. The model simplifies the outline and estimates the roof height and doors.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -960,11 +960,17 @@
     {
       "id": "time_fortune_1933",
       "label": "Time-Fortune Building",
-      "note": "Magazine covers marked the two towers of the publishers’ clubhouse. The guide shows a broad panel of colored glass between them. The cover designs and glazing pattern are approximations.",
+      "note": "Fairgoers could read magazines here for free or sit on the lagoon terrace. The giant TIME portraits show Franklin D. Roosevelt toward the street and Emperor Hirohito toward the water. The portraits come from period covers. New paintings reimagine Fortune’s comet and viaduct. The finish is an estimate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "century_of_progress_1933_official_view_book"
+        "century_of_progress_1933_official_view_book",
+        "chicagology_time_fortune_1933",
+        "fortune_covers_1932",
+        "kf_time_fortune_1933",
+        "time_fdr_1933",
+        "time_hirohito_1932",
+        "newberry_time_fortune_1933"
       ],
       "parts": [
         {
@@ -1210,7 +1216,7 @@
     {
       "id": "leif_eriksen_concession",
       "label": "Concession north of Christian Science",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Two low buildings faced Leif Eriksen Drive in front of a horseshoe-shaped structure marked 50 feet high. The April map calls the site a concession and specifies a steel frame and wooden roof. It gives no operator or trade name. The height of the low buildings and the finish of the curved wall are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -1525,7 +1531,7 @@
     {
       "id": "christian_science_pavilion",
       "label": "Christian Science Monitor Pavilion",
-      "note": "An exhibit on newspaper publishing led to a reading room overlooking the lagoon. The model simplifies the entrance and roof.",
+      "note": "The Christian Science Monitor was the only newspaper with its own pavilion, according to the guide. Murals explained how the paper went to press. A period illustration shows a shaded entrance facing the drive. The canopy depth and arrangement of the windows remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -1580,9 +1586,10 @@
     {
       "id": "blue_ribbon_restaurant",
       "label": "Blue Ribbon Restaurant",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Visitors could eat at tables set among flowers in the Blue Ribbon Restaurant garden. The restaurant stood between Leif Eriksen Drive and the lagoon beside the Hall of Religion. The April map marks a lower section toward the water. The model simplifies the stepped roof and garden frontage.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -1657,12 +1664,13 @@
     {
       "id": "general_exhibits",
       "label": "General Exhibits Building",
-      "note": "Four exhibit halls branch from a long gallery. Sanborn numbers the wings and gives roof heights. Ramps, entrance details and colors are simplified.",
+      "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. A period photograph guides the ribbed walls and canopies, while the ramps remain incomplete.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
         "century_of_progress_1933_official_view_book",
-        "kaufmann_fabry_century_progress_panorama_1933"
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "chicagology_general_exhibits_1933"
       ],
       "parts": [
         {
@@ -3035,7 +3043,7 @@
     {
       "id": "exhibits_carpenter_electric_shop",
       "label": "Carpenter and electrical shop",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Carpenters and electricians shared this workshop near the back of General Exhibits. Look for it along the fence beyond the fire department storehouse. The April map gives a height of 12 feet. The outline here leaves out a small offset at one end, and the doors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -3088,7 +3096,7 @@
     {
       "id": "general_exhibits_link",
       "label": "Gallery south of General Exhibits",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "At the south end of General Exhibits, a narrow gallery turned along the edge of the grounds near the Garden of Comfort. The April plan shows a short arm at each end reaching back toward the hall. The height of the roof and the design of the side walls are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -3173,7 +3181,7 @@
     {
       "id": "american_radiator",
       "label": "American Radiator and Standard Sanitary exhibit",
-      "note": "The two companies demonstrated air conditioning and bathroom design in the Garden of Comfort. The ramp is omitted from this model.",
+      "note": "Visitors to the Garden of Comfort could watch a mechanical cooling plant make its own weather. A second building displayed modern plumbing. The April plan marks a 22-foot hall with a lower section near the transit line. The ramp shown on the plan is missing here.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -3252,7 +3260,7 @@
     {
       "id": "radiator_booths",
       "label": "Garden of Comfort kiosks",
-      "note": "The visitor guide counts five kiosks among the garden displays. The map shows them next to the smaller exhibit building.",
+      "note": "Five display kiosks stood among the plantings between the two main exhibits in the Garden of Comfort. Look for the row of four and the fifth kiosk set apart at one end of the low hall. The count comes from the guide and the positions from the map. Their glazing and colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -3522,7 +3530,7 @@
     {
       "id": "hall_of_religion",
       "label": "Hall of Religion",
-      "note": "The guide gives the tower a height of 90 feet. The model takes the April plan’s 65 feet as the lower stage and includes the spire in the overall height.",
+      "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -3867,7 +3875,7 @@
     {
       "id": "sinclair_exhibit",
       "label": "Sinclair Oil exhibit",
-      "note": "Sinclair set moving dinosaur models above a cave and an artificial rock garden. The rear frame is mapped. The display outline, poses and colors are reconstructed from period views. Here the figures are still and the cave is closed.",
+      "note": "Sinclair advertised motor oil with dinosaurs that moved and roared among artificial rocks. Visitors could see the display free of charge south of the Garden of Comfort. Period photographs guide the figures and ridge. The colors and poses are approximate, and the animals here stand still.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -4016,9 +4024,10 @@
     {
       "id": "diorama_world_million",
       "label": "World a Million Years Ago",
-      "note": "A dome marked 55 feet appears along the lagoon. The entrance and dome shape are approximate.",
+      "note": "The fair guide priced this journey into prehistoric life at 25 cents for adults and 10 cents for children. The April map calls it a diorama and marks a 55-foot dome near the lagoon. The surveyors drew it from plans. Its roof profile and entrance remain uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -4197,7 +4206,7 @@
     {
       "id": "lagoon_lunch_room",
       "label": "Restaurant near the diorama",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "This small restaurant stood between the prehistoric diorama and the Havoline Thermometer. The April map shows a one-story dining building with a rounded end and a height of 16 feet. The surveyors used plans, and the finished entrance, name and menu remain unknown.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -4357,7 +4366,7 @@
     {
       "id": "havoline_thermometer",
       "label": "Havoline Thermometer",
-      "note": "This giant thermometer stood by the 23rd Street gate. The guide describes a 200-foot tower. Sanborn gives 218 feet. The model uses the guide’s rounded height.",
+      "note": "A master thermometer controlled neon columns on three faces, with ten-foot numerals that visitors could read by night. The base housed an oil exhibit. The April plan gives a tower height of 218 feet. The model follows the guide’s rounded 200 feet and shows no recorded temperature.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -4487,9 +4496,10 @@
     {
       "id": "walgreen_luncheonette",
       "label": "Walgreen exhibit at 23rd Street",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Walgreen operated a drugstore near the 23rd Street entrance, across from the prehistoric diorama. The April plan shows a round section attached to a long, lower wing. The guide lists the store on its walking tour. The height changes and entrance details are simplified here.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -4647,7 +4657,7 @@
     {
       "id": "firestone_1933",
       "label": "Firestone Factory and Exhibition Building",
-      "note": "Visitors watched tires being made. The Singing Color Fountain used six sprays and a central jet in a 100-foot pool. The model approximates their shape and the illuminated sign in daylight.",
+      "note": "Visitors watched Firestone make tires from raw materials to finished rubber. Outside, six sprays and a central jet played in a 100-foot pool in the Singing Color Fountain. A period view guides the curved building. The spray shapes, colors and lettering are approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -4997,7 +5007,7 @@
     {
       "id": "firestone_arcade",
       "label": "Firestone garden arcade",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "This curved arcade edged the Firestone grounds near the 23rd Street entrance. The April map shows short roofed sections following the bend between the tire factory and the gate. The model joins the curve into a simpler outline. The height and the spacing of the openings are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -5114,7 +5124,7 @@
     {
       "id": "gate_23rd_1933",
       "label": "23rd Street entrance",
-      "note": "A 1933 panorama shows narrow towers above the ring of booths. The model estimates their count and height. The gaps between the five mapped arcs stay open.",
+      "note": "The 23rd Street viaduct brought streetcar passengers to this circular entrance. The April map shows five groups of booths with gaps between them. A 1933 panorama shows slender towers above the ring, but the viaduct hides parts of the gate. The tower count and heights are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -5661,7 +5671,7 @@
     {
       "id": "states_building",
       "label": "States Building",
-      "note": "The States Building wrapped around an open court behind the Federal Building. Sanborn shows the two long wings at 28 feet. Small projection details have been simplified.",
+      "note": "Two long wings enclosed the Court of States behind the Federal Building. Visitors could tour exhibits from across the country around a sunken garden. The April map gives the wings a height of 28 feet. The model leaves the shields blank because the order of the states is uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -6053,7 +6063,7 @@
     {
       "id": "federal_building",
       "label": "United States Government Building",
-      "note": "A gold dome and three tall white pylons marked the Federal Building. The official guide linked them to the three branches of government. Their spacing is reconstructed across the map seam. The curved crowns and fluting follow the guide photograph. Groove spacing is approximate.",
+      "note": "Three 150-foot pylons above the gold dome stood for the legislative, executive and judicial branches of government. Ten federal departments presented exhibits here. The rounded tops and fluting follow the guide photograph. The spacing is approximate where two map sheets meet.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -6564,7 +6574,7 @@
     {
       "id": "electrical_radio",
       "label": "Electrical Group, Radio and Communications",
-      "note": "The Hall of Social Science stood near the island tower of the Sky Ride. White halls, broad stairs and tall pylons framed the approach. Details and colors are approximate.",
+      "note": "Operators demonstrated how several messages could travel at once along a single pair of wires. Four green towers shaped like trees marked the Communications Garden. The guide describes a shallow pool beneath them. The April plan locates the towers, but their exact colors remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -7021,7 +7031,7 @@
     {
       "id": "electrical_court",
       "label": "Electrical Building and fountain court",
-      "note": "The court opened toward the water with two gateway pylons, a fountain and a 70-foot canopy. The path around the fountain is open. The April plan and guide differ on pylon heights.",
+      "note": "Passengers arriving by water entered between two pylons. Beyond them, a 70-foot canopy reflected the colored jets of the fountain in the circular court. The April plan marks the gateway pylons at 80 feet. The guide describes them as over 100 feet, and the model uses 100 feet.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -7959,9 +7969,10 @@
     {
       "id": "edison_memorial",
       "label": "Edison Memorial",
-      "note": "The April sheet locates the memorial between the exhibition halls and the lagoon. The terrace is omitted.",
+      "note": "This memorial celebrated Thomas Edison’s inventions. The guide describes a garden brought from his home in Orange, New Jersey. The April plan places the 20-foot building at the edge of the lagoon. The model simplifies the outline and leaves out the curved waterside terrace.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -8012,7 +8023,7 @@
     {
       "id": "radio_booths",
       "label": "Electrical Group shoreline booths",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Two small booths faced the path between the radio exhibits and the lagoon. The southern booth bent toward the water landing. The April map marks both sites but gives no clue to the goods or services on offer. The model simplifies the rounded ends and estimates the roof heights.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -8151,7 +8162,7 @@
     {
       "id": "enchanted_island",
       "label": "Enchanted Island",
-      "note": "The children’s grounds included a theater, a castle and Magic Mountain. The model uses the April plan and the visitor guides for the curved arcade, colored roofs and mountain. The rides and figures remain incomplete.",
+      "note": "Five acres between the lake and the lagoon belonged to children. They could slide down Magic Mountain, ride a miniature train or visit a fairy castle. The curved arcade follows the April plan, and period illustrations suggest the roof colors. Some rides and figures are missing from this view.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -8979,7 +8990,7 @@
     {
       "id": "horticultural_1933",
       "label": "Horticultural Building",
-      "note": "The flower shows were lit from above. The entrance and trellises follow the illustrations in the 1933 guide and view book. Exact colors and the glazing remain uncertain.",
+      "note": "Gardeners staged scenes with living trees, flowers and streams under concealed skylights. Look for the red entrance frame and four blue trellises facing the lagoon. Both period views are illustrations. Their colors, the metalwork and the arrangement of the roof panes remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -9163,7 +9174,7 @@
     {
       "id": "streets_paris",
       "label": "Streets of Paris",
-      "note": "The visitor entered past two funnels and the words “Meet me in Paris.” A 1933 photograph shows the ocean liner front. The shopfronts, signs, colors and roof profiles inside are reconstructed.",
+      "note": "For 25 cents, visitors crossed a gangway between two funnels into a Chicago version of Paris’s Latin Quarter. The narrow streets led to cafés, artists’ studios and two dance floors. A photograph preserves the liner entrance and its “Meet me in Paris” signs. The shop colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -9892,9 +9903,10 @@
     {
       "id": "paris_adjacent_stand",
       "label": "Stand near Streets of Paris",
-      "note": "This single-story stand appears at the north end of the concession. Its outline is clipped at the sheet boundary.",
+      "note": "This one-story stand stood beside the north end of the Streets of Paris, where visitors could dance and dine. The April insurance map cuts through the building at the edge of the sheet. Only the visible portion appears here, and the map gives no name for the vendor.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -9953,9 +9965,10 @@
     {
       "id": "midway_morocco_stand",
       "label": "Booth near the Morocco plot",
-      "note": "This small structure appears at the edge of an otherwise empty concession plot on the April survey.",
+      "note": "Across Leif Eriksen Drive from the Streets of Paris, the Moroccan exhibit offered basketry, brasswork and tapestries for sale. The April map shows this small booth on the edge of the plot. It leaves the booth unnamed, so its wares and appearance remain uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -10006,9 +10019,10 @@
     {
       "id": "midway_belgium_stand",
       "label": "Structure north of the Belgium plot",
-      "note": "The sheet edge clips this building near the 23rd Street entrance. Its full extent is uncertain.",
+      "note": "The nearby Belgian village charged 25 cents to enter streets lined with reproductions of 16th-century buildings. This structure stood just north of the plot near the 23rd Street entrance. The map shows plasterboard on wood framing, but the sheet edge cuts off the rest of the building.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -10067,7 +10081,7 @@
     {
       "id": "heidelberg_1933",
       "label": "Old Heidelberg Restaurant",
-      "note": "The restaurant faced the Midway, with a veranda toward Lake Michigan. The arched entrance, clock and belfry follow a period illustration. The gate position, heights and colors are estimates.",
+      "note": "Old Heidelberg served German food and offered live music, a cooled beer cellar and a veranda overlooking Lake Michigan. A period illustration shows a clock and belfry above the arched entrance. The position of the gate, the roof heights and the colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -10154,7 +10168,7 @@
     {
       "id": "carlsons_restaurant",
       "label": "Restaurant at Carlson’s Amusements",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Midway visitors could stop for a meal at this narrow restaurant beside Carlson’s Amusements. The April plan shows a rounded end and marks the building at 12 feet. The model simplifies the curve. The map gives no restaurant name, menu or details of the street front.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -10215,7 +10229,7 @@
     {
       "id": "carlsons_amenities",
       "label": "Washrooms at Carlson’s Amusements",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Public washrooms stood between the restaurant and Carlson’s small show building near the fairground fence. The April plan labels them “Toilets” and specifies plasterboard on wood framing. The model follows the 12-foot height, with the doors and windows placed by estimate.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -10268,9 +10282,10 @@
     {
       "id": "carlsons_kiosk",
       "label": "Kiosk at Carlson’s Amusements",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Carlson Amusement Enterprise advertised a Midway show and sold a statue called “American Girl.” An arrow on the April map points to this small building beside the washrooms. The 18-foot height comes from the plan. The arrangement of signs and sales counters remains uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -10321,7 +10336,7 @@
     {
       "id": "oriental_village_1933",
       "label": "Oriental Village",
-      "note": "The fair billed these Midway attractions as “Oriental Village.” The April plan shows theaters and restaurants flanking a pedestrian court. Facades and stalls are grouped.",
+      "note": "The fair advertised this free attraction as “Oriental Village.” Visitors browsed a bazaar, rode camels and saw performances in a lakeside tent. The April plan puts theaters and restaurants along the street. A period illustration suggests the domed gateway and colors.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11446,7 +11461,7 @@
     {
       "id": "midway_funhouse",
       "label": "Duke Mills attraction",
-      "note": "The April plan identifies a Duke Mills attraction. The operator advertised Living Wonders and a second show. The name on the marquee, elevation and colors are provisional.",
+      "note": "Duke Mills advertised two Midway shows. The April map calls this one a sideshow, which suggests “Living Wonders.” A postcard shows a fan-shaped feature above a nearby roof. Its identification is uncertain, and the entrance lettering and poster frames are reconstructed.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11501,9 +11516,10 @@
     {
       "id": "edwards_rancho",
       "label": "Edwards’ Rancho",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "E. W. Edwards ran a Midway sandwich and barbecue shop. The April map calls this building “Edwards’ Rancho” and specifies wood lath and plaster on wood framing. It shows a raised section within the low building. The outlines here simplify those changes in height.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -11554,7 +11570,7 @@
     {
       "id": "flying_turns_entrance",
       "label": "Flying Turns entrance",
-      "note": "A 1933 Midway photograph shows the Flying Turns sign, striped canopy and pennants. The dimensions are estimates. The ride track remains unmodeled.",
+      "note": "The fair guide compared Flying Turns to a toboggan ride and a roller coaster. The April plan shows a twisting course behind this entrance. A Midway photograph records the long canopy, lettering and pennants. The canopy height is estimated, and the track is still missing.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11611,7 +11627,7 @@
     {
       "id": "midway_washrooms",
       "label": "Midway washrooms",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Visitors could find public washrooms near the games buildings along the outer edge of the Midway. The April insurance map marks this one-story building “Toilets” and gives a height of 12 feet. Its walls were plasterboard over wood framing. The entrance positions are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress"
       ],
@@ -11664,7 +11680,7 @@
     {
       "id": "midway_games",
       "label": "Midway games and booth group",
-      "note": "Sanborn marks the two games buildings at 11 feet. The central booth row takes the same height here. The counter divisions and awnings are estimates.",
+      "note": "Midway games included Hoop-la, Rollaball Alley and Fish Pond. The April map shows two 11-foot games buildings with a row of booths between them. A photograph suggests the striped awnings and open counters. The individual games cannot yet be matched to particular stalls.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11805,10 +11821,11 @@
     {
       "id": "ride_booths",
       "label": "Midway stalls near the rides",
-      "note": "The April plan shows wooden booths along the edges of the rides. A Midway photograph informs the open counters and awnings. The individual tenants and colors are uncertain.",
+      "note": "These three stalls served the crowds moving between rides. The April map places one behind The Barrels and two along Leif Eriksen Drive. A street photograph shows striped shelters and open counters in this part of the Midway. The vendors and awning colors are uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "chicagology_midway_views"
+        "chicagology_midway_views",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -11945,9 +11962,10 @@
     {
       "id": "fishers_restaurant",
       "label": "Fisher’s Restaurant",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "The April map puts Fisher’s Restaurant between Flying Turns and the miniature village. The fair guide mentions both Fisher’s Circus Cookhouse and Fisher’s Kosher Star delicatessen. The map gives only the family name, so it is unclear which dining spot occupied this small building.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -11998,7 +12016,7 @@
     {
       "id": "midway_miniature_village",
       "label": "Miniature village",
-      "note": "The April plan groups several shops and shows two towers. A photograph records the half-timbered tavern, but its exact place in the court is uncertain. The entrance and roof colors are estimates.",
+      "note": "A quarter bought admission to a village of small houses, shops, restaurants and theatrical performances. Photographs show the Tavern’s half-timbered front and projecting windows. The April plan gives the heights of the two towers, but the Tavern’s position in the court is uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -12379,7 +12397,7 @@
     {
       "id": "dance_ship_1933",
       "label": "The Dance Ship",
-      "note": "The April plan shows a 14-foot bow toward the Midway, a 16-foot main deck and two raised sections. The entrances, glazing and colors are estimates.",
+      "note": "The Pirate Ship Company offered a dance ship and two soda fountains. The April map draws the bow toward the Midway and the square stern toward the lake. The guide lists the Dance Ship and Pirate Ship separately, so their relationship is uncertain. The portholes and railings are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -12450,7 +12468,7 @@
     {
       "id": "carters_mystery_show",
       "label": "Carter’s Mystery Show",
-      "note": "Charles J. Carter’s magic show faced Leif Eriksen Drive. A Midway photograph shows “Temple of Mystery” between two figures. The sign height, colors and relief depths are estimates. The photograph may show a later finish.",
+      "note": "Charles J. Carter presented his magic show on Leif Eriksen Drive. A Midway photograph shows outlined capitals, a striped headdress and portrait posters beside the entrance. The date of the photograph is uncertain. The poster art is a modern AI reconstruction.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -12505,7 +12523,7 @@
     {
       "id": "midway_show_fronts",
       "label": "Midway show fronts and Ripley’s Odditorium",
-      "note": "The 1933 guide names the attractions. A street photograph places Ripley’s beyond two smaller shows beside Carter. The fronts, widths and back walls are approximate. Sanborn shows a proposed building here.",
+      "note": "Visitors approaching Carter’s magic show passed Ripley’s Odditorium and two smaller attractions. A street photograph shows the tall Ripley sign, a row of poles and an arched signboard with a stork. The April map marks this area as proposed, so the building depths are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -12595,7 +12613,7 @@
     {
       "id": "fort_dearborn_1933",
       "label": "Fort Dearborn replica",
-      "note": "This fair attraction was a reconstruction of the early fort. Sanborn places two blockhouses and log buildings around a central yard. The stockade and roof details are approximate.",
+      "note": "For 25 cents, adults could visit a replica of the fort built beside the Chicago River in 1803. A 70-foot flagstaff rose above the parade ground. The April plan places log buildings and two blockhouses around the yard. The roof slopes and stockade details are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -13123,7 +13141,7 @@
     {
       "id": "rutledge_tavern_1933",
       "label": "Rutledge Tavern",
-      "note": "The Lincoln Group included a replica of Rutledge Tavern where visitors could dine. The footprint follows the April survey.",
+      "note": "Visitors could eat at a reproduction of Rutledge Tavern from Lincoln’s New Salem years. The guide even describes a Lincoln impersonator greeting diners. A postcard shows the long gabled roof and broad chimney facing the court. The ridge height and window positions are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -13195,7 +13213,7 @@
     {
       "id": "wigwam_1933",
       "label": "Wigwam, Lincoln Group",
-      "note": "The fair guide calls this a miniature version of the hall where Abraham Lincoln won the Republican presidential nomination. The exterior is approximate.",
+      "note": "The Wigwam recalled the Chicago convention hall where Republicans nominated Abraham Lincoln in 1860. A fair postcard calls it a two-fifths replica. Some views show bare arches. This reconstruction follows the card with dark letters over the entrances.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -13250,7 +13268,7 @@
     {
       "id": "lincoln_group_cabins",
       "label": "Lincoln Group cabins",
-      "note": "The Lincoln Group included replicas of the birthplace, Indiana home and store. Period postcards suggest the arrangement, roofs, timber entrance and fence. The extent of the stockade is uncertain.",
+      "note": "The Lincoln Group included replicas of Lincoln’s Kentucky birthplace, his Indiana home and the Lincoln-Berry store. Postcards suggest that order along the drive and show the tall timber entrance. The April map leaves the buildings unnamed. Only parts of the stockade appear here.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -13392,7 +13410,7 @@
     {
       "id": "fort_pageant",
       "label": "Fort Dearborn pageant building",
-      "note": "Black-Partridge Pageants advertised a Fort Dearborn pageant and sold booklets and postcards. The April plan places the building here. The shape of its public front is uncertain.",
+      "note": "Black-Partridge Pageants advertised a show about the events at Fort Dearborn in 1812 and sold related postcards and booklets. The April plan places a one-story building across the drive from the Lincoln Group and gives its height as 20 feet. The street front is approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -13446,7 +13464,7 @@
     {
       "id": "lincoln_drive_booths",
       "label": "Booths by the Lincoln Group",
-      "note": "The Lincoln stockade kiosk and Florida Show roof follow period cards. The building facing the alligator bleachers is provisionally identified as the Florida Show entrance. Colors and other stalls are estimated.",
+      "note": "These stands lined both sides of Leif Eriksen Drive. A postcard shows a kiosk beside the timber entrance to the Lincoln Group. Across the road, the Florida Show advertised alligator wrestling. The thatched entrance is placed near the bleachers shown on the April map.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "newberry_lincoln_group_1933",
@@ -13674,9 +13692,10 @@
     {
       "id": "sample_residence_a",
       "label": "Sample residence by the Lincoln Group",
-      "note": "One of several sample residences drawn from plans. The map gives a small entrance projection. The color and roof form are inferred.",
+      "note": "The first model home south of the Lincoln Group demonstrated how Masonite could insulate a house against heat, cold and sound. The fair guide identifies it as the Masonite House. The April map notes Masonite on wood framing. The entrance and roof shape are simplified.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -13735,9 +13754,10 @@
     {
       "id": "sample_residence_b",
       "label": "Sample residence, lagoon row",
-      "note": "Sanborn shows this specimen house between two others, drawn from plans. Its finish is approximate.",
+      "note": "Architect Walter Scholer’s Rostone House showed how steel framing and artificial stone could be used for a home. The guide puts it second in this lakeside row, and the April map specifies Rostone walls on steel studs. The shape of the upper story and the finish are approximate.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -13820,9 +13840,10 @@
     {
       "id": "sample_residence_c",
       "label": "Sample residence near the map fold",
-      "note": "A sample home crossed the crease in the map. The central wing and courtyard are approximate.",
+      "note": "The guide places the Lumber Industries House here, between the Rostone House and a brick model home. Architect Ernest Grunsfeld designed it to show different uses of wood. A fold crosses the building on the April map, so the shape of the projecting wings remains uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -13905,9 +13926,10 @@
     {
       "id": "sample_residence_d",
       "label": "Sample residence near Johns-Manville",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Cypress dealers built a demonstration house to show the many uses of their wood. The fair guide places their lodge beside the Johns-Manville exhibit, near this small building. The April map calls it a sample residence, so the identification and roof shape remain tentative.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -13974,9 +13996,10 @@
     {
       "id": "vienna_garden_cafe",
       "label": "Victor Vienna Garden Cafe",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "The Victor Vienna Cafe gave visitors touring the model homes a place to eat and dance. The fair guide describes an open garden and two orchestras. The April map shows a rounded corner and a taller section beside the main building. The garden layout and exterior finishes are uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -14075,7 +14098,7 @@
     {
       "id": "johns_manville",
       "label": "Johns-Manville exhibit",
-      "note": "Ely Jacques Kahn designed this building for the company. Leo Katz’s 90-foot mural is omitted from this simplified model.",
+      "note": "Johns-Manville showed materials for controlling heat, cold and sound in buildings. Architect Ely Jacques Kahn gave the exhibit a curved front. The April plan shows a 35-foot hall and two lower wings. The model leaves out the 90-foot mural described in the fair guide.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",

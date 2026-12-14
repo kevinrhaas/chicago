@@ -10,6 +10,8 @@ export default register('photos', {
   all: 'All {n}',
   best: 'Best {n}',
   spot: 'From this spot',
+  estimate: 'Estimated viewpoint',
+  'estimate.label': 'View from the estimated camera position. {caption}',
   'spot.label': 'Stand where this picture was taken: {caption}',
   open: 'Open {caption}',
   here: 'Taken from here',

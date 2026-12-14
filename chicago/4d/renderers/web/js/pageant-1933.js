@@ -47,6 +47,10 @@ export function drawPageant(record,datum,bottom,api) {
       const height=datum+17;
       box(rear,x-.072,x+.072,.18,.324,bottom,height+.32,iron);
       box(rear,x-.102,x+.102,.15,.354,height+.16,height+.38,ochre);
+      if (api.flags) {
+        api.flags.fly(xy(x+.06,.25),height,1.42,.71*14,cream,{sheet:3+k,rail:xy(x+1.06,.25)});
+        continue;
+      }
       const point=(t,j)=>{
         const offset=.25+.18*Math.sin(5*t+k+j*.27)*t;
         const y=height-.71*j+.65*t;
@@ -71,9 +75,21 @@ export function drawPageant(record,datum,bottom,api) {
     let previous=.43;
     for (const [tier,{pts,height_m:h}] of record.parts.entries()) {
       const [a,b,c,d]=pts;
-      const rows=(tier===3 ? 6 : 8)/(light ? 2 : 1);
+      const rows=tier===3 ? 6 : 8;
       const point=(t,u)=>mix(mix(a,d,t),mix(b,c,t),u);
       const height=t=>datum+previous+(h-previous)*t;
+      // The three 1.30 m gaps between the four bench blocks are public
+      // aisles. Keep the same thirty treads in both detail modes.
+      const edge=(t,bank,side)=>{
+        const start=point(t,0), end=point(t,1);
+        return mix(start,end,bank/4+side*.65/Math.hypot(end[0]-start[0],end[1]-start[1]));
+      };
+      for(let bank=0;bank<4;bank++) {
+        const l=t=>edge(t,bank,bank===0?0:1);
+        const r=t=>edge(t,bank+1,bank===3?0:-1);
+        api.walkEdges(record.parts[tier],[l(0),r(0),r(1),l(1),l(0)]);
+      }
+      if(tier===record.parts.length-1) api.walkEdges(record.parts[tier],[d,c]);
       for (let j=0;j<rows;j++) {
         const t=j/rows, next=(j+1)/rows;
         const p=point(t,0), q=point(t,1), r=point(next,1), s=point(next,0);
@@ -81,6 +97,10 @@ export function drawPageant(record,datum,bottom,api) {
         const lip=tier===0 && j===0 ? bottom : height(t)-.42;
         strip(p,q,lip,y,post);
         slab([p,q,r,s],y,'#c8a77b');
+        for(let aisle=1;aisle<=3;aisle++) {
+          const pts=[edge(t,aisle,-1),edge(t,aisle,1),edge(next,aisle,1),edge(next,aisle,-1)];
+          api.decks.push({id:record.id+':aisle:'+aisle+':'+tier+':'+j,kind:'step',pts,y});
+        }
         strip(q,r,y-.24,y,wood);
         strip(s,p,y-.24,y,wood);
         if (!light) {

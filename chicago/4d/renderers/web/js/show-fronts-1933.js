@@ -13,8 +13,26 @@ export function drawShows(record,datum,bottom,api) {
     strip(p[0],p[3],bottom,datum+h,wall);
     for(let j=1;j<4;j++) strip(p[j],p[j-1],bottom,datum+h,wall);
     slab(p,datum+h,roof);
-    const label=(text,y,size,tint,depth=0)=>word({xy:(x,z)=>xy(x,z+depth)},
-      text,m-(text.length*1.07-.17)*size/2,y,size,tint);
+    // The elongated verticals and short arcs are easiest to see in
+    // ODDITORIUM. BELIEVE IT and NOT share a baseline around a small OR.
+    const narrow={
+      O:[[[.12,.24],[.12,.76],[.18,.89],[.33,.96],[.57,.96],[.72,.89],
+        [.78,.76],[.78,.24],[.72,.11],[.57,.04],[.33,.04],[.18,.11],[.12,.24]]],
+      I:[[[.45,0],[.45,1]]],
+      B:[[[.12,.04],[.12,.96],[.6,.96],[.78,.86],[.78,.63],[.61,.51],
+        [.12,.51]],[[.61,.51],[.79,.39],[.79,.16],[.62,.04],[.12,.04]]]
+    };
+    function legend(text,center,y,width,height,tint,depth) {
+      const step=c=>c==='I' ? .46 : c===' ' ? .57 : 1;
+      const length=Array.from(text).reduce((sum,c)=>sum+step(c),0);
+      let cursor=-length/2;
+      for(const c of text) {
+        const x=center+(cursor+step(c)/2)*width/length;
+        word({xy:(t,z)=>xy(x+(t/height-.45)*width/length,depth+z*.52)},
+          c,0,y,height,tint,{glyphs:narrow,radius:.086});
+        cursor+=step(c);
+      }
+    }
     function triangle(a,b,c,tint,d) {
       for(const [x,y] of [a,b,c]) vertex(xy(x,d),datum+y,tint);
     }
@@ -48,7 +66,7 @@ export function drawShows(record,datum,bottom,api) {
         const angle=t/3.87;
         vertex(xy(m+(4.05+y)*Math.sin(angle),d),datum+h+(3.65+y)*Math.cos(angle),tint);
       }});
-      curved({xy:(x,d)=>[x,d]},text,-4.31,0,.369,red);
+      curved({xy:(x,d)=>[x,d]},text,-4.31,0,.369,red,{depth:.083,radius:.071});
       // Short strokes follow the photographed silhouette. Keep the
       // parcel closed and the fine placard text unresolved.
       function line(tint,width,...points) {
@@ -67,10 +85,11 @@ export function drawShows(record,datum,bottom,api) {
       for(const x of [0,w-2]){
         ledge(x,x+2,3.52,4.22,blue,.3);
         panel(x+.17,x+1.83,.22,3.4,cream,.07);
-        if(!light) for(let j=0;j<5;j++) panel(x+.37,x+1.63,1.4+.3*j,1.45+.3*j,red,.08);
+        if(!light) for(let j=0;j<4;j++) panel(x+.37,x+1.63,1.4+.3*j,1.45+.3*j,red,.08);
       }
       ledge(1.78,w-1.78,2.78,3.62,blue,1.26,cream);
-      label('SEE THIS',3.02,.32,cream,1.26);
+      legend('A REAL TWO-HEADED BABY',m,3.01,w-4.08,.357,cream,1.26);
+      legend('SEE THIS',w-1,2.76,1.31,.17,blue,.075);
       booth(m+.55,1.33);
     } else if(i===1) {
       // The middle frontage has an uneven vertical screen. Its operator
@@ -98,14 +117,26 @@ export function drawShows(record,datum,bottom,api) {
         booth(m+side*3.04,1.22);
       }
       ledge(m-3.85,m+3.85,4.83,5.12,cream,.92);
-      label('ODDITORIUM',3.81,.52,cream);
-      // Stepped crest above the marquee.
-      for(let j=0;j<7;j++){
-        const a=x-3.46+j*.984;
-        ledge(a,a+.984,9.32,13.81-Math.abs(j-3)*.192,red,.27);
+      ledge(m-3.21,m+3.21,3.6,3.69,cream,.35);
+      legend('ODDITORIUM',m,3.74,5.98,.9,cream,.04);
+      // A shallow round crest and the two visible supports below the board.
+      for (const dir of [-1,1]) {
+        const t=x+dir*2.41;
+        ledge(t-.32,t+.32,9.24,10.86,dark,.32);
+      }
+      ledge(x-3.46,x+3.46,11.97,13.29,red,.29);
+      const slices=light ? 10 : 22;
+      for(let j=0;j<slices;j++) {
+        const point=t=>[x+2.72*Math.sin(t),13.22+.61*Math.cos(t)];
+        const a=point(Math.PI*(j/slices-.5)), b=point(Math.PI*((j+1)/slices-.5));
+        triangle([x,12.32],b,a,red,.31);
+        const edge=[xy(a[0],.31),xy(b[0],.31),xy(b[0],0),xy(a[0],0)];
+        for(const k of [0,1,2,0,2,3]) vertex(edge[k],datum+(k===1||k===2?b:a)[1],dark);
       }
       ledge(x-5.14,x+5.14,10.72,12.67,blue,.52);
-      word({xy:(a,d)=>xy(a,.52+d)},'BELIEVE IT OR NOT',x-4.68,11.41,.52,cream);
+      legend('BELIEVE IT',x-1.85,11.13,5.92,1.14,cream,.52);
+      legend('OR',x+1.59,11.39,.91,.55,cream,.52);
+      legend('NOT',x+3.47,11.13,2.51,1.14,cream,.52);
       for(let k=0;k<11;k++) ledge(m-3.38+k*.66,m-3.29+k*.66,5.23,5.39,cream,.12);
     }
   }
