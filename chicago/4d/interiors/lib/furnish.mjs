@@ -238,6 +238,17 @@ export function furnishPlan(plan, opts) {
         // Floor furniture also clears the baseboard and any inset party wall.
         const face = wallFaceInset(plan, r, run.edge);
         const back = Math.max(offset, face + (anchor === 'hung' ? 0 : SKIRTING.proud_m) + WALL_GAP_M);
+        // If the foot of a bed would close the aisle across a narrow room,
+        // put its long side along this wall. Keep its own width and facing axes
+        // together so the model, dressing and walk grid agree on the rotation.
+        if (piece.category === 'Beds' && r.polygon.every(([x, z]) =>
+          (x - run.a[0]) * run.n[0] + (z - run.a[1]) * run.n[1] < back + d + 2 * CLEAR_M)) {
+          for (let t = run.s0 + back + d / 2; t <= run.s1 - back - d / 2 + 1e-9; t += STEP) {
+            const at = [run.a[0] + run.u[0] * t + run.n[0] * (back + w / 2), run.a[1] + run.u[1] * t + run.n[1] * (back + w / 2)];
+            out.push({ at, u: run.n, n: run.u, w, d, edge: run.edge, s: [t - d / 2, t + d / 2], score: run.s1 - run.s0 });
+          }
+          continue;
+        }
         for (const t of ts) {
           const at = [run.a[0] + run.u[0] * t + run.n[0] * (back + d / 2), run.a[1] + run.u[1] * t + run.n[1] * (back + d / 2)];
           // a piece stood off its wall (a stove) keeps the gap behind it clear; a counter's is its aisle
