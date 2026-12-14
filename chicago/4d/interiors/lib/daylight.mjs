@@ -5,9 +5,13 @@
 // windows and nowhere else. The page draws the patches with the rooms' own light (T-4072,
 // lit.mjs), and light.mjs takes their flux into each room's bounce.
 //
-// What it does not do: the shadow of anything in the room (furniture, a stair, a partition in an
-// L-shaped room), of the window's own lining, or of the buildings across the street; the sky's
-// light through a window is the environment's fill, as before.
+// T-4080: a room that is not convex (an L, a chimney breast, a closet's corner) shades itself: a
+// pane carries its room's `outline`, and what lies behind one of its walls as the sun travels
+// (the floor beyond a breast, the wall round an L's corner) takes none of that pane's light.
+//
+// What it does not do: the shadow of anything in the room (furniture, a stair), of the window's
+// own lining, or of the buildings across the street; the sky's light through a window is the
+// environment's fill, as before.
 //
 // Plan frame (x across, y up, z from front to back). `dir` is the way the sunlight travels.
 // Pure: no three.js, no file access, no bare imports.
@@ -44,6 +48,42 @@ export function clipConvex(a, b) {
   return out.length >= 3 && Math.abs(area2(out)) > 1e-6 ? out : [];
 }
 
+/** Convex pieces of `poly` outside convex `hole`. */
+function minus(poly, hole) {
+  const s = Math.sign(area2(hole)) || 1, out = [];
+  let inside = poly;
+  for (let i = 0; i < hole.length && inside.length; i++) {
+    const p = hole[i], q = hole[(i + 1) % hole.length];
+    const nx = -(q[1] - p[1]) * s, ny = (q[0] - p[0]) * s, c = -(nx * p[0] + ny * p[1]);
+    const outer = clipHalf(inside, -nx, -ny, -c);
+    if (outer.length && Math.abs(area2(outer)) > 1e-6) out.push(outer);
+    inside = clipHalf(inside, nx, ny, c);
+  }
+  return out;
+}
+
+/**
+ * T-4080: where a pane's room hides its own floor and walls from it, in plan: each wall of the room's
+ * outline swept on along the sun's way, on the room's side of the pane's wall. The walls are full
+ * height, so what a wall hides in plan it hides at every height. `skip` leaves out the walls along
+ * one line (a wall receiving the light is not its own shadow).
+ */
+function shadowsOf(pane, s, skip = null) {
+  const o = pane.outline, h = Math.hypot(s[0], s[2]);
+  if (!o || h < 1e-6) return [];
+  const K = 200 / h, sx = s[0] * K, sz = s[2] * K, p0 = [pane.pts[0][0], pane.pts[0][2]], n = pane.n;
+  const off = (v, q, m) => Math.abs((v[0] - q[0]) * m[0] + (v[1] - q[1]) * m[1]);
+  const out = [];
+  for (let i = 0; i < o.length; i++) {
+    const a = o[i], b = o[(i + 1) % o.length];
+    if (off(a, p0, n) < 0.02 && off(b, p0, n) < 0.02) continue;                 // the pane's own wall
+    if (skip && off(a, skip.p, skip.n) < 0.05 && off(b, skip.p, skip.n) < 0.05) continue;
+    const quad = clipHalf([a, b, [b[0] + sx, b[1] + sz], [a[0] + sx, a[1] + sz]], n[0], n[1], -(n[0] * p0[0] + n[1] * p0[1]));
+    if (quad.length && Math.abs(area2(quad)) > 1e-6) out.push(quad);
+  }
+  return out;
+}
+
 /**
  * The sunlit patches of every room a window lights, for the sun travelling along `dir`
  * ([x, y, z], any length). Answers [{ cls, level, room, pts: [[x, y, z]...], uv: [[s, t]...],
@@ -75,7 +115,9 @@ export function sunPatches(daylight, dir) {
         }
         if (pts.length < 3) continue;
         const q = clipConvex(pts, r.poly);
-        if (q.length) out.push({ cls: r.cls, level: r.level, room: r.room, pts: q.map(([x, z]) => [x, r.y0, z]), uv: q, normal: [0, 1, 0] });
+        let lit = q.length ? [q] : [];
+        for (const sh of shadowsOf(pane, s)) lit = lit.flatMap((x) => minus(x, sh));
+        for (const x of lit) out.push({ cls: r.cls, level: r.level, room: r.room, pts: x.map(([px, z]) => [px, r.y0, z]), uv: x, normal: [0, 1, 0] });
       } else {
         const n3 = [r.n[0], 0, r.n[1]], den = dot(s, n3);
         if (den >= -1e-4) continue;                       // the light does not fall on its face
@@ -88,11 +130,34 @@ export function sunPatches(daylight, dir) {
           pts.push([dot(sub(Q, o), d3), Q[1] - r.y0]);
         }
         if (pts.length < 3) continue;
-        const q = clipConvex(pts, r.poly);
-        if (!q.length) continue;
-        const parts = r.cls === 'wainscot'
-          ? [['grained_wood', clipHalf(q, 0, -1, WAINSCOT_M)], ['lime_plaster', clipHalf(q, 0, 1, -WAINSCOT_M)]]
-          : [[r.cls, q]];
+        const q0 = clipConvex(pts, r.poly);
+        if (!q0.length) continue;
+        // T-4080: the stretches of this wall another wall of the room hides from the pane
+        let lit = [q0];
+        if (pane.outline) {
+          const us = q0.map(([u]) => u), U0 = Math.min(...us), U1 = Math.max(...us);
+          const A = [r.p[0] + r.d[0] * U0, r.p[1] + r.d[1] * U0];
+          for (const sh of shadowsOf(pane, s, { p: r.p, n: [-r.d[1], r.d[0]] })) {
+            // the part of the wall's line from U0 to U1 inside the shadow, as [ua, ub]
+            let t0 = 0, t1 = U1 - U0;
+            const sg = Math.sign(area2(sh)) || 1;
+            for (let i = 0; i < sh.length && t0 < t1; i++) {
+              const p = sh[i], e = sh[(i + 1) % sh.length], nx = -(e[1] - p[1]) * sg, ny = (e[0] - p[0]) * sg;
+              const f0 = nx * (A[0] - p[0]) + ny * (A[1] - p[1]), df = nx * r.d[0] + ny * r.d[1];
+              if (Math.abs(df) < 1e-12) { if (f0 < 0) t1 = t0; continue; }
+              const t = -f0 / df;
+              if (df > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+            }
+            if (t1 - t0 < 1e-6) continue;
+            const ua = U0 + t0, ub = U0 + t1;
+            lit = lit.flatMap((x) => [clipHalf(x, -1, 0, ua), clipHalf(x, 1, 0, -ub)]).filter((x) => x.length >= 3 && Math.abs(area2(x)) > 1e-6);
+          }
+        }
+        const parts = [];
+        for (const q of lit) {
+          if (r.cls === 'wainscot') parts.push(['grained_wood', clipHalf(q, 0, -1, WAINSCOT_M)], ['lime_plaster', clipHalf(q, 0, 1, -WAINSCOT_M)]);
+          else parts.push([r.cls, q]);
+        }
         for (const [cls, poly] of parts) {
           if (poly.length < 3 || Math.abs(area2(poly)) < 1e-6) continue;
           out.push({ cls, level: r.level, room: r.room, uv: poly, normal: n3,

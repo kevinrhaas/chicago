@@ -26,8 +26,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 998.49,
-    "local_n": -1832.55,
+    "local_e": 998.496,
+    "local_n": -1832.822,
     "rotation_deg": 0.0,
     "position_confidence": "attested",
     "position_sources": [
@@ -35,7 +35,7 @@
       "andreas_1886_v3",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Sheahan: 'located at the South-East corner of Eldridge Court and Wabash Avenue'; Andreas vol. 3 the same corner. The plate agrees, drawing the side along the cross street at the front's left hand (the north side of a front facing west). Set with its front on Wabash Avenue's east building line and its north transept on Eldridge Court's south building line, both from the 1871 plan.",
+    "position_note": "Sheahan: 'located at the South-East corner of Eldridge Court and Wabash Avenue'; Andreas vol. 3 the same corner. The plate agrees, drawing the side along the cross street at the front's left hand (the north side of a front facing west). Set with its front on Wabash Avenue's east building line and its north transept on Eldridge Court's south building line, both from the 1871 plan. T-4167 (Kevin, 2026-12-12): moved 0.3 m (+0.0 E, -0.3 N), unturned, to stand on the building line of Eldridge Court as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of Wabash Avenue and Eldridge Court",
     "uncertainty_m": 20,
     "placement_provisional": false,

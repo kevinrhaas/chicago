@@ -2648,6 +2648,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_1871_street_numbering.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_1871_street_walls.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5670,6 +5674,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/seat_1871_structures_off_streets.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/seat_kinzie_addition_streets.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5947,6 +5955,10 @@
       "wrote_ignored": []
     },
     "tools/test_1871_residents_card.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_1871_street_numbering.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6315,6 +6327,10 @@
       "wrote_ignored": []
     },
     "tools/test_gardens.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_gate_device.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

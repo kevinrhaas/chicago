@@ -534,15 +534,21 @@ for (const scene of SCENES) {
   ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
   ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
   ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
-  const dunne = rows.find((r) => r.id === 'hh_1871_west_madison_038_1');
-  const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${dunne.file}`, import.meta.url)));
-  const doc = lifeStory(lib, personModel({ row: dunne, person: hh.persons[0], household: hh, sceneYear: 1871 }), { date: '1871-07-15' });
-  // T-4169: his household is reconstructed round the directory's line, so his Irish county and his
-  // wife's name are whichever the town draws now (Galway and Delia before, Donegal and Hannah since
-  // T-4169 moved the households); his calling and address are the directory's.
-  const wife = hh.persons[1].name.split(' ')[0];
-  ok(/County \w+, Ireland/.test(doc.text[0]) && /physician/.test(doc.text[1]) && doc.text[2].includes(wife) && /105 W\. Adams/.test(doc.text.join(' ')),
-    `Dr. William Dunne tells his own life: an Irish county, a physician, his wife ${wife}, 105 W. Adams`);
+  // Dr. William Dunne's household is one the town draws only as the households fall (T-4169 drew
+  // him; T-4167's re-laid houses put another directory resident at his hub), so the pin is every
+  // physician of the directory the town draws: each tells his own birthplace, his calling and the
+  // number he practises or lives at, never a town story.
+  const doctors = rows.filter((r) => r.occupation === 'physician' && r.relationship === 'head' && r.grade === 'attested' && lib.tellers[r.id]);
+  const wrong = [];
+  for (const row of doctors) {
+    const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${row.file}`, import.meta.url)));
+    const model = personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: 1871 });
+    const f = lifeFacts(model);
+    const doc = lifeStory(lib, model, { date: '1871-07-15' });
+    if (!(doc.text[0].includes(f.born) && /physician/.test(doc.text[1]) && /\b\d+ (?:[NSEW]\. )?[A-Z0-9]/.test(doc.text.join(' ')))) wrong.push(`${row.id} ${row.name}`);
+  }
+  ok(doctors.length >= 3 && !wrong.length,
+    `1871: every drawn directory physician tells his own life: birthplace, calling, number (${doctors.length}; ${wrong.slice(0, 3).join('; ')})`);
 }
 
 // T-4172 (L18): every year's people tell their own record where it says where they come from and
@@ -577,7 +583,82 @@ for (const scene of SCENES) {
   ok(/my mother, Mrs\. Keith/.test(keith), `a mother named by her husband is Mrs. Keith (${keith.slice(0, 80)})`);
   const chapin = storyOf('1835', 1835, 'rc_chapin_hannah').text.join(' ');
   ok(!/years old|who is a baby/.test(chapin), '1835: an age band is no age to tell');
-  ok(!storyOf('1835', 1835, 'rc_chapin_hannah').rooted, '1835: a record with no birthplace is not told as their own (a town story, as before)');
+}
+
+// T-4186 (Kevin 2026-12-13: "People in 1812 and 1835 still tell a town story, because their records
+// are too thin"): 1812's named people tell their written story in their own words, on the days it
+// holds; its camp people their reconstructed history in the first person; 1835's households where
+// they came from, when and why, their calling, family and side of the river.
+{
+  const path = await import('node:path');
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory } = await import('../renderers/web/js/life-story.js');
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
+  const own = read('data/residents_1812/own_words.json');
+  const stories = read('data/residents_1812/stories.json').stories;
+  ok(Object.keys(stories).every((id) => Array.isArray(own.words[id]) && own.words[id].length), '1812: every written story has its own words');
+  const tell = (year, civil, date) => {
+    const doc = read(`data/sidecars/${year}/people.json`);
+    const root = doc.residents_root ?? 'data/residents';
+    const words = year === '1812' ? own.words : {};
+    const out = new Map();
+    for (const row of doc.people) {
+      const hh = read(path.posix.join(root, row.file));
+      out.set(row.id, lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: civil, ownWords: words[row.id] }), { date }));
+    }
+    return out;
+  };
+  const y12 = tell('1812', 1812, '1812-08-14');
+  const told12 = [...y12.values()].filter((s) => s?.enough).length;
+  ok(told12 >= 820, `1812: nearly everyone tells their own story (${told12} of ${y12.size})`);
+  for (const [id, s] of y12) {
+    if (!s?.enough) continue;
+    const t = s.text.join(' ');
+    ok(!/\b(?:He|She) (?:is|came|has|hunts|knows|lives)\b|\bthis child\b|is put with|Governor Edwards described/.test(t), `1812 ${id}: told in the first person (${t.slice(0, 90)})`);
+    ok(!/made (?:his|her|my) mark|15 August|on the 15th|captiv|killed (?:him|her|me) /.test(t) || /Lalime/.test(t), `1812 ${id}: nothing of the days after the scene's (${t.slice(0, 90)})`);
+  }
+  const kinzie = (date) => tell('1812', 1812, date).get('kinzie_john_elder').text.join(' ');
+  ok(/Quebec in 1763/.test(kinzie('1812-08-14')) && /twelfth of August/.test(kinzie('1812-08-14')) && !/twelfth of August|Lalime/.test(kinzie('1812-06-01')),
+    'John Kinzie tells what had happened by the day asked: Lalime after 17 June, the council after 12 August');
+  const camp = y12.get('gathering_1812_south_west_005').text.join(' ');
+  ok(/^I'm six years old\. I am Potawatomi, and my family is of Main Poc's band/.test(camp) && /my father, Swims at Dusk/.test(camp), `a child of the camp tells their band and lodge (${camp.slice(0, 120)})`);
+  const y35 = tell('1835', 1835, '1835-07-01');
+  const told35 = [...y35.values()].filter((s) => s?.enough).length;
+  ok(told35 >= 3000, `1835: most people tell their own story (${told35} of ${y35.size})`);
+  const mulford = y35.get('mulford_e_h').text.join(' ');
+  ok(/^We came to Chicago from England in 1833\. What brought us here was a mechanic's trade/.test(mulford) && /watchmaker/.test(mulford) && /south side of the river/.test(mulford),
+    `E. H. Mulford: England in 1833 (a year the record reads), his trade, the south side (${mulford.slice(0, 100)})`);
+  const allen = y35.get('rc_allen_lieut_james_child_1').text.join(' ');
+  ok(/my father, Lieutenant Allen/.test(allen) && !/Lieut\./.test(allen), 'an officer the record names by his rank is said by it');
+  for (const [id, s] of y35) if (s?.enough) ok(!/\bfrom the? ?\.|\bfrom The\b|  |\.\./.test(s.text.join(' ')), `1835 ${id}: said cleanly (${s.text.join(' ').slice(0, 80)})`);
+  ok(/sleep in the barracks/.test(y35.get('rc_hastings_hiram').text.join(' ')) && /tent at the landing place/.test(y35.get('rc_chapin_alanson').text.join(' ')),
+    "1835's garrison and its strangers of the season say where they sleep");
+}
+
+// T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): a figure of the crowd tells a
+// life from its stand-in's kind of life, the same each time, never the stand-in's own record.
+{
+  const { extraLife } = await import('../renderers/web/js/life-story.js');
+  const { extraId } = await import('../renderers/web/js/stand-ins.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  let told = 0;
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const id = extraId(`k${i}`, ['hm08_man', 'hm08_woman', 'boy_1871', 'girl_1871'][i % 4]);
+    for (const date of ['1871-07-01', '1871-10-09', '1871-10-12']) {
+      const s = extraLife(lib, id, { date });
+      if (!s) continue;
+      told++;
+      seen.add(s.id);
+      ok(s.enough && s.text.length >= 1 && s.segments.every((sid) => lib.life.some((x) => x.id === sid)), `${id}: a life from the library's segments`);
+      ok(JSON.stringify(extraLife(lib, id, { date })) === JSON.stringify(s), `${id}: the same life each time`);
+      const kid = /^extra:[mf]c:/.test(id);
+      ok(!kid || !s.segments.some((sid) => /-(?:trade|labor|office|house|needle)$|wife|husband/.test(sid)), `${id}: a child tells no grown-up's work (${s.segments})`);
+    }
+  }
+  ok(told >= 1150, `crowd figures tell a life of their own (${told} of 1200)`);
+  ok(seen.size >= 40, `and not all the same one (${seen.size})`);
+  ok(extraLife(lib, 'hh_1871_someone', {}) === null, 'a carded person is never told as the crowd');
 }
 
 console.log(`test_tales: ${checks} checks passed`);

@@ -24,8 +24,8 @@
   "change_note": "",
   "history": "The gas company built these works in 1867 when the city's demand outgrew the old South Side works. In the fire the South Side works burned, but men saved these.",
   "placement": {
-    "local_e": -735.0,
-    "local_n": 1635.0,
+    "local_e": -741.114,
+    "local_n": 1638.291,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -33,7 +33,7 @@
       "davis_harpers_1871_birds_eye_view",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "'New works on the North Side, on the block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby streets' (Andreas vol. 2, p. 702). Crosby and Hobbie Streets are drawn on the 1871 plan; Haines Street is drawn only on Goose Island and Hawthorne Avenue not at all, so the block's north-west and west sides are carried on from them and the canal bank (inferred); Davis's key 31 stands on the canal's east bank here. The footprint's origin is local E -735.00 N 1635.00.",
+    "position_note": "'New works on the North Side, on the block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby streets' (Andreas vol. 2, p. 702). Crosby and Hobbie Streets are drawn on the 1871 plan; Haines Street is drawn only on Goose Island and Hawthorne Avenue not at all, so the block's north-west and west sides are carried on from them and the canal bank (inferred); Davis's key 31 stands on the canal's east bank here. The footprint's origin is local E -735.00 N 1635.00. T-4167 (Kevin, 2026-12-12): moved 6.9 m (-6.1 E, +3.3 N), unturned, to stand on the building line of Hobbie Street and Crosby Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "The block bounded by Hawthorne Avenue, Haines, Hobbie and Crosby Streets, on the North Branch canal.",
     "uncertainty_m": 20,
     "placement_provisional": false,

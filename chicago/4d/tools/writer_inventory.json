@@ -2776,6 +2776,20 @@
       "measured": "2026-12-06",
       "finding": "Reproduces: two bare runs on the working tree rewrote data/weather/chicago_normals_1991_2020.json (sha256 ce12873b) and renderers/web/js/weather-climate.js (e59e95f0) with identical bytes and changed no other file; three wind speeds raised by 0.1 in the JSON made --check exit 1 ('drifts from the normals'), and a bare run restored the exact bytes. Means use math.fsum so Python 3.11 and 3.13 agree to the last rounded digit. --check writes nothing (T-4035).",
       "placed": "Reads only its own committed cache, data/weather/raw/ohare_hourly_used.csv and ohare_monthly_used.json (written by its --fetch from NCEI, never by another stage), and nothing downstream of any other writer; no stage reads its outputs except the renderer. It can sit anywhere in the order; joining the manifest waits only on that ordering pass."
+    },
+    "build_1871_street_numbering.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-12",
+      "finding": "Reproduces: two bare runs wrote data/context/1871/street_numbering.json with identical bytes (sha256 7edb64b9 both runs) and changed no other committed byte; one key renamed in the output made --check exit 1, and a bare run restored the exact bytes (--check then 0). --check writes nothing (T-4167).",
+      "placed": "Reads tools/build_1871_occupancy.py's street models (data/context/1871.json, generators/city_1871_emit.py's output, and the Edwards directory extraction it reads), so it sits after build_1871_occupancy --build in the 1871 chain; not placed in the manifest's order until the emitter's own chain is (T-4167)."
+    },
+    "seat_1871_structures_off_streets.py": {
+      "placement": "pending",
+      "write_mode": "--write",
+      "measured": "2026-12-12",
+      "finding": "Reproduces: on the seated tree --write wrote 0 records and changed no committed byte; perturbed (the State and Twentieth car barn 0.23 m onto Twentieth Street's walk after its site was rebuilt) --write rewrote only that structure's data/structures and data/sidecars/1871 records, and --check then passed. --check and --self-test write nothing (T-4167).",
+      "placed": "Reads data/context/1871.json's walks and roadways and data/scenes/1871.json's structures; writes data/structures/<id>.json and data/sidecars/1871/<id>.json positions, so it runs after any writer that places a named 1871 structure (the civic build.py, build_landmarks.py) and before compile_scene.py --all; not placed until those are (T-4167)."
     }
   }
 }

@@ -27,8 +27,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -3218.929,
-    "local_n": -410.749,
+    "local_e": -3206.604,
+    "local_n": -417.584,
     "rotation_deg": 359.53,
     "position_confidence": "inferred",
     "position_sources": [
@@ -37,7 +37,7 @@
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The tower's east face 2 m inside Robey Street's west building line (the 1871 plan's street at local E -3187.27, its half-width 8.3 m; Robey is about 2000 west on the later numbering) and the porch's front 1 m inside West Washington Street's north building line (its centreline on the plan, 24 m wide with 3 m walks), at the corner Sheahan, Andreas and the directory name. The plate draws the long side down the side street and the tower at the corner, so the front faces Washington Street. The setbacks are reconstructed (the plate draws a narrow yard and a fence). The footprint's origin is local E -3218.93 N -410.75.",
+    "position_note": "The tower's east face 2 m inside Robey Street's west building line (the 1871 plan's street at local E -3187.27, its half-width 8.3 m; Robey is about 2000 west on the later numbering) and the porch's front 1 m inside West Washington Street's north building line (its centreline on the plan, 24 m wide with 3 m walks), at the corner Sheahan, Andreas and the directory name. The plate draws the long side down the side street and the tower at the corner, so the front faces Washington Street. The setbacks are reconstructed (the plate draws a narrow yard and a fence). The footprint's origin is local E -3218.93 N -410.75. T-4167 (Kevin, 2026-12-12): moved 14.1 m (+12.3 E, -6.8 N), unturned, to stand on the building line of North Robey Street and West Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of West Washington and Robey Streets (Robey is today's Damen Avenue).",
     "uncertainty_m": 20,
     "placement_provisional": false,

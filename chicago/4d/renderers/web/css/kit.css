@@ -1,0 +1,167 @@
+/* T-4188 piece 2 (Kevin, 2026-12-13: "clean and technical", "more icons and design to the
+   jaunt buttons and panels", "more white space"): ONE kit for every panel over the town.
+
+   - One chassis: the Navigator's own (panel-solid, the strong edge, 14 px corners, the shadow
+     and the skin's inset bezel). A colour role rides on the top edge only: brass for a trek,
+     the accent for the tour.
+   - One header plate: mono caps, 10 px, wide tracking, ink-dim, a lamp before it.
+   - One key cap (.kit-key): every key a visitor is told to press looks the same, on the ride
+     bar, the arrival's tips and the jaunt panel.
+   - Three button kinds: primary (filled with the accent), secondary (outlined), quiet (no box).
+     Every action key carries an icon.
+   Every rule reads the skin's tokens, so Control Room, Precision Brass, Retro Future and Deep
+   Space each dress it their own way. Panels that load their own sheet later (jaunt.css,
+   trek.css) are reached with an `html` prefix, so this sheet wins whatever the order. */
+
+:root { --kit-radius: 14px; --kit-key-radius: 10px; }
+
+/* ---- the key cap ------------------------------------------------------------------- */
+.kit-key, .gate-tip-keys kbd {
+  display: inline-block; min-width: 20px; margin: 0 1px; padding: 2px 6px 1px; box-sizing: border-box;
+  text-align: center; vertical-align: 1px;
+  font: 600 10.5px/1.3 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; color: var(--ink);
+  border: 1px solid var(--edge-strong, var(--edge)); border-bottom-width: 2px; border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--panel-solid, var(--panel)));
+}
+
+/* ---- the header plate ------------------------------------------------------------------ */
+.kit-plate { display: inline-flex; align-items: center; gap: 7px;
+  font: 400 9.5px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim); }
+.kit-plate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--kit-lamp, var(--ok, var(--accent))); box-shadow: 0 0 6px var(--kit-lamp, var(--ok, var(--accent))); }
+
+/* ---- the ride bar: a chassis with a plate, the state, the keys as caps, View and Get down -- */
+html .travel-banner {
+  gap: 12px; padding: 6px 6px 6px 14px; border-radius: var(--kit-radius);
+  border: 1px solid var(--edge-strong, var(--edge));
+  box-shadow: var(--shadow), var(--inset-bezel, 0 0 0 0 transparent);
+}
+html .travel-banner .tb-verb { display: inline-flex; align-items: center; gap: 7px;
+  font: 400 9.5px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim); }
+html .travel-banner .tb-verb::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--ok, var(--accent)); box-shadow: 0 0 6px var(--ok, var(--accent)); }
+html .travel-banner strong { font-size: 13.5px; }
+html .travel-banner[data-kind="ride"] .tb-dist { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 4px; color: var(--ink-dim); }
+/* A phone's bar is one line: the note runs out in an ellipsis, as it did before the caps. */
+@media (max-width: 620px) { html .travel-banner[data-kind="ride"] .tb-dist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+.tb-sep { display: inline-block; width: 0; overflow: hidden; color: transparent; }
+.tb-seg { white-space: nowrap; }
+.tb-seg + .tb-sep + .tb-seg { margin-left: 10px; }
+.tb-dist > .tb-seg:first-child { color: var(--accent); font-variant-numeric: tabular-nums; }
+.tb-keys { color: var(--ink-dim); }
+html .travel-banner .tb-stop, html .travel-banner .tb-view { border-radius: var(--kit-key-radius); min-height: 32px; }
+html .travel-banner .tb-stop { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; }
+.tb-stop svg { flex: none; }
+
+/* ---- the trek banner: the same chassis, brass on its top edge ----------------------------- */
+html .trek-banner { border-radius: var(--kit-radius); box-shadow: var(--shadow), var(--inset-bezel, 0 0 0 0 transparent); padding: 8px 10px 8px 12px; }
+
+/* ---- the Field Check's card: the same chassis, the accent on its top edge ----------------- */
+html .tour-card { border: 1px solid var(--edge-strong, var(--edge)); border-top: 3px solid var(--accent);
+  border-radius: var(--kit-radius); box-shadow: var(--shadow), var(--inset-bezel, 0 0 0 0 transparent); padding: 12px 14px 14px; }
+html .tour-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--kit-key-radius); }
+html .tour-next::after { content: ""; width: 16px; height: 16px; flex: none; background: currentColor;
+  -webkit-mask: var(--kit-icon-next) center / contain no-repeat; mask: var(--kit-icon-next) center / contain no-repeat; }
+html .tour-skip { border-radius: var(--kit-key-radius); }
+:root { --kit-icon-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+
+/* ---- the jaunt panel: the skin's edges and accent, not its own fixed greens and golds ----- */
+html .jaunt-panel { border: 1px solid var(--edge-strong, var(--edge)); border-radius: var(--kit-radius);
+  box-shadow: var(--shadow), var(--inset-bezel, 0 0 0 0 transparent); }
+html .jaunt-panel .jaunt-controls { gap: 8px; padding: 10px; border-top-color: var(--edge); }
+html .jaunt-panel button, html .jaunt-panel select { border-color: var(--edge); border-radius: var(--kit-key-radius);
+  background: color-mix(in srgb, var(--ink) 4%, transparent); }
+html .jaunt-panel .jaunt-key { color: var(--ink-dim); }
+html .jaunt-panel .jaunt-key:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+html .jaunt-panel button.jaunt-primary, html .jaunt-panel button.jaunt-finish {
+  color: var(--accent-ink, var(--panel-solid)); background: var(--accent); border-color: var(--accent); }
+html .jaunt-panel button.jaunt-primary.jaunt-needs-choice, html .jaunt-panel button.jaunt-needs-choice {
+  color: var(--accent); background: transparent; border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+html .jaunt-panel button:focus-visible, html .jaunt-body summary:focus-visible { outline-color: var(--accent); }
+html .jaunt-choices [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+html .jaunt-resources li { border-color: var(--edge); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+
+/* the trek's End key carries the same exit mark as Get down */
+html .trek-banner .tb-end { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--kit-key-radius); }
+html .trek-banner .tb-end::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+  -webkit-mask: var(--kit-icon-exit) center / contain no-repeat; mask: var(--kit-icon-exit) center / contain no-repeat; }
+:root { --kit-icon-exit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3'/%3E%3Cpath d='M10 17l-5-5 5-5'/%3E%3Cpath d='M5 12h11'/%3E%3C/svg%3E"); }
+
+/* ======================================================================================
+   T-4188 piece 3 (Kevin's "Mix B and C"): four zones, one job each.
+   Left, the device (browsing). Top left, the tracker (what you are doing now). By the
+   reticle, the prompts (what you can do here). Escape with nothing open, the pause screen
+   (the device over the whole screen). A phone keeps its own layout: the sheet is its device
+   and its pause, and the travel bar stays above the sheet where a thumb reaches its Stop.
+   ====================================================================================== */
+
+/* ---- the tracker (js/tracker.js) ------------------------------------------------------ */
+.tracker { display: contents; }
+@media (min-width: 621px) {
+  .tracker {
+    position: fixed; z-index: 24; display: flex; flex-direction: column; gap: 8px;
+    left: 78px; top: calc(20px + var(--hud-row, 40px) + var(--safe-t, 0px));
+    width: min(460px, calc(100vw - 560px)); min-width: 340px; pointer-events: none;
+    transition: left .28s var(--ease-detent, ease);
+  }
+  html[data-navigator="open"] .tracker { left: 420px; }
+  html[data-pause] .tracker { visibility: hidden; }
+  html .tracker > .trek-banner { position: relative; top: auto; left: auto; transform: none; width: 100%; z-index: auto; pointer-events: auto; }
+  html .tracker > .travel-banner { width: 100%; box-sizing: border-box; flex-wrap: wrap; row-gap: 8px; padding: 10px 10px 10px 14px; }
+  html .tracker > .travel-banner > strong { flex: 1 1 auto; }
+  html .tracker > .travel-banner[data-kind="ride"] .tb-dist {
+    order: 9; flex: 1 1 100%; flex-wrap: wrap; row-gap: 6px; overflow: visible; white-space: normal;
+    padding-top: 9px; border-top: 1px solid var(--edge);
+  }
+  html .tracker > .travel-banner[data-kind="ride"] .tb-dist > .tb-seg:first-child { flex: 1 1 100%; }
+}
+
+/* ---- prompts by the reticle: the Interact key, its list and Let go ------------------------ */
+@media (min-width: 621px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  html .quick-column, html[data-nearby] .quick-column {
+    /* on the crosshair's line, just clear of the "Click to look around" tag under it */
+    right: auto; left: calc(50% + 118px); top: calc(50% - 20px); transform: none; justify-items: start;
+  }
+  html .nearby-panel { justify-self: start; }
+  html .quick-column > .quick-interact { border-radius: var(--kit-key-radius); }
+}
+
+/* ---- the pause screen (js/navigator.js § pause) ----------------------------------------- */
+.nav-pause-scrim, .nav-pause-bar, .nav-pause-keys { display: none; }
+@media (min-width: 621px) {
+  .nav-pause-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 68;
+    background: color-mix(in srgb, #03060c 66%, transparent); backdrop-filter: blur(5px) saturate(.7); }
+  /* The chip and the instruments sleep under the scrim; the pause bar names the screen. */
+  html[data-pause] :is(#year-badge, .hud-instrument) { visibility: hidden; }
+  html[data-pause] .navigator.is-paused {
+    z-index: 69; left: max(28px, calc(50% - 640px)); right: max(28px, calc(50% - 640px)); width: auto; max-width: none;
+    top: calc(64px + var(--safe-t, 0px)); bottom: calc(56px + var(--safe-b, 0px));
+  }
+  /* The rail becomes a row of tabs across the top, each icon beside its name. */
+  .navigator.is-paused .nav-body { flex-direction: column; }
+  .navigator.is-paused .nav-rail { width: auto; flex-direction: row; align-items: stretch; gap: 4px; padding: 8px 14px;
+    border-right: 0; border-bottom: 1px solid var(--edge); overflow-x: auto; overflow-y: hidden; }
+  .navigator.is-paused .nav-app:not([hidden]):has(.nav-app-label) { width: auto; height: 42px; padding: 0 14px; display: inline-flex;
+    gap: 8px; align-items: center; }
+  .navigator.is-paused .nav-app-label { font-size: 13px; overflow: visible; }
+  .navigator.is-paused .nav-app.is-on { box-shadow: inset 0 -2px 0 var(--accent); }
+  .navigator.is-paused .nav-app-foot-first { margin-top: 0; margin-left: auto; }
+  .navigator.is-paused .nav-collapse { display: none; }
+  /* Each screen reads at a comfortable measure in the middle of the wide device. */
+  .navigator.is-paused .nav-screen { padding-inline: max(18px, calc((100% - 860px) / 2)); }
+  .nav-pause-bar:not([hidden]) { display: flex; position: fixed; z-index: 69; align-items: center; justify-content: space-between;
+    left: max(28px, calc(50% - 640px)); right: max(28px, calc(50% - 640px)); top: calc(16px + var(--safe-t, 0px)); height: 36px; }
+  .nav-pause-plate { display: inline-flex; align-items: center; gap: 9px; color: var(--ink);
+    font: 500 12px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .3em; text-transform: uppercase; }
+  .nav-pause-plate::before { content: ""; width: 12px; height: 12px; flex: none; background: var(--accent);
+    -webkit-mask: var(--kit-icon-pause) center / contain no-repeat; mask: var(--kit-icon-pause) center / contain no-repeat; }
+  .nav-pause-resume { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px 0 12px; cursor: pointer;
+    color: var(--accent-ink, var(--panel-solid)); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--kit-key-radius);
+    font: 600 13px var(--font-body, inherit); }
+  .nav-pause-resume .kit-key { color: inherit; background: color-mix(in srgb, #000 14%, transparent); border-color: color-mix(in srgb, #000 30%, transparent); }
+  .nav-pause-resume:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .nav-pause-keys:not([hidden]) { display: flex; position: fixed; z-index: 69; gap: 22px; align-items: center;
+    left: max(28px, calc(50% - 640px)); bottom: calc(16px + var(--safe-b, 0px)); color: var(--ink-dim); font-size: 12.5px; }
+}
+:root { --kit-icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='1'/%3E%3Crect x='14' y='4' width='5' height='16' rx='1'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .nav-pause-scrim:not([hidden]) { backdrop-filter: none; } }

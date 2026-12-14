@@ -22,8 +22,11 @@ LEFT OUT, and why (stated so nobody re-reads the lists for them):
   Couch Place between Clark and Dearborn (the plan draws neither alley there), and the School of
   the Holy Angels (Emerald and Egan Avenues, past the streets the plan draws). The city's many unnamed
   stables are already in the scene as the context city's stable kits.
-- Horse-railway car barns: no source read places one (the alarm list's 'West Division Railway
-  barn, city limits' has no street); left for a source.
+- Horse-railway car barns: placed by T-4167 (below) where a source names the place: the
+  Chicago City Railway's at State and Twentieth Streets (Andreas), the West Division Railway's
+  at the city limits on its Madison and Randolph lines (Edwards' alarm list). The North
+  Chicago Railway's barn and the South Side companies' car shop (Edwards lists only their
+  hands, 'S. C. City Ry. car shop', with no place) are still left for a source.
 """
 import json
 import sys
@@ -938,3 +941,39 @@ REFUSED = {
         "North State Street", "3", "14.5", "east", plat="Wolcott Street (North State Street by 1871)",
         extra=" beside the cathedral, and would then lap the plat's Superior Street"),
 }
+
+
+# ================================================================ T-4167 horse-railway car barns
+ED_ALARM = "'Fire Alarm Telegraph', the list of signal boxes: '264. West Division Railway barn, city limits', between '263. Lake and Leavitt streets' and '265. Madison and Leavitt streets' (djvu.txt line 2537)"
+AN_FIELD = "vol. 2, 'Trade and Manufactures', Marshall Field & Co. (p. 695): after the fire 'they resumed business in the old horse-railway barn, at the corner of State and Twentieth streets'"
+
+
+def _west_division_barn(w, d):
+    # Madison Street's last block before Western Avenue, the 1863 city limits where the line ends
+    # (the alarm list's box 264 lies between the Leavitt Street boxes on Lake and Madison).
+    e, n = grid_pt(GRID_X["Western"] + 40 + w / 2, 0)
+    return _snap_ew(e, n, "n", d, reach=120)
+
+
+SITES += [
+    S(id="chicago_city_railway_barn_1871", kind=("car_barn", {"w": 22.0, "d": 64.0, "tracks": 3}), division="s", function="stable",
+      function_word="horse-railway car barn",
+      name="Chicago City Railway car barn, State and Twentieth Streets",
+      built=(1864, "reconstructed"), fate="survived",
+      who=["The Chicago City Railway: car barn and stables for its State Street horse cars"],
+      address="State Street at the corner of Twentieth Street",
+      where="State Street at Twentieth Street, beside the State Street line.",
+      spot=lambda w, d: at_corner("State", "Twentieth", "s", "ne", w, d, "w"),
+      pos_note="Andreas, Marshall Field & Co.: after the fire the firm 'resumed business in the old horse-railway barn, at the corner of State and Twentieth streets'; the State Street line was the Chicago City Railway's. Which corner is not said: set on the north-east, fronting State Street, its place on the block reconstructed. Outside the burnt district, it stood.",
+      sources=[AN], loc=[AN_FIELD]),
+    S(id="west_division_railway_barn_1871", kind=("car_barn", {"w": 22.0, "d": 64.0, "tracks": 3}), division="w", function="stable",
+      function_word="horse-railway car barn",
+      name="West Division Railway car barn, West Madison Street at the city limits",
+      built=(1864, "reconstructed"), fate="survived",
+      who=["The Chicago West Division Railway: car barn and stables at the western limits (Charles J. Barse, superintendent of the barn)"],
+      address="West Madison Street at the city limits (Western Avenue)",
+      where="West Madison Street's last block before Western Avenue, north side.",
+      spot=_west_division_barn,
+      pos_note="Edwards' alarm list: box 264, 'West Division Railway barn, city limits', between the Lake and Leavitt and the Madison and Leavitt boxes, so beyond Leavitt between Lake and Madison Streets; the timetable runs the Randolph and Madison cars 'to western limits'; the alphabetical lists 'Barse Charles J. supt. West Div. Street Ry. barn'. Set on Madison Street's north side in the last block before Western Avenue, where the 1863 limits ran and the line ends; its place along the street is reconstructed.",
+      sources=[ED], loc=[ED_ALARM, "the timetable, 'City Railway and Omnibus Routes'", "alphabetical directory: 'Barse Charles J. supt. West Div. Street Ry. barn'"]),
+]

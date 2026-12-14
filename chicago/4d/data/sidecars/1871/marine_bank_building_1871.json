@@ -26,15 +26,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 465.22,
-    "local_n": -100.38,
+    "local_e": 465.5,
+    "local_n": -100.375,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
       "jevne_almini_1866_marine_bank_plate",
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "The footprint's origin is the corner, local E 465.22 N -100.38: LaSalle Street's east building line (centre E 455.22, half-width 10.0 m) on Lake Street's north building line (centre N -112.58, half-width 12.2 m), the 1871 plan's lines as data/context/1871/directory_fronts.json carries them. The plate's camera solves to Lake Street south of the corner and west of LaSalle Street's centre, as the letterpress says the view was taken 'from the south-west'.",
+    "position_note": "The footprint's origin is the corner, local E 465.22 N -100.38: LaSalle Street's east building line (centre E 455.22, half-width 10.0 m) on Lake Street's north building line (centre N -112.58, half-width 12.2 m), the 1871 plan's lines as data/context/1871/directory_fronts.json carries them. The plate's camera solves to Lake Street south of the corner and west of LaSalle Street's centre, as the letterpress says the view was taken 'from the south-west'. T-4167 (Kevin, 2026-12-12): moved 0.3 m (+0.3 E, +0.0 N), unturned, to stand on the building line of LaSalle Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-east corner of Lake and LaSalle Streets, its front on Lake Street's north building line and its side on LaSalle Street's east building line.",
     "uncertainty_m": 20,
     "placement_provisional": false,

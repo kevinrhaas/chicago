@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 311.168,
-    "local_n": 512.142,
+    "local_e": 308.944,
+    "local_n": 512.12,
     "rotation_deg": 179.36,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'Smith & Flagg, 214 and 216 Indiana' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 210 W; even south. Inferred from the neighbouring street's table. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 311.2 N 512.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Smith & Flagg, 214 and 216 Indiana' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 210 W; even south. Inferred from the neighbouring street's table. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 311.2 N 512.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 2.2 m (-2.2 E, -0.0 N), unturned, to stand on the building line of North Wells Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Indiana Street near Wells Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -267,7 +267,7 @@
       "sources": [
         "isa_public_domain_land_tract_sales"
       ],
-      "note": "THE MARGIN IS 132 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+      "note": "THE MARGIN IS 135 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
     }
   },
   "residents": [],

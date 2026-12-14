@@ -714,6 +714,27 @@
       "phase_id": "frame_1835",
       "structure_id": "chicago_american_office"
     },
+    "chicago_city_railway_barn_1871__stable_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 576300,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "ba3af3b7fbeab9437806a7b39bdf62138325fa311cd3bc55b6c69ac571a35c59",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "chicago_city_railway_barn_1871"
+    },
+    "chicago_city_railway_barn_1871__stable_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 508056,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "ba3af3b7fbeab9437806a7b39bdf62138325fa311cd3bc55b6c69ac571a35c59",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "chicago_city_railway_barn_1871"
+    },
     "chicago_democrat_office__frame_1833.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -15024,7 +15045,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "6403a4d7f344f86dbb8b23774a264cf1e449650531097321d621e34be2d5bb24",
+      "inputs_sha256": "7c0f2d2882647b626c73a9f78aed53a288cce0c3e7042f2998bb1f5a6dc9550c",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -15672,7 +15693,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "6403a4d7f344f86dbb8b23774a264cf1e449650531097321d621e34be2d5bb24",
+      "inputs_sha256": "7c0f2d2882647b626c73a9f78aed53a288cce0c3e7042f2998bb1f5a6dc9550c",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -15780,6 +15801,27 @@
       "kind": "generated",
       "phase_id": "camp_1835",
       "structure_id": "west_approach_wagon_camp"
+    },
+    "west_division_railway_barn_1871__stable_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 576304,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "1a82b888cf9e329432599a03025fdfc7f786f2206105336670cafe5ebb47e8e4",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "west_division_railway_barn_1871"
+    },
+    "west_division_railway_barn_1871__stable_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 508056,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "1a82b888cf9e329432599a03025fdfc7f786f2206105336670cafe5ebb47e8e4",
+      "kind": "generated",
+      "phase_id": "stable_1871",
+      "structure_id": "west_division_railway_barn_1871"
     },
     "western_hotel__frame_1834.glb": {
       "archetype": "frame_tavern",

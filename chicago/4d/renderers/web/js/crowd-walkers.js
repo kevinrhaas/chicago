@@ -18,7 +18,8 @@
  * on the shoulder). The crowd draws them only until the figure stands, and takes them back where
  * the figure has got to (`progress`) once they are past BACK_M, or near the end of their stretch,
  * where they come and go as before. The same walker, the same place: never two of them, never
- * none. Nobody is named: they open no card.
+ * none. Nobody is named: they open no card. T-4185: a source's standing people near the visitor
+ * are made whole figures standing where they are (`stand`), on the same terms.
  *
  * What it costs: CAP[tier] whole figures at most, nearest first, as human-days.js's `crowdNear`
  * is for the carded town's people; a phone keeps the fewest, never none. Only the walkers of a
@@ -189,12 +190,44 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       held.set(p.key, w);
       return w;
     },
+    /**
+     * T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): one of a source's
+     * standing people (the ball grounds' crowd on its stands, the fire's refugees with what they
+     * saved, the depots' waiting passengers: crowd.js presence key, assetId, dressOf, e, n, y,
+     * heading, load) made a whole figure where they stand, as a walker is, so they too can be
+     * greeted, tell a story, answer and tell their own. They stand on the ground the crowd gave
+     * them (`y`: a stand's row is ground). Null when the cap is reached or they cannot be made.
+     */
+    stand(p, y = p.y) {
+      if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId) return null;
+      const id = `stander:${p.key}`;
+      const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
+        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}) },
+        placement: { local_e: p.e, local_n: p.n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
+        behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
+        interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
+      let actor;
+      try {
+        actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+      } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be stood (${err?.message ?? err})`); return null; }
+      actor.e = p.e; actor.n = p.n; actor.heading = p.heading ?? 0;
+      actor.standY = Number.isFinite(y) ? y : null;
+      actor.crowdShown = true;
+      actor.extraId = extraId(p.key, p.assetId);
+      parent?.add?.(actor.root);
+      actor.place?.();
+      const w = { key: p.key, actor, route: null, cum: null, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0,
+        standing: true, at: { e: p.e, n: p.n } };
+      if (w.load) wantProps();
+      held.set(p.key, w);
+      return w;
+    },
     /** Their figure drawn now (its body made and shown). */
     shown(w) { return !!w && !w.gone && !!w.actor?.body && w.actor.root?.visible !== false; },
     /** How far along their stretch the figure has got (m). */
-    progress(w) { return routeProgress(w.route, w.cum, w.actor.e, w.actor.n); },
-    /** Their walk done (at the end of what they were given). */
-    arrived(w) { return !w.actor.path || !!w.actor.path.arrived; },
+    progress(w) { return w.route ? routeProgress(w.route, w.cum, w.actor.e, w.actor.n) : 0; },
+    /** Their walk done (at the end of what they were given; one standing has none). */
+    arrived(w) { return !!w.standing || !w.actor.path || !!w.actor.path.arrived; },
     give,
     /** One frame: every figure walked, levelled for the eye and carrying what it carries. */
     update(dt, eyeAt) {

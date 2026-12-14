@@ -114,8 +114,12 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
       // T-4172 (L18): every year's people tell their own record too (text only: no year but 1871 has
       // its library's voiced colour yet), where the record says where they come from and at least two
       // things more; a thinner record, as before.
-      if (!lib?.life_classes?.work && (!own?.rooted || own.text.length < 3)) own = null;
+      // T-4186: 1812's named people in their own words, its camp people from their histories, and
+      // 1835's households from their roots (where they came from, when and why).
+      if (!lib?.life_classes?.work && !own?.enough) own = null;
     }
+    // T-4185: a figure of the crowd, from its stand-in's kind of life.
+    if (!own && /^extra:/.test(personId)) own = (await import('./life-story.js')).extraLife(lib, personId, { date: date() });
     own ??= lifeOf(lib, personId, date());
     if (!own) {
       const got = await tell(thing);

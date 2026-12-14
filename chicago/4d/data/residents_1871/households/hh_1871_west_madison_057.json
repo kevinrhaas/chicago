@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_057",
  "scene": "1871",
- "name": "The Schwartz household at 151 S. Halsted",
+ "name": "The Busch household at 137 W. Lake",
  "head": "hh_1871_west_madison_057_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_001_n_12",
+   "place_or_structure_id": "context1871_core_0228_006_s_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Schwartz at 151 S. Halsted (p. 804); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Otto Busch at 137 W. Lake (p. 171); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 804",
-   "claim": "The head of the household as the alphabetical directory prints them: Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 171",
+   "claim": "The head of the household as the alphabetical directory prints them: Busch Otto, asrt. L. Sues, r. 137 W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_057_1",
-   "name": "Charles Schwartz",
+   "name": "Otto Busch",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 804: printed 'Schwartz Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 171: printed 'Busch Otto', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 804)",
+     "value": "As Edwards' 1871 directory prints it (p. 171)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "151 S. Halsted",
+     "value": "137 W. Lake",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "142 W. Lake",
+     "value": "L. Sues, 41 W. Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 804",
-     "claim": "Schwartz Charles, hamesemkr, 142 W. Lake, r. 151 S. Halsted"
+     "locator": "p. 171",
+     "claim": "Busch Otto, asrt. L. Sues, r. 137 W. Lake"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Schwartz living at 151 S. Halsted (p. 804). He was born about 1827 in Hesse and came to Chicago about 1869. On a working day he leaves home in the morning for work at 142 W. Lake (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Otto Busch living at 137 W. Lake (p. 171). He was born about 1827 in Hesse and came to Chicago about 1869. On a working day he leaves home in the morning for work at L. Sues, 41 W. Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_057_2",
-   "name": "Anna Schwartz",
+   "name": "Anna Busch",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Hesse and came to Chicago about 1869. She keeps house for her husband Charles and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
+     "She was born about 1835 in Hesse and came to Chicago about 1869. She keeps house for her husband Otto and their family on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   }

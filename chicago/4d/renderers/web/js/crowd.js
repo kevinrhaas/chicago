@@ -874,6 +874,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const w = p.walker;
     if (!w) return;
     p.walker = null;
+    // T-4185: one standing is drawn here again where they stand (the figure never moved).
+    if (w.standing) { p.snap = true; walkers.give(w); return; }
     if (!w.gone && w.actor && !w.actor.disposed && p.route) {
       const len = p.cum[p.cum.length - 1];
       p.s = walkers.arrived(w) ? Math.max(0, len - WALKER_END_M) : Math.min(len, walkers.progress(w));
@@ -1709,7 +1711,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const dw = a && !a.disposed ? Math.hypot(a.e - eye.x, a.n + eye.z) : Infinity;
             const len = p.route ? p.cum[p.cum.length - 1] : 0;
             const left = a && p.route && !walkers.arrived(w) ? len - walkers.progress(w) : 0;
-            if (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers) giveBack(p);
+            // T-4185: one standing is given back as they leave their place (walked in, out, or on).
+            const moved = w.standing && (p.route || p.lead || p.to || p.going || p.gone || p.fading
+              || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
+            if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
+              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p);
             else if (walkers.shown(w)) { p.d = dw; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
@@ -1784,6 +1790,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const w = walkers.take(p);
             if (w) { p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1; } else p.refused = clock;
           }
+          // T-4185: and a source's standing people there (the ball grounds', the refugees', the
+          // depots'), at their place and still, stand there as whole figures, nearest first.
+          for (const p of order) {
+            if (p.d >= m0 || asked >= HAND_PER_SORT) break;
+            if (p.route || !p.farOnly || p.built || p.walker || p.gone || p.going || p.fading || p.lead || p.to || p.tv <= 0 || !(p.v >= 1)
+              || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            const y = Number.isFinite(p.y) ? p.y : heightAt(p.e, p.n);
+            if (!Number.isFinite(y) || (visitor?.flying && !(Math.hypot(p.d, eye.y - y) < FLY_HAND_M))) continue;
+            if (walkers.count >= walkers.cap) {
+              let far = null;
+              for (const q of people.values()) if (q.walker && (!far || q.d > far.d)) far = q;
+              if (!far || !(far.d > p.d + WALKER_SWAP_M)) break;
+              giveBack(far);
+            }
+            asked++;
+            const w = walkers.stand(p, y);
+            if (w) { p.walker = w; stats.standers = (stats.standers ?? 0) + 1; } else p.refused = clock;
+          }
         }
         if (days?.materialize && !still) {
           let asked = 0;
@@ -1822,7 +1846,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
-          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = 1;
+          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1;
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }

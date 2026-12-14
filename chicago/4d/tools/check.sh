@@ -5315,6 +5315,18 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
 
+# T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
+# roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old
+# house numbers reach every numbered street, not only the directory's faces round the stops.
+step "No named 1871 building stands on a walk or roadway the 1871 plan draws, save the refusals written in the tool (T-4167)" \
+  python3 -I tools/seat_1871_structures_off_streets.py --check
+selftest "The street-seating check refuses a building laid across a walk and moves it to its building line (T-4167)" \
+  python3 -I tools/seat_1871_structures_off_streets.py --self-test
+step "1871 street numbering is what the occupancy model gives (T-4167)" \
+  python3 -I tools/build_1871_street_numbering.py --check
+step "The THEN line reads an old house number along every numbered 1871 street, 'about' where only the pooled rate numbers it (T-4167)" \
+  node tools/test_1871_street_numbering.mjs
+
 step "1871 buildings, crossings and generated surfaces are spatially coherent" \
   python3 tools/check_city_1871.py
 
@@ -7613,6 +7625,12 @@ selftest "the 1904 paving-order check fires with the roadways' depthWrite or dra
 step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \
   node tools/test_soot_mud_1871.mjs
 
+# T-4180. The critic's mobile frames, 2026-12-13: State and Lake Streets "repeated identical facades
+# with flat empty shop windows and almost no shop signage". Twins vary in paint and roofline on every
+# tier, the phones hang boards near the stops, and a shop window shows goods by its trade.
+step "1871 shop fronts vary beside their twins, and their windows show goods by trade (T-4180)" \
+  node --test tools/test_shopfronts_1871.mjs
+
 # T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
 # ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
 # hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
@@ -9603,6 +9621,9 @@ selftest "…and a misspelt locked term, a retired or renamed word, an id and a 
   python3 tools/check_strings.py --self-test
 step "string table: sections register and extend, placeholders fill, no key ever shown (T-2624)" \
   node tools/test_strings.mjs
+# T-4188 (Kevin, 2026-12-13): the arrival wears the Navigator's rail and its tips.
+step "the arrival's rail shows the simple Navigator's apps, lights only come on, every tip has its words (T-4188)" \
+  node tools/test_gate_device.mjs
 
 # T-2668 (NAV-1003). The visitor-UI lint: no file path, link, id, snake_case word, ticket
 # number, or the words "tier", "ticket" or "order book" in what a visitor reads — the string
@@ -9854,6 +9875,11 @@ step "Indoor critic anchors stand in the slice and every reference picture carri
 # building's rooms and flights at 390 x 780 and 1280 x 800 through no wall, nothing too low walked.
 step "A plan's floors and stairs are walked room to room and floor to floor, through no wall (T-4067)" \
   node --test tools/test_interiors_walk.mjs
+# T-4080: rooms that are not boxes: one plan of each shape (an L, a bay, an alcove, a closet, a
+# chimney breast, coved, sloped and mansard ceilings, a double-height void, an archway and sliding
+# doors) walked and drawn through its portals, and the houses' closets, breasts and double parlours.
+step "One plan of each room shape walks cleanly and draws through its portals (T-4080)" \
+  node --test tools/test_interiors_shapes.mjs
 # T-4073: every room kind is furnished by rule from the period kit; doors, flights and the
 # walk grid stay clear (every room and flight still reached), every piece graded and sourced.
 step "Every room kind is furnished by rule, routes walked clear, every piece graded (T-4073)" \

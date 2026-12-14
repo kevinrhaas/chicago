@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -723.757,
-    "local_n": -4206.038,
+    "local_e": -720.062,
+    "local_n": -4206.321,
     "rotation_deg": 93.76,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'South Branch Police Station. 589 Archer av.' (the directory); Andreas lists a sub-station 'at the corner of Archer Road and Halsted Street' from 1866. Set by the Halsted Street crossing; the place along the avenue and the side are reconstructed. Its middle stands at local E -723.8 N -4206.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'South Branch Police Station. 589 Archer av.' (the directory); Andreas lists a sub-station 'at the corner of Archer Road and Halsted Street' from 1866. Set by the Halsted Street crossing; the place along the avenue and the side are reconstructed. Its middle stands at local E -723.8 N -4206.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.7 m (+3.7 E, -0.3 N), unturned, to stand on the building line of Halsted Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Archer Avenue at Halsted Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

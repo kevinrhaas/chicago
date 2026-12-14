@@ -3903,8 +3903,12 @@
     "rise": 6,
     "mat": "timber_grey",
     "lantern": true,
-    "doors": false
+    "doors": false,
+    "open": true
    },
+   "walk_parts": true,
+   "liberty": "L-1871-union-shed-open-4184",
+   "ticket": "T-4184",
    "sources": [
     {
      "id": "andreas_1885_v2",

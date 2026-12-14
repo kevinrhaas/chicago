@@ -34,8 +34,8 @@
     "note": "Dedicated 13 October 1867 (Andreas vol. 2); standing after the fire and sold in 1872 (vol. 3). The plate of 1866 shows it nearly finished."
    },
    "position": {
-    "utm_e": 448071.19,
-    "utm_n": 4635563.25,
+    "utm_e": 448071.196,
+    "utm_n": 4635562.978,
     "rotation_deg": 0.0,
     "symbolic_location": "South-east corner of Wabash Avenue and Eldridge Court",
     "confidence": "attested",
@@ -44,7 +44,7 @@
      "andreas_1886_v3",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Sheahan: 'located at the South-East corner of Eldridge Court and Wabash Avenue'; Andreas vol. 3 the same corner. The plate agrees, drawing the side along the cross street at the front's left hand (the north side of a front facing west). Set with its front on Wabash Avenue's east building line and its north transept on Eldridge Court's south building line, both from the 1871 plan.",
+    "note": "Sheahan: 'located at the South-East corner of Eldridge Court and Wabash Avenue'; Andreas vol. 3 the same corner. The plate agrees, drawing the side along the cross street at the front's left hand (the north side of a front facing west). Set with its front on Wabash Avenue's east building line and its north transept on Eldridge Court's south building line, both from the 1871 plan. T-4167 (Kevin, 2026-12-12): moved 0.3 m (+0.0 E, -0.3 N), unturned, to stand on the building line of Eldridge Court as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (data/context/1871.json, traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this church is in data/traces."

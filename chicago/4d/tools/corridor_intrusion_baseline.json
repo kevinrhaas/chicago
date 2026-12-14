@@ -2,13 +2,26 @@
   "$note": "ROADMAP K30(a). Every committed structure phase whose footprint laps a platted street corridor, with the depth in metres from the corridor's own edge. DERIVED \u2014 regenerate with tools/measure_corridor_intrusion.py --write-baseline, and only ever to record a repair. This file is a RATCHET: tools/check.sh fails on an intruder that is not here and on a listed one whose depth has grown. It is NOT an allowance \u2014 K30(b) owns the fix, and these are the numbers it takes as its baseline. Never move a documented building to make an entry smaller: a position with a source outranks a corridor this project derived. `refused` is the other half of that sentence (T-0195): a lap whose only escape would move a source-argued coordinate is refused IN WRITING, per record, here and in the record's own position.note \u2014 not tolerated by silence. A refusal may not outlive the lap it refuses; the gate says so and --write-baseline drops the stale ones. T-0009, 2026-08-29, ON THE OWNER'S RULING: the corridor these depths are measured against is DERIVED FROM THE STREET CONTROL and no longer from the drawn line \u2014 `--control` prints where every street's corridor is centred and why. One street moves, south_water, whose committed line is drawn 8.58 m inside its own corridor for the dry-ground reason its record states; `--drawn` re-runs every mode against the pre-ruling corridor. No building moved and data/streets/1835.json did not move: this table changed because the question did. T-1191, 2026-09-19, AND FOR THE SAME REASON: the corridor layer now reaches the north bank. Until then `plat_corridors.corridors()` returned nothing north of the main stem \u2014 one pair of street lists decided both which streets a BLOCK may be cut between and which streets a BUILDING may be reported standing in \u2014 so every north-side lap was unmeasurable rather than absent. Eleven invented roofs turned out to be in the road and were moved out of it by tools/clear_north_corridors.py, which is a repair. The three that stayed are the other half of the rule above: `north_branch_bridge` is a bridge in a street, and `north_bank_shed_dearborn_e1` and `watkins_school_house` hold positions a source argues, which outrank a corridor this project derived. They are DEBT, entered here as found and owned by T-1197 and T-1198, not an allowance.",
   "corridors": 45,
   "lapping": {
-    "chicago_times_building_1871:office_1871": {
+    "chamber_of_commerce_1871:chamber_1865_1871": {
       "anchor_in": [],
-      "anchor_offset_m": 32.0,
+      "anchor_offset_m": 67.3,
       "body_toward_street": true,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 10.69,
+      "depth_m": 0.51,
+      "layer": "research",
+      "phase": "chamber_1865_1871",
+      "position_confidence": "inferred",
+      "street": "washington",
+      "structure": "chamber_of_commerce_1871"
+    },
+    "chicago_times_building_1871:office_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 32.48,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 10.21,
       "layer": "research",
       "phase": "office_1871",
       "position_confidence": "attested",
@@ -93,11 +106,11 @@
       "anchor_in": [
         "washington"
       ],
-      "anchor_offset_m": 8.9,
+      "anchor_offset_m": 9.15,
       "body_toward_street": false,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 3.29,
+      "depth_m": 3.04,
       "layer": "research",
       "phase": "opera_house_1865_1871",
       "position_confidence": "inferred",
@@ -108,11 +121,11 @@
       "anchor_in": [
         "washington"
       ],
-      "anchor_offset_m": 8.72,
+      "anchor_offset_m": 9.07,
       "body_toward_street": false,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 3.47,
+      "depth_m": 3.12,
       "layer": "research",
       "phase": "block_1865_1871",
       "position_confidence": "inferred",
@@ -226,11 +239,11 @@
     },
     "gillett_stable_1871:stable_1871": {
       "anchor_in": [],
-      "anchor_offset_m": 22.03,
+      "anchor_offset_m": 21.9,
       "body_toward_street": false,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 5.38,
+      "depth_m": 5.51,
       "layer": "research",
       "phase": "stable_1871",
       "position_confidence": "inferred",
@@ -307,7 +320,7 @@
       "centroid_in": [
         "superior_north"
       ],
-      "depth_m": 12.16,
+      "depth_m": 12.0,
       "layer": "research",
       "phase": "cathedral_church_1854_1871",
       "position_confidence": "inferred",
@@ -410,7 +423,7 @@
       "anchor_in": [
         "washington"
       ],
-      "anchor_offset_m": 33.69,
+      "anchor_offset_m": 33.68,
       "body_toward_street": true,
       "category": "building",
       "centroid_in": [],
@@ -423,11 +436,11 @@
     },
     "methodist_church_block_1871:block_1859_1871": {
       "anchor_in": [],
-      "anchor_offset_m": 41.92,
+      "anchor_offset_m": 41.91,
       "body_toward_street": true,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 0.95,
+      "depth_m": 0.96,
       "layer": "research",
       "phase": "block_1859_1871",
       "position_confidence": "inferred",
@@ -436,11 +449,11 @@
     },
     "nau_stable_1871:stable_1871": {
       "anchor_in": [],
-      "anchor_offset_m": 23.37,
+      "anchor_offset_m": 23.42,
       "body_toward_street": false,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 3.99,
+      "depth_m": 3.94,
       "layer": "research",
       "phase": "stable_1871",
       "position_confidence": "inferred",
@@ -743,18 +756,16 @@
       "structure": "sheppard_stable_1871"
     },
     "sherman_house_1871:sherman_1861_1871": {
-      "anchor_in": [
-        "randolph"
-      ],
-      "anchor_offset_m": 8.27,
-      "body_toward_street": false,
+      "anchor_in": [],
+      "anchor_offset_m": 56.13,
+      "body_toward_street": true,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 3.92,
+      "depth_m": 1.77,
       "layer": "research",
       "phase": "sherman_1861_1871",
       "position_confidence": "inferred",
-      "street": "randolph",
+      "street": "clark",
       "structure": "sherman_house_1871"
     },
     "slough_log_bridge:log_1833": {
@@ -821,11 +832,11 @@
     },
     "tremont_house_1871:hotel_1850_1871": {
       "anchor_in": [],
-      "anchor_offset_m": 65.32,
+      "anchor_offset_m": 65.64,
       "body_toward_street": true,
       "category": "building",
       "centroid_in": [],
-      "depth_m": 2.52,
+      "depth_m": 2.2,
       "layer": "research",
       "phase": "hotel_1850_1871",
       "position_confidence": "inferred",
@@ -925,9 +936,19 @@
       "structure": "wrights_stable_1871"
     }
   },
-  "measured": "2026-12-05",
-  "placed_phases": 1377,
+  "measured": "2026-12-12",
+  "placed_phases": 1381,
   "refused": {
+    "chamber_of_commerce_1871:chamber_1865_1871": {
+      "depth_m": 0.51,
+      "escape_bearing_deg": 180.46,
+      "escape_m": 0.513,
+      "escape_vs_facade": "across",
+      "on": "2026-12-12",
+      "street": "washington",
+      "ticket": "T-4167",
+      "why": "T-4167. TWO TRACINGS OF ONE STREET. T-4167 moved the Chamber of Commerce 4.5 m north to stand on the 1871 plan's building line, off the plank walk it stood on; its Washington Street front now laps the 1835 plat's Washington Street corridor by 0.51 m. The front stands on the 1871 plan's Washington Street south line (traced from Mitchell's 1870 map), the street a visitor walks; moving it half a metre south to clear the older tracing would set it back from that walk."
+    },
     "chicago_times_building_1871:office_1871": {
       "depth_m": 10.69,
       "escape_bearing_deg": 270.36,
@@ -1059,14 +1080,14 @@
       "why": "T-3955. TWO TRACINGS OF ONE STREET, ABOUT ELEVEN METRES APART. The corridor is the plat's Huron Street, derived from the street control, which here lies north of the 1871 plan's Huron Street (traced from Mitchell's 1870 map, the street the 1871 scene draws); George F. Rumsey's house stood on the north side of Huron Street at the west corner of Rush Street (No. 331 Huron, Edwards's 1871 directory; Greene's stereograph), drawn with its front on the plan's north building line. The only escape (19.1 m north) would set the house far back from the street it fronts. Refused rather than repaired; argued in the record's own position.note."
     },
     "gillett_stable_1871:stable_1871": {
-      "depth_m": 5.38,
+      "depth_m": 5.51,
       "escape_bearing_deg": 90.39,
-      "escape_m": 5.375,
+      "escape_m": 5.505,
       "escape_vs_facade": "across",
-      "on": "2026-12-04",
+      "on": "2026-12-12",
       "street": "wolcott",
-      "ticket": "T-3955",
-      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.4 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+      "ticket": "T-4167",
+      "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.4 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955). T-4167 moved it 3.2 m along the street, off Indiana Street's walk, which takes its depth in the old corridor from 5.38 to 5.51 m; the argument is unchanged."
     },
     "haas_powell_stable_1871:stable_1871": {
       "depth_m": 12.13,
@@ -1323,14 +1344,14 @@
       "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Superior Street, derived from the street control; this building fronts the building line of the 1871 scene's Superior Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 11 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (24.9 m south) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
     },
     "sherman_house_1871:sherman_1861_1871": {
-      "depth_m": 3.92,
-      "escape_bearing_deg": 0.47,
-      "escape_m": 3.917,
-      "escape_vs_facade": "across",
-      "on": "2026-11-19",
-      "street": "randolph",
-      "ticket": "T-3688",
-      "why": "T-3688. TWO TRACINGS OF ONE STREET, FOUR METRES APART. The corridor is the 1835 plat's Randolph Street, derived from the street control; the Sherman House stands on the 1871 plan's Randolph Street, traced from Mitchell's 1870 map, whose north line the 1871 scene draws and a visitor walks. Here the two disagree by about 4 m, which is a measurement about the plat and the georeference rather than a hotel in the road. The only escape (3.9 m north, tools/measure_corridor_intrusion.py --escape) would stand the house 4 m back from the street it fronts in its own scene and lap Clark by 1.8 m. Refused rather than repaired; argued in the record's own position.note."
+      "depth_m": 1.77,
+      "escape_bearing_deg": 270.36,
+      "escape_m": 1.772,
+      "escape_vs_facade": "along",
+      "on": "2026-12-12",
+      "street": "clark",
+      "ticket": "T-4167",
+      "why": "T-4167 (re-argued from T-3688). TWO TRACINGS OF ONE CORNER. T-4167 moved the Sherman House 7.3 m north onto the 1871 plan's Randolph Street building line, off the plank walk it stood on; that cleared the 1835 plat's Randolph Street corridor it lapped by 3.92 m, and leaves its Clark Street front 1.77 m inside the plat's Clark Street corridor. Its Clark front stands on the 1871 plan's Clark Street west line (traced from Mitchell's 1870 map), the street a visitor walks; the two tracings disagree by about 2 m here. Moving it 1.8 m west to clear the older tracing would set it back from the walk it fronts in its own scene."
     },
     "st_james_episcopal_church_1871:church_1870_1871": {
       "depth_m": 10.9,

@@ -86,6 +86,8 @@ const TIER = {
   light: { pages: 1, w: 2048, h: 1024, density: 64, secondaries: false, wallAds: 8 },
 };
 
+/** T-4180: how near the stop's line (m) a front on the light tier hangs a board over the walk. */
+export const LIGHT_HANGING_M = 45;
 /** T-3843: the light tier's deeper name board over a stop's storefront, its foot just clear of
  * the awning's head (city-fronts.js hangs the board from the lintel down). */
 export const FASCIA_BIG_M = 0.8;
@@ -554,6 +556,13 @@ function planForms(fronts, tier, plans, census, adFirm = new Map()) {
           ...(number ? [{ text: `No. ${number}`, face: 'trade', size: 0.55 }] : [])],
           board: BOARDS[(pick(BOARDS.length, 'walk') + 4) % BOARDS.length], framed: true });
       }
+    }
+    // T-4180 (the critic's mobile frames of State and Lake Streets: "almost no shop signage"): on the
+    // phones' tier too, a board hung at right angles to the walk on about one shop in three of those
+    // nearest the stop's line, where a phone can read it along the street (its page is spent by distance)
+    else if (main !== 'frieze' && fr.storeys >= 2 && Number.isFinite(fr.near) && fr.near < LIGHT_HANGING_M && pick(3, 'hang-light') === 0) {
+      add('hanging', 1.15, 0.62, { lines: [{ text: (fr.firm && trade && trade.length < 22 ? trade : (name ?? trade)), face: FACE_KEYS[(pick(5, 'hang') + 2) % 5], size: 1 }],
+        board: BOARDS[(pick(BOARDS.length, 'hang') + 5) % BOARDS.length], framed: true, at: ((h0 >>> 8) >>> 4) % 2 });
     }
     if (fr.upper && fr.storeys >= 3) {
       add('upper', Math.min(fr.w - 0.8, 9), Math.min(0.7, fr.upperH), { lines: [{ text: fr.upper.name.toUpperCase(), face: FACE_KEYS[(pick(5, 'up') + 1) % 5], size: 1 },

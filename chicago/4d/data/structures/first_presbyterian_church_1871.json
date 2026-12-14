@@ -34,8 +34,8 @@
     "note": "Dedicated in 1857; the phase opens when the second tower stood (by the end of Dr. Humphrey's pastorate, February 1868, Andreas vol. 2, p. 416) and runs to the fire."
    },
    "position": {
-    "utm_e": 448006.28,
-    "utm_n": 4636172.99,
+    "utm_e": 448006.275,
+    "utm_n": 4636173.251,
     "rotation_deg": 0.0,
     "symbolic_location": "West side of Wabash Avenue between Van Buren and Congress Streets, at the Congress Street corner, fronting east",
     "confidence": "inferred",
@@ -46,7 +46,7 @@
      "davis_harpers_1871_birds_eye_view",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The texts give the block - 'a lot on Wabash Avenue, between Van Buren and Congress streets' (Andreas vol. 1, p. 301), 'Wabash av. bet. Congress and Van Buren' (the 1871 directory) - and the directory has the Sunday school meeting 'in the chapel on Congress, rear of church', so the church holds the Congress Street end of the lot. The west side is read from Davis, who draws the pinnacled tower on the avenue's far side looking west, with the nave running back behind it, and from the engraving, which shows the front on the street, its tall tower at the near (south) corner. The church's front is set on the avenue's west building line and its south side on Congress Street's north building line, both from the 1871 scene's streets. A massing block in data/landmarks/research.json had it mid-block with a tall spire.",
+    "note": "The texts give the block - 'a lot on Wabash Avenue, between Van Buren and Congress streets' (Andreas vol. 1, p. 301), 'Wabash av. bet. Congress and Van Buren' (the 1871 directory) - and the directory has the Sunday school meeting 'in the chapel on Congress, rear of church', so the church holds the Congress Street end of the lot. The west side is read from Davis, who draws the pinnacled tower on the avenue's far side looking west, with the nave running back behind it, and from the engraving, which shows the front on the street, its tall tower at the near (south) corner. The church's front is set on the avenue's west building line and its south side on Congress Street's north building line, both from the 1871 scene's streets. A massing block in data/landmarks/research.json had it mid-block with a tall spire. T-4167 (Kevin, 2026-12-12): moved 0.3 m (-0.0 E, +0.3 N), unturned, to stand on the building line of Congress Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 scene's own street lines (data/context/1871.json, the city context traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this building is in data/traces."

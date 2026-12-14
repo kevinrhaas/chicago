@@ -24,8 +24,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 923.97,
-    "local_n": -551.55,
+    "local_e": 923.883,
+    "local_n": -551.552,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "ruger_1868_chicago_panorama",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The texts name the corner of Wabash Avenue and Madison Street (Andreas vol. 1, p. 291; the 1871 directory), and Andreas vol. 2 (p. 2, the schools) has St. Mary's school for girls 'under St. Mary's Church, Nos. 131 and 133 Wabash' - odd numbers, the avenue's west side, as the directory's numbers run - so the south-west corner. The front faces Wabash Avenue and the long side Madison Street, as Davis (looking west, the pediment to the viewer) and Ruger (from the north-east, the portico and the long north side seen together) both draw it. A massing block in data/landmarks/research.json had it fronting north on Madison Street.",
+    "position_note": "The texts name the corner of Wabash Avenue and Madison Street (Andreas vol. 1, p. 291; the 1871 directory), and Andreas vol. 2 (p. 2, the schools) has St. Mary's school for girls 'under St. Mary's Church, Nos. 131 and 133 Wabash' - odd numbers, the avenue's west side, as the directory's numbers run - so the south-west corner. The front faces Wabash Avenue and the long side Madison Street, as Davis (looking west, the pediment to the viewer) and Ruger (from the north-east, the portico and the long north side seen together) both draw it. A massing block in data/landmarks/research.json had it fronting north on Madison Street. T-4167 (Kevin, 2026-12-12): moved 0.1 m (-0.1 E, -0.0 N), unturned, to stand on the building line of Wabash Avenue as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-west corner of Wabash Avenue and Madison Street, fronting east on Wabash Avenue",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -1,0 +1,570 @@
+{
+ "_doc": "Each 1812 person's written story (stories.json) as they would tell it themselves, in the first person, on the day the scene stands on (14 August 1812): only what the written story says happened by then. 'Tell me your story' reads it (life-story.js, T-4186). A paragraph with `from`/`to` is said only on or after / before that date. Liberty L-own-words-1812-4186.",
+ "as_of": "1812-08-14",
+ "words": {
+  "black_partridge": [
+   "I am Black Partridge; in my own language, Muck-otey-pokee. I am a chief of the Potawatomi of the Illinois River, and my village stands on the south bank, opposite the head of Peoria Lake.",
+   "I have worn this American medal since General Wayne hung it on me at Greenville, in 1795. For seventeen years I have kept faith with it."
+  ],
+  "blackbird": [
+   "I am Black Bird. My own people call me Mucketepennese, and the French call me Letourneau. This spring I was counted with Pepper's band, on the Au Sable.",
+   "Last year I sat in council with the Americans at Peoria."
+  ],
+  "burns_thomas": [
+   "I was a soldier at the fort, and when my time was up I stayed. I built my house on the north bank of the river. I married a widow, Mrs. Cooper, and her children are mine now.",
+   "In April, after the killings at Lee's farm, Captain Heald enrolled the men of the settlement as militia, and he made me their sergeant."
+  ],
+  "burns_mrs": [
+   "I was Mrs. Cooper before I married Thomas Burns, and I brought a houseful of children to his house on the north bank.",
+   "In April, when word of the killings at Lee's farm sent everyone running for the fort, I had given birth only the day before. The Kinzies carried me down to their boat on my bed, with the baby in my arms."
+  ],
+  "cooper_joseph": [
+   "My mother is Mrs. Burns, and Thomas Burns is my stepfather. Some call me James.",
+   "When Captain Heald formed a militia from the men of the settlement in April, I joined it, alongside my stepfather."
+  ],
+  "cooper_isabella": [
+   "My name is Isabella Cooper, and I'm about nine. My mother is Mrs. Burns; my own father was her first husband."
+  ],
+  "burns_infant": [
+   {
+    "text": "I'm the Burns baby, born in April, the day before the alarm. My mother carried me to the fort in her arms, on her bed, in the Kinzies' boat.",
+    "from": "1812-04-07"
+   }
+  ],
+  "burns_child_a": [
+   "My mother is Mrs. Burns. We lived in the Burns house on the north bank, and in April we came into the fort with everyone else."
+  ],
+  "burns_child_b": [
+   "My mother is Mrs. Burns. We lived in the Burns house on the north bank, and in April we came into the fort with everyone else."
+  ],
+  "caldwell_billy": [
+   "I am Billy Caldwell. They call me Sauganash, the Englishman. I was born about 1780; my mother is Potawatomi, and my father an Irish-born officer of the British army.",
+   "This year I ride with Tecumseh and the British."
+  ],
+  "chicago_militia_unnamed_1": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "chicago_militia_unnamed_2": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "chicago_militia_unnamed_3": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "chicago_militia_unnamed_4": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "chicago_militia_unnamed_5": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "chicago_militia_unnamed_6": [
+   "I'm a man of the settlement. When the fort called for men, I took up a musket.",
+   {
+    "text": "After the killings at Lee's farm in April, Captain Heald enrolled fifteen of us as militia. Three have deserted since.",
+    "from": "1812-04-07"
+   }
+  ],
+  "corbin_fielding": [
+   "I'm Private Corbin. I served a full five-year term in the First Infantry, went out, and came back: I signed on again last October.",
+   "My wife is here at the fort with me this summer."
+  ],
+  "corbin_mrs": [
+   "I'm Mrs. Corbin. My husband is Private Fielding Corbin, and I live with him at the fort.",
+   "I have said it from the first: I will never fall into the hands of the enemy."
+  ],
+  "fettle_louis": [
+   "I'm Louis Fettle; some write it Pettell. I'm a French Canadian, and I was already living at Chicago with my wife, who is Indian, when the soldiers came to build the fort in 1803.",
+   "My name is in John Kinzie's account books year after year. I live in one of the old log houses on the north bank, near the Kinzies."
+  ],
+  "garrison_child_unnamed_1": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_2": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_3": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_4": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_5": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_6": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "garrison_child_unnamed_7": [
+   "I'm one of the children of the post. There are eighteen of us at the fort, children of the soldiers and of the settlers."
+  ],
+  "hays_otho": [
+   "I'm Sergeant Hays. I signed on in April of last year, in Heald's company.",
+   "I know Nau-non-gee, a chief of the Calumet village, and I've done him many kindnesses."
+  ],
+  "crozier_john": [
+   "I'm Sergeant Crozier. I've served at Fort Dearborn since July 1808, one of the old hands of the company."
+  ],
+  "griffith_william": [
+   "I'm William Griffith. I was a civilian of the settlement until the killings at Lee's farm in April.",
+   {
+    "text": "On the first of May I enlisted here at Chicago, and I'm a sergeant now.",
+    "from": "1812-05-01"
+   }
+  ],
+  "forth_thomas": [
+   "I'm Corporal Forth. I enlisted in July 1807 for five years, and my time ran out on the sixth of July. I'm still counted with the garrison."
+  ],
+  "bowen_joseph": [
+   "I'm Corporal Bowen. I joined the company in April of last year."
+  ],
+  "burnett_george": [
+   "I'm George Burnett, the company's fifer. I've been on the rolls since 1806, and I signed on again last July.",
+   "My fife plays the garrison through its days: reveille, roll call, the evening gun."
+  ],
+  "smith_john_jr": [
+   "I'm John Smith the younger, one of the company's two fifers. My father, Private John Smith, serves in the same company.",
+   "We enlisted three years apart, and we live in the same barracks."
+  ],
+  "mcpherson_hugh": [
+   "I'm Hugh McPherson, and I beat the drum for Heald's company. I enlisted in October 1807.",
+   "The clerk who copied the roll made a slip, and by his writing my term runs to 1852."
+  ],
+  "hamilton_john": [
+   "I'm John Hamilton, the second drummer. I've been at Fort Dearborn since July 1808.",
+   "The drums set the soldiers' day."
+  ],
+  "allin_john": [
+   "I'm Private Allin; an older roll has me as Allen. I enlisted in November 1810 and came out to this frontier post with Heald's company."
+  ],
+  "adams_george": [
+   "I'm Private Adams. I served a first term from 1806, and I signed on again last August."
+  ],
+  "andrews_prestly": [
+   "I'm Private Andrews. I first enlisted in 1806, and I was carried sick on the roll of December 1810. I signed on again in April of last year."
+  ],
+  "corbin_james": [
+   "I'm Private James Corbin. I enlisted in October 1810.",
+   "Fielding Corbin serves in the same company. Whether we're kin, no record says."
+  ],
+  "campbell_asa": [
+   "I'm Asa Campbell. I enlisted in January 1810, and by the end of that year I wore a corporal's stripes. This spring I'm a private again."
+  ],
+  "dyer_dyson": [
+   "I'm Private Dyer. I enlisted in October 1810, and I was carried sick on the roll that December."
+  ],
+  "draper_stephen": [
+   "I'm Private Draper. I've been in the army since 1806, and I signed on again in April of last year."
+  ],
+  "daugherty_daniel": [
+   "I'm Daniel Daugherty. I enlisted in August 1807.",
+   {
+    "text": "On the first of June, with my term two months from its end and war in the air, I signed on again.",
+    "from": "1812-06-01"
+   }
+  ],
+  "denison_micajah": [
+   "I'm Private Denison. I enlisted in January of last year."
+  ],
+  "edson_nathan": [
+   "I'm Private Edson. I enlisted in April 1810."
+  ],
+  "fury_john": [
+   "I'm Private Fury. I've served since March 1808.",
+   "On the roll of May I'm marked sick."
+  ],
+  "grummo_paul": [
+   "I'm Paul Grummo. I signed on for five years in October 1810, and I'm a private of Heald's company.",
+   "By my own telling, I've spent this summer as a scout, carrying dispatches through the woods between here and Fort Wayne."
+  ],
+  "garner_richard": [
+   "I'm Richard Garner. I enlisted in October 1810 and was a corporal by that December. I'm a private again this year."
+  ],
+  "hunt_william_n": [
+   "I'm William Nelson Hunt, from Maryland. I enlisted in October 1810."
+  ],
+  "hurtt_nathan_a": [
+   "I'm Nathan Hurtt, one of the newest men in the company. I enlisted last December."
+  ],
+  "jones_rodias": [
+   "I'm Rodias Jones. I enlisted in December 1807 and wore a corporal's stripes in 1810. This year I'm a private, seven months from the end of my term."
+  ],
+  "kennison_david": [
+   "I'm David Kennison. I enlisted in March 1808, and I was present for duty here in May.",
+   "I was born in New Hampshire in 1736, by my own count, which makes me seventy-six this summer."
+  ],
+  "kilpatrick_samuel": [
+   "I'm Samuel Kilpatrick; the 1810 roll has me as Kirkpatrick. I signed on again in December 1810."
+  ],
+  "kelso_john": [
+   "I'm John Kelso. I served my time and left the army in December 1810.",
+   {
+    "text": "On the sixth of April I was at Lee's farm on the South Branch when a war party killed the two men there. A boy and I got away, and we ran to the fort with the alarm.",
+    "from": "1812-04-06"
+   },
+   {
+    "text": "On the third of May I enlisted again, here at Chicago.",
+    "from": "1812-05-03"
+   }
+  ],
+  "landon_jacob": [
+   "I'm Jacob Landon. I enlisted in November 1807. On the roll of 1810 I was marked unfit for service, but I'm still with the company."
+  ],
+  "latta_james": [
+   "I'm Private Latta. I enlisted in April 1810."
+  ],
+  "lynch_michael": [
+   "I'm Private Lynch. I signed on again in December 1810."
+  ],
+  "logan_hugh": [
+   "I'm Hugh Logan, an Irishman. I've soldiered since 1806, and I signed on again in February of last year."
+  ],
+  "locker_frederick": [
+   "I'm Private Locker. I enlisted in April 1810."
+  ],
+  "mortt_august": [
+   "I'm August Mortt, a German. I've been in the army since 1806 and signed on again in April of last year. At the post they call me Old Mott."
+  ],
+  "miller_peter": [
+   "I'm Peter Miller. I've served since 1806. In 1810 I was marked present but unfit for service, and I signed on again last July."
+  ],
+  "mccarty_duncan": [
+   "I'm Private McCarty. I enlisted in August 1807, and my term is due to end at the end of this month."
+  ],
+  "moffett_william": [
+   "I'm Private Moffett. I signed on again in January of last year.",
+   "With Elias Mills I walk at the head of the fort's wagon."
+  ],
+  "mills_elias": [
+   "I'm Private Mills, one of the younger men of the company. I enlisted last October.",
+   "With William Moffett I lead the fort's wagon."
+  ],
+  "noles_joseph": [
+   "I'm Private Noles; the newspapers write it Knowles. I enlisted in September 1810."
+  ],
+  "poindexter_thomas": [
+   "I'm Private Poindexter. I enlisted in September 1810, and on the roll of May I'm carried sick."
+  ],
+  "prickett_william": [
+   "I'm Private Prickett. I enlisted in March of last year."
+  ],
+  "peterson_frederick": [
+   "I'm Private Peterson. I enlisted in June 1808."
+  ],
+  "sherror_david": [
+   "I'm Private Sherror. I enlisted in October 1810."
+  ],
+  "suttenfield_john": [
+   "I'm Private Suttenfield. I enlisted in September 1807, and my term is due to end early next month."
+  ],
+  "smith_john_sr": [
+   "I'm Private John Smith the elder. I enlisted in April 1808, and my son John serves in the same company as a fifer."
+  ],
+  "starr_james": [
+   "I'm Private Starr. I enlisted in November 1809."
+  ],
+  "vanhorn_james": [
+   "I'm Private Van Horn. I enlisted in May 1810, and I was carried sick on the roll that December."
+  ],
+  "heald_nathan": [
+   "I'm Captain Heald. I was born in New Ipswich, New Hampshire, in 1775, and I've commanded Fort Dearborn since 1810.",
+   "In May of last year I married Rebekah Wells in Kentucky, and we rode back to Chicago on horseback, with her servant Cicely.",
+   {
+    "text": "This month General Hull ordered me to give up the post.",
+    "from": "1812-08-09"
+   }
+  ],
+  "heald_rebekah": [
+   "I was born Rebekah Wells, in Kentucky, in 1790. My father is General Samuel Wells, and Captain William Wells of Fort Wayne is my uncle.",
+   "I married Nathan Heald in May of last year, at twenty, and we rode the long way to Chicago on horseback.",
+   {
+    "text": "In May I lost my first child, a son, born dead. There was no skilled midwife at the post.",
+    "from": "1812-05-15"
+   }
+  ],
+  "cicely": [
+   "I'm Cicely. The Healds hold me as their slave. I came from Louisville with them on horseback in June of last year.",
+   "I live in the commanding officer's quarters, and my baby son is with me."
+  ],
+  "cicely_son": [
+   "I'm Cicely's baby. I live with my mother in the commanding officer's quarters."
+  ],
+  "helm_linai": [
+   "I'm Lieutenant Helm, the company's second lieutenant. I came to Fort Dearborn from Detroit.",
+   "My wife is Margaret, John Kinzie's stepdaughter."
+  ],
+  "helm_margaret": [
+   "I'm Margaret Helm, and I'm seventeen. My mother is Eleanor Kinzie; my own father was her first husband, a British officer named McKillip.",
+   "I'm the young wife of Lieutenant Helm."
+  ],
+  "holt_isaac": [
+   "I'm Sergeant Holt. I enlisted in April of last year, and my wife and child are here at the fort with me."
+  ],
+  "holt_mrs": [
+   "I'm Mrs. Holt, the wife of Sergeant Isaac Holt.",
+   "I ride a fine horse, and the warriors are eager to have it."
+  ],
+  "holt_child": [
+   "I'm the Holts' child. We live at the fort this summer."
+  ],
+  "irwin_matthew": [
+   "I'm Matthew Irwin, the United States factor at Chicago. Since 1809 I've kept the government trading house outside the fort, selling goods to the Potawatomi at fair prices, to win them from the British traders.",
+   {
+    "text": "On the evening of the seventeenth of June I stood twenty or thirty yards away and saw the whole of the fight in which John Kinzie killed the interpreter Lalime.",
+    "from": "1812-06-17"
+   }
+  ],
+  "keepotah": [
+   "I am Kee-po-tah, a Potawatomi chief, and a friend of the Kinzie family. I was visiting them when General Harrison came through, and he met me there."
+  ],
+  "kinzie_boatman_1812": [
+   "I'm one of Mr. Kinzie's boatmen. We live in the lodging house by his own, eat our daily quart of lyed corn and two ounces of tallow, and work the boats and the furs.",
+   "In the fall we go out to the wintering grounds, and in the spring we come back with the packs, so we're at Chicago from May. We work hard by day, and in the evening we laugh, sing and tell stories."
+  ],
+  "kinzie_engage_1812": [
+   "I'm one of Mr. Kinzie's engagés, a hired man of the trading house. There's more than one of us in the lodging house for the Frenchmen.",
+   "Like the others, I winter at an outpost and come in with the furs in the spring."
+  ],
+  "kinzie_john_elder": [
+   "I was born in Quebec in 1763, and I learned the silversmith's trade before I took to the Indian trade. I came to Chicago about 1804 and took the old house on the north bank, facing the fort.",
+   "I know everyone, and everyone knows me.",
+   {
+    "text": "On the evening of the seventeenth of June I fought the government interpreter, Jean Lalime, outside the fort's gate, and killed him. A friend took me to Milwaukee that night until it was safe to come back.",
+    "from": "1812-06-17"
+   },
+   {
+    "text": "On the twelfth of August I interpreted at Captain Heald's council with the chiefs.",
+    "from": "1812-08-12"
+   }
+  ],
+  "kinzie_eleanor": [
+   "I was born Eleanor Lytle. I was a widow, Mrs. McKillip, with a daughter, Margaret, when I married John Kinzie, about 1800.",
+   "I have four children by him, and I run the household in the big house across the river.",
+   {
+    "text": "Since April the family has lived inside the fort.",
+    "from": "1812-04-07"
+   }
+  ],
+  "kinzie_john_h_1812": [
+   "I'm John Harris Kinzie, and I'm nine. I was born at Sandwich, in Canada, in July 1803. I'm the eldest of John and Eleanor Kinzie's children."
+  ],
+  "kinzie_ellen_marion": [
+   "I'm Ellen Marion Kinzie. I was born here in Chicago in December 1805, and I'm six and a half."
+  ],
+  "kinzie_maria_indiana": [
+   "I'm Maria Indiana Kinzie. I was born here in Chicago in 1807, and I'm about four."
+  ],
+  "kinzie_robert_allen": [
+   "I'm Robert Allen Kinzie, the baby of the family. I was born on the eighth of February, 1810, and I'm two and a half."
+  ],
+  "laframboise_josette_1812": [
+   "I'm Josette LaFramboise. My family is French and Ottawa, and I'm nurse to the Kinzie children."
+  ],
+  "chandonnai_jean_baptiste": [
+   "I'm Jean Baptiste Chandonnai, John Kinzie's clerk. My family is French and Potawatomi, and I move easily between the trading house and the camps."
+  ],
+  "black_jim": [
+   "I'm Black Jim, a servant in the Kinzie household. Whether I'm free or enslaved, no record says."
+  ],
+  "leclerc_pierre": [
+   "I'm Pierre Le Clerc; some call me Peresh. My family is French and Indian. I'm in John Kinzie's service, and for years I've lived a few yards from the fort.",
+   {
+    "text": "By one telling, it was I who brought the news of war to Chicago in July.",
+    "from": "1812-07-15"
+   }
+  ],
+  "kinzie_servant_second": [
+   "I'm a servant of the Kinzie household. My name was never written down."
+  ],
+  "lalime_john": [
+   {
+    "text": "I'm Jean Lalime, the government's interpreter at Fort Dearborn. I'm a Frenchman, and I've wintered at Chicago since 1803, in one of the log houses on the north bank.",
+    "to": "1812-06-17"
+   },
+   {
+    "text": "The fort's doctor calls me a very decent man and a good companion. My letters to Fort Wayne pass on what the Indians are saying.",
+    "to": "1812-06-17"
+   }
+  ],
+  "lee_charles": [
+   "I'm Charles Lee. I settled at Chicago about 1805, and I'm said to hold the contract to supply the garrison with provisions. My farm on the South Branch feeds the fort, and my family lives in a house near the river mouth.",
+   {
+    "text": "On the sixth of April a war party killed the two men working the farm, and the whole settlement fled into the fort. I joined the militia Captain Heald formed this spring.",
+    "from": "1812-04-06"
+   }
+  ],
+  "lee_mrs": [
+   "I'm Mrs. Lee. I live with my husband, Charles, and our children in the house near the river mouth."
+  ],
+  "lee_son": [
+   "My father is Charles Lee, and I work on his farm on the South Branch.",
+   {
+    "text": "On the sixth of April, when a war party killed the two men there, I got away with a discharged soldier and ran down to the fort to give the alarm.",
+    "from": "1812-04-06"
+   }
+  ],
+  "lee_daughter": [
+   "I'm the Lees' daughter, and I'm about twelve. Black Partridge is especially fond of me."
+  ],
+  "lee_infant": [
+   "I'm the Lees' baby, the youngest of the family."
+  ],
+  "white_liberty": [
+   {
+    "text": "I'm Liberty White, an American. I've lived at Chicago for some time, and I have charge of Charles Lee's farm on the South Branch.",
+    "to": "1812-04-06"
+   }
+  ],
+  "cardin_john_b": [
+   {
+    "text": "I'm Jean Baptiste Cardin, a Canadian. I came to Chicago only lately, and this spring I'm working on Lee's farm.",
+    "to": "1812-04-06"
+   }
+  ],
+  "main_poc_runner": [
+   "I am Fox Running, a runner sent from Main Poc, the Potawatomi war leader who has gone over to the British.",
+   {
+    "text": "Today I came into the camp at Chicago with a large red belt, the sign of war, and news of British victories in the north.",
+    "from": "1812-08-14"
+   }
+  ],
+  "mirandeau_jean_baptiste": [
+   "I'm Jean Baptiste Mirandeau, a Frenchman, and my wife is Ottawa. I have many books. I was among the first settlers at Milwaukee.",
+   {
+    "text": "Last year I came down to Chicago to do blacksmith work at the fort, and my family lodges in the Ouilmette house across the river.",
+    "to": "1812-06-17"
+   }
+  ],
+  "mirandeau_victoire_1812": [
+   "I'm Victoire Mirandeau, a daughter of the blacksmith Jean Baptiste Mirandeau and his Ottawa wife. I speak French and my mother's language, but I've never learned to read or write.",
+   {
+    "text": "Last year we came down from Milwaukee, and we lodge at the Ouilmette house while my father works at the fort.",
+    "to": "1812-06-17"
+   }
+  ],
+  "mirandeau_madeline_1812": [
+   "I'm Madeline Mirandeau, a daughter of the blacksmith Jean Baptiste Mirandeau and his Ottawa wife.",
+   {
+    "text": "We lodge at the Ouilmette house with my family while my father works at the fort.",
+    "to": "1812-06-17"
+   }
+  ],
+  "naunongee": [
+   "I am Nau-non-gee, one of the chiefs of the Calumet village, south of Chicago.",
+   "This spring I watched the officers' wives at play. They are amusing themselves very much, I said; it will not be long before they are hoeing in my cornfield."
+  ],
+  "needs_john": [
+   "I'm Private Needs, from Virginia. I enlisted in July 1808, and I live at the fort with my wife and our child."
+  ],
+  "needs_mrs": [
+   "I'm Mrs. Needs, the wife of Private John Needs. I live with him and our child at the fort."
+  ],
+  "needs_child": [
+   "My father is Private John Needs. I live at the fort with him and my mother."
+  ],
+  "nuscotnemeg": [
+   "I am Nuscotnemeg, the Mad Sturgeon, a Potawatomi war leader. The Americans have blamed me for killings in Illinois in 1810.",
+   "My daughter is Billy Caldwell's wife."
+  ],
+  "ouilmette_antoine": [
+   "I'm Antoine Ouilmette, a French Canadian. I came to Chicago in 1790, before the fort. I was living here with my Potawatomi wife, Archange, in one of the four log houses, when the soldiers arrived in 1803.",
+   "I work for John Kinzie, carrying goods over the portage. I've never joined the militia."
+  ],
+  "ouilmette_archange": [
+   "I'm Archange Ouilmette, a Potawatomi woman, married to Antoine Ouilmette. Some call me Okra.",
+   "The household I run on the north bank is part of the Kinzie establishment."
+  ],
+  "bisson_mrs": [
+   "I'm Mrs. Bisson. Archange Ouilmette is my sister, and I live in the Ouilmette household on the north bank."
+  ],
+  "ouilmette_children": [
+   "We're the children of Antoine and Archange Ouilmette. We're growing up in the house on the north bank, and we speak French and Potawatomi."
+  ],
+  "peesotum": [
+   "I am Pee-so-tum, a Potawatomi warrior. I have come in for the gathering at Chicago."
+  ],
+  "robinson_alexander": [
+   "I'm Alexander Robinson; my mother's people call me Che-che-pin-qua. I'm a trader from St. Joseph. I was born at Mackinac, to an Odawa mother and a Scottish father."
+  ],
+  "ronan_george": [
+   "I'm Ensign Ronan. I came here straight from West Point in March of last year, the youngest officer at Fort Dearborn.",
+   "Last November I signed the order allowing the men a gill of whiskey each."
+  ],
+  "shabbona": [
+   "I am Shabbona. I was born an Ottawa, and I married into a Potawatomi band of the Illinois River, and now I lead it.",
+   "This year I am an aide to Tecumseh."
+  ],
+  "simmons_john": [
+   "I'm Private Simmons. I enlisted in March 1810, and I live at the fort with my wife, Susan, and our two children: David, who's about two, and baby Susan.",
+   {
+    "text": "Susan was born here at the fort, in February.",
+    "from": "1812-02-12"
+   }
+  ],
+  "simmons_susan_millhouse": [
+   "I'm Susan Simmons; I was born a Millhouse, in Pennsylvania. My husband is Private John Simmons, and we live at the fort with our son David and our baby daughter."
+  ],
+  "simmons_david": [
+   "I'm David Simmons, and I'm about two. My father is Private John Simmons."
+  ],
+  "simmons_susan": [
+   {
+    "text": "I'm baby Susan Simmons. I was born here at Fort Dearborn in February.",
+    "from": "1812-02-12"
+   }
+  ],
+  "topenebe": [
+   "I am Topenebe, the principal chief of the St. Joseph band of the Potawatomi. I have been a friend of the Kinzies for many years.",
+   "My sister, KawKeemee, married the trader William Burnett."
+  ],
+  "van_voorhis_isaac": [
+   "I'm Isaac Van Voorhis, of Fishkill, New York, the fort's surgeon's mate. Last year, at twenty-two, I wrote home about this country and its prospects.",
+   {
+    "text": "When the factor, Mr. Irwin, left in July, he handed me the keys of the government trading house.",
+    "from": "1812-07-05"
+   }
+  ],
+  "waubansee": [
+   "I am Waubansee. I lead a small Potawatomi band on the Fox River, about thirty men this spring, and I am a friend of the Kinzies."
+  ],
+  "waubeeneemah": [
+   "I am Wau-bee-nee-mah, a Potawatomi chief from the Illinois River. My lodge stands in the camp by the creek."
+  ],
+  "waubeeneemah_wife": [
+   "I am Rain After Thunder, the wife of Wau-bee-nee-mah, a woman of the Illinois River band."
+  ],
+  "wells_william": [
+   "I'm William Wells. I was born in Kentucky, and as a boy I was captured by the Miami, who adopted me. I married a daughter of their great war chief, Little Turtle.",
+   "I've fought on both sides of the Indian wars. I'm the Indian agent at Fort Wayne, and Rebekah Heald is my niece.",
+   {
+    "text": "This month I rode to Chicago with a band of Miami warriors, to bring the garrison safely to Fort Wayne. We arrived on the thirteenth.",
+    "from": "1812-08-13"
+   }
+  ],
+  "winnemeg": [
+   "I am Winnemeg, the Catfish, a Potawatomi chief of the St. Joseph River. I am a friend of the Americans; in 1810 I kept my people out of Tecumseh's confederacy.",
+   {
+    "text": "This month I carried General Hull's letter ordering the fort given up, and through Kinzie I urged Captain Heald to go at once.",
+    "from": "1812-08-09"
+   }
+  ]
+ }
+}
