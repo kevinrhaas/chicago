@@ -183,7 +183,7 @@ body:has(> #place-cleanup-replay[open]) :is(#hud, #navigator, #tour, #nav-hint) 
   display: none;
 }
 [data-places="viewer"] :is(label, .field):has(:is(#s-street-names, #s-today-view, #s-look-tag,
-  #s-look-tag-place, #s-look-tag-hold, #s-head-bob, #s-jaunts-choice, #s-arrive, #s-road-aid, #s-walkup-cards,
+  #s-look-tag-place, #s-look-tag-hold, #s-interact-button, #s-head-bob, #s-jaunts-choice, #s-arrive, #s-road-aid, #s-walkup-cards,
   #s-governor, #s-pacing-read, #s-pacing-seconds, #s-bug-key, #s-perf-auto)) { display: none; }
 [data-places="viewer"] .nav-met:has(#nav-tile-move) { grid-template-columns: 1fr; }
 [data-places="viewer"] #year-badge { max-width: min(43vw, 260px); }

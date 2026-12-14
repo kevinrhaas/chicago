@@ -1,9 +1,10 @@
-// T-3671 (WCAG 2.1.4): single-key shortcuts can be turned off in Settings › Look › Letter keys.
+// T-3671 (WCAG 2.1.4): single-key shortcuts can be turned off in Settings › Display › Letter keys.
 // A browser fixture: the real letter-keys.js and settings-app.js row, no town.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { isCharacterShortcut, blocksKey, normalLetterKeys } from '../renderers/web/js/letter-keys.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -20,7 +21,7 @@ assert(blocksKey({ key: 'w', target: { nodeType: 1, tagName: 'BUTTON' } }, false
 assert.equal(normalLetterKeys('x'), 'on');
 assert.equal(normalLetterKeys('off'), 'off');
 
-const web = path.resolve(new URL('../renderers/web', import.meta.url).pathname);
+const web = fileURLToPath(new URL('../renderers/web', import.meta.url));
 const index = fs.readFileSync(path.join(web, 'index.html'), 'utf8');
 const imports = index.match(/<script type="importmap">[\s\S]*?<\/script>/)[0];
 // recall.js loads before main.js and is what brings the filter in first.
@@ -33,7 +34,7 @@ const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html');
     res.end(`<!doctype html><html lang="en"><head>${imports}
       <link rel="stylesheet" href="/css/walk.css"><link rel="stylesheet" href="/css/navigator.css"></head>
-      <body><section class="settings-group" data-set-pane="look"><div id="s-look"></div></section>
+      <body><section class="settings-group" data-set-pane="display" id="s-display"></section>
       <input id="note" type="text"><button id="b">Key</button></body></html>`); return;
   }
   const file = path.resolve(web, `.${url.pathname}`);

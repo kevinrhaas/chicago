@@ -111,6 +111,8 @@ const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated' || !!a.
 /**
  * @param {object} o
  * @param {{ actors: object[], isHeld?: Function, external?: Function, shown?: boolean }} o.humans
+ * @param {() => object[] | null} [o.crowd] nearby walkers drawn separately from the town's residents
+ * @param {Array<{e:number,n:number,r:number,gone?:Function}>} [o.goods] the storefront displays
  * @param {() => {e:number, n:number} | null} [o.visitor]   where the eye stands (local ENU)
  * @param {(e:number, n:number) => boolean} [o.blockedAt] true inside a building or water
  * @param {(e:number, n:number) => ({e:number, n:number} | null)} [o.clearOf] T-3554: the nearest
@@ -150,7 +152,7 @@ export function wallsFrom(list) {
   });
 }
 
-export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, teams = null } = {}) {
+export function createHumanSpacing({ humans, visitor = () => null, blockedAt = null, keepOut = [], clearOf = null, body = () => null, more = () => null, crowd = () => null, goods = [], teams = null } = {}) {
   const walls = wallsFrom(keepOut);
   /** T-4109: whether a body at (e, n) is in a team, or in a moving one's way. */
   const inTeam = teams ? (e, n) => teams.blocks(e, n, BODY_R_M) || teams.at(e, n) : null;
@@ -167,7 +169,9 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     // fire night three fleeing walked through a fourth standing, frame after frame.
     const extra = more?.() ?? null;
     const staged = extra?.length ? new Set(extra) : null;
-    for (const a of staged ? new Set(humans.actors.concat(extra)) : humans.actors) {
+    const walkers = crowd();
+    const actors = walkers?.length ? humans.actors.concat(walkers) : humans.actors;
+    for (const a of staged ? new Set(actors.concat(extra)) : actors) {
       // T-4109: a stage's figures walk to its teams on purpose (a pipeman to the engine's outlet).
       a.staged = !!staged?.has(a);
       if (a.disposed || a.indoors || !a.root) continue;
@@ -181,23 +185,69 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     return list;
   }
 
-  function cells(list) {
+  function cells(list, size = CELL) {
     const grid = new Map();
     for (const a of list) {
       const p = where(a);
-      const k = `${Math.floor(p.e / CELL)},${Math.floor(p.n / CELL)}`;
+      const k = `${Math.floor(p.e / size)},${Math.floor(p.n / size)}`;
       if (!grid.has(k)) grid.set(k, []);
       grid.get(k).push(a);
     }
     return grid;
   }
-  function neighbours(grid, p) {
-    const ce = Math.floor(p.e / CELL), cn = Math.floor(p.n / CELL), out = [];
+  function neighbours(grid, p, size = CELL) {
+    const ce = Math.floor(p.e / size), cn = Math.floor(p.n / size), out = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const c = grid.get(`${ce + i},${cn + j}`);
       if (c) out.push(...c);
     }
     return out;
+  }
+
+  // Index the storefront goods once. Keep only nearby pieces for this frame's
+  // checks, including the return to the route after passing someone.
+  const goodsCell = AHEAD_M + MAX_M + 1;
+  const stock = goods.length ? cells(goods, goodsCell) : null;
+  const nearby = new Map();
+  function hitsGoods(a, e, n) {
+    return nearby.get(a)?.some((g) => Math.hypot(e - g.e, n - g.n) < g.r + BODY_R_M);
+  }
+
+  // Project the row of goods onto the walker's right. Merge overlapping
+  // intervals so a stack of cases or a line of barrels is passed in one turn.
+  function roundGoods(a, pa, fe, fn, want) {
+    const ranges = [];
+    for (const g of nearby.get(a)) {
+      const x = g.e - pa.e, y = g.n - pa.n, ahead = x * fe + y * fn;
+      const side = x * fn - y * fe, r = g.r + BODY_R_M + 0.05;
+      if (ahead < -r || ahead > AHEAD_M || Math.abs(side) > MAX_M + r) continue;
+      ranges.push([side - r, side + r]);
+    }
+    if (!ranges.length) return want;
+    const aim = want ? want.e * fn - want.n * fe : 0;
+    if (!ranges.some(([l, r]) => l < aim && aim < r)) {
+      // Hold the passing line until the last barrel is behind us. Otherwise
+      // relax() would pull us back into the same sidestep every other frame.
+      if (!want && ranges.some(([l, r]) => Math.abs(l) < 1e-5 || Math.abs(r) < 1e-5)) a.givingWay = true;
+      return want;
+    }
+    // Include the person too when our preferred passing side runs into stock.
+    if (want) ranges.push([want.lat - MIN_M - 0.06, want.lat + MIN_M + 0.06]);
+    ranges.sort((x, y) => x[0] - y[0]);
+    let left = Infinity, right = -Infinity;
+    for (const [l, r] of ranges) {
+      if (l > right) {
+        if (right >= aim) break;
+        left = l;
+      }
+      right = Math.max(right, r);
+    }
+    for (const d of [left, right].sort((x, y) => Math.abs(x) - Math.abs(y))) {
+      const e = fn * d, n = -fe * d;
+      if (Math.hypot(a.spaceE + e, a.spaceN + n) > MAX_M || blockedAt?.(pa.e + e, pa.n + n)) continue;
+      return { ahead: 0, e, n };
+    }
+    return null;
   }
 
   /** One pass: the pushes each figure wants, applied within its limit. Returns pairs too near. */
@@ -247,6 +297,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
         let se = a.spaceE + de, sn = a.spaceN + dn;
         const off = Math.hypot(se, sn);
         if (off > cap) { se *= cap / off; sn *= cap / off; }
+        if (hitsGoods(a, a.e + se, a.n + sn) && !hitsGoods(a, a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) return null;
         if (clearOf && !walking(a) && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) return null;
@@ -294,9 +345,10 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
           const side = Math.abs(lat) < 0.04 ? 1 : -Math.sign(lat);
           const need = (MIN_M + 0.06 - Math.abs(lat)) * share;
           // The nearest ahead decides.
-          if (!want || ahead < want.ahead) want = { ahead, e: re * side * need, n: rn * side * need };
+          if (!want || ahead < want.ahead) want = { ahead, lat, e: re * side * need, n: rn * side * need };
         }
       }
+      if (nearby.has(a)) want = roundGoods(a, pa, fe, fn, want);
       // T-4109: a standing team in their line is walked round, by its nearer end.
       const round = a.staged ? null : teams?.roundOf(pa.e, pa.n, a.heading, TEAM_AHEAD_M, BODY_R_M) ?? null;
       if (round && (!want || round.ahead < want.ahead)) want = { ...round, cap: TEAM_MAX_M };
@@ -428,6 +480,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const off = Math.hypot(se, sn);
       if (off > MAX_M) { se *= MAX_M / off; sn *= MAX_M / off; }
       if (walls.length && keepOutOf(walls, a.e + se, a.n + sn) && !keepOutOf(walls, a.e + a.spaceE, a.n + a.spaceN)) continue;
+      if (hitsGoods(a, a.e + se, a.n + sn)) continue;
       if (blockedAt && blockedAt(a.e + se, a.n + sn) && !blockedAt(a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (!walks && clearOf && clearOf(a.e + se, a.n + sn) && !clearOf(a.e + a.spaceE, a.n + a.spaceN)) continue;
       if (inTeam && inTeam(a.e + se, a.n + sn) && !inTeam(a.e + a.spaceE, a.n + a.spaceN)) continue;
@@ -449,6 +502,7 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
       const se = a.spaceE * k, sn = a.spaceN * k;
       const p = { e: a.e + se, n: a.n + sn };
       let clear = !(walls.length && keepOutOf(walls, p.e, p.n)) && !(clearOf && !walking(a) && clearOf(p.e, p.n));
+      if (hitsGoods(a, p.e, p.n)) clear = false;
       // T-3553: and not back into the visitor's way.
       if (clear && v && Math.hypot(p.e - v.e, p.n - v.n) < VISITOR_M) clear = false;
       // T-4109: and not back into a team, or a moving one's way.
@@ -472,6 +526,11 @@ export function createHumanSpacing({ humans, visitor = () => null, blockedAt = n
     update(dt) {
       if (!humans || humans.shown === false || !(dt >= 0)) return;
       const list = gather();
+      nearby.clear();
+      if (stock) for (const a of list) {
+        const close = neighbours(stock, where(a), goodsCell).filter((p) => !p.gone?.());
+        if (close.length) nearby.set(a, close);
+      }
       stats.figures = list.length;
       stats.moved = 0; stats.walls = 0; stats.stairs = 0; stats.visitor = 0; stats.teams = 0;
       let last = null;

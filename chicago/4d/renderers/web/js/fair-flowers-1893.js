@@ -14,8 +14,11 @@ export const planted=new Set(['urn','planter','flowerbed','hedge','shrub']);
 // Generate one instanced prototype per tier. Petals in the bedding display
 // are tinted independently, leaving the foliage between them green.
 export function fairFlowers(kind,tint,light,close) {
-  const body={p:[],c:[]}, petals={p:[],c:[]}, palette=new Map();
-  let target=body, stoneVertices=0;
+  const body={p:[],c:[],tags:[]}, petals={p:[],c:[],tags:[]}, palette=new Map();
+  let target=body, stoneVertices=0, part=1;
+  // A single season tag covers a whole head, down to its pollen.
+  // Keep a third of the clumps flowering in the autumn viewing mode.
+  const season=i=>i%3?3:2;
   let seed=kind==='urn'?139:kind==='planter'?37:287;
   function rand() {
     seed=Math.imul(1664525,seed)+1013904223>>>0;
@@ -30,6 +33,7 @@ export function fairFlowers(kind,tint,light,close) {
     const {p,c}=target;
     p.push(v[0],v[1],v[2]);
     c.push(rgb[0]*k,rgb[1]*k,rgb[2]*k);
+    target.tags.push(part);
   }
   function tri(a,b,d,col,i=1,j=i,k=i) {
     const rgb=ink(col);
@@ -216,7 +220,9 @@ export function fairFlowers(kind,tint,light,close) {
         const high=add(end,[0,.072,0]);
         stem(base,high,.009);
         leaf(end,a,.141,-.43,green,false);
+        part=season(i);
         bloom(high,a,.071,.89,flower,false);
+        part=1;
         continue;
       }
       stem(base,end,.008);
@@ -228,6 +234,7 @@ export function fairFlowers(kind,tint,light,close) {
       }
       if (i%4===1) continue;
       const head=at(end,a,.028+rand()*.047,.049+rand()*.067);
+      part=season(i);
       stem(end,head,.004,0x77832f);
       const florets=light?6:8;
       for(let j=0;j<florets;j++) {
@@ -236,6 +243,7 @@ export function fairFlowers(kind,tint,light,close) {
         stem(head,v,.0018,0x6e6d39);
         bloom(v,t,.027+rand()*.011,f*1.38,j%4===1&&i%8?pick(colors):flower,!light);
       }
+      part=1;
     }
     // Arching sprays of ivy geranium over the edge, longer on alternate sides.
     const sprays=close?12:8;
@@ -254,12 +262,14 @@ export function fairFlowers(kind,tint,light,close) {
         tip=next;
       }
       if (i%3===2) {
+        part=season((i-2)/3);
         bloom(tip,a,.047,1.39,pick(colors),close);
         if(close) {
           const floret=at(tip,a,.008,.043,-.055);
           stem(tip,floret,.0018);
           bloom(floret,a-.24,.033,1.28,pick(colors),true);
         }
+        part=1;
       }
     }
   }
@@ -277,7 +287,9 @@ export function fairFlowers(kind,tint,light,close) {
     const low=ring(.876,0), mid=ring(1,.38), top=ring(.83,.743);
     for(let i=0;i<7;i++) {
       const j=(i+1)%7;
+      if (bed) part=0; // fixed lower skirt below the shoots
       quad(low[i],mid[i],mid[j],low[j],col,.144,.43,.34,.144);
+      part=1;
       quad(mid[i],top[i],top[j],mid[j],col,.43,.67,.76,.34);
       tri(top[i],top[j],[x,h,z],col,.67,.76,.81);
     }
@@ -332,7 +344,10 @@ export function fairFlowers(kind,tint,light,close) {
       const z=((j+.5+rand()*.552-.276)/nz-.5)*D*.952;
       const y=.143+rand()*.087,a=rand()*turn;
       const base=[x,y,z], tip=at(base,a,.097,.217+rand()*.118);
+      const flower=season(i*nz+j);
+      part=flower;
       stem(base,tip,.008);
+      part=1;
       if (close) {
         const leaves=light?2:3;
         for(let k=0;k<leaves;k++) {
@@ -340,9 +355,11 @@ export function fairFlowers(kind,tint,light,close) {
           leaf(at(base,t,.055,.064+k*.033),t,.124+rand()*.057,.39-rand()*.42,pick(greens),false);
         }
       }
+      part=flower;
       target=petals;
       bloom(tip,a,close?.073+rand()*.045:.141,.36+rand()*.83,0xffffff,close&&!light);
       target=body;
+      part=1;
     }
     if (close) {
       const n=light?35:57;
@@ -358,8 +375,10 @@ export function fairFlowers(kind,tint,light,close) {
   if (bed) bedding();
   else if (hedge||kind==='shrub') bushes();
   else {
+    part=0;
     if(kind==='urn') stone();
     else tub();
+    part=1;
     blades();
     bouquet();
   }
@@ -388,12 +407,23 @@ export function fairFlowers(kind,tint,light,close) {
   }
   if (close&&(kind==='urn'||kind==='planter')) shade();
 
-  function geometry({p,c}) {
+  function geometry({p,c,tags}) {
     if (!p.length) return null;
     if (bed||hedge) for(let i=0;i<p.length;i+=3) {
       p[i]/=W; p[i+1]/=H; p[i+2]/=D;
     }
     const g=new THREE.BufferGeometry();
+    // Flex in normalized height, including trailing foliage below the rim.
+    const pot=kind==='urn'||kind==='planter', root=pot?.613:bed?.26:0;
+    const parts=new Float32Array(tags.length*2);
+    for(let i=0;i<tags.length;i++) {
+      const h=p[i*3+1]-root;
+      parts[2*i]=tags[i];
+      if(tags[i]) parts[2*i+1]=Math.min(1,Math.max(0,pot?Math.abs(h):h)/(1-root));
+    }
+    g.setAttribute('fairPlant',new THREE.BufferAttribute(parts,2));
+    // These leaves already have folded outlines and ribs in their mesh.
+    g.setAttribute('gardenLeaf',new THREE.BufferAttribute(new Int8Array(parts.length).fill(-1),2));
     g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
     g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));

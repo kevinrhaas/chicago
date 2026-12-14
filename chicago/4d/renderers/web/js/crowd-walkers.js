@@ -157,6 +157,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     /** How many may be whole figures now. */
     get cap() { return CAP[tier()] ?? CAP.light; },
     get count() { return held.size; },
+    addToSpacing(list) { for (const w of held.values()) if (!w.gone) list.push(w.actor); },
     /** The walker of crowd key `key`, if one is a figure now. */
     of(key) { return held.get(key) ?? null; },
     /**

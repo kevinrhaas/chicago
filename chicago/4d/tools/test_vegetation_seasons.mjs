@@ -12,7 +12,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const {seasonDate,seasonForDate,applySeasonLook,seasonUniforms}=await import('../renderers/web/js/season.js');
 const {buildTreeTemplate,EVERGREEN_BELOW_V}=await import('../renderers/web/js/tree-model.js');
 const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-for (const year of ['1812','1835','1871','1904']) {
+for (const year of ['1812','1835','1871','1893','1904','1933']) {
   const target=read(`data/scenes/${year}.json`).target_date;
   const own=seasonForDate(target);
   assert.equal(seasonDate(own,target),target,`${year} keeps its own dated reconstruction`);
@@ -131,3 +131,102 @@ applySeasonLook('summer');
 }
 
 console.log('PASS all-year seasonal dates, evergreen atlas coverage and sheltered K13 foliage separated from outdoor winter surfaces');
+
+// The expositions use separate instanced plantings. Their annual colour
+// must follow the same viewing season without moving the stone or timber.
+{
+  const THREE = await import('three');
+  const { furnishFair } = await import('../renderers/web/js/fair-furnishings.js');
+  const { plantGround } = await import('../renderers/web/js/plant-ground.js');
+  const { orientCrowns, crownYaw } = await import('../renderers/web/js/crown-exposure.js');
+  const { YARD_PLANTS } = await import('../renderers/web/js/front-yards.js');
+  for (const year of ['1893', '1933']) {
+    const rows = read('data/context/' + year + '.json').fair_furnishings;
+    for (const detail of ['light', 'balanced', 'full']) {
+      const fair = furnishFair([rows.find(r => r[0] === 'flowerbed'),rows.find(r => r[0] === 'bench')],
+        () => 0, null, detail);
+      const bed = fair.meshes.find(m => m.name.endsWith(':flowerbed'));
+      const bench = fair.meshes.find(m => m.name.endsWith(':bench'));
+      const {position, fairPlant, gardenLeaf} = bed.geometry.attributes;
+      const far = fair.meshes.find(m => m.name.endsWith(':flowerbed:distant'));
+      const [,e,n] = rows.find(r => r[0] === 'flowerbed');
+      if (detail === 'light') assert.equal(far, undefined);
+      else {
+        assert.ok(far.geometry.attributes.position.count < position.count);
+        for (const dx of [0, 100, 5, 1200]) {
+          fair.update(0, {position:{x:e+dx,z:-n}});
+          assert.equal(bed.count, +(dx < 10));
+          assert.equal(far.count, +(dx === 100));
+        }
+      }
+      assert.equal(bench.geometry.attributes.fairPlant, undefined);
+      assert.notEqual(bed.material, bench.material);
+      assert.equal(fairPlant.count, position.count);
+      assert.equal(gardenLeaf.count, position.count);
+      assert.ok(position.array.every(Number.isFinite));
+      const tags = new Set(Array.from({length: fairPlant.count},(_, i) => fairPlant.getX(i)));
+      assert.deepEqual(tags, new Set([0, 1, 2, 3]));
+      const shader = {...THREE.ShaderLib.standard, uniforms:{}};
+      bed.material.onBeforeCompile(shader);
+      for (const mode of ['spring', 'summer', 'fall', 'winter']) {
+        applySeasonLook(mode);
+        assert.equal(shader.uniforms.fairFresh.value, +(mode === 'spring'));
+        assert.equal(shader.uniforms.fairFall.value, +(mode === 'fall'));
+        assert.equal(shader.uniforms.fairSnow.value, +(mode === 'winter'));
+      }
+      for (const m of fair.meshes) { m.material.dispose(); m.geometry.dispose(); m.dispose(); }
+    }
+  }
+  // The 1933 scene also has its own species-specific beds and fluted pots.
+  // Exercise the actual material, including both shadow passes.
+  const { createFairFlowers } = await import('../renderers/web/js/fair-flowers-1933.js');
+  const pots = read('data/context/1933.json').fair_furnishings.filter(r => r[0] === 'planter');
+  const flowers = createFairFlowers(pots.slice(0,1), () => 0, null, 'full');
+  const pot = flowers.meshes.find(m => m.castShadow);
+  assert(pot);
+  const parts = pot.geometry.attributes.fairPlant;
+  const tags = new Set();
+  for (let i=0; i<parts.count; i+=3) {
+    tags.add(parts.getX(i));
+    for (let j=i; j<i+3; j++) {
+      assert.equal(parts.getX(j), parts.getX(i));
+      assert.ok(parts.getY(j)>=0 && parts.getY(j)<=1);
+    }
+  }
+  assert.deepEqual(tags, new Set([0,1,2,3]));
+  for (const [mat, lib] of [[pot.material,'standard'],[pot.customDepthMaterial,'depth'],
+    [pot.customDistanceMaterial,'distance']]) {
+    const shader = {...THREE.ShaderLib[lib], uniforms:{}};
+    mat.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.fairSnow, seasonUniforms.uChiSnow);
+    assert.ok(shader.vertexShader.includes('fairPart = fairPlant;'));
+  }
+  for (const mesh of flowers.meshes) { mesh.geometry.dispose(); mesh.dispose(); }
+  pot.material.dispose();
+  applySeasonLook('summer');
+  const a = { x:0,y:0,z:0,h:8,yaw:0,pick:.3,kind:{spec:{}} };
+  const neighbor = {...a,x:3,fixedYaw:true};
+  orientCrowns([a,neighbor]);
+  assert.ok(Math.cos(crownYaw(a,0)) < 0, 'free stem faces away from the neighbor');
+  assert.equal(crownYaw(neighbor,0),0,'assigned angle retained');
+  const group = new THREE.Group();
+  const patch = plantGround(group, () => 0, null, 'full','test');
+  patch.begin(); patch.consider(a,1); patch.finish();
+  assert(patch.triangles > 0);
+  const g = group.children[0].geometry;
+  assert.ok(g.index.array.every(i=>i < g.attributes.position.count));
+  a.bare=true; patch.draw(); assert.equal(patch.triangles,0,'no litter after fire');
+  a.bare=false; patch.draw(); assert(patch.triangles>0,'rewind restores ground');
+  patch.dispose(); assert.equal(group.children.length,0);
+  assert.equal(plantGround(group,()=>0,null,'light','test'),null);
+  for (const key of ['rose','hydrangea','geranium']) {
+    const spec = {...YARD_PLANTS[key],form:'yard_shrub'};
+    const close = buildTreeTemplate(spec, 194, 'near', {fullSprays:true});
+    const {uv, position} = close.leaves.attributes;
+    assert.ok(uv.array.some(v=>v<0), key + ' carries folded close leaves');
+    assert.ok(position.array.every(Number.isFinite));
+    assert.ok(close.wood.attributes.position.array.every(Number.isFinite));
+    close.wood.dispose(); close.leaves.dispose();
+  }
+}
+console.log('PASS fair seasons and rooted supports, crown exposure, ground/fire lifetime and garden blades');

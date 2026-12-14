@@ -41,7 +41,9 @@
 
 import * as THREE from 'three';
 import { patchLeafLight } from './leaf-light.js';
-import { patchLeafSoft } from './leaf-soft.js';
+import { plantGround } from './plant-ground.js';
+import { crownYaw, orientCrowns } from './crown-exposure.js';
+import { patchBlade, patchLeafSoft } from './leaf-soft.js';
 import { buildTreeTemplate, archFor, mulberry32 } from './tree-model.js';
 import { loadCompressed, countSheet } from './ktx2.js';
 import { instanceDraws, patchInstancedDraws, extraSlots } from './batch-instance.js';
@@ -139,8 +141,11 @@ export function liveCrowns() {
 
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
-    fadeS = null, castFar = false, cullPerM = null } = {}) {
+    fadeS = null, castFar = false, cullPerM = null, footprints = [], groundAt = null, confidence = null } = {}) {
     this.name = name;
+    this.footprints = footprints;
+    this.groundAt = groundAt;
+    this.confidence = confidence;
     this.castFar = castFar;
     this.level = LEVELS[level] ? level : 'full';
     this.fadeS = fadeS ?? (this.level === 'full' ? 0.22 : 0);
@@ -159,7 +164,7 @@ export class TreeInstances {
   /** One stem. Its height in the spec's band, its turn and its variant are drawn
    *  from a stream seeded by where it stands, so the planter's own stream is not
    *  consumed and a re-grown species moves no other stem. */
-  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false } = {}) {
+  add(spec, x, groundY, z, scale = 1, { yaw = null, variant = null, lodK = 1, crownW = null, pool = false, raised = false } = {}) {
     const rnd = mulberry32(hashString(`${Math.round(x * 100)},${Math.round(z * 100)}`));
     const key = archetypeKey(spec);
     let kind = this.kinds.get(key);
@@ -176,7 +181,7 @@ export class TreeInstances {
     // T-3223: a planter that measured a stem's spread (the front yards keep doors clear
     // by it) names its crown width, and the stem is drawn to it.
     // T-3885: a POOL stem is a slot, parked until `place` stands one of a canopy's trees in it.
-    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, pick, variant, lodK, crownW, pool });
+    this.stems.push({ kind, x, y: groundY, z, h, yaw: yaw ?? turn, fixedYaw: yaw != null, raised, pick, variant, lodK, crownW, pool });
     return h;
   }
 
@@ -210,6 +215,7 @@ export class TreeInstances {
       for (const m of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance]) if (m) patchFade(m);
     }
     const t0 = performance.now();
+    orientCrowns(this.stems, this.footprints);
     let paused = 0;
 
     // 1. Grow each archetype's variants at its own median height, and mesh each
@@ -235,11 +241,17 @@ export class TreeInstances {
         const o = { conf: spec.conf ?? 0.5, ...datedTreeCrown(spec, seed, season), coarse: light, season };
         const first = buildTreeTemplate(spec, seed, light ? 'mid' : 'near', o);
         const close = this.level === 'full'
-          ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true }) : null;
+          ? buildTreeTemplate(spec, seed, 'near', { ...o, skeleton: first.skeleton, fullSprays: true,
+              rootLimit: this.name === 'timber' ? 1.25 : .39 }) : null;
         const mid = light ? first : buildTreeTemplate(spec, seed, 'mid', { ...o, skeleton: first.skeleton });
         const far = buildTreeTemplate(spec, seed, 'far', { ...o, skeleton: first.skeleton });
         const distant = Number.isFinite(this.distantM)
           ? buildTreeTemplate(spec, seed, 'distant', { ...o, skeleton: first.skeleton }) : null;
+        const mass = first.skeleton?.clumps?.reduce((p,c) => {
+          p[0] += c.at[0] * c.r; p[1] += c.at[2] * c.r;
+          return p;
+        }, [0,0]);
+        const bearing = mass && Math.hypot(...mass) > .001 ? Math.atan2(mass[1],mass[0]) : null;
         first.skeleton = null;
         if (close) close.skeleton = null;
         far.skeleton = null;
@@ -247,7 +259,7 @@ export class TreeInstances {
         const levels = light ? { mid, far } : { near: first, mid, far };
         if (close) levels.close = close;
         if (distant) levels.distant = distant;
-        kind.variants.push({ H: first.height, R: first.crownR, levels });
+        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels });
         stats.variants++;
       }
     }
@@ -358,7 +370,7 @@ export class TreeInstances {
       const k = s.h / v.H;
       // A width jitter, so two stems of one variant side by side
       // are not the same silhouette.
-      q.setFromAxisAngle(up, s.yaw);
+      q.setFromAxisAngle(up, crownYaw(s, v.bearing));
       // The foot is set a little into the ground, under its root flare; T-3223: a small
       // plant (the front yards' bedding) names its own, so a geranium is not half buried.
       pos.set(s.x, s.y - (s.kind.spec.sinkM ?? 0.2) * k, s.z);
@@ -433,6 +445,8 @@ export class TreeInstances {
       releaseAfterUpload(group, { [group.name]: [] });
     }
 
+    const contact = plantGround(group, this.groundAt, this.confidence, this.level, this.name);
+    if (contact) stats.drawCalls++;
     // 4. Level and set by distance, re-chosen when the eye has moved STEP_M.
     const dist = this.dist;
     const shadeM = this.shadowM;
@@ -503,12 +517,14 @@ export class TreeInstances {
       const smooth = fading && !!at && (at.x - eye.x) ** 2 + (at.z - eye.z) ** 2 < JUMP_M * JUMP_M;
       if (!smooth) settleAll();
       at = { x: eye.x, z: eye.z };
+      contact?.begin();
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;
       for (const s of this.stems) {
         if (s.parked) continue;
         const dx = s.x - eye.x; const dz = s.z - eye.z;
         // `lodK` (T-2833): a stem the caller marks as background takes its levels and
         // its shadow as if it stood that many times further off.
+        contact?.consider(s,dx*dx+dz*dz);
         const d = Math.sqrt(dx * dx + dz * dz) * s.lodK;
         // T-2948: a stem keeps its finer set and level `hyst` past the ring's edge.
         const shade = d <= shadeM || (s.shade && d <= shadeM + hyst);
@@ -538,7 +554,8 @@ export class TreeInstances {
         if (want === 'near' || want === 'close') nn++; else if (want === 'mid') nm++; else if (want === 'far') nf++; else nd++;
         if (shade) ns++;
       }
-      stats.triangles = Math.round(t);
+      contact?.finish();
+      stats.triangles = Math.round(t)+(contact?.triangles??0);
       stats.near = nn; stats.mid = nm; stats.far = nf; stats.shade = ns; stats.culled = nc; stats.distant = nd;
       stats.fading = live.size;
     };
@@ -565,6 +582,7 @@ export class TreeInstances {
           if (fading) fadeTo(p, set, 1);
         }
       }
+      if (changed) contact?.draw();
       stats.bare = bare;
       return changed;
     };
@@ -617,6 +635,7 @@ export class TreeInstances {
     };
     const dispose = () => {
       if (LIVE.delete(this.stems)) liveEpoch++;
+      contact?.dispose();
       live.clear();
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
       for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
@@ -719,7 +738,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   const leafMat = new THREE.MeshStandardMaterial({
     // The existing leaf photograph/paint carries vein relief as well as colour.
     // Reuse that sheet on capable devices; Light adds no bump samples or texture.
-    vertexColors: true, map: leafA, bumpMap: lowSpec ? null : leafA, bumpScale: 0.008,
+    vertexColors: true, map: leafA, bumpMap: lowSpec ? null : leafA, bumpScale: 0.012,
     roughness: lowSpec ? 0.78 : 0.74, metalness: 0,
     side: THREE.DoubleSide, alphaTest: alphaCutoff,
   });
@@ -728,7 +747,8 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   const leafFlutter = { value: lowSpec ? 0 : 1 };
   leafMat.userData.treeLeafFlutter = leafFlutter;
   patchWind(leafMat, uWind, { leaves: leafFlutter });
-  patchLeafLight(leafMat, { lowSpec });
+  patchBlade(leafMat);
+  patchLeafLight(leafMat, { lowSpec, mask: 'chiMembrane' });
   patchLeafSoft(leafMat, { lowSpec });   // T-4147: no edge-on streaks, soft leaf rims
   if (fade) { patchFade(woodMat); patchFade(leafMat); }
   confidence?.patch(woodMat);
@@ -743,6 +763,7 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
     if (fade) patchFade(mm);
     confidence?.patch(mm);
   }
+  for (const mm of [leafDepth, leafDistance]) patchBlade(mm);
   // T-3363: every copy of one template drawn as one instanced draw (batch-instance.js).
   for (const mm of [woodMat, leafMat, leafDepth, leafDistance, woodDepth, woodDistance]) patchInstancedDraws(mm);
   return {

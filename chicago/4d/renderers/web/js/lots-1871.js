@@ -281,7 +281,18 @@ function plantPicture(kind, season) {
       const top = H * (season === 'spring' ? .55 : .25) + rnd() * H * .25;
       stalk(x, H, top, '#4d7a32', 2);
       for (let k = 0; k < 3; k++) leaf(x + (rnd() - .5) * 12, top + (H - top) * rnd(), 6, greens[(rnd() * 5) | 0]);
-      if (season !== 'fall' || rnd() < .7) { g.fillStyle = blooms[(rnd() * blooms.length) | 0]; g.beginPath(); g.arc(x, top, 6 + rnd() * 4, 0, Math.PI * 2); g.fill(); }
+      if (season !== 'fall' || rnd() < .7) {
+        const pigment = blooms[(rnd() * blooms.length) | 0], size=6+rnd()*4;
+        const stage=.68+.32*Math.sin(x*7.2);
+        for(let j=0;j<8;j++) {
+          const a=j*Math.PI/4+x;
+          g.fillStyle=pigment; g.globalAlpha=.76+.24*Math.cos(a);
+          g.beginPath(); g.ellipse(x+Math.cos(a)*size*.53*stage,top+Math.sin(a)*size*.36,
+            size*.55*stage,size*.23,a,0,Math.PI*2);g.fill();
+        }
+        g.globalAlpha=1;g.fillStyle=season==='fall'?'#784724':'#eca331';
+        g.beginPath();g.arc(x,top,size*.23,0,Math.PI*2);g.fill();
+      }
     }
   } else if (kind === 'shrub') {
     const cx = W / 2, cols = season === 'fall' ? ['#9a7a34', '#b08a3a', '#7e6a30', '#6a7a3a'] : season === 'spring' ? ['#5c8a3a', '#6a9a44', '#4d7a32'] : greens;

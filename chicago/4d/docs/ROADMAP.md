@@ -1,3 +1,19 @@
+## Street doors in Nearby (14 December 2026)
+
+Nearby offers Open door and Close door on the first page, next to the matching business. Named visits and story-specific knocks remain available.
+
+## Interior walls and shelving (14 December 2026)
+
+Interior furniture now stands clear of wall faces and baseboards so its back stays hidden from the next room.
+
+## Pedestrians and indoor lighting (14 December 2026)
+
+Nearby passers-by now share the residents’ spacing checks. In 1871 the routes include clear turns past the goods at shop doors. People in furnished interiors now use the light of their own building.
+
+## Interact button (14 December 2026)
+
+Interact returns to the right edge by default. Settings › Display offers a smaller hand icon, the desktop crosshair position and an option to hide the button.
+
 ## T-4174 — Ultra graphics (12 December 2026)
 
 Done: Ultra above Full for strong computers (ambient occlusion, water reflections, finer sun shadows), opt-in only. Next: time Ultra on the MacBook's GPU and a mid desktop card and tune the occlusion radius and the reflections' strength by eye there; the trailer films are to be shot with it on.

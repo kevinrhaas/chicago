@@ -472,7 +472,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null,
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [],
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -584,7 +584,9 @@ export async function createStreetTrees({
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
-          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
+          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees', footprints, confidence,
+            // Fair furnishings already draw contact marks, including the raised cypress tubs.
+            groundAt: fair ? null : (e,n) => terrain.surfaceHeight(e,n)+(levelAt?.(e,n)??0),
             variants: (count) => Math.max(1, Math.min(variants, fair ? (count < 30 ? 1 : 2) : 3, count)), levels: LV, fadeS: FADE_S,
             castFar: true, cullPerM: wantDetail === 'light' ? LIGHT_CULL_PER_M : null });
           for (const p of placed) {

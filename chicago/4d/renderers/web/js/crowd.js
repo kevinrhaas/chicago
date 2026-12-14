@@ -872,6 +872,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   group.add(walkerGroup);
   const walkers = typeof humans?.createActor === 'function'
     ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, groundAt: heightAt, problems }) : null;
+  // Carry a step aside through either change of detail without changing route progress.
+  function spacingBody(p, source = null) {
+    return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
+      spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0 };
+  }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
   function giveBack(p) {
     const w = p.walker;
@@ -884,6 +889,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       p.s = walkers.arrived(w) ? Math.max(0, len - WALKER_END_M) : Math.min(len, walkers.progress(w));
       p.sAt = clock; p.leg = 0;
       p.e = w.actor.e; p.n = w.actor.n; p.heading = w.actor.heading ?? p.heading;
+      if (w.actor.spaceE || w.actor.spaceN) p.spacing = spacingBody(p, w.actor);
       p.snap = true; p.v = null;
     }
     walkers.give(w);
@@ -1483,7 +1489,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   /** T-3816: a path to walk one way, again and again: its points and the ground covered to each. */
   function setRoute(p, path) {
-    p.route = path;
+    p.route = path; p.spacing = null;
     const cum = new Float32Array(path.length);
     for (let i = 1; i < path.length; i++) cum[i] = cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
     p.cum = cum; p.leg = 0; p.from = null; p.to = null; p.y = null; p.s = 0; p.sAt = null;
@@ -1505,7 +1511,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (p.s >= len) {
       if (p.ending) { p.s = len; p.gone = true; }
       else {
-        p.s -= len;
+        p.s -= len; p.spacing = null;
         if (p.nextRoute) { const at = p.s; setRoute(p, p.nextRoute); p.nextRoute = null; p.s = at; p.sAt = t; len = p.cum[p.cum.length - 1]; }
         if (!(len > 1)) { p.walk = 0; p.loopFade = 0; return; }
         p.s %= len;
@@ -1568,6 +1574,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), w3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const eye = new THREE.Vector3(), sortEye = new THREE.Vector3();
   const order = [];
+  // Route walkers live outside humans.actors. Include the near ones even when
+  // the detail budget leaves them drawn by the crowd instead of a whole figure.
+  const spacing = [];
   let sortAt = -Infinity;
   // A held frame (no time passing: the scene paused, a menu open) changes nothing at all, once
   // the layer has drawn: no reading, no loading or baking, no new mesh, no write. A paused
@@ -1650,9 +1659,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       readAt = -Infinity;
       return true;
     },
-    /** T-3816: another source of people out (`{ outdoors(v, within, limit) }`); returns its remover. */
+    spacingActors() { return shown && group.visible && !disposed ? spacing : null; },
     /** T-4141: what the people keep off, `(e, n) => boolean` (a train going by), or null. */
     setSolid(fn) { solid = typeof fn === 'function' ? fn : null; },
+    /** T-3816: another source of people out (`{ outdoors(v, within, limit) }`); returns its remover. */
     addSource(src) {
       if (!src) return () => {};
       sources.add(src); readAt = -Infinity;
@@ -1719,7 +1729,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // T-3553: the walkers' figures go with the crowd: given back while it is not drawn.
       const showWalkers = showPeople && !!camera;
       if (!showWalkers && walkers?.count) for (const p of people.values()) if (p.walker) giveBack(p);
-      if (!showPeople || !camera) return;
+      if (!showPeople || !camera) { spacing.length = 0; return; }
       const still = heldDraw && !(dt > 0);
       if (!(dt > 0) && wrote && !still) return;
       camera.getWorldPosition ? camera.getWorldPosition(eye) : eye.copy(camera.position);
@@ -1831,7 +1841,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             }
             asked++;
             const w = walkers.take(p);
-            if (w) { p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1; } else p.refused = clock;
+            if (w) {
+              if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
+              p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1;
+            } else p.refused = clock;
           }
           // T-4185: and a source's standing people there (the ball grounds', the refugees', the
           // depots'), at their place and still, stand there as whole figures, nearest first.
@@ -1869,6 +1882,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
       wrote = true;
       if (walkers?.count) walkers.update(Math.max(0, dt || 0), eye);
+      spacing.length = 0;
+      walkers?.addToSpacing(spacing);
       // A body made since the last frame joins the scene here, on a frame that runs.
       for (const b of bodies.values()) if (b.mesh) { if (!b.mesh.parent) group.add(b.mesh); b.mesh.count = 0; }
       // T-3816: a crowd the size of the fire night's (HALF_RATE_FROM people or more) has its
@@ -1889,7 +1904,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
           if (walkers.shown(p.walker)) { p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
-          p.e = a.e; p.n = a.n; p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
+          p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); p.heading = a.heading ?? p.heading; p.walk = p.walker.standing ? 0 : 1; p.ae = 0; p.an = 0;
         } else if (p.built) {
           const a = p.actor;
           if (!a || a.disposed || a.indoors || figureDrawn(a)) { if (a) a.crowdShown = false; continue; }
@@ -1913,7 +1928,17 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (Number.isFinite(a.e) && Number.isFinite(a.n)) { p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0); } p.ae = 0; p.an = 0;
             if (Number.isFinite(a.heading)) p.heading = a.heading;
           }
-        } else { placeWalker(p, clock); asideOfTeams(p, step); }
+        } else {
+          // placeRoute needs the unshifted position if the next stride is refused.
+          if (p.spacing) { p.e = p.spacing.e; p.n = p.spacing.n; }
+          placeWalker(p, clock); asideOfTeams(p, step);
+          if (p.route && p.d < WALKER_BACK_M && p.yPath == null && p.tv > 0 && p.loopFade > 0 && !p.gone) {
+            const a = p.spacing ??= spacingBody(p);
+            a.e = p.e; a.n = p.n; a.heading = p.heading; a.state = p.walk ? 'walking' : 'standing';
+            spacing.push(a);
+            p.e += a.spaceE; p.n += a.spaceN;
+          } else p.spacing = null;
+        }
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
         // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
         if (still) { p.v = p.tv; p.t = p.tt; }

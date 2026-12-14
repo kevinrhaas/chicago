@@ -2,7 +2,7 @@
 // Court of Honor tub palms. Official Views 22 and 23 show a very short
 // stock, many feather-like leaves and a tapered square box with board
 // sides. Plate 12 shows the same shape against the Peristyle.
-export function drawPalm1893(light,near,{tri,quad,taper}) {
+export function drawPalm1893(light,near,{tri,quad,taper,fronds}) {
   const {sin,cos,PI}=Math;
   const turn=PI*(3-Math.sqrt(5));
   const wood=['#987454','#b1906d','#a58365','#af8968','#997657'];
@@ -80,6 +80,7 @@ export function drawPalm1893(light,near,{tri,quad,taper}) {
 
   // A leaf has a curved central rib and paired tapered leaflets. The
   // oldest leaves spread and hang low. The central spears grow upright.
+  fronds?.();
   const green=['#567437','#5b7837','#466a38','#68813c','#587936','#587738'];
   const pale=['#7f954c','#94a352','#6f9146','#8fa552','#779746','#7a9945'];
   const deep=['#385725','#445e2e','#35562a','#516930','#45662c','#43672f'];

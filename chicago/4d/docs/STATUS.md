@@ -1,3 +1,9 @@
+## Seasonal plant detail in six eras (14 December 2026)
+
+Full detail now gives nearby foliage curved surfaces, roses cupped petals, hydrangeas clusters of florets and geraniums separate flowers. Prairie plants, street trees and fair beds respond to the seasonal controls. Nearby stems shade the ground and leaves collect beneath trees in autumn. Crown orientation accounts for neighbouring stems and available roof heights. Light keeps simpler geometry.
+
+Compared local Full detail in 1812, 1835, 1871, 1893, 1904 and 1933 across four seasons. The two fair scenes are development views. The separate 1893 downtown scene has no planting layer. The 1933 scene keeps its own species and pots, with seasonal colour and motion on its existing meshes. Close-ups of the 1893 borders cost more triangles. Device frame times remain unmeasured. The planting detail is a visual reconstruction, as recorded in L-planting-detail.
+
 ## T-4167 — 1871 streets and lots cleaned up: buildings off walks, church hedges, alarm boxes, car barns, numbers (12 December 2026)
 
 Leftovers from earlier 1871 work, listed for the owner on 12 December. Named structures: `tools/seat_1871_structures_off_streets.py` moves any named 1871 structure whose footprint lay on a walk or roadway back onto its own ground (78 moved, three of them T-4166's new Grace Methodist church, North Side gas works and Trinity neighbour; the Rock Island depot, Moseley School and the Protestant Orphan Asylum are refused because the drawn streets beside them are doubled and no clear ground is left), and `build_landmarks.py` steps generated landmarks off walks and scene structures; `--check` (0 left) and `--self-test` run in the gate. Hedges: `lay_1871_lots.py` now hedges the street fronts of 51 churches, schools and institutions (about 1,066 m) as the lot writer already did house lots (L-1871-institution-hedges-4167). Pine Street: `street_names_1871.json` clips it north of North Water Street (`clip_n`), so it no longer runs through the McCormick works to the river; the clipped end is kept from the stub pruner.
@@ -7,6 +13,32 @@ Fire alarm boxes: `lay_1871_street_furniture.py` matches station names against e
 Already done or not reproduced: the Water Works' ground and yard ground in boxes were fixed on dev by T-3870; no lake-edge fill steps were seen in the before pictures, and walk corners are decals with no doubled ground (`test_ground_overlaps.mjs`).
 
 Cost: site 782.83 to 783.21 MB (budget 790). Pictures: desktop renders in the cloud, not measured on a phone or a UHD 630.
+
+## Street doors in Nearby (14 December 2026)
+
+Nearby now puts Open door directly beneath the matching building’s Examine row. It becomes Close door in place. Only a reachable door can appear, and a street entrance belongs to the ground-floor card. A named household visit still works, and story choices can still use Knock.
+
+Checked in 1871 at the Billiard & Sample Room on Lake Street in local Chromium with keyboard, mouse and touch emulation. Examine opened the correct business. Opening and closing kept the same menu and focus. The gamepad, household, interaction, accessibility and jaunt checks passed.
+
+## Interior walls and shelving (14 December 2026)
+
+At Fifth Avenue and Randolph Street the back of a sales room shelf shared the plaster’s plane. It flickered through the open rack in the stockroom when both rooms were visible. The furniture planner now places each piece by its actual depth and leaves 5 mm clear of the wall or baseboard, allowing for inset side walls. Furniture, its contents and the walking checks use the same placement.
+
+Reproduced in local Chromium with the 1871 shop at 9:15 on 15 July. Checked the repair at 279° and 318° from the stockroom and from the sales room. The furniture test covers both pieces and the inset wall.
+
+## Pedestrians and indoor lighting (14 December 2026)
+
+The street crowd now gives residents room, including someone stopped in conversation. The 1871 routes check the short turns into and out of storefronts as well as the length of the walk. Walkers also check the display when choosing which side to pass on.
+
+People in furnished interiors use the building’s lighting grid. Skin and cloth highlights follow the room’s light. Each figure owns its material copies so the same clothes can still be worn outdoors.
+
+Checked the 1871 Lake Street shops at 9:15 on 15 July in local Chromium. A walker sent straight toward William Chapman passed on the open side, at least 0.64 m away, with the barrels on the other side. The daylight view at 177 Lake Street retained face and clothing detail. These are local renderer checks. The full release gate remains untested.
+
+## Interact button (14 December 2026)
+
+The desktop layout in kit.css used to place every Interact prompt beside the crosshair. That position is now optional. Settings › Display also offers a hand icon or a hidden menu button. R still opens Nearby. Picks and pending actions keep their labels. Touch keeps a tappable button, and switching Letter keys off restores the icon if the button was hidden.
+
+Checked the 1893 scene in Chromium at 3410×1314, 1280×800 and 390×780 with touch emulation. Verified the right edge, the icon, R, persistence after reload and the fallback with Letter keys off. The full release gate and physical touch devices remain untested.
 
 ## T-4013 — the formal 1871 city smoke run end to end; phone sign close-ups and a blocked South Branch quay fixed (14 December 2026)
 

@@ -1983,7 +1983,8 @@ export class HumanActor {
     clothHuman(scene);
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
-    lightFigure(scene);
+    if (this.roomLight) this.roomLight.lightFigure(scene, looked);
+    else lightFigure(scene);
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();

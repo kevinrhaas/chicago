@@ -70,6 +70,30 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       assert.equal(pieces.length,7);
       assert.equal(footprints.filter(f=>f.id.startsWith('grand_basin_')).length,6);
       const eye=new THREE.PerspectiveCamera(65,1,.1,500);
+      // Test the actual 1893 close and distant models as well as the
+      // common fair prototypes exercised by the seasonal tests.
+      for (const kind of ['urn','palm','flowerbed']) {
+        const plants=details.filter(m=>m.name.startsWith('context:fair:furnishing:'+kind));
+        assert.ok(plants.some(m=>m.name.endsWith(':near')));
+        assert.ok(plants.some(m=>!m.name.endsWith(':near')));
+        for (const mesh of plants) {
+          const {fairPlant,gardenLeaf,position}=mesh.geometry.attributes;
+          assert.equal(fairPlant.count,position.count);
+          assert.equal(gardenLeaf.count,position.count);
+          const tags=new Set(Array.from({length:position.count},(_,i)=>fairPlant.getX(i)));
+          assert.ok(tags.has(0)&&tags.has(1),kind+' fixed support and living shoots');
+          const paint={...THREE.ShaderLib.standard,uniforms:{}};
+          mesh.material.onBeforeCompile(paint);
+          assert.ok(paint.uniforms.fairSnow && paint.uniforms.uTownWind);
+          if (mesh.castShadow) {
+            assert.ok(mesh.customDepthMaterial && mesh.customDistanceMaterial);
+            const depth={...THREE.ShaderLib.depth,uniforms:{}};
+            mesh.customDepthMaterial.onBeforeCompile(depth);
+            assert.equal(depth.uniforms.fairSnow,paint.uniforms.fairSnow);
+            assert.equal(depth.uniforms.uTownWind,paint.uniforms.uTownWind);
+          }
+        }
+      }
       // At the Court the street flags and flags on the buildings must
       // respond to the same gust. Non-cloth vertices have a zero span.
       const cloth=city.group.children.filter(m=>m.geometry.hasAttribute('aFairCloth'));
