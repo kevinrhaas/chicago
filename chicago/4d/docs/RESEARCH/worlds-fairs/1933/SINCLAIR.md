@@ -44,3 +44,7 @@ These isolated-render cameras use local east and north in metres, yaw clockwise 
 | Facing pair | 1950 | −3629 | 36° | 4.5° | 2.5 | 47° |
 
 The isolated district renderer emitted 17,715 triangles in Full and 9,651 in Light. Both retained two footprints and resolved the first and last face to Sinclair. Checks found no degenerate triangles or vertices outside the two outlines at centimetre tolerance.
+
+## Entrance signs
+
+The [Kaufmann and Fabry photograph](https://archive.org/details/officialpicture0chic/page/n18/mode/1up) shows the pale outline of a long-necked dinosaur crossing the dark board between C and L. The smaller placard has an oversized initial S below ENTRANCE. It appears to read Free Admission at the bottom. The sign relief, colors, fine strokes and animal outline are interpretations. The volume bears a 1934 copyright date.

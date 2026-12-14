@@ -6,14 +6,14 @@ const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
 const steel = '#313938', canvas = '#faedcf', walnut = '#75513a', leaf = '#547437';
 const treeKinds = new Set(['elm','deciduous','poplar']);
-const wide = new Set(['flowerbed','hedge','pool','balustrade','rope']);
+const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lido_floor','lido_wall']);
 const booths = new Set(['kiosk','awning']);
 const banners = new Set(['flag','us_flag','avenue_flag','banner']);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light) {
+function model(kind, tint, light, flying, tubHeight) {
   const points=[], colors=[], palette=new Map();
   const accent = tint ?? '#b14830';
   const iron = tint ?? steel;
@@ -108,7 +108,7 @@ function model(kind, tint, light) {
       box(0,0,-.115,.009,.44,.009,limestone,.75,0,-.052);
       pole(0,-width,.99,.026,.006,brass,0);
       // The flag hangs from the sloping staff, its gold hem pointing down.
-      for(let i=0;i<8;i++) {
+      if (!flying) for(let i=0;i<8;i++) {
         const pt=(k,f)=>[.016*Math.sin(k*1.1+f)*f,.635+k*.044-f*(.32+k*.013),-width*(.635+k*.044)+.026*f];
         quad(pt(i,0),pt(i+1,0),pt(i+1,.966),pt(i,.966),accent);
         quad(pt(i,.966),pt(i+1,.966),pt(i+1,1),pt(i,1),'#e8b83b');
@@ -118,9 +118,11 @@ function model(kind, tint, light) {
       globe(0,1,0,.011,brass);
       if (kind==='banner') {
         box(.079,.965,0,.205,.012,.012,brass);
-        box(.082,.448,0,.14,.51,.006,accent);
-        box(.082,.461,-.004,.141,.02,.006,canvas);
-      } else {
+        if (!flying) {
+          box(.082,.448,0,.14,.51,.006,accent);
+          box(.082,.461,-.004,.141,.02,.006,canvas);
+        }
+      } else if (!flying) {
         const stripes=kind==='us_flag'?13:1;
         const p=(i,j)=>[i*.036,.966-j*.153/stripes-.012*Math.sin(i*.43),.024*Math.sin(i*1.13)];
         for (let i=0;i<8;i++) for(let j=0;j<stripes;j++) {
@@ -156,6 +158,62 @@ function model(kind, tint, light) {
       }
     }
     if(!light) for(let i=0;i<6;i++) box((i-2.5)*.134,.38,-.19,.117,.057,.14,i%2?'#bf8334':'#813f28');
+  } else if (kind==='lido_floor') {
+    // Two red terraces and the short flights connecting their levels.
+    box(0,0,0,1,.96,1,'#724739');
+    box(0,.96,0,1,.04,1,'#b37552');
+  } else if (kind==='lido_wall') {
+    box(0,0,0,1,.96,1,'#313942');
+    box(0,.96,0,1,.04,1,'#5c5651');
+  } else if (kind==='lido') {
+    // Time–Fortune, lagoon side. The postcard suggests alternating black
+    // and yellow gores. The 1933 guide puts tables and chairs underneath.
+    const frame='#593a2b', cane='#be8553', ochre='#f8bb30', black='#201e23';
+    pole(0,0,0,.04,.102,frame,.34);
+    pole(0,0,.04,.248,.023,frame);
+    pole(0,0,.288,.021,.202,cane,1,light?10:18);
+    pole(0,0,.309,.674,.01,frame);
+    pole(0,0,.976,.024,.022,brass,.7);
+    for (const s of [-1,1]) {
+      for (const axis of [0,1]) {
+        // Local +z points out from the table. Each chair faces its center.
+        const bar=(x,y,z,w,h,d,tint,lean=0)=>{
+          const a=x*s, b=z*s;
+          if (axis) box(b,y,a,d,h,w,tint,1,lean*s,0);
+          else box(a,y,b,w,h,d,tint,1,0,lean*s);
+        };
+        for (const x of [-.086,.086]) {
+          bar(x,0,.416,.018,.32,.018,frame,.046);
+          bar(x,0,.265,.017,.18,.018,frame,.014);
+        }
+        bar(0,.173,.345,.214,.022,.201,cane);
+        bar(0,.304,.462,.213,.036,.017,frame);
+        if (!light) for (let i=-1;i<=1;i++)
+          bar(i*.042,.194,.444,.022,.112,.012,cane,.018);
+      }
+    }
+    // The cloth drops a little between ribs. Each bottom edge is bound
+    // in a narrow contrasting tape following the scallop.
+    const cuts=light?2:5;
+    const seam=(i,t)=>{
+      const a=(i+t)*TAU/12, x=Math.cos(a), z=Math.sin(a);
+      const sag=4*t*(1-t), y=.816-.011*sag;
+      const at=(r,h)=>[r*x,h,r*z];
+      const hem=.779-.022*sag;
+      return [at(.29,.924-.009*sag),at(.42,y),at(.42,hem+.007),at(.42,hem)];
+    };
+    for(let i=0;i<12;i++) {
+      const tint=i%2?ochre:black;
+      let [a,b,c,d]=seam(i,0);
+      for(let k=1;k<=cuts;k++) {
+        const [e,f,g,h]=seam(i,k/cuts);
+        tri(a,[0,.983,0],e,tint);
+        quad(b,a,e,f,tint);
+        quad(c,b,f,g,tint);
+        quad(d,c,g,h,'#dfb252');
+        a=e;b=f;c=g;d=h;
+      }
+    }
   } else if (kind==='parasol') {
     pole(0,0,0,1,.014,walnut);
     const edge=ring(0,.81,0,.53,.53,12,0);
@@ -219,6 +277,20 @@ function model(kind, tint, light) {
       box(x,.18,0,.031,.33,.57,limestone,.63);
       box(x,.51,0,.0195,.31,.36,lightStone,1.59);
     }
+  } else if (kind==='pool' && tint) {
+    // Time–Fortune, Newberry COP1381. Both levels share a solid footprint.
+    // +Z is the building side. Keep a slim strip of water around the inset.
+    function basin(z,w,d,y,water,lip,shade) {
+      const edge='#607278';
+      box(0,y,z,w,water-y,d,edge);
+      box(0,water,z,w-.028,.016,d-.05,shade);
+      for(const s of [-1,1]) {
+        box(s*(w-.016)/2,water,z,.016,lip-water,d,limestone);
+        box(0,water,z+s*(d-.035)/2,w-.032,lip-water,.035,lightStone);
+      }
+    }
+    basin(0,1,1,0,.39,.56,tint);
+    basin(.143,.515,.618,.396,.835,1,'#67999c');
   } else if (kind==='pool') {
     box(0,0,0,1,.77,1,limestone);
     box(0,.77,0,.94,.03,.94,'#4b969c');
@@ -243,6 +315,8 @@ function model(kind, tint, light) {
         }
       }
     }
+  } else if (kind==='cypress' && tubHeight) {
+    planter(tubHeight);
   } else if (kind==='conifer'||kind==='cypress') {
     const pot=kind==='cypress';
     if(pot) planter(.17);
@@ -291,7 +365,7 @@ function model(kind, tint, light) {
 
 // Ground contact is confined to the immediate foot of each object. This
 // soft ambient shade stays put as the sun moves. No ground or routing changes.
-function contactMarks(rows, ground) {
+function contactMarks(rows, ground, seats) {
   const geo=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
   const bytes=new Uint8Array(32*32*4);
   for(let i=0;i<1024;i++) {
@@ -314,68 +388,140 @@ function contactMarks(rows, ground) {
     const d=wide.has(kind)?Math.min(depth*2.1,5):kind==='bench'?1.65:span;
     m.makeRotationY(-yaw*PI/180);
     m.scale(new THREE.Vector3(w,1,d));
-    m.setPosition(e,ground(e,n)+.101,-n);
+    m.setPosition(e,seats.has(i)?seats.get(i)+.004:ground(e,n)+.101,-n);
     mesh.setMatrixAt(i,m);
   });
   mesh.computeBoundingSphere();
   return mesh;
 }
 
+// T-4210. The guide shows the 17 bays inverted in the pool. Project
+// the reflected sight line onto the window plane instead of rendering
+// the entire scene a second time. No additional sampler or render pass.
+function readingPool(confidence) {
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.84});
+  mat.customProgramCacheKey=()=>'1933-reading-pool';
+  mat.onBeforeCompile=shader=>{
+    const varying='varying vec4 vPool; varying vec3 vPoolSight;\n';
+    shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec3 off=mat3(instanceMatrix)*position;
+      vPoolSight=instanceMatrix[3].xyz+off-cameraPosition;
+      float water=abs(position.y-.406)<.001||abs(position.y-.851)<.001 ? abs(normal.y) : 0.;
+      vPool=vec4(off,water);
+    `);
+    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      if(vPool.w>.99){
+        vec3 sight=normalize(vPoolSight);
+        float ripple=sin(34.*vPool.x+5.*vPool.z)+.4*sin(54.*vPool.z+9.*vPool.x);
+        // Window plane 6.15 m east of the basin center, facing the street.
+        float t=(6.15-vPool.x)/max(.04,sight.x);
+        vec2 wall=vPool.zy+vec2(sight.z,-sight.y)*t;
+        wall+=vec2(.085,.055)*ripple;
+        float windowMask=(1.-smoothstep(4.8,4.98,abs(wall.x)))*(1.-smoothstep(4.85,5.,wall.y))
+          *smoothstep(.18,.32,wall.y)*smoothstep(.04,.18,sight.x);
+        vec2 pane=vec2((wall.x+4.91)*17./9.82,(wall.y-.98)/1.32);
+        vec2 inset=abs(fract(pane)-.5);
+        float bar=smoothstep(.428,.49,max(inset.x,inset.y));
+        float gold=step(2.,mod(floor(pane.x)*3.+floor(pane.y),5.));
+        vec3 glass=mix(vec3(.42,.66,.67),vec3(.81,.75,.49),gold)*(1.-.7*bar);
+        vec3 reflection=mix(vec3(.25,.43,.48),glass,windowMask);
+        float strength=pow(clamp(1.-abs(sight.y),0.,1.),3.);
+        diffuseColor.rgb=mix(diffuseColor.rgb,reflection,.14+.64*strength)+.014*ripple;
+      }
+    `);
+  };
+  confidence?.patch(mat);
+  return mat;
+}
+
 // The camera can cross a district instantly during a Jaunt. Update the visible
 // instance lists on the next frame, never rebuild geometry on a teleport.
-export function furnishFair(rows, ground, confidence, detail) {
+export function furnishFair(rows, ground, confidence, detail, year, flags, plantings) {
+  const flying=year==='1933' && flags;
+  const gardens=plantings ? [
+    plantings.createFairFlowers(rows,ground,confidence,detail),
+    plantings.createHedges(rows,ground,confidence,detail,plantings.topiary)
+  ] : [];
+  const planted=new Set(['shrub','hedge','planter','urn','flowerbed']);
   const light=detail==='light', groups=new Map(), stems=[], footprints=[], pieces=[];
   const up=new THREE.Vector3(0,1,0), mat=new THREE.Matrix4(), scale=new THREE.Vector3();
   const q=new THREE.Quaternion(), pos=new THREE.Vector3();
   const material = new THREE.MeshStandardMaterial({ vertexColors:true, side:THREE.DoubleSide, roughness:.92 });
-  confidence?.patch(material);
+
+  const decks=[], seats=new Map();
+  const terraces=rows.filter(row=>row[0]==='lido_floor');
   for (const [i, row] of rows.entries()) {
     const [kind,e,n,h,yaw,tint,width,depth]=row;
     const y=ground(e,n), angle=yaw*PI/180;
-    if (treeKinds.has(kind)) {
+    const stem=plantings?.fairStem(kind,e,n,y,h);
+    if (stem) {
+      stems.push(stem);
+      if (kind!=='cypress') continue;
+    } else if (treeKinds.has(kind)) {
       stems.push({e,n,y,h,crownW:kind==='elm'?null:h*(kind==='poplar'?.29:.7)});
       continue;
     }
+    if (plantings && planted.has(kind)) continue;
     const w=wide.has(kind)?width:kind==='bench'?1:h, d=wide.has(kind)?depth:kind==='bench'?1:h;
     const key=kind+':'+(tint??'');
     if (!groups.has(key)) groups.set(key,{ kind, tint, instances:[] });
-    const xform=mat.compose(pos.set(e,y-.012,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
-    groups.get(key).instances.push({e,n,xform,reach:clamp(h*(light?57:85),light?115:175,light?650:980)});
-    if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand') {
+    let floor=y-.012;
+    if (kind==='lido_floor' || kind==='lido_wall') floor=y;
+    if (kind==='lido') {
+      const deck=terraces.find(([,x,z,,yaw,,w,d])=>{
+        const a=yaw*PI/180, c=Math.cos(a), s=Math.sin(a);
+        return Math.abs((e-x)*c-(n-z)*s)<w/2 && Math.abs((e-x)*s+(n-z)*c)<d/2;
+      });
+      floor=ground(deck[1],deck[2])+deck[3];
+      seats.set(i,floor);
+    }
+    const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
+    const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
+    groups.get(key).instances.push({e,n,xform,range,reach:kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+    if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
       const halfW=kind==='bandstand'?.51:.5;
       const halfD=booths.has(kind)?.35:halfW;
       const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
         const v=new THREE.Vector3(a*halfW,0,b*halfD).applyMatrix4(xform);
         return [v.x,-v.z];
       });
-      footprints.push({id:'furnishing:'+i,pts,top:y+h});
+      if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
+      else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
   }
   for(const {kind,tint,instances} of groups.values()) {
-    const geo=model(kind,tint,light);
-    const mesh=new THREE.InstancedMesh(geo,material,instances.length);
-    mesh.name='context:fair:furnishing:'+kind;
+    const geo=model(kind,tint,light,flying,plantings?.TUB_HEIGHT);
+    const surface=kind==='pool' && tint ? readingPool(confidence) : material;
+    if (plantings && surface===material) plantings.applyFairFinish(geo,material,kind);
+    const mesh=new THREE.InstancedMesh(geo,surface,instances.length);
+    // The tub and the tree are one surveyed placement.
+    mesh.name=plantings && kind==='cypress'?'context:fair:tree-tub':'context:fair:furnishing:'+kind;
     mesh.receiveShadow=true;
-    mesh.castShadow=!light&&(booths.has(kind)||kind==='bandstand'||kind==='cypress');
+    mesh.castShadow=!light&&(booths.has(kind)||kind==='bandstand'||kind==='cypress'||kind==='lido'||kind==='lido_wall');
     for(const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
     mesh.computeBoundingSphere();
     pieces.push({mesh,instances});
   }
+  confidence?.patch(material);
   let lastE=Infinity,lastN=Infinity;
   function update(dt,camera) {
     if(!camera?.position) return;
+    for (const garden of gardens) garden.update(dt,camera);
     const e=camera.position.x,n=-camera.position.z;
     if((lastE-e)**2+(lastN-n)**2<36) return;
     lastE=e; lastN=n;
+    if (flying) flags.cull(e,n);
     for(const {mesh,instances} of pieces) {
       let count=0;
       for(const t of instances) {
-        if((t.e-e)**2+(t.n-n)**2<t.reach**2) mesh.setMatrixAt(count++,t.xform);
+        if(t.range ? t.range.visible : (t.e-e)**2+(t.n-n)**2<t.reach**2) mesh.setMatrixAt(count++,t.xform);
       }
       mesh.count=count;
       mesh.visible=count>0;
       mesh.instanceMatrix.needsUpdate=true;
     }
   }
-  return {meshes:[...pieces.map(p=>p.mesh),contactMarks(rows,ground)],stems,footprints,update};
+  return {meshes:[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats)],stems,footprints,decks,update};
 }

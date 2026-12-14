@@ -9,7 +9,7 @@ These totals count mapped sites and exhibit groups. A record can represent sever
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
 | 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 65 | 244 | 8 |
-| 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
+| 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 33 | 85 | 6 |
 
 The [Grand Basin](1893/GRAND-BASIN.md) has four sculptural groups counted separately from the buildings.
 
@@ -340,7 +340,7 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Press and Publishers Club | 5 | Reconstructed massing |
 | Fire station and garage by General Exhibits | 1 | Reconstructed massing |
 | Fire station storehouse | 1 | Reconstructed massing |
-| Time-Fortune Building | 4 | [Exterior study](1933/LAGOON.md) |
+| Time-Fortune Building | 4 | [Exterior study and covers](1933/TIME-FORTUNE.md) |
 | Concession north of Christian Science | 3 | Reconstructed massing |
 | Christian Science Monitor Pavilion | 1 | [Exterior study](1933/TEMPLES.md) |
 | Blue Ribbon Restaurant | 1 | Reconstructed massing |
@@ -419,6 +419,7 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Chrysler Motors Building | 28 | Photograph-based exterior |
 | Air Show Building | 3 | Reconstructed massing |
 | Travel and Transport Building | 5 | Individual exterior |
+| Outdoor Railroad Exhibition | 7 | [Tracks, platforms and trains](1933/RAIL-DISPLAY.md) |
 | Wings of a Century stage | 1 | [Exterior study](1933/PAGEANT.md) |
 | Wings of a Century grandstand | 4 | [Exterior study](1933/PAGEANT.md) |
 | Pageant stage, north wing | 1 | [Exterior study](1933/PAGEANT.md) |

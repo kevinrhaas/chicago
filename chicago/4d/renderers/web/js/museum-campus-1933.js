@@ -16,7 +16,7 @@ function course(api, lo, hi, y, top, tint) {
   }
 }
 
-function steps(ctx, face, name, height, run, width, tint) {
+function steps(ctx, face, name, height, run, width, tint, part) {
   const {datum,bottom,record,api}=ctx;
   const {w,xy}=face;
   const count=Math.ceil(height/.15), landing=1.2;
@@ -37,6 +37,7 @@ function steps(ctx, face, name, height, run, width, tint) {
   const blocks=adler ? 6 : 3;
   for (const side of [-1,1]) {
     const x=w/2+side*(width/2+.44);
+    if (part) api.walkEdges(part,[xy(x-.44),xy(x-.44,landing+run),xy(x+.44,landing+run),xy(x+.44)]);
     for (let i=0;i<blocks;i++) {
       const front=landing+run*(1-i/blocks);
       const back=i===blocks-1 ? 0 : front-run/blocks;
@@ -49,15 +50,23 @@ function steps(ctx, face, name, height, run, width, tint) {
 
 // Both the portico at Shedd and the central bays of the museum show deep
 // shadows behind shafts. Leave the colonnade open in front of a recessed wall.
-function portico(ctx, face, name, columns, height, run, eave, peak, tint) {
+function portico(ctx, part, edge, name, columns, height, run, eave, peak, tint) {
   const {api,datum,bottom}=ctx;
+  const {pts}=part;
+  const face=ctx.frame(pts[edge],pts[edge+1]);
   const {w,xy,panel,ledge}=face;
   const pitch=w/(columns+.35), r=.195*pitch, depth=2.45*r;
   const beam=eave-w*.075, cap=beam-.43*r;
-  steps(ctx,face,name,height,run,w*.85,tint);
+  steps(ctx,face,name,height,run,w*.85,tint,part);
   api.strip(xy(0),xy(w),bottom,datum+height,joint);
   panel(0,w,height,beam,shadow,-depth);
-  api.slab([xy(0),xy(w),xy(w,-depth),xy(0,-depth)],datum+height,tint);
+  // Continue the landing behind the columns to the recessed bronze doors.
+  // Preserve the plan on the map. Only the wall at this edge turns in.
+  const porch=[xy(0),xy(w),xy(w,-depth),xy(0,-depth)];
+  api.slab(porch,datum+height,tint);
+  api.decks.push({id:ctx.record.id+':'+name+':portico',kind:'terrace',noFall:true,
+    pts:porch,y:datum+height});
+  const back=[...pts.slice(0,edge+1),porch[3]];
   for (const x of [0,w]) {
     const p=xy(x), q=xy(x,-depth);
     api.strip(x ? q : p,x ? p : q,datum+height,datum+beam,tint);
@@ -66,13 +75,16 @@ function portico(ctx, face, name, columns, height, run, eave, peak, tint) {
   api.strip(xy(0,-depth),xy(w,-depth),datum+beam,datum+beam,shadow,xy(w),xy(0));
   for (let i=0;i<columns-1;i++) {
     const x=w/2+pitch*(i+1-columns/2);
-    panel(x-pitch*.29,x+pitch*.29,height,beam-.95,bronze,.06-depth);
+    const l=x-pitch*.29, r=x+pitch*.29;
+    panel(l,r,height,beam-.95,bronze,.06-depth);
+    back.push(xy(l,-depth),xy(l,.06-depth),xy(r,.06-depth),xy(r,-depth));
     panel(x-pitch*.24,x+pitch*.24,height+3.2,beam-1.25,pane,.09-depth);
     if (!api.light) {
       panel(x-.055,x+.055,height,beam-1.25,joint,.12-depth);
       panel(x-pitch*.26,x+pitch*.26,height+3,height+3.2,stone,.14-depth);
     }
   }
+  api.walkEdges(part,[...back,porch[2],...pts.slice(edge+1),pts[0]]);
   for (let i=0;i<columns;i++) {
     const x=w/2+pitch*(i+.5-columns/2);
     const segments=api.light ? 8 : 16;
@@ -83,7 +95,9 @@ function portico(ctx, face, name, columns, height, run, eave, peak, tint) {
     const foot=circle(r), head=circle(r*.83);
     course(api,foot,head,datum+height,datum+cap,tint);
     const base=ctx.frame(xy(x-1.12*r,-2.12*r),xy(x+1.12*r,-2.12*r));
-    base.ledge(0,base.w,height,height+.35*r,stone,2.23*r);
+    const reach=2.23*r;
+    base.ledge(0,base.w,height,height+.35*r,stone,reach);
+    api.walkEdges(part,[base.xy(0),base.xy(base.w),base.xy(base.w,reach),base.xy(0,reach),base.xy(0)]);
     base.ledge(0,base.w,cap,beam,highlight,2.23*r);
     if (!api.light) {
       course(api,head,circle(1.04*r),datum+cap-.5*r,datum+cap,tint);
@@ -213,8 +227,11 @@ function fieldMuseum(ctx) {
     face.ledge(0,face.w,eave-.3,eave,highlight,.46,joint);
   }
   const south=[p[8],p[9]], north=[n[2],n[3]];
-  portico(ctx,frame(...south),'south',6,2.74,7.6,eave,apex,stone);
-  portico(ctx,frame(...north),'north',6,2.74,7.6,eave,apex,stone);
+  portico(ctx,hall,8,'south',6,2.74,7.6,eave,apex,stone);
+  portico(ctx,extension,2,'north',6,2.74,7.6,eave,apex,stone);
+  // The upper ridge overlaps the north portico. The two lower plans
+  // already supply every wall at ground level.
+  api.walkEdges(ridge);
   // The end returns above already run to the eaves. End clerestory bands
   // inside those returns to avoid overlapping their stone faces.
   for (const [a,b] of [[p[10],n[1]],[n[4],p[7]]]) {
@@ -276,7 +293,7 @@ function shedd(ctx) {
   api.slab(scale(roof,c,.24),datum+h,body.roof);
   // The portico projects west, with the dark ridge extending back to the drum.
   const a=t[1], b=t[2];
-  portico(ctx,frame(a,b),'west',6,3.58,9.54,eave,entry.height_m,entry.wall);
+  portico(ctx,entry,1,'west',6,3.58,9.54,eave,entry.height_m,entry.wall);
   api.strip(p[8],a,bottom,datum+eave,entry.wall);
   api.strip(b,p[9],bottom,datum+eave,entry.wall);
   api.strip(p[9],t[3],datum+parapet,datum+eave,entry.wall);

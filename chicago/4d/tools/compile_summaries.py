@@ -140,7 +140,8 @@ def load_json(path):
 
 
 def dumps(doc):
-    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    # The generated scene files ship directly to Inspect, including the fair citations.
+    return json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n"
 
 
 def words(text):
@@ -217,6 +218,19 @@ def facts(rec):
 
 # ------------------------------------------------------------------- the world
 
+def fair_sources(data):
+    """The fair’s Inspect cards are picked in the context layer, outside the structure registry."""
+    path = data / "context" / "1933.json"
+    if not path.is_file():
+        return set()
+    doc = load_json(path)
+    sites = [doc, *doc.get("lagoon_bridges", [])]
+    sites.extend(doc.get(key, {}) for key in ("fair_landmark", "north_bridge", "rail_yards", "background_massing"))
+    for district in doc.get("fair_districts", []):
+        sites.extend(district["buildings"])
+    return {source for site in sites for source in site.get("source_ids", [])}
+
+
 def load_world(root=ROOT):
     """What a record's ids resolve against, read from the tree."""
     data = Path(root) / "data"
@@ -259,7 +273,8 @@ def load_world(root=ROOT):
     if lib.is_file():
         liberties = {e["id"] for e in load_json(lib).get("liberties", []) if "id" in e}
     return {"sources": sources, "scenes": scenes, "standing": standing,
-            "people": people, "liberties": liberties, "cited_in": cited_in}
+            "people": people, "liberties": liberties, "cited_in": cited_in,
+            "context_sources": {"1933": fair_sources(data)}}
 
 
 def load_schema():
@@ -559,7 +574,10 @@ def compile_all(records, world):
     docs = {}
     for scene in world["scenes"]:
         mine = {stem: r for stem, r in sorted(records.items()) if r["scene"] == scene}
-        ids = sorted(set().union(*[cited(r) for r in mine.values()])) if mine else []
+        # A context card supplies a label and note but no compiled sidecar
+        # citations. Its Sources tab resolves the IDs in this scene's index.
+        ids = sorted(set(world.get("context_sources", {}).get(scene, ())).union(
+            *(cited(r) for r in mine.values())))
         docs[scene] = {
             "scene": scene,
             "standard": ("The Inspect app's building summaries for this scene, compiled from "
@@ -717,6 +735,13 @@ def self_test():
     real = load_world()
     expect(len(real["sources"]) > 0 and "no_such_source_planted" not in real["sources"],
            "the real tree's data/sources/ loads, and the planted id below is not in it")
+
+    # The 1933 context has sites even when there are no authored summaries.
+    fair = compile_all({}, real)["1933"]
+    for source in ("sanborn_1933_century_progress", "century_of_progress_1933_official_guide"):
+        expect(fair["sources"].get(source, {}).get("url"), f"missing 1933 fair citation link for {source}")
+        expect(fair["source_dates"].get(source) == real["sources"][source]["date"],
+               f"wrong 1933 fair citation date for {source}")
 
     ok = minimal_record()
     errs = gate("fixture_house", ok, world, schema)

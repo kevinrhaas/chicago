@@ -11,8 +11,11 @@ function bedTexture(spec) {
       const dy=Math.abs(((y+.5)/height*8)%1-.5)*spec.tie_m[2];
       const tie=dx<length/2 && dy<breadth/2;
       const grain=((x*1151+y*391+x*y*7)%47)-23;
-      const shade=tie ? grain*.44 : grain;
-      const tint=tie ? [87,67,51] : [95,89,83];
+      const chair=Math.abs(dx-spec.gauge_m/2)<.155 && dy<.094;
+      const board=(Math.floor(y/16)*37%19)-9;
+      const streak=((Math.floor(x/24)*11+y*23)%17)-8;
+      const shade=tie ? grain*.43+streak+board : grain;
+      const tint=tie ? (chair ? [61,55,50] : [94,72,54]) : [106,102,96];
       const i=(y*width+x)*4;
       for (let c=0;c<3;c++) pixels[i+c]=tint[c]+shade;
       pixels[i+3]=255;
@@ -57,8 +60,93 @@ function easedTrack(line,detail) {
   return path;
 }
 
+// LOC ds.05672 (1933 fair panorama). Chainages run south from the
+// north end of the reconstructed IC route. Omit bridge sites, the station
+// throat and all places where the schematic yard fans run into this bed.
+// Four suburban tracks stand in for the electric service in this section.
+// Leave the outer pair, additional yard groups and sidings without wires.
+function suburbanWire(sections,pitch,ground,light) {
+  const vertices=[];
+  const runs=[
+    [238,1230],                    // 12th to 18th
+    [2790,3230],[3330,3430],       // 26th Street fan to 31st
+    [3595,3755],[4070,5130],[5380,5460], // south of 31st, clear of Oakwood
+  ];
+  const up=new THREE.Vector3(0,1,0), east=new THREE.Vector3(1,0,0);
+  const quad=(a,b,c,d)=>{
+    for (const v of [a,b,c,a,c,d]) vertices.push(v.x,v.y,v.z);
+  };
+  // Narrow two-sided steel webs. Cross the webs on the primary members
+  // so that the silhouette holds up both at eye level and from the air.
+  function bar(a,b,width,cross=width>=.1) {
+    const axis=b.clone().sub(a).normalize();
+    const web=new THREE.Vector3().crossVectors(axis,Math.abs(axis.y)>.97 ? east : up).normalize();
+    const strip=offset=>{
+      offset.multiplyScalar(width/2);
+      quad(a.clone().add(offset),a.clone().sub(offset),b.clone().sub(offset),b.clone().add(offset));
+    };
+    strip(new THREE.Vector3().crossVectors(axis,web));
+    if (cross) strip(web);
+  }
+  function frame(s) {
+    const j=sections.findIndex(p=>p.distance>=s);
+    const a=sections[j-1], b=sections[j], t=(s-a.distance)/(b.distance-a.distance);
+    const at=(x,h)=>{
+      const v=new THREE.Vector3(...a.point(x,0)).lerp(new THREE.Vector3(...b.point(x,0)),t);
+      v.y+=h;
+      return v;
+    };
+    const half=2*pitch;
+    for (const sign of [-1,1]) {
+      const x=sign*half, base=at(x,0);
+      base.y=ground(base.x,-base.z);
+      bar(base,at(x,8.25),.24);
+      if (!light) bar(base,at(x,.43),.5);
+      bar(at(x,6.24),at(x-sign*1.32,7.42),.12);
+    }
+    for (const h of [7.42,8.25]) bar(at(-half,h),at(half,h),.135);
+    const bays=light?10:16;
+    for (let i=0;i<bays;i++) {
+      const x=(i/bays*2-1)*half, next=x+half*2/bays;
+      bar(at(x,i%2?8.25:7.42),at(next,i%2?7.42:8.25),.075);
+    }
+    return [-1.5,-.5,.5,1.5].map(k=>{
+      const x=k*pitch, top=at(x,7.08), contact=at(x,5.73);
+      bar(top,at(x,7.42),.105);
+      bar(top,contact,.035);
+      if (!light) {
+        for (const h of [7.14,7.22,7.30]) bar(at(x-.1,h),at(x+.1,h),.044);
+        bar(at(x+.63,7.42),at(x+.045,5.86),.045);
+      }
+      return {contact,top};
+    });
+  }
+  for (const [start,end] of runs) {
+    let prev=frame(start);
+    const spans=Math.ceil((end-start)/58);
+    for (let j=1;j<=spans;j++) {
+      const next=frame(start+(end-start)*j/spans);
+      for (let k=0;k<4;k++) {
+        const a=prev[k], b=next[k];
+        bar(a.contact,b.contact,.027,true);
+        let last=a.top;
+        const parts=light?2:4;
+        for (let i=1;i<=parts;i++) {
+          const t=i/parts, v=a.top.clone().lerp(b.top,t);
+          v.y-=1.84*t*(1-t);
+          bar(last,v,.021,!light);
+          if (i<parts) bar(a.contact.clone().lerp(b.contact,t),v,.016);
+          last=v;
+        }
+      }
+      prev=next;
+    }
+  }
+  return vertices;
+}
+
 export function railYards(spec,ground,confidence,detail) {
-  const bed=[],uv=[],rails=[],cinders=[];
+  const bed=[],uv=[],rails=[],cinders=[],main=[];
   // Dark fill continues between the parallel tracks. Keep the 1933 street
   // surfaces visible above the fill at schematic crossings.
   for (const ring of spec.ballast) {
@@ -119,20 +207,31 @@ export function railYards(spec,ground,confidence,detail) {
           }
         }
       }
+      if (!index && group.name==='Illinois Central' && count===6) main.push({point,distance});
       last={point,t};
     }
   }
   function mesh(name,positions,params,coords) {
     const geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    if (name==='steel' && detail!=='light') {
+      // Each rail starts with a polished head quad and two oxidized sides.
+      const color=new Uint8Array(positions.length);
+      for (let i=0;i<color.length;i+=54) {
+        color.fill(255,i,i+18);
+        for (let j=i+18;j<i+54;j+=3) { color[j]=127; color[j+1]=76; color[j+2]=53; }
+      }
+      geo.setAttribute('color',new THREE.BufferAttribute(color,3,true));
+      params.vertexColors=true;
+    }
     if (coords) geo.setAttribute('uv',new THREE.Float32BufferAttribute(coords,2));
     geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
     geo.computeVertexNormals();
     // Aerial views lose centimetre-scale depth separation at the far end
     // of the yard. Give each layer its own depth bias, in surface order.
-    const order={cinders:1,ties:2,steel:3}[name];
+    const order={cinders:1,ties:2,steel:3}[name]??0;
     const material=new THREE.MeshStandardMaterial({
-      side:THREE.DoubleSide,polygonOffset:true,
+      side:THREE.DoubleSide,polygonOffset:order>0,
       polygonOffsetUnits:-order,polygonOffsetFactor:-order*.15,...params,
     });
     if (material.map) material.addEventListener('dispose',()=>material.map.dispose());
@@ -142,9 +241,14 @@ export function railYards(spec,ground,confidence,detail) {
     piece.receiveShadow=true;
     return piece;
   }
-  return [mesh('cinders',cinders,{color:0x625c55,roughness:1}),
+  const pieces=[mesh('cinders',cinders,{color:0x625c55,roughness:1}),
     mesh('ties',bed,{map:bedTexture(spec),roughness:1},uv),
-    mesh('steel',rails,{color:0x706a66,roughness:.55,metalness:.25})];
+    mesh('steel',rails,{color:0x979591,roughness:.43,metalness:.36})];
+  if (main.at(-1)?.distance>=5460) {
+    const wire=suburbanWire(main,spec.pitch_m,ground,detail==='light');
+    pieces.push(mesh('catenary',wire,{color:0x3c3935,roughness:.78,metalness:.19}));
+  }
+  return pieces;
 }
 
 /** The 1904 swatches are reusable approximations of the surfaces. Keep

@@ -545,6 +545,43 @@ def add_place_names(out, names):
     return out
 
 
+def add_fair_pictures(out):
+    """Scene positions for fair exteriors that have no individual house placement."""
+    doc = out["1933"]
+    context = load_json(ROOT / "data/context/1933.json")
+    names = {item["id"]: item["label"] for district in context["fair_districts"] for item in district["buildings"]}
+    names[context["fair_landmark"]["id"]] = context["fair_landmark"]["label"]
+    base = "https://kevinrhaas.github.io/chicago-images/fair-1933/files/"
+    if not doc.get("image_store"):
+        doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
+    seen = {entry["id"] for rows in doc["by_structure"].values() for entry in rows}
+    for row in load_json(ROOT / "data/traces/fairgrounds/1933/photos.json"):
+        key, sites = row["id"], row["sites"]
+        if (key in seen or not re.fullmatch(r"[a-z0-9-]+", key) or not sites
+                or len(set(sites)) != len(sites) or not set(sites) <= names.keys()):
+            raise ValueError(f"Duplicate or unknown fair picture or building: {key}, {sites}")
+        seen.add(key)
+        if (not all(row.get(k) for k in ("title", "caption", "credit", "rights", "rights_basis"))
+                or not all(row[k].startswith("https://") for k in ("catalog_url", "image_url", "fetched_from"))
+                or not all(re.fullmatch("[0-9a-f]{64}", row[k]) for k in ("display_sha256", "thumb_sha256"))
+                or (row["rights"] != "public domain" and not row.get("reference_copy"))):
+            raise ValueError(f"Missing fair picture provenance: {key}")
+        if "spot" in row:
+            spot = row["spot"]
+            if (row["kind"] == "PRINT" or spot["frame"] != "scene"
+                    or not all(math.isfinite(spot[k]) for k in ("u", "v", "bearing", "pitch", "h", "fov"))
+                    or not (0 < spot["h"] < 2.1 and 0 < spot["fov"] < 180 and -90 < spot["pitch"] < 90)):
+                raise ValueError(f"Invalid fair walking viewpoint: {key}")
+        entry = {k: row[k] for k in ("id", "kind", "title", "caption", "creator", "rights",
+                                     "reference_copy", "years", "spot") if k in row}
+        entry.update(holder=row["credit"], url=row["catalog_url"],
+                     date=str(row["years"][0]) if row.get("years") else None,
+                     held={"f": base + key + ".jpg", "t": base + key + "-thumb.jpg"})
+        for sid in sites:
+            doc["names"][sid] = names[sid]
+            doc["by_structure"].setdefault(sid, []).append(entry)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -553,6 +590,7 @@ def main():
     if a.self_test:
         return self_test()
     out = add_place_names(derive(*read_tree()), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    add_fair_pictures(out)
     if not IMAGES.exists():
         print(f"   note: {IMAGES.relative_to(ROOT.parent)} is absent — 1904 has only its cited sources")
     if a.check:

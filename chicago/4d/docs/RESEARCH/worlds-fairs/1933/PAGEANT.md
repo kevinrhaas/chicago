@@ -22,13 +22,13 @@ The April 1933 Sanborn map labels this group “Pageant of Transportation” and
 
 * `pageant_stage` follows the four-foot stage. Its curved apron is approximated within the sampled perimeter. The broad rear deck stays open toward the lake. The two lecture stands on the shoulders follow the [Official Guide](https://archive.org/details/officialguideboo00centu), printed pages 46 and 220, PDF leaves 54 and 234. The text establishes the number of stands. Their positions, shape, microphones and trim are estimates.
 * `pageant_stage_north` and `pageant_stage_south` follow the twelve-foot plasterboard wings. The illustration suggests light returns and broad green and blue faces. Panel divisions, doors on the outer ends, roof finish and projections are inferred.
-* `pageant_grandstand` occupies the dashed outline labelled “Open Grand Stand”. Sanborn gives no seating section. Four reconstructed tiers rise toward the promenade. The full view has 30 bench rows in four blocks. The lighter view combines adjacent rows. The 5.79 m rear seat level comes from the existing model. The side bracing, aisle widths, rear screen and four striped banners on approximately 17 m poles follow the illustration only in broad arrangement. There is no surveyed seating capacity.
+* `pageant_grandstand` occupies the dashed outline labelled “Open Grand Stand”. Sanborn gives no seating section. Four reconstructed tiers rise toward the promenade. Both detail levels show 30 rows of seating in four blocks. The 5.79 m rear seat level comes from the existing model. The side bracing, aisle widths, rear screen and four striped banners on approximately 17 m poles follow the illustration only in broad arrangement. There is no surveyed seating capacity.
 
 The map shows a straight stretch of track between the apron and the seats. On image 5 the paired lines pass near (0, 5616) and (320, 5592). Extending that line north to x = −175 gives y ≈ 5629 in image 5 coordinates. The registered join puts this point near (6167, 5655) on image 4. The lines on the original image 4 pass near (6167, 5630), about 25 pixels or 3.8 m away. The model follows the straight alignment of image 5 across the join to keep the rails parallel to the grandstand. The north end is therefore approximate.
 
 The 75.6 m stretch ends before the switches. It assumes a standard gauge of about 1.435 m. The near-flush rails and ties belong to the stage record and leave the front aisle passable. The approach curves, storage sidings, moving trains and connections beyond this run remain unresolved.
 
-The building footprints and picking records are unchanged. Walking stays outside the stand, wings and stage. The seating and performance deck have no separate walking surfaces.
+Visitors can walk up and down the three open aisles from the lakeside. Each aisle is 1.30 m wide in the model. Its 30 treads rise 5.37 m to the rear screen. The treads follow the reconstructed timber tiers. The bank edges, back wall, performance deck and wings remain closed to walking.
 
 ## Source register
 

@@ -95,8 +95,10 @@ def railway(context, survey, project):
     return {"groups": groups, "ballast": aprons, "pitch_m": pitch, "gauge_m": old["gauge_m"],
             "tie_m": [old["ties"][k] for k in ("length_m", "width_m", "spacing_m")],
             "rail_m": [old["rail"][k] for k in ("head_width_m", "height_m")],
-            "source_ids": survey["source_ids"][:2] + old["sources"] + [survey["ballast_source"]],
-            "note": "Track counts, spacing, ties, grades and sidings are reconstructed. Routes follow the USGS survey and Lake Survey chart."}
+            "source_ids": survey["source_ids"][:2] + old["sources"] + [survey["ballast_source"],
+                "kaufmann_fabry_century_progress_panorama_1933", "koss_century_progress_panorama_1933"],
+            "note": "Track counts, spacing, ties, grades and sidings are reconstructed. Routes follow the USGS survey and Lake Survey chart. "
+                    "The 1933 panoramas show overhead steelwork. The four electric tracks, supports and wire heights are estimates. The gaps leave uncertain junctions and crossings open."}
 
 
 def reserve(context, water, tracks):

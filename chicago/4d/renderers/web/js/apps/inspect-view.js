@@ -229,26 +229,30 @@ function render(root, ctx) {
   if (chips.children.length) page.append(chips);
 
   // 3. Summary.
-  let lead = sum?.summary ?? opening.lead;
-  if (!sum && lead && !fitsFrontPage(lead)) {
+  // The fair has authored site notes in its context layer. Preserve their
+  // historical qualifications even when the note is longer than the
+  // template for a building without a summary.
+  const fairNote = record?.fairSite ? s?.research_note : null;
+  let lead = sum?.summary ?? fairNote ?? opening.lead;
+  if (!sum && !fairNote && lead && !fitsFrontPage(lead)) {
     const today = s?.attributes?.present_status?.value ? String(s.attributes.present_status.value) : '';
     lead = fallbackSummary(s, { kind: opening.kind[0] ?? '', today }).text;
   }
   if (lead) {
     const p = el(doc, 'p', 'insp-summary', lead);
-    if (!sum) p.dataset.composed = '';
+    if (!sum && !fairNote) p.dataset.composed = '';
     // T-4118 (the owner, 2026-12-09, of First Baptist's "It was a church. Built in 1866.": "maybe
     // at least a paragraph"): the opening goes on into a paragraph, each sentence from a field the
     // record holds (fallback-summary.js `overviewMore`). Each is its own text node after the
     // opening's, so the opening keeps its reading-age retellings and a sentence its translation.
-    const more = s ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
+    const more = s && !fairNote ? overviewMore(s, { lead, head: `${sum?.name ?? opening.title} ${address ?? ''}`, sourceTitle }) : [];
     let added = 0;
     for (const t of more) { p.append(doc.createTextNode(` ${t}`)); added += 1; }
     if (added) p.dataset.more = String(added);
     page.append(p);
   }
 
-  const objectFacts = ctx.actions?.objectFacts?.(id);
+  const objectFacts = fairNote ? null : ctx.actions?.objectFacts?.(id);
   if (objectFacts) {
     const facts = el(doc, 'section', 'insp-sec');
     facts.innerHTML = objectFacts;

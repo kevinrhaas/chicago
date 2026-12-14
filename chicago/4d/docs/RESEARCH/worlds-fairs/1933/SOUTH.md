@@ -1,6 +1,6 @@
 # Century of Progress, south grounds
 
-The model homes through the South Entrance comprise 32 exterior groups in 78 parts. Each part records both local east and north in metres and a corresponding ring of original map pixels. Most heights follow April roof or wall annotations, with 10–13 feet allowed for small one-story stands of uncertain height. Colors, glazing patterns, trim, seating steps, roof profiles and door locations are interpretations. The plan predates opening day and the exhibits could change.
+The model homes through the South Entrance comprise 33 exterior groups in 85 parts. Each part records both local east and north in metres and a corresponding ring of original map pixels. Most heights follow April roof or wall annotations, with 10–13 feet allowed for small one-story stands of uncertain height. Colors, glazing patterns, trim, seating steps, roof profiles and door locations are interpretations. The plan predates opening day and the exhibits could change.
 
 ## Placement
 
@@ -13,14 +13,16 @@ The 1.49 m landmark RMS describes the controls at the north end of the fair. The
 The fair's [Official Guide, Book of the Fair](https://archive.org/details/officialguideboo00centu) supplements the plan. Page numbers below refer to printed pagination.
 
 * **Model homes, pp. 69–72.** Keck’s House of Tomorrow uses twelve faces around the central mast, the ground-level hangar wing and a smaller solarium above the terrace. The circular marks on the plan supply centers and radii. The three levels step at approximately 10, 20 and 30 feet. The model includes the Florida Tropical House and the Owens-Illinois glass block garden pavilion. The latter uses the guide’s 50-foot shaft, compared with 60 feet on the plan. The T-shaped Home Planning Hall and an unnamed sample residence follow the insurance plan.
-* **Maya Temple, p. 63.** A reproduction of part of the Nunnery at Uxmal. The insurance plan gives a terrace at 12 feet and a principal section at 40 feet. The photograph on p. 62 shows the broad northern steps, three bars on each handrail, deep door openings and raised panels above the cornice. The number of steps, door spacing and projecting blocks are estimates. Individual carvings are unresolved. The stair belongs to the solid exterior. Compare from E 2329, N −5264, yaw 155°, pitch 10°. Both booths along the 31st Street approach remain separate.
+* **Maya Temple, p. 63.** A reproduction of part of the Nunnery at Uxmal. The insurance plan gives a terrace at 12 feet and a principal section at 40 feet. The photograph on p. 62 shows the broad northern steps, three bars on each handrail, deep door openings and raised panels above the cornice. The number of steps, door spacing and projecting blocks are estimates. Individual carvings are unresolved. The [walkable stair](STAIRS.md) opens onto the terrace. The hall remains closed. Compare from E 2329, N −5264, yaw 155°, pitch 10°. Both booths along the 31st Street approach remain separate.
 * **Automotive exhibits, pp. 51–52.** General Motors uses the guide's 177 feet for the tower and the April plan’s stepped roofs below. The plan marks the tower one foot lower. Chrysler includes the long terrace, circular hall around an open court and eight tall pylons in two groups at 100 and 116 feet.
 * **Travel and Transport, pp. 45–47.** The circular hall uses the guide’s 125-foot roof level, compared with 126 feet on the plan. Twelve masts rise above the shallow suspended roof. The mast tops, cable angles and exterior trim are inferred from the period view. The attached gallery, high bay and connector use the plan. The Air Show Building, outdoor stage, stepped stands, two wings and comfort stations complete the mapped pageant area. The four-foot stage follows Sanborn. Seating heights are approximate.
 * **South Entrance, image 5.** The concession row, booths, utility and comfort buildings, Domestic Animals hall, receiving shed, guard room and two gate ends use the plan. The modeled gate leaves an open lane. No freight platform, viaduct deck, interiors or working equipment is included.
 
+* **[Outdoor Railroad Exhibition](RAIL-DISPLAY.md).** Five tracks and two platform roofs account for seven additional parts. The stairs at both ends connect the platforms to the grounds. The drawings and photographs leave the precise support spacing unresolved.
+
 ## Remaining evidence gaps
 
-Several labels on the insurance plan describe lots or open attractions. The Pueblo, Ernest Thompson Seton and American Legion parcels, bus station, Pal-Waukee Airport, track platforms, Goodyear, All Africa, National Poultry Council and Days of ’49 need stronger building evidence. The scan ends near the South Entrance. The approach to Oakwood extends beyond its coverage.
+Several labels on the insurance plan describe lots or open attractions. The Pueblo, Ernest Thompson Seton and American Legion parcels, bus station, Pal-Waukee Airport, Goodyear, All Africa, National Poultry Council and Days of ’49 need stronger building evidence. The scan ends near the South Entrance. The approach to Oakwood extends beyond its coverage.
 
 The guide’s foldout (scan leaf 8) identifies further exhibits. Check Whiting and Nash Motors (90), Casino de Alex (106) and Advertising Cinema (107) against a later engineering plan first. Farther south, check the poultry exhibit (93), Days of ’49 (94), Great Beyond (96), Ukrainian Pavilion (97) and Mexican Village (100). In a trial affine fit, leaving out one common point at a time produced differences of roughly 5–15 m near the transport group and 22–122 m toward the gate. That uncertainty can exceed the width of individual buildings. These symbols remain leads for research.
 
@@ -70,9 +72,9 @@ Street lights repeat the Chrysler lamp at intervals along the promenade. The ben
 
 The [1933 Official Guide, printed p. 72](https://archive.org/details/officialguideboo00centu/page/72/mode/1up) shows an exterior stair at the left of Keck’s house, two bright ribbon windows on the dark ground floor, a recessed bay with diagonal bracing, and lowered shades across the front of the living floor. Above, a dark horizontal fascia separates the floor from a thin open rail and the smaller glazed solarium.
 
-The exterior now follows those cues from the approach. The stair returns to the low wing. Its side landing, number of treads, exact orientation, brace depth, colors and glazing divisions are interpretations. The inset bay has an opaque back. The stair and landing are exterior details and provide no playable rooftop access.
+The exterior now follows those cues from the approach. The stair returns to the low wing. Its side landing, number of treads, exact orientation, brace depth, colors and glazing divisions are interpretations. The inset bay has an opaque back. The [exterior stair](STAIRS.md) and its landing give access to the hangar roof. The upper living floor remains closed.
 
-The house remains one mesh. Full uses 2,836 triangles and Light uses 1,736. Both modes had finite positions, unit normals and a central Jaunt sightline striking the modeled recess at 32.44 m. The stair’s ground envelope clears the nearest added planting by 3 m. The separate Travel and Transport geometry is unchanged.
+The house remains one mesh. Full uses 2,836 triangles and Light uses 1,896. Both modes had finite positions, unit normals and a central Jaunt sightline striking the modeled recess at 32.44 m. The stair’s ground envelope clears the nearest added planting by 3 m. The separate Travel and Transport geometry is unchanged.
 
 ## Chrysler Motors Building exterior
 
@@ -80,9 +82,13 @@ The [1933 Official Guide, p. 52](https://archive.org/details/officialguideboo00c
 
 The straight walk in the foreground of page 52 now joins the gallery path to the promenade south of the showroom. From the comparison position it runs toward the gap between the fins. The 3.5 m width, low hedge interpretation of the dark borders and distance to the three-tier lamp on the right are estimates. The hedges stop before the crossing path. The guide does not establish the planting species or the paving color.
 
-## General Motors showroom
+## General Motors showroom lettering
 
-The [guide photograph on p. 51](https://archive.org/details/officialguideboo00centu/page/51/mode/1up) shows a striped shaft under the GM initials. BUICK and FRIGIDAIRE run above the curved shop windows. GENERAL MOTORS stands above an entrance to the right. The model places that entrance at the southern end. The sign sizes, painted stripes, counts of window divisions and depths of the overhangs are inferred. The plan and guide give the tower height to within a foot. The model takes the 177 feet to the roof line, with the initials above. Compare from E 2420, N −5440, yaw 50°, pitch 10°.
+The [guide photograph, printed p. 51](https://archive.org/details/officialguideboo00centu/page/n58/mode/1up) shows three distinct alphabets. The roof initials have a broad G and an M with splayed legs. The two lines of heavy entrance capitals span almost equal widths. The showroom has thinner letters, with noticeably wider spacing in BUICK than FRIGIDAIRE. The reconstruction uses separate outlines, measured horizontal intervals and open counters. The guide gives the tower a height of 177 feet, one foot more than the April map. The model uses the guide’s figure at the roof and puts the initials above it.
+
+The [Official View Book, PDF p. 39](https://archive.org/details/officialviewbook00cent/page/n38/mode/1up) shows the rounded front and two more signs to the left. OLDSMOBILE agrees with the partial word in the guide photograph. The reading CHEVROLET one bay farther along is less certain. The view suggests a second entrance at the opposite end, which remains unresolved. The model places the photographed entrance over the southwest showroom bay so its sign faces the same approach as BUICK and FRIGIDAIRE. Its placement, the return faces of the lettering, the sign rails and the five upright supports are estimates. The frontage height, lobby and foreground still differ from the photograph.
+
+Compare looking northeast from E 2438, N −5396 at an eye height of 1.65 m, yaw 64°, pitch 17° and vertical field of view 42° in a 1.64:1 frame. For a close look at the entrance sign use the same position, yaw 85°, pitch 8° and vertical field of view 18°.
 
 ## Home and Industrial Arts
 
