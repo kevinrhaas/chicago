@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1327,
+    "structures_placed": 1330,
     "structures_reached": 175,
     "structures_reached_by_grade": {
       "inferred": 56,
@@ -45,8 +45,8 @@
       "09": 631,
       "10": 4,
       "15": 21,
-      "16": 104,
-      "outside the four sections": 392
+      "16": 105,
+      "outside the four sections": 394
     },
     "school_section": {
       "parcels": {
@@ -40849,6 +40849,7 @@
       "huntoon_house_1871",
       "jones_school_1871",
       "lingle_stable_1871",
+      "lull_holmes_planing_mill_1871",
       "madison_dearborn_sw_corner_block_1871",
       "madison_front_west_of_corner_block_1871",
       "madison_low_front_east_of_green_room_1871",
@@ -41283,6 +41284,7 @@
       "st_michaels_school_1871",
       "st_pauls_second_school_1871",
       "st_peters_lutheran_school_1871",
+      "standard_club_house_1871",
       "stone_house_2035_prairie",
       "stone_house_2035_prairie_rear_building",
       "tb_brown_engine_house_1871",
@@ -41294,6 +41296,7 @@
       "tucker_smith_house_2140_prairie_coach_house",
       "union_park_congregational_church_1871",
       "union_park_police_station_1871",
+      "union_rolling_mill_1871",
       "unity_church_unitarian_1871",
       "university_grounds_1871",
       "university_of_chicago_1871",

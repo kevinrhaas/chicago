@@ -177,11 +177,7 @@ def standard_club():
                              "note": "Built for the club, which moved in with a ball on New Year's Day 1870; given up to the relief "
                                      "work in October 1871 for about a year (Andreas vol. 3, p. 409)."},
         "build_note": "Built T-4175 (2026-12-14) on the landmark_1871 archetype from Andreas's engraving.",
-        "history": "The Standard Club, a society of Chicago's Jewish businessmen founded in 1869, built this house and "
-                   "opened it with a ball on New Year's Day 1870. The fire stopped well north of it. On 15 October 1871 the "
-                   "Chicago Relief and Aid Society took charge of the relief of the burnt-out city and made its headquarters "
-                   "here, at 'Standard Hall': its executive committee met here, gifts of money were receipted here, and the "
-                   "club gave the house up to the work for about a year.",
+        "history": "The Standard Club, founded in 1869 by Chicago's Jewish businessmen, opened this house with a ball on New Year's Day 1870, and the fire stopped well north of it. On 15 October 1871 the Chicago Relief and Aid Society made 'Standard Hall' its headquarters. The club gave the house up to the relief work for about a year.",
         "position": pos,
         "footprint": {"polygon": [[0.0, 0.0], [D, 0.0], [D, W], [0.0, W]], "confidence": "inferred", "sources": [CLUB_PLATE],
                       "note": f"{D} m along Thirteenth Street by {W} m along Michigan Avenue, from the camera solved on the "
@@ -269,11 +265,7 @@ def lull_holmes():
                              "note": "Listed in Edwards' 1871 directory; burned on the night of 7 October 1871, its ruins standing "
                                      "through the great fire (the scene's phase ends with it, as every 1871 building's does)."},
         "build_note": "Built T-4175 (2026-12-14) on the landmark_1871 archetype from Andreas's account; no picture.",
-        "history": "Isaac Holmes and his partner ran this steam planing mill among the lumber yards and frame houses west "
-                   "of the river. Between ten and eleven on Saturday night, 7 October 1871, fire broke out in its boiler "
-                   "room. The mill burned almost before the engines arrived, and in twenty minutes the wind had carried the "
-                   "fire north over the blocks to Adams Street, from Clinton Street to the river. Nobody could say how it "
-                   "began. The next night the great fire started half a mile to the south.",
+        "history": "Isaac Holmes and his partner ran this steam planing mill among the lumber yards west of the river. Fire broke out in its boiler room late on Saturday night, 7 October 1871, and within twenty minutes the wind had carried it north to Adams Street. The great fire began the next night, half a mile south.",
         "position": pos,
         "footprint": {"polygon": [[0.0, 0.0], [B + L, 0.0], [B + L, F], [0.0, F]], "confidence": "inferred", "sources": [ANDREAS],
                       "note": f"The mill's sixty by one hundred feet ({F} by {L} m, attested) and the boiler room behind it "
@@ -420,10 +412,7 @@ def union_rolling_mill():
                              "note": "'The mill ... was put into operation on July 4, of that year' (1862; Andreas vol. 2, p. 677); "
                                      "it ran on through the fire."},
         "build_note": "Built T-4175 (2026-12-14) on the landmark_1871 archetype from the 1868-9 Sanborn inset; no picture.",
-        "history": "Andros B. Stone of Cleveland bought this ground on the south fork in 1862 and opened the mill on the "
-                   "Fourth of July that year to re-roll worn iron rails for the railroads, about fifty tons a day. In July "
-                   "1871 the company took forty businessmen out by special train to see its new Bessemer steel works. It "
-                   "stood about four miles from the Court House, and the fire never came near it.",
+        "history": "Andros Stone of Cleveland opened this mill on the south fork on the Fourth of July 1862, re-rolling worn railroad iron, fifty tons a day. In July 1871 the company took forty businessmen out by special train to see its new Bessemer steel works. It stood four miles from the Court House, and the fire never came near it.",
         "position": pos,
         "footprint": {"polygon": poly, "confidence": "inferred", "sources": [SANBORN],
                       "note": "The mill and its sheds as the Sanborn inset draws them, at the inset's own scale."},
