@@ -55,6 +55,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       if (mesh.name.startsWith('context:fair:district:')) {
         assert.equal(positions.count,mesh.geometry.getAttribute('_confidence').count);
         assert.equal(positions.count,mesh.geometry.getAttribute('color').count);
+        if (sceneId==='1933') assert.equal(positions.count,mesh.geometry.getAttribute('aFairFinish').count);
+        else assert.equal(mesh.geometry.getAttribute('aFairFinish'),undefined);
       }
     }
     // Count all furnishings before any camera move filters their instances.
@@ -129,7 +131,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       assert.equal(pos.count,geometry.getAttribute('_confidence').count);
       assert.ok(geometry.index.array.every(i=>i<pos.count));
       assert.ok(material.map?.isDataTexture);
-      assert.equal(material.map.image.width,detail==='light'?128:256);
+      assert.equal(material.map.image.width,detail==='light'?128:sceneId==='1933'?512:256);
       for (let v=0;v<pos.count;v++) {
         const x=pos.getX(v), n=-pos.getZ(v);
         assert.ok(dry(x,n),'walk on dry ground');
@@ -140,6 +142,34 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
     const walker = createWalker({camera,terrain,spawn:scene.spawn});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+    if (sceneId==='1933') {
+      for (const site of [city.doc.fair_landmark, city.doc.north_bridge, ...city.doc.lagoon_bridges, ...sites]) {
+        const record=city.fairRecord(site.id);
+        assert.ok(record.fairSite && record.sidecar.research_note===site.note,site.label);
+        assert.deepEqual(record.sidecar.attributes.appearance.sources,site.source_ids);
+      }
+      assert.equal(city.fairRecord('missing'),null);
+      // Photos in a shared view open on both cards but yield one destination.
+      const {createDestinations}=await import('../renderers/web/js/destinations.js');
+      const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,index:{intersections:[]}});
+      const pictures=JSON.parse(await readFile(new URL('pictures/1933.json',dataBase)));
+      const plates=JSON.parse(await readFile(new URL('traces/fairgrounds/1933/photos.json',dataBase)));
+      assert.equal(menu.addPhotos(pictures),plates.filter(p=>p.spot).length);
+      for(const plate of plates) {
+        for (const site of plate.sites) {
+          assert.equal(pictures.names[site],city.fairRecord(site).sidecar.name);
+          const row=pictures.by_structure[site].find(p=>p.id===plate.id);
+          assert.ok(row.holder && row.url && row.held.f.endsWith('/'+plate.id+'.jpg'),plate.id);
+        }
+        const target=menu.byId('photo',plate.id);
+        if (!plate.spot) { assert.equal(target,null); continue; }
+        const {u,v,bearing,pitch}=plate.spot;
+        assert.ok(dry(u,v),plate.id);
+        assert.ok(Math.hypot(target.e-u,target.n-v,target.yaw_deg-bearing,target.pitch_deg-pitch)<1e-8,plate.id);
+        walker.teleport(target);
+        assert.ok(Math.hypot(walker.state.e-u,walker.state.n-v)<.1,plate.id+' blocked');
+      }
+    }
     if (sceneId==='1893') {
       // Walk under both grades on the mapped 63rd Street centreline.
       const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
@@ -247,6 +277,23 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     camera.position.set(1e6,10,1e6);
     city.update(.016,camera);
     assert.equal(instances(),0);
+    // All 1933 shoots share one masked material. Moving from Horticulture
+    // to the north beds must trade the architectural screens for low sprays.
+    const shoots=details.filter(m=>m.name.endsWith(':shoots'));
+    assert.equal(shoots.length,sceneId==='1933'?3:0);
+    if (sceneId==='1933') {
+      for (const mesh of shoots) {
+        assert.ok(mesh.isInstancedMesh && mesh.material.alphaTest>0);
+        assert.equal(mesh.material,shoots[0].material);
+      }
+      const near=(e,n)=>{
+        camera.position.set(e,field.sample(e,n)+1.65,-n);
+        city.update(.016,camera);
+        return shoots.filter(m=>m.count>0).map(m=>m.name.split(':').at(-2)).sort();
+      };
+      assert.deepEqual(near(2340,-3438),['topiary']);
+      assert.deepEqual(near(1938,-2523),['hedge','shrub']);
+    }
     walker.teleport(scene.spawn);
     city.update(.016,camera);
     assert.ok(instances()>0);
@@ -305,6 +352,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         north_entrance_booths: 5,
         sinclair_exhibit: 2,
         gate_23rd_1933: 5,
+        time_fortune_1933: 4,
         oriental_village_1933: 24,
         midway_miniature_village: 7,
         dance_ship_1933: 1,
@@ -331,7 +379,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.equal(building.parts.length,count,id);
         const layer=await createFairDistricts([{year:sceneId,buildings:[building]}],()=>0,null,detail);
         assert.equal(layer.pieces.length,1,id);
-        assert.deepEqual(layer.footprints.map(f=>f.pts),building.parts.map(p=>p.pts),id);
+        // The two cover boards are overhead. Only the clubhouse and its
+        // spine have a footprint at grade.
+        const solids=id==='time_fortune_1933' ? building.parts.slice(0,2) : building.parts;
+        assert.deepEqual(layer.footprints.map(f=>f.pts),solids.map(p=>p.pts),id);
         const [{piece,pick}]=layer.pieces;
         const geometry=piece.geometry;
         const position=geometry.getAttribute('position');
@@ -346,6 +397,28 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         geometry.computeBoundingBox();
         const height=geometry.boundingBox.max.y;
         if (id==='carters_mystery_show') assert.ok(Math.abs(height-9.77)<.01);
+        if (id==='time_fortune_1933') {
+          // Each of the four painted panels has two triangles, with its own
+          // patch of the texture clear of the windows and Carter posters.
+          const finish=geometry.getAttribute('aFairFinish'), uv=geometry.getAttribute('uv');
+          const {image,repeat}=piece.material.map;
+          const boxes=[];
+          let vertices=0;
+          for (let j=0;j<position.count;j++) {
+            if (finish.getX(j)!==9) continue;
+            if (vertices++%6===0) boxes.push(new THREE.Box2());
+            const u=uv.getX(j)*repeat.x, v=uv.getY(j)*repeat.y;
+            assert.ok(u*image.width>397 && u<1 && v>0 && v<1);
+            boxes.at(-1).expandByPoint(new THREE.Vector2(u,v));
+            assert.equal(pick(Math.floor(j/3)).id,id);
+          }
+          assert.equal(vertices,24);
+          for (const [i,box] of boxes.entries()) {
+            const size=box.getSize(new THREE.Vector2());
+            assert.ok(size.x>.25 && size.y>.45);
+            assert.ok(boxes.slice(0,i).every(other=>!box.intersectsBox(other)));
+          }
+        }
         if (id==='gate_23rd_1933') assert.ok(height>30);
         if (id==='sinclair_exhibit') {
           assert.ok(building.parts[1].pts.every(([e,n])=>dry(e,n)));

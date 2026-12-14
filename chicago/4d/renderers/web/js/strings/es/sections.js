@@ -865,6 +865,8 @@ export default {
   "all": "Todas las {n}",
   "best": "Las {n} mejores",
   "spot": "Desde este lugar",
+  "estimate": "Punto de vista aproximado",
+  "estimate.label": "Ver desde la posición aproximada de la cámara. {caption}",
   "spot.label": "Párate donde se tomó esta imagen: {caption}",
   "open": "Abrir {caption}",
   "here": "Tomada desde aquí",

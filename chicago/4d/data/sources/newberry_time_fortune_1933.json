@@ -1,0 +1,29 @@
+{
+  "id": "newberry_time_fortune_1933",
+  "type": "illustration",
+  "citation": "Time and Fortune Building at the Century of Progress. Two color postcards, lagoon and street elevations, and a photographic view toward the Electrical Building from the entrance.",
+  "author": "Artists and photographer unidentified. The street card credits R H D Co.",
+  "date": "1930s",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_417708).jpg",
+  "locator": "NBY 417708 (COP1382) shows the lagoon side. NBY 416249 (COP1381) shows the pool on the street side, https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_416249).jpg. NBY 415892 (COP1168) faces the Electrical Building, https://commons.wikimedia.org/wiki/File:Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_(NBY_415892).jpg.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Wikimedia Commons marks all three postcards public domain in the United States for lack of renewal (PD-US-not renewed). Credit the Newberry Library, collection, card number and Wikimedia Commons. The library permits lawful commercial and noncommercial reuse. This assessment does not cover the separate magazine issues.",
+  "rights_checked": {
+    "date": "2026-12-14",
+    "method": "Read the file-specific license and Newberry permission on Wikimedia Commons revisions https://commons.wikimedia.org/wiki/Special:PermanentLink/1051185814, https://commons.wikimedia.org/wiki/Special:PermanentLink/1050960409 and https://commons.wikimedia.org/wiki/Special:PermanentLink/1175953831 in the order cited above.",
+    "outcome": "U.S. public domain per Commons. Attribution and license links are optional. No independent search of renewal filings or determination outside the United States."
+  },
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The street card carries © 1933 R H D Co. The lagoon card has no printed year on the front. The vista names the Chicago 1933 fair. The Newberry catalogue gives the decade only. The street illustration repeats the view in the 1933 Official View Book.",
+  "what_it_supplies": [
+    "On the lagoon side, the red TIME frame surrounds a figure in amber robes. The Fortune cover carries a dark sloping bridge and small train against yellow, with an orange arch. Pale blue and yellow diamonds, alternating dark and yellow parasol panels and red and cream checks are visible.",
+    "Across the street pool, the Fortune cover with a comet and telescope differs from the viaduct design facing the lagoon. The photo from the entrance establishes the outlook to the Electrical Building."
+  ],
+  "what_it_does_not_supply": [
+    "Measured dimensions, exact exterior paint, proof of a particular magazine issue date or three photographs of the building. The two exterior views are illustrations."
+  ]
+}

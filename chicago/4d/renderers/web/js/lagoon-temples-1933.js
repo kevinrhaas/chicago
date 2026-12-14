@@ -42,14 +42,18 @@ function bendix(record,datum,bottom,api) {
   const {frame,wall,post,quad}=joinery(datum,api);
   const {light,slab,vertex}=api;
   const [base,upper]=record.parts;
-  const plinth=inset(base.pts,.15), core=inset(upper.pts,.15);
+  // The upper square traces the roof. Leave a continuous walk under
+  // its eaves, including behind the posts on the narrowest return.
+  const plinth=inset(base.pts,.15), core=inset(upper.pts,.29);
   const h=upper.height_m, floor=4*.3048, beam=floor+16*.3048;
   const peak=h-1.45, collar=base.height_m;
   const stone='#d3bfa0', straw='#df9332';
   wall(plinth,bottom-datum,floor,stone,'#e1cfb2');
   wall(core,floor,collar,red);
   // Seven intervals round each side give 28 unique red lacquer columns.
-  around(plinth,(a,b)=>{
+  api.walkEdges(base,[...core,core[0]]);
+  api.decks.push({id:record.id+':veranda',kind:'terrace',noFall:true,pts:plinth,y:datum+floor});
+  around(plinth,(a,b,side)=>{
     const {w,xy,panel,ledge}=frame(a,b);
     const bay=(w-.72)/7;
     // The painted frieze spans the capitals behind its projecting fascia.
@@ -61,6 +65,7 @@ function bendix(record,datum,bottom,api) {
     for (let i=0;i<7;i++) {
       const x=.36+i*bay, p=xy(x,-.36);
       post(p,.205,floor,beam+.04,red);
+      api.walkEdges(base,[xy(x-.205,-.36),xy(x+.205,-.36)]);
       if (!light) {
         post(p,.28,floor,floor+.18,ivory);
         post(p,.245,beam-.28,beam-.13,honey);
@@ -72,9 +77,13 @@ function bendix(record,datum,bottom,api) {
     panel(0,w,beam+.72,beam+.81,blue,.085);
     panel(0,w,beam+.31,beam+.39,honey,.09);
     // The illustrated stair returns lie inside the mapped veranda.
+    const left=w*.5-1.38, right=w*.5+1.38, run=.165;
+    api.walkEdges(base,[a,xy(left),xy(left,7*run)],[xy(right,7*run),xy(right),b]);
     for (let j=0;j<7;j++) {
-      const lo=floor*j/7, hi=floor*(j+1)/7;
-      ledge(w*.5-1.38,w*.5+1.38,lo,hi,stone,(7-j)*.165,ivory);
+      const lo=floor*j/7, hi=floor*(j+1)/7, out=(7-j)*run;
+      ledge(left,right,lo,hi,stone,out,ivory);
+      const pts=[xy(left,out),xy(right,out),xy(right,out-run),xy(left,out-run)];
+      api.decks.push({id:record.id+':stair:'+side+':'+j,kind:'step',pts,y:datum+hi});
     }
   });
   around(core,(a,b)=>{

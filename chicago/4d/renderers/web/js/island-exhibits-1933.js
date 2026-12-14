@@ -1,4 +1,4 @@
-/** Official Guide, 1933, pp. 73–77 and 90–91. Official View Book,
+/** Official Guide, 1933, pp. 73–77, 90–91 and 208. Official View Book,
  * leaves 12, 64–65. The April Sanborn plan
  * supplies the counterclockwise outlines, their setbacks and roof heights.
  * Face indices refer to that survey order. See ISLAND-EXHIBITS.md. */
@@ -102,7 +102,8 @@ function relief(api,datum,face,h) {
   panel(x-1.08,x+2.7,h+.19,h+.48,milk,.37);
 }
 
-function pennant({strip},datum,xy,x,top) {
+function pennant({strip,flags},datum,xy,x,top,row=false) {
+  if(flags) return flags.fly(row?xy(x+.04,.045):xy(x,.16),datum+top,2.04,.67,saffron);
   // Folded cloth. The gold is taken from View Book leaf 65.
   const pts=[[0,.32],[.77,.64],[1.48,.45],[2.04,.58]].map(([s,t])=>xy(x+s,t));
   for (let i=1;i<pts.length;i++) {
@@ -230,7 +231,7 @@ function agriculture({parts},datum,bottom,api) {
     for (let j=0;j<5;j++) {
       const x=1+j*2.75;
       ledge(x,x+.08,top,top+3.7,pewter,.09);
-      pennant(api,datum,face.xy,x,top+3.7);
+      pennant(api,datum,face.xy,x,top+3.7,true);
     }
   });
   // The three stepped hoods run along, rather than across, the
@@ -267,41 +268,151 @@ function soften(pts,steps) {
   });
 }
 
+// Official Guide pp. 76 and 208. The photograph fits the later guide's
+// 76-foot blade and 48-foot upper wall better than the April 50/35-foot
+// labels. Leave the survey points and height records untouched.
+function dairyTower(api,datum,tower,h,frame) {
+  const {pts,roof}=tower, top=76*.3048, lower=top-3.4;
+  const {xy,w,panel,ledge}=frame(pts[2],pts[3]);
+  // The leading corner curves into a flat blade. Three dark slots pass
+  // around the curve. The right-hand pier ends below them.
+  const count=api.light?4:9;
+  const corner=Array.from({length:count+1},(_,i)=>{
+    const t=Math.PI*i/(2*count);
+    return xy(1.37*(1-Math.cos(t)),1.37*(Math.sin(t)-1));
+  });
+  const end=xy(3.08), back=mix(pts[1],pts[0],3.08/w);
+  const high=[...corner,end,back,pts[1]];
+  shell(api,datum,{pts:high,wall:milk,height_m:top-.48,roof},datum+h,(a,b,i)=>{
+    if (i>count) return;
+    const f=frame(a,b);
+    for (let j=0;j<3;j++) {
+      const y=top-1.52-.21*j;
+      if (i>count/3) f.panel(0,i===count?f.w-.44:f.w,y,y+.1,dark,.024);
+      if (!api.light) f.panel(0,f.w,top-3.02-j*1.17,top-2.99-j*1.17,silver,.017);
+    }
+  });
+  shell(api,datum,{pts:[end,pts[3],pts[0],back],wall:silver,height_m:lower,roof},datum+h);
+  // The full-depth fin is visible edge-on in front and in profile from the east.
+  shell(api,datum,{pts:[xy(3.04,.49),xy(3.2,.49),mix(pts[1],pts[0],3.2/w),back],
+    wall:silver,height_m:top,roof:silver},datum+top-1.12);
+  ledge(3.04,3.2,h,top-1.12,milk,.49,pewter);
+  const edge=mix(pts[1],pts[0],4.09/w);
+  shell(api,datum,{pts:[end,xy(4.09),edge,back],wall:pewter,height_m:top-1.12,
+    roof:silver},datum+lower);
+  ledge(3.2,4.09,h,top-1.12,dark,.18);
+  for (let i=0;i<3;i++) ledge(3.2,4.12,top-1.34-.24*i,top-1.23-.24*i,pewter,.41);
+  // Narrow inset between the projecting ribs. The diagonal pattern is
+  // discernible, but its exact repeat and material are uncertain.
+  ledge(4.09,4.38,h,lower,milk,.31,silver);
+  ledge(w-.39,w,h,lower,milk,.31,silver);
+  panel(4.38,w-.39,h,lower-.44,'#aab4b1',.06);
+  for (let i=0;i<3;i++) ledge(4.36,w-.38,lower-.43+.16*i,lower-.34+.16*i,silver,.26,pewter);
+  const pitch=(lower-.56-h)/14;
+  const a=xy(4.41,.085), b=xy(w-.42,.085);
+  const ribbon=(l,r)=>{
+    const v=(p,y)=>api.vertex(p,datum+y,pewter);
+    v(a,l); v(b,r); v(b,r+.06);
+    v(a,l); v(b,r+.06); v(a,l+.06);
+  };
+  for (let i=0;i<14;i++) {
+    const y=h+i*pitch;
+    ribbon(y,y+pitch);
+    ribbon(y+pitch,y);
+  }
+  // Only the staff appears in the photograph. Its tip is outside the frame.
+  const pole=frame(xy(.77,-1.07),xy(.85,-1.07));
+  pole.ledge(0,pole.w,top-.48,top+5.52,pewter,.08);
+}
+
+// The construction view on p. 47 of the pre-exposition book shows the
+// flight approaching the gallery from the south. Its rise and run follow
+// the photographed gallery level and available space beside the wall.
+function dairyStair(api,datum,bottom,face) {
+  const {xy,ledge,panel}=face;
+  const steps=16, rise=.17, run=.29, width=1.29;
+  for (let i=0;i<steps;i++) {
+    const x=.86+i*run, next=x+(i===steps-1?1.68:run);
+    const pts=[xy(x,width),xy(next,width),xy(next),xy(x)];
+    const y=datum+rise*(i+1);
+    api.strip(pts[3],pts[0],i?y-rise:bottom,y,milk);
+    api.strip(pts[0],pts[1],bottom,y,silver);
+    if (i===steps-1) api.strip(pts[1],pts[2],bottom,y,silver);
+    api.slab(pts,y,pewter);
+    api.decks.push({id:'dairy_exhibit:stair:'+i,kind:'step',pts,y});
+  }
+  const landing=steps*rise;
+  ledge(5.29,6.71,landing,5.1,pewter,.065);
+  panel(5.4,6.61,landing,4.99,dark,.09);
+  ledge(5.29,6.71,5.1,5.22,milk,.51,silver);
+  // A shallow hood turns over the stair in the guide's south view.
+  ledge(3.39,9.52,5.78,5.98,pewter,1.46,dark);
+  if (!api.light) {
+    panel(5.48,6.53,3.16,4.91,glazing,.11);
+    panel(5.57,5.62,3.71,4.1,silver,.14);
+  }
+}
+
 function dairy({parts},datum,bottom,api) {
   const [hall,drum,tower]=parts;
   const frame=facadeFrame(datum,api);
   const h=hall.height_m;
-  // The restaurant faces the lagoon. The open gallery turns the corner
-  // beneath the dark canopy in the south view, Guide p. 76.
   shell(api,datum,hall,bottom,(a,b,i)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     if (i===8 || i===12 || i===13) {
-      panel(.1,w-.1,.18,i===8?3.91:h-.28,dark,.03);
-      doors(face,w*.4,1.84,2.21);
+      const x=i===8?w*.48:w*.5;
+      if (i===8) panel(0,w,.05,4.12,dark,.035);
+      if (i===13) panel(0,w,3.0,3.82,dark,.035);
+      ledge(x-.55,x+.55,0,2.22,silver,.075);
+      panel(x-.47,x+.47,0,2.15,'#192327',.086);
       return;
     }
-    if (i<=5 || i===9 || i===10) {
+    if (i===10) {
+      // The three slender posts stop at the deep white balcony fascia.
+      // Above, ten rail sections span the recessed strip of dark glass.
+      panel(0,w,.04,h-.17,dark,.035);
+      ledge(0,w,2.21,4.35,milk,.52,silver);
+      ledge(w*.66,w,.02,2.24,milk,.49,silver);
+      panel(w*.705,w*.765,.02,2.28,dark,.51);
+      for (let j=0;j<3;j++) {
+        const x=.34+3.41*j;
+        ledge(x,x+.18,0,2.21,milk,.49,silver);
+      }
+      for (let j=0;j<=10;j++) {
+        const x=.1+j*(w-.26)/10;
+        ledge(x,x+.06,4.35,4.61,milk,.52,silver);
+        if (!api.light) panel(x,x+.05,4.35,h-.19,'#52605f',.053);
+      }
+      ledge(.01,w-.01,4.61,4.68,milk,.54,silver);
+      ledge(-.4,w,5.84,6.02,milk,.96,silver);
+      ledge(-.14,w-.11,6.02,h,milk,.65,pewter);
+      return;
+    }
+    if (i===11) {
+      panel(0,w*.53,4.35,5.86,dark,.032);
+      ledge(0,w,5.98,6.06,milk,.35,silver);
+      ledge(0,3.41,2.21,4.35,milk,.24,silver);
+      ledge(0,3.41,4.61,4.68,milk,.29,silver);
+      for (let j=0;j<3;j++) ledge(.04+1.63*j,.1+1.63*j,4.35,4.61,milk,.29,silver);
+      dairyStair(api,datum,bottom,face);
+      return;
+    }
+    if (i<=5 || i===9) {
       const entry=i<2;
       const bays=Math.ceil(w/3.7);
-      const soffit=entry?2.61:1.92;
+      const soffit=entry?2.61:2.21;
       panel(0,w,.07,soffit,entry?dark:glazing,.035);
-      panel(0,w,3.64,h-.27,dark,.052);
-      ledge(0,w,soffit,3.67,milk,entry?1.21:.53,silver);
-      ledge(0,w,h-.3,h,milk,1.05,pewter);
-      panel(0,w,h-.32,h-.22,ochre,1.07);
-      panel(0,w,3.94,4.02,milk,.58);
-      if (i===10) {
-        // The solid return meets the base of the staff in the Guide view.
-        ledge(w*.72,w,.03,3.86,milk,.55,silver);
-        ledge(w*.97,w,3.86,h-.28,milk,.24,silver);
-      }
+      panel(0,w,4.35,h-.27,dark,.052);
+      ledge(0,w,soffit,4.35,milk,entry?1.21:.53,silver);
+      ledge(0,w,h-.23,h,milk,.98,pewter);
+      panel(0,w,4.61,4.68,milk,.58);
       for (let j=0;j<bays;j++) {
         const x=j*w/bays;
         if (!entry || j===0) ledge(x,x+.15,0,soffit,silver,.22);
-        panel(x,x+.11,3.66,h-.24,silver,.07);
+        panel(x,x+.11,4.35,h-.24,silver,.07);
         if (!api.light) {
-          ledge(x,x+.065,3.65,3.99,silver,.55);
-          ledge(x+w/bays*.5,x+w/bays*.5+.05,3.65,3.99,silver,.55);
+          ledge(x,x+.065,4.35,4.65,silver,.55);
+          ledge(x+w/bays*.5,x+w/bays*.5+.05,4.35,4.65,silver,.55);
         }
       }
       if (entry) doors(face,w/2,3.8,2.39);
@@ -309,35 +420,30 @@ function dairy({parts},datum,bottom,api) {
     }
     ledge(0,w,h-.2,h,hall.wall,.2,silver);
   });
-  const roof=drum.height_m;
-  shell(api,datum,{...drum,pts:soften(drum.pts,api.light?2:6),wall:milk},datum+h,(a,b)=>{
-    const {w,panel}=frame(a,b);
-    panel(0,w,roof-.15,roof,pewter,.03);
-  });
-  // A narrow rectangular blade is silhouetted against the rotunda. Its
-  // top stays at Sanborn's 50 feet. Only the staff continues above it.
-  shell(api,datum,{...tower,wall:milk},datum+h,(a,b,i)=>{
-    const face=frame(a,b), {w,panel,ledge}=face;
-    const top=tower.height_m;
-    if (i===2) {
-      ledge(w*.28,w*.44,h-1,top,dark,.66,pewter);
-      ledge(w*.24,w*.29,h-1,top,milk,.73,silver);
-      ledge(w*.44,w*.51,h-1,top,milk,.73,silver);
-      ledge(w*.52,w*.60,h-1,top-1,pewter,.21,silver);
-      ledge(w*.61,w*.66,h-1,top-1.28,silver,.25,milk);
-      ledge(w*.92,w*.97,h-1,top-1.28,silver,.25,milk);
-      panel(w*.62,w,top-.92,top,milk,.27);
-      panel(w*.64,w-.18,top-1.34,top-1.14,dark,.09);
-      for (let j=0;j<3;j++) {
-        panel(-.12,w*.25,top-.8-.19*j,top-.74-.19*j,dark,.82);
-      }
-      ledge(.17,.25,top-.92,top+2.58,pewter,.08);
-      pennant(api,datum,face.xy,.22,top+2.58);
-    } else {
-      panel(0,w,top-1.28,top-1.12,pewter,.04);
-      ledge(.12,.28,roof,top,pewter,.12,silver);
+  // Stepped south parapet and the taller return behind the gallery.
+  const pts=hall.pts;
+  const south=frame(pts[10],pts[11]);
+  const section=(x0,x1,y0,y1,z,wall)=>shell(api,datum,{
+    pts:[south.xy(x0,-y0),south.xy(x1,-y0),south.xy(x1,-y1),south.xy(x0,-y1)],
+    height_m:z,wall,roof:hall.roof},datum+h);
+  section(.36,6.52,1.12,7.5,7.28,milk);
+  section(6.52,south.w,1.12,7.5,8.33,milk);
+  section(1.21,south.w,7.5,13.1,8.81,milk);
+  const pier=mix(pts[12],pts[13],.4);
+  const wing=[pts[12],pier,pts[13],pts[14],pts[15]];
+  shell(api,datum,{...hall,pts:wing,height_m:8.81},datum+h,(a,b,i)=>{
+    if (i===1) {
+      const f=frame(a,b);
+      f.panel(0,f.w,.04,8.77,dark,.046);
     }
   });
+  const roof=48*.3048;
+  shell(api,datum,{...drum,pts:soften(drum.pts,api.light?1:3),height_m:roof,wall:milk},datum+h,(a,b)=>{
+    const {w,panel}=frame(a,b);
+    panel(0,w,roof-.085,roof,pewter,.022);
+    if (!api.light && w>1.8) panel(0,.027,h,roof-.085,silver,.016);
+  });
+  dairyTower(api,datum,tower,h,frame);
 }
 
 // Stacked saucers and a needle from the Illinois Host House photograph

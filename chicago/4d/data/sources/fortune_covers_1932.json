@@ -1,0 +1,23 @@
+{
+  "id": "fortune_covers_1932",
+  "type": "illustration",
+  "citation": "Ervine Metzl and Paolo Garretto. Fortune, vol. VI, nos. 1 and 2, July and August 1932. Cover illustrations.",
+  "author": "Ervine Metzl (July) and Paolo Garretto (August)",
+  "date": "July and August 1932",
+  "describes_date": "1932",
+  "repository": "The Visual Telling of Stories, Fortune Magazine, a chronology of covers",
+  "url": "https://www.fulltable.com/VTS/f/fortune/covers/covers.htm",
+  "locator": "July and August, 1932. Use the signatures on the scans. The index misspells Ervine Metzl’s name and credits the viaduct to Joseph Binder. The August cover is signed GARRETTO 32 at lower right.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Both issues are listed as renewed at https://onlinebooks.library.upenn.edu/webbin/cinfo/fortune1930 . The covers are visual references only. No rights to redistribute the scans are asserted.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "July, https://www.fulltable.com/VTS/f/fortune/covers/1932/0ao1.jpg (SHA-256 3672b41d7a9d0ca84a1d502e203dd0b19352c1a99c3c7e82b41e7fe51b2bd4bc). August, https://www.fulltable.com/VTS/f/fortune/covers/1932/xxx01.jpg (SHA-256 4945772a7404e7574e7b6679d6beed116a3ae9bf91c02d6010b1c84ab64955fd).",
+  "what_it_supplies": [
+    "The month, artist, lettering and printed colors of two designs that correspond to the street and lagoon photographs. July shows the comet above the observatory. August shows the train crossing a high viaduct."
+  ],
+  "what_it_does_not_supply": [
+    "The dimensions, paint colors, night lighting or lettering changes of the enlarged pavilion panels."
+  ]
+}

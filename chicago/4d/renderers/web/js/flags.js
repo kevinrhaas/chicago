@@ -51,6 +51,9 @@ import { flownFlags, flagMount } from './flag-anchors.js';
  * `union` is the canton's depth in stripes and its share of the fly.
  */
 export const PATTERNS = {
+  // 1933 fair. The 1912 arrangement was six straight rows of eight.
+  us_flag_48_star: { stripes: 13, union: { stripes: 7, fly: 0.40 }, rows: [8,8,8,8,8,8], stagger: false },
+  fair_plain_1933: { ground: [249,248,245] },
   us_flag_24_star: { stripes: 13, union: { stripes: 7, fly: 0.40 }, rows: [6, 6, 6, 6], stagger: false },
   us_flag_15_star_15_stripe: { stripes: 15, union: { stripes: 8, fly: 0.42 }, rows: [3, 3, 3, 3, 3], stagger: true },
   // 1871: the 37-star flag of 4 July 1867 (Nebraska) to 4 July 1877, over the ball ground's stand
@@ -117,7 +120,7 @@ const CLOTH = {
   white: [236, 230, 212],
   blue: [34, 46, 92],
 };
-const WEAR = { us_flag_24_star: 1.0, us_flag_15_star_15_stripe: 0.5, us_flag_37_star: 0.3,
+const WEAR = { us_flag_48_star: .14, fair_plain_1933: .11, us_flag_24_star: 1.0, us_flag_15_star_15_stripe: 0.5, us_flag_37_star: 0.3,
   club_pennant_chicago: 0.2, foul_ball_chicago: 0.25 };
 
 /** Phase-selected sidecars provide pattern, flying state and optional anchor. */

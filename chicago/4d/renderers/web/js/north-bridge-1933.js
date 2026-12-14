@@ -1,3 +1,4 @@
+import { applyFairFinish } from './fair-materials-1933.js';
 /** Lagoon bridges. Local x follows the walk from the mainland, z runs to the right. */
 import * as THREE from 'three';
 
@@ -165,6 +166,7 @@ export function lagoonBridge(spec, ground, confidence, detail) {
   geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(.5),1));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91});
+  applyFairFinish(geometry, material, spec.id);
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry,material);
   mesh.name = 'context:fair:'+spec.id;

@@ -10,7 +10,7 @@ const trellisWidth=8.6, planterWidth=trellisWidth+.6;
 
 // Freestanding elements are measured out from the local facade, so that
 // each pair of trellises follows the slight turn in its wing.
-function garden(face,datum,{strip,slab,vertex,light}) {
+function garden(face,datum,{strip,slab,vertex,light,topiary}) {
   const {xy}=face;
   function box(l,r,back,front,lo,hi,tint,side=tint) {
     const a=xy(l,front), b=xy(r,front), c=xy(r,back), d=xy(l,back);
@@ -24,20 +24,28 @@ function garden(face,datum,{strip,slab,vertex,light}) {
     }
   }
 
-  // Clipped shrubs. Use three levels so the tops read against the grille.
+  // Clipped mass in the permanent facade batch. Close foliage shares
+  // the fair hedge atlas. Each run follows its own wing and planter datum.
   function shrub(x,out,w,depth,h,leaf) {
-    const n=light?5:8;
-    const ring=r=>Array.from({length:n},(_,i)=>{
-      const a=i*2*Math.PI/n;
-      return xy(x+w*r*Math.cos(a),out-depth*r*Math.sin(a));
+    const [e,n]=xy(x,out),[u,v]=xy(x+1,out);
+    topiary?.push(['topiary',e,n,h-.46,Math.atan2(n-v,u-e)*180/Math.PI,leaf,w,depth,datum+.46]);
+    const count=light?7:12;
+    const ring=r=>Array.from({length:count},(_,i)=>{
+      const a=i*2*Math.PI/count;
+      const t=r*(.97+.04*Math.sin(x+a*5));
+      return xy(x+w*t*Math.cos(a),out-depth*t*Math.sin(a));
     });
-    const base=ring(.82), mid=ring(1), top=ring(.56);
-    for (let i=0;i<n;i++) {
-      const j=(i+1)%n;
-      strip(base[i],base[j],datum+.22,datum+h*.66,leaf,mid[j],mid[i]);
-      strip(mid[i],mid[j],datum+h*.66,datum+h,leaf,top[j],top[i]);
+    let base=ring(.82),y=datum+.22,shade='#152f20';
+    for(const [r,f,tint] of [[.90,.37,'#223e24'],[1,.66,leaf],[.92,.84,'#3c5d32'],[.56,1,moss]]) {
+      const next=ring(r),z=datum+h*f;
+      for(let i=0;i<count;i++) {
+        const j=(i+1)%count;
+        vertex(base[i],y,shade); vertex(base[j],y,shade); vertex(next[j],z,tint);
+        vertex(base[i],y,shade); vertex(next[j],z,tint); vertex(next[i],z,tint);
+      }
+      base=next; shade=tint; y=z;
     }
-    slab(top,datum+h,moss);
+    slab(base,y,moss);
   }
 
   function trellis(x) {

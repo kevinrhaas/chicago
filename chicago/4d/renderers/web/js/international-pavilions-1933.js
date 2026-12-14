@@ -75,8 +75,13 @@ function sweden(ctx) {
   panel(mid-1.4,mid+1.4,.64,3.74,shade,.025);
   doubleDoors(front,mid,2.16,.64,3.13,light);
   ledge(mid-1.94,mid+1.94,3.72,3.86,ivory,1.98,silver);
+  // Seat both posts on the third tread, just inside its outer edge.
+  api.walkEdges(hall,[...hall.pts,hall.pts[0]]);
   for (const x of [mid-1.73,mid+1.73]) {
-    frame(xy(x-.055,1.6),xy(x+.055,1.6)).ledge(0,.11,.64,3.73,ivory,.11,silver);
+    const post=frame(xy(x-.055,1.57),xy(x+.055,1.57));
+    post.ledge(0,.11,.48,3.73,ivory,.11,silver);
+    const a=post.xy(0,.11);
+    api.walkEdges(hall,[a,post.xy(.11,.11),post.xy(.11),post.xy(0),a]);
   }
 
   // GL. RF. on the 30-foot block of the April map. Pane layout estimated.

@@ -1,0 +1,459 @@
+/** Century of Progress plantings. The Official Guide (1933), pp. 78–81
+ * and 216, names beds and species, not a planting plan. The recorded
+ * positions, dimensions and accent colours remain the furnishing rows'.
+ * Pots on p. 125 show one setting. The turned rims and relief are studies. */
+import * as THREE from 'three';
+import { patchLeafLight } from './leaf-light.js';
+
+const tau=2*Math.PI;
+const radial=(p,a,r,h=0)=>[p[0]+r*Math.cos(a),p[1]+h,p[2]+r*Math.sin(a)];
+const move=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k,p[2]+v[2]*k];
+const blend=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);
+function random(seed) {
+  let s=seed>>>0;
+  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296;};
+}
+
+// Keep the grain on the object as the visitor moves. One small, mipmapped
+// surface modulates the clay, limestone, earth and plant pigments.
+function gardenMaterial(confidence,light) {
+  // Left tile is speckled mineral grain. Right tile adds a central
+  // midrib and oblique secondary veins to each folded leaf.
+  const size=256, data=new Uint8Array(2*size*size*4), rng=random(1933);
+  for(let y=0;y<size;y++) for(let x=0;x<2*size;x++) {
+    const i=4*(y*2*size+x);
+    let value=222+32*rng()-(rng()<.052?48:0);
+    if(x>=size) {
+      const d=Math.abs(2*x/size-3), f=y/size;
+      const rib=(f-.21*d+.058*d*d)*9;
+      value=188+19*f+24*rng()+5*Math.sin(d*32+f*21);
+      if(Math.abs(rib-Math.round(rib))<.049) value+=26*(1-d);
+      if(d<.026-.018*f) value+=48;
+    }
+    data[i]=data[i+1]=data[i+2]=Math.min(255,value);
+    data[i+3]=255;
+  }
+  const grain=new THREE.DataTexture(data,size*2,size);
+  grain.magFilter=THREE.LinearFilter;
+  grain.minFilter=THREE.LinearMipmapLinearFilter;
+  grain.generateMipmaps=true;
+  grain.needsUpdate=true;
+  const mat=new THREE.MeshStandardMaterial({
+    vertexColors:true,side:THREE.DoubleSide,map:grain,roughness:.89
+  });
+  mat.addEventListener('dispose',()=>grain.dispose());
+  // Same instance colour mask as the painted stock of 1871. Each stem,
+  // vessel and bed shares a draw with its flowers. Only the petals take
+  // the recorded accent. Thin-leaf transmission skips opaque containers.
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 garden; varying float vLeaf;\n'+shader.vertexShader
+      .replace('#include <color_vertex>',THREE.ShaderChunk.color_vertex.replace(
+        'vColor.rgb *= instanceColor.rgb;',
+        'vColor.rgb *= mix(vec3(1.),instanceColor.rgb,garden.x);')+'\nvLeaf=garden.y;');
+    shader.fragmentShader='varying float vLeaf;\n'+shader.fragmentShader;
+  };
+  mat.customProgramCacheKey=()=>'fair-flowers-1933';
+  patchLeafLight(mat,{mask:'vLeaf',lowSpec:light});
+  confidence?.patch(mat);
+  return mat;
+}
+
+function geometry() {
+  const xyz=[],rgb=[],garden=[],uv=[],palette=new Map();
+  function vertex(p,tint,shade,bloom,thin) {
+    if(!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
+    const c=palette.get(tint);
+    xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
+    garden.push(bloom,thin);
+    if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
+    else uv.push(.25+.255*(p[0]+.53*p[2]),.1+.71*p[1]+.14*p[2]);
+  }
+  function tri(a,b,c,tint,shade=1,bloom=0,thin=0) {
+    vertex(a,tint,shade[0]??shade,bloom,thin);
+    vertex(b,tint,shade[1]??shade,bloom,thin);
+    vertex(c,tint,shade[2]??shade,bloom,thin);
+  }
+  function quad(a,b,c,d,...paint) {
+    tri(a,b,c,...paint); tri(a,c,d,...paint);
+  }
+  function finish() {
+    const g=new THREE.BufferGeometry();
+    for(const [k,a,n] of [['position',xyz,3],['color',rgb,3],['uv',uv,2],['garden',garden,2]]) {
+      g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
+    }
+    g.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
+    g.computeVertexNormals();
+    return g;
+  }
+  return {tri,quad,finish};
+}
+
+const stone='#e7d6b2', clay='#ad5b38', soil='#513427', stem='#477035';
+function vessel(g,urn,near,light) {
+  const {quad,tri}=g;
+  const color=urn?stone:clay;
+  // Heights and radii of successive rings. Shadowed quirks separate the
+  // foot, fluted body and rolled lip. The last ring turns into the bowl.
+  const profile=near ? (urn?[
+    [0,.227],[.096,.227],[.105,.215],[.122,.215],[.135,.191],[.15,.138],
+    [.236,.099],[.254,.14],[.274,.14],[.292,.126],[.333,.215],[.404,.288],
+    [.491,.331],[.505,.329],[.517,.352],[.531,.352],[.538,.332],
+    [.554,.366],[.578,.369],[.592,.356],[.592,.325],[.553,.315]
+  ]:[
+    [0,.213],[.087,.213],[.099,.199],[.115,.208],[.134,.208],[.149,.222],
+    [.463,.289],[.475,.301],[.497,.301],[.504,.291],[.518,.318],
+    [.565,.318],[.581,.329],[.59,.325],[.59,.287],[.55,.281]
+  ]) : (urn?[[0,.22],[.12,.22],[.14,.13],[.29,.12],[.48,.33],[.58,.366]]:
+    [[0,.21],[.47,.29],[.51,.32],[.58,.32]]);
+  const n=near?(light?32:64):10;
+  let prev;
+  for(const [y,r] of profile) {
+    const ring=Array.from({length:n},(_,i)=>{
+      const flute=near && y>(urn?.31:.14) && y<.50 ? .009*Math.cos(16*i*tau/n):0;
+      return radial([0,y,0],i*tau/n,r+flute);
+    });
+    if(prev) for(let i=0;i<n;i++) {
+      const j=(i+1)%n;
+      const groove=urn?(y===.135||y===.292||y===.538):(y===.115||y===.504);
+      const shade=prev[i][1]>y?.52:groove?.55:y<.1?.77:1;
+      const band=urn?(y===.517||y===.274):(y===.497||y===.134);
+      quad(prev[i],ring[i],ring[j],prev[j],band?(urn?'#b89863':'#d28e62'):color,shade);
+    }
+    prev=ring;
+  }
+  for(let i=0;i<n;i++) tri(prev[i],[0,.575,0],prev[(i+1)%n],soil);
+  if(!near || light) return;
+  // Repeated raised leaves, each with a central ridge between two facets.
+  for(let i=0;i<16;i++) {
+    const t=i*tau/16;
+    const rim=(angle,r,y)=>radial([0,y,0],t+angle,r);
+    const foot=rim(0,urn?.214:.22,urn?.331:.153);
+    const mid=rim(0,urn?.319:.286,urn?.411:.342);
+    const tip=rim(0,urn?.342:.298,urn?.479:.458);
+    for(const s of [-1,1]) {
+      const edge=rim(.106*s,urn?.293:.259,urn?.409:.33);
+      tri(foot,edge,mid,color,[.78,.85,1.12]);
+      tri(mid,edge,tip,color,[1.12,.86,1.3]);
+      // Three overlapping facets give the flutes a fan-shaped crest.
+      const root=rim(0,urn?.321:.289,urn?.417:.373);
+      const cusp=rim(s*.144,urn?.335:.289,urn?.473:.442);
+      tri(root,tip,cusp,color,1.13);
+      tri(root,cusp,edge,color,.87);
+    }
+  }
+}
+
+// A narrow stalk with a triangular section. The second perpendicular
+// axis keeps the cross section open even on pendant, sideways shoots.
+function stalk(g,a,b,r) {
+  const dir=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a)).normalize();
+  const u=dir.clone().cross(Math.abs(dir.x)<.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1)).normalize();
+  const v=dir.clone().cross(u).toArray(), side=u.toArray();
+  const ring=(p,i)=>move(move(p,side,r*Math.cos(i*tau/3)),v,r*Math.sin(i*tau/3));
+  for(let i=0;i<3;i++) g.quad(ring(a,i),ring(a,i+1),ring(b,i+1),ring(b,i),stem);
+}
+
+const greens=['#437738','#608737','#789840','#416937','#90a94c'];
+function leaf(g,p,t,length,width,lift,tint,detail) {
+  const start=[...p,0,0];
+  const mid=[...radial(p,t,length*.48,lift*.58+width*.6),0,.48];
+  const tip=[...radial(p,t,length,lift),0,1];
+  for(const s of [-1,1]) {
+    const side=t+s*Math.PI/2, shade=s>0?1.08:.87;
+    const edge=[...radial(mid,side,width,-width*.32),s,.48];
+    if(detail) {
+      const a=[...radial(blend(p,mid,.48),side,width*.73,-width*.2),s*.73,.23];
+      const b=[...radial(blend(mid,tip,.58),side,width*.65,-width*.22),s*.65,.78];
+      g.tri(start,a,mid,tint,[.44,shade*.92,shade],0,1);
+      g.tri(a,edge,mid,tint,shade,0,1);
+      g.tri(edge,b,mid,tint,shade,0,1);
+      g.tri(mid,b,tip,tint,shade*1.14,0,1);
+    } else {
+      g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,1);
+      g.tri(mid,edge,tip,tint,shade,0,1);
+    }
+  }
+}
+
+// The whorls of a rose turn inward at the heart. Open petunias have
+// a broad five-lobed trumpet, dahlias many narrow rays. Tilt the flower
+// in its own plane so the blooms can look sideways over a container.
+function bloom(g,p,r,t,tilt,form,light) {
+  const rose=form==='rose', peony=form==='peony', double=rose||peony||form==='dahlia';
+  const count=double?(light?10:rose?18:peony?16:23):5;
+  const axis=[Math.cos(t)*Math.sin(tilt),Math.cos(tilt),Math.sin(t)*Math.sin(tilt)];
+  const across=[-Math.sin(t),0,Math.cos(t)];
+  const forward=[axis[1]*Math.cos(t),-Math.sin(tilt),axis[1]*Math.sin(t)];
+  const pt=(a,len,y)=>move(move(move(p,axis,y*r),forward,r*len*Math.cos(a)),across,r*len*Math.sin(a));
+  for(let i=0;i<count;i++) {
+    const f=double?i/count:0, a=double?2.39996*i:i*tau/5;
+    const end=1-f*.78;
+    const curl=rose ? .41+.68*f : peony ? .56+.19*Math.sin(5*a) : .38+.22*f;
+    const w=rose ? .74 : peony ? .86 : double ? .325 : .79;
+    const l=pt(a-w,end*.83,curl*.8), m=pt(a,end,curl), u=pt(a+w,end*.83,curl*.8);
+    const heart=pt(a,end*.46,curl*.59+.06);
+    const shade=1.18-.65*f+.07*Math.cos(a);
+    g.tri(p,l,heart,'#fff6de',[.34,shade,.84*shade],1,1);
+    g.tri(p,heart,u,'#fff0d5',[.34,.84*shade,shade],1,1);
+    if(light) {
+      g.tri(heart,l,m,'#fff9ec',shade,1,1);
+      g.tri(heart,m,u,'#fff9ec',shade,1,1);
+    } else {
+      const ll=pt(a-w*.58,end*.984,curl+.07);
+      const rr=pt(a+w*.58,end*.984,curl+.07);
+      const rim=peony ? .77 : rose ? .941 : .924;
+      g.tri(heart,l,ll,'#fff4ea',shade,rim,1);
+      g.tri(heart,ll,m,'#fffdeb',[.84*shade,shade,1.24*shade],.98,1);
+      g.tri(heart,m,rr,'#fff9eb',shade,rim,1);
+      g.tri(heart,rr,u,'#fff1e4',shade,.99,1);
+    }
+  }
+  if(!rose) for(let i=0;i<6;i++) {
+    const a=i*tau/6, b=(i+1)*tau/6;
+    g.tri(pt(a,.226,.165),pt(b,.226,.165),pt(0,0,.298),'#ffcf58',1.12,0,1);
+    if(!light && form==='petunia') {
+      g.tri(pt(a,.13,.226),pt(a+.4,.135,.226),pt(a,.124,.391),'#fff0ac',1.16,0,1);
+    }
+  }
+}
+
+function potModel(urn,near,light) {
+  const g=geometry(), rng=random(urn?271:917);
+  vessel(g,urn,near,light);
+  const center=[0,.559,0], count=near?(light?18:25):12;
+  for(let i=0;i<count;i++) {
+    const t=i*2.39996, spread=Math.sqrt((i+.5)/count);
+    const p=radial(center,t,spread*.275), tip=radial(p,t,.03+.08*rng(),.405-.23*spread**3+.04*rng());
+    if(near) {
+      stalk(g,p,tip,.005);
+      const leaves=light?6:8;
+      for(let j=0;j<leaves;j++) {
+        const base=blend(p,tip,(j+.7)/(leaves+1.68));
+        leaf(g,base,t+j*2.4,.084+.071*rng(),.048,.061*rng()-.026,greens[(i+j)%5],!light);
+      }
+      bloom(g,tip,.047+rng()*.024,t,.1+spread*1.1,'petunia',light);
+    } else {
+      leaf(g,p,t+.87,.21,.134,tip[1]-.581,greens[i%5],false);
+      simpleHead(g,tip,.074);
+    }
+  }
+  // Flowering runners roll over the edge of the bowl and hang down.
+  if(near) for(let i=0;i<6;i++) {
+    const t=i*tau/6+.28*rng(), r=urn?.397:.35;
+    const start=radial(center,t,r*.65,.05), bend=radial(center,t,r,.074);
+    const drop=.174+.172*rng();
+    stalk(g,start,bend,.006);
+    let p=bend;
+    for(let j=0;j<8;j++) {
+      const a=t+(j%2?1.18:-1.18);
+      leaf(g,p,a,.106,.044,-.04,greens[(i+j)%5],!light);
+      if(j===1 || j===5) {
+        const bud=radial(p,t,.047);
+        stalk(g,p,bud,.004);
+        bloom(g,bud,.046,a*.28+t*.72,1.42,'petunia',light);
+      }
+      const f=(j+1)/8;
+      const next=radial(bend,t+.4*f,.046*Math.sin(f*3.7),-drop*f);
+      stalk(g,p,next,.005);
+      p=next;
+    }
+    bloom(g,p,.046,t-.23,1.84,'petunia',light);
+  }
+  return g.finish();
+}
+
+function simpleHead(g,p,r) {
+  for(let i=0;i<4;i++) {
+    g.tri(radial(p,i*tau/4,r),radial(p,(i+1)*tau/4,r),radial(p,0,0,r*.65),'#fff1cf',1.04,1,1);
+  }
+}
+
+// A tuft occupies about half a metre along and across a planted row.
+// Undulating leaf heights keep neighbouring tufts from forming a plane.
+function tuft(form,light) {
+  const g=geometry(), rng=random(6315+form.length);
+  const tall=form==='gladiolus', simple=form==='annual';
+  const base=[0,.08,0], count=tall?3:simple?5:3;
+  const leaves=light?7:13;
+  for(let i=0;i<leaves;i++) {
+    const a=i*2.39996, p=radial(base,a,.09);
+    leaf(g,p,a,.4+.19*rng(),tall?.06:.19,tall?.4+.42*rng():.23+.22*rng(),greens[i%5],false);
+  }
+  for(let i=0;i<count;i++) {
+    const a=i*tau/count+.29*rng(), h=.59+.21*rng()+(i===0?.082:0);
+    const root=radial(base,a,.13);
+    const end=radial(root,a,.09+.19*rng(),h);
+    stalk(g,root,end,.012);
+    for(let j=0;j<(light?4:7);j++) {
+      const p=blend(root,end,(j+.3)/(light?5:8));
+      leaf(g,p,a+j*2.4,.23+.15*rng(),tall?.042:.112,tall?.17:.024+rng()*.14,greens[(i+j)%5],!light);
+    }
+    if(tall) {
+      const n=light?3:5;
+      for(let j=0;j<n;j++) {
+        const p=blend(root,end,.54+.43*j/n);
+        bloom(g,p,.124-.047*j/n,a+(j%2?-.76:.76),1.1,'trumpet',light);
+      }
+      leaf(g,end,a,.033,.028,.072,'#b6b34d',false);
+    } else {
+      bloom(g,end,simple?.116:.173,a,.37+.69*rng(),form,light);
+      if(!light && i===0) {
+        const node=blend(root,end,.61), bud=radial(node,a+1,.23,.186);
+        stalk(g,node,bud,.009);
+        simpleHead(g,bud,.061);
+      }
+    }
+  }
+  return g.finish();
+}
+
+function middlePlant() {
+  const g=geometry();
+  for(let i=0;i<7;i++) {
+    const a=i*2.4,p=radial([0,.065,0],a,.08);
+    leaf(g,p,a,.46,.226,.38+.062*i,greens[i%5],false);
+    if(i%2===0) simpleHead(g,radial(p,a,.27,.63+.032*i),.159);
+  }
+  return g.finish();
+}
+
+function bedModel(far) {
+  const g=geometry(), rng=random(831);
+  const corner=(i,h)=>[[.5,h,-.5],[.5,h,.5],[-.5,h,.5],[-.5,h,-.5]][i%4];
+  const h=far ? .39 : .126;
+  for(let i=0;i<4;i++) {
+    const ridge=j=>{
+      const [x,,z]=corner(j,h);
+      return [x*.984,h,z*.925];
+    };
+    g.quad(corner(i,0),ridge(i),ridge(i+1),corner(i+1,0),far?'#385128':soil);
+    g.tri(ridge(i),ridge(i+1),[0,h+.008,0],far?'#4d702f':soil);
+  }
+  // One instance per distant bed. Break its outline with leaf fans and
+  // keep colour in narrow drifts rather than an unbroken painted strip.
+  if(far) for(let i=0;i<42;i++) {
+    const x=(i%14+.5)/14-.5,z=(Math.floor(i/14)+.5)/3-.5;
+    const p=[x,.58+.22*rng(),z+.062*(rng()-.5)];
+    for(let j=0;j<4;j++) {
+      const edge=(i,y,r)=>[p[0]+Math.cos(i*tau/4)*r*.061,y,p[2]+Math.sin(i*tau/4)*r*.26];
+      g.tri(edge(j,.34,1),edge(j+1,.34,1),p,greens[(i+j)%5]);
+      g.tri(edge(j,p[1]-.06,.56),edge(j+1,p[1]-.06,.56),[p[0],p[1]+.14,p[2]],'#ffecc8',1,1,1);
+    }
+  }
+  return g.finish();
+}
+
+// Guide p. 78 places gladioli on the Science–Religion walk and at both
+// bridge approaches. Pages 80–81 and 216 describe roses in the gardens
+// at Horticulture. The varieties and allocation to individual beds are
+// inferred. The smaller double flowers by Lincoln stand in for peonies.
+function planting(e,n) {
+  if((e<2010 && n<-3210 && n>-3490) || (n>-2950 && n<-2900)) return 'gladiolus';
+  if(e>2300 && n<-3430 && n>-3580) return 'rose';
+  if(n<-4590 && n>-4770) return 'peony';
+  return n<-4770 && n>-4950?'dahlia':'annual';
+}
+
+function transform(e,y,n,angle,w,h,d) {
+  const c=Math.cos(angle), s=Math.sin(angle);
+  return new THREE.Matrix4().set(
+    c*w,0,-s*d,e, 0,h,0,y, s*w,0,c*d,-n, 0,0,0,1);
+}
+
+// Compact instance buffers on camera moves. A site always has one
+// furnishing instance, including before the first camera update. Only
+// nearby beds emit individual plants, in separate shared batches.
+export function createFairFlowers(rows,ground,confidence,detail) {
+  const light=detail==='light', sites=[], batches=new Map(), meshes=[];
+  const selected=rows.filter(([kind])=>kind==='planter'||kind==='urn'||kind==='flowerbed');
+  if(!selected.length) return {meshes,update(){}};
+  const material=gardenMaterial(confidence,light);
+  function batch(name,model,amount=1) {
+    if(!batches.has(name)) batches.set(name,{name,model,capacity:0});
+    const b=batches.get(name);
+    b.capacity+=amount;
+    return b;
+  }
+  for(const [kind,e,n,h,yaw,tint,width,depth] of selected) {
+    const bed=kind==='flowerbed', angle=yaw*Math.PI/180;
+    // A turn by whole flutes varies the orientation of the flower
+    // heads between neighbouring pots without moving their relief.
+    const spin=bed ? 0 : Math.round(e*13+n*21)%16*tau/16;
+    const matrix=transform(e,ground(e,n)-.012,n,angle+spin,bed?width:h,h,bed?depth:h);
+    const color=new THREE.Color(tint??'#c94a43');
+    const site={matrix,color,e,n,reach:bed?Math.hypot(width,depth)*.5:h};
+    if(bed) {
+      site.far=batch('flowerbed',()=>bedModel(true));
+      site.near=batch('flowerbed:soil',()=>bedModel(false));
+      const type=planting(e,n);
+      const nx=Math.max(1,Math.round(width/.51)), nz=Math.max(1,Math.round(depth/.48));
+      site.middle=batch('plants:middle',middlePlant,nx*nz);
+      site.close=batch('plants:'+type,()=>tuft(type,light),nx*nz);
+      const rng=random(Math.round(e*1183+n*2141));
+      const col=width/nx, row=depth/nz, interval=Math.min(col,row);
+      const c=Math.cos(angle),s=Math.sin(angle);
+      site.plants=[];
+      for(let j=0;j<nz;j++) for(let i=0;i<nx;i++) {
+        const x=(i+.42+.16*rng())*col-width/2, z=(j+.42+.16*rng())*row-depth/2;
+        const u=e+c*x-s*z, v=n-s*x-c*z, r=interval*(.95+.26*rng());
+        const pose=transform(u,matrix.elements[13],v,tau*rng(),r,h*(.87+.18*rng()),r);
+        const tone=color.clone().multiplyScalar(.79+.41*rng());
+        site.plants.push({e:u,n:v,matrix:pose,color:tone});
+      }
+    } else {
+      const urn=kind==='urn'||(e>2300 && n<-2980 && n>-3230)||(n<-3750 && n>-3850);
+      site.far=batch(kind+(urn?':pedestal':''),()=>potModel(urn,false,light));
+      site.near=batch(kind+(urn?':bowl':':clay'),()=>potModel(urn,true,light));
+    }
+    sites.push(site);
+  }
+  for(const b of batches.values()) {
+    const mesh=new THREE.InstancedMesh(b.model(),material,b.capacity);
+    mesh.name='context:fair:furnishing:'+b.name;
+    mesh.count=0;
+    mesh.receiveShadow=true;
+    mesh.castShadow=!light && /:(bowl|clay|annual|gladiolus|dahlia|rose|peony)$/.test(b.name);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    b.mesh=mesh;
+    meshes.push(mesh);
+  }
+  function append({mesh},{matrix,color}) {
+    mesh.setMatrixAt(mesh.count,matrix);
+    mesh.setColorAt(mesh.count++,color);
+  }
+  function finish() {
+    for(const mesh of meshes) {
+      mesh.visible=mesh.count>0;
+      if(!mesh.visible) continue;
+      for(const attr of [mesh.instanceMatrix,mesh.instanceColor]) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0,mesh.count*attr.itemSize);
+        attr.needsUpdate=true;
+      }
+      mesh.computeBoundingSphere();
+    }
+  }
+  for(const site of sites) append(site.far,site);
+  finish();
+  let lastE=Infinity,lastN=Infinity,lastY=Infinity;
+  function update(dt,camera) {
+    if(!camera?.position) return;
+    const e=camera.position.x,n=-camera.position.z;
+    const y=camera.position.y??0;
+    if((lastE-e)**2+(lastN-n)**2+(lastY-y)**2<2.25) return;
+    lastE=e; lastN=n; lastY=y;
+    for(const mesh of meshes) mesh.count=0;
+    for(const site of sites) {
+      const dy2=(site.matrix.elements[13]-y)**2;
+      const d=(site.e-e)**2+(site.n-n)**2+dy2;
+      if(d>((light?115:175)+site.reach)**2) continue;
+      const near=d<((light?11:18)+site.reach)**2;
+      append(near?site.near:site.far,site);
+      if(near && site.plants) for(const p of site.plants) {
+        append((p.e-e)**2+(p.n-n)**2+dy2<(light?4:6)**2?site.close:site.middle,p);
+      }
+    }
+    finish();
+  }
+  return {meshes,update};
+}
