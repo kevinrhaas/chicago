@@ -1,0 +1,584 @@
+// MacMonnies' Columbian Fountain. Local +Z points toward the Republic.
+// The basin dimensions follow Flinn's Official Guide, pp. 38–40. Hull sheer,
+// poses and ornament are estimates from the south and rear Jackson views.
+const STONE = '#ded9ca', WHITE = '#f2ecdc', RECESS = '#b0ac9f';
+const STAFF = '#ece6d7', CLOTH = '#d4cebe', HAIR = '#c2bba9';
+const SPRAY = '#c3d8d5', POOL = '#48716f';
+const LEVEL = 2.35, RIM = 22.86;
+const { sin, cos, PI } = Math;
+const sides = [-1, 1];
+
+function polar(r, h, a) {
+  return [r * sin(a), h, r * cos(a)];
+}
+
+// Small modelling frame, with heights measured up from the upper pool.
+function frame(x, y, z, angle = 0, scale = 1) {
+  const s = sin(angle) * scale, c = cos(angle) * scale;
+  return (u, h, w) => [x + c*u + s*w, LEVEL + y + h*scale, z + c*w - s*u];
+}
+
+// A continuous strip along a line of paired points, used for trailing fabric,
+// feather vanes and blades. Order each pair looking along the strip.
+function strip(g, rows, color) {
+  for (let i=1; i<rows.length; i++) {
+    g.tri(rows[i-1][0], rows[i-1][1], rows[i][1], color);
+    g.tri(rows[i-1][0], rows[i][1], rows[i][0], color);
+  }
+}
+
+function basin(g, light) {
+  const steps = [22.86,21.9,21.4,20.9,19.65,19.15,18.65,18.15];
+  const count = light ? 36 : 72;
+  let base = .34;
+  for (let i=0; i<steps.length; i++) {
+    const h = LEVEL - .272 * (steps.length-1-i), r = steps[i];
+    // Pale sheets of falling water over broad and narrow treads.
+    const foot = i ? r+.06 : r;
+    if (i) g.lathe([0,0,0], [[base,steps[i-1]-.038],[base,foot]],SPRAY,count);
+    g.lathe([0,0,0], [[base,foot],[h-.045,r]], i===4 ? '#719291' : '#8fa7a4',count);
+    g.lathe([0,0,0], [[h-.045,r],[h,r-.038]],'#e8ede6',count);
+    base = h;
+  }
+  g.lathe([0,0,0], [[-.25,RIM],[.34,RIM]], STONE, count);
+  g.lathe([0,0,0], [[LEVEL,18.112],[LEVEL,0]], POOL, count);
+  if (!light) {
+    for (let i=0; i<94; i++) {
+      const a = (i+1)*2.98/95 - 1.49;
+      const r = 4.3 + 12.9 * ((i*37)%91)/91;
+      const w = (.18 + .21 * (1+sin(i*4))) / r;
+      g.tri(polar(r, LEVEL+.012, a-w), polar(r, LEVEL+.012, a+w),
+        polar(r-.06, LEVEL+.012, a), i%3 ? '#658885' : '#3a6161');
+    }
+  }
+
+  // The promenade is on the west only. A broad rim here hides the steps
+  // and supports the balustrade above the paving, clear of the shoreline.
+  const n = light ? 18 : 36;
+  const arc = (r,h,i) => polar(r, h, PI*(.5+i/n));
+  for (let i=0; i<n; i++) {
+    const rows = [[RIM,.34],[RIM,2.28],[RIM-.04,2.4],[18,2.4],[18,2.32]];
+    for (let j=1; j<rows.length; j++) {
+      const a = rows[j-1], b = rows[j];
+      g.quad(arc(...a,i),arc(...a,i+1),arc(...b,i+1),arc(...b,i), j===3 ? STONE : WHITE);
+    }
+    g.quad(arc(22.65,2.4,i),arc(22.65,2.4,i+1),arc(22.65,2.78,i+1),arc(22.65,2.78,i),RECESS);
+    g.quad(arc(22.78,2.78,i),arc(22.78,2.78,i+1),arc(22.35,2.78,i+1),arc(22.35,2.78,i),WHITE);
+    const turns=light ? 2 : 5;
+    for (let j=0;j<turns;j++) {
+      const t=i+(j+.5)/turns;
+      g.rod(arc(22.7,2.4,t),arc(22.7,2.78,t),.13,.08,STONE,4,false);
+    }
+    if (i % (n/9) === 0) g.box(arc(22.59,2.63,i),[.53,.52,.54],WHITE,PI*(.5+i/n));
+  }
+  for (const s of sides) {
+    const end = steps.map((r,i)=>[r*s,LEVEL-.272*(7-i),0]);
+    for (let i=1; i<end.length; i++) {
+      const a=end[i-1], b=end[i];
+      g.quad(a,b,[b[0],2.4,0],[a[0],2.4,0],STONE);
+    }
+  }
+
+  // Perimeter arcs and higher plumes between the horse groups.
+  const nq = light ? 10 : 30;
+  for (let i=0; i<nq; i++) {
+    const a = 2*PI*(i+.5)/nq;
+    g.jet(polar(17.82,LEVEL,a),polar(13.25,LEVEL,a+.07),1.15,.043);
+  }
+  for (let i=0; i<8; i++) {
+    const a=i*PI/4;
+    g.jet(polar(14.38,LEVEL,a),polar(14.55,LEVEL,a+.014),i%2 ? 4.6 : 5.25,.145);
+    if (!light) g.jet(polar(14.34,LEVEL,a),polar(13.65,LEVEL,a-.04),3.5,.078);
+  }
+}
+
+function columns(g, light) {
+  for (const s of sides) {
+    const x=s*RIM;
+    g.box([x,1.18,0],[3,2.6,3],STONE);
+    g.box([x,3.43,0],[2.41,2.3,2.41],STONE);
+    g.box([x,2.6,0],[2.75,.27,2.75],WHITE);
+    g.box([x,4.53,0],[2.7,.31,2.7],WHITE);
+    g.lathe([x,0,0], [[4.65,1.22],[4.84,1.2],[4.94,.94],[5.10,1.06],
+      [5.28,.87],[15.17,.69],[15.27,.83],[15.48,.74],[16.25,1.04],[16.32,1.1]],STAFF,light?10:18);
+    g.box([x,16.45,0],[2.22,.28,2.22],WHITE);
+    g.lathe([x,0,0], [[16.59,.9],[16.8,.74],[17.08,.59],[17.08,0]],STONE,10);
+    if (!light) {
+      for (let i=0;i<10;i++) {
+        const a=i*PI/5;
+        g.rod([x+.73*sin(a),15.39,.73*cos(a)],[x+1.06*sin(a),16.20,1.06*cos(a)],.11,.18,WHITE,5);
+      }
+    }
+    // Eagles perched on the capitals, wings partly raised.
+    g.oval([x,17.71,0],[.36,.76,.43],STAFF,7,4,[.52,0,0]);
+    g.oval([x,18.31,.41],[.22,.24,.26],WHITE,6,3);
+    g.rod([x,18.32,.58],[x-.15*s,18.22,.95],.14,.008,RECESS,5,false);
+    for (const d of sides) {
+      const wing = frame(x,17.8-LEVEL,0);
+      strip(g,[
+        [wing(.23*d,.39,.29),wing(.31*d,-.38,-.08)],
+        [wing(.77*d,.53,-.07),wing(.72*d,-.24,-.43)],
+        [wing(1.32*d,.04,-.78),wing(1.12*d,-.47,-.99)]
+      ],STAFF);
+      if (!light) for (let i=0;i<6;i++) {
+        g.rod(wing(.68*d,.46-.12*i,-.11-.07*i),wing((1.41-.05*i)*d,.07-.12*i,-.96-.05*i),
+          .10,.016,i%2 ? STONE : WHITE,4,false);
+      }
+    }
+  }
+}
+
+// Cross sections run aft to forward. The stern overhangs the keel while
+// the prow sweeps back above the water. Half-beams are independent.
+function barge(g,light) {
+  const stations = [
+    [-6.52,.13,-8.06,.21,4.55],[-6.03,1.15,-7.37,1.35,4.44],
+    [-4.65,1.93,-5.37,2.19,4.28],[-3.92,2.15,-4.43,2.35,4.18],
+    [-3.84,2.17,-3.94,2.42,2.46],[.73,2.17,.71,2.42,2.46],
+    [1.73,2.07,1.75,2.2,1.99],[3.04,1.93,3.1,1.98,2.04],
+    [4.62,1.54,4.51,1.52,2.21],[6.37,.97,5.78,.81,2.67],
+    [7.47,.44,6.37,.41,3.01],[8.16,.06,6.53,.09,3.18]
+  ];
+  const p = frame(0,0,0);
+  const deck = [];
+  for (const [keel, beam, rail, width, h] of stations) {
+    deck.push([p(-width,h,rail),p(width,h,rail)]);
+  }
+  strip(g,deck.reverse(),CLOTH);
+  for (const s of sides) {
+    const sections = stations.map(([keel, beam, rail, width, h]) => [
+      p(s*beam,-.08,keel),p(s*(width-.09),h-.92,rail+(keel-rail)*.26),
+      p(s*width,h-.86,rail+(keel-rail)*.26),p(s*width,h-.77,rail+(keel-rail)*.26),
+      p(s*(width-.03),h-.73,rail+(keel-rail)*.23),
+      p(s*width,h-.21,rail),p(s*(width+.1),h-.15,rail),p(s*(width+.1),h,rail),p(s*width,h,rail)
+    ]);
+    const colors = [STONE,CLOTH,WHITE,RECESS,CLOTH,RECESS,WHITE,STAFF];
+    for (let j=0;j<colors.length;j++) {
+      strip(g,sections.map(row=>[row[j],row[j+1]]),colors[j]);
+    }
+    g.box(p(2.36*s,2.48,-2.21),[1.64,.29,6.37],STONE);
+    g.box(p(2.36*s,2.68,-2.21),[1.83,.14,6.53],WHITE);
+    for (let i=0;i<6;i++) {
+      const z=.36-i*1.03;
+      g.rod(p(2.04*s,1.31,z),p(2.98*s,2.37,z),.09,.19,STAFF,light?4:6,false);
+      if (!light) {
+        g.rod(p(1.731*s,1.59,z-.47),p(2.32*s,1.48,z-.47),.18,.127,CLOTH,5,false);
+        g.oval(p(2.31*s,1.48,z-.47),[.18,.23,.39],HAIR,6,3);
+        g.rod(p(2.89*s,2.31,z),p(3.11*s,2.31,z),.17,.15,WHITE,7);
+      }
+    }
+    for (let j=0;j<4;j++) {
+      const a=(j+.5)/4;
+      const x=s*(1.22+1.16*a);
+      const z=-7.21+2.79*a;
+      g.rod(p(x,3.97-.25*a,z),p(x+.18*s,3.97-.25*a,z-.08),.246,.22,STAFF,light?5:9);
+    }
+    if (!light) {
+      for (let i=6;i<11;i++) {
+        const a=sections[i][4], b=sections[i+1][4];
+        const m=[(a[0]+b[0])*.5+s*.13,(a[1]+b[1])*.5+.07,(a[2]+b[2])*.5];
+        for (const q of [a,b]) g.rod([q[0]+s*.07,q[1]+.4,q[2]],m,.065,.112,STAFF,5,false);
+      }
+    }
+  }
+  // Close the narrow end sections.
+  for (const i of [0,stations.length-1]) {
+    const [k,b,r,w,h]=stations[i];
+    g.quad(p(-b,0,k),p(b,0,k),p(w,h,r),p(-w,h,r),STONE);
+  }
+  // Curled prow and oversize carved steering sweep at the stern.
+  g.rod(p(0,0,8.05),p(0,2.81,6.38),.23,.31,STAFF,7);
+  g.rod(p(0,2.99,6.27),p(0,3.47,7.75),.33,.05,WHITE,7);
+  g.rod(p(-.41,3,6.41),p(.41,3,6.41),.33,.33,STONE,10);
+  g.rod(p(0,.17,-6.43),p(0,4.41,-7.84),.17,.23,STONE,7);
+  g.rod(p(0,.19,-6.29),p(0,.4,-8.92),.56,.33,STAFF,7);
+  for (const s of sides) {
+    g.rod(p(.1*s,.514,-8.67),p(.1*s,1.007,-7.443),.219,.25,STONE,7);
+    g.rod(p(.22*s,1.008,-7.433),p(.16*s,.798,-6.513),.22,.19,STONE,7);
+    g.rod(p(.011*s,1.009,-7.473),p(.288*s,1.009,-7.473),.246,.218,STAFF,9);
+  }
+  g.box(p(0,3.85,-8.02),[1.86,1.06,.21],STONE);
+  g.box(p(0,3.84,-8.14),[1.65,.76,.06],CLOTH);
+  g.rod(p(0,3,-7.55),p(0,3.72,-8),.31,.76,STONE,7);
+  if (!light) {
+    // Raised inscription facing the Administration Building.
+    const letters = ['40000646','0006464000','000646','00064640','0600234046','0006464303434000','2026','06001030464303'];
+    letters.forEach((path,i)=>{
+      const v = j=>p(.784-i*.202-Number(path[j])*.037,3.99-Number(path[j+1])*.044,-8.192);
+      for (let j=2;j<path.length;j+=2) g.rod(v(j-2),v(j),.017,.017,RECESS,4,false);
+    });
+  }
+}
+
+// Sculptural figures share a few proportions. Positions use the same local
+// frame as the things they hold, so wrists can meet shafts and reins.
+function sculptor(g,light) {
+  const n = light ? 4 : 6;
+  function mass(p, dims, color = STAFF, rot) {
+    g.oval(p,dims,color,n,light?3:4,rot);
+  }
+  function link(a,b,ra,rb,shade=STAFF) {
+    g.rod(a,b,ra,rb,shade,n,false);
+  }
+  function joint(a,b,c,r=.144,shade=STAFF) {
+    link(a,b,r*1.12,r*.84,shade);
+    link(b,c,r*.88,r*.54,shade);
+    if (!light) g.oval(b,[r*.87,r*.87,r*.87],shade,5,3);
+  }
+  function arm(a,b,c,k=1) {
+    joint(a,b,c,.137*k);
+    g.oval(c,[.102*k,.118*k,.144*k],STAFF,n,3);
+  }
+  function head([x,y,z],yaw,k=1, bun=false) {
+    const p = frame(x,y-LEVEL,z,yaw,k);
+    link(p(0,-.66,-.09),p(0,-.08,0),.167*k,.124*k);
+    mass(p(0,-.023,0),[.21*k,.306*k,.244*k],STAFF,[0,yaw,0]);
+    g.oval(p(0,.124,-.051),[.239*k,.216*k,.264*k],HAIR,n,3,[0,yaw,0]);
+    if (bun) mass(p(0,.122,-.252),[.137*k,.153*k,.147*k],HAIR);
+    if (!light) {
+      for (const d of sides) {
+        g.oval(p(.114*d,.243,.046),[.126*k,.094*k,.164*k],CLOTH,5,3,[0,yaw,0]);
+      }
+      link(p(0,.049,.179),p(0,-.065,.289),.042*k,.052*k);
+      link(p(0,-.21,.13),p(0,-.034,.097),.094*k,.146*k);
+      for (const s of sides) {
+        g.tri(p(s*.038,-.002,.246),p(s*.16,.027,.174),p(s*.091,-.031,.229),RECESS);
+        link(p(s*.148,.195,.105),p(s*.197,-.06,-.072),.081*k,.061*k,HAIR);
+      }
+    }
+  }
+  function torso(p,tilt=0) {
+    // p(0,0,0) is the waist. A cinched tunic over the ribcage.
+    link(p(0,-.38,-.09),p(0,0,0),.369,.247,CLOTH);
+    link(p(0,-.02,0),p(0,.62,tilt),.247,.388,STONE);
+    mass(p(0,.53,tilt),[.481,.309,.316],STAFF);
+    link(p(0,-.08,-.019),p(0,.029,.006),.288,.267,WHITE);
+  }
+  return {mass,link,joint,arm,head,torso};
+}
+
+function rowers(g,light,f) {
+  const {mass,link,arm,head,torso} = f;
+  for (const s of sides) {
+    for (let i=0;i<4;i++) {
+      const z = -4.39 + i*1.26, x = 2.49*s;
+      const tilt = [.54,.35,.42,.32][i];
+      const p=frame(x,2.75,z);
+      const shoulder = 2.87 - tilt*.38;
+      const waist = shoulder-.62;
+      torso(frame(x,2.75+waist,z+.12),tilt);
+      head(p(s*.1,shoulder+.471,.227+tilt),s*(i%2?.7:.4),1,i!==1);
+      for (const d of sides) {
+        const a = p(.19*d,waist-.23,.08), b = p(.25*d,.87,.48*s*d), c = p(.27*d,.135,.47*s*d-.18);
+        link(a,b,.237,.156,CLOTH);
+        link(b,c,.162,.087,STAFF);
+        mass(p(.27*d,.094,.47*s*d-.045),[.136,.13,.297]);
+      }
+      // Fluted hem blown aft. Two of the figures lift it above one knee.
+      const count=light?7:14;
+      const folds=[[],[],[]];
+      for (let j=0;j<=count;j++) {
+        const a = 2*PI*j/count, r = j%2 ? .87 : 1;
+        const h = .36+.25*(1+cos(a))+.34*s*sin(a)*(i%2);
+        folds[0].push(p(.535*r*sin(a),h,-.24+1.022*r*cos(a)));
+        folds[1].push(p(.468*r*sin(a),waist-.42,.021+.589*r*cos(a)));
+        folds[2].push(p(.282*sin(a),waist,.123+.28*cos(a)));
+        if (j) for (const k of [0,1]) {
+          const a=folds[k],b=folds[k+1];
+          g.quad(a[j-1],a[j],b[j],b[j-1],j%2 ? STONE : CLOTH);
+        }
+      }
+      // Parameter along the oar is height above the pool.
+      const oar = (h,w=0) => [s*(3.46+(4.88-h)*1.19+w*.65), LEVEL+h+w*.76, z+.36+(h-4.88)*1.42];
+      arm(p(s*.393,shoulder,.109+tilt),p(s*.67,shoulder-.41,tilt),oar(4.88));
+      arm(p(-s*.374,shoulder,.12+tilt),p(-s*.37,shoulder-.24,.64+tilt),oar(5.62));
+      g.rod(oar(1.02),oar(6.21),.082,.051,STONE,light?4:7);
+      const blade = [[-.27,.11],[.39,.39],[1.01,.272],[1.32,.083]].map(([h,w])=>[oar(h,-w),oar(h,w)]);
+      strip(g,blade,STAFF);
+      link(oar(-.08),oar(1.46),.051,.103);
+      if (!light) {
+        for (const d of sides) {
+          mass(oar(1.13,.164*d),[.124,.148,.13],STONE);
+          link(oar(.29,d*.337),oar(1.08,d*.128),.046,.087,STONE);
+        }
+        // Loops of gathered cloth framing the folds.
+        link(p(.12*s,waist+.043,.18),p(.39*s,waist-.493,.14),.102,.139,CLOTH);
+        link(p(.39*s,waist-.493,.14),p(.323*s,.86,-.798),.134,.066,STAFF);
+        // Diagonal drapery over the outer shoulder.
+        link(p(-.19*s,waist,.36),p(.32*s,shoulder+.103,tilt+.23),.071,.161,WHITE);
+      }
+    }
+  }
+}
+function throne(g,light,f) {
+  const {mass,link,joint,arm,head} = f;
+  const p=frame(0,0,-1.91);
+  // Square pedestal with projecting courses, putti and festoons.
+  g.box(p(0,5.28,0),[1.91,5.72,1.98],STONE);
+  for (const [h,w,d] of [[3,2.4,.45],[5.94,2.4,.24],[6.21,2.12,.32],
+    [6.48,1.98,.19],[7.95,2.14,.18],[8.15,2.39,.23],[8.46,2.04,.42],[8.74,2.12,.15]]) {
+    g.box(p(0,h,0),[w,d,w],h===8.46 ? STONE : WHITE);
+  }
+  for (let i=0;i<4;i++) {
+    const a=i*PI/2, u=frame(0,0,-1.91,a);
+    const path = t=>u(.98*t,6.94+.56*t*t,1.12);
+    const n=light?4:8;
+    for (let j=0;j<n;j++) link(path(2*j/n-1),path(2*(j+1)/n-1),.135,.128,HAIR);
+    // Putti at the corners holding up the drooping swags.
+    mass(u(.96,7.61,1.036),[.213,.227,.201]);
+    mass(u(1,7.15,1.11),[.224,.337,.211]);
+    if (!light) {
+      for (const d of sides) {
+        link(u(1,7.32,1.09),u(.98+d*.33,7.61,1.07-d*.29),.103,.071);
+        joint(u(.99+.11*d,6.98,1.09),u(1.21+.091*d,6.78,1.19),u(.96+.14*d,6.5,1.08),.105);
+      }
+      g.box(u(0,4.62,1.006),[1.32,2.13,.09],CLOTH,a);
+      for (const d of sides) g.rod(u(.78*d,3.18,1.03),u(.78*d,5.87,1.03),.142,.127,WHITE,7);
+    }
+  }
+
+  // Columbia seated with both arms resting on the crescent-shaped back.
+  g.box(p(0,10.01,-.04),[1.46,.194,1.18],STAFF);
+  for (const s of sides) {
+    for (const d of sides) link(p(s*.61,8.79,d*.47),p(s*.61,9.98,d*.47),.093,.068,STONE);
+    link(p(s*.63,9.98,-.44),p(s*1.17,11.37,-.34),.094,.082,STONE);
+    const knee=p(.44*s,10.21+.12*s,1.022);
+    const ankle=p(.47*s,9.03,.786);
+    joint(p(.31*s,10.28,.04),knee,ankle,.328,CLOTH);
+    mass(p(.47*s,8.946,.956),[.178,.189,.395]);
+    for (let i=0;i<(light?2:5);i++) {
+      const x=s*(.19+.112*i);
+      link(p(x,10.27+.111*s,1.094),p(x,9.24+.077*i+.15*s,.833),.128,.071,WHITE);
+    }
+    strip(g,[[p(.036,10.6,.19),p(.698*s,10.46,.19)],[p(0,10.46,1.05),p(s*.74,10.43+.12*s,1.05)],
+      [p(0,9.54,.87),p(.76*s,9.79+.14*s,.84)]],STAFF);
+  }
+  const back=[];
+  for (let i=0;i<=12;i++) {
+    const a=3.68*(i/12-.5), x=1.49*sin(a), z=-.91*cos(a);
+    back.push([p(x,11.02,z),p(x,11.36,z)]);
+  }
+  strip(g,back,WHITE);
+  if (!light) {
+    // Swept fabric hanging down the centre of the chair.
+    for (const d of sides) {
+      link(p(.13*d,11.638,-.341),p(.31*d,10.87,-.674),.154,.218,CLOTH);
+      link(p(.31*d,10.87,-.674),p(.28*d,9.74,-.517),.218,.156,STONE);
+      link(p(.28*d,9.74,-.517),p(.44*d,8.816,-.625),.156,.261,CLOTH);
+    }
+  }
+  link(p(0,10.18,.07),p(0,10.77,-.061),.568,.351,CLOTH);
+  link(p(0,10.75,-.061),p(0,11.54,-.158),.358,.51);
+  mass(p(0,11.51,-.147),[.713,.462,.458]);
+  link(p(.47,11.81,-.06),p(-.41,10.8,.19),.212,.147,WHITE);
+  head(p(0,12.197,-.037),.166,1.39,true);
+  arm(p(-.582,11.64,-.17),p(-1.34,11.49,.011),p(-1.365,11.34,.692),1.3);
+  arm(p(.582,11.64,-.17),p(1.36,11.49,.011),p(1.895,11.793,.524),1.3);
+  g.rod(p(1.04,8.81,-.42),p(1.98,12.194,.634),.048,.041,STONE,6);
+  mass(p(2,12.209,.65),[.098,.168,.102]);
+  for (const s of sides) link(p(2,12.19,.64),p(2+s*.223,12.44,.551),.081,.009);
+  // Wind-blown scarf, following the two long loops visible in profile.
+  const scarf=[[.32,11.94,-.34],[.88,11.72,-1.05],[1,11.91,-1.64],[.62,11.67,-1.92],
+    [.18,10.91,-1.86],[-.41,10.45,-1.69],[-.48,9.98,-1.42],[-.27,9.66,-1.77]];
+  for (const d of sides) {
+    const folds=scarf.map(([x,h,z],i)=>[p(x,h,z),p(x+.288*d,h-.146+.095*cos(i),z+.18*d)]);
+    strip(g,folds,d>0?CLOTH:STAFF);
+  }
+}
+
+function heralds(g,light,f) {
+  const {arm,joint,link,mass,head,torso}=f;
+  // Fame, rising off the stem, and Time braced across the stern.
+  for (const fame of [true,false]) {
+    const z=fame ? 5.63 : -5.39, y=fame ? 5.89 : 6.63;
+    const p=frame(0,y,z);
+    torso(p,fame?-.16:-.24);
+    head(p(0,1.109,fame?-.11:-.214),fame?-.1:-.65,1.11,fame);
+    const wingpoint = fame ? 2.09 : 1.04;
+    for (const s of sides) {
+      const rows = [
+        [p(.16*s,.42,-.25),p(.29*s,.07,-.29)],
+        [p(.53*s,.39,-.94),p(.63*s,-.136,-.63)],
+        [p(.85*s,.828,-1.07),p(.99*s,-.128,-1.22)],
+        [p(1.24*s,.589+wingpoint*.38,-wingpoint),p(s*1.21,.077,-wingpoint*.86)]
+      ];
+      strip(g,rows,STONE);
+      const n=light?3:10;
+      for (let i=0;i<n;i++) {
+        const t=i/n;
+        link(p(.67*s,.44-.41*t,-.843),p((1.45-.55*t)*s,1.27-1.46*t,-wingpoint*(1.13-.424*t)),
+          .132,.016,i%2?STAFF:CLOTH);
+      }
+    }
+    if (fame) {
+      g.box(p(0,-3.09,0),[1.08,.85,1.17],STONE);
+      link(p(0,-3.015,-.129),p(-.233,-2.697,-.844),.306,.216,STONE);
+      mass(p(-.246,-2.911,-.976),[.312,.346,.316],CLOTH);
+      mass(p(.301,-2.687,.359),[.243,.307,.363],STONE);
+      joint(p(-.15,-.19,0),p(-.234,-1.42,-.27),p(-.246,-2.53,-.912),.247,CLOTH);
+      joint(p(.19,-.19,0),p(.269,-.968,.605),p(.31,-2.23,.284),.241);
+      mass(p(-.246,-2.61,-.801),[.164,.162,.318]);
+      mass(p(.31,-2.35,.384),[.178,.18,.302]);
+      for (let i=0;i<(light?3:8);i++) {
+        const x=.113*i-.37;
+        link(p(x,-.01,0),p(x,-2.57+1.077*i/8,-1.19+.155*i),.153,.076,i%2?STONE:WHITE);
+      }
+      // Trumpet against the lips, free arm gesturing over the basin.
+      arm(p(-.34,.58,-.137),p(-.709,1.203,.194),p(-.071,1.385,.541));
+      arm(p(.351,.58,-.107),p(.562,.058,.343),p(.549,.207,.979));
+      link(p(0,1.067,.129),p(-.087,1.809,1.399),.038,.063,RECESS);
+      g.rod(p(-.087,1.809,1.399),p(-.131,2.047,1.807),.055,.187,STONE,8);
+    } else {
+      joint(p(-.183,-.26,.016),p(-.424,-1.01,.419),p(-.371,-2.21,-.384),.222);
+      joint(p(.183,-.26,.016),p(.428,-1.11,.066),p(.28,-2.04,.678),.222);
+      for (const s of sides) mass(p(.306*s,-2.193,.581*s+.132),[.129,.166,.311]);
+      const sweep = h=>p(-.687-h*.27,h,.21+1.37*h);
+      arm(p(-.403,.597,-.227),p(-.598,.134,-.614),sweep(-.062));
+      arm(p(.388,.587,-.189),p(.253,.468,.449),sweep(.469));
+      g.rod(sweep(-1.287),sweep(.866),.094,.041,WHITE,6);
+      link(sweep(-1.278),sweep(-.637),.213,.09,CLOTH);
+      link(p(-.133,1.061,-.052),p(-.327,.611,.083),.159,.035,HAIR);
+    }
+  }
+}
+// Four pairs around the forward arc. The stereo cascade view shows fish
+// tails breaking the surface, raised hooves and riders leaning hard back.
+function outriders(g,light,f) {
+  const {mass,link,joint,arm,head}=f;
+  for (const s of sides) {
+    for (const group of [0,1]) {
+      for (const d of sides) {
+        const a=s*(PI/8+group*PI/4+d*.078), yaw=.54*a+s*d*.133;
+        const origin=polar(14.81,0,a);
+        const p=frame(...origin,yaw);
+        const kick=d*s*(1-group*2);
+        const rise=.148*kick;
+        g.oval(p(0,.714,0),[.654,.72,1.558],STAFF,light?6:9,light?3:5,[
+          -Math.atan2(sin(.653),cos(.653)*cos(yaw)),Math.asin(cos(.653)*sin(yaw)),0]);
+        mass(p(0,1.579,.856),[.634,.879,.601]);
+        link(p(0,1.537,.832),p(0,2.465,.691),.674,.467);
+        link(p(0,2.426,.696),p(0,3.364+rise,.984),.476,.343);
+        mass(p(0,2.581,.727),[.447,.676,.493]);
+        // Crest and flicked mane.
+        for (let i=0;i<(light?3:7);i++) {
+          const t=i/(light?3:7);
+          const y=3.47+rise-1.39*t;
+          const crest=p(.106*sin(i+2),y+.044-.399*t,.019-.134*t);
+          link(p(.09*sin(i),y,.791-.15*t),crest,.226,.117,i%2?STONE:CLOTH);
+          link(crest,p(.214*sin(i),y+.32-.514*t,-.281-.084*t),.121,.013,STONE);
+        }
+        // A bent neck and long, tapered muzzle.
+        const chin = .532+.174*kick;
+        const poll = p(0,3.481+rise,1.124);
+        const nose = p(.235*d,3.481+rise-chin,1.96);
+        mass(poll,[.368,.451,.399]);
+        link(poll,nose,.356,.181);
+        mass(nose,[.218,.208,.278],STONE);
+        if (!light) {
+          link(p(0,3.215+rise,1.134),p(.219*d,3.294+rise-chin,1.88),.206,.121,CLOTH);
+          link(p(0,3.391+rise,1.368),p(.252*d,3.469+rise-chin,2.117),.076,.066,STONE);
+        }
+        for (const b of sides) {
+          link(p(b*.165,3.739+rise,1.06),p(b*.253,4.116+rise,.933+.114*b),.106,.013);
+          if (!light) {
+            mass(p(b*.307+.05*d,3.552+rise-.22*chin,1.327),[.048,.054,.074],RECESS);
+            g.oval(p(b*.166+.235*d,3.535+rise-chin,2.091),[.045,.047,.054],HAIR,5,3);
+          }
+          const h=.32*kick*b;
+          const knee=p(b*.486,1.918+h,2.043-.328*h);
+          const fetlock=p(b*.565,1.342+h,2.411+.53*h);
+          joint(p(b*.38,1.336,.874),knee,fetlock,.192);
+          if (!light) {
+            link(p(.381*b,1.19,1.016),p(.492*b,1.717+h,1.629),.268,.192);
+            mass(fetlock,[.132,.139,.125]);
+          }
+          g.rod(fetlock,p(b*.57,1.122+h,2.515+.53*h),.128,.178,CLOTH,light?4:6);
+        }
+        // Undulating fish tail with split caudal fin.
+        const tail = [[0,.23,-.52,.501],[.304*d,.71,-1.524,.377],[.407*d,.536,-2.132,.291],
+          [.187*d,-.09,-2.717,.212],[0,.144,-3.262,.094]];
+        for (let i=1;i<tail.length;i++) link(p(...tail[i-1]),p(...tail[i]),tail[i-1][3],tail[i][3]);
+        for (const b of sides) {
+          strip(g,[
+            [p(0,.042,-3.185),p(.087*b,.075,-3.172)],
+            [p(0,.293,-3.642),p(.398*b,.219,-3.458)],
+            [p(.234*b,.38,-3.773),p(.512*b,.647,-3.685)]
+          ],STONE);
+        }
+
+        // Rider, seated astride the tail, both hands on the reins.
+        const lean=kick*.203;
+        link(p(0,.74,-.712),p(0,1.309,-.942),.306,.232,CLOTH);
+        link(p(0,1.207,-.933),p(0,1.928,-1.239+lean),.207,.343);
+        mass(p(0,1.844,-1.173+lean),[.41,.298,.285]);
+        head(p(0,2.357,-1.281+lean),yaw+.47*kick,.927);
+        for (const b of sides) {
+          joint(p(b*.151,.967,-.783),p(.747*b,.898,-.358),p(b*.828,.126,-.852),.175);
+          mass(p(.819*b,.081,-.788),[.129,.103,.228]);
+          const hand=p(.363*b,1.843+.116*b,-.082+lean);
+          arm(p(.318*b,1.93,-1.211+lean),p(.468*b,1.733,-.674+lean),hand,.902);
+          if (!light) {
+            const bit=p(.146*b+.203*d,3.399+rise-chin,1.871);
+            const mid=p(.61*b,2.254,.841);
+            link(hand,mid,.024,.024,RECESS);
+            link(mid,bit,.024,.024,RECESS);
+          }
+        }
+      }
+    }
+  }
+}
+// Jackson's rear views show tritons lifting children between the sprays.
+// Keep the smaller figures grouped close to the water at the stern.
+function wake(g, light, f) {
+  const {mass,link,head,joint,arm}=f;
+  for (const s of sides) {
+    const p=frame(s*4.72,0,-13.21,s*1.24);
+    mass(p(0,.036,0),[.86,.158,.953],CLOTH);
+    link(p(0,.241,-.08),p(0,.97,.964),.297,.387);
+    mass(p(0,.881,.859),[.492,.377,.384]);
+    head(p(0,1.31,1.016),s*1.24,1.133,true);
+    joint(p(0,.266,.01),p(0,.285,-.854),p(0,-.044,-1.847),.283);
+    for (const b of sides) {
+      arm(p(b*.393,.961,.964),p(b*.46,.768,1.43),p(b*.205,.976,1.801));
+      g.tri(p(0,-.038,-1.607),p(.475*b,.328,-2.066),p(0,.057,-2.418),CLOTH);
+    }
+    for (const j of [0,1]) {
+      const u = j ? frame(s*11.83,0,-9.46,-s*1.56) : frame(...p(0,-LEVEL,1.83),-s*1.912);
+      const h=j?.27:1.042;
+      link(u(0,h-.154,0),u(0,h+.22,.03),.167,.173);
+      mass(u(0,h+.41,0),[.17,.191,.174]);
+      for (const b of sides) {
+        joint(u(b*.15,h+.179,0),u(b*.239,h+.35,.189),u(b*.05,h+.627,.212),.069);
+        if (!j) joint(u(.1*b,h-.091,0),u(.146*b,h-.261,.065),u(.234*b,h-.47,-.034),.076);
+      }
+      link(u(0,h+.452,.141),u(0,h+.769,.284),.049,.105,STONE);
+      if (!light) g.jet(u(0,h+.769,.284),u(0,0,2.126),1.309,.037);
+    }
+    for (let i=0;i<3;i++) {
+      const a=PI+s*(.129+i*.523);
+      const d=frame(...polar(16.802,0,a),a+PI+.185*s);
+      joint(d(0,-.139,-1.216),d(0,.389,-.412),d(0,.472,.393),.295);
+      mass(d(0,.412,.367),[.338,.344,.338]);
+      link(d(0,.421,.557),d(0,.323,.917),.164,.091);
+      g.tri(d(0,.522,-.56),d(0,.844,-.675),d(0,.604,-.066),STONE);
+      for (const v of sides) {
+        g.tri(d(0,.228,-.889),d(v*.46,.619,-1.34),d(0,.052,-1.287),STONE);
+        if (!light) mass(d(v*.238,.51,.565),[.064,.07,.064],CLOTH);
+      }
+      if (!light) g.jet(d(0,.341,.917),d(0,0,4.618),1.431,.061);
+    }
+  }
+}
+
+export function drawColumbia(g,light) {
+  basin(g,light);
+  columns(g,light);
+  barge(g,light);
+  const f = sculptor(g,light);
+  rowers(g,light,f);
+  throne(g,light,f);
+  heralds(g,light,f);
+  outriders(g,light,f);
+  wake(g,light,f);
+}

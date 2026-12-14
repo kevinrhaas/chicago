@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1490,
+  "count": 1492,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96758,6 +96758,74 @@
       ],
       "work_refs": [
         "T-4075"
+      ]
+    },
+    {
+      "id": "L-1893-grand-basin",
+      "title": "Sculpture and water displays in the Court of Honor",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place the Republic facing the Administration Building opposite the Columbian Fountain. Give the two electric fountains a representative evening display and leave their rockwork and nozzles visible by day."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Union News and Raymond & Whitcomb plans, Flinn's Official Guide pp. 38–41, Barrett's Electricity at the Columbian Exposition pp. 68–73 and period photographs identified in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The centers follow a common surveyed-map axis. The figures, poses, folds, colors, terraces and railings are interpreted from photographs. The display represents one possible arrangement of jets and colored light. Its hours are a viewing convention. The recorded operation was intermittent."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the two mapped banks with construction drawings and dated views from the Administration terrace and the Peristyle. Check contemporary accounts for an evening program."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": [
+        "T-4198"
+      ]
+    },
+    {
+      "id": "L-1893-approaches",
+      "title": "Residential streets and rail approaches outside the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place reconstructed housing, shops and lodging along the mapped approaches to Jackson Park. Keep open areas in the historical pattern, and place the tracks on the 1893 alignments. The 57th Street range, Oglesby addresses and 59th Street hotel retain separate measured outlines."
+        },
+        {
+          "label": "Evidence",
+          "text": "Raymond & Whitcomb and Union News maps, the 1893 Chicago Blue Book, Flinn's guide, Sanborn volume 16 (1895), the views and engineering reports in the neighborhood notes (the project's notes on neighborhood)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Dates of individual walls on the later sheets, most lot lines, heights, materials, vegetation, pavement, bridge members, train types, signals of occupancy and turnout connections. The 1871 and 1904 kits supply compatible forms. No train service or occupants are inferred for a specific hour."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the registered blocks to dated views, permits and railroad track charts. Remove the corresponding frontage interval as each measured structure replaces its stand-in."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": [
+        "T-4200"
       ]
     },
     {

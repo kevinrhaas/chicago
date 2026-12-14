@@ -52,7 +52,7 @@ The two approaches around the head of the South Canal follow the sloping bank up
 
 ## Period views and planting
 
-The [placement register](../../../../data/traces/fairgrounds/1893/honor-details.json) lists 597 items. Each entry points to its reference by index, starting at zero.
+The [placement register](../../../../data/traces/fairgrounds/1893/honor-details.json) lists 582 items. Each entry points to its reference by index, starting at zero.
 
 - [Official Views of the World’s Columbian Exposition, plate 23. Administration Building](https://commons.wikimedia.org/wiki/File:Administration_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_23.jpg) — Looking over the lawn toward the Administration dome. A palm in a square tub, dark lamp standards with enclosed hanging globes, back-to-back ranks of slatted benches and plants on the low rail frame the view.
 
@@ -90,9 +90,9 @@ Locations use the Union News plan in the registered Jackson Park frame. The phot
 
 The open basin lawns and arrival square are deliberate. Tall leafy planting belongs along the lagoon, away from the formal courts. Tub palms and upright urn plants stand in for the photographed foliage. Most lanterns and benches follow the basin. The food booth and café awnings are inferred along the terminal approach from plate 38.
 
-Balustrades follow the current simulated banks and leave gaps for the landings, possible bridge approaches and tests. Waterline displacement changes the curvature, especially beside the Peristyle. Low rails suggest the chains around the long lawns. The central water sculpture, fountain and exact ornamental carving remain unresolved.
+Balustrades trace the reconstructed banks except at landings, possible bridge approaches and the water monuments. Around the fountains, fifteen straight rail sections would have crossed the pools or aprons. The new rims take their place. Paired seating, flags, urns and lamps follow the open forecourt arrangement in plate 115. The seating rows leave a broad aisle down the middle.
 
-Two bandstands mark the open apron by Administration. Their cream octagonal plinths, colonnades, roof lanterns and stair silhouettes follow plate 26. The Union News plan shows rounded marks south and north of the fountain. The southern reconstruction is set roughly 27 m inland from the mapped mark to keep the narrow dry route passable. The 10.5 m height is inferred from stair and person proportions.
+Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates.
 
 ## Terminal Railway Station exterior
 

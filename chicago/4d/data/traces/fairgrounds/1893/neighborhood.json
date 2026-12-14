@@ -1,0 +1,3048 @@
+{
+  "source_ids": [
+    "chicago_blue_book_1893",
+    "raymond_whitcomb_jackson_park_1893",
+    "sanborn_1895_woodlawn_volume16",
+    "flinn_1893_official_guide"
+  ],
+  "hotel": {
+    "label": "59th Street hotel block",
+    "route": "59th_st",
+    "side": "N",
+    "source_px": [
+      [
+        1521,
+        835
+      ],
+      [
+        1606,
+        834
+      ],
+      [
+        1605,
+        746
+      ],
+      [
+        1560,
+        746
+      ],
+      [
+        1560.5,
+        802.5
+      ],
+      [
+        1521,
+        803.5
+      ]
+    ],
+    "pts": [
+      [
+        3789.864,
+        -10995.145
+      ],
+      [
+        3879.636,
+        -10995.246
+      ],
+      [
+        3878.993,
+        -10902.556
+      ],
+      [
+        3831.469,
+        -10901.944
+      ],
+      [
+        3831.732,
+        -10961.454
+      ],
+      [
+        3790.012,
+        -10961.971
+      ]
+    ],
+    "floors": 4,
+    "material": "buff brick",
+    "note": "Raymond & Whitcomb Grand on the April 1 plan. March 16 Tribune describes a proposed 300-foot frontage in buff brick and a pending injunction. The 1895 Sanborn sheet labels a four-story brick hotel on an L-shaped plan here as Hotel Del Prado. Use a generic July name with inferred height. Recessed service courts and bays simplified.",
+    "parts": [
+      {
+        "e": 3834.9,
+        "n": -10986.919,
+        "w": 89.8,
+        "d": 16.561,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3796.318,
+        "n": -10971.769,
+        "w": 12.636,
+        "d": 13.74,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3822.816,
+        "n": -10971.769,
+        "w": 11.654,
+        "d": 13.74,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3860.172,
+        "n": -10971.769,
+        "w": 39.257,
+        "d": 13.74,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3857.902,
+        "n": -10954.41,
+        "w": 43.796,
+        "d": 20.978,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3872.93,
+        "n": -10931.101,
+        "w": 13.74,
+        "d": 25.64,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3851.032,
+        "n": -10927.359,
+        "w": 30.056,
+        "d": 13.004,
+        "bearing_deg": 0
+      },
+      {
+        "e": 3842.077,
+        "n": -10938.891,
+        "w": 12.145,
+        "d": 10.06,
+        "bearing_deg": 0
+      }
+    ],
+    "id": "hotel_59th_1893",
+    "confidence": "reconstructed",
+    "readings": [
+      "R",
+      "T",
+      "S9"
+    ],
+    "source_ids": [
+      "chicago_blue_book_1893",
+      "raymond_whitcomb_jackson_park_1893",
+      "sanborn_1895_woodlawn_volume16",
+      "flinn_1893_official_guide"
+    ]
+  },
+  "frontages": [
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 2590,
+      "end": 2665,
+      "type": "shop",
+      "density": 0.67,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S27",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3057,
+      "end": 3090,
+      "type": "mixed",
+      "density": 0.45,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S28",
+        "S29",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3123,
+      "end": 3198,
+      "type": "mixed",
+      "density": 0.37,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S28",
+        "S29",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3258,
+      "end": 3292,
+      "type": "shop",
+      "density": 0.6,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "S30",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3306,
+      "end": 3370,
+      "type": "shop",
+      "density": 0.84,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "S30",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3404,
+      "end": 3500,
+      "type": "shop",
+      "density": 0.78,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "S30",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3539,
+      "end": 3600,
+      "type": "mixed",
+      "density": 0.24,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "N",
+      "start": 3688,
+      "end": 3770,
+      "type": "shop",
+      "density": 0.89,
+      "floors": [
+        2,
+        4
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "P63",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 2589,
+      "end": 2651,
+      "type": "shop",
+      "density": 0.85,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39",
+        "S40",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 2680,
+      "end": 2798,
+      "type": "shop",
+      "density": 0.65,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39",
+        "S40",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 2827,
+      "end": 2905,
+      "type": "shop",
+      "density": 0.55,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39",
+        "S40",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 2933,
+      "end": 3012,
+      "type": "mixed",
+      "density": 0.81,
+      "floors": [
+        2,
+        4
+      ],
+      "readings": [
+        "R",
+        "S41",
+        "S42",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3134,
+      "end": 3204,
+      "type": "mixed",
+      "density": 0.18,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S41",
+        "S42",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3304,
+      "end": 3370,
+      "type": "shop",
+      "density": 0.63,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3401,
+      "end": 3498,
+      "type": "shop",
+      "density": 0.9,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3537,
+      "end": 3603,
+      "type": "shop",
+      "density": 0.61,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "P63"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3668,
+      "end": 3693,
+      "type": "shop",
+      "density": 0.91,
+      "floors": [
+        4,
+        4
+      ],
+      "readings": [
+        "R",
+        "S44",
+        "S45",
+        "P63",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3693,
+      "end": 3740,
+      "type": "shop",
+      "density": 0.87,
+      "floors": [
+        1,
+        1
+      ],
+      "readings": [
+        "R",
+        "S44",
+        "S45",
+        "P63",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3740,
+      "end": 3770,
+      "type": "shop",
+      "density": 0.91,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S44",
+        "S45",
+        "P63",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 3896,
+      "end": 4008,
+      "type": "mixed",
+      "density": 0.54,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 4035,
+      "end": 4057,
+      "type": "mixed",
+      "density": 0.66,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "63rd_st",
+      "side": "S",
+      "start": 4100,
+      "end": 4133,
+      "type": "mixed",
+      "density": 0.53,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "64th_st_east",
+      "side": "N",
+      "start": 3962,
+      "end": 3982,
+      "type": "mixed",
+      "density": 0.38,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "64th_st_east",
+      "side": "N",
+      "start": 4034,
+      "end": 4057,
+      "type": "mixed",
+      "density": 0.53,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "64th_st_east",
+      "side": "N",
+      "start": 4099,
+      "end": 4160,
+      "type": "mixed",
+      "density": 0.68,
+      "floors": [
+        2,
+        4
+      ],
+      "readings": [
+        "R",
+        "S45",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "64th_st_east",
+      "side": "S",
+      "start": 4032,
+      "end": 4057,
+      "type": "lodging",
+      "density": 0.65,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "64th_st_east",
+      "side": "S",
+      "start": 4102,
+      "end": 4161,
+      "type": "mixed",
+      "density": 0.44,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -11970,
+      "end": -11912,
+      "type": "lodging",
+      "density": 0.71,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -12065,
+      "end": -12017,
+      "type": "lodging",
+      "density": 0.63,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -12196,
+      "end": -12159,
+      "type": "lodging",
+      "density": 0.7,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -12145,
+      "end": -12082,
+      "type": "mixed",
+      "density": 0.55,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "jackson_park_terrace",
+      "side": "N",
+      "start": 4100,
+      "end": 4148,
+      "type": "lodging",
+      "density": 0.65,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S46",
+        "T"
+      ]
+    },
+    {
+      "route": "woodlawn_terrace",
+      "side": "N",
+      "start": 3862,
+      "end": 3990,
+      "type": "residential",
+      "density": 0.25,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S59"
+      ]
+    },
+    {
+      "route": "woodlawn_terrace",
+      "side": "S",
+      "start": 3850,
+      "end": 3987,
+      "type": "residential",
+      "density": 0.34,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S59",
+        "S60"
+      ]
+    },
+    {
+      "route": "woodlawn_terrace",
+      "side": "S",
+      "start": 4040,
+      "end": 4156,
+      "type": "residential",
+      "density": 0.2,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S59",
+        "S60"
+      ]
+    },
+    {
+      "route": "61st_st_east",
+      "side": "S",
+      "start": 4049,
+      "end": 4110,
+      "type": "residential",
+      "density": 0.44,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S32"
+      ]
+    },
+    {
+      "route": "61st_st_east",
+      "side": "N",
+      "start": 4018,
+      "end": 4041,
+      "type": "mixed",
+      "density": 0.49,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S22"
+      ]
+    },
+    {
+      "route": "61st_st_east",
+      "side": "N",
+      "start": 4086,
+      "end": 4114,
+      "type": "mixed",
+      "density": 0.4,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S22"
+      ]
+    },
+    {
+      "route": "61st_st_east",
+      "side": "S",
+      "start": 4142,
+      "end": 4177,
+      "type": "lodging",
+      "density": 0.56,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "S32",
+        "T"
+      ]
+    },
+    {
+      "route": "62nd_st_east",
+      "side": "N",
+      "start": 3974,
+      "end": 4053,
+      "type": "residential",
+      "density": 0.42,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S32"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 2861,
+      "end": 2947,
+      "type": "residential",
+      "density": 0.28,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S27",
+        "S28",
+        "S29",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 2987,
+      "end": 3060,
+      "type": "residential",
+      "density": 0.12,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S27",
+        "S28",
+        "S29",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 3123,
+      "end": 3225,
+      "type": "residential",
+      "density": 0.42,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S27",
+        "S28",
+        "S29",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 3261,
+      "end": 3325,
+      "type": "mixed",
+      "density": 0.67,
+      "floors": [
+        2,
+        4
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 3405,
+      "end": 3493,
+      "type": "residential",
+      "density": 0.16,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 3537,
+      "end": 3615,
+      "type": "residential",
+      "density": 0.19,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "N",
+      "start": 3668,
+      "end": 3744,
+      "type": "residential",
+      "density": 0.19,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "S",
+      "start": 3410,
+      "end": 3486,
+      "type": "residential",
+      "density": 0.24,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "S",
+      "start": 3537,
+      "end": 3572,
+      "type": "residential",
+      "density": 0.29,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "62nd_st_west",
+      "side": "S",
+      "start": 3698,
+      "end": 3769,
+      "type": "residential",
+      "density": 0.25,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S31",
+        "P62"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "W",
+      "start": -11498,
+      "end": -11463,
+      "type": "residential",
+      "density": 0.5,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "W",
+      "start": -11764,
+      "end": -11644,
+      "type": "residential",
+      "density": 0.34,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S29",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "E",
+      "start": -11600,
+      "end": -11461,
+      "type": "residential",
+      "density": 0.19,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "E",
+      "start": -11763,
+      "end": -11639,
+      "type": "residential",
+      "density": 0.25,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "B"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "W",
+      "start": -11600,
+      "end": -11532,
+      "type": "residential",
+      "density": 0.51,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S28"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "E",
+      "start": -11535,
+      "end": -11463,
+      "type": "residential",
+      "density": 0.26,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S28"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 2579,
+      "end": 2633,
+      "type": "mixed",
+      "density": 0.53,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S4"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 2695,
+      "end": 2752,
+      "type": "mixed",
+      "density": 0.32,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S4"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 2785,
+      "end": 2841,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S5"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 2908,
+      "end": 2945,
+      "type": "residential",
+      "density": 0.22,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S5"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3273,
+      "end": 3344,
+      "type": "residential",
+      "density": 0.13,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3461,
+      "end": 3483,
+      "type": "mixed",
+      "density": 0.54,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3516,
+      "end": 3565,
+      "type": "mixed",
+      "density": 0.57,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3588,
+      "end": 3616,
+      "type": "mixed",
+      "density": 0.43,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3714,
+      "end": 3751,
+      "type": "mixed",
+      "density": 0.61,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3792,
+      "end": 3854,
+      "type": "mixed",
+      "density": 0.64,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 3902,
+      "end": 3970,
+      "type": "mixed",
+      "density": 0.73,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "S",
+      "start": 4013,
+      "end": 4046,
+      "type": "mixed",
+      "density": 0.79,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "route": "58th_st_east",
+      "side": "N",
+      "start": 3682,
+      "end": 3761,
+      "type": "residential",
+      "density": 0.55,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "route": "58th_st_east",
+      "side": "N",
+      "start": 3805,
+      "end": 3860,
+      "type": "residential",
+      "density": 0.42,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "route": "58th_st_east",
+      "side": "S",
+      "start": 3519,
+      "end": 3578,
+      "type": "residential",
+      "density": 0.23,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "route": "58th_st_east",
+      "side": "S",
+      "start": 3792,
+      "end": 3854,
+      "type": "residential",
+      "density": 0.32,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S8",
+        "S9"
+      ]
+    },
+    {
+      "route": "kimbark_north",
+      "side": "W",
+      "start": -10792,
+      "end": -10745,
+      "type": "residential",
+      "density": 0.19,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S7"
+      ]
+    },
+    {
+      "route": "kimbark_north",
+      "side": "W",
+      "start": -10671,
+      "end": -10627,
+      "type": "residential",
+      "density": 0.53,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7"
+      ]
+    },
+    {
+      "route": "kimbark_north",
+      "side": "E",
+      "start": -10789,
+      "end": -10645,
+      "type": "residential",
+      "density": 0.44,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S8"
+      ]
+    },
+    {
+      "route": "kimbark_north",
+      "side": "E",
+      "start": -10960,
+      "end": -10872,
+      "type": "residential",
+      "density": 0.23,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S8"
+      ]
+    },
+    {
+      "route": "woodlawn_north",
+      "side": "W",
+      "start": -10781,
+      "end": -10693,
+      "type": "residential",
+      "density": 0.2,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7"
+      ]
+    },
+    {
+      "route": "woodlawn_north",
+      "side": "W",
+      "start": -10969,
+      "end": -10840,
+      "type": "residential",
+      "density": 0.13,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S7"
+      ]
+    },
+    {
+      "route": "ellis_north",
+      "side": "W",
+      "start": -10658,
+      "end": -10622,
+      "type": "residential",
+      "density": 0.22,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S5"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "E",
+      "start": -10758,
+      "end": -10673,
+      "type": "mixed",
+      "density": 0.27,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S4"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "E",
+      "start": -10874,
+      "end": -10832,
+      "type": "mixed",
+      "density": 0.33,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S4"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -10983,
+      "end": -10900,
+      "type": "lodging",
+      "density": 0.78,
+      "floors": [
+        4,
+        4
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S10"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -10845,
+      "end": -10720,
+      "type": "mixed",
+      "density": 0.34,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S10",
+        "S22"
+      ]
+    },
+    {
+      "route": "stony_island",
+      "side": "W",
+      "start": -11420,
+      "end": -11343,
+      "type": "mixed",
+      "density": 0.36,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S10",
+        "S22"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 2718,
+      "end": 2811,
+      "type": "lodging",
+      "density": 0.33,
+      "floors": [
+        4,
+        5
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S19",
+        "S20",
+        "S22"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 2932,
+      "end": 2954,
+      "type": "lodging",
+      "density": 0.8,
+      "floors": [
+        4,
+        4
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S19",
+        "S20",
+        "S22"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 2986,
+      "end": 3034,
+      "type": "lodging",
+      "density": 0.48,
+      "floors": [
+        3,
+        4
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S19",
+        "S20",
+        "S22"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 3797,
+      "end": 3850,
+      "type": "lodging",
+      "density": 0.75,
+      "floors": [
+        4,
+        5
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S19",
+        "S20",
+        "S22"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 2852,
+      "end": 2911,
+      "type": "mixed",
+      "density": 0.33,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S19"
+      ]
+    },
+    {
+      "route": "60th_st",
+      "side": "S",
+      "start": 3665,
+      "end": 3760,
+      "type": "lodging",
+      "density": 0.69,
+      "floors": [
+        3,
+        5
+      ],
+      "readings": [
+        "R",
+        "T",
+        "S22"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "W",
+      "start": -11364,
+      "end": -11264,
+      "type": "residential",
+      "density": 0.48,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S19"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "E",
+      "start": -11395,
+      "end": -11262,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S20"
+      ]
+    },
+    {
+      "route": "61st_st_west",
+      "side": "N",
+      "start": 2986,
+      "end": 3048,
+      "type": "mixed",
+      "density": 0.31,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S20",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "route": "61st_st_west",
+      "side": "N",
+      "start": 3548,
+      "end": 3623,
+      "type": "mixed",
+      "density": 0.45,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S20",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "route": "61st_st_west",
+      "side": "N",
+      "start": 3669,
+      "end": 3710,
+      "type": "mixed",
+      "density": 0.29,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S20",
+        "S21",
+        "S22"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "W",
+      "start": -11973,
+      "end": -11861,
+      "type": "residential",
+      "density": 0.33,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "W",
+      "start": -12195,
+      "end": -12042,
+      "type": "residential",
+      "density": 0.51,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "E",
+      "start": -11968,
+      "end": -11861,
+      "type": "residential",
+      "density": 0.32,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "E",
+      "start": -12193,
+      "end": -12058,
+      "type": "residential",
+      "density": 0.34,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S43",
+        "B"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "E",
+      "start": -12192,
+      "end": -11989,
+      "type": "residential",
+      "density": 0.39,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S41"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "E",
+      "start": -11955,
+      "end": -11855,
+      "type": "residential",
+      "density": 0.4,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S41"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "W",
+      "start": -12181,
+      "end": -12039,
+      "type": "residential",
+      "density": 0.27,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S41"
+      ]
+    },
+    {
+      "route": "ellis_south",
+      "side": "W",
+      "start": -11997,
+      "end": -11856,
+      "type": "residential",
+      "density": 0.38,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S41"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "W",
+      "start": -11985,
+      "end": -11861,
+      "type": "residential",
+      "density": 0.68,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "W",
+      "start": -12204,
+      "end": -12133,
+      "type": "residential",
+      "density": 0.42,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "E",
+      "start": -11995,
+      "end": -11861,
+      "type": "residential",
+      "density": 0.76,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "S39"
+      ]
+    },
+    {
+      "route": "65th_st_west",
+      "side": "S",
+      "start": 2595,
+      "end": 2651,
+      "type": "residential",
+      "density": 0.35,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "65th_st_west",
+      "side": "S",
+      "start": 2711,
+      "end": 2803,
+      "type": "residential",
+      "density": 0.3,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "65th_st_west",
+      "side": "S",
+      "start": 2927,
+      "end": 2993,
+      "type": "residential",
+      "density": 0.29,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "W",
+      "start": -12298,
+      "end": -12243,
+      "type": "residential",
+      "density": 0.29,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "woodlawn_south",
+      "side": "E",
+      "start": -12407,
+      "end": -12347,
+      "type": "residential",
+      "density": 0.44,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "W",
+      "start": -12401,
+      "end": -12252,
+      "type": "residential",
+      "density": 0.22,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S53"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "W",
+      "start": -12607,
+      "end": -12460,
+      "type": "residential",
+      "density": 0.52,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S53"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "E",
+      "start": -12394,
+      "end": -12245,
+      "type": "residential",
+      "density": 0.26,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54"
+      ]
+    },
+    {
+      "route": "cottage_grove",
+      "side": "E",
+      "start": -12604,
+      "end": -12457,
+      "type": "residential",
+      "density": 0.32,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54"
+      ]
+    },
+    {
+      "route": "66th_st_west",
+      "side": "N",
+      "start": 2596,
+      "end": 2653,
+      "type": "mixed",
+      "density": 0.23,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "66th_st_west",
+      "side": "N",
+      "start": 2836,
+      "end": 2863,
+      "type": "mixed",
+      "density": 0.25,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "66th_st_west",
+      "side": "S",
+      "start": 2596,
+      "end": 2653,
+      "type": "mixed",
+      "density": 0.26,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "66th_st_west",
+      "side": "S",
+      "start": 2818,
+      "end": 2860,
+      "type": "mixed",
+      "density": 0.22,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "66th_st_west",
+      "side": "S",
+      "start": 2945,
+      "end": 2972,
+      "type": "mixed",
+      "density": 0.34,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S54",
+        "S55"
+      ]
+    },
+    {
+      "route": "kimbark_north",
+      "side": "W",
+      "start": -10488,
+      "end": -10426,
+      "type": "residential",
+      "density": 0.28,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "route": "monroe_north",
+      "side": "W",
+      "start": -10578,
+      "end": -10443,
+      "type": "residential",
+      "density": 0.56,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "monroe_north",
+      "side": "W",
+      "start": -10778,
+      "end": -10644,
+      "type": "residential",
+      "density": 0.34,
+      "floors": [
+        1,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "monroe_north",
+      "side": "W",
+      "start": -10962,
+      "end": -10842,
+      "type": "residential",
+      "density": 0.12,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "monroe_north",
+      "side": "E",
+      "start": -10567,
+      "end": -10449,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "monroe_north",
+      "side": "E",
+      "start": -10768,
+      "end": -10639,
+      "type": "residential",
+      "density": 0.65,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "madison_north",
+      "side": "W",
+      "start": -10570,
+      "end": -10460,
+      "type": "residential",
+      "density": 0.44,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "madison_north",
+      "side": "W",
+      "start": -10770,
+      "end": -10652,
+      "type": "residential",
+      "density": 0.4,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S8"
+      ]
+    },
+    {
+      "route": "madison_north",
+      "side": "E",
+      "start": -10579,
+      "end": -10468,
+      "type": "residential",
+      "density": 0.57,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "madison_north",
+      "side": "E",
+      "start": -10766,
+      "end": -10642,
+      "type": "residential",
+      "density": 0.65,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "madison_north",
+      "side": "E",
+      "start": -10927,
+      "end": -10837,
+      "type": "residential",
+      "density": 0.29,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "W",
+      "start": -10561,
+      "end": -10434,
+      "type": "residential",
+      "density": 0.47,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "W",
+      "start": -10769,
+      "end": -10641,
+      "type": "residential",
+      "density": 0.65,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "W",
+      "start": -10879,
+      "end": -10826,
+      "type": "residential",
+      "density": 0.54,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "E",
+      "start": -10564,
+      "end": -10435,
+      "type": "residential",
+      "density": 0.47,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "E",
+      "start": -10776,
+      "end": -10639,
+      "type": "residential",
+      "density": 0.46,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "washington_north",
+      "side": "E",
+      "start": -10985,
+      "end": -10828,
+      "type": "residential",
+      "density": 0.27,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "B",
+        "S9"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "N",
+      "start": 3525,
+      "end": 3621,
+      "type": "residential",
+      "density": 0.28,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "N",
+      "start": 3654,
+      "end": 3752,
+      "type": "residential",
+      "density": 0.4,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "N",
+      "start": 3791,
+      "end": 3871,
+      "type": "residential",
+      "density": 0.37,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "route": "57th_st",
+      "side": "N",
+      "start": 3903,
+      "end": 3981,
+      "type": "residential",
+      "density": 0.36,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "W",
+      "start": -11592,
+      "end": -11462,
+      "type": "residential",
+      "density": 0.47,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S43",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "W",
+      "start": -11762,
+      "end": -11663,
+      "type": "residential",
+      "density": 0.38,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S43",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "W",
+      "start": -11989,
+      "end": -11859,
+      "type": "residential",
+      "density": 0.39,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S43",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "W",
+      "start": -12176,
+      "end": -12042,
+      "type": "residential",
+      "density": 0.37,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S43",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "W",
+      "start": -12398,
+      "end": -12253,
+      "type": "residential",
+      "density": 0.34,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S43",
+        "S57",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "E",
+      "start": -11582,
+      "end": -11480,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "E",
+      "start": -11766,
+      "end": -11665,
+      "type": "residential",
+      "density": 0.52,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "E",
+      "start": -11991,
+      "end": -11866,
+      "type": "residential",
+      "density": 0.44,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "E",
+      "start": -12202,
+      "end": -12051,
+      "type": "residential",
+      "density": 0.4,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "sheridan_south",
+      "side": "E",
+      "start": -12407,
+      "end": -12245,
+      "type": "residential",
+      "density": 0.32,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "W",
+      "start": -11591,
+      "end": -11485,
+      "type": "residential",
+      "density": 0.42,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "W",
+      "start": -11786,
+      "end": -11697,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "W",
+      "start": -11992,
+      "end": -11858,
+      "type": "residential",
+      "density": 0.39,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "W",
+      "start": -12202,
+      "end": -12044,
+      "type": "residential",
+      "density": 0.39,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "W",
+      "start": -12401,
+      "end": -12248,
+      "type": "residential",
+      "density": 0.36,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S30",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "E",
+      "start": -11567,
+      "end": -11466,
+      "type": "residential",
+      "density": 0.65,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "E",
+      "start": -11772,
+      "end": -11724,
+      "type": "residential",
+      "density": 0.61,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "E",
+      "start": -11997,
+      "end": -11943,
+      "type": "residential",
+      "density": 0.35,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "E",
+      "start": -12189,
+      "end": -12095,
+      "type": "residential",
+      "density": 0.33,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "oglesby_south",
+      "side": "E",
+      "start": -12374,
+      "end": -12250,
+      "type": "residential",
+      "density": 0.41,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "S44",
+        "S58",
+        "B"
+      ]
+    },
+    {
+      "route": "madison_south",
+      "side": "W",
+      "start": -11576,
+      "end": -11468,
+      "type": "residential",
+      "density": 0.54,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "B"
+      ]
+    },
+    {
+      "route": "madison_south",
+      "side": "W",
+      "start": -11721,
+      "end": -11641,
+      "type": "residential",
+      "density": 0.22,
+      "floors": [
+        1,
+        2
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "B"
+      ]
+    },
+    {
+      "route": "madison_south",
+      "side": "E",
+      "start": -11494,
+      "end": -11466,
+      "type": "residential",
+      "density": 0.39,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "B"
+      ]
+    },
+    {
+      "route": "madison_south",
+      "side": "E",
+      "start": -11603,
+      "end": -11554,
+      "type": "residential",
+      "density": 0.22,
+      "floors": [
+        2,
+        3
+      ],
+      "readings": [
+        "R",
+        "S31",
+        "B"
+      ]
+    }
+  ],
+  "oglesby": [
+    [
+      22.2,
+      28.3,
+      8.1,
+      17.2,
+      "house",
+      6403
+    ],
+    [
+      29.97,
+      30.6,
+      5.22,
+      21.8,
+      "flat",
+      6405
+    ],
+    [
+      35.2,
+      30.6,
+      5.22,
+      21.8,
+      "flat",
+      6407
+    ],
+    [
+      40.43,
+      30.6,
+      5.22,
+      21.8,
+      "flat",
+      6409
+    ],
+    [
+      47.1,
+      29,
+      7,
+      20.7,
+      "house",
+      6411
+    ],
+    [
+      63.1,
+      33.5,
+      9.6,
+      19.9,
+      "house",
+      6417
+    ]
+  ]
+}

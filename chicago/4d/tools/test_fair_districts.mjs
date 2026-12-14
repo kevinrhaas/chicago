@@ -35,7 +35,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     } finally { globalThis.fetch = original; }
     assert.equal(city.doc.fair_districts.length,3);
     const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
-    const count = sites.length + 1 + (city.doc.background_massing?.masses?.length ?? 0);
+    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+1 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
     assert.equal(city.census.buildings,count);
     assert.ok(sites.length >= (sceneId==='1893'?200:110));
     const custom = sites.filter(b=>b.custom);
@@ -57,7 +57,70 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.equal(positions.count,mesh.geometry.getAttribute('color').count);
       }
     }
+    // Count all furnishings before any camera move filters their instances.
+    const details = city.group.children.filter(m=>m.name.startsWith('context:fair:furnishing:'));
+    const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
+    const all=instances();
     city.group.updateMatrixWorld(true);
+    if (sceneId==='1893') {
+      const prefix='context:fair:basin:grand_basin_';
+      const pieces=city.group.children.filter(m=>m.name.startsWith(prefix));
+      assert.equal(pieces.length,7);
+      assert.equal(footprints.filter(f=>f.id.startsWith('grand_basin_')).length,6);
+      const eye=new THREE.PerspectiveCamera(65,1,.1,500);
+      const {sites,water_m}=city.doc.fair_basin;
+      assert.equal(sites.length,4);
+      for (const site of sites) {
+        const body=pieces.find(m=>m.name==='context:fair:basin:'+site.id);
+        assert.deepEqual(body.position.toArray(),[site.e,water_m,-site.n]);
+        assert.ok(ids.has(site.id));
+        eye.position.set(site.e,120,-site.n);
+        eye.rotation.set(-Math.PI/2,0,0);
+        eye.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},eye)?.id,site.id);
+      }
+      const {neighborhood, fair_rail:rail}=city.doc;
+      assert.ok(neighborhood.rows.length>500);
+      assert.ok(neighborhood.trees>100);
+      assert.equal(rail.lines.filter(l=>/^terminal_\d+$/.test(l.id)).length,35);
+      assert.ok(city.group.children.some(m=>m.name.startsWith('context:fair:rail:')));
+      const near = city.group.children.filter(m=>m.name.startsWith('context:fair:neighbors:'));
+      const count = tier=>near.filter(m=>m.name.endsWith(tier)).reduce((sum,m)=>sum+m.count,0);
+      for (const [e,n] of neighborhood.rows) {
+        assert.ok(dry(e,n));
+        assert.ok(ids.has('neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100)));
+      }
+      // Two corners, a mid-block house and a documented address. Force
+      // swaps between near and far instances, then check each pick again.
+      const samples=[0,1,60,neighborhood.rows.length-1,0];
+      for (const index of samples) {
+        const [e,n]=neighborhood.rows[index];
+        for (const height of [450,55]) {
+          eye.position.set(e,height,-n);
+          eye.updateMatrixWorld();
+          city.update(.016,eye);
+          assert.equal(count(':front')+count(':far'),neighborhood.rows.length+city.doc.background_massing.masses.length);
+          assert.equal(count(':front')>0,height<100);
+          const found=city.pickAt({x:0,y:0},eye);
+          assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
+          if (!index) assert.match(found.record.sidecar.name,/6403 Oglesby/);
+        }
+      }
+      const facade=neighborhood.hotel.parts[0];
+      eye.position.set(facade.e,90,-facade.n);
+      eye.updateMatrixWorld();
+      assert.equal(city.pickAt({x:0,y:0},eye)?.id,neighborhood.hotel.id);
+      const spray=key=>pieces.find(m=>m.name===prefix+key+':spray');
+      assert.equal(spray('north').geometry,spray('south').geometry);
+      for (const [sun,time,on] of [[35,'10:30',false],[9,'18:00',false],[-17,'22:00',true],[-20,'04:00',false]]) {
+        const offset=spray('columbia').material.map.offset;
+        const before=offset.y;
+        city.updateBasin(.016,sun,time);
+        assert.notEqual(offset.y,before);
+        assert.ok(spray('columbia').visible);
+        for (const key of ['north','south']) assert.equal(spray(key).visible,on);
+      }
+    }
     const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
     assert.equal(paving.length,5);
     for (const {geometry,material} of paving) {
@@ -77,6 +140,24 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
     const walker = createWalker({camera,terrain,spawn:scene.spawn});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+    if (sceneId==='1893') {
+      // Walk under both grades on the mapped 63rd Street centreline.
+      const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
+        r=>r[4]==='63rd_st' && r[0]<3853 && r[2]>3853);
+      const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+      walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(x-e,y-n)*180/Math.PI});
+      while (walker.state.e<3925) {
+        const before=walker.state.e;
+        walker.update(.05,move);
+        assert.ok(walker.state.e>before+.01 && dry(walker.state.e,walker.state.n),'63rd at '+before);
+        assert.ok(Math.abs(walker.state.n-n-(walker.state.e-e)*(y-n)/(x-e))<.4);
+      }
+      const overhead=new THREE.Raycaster(new THREE.Vector3(3854,4,11810),new THREE.Vector3(0,1,0));
+      const spans=overhead.intersectObjects(city.group.children.filter(
+        m=>m.name.startsWith('context:fair:rail:')),false);
+      assert.ok(spans.some(h=>h.point.y>5 && h.point.y<9),'Illinois Central deck');
+      assert.ok(spans.some(h=>h.point.y>10),'Elevated deck');
+    }
     assert.equal(tour.stops.length,10);
     for (const stop of [scene.spawn,...tour.stops.map(s=>scene.anchors.find(a=>a.id===s.destination.id))]) {
       assert.ok(dry(stop.local_e,stop.local_n),stop.id);
@@ -103,10 +184,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     walker.teleport(scene.spawn);
     camera.updateMatrixWorld();
     assert.equal(city.pickAt({x:0,y:.1},camera)?.id,city.doc.fair_landmark.id);
-    const details = city.group.children.filter(m=>m.name.startsWith('context:fair:furnishing:'));
-    const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
     assert.ok(details.length>5);
-    const all=instances();
     assert.ok(city.treeStems().length>0);
     assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length);
     city.update(.016,camera);

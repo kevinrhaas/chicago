@@ -45,7 +45,7 @@ def paving_batch(kind, plan, slopes):
             "triangles": ' '.join(map(str, faces))}
 
 
-def compile_walks(year, context, water):
+def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
     sources = ROOT / 'data/traces/fairgrounds' / year
     epoch = ROOT / 'data/terrain/epochs' / context['terrain_epoch']
     field = read(epoch / 'heightfield.json')
@@ -62,7 +62,7 @@ def compile_walks(year, context, water):
     for m in context.get('background_massing', {}).get('masses', []):
         e, n, w, d = m['e'], m['n'], m['w']/2, m['d']/2
         walls.append(rotate(box(e-w, n-d, e+w, n+d), -m['bearing_deg']))
-    buildings = unary_union(walls)
+    buildings = unary_union([*walls, *neighborhood])
     drives = unary_union([LineString([r[:2], r[2:4]]).buffer(b['width_m']/2, cap_style='flat')
                           for b in context['batches'] if b['id'] != 'midway' for r in b['rows']])
     open_ground = land.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
@@ -86,7 +86,8 @@ def compile_walks(year, context, water):
                 banks.append(band.difference(wet.buffer(margin)))
             layers[f['kind']].append(band)
     # Short reconstructed footways at the walls meet the broad mapped avenues.
-    layers['path'].append(buildings.buffer(1.8, join_style='mitre', mitre_limit=2))
+    layers['promenade'].extend(sidewalks)
+    layers['path'].append(unary_union(walls).buffer(1.8, join_style='mitre', mitre_limit=2))
     slopes = unary_union(banks).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)

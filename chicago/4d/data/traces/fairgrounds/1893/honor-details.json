@@ -84,96 +84,56 @@
   "notes": [
     "Locations use the Union News plan in the registered Jackson Park frame. The photographs guide shapes, groupings, sight lines and relative abundance. Object counts, spacing, dimensions, species, cloth colors and exact sides of individual walks are estimates. The views do not all record the same day.",
     "The open basin lawns and arrival square are deliberate. Tall leafy planting belongs along the lagoon, away from the formal courts. Tub palms and upright urn plants stand in for the photographed foliage. Most lanterns and benches follow the basin. The food booth and café awnings are inferred along the terminal approach from plate 38.",
-    "Balustrades follow the current simulated banks and leave gaps for the landings, possible bridge approaches and tests. Waterline displacement changes the curvature, especially beside the Peristyle. Low rails suggest the chains around the long lawns. The central water sculpture, fountain and exact ornamental carving remain unresolved.",
-    "Two bandstands mark the open apron by Administration. Their cream octagonal plinths, colonnades, roof lanterns and stair silhouettes follow plate 26. The Union News plan shows rounded marks south and north of the fountain. The southern reconstruction is set roughly 27 m inland from the mapped mark to keep the narrow dry route passable. The 10.5 m height is inferred from stair and person proportions."
+    "Balustrades trace the reconstructed banks except at landings, possible bridge approaches and the water monuments. Around the fountains, fifteen straight rail sections would have crossed the pools or aprons. The new rims take their place. Paired seating, flags, urns and lamps follow the open forecourt arrangement in plate 115. The seating rows leave a broad aisle down the middle.",
+    "Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates."
   ],
   "sites": [
     {
       "kind": "bandstand",
-      "e": 4815.479,
-      "n": -11925.736,
+      "e": 4753.046,
+      "n": -11945.748,
       "height": 10.5,
-      "yaw": 230,
+      "yaw": 247.332,
       "ref": 8
     },
     {
       "kind": "bandstand",
-      "e": 4864.373,
-      "n": -12076.052,
+      "e": 4811.627,
+      "n": -12086.006,
       "height": 10.5,
-      "yaw": 280,
+      "yaw": 247.332,
       "ref": 8
     },
     {
-      "kind": "balustrade",
-      "e": 4817.882,
-      "n": -11907.721,
-      "height": 1.04,
-      "yaw": 62.317,
-      "ref": 1,
-      "width": 8.26,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4817.059,
-      "n": -11908.153,
+      "e": 4826.858,
+      "n": -12086.147,
       "height": 1.65,
-      "yaw": 62.317,
-      "ref": 1
-    },
-    {
-      "kind": "balustrade",
-      "e": 4821.919,
-      "n": -11915.416,
-      "height": 1.04,
-      "yaw": 62.317,
-      "ref": 1,
-      "width": 8.26,
-      "depth": 0.42
-    },
-    {
-      "kind": "balustrade",
-      "e": 4825.956,
-      "n": -11923.111,
-      "height": 1.04,
-      "yaw": 62.317,
-      "ref": 1,
-      "width": 8.26,
-      "depth": 0.42
-    },
-    {
-      "kind": "urn",
-      "e": 4825.133,
-      "n": -11923.543,
-      "height": 1.65,
-      "yaw": 62.317,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "urn",
-      "e": 4826.776,
-      "n": -11929.773,
+      "e": 4794.169,
+      "n": -12000.098,
       "height": 1.65,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4827.414,
-      "n": -11936.636,
-      "height": 1.04,
-      "yaw": 92.436,
-      "ref": 1,
-      "width": 6.4,
-      "depth": 0.42
+      "kind": "urn",
+      "e": 4786.076,
+      "n": -11980.72,
+      "height": 1.65,
+      "yaw": 67.332,
+      "ref": 1
     },
     {
       "kind": "urn",
-      "e": 4826.485,
-      "n": -11936.596,
+      "e": 4778.368,
+      "n": -11962.265,
       "height": 1.65,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -233,113 +193,43 @@
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4821.539,
-      "n": -11974.183,
-      "height": 1.04,
-      "yaw": 92.436,
-      "ref": 1,
-      "width": 8.05,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4820.61,
-      "n": -11974.144,
+      "e": 4773.358,
+      "n": -11950.269,
       "height": 1.65,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4821.178,
-      "n": -11982.654,
-      "height": 1.04,
-      "yaw": 92.436,
-      "ref": 1,
-      "width": 8.05,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4820.249,
-      "n": -11982.614,
+      "e": 4801.877,
+      "n": -12018.553,
       "height": 1.65,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4820.818,
-      "n": -11991.124,
-      "height": 1.04,
-      "yaw": 92.436,
-      "ref": 1,
-      "width": 8.05,
-      "depth": 0.42
-    },
-    {
-      "kind": "balustrade",
-      "e": 4823.404,
-      "n": -11998.971,
-      "height": 1.04,
-      "yaw": 48.698,
-      "ref": 1,
-      "width": 7.13,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4822.706,
-      "n": -11999.584,
+      "e": 4809.971,
+      "n": -12037.931,
       "height": 1.65,
-      "yaw": 48.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4828.392,
-      "n": -12004.648,
-      "height": 1.04,
-      "yaw": 48.698,
-      "ref": 1,
-      "width": 7.13,
-      "depth": 0.42
-    },
-    {
-      "kind": "balustrade",
-      "e": 4833.38,
-      "n": -12010.325,
-      "height": 1.04,
-      "yaw": 48.698,
-      "ref": 1,
-      "width": 7.13,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4832.681,
-      "n": -12010.938,
+      "e": 4817.679,
+      "n": -12056.386,
       "height": 1.65,
-      "yaw": 48.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4837.471,
-      "n": -12015.999,
-      "height": 1.04,
-      "yaw": 60.226,
-      "ref": 1,
-      "width": 6.52,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4836.663,
-      "n": -12016.461,
+      "e": 4822.689,
+      "n": -12068.381,
       "height": 1.65,
-      "yaw": 60.226,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -407,16 +297,6 @@
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4860.637,
-      "n": -12044.785,
-      "height": 1.04,
-      "yaw": 34.215,
-      "ref": 1,
-      "width": 8.24,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
       "e": 4860.114,
       "n": -12045.554,
@@ -425,57 +305,27 @@
       "ref": 1
     },
     {
-      "kind": "balustrade",
-      "e": 4867.805,
-      "n": -12049.659,
-      "height": 1.04,
-      "yaw": 34.215,
-      "ref": 1,
-      "width": 8.24,
-      "depth": 0.42
-    },
-    {
-      "kind": "balustrade",
-      "e": 4875.986,
-      "n": -12052.26,
-      "height": 1.04,
-      "yaw": 359.608,
-      "ref": 1,
-      "width": 7.51,
-      "depth": 0.42
-    },
-    {
       "kind": "urn",
-      "e": 4875.992,
-      "n": -12053.19,
+      "e": 4763.652,
+      "n": -11934.816,
       "height": 1.65,
-      "yaw": 359.608,
-      "ref": 1
-    },
-    {
-      "kind": "balustrade",
-      "e": 4883.927,
-      "n": -12052.205,
-      "height": 1.04,
-      "yaw": 359.608,
-      "ref": 1,
-      "width": 7.51,
-      "depth": 0.42
-    },
-    {
-      "kind": "lantern",
-      "e": 4816.808,
-      "n": -11910.623,
-      "height": 6.15,
-      "yaw": 62.317,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "lantern",
-      "e": 4824.992,
-      "n": -11939.458,
+      "e": 4776.919,
+      "n": -11976.959,
       "height": 6.15,
-      "yaw": 92.436,
+      "yaw": 67.332,
+      "ref": 1
+    },
+    {
+      "kind": "lantern",
+      "e": 4783.671,
+      "n": -11956.799,
+      "height": 6.15,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -496,26 +346,26 @@
     },
     {
       "kind": "lantern",
-      "e": 4818.646,
-      "n": -11988.075,
+      "e": 4806.04,
+      "n": -11937.703,
       "height": 6.15,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "lantern",
-      "e": 4825.267,
-      "n": -12004.575,
+      "e": 4806.209,
+      "n": -12047.088,
       "height": 6.15,
-      "yaw": 48.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "lantern",
-      "e": 4835.218,
-      "n": -12016.693,
+      "e": 4825.294,
+      "n": -12056.456,
       "height": 6.15,
-      "yaw": 60.226,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -536,18 +386,18 @@
     },
     {
       "kind": "lantern",
-      "e": 4868.763,
-      "n": -12053.092,
+      "e": 4854.6,
+      "n": -12053.97,
       "height": 6.15,
-      "yaw": 34.215,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "lantern",
-      "e": 4886.829,
-      "n": -12054.486,
+      "e": 4803.727,
+      "n": -11932.167,
       "height": 6.15,
-      "yaw": 359.608,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -560,18 +410,18 @@
     },
     {
       "kind": "bench",
-      "e": 4815.496,
-      "n": -11909.736,
+      "e": 4820.376,
+      "n": -12062.845,
       "height": 0.97,
-      "yaw": 62.317,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4824.337,
-      "n": -11937.213,
+      "e": 4792.628,
+      "n": -11996.407,
       "height": 0.97,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -600,42 +450,42 @@
     },
     {
       "kind": "bench",
-      "e": 4818.27,
-      "n": -11979.272,
+      "e": 4790.315,
+      "n": -11990.87,
       "height": 0.97,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4817.816,
-      "n": -11989.929,
+      "e": 4788.003,
+      "n": -11985.334,
       "height": 0.97,
-      "yaw": 92.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4822.158,
-      "n": -12002.173,
+      "e": 4784.534,
+      "n": -11977.029,
       "height": 0.97,
-      "yaw": 48.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4829.198,
-      "n": -12010.186,
+      "e": 4782.222,
+      "n": -11971.493,
       "height": 0.97,
-      "yaw": 48.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4835.096,
-      "n": -12017.991,
+      "e": 4779.91,
+      "n": -11965.956,
       "height": 0.97,
-      "yaw": 60.226,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -664,26 +514,26 @@
     },
     {
       "kind": "bench",
-      "e": 4863.795,
-      "n": -12050.621,
+      "e": 4803.419,
+      "n": -12022.244,
       "height": 0.97,
-      "yaw": 34.215,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4875.593,
-      "n": -12055.313,
+      "e": 4805.731,
+      "n": -12027.78,
       "height": 0.97,
-      "yaw": 359.608,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4886.259,
-      "n": -12055.24,
+      "e": 4808.044,
+      "n": -12033.317,
       "height": 0.97,
-      "yaw": 359.608,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -696,10 +546,10 @@
     },
     {
       "kind": "bench",
-      "e": 4814.389,
-      "n": -11910.317,
+      "e": 4775.67,
+      "n": -11955.806,
       "height": 0.97,
-      "yaw": 242.317,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -720,18 +570,18 @@
     },
     {
       "kind": "bench",
-      "e": 4816.567,
-      "n": -11989.876,
+      "e": 4811.512,
+      "n": -12041.622,
       "height": 0.97,
-      "yaw": 272.436,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "bench",
-      "e": 4828.259,
-      "n": -12011.011,
+      "e": 4813.825,
+      "n": -12047.158,
       "height": 0.97,
-      "yaw": 228.698,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -752,10 +602,10 @@
     },
     {
       "kind": "bench",
-      "e": 4875.601,
-      "n": -12056.563,
+      "e": 4816.137,
+      "n": -12052.695,
       "height": 0.97,
-      "yaw": 179.608,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -3184,18 +3034,18 @@
     },
     {
       "kind": "us_flag",
-      "e": 4797.157,
-      "n": -11958.355,
+      "e": 4805.139,
+      "n": -11964.088,
       "height": 17.6,
-      "yaw": 70,
+      "yaw": 67.332,
       "ref": 1
     },
     {
       "kind": "us_flag",
-      "e": 4818.805,
-      "n": -12006.061,
+      "e": 4835.2,
+      "n": -12036.063,
       "height": 17.6,
-      "yaw": 70,
+      "yaw": 67.332,
       "ref": 1
     },
     {
@@ -3858,18 +3708,18 @@
     },
     {
       "kind": "palm",
-      "e": 4824.231,
-      "n": -12021.384,
+      "e": 4805.991,
+      "n": -11971.319,
       "height": 3.4,
-      "yaw": 60,
+      "yaw": 67.332,
       "ref": 0
     },
     {
       "kind": "palm",
-      "e": 4810.983,
-      "n": -11987.8,
+      "e": 4830.657,
+      "n": -12030.375,
       "height": 3.4,
-      "yaw": 60,
+      "yaw": 67.332,
       "ref": 0
     },
     {

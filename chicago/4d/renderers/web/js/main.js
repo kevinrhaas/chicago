@@ -11875,6 +11875,7 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera);
+    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
     streetTrees.update(dt, camera);
