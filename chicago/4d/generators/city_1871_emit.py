@@ -228,10 +228,27 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
     return False
 
 
+ROLLING_MILL = ROOT / "data/structures/union_rolling_mill_1871.json"
+
+
+def rolling_mill_bounds():
+    """T-4175. Reserve the works, including the yard between the Sanborn sheds."""
+    datum = json.loads((ROOT / "data/datum.json").read_text())
+    phase = json.loads(ROLLING_MILL.read_text())["phases"][0]
+    pos = phase["position"]
+    e = pos["utm_e"] - datum["origin_utm_e"]
+    n = pos["utm_n"] - datum["origin_utm_n"]
+    angle = math.radians(pos["rotation_deg"])
+    c, s = math.cos(angle), math.sin(angle)
+    points = [(e + c*u + s*v, n - s*u + c*v) for u, v in phase["footprint"]["polygon"]]
+    east, north = zip(*points)
+    return min(east), max(east), min(north), max(north)
+
+
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
+    for p in (Path(__file__), PLAN, ROLLING_MILL, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
@@ -2439,7 +2456,7 @@ class City:
                 else:continue
                 break
 
-    def infrastructure(self):
+    def infrastructure(self, *, mill_bounds=None):
         roads=Mesh("city1871");bridges=Mesh("city1871_bridge");rail=Mesh("city1871_rail")
         total=0.;segments=[]
         for burn in self.exclusions:
@@ -2470,6 +2487,12 @@ class City:
         for r in self.streets:
             pts=dedupe(r["points"])
             width=r.get("width_m",14);walk=r.get("walk_m",2.3);outer=width/2+walk+.25
+            # Only cut the conjectural lattice. Leave the reference runs intact
+            # for keep_street_ids, and cut before junctions, walks and crossings.
+            cut_mill = mill_bounds and r.get("alignment") == "reconstructed_grid"
+            if cut_mill:
+                west, east, south, north = mill_bounds
+                pad = outer + 1.0
             run=[]
             for a,b in zip(pts,pts[1:]):
                 L=math.dist(a,b);nx,nn=-(b[1]-a[1])/L,(b[0]-a[0])/L
@@ -2478,6 +2501,8 @@ class City:
                     if k==0 and run and math.dist(run[-1],a)<1e-6:continue
                     t=k/count;q=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
                     valid=self.road_ok(q,0) and all(BOUNDS[0]+.01<e<BOUNDS[1]-.01 and BOUNDS[2]+.01<n<BOUNDS[3]-.01 and self.field_height(e,n)>=GRADE-.01 for e,n in ((q[0]+nx*off,q[1]+nn*off) for off in (-outer,outer)))
+                    if cut_mill and west-pad <= q[0] <= east+pad and south-pad <= q[1] <= north+pad:
+                        valid = False
                     if valid:run.append(q)
                     else:
                         if len(run)>1 and polyline_length(run)>4:runs.append((r,run))
@@ -3503,7 +3528,7 @@ def generate():
     # T-3868: the trees are drawn on the city as laid out, then the overlay streets go over both
     base.trees(record=draws);trees=city.trees(replay=draws)
     buildings,trees=city.lay_overlays(buildings,trees)
-    roads,bridges,rail,segments,length=city.infrastructure()
+    roads,bridges,rail,segments,length=city.infrastructure(mill_bounds=rolling_mill_bounds())
     # T-3896: a street, segment, walk or crossing the North Division leaves where it was keeps
     # the id (and run) it had in the city laid without it; the street furniture and trees are
     # phased off those ids, so they stay where they stood outside the North Side.

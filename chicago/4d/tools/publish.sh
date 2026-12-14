@@ -1008,6 +1008,7 @@ fi
 # T-4202: reuse the same whitespace-only pass on enclosures and gardens to
 # fit both fair neighbourhoods within the 790 MiB site budget.
 python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
+  "$SITE/data/reconstruction" "$SITE/data/businesses" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" \
   "$SITE/data/context/1893.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
