@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
+    items: [
+      'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
+    ] },
   { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
     items: [
       'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
