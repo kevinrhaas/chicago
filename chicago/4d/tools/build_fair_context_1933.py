@@ -382,6 +382,8 @@ def main():
     registration = read(args.registration)
     readings = projected_features(inputs, registration)
     if not args.no_prairie_reuse:
+        import fair_mainland_1933
+        readings["features"].extend(fair_mainland_1933.streets(inputs["usgs_raster"], registration))
         adoption = read(TRACE / "prairie_reuse_inputs.json")
         readings["features"].extend(prairie_features(adoption, inputs["usgs_raster"], registration))
     water = read(args.epoch / "water_mask.geojson")
@@ -397,6 +399,8 @@ def main():
     runtime["fair_walks"] = compile_walks("1933", runtime, water)
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
+    if not args.no_prairie_reuse:
+        fair_mainland_1933.compile_mainland(runtime, water, inputs["usgs_raster"], registration)
     for path, document in ((args.readings, readings), (args.output, runtime)):
         text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.check:

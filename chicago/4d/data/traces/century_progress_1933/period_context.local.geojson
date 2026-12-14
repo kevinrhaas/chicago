@@ -1140,6 +1140,1470 @@
     },
     {
       "type": "Feature",
+      "id": "south_side_01",
+      "properties": {
+        "id": "south_side_01",
+        "name": "South Michigan Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1151.3,
+            -3997.8
+          ],
+          [
+            1163.3,
+            -5025.8
+          ],
+          [
+            1175.3,
+            -5989.8
+          ],
+          [
+            1183.3,
+            -7117.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_02",
+      "properties": {
+        "id": "south_side_02",
+        "name": "South Indiana Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1247.3,
+            -2161.8
+          ],
+          [
+            1259.3,
+            -2769.8
+          ],
+          [
+            1263.3,
+            -2937.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_03",
+      "properties": {
+        "id": "south_side_03",
+        "name": "South Indiana Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1271.3,
+            -3769.8
+          ],
+          [
+            1283.3,
+            -4561.8
+          ],
+          [
+            1295.3,
+            -5361.8
+          ],
+          [
+            1315.3,
+            -7117.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_04",
+      "properties": {
+        "id": "south_side_04",
+        "name": "South Prairie Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1415.3,
+            -3917.8
+          ],
+          [
+            1423.3,
+            -4765.8
+          ],
+          [
+            1435.3,
+            -5369.8
+          ],
+          [
+            1447.3,
+            -6225.8
+          ],
+          [
+            1455.3,
+            -7113.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_05",
+      "properties": {
+        "id": "south_side_05",
+        "name": "South Calumet Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1539.3,
+            -3749.8
+          ],
+          [
+            1551.3,
+            -4561.8
+          ],
+          [
+            1563.3,
+            -5361.8
+          ],
+          [
+            1579.3,
+            -6177.8
+          ],
+          [
+            1583.3,
+            -7113.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_06",
+      "properties": {
+        "id": "south_side_06",
+        "name": "South Park Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1659.3,
+            -3921.8
+          ],
+          [
+            1675.3,
+            -4557.8
+          ],
+          [
+            1691.3,
+            -5369.8
+          ],
+          [
+            1707.3,
+            -6177.8
+          ],
+          [
+            1715.3,
+            -7117.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_07",
+      "properties": {
+        "id": "south_side_07",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1787.3,
+            -4545.8
+          ],
+          [
+            1799.3,
+            -4957.8
+          ],
+          [
+            1819.3,
+            -5773.8
+          ],
+          [
+            1831.3,
+            -6477.8
+          ],
+          [
+            1839.3,
+            -6961.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_08",
+      "properties": {
+        "id": "south_side_08",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1923.3,
+            -4821.8
+          ],
+          [
+            1943.3,
+            -5741.8
+          ],
+          [
+            1955.3,
+            -6177.8
+          ],
+          [
+            1967.3,
+            -6985.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_09",
+      "properties": {
+        "id": "south_side_09",
+        "name": "South Cottage Grove Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1427.3,
+            -4141.8
+          ],
+          [
+            1583.3,
+            -4501.8
+          ],
+          [
+            1731.3,
+            -4757.8
+          ],
+          [
+            1891.3,
+            -5153.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_10",
+      "properties": {
+        "id": "south_side_10",
+        "name": "South Cottage Grove Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2059.3,
+            -5625.8
+          ],
+          [
+            2187.3,
+            -6001.8
+          ],
+          [
+            2311.3,
+            -6369.8
+          ],
+          [
+            2391.3,
+            -6621.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_11",
+      "properties": {
+        "id": "south_side_11",
+        "name": "East 13th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -2341.8
+          ],
+          [
+            1251.3,
+            -2341.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_12",
+      "properties": {
+        "id": "south_side_12",
+        "name": "East 14th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -2541.8
+          ],
+          [
+            1255.3,
+            -2541.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_13",
+      "properties": {
+        "id": "south_side_13",
+        "name": "East 15th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -2773.8
+          ],
+          [
+            1259.3,
+            -2773.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_14",
+      "properties": {
+        "id": "south_side_14",
+        "name": "East 16th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1111.3,
+            -2957.8
+          ],
+          [
+            1263.3,
+            -2953.8
+          ],
+          [
+            1399.3,
+            -2949.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_15",
+      "properties": {
+        "id": "south_side_15",
+        "name": "East 24th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -4165.8
+          ],
+          [
+            1283.3,
+            -4161.8
+          ],
+          [
+            1419.3,
+            -4161.8
+          ],
+          [
+            1547.3,
+            -4157.8
+          ],
+          [
+            1767.3,
+            -4157.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_16",
+      "properties": {
+        "id": "south_side_16",
+        "name": "East 25th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -4373.8
+          ],
+          [
+            1283.3,
+            -4369.8
+          ],
+          [
+            1551.3,
+            -4361.8
+          ],
+          [
+            1847.3,
+            -4361.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_17",
+      "properties": {
+        "id": "south_side_17",
+        "name": "East 26th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -4569.8
+          ],
+          [
+            1283.3,
+            -4565.8
+          ],
+          [
+            1551.3,
+            -4557.8
+          ],
+          [
+            1847.3,
+            -4557.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_18",
+      "properties": {
+        "id": "south_side_18",
+        "name": "East 27th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -4713.8
+          ],
+          [
+            1423.3,
+            -4709.8
+          ],
+          [
+            1667.3,
+            -4701.8
+          ],
+          [
+            1943.3,
+            -4697.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_19",
+      "properties": {
+        "id": "south_side_19",
+        "name": "East 29th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1111.3,
+            -4981.8
+          ],
+          [
+            1295.3,
+            -4977.8
+          ],
+          [
+            1563.3,
+            -4969.8
+          ],
+          [
+            1807.3,
+            -4965.8
+          ],
+          [
+            2031.3,
+            -4965.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_20",
+      "properties": {
+        "id": "south_side_20",
+        "name": "East 30th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1111.3,
+            -5241.8
+          ],
+          [
+            1291.3,
+            -5237.8
+          ],
+          [
+            1455.3,
+            -5225.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_21",
+      "properties": {
+        "id": "south_side_21",
+        "name": "East 31st Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -5377.8
+          ],
+          [
+            1295.3,
+            -5373.8
+          ],
+          [
+            1451.3,
+            -5369.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_22",
+      "properties": {
+        "id": "south_side_22",
+        "name": "East 32nd Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -5585.8
+          ],
+          [
+            1299.3,
+            -5577.8
+          ],
+          [
+            1459.3,
+            -5565.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_23",
+      "properties": {
+        "id": "south_side_23",
+        "name": "East 33rd Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -5793.8
+          ],
+          [
+            1439.3,
+            -5785.8
+          ],
+          [
+            1815.3,
+            -5777.8
+          ],
+          [
+            2287.3,
+            -5769.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_24",
+      "properties": {
+        "id": "south_side_24",
+        "name": "East 35th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -6197.8
+          ],
+          [
+            1315.3,
+            -6193.8
+          ],
+          [
+            1583.3,
+            -6185.8
+          ],
+          [
+            1955.3,
+            -6173.8
+          ],
+          [
+            2379.3,
+            -6161.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_25",
+      "properties": {
+        "id": "south_side_25",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -6593.8
+          ],
+          [
+            1427.3,
+            -6585.8
+          ],
+          [
+            1707.3,
+            -6581.8
+          ],
+          [
+            1959.3,
+            -6573.8
+          ],
+          [
+            2303.3,
+            -6561.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_26",
+      "properties": {
+        "id": "south_side_26",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -6793.8
+          ],
+          [
+            1435.3,
+            -6789.8
+          ],
+          [
+            1707.3,
+            -6781.8
+          ],
+          [
+            1967.3,
+            -6777.8
+          ],
+          [
+            2423.3,
+            -6765.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_27",
+      "properties": {
+        "id": "south_side_27",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1115.3,
+            -7001.8
+          ],
+          [
+            1435.3,
+            -6993.8
+          ],
+          [
+            1715.3,
+            -6985.8
+          ],
+          [
+            1967.3,
+            -6985.8
+          ],
+          [
+            2495.3,
+            -6961.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_28",
+      "properties": {
+        "id": "south_side_28",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2067.3,
+            -5777.8
+          ],
+          [
+            2075.3,
+            -6169.8
+          ],
+          [
+            2087.3,
+            -6561.8
+          ],
+          [
+            2091.3,
+            -6977.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_29",
+      "properties": {
+        "id": "south_side_29",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2203.3,
+            -6165.8
+          ],
+          [
+            2211.3,
+            -6381.8
+          ],
+          [
+            2091.3,
+            -6977.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_30",
+      "properties": {
+        "id": "south_side_30",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2279.3,
+            -6565.8
+          ],
+          [
+            2359.3,
+            -6765.8
+          ],
+          [
+            2419.3,
+            -6969.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_31",
+      "properties": {
+        "id": "south_side_31",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2371.3,
+            -6353.8
+          ],
+          [
+            2559.3,
+            -6785.8
+          ],
+          [
+            2631.3,
+            -7005.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_32",
+      "properties": {
+        "id": "south_side_32",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2451.3,
+            -6321.8
+          ],
+          [
+            2671.3,
+            -6749.8
+          ],
+          [
+            2755.3,
+            -6969.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_33",
+      "properties": {
+        "id": "south_side_33",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2219.3,
+            -6377.8
+          ],
+          [
+            2347.3,
+            -6357.8
+          ],
+          [
+            2507.3,
+            -6285.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_34",
+      "properties": {
+        "id": "south_side_34",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2307.3,
+            -6557.8
+          ],
+          [
+            2447.3,
+            -6513.8
+          ],
+          [
+            2607.3,
+            -6429.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_35",
+      "properties": {
+        "id": "south_side_35",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2423.3,
+            -6765.8
+          ],
+          [
+            2523.3,
+            -6717.8
+          ],
+          [
+            2715.3,
+            -6613.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_36",
+      "properties": {
+        "id": "south_side_36",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2491.3,
+            -6961.8
+          ],
+          [
+            2711.3,
+            -6857.8
+          ],
+          [
+            2831.3,
+            -6801.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_37",
+      "properties": {
+        "id": "south_side_37",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1899.3,
+            -4737.8
+          ],
+          [
+            2003.3,
+            -4977.8
+          ],
+          [
+            2135.3,
+            -5365.8
+          ],
+          [
+            2271.3,
+            -5769.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_38",
+      "properties": {
+        "id": "south_side_38",
+        "name": "South Side avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2023.3,
+            -5557.8
+          ],
+          [
+            2159.3,
+            -5541.8
+          ],
+          [
+            2207.3,
+            -5513.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_39",
+      "properties": {
+        "id": "south_side_39",
+        "name": "South Michigan Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -2409.8
+          ],
+          [
+            1139.3,
+            -2929.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_40",
+      "properties": {
+        "id": "south_side_40",
+        "name": "South Michigan Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1926",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1147.3,
+            -3501.8
+          ],
+          [
+            1147.3,
+            -3613.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "prairie_grid_indiana_16_18",
       "properties": {
         "id": "prairie_grid_indiana_16_18",
