@@ -7,8 +7,8 @@
     "registered": 17,
     "partly_registered": 9,
     "not_registered": 4,
-    "traced": 6,
-    "buildings_traced": 3896
+    "traced": 26,
+    "buildings_traced": 12549
   },
   "rows": [
     {
@@ -75,8 +75,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 1088,
+        "trace": "traced (T-4182): 1088 outlines, storeys read on 887, 161 on a building the 1871 town draws, 927 on none"
       }
     },
     {
@@ -118,8 +118,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 1119,
+        "trace": "traced (T-4182): 1119 outlines, storeys read on 920, 174 on a building the 1871 town draws, 945 on none"
       }
     },
     {
@@ -204,8 +204,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 361,
+        "trace": "traced (T-4182): 361 outlines, storeys read on 229, 55 on a building the 1871 town draws, 278 on none; 28 in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
       }
     },
     {
@@ -268,8 +268,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 534,
+        "trace": "traced (T-4182): 534 outlines, storeys read on 374, 102 on a building the 1871 town draws, 432 on none"
       }
     },
     {
@@ -311,8 +311,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 969,
+        "trace": "traced (T-4182): 969 outlines, storeys read on 753, 118 on a building the 1871 town draws, 851 on none"
       }
     },
     {
@@ -392,8 +392,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 394,
+        "trace": "traced (T-4182): 394 outlines, storeys read on 201, 68 on a building the 1871 town draws, 326 on none"
       }
     },
     {
@@ -436,7 +436,7 @@
         ],
         "footprints_read": 0,
         "buildings_traced": 603,
-        "trace": "traced (T-4182): 603 outlines, storeys read on 421, 105 on a building the 1871 town draws, 498 on none"
+        "trace": "traced (T-4182): 603 outlines, storeys read on 383, 105 on a building the 1871 town draws, 437 on none; 61 in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
       }
     },
     {
@@ -561,7 +561,7 @@
         ],
         "footprints_read": 0,
         "buildings_traced": 374,
-        "trace": "traced (T-4182): 374 outlines, storeys read on 264, 97 on a building the 1871 town draws, 277 on none"
+        "trace": "traced (T-4182): 374 outlines, storeys read on 255, 96 on a building the 1871 town draws, 266 on none; 12 in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
       }
     },
     {
@@ -602,8 +602,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 74,
+        "trace": "traced (T-4182): 74 outlines, storeys read on 44, 16 on a building the 1871 town draws, 58 on none"
       }
     },
     {
@@ -696,7 +696,7 @@
         ],
         "footprints_read": 74,
         "buildings_traced": 1121,
-        "trace": "traced (T-4182): 1121 outlines, storeys read on 898, 101 on a building the 1871 town draws, 1020 on none"
+        "trace": "traced (T-4182): 1121 outlines, storeys read on 871, 93 on a building the 1871 town draws, 973 on none; 55 in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
       }
     },
     {
@@ -771,8 +771,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 1341,
+        "trace": "traced (T-4182): 1341 outlines, storeys read on 1047, 140 on a building the 1871 town draws, 1201 on none"
       }
     },
     {
@@ -842,8 +842,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 560,
+        "trace": "traced (T-4182): 560 outlines, storeys read on 460, 34 on a building the 1871 town draws, 526 on none"
       }
     },
     {
@@ -918,8 +918,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 1067,
+        "trace": "traced (T-4182): 1067 outlines, storeys read on 882, 151 on a building the 1871 town draws, 916 on none"
       }
     },
     {
@@ -976,8 +976,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 179,
+        "trace": "traced (T-4182): 179 outlines, storeys read on 129, 17 on a building the 1871 town draws, 162 on none"
       }
     },
     {
@@ -1033,8 +1033,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 247,
+        "trace": "traced (T-4182): 247 outlines, storeys read on 208, 16 on a building the 1871 town draws, 231 on none"
       }
     },
     {
@@ -1076,8 +1076,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 188,
+        "trace": "traced (T-4182): 188 outlines, storeys read on 119, 7 on a building the 1871 town draws, 181 on none"
       }
     },
     {
@@ -1133,8 +1133,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 101,
+        "trace": "traced (T-4182): 101 outlines, storeys read on 57, 2 on a building the 1871 town draws, 99 on none"
       }
     },
     {
@@ -1264,8 +1264,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 57,
+        "trace": "traced (T-4182): 57 outlines, storeys read on 36, 4 on a building the 1871 town draws, 53 on none"
       }
     },
     {
@@ -1298,6 +1298,10 @@
           {
             "area": "north_division_insets",
             "covers": "Insets of North Division breweries (Huck's, Schoenhofen's and others) on North State, Astor, Banks and Schiller Streets"
+          },
+          {
+            "area": "other_insets",
+            "covers": "Insets of planing mills by Twenty-second Street and North Dearborn and North Clark Streets (Wiggins & Co., Pomeroy & Co., Sinclair & Rose) and Stein, Hirsch & Co.'s starch factory by the North Branch"
           }
         ]
       },
@@ -1318,11 +1322,16 @@
             "area": "north_division_insets",
             "registered": false,
             "reason": "0 fit controls; a fit needs 4: insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)"
+          },
+          {
+            "area": "other_insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets, some with no successor line; none has four crossings or street lines the town or today's centrelines draw"
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 13,
+        "trace": "traced (T-4182): 13 outlines, storeys read on 10, 1 on a building the 1871 town draws, 12 on none"
       }
     },
     {
@@ -1364,8 +1373,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 209,
+        "trace": "traced (T-4182): 209 outlines, storeys read on 86, 18 on a building the 1871 town draws, 138 on none; 53 in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
       }
     },
     {
@@ -1407,8 +1416,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 112,
+        "trace": "traced (T-4182): 112 outlines, storeys read on 56, 3 on a building the 1871 town draws, 109 on none"
       }
     },
     {
@@ -1464,8 +1473,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 28,
+        "trace": "traced (T-4182): 28 outlines, storeys read on 22, 7 on a building the 1871 town draws, 21 on none"
       }
     },
     {
@@ -1521,8 +1530,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 12,
+        "trace": "traced (T-4182): 12 outlines, storeys read on 11, 3 on a building the 1871 town draws, 9 on none"
       }
     },
     {

@@ -407,6 +407,8 @@ test('no clipped blacks at the critic anchors, windows no brighter than the allo
     const keyPlan = L.toPlanDir(slice.frame, day.keyDir);
     const patches = grade.sunK > 0 && slice.mesh.daylight ? DL.sunPatches(slice.mesh.daylight, keyPlan.map((v) => -v)) : [];
     const v = bake.compose({ ...day, keyPlan }, patches);
+    // T-4191: the rooms' boxes, for lit.mjs's corners (cut to the room's toe, as the shader cuts)
+    const boxes = L.reflectionProbes(slice.plan, bake.layout, v.sh, { finishes, toe: v.toe }).boxes;
     for (const a of anchorsDoc.anchors) {
       const r = slice.plan.rooms.find((q) => q.id === a.room), ri = roomOf.get(a.room);
       const eye = [a.at[0], L.floorY(slice.plan, r) + anchorsDoc.eye_m, a.at[1]];
@@ -430,7 +432,11 @@ test('no clipped blacks at the critic anchors, windows no brighter than the allo
         if (!hit) rad = L.outsideLook({ ...day, keyPlan }, d[1]);
         else {
           const p = eye.map((x, k) => x + d[k] * hit.t);
-          const E = L.irradianceAt(bake.layout, v.sh, p, hit.n);
+          let E = L.irradianceAt(bake.layout, v.sh, p, hit.n);
+          if (hit.room !== undefined && hit.cls !== 'glass') {
+            const b = boxes.subarray(hit.room * 6, hit.room * 6 + 6);
+            E = LT.occluded(E, LT.cornerOf(p, [b[0], b[1], b[2]], [b[3], b[4], b[5]]), v.toe[hit.room]);
+          }
           if (hit.cls === 'glass') {
             glass = true;
             const out = L.outsideLook({ ...day, keyPlan }, d[1], hit.n);
@@ -468,6 +474,66 @@ test('no clipped blacks at the critic anchors, windows no brighter than the allo
     }
   }
   assert.ok(readings.some((x) => x.windows > 0), 'some anchor looks at a window');
+});
+
+// --- 5b. daylight that reads indoors (T-4191) ----------------------------------------------------
+
+// T-4191 (the critic's lighting about 3 of 10 on the slice, Dec 13 2026: pale walls as bright at
+// the back of a deep shop as by its glass). At the scene's hour, in each of the slice's two deep
+// ground-floor rooms (the sales room, lit from Lake Street; the back store, from the alley), the
+// floor in the third of the room farthest from its windows takes at most half the light of the
+// floor within STRIP_M of them; a floor-wall join takes visibly less than the open floor beside
+// it, and no corner is taken under its room's toe (the light its darkest finish needs to show).
+test('daylight falls off from the windows: the back of a deep room a stop under the floor by its glass, its joins darker, no corner under its toe', async () => {
+  const { strictlyInside } = await import('../interiors/lib/geometry.mjs');
+  const STRIP_M = 2;
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const { day, grade } = streetAt(sceneJson.lighting.local_time);
+  const keyPlan = L.toPlanDir(slice.frame, day.keyDir);
+  const patches = grade.sunK > 0 ? DL.sunPatches(slice.mesh.daylight, keyPlan.map((v) => -v)) : [];
+  const v = bake.compose({ ...day, keyPlan }, patches);
+  const boxes = L.reflectionProbes(slice.plan, bake.layout, v.sh, { finishes, toe: v.toe }).boxes;
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const floorE = (r, x, z) => L.luminance(L.irradianceAt(bake.layout, v.sh, [x, L.floorY(slice.plan, r) + 0.01, z], [0, 1, 0]));
+  for (const id of ['g_sales', 'g_back_store']) {
+    const ri = slice.plan.rooms.findIndex((q) => q.id === id), r = slice.plan.rooms[ri];
+    const panes = slice.mesh.daylight.panes.filter((q) => q.room === id);
+    assert.ok(panes.length, `${id}: lit by windows of its own`);
+    const n = panes[0].n, w0 = panes[0].pts[0];
+    const depth = (x, z) => (x - w0[0]) * n[0] + (z - w0[2]) * n[1];
+    const span = Math.max(...r.polygon.map((q) => depth(q[0], q[1])));
+    const xs = r.polygon.map((q) => q[0]), zs = r.polygon.map((q) => q[1]);
+    const front = [], back = [];
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.25) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.25) {
+      if (!strictlyInside([x, z], r.polygon, 0.5)) continue;       // the open floor, clear of the walls' joins
+      const d = depth(x, z);
+      if (d < STRIP_M) front.push(floorE(r, x, z)); else if (d > (2 * span) / 3) back.push(floorE(r, x, z));
+    }
+    const stops = Math.log2(mean(front) / mean(back));
+    console.log(`# T-4191 ${id}: floor within ${STRIP_M} m of the glass ${mean(front).toFixed(4)}, back third ${mean(back).toFixed(4)}: ${stops.toFixed(2)} stops; toe ${v.toe[ri].toFixed(4)}`);
+    assert.ok(stops >= 1, `${id}: the back third of its floor is ${stops.toFixed(2)} stops under the floor by its windows, not one`);
+    // the joins: the floor a hand from a side wall against the open floor across from it, at every depth
+    const b = boxes.subarray(ri * 6, ri * 6 + 6), bmin = [b[0], b[1], b[2]], bmax = [b[3], b[4], b[5]];
+    const ratios = [];
+    for (let z = Math.min(...zs) + 1; z < Math.max(...zs) - 1; z += 1) {
+      const x0 = Math.min(...r.polygon.filter((q) => Math.abs(q[1] - z) < 20).map((q) => q[0]));
+      if (!strictlyInside([x0 + 0.1, z], r.polygon, 0.05) || !strictlyInside([x0 + 1.5, z], r.polygon, 0.5)) continue;
+      const y = L.floorY(slice.plan, r) + 0.01;
+      const join = L.irradianceAt(bake.layout, v.sh, [x0 + 0.1, y, z], [0, 1, 0]), open = L.irradianceAt(bake.layout, v.sh, [x0 + 1.5, y, z], [0, 1, 0]);
+      const seen = LT.occluded(join, LT.cornerOf([x0 + 0.1, y, z], bmin, bmax), v.toe[ri]);
+      const seenOpen = LT.occluded(open, LT.cornerOf([x0 + 1.5, y, z], bmin, bmax), v.toe[ri]);
+      for (let c = 0; c < 3; c++) assert.ok(seen[c] >= Math.min(join[c], v.toe[ri]) - 1e-12, `${id} z ${z}: a join taken under its room's toe`);
+      ratios.push(L.luminance(seen) / L.luminance(seenOpen));
+    }
+    assert.ok(ratios.length >= 3, `${id}: joins measured`);
+    console.log(`# T-4191 ${id}: a join over the open floor beside it ${Math.min(...ratios).toFixed(2)}-${Math.max(...ratios).toFixed(2)}`);
+    assert.ok(Math.max(...ratios) <= 1 && mean(ratios) < 0.85, `${id}: its floor-wall joins read no darker than its open floor (${ratios.map((x) => x.toFixed(2)).join(' ')})`);
+    assert.ok(Math.min(...ratios) < 0.75, `${id}: no join reads a quarter darker than its open floor`);
+  }
+  // the shader carries the corners the tests read
+  const sh = LT.patchShader({ uniforms: {}, fragmentShader: '#include <lights_physical_pars_fragment>\n#include <lights_fragment_maps>' }, {});
+  assert.ok(sh.fragmentShader.includes(`#define IP_CORNER_K ${LT.CORNER.k.toFixed(3)}`) && sh.fragmentShader.includes('min( irradiance, vec3( ipToe ) )'), 'lit.mjs: the shader cuts its corners as cornerOf and occluded do');
 });
 
 // --- 6. what it costs ------------------------------------------------------------------------------

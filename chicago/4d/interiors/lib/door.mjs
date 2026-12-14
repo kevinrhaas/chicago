@@ -38,6 +38,7 @@ import { dressPlan, holdDressing } from './dress.mjs';
 import { instancesOf } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
+import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -119,15 +120,18 @@ const inBox = (x, z, pts) => {
  * Plan, walk, mesh and stoop of one building, for the worker (entry-worker.mjs) or the main
  * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
  * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
- * kits (T-4116, optional: { period, dressing, models }, the period, dressing and model kits) }.
+ * kits (T-4116, optional: { period, dressing, models, trades? }, the period, dressing and model kits,
+ * and the trades table), business (T-4083, optional: business.mjs businessOf's answer) }.
  * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null }) {
+export function prepareEntry({ building, template, library, kits = null, business = null }) {
   const t0 = Date.now();
   const g = planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
+  // T-4083: a shop block's rooms put to its business's use (its trade's furnishing and dressing)
+  if (business && kits?.trades && shopPlans(template)) g.plan = placeBusiness(g.plan, business, kits.trades, { kit: building.kit });
   const form = formOf(template, building);
   let bake = bakeWalk(g.plan, { template: form });
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };

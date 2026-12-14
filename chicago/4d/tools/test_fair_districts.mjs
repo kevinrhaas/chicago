@@ -1,0 +1,323 @@
+#!/usr/bin/env node
+/** Fairground map, movement and renderer checks in both published detail tiers. */
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+
+const dataBase = new URL('../data/', import.meta.url);
+for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1933','century-of-progress-fairgrounds']]) {
+  const scene = JSON.parse(await readFile(new URL('scenes/'+sceneId+'.json',dataBase)));
+  const tour = JSON.parse(await readFile(new URL('jaunts/'+jaunt+'.json',dataBase)));
+  const field = await loadHeightfield(scene.terrain_epoch);
+  const dry = (e,n) => field.contains(e,n) && field.sample(e,n) > field.meta.water_surface_m;
+  const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e,n) => !dry(e,n) };
+  let full;
+  for (const detail of ['full','light']) {
+    const original = globalThis.fetch;
+    let city;
+    try {
+      globalThis.fetch = async url => {
+        assert.equal(url.href, new URL('context/'+sceneId+'.json',dataBase).href);
+        return new Response(await readFile(url),{headers:{'content-type':'application/json'}});
+      };
+      city = await createContext({sceneId, dataBase, terrain, detail});
+    } finally { globalThis.fetch = original; }
+    assert.equal(city.doc.fair_districts.length,3);
+    const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
+    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+1 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
+    assert.equal(city.census.buildings,count);
+    assert.ok(sites.length >= (sceneId==='1893'?200:110));
+    const custom = sites.filter(b=>b.custom);
+    assert.ok(custom.length >= (sceneId==='1893'?2:4));
+    const footprints = city.routeFeatures({e0:-1e5,n0:-1e5,e1:1e5,n1:1e5}).footprints;
+    assert.deepEqual(city.mapFootprints(),footprints.map(f=>f.pts));
+    const ids = new Set(footprints.map(f=>f.id));
+    assert.equal(ids.size,footprints.length);
+    for (const b of sites) {
+      for (const [i,p] of b.parts.entries()) {
+        if (!p.base_m) assert.ok(ids.has(b.id+':'+(i+1)));
+      }
+    }
+    for (const mesh of city.group.children) {
+      const positions = mesh.geometry.getAttribute('position');
+      assert.ok(positions.array.every(Number.isFinite),mesh.name);
+      if (mesh.name.startsWith('context:fair:district:')) {
+        assert.equal(positions.count,mesh.geometry.getAttribute('_confidence').count);
+        assert.equal(positions.count,mesh.geometry.getAttribute('color').count);
+      }
+    }
+    // Count all furnishings before any camera move filters their instances.
+    const details = city.group.children.filter(m=>m.name.startsWith('context:fair:furnishing:'));
+    const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
+    const all=instances();
+    city.group.updateMatrixWorld(true);
+    if (sceneId==='1893') {
+      const prefix='context:fair:basin:grand_basin_';
+      const pieces=city.group.children.filter(m=>m.name.startsWith(prefix));
+      assert.equal(pieces.length,7);
+      assert.equal(footprints.filter(f=>f.id.startsWith('grand_basin_')).length,6);
+      const eye=new THREE.PerspectiveCamera(65,1,.1,500);
+      const {sites,water_m}=city.doc.fair_basin;
+      assert.equal(sites.length,4);
+      for (const site of sites) {
+        const body=pieces.find(m=>m.name==='context:fair:basin:'+site.id);
+        assert.deepEqual(body.position.toArray(),[site.e,water_m,-site.n]);
+        assert.ok(ids.has(site.id));
+        eye.position.set(site.e,120,-site.n);
+        eye.rotation.set(-Math.PI/2,0,0);
+        eye.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},eye)?.id,site.id);
+      }
+      const {neighborhood, fair_rail:rail}=city.doc;
+      assert.ok(neighborhood.rows.length>500);
+      assert.ok(neighborhood.trees>100);
+      assert.equal(rail.lines.filter(l=>/^terminal_\d+$/.test(l.id)).length,35);
+      assert.ok(city.group.children.some(m=>m.name.startsWith('context:fair:rail:')));
+      const near = city.group.children.filter(m=>m.name.startsWith('context:fair:neighbors:'));
+      const count = tier=>near.filter(m=>m.name.endsWith(tier)).reduce((sum,m)=>sum+m.count,0);
+      for (const [e,n] of neighborhood.rows) {
+        assert.ok(dry(e,n));
+        assert.ok(ids.has('neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100)));
+      }
+      // Two corners, a mid-block house and a documented address. Force
+      // swaps between near and far instances, then check each pick again.
+      const samples=[0,1,60,neighborhood.rows.length-1,0];
+      for (const index of samples) {
+        const [e,n]=neighborhood.rows[index];
+        for (const height of [450,55]) {
+          eye.position.set(e,height,-n);
+          eye.updateMatrixWorld();
+          city.update(.016,eye);
+          assert.equal(count(':front')+count(':far'),neighborhood.rows.length+city.doc.background_massing.masses.length);
+          assert.equal(count(':front')>0,height<100);
+          const found=city.pickAt({x:0,y:0},eye);
+          assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
+          if (!index) assert.match(found.record.sidecar.name,/6403 Oglesby/);
+        }
+      }
+      const facade=neighborhood.hotel.parts[0];
+      eye.position.set(facade.e,90,-facade.n);
+      eye.updateMatrixWorld();
+      assert.equal(city.pickAt({x:0,y:0},eye)?.id,neighborhood.hotel.id);
+      const spray=key=>pieces.find(m=>m.name===prefix+key+':spray');
+      assert.equal(spray('north').geometry,spray('south').geometry);
+      for (const [sun,time,on] of [[35,'10:30',false],[9,'18:00',false],[-17,'22:00',true],[-20,'04:00',false]]) {
+        const offset=spray('columbia').material.map.offset;
+        const before=offset.y;
+        city.updateBasin(.016,sun,time);
+        assert.notEqual(offset.y,before);
+        assert.ok(spray('columbia').visible);
+        for (const key of ['north','south']) assert.equal(spray(key).visible,on);
+      }
+    }
+    const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
+    assert.equal(paving.length,5);
+    for (const {geometry,material} of paving) {
+      const pos=geometry.getAttribute('position');
+      assert.equal(pos.count,geometry.getAttribute('uv').count);
+      assert.equal(pos.count,geometry.getAttribute('_confidence').count);
+      assert.ok(geometry.index.array.every(i=>i<pos.count));
+      assert.ok(material.map?.isDataTexture);
+      assert.equal(material.map.image.width,detail==='light'?128:256);
+      for (let v=0;v<pos.count;v++) {
+        const x=pos.getX(v), n=-pos.getZ(v);
+        assert.ok(dry(x,n),'walk on dry ground');
+      }
+    }
+    const surfaces=[...paving,...city.group.children.filter(m=>city.doc.batches.some(
+      b=>b.map_street && m.name==='context:fair:'+b.id))];
+    const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
+    const walker = createWalker({camera,terrain,spawn:scene.spawn});
+    walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+    if (sceneId==='1893') {
+      // Walk under both grades on the mapped 63rd Street centreline.
+      const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
+        r=>r[4]==='63rd_st' && r[0]<3853 && r[2]>3853);
+      const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+      walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(x-e,y-n)*180/Math.PI});
+      while (walker.state.e<3925) {
+        const before=walker.state.e;
+        walker.update(.05,move);
+        assert.ok(walker.state.e>before+.01 && dry(walker.state.e,walker.state.n),'63rd at '+before);
+        assert.ok(Math.abs(walker.state.n-n-(walker.state.e-e)*(y-n)/(x-e))<.4);
+      }
+      const overhead=new THREE.Raycaster(new THREE.Vector3(3854,4,11810),new THREE.Vector3(0,1,0));
+      const spans=overhead.intersectObjects(city.group.children.filter(
+        m=>m.name.startsWith('context:fair:rail:')),false);
+      assert.ok(spans.some(h=>h.point.y>5 && h.point.y<9),'Illinois Central deck');
+      assert.ok(spans.some(h=>h.point.y>10),'Elevated deck');
+      // Check the concession approaches in local metres. Collision alone
+      // misses a closed facade drawn across a gap in the map polygons.
+      const passage = [
+        ['midway_8', 2979.55,-11104, 2979.49,-11082],
+        ['midway_7', 3023.55,-11116, 3023.64,-11151],
+        ['midway_21',3455.36,-11100, 3455.17,-11052],
+        ['midway_24',3690.53,-11096, 3690.47,-11071],
+        ['midway_24',3696.00,-11096, 3695.94,-11071],
+      ];
+      const tiles=city.group.children.filter(m=>m.name.startsWith('context:fair:district:'));
+      for (const [id,e0,n0,e1,n1] of passage) {
+        const at=(e,n)=>new THREE.Vector3(e,field.sample(e,n)+1.65,-n);
+        const from=at(e0,n0), to=at(e1,n1), span=from.distanceTo(to);
+        const sight=new THREE.Raycaster(from,to.sub(from).normalize(),0,span);
+        assert.equal(sight.intersectObjects(tiles,false).length,0,id+' clear at eye level');
+        const ground=new THREE.Raycaster(at(e1,n1),new THREE.Vector3(0,-1,0),0,2.5);
+        assert.ok(ground.intersectObjects(paving,false).length,id+' paved court');
+      }
+      const walk = (path,label) => {
+        walker.teleport({local_e:path[0][0],local_n:path[0][1]});
+        const s=walker.state;
+        let metres=0;
+        for(const [east,north] of path.slice(1)) {
+          walker.teleport({yaw_deg:Math.atan2(east-s.e,north-s.n)*180/Math.PI});
+          const distance=()=>Math.hypot(east-s.e,north-s.n);
+          while (distance()>.2) {
+            const before=distance();
+            walker.update(.05,move);
+            const step=before-distance();
+            assert.ok(step>.01 && !s.flying && dry(s.e,s.n),label+' blocked at '+s.e+', '+s.n);
+            metres+=step;
+          }
+        }
+        return metres;
+      };
+      for (const [id,e0,n0,e1,n1] of passage) {
+        const length=walk([[e0,n0],[e1,n1],[e0,n0]],id);
+        assert.ok(length>2*Math.abs(n1-n0)-1,id+' through and back');
+      }
+      const fork=JSON.parse(await readFile(new URL('traces/fairgrounds/1893/midway-fork.json',dataBase)));
+      const [north,south]=fork.map(f=>f.geometry.coordinates);
+      const avenue=walk(north,'Midway promenade');
+      const branch=walk(south,'south of the wheel');
+      assert.ok(avenue>1600 && branch>125);
+      console.log('1893',detail,'Midway',avenue.toFixed(1),'m and south fork',branch.toFixed(1),'m');
+    }
+    assert.equal(tour.stops.length,10);
+    for (const stop of [scene.spawn,...tour.stops.map(s=>scene.anchors.find(a=>a.id===s.destination.id))]) {
+      assert.ok(dry(stop.local_e,stop.local_n),stop.id);
+      const down = new THREE.Raycaster(new THREE.Vector3(stop.local_e,100,-stop.local_n),
+        new THREE.Vector3(0,-1,0));
+      assert.ok(down.intersectObjects(stop===scene.spawn ? paving : surfaces,false).length,
+        'visible walk or street at '+(stop.id??'arrival'));
+      walker.teleport(stop);
+      assert.ok(Math.hypot(walker.state.e-stop.local_e,walker.state.n-stop.local_n)<.1);
+    }
+    // These are reproducible viewpoints for comparing the exterior with a plate.
+    const surveys = sceneId==='1893' ? ['honor','midway','north'] : ['burnham','lagoon','south'];
+    for (const district of surveys) {
+      const url = new URL('traces/fairgrounds/'+sceneId+'/'+district+'-details.json',dataBase);
+      const {views, references} = JSON.parse(await readFile(url));
+      assert.ok(views.length>=3);
+      for (const {e,n,yaw,pitch,label,ref} of views) {
+        assert.ok(references[ref]?.url && [e,n,yaw,pitch].every(Number.isFinite),label);
+        assert.ok(dry(e,n),label);
+        if (label === 'Chrysler Motors from the south approach') {
+          // Guide p. 52. The path ahead of the camera reaches the showroom circuit.
+          const heading = yaw * Math.PI / 180;
+          for (let m=0; m<=26; m++) {
+            const origin = new THREE.Vector3(e+m*Math.sin(heading),100,-n-m*Math.cos(heading));
+            const ray = new THREE.Raycaster(origin, new THREE.Vector3(0,-1,0));
+            assert.ok(ray.intersectObjects(paving,false).length, 'gap in Chrysler walk at '+m+' m');
+          }
+        }
+        walker.teleport({local_e:e, local_n:n, yaw_deg:yaw, pitch_deg:pitch});
+        assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,label);
+      }
+    }
+    walker.teleport(scene.spawn);
+    camera.updateMatrixWorld();
+    assert.equal(city.pickAt({x:0,y:.1},camera)?.id,city.doc.fair_landmark.id);
+    assert.ok(details.length>5);
+    assert.ok(city.treeStems().length>0);
+    assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length);
+    city.update(.016,camera);
+    assert.ok(instances()>0 && instances()<all);
+    for (const mesh of details) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
+    camera.position.set(1e6,10,1e6);
+    city.update(.016,camera);
+    assert.equal(instances(),0);
+    walker.teleport(scene.spawn);
+    city.update(.016,camera);
+    assert.ok(instances()>0);
+    // A downward ray through one exposed roof per district must identify that building,
+    // even when many other structures are carried in the same mesh.
+    for (const district of city.doc.fair_districts) {
+      const example = district.buildings.find(b=>!b.custom && b.parts[0].pts.length===4);
+      const p=example.parts[0].pts;
+      camera.position.set(p.reduce((s,q)=>s+q[0]/4,0),500,-p.reduce((s,q)=>s+q[1]/4,0));
+      camera.rotation.set(-Math.PI/2,0,0);
+      camera.updateMatrixWorld();
+      assert.equal(city.pickAt({x:0,y:0},camera)?.id,example.id);
+    }
+    if (sceneId==='1893') {
+      // Check the twelve exhibition elevations without a neighbouring roof
+      // catching the ray. Keep each mapped building in one pickable tile.
+      const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
+      const { halls } = await import('../renderers/web/js/exhibition-halls-1893.js');
+      const landmarks = [
+        'manufactures_liberal_arts', 'electricity_building', 'agriculture_hall',
+        'machinery_hall', 'mines_mining', 'transportation_building',
+        'horticulture', 'palace_fine_arts', 'womans_building',
+        'illinois_building', 'us_government', 'foreign_japan',
+      ];
+      const down = new THREE.Vector3(0,-1,0);
+      for (const id of landmarks) {
+        assert.ok(halls.has(id),id);
+        const b=sites.find(s=>s.id===id);
+        const layer=await createFairDistricts([{year:sceneId,buildings:[b]}],()=>0,null,detail);
+        assert.equal(layer.pieces.length,1,id);
+        assert.deepEqual(layer.footprints.map(x=>x.pts),
+          b.parts.filter(p=>!p.base_m && !p.walkable).map(p=>p.pts),id);
+        const [{ piece, pick }]=layer.pieces;
+        const g=piece.geometry;
+        g.computeBoundingBox();
+        const height=g.boundingBox.max.y;
+        assert.ok(height >= .8*Math.max(...b.parts.map(p=>p.height_m)),id+' skyline '+height);
+        const pts=b.parts[0].pts;
+        const origin=new THREE.Vector3(
+          pts.reduce((s,p)=>s+p[0],0)/pts.length,200,
+          -pts.reduce((s,p)=>s+p[1],0)/pts.length);
+        const [hit]=new THREE.Raycaster(origin,down).intersectObject(piece);
+        assert.ok(hit && hit.point.y>1,id+' roof');
+        assert.equal(pick(hit.faceIndex).id,id);
+        g.dispose();
+        piece.material.dispose();
+      }
+    }
+    if (sceneId==='1893') {
+      // The tower spans above the footpath. The original lot rectangle must
+      // no longer stop the walker or fill the gap on the map.
+      for (const id of ['midway_8:2','midway_21:3']) assert.ok(!ids.has(id),id);
+      for (const id of ['midway_7:5','midway_7:6','midway_24:6','midway_24:7',
+                        'midway_24:8','midway_8:3','midway_8:4','midway_21:5','midway_21:6']) {
+        assert.ok(ids.has(id),id+' missing gate boundary');
+      }
+      // Pick the towers and roofs on the actual shared district tiles.
+      for (const [id,e,n] of [
+        ['midway_8',2973,-11093], ['midway_7',3023.6,-11139],
+        ['midway_18',3206,-11057], ['midway_21',3455.31,-11084],
+        ['midway_24',3693.2,-11078.2], ['midway_29',3873,-11060],
+      ]) {
+        camera.position.set(e,80,-n);
+        camera.lookAt(e,0,-n);
+        camera.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},camera)?.id,id);
+      }
+    }
+    if (detail==='full') full=city.census.triangles;
+    else assert.ok(city.census.triangles<full);
+    console.log(sceneId,detail,sites.length,'district entries,',footprints.length,'map pieces,',city.census.meshes,'meshes,',city.census.triangles,'triangles');
+    city.dispose();
+  }
+}

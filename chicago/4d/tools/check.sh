@@ -956,6 +956,8 @@ step "Prairie Avenue child source recipes match their pinned bodies (T-3548)" \
   python3 tools/prairie_children_source.py --check
 step "Nobody stands in anybody else's place: a talk in a ring, people standing together talk, one alone is at a job, and every year's figures kept a body's width apart through the day, and nobody stands in a mat or bark lodge wall (T-3504, T-3520)" \
   node tools/test_human_spacing.mjs
+step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
+  node tools/test_team_bodies.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -9899,6 +9901,15 @@ step "Every room is dressed with textiles, wall pieces, small objects and wear, 
 # shared kit, the slice inside T-4056's phone allowances (kit 40 MiB, 60 draws, 150,000 triangles).
 step "Every furniture and dressing piece has a dated, referenced model, drawn instanced inside the phone's allowances (T-4116)" \
   node --test tools/test_interiors_models.mjs
+# T-4083: every 1871 shop block is put to the use of the business its card names (firm, listing,
+# sign, estimate): its street rooms furnished and dressed from that trade's recipe, the keeper's
+# home above a small shop; the shop index the page reads is what the occupancy layer gives today.
+step "Every 1871 shop is furnished for the trade its card names, the keeper living above (T-4083)" \
+  node --test tools/test_interiors_business.mjs
+# T-4098: 1871's interiors open district by district: every building of every district has a planner
+# and plans (central business and river industry whole, every 8th building elsewhere).
+step "Every 1871 district: its buildings enterable and planned, none failing (T-4098)" \
+  node --test tools/test_interiors_districts.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \

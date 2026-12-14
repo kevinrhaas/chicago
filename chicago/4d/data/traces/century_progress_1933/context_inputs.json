@@ -81,35 +81,36 @@
       "name": "Roosevelt Road at Field Museum",
       "district": "roosevelt",
       "role": "street",
-      "source": "usgs_jackson_park_quadrangle_1929",
+      "source": "sanborn_1933_century_progress",
+      "image": 1,
       "pixels": [
         [
-          150,
-          122
+          906,
+          7372
         ],
         [
-          194,
-          123
+          1160,
+          6270
         ],
         [
-          204,
-          122
+          1320,
+          5690
         ],
         [
-          224,
-          118
+          1460,
+          5190
         ],
         [
-          245,
-          120
+          1680,
+          5040
         ],
         [
-          270,
-          125
+          2040,
+          4830
         ],
         [
-          290,
-          133
+          2260,
+          4795
         ]
       ],
       "checked_in_1933": [

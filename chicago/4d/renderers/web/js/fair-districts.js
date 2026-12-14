@@ -1,0 +1,310 @@
+/** The fairgrounds beyond the two arrival landmarks. Faces are grouped by
+ * ground tile, with a range per building so a visitor can still pick one
+ * pavilion. The same plan drives both detail levels and the walking map. */
+import * as THREE from 'three';
+import { drawTerminal } from './terminal-station-1893.js';
+import { drawMoorish } from './moorish-palace-1893.js';
+import { drawFisheries } from './fisheries-1893.js';
+import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
+  drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
+import { drawChrysler } from './chrysler-motors-1933.js';
+import { drawMuseum } from './museum-campus-1933.js';
+import { drawIslandExhibit } from './island-exhibits-1933.js';
+import { drawTemple } from './lagoon-temples-1933.js';
+import { drawExhibitHall } from './exhibit-halls-1933.js';
+import { drawModelHome } from './model-homes-1933.js';
+import { drawConcession } from './concessions-1933.js';
+import { drawHorticulture } from './horticulture-1933.js';
+import { drawPageant } from './pageant-1933.js';
+import { drawParis } from './paris-1933.js';
+import { drawInternational } from './international-pavilions-1933.js';
+
+// Keep these distinctive elevations in the same pickable tile as their neighbours.
+const facades = new Map([
+  ['italian_pavilion', drawInternational],
+  ['swedish_pavilion', drawInternational],
+  ['czechoslovak_pavilion', drawInternational],
+  ['field_museum_natural_history', drawMuseum],
+  ['john_g_shedd_aquarium', drawMuseum],
+  ['adler_planetarium', drawMuseum],
+  ['foods_agriculture', drawIslandExhibit],
+  ['dairy_exhibit', drawIslandExhibit],
+  ['illinois_host_house', drawIslandExhibit],
+  ['chinese_lama_temple', drawTemple],
+  ['japanese_pavilion', drawTemple],
+  ['hall_of_religion', drawTemple],
+  ['christian_science_pavilion', drawTemple],
+  ['general_exhibits', drawExhibitHall],
+  ['states_building', drawExhibitHall],
+  ['american_radiator', drawExhibitHall],
+  ['radiator_booths', drawExhibitHall],
+  ['home_planning_hall', drawModelHome],
+  ['owens_illinois_glass', drawModelHome],
+  ['florida_tropical_house', drawModelHome],
+  ['johns_manville', drawModelHome],
+  ['pageant_stage', drawPageant],
+  ['pageant_stage_north', drawPageant],
+  ['pageant_stage_south', drawPageant],
+  ['pageant_grandstand', drawPageant],
+  ['streets_paris', drawParis],
+  ['horticultural_1933', drawHorticulture],
+  ['heidelberg_1933', drawConcession],
+  ['time_fortune_1933', drawConcession],
+  ['firestone_1933', drawConcession],
+  ['enchanted_island', drawConcession],
+  ['fort_dearborn_1933', drawConcession],
+  ['lincoln_group_cabins', drawConcession],
+  ['fair_railway_terminal', drawTerminal],
+  ['midway_19', drawMoorish],
+  ['fisheries', drawFisheries],
+  ['administration_1933', drawAdministration],
+  ['general_motors', drawGeneralMotors],
+  ['havoline_thermometer', drawHavoline],
+  ['electrical_radio', drawElectrical],
+  ['electrical_court', drawElectrical],
+  ['sears_roebuck', drawSears],
+  ['federal_building', drawFederal],
+  ['maya_temple', drawMaya],
+  ['chrysler_motors', drawChrysler],
+]);
+
+const TILE = 300;
+const V = THREE.Vector2;
+const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const area = pts => THREE.ShapeUtils.area(pts.map(([x, y]) => new V(x, y)));
+
+// Distinct palettes for the White City and the polychrome 1933 exhibition.
+const cream = '#eee5cf', glass = '#456271', limestone = '#c6bca5', gold = '#b38442';
+const lowRoof = '#727a74', oxidized = '#557772', red = '#b6452c';
+
+// A shared strip of sash, glazing bars and paneled doors. The module spacing
+// and colours are reconstructions, not a measured schedule for each facade.
+function openingAtlas(modern) {
+  const w=256, h=256, bytes=new Uint8Array(w*h*4);
+  const put=(x,y,v)=>{
+    const k=(y*w+x)*4;
+    bytes[k]=bytes[k+1]=bytes[k+2]=Math.max(0,Math.min(255,Math.floor(v)));
+    bytes[k+3]=255;
+  };
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+    const u=x%112, glass=x<112;
+    if(x>=224) { put(x,y,255); continue; }
+    const frame = u<4 || u>=108 || y<5 || y>=250;
+    const cols=glass ? (modern ? 4:3) : 2;
+    const col=u*cols/112;
+    const bar=Math.abs(col-Math.round(col))*112/cols;
+    const row=modern?64:40, course=y%row;
+    const muntin=bar<1.5 || course<2;
+    const panel=!glass&&y<62;
+    const pane=38+y*.46+12*Math.sin(13*Math.floor(col)+.04*y)+Math.sin(u*.24)*3;
+    const v=frame?92:panel?(bar<4||y>56||y<10)?62:101:muntin?modern?53:186:pane;
+    put(x,y,v);
+  }
+  const texture=new THREE.DataTexture(bytes,w,h);
+  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.magFilter=THREE.LinearFilter;
+  texture.generateMipmaps=true;
+  texture.needsUpdate=true;
+  return texture;
+}
+
+function batch(light, modern, material, decks, halls) {
+  const vertices = [], colors = [], ranges = [], uv = [];
+  const palette = new Map();
+  function vertex(p, y, tint, u=.94, v=.5) {
+    uv.push(u,v);
+    vertices.push(p[0], y, -p[1]);
+    if (!palette.has(tint)) palette.set(tint, new THREE.Color(tint).toArray());
+    colors.push(...palette.get(tint));
+  }
+  function strip(a, b, bottom, top, tint, c = b, d = a) {
+    vertex(a, bottom, tint); vertex(b, bottom, tint); vertex(c, top, tint);
+    vertex(a, bottom, tint); vertex(c, top, tint); vertex(d, top, tint);
+  }
+  function slab(pts, y, tint) {
+    for (const tri of THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new V(x, z)), [])) {
+      for (const i of tri) vertex(pts[i], y, tint);
+    }
+  }
+  function peak(pts, y, center, high, tint) {
+    for (let i = 0; i < pts.length; i++) {
+      vertex(pts[i], y, tint); vertex(pts[(i + 1) % pts.length], y, tint); vertex(center, high, tint);
+    }
+  }
+  function topOf(pts, y, high, roof, wall, kind) {
+    if (high === y) return slab(pts, y, roof);
+    const center = pts.reduce(([x,z], p) => [x+p[0]/pts.length,z+p[1]/pts.length], [0,0]);
+    if (kind === 'dome' || kind === 'rotunda') {
+      const courses = light ? 3 : 6;
+      let row = pts, level = y;
+      for (let j = 1; j < courses; j++) {
+        const theta = j * Math.PI / (2 * courses);
+        const ring = pts.map(p => blend(center, p, Math.cos(theta)));
+        const h = y + (high - y) * Math.sin(theta);
+        row.forEach((p,i) => {
+          const k = (i + 1) % pts.length;
+          strip(p, row[k], level, h, roof, ring[k], ring[i]);
+        });
+        row = ring; level = h;
+      }
+      peak(row, level, center, high, roof);
+    } else if (pts.length === 4 && ['glass','gable','pavilion'].includes(kind)) {
+      const [a,b,c,d] = pts;
+      const steps = kind === 'glass' && !light ? 8 : 2;
+      const inset = kind === 'pavilion' ? Math.min(.45, .42 * distance(a,d)/distance(a,b)) : 0;
+      let l=a, r=b, h=y;
+      for (let i=1; i<=steps; i++) {
+        const t = Math.PI * i / steps;
+        const u = (1 - Math.cos(t)) / 2;
+        const rise = i === steps ? 0 : Math.sin(t);
+        const newH = y + (high-y) * rise;
+        const p = blend(a,d,u), q = blend(b,c,u);
+        const left = blend(p,q,inset * rise), right = blend(q,p,inset * rise);
+        vertex(l,h,roof); vertex(r,h,roof); vertex(right,newH,roof);
+        vertex(l,h,roof); vertex(right,newH,roof); vertex(left,newH,roof);
+        const endColor = inset ? roof : wall;
+        const endFan = (s,t,lo,hi,mid) => {
+          vertex(s,lo,endColor); vertex(t,hi,endColor); vertex(mid,y,endColor);
+        };
+        endFan(r,right,h,newH,blend(b,c,.5));
+        endFan(left,l,newH,h,blend(a,d,.5));
+        l=left; r=right; h=newH;
+      }
+    } else peak(pts,y,center,high,roof);
+  }
+  function draw(part, groundY, bottom) {
+    const kind = part.style;
+    const wall = part.wall ?? (modern ? '#f2dfbc' : cream);
+    const roof = part.roof ?? (kind === 'glass' ? '#839eaa' : modern ? lowRoof : oxidized);
+    const pts = area(part.pts) > 0 ? part.pts.slice() : part.pts.slice().reverse();
+    if (pts.length === 4 && distance(pts[0],pts[1]) < distance(pts[1],pts[2])) pts.push(pts.shift());
+    const high = groundY + part.height_m;
+    const base = groundY + (part.base_m ?? 0);
+    const height = high - base;
+    const pitched = !['flat','hall','artdeco','cylinder'].includes(kind);
+    const rise = ['dome','rotunda','tent'].includes(kind) ? .53 : kind === 'tower' ? .13 : .27;
+    const eave = high - (pitched ? height * rise : 0);
+    const sill = Math.max(0.1, (eave-base) * .10);
+    const band = Math.min(.8, (eave-base) * .09);
+    for (let j=0; j<pts.length; j++) {
+      const a=pts[j], b=pts[(j+1)%pts.length], len=distance(a,b);
+      strip(a,b,part.base_m ? base : bottom,eave,wall);
+      if (len < 2 || eave - base < 2.3 || kind === 'tent') continue;
+      const xy = (x, d) => [a[0] + ((b[0]-a[0])*x + (b[1]-a[1])*d)/len,
+                             a[1] + ((b[1]-a[1])*x - (b[0]-a[0])*d)/len];
+      const panel = (x0,x1,y0,y1,tint,d=.045) => strip(xy(x0,d),xy(x1,d),y0,y1,tint);
+      const classical = !modern && ['pavilion','hall','tower','glass'].includes(kind);
+      const accent = modern ? (part.accent ?? (kind==='artdeco' ? red : roof)) : limestone;
+      panel(0,len,eave-band,eave,accent,.08);
+      if (!light) panel(0,len,base,base+sill,modern ? lowRoof : limestone);
+      if (len < 3.5) continue;
+      const bays = Math.min(light ? 9 : 32, Math.max(1, Math.round(len/(kind==='hall' ? 6 : 4.5))));
+      const bay = len/bays;
+      const windowTop = eave - 1.55 * band;
+      const windowBase = base + Math.max(sill,(eave-base)*.22);
+      const entry = Math.floor(bays / 2);
+      const door = !part.base_m && len > 6 && kind !== 'tower';
+      const modernBands = modern && kind !== 'tower' && kind !== 'pavilion';
+      if (modernBands && light) {
+        panel(.35,len-.35,windowTop-(eave-base)*.32,windowTop,glass);
+        if (door) panel(len*.44,len*.56,base,windowTop, '#263e4b',.09);
+        continue;
+      }
+      for (let i=0; i<bays; i++) {
+        const open = door && i===entry;
+        const x = (i+.5)*bay, w=bay*(modernBands ? .445 : open ? .37 : .295);
+        const y = open ? base : windowBase;
+        const upper = classical && !light ? windowTop - Math.min(w,(windowTop-y)*.26) : windowTop;
+        const tint = open ? '#574b38' : (modern ? '#638698' : '#789198');
+        const left=xy(x-w,.065), right=xy(x+w,.065);
+        const u0=(open?113:1)/256, u1=u0+109/256;
+        const v=(upper-y)/(windowTop-y);
+        vertex(left,y,tint,u0,0); vertex(right,y,tint,u1,0); vertex(right,upper,tint,u1,v);
+        vertex(left,y,tint,u0,0); vertex(right,upper,tint,u1,v); vertex(left,upper,tint,u0,v);
+        if (classical && !light) {
+          const fan = angle => vertex(xy(x+w*Math.cos(angle),.065),
+            upper+(windowTop-upper)*Math.sin(angle),tint,
+            u0+(u1-u0)*(.5+.5*Math.cos(angle)),v+(1-v)*Math.sin(angle));
+          for (let k=0; k<6; k++) {
+            const theta=k*Math.PI/6, next=(k+1)*Math.PI/6;
+            vertex(xy(x,.065),upper,tint,(u0+u1)/2,v);
+            fan(theta); fan(next);
+          }
+          panel(i*bay,i*bay+Math.min(.45,.09*bay),base+sill,eave-band,'#fff5de',.12);
+        }
+        if (!light && kind==='artdeco' && i>0) panel(i*bay-.09,i*bay+.09,base+sill,eave,accent,.10);
+        if (!light && open) panel(x-w,x+w,upper-.16,upper,modern ? accent : gold,.11);
+      }
+    }
+    topOf(pts,eave,high,roof,wall,kind);
+  }
+  return {
+    add(record, datum, bottom) {
+      const facade = halls?.get(record.id) ?? facades.get(record.id);
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks});
+      else for (const part of record.parts) draw(part,datum,bottom);
+      ranges.push({ end: vertices.length / 9, record });
+    },
+    finish(key) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      const piece = new THREE.Mesh(geo,material);
+      piece.name = 'context:fair:district:' + key;
+      piece.castShadow = !light;
+      piece.receiveShadow = true;
+      return { piece, pick: face => ranges.find(r => face < r.end).record };
+    }
+  };
+}
+
+const specialists = {
+  peristyle: () => import('./peristyle-1893.js'),
+  ferris_wheel: () => import('./ferris-wheel-1893.js'),
+  soldier_field: () => import('./soldier-field-1933.js'),
+  sky_ride: () => import('./sky-ride-1933.js'),
+  southern_landmark: () => import('./southern-landmarks-1933.js'),
+};
+
+export async function createFairDistricts(districts, ground, confidence, detail) {
+  const chunks = new Map(), pieces = [], footprints = [], decks = [];
+  let buildings = 0;
+  const modern=districts[0].year==='1933';
+  const halls = districts[0].year === '1893'
+    ? (await import('./exhibition-halls-1893.js')).halls : null;
+  const map=openingAtlas(modern);
+  const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
+  material.addEventListener('dispose',()=>map.dispose());
+  confidence?.patch(material);
+  for (const district of districts) {
+    for (const record of district.buildings) {
+      const pts = record.parts.flatMap(part => part.pts);
+      const heights = pts.map(([e,n]) => ground(e,n));
+      const datum = Math.max(...heights);
+      const bottom = Math.min(...heights) - .15;
+      for (const [i,part] of record.parts.entries()) {
+        if (!part.base_m && part.walkable !== true) {
+          footprints.push({id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m});
+        }
+      }
+      if (record.custom) {
+        const { createCustom } = await specialists[record.custom]();
+        for (const piece of await createCustom(record,ground,confidence,detail)) {
+          pieces.push({ piece, pick: () => record });
+        }
+      } else {
+        const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls));
+        chunks.get(key).add(record, datum, bottom);
+      }
+      buildings++;
+    }
+  }
+  for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
+  return { pieces, footprints, buildings, decks };
+}

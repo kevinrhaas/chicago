@@ -729,6 +729,21 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       }
       return list;
     },
+    /**
+     * T-4109: every built team drawn now (on its round, driven, or a stage's, a fire engine
+     * included), as its vehicle root, yaw and envelope, for the people on foot to keep out of
+     * (team-bodies.js). Ghosts are not drawn, so nobody near the visitor meets one.
+     */
+    bodies() {
+      if (disposed) return [];
+      const hour = lastUpdate?.[2]?.hour ?? null, list = [];
+      for (const actor of actors) {
+        const row = rowById.get(actor.id), env = envelopeOf(row);
+        if (!env || actor.disposed || !actor.pose || actor.stageHidden || (actor.mode !== 'staged' && offHours(row?.hours, hour))) continue;
+        list.push({ id: `team:${actor.id}`, e: actor.pose.e, n: actor.pose.n, yaw: actor.pose.yaw, env });
+      }
+      return list;
+    },
     /** Where the scene's teams can meet, and who holds or waits at each (transport-crossings.js). */
     crossings() { return crossings ? { zones: crossings.zones.length, teams: crossings.snapshot() } : null; },
     pickDriverAt(ndc, camera) {

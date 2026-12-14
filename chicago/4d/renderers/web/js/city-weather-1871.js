@@ -285,7 +285,11 @@ function vertexBody(atlas) {
  */
 export const HOLD_CUT_MAX = 4;
 export const HOLD_CUT_BAND_M = [0.05, 0.5];
-export const HOLD_WALL = { in_m: 0.02, grow_m: 0.03, band_m: [-0.1, 1.2] };
+export const HOLD_WALL = { in_m: 0.02, grow_m: -0.018, band_m: [-0.1, 1.2] };
+/** T-4075 (critic round 1, a white line along the shop's skirting): a flat face is dropped out to the
+ *  building's outline, the cut's outline (inset GROUND_CUT_INSET_M) grown back by this much. At the
+ *  inset alone (then 5 cm) the base's top kept a band round the room, standing out past the skirting. */
+export const HOLD_FLAT_GROW_M = 0.002;
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
@@ -417,7 +421,7 @@ function fragmentBody(atlas, front) {
     if (uCwHoldN > 0.5) {
       bool cwFlat = cwUp > 0.9;
       // a wall counts a few centimetres nearer the outline than a flat face (HOLD_WALL)
-      float cwGrow = cwFlat ? 0.0 : ${HOLD_WALL.grow_m.toFixed(3)};
+      float cwGrow = cwFlat ? ${HOLD_FLAT_GROW_M.toFixed(3)} : ${HOLD_WALL.grow_m.toFixed(3)};
       for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
         if (float(i) >= uCwHoldN) break;
         float cwHh = vCwP.y - uCwHoldY[i];

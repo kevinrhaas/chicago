@@ -1312,6 +1312,18 @@ building; `interiors/light/lamps.json` is the lamp kit.
   the bounce's weights averaging 1 over the room so its flux is the sphere's, the lift's never
   under the room's lift), so a side-lit room is brightest by its windows and doors and dimmest in
   its far corners, as the critic asked ("evenly lit", Dec 11 2026). The weights are ours.
+  T-4191 (the critic's lighting still about 3 of 10, Dec 13 2026: a deep shop's pale walls as
+  bright at its back as by its glass) goes further. The bounce's weights are all fall-off
+  (`BOUNCE_FALLOFF` share 1, power 0.6), and an opening counts toward them by how bright the room
+  beyond it is beside a window (`glow`: what a window lets in, spread over that room by the
+  sphere), so a doorway into a dim back store no longer lights up the back of the shop. The lift
+  of a room with windows of its own is now a toe, not a fill: each probe's dimmest way, m, is
+  raised to m + T exp(-m / T), T the irradiance the room's darkest finish needs to show at sRGB 1
+  (`DARK_OUT`, no margin), so its deepest shade is held off black and the lit part keeps its
+  fall-off; a room with no window keeps T-4075's lift (sRGB 2, a quarter stop over). On the
+  slice at the scene's hour the sales room's floor in its back third takes 2.9 stops less light
+  than its floor within 2 m of the front glass (1.4 under T-4075), the back store's 1.1 (it was
+  -0.2: brighter at the back); `tools/test_interiors_light.mjs` holds both to a stop.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
@@ -1490,8 +1502,8 @@ windows' line (above, "The eye's adaptation"); and every wall carries a pine ski
 (`SKIRTING`, 18 cm high and 2 cm proud, tagged `skirting`) along its foot, cut where its openings
 are, drawn in the floors' class so it costs no draw of its own. The town's field lay level with the
 ground floor (laid at the base) and drew over its boards, so the sales floor read as paving:
-`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
-inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
+`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, then 5 cm
+inside the walls, 2 mm since the fix round below) and the field is cut out under them with `terrain.setPassageGround`, after the
 town's own pieces. In 1871 the tunnels' own pieces (four approaches, two shafts, two stair wells)
 filled the field's eight quads, so the buildings' were dropped and the field still drew, lit by the
 street, white once the eye adapted to the room: `terrain.js` `PASS_CUT_MAX` is 16, warns past it,
@@ -1557,7 +1569,38 @@ the ceiling comes down; grained wood where the walls are finished, plain boards 
 The probe grid (a probe a metre) cannot hold the dark in a room's corners, so `lit.mjs ipCorner`
 takes it from the room's box, the reflection probe's: within `IP_CORNER_M` (0.55 m) of two of
 its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in a three-face
-corner. The sun's patches are added after it, undimmed.
+corner. The sun's patches are added after it, undimmed. T-4191 deepens it (`lit.mjs CORNER`: 55%
+within 0.75 m) and stops it at the room's toe, which the reflection probe's box carries: a join
+is cut to max(E k, min(E, toe)), so a floor-wall join reads half to three quarters of the open
+floor beside it and no corner is cut to black. The floor under what stands on it is the
+furniture's own contact patches' (T-4075, models.mjs `CONTACT`).
+
+### The fix round and the verdict (2026-12-14)
+
+An independent critic scored the run's phone frames at a mean of 4.3 of 10 (every axis 4 to 4.6).
+Kevin chose one fix round on its top five and then the landmark interiors ("One fix round, then
+landmarks"). The round: a plaster cove cornice (`assemble.mjs CORNICE`) in every finished room
+under a flat plastered ceiling, made shallower over a wall whose casings rise near the ceiling and
+left off a wall that something hangs high against; the white line along a shop's skirting, which
+was the street's field and the town's stone base showing in the 5 cm band the ground cut left
+inside the walls (`GROUND_CUT_INSET_M` 0.05 -> 0.002 m, flat faces dropped out to the outline,
+`HOLD_FLAT_GROW_M`); a cased window's reveal lined in the casing's wood, so no plaster seam shows
+under a wooden arch; a flight's soffit and head plastered, so it reads as a stair's underside;
+bench tools drawn as handles with iron heads (`models.json tool_row`); the daylight bounce's
+fall-off steepened (`BOUNCE_FALLOFF` 0.7/0.6 -> 0.85/0.9) and the corners darkened more
+(`IP_CORNER_K` 0.38 -> 0.5 over 0.7 m; T-4191 then took both further, above); every anchor tipped 6 degrees down.
+
+A second independent critic on the new phone frames scored a mean of 4.33 (lighting 4.0, material
+4.5, texture 4.7, geometry 3.9, atmosphere 4.1, post 4.5, composition 4.6, history 4.4). The fixes
+show in the frames, but they are small against what the critic weighs, so the slice is NOT signed
+off, and per Kevin's choice no further round is run now. What the critic still names, for whoever
+takes the slice up again: the light reads flat and bright (walls and ceilings near white, lamps
+unlit, sun patches clipped); window casings read as flat boards with no reveal; several anchors
+miss what their labels promise (the stair from `stair_hall_first`, the hoist door, the sliding
+doors), and two pairs of anchors share poses; props read poorly at a glance (bench tools, a coat on
+its peg, the stove's mottled iron); bare white walls and empty shop shelves. A thin white line
+still shows along the back store's rear skirting. Scores: `/mnt/project-files/interiors-1871-T-4075/`
+(`critic1-scores-phone.json`, `critic2-scores-phone.json`).
 The phone's ceiling of 60 draws inside counts every draw the interiors make, so `interior-entry.js
 cull()` takes the sun's patches (now shown only on the levels in view, `lit.mjs showSun(visible,
 levels)`) and each street door's leaf and mask (while its building's rooms are in view) out of

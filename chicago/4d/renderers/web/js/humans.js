@@ -97,8 +97,14 @@ export function useFightMotions(motions) { fightModule = motions ?? null; }
  * until it has gone by; one already in it walks on out of it. Set by the layer (`setKeepOff`).
  */
 let keepOff = null;
-/** T-4141: set what the walkers keep off (`(e, n) => boolean`), or null for nothing. */
+/** T-4141: set what the walkers keep off (`(e, n) => boolean`), or null for nothing. T-4109: a
+ *  function may carry `step(e, n, fromE, fromN)`, which says itself whether that step is refused
+ *  (a horse team's way: one already in it may not walk on deeper into it). */
 export function setHumanKeepOff(fn) { keepOff = typeof fn === 'function' ? fn : null; return !!keepOff; }
+/** Whether a walker's step, looked at to (e, n) from where they stood (fe, fn), is not to be taken. */
+function refusedStep(e, n, fe, fn) {
+  try { return keepOff.step ? !!keepOff.step(e, n, fe, fn) : !!keepOff(e, n) && !keepOff(fe, fn); } catch { return false; }
+}
 /** T-4141: how far ahead of a walker (m) a step is looked at for a train going by. */
 export const KEEP_OFF_AHEAD_M = 0.6;
 
@@ -2269,8 +2275,8 @@ export class HumanActor {
     if (was && (this.e !== was.e || this.n !== was.n)) {
       let into = false;
       const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
-      try { into = !!keepOff(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M) && !keepOff(was.e, was.n); } catch { into = false; }
-      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; this.waitingFor = 'train'; this.place(); return; }
+      into = refusedStep(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M, was.e, was.n);
+      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; this.waitingFor = 'way'; this.place(); return; }
       this.waitingFor = null;
     }
     if (p.leg >= p.pts.length - 1) {
@@ -2306,6 +2312,8 @@ export class HumanActor {
     // to each leg, a sentry's beat (Peterson's, Sherror's at the fort) flipped round in one frame.
     // Out of range, nobody sees the turn: on round the corner at once, no time lost (T-3639).
     const near = !!this.inRange;
+    // T-4109: a beat walked into a team going by waits for it, as a path does for a train (T-4141).
+    const was = keepOff ? { leg: this.leg, t: this.legT, e: this.e, n: this.n } : null;
     let left = speed * dt;
     if (near) {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
@@ -2327,6 +2335,13 @@ export class HumanActor {
       if (!near) this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
       if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; if (near) break; }
       if (step <= 0) break;
+    }
+    if (was && (this.e !== was.e || this.n !== was.n)) {
+      let into = false;
+      const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
+      into = refusedStep(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M, was.e, was.n);
+      if (into) { this.leg = was.leg; this.legT = was.t; this.e = was.e; this.n = was.n; this.waitingFor = 'way'; this.place(); return; }
+      this.waitingFor = null;
     }
     this.place();
   }

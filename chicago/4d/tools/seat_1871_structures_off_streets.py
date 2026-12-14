@@ -53,7 +53,13 @@ FIXED_LANDMARK_KINDS = ("pier", "yard", "pens", "gasworks", "works", "elevator")
 GROUND_KINDS = ("_square_", "_grounds_", "_cemetery_", "_park_")
 # Refused in writing: a record the move cannot take off the walk without breaking what its source
 # says. Filled from the --write run's report; each must still be on a walk (--check says so).
+MILL = "union_rolling_mill_1871"
+MILL_GRID = {"grid_ns_025_01719", "grid_ew_013_03628", "grid_ew_014_03682"}
 REFUSED: dict[str, str] = {
+    MILL:
+        "the Sanborn 1868–9 sheet 24 inset gives the works a 184 m footprint across two reconstructed "
+        "east-west grid lines 134 m apart and one north-south line. No move within 24 m clears them. "
+        "Keep the riverside works until the street ends here can be traced (L-1871-story-places-4175)",
     "michigan_southern_rock_island_depot_1871":
         "its train house runs the whole block from Van Buren Street to Jackson Street (T-3996, at the head of "
         "LaSalle Street), and the plan's two walks are closer together than its recorded length; it laps "
@@ -407,6 +413,17 @@ def streets_alley_lap(P_list, streets):
 def check():
     _streets, _scs, rows = audit()
     bad = [(sid, hit) for sid, sc, P, hit in rows if sid not in REFUSED and not (hit[3])]
+    # T-4175 only accounts for these reconstructed lines. A surveyed street or a
+    # new collision must still fail, even while the mill spans the original grid.
+    for sid, sc, polys, _ in rows:
+        if sid != MILL:
+            continue
+        other = Streets({"streets": [s for s in load(CONTEXT)["streets"]
+                                     if s["street_id"] not in MILL_GRID or s["alignment"] != "reconstructed_grid"]})
+        for poly in polys:
+            hit = other.reach(poly, alleys=False)
+            if hit:
+                bad.append((sid, hit))
     for sid, hit in bad:
         print(f"FAIL {sid}: reaches {hit[0] - CLEAR_M:.2f} m onto the walk or roadway of {hit[2]}")
     stale = [sid for sid in REFUSED if sid not in {r[0] for r in rows}]

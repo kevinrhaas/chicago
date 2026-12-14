@@ -1,4 +1,89 @@
 export const CHANGELOG = [ // newest first
+  { v: 3807, ts: '2026-12-14T15:44:55.256Z', date: 'Dec 14, 2026, 9:44 AM CT', title: 'Walk through the gates of the 1893 Midway', kind: 'feature',
+    items: [
+      'Look up between the Chinese Village towers. Cross to Old Vienna, then follow the Ferris Wheel toward Cairo’s paired obelisks.',
+      'Pass under the German Village eagle, circle the Java ticket booth and find the tall chimney behind the Libbey Glass dome.',
+    ] },
+  { v: 3806, ts: '2026-12-14T15:17:01.534Z', date: 'Dec 14, 2026, 9:17 AM CT', title: 'Shop rooms darken toward the back, away from their windows', kind: 'improvement',
+    items: [
+      'Daylight inside 1871 buildings now falls off from the glass, so a deep shop\'s back reads dim.',
+      'Corners and the joins of floor and wall are darker, but never black.',
+    ] },
+  { v: 3805, ts: '2026-12-14T13:49:17.772Z', date: 'Dec 14, 2026, 7:49 AM CT', title: 'Walk the 1933 fair and the South Side', kind: 'feature',
+    items: [
+      'Cross the North Bridge to Northerly Island or follow the garden walk toward the Chrysler showroom.',
+      'Walk the Science and Venetian bridges, explore the Streets of Paris and visit the model homes and the Wings of a Century grandstand.',
+      'Follow the Illinois Central yards and the South Side blocks from Roosevelt Road to Oakwood Boulevard.',
+    ] },
+  { v: 3804, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'Explore Hyde Park and Woodlawn outside the 1893 fair', kind: 'feature',
+    items: [
+      'Leave the Midway for the veranda on 59th Street, the shops at Stony Island and the residential blocks along Oglesby.',
+      'Follow the Illinois Central or fly over the Terminal Station tracks. Select a house to see which details are estimates.',
+    ] },
+  { v: 3803, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'See the 1893 Republic and the Court of Honor fountains', kind: 'feature',
+    items: [
+      'Look east over the Grand Basin for the gilded Republic. From the Water Gate look back toward Columbia and her rowers.',
+      'Walk along the west bank to inspect the fountain terraces. Choose Night to see the electric jets in ruby, blue and yellow.',
+    ] },
+  { v: 3802, ts: '2026-12-14T10:28:02.207Z', date: 'Dec 14, 2026, 4:28 AM CT', title: 'Tour twelve exhibition halls at the 1893 fair', kind: 'feature',
+    items: [
+      'Look across the Grand Basin for Machinery Hall’s paired towers, then follow the lagoon to the gilded arches of the Golden Door.',
+      'Continue north to the glass dome of Horticulture and the Palace of Fine Arts. Find Japan’s pavilion on Wooded Island.',
+    ] },
+  { v: 3801, ts: '2026-12-14T08:12:09.230Z', date: 'Dec 14, 2026, 2:12 AM CT', title: 'People step aside for horses and wagons', kind: 'fix',
+    items: [
+      'People on foot wait for a passing team, step out of its road, and walk round one standing, in every year.',
+      'On the fire night the crowd no longer passes through the fire engines\' horses.',
+    ] },
+  { v: 3800, ts: '2026-12-14T07:07:11.630Z', date: 'Dec 14, 2026, 1:07 AM CT', title: 'Loading sound button works, night people no longer glow', kind: 'fix',
+    items: [
+      'The sound button on the loading screen turns the loading music off and on.',
+      'At night, people take window and lamp light softly instead of glowing.',
+      'In 1871 walkers step round porch columns and lamp posts.',
+    ] },
+  { v: 3799, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Nothing to see yet: street checks name their build', kind: 'chore',
+    items: [
+      'The 1871 coal smoke, shop windows and street trees already draw on phones; nothing here changes a frame.',
+      'The critic\'s street photographs now say which build they show and whether its smoke, walls, fronts and trees are in it.',
+    ] },
+  { v: 3798, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Step inside any 1871 building, in every district', kind: 'feature',
+    items: [
+      'Downtown and the river\'s works and yards: every shop, block, warehouse and works has its rooms.',
+      'The North, South and West Sides and the mixed blocks between: every house opens onto its rooms.',
+      'Out to the outer settlement: all 58,932 buildings of 1871 can be entered.',
+    ] },
+  { v: 3797, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 shops are furnished for the trade they keep', kind: 'feature',
+    items: [
+      'Step into a saloon, grocer, meat market, barber or druggist and find its own counters, cases and stock.',
+      'The trade is the one the building\'s card names: its sign, its directory listing, or an estimate.',
+      'Over a small shop, the keeper\'s family lives upstairs.',
+    ] },
+  { v: 3796, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 rooms get plaster cornices and darker far corners', kind: 'improvement',
+    items: [
+      'Finished rooms have a plaster cornice under the ceiling, and stairs a plastered underside.',
+      'Rooms darken toward the back and into their corners, away from the windows.',
+      'No more white line along shop skirtings or round arched windows; bench tools have handles.',
+    ] },
+  { v: 3795, ts: '2026-12-14T05:44:37.232Z', date: 'Dec 13, 2026, 11:44 PM CT', title: '1871 signs stay sharp up close on phones', kind: 'fix',
+    items: [
+      'Shop boards near you on a phone are lettered sharp again instead of staying blurred.',
+      'The coal yard at the foot of West Washington Street sits on the bank, so you can walk onto its South Branch dock.',
+    ] },
+  { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
+    items: [
+      'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
+    ] },
+  { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
+    items: [
+      'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
+      'In 1893, circle the Ferris Wheel or walk from the Elevated to the Water Gate.',
+      'In 1933, visit the Avenue of Flags, Sky Ride and House of Tomorrow. Select an exhibit for its sources.',
+    ] },
+  { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
+    items: [
+      'Walk through the open court between two long wings and look up at the carillon tower.',
+      'The tour stops here too. Turn toward the lagoon to see how the hall framed the water.',
+    ] },
   { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
     items: [
       'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',

@@ -199,6 +199,10 @@ test('the smoke round the eye is heaviest over the business district, from the s
 test('the world wires the smoke into the haze, the sky, the key and the shadow, in 1871 only', () => {
   const w = read('renderers/web/js/world.js');
   assert.match(w, /uniform float uHazeVeil/);
+  // the veil pales the dome toward the sky's own brightness, never down to the darker haze colour
+  assert.match(w, /vec3 veilColor = uVeilTint \* max\( dot\( gl_FragColor\.rgb, veilLuma \) \* \$\{VEIL_LIFT\.toFixed\(2\)\}, dot\( uHazeColor, veilLuma \) \);/);
+  assert.match(w, /mix\( gl_FragColor\.rgb, veilColor, uHazeVeil/);
+  assert.doesNotMatch(w, /mix\( gl_FragColor\.rgb, uHazeColor, uHazeVeil/);
   assert.match(w, /setCoalSmoke\(look\)/);
   assert.match(w, /scene\.fog\.density = hazeDensityNow\(\);[\s\S]*hazeBand = a > 0/, 'from the air');
   assert.match(w, /if \(scene\.fog\) scene\.fog\.density = hazeDensityNow\(\);\n      hazeSlot = -1;   \/\/ the next aim\(\) writes the greyed colour/, 'in the weather');
@@ -230,4 +234,75 @@ test('walls darken where they meet the street and in recesses; glass mirrors the
     assert.doesNotMatch(f, /min\(\s*outgoingLight|clamp\(\s*outgoingLight/);
   }
   assert.ok(W.CW_AO.foot < W.CW_AO.reveal && W.CW_AO.door < 1 && W.CW_ACROSS_M > 10);
+});
+
+// T-4180 (visible). The 2026-12-14 rescore found the phone's 1871 frames pixel-identical before and
+// after #2904/#2907/#2909/#2911. Nothing was gated off on phones: the commit shot had merged a stale
+// origin/dev that held none of them, and nothing in the run said so. These hold both halves: each
+// look reaches the critic's street stations on every tier, and the critic's run now reads back,
+// from the live page, whether the build it shot carries each look (tools/critic_looks.mjs).
+const L = await import(new URL('tools/critic_looks.mjs', here).href);
+const scene1871 = JSON.parse(fs.readFileSync(new URL('data/scenes/1871.json', here), 'utf8'));
+const STREET_STATIONS = ['downtown', 'north_residential', 'west_working', 'sunday_lake_street', 'sunday_court_house',
+  'sunday_state_street', 'sunday_dekoven', 'start_palmer_house', 'start_crosbys'];
+
+test('the coal smoke reaches every 1871 street station the critic shoots, on every tier', () => {
+  const tex = W.setSootField(ctx.buildings, ctx.extent);
+  for (const id of STREET_STATIONS) {
+    const a = scene1871.anchors.find((x) => x.id === id);
+    if (!a) continue;   // a station the scene no longer offers
+    const look = C.smokeLook({ k: C.smokeAt(W.sootState, a.local_e, a.local_n) });
+    assert.ok(look.k >= 0.3 && look.veil >= 0.2 && look.shadow <= 0.85, `${id}: smoke ${look.k}, veil ${look.veil.toFixed(2)}`);
+  }
+  tex.dispose();
+  // no tier, quality, season or weather gate stands between the soot field and the frame
+  const main = read('renderers/web/js/main.js');
+  const body = main.slice(main.indexOf('const updateCoalSmoke = () => {'), main.indexOf('// Carry an arrival choice'));
+  assert.ok(body.length > 200 && body.length < 2000, 'updateCoalSmoke found');
+  assert.doesNotMatch(body, /detailLevel|lowSpec|tier|quality|season|isPhone|mobile/);
+  const trees = read('renderers/web/js/street-trees.js');
+  assert.match(trees, /const habit = String\(doc\.scene \?\? sceneId\) === '1871' \?/, 'the trees\' habit keys on the year alone');
+  assert.match(trees, /habit\(elmSpec\(wantMode, date\), wantMode\)/);
+  assert.match(trees, /habit\(outerSpec\(g\.id, wantMode, date\), wantMode\)/);
+});
+
+test('the critic reads back whether the build it shot carries each 1871 look', () => {
+  // looksOf runs in the page from its source alone: no import or closure may reach it
+  const inPage = new Function('api', `return (${L.looksOf.toString()})(api);`);
+  const material = (key) => ({ userData: { cityWeather: 'atlas' }, customProgramCacheKey: () => key });
+  const scene = (key) => ({ fog: { density: 0.0003 }, traverse(fn) { fn({}); fn({ material: [material(key)] }); } });
+  // the frames of 2026-12-14: a build of ce8ab220e, before #2907, #2909 and #2911
+  const before = inPage({ world: { sun: {} }, scene3d: scene('x|chicago4d-city-weather-4179:atlas|fr'),
+    contextCity: { census: { detail: { shops: 12 } } }, streetTrees: { stats: { trees: 9522 } } });
+  assert.deepEqual([before.coalSmoke, before.cityWeather, before.blockingCourses, before.treeHabit],
+    [L.ABSENT, '4179', L.ABSENT, L.ABSENT]);
+  const gone = L.missingLooks([before, before], '1871');
+  assert.deepEqual(gone.missing.map((m) => m.marker), ['coalSmoke', 'cityWeather', 'blockingCourses', 'treeHabit']);
+  assert.match(L.looksLine(before), /smoke ABSENT/);
+  // the merged dev: every look read back
+  const after = inPage({ world: { coalSmoke: { k: 0.85, veil: 0.375, shadow: 0.66, sun: 0.79 } },
+    scene3d: scene('x|chicago4d-city-weather-4179-4180:atlas|fr'),
+    contextCity: { census: { detail: { blockingCourses: 41 } } },
+    streetTrees: { stats: { habit: { woodK: 0.7, barkRun: 3.5, mottle: 0.45 } } } });
+  assert.equal(after.coalSmoke.k, 0.85);
+  assert.equal(after.cityWeather, '4179-4180');
+  assert.deepEqual(L.missingLooks([after], '1871').missing, []);
+  // a layer that never came up is unread, not missing; other years are not asked
+  const bare = inPage({});
+  assert.deepEqual(L.missingLooks([bare], '1871').missing, []);
+  assert.equal(L.missingLooks([bare], '1871').unread.length, 4);
+  assert.deepEqual(L.missingLooks([before], '1835'), { missing: [], unread: [] });
+  // a published mirror built from another commit than the checkout is stale
+  assert.equal(L.buildStamp({ published: true, mirrorVersion: 'f80ada614', head: 'cdf2e6b89539c44f' }).stale, true);
+  assert.equal(L.buildStamp({ published: true, mirrorVersion: 'cdf2e6b89', head: 'cdf2e6b89539c44f' }).stale, false);
+  assert.equal(L.buildStamp({ published: false, head: 'cdf2e6b89539c44f' }).version, 'cdf2e6b89539c44f');
+  // the harness reads them at every station, prints them, refuses a stale mirror and names what is missing
+  const shots = read('tools/critic_shots.mjs');
+  assert.match(shots, /page\.evaluate\(`\(\$\{looksOf\.toString\(\)\}\)\(window\.__chicago4d\)`\)/);
+  assert.match(shots, /looks,\n    \}\);/);
+  assert.match(shots, /if \(build\.stale && !STALE_OK\) \{[\s\S]*?process\.exit\(2\);/);
+  assert.match(shots, /NOT IN THIS BUILD/);
+  assert.match(shots, /year: YEAR, build, viewports/);
+  // and the street trees report the habit the critic reads
+  assert.match(read('renderers/web/js/street-trees.js'), /stats\.habit = String\(doc\.scene \?\? sceneId\) === '1871'/);
 });

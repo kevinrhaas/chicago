@@ -200,7 +200,8 @@ assert.throws(()=>horse.frame(NaN,{visualFrame:true}),/finite and nonnegative/);
 assert.throws(()=>horse.frame(-1,{visualFrame:true}),/finite and nonnegative/);
 
 const route = required(engine.match(/\n  walk\(dt\) \{([\s\S]*?)\n  \}\n\n  \/\*\*/), 'human route')[1];
-const walk = new Function('dt','findClip',route);
+// T-4109: walk() asks the module's keep-off test (humans.js keepOff/refusedStep) of a route beat; none here.
+const walk = new Function('dt','findClip','const keepOff = null, refusedStep = () => false;\n' + route);
 const walker = {state:'walking',route:[{local_e:0,local_n:0},{local_e:.2,local_n:0},{local_e:.2,local_n:.2}],
   body:{clips:new Map()},walkSpeed:1,leg:0,legT:0,e:0,n:0,placements:0,place(){this.placements++;}};
 walk.call(walker,.25,()=>null); assert.equal(walker.leg,1,'Slow frame consumes a route corner without losing elapsed time');

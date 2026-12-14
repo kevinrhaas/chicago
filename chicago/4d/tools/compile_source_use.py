@@ -92,7 +92,9 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4158 (2026-12-11): the 1871 downtown greenery's nine records (six Newberry photographs of
 # Wabash Avenue's churches, Trinity and the Drake Block, Cook's view from the dome, two CHM prints)
 # read 420 568 on dev's 420 000; 428 000, the compressed first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 428_000
+# T-4199 (2026-12-14): the two fairs' combined register of period references
+# reaches 428 399 bytes. Keep the full citations and the 120 KB compressed limit.
+INDEX_BUDGET = 436_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

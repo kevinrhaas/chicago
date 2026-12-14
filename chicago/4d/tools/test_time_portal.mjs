@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const web = path.join(here, '../renderers/web');
 const load = rel => import(pathToFileURL(path.join(web, rel)).href);
 const { eraFor, ERA_BANDS, createTimePortal } = await load('js/time-portal.js');
-const { trackFor, transitLevel, createTransitMusic, MIN_HOLD_MS, FADE_MS } = await load('js/transit-music.js');
+const { trackFor, transitLevel, launchCarries, createTransitMusic, MIN_HOLD_MS, FADE_MS } = await load('js/transit-music.js');
 const { createTimeStream } = await load('js/time-stream.js');
 
 // Era bands: newest first, every year in exactly one, the four towns each in their own.
@@ -84,6 +84,16 @@ assert.ok(transitLevel({ settings: { soundMaster: 1, soundMusic: 0.4 } }) > 0);
 assert.equal(transitLevel({ settings: { soundMaster: 1, soundMusic: 0 } }), 0);
 assert.ok(transitLevel({ launchMusic: 'on', launchVolume: '0.5' }) > 0);
 assert.equal(transitLevel({ launchMusic: 'off' }), 0);
+// Kevin, 2026-12-14: the speaker silences the launch page's music during the trip, and Sound on
+// with Music at 0 is silence, not the launch page's music.
+assert.equal(transitLevel({ launchMusic: 'on', launchVolume: '0.5', tripMuted: true }), 0);
+assert.equal(transitLevel({ settings: { soundMaster: 1, soundMusic: 0 }, launchMusic: 'on' }), 0);
+assert.ok(transitLevel({ settings: { soundMaster: 0.8, soundMusic: 0.4 }, launchMusic: 'on', tripMuted: true }) > 0);
+assert.equal(launchCarries({ settings: { soundMaster: 0 }, launchMusic: 'on' }), true);
+assert.equal(launchCarries({ settings: { soundMaster: 0 }, launchMusic: 'on', tripMuted: true }), false);
+assert.equal(launchCarries({ settings: { soundMaster: 0 }, launchMusic: 'on', landed: true }), false);
+assert.equal(launchCarries({ settings: { soundMaster: 0.8 }, launchMusic: 'on' }), false);
+assert.equal(launchCarries({ settings: { soundMaster: 0 }, launchMusic: 'off' }), false);
 
 // The music: nothing fetched when silent; a fast trip plays the latest era, not a stutter of all.
 {

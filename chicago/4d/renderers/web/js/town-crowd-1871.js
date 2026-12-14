@@ -75,6 +75,148 @@ export const MEMO_M = 8;
 const CHILD = /^child_/;
 const SALT = Object.freeze({ keep: 21, s: 22, len: 23, way: 24, who: 25, kind: 26, pace: 27, lane: 28 });
 
+/**
+ * WHAT STANDS ON THE WALKS. Kevin, 2026-12-14, of the trailer's 1871 evening at the Green Room: "the
+ * guy's shoulder penetrate a wall". A walker kept a straight lane down the walk, and McVicker's iron
+ * colonnade stands on Madison Street's walk 2 m out from the theatre, so the lane ran through its
+ * columns. Now a lane steps aside round anything standing on the walk (`aroundPosts`): a landmark's
+ * porch columns at the ground (`porchPosts`, the generator's own placing, landmark_1871.py porch)
+ * and the street furniture laid on the walk (street-furniture.js records: lamps, posts, poles, the
+ * goods set out), each a post of radius `r`. The step aside keeps a body's half-width (POST_CLEAR_M)
+ * off the post's face, held POST_HOLD_M either side of it and eased over POST_RAMP_M, posts nearer
+ * than POST_JOIN_M along the lane passed in one step (a colonnade is walked past, not wove through),
+ * and never off the walk: toward the building if the kerb side has no room, else toward the kerb.
+ */
+export const POST_CLEAR_M = 0.38;
+export const POST_HOLD_M = 0.7;
+export const POST_RAMP_M = 1.8;
+export const POST_JOIN_M = 3.6;
+/** The radius of what stands on a walk, by street-furniture kind (m); kinds not listed lie flat. */
+export const POST_R = Object.freeze({ gas_lamp: 0.15, utility_pole: 0.18, hitching_post: 0.1, barber_pole: 0.12,
+  carriage_block: 0.45, fire_alarm_box: 0.2, fire_hydrant: 0.2, packing_case: 0.5, barrel: 0.35, crate: 0.4, sack: 0.35 });
+
+/**
+ * The columns of every landmark's porch that stand on the ground ([{ e, n, r }]), from the scene's
+ * sidecars: as landmark_1871.py `porch` places them (`columns` evenly from s0 + 0.1 + r to
+ * s1 - 0.1 - r, `depth` - 0.1 - r out of the block's face), turned into local E/N by the record's
+ * placement (house-barriers.js's compass turn). A porch raised off the ground (z0 over 1 m) is a
+ * balcony and is left.
+ */
+export function porchPosts(sidecars) {
+  const out = [];
+  for (const sc of sidecars ?? []) {
+    const comp = sc?.attributes?.composition?.value, pl = sc?.placement;
+    if (!Array.isArray(comp?.porches) || !comp.porches.length || !Array.isArray(comp.blocks) || !pl) continue;
+    if (!Number.isFinite(pl.local_e) || !Number.isFinite(pl.local_n)) continue;
+    const th = ((pl.rotation_deg ?? 0) * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th);
+    for (const p of comp.porches) {
+      const count = p.columns ?? 4, box = comp.blocks[p.block ?? 0]?.box;
+      if (!(count > 0) || (p.z0 ?? 0) > 1 || !Array.isArray(box) || box.length !== 4) continue;
+      const [x0, y0, x1, y1] = box;
+      const fr = p.face === 'S' ? [x0, y0, 1, 0, 0, -1] : p.face === 'N' ? [x1, y1, -1, 0, 0, 1]
+        : p.face === 'E' ? [x1, y0, 0, 1, 1, 0] : [x0, y1, 0, -1, -1, 0];
+      const cr = p.column_r ?? 0.25, d = (p.depth ?? 0) - 0.1 - cr;
+      if (!(d > 0)) continue;
+      for (let i = 0; i < count; i++) {
+        const s = p.s0 + 0.1 + cr + (p.s1 - p.s0 - 0.2 - 2 * cr) * i / Math.max(1, count - 1);
+        const u = fr[0] + fr[2] * s + fr[4] * d, v = fr[1] + fr[3] * s + fr[5] * d;
+        out.push({ e: pl.local_e + u * cs + v * sn, n: pl.local_n - u * sn + v * cs, r: cr * 1.3 });
+      }
+    }
+  }
+  return out;
+}
+
+/** The street furniture standing on a walk, as posts ([{ e, n, r }]). */
+export function furniturePosts(records) {
+  const out = [];
+  for (const f of records ?? []) {
+    const r = POST_R[f?.kind];
+    if (r && (f.place ?? 'walk') === 'walk' && Number.isFinite(f.e) && Number.isFinite(f.n)) out.push({ e: f.e, n: f.n, r });
+  }
+  return out;
+}
+
+/** Posts filed on a grid of `cell` m, for `aroundPosts`. */
+export function postGrid(posts, cell = 8) {
+  const cells = new Map();
+  for (const p of posts ?? []) {
+    const k = `${Math.floor(p.e / cell)},${Math.floor(p.n / cell)}`;
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k).push(p);
+  }
+  return { cell, cells, count: posts?.length ?? 0 };
+}
+
+/**
+ * A lane ([[e, n], ...]) stepped aside round the posts it would walk through. `lo` and `hi` bound
+ * the step to its right (+, toward the building line, as a walker on the right-hand walk has it)
+ * or left (-): the walk's edges less a body's half-width, from the lane's own offset. Returns the
+ * lane itself when nothing stands in it. Pure.
+ */
+export function aroundPosts(lane, grid, lo = -Infinity, hi = Infinity) {
+  if (!grid?.count || !Array.isArray(lane) || lane.length < 2) return lane;
+  const cum = [0];
+  for (let i = 1; i < lane.length; i++) cum.push(cum[i - 1] + Math.hypot(lane[i][0] - lane[i - 1][0], lane[i][1] - lane[i - 1][1]));
+  const total = cum.at(-1);
+  if (!(total > 0)) return lane;
+  const need = [], seen = new Set(), C = grid.cell, pad = POST_CLEAR_M + 0.6;
+  for (let i = 1; i < lane.length; i++) {
+    const [ae, an] = lane[i - 1], [be, bn] = lane[i], L = cum[i] - cum[i - 1];
+    if (!(L > 0)) continue;
+    const ue = (be - ae) / L, un = (bn - an) / L;
+    for (let ci = Math.floor((Math.min(ae, be) - pad) / C); ci <= Math.floor((Math.max(ae, be) + pad) / C); ci++) {
+      for (let cj = Math.floor((Math.min(an, bn) - pad) / C); cj <= Math.floor((Math.max(an, bn) + pad) / C); cj++) {
+        for (const p of grid.cells.get(`${ci},${cj}`) ?? []) {
+          if (seen.has(p)) continue;
+          const t = (p.e - ae) * ue + (p.n - an) * un;
+          if (t < -0.01 || t > L + 0.01) continue;
+          const q = (p.e - ae) * un - (p.n - an) * ue;          // the post's offset to the lane's right
+          const reach = POST_CLEAR_M + p.r;
+          if (Math.abs(q) >= reach) continue;
+          seen.add(p);
+          // Away from the post; the other side if the walk has no room there; else as far as it has.
+          const away = q > 0 ? q - reach : q + reach, past = q > 0 ? q + reach : q - reach;
+          const d = away >= lo && away <= hi ? away : past >= lo && past <= hi ? past : Math.max(lo, Math.min(hi, away));
+          need.push({ s: cum[i - 1] + t, d });
+        }
+      }
+    }
+  }
+  if (!need.length) return lane;
+  need.sort((a, b) => a.s - b.s);
+  const groups = [];
+  for (const x of need) {
+    const g = groups.at(-1);
+    if (g && x.s - g.s1 <= POST_JOIN_M) { g.s1 = x.s; if (Math.abs(x.d) > Math.abs(g.d)) g.d = x.d; }
+    else groups.push({ s0: x.s, s1: x.s, d: x.d });
+  }
+  const f = (s) => {
+    let v = 0;
+    for (const g of groups) {
+      const a1 = g.s0 - POST_HOLD_M, b1 = g.s1 + POST_HOLD_M;
+      const k = s >= a1 && s <= b1 ? 1 : s < a1 ? 1 - (a1 - s) / POST_RAMP_M : 1 - (s - b1) / POST_RAMP_M;
+      if (k > 0 && Math.abs(g.d * k) > Math.abs(v)) v = g.d * k;
+    }
+    return v;
+  };
+  const ss = new Set(cum);
+  for (const g of groups) for (const s of [g.s0 - POST_HOLD_M - POST_RAMP_M, g.s0 - POST_HOLD_M, g.s1 + POST_HOLD_M, g.s1 + POST_HOLD_M + POST_RAMP_M]) {
+    ss.add(Math.max(0, Math.min(total, s)));
+  }
+  const out = [];
+  let k = 1;
+  for (const s of [...ss].sort((a, b) => a - b)) {
+    while (k < lane.length - 1 && cum[k] < s) k++;
+    const [ae, an] = lane[k - 1], [be, bn] = lane[k], L = cum[k] - cum[k - 1] || 1;
+    const ue = (be - ae) / L, un = (bn - an) / L, t = s - cum[k - 1], d = f(s);
+    const pt = [ae + ue * t + un * d, an + un * t - ue * d];
+    const last = out.at(-1);
+    if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.02) out.push(pt);
+  }
+  return out.length >= 2 ? out : lane;
+}
+
 /** People a metre down town at `hour` on a Sunday (`sunday`) or another day. */
 export function densityAt(hour, sunday = true) {
   const t = sunday ? SUNDAY : WEEKDAY;
@@ -112,8 +254,9 @@ export function districtShare(e, n, box = DOWNTOWN) {
  * are read point by point): a stretch stops short of the tracks
  * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway.
  */
-export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null } = {}) {
+export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null } = {}) {
   const chains = streetChains(streets);
+  const grid = posts?.length ? postGrid(posts) : null;
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const paths = new Map();          // person key -> { sig, lane, path }
   const railOf = new Map();         // chain -> Uint8Array: its walks across a railway every RAIL_STEP_M (1)
@@ -198,7 +341,9 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         const key = `town:${c.id}:${i}:${k}`;
         let held = paths.get(key);
         if (!held || held.sig !== sig) {
-          const ln = stretch(c, s0, s1, side);
+          // Round what stands on the walk (Kevin 2026-12-14): never off it, a body's half-width in.
+          const inner = c.width / 2 + 0.3, outer = c.width / 2 + Math.max(0.6, c.walk) - 0.3;
+          const ln = aroundPosts(stretch(c, s0, s1, side), grid, inner - side, outer - side);
           paths.set(key, held = { sig, lane: ln, path: withEnds(c, s0, s1, ln), clear: laneClear(ln) });
         }
         if (!held.clear) continue;
@@ -253,5 +398,5 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     return out;
   }
 
-  return { outdoors, stats, chains, rail: !!rail };
+  return { outdoors, stats, chains, rail: !!rail, posts: grid?.count ?? 0 };
 }
