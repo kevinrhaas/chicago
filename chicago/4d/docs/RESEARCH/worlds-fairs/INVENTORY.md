@@ -8,7 +8,7 @@ These totals count mapped sites and exhibit groups. A record can represent sever
 | 1893 | [North Pond, Wooded Island and the lagoons](1893/NORTH.md) | 90 | 211 | 8 |
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
-| 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 64 | 240 | 8 |
+| 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 65 | 244 | 8 |
 | 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
 
 The [Grand Basin](1893/GRAND-BASIN.md) has four sculptural groups counted separately from the buildings.
@@ -315,9 +315,9 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Field Museum of Natural History | 3 | [Exterior study](1933/MUSEUM-CAMPUS.md) |
 | John G. Shedd Aquarium | 3 | [Exterior study](1933/MUSEUM-CAMPUS.md) |
 | South Park pumping station | 1 | Reconstructed massing |
-| North Entrance rest room | 1 | Reconstructed massing |
-| North Entrance comfort rooms | 2 | Reconstructed massing |
-| North Entrance ticket booths | 5 | Reconstructed massing |
+| North Entrance concession | 1 | [Exterior study](1933/ENTRANCES.md) |
+| North Entrance comfort rooms | 2 | [Exterior study](1933/ENTRANCES.md) |
+| North Entrance ticket booths | 5 | [Exterior study](1933/ENTRANCES.md) |
 | Administration Building | 8 | Photograph-based exterior |
 | Sears, Roebuck Building | 6 | Photograph-based exterior |
 | Illinois Host House | 5 | [Exterior study](1933/ISLAND-EXHIBITS.md) |
@@ -350,14 +350,14 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | American Radiator and Standard Sanitary exhibit | 1 | [Exterior study](1933/EXHIBIT-HALLS.md) |
 | Garden of Comfort kiosks | 6 | [Exterior study](1933/EXHIBIT-HALLS.md) |
 | Hall of Religion | 4 | [Exterior study](1933/TEMPLES.md) |
-| Sinclair Oil exhibit | 1 | Reconstructed massing |
+| Sinclair Oil exhibit | 2 | [Exterior study](1933/SINCLAIR.md) |
 | World a Million Years Ago | 1 | Reconstructed massing |
 | Restaurant near the diorama | 2 | Reconstructed massing |
 | Havoline Thermometer | 2 | Photograph-based exterior |
 | Walgreen exhibit at 23rd Street | 2 | Reconstructed massing |
 | Firestone Factory and Exhibition Building | 6 | [Exterior study](1933/LAGOON.md) |
 | Firestone garden arcade | 1 | Reconstructed massing |
-| 23rd Street entrance | 5 | Reconstructed massing |
+| 23rd Street entrance | 5 | [Exterior study](1933/ENTRANCES.md) |
 | States Building | 4 | [Exterior study](1933/EXHIBIT-HALLS.md) |
 | United States Government Building | 9 | Photograph-based exterior |
 | Electrical Group, Radio and Communications | 10 | Photograph-based pylons |
@@ -374,23 +374,24 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Restaurant at Carlson’s Amusements | 1 | Reconstructed massing |
 | Washrooms at Carlson’s Amusements | 1 | Reconstructed massing |
 | Kiosk at Carlson’s Amusements | 1 | Reconstructed massing |
-| Oriental Village | 24 | Reconstructed massing |
-| Duke Mills attraction | 1 | Reconstructed massing |
+| Oriental Village | 24 | [Exterior study](1933/VILLAGE.md) |
+| Duke Mills attraction | 1 | [Exterior study](1933/RIDES.md) |
 | Edwards’ Rancho | 1 | Reconstructed massing |
-| Flying Turns entrance | 1 | Reconstructed massing |
-| Midway washrooms | 1 | Reconstructed massing |
-| Midway games and booth group | 3 | Reconstructed massing |
-| Midway stalls near the rides | 3 | Reconstructed massing |
+| Flying Turns entrance | 1 | [Exterior study](1933/RIDES.md) |
+| Midway washrooms | 1 | [Exterior study](1933/STALLS.md) |
+| Midway games and booth group | 3 | [Exterior study](1933/STALLS.md) |
+| Midway stalls near the rides | 3 | [Exterior study](1933/STALLS.md) |
 | Fisher’s Restaurant | 1 | Reconstructed massing |
-| Miniature village | 7 | Reconstructed massing |
-| The Dance Ship | 1 | Reconstructed massing |
-| Carter’s Mystery Show | 1 | Reconstructed massing |
+| Miniature village | 7 | [Exterior study](1933/MINIATURE.md) |
+| The Dance Ship | 1 | [Exterior study](1933/DANCE-SHIP.md) |
+| Carter’s Mystery Show | 1 | [Exterior study](1933/MIDWAY.md) |
+| Midway show fronts and Ripley’s Odditorium | 3 | [Exterior study](1933/MIDWAY.md) |
 | Fort Dearborn replica | 12 | [Exterior study](1933/LAGOON.md) |
-| Rutledge Tavern | 1 | Reconstructed massing |
-| Wigwam, Lincoln Group | 1 | Reconstructed massing |
-| Lincoln Group cabins | 3 | [Exterior study](1933/LAGOON.md) |
+| Rutledge Tavern | 1 | [Exterior study](1933/LINCOLN.md) |
+| Wigwam, Lincoln Group | 1 | [Exterior study](1933/LINCOLN.md) |
+| Lincoln Group cabins | 3 | [Exterior study](1933/LINCOLN.md) |
 | Fort Dearborn pageant building | 1 | Reconstructed massing |
-| Booths by the Lincoln Group | 5 | Reconstructed massing |
+| Booths by the Lincoln Group | 5 | [Exterior study](1933/STALLS.md) |
 | Sample residence by the Lincoln Group | 1 | Reconstructed massing |
 | Sample residence, lagoon row | 1 | Reconstructed massing |
 | Sample residence near the map fold | 1 | Reconstructed massing |
@@ -411,8 +412,8 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Sample residence beside Home Planning Hall | 1 | Reconstructed massing |
 | Comfort station near the model homes | 1 | Reconstructed massing |
 | Maya Temple | 2 | Photograph-based exterior |
-| 31st Street entrance, north booth | 1 | Reconstructed massing |
-| 31st Street entrance, south booth | 1 | Reconstructed massing |
+| 31st Street entrance, north booth | 1 | [Exterior study](1933/ENTRANCES.md) |
+| 31st Street entrance, south booth | 1 | [Exterior study](1933/ENTRANCES.md) |
 | General Motors Building | 4 | Photograph-based exterior |
 | Kiosk beside the Pal-Waukee site | 1 | Reconstructed massing |
 | Chrysler Motors Building | 28 | Photograph-based exterior |
@@ -432,7 +433,7 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Transformer house by the poultry grounds | 1 | Reconstructed massing |
 | Domestic Animals Building | 1 | Reconstructed massing |
 | Receiving shed | 1 | Reconstructed massing |
-| South Entrance concessions and comfort station | 1 | Reconstructed massing |
-| South Entrance guard room | 1 | Reconstructed massing |
-| South Entrance stand | 1 | Reconstructed massing |
-| South Entrance | 2 | Reconstructed massing |
+| South Entrance concessions and comfort station | 1 | [Exterior study](1933/ENTRANCES.md) |
+| South Entrance guard room | 1 | [Exterior study](1933/ENTRANCES.md) |
+| South Entrance stand | 1 | [Exterior study](1933/ENTRANCES.md) |
+| South Entrance | 2 | [Exterior study](1933/ENTRANCES.md) |

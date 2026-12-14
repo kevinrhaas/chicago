@@ -3867,9 +3867,11 @@
     {
       "id": "sinclair_exhibit",
       "label": "Sinclair Oil exhibit",
-      "note": "The Sanborn drawing places a curved timber-framed structure along the rear edge of the Sinclair plot.",
+      "note": "Sinclair set moving dinosaur models above a cave and an artificial rock garden. The rear frame is mapped. The display outline, poses and colors are reconstructed from period views. Here the figures are still and the cave is closed.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "kf_sinclair_1933"
       ],
       "parts": [
         {
@@ -3938,6 +3940,76 @@
           "style": "flat",
           "wall": "#558177",
           "roof": "#787c78"
+        },
+        {
+          "sheet": 2,
+          "basis": "Inferred limits of the artificial rock display inside the Sinclair concession. Not a separate surveyed building on the April map.",
+          "pts": [
+            [
+              1966.94,
+              -3629.88
+            ],
+            [
+              1962.76,
+              -3631.62
+            ],
+            [
+              1958.41,
+              -3629.92
+            ],
+            [
+              1955.3,
+              -3627.4
+            ],
+            [
+              1951.04,
+              -3623.08
+            ],
+            [
+              1949.38,
+              -3619.46
+            ],
+            [
+              1950.52,
+              -3614.44
+            ],
+            [
+              1953.0,
+              -3611.3
+            ],
+            [
+              1957.94,
+              -3608.88
+            ],
+            [
+              1960.64,
+              -3610.28
+            ],
+            [
+              1961.18,
+              -3611.56
+            ],
+            [
+              1965.08,
+              -3614.36
+            ],
+            [
+              1966.7,
+              -3617.2
+            ],
+            [
+              1968.76,
+              -3621.12
+            ],
+            [
+              1969.62,
+              -3626.14
+            ]
+          ],
+          "height_m": 7.4,
+          "style": "flat",
+          "wall": "#91634c",
+          "roof": "#b48366"
         }
       ]
     },
@@ -5042,9 +5114,11 @@
     {
       "id": "gate_23rd_1933",
       "label": "23rd Street entrance",
-      "note": "An open circle of booths formed this gate. Individual booths are grouped into arcs. The paths between them remain clear.",
+      "note": "A 1933 panorama shows narrow towers above the ring of booths. The model estimates their count and height. The gaps between the five mapped arcs stay open.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "kaufmann_fabry_century_progress_panorama_1933"
       ],
       "parts": [
         {
@@ -10250,7 +10324,9 @@
       "note": "The fair billed these Midway attractions as “Oriental Village.” The April plan shows theaters and restaurants flanking a pedestrian court. Facades and stalls are grouped.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "kaufmann_fabry_century_progress_panorama_1933"
       ],
       "parts": [
         {
@@ -11370,9 +11446,11 @@
     {
       "id": "midway_funhouse",
       "label": "Duke Mills attraction",
-      "note": "A steel-framed amusement structure near Carlson’s, with an approximate flat roof.",
+      "note": "The April plan identifies a Duke Mills attraction. The operator advertised Living Wonders and a second show. The name on the marquee, elevation and colors are provisional.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "loc_midway_amusement_1933"
       ],
       "parts": [
         {
@@ -11476,9 +11554,13 @@
     {
       "id": "flying_turns_entrance",
       "label": "Flying Turns entrance",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "A 1933 Midway photograph shows the Flying Turns sign, striped canopy and pennants. The dimensions are estimates. The ride track remains unmodeled.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views",
+        "loc_chicago_midway_1933",
+        "loc_midway_amusement_1933"
       ],
       "parts": [
         {
@@ -11582,9 +11664,11 @@
     {
       "id": "midway_games",
       "label": "Midway games and booth group",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Sanborn marks the two games buildings at 11 feet. The central booth row takes the same height here. The counter divisions and awnings are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views"
       ],
       "parts": [
         {
@@ -11625,7 +11709,7 @@
               -4384.643
             ]
           ],
-          "height_m": 4.572,
+          "height_m": 3.353,
           "style": "flat",
           "wall": "#f8dfad",
           "roof": "#787c78"
@@ -11668,7 +11752,7 @@
               -4399.514
             ]
           ],
-          "height_m": 4.572,
+          "height_m": 3.353,
           "style": "flat",
           "wall": "#f8dfad",
           "roof": "#787c78"
@@ -11711,7 +11795,7 @@
               -4410.525
             ]
           ],
-          "height_m": 4.572,
+          "height_m": 3.353,
           "style": "flat",
           "wall": "#f8dfad",
           "roof": "#787c78"
@@ -11721,9 +11805,10 @@
     {
       "id": "ride_booths",
       "label": "Midway stalls near the rides",
-      "note": "The sheet shows small wooden buildings along the edges of the rides. Roof materials are uncertain.",
+      "note": "The April plan shows wooden booths along the edges of the rides. A Midway photograph informs the open counters and awnings. The individual tenants and colors are uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "chicagology_midway_views"
       ],
       "parts": [
         {
@@ -11913,10 +11998,15 @@
     {
       "id": "midway_miniature_village",
       "label": "Miniature village",
-      "note": "The April sheet uses a historical term for this concession. Low pavilions and two towers enclosed an open court. The strip of shops is grouped.",
+      "note": "The April plan groups several shops and shows two towers. A photograph records the half-timbered tavern, but its exact place in the court is uncertain. The entrance and roof colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "kf_miniature_1933",
+        "chicagology_midway_views",
+        "newberry_miniature_gate",
+        "newberry_miniature_skyline",
+        "newberry_miniature_court"
       ],
       "parts": [
         {
@@ -12289,10 +12379,11 @@
     {
       "id": "dance_ship_1933",
       "label": "The Dance Ship",
-      "note": "An exhibition structure with a ship-shaped plan stood beside the Midway. The model follows its outline without reconstructing the rigging.",
+      "note": "The April plan shows a 14-foot bow toward the Midway, a 16-foot main deck and two raised sections. The entrances, glazing and colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views"
       ],
       "parts": [
         {
@@ -12359,9 +12450,11 @@
     {
       "id": "carters_mystery_show",
       "label": "Carter’s Mystery Show",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Charles J. Carter’s magic show faced Leif Eriksen Drive. A Midway photograph shows “Temple of Mystery” between two figures. The sign height, colors and relief depths are estimates. The photograph may show a later finish.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views"
       ],
       "parts": [
         {
@@ -12406,6 +12499,96 @@
           "style": "gable",
           "wall": "#e9c099",
           "roof": "#8f4b34"
+        }
+      ]
+    },
+    {
+      "id": "midway_show_fronts",
+      "label": "Midway show fronts and Ripley’s Odditorium",
+      "note": "The 1933 guide names the attractions. A street photograph places Ripley’s beyond two smaller shows beside Carter. The fronts, widths and back walls are approximate. Sanborn shows a proposed building here.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views"
+      ],
+      "parts": [
+        {
+          "sheet": 3,
+          "basis": "Inferred from the order and proportions of adjacent show fronts in the Midway photograph. April plans do not establish the built walls.",
+          "pts": [
+            [
+              2226.413,
+              -4511.517
+            ],
+            [
+              2217.968,
+              -4514.627
+            ],
+            [
+              2214.685,
+              -4505.712
+            ],
+            [
+              2223.13,
+              -4502.602
+            ]
+          ],
+          "height_m": 4.2,
+          "style": "flat",
+          "wall": "#fff1d5",
+          "roof": "#706458"
+        },
+        {
+          "sheet": 3,
+          "basis": "Inferred from the order and proportions of adjacent show fronts in the Midway photograph. April plans do not establish the built walls.",
+          "pts": [
+            [
+              2230.319,
+              -4522.12
+            ],
+            [
+              2218.589,
+              -4526.44
+            ],
+            [
+              2214.683,
+              -4515.837
+            ],
+            [
+              2226.413,
+              -4511.517
+            ]
+          ],
+          "height_m": 6.2,
+          "style": "flat",
+          "wall": "#b98c5a",
+          "roof": "#706458"
+        },
+        {
+          "sheet": 3,
+          "basis": "Inferred from the order and proportions of adjacent show fronts in the Midway photograph. April plans do not establish the built walls.",
+          "pts": [
+            [
+              2235.952,
+              -4537.416
+            ],
+            [
+              2212.492,
+              -4546.056
+            ],
+            [
+              2206.859,
+              -4530.76
+            ],
+            [
+              2230.319,
+              -4522.12
+            ]
+          ],
+          "height_m": 9.4,
+          "style": "flat",
+          "wall": "#bc5b41",
+          "roof": "#706458"
         }
       ]
     },
@@ -12943,7 +13126,9 @@
       "note": "The Lincoln Group included a replica of Rutledge Tavern where visitors could dine. The footprint follows the April survey.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "newberry_lincoln_group_1933"
       ],
       "parts": [
         {
@@ -13013,7 +13198,8 @@
       "note": "The fair guide calls this a miniature version of the hall where Abraham Lincoln won the Republican presidential nomination. The exterior is approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "newberry_lincoln_group_1933"
       ],
       "parts": [
         {
@@ -13064,11 +13250,12 @@
     {
       "id": "lincoln_group_cabins",
       "label": "Lincoln Group cabins",
-      "note": "These replicas evoked places in Abraham Lincoln’s early life. The map does not identify each small building separately.",
+      "note": "The Lincoln Group included replicas of the birthplace, Indiana home and store. Period postcards suggest the arrangement, roofs, timber entrance and fence. The extent of the stockade is uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "century_of_progress_1933_official_view_book"
+        "century_of_progress_1933_official_view_book",
+        "newberry_lincoln_group_1933"
       ],
       "parts": [
         {
@@ -13205,9 +13392,10 @@
     {
       "id": "fort_pageant",
       "label": "Fort Dearborn pageant building",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "Black-Partridge Pageants advertised a Fort Dearborn pageant and sold booklets and postcards. The April plan places the building here. The shape of its public front is uncertain.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {
@@ -13258,9 +13446,12 @@
     {
       "id": "lincoln_drive_booths",
       "label": "Booths by the Lincoln Group",
-      "note": "Sanborn draws single-story stalls on both sides of the drive. The model includes only the filled outlines.",
+      "note": "The Lincoln stockade kiosk and Florida Show roof follow period cards. The building facing the alligator bleachers is provisionally identified as the Florida Show entrance. Colors and other stalls are estimated.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "newberry_lincoln_group_1933",
+        "newberry_florida_show_1933",
+        "century_of_progress_1933_official_guide"
       ],
       "parts": [
         {

@@ -19,8 +19,45 @@ import { drawPageant } from './pageant-1933.js';
 import { drawParis } from './paris-1933.js';
 import { drawInternational } from './international-pavilions-1933.js';
 
+import { drawStalls } from './stalls-1933.js';
+import { drawRides } from './rides-1933.js';
+import { drawLincolnCabins } from './lincoln-cabins-1933.js';
+import { drawShows } from './show-fronts-1933.js';
+import { drawCarter } from './carter-1933.js';
+import { drawEntrance } from './entrances-1933.js';
+import { drawVillage } from './village-1933.js';
+import { drawLincoln } from './lincoln-1933.js';
+import { drawSinclair } from './sinclair-1933.js';
+import { drawMiniature } from './miniature-1933.js';
+import { drawDanceShip } from './dance-ship-1933.js';
+
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
+  ['midway_games', drawStalls],
+  ['ride_booths', drawStalls],
+  ['midway_washrooms', drawStalls],
+  ['lincoln_drive_booths', drawStalls],
+  ['midway_funhouse', drawRides],
+  ['flying_turns_entrance', drawRides],
+  ['lincoln_group_cabins', drawLincolnCabins],
+  ['midway_show_fronts', drawShows],
+  ['carters_mystery_show', drawCarter],
+  ['north_entrance_rest', drawEntrance],
+  ['north_entrance_comfort_rooms', drawEntrance],
+  ['north_entrance_booths', drawEntrance],
+  ['gate_23rd_1933', drawEntrance],
+  ['entrance_31st_north', drawEntrance],
+  ['entrance_31st_south', drawEntrance],
+  ['south_gate_services', drawEntrance],
+  ['south_guard_room', drawEntrance],
+  ['south_gate_stand', drawEntrance],
+  ['south_entrance', drawEntrance],
+  ['oriental_village_1933', drawVillage],
+  ['rutledge_tavern_1933', drawLincoln],
+  ['wigwam_1933', drawLincoln],
+  ['sinclair_exhibit', drawSinclair],
+  ['midway_miniature_village', drawMiniature],
+  ['dance_ship_1933', drawDanceShip],
   ['italian_pavilion', drawInternational],
   ['swedish_pavilion', drawInternational],
   ['czechoslovak_pavilion', drawInternational],
@@ -53,7 +90,6 @@ const facades = new Map([
   ['firestone_1933', drawConcession],
   ['enchanted_island', drawConcession],
   ['fort_dearborn_1933', drawConcession],
-  ['lincoln_group_cabins', drawConcession],
   ['fair_railway_terminal', drawTerminal],
   ['midway_19', drawMoorish],
   ['fisheries', drawFisheries],

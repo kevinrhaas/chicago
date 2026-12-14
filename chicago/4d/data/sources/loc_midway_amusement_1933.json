@@ -1,0 +1,25 @@
+{
+  "id": "loc_midway_amusement_1933",
+  "type": "illustration",
+  "citation": "The Midway Amusement Center of “The Fair,” “A Century of Progress.” Postcard 18, 1933.",
+  "author": "Illinois Photogravure Co. (associated name in catalogue)",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/pictures/item/2025665694/",
+  "archived_url": "https://hdl.loc.gov/loc.pnp/pcrd.1a04048",
+  "locator": "Library of Congress 2025665694, pcrd.1a04048, front. On the 3,387 × 2,201 scan inspect x 1,445–1,790, y 950–1,194 for Flying Turns. Inspect x 1,645–2,295, y 1,365–1,801 for the roof south of the Gettysburg rotunda.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The Library of Congress reports that rights status has not been evaluated. The scan was used for visual comparison and is not distributed with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The catalogue dates the postcard to 1933. Examined the front, 1a04048u.tif. The scene has very few visitors and may have been retouched. SHA-256 0a0da9dc3a4e6f9684f60cce8ff943cab37dee6ee2909bbb7a9fff273e080ca3.",
+  "what_it_supplies": [
+    "The length of the Flying Turns canopy, projecting roof edge and open bays facing the Midway.",
+    "An oblique rear view of the light ribbed roof and fan-shaped structure on the site of the Duke Mills attraction."
+  ],
+  "what_it_does_not_supply": [
+    "A direct view of the Duke Mills entrance or legible branding on it, measured vertical dimensions, actual colors or the exact date of the depicted scene."
+  ]
+}

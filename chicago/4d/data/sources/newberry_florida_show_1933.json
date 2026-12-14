@@ -1,0 +1,23 @@
+{
+  "id": "newberry_florida_show_1933",
+  "type": "photograph",
+  "citation": "Alligator Farm and Florida Show, Alligator Wrestling, Chicago 1933 World's Fair. Newberry postcards 415681 and 417576.",
+  "author": "Photographer unidentified",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Alligator_Farm_(NBY_415681).jpg",
+  "locator": "NBY 415681 (COP1329) and NBY 417576 (COP329). The second card is at https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions were consulted for architectural details. No image is distributed with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "NBY 415681 bears a 1933 copyright line. NBY 417576 names the 1933 fair. Treat both cards as one exposure of uncertain date. SHA-256 of Commons 500 px thumbnails in that order, b05ed1837d3492deae35de77dcd19802c4d6c15e2b86b3d96c3ce61e10162d1c and 1a6e01a493fd2b9af50c16cae35e72ab86590b1f7e708d0393c624a183501258.",
+  "what_it_supplies": [
+    "Front view of the thatched roof, horizontal courses, raised sign and pennant, paired smaller canopies and a railing."
+  ],
+  "what_it_does_not_supply": [
+    "A mapped position, measured heights, colors or a second perspective on the roof."
+  ]
+}
