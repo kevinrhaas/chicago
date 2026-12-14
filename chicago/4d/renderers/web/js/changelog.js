@@ -1,4 +1,30 @@
 export const CHANGELOG = [ // newest first
+  { v: 3813, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Follow the south walk at the 1893 fair', kind: 'feature',
+    items: [
+      'Follow the Stock Pavilion oval east to the Dairy and Anthropological buildings. Look for their new rooflines and entrance details.',
+    ] },
+  { v: 3812, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Walk the steps of the 1933 fair', kind: 'feature',
+    items: [
+      'Watch the flags respond to the wind. Look for fluted planters, flowers and clipped hedges along the walks.',
+      'Follow the stairs to the Hall of Science and the Maya Temple. Take an aisle up the Pageant grandstand or walk the platforms beside the trains.',
+      'See the grain in plaster, painted surfaces, paving and wood at walking distance.',
+    ] },
+  { v: 3811, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Compare the 1933 exhibition halls with their photographs', kind: 'feature',
+    items: [
+      'Look for the taller Dairy Building tower, the fluted entrances to General Exhibits and the stepped crowns of the Hall of Science.',
+      'Visit the railroad exhibits south of Travel and Transport and look for the overhead wires along the Illinois Central tracks west of the fair.',
+    ] },
+  { v: 3810, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Read the giant covers at Time and Fortune', kind: 'feature',
+    items: [
+      'Walk around the 1933 clubhouse to see two TIME portraits and two newly illustrated Fortune scenes, with raised lettering and borders.',
+      'Compare the patterned glass, terrace and striped parasols with photographs and hand-colored views in Inspect.',
+    ] },
+  { v: 3809, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'See the 1933 fair through visitors’ eyes', kind: 'feature',
+    items: [
+      'Examine 121 fair sites for their stories and sources. Find them in Go to under Places.',
+      'Browse 47 historical views and try 32 estimated viewpoints with From this spot.',
+      'Look for the curved Wigwam lettering, Carter’s framed posters and the showroom signs at General Motors.',
+    ] },
   { v: 3808, ts: '2026-12-14T16:46:26.462Z', date: 'Dec 14, 2026, 10:46 AM CT', title: 'Explore the 1933 Midway', kind: 'feature',
     items: [
       'Walk between the North Entrance ticket booths and look for the towers at 23rd Street.',
