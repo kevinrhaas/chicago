@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3818, ts: '2026-12-14T23:49:12.187Z', date: 'Dec 14, 2026, 5:49 PM CT', title: 'From Cairo Street to the Water Gate in 1893', kind: 'feature',
+    items: [
+      'Follow the bands of glass above Manufactures, the gilded ribs of Administration and the deep arch at Electricity.',
+      'Find the corner spires of Terminal Station and the panels under the Water Gate. Watch the glass change as you move.',
+      'Step up to the Egyptian Theatre on the Midway. Look for the admission price in script, the painted chariot and the pierced balconies on the minaret.',
+    ] },
   { v: 3817, ts: '2026-12-14T21:35:47.001Z', date: 'Dec 14, 2026, 3:35 PM CT', title: 'Explore the 1893 fair from the station to the Court', kind: 'feature',
     items: [
       'Find ten original viewpoints in Go to → Photos. Examine exhibits for pictures, stories and lettering from the fair.',
