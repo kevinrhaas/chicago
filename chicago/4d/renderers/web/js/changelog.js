@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3787, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 air turns smoky: haze, pale sky, softer shadows', kind: 'improvement',
+    items: [
+      'Coal-smoke haze thickens with distance, heaviest downtown and by the river; the sky is paler, shadows weaker.',
+      'Walls darken where they meet the street, under ledges, in window reveals and doorways.',
+      'Window glass mirrors the fronts and roadway across the street.',
+    ] },
+  { v: 3786, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 shop windows show their goods; State Street fronts vary', kind: 'improvement',
+    items: [
+      'Each shop window is dressed for its trade: bolts of cloth, hats, hardware, books, china, groceries, bottles or boots.',
+      'Neighbouring fronts differ in trim paint, cornice and roofline, on phones too.',
+      'Phones now show hanging shop boards over the walk near the stops.',
+    ] },
+  { v: 3785, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 street trees read as trees; landmarks take soot', kind: 'improvement',
+    items: [
+      'Street elms, maples and cottonwoods have slimmer trunks, long interlacing bark ridges in place of the diamond pattern, and fuller mottled crowns.',
+      'The Palmer House and the other 1871 landmarks grey and darken with coal soot by district, heaviest downtown.',
+    ] },
   { v: 3784, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'Everyone in 1812 and 1835 tells their own story', kind: 'feature',
     items: [
       'People of 1812 and 1835 tell their own life from their records, in their own words, instead of a town tale.',
