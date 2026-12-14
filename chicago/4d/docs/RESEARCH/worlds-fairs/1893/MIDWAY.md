@@ -1,6 +1,8 @@
 # 1893 Midway Plaisance and the south grounds
 
-The district contains 73 records with 178 footprint parts. The Ferris Wheel and 33 numbered Midway concessions occupy the strip west of Stony Island Avenue. The 39 records south of Machinery Hall and the Agricultural Annex cover the service yards, exhibition buildings, livestock grounds, railway works and buildings near 67th Street. A record can describe a group of structures. Eight groups of stock sheds retain the openings between wings and central sheds, and a single record contains six dairy barns.
+The district contains 73 records with 196 plan and overhead parts. The Ferris Wheel and 33 numbered Midway concessions occupy the strip west of Stony Island Avenue. The 39 records south of Machinery Hall and the Agricultural Annex cover the service yards, exhibition buildings, livestock grounds, railway works and buildings near 67th Street. A record can describe a group of structures. Eight groups of stock sheds retain the openings between wings and central sheds, and a single record contains six dairy barns.
+
+See [Midway entrances](MIDWAY-ENTRANCES.md) for the elevation survey and comparison photographs.
 
 ## Reading the plans
 
@@ -26,7 +28,7 @@ The generation check uses Shapely to verify dry footprints, scene bounds, distin
 
 ## Pedestrian surfaces
 
-The [walk survey](../../../../data/traces/fairgrounds/1893/midway-walks.json) records 151 lines and areas in local metres before clipping.
+The [walk survey](../../../../data/traces/fairgrounds/1893/midway-walks.json) records 156 lines and areas in local metres before clipping.
 
 The 1893 Union News plan supplies the open bands between the Midway concessions, the Stock Pavilion oval, the southern exhibition lanes, shed ranges and service plots. Raymond and Whitcomb also show the Midway spine and the eastern crossing. Local positions use the terrain registration, with 7.31 m RMS error for Union News.
 
@@ -40,7 +42,7 @@ Widths apart from the two wheel passages, individual entrance and courtyard shap
 
 ## Period views and planting
 
-The [placement register](../../../../data/traces/fairgrounds/1893/midway-details.json) lists 550 items. Each entry points to its reference by index, starting at zero.
+The [placement register](../../../../data/traces/fairgrounds/1893/midway-details.json) lists 561 items. Each entry points to its reference by index, starting at zero.
 
 - [Midway Plaisance, Looking West, William Henry Jackson, 1893](https://commons.wikimedia.org/wiki/File:Midway_Plaisance,_Looking_West,_William_Henry_Jackson,_1893.jpg) — The Java Village entrance in the foreground has a small peaked booth, a bench and an ornate single lamp. Similar lamps and benches recede beside a low wire border with trees behind the fencing.
 

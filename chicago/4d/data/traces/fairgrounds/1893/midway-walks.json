@@ -3501,6 +3501,101 @@
           -12609.711
         ]
       ]
+    },
+    {
+      "name": "Chinese theater gateway",
+      "kind": "path",
+      "line": [
+        [
+          2979.55,
+          -11108
+        ],
+        [
+          2979.52,
+          -11082
+        ]
+      ],
+      "width_m": 5.6
+    },
+    {
+      "name": "Java Village twin entrances",
+      "kind": "path",
+      "line": [
+        [
+          3693.27,
+          -11099
+        ],
+        [
+          3693.27,
+          -11072
+        ]
+      ],
+      "width_m": 11.9
+    },
+    {
+      "name": "Java Village inner court",
+      "kind": "path",
+      "line": [
+        [
+          3681,
+          -11062
+        ],
+        [
+          3693,
+          -11069
+        ],
+        [
+          3693.27,
+          -11072
+        ],
+        [
+          3706,
+          -11062
+        ]
+      ],
+      "width_m": 6.2
+    },
+    {
+      "name": "German Village eagle gate",
+      "kind": "path",
+      "line": [
+        [
+          3455.4,
+          -11104
+        ],
+        [
+          3455.31,
+          -11085.5
+        ],
+        [
+          3455.2,
+          -11061.28
+        ],
+        [
+          3455.16,
+          -11051.9
+        ]
+      ],
+      "width_m": 5.3
+    },
+    {
+      "name": "Old Vienna arch",
+      "kind": "path",
+      "line": [
+        [
+          3023.48,
+          -11109
+        ],
+        [
+          3023.59,
+          -11137
+        ],
+        [
+          3023.65,
+          -11152
+        ]
+      ],
+      "width_m": 5.4
     }
   ],
   "notes": [
@@ -3508,6 +3603,7 @@
     "The June 18 Chicago Tribune reports a 55-foot passage on either side of the wheel. Both 16.764 m bands follow the existing fork around the wheel and Vienna Café and include the Jaunt position at the east junction.",
     "The long Midway promenade follows the space between facing concession plots. Estimated thresholds and paved aprons link the visitor route with reconstructed building fronts. The 59th and 60th Street links represent viaduct and subway approaches in plan only. They do not establish crossing grades.",
     "The southern promenade follows the Stock Pavilion through the outdoor exhibits to Anthropology. Narrower links follow stock aisles and work yards. The southwest service strip stays separate from the stock grounds across the railway fan. Access permissions and surfacing of service areas are uncertain.",
-    "Widths apart from the two wheel passages, individual entrance and courtyard shapes, and paving materials are visual estimates. The plans do not distinguish all planted, compacted or hard paved areas."
+    "Widths apart from the two wheel passages, individual entrance and courtyard shapes, and paving materials are visual estimates. The plans do not distinguish all planted, compacted or hard paved areas.",
+    "The gateway approaches follow the openings reconstructed from the entrance views. The interior path lines and widths are estimated. The kiosk, piers and flanking buildings clip the paving."
   ]
 }
