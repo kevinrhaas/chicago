@@ -4080,7 +4080,7 @@
     {
       "id": "peristyle",
       "label": "Peristyle and Water Gate",
-      "note": "Ninety-six columns joined Music Hall to the Casino. An arch rose above the water entrance to the Grand Basin. The proportions are approximate and the sculptural groups are omitted. The opening spans the reconstructed channel.",
+      "note": "Ninety-six columns joined Music Hall to the Casino. Four horses drew the chariot above the Water Gate. The guide gives 150 feet from the lake to the top of the group. The opening and pedestal proportions are estimates from period photographs.",
       "parts": [
         {
           "pts": [
@@ -4089,19 +4089,19 @@
               -11730.925
             ],
             [
-              5251.477,
-              -11793.367
+              5259.094,
+              -11809.787
             ],
             [
-              5264.557,
-              -11787.96
+              5271.588,
+              -11804.415
             ],
             [
               5238.08,
               -11725.518
             ]
           ],
-          "height_m": 32.5,
+          "height_m": 44.195,
           "style": "hall",
           "pixels": [
             [
@@ -4109,12 +4109,12 @@
               2573
             ],
             [
-              4830,
-              2679
+              4842.6696,
+              2706.882
             ],
             [
-              4852,
-              2670
+              4863.686,
+              2697.934
             ],
             [
               4808,
@@ -4127,8 +4127,8 @@
         {
           "pts": [
             [
-              5271.103,
-              -11837.63
+              5264.229,
+              -11821.73
             ],
             [
               5289.374,
@@ -4139,16 +4139,16 @@
               -11874.55
             ],
             [
-              5284.497,
-              -11833.332
+              5276.723,
+              -11816.357
             ]
           ],
-          "height_m": 32.5,
+          "height_m": 44.195,
           "style": "hall",
           "pixels": [
             [
-              4862.63,
-              2754.15
+              4851.2044,
+              2727.1569
             ],
             [
               4893.0,
@@ -4159,8 +4159,8 @@
               2817.0
             ],
             [
-              4885.15,
-              2747.03
+              4872.2208,
+              2718.2072
             ]
           ],
           "wall": "#f3e9ce",

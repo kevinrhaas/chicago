@@ -43,8 +43,10 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     function panel(u,v,d,y,h,color) {
       strip(xy(at(u,d)),xy(at(v,d)),datum+y,datum+h,color);
     }
-    function block(u,v,d,f,y,h,color,cap=color) {
+    function block(u,v,d,f,y,h,color,cap=color,soffit=!light && y>2) {
       shell([at(u,d),at(v,d),at(v,f),at(u,f)],y,h,color,cap);
+      // Close the undersides of projecting cornices above the walk.
+      if (soffit) face(color,p(u,y,d),p(u,y,f),p(v,y,f),p(v,y,d));
     }
     function window(u,v,d,y,h,door=false) {
       const left=xy(at(u,d)),right=xy(at(v,d)),tint=door?'#8b7159':glass;
@@ -87,17 +89,23 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   const south=facade([0,0],[1,0]), north=facade([0,l],[-1,l]);
   const east=facade([half,0],[half,l]), west=facade([-half,l],[-half,0]);
 
-  function order(f,u,v) {
-    f.block(u,v,.17,1.55,floor,2.34,stone);
-    f.block(u,v,.19,1.6,15.18,17.98,ivory);
-    f.block(u,v,.01,1.66,17.98,18.6,trim);
+  function order(f,u,v,open=false) {
+    if (!open) f.block(u,v,.17,1.55,floor,2.34,stone);
+    f.block(u,v,.19,1.6,15.18,17.98,ivory,ivory,!light || open);
+    f.block(u,v,.01,1.66,17.98,18.6,trim,trim,!light || open);
     f.block(u,v,.52,1.7,18.6,eave,stone,trim);
+    if (f===south || !light) {
+      f.block(u,v,.08,.72,16.08,16.47,trim);
+      face(relief,f.p(u,16.08,.08),f.p(u,16.08,.21),f.p(v,16.08,.21),f.p(v,16.08,.08));
+      f.panel(u,v,.36,20.06,20.33,relief);
+      if (!light) for(let x=u+.3;x<v-.16;x+=.64) f.panel(x-.14,x+.14,.06,17.31,17.78,stone);
+    }
     if (!light) {
       f.panel(u,v,.15,16.43,16.93,relief);
       f.panel(u,v,.14,17.65,17.95,shadow);
       f.panel(u,v,.49,19.12,20.35,ivory);
       f.panel(u,v,.48,20.55,eave,trim);
-      f.panel(u,v,.13,2.02,2.28,trim);
+      if (!open) f.panel(u,v,.13,2.02,2.28,trim);
     }
   }
   function pier(f,x) {
@@ -114,7 +122,7 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   }
   function arcades(f,u,v,count,open=false) {
     const stride=(v-u)/count;
-    order(f,u,v);
+    order(f,u,v,open);
     f.panel(u,v,1.46,floor,15.23,open?dark:shadow);
     for(let k=0;k<count;k++) {
       const left=u+k*stride, right=left+stride, x=(left+right)/2, r=stride/2-.66;
@@ -126,20 +134,39 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       f.panel(x-.095,x+.095,.53,9.52,11.4+r,glass);
       f.panel(x-r,x+r,.51,11.28,11.47,glass);
       const j=r-.57;
-      if (!open) f.window(x-j,x+j,1.41,2.32,9.02);
+      if (open) {
+        // The close view shows open passages between separate plinths.
+        for (const s of signs) {
+          const a=x+s*(stride/2-.84);
+          f.block(a-.84,a+.84,.17,1.55,floor,2.12,stone);
+          f.block(a-.84,a+.84,.04,1.52,2.12,2.41,trim);
+        }
+        f.panel(x-j,x+j,.82,8.23,9.04,stone);
+        f.panel(x-j,x+j,.59,8.2,8.41,trim);
+        f.panel(x-j,x+j,.79,8.54,8.74,relief);
+      } else f.window(x-j,x+j,1.41,2.32,9.02);
       if (!light) {
         f.panel(x-r-.17,x+r+.17,.29,9.36,9.61,trim);
         f.panel(x-r-.05,x+r+.05,.28,9.15,9.29,relief);
+        if (open) {
+          // The small diamond lights in the rectangular part of the fanlight.
+          for(let i=-3;i<=3;i++) for(const s of signs) {
+            const line=(v,w)=>f.p(x+r*(i+s*v)/4+w,10.44+.82*v,.56);
+            face(glass,line(-1,-.028),line(-1,.028),line(1,.028),line(1,-.028));
+          }
+        }
         for (const s of signs) {
           const base=x+s*r*.64;
           f.panel(base-.31,base+.31,.48,15.36,15.91,stone);
         }
         f.panel(x-.19,x+.19,.27,11.26+r,11.89+r,stone);
         for(const s of signs) {
-          f.column(x+s*j,.84,2.31,9.04,.23);
+          f.column(x+s*j,.84,2.31,open?8.23:9.04,.23);
           const t=x+s*r*.56;
           f.panel(t-.06,t+.06,.5,9.55,11.38+r*.8,relief);
         }
+      } else if (open) {
+        for(const s of signs) f.column(x+s*j,.84,2.41,8.23,.23);
       } else f.panel(x-.13,x+.13,.92,2.3,9.04,trim);
     }
   }
@@ -159,10 +186,10 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     }
   }
 
-  // Rohl-Smith's sixteen-foot Franklin, reduced to a coat, outstretched
-  // hand and key on a stepped pedestal. The figure stays in the recess.
+  // Rohl-Smith's sixteen-foot Franklin stands on a stepped pedestal.
   function franklin() {
-    const z=3.36;
+    // Estimate the setback separately from the entry photograph.
+    const z=8;
     function plinth(y,h,w,color) {
       south.block(-w,w,z-w,z+w,y,h,color);
     }
@@ -172,24 +199,82 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     plinth(4.45,6.73,1.19,stone);
     plinth(6.73,7.12,1.39,trim);
     south.panel(-.81,.81,z-1.22,4.78,6.51,relief);
-    for (const s of signs) spindle(.34*s,z,7.1,8.76,.19,.24,ivory);
-    spindle(0,z,8.26,9.8,.89,.51,stone);
-    spindle(0,z,9.8,10.98,.54,.71,ivory);
-    spindle(0,z,10.98,11.22,.71,.22,trim);
-    spindle(0,z,11.2,11.84,.36,.43,ivory);
-    spindle(0,z,11.84,12,.43,.18,stone);
-    if (light) return;
-    spindle(-.72,z,9.1,10.93,.16,.24,trim);
-    south.block(.45,1.03,z-.22,z+.24,10.21,10.89,ivory);
-    south.block(.76,1.79,z-.3,z+.04,10.18,10.54,trim);
-    spindle(1.68,z-.15,9.23,10.23,.046,.046,bronze,4);
-    south.block(1.48,1.69,z-.2,z-.08,9.26,9.47,bronze);
-    for(const x of [-.38,.38]) spindle(x,z+.14,11.11,11.78,.19,.14,trim);
+    if(light) {
+      for (const s of signs) spindle(.34*s,z,7.1,8.76,.19,.24,ivory);
+      spindle(0,z,8.26,9.8,.89,.51,stone);
+      spindle(0,z,9.8,10.98,.54,.71,ivory);
+      spindle(0,z,10.98,11.22,.71,.22,trim);
+      spindle(0,z,11.2,11.84,.36,.43,ivory);
+      spindle(0,z,11.84,12,.43,.18,stone);
+    }
+    function sleeve(x,y,u,v,r,t) {
+      const n=light?4:8;
+      const point=(x,y,h,i)=>[x+h*Math.cos(i*2*pi/n),y,z-.14+h*Math.sin(i*2*pi/n)];
+      for(let i=0;i<n;i++) face(ivory,point(x,y,r,i),point(x,y,r,i+1),point(u,v,t,i+1),point(u,v,t,i));
+    }
+    sleeve(-.97,9.19,-.91,10.02,.16,.24);
+    sleeve(-.91,10.02,-.54,10.94,.24,.32);
+    sleeve(.97,10.37,.54,10.94,.25,.32);
+    sleeve(1.59,10.1,.97,10.37,.16,.25);
+    if(light) return;
+    // Breeches, cutaway coat, waistcoat, collar and swept hair.
+    for(const [y,h,r,t] of [[8.85,9.64,.48,.58],[9.64,10.96,.58,.7],
+      [10.96,11.2,.7,.2],[11.2,11.31,.2,.22],[11.31,11.5,.22,.3],
+      [11.5,11.8,.3,.29],[11.8,11.95,.29,.18],[11.95,12,.18,.02]]) {
+      spindle(0,z,y,h,r,t,ivory,12);
+    }
+    for(let j=0;j<12;j++) {
+      const coat=(k,h)=>{
+        const a=(k-6)*(h ? .46 : .39), r=h ? .62 : .82;
+        return [r*Math.sin(a),h?9.87:8.15+.47*Math.abs(a/2.16),z+r*Math.cos(a)];
+      };
+      face(j%2?stone:ivory,coat(j+1,0),coat(j,0),coat(j,1),coat(j+1,1));
+      face(relief,coat(j,0),coat(j+1,0),coat(j+1,1),coat(j,1));
+    }
+    for(let j=0;j<6;j++) spindle(0,z-.54-j*.017,9.38+j*.19,9.46+j*.19,.055,.05,relief,5);
+    spindle(0,z-.61,10.48,11.02,.072,.18,trim,7);
+    spindle(0,z-.54,10.98,11.18,.19,.083,ivory);
+    spindle(0,z-.265,11.41,11.45,.067,.07,stone);
+    spindle(0,z-.25,11.44,11.68,.092,.029,stone,5);
+    plinth(1.06,1.32,1.7,trim);
+    plinth(3.69,3.85,1.61,stone);
+    plinth(4.48,4.7,1.29,trim);
+    plinth(6.54,6.76,1.31,ivory);
+    spindle(1.62,z-.14,9.07,10.14,.035,.035,bronze,4);
+    south.block(1.48,1.65,z-.2,z-.08,9.13,9.27,bronze);
+    for(const s of signs) {
+      const hand=s<0?-.97:1.62, wrist=s<0?9.19:10.1;
+      spindle(hand,z-.14,wrist-.27,wrist-.19,.028,.119,stone);
+      spindle(hand,z-.14,wrist-.19,wrist+.03,.119,.165,stone);
+      spindle(hand,z-.14,wrist-.04,wrist+.07,.16,.189,trim);
+      const x=.25*s;
+      spindle(x,z-.1,7.11,7.36,.23,.18,stone);
+      spindle(x,z,7.26,7.94,.13,.18,ivory);
+      spindle(x,z,7.94,8.29,.18,.23,ivory);
+      spindle(x,z,8.29,8.42,.23,.23,trim);
+      spindle(x,z,8.42,9.33,.22,.32,stone);
+      for(let j=0;j<3;j++) {
+        const k=z+.18-j*.13;
+        spindle(s*.29,k,11.08+.12*j,11.49,.14,.11,stone);
+        spindle(s*.29,k,11.49,11.8,.11,.045,trim);
+      }
+      spindle(.11*s,z-.26,11.61,11.65,.061,.051,relief,5);
+      const a=[.48*s,11.04,z-.57], b=[.09*s,10.11,z-.69], c=[.02*s,11.1,z-.74];
+      if(s>0) face(trim,a,c,b); else face(trim,b,c,a);
+    }
   }
 
   function hemicycle() {
     const f=south, spring=18.15, radius=9.25, back=3.4, steps=light?12:24;
     f.block(-radius,radius,0,13,floor,.12,stone);
+    // Segmental hoods on the upper windows of the niche and its piers.
+    function hood(g,x,y,d) {
+      for(let i=-5;i<5;i++) {
+        const arc=(j,h)=>g.p(x+.29*j,y+(.15+.48*(1-(j/5)**2))*h,d);
+        face(trim,arc(i,.54),arc(i+1,.54),arc(i+1,1),arc(i,1));
+        face(stone,arc(i,0),arc(i+1,0),arc(i+1,.54),arc(i,.54));
+      }
+    }
     const wallPoint=i=>[-radius*Math.cos(i*pi/8),back+radius*Math.sin(i*pi/8)];
     for(let i=0;i<8;i++) {
       const g=facade(wallPoint(i),wallPoint(i+1)), span=g.size;
@@ -200,7 +285,19 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       g.panel(0,span,-.15,7.61,8.43,relief);
       g.panel(0,span,-.11,15.31,16.74,recess);
       g.panel(0,span,-.19,16.74,17.15,relief);
-      if (!light) g.block(0,.56,-.27,.04,.12,15.28,relief);
+      if (!light) {
+        g.block(0,.56,-.27,.04,.12,15.28,relief);
+        hood(g,span/2,13.99,-.24);
+        for(const u of [.65,span-.65]) {
+          g.block(u-.09,u+.09,-.18,.03,8.94,13.65,stone);
+          g.block(u-.18,u+.18,-.22,.03,13.24,13.56,ivory);
+        }
+        for(const h of [9.05,10.71,12.64]) g.panel(.59,span-.59,-.15,h,h+.12,relief);
+        g.panel(.57,span-.57,-.19,8.8,9.13,ivory);
+        g.panel(0,span,-.16,16.48,16.65,relief);
+        g.panel(0,span,-.21,8.29,8.53,stone);
+        g.panel(0,span,-.18,15.03,15.22,stone);
+      }
     }
     // Facets of the half dome face down and toward the plaza.
     const rings=light?3:6;
@@ -215,19 +312,52 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       if (i) face(tint,p,r,s);
     }
     f.arch(0,spring,.52,radius,1.05,trim,null,steps,31.45,back);
-    f.arch(0,spring,.39,radius+.26,.26,stone,null,steps);
+    f.arch(0,spring,.39,radius+.26,.26,relief,null,steps,0,light?0:.52);
+    f.arch(0,spring,.15,radius+.65,.31,trim,null,steps,0,.51);
+    // Coffered soffit of the arch. Pairs of facets share a recessed
+    // square and a small boss, as seen above the eastern impost.
+    if (!light) for(let i=1;i<steps;i+=2) {
+      const a=i*pi/steps, c=Math.cos(a), s=Math.sin(a);
+      const pt=(x,z,r)=>[x*s-r*c,spring+x*c+r*s,1.96+z];
+      const rim=(w,r)=>[pt(w,-w,r),pt(-w,-w,r),pt(-w,w,r),pt(w,w,r)];
+      let prev=rim(1.21,9.26);
+      for(const [w,r,color] of [[1.09,9,trim],[.93,9,stone],[.8,9.15,relief]]) {
+        const next=rim(w,r);
+        for(let j=0;j<4;j++) face(color,prev[j],prev[(j+1)%4],next[(j+1)%4],next[j]);
+        prev=next;
+      }
+      face(stone,...prev);
+      const leaf=j=>pt(.55*Math.cos(j*pi/4),.55*Math.sin(j*pi/4),9.12);
+      for(let j=0;j<8;j++) face(j%2?relief:ivory,leaf(j+1),leaf(j),pt(0,0,8.81));
+    }
+    f.block(-11.82,11.82,.25,.79,29.91,30.37,stone);
+    f.block(-11.82,11.82,.18,.76,30.42,30.67,trim);
     f.block(-.52,.52,.13,1.05,27.25,28.83,stone);
+    f.block(-.64,.64,.03,.58,28.55,28.88,trim);
+    f.arch(0,28.03,.07,.37,.09,trim,relief,8);
     f.panel(-17,17,12.84,deck-.1,28.11,stone);
     f.block(-10.34,10.34,.63,9.12,28.39,31.5,ivory);
-    f.block(-12.85,12.85,.08,9.02,31.44,32.79,ivory);
+    // The projecting pediment needs its underside in both detail tiers.
+    f.block(-12.85,12.85,.08,9.02,31.44,32.79,ivory,ivory,true);
+    if (!light) f.panel(-12.85,12.85,.05,32.11,32.44,recess);
     f.panel(-12.93,12.93,.01,31.72,32.04,relief);
     if (!light) for(let j=-22;j<=22;j++) {
-      f.panel(j*.56-.18,j*.56+.18,.03,32.19,32.46,stone);
+      f.panel(j*.56-.18,j*.56+.18,.03,32.17,32.49,trim);
     }
     f.block(-11.65,11.65,1.63,9.03,32.79,43.26,ivory);
     f.block(-11.87,11.87,1.33,9.03,41.97,42.47,stone);
     f.block(-11.49,11.49,1.76,8.74,43.26,43.88,stone);
     f.pediment(0,.41,32.75,12.9,5.46);
+    for (const s of signs) {
+      if (!light) for(let j=2;j<15;j++) {
+        const x=2.41+.54*j, y=37.56-.423*x;
+        f.block(s*x-.14,s*x+.14,.27,.43,y-.32,y,stone);
+      }
+      const g=facade([11.65*s,5.27],[11.65*s,5.27+s]);
+      g.panel(-2.9,2.9,-.08,34.31,40.2,relief);
+      g.panel(-2.6,2.6,-.12,34.59,39.89,ivory);
+      g.block(-3.7,3.7,-.33,.22,40.19,40.54,stone);
+    }
     f.panel(-11.36,11.36,1.53,40.43,41.67,stone);
     for (let j=-5;j<=5;j++) {
       const x=j*2;
@@ -236,59 +366,146 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
         face(relief,garland(i,0),garland(i+1,0),garland(i+1,.2),garland(i,.2));
       }
     }
+    // Central cartouche in the pediment.
+    for(const [r,d,color] of [[.99,.21,stone],[.78,.12,trim]]) {
+      f.arch(0,34.17,d,r,0,null,color,9);
+      f.panel(-r,r,d,33.59,34.17,color);
+    }
     // Wall thickness and paired orders at the sides of the opening.
     for (const s of signs) {
       const outer=s>0?9.25:-17.25, end=outer+8;
-      f.block(outer,end,.74,9.7,floor,20.66,ivory);
-      f.block(outer,end,.01,9.9,floor,2.52,stone);
-      f.block(outer,end,.03,9.9,15.22,18.16,stone);
+      // Stop the jamb between the plinth and the frieze to avoid coincident faces.
+      f.block(outer,end,1.49,9.7,light?floor:2.52,light?20.66:15.22,ivory);
+      f.block(14.71*s-2.54,14.71*s+2.54,.74,1.49,2.52,15.22,ivory);
+      f.block(outer,end,.08,9.9,floor,2.52,stone);
+      f.block(outer,end,.13,9.9,15.22,17.6,stone);
+      f.block(outer,end,.04,1.4,15.61,15.94,trim);
+      f.panel(outer,end,.07,16.76,17.13,light?relief:recess);
+      if (!light) for(let i=0;i<14;i++) f.panel(outer+i*.57,outer+i*.57+.29,.04,16.81,17.43,ivory);
       f.block(outer,end,.33,9.9,18.16,eave,ivory);
+      f.block(outer,end,.01,1.7,2.29,2.53,trim);
+      f.panel(outer,end,.005,.38,.52,relief);
       f.block(outer,end,.03,9.96,17.6,18.19,trim);
       f.panel(outer,end,.012,16.31,16.63,relief);
-      f.panel(outer,end,.01,17.13,17.54,relief);
+      f.panel(outer,end,.09,17.13,17.54,relief);
       f.panel(outer,end,.01,18.13,18.44,stone);
       f.window(s*14.37-1,s*14.37+1,.63,10.14,13.72);
       f.panel(s*14.37-1.32,s*14.37+1.32,.56,13.73,14.14,stone);
-      f.column(10.06*s,.83,2.52,15.3,.62);
-      f.column(11.4*s,.83,2.52,15.3,.62);
+      if (light) f.pediment(14.37*s,.51,14.16,1.36,.64);
+      else {
+        const x=14.37*s;
+        hood(f,x,14.09,.49);
+        for(const t of signs) f.block(x+t-.1,x+t+.1,.47,.77,10.11,13.81,stone);
+        for(const h of [11.01,12.73]) f.panel(x-1,x+1,.59,h,h+.12,relief);
+        f.panel(x-1.18,x+1.18,.43,10.01,10.24,trim);
+      }
+      for(const x of [10.06*s,11.4*s]) {
+        spindle(x,.86,2.52,15.22,.62,.49,trim,light?6:12);
+        f.block(x-.65,x+.65,.09,1.55,2.45,2.79,trim);
+        f.block(x-.66,x+.66,.09,1.55,14.99,15.31,trim);
+        if(!light) {
+          spindle(x,.86,14.09,14.99,.47,.71,relief,12);
+          spindle(x,.86,13.9,14.11,.52,.59,stone,12);
+          spindle(x,.86,2.78,3.02,.71,.62,stone,12);
+          for(let i=-2;i<=2;i++) {
+            const p=(k,y,r)=>f.p(x+r*Math.sin(k),y,.86-r*Math.cos(k));
+            const t=i*.54;
+            face(trim,p(t,14.08,.51),p(t+.2,14.87,.71),p(t,15.06,.79),p(t-.2,14.87,.71));
+          }
+        }
+      }
       const mid=11.13*s;
       f.block(mid-1.04,mid+1.04,.64,8.5,spring,31.43,ivory);
       f.block(mid-.65,mid+.65,.35,1.08,18.16,31.23,trim);
-      f.panel(mid-.91,mid+.91,.23,30.09,30.76,bronze);
+      f.block(mid-.89,mid+.89,.18,.76,21.14,21.67,stone);
+      f.panel(mid-.85,mid+.85,.23,29.03,29.9,relief);
+      for(let i=-2;i<=2;i++) {
+        const v=mid+i*.29;
+        f.panel(v-.09,v+.09,.15,29.28,29.87,trim);
+        if(!light) f.panel(v-.046,v+.046,.29,21.88,28.88,stone);
+      }
       // The returning scrolls above the circular reliefs.
-      const medallion=14.69*s;
-      f.block(medallion-2.47,medallion+2.47,.71,8.17,eave,24.54,stone);
-      for(const [r,d,tint] of [[1.48,.59,trim],[1.14,.53,relief],[.68,.48,stone]]) {
-        f.arch(medallion,22.71,d,r,0,null,tint,8);
-        const pt=angle=>f.p(medallion+r*Math.cos(angle),22.71-r*Math.sin(angle),d);
-        for(let i=0;i<8;i++) face(tint,f.p(medallion,22.71,d),pt((i+1)*pi/8),pt(i*pi/8));
+      const medallion=14.69*s, center=21.4;
+      f.block(medallion-2.47,medallion+2.47,.32,8.17,eave,24.54,stone);
+      f.block(medallion-2.52,medallion+2.52,.18,1.27,23.31,23.53,trim);
+      for(const [r,d,tint] of [[1.48,.24,trim],[1.14,.18,relief],[.68,.12,stone]]) {
+        f.arch(medallion,center,d,r,0,null,tint,8);
+        const pt=angle=>f.p(medallion+r*Math.cos(angle),center-r*Math.sin(angle),d);
+        for(let i=0;i<8;i++) face(tint,f.p(medallion,center,d),pt((i+1)*pi/8),pt(i*pi/8));
+      }
+      if(!light) for(let i=0;i<16;i++) {
+        const pt=(j,r,d)=>f.p(medallion+r*Math.cos(j*pi/8),center+r*Math.sin(j*pi/8),d);
+        for(const [a,b,d,h,tint] of [[.94,1.07,.16,.05,stone],[1.07,1.18,.05,.05,trim],
+          [1.18,1.32,.05,.23,ivory],[1.43,1.58,.23,.32,stone]]) {
+          face(tint,pt(i,a,d),pt(i,b,h),pt(i+1,b,h),pt(i+1,a,d));
+        }
+        face(i%2?ivory:stone,pt(i,.62,.1),pt(i+1,.62,.1),pt(i,0,.015));
       }
       const coords=[[12,24.54],[12,31.17],[12.88,30.08],[13.58,28.15],[16.51,26.47],[17.06,25.39],[16.86,24.5]];
       if (s>0) coords.reverse();
-      for(let j=1;j<coords.length-1;j++) {
-        const point=i=>f.p(coords[i][0]*s,coords[i][1],.68);
-        face(stone,point(0),point(j),point(j+1));
-      }
-      if (!light) {
+      // The entrance view shows a second volute behind the first.
+      for(const z of light?[0]:[0,5.92]) {
+        const point=(i,d=.68,h=0)=>f.p(coords[i][0]*s,coords[i][1]+h,z+d);
+        for(let j=1;j<coords.length-1;j++) face(stone,point(0),point(j),point(j+1));
+        if (light) continue;
+        for(let j=1;j<coords.length-1;j++) face(stone,point(0,2),point(j+1,2),point(j,2));
+        for(let i=1;i<coords.length;i++) {
+          const j=i-1;
+          face(ivory,point(j),point(j,2),point(i,2),point(i));
+          if (coords[j][0]!==coords[i][0]) {
+            face(trim,point(j,.44,.19),point(i,.44,.19),point(i,.44,-.13),point(j,.44,-.13));
+            face(stone,point(j,.44,-.13),point(i,.44,-.13),point(i,1),point(j,1));
+          }
+        }
         for (let i=0;i<19;i++) {
           const arc=(j,r)=>{
             const t=j*.35;
             const k=(1.2-.048*j)*r;
-            return f.p(s*(15.64-k*Math.sin(t)),25.38+k*Math.cos(t),.49);
+            return f.p(s*(15.64-k*Math.sin(t)),25.38+k*Math.cos(t),z+.49);
           };
           const a=arc(i,1), b=arc(i+1,1), c=arc(i+1,.69), d=arc(i,.69);
           if(s>0) face(relief,a,b,c,d); else face(relief,d,c,b,a);
         }
-        // Small relief and acroterion silhouettes.
+      }
+      if (!light) {
         spindle(s*11.5,2.23,32.78,35.23,.61,.37,ivory);
         spindle(s*11.5,2.23,35.2,35.75,.37,.25,stone);
-        const p=f.p(1.58*s,34,.16), q=f.p(6.63*s,33.4,.16), r=f.p(3.43*s,35.18,.16);
-        if (s>0) face(trim,p,q,r); else face(trim,q,p,r);
-        f.arch(2.86*s,35.15,.15,.59,0,null,trim,6);
-        f.panel(s*2.86-.21,s*2.86+.21,.1,34.13,35.23,trim);
-        const d=f.p(.57*s,33.68,.14), e=f.p(2.95*s,33.67,.14), h=f.p(.89*s,35.97,.14);
-        if (s>0) face(ivory,d,e,h); else face(ivory,e,d,h);
-        f.arch(.17*s,35.88,.13,.68,0,null,trim,8);
+      }
+      // Winged reliefs flanking the arch and within the pediment.
+      // Tapered folds catch the light along their middle ridge.
+      for (const upper of [false,true]) {
+        const x=upper?2.12:7.24, y=upper?34.53:27.16, reclined=upper||light;
+        const bar=(a,b,r,h,k,t)=>{
+          const point=(u,v,d)=>upper ? f.p(s*(x+1.25*u),y+1.15*v,d)
+            : light ? f.p(s*(x+.81*u),y+v-.56*u,1.7*d+.05)
+            : f.p(s*(x+u),y+v-.37*u,1.7*d+.02);
+          const angle=Math.atan2(k-b,h-a), dx=Math.sin(angle), dy=-Math.cos(angle);
+          const lo=(n,d)=>point(a+n*dx,b+n*dy,d), hi=(n,d)=>point(h+n*dx,k+n*dy,d);
+          const facet=(color,a,b,c,d)=>s>0?face(color,a,b,c,d):face(color,d,c,b,a);
+          facet(stone,lo(-r,.29),lo(0,.08),hi(0,.08),hi(-t,.29));
+          facet(trim,lo(0,.08),lo(r,.29),hi(t,.29),hi(0,.08));
+        };
+        bar(-.15,.57,.57,.28,-.82,.69);
+        bar(-.49,.32,.21,-1.24,.55,.17);
+        bar(-1.24,.55,.17,reclined ? -1.61 : -2.67,1.22,.12);
+        bar(.08,.32,.19,.9,.08,.15);
+        bar(.9,.08,.15,reclined ? 1.91 : 2.52,reclined ? .46 : 1.83,.1);
+        bar(.08,-.63,.58,1.44,-.53,.47);
+        if (reclined) bar(1.44,-.53,.51,3.26,-1.28,.21);
+        else {
+          bar(1.44,-.53,.51,2.12,.16,.41);
+          bar(2.12,.16,.41,2.39,-2.35,.22);
+          bar(2.39,-2.35,.22,2.06,-3.14,.13);
+        }
+        if(!light) for(let j=0;j<6;j++) {
+          bar(-.22+j*.16,-.43,.17,upper?1.69+j*.32:1.54+j*.19,
+            upper?-1.28+j*.12:-2.54+j*.49,.19);
+        }
+        if (light) bar(.2,.4,.27,1.82,.44,.18);
+        else for(let j=0;j<8;j++) bar(.22,.43,.2,2.61-j*.29,.55+j*.17,.14);
+        const cx=(x-.24)*s;
+        spindle(cx,.44,y+.48,y+1.09,.19,.405,ivory);
+        spindle(cx,.44,y+1.09,y+1.47,.405,.14,stone);
       }
     }
     franklin();

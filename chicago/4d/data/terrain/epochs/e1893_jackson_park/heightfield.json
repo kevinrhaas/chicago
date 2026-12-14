@@ -24,11 +24,11 @@
   "min_m": -2.807,
   "max_m": 1.718,
   "water_surface_m": 0.193,
-  "water_fraction": 0.26183,
+  "water_fraction": 0.26179,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "db70b6789d3aa7443ee149c3099600a010d8d82adb106116f1fad576da1d44ab",
+  "inputs_sha256": "472b94b726de97d805aaa8d26c6e13119c786d095089d0a5de827c3daa4643a8",
   "controls": [
     {
       "id": "midway_woodlawn_crossing",
@@ -105,7 +105,7 @@
       "local_e": 5263.54,
       "local_n": -11828.73,
       "surface": "wet",
-      "ground_m": -1.4328
+      "ground_m": 0.0069
     },
     {
       "id": "dry_spawn",

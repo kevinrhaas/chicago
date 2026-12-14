@@ -4,7 +4,7 @@ import { lettering } from './fair-signs-1893.js';
 // Street in Cairo. The temple occupies the west end, the mosque stands to
 // the left of the exhibit walk and the two-storey kiosk faces down it.
 // Orient the local front to each lane, following all four registered corners.
-export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
+export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   const {sin,cos,PI,hypot}=Math;
   const ivory='#f5e5c6', stucco='#e8d0ae', sand='#cba884', red='#984e37';
   const stone='#ac8668', roof='#a48167', umber='#624236', dark='#302727';
@@ -148,7 +148,11 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex}) {
   }
   box(-2.03,2.03,4.66,6,.1,6.49,sand);
   panel(-.76,.76,4.6,.43,4.12,dark);
-  for (let j=0;j<3;j++) box(-1.06,1.06,3.7+j*.26,4.7,.1,.21+j*.11,stucco);
+  // The apron and steps fall inside the temple's surveyed lot. Leave
+  // enough of the top step in front of the closed door to stand there.
+  const templeSteps=[[3.45,.21],[3.71,.32],[3.97,.43]];
+  for (const [z,h] of templeSteps) box(-1.06,1.06,z,4.7,.1,h,stucco);
+  stair?.(xy,{left:-1.06,right:1.06,end:4.6,treads:[[0,.12],...templeSteps]},1);
   box(-.81,.81,4.51,4.67,2.28,4.05,stone);
   // The close view of the Egyptian Theatre resolves this little card
   // above the opening and the striped booth's projecting ticket notice.

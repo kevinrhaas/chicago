@@ -395,7 +395,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,54,'52 exhibition approaches and two hotel doors');
+        assert.equal(visits,55,'52 exhibition approaches, the Egyptian Temple and two hotel doors');
+        assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
+          'the temple apron and all three steps at the ticket office');
       }
 
       for (const [id,e0,n0,e1,n1] of passage) {

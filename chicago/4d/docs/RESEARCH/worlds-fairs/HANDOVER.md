@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [Five views of the White City](1893/WHITE-CITY.md) (T-4218)**
+
+At the east end of the Basin, compare the Water Gate with plate 13. Look for the chariot, the dedications and the rows of figures above the columns. Three photographs and the registered plan put the arch opening near 13 m. The channel now passes underneath it on the original Court axis. Also look up at the vaults of Manufactures, the cast reliefs at Electricity, the corner of Terminal Station and the ribs of Administration’s dome. The raised crossing and the remaining sculpture still need study.
+
 **1893 · [The elevated station and the exterior stairs](1893/NEIGHBORHOOD.md#walking-the-steps) (T-4214)**
 
 Find the elevated terminal by the Transportation Annex. Walk up between the two ticket booths, cross the covered concourse, then come down an outside stair. The track edge is closed. Also try the bandstands, the exhibition steps and the stoops at 64th and Oglesby. Doors to interiors remain closed.

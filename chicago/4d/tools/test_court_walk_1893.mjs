@@ -59,6 +59,33 @@ for (const detail of ['full', 'light']) {
     assert.ok(footprints.some(f => f.id.startsWith(id + ':')), 'missing boundary for ' + id);
   }
   assert.equal(footprints.filter(f => f.id.startsWith('peristyle:')).length, 2);
+
+  // Plate 13 and the Union News plan put about 13 m between jambs.
+  // Project the rendered gate and the height field onto the same line.
+  const gate = city.group.getObjectByName('context:fair:peristyle-1893');
+  assert.ok(gate);
+  const point = (along, depth = 0, y = 3.4) => new THREE.Vector3(
+    5267.9085 + .394989252 * along - .918685741 * depth, y,
+    11813.07225 + .918685741 * along + .394989252 * depth
+  );
+  const towardLake = point(0).sub(point(0, 1)).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  gate.updateMatrixWorld();
+  const hits = (from, direction) => new THREE.Raycaster(from, direction).intersectObject(gate).length;
+  for (const offset of [-6.6, 0, 6.6]) {
+    for (const along of [-7, 0, 7]) {
+      const p = point(along, offset);
+      assert.equal(dry(p.x, -p.z), along !== 0, 'channel and bank at ' + [along, offset]);
+    }
+  }
+  for (const along of [-8, -6.25, 0, 6.25, 8]) {
+    assert.equal(hits(point(along, 12), towardLake) > 0, Math.abs(along) > 6.5, 'jamb at ' + along);
+    assert.ok(hits(point(along), up), 'vault or pier over ' + along);
+  }
+  gate.geometry.computeBoundingBox();
+  const summit = gate.geometry.boundingBox.max.y - field.meta.water_surface_m;
+  assert.ok(Math.abs(summit - 150 * .3048) < .02, 'Quadriga summit above the lake');
+
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
   const walker = createWalker({ camera, terrain, spawn: start });
   walker.setContextFootprints((e, n) => city.footprintsNear(e, n));
