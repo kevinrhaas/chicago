@@ -49,12 +49,17 @@
       "title": "Kaufmann & Fabry, A Century of Progress Exposition, Chicago, 1933",
       "url": "https://www.loc.gov/resource/pan.6a27910/",
       "reading": "In the left part of the panorama, paired rows of slanting staffs stand out against the North Bridge. The line extends toward the Hall of Science. The north island skyline is low and the Adler dome is exposed. The view compresses depth."
+    },
+    {
+      "title": "Official Guide, 1933, p. 26, Administration Building by day",
+      "url": "https://archive.org/details/officialguideboo00centu/page/26/mode/1up",
+      "reading": "Two views show a projecting horizontal cap, tall dark openings, three doors and two matching vertical fixtures on the Avenue of Flags elevation. Colors follow the description of the headquarters."
     }
   ],
   "notes": [
     "The 1933 guide photographs and color plate establish the silhouettes of flags, plantings and lamps. Its text supplies the flag colors, stand arrangement, dining location and number of pools. Repeated objects follow the walks traced from Sanborn image 1. Positions, heights and spacings are estimates, including the numbers of poles, lamps and stalls.",
     "The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.",
-    "The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings and the North Bridge deck require separate architectural work."
+    "The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace."
   ],
   "sites": [
     {
@@ -1608,7 +1613,7 @@
     {
       "kind": "standard",
       "e": 2090.93,
-      "n": -2291.2,
+      "n": -2292.8,
       "height": 5.5,
       "yaw": 357.5,
       "ref": 0,
@@ -3126,7 +3131,7 @@
     {
       "kind": "standard",
       "e": 2246.36,
-      "n": -2288.99,
+      "n": -2290.45,
       "height": 4.9,
       "yaw": 358.0,
       "ref": 3,
@@ -5389,6 +5394,258 @@
       "yaw": 91.1,
       "ref": 2,
       "color": "#414b50"
+    },
+    {
+      "kind": "deciduous",
+      "e": 1939,
+      "n": -2534,
+      "height": 9.5,
+      "yaw": 12,
+      "ref": 5
+    },
+    {
+      "kind": "poplar",
+      "e": 1932,
+      "n": -2549,
+      "height": 8.5,
+      "yaw": 51,
+      "ref": 5
+    },
+    {
+      "kind": "poplar",
+      "e": 1934,
+      "n": -2551,
+      "height": 7.6,
+      "yaw": 35,
+      "ref": 5
+    },
+    {
+      "kind": "hedge",
+      "e": 1941,
+      "n": -2534.5,
+      "height": 0.72,
+      "yaw": 90,
+      "ref": 5,
+      "width": 23,
+      "depth": 1.2
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2523.6,
+      "height": 1.37,
+      "yaw": 0,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2526.4,
+      "height": 1.12,
+      "yaw": 11,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.2,
+      "n": -2529.2,
+      "height": 1.65,
+      "yaw": 22,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2532.0,
+      "height": 1.37,
+      "yaw": 33,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2534.8,
+      "height": 1.12,
+      "yaw": 44,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.2,
+      "n": -2537.6,
+      "height": 1.65,
+      "yaw": 55,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2540.4,
+      "height": 1.37,
+      "yaw": 66,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2543.2,
+      "height": 1.12,
+      "yaw": 77,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1936.2,
+      "n": -2522.95,
+      "height": 0.9,
+      "yaw": 0,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1937.25,
+      "n": -2522.95,
+      "height": 1.02,
+      "yaw": 8,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.3,
+      "n": -2522.95,
+      "height": 1.1400000000000001,
+      "yaw": 16,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.35,
+      "n": -2522.95,
+      "height": 1.26,
+      "yaw": 24,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1940.4,
+      "n": -2522.95,
+      "height": 1.38,
+      "yaw": 32,
+      "ref": 5
+    },
+    {
+      "kind": "hedge",
+      "e": 1941,
+      "n": -2498.5,
+      "height": 0.72,
+      "yaw": 90,
+      "ref": 5,
+      "width": 23,
+      "depth": 1.2
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2509.4,
+      "height": 1.37,
+      "yaw": 0,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2506.6,
+      "height": 1.12,
+      "yaw": 11,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.2,
+      "n": -2503.8,
+      "height": 1.65,
+      "yaw": 22,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2501.0,
+      "height": 1.37,
+      "yaw": 33,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2498.2,
+      "height": 1.12,
+      "yaw": 44,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.2,
+      "n": -2495.4,
+      "height": 1.65,
+      "yaw": 55,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.0,
+      "n": -2492.6,
+      "height": 1.37,
+      "yaw": 66,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.6,
+      "n": -2489.8,
+      "height": 1.12,
+      "yaw": 77,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1936.2,
+      "n": -2510.05,
+      "height": 0.9,
+      "yaw": 0,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1937.25,
+      "n": -2510.05,
+      "height": 1.02,
+      "yaw": 8,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1938.3,
+      "n": -2510.05,
+      "height": 1.1400000000000001,
+      "yaw": 16,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1939.35,
+      "n": -2510.05,
+      "height": 1.26,
+      "yaw": 24,
+      "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1940.4,
+      "n": -2510.05,
+      "height": 1.38,
+      "yaw": 32,
+      "ref": 5
     }
   ],
   "views": [
@@ -5415,6 +5672,22 @@
       "pitch": 3,
       "ref": 3,
       "label": "Terrazzo Esplanade looking toward Adler"
+    },
+    {
+      "e": 1951,
+      "n": -2551,
+      "yaw": 323,
+      "pitch": 22,
+      "ref": 5,
+      "label": "Sears from the Avenue of Flags"
+    },
+    {
+      "e": 1963,
+      "n": -2416,
+      "yaw": 114,
+      "pitch": 9,
+      "ref": 10,
+      "label": "Administration Building by day"
     }
   ]
 }

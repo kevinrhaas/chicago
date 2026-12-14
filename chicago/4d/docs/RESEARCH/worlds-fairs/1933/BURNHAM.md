@@ -15,7 +15,7 @@ The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) a
 | Field Museum and Shedd Aquarium | Pages 43–44 illustrate both facades. The museum corners reproduce the registration controls. The 57-foot reading and illustrated pediment inform its massing. The 74-foot upper cap is an estimate. Shedd’s projecting entrance and eight-sided crown use the mapped 45- and 60-foot levels. |
 | Foods and Agricultural Building and Dairy Building | Pages 73 and 76 describe the food exhibits and color organ. The map supplies the long irregular footprint, terraces and central roof levels. Dairy uses the map’s 50-foot tower mark. |
 | Illinois Host House, Italy, Czechoslovakia and Sweden | Pages 91–92 and 95 corroborate the pavilions. Sanborn worked from plans for several. The guide gives a 70-foot tower over Illinois, a yellow cube in Sweden, and an aviation theme in Italy. Roof profiles and other color choices are estimates. |
-| Sears, Roebuck Building | Page 101 describes a windowless hall and a 150-foot tower. This pass follows the guide for the total height and uses the lower square and upper round outlines in the plan. Sanborn’s 96-foot mark is treated as a lower stage. |
+| Sears, Roebuck Building | Page 101 describes a windowless hall and a 150-foot tower. This pass follows the guide for the total height and uses the lower square and upper round outlines in the plan. Sanborn’s 96-foot mark is treated as a lower stage. The photograph shows plain walls, strong horizontal shadows and a dark crown. The projections, entry bays and crown bracing are inferred. The approach rises about 0.84 m to the doors in shallow steps. The photograph suggests this grade, the spreading tree and the low clipped border. Their positions and dimensions are approximate. The crown lettering is unresolved. Compare from E 1951, N −2551, yaw 323°, pitch 22°. |
 | Soldier Field | Page 116 describes a concrete horseshoe. The plan shows 4 feet at the field edge, 40-foot stands and 70-foot colonnades on opposite sides. The semicircle joins the two shoulders using a separate radius for each rim. Stone colors, seat bands, column spacing, shafts and rear openings are reconstructed. The pitch and north mouth stay open. There are no navigable seats or interiors. |
 
 Sanborn also locates the north pumping station, comfort rooms, entrance booths and beach dressing rooms. Where a height is illegible or absent, a 10- to 12-foot single storey is assumed. Five projecting booth blocks stand in for the curved gate, with openings kept for the approach. A projected Polish pavilion near the esplanade, proposals along the beach, possible roofless transport stops and cable anchorages remain unresolved. U.S. Government and States buildings cross into image 2 and belong to the adjacent district.
@@ -38,7 +38,7 @@ The April 1933 Sanborn plan, image 1, locates the North Entrance, Leif Eriksen D
 
 Estimated widths represent the open space for visitors. The museum and stadium terraces, secondary links, pavilion courts and shore walks are reconstructed from the mapped frontages and banks. Paving limits and finishes are interpretive. The circulation layer also covers vehicle routes shared with pedestrians.
 
-The two North Bridge landings stop at their respective banks. Crossing the lagoon requires an elevated deck. The stadium pitch, the central lawns and most of the bathing beach stay unpaved.
+The two North Bridge landings stop at their respective banks. A separate elevated deck connects the paved landings. The stadium pitch, the central lawns and most of the bathing beach stay unpaved.
 
 ## Period views and planting
 
@@ -68,4 +68,22 @@ The 1933 guide photographs and color plate establish the silhouettes of flags, p
 
 The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.
 
-The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings and the North Bridge deck require separate architectural work.
+The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace.
+
+## North Bridge
+
+From the round plaza walk east toward the Terrazzo Promenade. The [1933 guide, printed page 208](https://archive.org/details/officialguideboo00centu/page/n221/mode/1up) describes the harbor on the left and the lagoon on the right. It calls this the second trip. The first trip also mentions the bridge at the fork with the Avenue of Flags.
+
+[Sanborn sheet 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) labels **two** parallel wooden bridges. The northern one carries the line marked 8″ W.P. The southern one continues the plaza and the broad island walk. This alignment supports identifying the latter with the visitor crossing. Only that span is drawn here. The four scan readings in `data/traces/century_progress_1933/north_bridge.json` use the original 6,342 × 7,605 image. Projecting the two end pairs gives about 123 m between midpoints and widths of about 12 and 13 m. The renderer uses their mean. The site registration has a 1.49 m landmark RMS error.
+
+In the [Kaufmann & Fabry panorama](https://www.loc.gov/resource/pan.6a27910/) look behind the Avenue of Flags at the left, near (300, 334) on the 3,988 × 705 image. A low horizontal crossing with repeated supports is visible. The image cannot separate the two profiles reliably or resolve the railing. The level boards, sixteen bays, bracing, 1.1 m rail height and colors are estimates. The 19 m mainland and 21 m island extensions carry the walk over the sloping terrain mesh to the paved courts. They are a modeling allowance, outside the measured span. No water cells change.
+
+Run `python3 tools/build_fair_context_1933.py --check` and `node tools/test_hall_of_science_1933.mjs`. For a pedestrian view look east from E 2082, N −2285, yaw 89°, or west from E 2210, N −2283, yaw 269°. A dated close view of the rails and an elevation of both spans would resolve the largest uncertainties.
+
+## Administration Building
+
+The [day and night pair on printed p. 26](https://archive.org/details/officialguideboo00centu/page/26/mode/1up) shows eight narrow vertical openings under a projecting fascia above the three entrances. The side fixtures stand clear of the wall. The section of the fascia, heights of the lamps and spacing of the uprights are estimates. Compare from E 1963, N −2416, yaw 114°, pitch 9°.
+
+## Additional photograph comparisons
+
+See the [museum campus](MUSEUM-CAMPUS.md), the [Foods, Dairy and Illinois exhibits](ISLAND-EXHIBITS.md), and the [international pavilions](INTERNATIONAL.md) for the individual camera positions, approaches, elevations and differences between the drawings and photographs.

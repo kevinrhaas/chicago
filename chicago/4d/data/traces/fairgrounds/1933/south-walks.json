@@ -2871,11 +2871,27 @@
         ]
       ],
       "width_m": 4
+    },
+    {
+      "name": "Chrysler south garden walk",
+      "kind": "promenade",
+      "line": [
+        [
+          2461.875,
+          -5570.21
+        ],
+        [
+          2456.628,
+          -5550.911
+        ]
+      ],
+      "width_m": 3.5
     }
   ],
   "notes": [
     "South grounds, April 1933 Sanborn images 4 and 5. Leif Eriksen Drive, the bus station return, 31st Street viaduct and two entrances give the alignments. The paired promenades follow the drive within the broad approach corridor.",
     "The fair plan gives fronts, circles, stages, tracks, fences, lots and gardens. Curved terraces, forecourts, crossings, widths and secondary garden paths are reconstructions. Open space around the model homes, Chrysler demonstration field, transport displays and pageant stage is retained.",
-    "The 31st Street walk ends at the fair gate. No elevated viaduct, railway platform or independent pedestrian connection to Oakwood is implied."
+    "The 31st Street walk ends at the fair gate. No elevated viaduct, railway platform or independent pedestrian connection to Oakwood is implied.",
+    "The 1933 Official Guide photograph on page 52 shows a straight approach to the rotunda. Its width and connection to the gallery walk are inferred along the photograph axis."
   ]
 }

@@ -22,7 +22,7 @@ The [walk survey](../../../../data/traces/fairgrounds/1933/lagoon-walks.json) re
 
 Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated.
 
-The States and Federal group crosses the seam of Sanborn images 1 and 2. The Electrical court, Enchanted Island, Horticulture and southern turn follow the island plan on image 2. Only the dry landing aprons are included at the lagoon crossings.
+The States and Federal group crosses the seam of Sanborn images 1 and 2. The Electrical court, Enchanted Island, Horticulture and southern turn follow the island plan on image 2. The dry walks meet separate elevated decks at the lagoon crossings.
 
 The General Exhibits wings, 23rd Street entrance and the Midway follow Sanborn images 2 and 3. The broad forecourts, stall approaches and garden paths connect mapped entrances, the existing drive and visitor stops. Path widths and finishes are inferred. Proposed lots and rail corridors are left open.
 
@@ -71,3 +71,40 @@ The model uses low planters beside hard paving, keeps the assembly area open and
 The [1933 Official Guide](https://archive.org/details/officialguideboo00centu), printed p. 120, credits a night view of the Sky Ride to its designers, Robinson & Steinman. This is a design view with dramatic illumination. Its crossed stays run from the two tower crowns toward the opposite boarding decks. The repeated diagonal members above the track ropes form a lattice that narrows toward each end. The 1933 Kaufmann & Fabry panorama confirms the open towers and decks, but does not resolve each cable.
 
 The reconstruction now includes that overhead lattice and the fan of stays. The number, gauge, color and exact fitting points are illustrative. The model retains the registered tower bases, the guide’s 628 ft height and 200 ft car level, and the original four static cars. The central span has more than 57 m of clearance on level ground. Full uses 5,912 triangles and Light uses 2,552 in one mesh. A local Three.js check confirmed both crowns, clearance, bounds and finite attributes at both levels of detail.
+
+## Science and Venetian bridges
+
+The [crossing survey](../../../../data/traces/century_progress_1933/lagoon_bridges.json) uses pixels on [April Sanborn image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) for Science Bridge and on [image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) and image 2 for the curve around the south end of the lagoon. Each point uses its own sheet offset before projection. The short extensions at either end meet dry paving. The open west end of Science Bridge allows the bank walk to pass the Hall of Science annex.
+
+The [Official Guide, printed pp. 123–124](https://archive.org/details/officialguideboo00centu/page/123/mode/1up) distinguishes the shops along a curved terrace at Science Bridge from the Twenty-third Street shops on the plaza and bridge. The Venetian crossing uses the guide’s 19-foot frontage and display windows along four shaded stretches on the plan. Their limits are approximate at the join. Individual shops, goods, finishes, heights, rails and piers are inferred. The Science Bridge terrace and ramp remain unresolved.
+
+## Federal Building
+
+The [guide photograph on p. 85](https://archive.org/details/officialguideboo00centu/page/85/mode/1up) shows three tall fluted piers with curved edges at the crown. Page 87 shows their relation to the low wings across the water. The model retains the registered tower bases, the guide’s 150-foot height and the gold dome. The fluting and cornice curves are estimated. Compare from E 2310, N −2745, yaw 85°, pitch 24°.
+
+## Water gate and thermometer
+
+The [Water Gate on p. 53](https://archive.org/details/officialguideboo00centu/page/53/mode/1up) and the view across the lagoon on p. 56 show the flat crowns of the six pylons. Their colors follow the itinerary on p. 197. The pylon faces are simplified. The reliefs on pp. 53–54 and the broad waterside stair remain unresolved. Compare from E 2304, N −3092, yaw 168°, pitch 23°.
+
+The [night view on p. 103](https://archive.org/details/officialguideboo00centu/page/103/mode/1up) and accompanying text identify three graduated faces with 10-foot numerals and neon tubes. The model uses alternate sides of the mapped hexagon. Scale intervals, letter widths, ground-level glazing and paint colors are estimates. The scene assigns no temperature to the visit. Compare from E 2093, N −3790, yaw 53°, pitch 24°.
+
+## Exhibits and public buildings
+
+The [exhibit halls](EXHIBIT-HALLS.md) and [temples and pavilions](TEMPLES.md) have separate notes on the camera positions, tower profiles and sources. The [Official View Book](https://archive.org/details/officialviewbook00cent) includes drawings and colored photographs. A color plate can guide a reconstruction but cannot by itself establish the completed elevation.
+
+## Time–Fortune and Firestone
+
+* [Guide, p. 104](https://archive.org/details/officialguideboo00centu/page/n113/mode/1up). Look east from 1978 m, −3208 m. The night photograph places TIME at the left and FORTUNE at the right of a low, luminous grid. The text describes colored glass. The model abstracts the pictures on the two covers. The red frames and cool blue-green surrounds follow [View Book leaf 22](https://archive.org/details/officialviewbook00cent/page/n21/mode/1up). The terraces and night light effects remain incomplete.
+* [Guide, p. 102](https://archive.org/details/officialguideboo00centu/page/n111/mode/1up). The raised view locates the Singing Color Fountain between Firestone’s wings, facing an 80-foot illuminated sign. The guide gives a 100 by 15 foot basin, six dome sprays and a central jet reaching 20 feet. The depth, precise offsets and static water arcs are estimates. The pool at 1991.285 m, −3696.26 m is a solid furnishing. Its centreline leaves the mapped paths clear. The blue walls and warm sign follow the same View Book leaf. The letters approximate the original logotype.
+
+## Enchanted Island and the Historical Group
+
+* [Sanborn, scan 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) marks a 45-foot Magic Mountain within the curved concession row. [Guide, p. 122](https://archive.org/details/officialguideboo00centu/page/n133/mode/1up) shows the silhouette and awnings. [View Book leaf 55](https://archive.org/details/officialviewbook00cent/page/n54/mode/1up) suggests a red mountain, yellow roofs and a round pavilion. The faceted slopes, summit turrets, striped awnings and pavilion roof are interpretations. The giant elephant, other figures and most rides are absent.
+* [Guide, pp. 128–129](https://archive.org/details/officialguideboo00centu/page/n139/mode/1up). The fair attraction included a 70-foot flagstaff, a parade ground, two-storey quarters and a timber enclosure. Use the 1933 outline. The fifteen-stripe flag depicts the earlier period evoked by the attraction. The dimensions of the flag, hewn log courses, posts and openings are estimates. [View Book leaf 50](https://archive.org/details/officialviewbook00cent/page/n49/mode/1up) supports the warm timber and dark roof palette. The storehouse and smaller objects in the yard still need measurements.
+* [Guide, p. 132](https://archive.org/details/officialguideboo00centu/page/n143/mode/1up) shows the gabled cabin and store. [View Book leaf 49](https://archive.org/details/officialviewbook00cent/page/n48/mode/1up) shows hewn logs, light chinking and a low pitched roof. The three Sanborn rectangles share that treatment. There is insufficient evidence to assign a name to each rectangle.
+
+## Dining and the Midway
+
+Old Heidelberg Inn stood south of the Streets of Paris. [Sanborn, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) identifies the plasterboard restaurant, its recessed frontage on the drive and the terrace facing the water. The [guide, p. 134](https://archive.org/details/officialguideboo00centu/page/n145/mode/1up) describes the dining rooms. The [View Book, leaf 24](https://archive.org/details/officialviewbook00cent/page/n23/mode/1up) illustrates an arched gate between unequal towers, a belfry, a flag and red roofs. Compare the illustration from 2080 m east, −4036 m north, looking 88° at eye height. The model places the taller tower on the left of the recess. The 3.66 m eave, 6.71 m ridge, 16.32 m finial and clock detail are estimates. The arch marks the solid entrance. The restaurant interior and lake terrace await a better plan.
+
+The same plate illustrates a Pabst Blue Ribbon Cafe. The guide describes more than one Pabst location. The illustration alone does not establish that the restaurant beside the Hall of Religion had that facade.

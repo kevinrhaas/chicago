@@ -56,8 +56,8 @@ An open question can cover multiple structures, a proposed exhibit, landscape wo
 
 ### 1933 · [Lagoon, Northerly Island and Midway](1933/LAGOON.md)
 
-- **Byrd’s ship and pier, China and the Venetian Bridge booths** — Sanborn marks the dock proposed, omits a definite China building and places bridge concessions above water. These require another source or deck placement.
-- **Hollywood parcel and proposed washrooms** — The plan labels the lot but provides no final set of studio buildings here. Bridge kiosks need separate deck heights.
+- **Byrd’s mooring and pier, China and the Science Bridge terrace** — The guide confirms Byrd’s ship near the Venetian Bridge. The proposed pier, the China building and the shops on the curved Science Bridge terrace still need placement evidence.
+- **Hollywood parcel and proposed washrooms** — The plan labels the lot but provides no final set of studio buildings here.
 - **Two small booths by the proposed Byrd pier** — Both April footprints fall inside the reconstructed width of Leif Eriksen Drive.
 - **Second stand just north of Streets of Paris** — The mapped footprint enters the reconstructed width of Leif Eriksen Drive at the edge of sheet 3.
 - **Morocco, Belgium, India, proposed exhibits and Cyclone** — Only parcel boundaries, fragments or ride layouts are shown. The elevated coaster needs track geometry.
@@ -307,23 +307,23 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 
 | Site | Parts | Model |
 | --- | ---: | --- |
-| Adler Planetarium and Astronomical Museum | 3 | Reconstructed massing |
+| Adler Planetarium and Astronomical Museum | 3 | [Exterior study](1933/MUSEUM-CAMPUS.md) |
 | North beach dressing rooms | 1 | Reconstructed massing |
-| Foods and Agricultural Building | 6 | Reconstructed massing |
+| Foods and Agricultural Building | 6 | [Exterior study](1933/ISLAND-EXHIBITS.md) |
 | Comfort station by the Agricultural Building | 1 | Reconstructed massing |
-| Dairy Building | 3 | Reconstructed massing |
-| Field Museum of Natural History | 3 | Reconstructed massing |
-| John G. Shedd Aquarium | 3 | Reconstructed massing |
+| Dairy Building | 3 | [Exterior study](1933/ISLAND-EXHIBITS.md) |
+| Field Museum of Natural History | 3 | [Exterior study](1933/MUSEUM-CAMPUS.md) |
+| John G. Shedd Aquarium | 3 | [Exterior study](1933/MUSEUM-CAMPUS.md) |
 | South Park pumping station | 1 | Reconstructed massing |
 | North Entrance rest room | 1 | Reconstructed massing |
 | North Entrance comfort rooms | 2 | Reconstructed massing |
 | North Entrance ticket booths | 5 | Reconstructed massing |
-| Administration Building | 8 | Reconstructed massing |
-| Sears, Roebuck Building | 6 | Reconstructed massing |
-| Illinois Host House | 5 | Reconstructed massing |
-| Swedish Pavilion | 2 | Reconstructed massing |
-| Czechoslovakian Pavilion | 2 | Reconstructed massing |
-| Italian Pavilion | 3 | Reconstructed massing |
+| Administration Building | 8 | Photograph-based exterior |
+| Sears, Roebuck Building | 6 | Photograph-based exterior |
+| Illinois Host House | 5 | [Exterior study](1933/ISLAND-EXHIBITS.md) |
+| Swedish Pavilion | 2 | [Exterior study](1933/INTERNATIONAL.md) |
+| Czechoslovakian Pavilion | 2 | [Exterior study](1933/INTERNATIONAL.md) |
+| Italian Pavilion | 3 | [Exterior study](1933/INTERNATIONAL.md) |
 | Avenue of Flags booths | 3 | Reconstructed massing |
 | Soldier Field | 3 | Individual exterior |
 
@@ -334,43 +334,43 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Site | Parts | Model |
 | --- | ---: | --- |
 | Sky Ride | 2 | Individual exterior |
-| Bendix Lama Temple | 2 | Reconstructed massing |
-| Japanese Pavilion | 3 | Reconstructed massing |
+| Bendix Lama Temple | 2 | [Exterior study](1933/TEMPLES.md) |
+| Japanese Pavilion | 3 | [Exterior study](1933/TEMPLES.md) |
 | Office by the Sky Ride | 1 | Reconstructed massing |
 | Press and Publishers Club | 5 | Reconstructed massing |
 | Fire station and garage by General Exhibits | 1 | Reconstructed massing |
 | Fire station storehouse | 1 | Reconstructed massing |
-| Time-Fortune Building | 4 | Reconstructed massing |
+| Time-Fortune Building | 4 | [Exterior study](1933/LAGOON.md) |
 | Concession north of Christian Science | 3 | Reconstructed massing |
-| Christian Science Monitor Pavilion | 1 | Reconstructed massing |
+| Christian Science Monitor Pavilion | 1 | [Exterior study](1933/TEMPLES.md) |
 | Blue Ribbon Restaurant | 1 | Reconstructed massing |
-| General Exhibits Building | 23 | Reconstructed massing |
+| General Exhibits Building | 23 | [Exterior study](1933/EXHIBIT-HALLS.md) |
 | Carpenter and electrical shop | 1 | Reconstructed massing |
 | Gallery south of General Exhibits | 1 | Reconstructed massing |
-| American Radiator and Standard Sanitary exhibit | 1 | Reconstructed massing |
-| Garden of Comfort kiosks | 6 | Reconstructed massing |
-| Hall of Religion | 4 | Reconstructed massing |
+| American Radiator and Standard Sanitary exhibit | 1 | [Exterior study](1933/EXHIBIT-HALLS.md) |
+| Garden of Comfort kiosks | 6 | [Exterior study](1933/EXHIBIT-HALLS.md) |
+| Hall of Religion | 4 | [Exterior study](1933/TEMPLES.md) |
 | Sinclair Oil exhibit | 1 | Reconstructed massing |
 | World a Million Years Ago | 1 | Reconstructed massing |
 | Restaurant near the diorama | 2 | Reconstructed massing |
-| Havoline Thermometer | 2 | Reconstructed massing |
+| Havoline Thermometer | 2 | Photograph-based exterior |
 | Walgreen exhibit at 23rd Street | 2 | Reconstructed massing |
-| Firestone Factory and Exhibition Building | 6 | Reconstructed massing |
+| Firestone Factory and Exhibition Building | 6 | [Exterior study](1933/LAGOON.md) |
 | Firestone garden arcade | 1 | Reconstructed massing |
 | 23rd Street entrance | 5 | Reconstructed massing |
-| States Building | 4 | Reconstructed massing |
-| United States Government Building | 9 | Reconstructed massing |
-| Electrical Group, Radio and Communications | 10 | Reconstructed massing |
-| Electrical Building and fountain court | 18 | Reconstructed massing |
+| States Building | 4 | [Exterior study](1933/EXHIBIT-HALLS.md) |
+| United States Government Building | 9 | Photograph-based exterior |
+| Electrical Group, Radio and Communications | 10 | Photograph-based pylons |
+| Electrical Building and fountain court | 18 | Photograph-based pylons |
 | Edison Memorial | 1 | Reconstructed massing |
 | Electrical Group shoreline booths | 3 | Reconstructed massing |
-| Enchanted Island | 16 | Reconstructed massing |
-| Horticultural Building | 4 | Reconstructed massing |
-| Streets of Paris | 12 | Reconstructed massing |
+| Enchanted Island | 16 | [Exterior study](1933/LAGOON.md) |
+| Horticultural Building | 4 | [Exterior study](1933/HORTICULTURE.md) |
+| Streets of Paris | 12 | [Exterior study](1933/PARIS.md) |
 | Stand near Streets of Paris | 1 | Reconstructed massing |
 | Booth near the Morocco plot | 1 | Reconstructed massing |
 | Structure north of the Belgium plot | 1 | Reconstructed massing |
-| Old Heidelberg Restaurant | 1 | Reconstructed massing |
+| Old Heidelberg Restaurant | 1 | [Exterior study](1933/LAGOON.md) |
 | Restaurant at Carlson’s Amusements | 1 | Reconstructed massing |
 | Washrooms at Carlson’s Amusements | 1 | Reconstructed massing |
 | Kiosk at Carlson’s Amusements | 1 | Reconstructed massing |
@@ -385,10 +385,10 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Miniature village | 7 | Reconstructed massing |
 | The Dance Ship | 1 | Reconstructed massing |
 | Carter’s Mystery Show | 1 | Reconstructed massing |
-| Fort Dearborn replica | 12 | Reconstructed massing |
+| Fort Dearborn replica | 12 | [Exterior study](1933/LAGOON.md) |
 | Rutledge Tavern | 1 | Reconstructed massing |
 | Wigwam, Lincoln Group | 1 | Reconstructed massing |
-| Lincoln Group cabins | 3 | Reconstructed massing |
+| Lincoln Group cabins | 3 | [Exterior study](1933/LAGOON.md) |
 | Fort Dearborn pageant building | 1 | Reconstructed massing |
 | Booths by the Lincoln Group | 5 | Reconstructed massing |
 | Sample residence by the Lincoln Group | 1 | Reconstructed massing |
@@ -396,7 +396,7 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 | Sample residence near the map fold | 1 | Reconstructed massing |
 | Sample residence near Johns-Manville | 1 | Reconstructed massing |
 | Victor Vienna Garden Cafe | 1 | Reconstructed massing |
-| Johns-Manville exhibit | 4 | Reconstructed massing |
+| Johns-Manville exhibit | 4 | [Exterior study](1933/MODEL-HOMES.md) |
 
 ### 1933 · Model homes and the South Entrance
 
@@ -404,24 +404,24 @@ The arrival models are the [Administration Building](1893/ADMINISTRATION-BUILDIN
 
 | Site | Parts | Model |
 | --- | ---: | --- |
-| Owens-Illinois Glass Block Building | 2 | Reconstructed massing |
-| Florida Tropical House | 2 | Reconstructed massing |
+| Owens-Illinois Glass Block Building | 2 | [Exterior study](1933/MODEL-HOMES.md) |
+| Florida Tropical House | 2 | [Exterior study](1933/MODEL-HOMES.md) |
 | House of Tomorrow | 3 | Individual exterior |
-| Home Planning Hall | 2 | Reconstructed massing |
+| Home Planning Hall | 2 | [Exterior study](1933/MODEL-HOMES.md) |
 | Sample residence beside Home Planning Hall | 1 | Reconstructed massing |
 | Comfort station near the model homes | 1 | Reconstructed massing |
-| Maya Temple | 2 | Reconstructed massing |
+| Maya Temple | 2 | Photograph-based exterior |
 | 31st Street entrance, north booth | 1 | Reconstructed massing |
 | 31st Street entrance, south booth | 1 | Reconstructed massing |
-| General Motors Building | 4 | Reconstructed massing |
+| General Motors Building | 4 | Photograph-based exterior |
 | Kiosk beside the Pal-Waukee site | 1 | Reconstructed massing |
 | Chrysler Motors Building | 28 | Photograph-based exterior |
 | Air Show Building | 3 | Reconstructed massing |
 | Travel and Transport Building | 5 | Individual exterior |
-| Wings of a Century stage | 1 | Reconstructed massing |
-| Wings of a Century grandstand | 4 | Reconstructed massing |
-| Pageant stage, north wing | 1 | Reconstructed massing |
-| Pageant stage, south wing | 1 | Reconstructed massing |
+| Wings of a Century stage | 1 | [Exterior study](1933/PAGEANT.md) |
+| Wings of a Century grandstand | 4 | [Exterior study](1933/PAGEANT.md) |
+| Pageant stage, north wing | 1 | [Exterior study](1933/PAGEANT.md) |
+| Pageant stage, south wing | 1 | [Exterior study](1933/PAGEANT.md) |
 | Grandstand comfort station, north end | 1 | Reconstructed massing |
 | Grandstand comfort station, south end | 1 | Reconstructed massing |
 | South concession stand 1 | 1 | Reconstructed massing |

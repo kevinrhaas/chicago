@@ -44,12 +44,23 @@
       "title": "Sanborn, A Century of Progress, April 1933",
       "url": "https://www.loc.gov/resource/g4104cm.g017901933/?sp=5",
       "reading": "Image 5 places concessions on the drive south of the Wings of a Century audience, and shows additional concession buildings at the South Entrance. These are already buildings in the scene. The smaller secondary stands face the same circulation route."
+    },
+    {
+      "title": "Official Guide, 1933, p. 62, Maya Temple stair",
+      "url": "https://archive.org/details/officialguideboo00centu/page/62/mode/1up",
+      "reading": "The photograph shows the broad stair, parallel handrails, deep doors, two bands of small openings and taller relief panels. The relief blocks indicate strong shadows. Individual carvings are unresolved."
+    },
+    {
+      "title": "Official Guide, 1933, p. 67, Home Planning Hall conifers",
+      "reading": "Tall narrow evergreens bracket the entrance to Home Planning Hall. The heights and offsets from the entrance are estimates.",
+      "url": "https://archive.org/details/officialguideboo00centu/page/n76/mode/1up"
     }
   ],
   "notes": [
     "Period photographs from the exposition’s own guide inform tree scale, clipped garden beds, open views to entrances and the stacked-cap lighting profile. These monochrome views give neither a planting schedule nor a full lamp plan. The positions, colors and heights are visual estimates on the registered 1933 plan.",
     "Low color beds and shrubs indicate the model home dahlia gardens. Trees in long beds by the dome reproduce the photographed rhythm. The deciduous form at General Motors stands in for willows. The conifer and upright forms represent narrow specimens, with species uncertain.",
-    "Street lights repeat the Chrysler lamp at intervals along the promenade. The benches, additional service stands and awnings illustrate the guide’s visitor services at likely stopping points. Each stand’s exact operator and appearance remain uncertain."
+    "Street lights repeat the Chrysler lamp at intervals along the promenade. The benches, additional service stands and awnings illustrate the guide’s visitor services at likely stopping points. Each stand’s exact operator and appearance remain uncertain.",
+    "The low dark borders in the page 52 view are shown as clipped hedges. Species, height and lamp distance are estimates. Both sides break before the crossing walk."
   ],
   "sites": [
     {
@@ -5134,6 +5145,91 @@
       "yaw": 208.14,
       "ref": 3,
       "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2458.192,
+      "n": -5565.356,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2457.222,
+      "n": -5561.786,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2456.29,
+      "n": -5558.36,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.4,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2462.593,
+      "n": -5564.16,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2461.622,
+      "n": -5560.589,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.69,
+      "n": -5557.164,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.4,
+      "ref": 2
+    },
+    {
+      "kind": "standard",
+      "e": 2464.833,
+      "n": -5555.934,
+      "height": 5.8,
+      "yaw": 344.79,
+      "ref": 2,
+      "color": "#354040"
+    },
+    {
+      "kind": "cypress",
+      "e": 2317.9,
+      "n": -4804.7,
+      "height": 6.8,
+      "yaw": 0,
+      "ref": 10
+    },
+    {
+      "kind": "cypress",
+      "e": 2314.2,
+      "n": -4786.6,
+      "height": 6.8,
+      "yaw": 0,
+      "ref": 10
     }
   ],
   "views": [
@@ -5160,6 +5256,22 @@
       "pitch": 12.54,
       "ref": 2,
       "label": "Chrysler Motors from the south approach"
+    },
+    {
+      "e": 2329,
+      "n": -5264,
+      "yaw": 155,
+      "pitch": 10,
+      "ref": 9,
+      "label": "Maya Temple stair from the north"
+    },
+    {
+      "e": 2420,
+      "n": -5440,
+      "yaw": 50,
+      "pitch": 10,
+      "ref": 3,
+      "label": "General Motors looking northeast"
     }
   ]
 }

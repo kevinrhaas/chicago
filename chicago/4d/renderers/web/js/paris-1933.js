@@ -1,0 +1,327 @@
+import { facadeFrame } from './exhibition-facades-1933.js';
+import { signWriter } from './exhibition-signs-1933.js';
+
+// The Paris concession on sheet 3 was drawn "from plans". Keep the
+// group outlines. Its scenic fronts appear in the 1933 photographs and
+// the Official View Book, leaf 35. See PARIS.md for the placement limits.
+const chalk='#fff4d9', slate='#515563', navy='#203447', shadow='#2e2b31';
+const fronts=['#e8c088','#ddc6ab','#c39978','#e4dac7','#d3b88f','#d39b84'];
+const paint=['#256155','#953835','#34475c','#6c4037','#4b6467','#84413c'];
+
+export function drawParis(record,datum,bottom,api) {
+  const {light,strip,slab,vertex}=api;
+  const frame=facadeFrame(datum,api);
+  const word=signWriter(datum,api);
+  const painted=signWriter(datum,{vertex,light:true});
+  const at=y=>datum+y;
+
+  function band(pts,y,high,tint,top=pts) {
+    pts.forEach((a,i)=>{
+      const j=(i+1)%pts.length;
+      strip(a,pts[j],at(y),at(high),tint,top[j],top[i]);
+    });
+  }
+
+  // Kaufmann & Fabry's entry view. Dark hull, two white decks between
+  // billboard wings, white-banded funnels and open letters against the sky.
+  function liner(face,h) {
+    const {w,xy,ledge,panel}=face;
+    const mid=w*.5, left=mid-5.9, right=mid+5.9;
+    const blue='#475973', paper='#fffbee';
+    ledge(0,w,h,6.45,blue,.09);
+    ledge(0,w,6.45,6.59,paper,.17);
+    strip(xy(w),xy(0),at(h),at(6.59),blue);
+    for (const x of [0,right]) {
+      panel(x,x+left,0,h,blue,.05);
+      painted(face,'MEET ME',x+.42,3.95,.66,paper);
+      painted(face,'IN PARIS',x+1.12,3.16,.66,paper);
+      for (let j=0;j<4;j++) {
+        const p=x+.52+j*1.61;
+        panel(p,p+1.27,.61,2.56,paper,.074);
+        panel(p+.06,p+1.21,.67,2.3,paint[j],.09);
+        if (!light) {
+          panel(p+.18,p+1.03,1.02,2.17,j%2 ? '#d18a54':'#adb7bc',.108);
+          panel(p+.18,p+1.03,.77,.85,chalk,.108);
+          if (x===right && j===1) {
+            painted(face,'NICOLAS',p+.147,2.34,.133,shadow);
+            panel(p+.48,p+.79,1.09,1.78,shadow,.117);
+            panel(p+.58,p+.69,1.78,2.08,shadow,.117);
+            panel(p+.49,p+.78,1.22,1.54,chalk,.128);
+          } else {
+            const u=p+.53;
+            vertex(xy(u-.37,.117),at(1.02),navy);
+            vertex(xy(u+.49,.117),at(1.02),navy);
+            vertex(xy(u+(j%2 ? -.25:.25),.117),at(1.94),navy);
+            panel(p+.26,p+.96,1.05,1.14,chalk,.126);
+          }
+        }
+      }
+    }
+    panel(left,right,0,2.72,navy,.06);
+    ledge(left,right,2.72,6.42,paper,.1);
+    ledge(left,right,4.31,4.45,paper,.46);
+    for (let j=0;j<=3;j++) {
+      const x=left+j*(right-left)/3;
+      ledge(x-.07,x+.07,2.72,4.34,paper,.41);
+    }
+    for (let j=0;j<10;j++) {
+      const p=left+(j+.5)*1.18;
+      panel(p-.17,p+.17,5.22,6.01,navy,.125);
+      if (j!==3 && j!==6) panel(p-.19,p+.19,3.18,3.92,navy,.125);
+      // Circular portholes and raised rims in the lower hull.
+      const count=light ? 8 : 14;
+      const ring=r=>Array.from({length:count},(_,i)=>{
+        const a=i*2*Math.PI/count;
+        return [xy(p+r*Math.cos(a),.102),at(2.1+r*Math.sin(a))];
+      });
+      const rim=ring(.172), pane=ring(.125);
+      rim.forEach((a,i)=>{
+        const k=(i+1)%count;
+        for (const v of [a,rim[k],pane[i],pane[i],rim[k],pane[k]]) vertex(...v,chalk);
+        vertex(...pane[i],shadow); vertex(...pane[k],shadow);
+        vertex(xy(p,.102),at(2.1),shadow);
+      });
+    }
+    if (!light) {
+      for (const y of [4.64,4.91]) ledge(left,right,y,y+.043,slate,.39);
+      for (let i=0;i<=8;i++) {
+        const p=left+i*1.475;
+        ledge(p-.019,p+.019,4.45,4.95,slate,.38);
+      }
+    }
+    panel(mid-1.7,mid+1.7,0,2.53,shadow,.13);
+    for (const x of [mid-1.9,mid+1.9]) ledge(x-.09,x+.09,0,2.54,paper,.42);
+    ledge(mid-2.2,mid+2.2,2.5,2.65,paper,1.2);
+    // Three light boat forms between the deck and the name.
+    for (const x of [mid-3.94,mid,mid+3.94]) {
+      const boat=r=>[xy(x-r,.63),xy(x+r,.63),xy(x+r,-.06),xy(x-r,-.06)];
+      const [a,b,c,d]=boat(1.38);
+      for (const p of [a,d,c,a,c,b]) vertex(p,at(6.56),paper);
+      band(boat(1.38),6.56,6.95,'#dfdbca',boat(1.81));
+      band(boat(1.81),6.95,7.17,paper,boat(1.67));
+      slab(boat(1.67),at(7.17),paper);
+    }
+    ledge(mid-4.2,mid+4.2,7.17,7.23,navy,.085);
+    word(face,'PARIS',mid-3.46,7.24,1.31,shadow);
+    // A short gangway with open handrails. The traced hall remains solid.
+    for (const x of [mid-1.39,mid+1.39]) {
+      const rail=frame(xy(x,2.55),xy(x));
+      rail.ledge(0,2.55,.82,.92,paper,.09);
+      rail.ledge(0,2.55,.38,.43,paper,.072);
+      for (let i=0;i<4;i++) rail.ledge(i*.81,i*.81+.09,0,.83,paper,.09);
+    }
+    // Splayed pennants on the frame to the left of the gangway.
+    for (const x of [mid-4.71,mid-2.58]) {
+      const rack=frame(xy(x-.8,2.29),xy(x+.8,2.29));
+      rack.ledge(.74,.86,0,3.08,paper,.13);
+      rack.ledge(0,1.6,2.62,2.75,paper,.16);
+      for (const direction of [-1,0,1]) {
+        const y=direction ? 3.94:4.3;
+        const base=xy(x,2.3), head=xy(x+direction*.76,2.3);
+        strip(base,xy(x+.036,2.3),at(2.71),at(y),paper,xy(x+direction*.76+.036,2.3),head);
+        const p=xy(x+direction*.55,2.32), q=xy(x+direction*.76,2.32);
+        const tip=xy(x+direction*.73-.44,2.52);
+        const tint=direction<0 ? '#bd4134':direction ? navy:paper;
+        vertex(p,at(y-.46),tint); vertex(q,at(y),tint); vertex(tip,at(y-.43),tint);
+        vertex(tip,at(y-.43),tint); vertex(q,at(y),tint); vertex(p,at(y-.46),tint);
+      }
+    }
+    for (const x of [mid-7.54,mid+7.54]) {
+      // The chimneys are hollow scenery above the one-story building.
+      const n=light ? 14:24;
+      const oval=r=>Array.from({length:n},(_,i)=>{
+        const a=i*2*Math.PI/n;
+        return xy(x+2.18*r*Math.cos(a),-1.91-1.53*r*Math.sin(a));
+      });
+      const pts=oval(1);
+      band(pts,h,7.21,navy);
+      band(pts,7.21,7.73,chalk);
+      band(pts,7.73,9.34,navy);
+      band(pts,9.34,9.5,chalk);
+      band(pts,9.5,9.5,chalk,oval(.94));
+      band(oval(.94).reverse(),8.2,9.5,shadow);
+      slab(pts,at(8.2),shadow);
+    }
+  }
+
+  function awning(face,a,b,tint) {
+    const {xy}=face;
+    const n=light ? 7 : 2*Math.floor((b-a)/1.07)+3;
+    for (let k=0;k<n;k++) {
+      const x=a+k*(b-a)/n, y=a+(k+1)*(b-a)/n;
+      const col=k%2 ? chalk:tint;
+      const p=xy(x,1.26), q=xy(y,1.26), s=xy(x), t=xy(y);
+      strip(p,q,at(2.49),at(2.98),col,t,s);
+      strip(q,p,at(2.49),at(2.98),col,s,t);
+      strip(p,q,at(2.29),at(2.49),col);
+      if (!light) {
+        vertex(p,at(2.29),col); vertex(xy((x+y)/2,1.26),at(2.235),col);
+        vertex(q,at(2.29),col);
+      }
+    }
+  }
+
+  // Shop bays and painted upper stories. The guide and night photograph
+  // show shutters, divided windows, gables and striped café awnings.
+  function shop(face,a,b,h,i,label,gable) {
+    const {xy,panel,ledge}=face;
+    const w=b-a, mid=(a+b)/2;
+    const wall=fronts[i%6], trim=paint[(i*5+2)%6];
+    const upper=h>4, head=upper ? 3.02:Math.min(h-.14,3.24);
+    panel(a,b,0,h,wall,.016);
+    panel(a+.12,b-.12,0,head,trim,.03);
+    panel(a+.28,b-.28,.45,2.6,i%3 ? '#566666':'#916853',.047);
+    const door=i%2 ? a+.46:b-1.68;
+    panel(door,door+1.22,0,2.6,shadow,.064);
+    panel(door+.09,door+1.13,.6,2.11,'#343e46',.08);
+    for (const x of [door,door+1.17]) panel(x,x+.05,0,2.61,chalk,.093);
+    if (!light) {
+      const count=Math.round(w/1.13);
+      for (let j=1;j<count;j++) {
+        const x=a+w*j/count;
+        if (x<door-.11 || x>door+1.33) panel(x,x+.072,.46,2.6,trim,.068);
+      }
+      panel(a+.27,b-.27,2.12,2.21,trim,.11);
+      ledge(a+.14,door,.37,.47,trim,.144);
+      ledge(door+1.22,b-.14,.37,.47,trim,.144);
+    }
+    if (label) {
+      const size=Math.min(.29,(w-.7)/(label.length*1.07));
+      painted(face,label,mid-(label.length*1.07-.18)*size/2,2.68,size,chalk);
+    } else if (i%4!==1) awning(face,a+.15,b-.15,trim);
+
+    if (light) panel(a,b,head,head+.12,chalk,.086);
+    else ledge(a,b,head,head+.12,chalk,.19);
+    if (!upper) return;
+    const top=h-.23;
+    const row=(lo,hi)=>{
+      const n=Math.max(1,Math.floor(w/2.46)), r=Math.min(.51,(hi-lo)*.4);
+      for (let j=0;j<n;j++) {
+        const x=a+(j+.5)*w/n;
+        panel(x-r,x+r,lo,hi,navy,.041);
+        panel(x-.028,x+.028,lo,hi,chalk,.059);
+        panel(x-r,x+r,hi-.35*(hi-lo),hi-.35*(hi-lo)+.041,chalk,.059);
+        if (!light) {
+          panel(x-r*1.78,x-r-.04,lo,hi,trim,.05);
+          panel(x+r+.04,x+r*1.78,lo,hi,trim,.05);
+          panel(x-r-.08,x+r+.08,lo-.06,lo,chalk,.089);
+        }
+      }
+    };
+    if (h>6) {
+      row(3.53,4.77);
+      row(5.24,6.29);
+    } else row(3.28,top);
+    panel(a,b,h-.14,h,slate,.052);
+    if (!gable) return;
+    // Narrow scenic gable, with a pair of slate slopes behind it.
+    const rise=Math.min(1.79,w*.32);
+    const p=xy(a,.12), q=xy(b,.12), r=xy(mid,.12);
+    vertex(p,at(h),wall); vertex(q,at(h),wall); vertex(r,at(h+rise),wall);
+    const rearA=xy(a,-1.1), rearB=xy(b,-1.1), rear=xy(mid,-1.1);
+    vertex(rearB,at(h),slate); vertex(rearA,at(h),slate); vertex(rear,at(h+rise),slate);
+    strip(rearA,p,at(h),at(h+rise),slate,r,rear);
+    strip(q,rearB,at(h),at(h+rise),slate,rear,r);
+    panel(mid-.22,mid+.22,h+.1,h+.57*rise,navy,.132);
+  }
+
+  // Grouped round tables just outside the café windows. Leave the
+  // center of each Sanborn dance floor and both ends of each row clear.
+  function terrace({xy},x) {
+    const ring=(offset,out,r,n=8)=>Array.from({length:n},(_,i)=>{
+      const a=2*Math.PI*i/n;
+      return xy(x+offset+r*Math.cos(a),out-r*Math.sin(a));
+    });
+    const iron='#303433', outset=2.05;
+    if (!light) {
+      const ironPost=ring(0,outset,.023,5);
+      band(ironPost,.76,2.44,iron);
+      const edge=ring(0,outset,.87,12), stripe=ring(0,outset,.72,12), crown=ring(0,outset,.48,12);
+      band(edge,2.01,2.13,paint[1]);
+      band(edge,2.13,2.23,chalk,stripe);
+      band(stripe,2.23,2.36,paint[1],crown);
+      band(crown,2.36,2.45,chalk,ironPost);
+      slab(ironPost,at(2.45),iron);
+    }
+    const top=ring(0,outset,.39,light ? 8:14);
+    slab(top,at(.76),chalk);
+    band(top,.69,.76,iron);
+    band(ring(0,outset,.21,6),.02,.18,iron,ring(0,outset,.05,6));
+    band(ring(0,outset,.05,6),.18,.69,iron);
+    if (light) return;
+    for (const side of [-1,1]) {
+      const seat=ring(side*.58,outset,.203);
+      slab(seat,at(.451),paint[3]);
+      band(seat,.396,.451,iron);
+      for (const q of [-1,1]) for (const r of [-1,1]) {
+        const leg=ring(side*.58+q*.135,outset+r*.122,.024,4);
+        band(leg,0,side===q ? .85:.4,iron);
+      }
+      const back=frame(xy(x+side*.69,outset-.155),xy(x+side*.69,outset+.155));
+      back.ledge(0,.31,.721,.844,paint[3],.056);
+    }
+  }
+
+  // Three long, rectangular traces can carry a continuous slate roof.
+  // Pull the eaves down from their mapped ridge height.
+  function pitched(pts,h,i) {
+    const eave=h-(i===4 ? .81:1.04);
+    const mid=(p,q)=>p.map((v,j)=>(v+q[j])*.5);
+    const end=mid(pts[1],pts[2]), start=mid(pts[3],pts[0]);
+    strip(pts[1],pts[0],at(eave),at(h),slate,start,end);
+    strip(pts[3],pts[2],at(eave),at(h),slate,end,start);
+    for (const j of [0,2]) {
+      vertex(pts[j],at(eave),fronts[i%6]);
+      vertex(pts[(j+3)%4],at(eave),fronts[i%6]);
+      vertex(j===0 ? start:end,at(h),fronts[i%6]);
+    }
+    return eave;
+  }
+
+  function kiosk(pts,h) {
+    const center=pts.reduce(([x,y],p)=>[x+p[0]/pts.length,y+p[1]/pts.length],[0,0]);
+    const scale=t=>pts.map(p=>p.map((v,j)=>center[j]+(v-center[j])*t));
+    const wall=scale(.81), ridge=scale(.25);
+    band(wall,bottom-datum,.93,paint[1]);
+    band(wall,.93,2.5,shadow);
+    band(wall,2.5,2.73,chalk);
+    pts.forEach((p,i)=>{
+      const j=(i+1)%pts.length;
+      const tint=i%3===0 ? '#dbad48':i%3===1 ? paint[1]:chalk;
+      const {w,panel}=frame(wall[i],wall[j]);
+      panel(0,.11,0,2.56,chalk,.026);
+      panel(.19,w-.11,.11,.8,paint[3],.025);
+      strip(p,pts[j],at(2.36),at(2.64),tint);
+      strip(p,pts[j],at(2.64),at(3.94),tint,ridge[j],ridge[i]);
+      vertex(ridge[i],at(3.94),tint); vertex(ridge[j],at(3.94),tint);
+      vertex(center,at(h),tint);
+    });
+  }
+
+  // Indices follow the Sanborn traces, including their mixed winding.
+  // The named cafés are attested, their distribution here is inferred.
+  const labels=new Map([['2/6','CAFE'],['4/0','LA ROTONDE'],
+    ['4/2','LE SELECT'],['9/0','DU DOME']]);
+  for (const [i,{pts,height_m:h}] of record.parts.entries()) {
+    if (i===5) { kiosk(pts,h); continue; }
+    const next=j=>pts[(j+1)%pts.length];
+    const ccw=pts.reduce((v,p,j)=>v+p[0]*next(j)[1]-p[1]*next(j)[0],0)>0;
+    const roof=i===4 || i===7 || i===9;
+    const eave=roof ? pitched(pts,h,i):h;
+    if (!roof) slab(pts,at(h),slate);
+    pts.forEach((p,j)=>{
+      const a=ccw ? p:next(j), b=ccw ? next(j):p;
+      const face=frame(a,b), w=face.w;
+      strip(a,b,bottom,at(eave),fronts[i%6]);
+      if (i===3 && j===3) return liner(face,h);
+      if (w<3.7 || (i===0 && j===5) || (i===8 && j===2) || (i===2 && j===0)) return;
+      const count=Math.max(1,Math.round(w/6.3));
+      const label=labels.get(i+'/'+j);
+      for (let k=0;k<count;k++) {
+        const gable=!roof && (i+2*j+k)%3===0 && i!==2;
+        shop(face,k*w/count,(k+1)*w/count,eave,i+2*j+k,k===1 ? label:null,gable);
+        if (label && k!==1) terrace(face,(k+.5)*w/count);
+      }
+    });
+  }
+}

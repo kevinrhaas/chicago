@@ -246,7 +246,8 @@
       ],
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
@@ -822,7 +823,9 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
@@ -1110,7 +1113,7 @@
     {
       "id": "maya_temple",
       "label": "Maya Temple",
-      "note": "The fair displayed a reproduction of part of the Nunnery at Uxmal in Yucatán. A 12-foot terrace and a 40-foot main section follow Sanborn. Relief sculpture is omitted.",
+      "note": "The fair displayed a reproduction of part of the Nunnery at Uxmal in Yucatán. A 12-foot terrace and a 40-foot main section follow Sanborn. Steps, handrails and bands of relief follow a guide photograph. Individual carvings are unresolved.",
       "parts": [
         {
           "pts": [
@@ -4152,7 +4155,7 @@
     {
       "id": "pageant_stage",
       "label": "Wings of a Century stage",
-      "note": "The transport pageant played against the lake across from the great dome. The plan marks a four-foot outdoor stage. The apron is simplified.",
+      "note": "Wings of a Century played on a four-foot stage with the lake as a backdrop. The apron, positions of the speakers and theater track are approximate.",
       "parts": [
         {
           "pts": [
@@ -4288,13 +4291,14 @@
       ],
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
       "id": "pageant_grandstand",
       "label": "Wings of a Century grandstand",
-      "note": "The April drawing marks an open grandstand facing the pageant. The seating rises in reconstructed steps.",
+      "note": "The open grandstand faced the lake and pageant stage. Seating, aisles and finishes are estimates from the plan and an illustration.",
       "parts": [
         {
           "pts": [
@@ -4471,7 +4475,8 @@
       ],
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
@@ -4524,7 +4529,9 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {
@@ -4577,7 +4584,9 @@
         }
       ],
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ]
     },
     {

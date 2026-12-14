@@ -177,6 +177,15 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       for (const {e,n,yaw,pitch,label,ref} of views) {
         assert.ok(references[ref]?.url && [e,n,yaw,pitch].every(Number.isFinite),label);
         assert.ok(dry(e,n),label);
+        if (label === 'Chrysler Motors from the south approach') {
+          // Guide p. 52. The path ahead of the camera reaches the showroom circuit.
+          const heading = yaw * Math.PI / 180;
+          for (let m=0; m<=26; m++) {
+            const origin = new THREE.Vector3(e+m*Math.sin(heading),100,-n-m*Math.cos(heading));
+            const ray = new THREE.Raycaster(origin, new THREE.Vector3(0,-1,0));
+            assert.ok(ray.intersectObjects(paving,false).length, 'gap in Chrysler walk at '+m+' m');
+          }
+        }
         walker.teleport({local_e:e, local_n:n, yaw_deg:yaw, pitch_deg:pitch});
         assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,label);
       }

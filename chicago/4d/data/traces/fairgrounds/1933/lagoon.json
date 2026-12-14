@@ -109,10 +109,12 @@
     {
       "id": "chinese_lama_temple",
       "label": "Bendix Lama Temple",
-      "note": "A replica of the Golden Pavilion of Jehol stood beside the Sky Ride. The compound and tiered roofs are simplified from the 1933 plan and visitor guide.",
+      "note": "A replica of the Golden Pavilion of Jehol stood beside the Sky Ride. The guide gives 60 feet to the top. The roof curves and bracket spacing are reconstructed.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "kaufmann_fabry_century_progress_panorama_1933"
       ],
       "parts": [
         {
@@ -196,7 +198,7 @@
               -2975.889
             ]
           ],
-          "height_m": 14.935,
+          "height_m": 18.288,
           "style": "pavilion",
           "wall": "#af4034",
           "roof": "#c98b3a",
@@ -210,7 +212,9 @@
       "note": "The April plan shows the exhibition hall with two garden wings. The fair guide places tea service at its garden. Roofs and colors are interpretive.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "newberry_1933_japanese_pavilion_417000"
       ],
       "parts": [
         {
@@ -956,10 +960,11 @@
     {
       "id": "time_fortune_1933",
       "label": "Time-Fortune Building",
-      "note": "The publishers’ clubhouse opened onto the lagoon. The twin towers recalled magazine covers. Their scale follows the guide’s photograph and the April plan.",
+      "note": "Magazine covers marked the two towers of the publishers’ clubhouse. The guide shows a broad panel of colored glass between them. The cover designs and glazing pattern are approximations.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -1523,7 +1528,8 @@
       "note": "An exhibit on newspaper publishing led to a reading room overlooking the lagoon. The model simplifies the entrance and roof.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -1653,7 +1659,10 @@
       "label": "General Exhibits Building",
       "note": "Four exhibit halls branch from a long gallery. Sanborn numbers the wings and gives roof heights. Ramps, entrance details and colors are simplified.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "kaufmann_fabry_century_progress_panorama_1933"
       ],
       "parts": [
         {
@@ -3167,7 +3176,8 @@
       "note": "The two companies demonstrated air conditioning and bathroom design in the Garden of Comfort. The ramp is omitted from this model.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -3245,7 +3255,8 @@
       "note": "The visitor guide counts five kiosks among the garden displays. The map shows them next to the smaller exhibit building.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -3511,9 +3522,12 @@
     {
       "id": "hall_of_religion",
       "label": "Hall of Religion",
-      "note": "A long assembly hall with an entrance tower ran along the east side of the drive. The rooflines, windows and tower cap are approximate.",
+      "note": "The guide gives the tower a height of 90 feet. The model takes the April plan’s 65 feet as the lower stage and includes the spire in the overall height.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "kaufmann_fabry_century_progress_panorama_1933"
       ],
       "parts": [
         {
@@ -3843,7 +3857,7 @@
               -3493.482
             ]
           ],
-          "height_m": 19.812,
+          "height_m": 27.432,
           "style": "cylinder",
           "wall": "#54748b",
           "roof": "#787c78"
@@ -4561,10 +4575,11 @@
     {
       "id": "firestone_1933",
       "label": "Firestone Factory and Exhibition Building",
-      "note": "Visitors could see tires manufactured here. The model follows the curved building drawn in April. Forecourt structures are simplified.",
+      "note": "Visitors watched tires being made. The Singing Color Fountain used six sprays and a central jet in a 100-foot pool. The model approximates their shape and the illuminated sign in daylight.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -5575,7 +5590,8 @@
       "note": "The States Building wrapped around an open court behind the Federal Building. Sanborn shows the two long wings at 28 feet. Small projection details have been simplified.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -5963,7 +5979,7 @@
     {
       "id": "federal_building",
       "label": "United States Government Building",
-      "note": "A gold dome and three tall white pylons marked the Federal Building. The official guide linked them to the three branches of government. Their spacing is reconstructed across the map seam.",
+      "note": "A gold dome and three tall white pylons marked the Federal Building. The official guide linked them to the three branches of government. Their spacing is reconstructed across the map seam. The curved crowns and fluting follow the guide photograph. Groove spacing is approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -8061,10 +8077,11 @@
     {
       "id": "enchanted_island",
       "label": "Enchanted Island",
-      "note": "The children’s attraction included a theater, a castle and Magic Mountain. The curved arcade and mountain are approximate interpretations of the April plan.",
+      "note": "The children’s grounds included a theater, a castle and Magic Mountain. The model uses the April plan and the visitor guides for the curved arcade, colored roofs and mountain. The rides and figures remain incomplete.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -8888,10 +8905,11 @@
     {
       "id": "horticultural_1933",
       "label": "Horticultural Building",
-      "note": "The central hall rises above two lower wings between the lagoon and the lake. The stepped shape follows the April plan. The roof covering is interpretive.",
+      "note": "The flower shows were lit from above. The entrance and trellises follow the illustrations in the 1933 guide and view book. Exact colors and the glazing remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -9071,9 +9089,12 @@
     {
       "id": "streets_paris",
       "label": "Streets of Paris",
-      "note": "Dance floors and a ring of small pavilions lined the lagoon side of the drive. The April drawing marks the group from plans. Small facades are grouped here.",
+      "note": "The visitor entered past two funnels and the words “Meet me in Paris.” A 1933 photograph shows the ocean liner front. The shopfronts, signs, colors and roof profiles inside are reconstructed.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book",
+        "kf_paris_1933"
       ],
       "parts": [
         {
@@ -9972,9 +9993,11 @@
     {
       "id": "heidelberg_1933",
       "label": "Old Heidelberg Restaurant",
-      "note": "The April 1933 Sanborn plan shows this structure. The footprint is approximate and the finishes are reconstructed.",
+      "note": "The restaurant faced the Midway, with a veranda toward Lake Michigan. The arched entrance, clock and belfry follow a period illustration. The gate position, heights and colors are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -12392,7 +12415,8 @@
       "note": "This fair attraction was a reconstruction of the early fort. Sanborn places two blockhouses and log buildings around a central yard. The stockade and roof details are approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -13043,7 +13067,8 @@
       "note": "These replicas evoked places in Abraham Lincoln’s early life. The map does not identify each small building separately.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -13862,7 +13887,8 @@
       "note": "Ely Jacques Kahn designed this building for the company. Leo Katz’s 90-foot mural is omitted from this simplified model.",
       "source_ids": [
         "sanborn_1933_century_progress",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
@@ -14138,12 +14164,12 @@
   ],
   "unresolved": [
     {
-      "label": "Byrd’s ship and pier, China and the Venetian Bridge booths",
-      "reason": "Sanborn marks the dock proposed, omits a definite China building and places bridge concessions above water. These require another source or deck placement."
+      "label": "Byrd’s mooring and pier, China and the Science Bridge terrace",
+      "reason": "The guide confirms Byrd’s ship near the Venetian Bridge. The proposed pier, the China building and the shops on the curved Science Bridge terrace still need placement evidence."
     },
     {
       "label": "Hollywood parcel and proposed washrooms",
-      "reason": "The plan labels the lot but provides no final set of studio buildings here. Bridge kiosks need separate deck heights."
+      "reason": "The plan labels the lot but provides no final set of studio buildings here."
     },
     {
       "label": "Two small booths by the proposed Byrd pier",

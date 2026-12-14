@@ -36,7 +36,7 @@
       "citations": [
         {
           "source_id": "kaufmann_fabry_century_progress_panorama_1933",
-          "citation": "Kaufmann & Fabry Co. A Century of Progress Exposition, Chicago, Ill., 1933. Panoramic gelatin silver print. Library of Congress 2007663370, pan.6a27910.",
+          "citation": "Kaufmann & Fabry. A Century of Progress, Chicago, 1933. LOC pan.6a27910.",
           "url": "https://www.loc.gov/pictures/item/2007663370/",
           "archived_url": "https://www.loc.gov/resource/pan.6a27910/",
           "tier": 1,
@@ -64,7 +64,7 @@
         },
         {
           "source_id": "sanborn_1933_century_progress",
-          "citation": "Sanborn Map Company. A Century of Progress International Exposition, Burnham Park, Chicago, Ill. New York and Chicago, April 1933. Library of Congress, sanborn01790 190.",
+          "citation": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933. LOC sanborn01790 190.",
           "url": "https://www.loc.gov/item/sanborn01790_190/",
           "archived_url": "https://www.loc.gov/resource/g4104cm.g017901933/",
           "tier": 1,
@@ -81,7 +81,7 @@
         },
         {
           "source_id": "us_lake_survey_chicago_harbor_july_1933",
-          "citation": "United States War Department, Corps of Engineers, U.S. Lake Survey. Chicago Harbor. Catalogue No. 752, 1:15,000, July 1933. NOAA Office of Coast Survey Historical Map and Chart Collection, lc00752 07 1933 ls.",
+          "citation": "U.S. Lake Survey. Chicago Harbor, chart 752, July 1933. NOAA lc00752 07 1933 ls.",
           "url": "https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS",
           "archived_url": "https://historicalcharts.noaa.gov/includes/downloadsingle.php?filename=LC00752_07_1933_LS&fileExt=.jpg",
           "tier": 1,
@@ -201,7 +201,7 @@
       "citations": [
         {
           "source_id": "kaufmann_fabry_century_progress_panorama_1933",
-          "citation": "Kaufmann & Fabry Co. A Century of Progress Exposition, Chicago, Ill., 1933. Panoramic gelatin silver print. Library of Congress 2007663370, pan.6a27910.",
+          "citation": "Kaufmann & Fabry. A Century of Progress, Chicago, 1933. LOC pan.6a27910.",
           "url": "https://www.loc.gov/pictures/item/2007663370/",
           "archived_url": "https://www.loc.gov/resource/pan.6a27910/",
           "tier": 1,
@@ -215,7 +215,7 @@
         },
         {
           "source_id": "sanborn_1933_century_progress",
-          "citation": "Sanborn Map Company. A Century of Progress International Exposition, Burnham Park, Chicago, Ill. New York and Chicago, April 1933. Library of Congress, sanborn01790 190.",
+          "citation": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933. LOC sanborn01790 190.",
           "url": "https://www.loc.gov/item/sanborn01790_190/",
           "archived_url": "https://www.loc.gov/resource/g4104cm.g017901933/",
           "tier": 1,

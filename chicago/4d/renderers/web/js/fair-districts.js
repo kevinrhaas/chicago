@@ -5,13 +5,66 @@ import * as THREE from 'three';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
+import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
+  drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
+import { drawMuseum } from './museum-campus-1933.js';
+import { drawIslandExhibit } from './island-exhibits-1933.js';
+import { drawTemple } from './lagoon-temples-1933.js';
+import { drawExhibitHall } from './exhibit-halls-1933.js';
+import { drawModelHome } from './model-homes-1933.js';
+import { drawConcession } from './concessions-1933.js';
+import { drawHorticulture } from './horticulture-1933.js';
+import { drawPageant } from './pageant-1933.js';
+import { drawParis } from './paris-1933.js';
+import { drawInternational } from './international-pavilions-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
+  ['italian_pavilion', drawInternational],
+  ['swedish_pavilion', drawInternational],
+  ['czechoslovak_pavilion', drawInternational],
+  ['field_museum_natural_history', drawMuseum],
+  ['john_g_shedd_aquarium', drawMuseum],
+  ['adler_planetarium', drawMuseum],
+  ['foods_agriculture', drawIslandExhibit],
+  ['dairy_exhibit', drawIslandExhibit],
+  ['illinois_host_house', drawIslandExhibit],
+  ['chinese_lama_temple', drawTemple],
+  ['japanese_pavilion', drawTemple],
+  ['hall_of_religion', drawTemple],
+  ['christian_science_pavilion', drawTemple],
+  ['general_exhibits', drawExhibitHall],
+  ['states_building', drawExhibitHall],
+  ['american_radiator', drawExhibitHall],
+  ['radiator_booths', drawExhibitHall],
+  ['home_planning_hall', drawModelHome],
+  ['owens_illinois_glass', drawModelHome],
+  ['florida_tropical_house', drawModelHome],
+  ['johns_manville', drawModelHome],
+  ['pageant_stage', drawPageant],
+  ['pageant_stage_north', drawPageant],
+  ['pageant_stage_south', drawPageant],
+  ['pageant_grandstand', drawPageant],
+  ['streets_paris', drawParis],
+  ['horticultural_1933', drawHorticulture],
+  ['heidelberg_1933', drawConcession],
+  ['time_fortune_1933', drawConcession],
+  ['firestone_1933', drawConcession],
+  ['enchanted_island', drawConcession],
+  ['fort_dearborn_1933', drawConcession],
+  ['lincoln_group_cabins', drawConcession],
   ['fair_railway_terminal', drawTerminal],
   ['midway_19', drawMoorish],
   ['fisheries', drawFisheries],
+  ['administration_1933', drawAdministration],
+  ['general_motors', drawGeneralMotors],
+  ['havoline_thermometer', drawHavoline],
+  ['electrical_radio', drawElectrical],
+  ['electrical_court', drawElectrical],
+  ['sears_roebuck', drawSears],
+  ['federal_building', drawFederal],
+  ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
 ]);
 
@@ -56,7 +109,7 @@ function openingAtlas(modern) {
   return texture;
 }
 
-function batch(light, modern, material, halls) {
+function batch(light, modern, material, decks, halls) {
   const vertices = [], colors = [], ranges = [], uv = [];
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5) {
@@ -189,7 +242,7 @@ function batch(light, modern, material, halls) {
   return {
     add(record, datum, bottom) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak});
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks});
       else for (const part of record.parts) draw(part,datum,bottom);
       ranges.push({ end: vertices.length / 9, record });
     },
@@ -219,7 +272,7 @@ const specialists = {
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail) {
-  const chunks = new Map(), pieces = [], footprints = [];
+  const chunks = new Map(), pieces = [], footprints = [], decks = [];
   let buildings = 0;
   const modern=districts[0].year==='1933';
   const halls = districts[0].year === '1893'
@@ -246,12 +299,12 @@ export async function createFairDistricts(districts, ground, confidence, detail)
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,halls));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls));
         chunks.get(key).add(record, datum, bottom);
       }
       buildings++;
     }
   }
   for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
-  return { pieces, footprints, buildings };
+  return { pieces, footprints, buildings, decks };
 }

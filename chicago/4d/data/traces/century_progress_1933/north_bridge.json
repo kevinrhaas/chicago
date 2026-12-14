@@ -1,0 +1,16 @@
+{
+  "image": 1,
+  "corners_px": {
+    "mainland": [[2830, 3466], [2907, 3483]],
+    "island": [[3015, 2681], [3096, 2701]]
+  },
+  "source_ids": [
+    "sanborn_1933_century_progress",
+    "century_of_progress_1933_official_guide",
+    "kaufmann_fabry_century_progress_panorama_1933"
+  ],
+  "note": "The second walking trip in the 1933 guide takes visitors east from the round plaza to the Terrazzo Promenade. The southern of two wooden bridges on the April plan continues that walk. The season panorama shows a low crossing. The level deck, timber bents, pale rails and finishes are reconstructed.",
+  "apron_m": [19, 21],
+  "rail_height_m": 1.1,
+  "bays": 16
+}

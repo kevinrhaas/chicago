@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from math import cos, dist, pi, sin
+from math import cos, dist, fsum, pi, sin
 from pathlib import Path
 
 from shapely.geometry import LineString, Point, Polygon, box, shape
@@ -336,6 +336,67 @@ def hall_of_science(inputs, registration, water):
     }
 
 
+def north_bridge(trace, registration, water):
+    """The fair walk follows the southern span, not the parallel water main."""
+    a, b, c, d, e, f = (registration["fit"]["coefficients"][axis] for axis in "abcdef")
+    dx, dy = registration["mosaic"]["offset_x_y_px"][str(trace["image"])]
+
+    def project(pixel):
+        x, y = pixel[0] + dx, pixel[1] + dy
+        return a*x + b*y + c, d*x + e*y + f
+
+    axis, widths = [], []
+    for bank in ("mainland", "island"):
+        left, right = map(project, trace["corners_px"][bank])
+        widths.append(dist(left, right))
+        axis.append([round((u + v)/2, 3) for u, v in zip(left, right)])
+    width = round(fsum(widths) / 2, 3)
+    wet = unary_union([shape(item["geometry"]) for item in water["features"]])
+    length = dist(*axis)
+    direction = [(v-u)/length for u, v in zip(*axis)]
+    for end, sign, apron in zip(axis, (-1, 1), trace["apron_m"]):
+        landing = Point([u + sign*apron*v for u, v in zip(end, direction)])
+        if wet.intersects(landing.buffer(width/2)):
+            raise ValueError("North Bridge apron must end on dry ground")
+    if not wet.contains(LineString(axis).interpolate(0.5, normalized=True)):
+        raise ValueError("North Bridge must cross the lagoon")
+    return {
+        "id": "north_bridge_1933", "label": "North Bridge", "confidence": "reconstructed",
+        "axis": axis, "width_m": width,
+        **{key: trace[key] for key in ("source_ids", "note", "apron_m", "rail_height_m", "bays")},
+    }
+
+
+def lagoon_bridges(traces, registration, water, hall):
+    """Read each point against its own scan. End extensions meet the dry courts."""
+    a, b, c, d, e, f = (registration["fit"]["coefficients"][axis] for axis in "abcdef")
+    wet = unary_union([shape(item["geometry"]) for item in water["features"]])
+    occupied = unary_union([Polygon(item["pts"]) for item in hall["footprints"]])
+    bridges = []
+    for trace in traces:
+        axis = []
+        for image, u, v in trace["axis_px"]:
+            dx, dy = registration["mosaic"]["offset_x_y_px"][str(image)]
+            x, y = u + dx, v + dy
+            axis.append([round(a*x+b*y+c, 3), round(d*x+e*y+f, 3)])
+        line = LineString(axis)
+        if not line.is_simple or not wet.contains(line.interpolate(.5, normalized=True)):
+            raise ValueError(f"Bad lagoon crossing: {trace['id']}")
+        start, finish = trace["ends_m"]
+        path = LineString([start, *axis, finish])
+        if not path.is_simple or path.distance(occupied) < trace["width_m"]/2:
+            raise ValueError(f"Obstructed landing: {trace['id']}")
+        for side, first, last in trace.get("shop_runs", []):
+            if side not in (-1, 1) or not 0 <= first < last <= path.length:
+                raise ValueError(f"Invalid booth row: {trace['id']}")
+        for end in trace["ends_m"]:
+            if Point(end).distance(wet) < trace["width_m"]/2:
+                raise ValueError(f"Wet landing: {trace['id']}")
+        record = {key: value for key, value in trace.items() if key != "axis_px"}
+        bridges.append({**record, "axis": axis, "confidence": "reconstructed"})
+    return bridges
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, default=TRACE / "context_inputs.json")
@@ -351,6 +412,8 @@ def main():
     registration = read(args.registration)
     readings = projected_features(inputs, registration)
     if not args.no_prairie_reuse:
+        import fair_mainland_1933
+        readings["features"].extend(fair_mainland_1933.streets(inputs["usgs_raster"], registration))
         adoption = read(TRACE / "prairie_reuse_inputs.json")
         readings["features"].extend(prairie_features(adoption, inputs["usgs_raster"], registration))
     water = read(args.epoch / "water_mask.geojson")
@@ -359,12 +422,17 @@ def main():
         replace_oakwood_approaches(readings, read(args.oakwood))
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
     runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
+    runtime["north_bridge"] = north_bridge(read(TRACE / "north_bridge.json"), registration, water)
+    runtime["lagoon_bridges"] = lagoon_bridges(
+        read(TRACE / "lagoon_bridges.json"), registration, water, runtime["fair_landmark"])
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
     from fair_walks import compile_walks
     runtime["fair_walks"] = compile_walks("1933", runtime, water)
     from fair_planting import compile_planting
     runtime["fair_furnishings"] = compile_planting("1933", runtime, water)
+    if not args.no_prairie_reuse:
+        fair_mainland_1933.compile_mainland(runtime, water, inputs["usgs_raster"], registration)
     for path, document in ((args.readings, readings), (args.output, runtime)):
         text = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         if args.check:

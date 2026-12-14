@@ -94079,23 +94079,23 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Display the period western street approaches, Illinois Central corridor, Leif Eriksen Drive and the Oakwood approaches as surface markings over the 1933 ground."
+          "text": "Show the South Side streets, estimated building volumes, Illinois Central and yards, Leif Eriksen Drive and the Oakwood approaches on the 1933 terrain."
         },
         {
           "label": "What is inferred",
-          "text": "The 1926 USGS survey locates the pre-fair streets and railroad. April 1933 Sanborn readings place Leif Eriksen Drive. Chicago street sections reused from the dated Prairie Avenue registration have continuity evidence. The July Lake Survey chart places the Oakwood approaches. The June visitor guide, panorama and Rand McNally corroborate the fair approaches."
+          "text": "The 1926 USGS survey locates built ground, streets and railroad groups. The July Lake Survey chart corroborates the rail corridors and places the Oakwood approaches. April 1933 Sanborn readings place Leif Eriksen Drive. The June visitor guide, panorama and Rand McNally corroborate the fair approaches. Retain the supported Prairie Avenue street axes and earlier Sanborn rectangles where the 1926 survey still shows development."
         },
         {
           "label": "What is reconstructed",
-          "text": "The 10.5 m street, 12 m fair drive and 14 m rail bands depict the alignments at the preview grade. The traces use a five-metre clearance at mapped water. The Cermak and Oakwood viaducts stay in the archive pending crossing profiles."
+          "text": "The 10.5 m streets, 1.9 m sidewalks, 12 m drive, rail section, track counts, cinder surface and yard connections follow the preview grade. The map retains the original through route. Visible rails replace the former 14 m marking. The Cermak and Oakwood viaducts await profiles. The inland volumes represent developed areas. Lot divisions, survival of individual buildings, heights, facades and tree positions are estimates."
         },
         {
           "label": "How to resolve",
-          "text": "Register period cross-sections and plans for street widths, grades, stations, tracks and the grade-separated approaches."
+          "text": "Register dated large-scale sheets, aerials, engineering sections and station plans. Replace estimates one block or rail group at a time."
         },
         {
           "label": "Review",
-          "text": "Start on the mainland lagoon bank and follow the fair drive. Check the compass name and compare the road and rail bands with their alignments on the dated maps."
+          "text": "Compare the yards opposite Soldier Field and at 26th Street with the survey. Inspect a Prairie Avenue block to check its source and walk the fair drive."
         },
         {
           "label": "Recorded",
@@ -94103,7 +94103,8 @@
         }
       ],
       "work_refs": [
-        "T-4042"
+        "T-4042",
+        "T-4202"
       ]
     },
     {
@@ -96707,7 +96708,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates."
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. See the district notes for relevant plates."
         },
         {
           "label": "How to resolve",
@@ -96719,7 +96720,9 @@
         }
       ],
       "work_refs": [
-        "T-4189"
+        "T-4189",
+        "T-4190",
+        "T-4199"
       ]
     },
     {

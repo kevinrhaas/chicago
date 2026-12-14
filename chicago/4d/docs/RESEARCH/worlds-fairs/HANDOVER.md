@@ -2,7 +2,7 @@
 
 December 14, 2026
 
-Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. Use the existing neighbourhood as a backdrop while refining the exhibition grounds.
+Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
 ## Where to start
 
@@ -21,6 +21,17 @@ The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, th
 **1933 · Hall of Science (T-4111)** · [PR #2918](https://github.com/kevinrhaas/chicago/pull/2918)
 
 [Enter the Century of Progress](https://dev.chicago.polecat.live/4d/dev/1933/) in the same open court used by the Hall of Science Jaunt stop. Look southwest for the carillon tower, then turn east toward the lagoon between the wings. The former lagoon-bank arrival remains a separate destination. The April Sanborn plan supplies the footprint. The guide gives the tower’s overall height of 176 feet. Sanborn also prints 125 feet near the tower. Which level this mark refers to remains uncertain. The exterior has approximate finishes and no interior passage. [Plan, elevations and sources](1933/HALL-OF-SCIENCE.md)
+
+## Comparing the 1933 exteriors
+
+The 1933 district register has 115 building groups. T-4199 adds two walkable bridges and revises 41 groups. The April Sanborn survey sets the plans. Photographs, written dimensions and color illustrations serve different purposes. Check each side against the cited view before treating an elevation as complete. The [inventory](INVENTORY.md) links each new exterior study to its evidence. The 1933 entry remains in development.
+
+| Area | Comparison notes |
+| --- | --- |
+| Roosevelt Road and the island | [Museum campus](1933/MUSEUM-CAMPUS.md) · [Foods, Dairy and Illinois](1933/ISLAND-EXHIBITS.md) · [International pavilions](1933/INTERNATIONAL.md) |
+| Mainland and lagoon | [Temples and pavilions](1933/TEMPLES.md) · [Exhibit halls](1933/EXHIBIT-HALLS.md) · [Bridges and concessions](1933/LAGOON.md) |
+| Midway and gardens | [Streets of Paris](1933/PARIS.md) · [Horticultural Building](1933/HORTICULTURE.md) · [Old Heidelberg](1933/LAGOON.md#dining-and-the-midway) |
+| Southern grounds | [Wings of a Century](1933/PAGEANT.md) · [Model homes and industrial exhibits](1933/MODEL-HOMES.md) · [Motor exhibits](1933/SOUTH.md) |
 
 ## Six exhibition districts (T-4189)
 
@@ -41,7 +52,7 @@ The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, th
 
 The models show exteriors. The wheel and cable cars stand still. Grouped buildings share architectural details and use estimated heights where the map supplies none. These counts exclude the two arrival landmarks. They are not a count of individual historic roofs.
 
-The [Terminal Station](1893/HONOR.md), [Moorish Palace](1893/MIDWAY.md), [Fisheries entrance](1893/NORTH.md) and [Chrysler building](1933/SOUTH.md) have individual exterior models in the district batches. Check their profiles from the recorded camera positions. Each district survey gives the reference number, coordinates, bearing and tilt under `views`. The tests visit all nineteen positions at both detail settings.
+The [Terminal Station](1893/HONOR.md), [Moorish Palace](1893/MIDWAY.md), [Fisheries entrance](1893/NORTH.md) and [Chrysler building](1933/SOUTH.md) have individual exterior models in the district batches. Check their profiles from the recorded camera positions. Each district survey gives the reference number, coordinates, bearing and tilt under `views`. The tests visit all twenty-six positions at both detail settings.
 
 **Repeat the checks** from the 4D directory with the following commands.
 
@@ -58,9 +69,9 @@ For the next survey, refine the southern inlets and Wooded Island shoreline in 1
 
 ### Walkways and paving
 
-The 1893 surveys contribute 497 lines and areas, including the two sides of the Grand Basin, the fork at the Ferris Wheel and the northern exhibition grounds. The 1933 surveys contribute 369, including the Hall of Science court, both banks of the lagoon and the model homes. The surveys overlap at intersections. These counts describe the drawing inputs.
+The 1893 surveys contribute 497 lines and areas, including the two sides of the Grand Basin, the fork at the Ferris Wheel and the northern exhibition grounds. The 1933 surveys contribute 370, including the Hall of Science court, both banks of the lagoon and the model homes. The surveys overlap at intersections. These counts describe the drawing inputs.
 
-Each district note links its survey. The context generators join the walks, subtract walls and through roads, and generally stop before the sloping bank. At North Pond and the South Canal in 1893 and along the narrow 1933 shore walks the survey specifies a tighter clearance. The paving there follows the sampled slope in two-metre sections. Narrow gravel footways meet the buildings. Continuous edging follows the resulting perimeter. Courses, widths, colours and material finishes are estimates. The paving adds no bridges. Check the approaches to both sides of the water before designing navigable crossings.
+Each district note links its survey. The context generators join the walks, subtract walls and through roads, and generally stop before the sloping bank. At North Pond and the South Canal in 1893 and along the narrow 1933 shore walks the survey specifies a tighter clearance. The paving there follows the sampled slope in two-metre sections. Narrow gravel footways meet the buildings. Continuous edging follows the resulting perimeter. Courses, widths, colours and material finishes are estimates. The [1933 North Bridge](1933/BURNHAM.md#north-bridge) carries the walk between the entrance plaza and Northerly Island. The [Science and Venetian bridges](1933/LAGOON.md#science-and-venetian-bridges) continue the island circuit. Test all three in both directions after editing the bank walks.
 
 ### Planting and street furniture
 
@@ -70,7 +81,7 @@ The six district notes link photographic references, site registers and camera p
 
 **T-4198** adds the [Grand Basin sculptures and fountains](1893/GRAND-BASIN.md). Walk from Administration toward the water for the rowers, then choose Night for the paired electric displays. For the next comparison, check the shoreline steps and the landing approaches against period water-level views before moving the bank.
 
-**1933** has 1,784 placements, including 338 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 12 shallow pool models. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
+**1933** has 1,904 placements, including 420 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 13 shallow pool models. The 1933 registers include the Sears entrance, Administration, Federal Building, Electrical water gate, Havoline Thermometer, Maya Temple and General Motors. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
 
 The seasonal Chicago tree renderer supplies the broadleaf canopies. The district layer groups repeated objects by model and colour and limits their drawing distance. The stands, pools, bandstands and stone rails share footprint checks with the map and walker. Benches, posts, plants and low ropes are scenery. Keep the scene’s street tree layer enabled when checking the views.
 
@@ -89,6 +100,8 @@ The 1933 street release passed five walks in both phone and desktop profiles. A 
 **1893 fairgrounds Jaunt.** *A Day at the Columbian Exposition* opens with a written welcome and a flight over the Midway. Ten stops with historical sources lead from the Ferris Wheel site to the 57th Street shops. The same grade 6.5 telling appears at the default reading setting and the 11–13 setting. The published phone and desktop checks verified the route and ending. Headless desktop rendering dropped the cold opening frames. A separate controller probe verified the flight path and landing. All four local repository partitions were covered. The resident synthesis and sparse Git fixtures passed on isolated replays. [Jaunt PR #2756](https://github.com/kevinrhaas/chicago/pull/2756) · [T-4053](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4000-4249/T-4053-1893-columbian-exposition-fairgrounds-jaunt.md)
 
 **1933 fairgrounds Jaunt.** *A Century of Progress* opens with a written welcome and a flight to the Field Museum. Ten stops with historical sources lead across Northerly Island and south along the lakefront to Oakwood. The same grades 6–8 telling is available at the default reading setting and the 11–13 setting. The published desktop and phone runs verified all ten dry stops and the written ending. Cold headless playback on desktop skipped intermediate flyover frames. A separate controller test verified the flight path and landing. All four local repository check parts completed. The human rounds and clothing drape checks passed on isolated replays. [Jaunt PR #2770](https://github.com/kevinrhaas/chicago/pull/2770) · [T-4054](https://github.com/kevinrhaas/chicago-tickets/blob/main/T-4000-4249/T-4054-1933-century-of-progress-fairgrounds-jaunt.md) · [Current Jaunt policy](https://github.com/kevinrhaas/chicago/pull/2739)
+
+**1933 South Side.** Look west from Soldier Field across the Illinois Central. Follow the yards south to 26th Street and the main line to Oakwood. Inspect the blocks around Prairie Avenue for the distinction between 59 earlier Sanborn rectangles and 3,721 volumes estimated from developed ground. The street grid retains 19 earlier sections. The 79 reused elm positions are part of the 1,904 placements above. [Map](../century_progress_1933_south_side.png) · [Evidence and limits](../century_progress_1933_context.md)
 
 **1933 Prairie Avenue exteriors.** Three existing exteriors supply the surrounding fair context. Published desktop and phone checks verified all three 1933 houses and their dry approaches. The 1904 entry served both original Glessner assets. The local visual check reached the runner’s memory limit during boot. [PR #2775](https://github.com/kevinrhaas/chicago/pull/2775)
 

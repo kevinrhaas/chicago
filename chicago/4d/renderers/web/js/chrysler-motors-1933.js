@@ -1,3 +1,5 @@
+import { signWriter } from './exhibition-signs-1933.js';
+import { facadeFrame } from './exhibition-facades-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * All geometry stays in the district batch and uses its existing atlas. */
@@ -5,95 +7,13 @@ const porcelain = '#f7ebcd', ivory = '#fff6e0', warm = '#deccaf';
 const aluminum = '#bfc6ba', roof = '#8b9289', shadow = '#314552';
 const bronze = '#443b36', enamel = '#253439', blue = '#638699';
 
-// Letter centerlines in cap-height units. Sweeping short segments with a
-// shared miter preserves the open counters without text or texture assets.
-const arc = (x,y,rx,ry,start,end,n) => Array.from({length:n+1}, (_,i) => {
-  const angle = (start + (end-start)*i/n) * Math.PI/180;
-  return [x + rx*Math.cos(angle), y + ry*Math.sin(angle)];
-});
-const letters = {
-  C:[arc(.46,.5,.42,.47,41,319,14)],
-  H:[[[.07,0],[.07,1]],[[.83,0],[.83,1]],[[.07,.51],[.83,.51]]],
-  R:[[[.08,0],[.08,.95],...arc(.52,.72,.265,.23,90,-90,8),[.08,.49]],[[.43,.49],[.81,0]]],
-  Y:[[[.03,.99],[.45,.49],[.88,.99]],[[.45,.49],[.45,0]]],
-  S:[[[.78,.86],[.64,.95],[.46,.98],[.29,.96],[.16,.89],[.11,.79],
-      [.11,.71],[.17,.62],[.29,.56],[.61,.46],[.73,.4],[.8,.31],
-      [.8,.21],[.74,.11],[.61,.04],[.44,.02],[.23,.06],[.09,.17]]],
-  L:[[[.1,1],[.1,.05],[.81,.05]]],
-  E:[[[.8,.95],[.1,.95],[.1,.05],[.8,.05]],[[.1,.51],[.68,.51]]],
-  M:[[[.04,0],[.04,.98],[.45,.4],[.86,.98],[.86,0]]],
-  O:[arc(.45,.5,.425,.47,0,360,18)],
-  T:[[[.02,.95],[.88,.95]],[[.45,.95],[.45,0]]]
-};
-
 export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex, slab}) {
   const parts = record.parts;
   const at = dy => datum + dy;
 
-  // In a counterclockwise plan x runs from the viewer's left to right.
-  function frame(a, b) {
-    const dx = b[0]-a[0], dn = b[1]-a[1], w = Math.hypot(dx, dn);
-    const xy = (x, out=0) =>
-      [a[0]+(x*dx+out*dn)/w, a[1]+(x*dn-out*dx)/w];
-    function panel(x0,x1,low,high,tint,out) {
-      strip(xy(x0,out), xy(x1,out), at(low), at(high), tint);
-    }
-    // Extruded fins, projected lintels and sill plates.
-    function ledge(x0,x1,low,high,tint,out,side=tint) {
-      const p=xy(x0,out), q=xy(x1,out), r=xy(x1), s=xy(x0);
-      const lo=at(low), hi=at(high);
-      strip(p,q,lo,hi,tint);
-      strip(s,p,lo,hi,side);
-      strip(q,r,lo,hi,side);
-      slab([p,q,r,s],hi,side);
-      if (low > 0) {
-        vertex(s,lo,side); vertex(r,lo,side); vertex(q,lo,side);
-        vertex(s,lo,side); vertex(q,lo,side); vertex(p,lo,side);
-      }
-    }
-    return {w,xy,panel,ledge};
-  }
+  const frame = facadeFrame(datum, {strip,vertex,slab});
 
-  function word(face, label, x, y, size) {
-    const {xy} = face;
-    function stroke(path, offset, course) {
-      const normal = (a,b) => {
-        const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-        return [(a[1]-b[1])/length,(b[0]-a[0])/length];
-      };
-      const closed=label[offset]==='O';
-      const joints=path.map((p,i) => {
-        const before=path[i-1] ?? (closed ? path[path.length-2] : null);
-        const after=path[i+1] ?? (closed ? path[1] : null);
-        const u=before ? normal(before,p) : normal(p,after);
-        const v=after ? normal(p,after) : u;
-        const k=.057/Math.max(.26, 1+u[0]*v[0]+u[1]*v[1]);
-        const edge=sign => [x + size*(offset*1.07 + p[0] + sign*(u[0]+v[0])*k),
-                            at(y + size*(p[1] + sign*(u[1]+v[1])*k))];
-        return [edge(-1),edge(1)];
-      });
-      function point([t,h],d,tint) { vertex(xy(t,d),h,tint); }
-      function quad(a,b,c,d,z1,z2,tint) {
-        point(a,z1,tint); point(b,z1,tint); point(c,z2,tint);
-        point(a,z1,tint); point(c,z2,tint); point(d,z2,tint);
-      }
-      const front=(light ? .12 : .17) + course*.008;
-      if (!light && !closed) {
-        const [a,b]=joints[0], [c,d]=joints[joints.length-1];
-        quad(a,b,b,a,front,0,bronze);
-        quad(d,c,c,d,front,0,bronze);
-      }
-      for (let i=1; i<joints.length; i++) {
-        const [a,b]=joints[i-1], [c,d]=joints[i];
-        quad(a,c,d,b,front,front,enamel);
-        if (!light) {
-          quad(c,a,a,c,front,0,bronze);
-          quad(b,d,d,b,front,0,bronze);
-        }
-      }
-    }
-    for (let i=0; i<label.length; i++) letters[label[i]].forEach((p,j) => stroke(p,i,j));
-  }
+  const word=signWriter(datum,{vertex,light});
 
   // Two stories of ribbon glazing below the blades, broken by paired doors.
   function glazing(face, low, high, bays, entrance) {
