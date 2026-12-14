@@ -73,8 +73,15 @@ const project=/* glsl */`
     kind=aFairObject;
     p*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     // Glazed bays below the music platform, between the apron and sill.
-    if(kind>3.5 && position.y>.09 && position.y<.22
-       && color.g>.052 && color.g<.068 && color.b>.047) glass=.75;
+    if(kind>3.5) {
+      if(position.y>.09 && position.y<.22
+         && color.g>.052 && color.g<.068 && color.b>.047) glass=1.;
+      // The apron below the sill sits at .986 and .990 of the wall
+      // apothem. Skip the projecting columns and sides of the steps.
+      if(position.y<.07 && abs(dot(position.xz,normal.xz)-.451)<.002) kind=5.;
+      // Dark oak of the 17 treads and risers only.
+      if(color.g>.061 && color.g<.065 && color.b<.035) wood=1.;
+    }
     if(kind<2.5) {
       // Bench slats and the stained wood of the awning stands.
       wood=step(.09,color.r);
@@ -101,7 +108,7 @@ const project=/* glsl */`
   #elif defined(FAIR_STONE)
     // Tapered shafts in peristyle-1893.js have a 0.24 m change in
     // radius over 16.524 m. Flat walls and piers use the usual courses.
-    if(abs(normal.y-.01452)<.001) {
+    if(position.y<26. && abs(normal.y-.01452)<.001) {
       kind=1.;
       pale=0.;
     }
@@ -152,7 +159,7 @@ if(vFairFace.w>=0.) {
   #else
     vec4 tool=texture2D(uFairFinish,vec2(st.y,-st.x)*.79)-.5;
   #endif
-  float tone=castField.r*.38+tool.r*.245;
+  float tone=castField.r*.40+tool.r*.25;
   float shade=1.;
   fairBump=.105*castField.gb+.17*vec2(-tool.b,tool.g);
   #ifdef FAIR_FURNITURE
@@ -181,6 +188,16 @@ if(vFairFace.w>=0.) {
       shade-=.18*fairGroove(h-.17,.034,fwidth(h));
       shade-=.26*(1.-smoothstep(.0,.12,abs(h-.815)));
     } else {
+      // Plate 26. The board edges sit under a pale nosing.
+      float edge=fairRepeat(h,.278/17.);
+      shade-=wood*.56*fairGroove(edge+.003,.002,fwidth(h));
+      // Give the apron panels and their raised lower lip a raking light.
+      if(kind>4.5) {
+        float nearSill=smoothstep(.04,.078,h);
+        float stepDown=fairGroove(h-.061,.002,fwidth(h));
+        float ledge=fairGroove(h-.026,.002,fwidth(h));
+        shade+=.38*ledge-.51*stepDown-.39*nearSill;
+      }
       shade-=.25*(1.-smoothstep(.0,.043,abs(h-.25)));
     }
   #else
@@ -215,22 +232,47 @@ if(vFairFace.w>=0.) {
       staff*=1.-smoothstep(2.3,5.2,h);
     #endif
     float foot=1.-smoothstep(0.,1.38,h);
-    shade-=foot*.235;
+    shade-=foot*(.235-.22*castField.r);
     float line=fairGroove(course,.022,px.y);
     float lip=fairGroove(course-.041,.019,px.y);
     float joint=fairRepeat(st.x+stagger*1.43,2.86);
     float vertical=fairGroove(joint,.011,px.x);
-    shade+=staff*(lip*.11-line*.30-vertical*.115);
-    fairBump.y+=staff*(line-lip)*.13;
-    fairBump.x+=staff*vertical*.13;
+    // Bevel below each bed, a narrow shadow under its projecting edge
+    // and light washing down the face of the next cast.
+    float bevel=fairGroove(course+.049,.032,px.y);
+    shade+=staff*(bevel*.16-line*.39-lip*.16-vertical*.18);
+    fairBump.y+=staff*(bevel-lip)*.31;
+    fairBump.x+=staff*vertical*sign(joint)*.19;
   #endif
   float finish=mix(.4,1.,max(staff,wood));
   #ifdef FAIR_FURNITURE
     finish=1.;
   #endif
   #if defined(FAIR_HALL) && defined(USE_MAP)
-    // The atlas uses raised values for muntins on the 1893 panes.
-    glass*=1.-smoothstep(.56,.72,sampledDiffuseColor.r);
+    // Read the existing 112 x 256 opening strip in atlas texels.
+    // Keep the recessed door panels and glazing bars aligned with
+    // openingAtlas() even on the arched tops and partial openings.
+    vec2 atlas=vMapUv*256.;
+    vec2 footprint=fwidth(atlas);
+    bool door=wood>.0;
+    vec2 pitch=vec2(door?56.:112./3.,40.);
+    if(door) atlas.x-=112.;
+    vec2 grid=(atlas-vec2(0.,1.))/pitch;
+    if(door) {
+      // Two recessed kick panels and the darker lights above.
+      vec2 cell=vec2(mod(atlas.x,56.)-28.,atlas.y-33.);
+      vec2 panel=vec2(21.,23.)-abs(cell);
+      float rim=min(panel.x,panel.y);
+      float pxDoor=max(footprint.x,footprint.y);
+      float rebate=fairGroove(rim,2.7,pxDoor);
+      float lower=step(panel.y,panel.x)*step(cell.y,0.);
+      float frame=fairGroove(rim+3.5,2.2,pxDoor);
+      shade+=frame*.57+rebate*(lower*1.18-.53)
+        -.43*fairGroove(atlas.x-56.,.9,footprint.x);
+      fairBump-=.32*sign(cell)*rebate*step(panel,panel.yx);
+      st=mix(st,st.yx,step(21.,abs(cell.x)));
+      glass=.52*smoothstep(62.,65.,atlas.y);
+    }
   #endif
   if(wood>.0) {
     float grain=texture2D(uFairFinish,st*vec2(.53,1.83)+castField.rg*.013).a-.5;
@@ -246,28 +288,77 @@ if(vFairFace.w>=0.) {
     vec3 v=normalize(vViewPosition);
     vec3 n=normalize(vNormal);
     float sky=dot(reflect(-v,n),viewMatrix[1].xyz);
-    float ripple=castField.r*.15;
-    float reflection=smoothstep(-.13,.37,sky+ripple);
     float oblique=1.-abs(dot(v,n));
+    float visibility=1.-smoothstep(.12,.65,max(px.x,px.y));
     #ifdef FAIR_ADMIN
       // Snap variation to the sash grid. Outer pavilions have a pair
       // of bays per face. The inner returns have one bay per face.
       float bay=abs(abs(st.x)-26.688)-4.7;
       if(vFairFace.w>1.5) bay=abs(st.x)-33.08;
-      vec2 pane=floor(vec2(bay/1.83,(h-3.1)/2.435));
+      // Rail heights follow arch() and the semicircular fan.
+      float low=min(abs(h-5.4376),abs(h-7.7752));
+      float high=min(abs(h-10.3076),abs(h-12.84));
+      float rail=min(min(low,high),abs(h-14.67));
+      float row=step(5.4376,h)+step(7.7752,h)+step(10.3076,h)
+        +step(12.84,h)+step(14.67,h);
+      vec2 pane=vec2(floor(bay/1.83),row);
       if(h<2.8) pane=vec2(step(0.,bay),-1.);
       if(vFairFace.w>.5 && vFairFace.w<1.5) pane=floor(vec2(st.x/3.81,(h-.28)/1.905));
     #elif defined(FAIR_HALL) && defined(USE_MAP)
-      vec2 pane=floor(vMapUv*vec2(768./112.,256./40.));
+      vec2 pane=floor(grid);
+      vec2 reveal=min(min(atlas-vec2(4.,door?62.:5.),vec2(108.,250.)-atlas),
+        abs(fract(grid+.5)-.5)*pitch-vec2(1.5,1.));
+      float margin=min(reveal.x,reveal.y);
+      float blur=max(.6,max(footprint.x,footprint.y));
+      visibility*=1.-smoothstep(4.,18.,blur);
+      float bars=1.-smoothstep(-blur*.55,blur*.55,margin);
+      float relief=1.-smoothstep(.0,5.,margin);
+      vec3 sash=diffuseColor.rgb*(.81+.43*bars);
+      glass*=1.-mix(smoothstep(.56,.72,sampledDiffuseColor.r),bars,visibility);
+    #elif defined(FAIR_FURNITURE)
+      // All seven faces on each 10.5 m stand have the same three
+      // windows. The strips are .273 of a face apart at .978 radius.
+      float pitch=.273*.978*.3781*10.5;
+      vec2 pane=vec2(floor(st.x/pitch+.5),0.);
     #else
       vec2 pane=vec2(0.);
     #endif
-    float sheet=fract(dot(pane,vec2(.487,.683)));
-    float gain=.33+reflection*.64+oblique*oblique*.41+sheet*.21;
-    gain*=.85+smoothstep(.3,4.,h)*.15;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.092,.154,.196)*gain,glass*.82);
-    fairBump*=.04;
+    // A dark interior seen behind sheet glass. Small differences in
+    // tilt and rolled surfaces break the reflected horizon at each bar.
+    // Both light and shadow continue through the normal lighting pass.
+    float sheet=(fract(dot(pane,vec2(.487,.683)))-.5)*visibility;
+    float angle=sky+castField.r*.052+sheet*.067;
+    float field=smoothstep(.02,.19,angle);
+    float paleSky=field*(1.-smoothstep(.19,.68,angle));
+    float gleam=oblique*oblique;
+    vec3 tint=mix(vec3(.056,.070,.078),vec3(.081,.135,.174),field)
+      +paleSky*vec3(.109,.108,.092);
+    tint*=(.96+gleam*.88+sheet*.57)*(.78+.22*smoothstep(.3,4.,h));
+    #ifdef FAIR_FURNITURE
+      // Light from across the Court, strongest at eye level. Narrow
+      // shadows on either side and behind the projecting head.
+      float jamb=.47*pitch-abs(st.x-pane.x*pitch);
+      float edge=min(jamb,10.5*min(.196-h,h-.110));
+      float reveal=1.-smoothstep(.0,.11,edge);
+      // Approximate the bright walls over a dark band of ground.
+      // A 9.4 m rhythm at about 60 m echoes the pavilion bays. The
+      // return varies with the observer, fading toward the side faces.
+      float horizon=sky+castField.r*.011+sheet*.025;
+      float bearing=dot(v,cross(viewMatrix[1].xyz,n))+castField.g*.009;
+      float bay=abs(fairRepeat(bearing+sheet*.02,9.4/60.));
+      float light=smoothstep(-.072,.017,horizon)*(1.-smoothstep(.16,.34,horizon));
+      float openings=1.-smoothstep(.038,.054,bay);
+      light*=1.-.62*openings*smoothstep(.012,.034,horizon);
+      light*=(1.-smoothstep(.12,.40,oblique))*visibility;
+      tint+=vec3(.86,.86,.80)*light*(.83+.5*sheet);
+      tint*=1.-.85*reveal*visibility;
+    #endif
+    diffuseColor.rgb=mix(diffuseColor.rgb,tint,glass*.86);
+    fairBump=mix(fairBump,vec2(castField.r*.029,castField.r*.04+sheet*.036),glass);
     fairGloss=max(fairGloss,.84*glass);
+    #if defined(FAIR_HALL) && defined(USE_MAP)
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.51*relief*visibility),sash,bars*visibility);
+    #endif
     #ifdef FAIR_ADMIN
       // Recess the basement lights behind their painted outer frame.
       // Edges follow the paired 2.7816 x 1.62 m panels in arch().
@@ -285,8 +376,13 @@ if(vFairFace.w>=0.) {
       } else if(glass>.8) {
         // An inner shadow just inside the glazing bars.
         float sash=abs(fairRepeat(bay,1.83));
-        float rail=min(abs(h-7.7752),abs(h-12.84));
-        diffuseColor.rgb*=.65+.35*smoothstep(.07,.26,min(sash,rail));
+        float arch=3.66-length(vec2(bay,max(0.,h-12.84)));
+        float inset=min(min(sash,rail),min(arch,h-3.1));
+        float shadow=1.-smoothstep(.07,.24,inset);
+        float bead=fairGroove(inset-.08,.017,max(px.x,px.y));
+        diffuseColor.rgb*=1.-shadow*.63*visibility;
+        diffuseColor.rgb+=bead*vec3(.14,.12,.09);
+        fairGloss*=1.-shadow*visibility;
       }
     #endif
   }

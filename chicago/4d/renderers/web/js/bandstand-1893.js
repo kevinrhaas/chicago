@@ -8,7 +8,7 @@ const corners=Array.from({length:8},(_,i)=>{
   return [radius*Math.cos(a),radius*Math.sin(a)];
 });
 const stone='#e6dbc4', white='#f9efd7', wash='#c9bba6', shade='#978972';
-const bronze='#70553c', roof='#516058', dark='#393b35', oak='#785945';
+const bronze='#70553c', roof='#516058', dark='#393b35', oak='#654732';
 
 export function bandstand1893({quad,pole,box,globe,light}) {
   const course=(y,h,r,color,end=r)=>pole(0,0,y,h,r,color,end/r,8);
@@ -47,16 +47,18 @@ export function bandstand1893({quad,pole,box,globe,light}) {
     strip(.056,.944,.082,.226,.974,shade);
     for(let j=0;j<3;j++) {
       const a=.098+j*.273,b=a+.259;
-      strip(a,b,.093,.211,.978,j===1?'#736e60':'#414340');
-      strip(a,b,.193,.211,.982,dark);
-      strip(a,b,.096,.126,.982,j===1?'#817b69':'#605f55');
+      // Plate 26. Three large panes behind a dark frame and low rail.
+      // The surface shader follows this reveal without a second plane.
+      strip(a,b,.093,.211,.978,'#414340');
+      strip(a,b,.196,.211,.982,dark);
+      strip(a,b,.099,.110,.982,dark);
       strip(a,b,.021,.068,.986,wash);
       strip(a+.014,b-.014,.027,.062,.99,stone);
-      strip(a-.017,a,.088,.217,.995,stone);
+      strip(a-.022,a+.006,.093,.211,.984,bronze);
     }
     for (const [a,b] of [[.04,.096],[.905,.96]])strip(a,b,.084,.225,1.003,white);
     strip(.075,.925,.215,.228,1.012,white);
-    strip(.056,.944,.086,.093,1.01,oak);
+    strip(.056,.944,.086,.093,1.01,white);
     for(const y of [floor,.358])strip(0,1,y,y+.013,1.012,white);
     for(const t of [.04,.34,.66,.96])strip(t-.017,t+.017,.29,.359,1.009,stone);
     lattice(.29,.359,light?6:12,1);
@@ -64,7 +66,8 @@ export function bandstand1893({quad,pole,box,globe,light}) {
   for(let i=0;i<count;i++) {
     const y=floor*(i+1)/count,z=-toe+(i+.5)*run;
     box(0,0,z,half*2,y,run,oak);
-    box(0,y-.004,z-.001,half*2+.002,.004,run+.002,wash);
+    // Light only along the nosing. Recess the dark tread behind it.
+    box(0,y-.003,z-run/2+.0005,half*2+.002,.0033,.003,wash);
   }
   for(const x of [-.183,.183]) {
     const s=Math.sign(x);
@@ -75,8 +78,8 @@ export function bandstand1893({quad,pole,box,globe,light}) {
     for(let j=0;j<count;j++){
       const z=-toe+j*run,y=floor*j/count;
       box(x,0,z+run/2,.021,y+.037,run,wash);
-      box(x,y+.022,z,.007,.064,.007,white,1,0,run);
-      box(x+s*.001,y+.045,z+run,.006,.058,.007,stone,1,0,-run);
+      box(x,y+.033,z,.006,.047+floor/count,.006,white,1,0,run);
+      box(x+s*.001,y+.033,z+run,.006,.047,.006,stone,1,0,-run);
     }
   }
   course(.577,.012,.516,stone);
