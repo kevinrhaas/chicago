@@ -128,6 +128,41 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       camera.updateMatrixWorld();
       assert.equal(city.pickAt({x:0,y:0},camera)?.id,example.id);
     }
+    if (sceneId==='1893') {
+      // Check the twelve exhibition elevations without a neighbouring roof
+      // catching the ray. Keep each mapped building in one pickable tile.
+      const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
+      const { halls } = await import('../renderers/web/js/exhibition-halls-1893.js');
+      const landmarks = [
+        'manufactures_liberal_arts', 'electricity_building', 'agriculture_hall',
+        'machinery_hall', 'mines_mining', 'transportation_building',
+        'horticulture', 'palace_fine_arts', 'womans_building',
+        'illinois_building', 'us_government', 'foreign_japan',
+      ];
+      const down = new THREE.Vector3(0,-1,0);
+      for (const id of landmarks) {
+        assert.ok(halls.has(id),id);
+        const b=sites.find(s=>s.id===id);
+        const layer=await createFairDistricts([{year:sceneId,buildings:[b]}],()=>0,null,detail);
+        assert.equal(layer.pieces.length,1,id);
+        assert.deepEqual(layer.footprints.map(x=>x.pts),
+          b.parts.filter(p=>!p.base_m && !p.walkable).map(p=>p.pts),id);
+        const [{ piece, pick }]=layer.pieces;
+        const g=piece.geometry;
+        g.computeBoundingBox();
+        const height=g.boundingBox.max.y;
+        assert.ok(height >= .8*Math.max(...b.parts.map(p=>p.height_m)),id+' skyline '+height);
+        const pts=b.parts[0].pts;
+        const origin=new THREE.Vector3(
+          pts.reduce((s,p)=>s+p[0],0)/pts.length,200,
+          -pts.reduce((s,p)=>s+p[1],0)/pts.length);
+        const [hit]=new THREE.Raycaster(origin,down).intersectObject(piece);
+        assert.ok(hit && hit.point.y>1,id+' roof');
+        assert.equal(pick(hit.faceIndex).id,id);
+        g.dispose();
+        piece.material.dispose();
+      }
+    }
     if (detail==='full') full=city.census.triangles;
     else assert.ok(city.census.triangles<full);
     console.log(sceneId,detail,sites.length,'district entries,',footprints.length,'map pieces,',city.census.meshes,'meshes,',city.census.triangles,'triangles');
