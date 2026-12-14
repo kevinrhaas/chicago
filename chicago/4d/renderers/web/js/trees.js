@@ -3274,7 +3274,8 @@ export async function createTrees({
   // waterline margin: fewer of the same trees in the same places, never a
   // different wood. `lowSpec` is the device guess; an explicit choice outranks it.
   const level = lowSpec && detail === 'full' ? 'light' : detail;
-  const grown = new TreeInstances({ level, cull: true });
+  const grown = new TreeInstances({ level, cull: true, footprints, confidence,
+    groundAt: (e,n) => terrain.surfaceHeight(e,n) });
   /**
    * The stem budget, scaled to the ground the loop now sweeps (ROADMAP K45(b2)).
    *

@@ -47,6 +47,7 @@
  */
 
 import * as THREE from 'three';
+import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
 import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
 import { seasonUniforms } from './season.js';
@@ -8258,15 +8259,14 @@ function panicleGeometry() {
  */
 function rayGeometry(droop) {
   const g = emptyGeo();
-  // Enough rays that they OVERLAP into a disc with a toothed rim. Nine spokes
-  // radiating off a small centre reads as a spider, not a flower, and at nine
-  // centimetres on a prairie-dock scape it was a yellow star in the sky.
-  const rays = 14;
+  // Nine broad folded rays keep the toothed rim within the original 28
+  // triangles, with slightly different reach and droop around the head.
+  const rays = 9;
   const coneY = droop ? 0.20 : 0.09;
   const tipY = droop ? -0.24 : 0.015;
   const disc = [];
   const rim = droop ? 0.30 : 0.34;
-  const c0 = vert(g, 0, coneY, 0, 0, 1, 0, 0.55, 0.55, 0.55, 0, 0);
+  const c0 = vert(g, 0, coneY, 0, 0, 1, 0, 0.69, 0.36, 0.13, 0, 0);
   for (let i = 0; i < rays; i++) {
     const a = (i / rays) * Math.PI * 2;
     disc.push(vert(g, Math.sin(a) * rim, coneY * 0.35, Math.cos(a) * rim,
@@ -8283,8 +8283,11 @@ function rayGeometry(droop) {
     const nz = droop ? dz * 0.45 : dz * 0.16;
     const b = disc[i];
     const c = disc[(i + 1) % rays];
-    const d = vert(g, dx * 0.50, tipY, dz * 0.50, nx, 0.90, nz, 1.18, 1.18, 1.18, 0, 0);
-    g.idx.push(b, c, d);
+    const radius = .484 + .016*Math.sin(4.9*i);
+    const y = tipY+.04*Math.cos(2.4*i);
+    const d = vert(g, dx*radius-dz*.086, y, dz*radius+dx*.086, nx, .9,nz, 1.15,1.1,1.08,0,0);
+    const e = vert(g, dx*radius+dz*.084, y+.037, dz*radius-dx*.084, nx,.87,nz, 1.21,1.18,1.16,0,0);
+    g.idx.push(b,d,c,c,d,e);
   }
   peduncle(g, droop ? PEDUNCLE.raydroop : PEDUNCLE.ray, 0.020);
   return finishGeo(g, droop ? 'flora-head-raydroop' : 'flora-head-ray');
@@ -8652,6 +8655,7 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiSky: uniforms.uChiSky,
       uChiFoliage: uniforms.uChiFoliage,
       uChiSpring: seasonUniforms.uChiSpringView,
+      uBladeWeather: WET_UNIFORMS.chiWetP,
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `
@@ -8690,7 +8694,10 @@ varying float vChiDither;   // this plant's own phase on the ordered dither
 vec3 chiInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
 float chiPh = dot(chiInst.xz, uChiWind) * uChiWaveK + uChiTime;
 float chiGust = (0.62 + 0.38 * sin(chiPh * 0.31 + 1.7)) * chiTownGust(chiInst);
-float chiPlantWind = uChiSway * chiGust * sin(chiPh);
+// Uneven tips tremble inside a moving gust. Keep the displacement and
+// derivative together so the fine glint follows each bent blade.
+float chiRipples = sin(chiPh*2.0+dot(chiInst.xz,vec2(2.3,1.1)));
+float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
 {
   float cy = cos(aFlora.w), sy = sin(aFlora.w);
   ${billboard ? /* glsl */`
@@ -8850,6 +8857,7 @@ uniform vec3 uChiSunCol;
 uniform vec3 uChiSky;
 uniform sampler2D uChiFoliage;
 uniform float uChiSpring;
+uniform vec4 uBladeWeather;
 varying vec3 vChiBotany;
 varying float vChiFamily;
 varying vec3 vChiNW;
@@ -8917,12 +8925,23 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float chiClip = mix(abs(vChiFamily - 5.0) < 0.1 ? 0.15 : 0.35,
     0.08, smoothstep(0.04, 0.25, chiFootprint));
   if (chiTexel.a < chiClip) discard;
-  chiLeafSurface = chiTexel.rgb;
+  // Resolving the cuticle from the painted blade keeps the normal detail
+  // in register with the midrib and margins, including bent silhouettes.
+  vec3 dx=dFdx(vChiPW), dy=dFdy(vChiPW);
+  vec3 tx=cross(dy,chiRoundedN), ty=cross(chiRoundedN,dx);
+  float det=dot(dx,tx);
+  vec3 ridge=dFdx(chiTexel.g)*tx + dFdy(chiTexel.g)*ty;
+  float detail=1.-smoothstep(.008,.065,chiFootprint);
+  chiRoundedN=normalize(chiRoundedN-sign(det)*.003*detail*ridge/max(abs(det),1.e-8));
+  float thin=smoothstep(.095,.71,chiTexel.g);
+  chiLeafSurface=chiTexel.rgb*mix(vec3(.81,.90,.84),vec3(1.19,1.07,1.),thin);
 } else if (vChiBotany.z > 2.5 && vChiBotany.z < 3.5) {
   // Longitudinal ridges at leaf scale, faded when smaller than a pixel.
   float chiRidges = sin(vChiBotany.x * 94.248);
   float chiResolvable = 1.0 - smoothstep(0.012, 0.05, fwidth(vChiBotany.x));
-  chiLeafSurface *= 0.94 + 0.055 * chiRidges * chiResolvable;
+  float edge=abs(vChiBotany.x*2.-1.);
+  float keel=1.-smoothstep(.01,.1,edge);
+  chiLeafSurface *= .91 + (.065*chiRidges+.17*keel+.09*edge)*chiResolvable;
 } else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {
   // Three stems inside each mid/far support column, with narrow rooted bases
   // and unequal, curving tips. Derivative width keeps subpixel distant blades
@@ -8964,7 +8983,12 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float grain = max(0.0, 1.0 - dot(fract(floret) - 0.5, fract(floret) - 0.5) * 3.3);
   float resolved = 1.0 - smoothstep(0.035, 0.12,
     max(fwidth(vChiBotany.x), fwidth(vChiBotany.y)));
-  chiLeafSurface *= mix(0.96, 0.81 + 0.19 * grain, resolved);
+  vec2 cell=fract(floret)-.5;
+  float petals=cos(5.*atan(cell.y,cell.x)+floor(floret.y));
+  float disc=1.-smoothstep(.09,.21,length(cell));
+  float rim=smoothstep(.33,.49,length(cell)-.075*petals);
+  vec3 colour=mix(vec3(.83+.33*grain+.08*petals-.27*rim),vec3(1.25,.86,.45),disc);
+  chiLeafSurface *= mix(vec3(.96),colour,resolved);
 }
 
 `).replace('#include <color_fragment>', /* glsl */`
@@ -8979,7 +9003,7 @@ if (vChiBotany.z < -1.5) {
 #include <color_fragment>
 `).replace('#include <normal_fragment_begin>', /* glsl */`
 #include <normal_fragment_begin>
-if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
+if ((vChiBotany.z > .5 && vChiBotany.z < 2.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {
   normal = normalize(mat3(viewMatrix) * chiRoundedN);
 }
 `).replace('#include <opaque_fragment>', /* glsl */`
@@ -9024,7 +9048,8 @@ if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
   // The cuticle: a waxy film over the leaf, so a narrow lobe at a dielectric
   // F0 with the Fresnel edge that makes a grazing blade flare.
   vec3 chiH = normalize(uChiSun + chiV);
-  float chiSpec = pow(max(dot(chiN, chiH), 0.0), ${f(LEAF.gloss)});
+  float bead = uBladeWeather.x * max(chiN.y,0.);
+  float chiSpec = pow(max(dot(chiN, chiH), 0.0), ${f(LEAF.gloss)}*(1.+.65*bead))*(1.+1.3*bead);
   float chiF = ${f(LEAF.f0)} + ${f(1 - LEAF.f0)}
     * pow(1.0 - clamp(dot(chiV, chiH), 0.0, 1.0), 5.0);
   chiExtra += uChiSunCol

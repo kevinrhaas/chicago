@@ -3,6 +3,7 @@
  * positions, dimensions and accent colours remain the furnishing rows'.
  * Pots on p. 125 show one setting. The turned rims and relief are studies. */
 import * as THREE from 'three';
+import { fairPlantSeason } from './fair-plant-season.js';
 import { patchLeafLight } from './leaf-light.js';
 
 const tau=2*Math.PI;
@@ -51,6 +52,7 @@ function gardenMaterial(confidence,light) {
         'vColor.rgb *= instanceColor.rgb;',
         'vColor.rgb *= mix(vec3(1.),instanceColor.rgb,garden.x);')+'\nvLeaf=garden.y;');
     shader.fragmentShader='varying float vLeaf;\n'+shader.fragmentShader;
+    fairPlantSeason(shader);
   };
   mat.customProgramCacheKey=()=>'fair-flowers-1933';
   patchLeafLight(mat,{mask:'vLeaf',lowSpec:light});
@@ -58,13 +60,17 @@ function gardenMaterial(confidence,light) {
   return mat;
 }
 
-function geometry() {
+function geometry(root = .08) {
+  const fairPlant = [];
+  let flower = 0, rank = 0;
   const xyz=[],rgb=[],garden=[],uv=[],palette=new Map();
   function vertex(p,tint,shade,bloom,thin) {
     if(!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
     const c=palette.get(tint);
     xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
     garden.push(bloom,thin);
+    const part = flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
+    fairPlant.push(part, Math.min(1, Math.abs(p[1]-root)/(1-root)));
     if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
     else uv.push(.25+.255*(p[0]+.53*p[2]),.1+.71*p[1]+.14*p[2]);
   }
@@ -78,14 +84,15 @@ function geometry() {
   }
   function finish() {
     const g=new THREE.BufferGeometry();
-    for(const [k,a,n] of [['position',xyz,3],['color',rgb,3],['uv',uv,2],['garden',garden,2]]) {
+    for(const [k,a,n] of [['position',xyz,3],['color',rgb,3],['uv',uv,2],['garden',garden,2],['fairPlant',fairPlant,2]]) {
       g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
     }
     g.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
     g.computeVertexNormals();
     return g;
   }
-  return {tri,quad,finish};
+  // Give every triangle of a head the same season, down to its pollen.
+  return {tri,quad,finish, beginFlower(){ flower = rank++ % 3 ? 3 : 2; }, endFlower(){ flower = 0; }};
 }
 
 const stone='#e7d6b2', clay='#ad5b38', soil='#513427', stem='#477035';
@@ -179,6 +186,7 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
 // a broad five-lobed trumpet, dahlias many narrow rays. Tilt the flower
 // in its own plane so the blooms can look sideways over a container.
 function bloom(g,p,r,t,tilt,form,light) {
+  g.beginFlower();
   const rose=form==='rose', peony=form==='peony', double=rose||peony||form==='dahlia';
   const count=double?(light?10:rose?18:peony?16:23):5;
   const axis=[Math.cos(t)*Math.sin(tilt),Math.cos(tilt),Math.sin(t)*Math.sin(tilt)];
@@ -215,10 +223,11 @@ function bloom(g,p,r,t,tilt,form,light) {
       g.tri(pt(a,.13,.226),pt(a+.4,.135,.226),pt(a,.124,.391),'#fff0ac',1.16,0,1);
     }
   }
+  g.endFlower();
 }
 
 function potModel(urn,near,light) {
-  const g=geometry(), rng=random(urn?271:917);
+  const g=geometry(.559), rng=random(urn?271:917);
   vessel(g,urn,near,light);
   const center=[0,.559,0], count=near?(light?18:25):12;
   for(let i=0;i<count;i++) {
@@ -263,9 +272,11 @@ function potModel(urn,near,light) {
 }
 
 function simpleHead(g,p,r) {
+  g.beginFlower();
   for(let i=0;i<4;i++) {
     g.tri(radial(p,i*tau/4,r),radial(p,(i+1)*tau/4,r),radial(p,0,0,r*.65),'#fff1cf',1.04,1,1);
   }
+  g.endFlower();
 }
 
 // A tuft occupies about half a metre along and across a planted row.
@@ -368,6 +379,12 @@ export function createFairFlowers(rows,ground,confidence,detail) {
   const selected=rows.filter(([kind])=>kind==='planter'||kind==='urn'||kind==='flowerbed');
   if(!selected.length) return {meshes,update(){}};
   const material=gardenMaterial(confidence,light);
+  const depth = light ? null : new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
+  const distance = light ? null : new THREE.MeshDistanceMaterial();
+  for (const shadow of light ? [] : [depth, distance]) {
+    shadow.onBeforeCompile = shader => fairPlantSeason(shader, {shadow:true});
+    material.addEventListener('dispose', () => shadow.dispose());
+  }
   function batch(name,model,amount=1) {
     if(!batches.has(name)) batches.set(name,{name,model,capacity:0});
     const b=batches.get(name);
@@ -413,6 +430,10 @@ export function createFairFlowers(rows,ground,confidence,detail) {
     mesh.count=0;
     mesh.receiveShadow=true;
     mesh.castShadow=!light && /:(bowl|clay|annual|gladiolus|dahlia|rose|peony)$/.test(b.name);
+    if (mesh.castShadow) {
+      mesh.customDepthMaterial = depth;
+      mesh.customDistanceMaterial = distance;
+    }
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     b.mesh=mesh;
     meshes.push(mesh);

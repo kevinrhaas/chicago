@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const server = http.createServer((req, res) => {
@@ -49,7 +50,10 @@ try {
       const coarseFull = buildTreeTemplate(spec, 3747, 'mid', { coarse: true, fullSprays: true });
       const bare = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0 });
       const bareFull = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0, fullSprays: true });
-      geometry.push({ speciesId, coarseUnchanged: identical(coarse, coarseFull), bareUnchanged: identical(bare, bareFull),
+      const rooted = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0, fullSprays: true, rootLimit: 1.25 });
+      const rootFaces = (rooted.wood.index.count - bareFull.wood.index.count) / 3;
+      rooted.wood.dispose(); rooted.leaves.dispose();
+      geometry.push({ speciesId, rootFaces, coarseUnchanged: identical(coarse, coarseFull), bareUnchanged: identical(bare, bareFull),
         heightUnchanged: base.height === full.height && base.crownR === full.crownR && base.trunkR === full.trunkR,
         baseTriangles: (base.wood.index.count + base.leaves.index.count) / 3,
         fullTriangles: (full.wood.index.count + full.leaves.index.count) / 3 });
@@ -220,6 +224,7 @@ try {
   assert(rows.runnable && !errors.length, errors.join('\n'));
   for (const g of rows.geometry) {
     assert(g.coarseUnchanged && g.bareUnchanged && g.heightUnchanged, JSON.stringify(g));
+    assert(g.rootFaces > 0 && g.rootFaces <= 96, 'bounded root detail survives winter');
     assert(g.fullTriangles > g.baseTriangles, 'Full carries additional close sprays');
   }
   assert(rows.ranges.closeTriangles > rows.ranges.nearTriangles && rows.ranges.nearTriangles > rows.ranges.midTriangles);

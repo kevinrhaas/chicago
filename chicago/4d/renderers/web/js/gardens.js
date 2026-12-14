@@ -36,6 +36,7 @@
  */
 
 import * as THREE from 'three';
+import { blossom } from './blossom.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { patchSeason } from './season.js';
@@ -641,7 +642,7 @@ function leafCard(b, { base, dir, side, len, wid, tile, rise = 0.2, droop = 0.4,
     const t = i / segs;
     // the spine: along dir, up by rise*t, down by droop*t^2
     const p = add(base, add(mul(dir, len * t), mul(up, len * (rise * t - droop * t * t))));
-    const tw = twist * t;
+    const tw = (twist + .24 * Math.sin(11*dir[0]+5*dir[2])) * t * t;
     const sTw = norm(add(mul(s, Math.cos(tw)), mul(up, Math.sin(tw))));
     rows.push({ p, s: sTw, t });
   }
@@ -653,7 +654,7 @@ function leafCard(b, { base, dir, side, len, wid, tile, rise = 0.2, droop = 0.4,
     if (centre) n = norm(add(mul(n, 0.55), mul(norm(sub(p, centre)), 0.45)));
     const half = wid / 2;
     const lift = mul(n, fold * half * 0.6);
-    const shade = 0.78 + 0.22 * t;     // a leaf's foot sits in the plant's shade
+    const shade = 0.67 + 0.38 * t;     // a leaf's foot sits in the plant's shade
     const c = tint(col, shade);
     const leftNormal = norm(add(n, mul(sv, fold * 0.6)));
     const rightNormal = norm(add(n, mul(sv, -fold * 0.6)));
@@ -959,7 +960,9 @@ export const CROPS = {
       }
     }
     // the odd white flower left late
-    if (near && r() < 0.4) ellipsoid(sb, [0.05, 0.62, 0.02], 0.025, 0.012, 0.025, () => [0.9, 0.88, 0.82], { lat: 2, lon: 5, bend: true });
+    if (near && r() < .4) blossom('single',[.05,.62,.02],norm([.32,1,.15]),.025,.82,
+      (p,n,k,pollen) => sb.v(p,n,[0,0],pollen?[.88,.56,.04]:mul([.9,.88,.82],k)),
+      (a,b,c)=>sb.t(a,b,c),true);
   },
 
   /** Melon or cucumber hill: vines running out over the bed, leaves held up off it, and
