@@ -1152,7 +1152,7 @@ export function buildKit(kit) {
  * through the period kit's groups and the dressing kit's families, as furnish.mjs and dress.mjs
  * read them: Map kind -> Set of years.
  */
-export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, familyOf }) {
+export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, familyOf, trades = {} }) {
   const out = new Map(), add = (id, y) => { if (!out.has(id)) out.set(id, new Set()); out.get(id).add(y); };
   const dp = new Map(dressingKit.pieces.map((p) => [p.id, p]));
   const inYears = (ys, y) => !ys || (y >= ys[0] && y <= ys[1]);
@@ -1167,7 +1167,24 @@ export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, family
       }
     }
     for (const ids of Object.values(dressingKit.fallback ?? {})) for (const id of ids) if (inYears(dp.get(id)?.years, y)) add(id, y);
+    // T-4083: and the trades' recipes a business puts a shop block's rooms to (business.mjs)
+    for (const recipe of recipesOf(trades[ys])) {
+      for (const g of recipe.furnishing ?? []) for (const e of groupOf(periodKit, y, null, g) ?? []) add(e.piece, y);
+      for (const e of dressingKit.families[recipe.dressing] ?? []) {
+        const p = dp.get(e.piece);
+        if (p && inYears(e.years, y) && inYears(p.years, y)) add(e.piece, y);
+      }
+    }
   }
+  return out;
+}
+
+/** Every recipe (furnishing groups and a dressing family) a trades table (trades-<year>.json) names. */
+export function recipesOf(trades) {
+  if (!trades) return [];
+  const out = [];
+  for (const t of Object.values(trades.trades ?? {})) out.push(...Object.values(t.rooms ?? {}));
+  for (const a of Object.values(trades.above ?? {})) for (const k of ['first', 'rest']) if (a[k]) out.push(a[k]);
   return out;
 }
 

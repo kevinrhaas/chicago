@@ -50465,3 +50465,13 @@ strengths.
 **Ticket:** T-4111.
 **Review:** Walk from the 1933 Hall of Science stop toward the lagoon and back. Check the open side and compare the north terrace from Leif Eriksen Drive.
 **Recorded:** 2026-12-13.
+
+### L-1871-interior-trades-4083 — An 1871 shop is furnished for the business its card names
+
+**Decision:** T-4083 (Kevin's go-ahead on the last interiors tickets, 2026-12-14). Every 1871 shop block that can be entered (a frame shop or a commercial block of two to six storeys, 9,088 of them) is put to the use of one business: the firm its sign letters, else the business Edwards' 1871 directory lists at it, else the trade its sign letters, else the trade estimated for it. Its street rooms are furnished and dressed from that trade's recipe (`interiors/library/trades-1871.json`, read by `interiors/lib/business.mjs`); over a frame shop or a two-storey block with no firm listed upstairs, the keeper's family lives above.
+**What is read, not invented:** which trade a building keeps, where the directory lists it (data/context/1871/occupancy.json, kind L, from Edwards' 1871 directory) or its sign names a firm (city-signs-1871.js).
+**What is reconstructed:** each trade's recipe (which counters, shelves, cases, stock and fittings a grocer, saloon, meat market, druggist, barber and the rest keep, and in what order they take the walls); the new pieces (bar and back bar, barber's chair, butcher's block, meat rail, shoe shelving), drawn on the kit's shared models; the estimated trades (kinds E and D) for buildings no listing or sign names; that a small shop's keeper lives over it.
+**How to resolve:** an 1871 Chicago trade catalogue, store photograph or insurance inventory of a shop's fittings, trade by trade.
+**Ticket:** T-4083.
+**Review:** `node --test tools/test_interiors_business.mjs`; in 1871 walk into a saloon, a grocer and a meat market on Clark or State and climb the stair of a frame shop.
+**Recorded:** 2026-12-14 (T-4083).

@@ -5539,6 +5539,99 @@
     }
    },
    "reference": "household_type"
+  },
+  "bar_counter": {
+   "family": "carcase",
+   "size": [
+    3.6,
+    1.1,
+    0.7
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 6,
+    "top_t": 0.06,
+    "overhang": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.55,
+      0.4,
+      0.32
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "back_bar": {
+   "family": "shelving",
+   "size": [
+    2.4,
+    2.4,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "back": true,
+    "top": true,
+    "foot": 0.9
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "chopping_block": {
+   "family": "table",
+   "size": [
+    0.8,
+    0.85,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.12,
+    "top_t": 0.4,
+    "overhang": 0.0,
+    "apron": 0.0
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.3,
+      1.18,
+      1.0
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.1,
+      0.98,
+      0.84
+     ]
+    }
+   },
+   "reference": "trades_type"
   }
  },
  "kinds": {
@@ -7525,7 +7618,7 @@
    {
     "years": [
      1800,
-     1850
+     1904
     ],
     "model": "trade_counter"
    }
@@ -7768,6 +7861,60 @@
      1904
     ],
     "model": "writing_shelf"
+   }
+  ],
+  "bar_counter": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "bar_counter"
+   }
+  ],
+  "back_bar": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "back_bar"
+   }
+  ],
+  "barber_chair": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "leather_chair"
+   }
+  ],
+  "chopping_block": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "chopping_block"
+   }
+  ],
+  "meat_hooks": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "peg_rail"
+   }
+  ],
+  "shoe_shelves": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "letter_case"
    }
   ]
  }

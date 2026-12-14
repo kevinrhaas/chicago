@@ -181,6 +181,18 @@ test('the kit: every furnishing group of every room library is pieces with a rul
       }
     }
   }
+  // a trade's recipe (T-4083) furnishes a shop's rooms by the business that keeps them
+  for (const y of YEARS) {
+    const tf = path.join(ROOT, `interiors/library/trades-${y}.json`);
+    if (!fs.existsSync(tf)) continue;
+    const t = JSON.parse(fs.readFileSync(tf, 'utf8'));
+    const recipes = [...Object.values(t.trades).flatMap((x) => Object.entries(x.rooms)), ...Object.values(t.above).flatMap((a) => [['upper_room', a.first], ['upper_room', a.rest]]).filter(([, r]) => r)];
+    for (const [kind, r] of recipes) // kind names the room in messages only for (const g of r.furnishing ?? []) {
+      const es = groupOf(kit, y, null, g); // a recipe's groups are its own, not the room kind's
+      assert.ok(es?.length, `${y} trades ${kind}: group ${g} is not in the kit`);
+      for (const e of es) { assert.ok(pieces.get(e.piece), `${y} trades ${g}: piece ${e.piece}`); used.add(e.piece); }
+    }
+  }
   used.add(kit.fallback);
   assert.deepEqual(kit.pieces.filter((p) => !used.has(p.id)).map((p) => p.id), [], 'pieces no room uses');
 });
