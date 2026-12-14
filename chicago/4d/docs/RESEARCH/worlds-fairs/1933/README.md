@@ -5,12 +5,23 @@
 | Study | What to compare |
 | --- | --- |
 | [Sanborn, April 1933, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) | Both sides of the lagoon, the Hall of Science and the 23rd Street entrance |
-| [Photographs and reconstructions](PHOTOS.md) | 32 estimated ground positions, plus aerial views, cards and prints |
+| [Photographs and reconstructions](PHOTOS.md) | 34 estimated ground positions, plus aerial views, cards and prints |
+| [After sunset](NIGHT.md) | Illuminated signs, towers, the colored glass and the Singing Color Fountain |
+| [Museum campus](MUSEUM-CAMPUS.md) | Shedd Aquarium, Field Museum and Adler Planetarium |
+| [Italy and Sweden](INTERNATIONAL.md) | Entrance steps, prow, portico and lettering |
+| [Federal Building and Court of States](FEDERAL.md) | Three pylons and the taller ceremonial screens |
+| [Sears, Roebuck](SEARS.md) | Tower lettering, planting and the ramp up to the entrance |
+| [General Exhibits](GENERAL-EXHIBITS.md) | Four entrance towers and the bent metal rails |
+| [General Motors](GM.md) | Two views of the showroom and the assembly plant |
+| [Homes](MODEL-HOMES.md) | Florida Tropical House and Home Planning Hall |
+| [Island exhibits and the Host House](ISLAND-EXHIBITS.md) | Dairy Building, Foods and Agriculture and Illinois |
+| [Lincoln Group and Fort Dearborn](LINCOLN.md) | The cabins, timber walls, parade ground and Wigwam |
 | [Time and Fortune](TIME-FORTUNE.md) | Two portraits, two new illustrations, the reflecting pool and lagoon terraces |
 | [Walking through the fair](WALK.md) | Wind, plantings, stairways and surface details |
 | [Outdoor Railroad Exhibition](RAIL-DISPLAY.md) | The Royal Scot and Burlington display, open platforms and five tracks |
 | [Skyline and yards](RAIL-PHOTOS.md) | The 1933 panoramas and their limits |
 | [City and rail approaches](../../century_progress_1933_context.md) | Survey data, reused Chicago buildings and estimated volumes |
+| [The Midway at street level](MIDWAY.md#the-show-fronts-at-street-level) | Ripley’s, Clif Wilson’s Snake Show, the stork sign and Carter’s Temple of Mystery by day and night |
 | [Midway and entrances](VIEWS.md) | Exterior studies and the associated period plates |
 
 Open **Go to → Places** for the fair sites. Choose **Inspect → Photos** to see the available historical pictures. Where there is an estimated standing position, use **From this spot**. A postcard may combine drawings and photographic material. A camera fit cannot establish colors, hidden elevations or the date of an undated image.
@@ -19,7 +30,7 @@ Open **Go to → Places** for the fair sites. Choose **Inspect → Photos** to s
 
 ## At walking height
 
-These views come from the browser in Full detail with the controls hidden. The default lens takes in more of the street than many of the original pictures. The [paired studies](PHOTOS.md) use the framing of the historical view.
+These views come from the browser in Full detail with the controls hidden. The Midway view uses the photograph’s estimated 25.26° vertical field of view at walking height. The other views use the wider default lens. The [paired studies](PHOTOS.md) use the framing of the historical view.
 
 | North approach to the Hall of Science | Time–Fortune street front |
 | --- | --- |

@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..'),app=path.join(root,'renderers/web');
 const patch=path.join(app,'js');
 const doc=JSON.parse(fs.readFileSync(path.join(root,'data/context/1933.json')));
 const rows=doc.fair_furnishings.filter(r=>['flag','us_flag','avenue_flag','banner'].includes(r[0]));
-const homes=['fort_dearborn_1933','heidelberg_1933','midway_games','ride_booths','midway_washrooms','lincoln_drive_booths','flying_turns_entrance','streets_paris','pageant_grandstand','states_building','foods_agriculture','dairy_exhibit','oriental_village_1933'];
+const homes=['bozo_1933','italian_pavilion','fort_dearborn_1933','heidelberg_1933','midway_games','ride_booths','midway_washrooms','lincoln_drive_booths','flying_turns_entrance','streets_paris','pageant_grandstand','states_building','foods_agriculture','dairy_exhibit','oriental_village_1933'];
 const buildings=doc.fair_districts.flatMap(d=>d.buildings).filter(r=>homes.includes(r.id));
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -113,6 +113,15 @@ try {
    furnishFair(rows,()=>0,null,tier,'1933',wrap);
    await createFairDistricts([{year:'1933',buildings}],()=>0,null,tier,wrap);
    const meshes=all.finish();
+   // Sample the two regions that share the bottom quarter before upload.
+   const atlas=meshes[0].material.map.image;
+   const row=atlas.getContext('2d').getImageData(0,.875*atlas.height,atlas.width,1).data;
+   const sample=x=>{const i=4*Math.floor(x*atlas.width);return row.subarray(i,i+4);};
+   const [r,g]=sample(.58), [rr,gg]=sample(.93);
+   verify(g>r*2&&rr>gg*2,'green hoist and red fly');
+   verify(sample(.75)[1]>200&&sample(.715)[1]<80,'white cross on red shield');
+   const stripe=sample(.42);
+   verify(sample(.1).every((v,i)=>v===stripe[i]),'Pageant stripes clear of the tricolour');
    const triangles=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
    verify(meshes.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)),'finite batch');
    verify(count>12&&street===rows.length,'actual staff count');

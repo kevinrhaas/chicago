@@ -104,6 +104,8 @@ We estimated depth and width by fitting a perspective view to the 21.07 m west e
 
 The centered footprint is 2000.2 m east, −3209.04 m north. It clears the reading room by 2.01 m and the closest mapped drive by 6.12 m. The viewpoint at 1970.8 m east, −3208 m north stands west of the pool on the approach to the building. Two speculative flower beds are replaced by narrow hedges and the inferred bench and lamp move clear of the water. All five features are at least 2.43 m from the mapped drive.
 
+The [night study](NIGHT.md) lights the glass and its reflection together. The angle of view sets how much of the grid appears in the water.
+
 ### Image check
 
 The 1240 × 894 pixel guide crop is the photograph published as guide-time-fortune-1933.jpg. Coordinates start at its upper left. Converting to grayscale and smoothing with a Gaussian of 1.6 pixels suppresses the print screen. The 321 × 15 pixel band at x 457–777 and y 765–779 matches the same columns at y 693–707 in reverse vertical order. The normalized correlation is 0.87. The strongest upright match among y origins 635–712 and horizontal shifts ±7 pixels is 0.60. The inversion explains why the bright strip beneath the rim resembles another course of glass.

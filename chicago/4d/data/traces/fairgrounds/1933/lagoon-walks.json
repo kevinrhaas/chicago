@@ -4287,16 +4287,16 @@
           -4323.92
         ],
         [
-          2171.0,
-          -4349.81
+          2163.8,
+          -4357.1
         ],
         [
-          2185.32,
-          -4388.94
+          2174.35,
+          -4387.9
         ],
         [
-          2197.25,
-          -4420.5
+          2189.54,
+          -4421.63
         ],
         [
           2213.39,
@@ -4339,6 +4339,44 @@
         ]
       ],
       "width_m": 8
+    },
+    {
+      "name": "Midway apron opposite Flying Turns",
+      "kind": "promenade",
+      "polygon": [
+        [
+          2163.8,
+          -4357.1
+        ],
+        [
+          2200.88,
+          -4343.65
+        ],
+        [
+          2215.68,
+          -4382.19
+        ],
+        [
+          2228.83,
+          -4412.97
+        ],
+        [
+          2233.62,
+          -4443.67
+        ],
+        [
+          2213.39,
+          -4451.94
+        ],
+        [
+          2189.54,
+          -4421.63
+        ],
+        [
+          2174.35,
+          -4387.9
+        ]
+      ]
     },
     {
       "name": "Midway frontage by the historical groups",
@@ -4937,15 +4975,50 @@
         [
           2277.27,
           -4335.61
+        ]
+      ],
+      "width_m": 6
+    },
+    {
+      "name": "Lakeside bend behind Flying Turns and Fisher’s",
+      "kind": "path",
+      "line": [
+        [
+          2277.27,
+          -4335.61
         ],
         [
-          2287.2,
-          -4379.0
+          2287.61,
+          -4356.48
         ],
         [
-          2293.19,
-          -4411.48
+          2293.04,
+          -4371.53
         ],
+        [
+          2297.69,
+          -4384.74
+        ],
+        [
+          2299.42,
+          -4409.68
+        ],
+        [
+          2298.37,
+          -4420.72
+        ],
+        [
+          2294.67,
+          -4439.13
+        ]
+      ],
+      "width_m": 4,
+      "bank_clearance_m": 7
+    },
+    {
+      "name": "Lakeside village and rides route south",
+      "kind": "path",
+      "line": [
         [
           2294.67,
           -4439.13
@@ -5766,6 +5839,7 @@
     "Sanborn image 2 identifies Sixteenth Street, both Sky Ride stations, the Hall of Science and the Science Bridge approaches. Its entrance lanes and frontage lines guide the walks. The Official Guide, printed pages 21–22 and 30, supplies the open Court of Honor layout. Its paving extent and subdivisions are estimated.",
     "The States and Federal group crosses the seam of Sanborn images 1 and 2. The Electrical court, Enchanted Island, Horticulture and southern turn follow the island plan on image 2. Only the dry landing aprons are included at the lagoon crossings.",
     "The General Exhibits wings, 23rd Street entrance and the Midway follow Sanborn images 2 and 3. The broad forecourts, stall approaches and garden paths connect mapped entrances, the existing drive and visitor stops. Path widths and finishes are inferred. Proposed lots and rail corridors are left open.",
-    "A reconstructed diagonal connects the mainland drive to the north bank walk. It follows the clear ground on the approach to the Hall of Science. The map does not establish the exact path of a visitor."
+    "A reconstructed diagonal connects the mainland drive to the north bank walk. It follows the clear ground on the approach to the Hall of Science. The map does not establish the exact path of a visitor.",
+    "Newberry 417520, Midway Looking South (COP1832), shows crowds across the open approach to the shows. The apron joins the east walk to the main promenade between the rides on Sanborn image 3. Its edges and finish are estimated. The photographs cannot establish the limits of the paving beneath the machines."
   ]
 }

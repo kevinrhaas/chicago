@@ -408,6 +408,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth);
+    if (fairYear==='1933') {
+      const {fairSearchlights,fairSpray}=await import('./fair-lighting-1933.js');
+      const exhibits=(out.doc.fair_districts??[]).flatMap(d=>d.buildings);
+      for(const effect of [fairSearchlights(exhibits,ground,confidence),fairSpray(exhibits,ground,detail,confidence)]) {
+        if(effect) furnishings.meshes.push(effect);
+      }
+    }
     for (const mesh of furnishings.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);

@@ -26,6 +26,27 @@ const terrain={surfaceHeight:f.sample,walkHeight:f.sample,isWater:(e,n)=>!f.cont
 const datum=Math.max(...rec.parts.flatMap(b=>b.pts.map(([x,y])=>f.sample(x,y))));
 const [e,n]=[pose.u,pose.v];
 
+// At grazing angles the offset on paving can pull a hidden path up
+// through the deck. Test the baked triangles in each platform's frame.
+for (const [ix,part] of rec.parts.slice(0,2).entries()) {
+ const [a,b,,corner]=part.pts, dx=b[0]-a[0], dn=b[1]-a[1], l=Math.hypot(dx,dn);
+ const half=Math.hypot(corner[0]-a[0],corner[1]-a[1])/2;
+ const inside=new THREE.Box3(new THREE.Vector3(.25,-.1,-half+.1),
+                             new THREE.Vector3(l-.25,.1,half-.1));
+ for (const {finish,en_cm,triangles} of d.fair_walks) {
+  const coords=en_cm.split(' ').map(Number), indices=triangles.split(' ').map(Number);
+  const points=[];
+  for (let i=0;i<coords.length;i+=2) {
+   const e=coords[i]/100-(a[0]+corner[0])/2, n=coords[i+1]/100-(a[1]+corner[1])/2;
+   points.push(new THREE.Vector3((e*dx+n*dn)/l,0,(n*dx-e*dn)/l));
+  }
+  for (let i=0;i<indices.length;i+=3) {
+   const tri=new THREE.Triangle(points[indices[i]],points[indices[i+1]],points[indices[i+2]]);
+   assert(!inside.intersectsTriangle(tri),finish+' under platform '+ix);
+  }
+ }
+}
+
 for(const tier of ['full','light']) {
  const pack=await createFairDistricts([{year:'1933',buildings:[rec]}],f.sample,null,tier);
  const {footprints,decks,pieces}=pack;
@@ -81,7 +102,7 @@ for(const tier of ['full','light']) {
   const [e,n]=p(t,-.788);
   assert(Math.hypot(walker.state.e-e,walker.state.n-n)<.1,'clear crossing between bents');
  }
- for(const [ix,x0,u,end,high] of [[0,-1,1,169,.135],[0,-1,-1.67,169,1.36],[0,12.8,6.16,160,1.33],[1,-1,1.1,169,.135]]) {
+ for(const [ix,x0,u,end,high] of [[0,-1,1,169,.135],[0,-1,-1.67,169,1.36],[0,12.8,6.16,160,1.33],[1,-1,1.1,169,.135],[1,-1,-1.55,169,.135]]) {
   const [a,b,c,d]=rec.parts[ix].pts,dx=b[0]-a[0],dn=b[1]-a[1],l=Math.hypot(dx,dn);
   const p=(x)=>[(a[0]+d[0])/2+(x*dx-u*dn)/l,(a[1]+d[1])/2+(x*dn+u*dx)/l];
   const [e0,n0]=p(x0);

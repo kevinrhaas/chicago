@@ -19,20 +19,23 @@ function stairs(ctx, face, width, landing, count, rise) {
     const a=face.xy(left,out), b=face.xy(left+width,out);
     const c=face.xy(left+width,back), d=face.xy(left,back);
     const y=datum+(k+1)*rise;
-    api.strip(a,b,k ? y-rise : bottom,y,slate);
+    api.strip(a,b,k ? y-rise : bottom,api.light?y:y-.033,slate);
     api.strip(b,c,bottom,y,silver);
     api.strip(d,a,bottom,y,silver);
     api.slab([a,b,c,d],y,ivory);
+    if(!api.light) {
+      api.strip(a,b,y-.033,y,'#b3b1a3');
+    }
     api.decks.push({id:record.id+':approach:'+k,kind:'step',pts:[a,b,c,d],y});
   }
 }
 
-function doubleDoors(face,x,width,threshold,top,light) {
+function doubleDoors(face,x,width,threshold,top,light,pane=glass) {
   const left=x-width/2;
   face.panel(left,left+width,threshold,top,shade,.042);
   for (let i=0;i<2;i++) {
     const start=left+i*width/2;
-    face.panel(start+.065,start+width/2-.065,threshold+.22,top-.12,glass,.065);
+    face.panel(start+.065,start+width/2-.065,threshold+.22,top-.12,pane,.065);
     if (!light) {
       face.panel(start,start+width/2,threshold+.91,threshold+.98,silver,.076);
       const handle=x+(i===0 ? -.13 : .13);
@@ -51,30 +54,59 @@ function sweden(ctx) {
   // The shallow dark eave is visible against the yellow on both faces.
   hall.pts.forEach((a,i)=>{
     const face=frame(a,hall.pts[(i+1)%4]);
-    face.ledge(0,face.w,h-.13,h,slate,.26);
+    face.ledge(0,face.w,h-.09,h,slate,.47,dark);
+    face.ledge(0,face.w,h-.15,h-.085,'#453e31',.26);
+    if (!light) {
+      face.panel(0,face.w,h-.86,h-.14,'#b39747',.012);
+      face.ledge(0,face.w,.62,.67,slate,.08);
+    }
     face.panel(0,face.w,0,.64,dark,.018);
   });
   const front=frame(hall.pts[3],hall.pts[0]);
   const {w,panel,ledge,xy}=front;
   const mid=w/2;
   const text='SWEDEN';
-  const advance=.128*w;
+  // Thin letters stand away from the wall across the eave shadow.
+  // The photograph shows a wide W with two intersecting Vs.
+  const glyphs={
+    W:[[[-.22,1],[.23,.02],[.67,1]],[[.21,1],[.67,.02],[1.12,1]]],
+    N:[[[.06,0],[.06,.98],[.84,.02],[.84,1]]],
+    E:[[[.76,.97],[.11,.97],[.11,.03],[.76,.03]],[[.11,.5],[.56,.5]]]
+  };
   for (let i=0;i<text.length;i++) {
-    word(front,text[i],mid+(i-2.5)*advance-.47,h-1.32,1.0,dark);
+    const x=mid+[-.371,-.199,-.031,.117,.265,.419][i]*w;
+    word(front,text[i],x-.394,h-1.4,.88,dark,{radius:.042,depth:.128,glyphs});
   }
 
   // The doorway splits the high ribbon of square windows four and four.
   for (const side of [-1,1]) for (let i=0;i<4;i++) {
     const x=mid+side*(2.17+1.48*i);
-    panel(x-.69,x+.69,2.47,3.7,ivory,.024);
-    panel(x-.64,x+.64,2.53,3.64,slate,.04);
-    panel(x-.59,x+.59,2.59,3.58,i%2 ? glass : blue,.055);
-    if (!light) ledge(x-.7,x+.7,2.44,2.51,silver,.14);
+    panel(x-.71,x+.71,2.39,3.57,shade,.024);
+    panel(x-.59,x+.59,2.48,3.48,i%2 ? '#213540' : '#263c4a',.031);
+    for (const j of [-1,1]) {
+      const edge=x+j*.662;
+      ledge(edge-.048,edge+.048,2.39,3.57,ivory,.146,'#796d51');
+    }
+    ledge(x-.72,x+.72,2.36,2.425,ivory,.174);
+    if(!light) {
+      ledge(x-.72,x+.72,3.55,3.61,silver,.15);
+      panel(x-.61,x-.54,2.48,3.48,glass,.044);
+    }
   }
   stairs(ctx,front,4.5,1.35,4,.16);
   panel(mid-1.4,mid+1.4,.64,3.74,shade,.025);
-  doubleDoors(front,mid,2.16,.64,3.13,light);
-  ledge(mid-1.94,mid+1.94,3.72,3.86,ivory,1.98,silver);
+  doubleDoors(front,mid,2.16,.64,3.13,light,'#30424d');
+  // Shallow white hood with a dark soffit and a thin folded edge.
+  ledge(mid-1.94,mid+1.94,3.72,3.804,ivory,1.98,slate);
+  ledge(mid-2.03,mid+2.03,3.804,3.844,silver,2.06);
+  for(const side of [-1,1]) {
+    const j=mid+side*1.4;
+    ledge(j-.038,j+.038,.64,3.72,slate,.28,dark);
+    if(!light) for(let k=0;k<3;k++) {
+      const v=mid+side*(2.58+k*1.92);
+      ledge(v-.079,v+.079,.70,.85,slate,.19);
+    }
+  }
   // Seat both posts on the third tread, just inside its outer edge.
   api.walkEdges(hall,[...hall.pts,hall.pts[0]]);
   for (const x of [mid-1.73,mid+1.73]) {
@@ -160,16 +192,137 @@ function czechoslovakia(ctx) {
   entry.ledge(0,2.9,2.78,2.99,ivory,1.13,silver);
 }
 
-function porthole(ctx,face,x,y) {
+// A glazed disk sits behind the raised coaming. Sweep the ring in the
+// plane of the side, with a return from its front lip to the dark glass.
+function porthole(ctx,face,x) {
   const {api,datum}=ctx;
-  const segments=api.light ? 8 : 16;
-  for (const [r,out,color] of [[.34,.047,slate],[.277,.066,shade]]) {
-    const rim=t=>api.vertex(face.xy(x+r*Math.cos(t),out),datum+y+r*Math.sin(t),color);
-    for (let i=0;i<segments;i++) {
-      api.vertex(face.xy(x,out),datum+y,color);
-      rim(2*Math.PI*i/segments);
-      rim(2*Math.PI*(i+1)/segments);
+  const n=api.light?10:22;
+  const center=3.68;
+  function point(i,r,d,color) {
+    const t=2*Math.PI*i/n;
+    api.vertex(face.xy(x+r*Math.cos(t),d),datum+center+r*Math.sin(t),color);
+  }
+  for (let i=0;i<n;i++) {
+    const pane=i>n/2?'#172733':'#293c47';
+    point(0,0,.021,pane);point(i,.275,.021,pane);point(i+1,.275,.021,pane);
+    const ring=(r,d,a,b,tint)=>{
+      point(i,r,d,tint);point(i+1,r,d,tint);point(i+1,a,b,tint);
+      point(i,r,d,tint);point(i+1,a,b,tint);point(i,a,b,tint);
+    };
+    ring(.327,0,.318,.091,'#614a3d');
+    ring(.318,.091,.275,.082,slate);
+    ring(.275,.082,.275,.02,shade);
+  }
+}
+
+// Round off the corners between the surveyed chords. Straight runs and
+// the entrance stay on their original edges. Carry the narrow clerestory
+// around the rounded ends, below a dark cap.
+function hull(ctx,wing) {
+  const {datum,bottom,frame,api}=ctx;
+  const {slab,strip,light}=api;
+  const h=wing.height_m, pts=wing.pts, count=pts.length;
+  const at=i=>pts[(i+count)%count];
+  const wall='#bc503e', joint='#7b352b';
+  const outline=[];
+  function segment(a,b,i) {
+    outline.push(a);
+    const f=frame(a,b), w=f.w;
+    const end=i<5 || i===17 || (i>=8 && i<=13);
+    const front=i===6;
+    const flank=i===5 || i===7;
+    const tone=front||flank?ivory:wall;
+    strip(a,b,bottom,datum+(end?h-.42:h),tone);
+    if(!end) return;
+    strip(a,b,datum+h-.42,datum+h-.063,shade);
+    strip(a,b,datum+h-.063,datum+h,slate);
+    const bays=Math.max(1,Math.round(w/.97)), span=w/bays;
+    for(let j=0;j<bays;j++) {
+      const x=j*span;
+      f.panel(x+.035,x+span-.035,h-.385,h-.094,j%3?'#45515a':'#353d43',.012);
+      if (!light) f.panel(x+.01,x+.036,h-.40,h-.07,'#938572',.018);
     }
+    f.panel(0,w,3.072,3.105,joint,.015);
+    if (!light) f.panel(0,w,.08,.22,joint,.01);
+  }
+  for(let i=0;i<count;i++) {
+    const a=at(i), b=at(i+1);
+    if(i<4 || (i>=9&&i<=12)) {
+      // Weighted Hermite interpolation keeps the long straight sides
+      // from pulling the bends past the prow.
+      const tangent=(p,q,r)=>{
+        const unit=(a,b)=>a.map((x,j)=>(b[j]-x)/Math.hypot(b[0]-a[0],b[1]-a[1]));
+        const l=unit(p,q), m=unit(q,r);
+        return l.map((x,j)=>(x+m[j])*.53*Math.hypot(a[0]-b[0],a[1]-b[1]));
+      };
+      const u=tangent(at(i-1),a,b),v=tangent(a,b,at(i+2));
+      const sample=t=>a.map((x,k)=>x+(b[k]-x)*t*t*(3-2*t)+t*(1-t)*((1-t)*u[k]-t*v[k]));
+      const n=light?2:5;
+      for(let k=0;k<n;k++)segment(sample(k/n),sample((k+1)/n),i);
+    } else segment(a,b,i);
+  }
+  api.walkEdges(wing,[...outline,outline[0]]);
+  slab(outline,datum+h,wing.roof);
+  for (const [i,n] of [[4,5],[8,6],[13,6],[17,5]]) {
+    const f=frame(at(i),at(i+1));
+    const pitch=(f.w-2.64)/(n-1);
+    for(let k=0;k<n;k++) {
+      const x=1.32+k*pitch;
+      porthole(ctx,f,x);
+      if(!light && k) f.panel(x-pitch*.5,x-pitch*.5+.018,.20,h-.42,'#9d3c30',.013);
+    }
+    if(i!==4 && i!==8) continue;
+    // Keep the root balls in a continuous low bed. The clipped foliage
+    // uses the same instanced close-up shoots as Horticulture.
+    const bed=[f.xy(0,.93),f.xy(f.w,.93),f.xy(f.w,.05),f.xy(0,.05)];
+    slab(bed,datum+.061,'#46392b');
+    frame(f.xy(0,.87),f.xy(f.w,.87)).ledge(0,f.w,.061,.102,'#766d57',.08);
+    for(let j=0;j<4;j++) strip(bed[j],bed[(j+1)%4],bottom,datum+.061,'#4d473b');
+    const count=Math.round(f.w/.83);
+    for(let k=0;k<count;k++) {
+      const t=f.w*(k+.5)/count;
+      const [e,z]=f.xy(t,.49),[u,v]=f.xy(t+1,.49);
+      const r=.422+.043*Math.sin(k*12), height=.68+.12*Math.cos(2.7*k);
+      api.topiary?.push(['topiary',e,z,height,Math.atan2(z-v,u-e)*180/Math.PI,'#365729',r,.33,datum+.06]);
+      const ring=(width,depth)=>Array.from({length:6},(_,j)=>{
+        const a=j*Math.PI/3+.21*Math.sin(k);
+        return f.xy(t+width*r*Math.cos(a),.49-depth*Math.sin(a));
+      });
+      const base=ring(.66,.21), shoulder=ring(.95,.29), crown=ring(.69,.22);
+      const thick=datum+height*.35, high=datum+height*.89;
+      for(let j=0;j<6;j++) {
+        const l=(j+1)%6;
+        strip(base[j],base[l],datum+.06,thick,'#203820',shoulder[l],shoulder[j]);
+        strip(shoulder[j],shoulder[l],thick,high,j%2?'#304b29':'#254731',crown[l],crown[j]);
+      }
+      api.peak(crown,high,[e,z],datum+height,'#4d6a37');
+    }
+    api.walkEdges(wing,[f.xy(0),f.xy(0,.9),f.xy(f.w,.9),f.xy(f.w)]);
+  }
+}
+
+function flankFlags(ctx,face,wing) {
+  const {api,datum,bottom}=ctx;
+  for(const side of [-1,1]) {
+    const x=face.w/2+side*18;
+    const foot=face.xy(x,3.29);
+    const ring=(r,n=api.light?5:9)=>Array.from({length:n},(_,i)=>{
+      const t=i*2*Math.PI/n;
+      return face.xy(x+r*Math.cos(t),3.29-r*Math.sin(t));
+    });
+    const base=ring(.146);
+    api.walkEdges(wing,[...base,base[0]]);
+    let row=base,low=bottom;
+    for(const [r,h,tint] of [[.11,.42,slate],[.062,.50,silver],[.041,17.69,silver],[.079,17.78,'#cca050']]) {
+      const next=ring(r);
+      for(let j=0;j<row.length;j++) {
+        const k=(j+1)%row.length;
+        api.strip(row[j],row[k],low,datum+h,tint,next[k],next[j]);
+      }
+      row=next;low=datum+h;
+    }
+    api.peak(row,low,foot,low+.095,'#cca050');
+    api.flags?.fly(foot,datum+16.82,3.35,2.21,ivory,{sheet:7});
   }
 }
 
@@ -177,86 +330,120 @@ function italy(ctx) {
   const {record,datum,api,frame,shell,word}=ctx;
   const [wing,entry,hall]=record.parts;
   const {light,strip,slab}=api;
-  const red='#c34431';
-  shell(wing,0,red);
+  hull(ctx,wing);
+  // Keep the 24-foot section under the reconstructed higher shoulder.
+  // Sanborn's uneven north edge would otherwise protrude past the facade.
   shell(entry,wing.height_m,ivory);
   shell(hall,wing.height_m,ivory);
-  // The photograph on guide p. 93 shows five round openings and a dark
-  // strip returning around the end of the wing. Repeat on the far wing.
-  for (const [i,n] of [[4,5],[8,6],[13,6],[17,5]]) {
-    const f=frame(wing.pts[i],wing.pts[(i+1)%wing.pts.length]);
-    for (let k=0;k<n;k++) porthole(ctx,f,1.38+k*(f.w-2.76)/(n-1),3.08);
-    if (!light) f.panel(0,f.w,2.15,2.22,'#81332d',.032);
-  }
-  wing.pts.forEach((a,i)=>{
-    if ([5,6,7,14,15,16].includes(i)) return;
-    const f=frame(a,wing.pts[(i+1)%wing.pts.length]);
-    f.panel(0,f.w,wing.height_m-.55,wing.height_m,slate,.018);
-    if (!light) for (let k=0;k<f.w;k+=1.5) {
-      f.panel(k,k+.045,wing.height_m-.55,wing.height_m,silver,.046);
-    }
-  });
   for (const j of [0,2]) {
     const side=frame(hall.pts[j],hall.pts[j+1]);
-    for (const y of [8.07,9.09]) for (let i=0;i<5;i++) {
-      const x=.72+i*(side.w-1.27)/5;
-      side.panel(x,x+(side.w-1.27)/5-.17,y,y+.48,shade,.024);
+    const gap=(side.w-1.16)/5;
+    for(let i=0;i<5;i++) {
+      const x=.58+gap*i;
+      for (const y of [7.52,8.46]) {
+        side.panel(x,x+gap-.23,y,y+.47,shade,.025);
+        if (!light) {
+          side.panel(x+.025,x+gap-.255,y+.049,y+.35,'#202c37',.036);
+          side.ledge(x-.04,x+gap-.19,y-.05,y+.008,silver,.112);
+        }
+      }
     }
   }
 
   const face=frame(wing.pts[6],wing.pts[7]);
+  flankFlags(ctx,face,wing);
   const m=face.w/2;
   const xy=(x,d)=>face.xy(m+x,d);
-  // Rectangular portal, inset behind the leading edge of the canopy.
-  const front=frame(xy(-6.25,-1.53),xy(6.25,-1.53));
   const lo=wing.height_m, hi=hall.height_m;
-  const left=xy(-6.25,-1.53), right=xy(6.25,-1.53);
+  // The hall side steps down at the head of the airfoil and the
+  // portal projects beyond that shoulder on both sides.
+  const left=xy(-6.72,-.21), right=xy(6.25,-.21);
   const rearL=hall.pts[1], rearR=hall.pts[2];
-  strip(left,right,datum+lo,datum+hi,ivory);
-  strip(rearL,left,datum+lo,datum+hi,ivory);
-  strip(right,rearR,datum+lo,datum+hi,ivory);
-  slab([left,right,rearR,rearL],datum+hi,silver);
-  front.panel(.87,11.63,lo,hi-.9,shade,.024);
-  for (const x of [1,9.19]) {
-    front.panel(x,x+2.32,lo+.15,hi-1.05,glass,.05);
-    if (!light) {
-      for (let j=1;j<4;j++) front.panel(x+j*.58,x+j*.58+.056,lo+.15,hi-1.05,slate,.077);
-      for (let j=1;j<7;j++) front.panel(x,x+2.32,lo+.15+j*.68,lo+.21+j*.68,slate,.081);
+  for(const [a,b] of [[rearL,left],[right,rearR]]) {
+    const f=frame(a,b);
+    strip(a,b,datum+lo,datum+hi-1.29,ivory);
+    f.ledge(0,f.w,hi-1.34,hi-1.26,silver,.06);
+    const pitch=f.w/6;
+    for(let j=0;j<6;j++) {
+      const x=j*pitch;
+      if (!light) f.panel(x,x+.025,lo,hi-1.36,'#c4baa5',.016);
+      if ((a===rearL ? j : 5-j)<2) for (const y of [7.52,8.46]) {
+        f.panel(x+.075,x+pitch-.08,y,y+.47,shade,.025);
+      }
     }
   }
-  // The roof sign is a separate fitting. The insurance map gives heights
-  // for the occupied rooms only. Here the top is twice the hall height.
-  // The two views down the avenue show opposite lettered faces. In the
-  // view from the north the glazed edge lies to the right of ITALIA.
+  slab([left,right,rearR,rearL],datum+hi-1.29,silver);
+  // The high portal continues back as a narrower volume above the
+  // side walls. The plan gives no separate roof level for this step.
+  const shoulder=[xy(-5.64,-1.09),xy(5.64,-1.09),xy(5.64,-12),xy(-5.64,-12)];
+  for(let i=1;i<4;i++) {
+    const a=shoulder[i],b=shoulder[(i+1)%4];
+    strip(a,b,datum+hi-1.29,datum+hi,ivory);
+    const f=frame(a,b);
+    if(!light) for(let k=1;k<5;k++) f.panel(k*f.w/5,k*f.w/5+.025,hi-1.29,hi,'#c4baa5',.019);
+  }
+  slab(shoulder,datum+hi,silver);
+
+  // Actual return under the rectangular lintel, framing the dark
+  // central fin and the shaded glass to either side.
+  const front=frame(xy(-5.64,0),xy(5.64,0));
+  const depth=1.09;
+  front.panel(0,11.28,lo,hi,shade,-depth);
+  for (const x of [0,10.34]) {
+    const jamb=frame(front.xy(x,-depth),front.xy(x+.94,-depth));
+    jamb.ledge(0,.94,lo,hi,ivory,depth,'#c4baa5');
+    front.ledge(x,x+.94,0,lo,ivory,.026);
+    const a=x===0?1:6.61;
+    for(let j=0;j<6;j++) {
+      const y=lo+.08+j*.84;
+      for(let k=0;k<5;k++) {
+        const u=a+k*.727;
+        front.panel(u,u+.7,y,y+.79,(j+k)%3?'#1b262e':'#242e37',.032-depth);
+      }
+    }
+  }
+  frame(front.xy(.94,-depth),front.xy(10.34,-depth)).ledge(0,9.4,hi-.87,hi,ivory,depth,'#948870');
+  for(const [x,u] of [[-6.72,-5.64],[5.64,6.25]]) {
+    frame(xy(x,-.21),xy(u,-.21)).panel(0,u-x,lo,hi-1.29,ivory,0);
+  }
+  // A stepped head and small overlap above the uninterrupted dark
+  // ribs distinguish the projecting sign from a painted side wall.
   const top=2*hi;
-  const a=xy(-1.01,-.79), b=xy(1.01,-.79);
+  const a=xy(-1.01,.18), b=xy(1.01,.18);
   const c=xy(1.01,-6.65), d=xy(-1.01,-6.65);
   const pts=[a,b,c,d];
   pts.forEach((p,i)=>strip(p,pts[(i+1)%4],datum+lo,datum+top,dark));
   slab(pts,datum+top,slate);
   const longLetters=signWriter(datum,{
     light,
-    vertex:(p,y,tint)=>api.vertex(p,datum+top-1.96+(y-datum)*1.78,tint),
+    vertex:(p,y,tint)=>api.vertex(p,datum+top-1.98+(y-datum)*1.45,tint),
   });
   for (const f of [frame(b,c),frame(d,a)]) {
-    longLetters(f,'ITALIA',.32,0,.84,ivory);
-    if (!light) for (let k=1;k<22;k++) {
-      const x=k*f.w/22;
-      f.panel(x,x+.025,hi,top-2.1,'#383743',.024);
+    const letters=[['I',.42],['T',1.26],['A',2.51],['L',3.93],['I',4.99],['A',6.01]];
+    for (const [l,x] of letters) longLetters(f,l,x-.481,0,1.07,ivory,{radius:.09,depth:.14,
+      glyphs:{A:[[[.04,0],[.37,.93],[.53,.93],[.86,0]],[[.15,.343],[.75,.343]]]}});
+    f.ledge(0,f.w,top-2.19,top-2.09,shade,.08);
+    for (let k=1;k<20;k++) {
+      const x=k*f.w/20;
+      if(light) f.panel(x,x+.045,hi,top-2.21,'#45414b',.026);
+      else f.ledge(x-.04,x+.04,hi,top-2.21,'#383743',.046,shade);
     }
   }
-
+  if(!light)for(let k=0;k<11;k++) {
+    const x=.08+k*.183;
+    frame(a,b).ledge(x-.04,x+.04,lo,top-2.21,'#383743',.046,shade);
+  }
   // Glazed frame projecting over the entrance. Its four rows can be
   // seen on the thin side and its two columns from across the avenue.
   const base=hi+.72, roof=top-2.37;
-  const tipL=xy(-1.01,1.12), tipR=xy(1.01,1.12);
+  const tipL=xy(-1.01,1.92), tipR=xy(1.01,1.92);
   for (const f of [frame(a,tipL),frame(tipL,tipR),frame(tipR,b)]) {
     f.panel(0,f.w,base,roof,dark,0);
     for (let j=0;j<4;j++) {
       const y=base+j*(roof-base)/4;
       for (let k=0;k<2;k++) {
         const x=k*f.w/2+.055;
-        f.panel(x,(k+1)*f.w/2-.055,y+.078,y+(roof-base)/4-.078,'#b7c6cb',.025);
+        f.panel(x,(k+1)*f.w/2-.055,y+.078,y+(roof-base)/4-.078,'#889ca5',.025);
         if (!light) f.panel(x+.43,x+.464,y+.07,y+(roof-base)/4-.07,slate,.047);
       }
     }
@@ -269,29 +456,37 @@ function italy(ctx) {
   slab([tipL,tipR,b,a],datum+roof,dark);
   for (const p of [tipL,a,b,tipL,b,tipR]) api.vertex(p,datum+base,dark);
 
-  // Main staircase and the thin, tapered airplane wing over it.
-  face.panel(0,face.w,0,lo,ivory,.02);
-  face.panel(m-5.55,m+5.55,0,lo-.14,shade,.033);
+  face.panel(0,face.w,0,lo,ivory,.017);
+  face.panel(m-4.7,m+4.7,0,lo-.1,shade,.033);
   stairs(ctx,face,9.6,1.25,9,.16);
-  for (const x of [-2.65,0,2.65]) doubleDoors(face,m+x,2.28,1.44,4.03,light);
-  const nose=frame(xy(-2.09,3.03),xy(2.09,3.03));
-  word(nose,'ITALIA',.56,4.2,.458,dark);
-  // Each section goes from a forward corner to the back at the wall.
-  // Sweep a closed underside so that it reads from the visitor's eye.
-  const cross=[[-10.77,1.55,4.59],[-2.09,3.03,4.12],[2.09,3.03,4.12],[10.77,1.55,4.59]];
-  const high=datum+4.73, v=api.vertex;
-  for (let i=1;i<cross.length;i++) {
-    const [x0,d0,y0]=cross[i-1], [x1,d1,y1]=cross[i];
-    const l=xy(x0,d0), r=xy(x1,d1), u=xy(x1,0), t=xy(x0,0);
-    const hl=datum+y0, hr=datum+y1;
-    v(l,hl,ivory); v(r,hr,ivory); v(r,high,ivory);
-    v(l,hl,ivory); v(r,high,ivory); v(l,high,ivory);
-    slab([l,r,u,t],high,ivory);
-    v(l,hl,silver); v(t,hl,silver); v(u,hr,silver);
-    v(l,hl,silver); v(u,hr,silver); v(r,hr,silver);
-    if (i===1) strip(t,l,hl,high,silver);
-    if (i===3) strip(r,u,hr,high,silver);
+  for(const x of [-2.65,0,2.65]) doubleDoors(face,m+x,2.28,1.44,4.03,light,'#2a3745');
+  // A wing with a rounded leading edge and tapered tips. The central
+  // section has a small flat for the separately raised ITALIA letters.
+  const sections=[[-10.33,1.35,.16,4.62],[-2.29,3.45,.46,4.39],[2.29,3.45,.46,4.39],[10.33,1.35,.16,4.62]];
+  const profile=(x,d,r,y)=>[
+    [xy(x,0),datum+y+r*.22],
+    [xy(x,d-r),datum+y+r],
+    [xy(x,d),datum+y+r*.64],
+    [xy(x,d),datum+y-r*.64],
+    [xy(x,d-r),datum+y-r],
+    [xy(x,0),datum+y-r*.24]
+  ];
+  const add=([p,h],color)=>api.vertex(p,h,color);
+  let prev;
+  for(const s of sections) {
+    const next=profile(...s);
+    if(prev)for(let j=0;j<next.length-1;j++) {
+      const color=j<3?ivory:'#888b91';
+      for(const p of [prev[j],prev[j+1],next[j+1],prev[j],next[j+1],next[j]]) add(p,color);
+    }
+    if(!prev||s===sections.at(-1)) {
+      const list=prev?next:[...next].reverse();
+      for(let j=2;j<list.length;j++)for(const p of [list[0],list[j-1],list[j]]) add(p,silver);
+    }
+    prev=next;
   }
+  const nose=frame(xy(-2.29,3.45),xy(2.29,3.45));
+  word(nose,'ITALIA',.67,4.158,.48,dark,{radius:.083,depth:.071});
 }
 
 export function drawInternational(record,datum,bottom,api) {

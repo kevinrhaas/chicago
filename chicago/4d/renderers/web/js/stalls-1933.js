@@ -346,9 +346,133 @@ export function drawStalls(record,datum,bottom,api) {
     ledge(w-.105,w,.02,head,tint,.062);
   }
 
+  // NBY 417520. The banded corner and the striped counter valance
+  // project onto the third ride stand. Keep the mapped footprint and
+  // leave the closer, low striped shelter in the print unplaced.
+  function driveStand(p,h) {
+    const teal='#337262', bronze='#a38462', frameColor='#174b49';
+    const {w,xy}=frame(p[1],p[0]), depth=frame(p[0],p[3]).w;
+    const counterTop=1.01, eave=2.684;
+    walls(p,({w,xy,panel,ledge},j)=>{
+      if(j===1||j===2) {
+        panel(0,w,atGrade,eave,ivory,0);
+        ledge(0,w,.065,.245,teal,.027);
+        if(j===2) {
+          ledge(w/2-.54,w/2+.54,0,2.18,frameColor,.03);
+          panel(w/2-.46,w/2+.46,.06,2.11,teal,.042);
+          ledge(w/2+.31,w/2+.41,.91,.98,bronze,.07);
+        }
+        return;
+      }
+      const n=j===0?2:1;
+      panel(0,w,atGrade,counterTop,teal,0);
+      panel(0,w,counterTop,eave,shadow,-.21);
+      strip(xy(0),xy(0,-.21),y(counterTop),y(eave),frameColor);
+      strip(xy(w,-.21),xy(w),y(counterTop),y(eave),frameColor);
+      slab([xy(0),xy(w),xy(w,-.21),xy(0,-.21)],y(counterTop),wood);
+      ledge(0,w,.05,.19,frameColor,.03);
+      ledge(0,w,.92,counterTop,ivory,.16,wood);
+      for(let k=0;k<=n;k++) {
+        const a=w*k/n,b=a+w/n;
+        const edge=Math.min(w-.08,Math.max(.08,a));
+        ledge(edge-.08,edge+.08,counterTop,eave,ivory,.042);
+        ledge(edge-.09,edge+.09,2.5,eave,teal,.059);
+        ledge(edge-.095,edge+.095,counterTop,1.105,bronze,.058);
+        if(k===n)break;
+        panel(a+.12,b-.12,.24,.83,ivory,.037);
+        panel(a+.158,b-.158,.278,.792,teal,.048);
+        if(!light)for(let q=1;q<12;q++) {
+          const t=a+.15+(b-a-.3)*q/12;
+          panel(t-.008,t+.008,.278,.792,frameColor,.056);
+        }
+        panel(a+.11,b-.11,1.32,2.66,'#3c5461',-.167);
+        panel(a+.11,b-.11,2.23,2.28,bronze,-.128);
+        for(let s=1;s<4;s++) {
+          const u=a+(b-a)*s/4;
+          panel(u-.021,u+.021,1.32,2.66,bronze,-.12);
+        }
+        if(!light) {
+          if(j===3||k===1)continue;
+          panel(a+.29,a+.83,1.58,2.13,ivory,-.09);
+          for(let t=0;t<4;t++)panel(a+.36,a+.76,1.68+t*.11,1.71+t*.11,teal,-.078);
+        }
+      }
+    });
+
+    // The counter turns the corner. The roof screen above it tapers
+    // down the end and carries narrow horizontal shadow lines.
+    const ledgeLine=[xy(-.12,1.92),xy(w+.12,-.13),xy(w+.12,-depth-.09),xy(-.12,-depth-.09)];
+    const lip=[xy(-.19,2.16),xy(w+.43,.19),xy(w+.43,-depth-.09)];
+    const high=[5.7,6.16,4.6,4.6];
+    for(let j=0;j<4;j++) {
+      const k=(j+1)%4, a=ledgeLine[j], b=ledgeLine[k];
+      const f=frame(a,b);
+      if(j<2) {
+        const count=j===0?36:28;
+        for(let q=0;q<count;q++) {
+          const u=q/count,v=(q+1)/count;
+          const l=mix(lip[j],lip[k],u),r=mix(lip[j],lip[k],v);
+          const c=mix(a,b,v),d=mix(a,b,u),col=q%2?ivory:teal;
+          strip(l,r,y(2.52),y(eave),col,c,d);
+          strip(r,l,y(2.52),y(eave),col,d,c);
+          strip(l,r,y(2.354),y(2.52),col);
+          strip(r,l,y(2.354),y(2.52),col);
+        }
+      }
+      f.panel(0,f.w,eave,4.49,'#e7d6ae',0);
+      f.ledge(0,f.w,2.79,2.876,bronze,.042);
+      if(j===0) {
+        // The dark band projects below a stepped fascia.
+        f.ledge(0,f.w,h-.29,h+.29,frameColor,.88);
+        f.ledge(0,f.w,h+.29,h+.39,teal,.93);
+        f.ledge(0,f.w,h+.39,h+.83,ivory,.74);
+        f.ledge(0,f.w,h-.86,h-.29,ivory,.81);
+        f.ledge(0,f.w,h-.91,h-.86,bronze,.86);
+        f.panel(f.w-.69,f.w-.46,h-.24,h+.22,'#faedcf',.89);
+      }
+      f.ledge(0,f.w,4.39,4.49,teal,j===0?.76:.083);
+      // Course heights interpolate between measured silhouette corners.
+      const ruled=(lo,hi,col,offset=0)=>{
+        const l=f.xy(0,offset),r=f.xy(f.w,offset);
+        for(const [pt,z] of [[l,lo[0]],[r,lo[1]],[r,hi[1]],[l,lo[0]],[r,hi[1]],[l,hi[0]]])
+          vertex(pt,y(z),col);
+      };
+      const level=t=>[4.49+(high[j]-4.49)*t,4.49+(high[k]-4.49)*t];
+      ruled(level(0),level(1),ivory);
+      ruled(level(.936),level(1),teal,.024);
+      if(j===0) {
+        ruled(level(.19),level(.49),frameColor,.025);
+        ruled(level(.648),level(.705),bronze,.025);
+        const m=f.w*.49;
+        f.ledge(m-.84,m+.84,4.97,5.927,frameColor,.112);
+        f.panel(m-.551,m+.551,5.03,5.56,ivory,.133);
+        f.panel(m-.38,m+.38,5.075,5.49,teal,.152);
+        f.ledge(m-.89,m+.89,5.90,5.971,bronze,.14);
+        f.ledge(.48,.771,4.166,4.291,bronze,.773);
+        f.panel(.537,.722,4.178,4.277,'#faedcf',.781);
+        f.ledge(m-1.5,m+1.5,4.59,4.674,frameColor,.48);
+        if(!light)for(let q=1;q<17;q++) {
+          const t=q/17,x=t*f.w;
+          const dy=(1-t)*level(1)[0]+t*level(1)[1]-4.49;
+          f.panel(x-.025,x+.025,4.49+.19*dy,4.49+.49*dy,teal,.03);
+        }
+      }
+      if(j===1) {
+        for(let i=0;i<4;i++) {
+          const v=4.53+.367*i,end=f.w*(high[1]-v-.067)/(high[1]-high[2]);
+          f.ledge(0,end,v,v+.067,teal,.031);
+        }
+        for(let i=0;i<4;i++)f.ledge(0,f.w,2.91+i*.379,2.966+i*.379,teal,.067);
+      }
+    }
+    for(const j of [0,2,1,0,3,2])vertex(ledgeLine[j],y(eave),frameColor);
+    for(const j of [0,1,2,0,2,3])vertex(ledgeLine[j],y(high[j]),'#797d72');
+  }
+
   const games=record.id==='midway_games', lincoln=record.id==='lincoln_drive_booths';
   const wash=record.id==='midway_washrooms';
   for (const [i,{pts:p,height_m:h,wall,roof}] of record.parts.entries()) {
+    if(record.id==='ride_booths'&&i===2) { driveStand(p,h); continue; }
     if(lincoln&&i===4) { stockade(p); continue; }
     if(lincoln&&i===0) { florida(p); continue; }
     const tint=(games?[red,blue,'#9d3a33']:[blue,red,'#337262',red])[i];

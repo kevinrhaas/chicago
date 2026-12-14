@@ -11,6 +11,10 @@ const FIELDS = new Map([
   ['data/railway/1904_context.json', ['tracks', 'right_of_way', 'lake_edge']],
   ['data/enclosures/1812/worn_trails_1812.json', ['ground']],
   ['data/yard/town_kept_ground.json', ['lots']],
+  ['data/yard/town_woodpiles.json', ['lots']],
+  ['data/yard/town_yard_outbuildings.json', ['outbuildings']],
+  ['data/yard/town_trade_yards.json', ['lots']],
+  ['data/yard/town_trade_goods.json', ['frontages', 'wagons']],
 ]);
 export const COMPACT_GEOMETRY_PATHS = [...FIELDS.keys()];
 export const COMPACT_GEOMETRY_FILES = new RegExp(`^(?:${COMPACT_GEOMETRY_PATHS.map(file => file.replaceAll('.', '\\.')).join('|')})$`);

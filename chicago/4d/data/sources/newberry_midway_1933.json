@@ -1,0 +1,24 @@
+{
+  "id": "newberry_midway_1933",
+  "type": "photograph",
+  "citation": "The Midway (NBY 417212, COP1338) and Midway Looking South, Chicago Worlds Fair (NBY 417520, COP1832). Newberry Library, Grant Schmalgemeier Century of Progress Collection.",
+  "author": "Photographers unidentified. R H D Co. imprint on 417212.",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Curt Teich Postcard Archives Digital Collection",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417212",
+  "locator": "417212, sign over the pale awning between Ripley’s and the stork. Also 417520, upper right over the ticket kiosk at https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Cross-check only. Consult the collection terms before reproducing either card.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Compared both fronts via Wikimedia Commons with the CARLI records. The first card bears a 1933 imprint. The second is an undated comparison. Image SHA-256 for 417212 is 47a50e623f779dc50fd4898ea6a326521c65ddf2e0593655b05fa58516d868ab and for 417520 is 2c3b93100e01abf1c167fe34b4a600071049503bf8a47c1967bf64fcd57f5a6c.",
+  "what_it_supplies": [
+    "417212 is a second print of the same street view reproduced by Chicagology. 417520 shows the row from the north and the light Temple of Mystery letters against a dark background along the side.",
+    "417520 shows the low village wall and the crossed braces of the Dance Ship to the left of the street."
+  ],
+  "what_it_does_not_supply": [
+    "The exact exposure dates, colors, a clear reading of every letter or confirmation of advertised claims."
+  ]
+}

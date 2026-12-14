@@ -51,6 +51,91 @@ export function drawCarter(record,datum,bottom,api) {
     }
     slab(rows.at(-1),datum+profiles.at(-1)[0],tints.at(-1));
   }
+  // A narrow chin, long nose, strongly rimmed eyes and exposed ears are
+  // visible in the street photograph. Use the same face at reduced scale
+  // on the standing figures. Stations give height above chin, half-width,
+  // projection at center, and rise of the nose above the cheek.
+  function face(cx,base,scale,back,large) {
+    const sections=[
+      [0,.119,.37,0],[.056,.255,.53,0],[.14,.339,.605,0],[.24,.398,.61,0],
+      [.33,.45,.575,0],[.47,.504,.61,0],[.59,.548,.594,.025],
+      [.651,.57,.576,.137],[.71,.596,.57,.233],[.78,.618,.558,.241],
+      [.879,.646,.547,.181],[1.02,.689,.542,.125],[1.136,.714,.517,.102],
+      [1.229,.724,.532,.083],[1.319,.732,.577,.041],[1.44,.752,.592,0],
+      [1.59,.746,.582,0],[1.745,.716,.539,0],[1.846,.597,.45,0],
+      [1.917,.396,.31,0],[1.956,.189,.189,0]
+    ];
+    const depth=(x,[h,r,d,n])=>{
+      const q=Math.abs(x), side=Math.sqrt(Math.max(0,1-(q/r)**2));
+      const brow=Math.exp(-(((q-.329)/.241)**2));
+      const socket=.075*Math.exp(-(((h-1.14)/.116)**2));
+      const cheek=.062*Math.exp(-(((h-.929)/.146)**2));
+      const nose=n*Math.exp(-((q/(h<.82 ? .138 : .092))**2));
+      return d*side+brow*(cheek-socket)+nose;
+    };
+    const xyAt=(x,z)=>xy(cx+x*scale,back+z*scale);
+    const y=h=>datum+base+scale*h;
+    const count=large?(light?14:26):(light?10:16);
+    let previous;
+    for(const section of sections) {
+      const [h,r]=section;
+      // A continuous surface runs from the ears over both cheekbones
+      // and the bridge. Return the sides to the headcloth.
+      const row=Array.from({length:count+1},(_,i)=>{
+        const x=r*Math.sin(Math.PI*(i/count-.5));
+        return xyAt(x,depth(x,section));
+      });
+      row.unshift(xyAt(-r*.84,-.24));
+      row.push(xyAt(r*.84,-.24));
+      if(previous) {
+        for(let i=1;i<row.length;i++) strip(previous.row[i-1],previous.row[i],y(previous.h),y(h),
+          gold,row[i],row[i-1]);
+      } else {
+        for(let i=2;i<row.length;i++) {
+          for(const p of [row[0],row[i],row[i-1]]) vertex(p,y(h),ochre);
+        }
+      }
+      previous={row,h};
+    }
+    slab(previous.row,y(previous.h),gold);
+    // Sweep a tapered strip over the face. Interpolate on the same
+    // profiles as the cheeks so the lids and lips follow the curvature.
+    const stroke=(sign,points,tint)=>{
+      let prev;
+      for(const [u,h,t,lift] of points) {
+        const x=sign*u;
+        const edge=(height,extra)=>{
+          const j=sections.findIndex(p=>p[0]>=height),a=sections[j-1],b=sections[j];
+          const z=depth(x,a)+(depth(x,b)-depth(x,a))*(height-a[0])/(b[0]-a[0]);
+          return [xyAt(x,z+extra),y(height)];
+        };
+        const row=[edge(h-t,lift),edge(h+t,lift)];
+        if(prev) {
+          const [a,b]=prev,[c,d]=row;
+          for(const p of sign===1?[a,c,d,a,d,b]:[c,a,b,c,b,d]) vertex(...p,tint);
+        }
+        prev=row;
+      }
+    };
+    for(const side of [-1,1]) {
+      stroke(side,[[.115,1.31,.023,.025],[.193,1.347,.055,.038],[.33,1.381,.058,.042],
+        [.465,1.388,.046,.038],[.598,1.37,.008,.019]],bronze);
+      stroke(side,[[.117,1.15,.012,.021],[.23,1.157,.052,.036],[.325,1.173,.067,.047],
+        [.448,1.185,.042,.035],[.566,1.21,.011,.02]],ink);
+      if(!light || large) {
+        stroke(side,[[.16,1.148,.008,.042],[.253,1.154,.031,.057],[.35,1.169,.037,.059],
+          [.446,1.182,.022,.047],[.495,1.194,.006,.035]],ivory);
+        stroke(side,[[.257,1.156,.015,.069],[.298,1.165,.042,.079],
+          [.344,1.171,.035,.08],[.371,1.176,.009,.063]],ink);
+        stroke(side,[[.08,.644,.008,.034],[.137,.669,.027,.047],[.208,.682,.011,.029]],bronze);
+      }
+      relief(cx+scale*side*.717,[[.809,.035,.054],[.904,.086,.086],[1.141,.112,.115],
+        [1.278,.082,.079],[1.317,.032,.046]].map(([h,r,d])=>[base+h*scale,r*scale,d*scale,back+.089*scale]),
+        [ochre,gold,gold,gold],light?6:10);
+      stroke(side,[[0,.408,.039,.037],[.083,.426,.05,.054],[.18,.412,.04,.035],[.304,.387,.009,.022]],bronze);
+      stroke(side,[[0,.343,.04,.041],[.112,.349,.039,.047],[.23,.37,.013,.026]],ochre);
+    }
+  }
   const tri=(a,b,c,color,d)=>{for(const [x,h] of [a,b,c])vertex(xy(x,d),datum+h,color);};
   // The plan marks an 18 ft front and 24 ft rear. The abutment of the
   // two roofs and the depth behind the front display are inferred.
@@ -64,6 +149,33 @@ export function drawCarter(record,datum,bottom,api) {
       side.panel(t-.07,t+.07,.41,low,'#ad977a',.04);
     }
   }
+  // Newberry 417520, looking south. The scenic parapet turns the
+  // corner over the north wall of the 18-foot bay. Its sign is about
+  // 70 by 13 pixels in the card. The return depth is inferred.
+  const span=5.48;
+  const returnWall=frame(right.xy(0,-.16),right.xy(span,-.16));
+  returnWall.ledge(.012,span,low,8.94,'#ceb897',.16,'#a27a55');
+  strip(right.xy(span,-.16),right.xy(0,-.16),datum+low,datum+8.94,'#a27a55');
+  right.ledge(0,span,7.88,8.83,ink,.085,bronze);
+  right.ledge(0,span,8.83,8.94,ochre,.104,bronze);
+  // The pale solid capitals are narrower than the marquee stencil.
+  // A smaller pair of letters sits at mid-height between the two words.
+  const sideCaps={
+    E:[[[.807,.918],[.11,.918],[.11,.082],[.807,.082]],[[.11,.52],[.716,.52]]],
+    M:[[[.096,0],[.096,.91],[.174,.91],[.45,.41],[.726,.91],[.804,.91],[.804,0]]],
+    T:[[[.019,.918],[.881,.918]],[[.45,.918],[.45,0]]],
+    L:[[[.11,1],[.11,.082],[.82,.082]]],
+    Y:[[[.036,.982],[.45,.503],[.864,.982]],[[.45,.503],[.45,0]]]
+  };
+  function sideWord(label,start,width,height) {
+    const pitch=width/(label.length*1.138-.238);
+    const face={xy:(x,d)=>right.xy(start+x*pitch/height,d+.083)};
+    word(face,label,0,8.355-height/2,height,ivory,
+      {glyphs:sideCaps,advance:1.138,radius:.092,depth:.054});
+  }
+  sideWord('TEMPLE',.117,2.166,.583);
+  sideWord('OF',2.369,.458,.384);
+  sideWord('MYSTERY',2.919,2.449,.583);
   const a=left.xy(left.w-bay),b=right.xy(bay);
   strip(p[2],p[1],bottom,datum+roof,'#bba17f');
   strip(a,b,datum+low,datum+roof,ochre);
@@ -105,14 +217,64 @@ export function drawCarter(record,datum,bottom,api) {
     const x=mid-3.35+k*6.7/29;
     tri([x,4.42],[x+.115,4.17],[x+.23,4.42],k%2?gold:red,.11);
   }
-  // The pavilion is a solid building. The closed ticket booth projects
-  // only as shallow relief within the entrance reveal.
+  // The photograph shows a dark boarded opening with a sawtooth frame.
+  // Chamfer the two corners of the ticket bay to turn the glass back
+  // towards it, leaving the route outside the frontage unobstructed.
   panel(mid+.05,mid+2.45,2.5,4.13,bronze,.065);
   panel(mid+.16,mid+2.34,2.62,4.02,'#262830',.076);
-  ledge(mid-.48,mid+.52,0,1.12,ochre,.32);
-  ledge(mid-.48,mid+.52,1.12,2.05,'#38454b',.3);
-  for(const x of [-.46,0,.46]) ledge(mid+x-.025,mid+x+.025,1.09,2.1,gold,.317);
-  ledge(mid-.58,mid+.62,2.05,2.16,ivory,.37);
+  ledge(mid+.048,mid+2.452,2.48,2.586,gold,.162,bronze);
+  for(const side of [-1,1]) {
+    const post=mid+side*3.206;
+    ledge(post-.11,post+.11,0,4.391,ochre,.194,bronze);
+    ledge(post-.146,post+.146,0,.224,bronze,.238,blue);
+    if(!light) for(let i=0;i<17;i++) {
+      const h=.265+.225*i;
+      const a=[post-.124,h],b=[post+.124,h],c=[post,h+.21];
+      tri(a,b,c,i%2?blue:bronze,.208);
+    }
+  }
+  if(!light) {
+    for(let i=0;i<13;i++) {
+      const x=mid+.062+.184*i;
+      tri([x,2.5],[x+.092,2.297],[x+.184,2.5],gold,.129);
+    }
+    for(let i=0;i<8;i++) {
+      const h=2.512+i*.195;
+      tri([mid+.062,h],[mid+.062,h+.195],[mid-.081,h+.097],gold,.127);
+    }
+  }
+  const ticket=[[-.86,0],[-.86,.327],[-.536,.676],[.536,.676],[.86,.327],[.86,0]]
+    .map(([x,d])=>xy(mid+x,d));
+  for(let i=0;i<ticket.length-1;i++) {
+    const {w,ledge,panel}=frame(ticket[i],ticket[i+1]);
+    ledge(0,w,0,.979,ochre,.021,bronze);
+    ledge(0,w,.066,.177,bronze,.034,ink);
+    ledge(-.016,w+.016,.979,1.049,gold,.074,bronze);
+    ledge(0,w,1.049,2.009,'#30444d',.015,ink);
+    for(const x of [.022,w-.022]) ledge(x-.022,x+.022,1.049,2.036,ivory,.052,bronze);
+    if(i===2) {
+      for(const x of [.34,w-.34]) ledge(x-.03,x+.03,1.049,2.018,ivory,.047,bronze);
+      ledge(.37,w-.37,1.058,1.213,ink,.027);
+    }
+    if(!light) {
+      panel(.053,w-.053,.235,.882,bronze,.043);
+      panel(.084,w-.084,.27,.849,red,.051);
+      panel(.049,w-.049,1.91,1.954,green,.026);
+    }
+    ledge(-.019,w+.019,2.009,2.096,ivory,.092,ochre);
+    ledge(-.028,w+.028,2.096,2.153,blue,.116,bronze);
+  }
+  slab(ticket,datum+2.153,bronze);
+  // A single white globe on the standard beside the booth.
+  const post=mid+2.47;
+  relief(post,[[0,.12,.12,.478],[.21,.112,.112,.478],[.32,.059,.059,.478],
+    [3.788,.052,.052,.478],[3.874,.104,.104,.478]],[blue,bronze,ivory,bronze],8);
+  const steps=light?6:10;
+  const globe=Array.from({length:steps+1},(_,i)=>{
+    const t=2.82*(i/steps-.5),r=.256*Math.cos(t);
+    return [4.092+.256*Math.sin(t),r,r,.478];
+  });
+  relief(post,globe,globe.map(()=> '#faedcf'),light?8:16);
   for(const dir of [-1,1]) {
     const x=mid+dir*4.08;
     panel(x-.59,x+.59,1.53,4.19,blue,.067);
@@ -125,68 +287,137 @@ export function drawCarter(record,datum,bottom,api) {
     }
     if(!light) {
       textAt('CARTER',x,3.67,.137,ivory);
-
+      ledge(x-.607,x+.607,1.505,1.595,ochre,.174,bronze);
     }
     for(let i=0;i<16;i++){
       const t=mid+dir*(3.36+i*.226);
       panel(t-.044,t+.044,.14,1.05,green,.055);
       tri([t-.099,1.02],[t+.099,1.02],[t,1.38],bronze,.067);
     }
-    // Masks above the two posters sit to either side of the canopy.
+    // The smaller masks have high foreheads and much narrower eyes.
     ledge(x-.59,x+.59,4.19,4.27,bronze,.19);
-    relief(x,[[4.26,.14,.08,.21],[4.55,.46,.19,.22],[5.4,.58,.26,.24],
-      [5.82,.43,.16,.19]],[ochre,ivory,gold],8);
-    if(!light) {
-      for(const side of [-1,1]) {
-        const mark=(a,b,c,d)=>tri(a,side<0?b:c,side<0?c:b,bronze,d);
-        mark([x+side*.045,5.02],[x+side*.4,5.16],[x+side*.22,4.97],.508);
-        mark([x+side*.04,4.78],[x+side*.36,4.73],[x+side*.19,4.65],.456);
+    relief(x,[[4.257,.12,.114,.195],[4.369,.248,.165,.204],[4.555,.393,.208,.215],
+      [4.808,.497,.245,.227],[5.071,.576,.269,.224],[5.34,.575,.248,.209],
+      [5.573,.482,.205,.189],[5.741,.331,.164,.177],[5.82,.135,.092,.168]],
+      [ochre,gold,ivory,ivory,ivory,ivory,gold,ochre],light?10:18);
+    for(const side of [-1,1]) {
+      const mark=(a,b,c,tint)=>{
+        for(const [u,h,d] of side<0?[a,c,b]:[a,b,c]) vertex(xy(x+side*u,d),datum+h,tint);
+      };
+      const inner=[.047,4.914,.501],outer=[.465,5.073,.407],low=[.192,4.853,.496];
+      mark(inner,low,outer,ink);
+      mark(inner,outer,[.233,5.004,.51],bronze);
+      mark([.04,4.717,.49],[.159,4.638,.466],[.31,4.697,.437],bronze);
+      if(!light) {
+        mark([.065,5.21,.503],[.293,5.427,.469],[.328,5.502,.451],ochre);
+        mark([.293,5.427,.469],[.499,5.481,.336],[.328,5.502,.451],ochre);
       }
-      relief(x,[[4.9,.1,.08,.51],[5.27,.066,.04,.45]],[ochre],6);
+      const j=x+.529*side;
+      ledge(j-.029,j+.029,1.591,4.082,ochre,.128,bronze);
     }
+    relief(x,[[4.696,.052,.038,.491],[4.788,.089,.079,.499],
+      [4.948,.047,.047,.487],[5.105,.016,.039,.452]],[bronze,ochre,gold],light?6:10);
     const s=mid+dir*5.97;
     ledge(s-.84,s+.84,1.05,1.36,bronze,.22);
     // Paired Egyptian Revival figures stand on low plinths.
     for(const leg of [-1,1]) relief(s+leg*.19,[
-      [1.36,.18,.13,.18],[1.58,.115,.12,.18],[2.42,.18,.155,.16],[3.23,.17,.16,.16]
-    ],[bronze,ochre,gold],6);
+      [1.36,.158,.135,.18],[1.58,.115,.12,.18],[1.985,.14,.13,.175],
+      [2.233,.17,.158,.172],[2.397,.165,.155,.183],[2.51,.15,.159,.19],[3.23,.188,.165,.167]
+    ],[bronze,ochre,ochre,gold,ochre,gold],light?6:10);
     relief(s,[[2.95,.54,.2,.18],[3.38,.52,.24,.19],[4.08,.35,.24,.21],
-      [4.26,.37,.23,.21],[5.57,.68,.28,.2],[5.8,.59,.25,.21],
-      [5.98,.185,.18,.22],[6.38,.22,.18,.23]],[ivory,ivory,green,gold,ochre,blue,gold]);
-    relief(s,[[5.87,.16,.16,.36],[6.28,.38,.22,.3],[6.71,.38,.24,.29],[6.94,.23,.16,.28]],
-      [ochre,gold,blue],8);
+      [4.26,.37,.23,.21],[4.48,.41,.257,.21],[4.987,.511,.271,.186],
+      [5.385,.658,.298,.202],[5.57,.68,.28,.2],[5.736,.595,.258,.21],
+      [5.867,.317,.21,.213],[5.98,.185,.18,.22],[6.38,.22,.18,.23]],
+      [ivory,ivory,green,gold,gold,gold,gold,ochre,ochre,blue,gold]);
+    relief(s,[[5.913,.276,.172,.203],[6.462,.398,.216,.201],
+      [6.77,.345,.214,.213],[6.94,.162,.17,.206]],[blue,blue,blue],light?8:14);
+    face(s,5.919,.484,.287,false);
+    // Broad collar and the short pendant visible below the chin.
+    relief(s,[[5.455,.218,.062,.456],[5.653,.602,.088,.407],
+      [5.811,.484,.111,.351],[5.941,.23,.093,.326]],[ochre,green,gold],light?8:14);
+    ledge(s-.055,s+.055,5.38,5.746,gold,.546,bronze);
+    if(!light) {
+      for(const sign of [-1,1]) {
+        const foot=s+.19*sign;
+        relief(foot,[[1.361,.162,.227,.23],[1.442,.164,.234,.236],
+          [1.557,.119,.135,.184]],[bronze,ochre],10);
+        // Crossed bands of the kilt taper in towards the belt.
+        const point=(x,h,d)=>[xy(s+sign*x,d),datum+h];
+        const a=point(-.447,3.14,.385),b=point(-.399,3.052,.406);
+        const c=point(.283,3.939,.531),d=point(.239,4.017,.532);
+        for(const p of sign===1?[a,b,c,a,c,d]:[b,a,c,c,a,d]) vertex(...p,gold);
+      }
+    }
     for(const arm of [-1,1]) {
       const reach=arm===dir?.76:1.14;
       const hand=arm===dir?3.53:4.21;
-      relief(s,[[hand,.059,.075,.32,arm*reach],[hand+.18,.117,.132,.35,arm*reach],
-        [hand+.31,.09,.099,.33,arm*(reach-.06)],[hand+.4,.115,.123,.32,arm*(reach-.09)],
-        [5.03,.139,.16,.27,arm*.75],[5.54,.16,.18,.17,arm*.59]],
-        [ochre,gold,blue,ochre,gold],6);
+      relief(s,[[hand,.055,.071,.32,arm*reach],[hand+.071,.101,.108,.354,arm*reach],
+        [hand+.172,.121,.132,.36,arm*reach],[hand+.264,.087,.098,.347,arm*(reach-.035)],
+        [hand+.30,.109,.119,.343,arm*(reach-.053)],[hand+.397,.112,.125,.325,arm*(reach-.09)],
+        [4.823,.13,.152,.28,arm*(arm===dir ? .74 : .855)],[5.003,.132,.159,.266,arm*.747],
+        [5.317,.169,.191,.226,arm*.666],[5.558,.153,.178,.207,arm*.582],[5.71,.083,.11,.21,arm*.517]],
+        [ochre,gold,gold,bronze,blue,ochre,gold,gold,gold,ochre],light?6:10);
     }
-    if(!light) {
-      relief(s,[[6.23,.064,.05,.54],[6.45,.035,.044,.5]],[bronze],6);
-      panel(s-.073,s+.073,6.13,6.16,bronze,.521);
-      for(const sign of [-1,1]) {
-        const eye=s+.145*sign;
-        panel(eye-.09,eye+.09,6.43,6.47,ink,.542);
+  }
+  // Thin horizontal stripes on the hanging sides turn into vertical
+  // ribs across the forehead. Keep the crown at the fitted 9.77 metres.
+  const hood=[],bands=[];
+  const ribs=light?14:17;
+  for(let i=0;i<=ribs;i++) {
+    const h=6.17+3.6*i/ribs;
+    const add=(y,tint)=>{
+      const r=1.67-.105*(y-6.17)-Math.max(0,y-8.8)**2*.8;
+      hood.push([y,r,.45,.24]);
+      bands.push(tint);
+    };
+    add(h,gold);
+    if(i<ribs) add(h+2.7/ribs,blue);
+  }
+  relief(mid,hood,bands,light?12:24);
+  // Inset below the jaw and a raised lower border around the beard.
+  relief(mid,[[6.19,.28,.13,.64],[6.45,.582,.143,.64],
+    [7.26,.731,.148,.636],[8.3,.834,.145,.62]],[blue,ink,ink],light?10:18);
+  for(const side of [-1,1]) {
+    relief(mid,[[6.259,.043,.041,.86,.141*side],[6.331,.14,.066,.854,.27*side],
+      [6.478,.117,.063,.835,.454*side],[6.707,.084,.062,.787,.57*side],
+      [7.036,.059,.057,.745,.644*side],[7.67,.05,.038,.723,.7*side]],
+      [ochre,gold,gold,gold,ochre],light?6:10);
+  }
+  relief(mid,[[6.295,.16,.103,.875],[6.37,.203,.168,.897],[6.93,.16,.16,.969],
+    [7.151,.181,.167,.944]],[bronze,ochre,gold],light?8:14);
+  if(!light) for(let i=0;i<7;i++) {
+    const h=6.398+i*.079;
+    relief(mid,[[h,.198-.005*i,.17,.909+.009*i],
+      [h+.024,.199-.005*i,.172,.91+.009*i]],[bronze],12);
+  }
+  face(mid,6.973,1.029,.764,true);
+  const cap=[[8.78,.778,.646],[8.88,.811,.652],[9.19,.923,.574],
+    [9.435,.963,.432],[9.616,.747,.322],[9.737,.514,.208],[9.77,.46,.159]];
+  for(let i=1;i<cap.length;i++) {
+    const [h,r,d]=cap[i-1],[j,s,e]=cap[i];
+    const edge=(t,radius,depth)=>xy(mid+radius*Math.sin(t),.736+depth*Math.cos(t));
+    for(const side of [-1,1]) {
+      const pair=width=>[xy(mid+side*width,.736),xy(mid+side*width*.931,.39)];
+      const bottom=pair(r),upper=pair(s);
+      if(side<0) { bottom.reverse(); upper.reverse(); }
+      strip(...bottom,datum+h,datum+j,bronze,upper[1],upper[0]);
+    }
+    for(let k=-7;k<7;k++) {
+      const a=Math.PI*k/14;
+      for(const [start,end,tint] of [[0,.21,blue],[.21,1,gold]]) {
+        const t=a+start*Math.PI/14,u=a+end*Math.PI/14;
+        strip(edge(t,r,d),edge(u,r,d),datum+h,datum+j,i===1?bronze:tint,edge(u,s,e),edge(t,s,e));
       }
     }
   }
-  // Model the broad striped headcloth separately from the face.
-  const hood=[];
-  for(let k=0;k<=16;k++) {
-    const y=6.17+k*.225;
-    hood.push([y,1.67-.105*(y-6.17)-Math.max(0,y-8.8)**2*.8,.45,.24]);
-  }
-  relief(mid,hood,hood.map((_,i)=>i%2?blue:gold),light?8:16);
-  relief(mid,[[6.42,.22,.12,.79],[6.96,.24,.15,.81],[7.16,.27,.23,.8],
-    [7.27,.48,.32,.78],[7.92,.76,.42,.79],[8.76,.84,.39,.79],
-    [9.09,.73,.34,.7],[9.44,.43,.26,.67]],[bronze,gold,ochre,gold,gold,ochre,gold],light?10:20);
-  relief(mid,[[7.91,.19,.135,1.22],[8.04,.145,.18,1.24],[8.56,.083,.065,1.15]],[bronze,ochre],6);
-  for(const s of [-1,1]) {
-    const x=mid+s*.365;
-    panel(x-.18,x+.18,8.27,8.36,ink,1.225);
-    panel(x-.225,x+.225,8.48,8.55,bronze,1.235);
-  }
-  panel(mid-.22,mid+.22,7.64,7.7,bronze,1.21);
+  const top=Array.from({length:17},(_,i)=>{
+    const t=Math.PI*(i/16-.5);
+    return xy(mid+.46*Math.sin(t),.736+.159*Math.cos(t));
+  });
+  top.push(xy(mid+.46*.931,.39),xy(mid-.46*.931,.39));
+  slab(top,datum+9.77,gold);
+  // Central crest on the brow. The detail of the emblem is indistinct.
+  relief(mid,[[8.89,.112,.041,1.381],[8.97,.146,.061,1.371],[9.07,.063,.076,1.351],
+    [9.23,.079,.075,1.295],[9.32,.119,.086,1.248],[9.435,.061,.046,1.225]],
+    [bronze,ochre,bronze,ochre,gold],light?6:12);
 }

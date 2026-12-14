@@ -1,6 +1,8 @@
 // April insurance plans supply the coordinates. See LAGOON.md for the guide
 // photographs, the later colour plates and the unresolved parts of each view.
+import { ShapeUtils, Vector2 } from 'three';
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const cream='#fff0cc', shadow='#342f31', glass='#364c56', red='#b53927';
@@ -268,11 +270,67 @@ function publishers(parts,datum,bottom,api) {
   });
 }
 
+// Guide p. 102. The inset resolves the pointed counters, two-part i,
+// sweeping F and the bright surround. Trace in a 900×268 enlargement,
+// removing the fall of the baseline. The two e's share a cutting pattern.
+function firestoneSign({xy,w},h,datum,{vertex}) {
+  const ink='#231e22',rim='#fff1cb',edge='#614c40';
+  const e=[[313,117,317,97,327,84,341,74,350,72,369,100,335,125,343,133,361,135,349,146,334,144,319,134],
+    [328,118,331,118,352,101,341,86,334,91,328,101,326,110]];
+  const letters=[
+    [[54,45,62,28,76,18,98,13,119,15,157,22,178,22,190,16,182,29,167,39,151,41,126,38,118,53,
+      115,65,119,77,132,69,151,68,143,81,128,82,122,88,126,109,123,127,116,139,101,146,108,132,
+      105,112,94,83,92,65,97,48,106,34,85,33,68,36]],
+    [[190,72,204,64,204,135,190,141]],[[190,53,201,44,208,51,197,61]],
+    [[251,74,261,66,267,70,267,81,286,71,297,82,285,90,276,86,266,92,266,136,252,144]],
+    e,
+    [[399,101,425,75,448,88,440,96,426,88,417,98,447,119,419,147,400,133,405,127,420,136,430,125]],
+    [[470,89,492,63,492,82,499,81,505,95,493,92,493,145,482,150,478,145,478,93]],
+    [[528,113,532,98,542,86,554,78,571,85,586,97,592,111,590,128,581,141,563,152,547,147,535,136],
+     [546,93,543,108,545,125,553,138,564,145,574,136,577,121,575,108,568,96,554,86]],
+    [[615,89,629,82,629,94,651,83,662,92,663,149,649,156,649,105,644,99,630,106,629,147,615,154]],
+    e.map(r=>r.map((v,i)=>v+(i%2?12:382)))
+  ];
+  function point([x,y],d,tint){vertex(xy((w-22.3)/2+x,d),datum+h-3.59+y,tint)}
+  for(const glyph of letters) {
+    const rings=glyph.map(r=>Array.from({length:r.length/2},(_,i)=>{
+      const x=r[2*i],y=r[2*i+1];
+      return new Vector2((x-54)*.0322,(143+.019*x-y)*.0228);
+    }));
+    const outline=rings.flat();
+    for(const tri of ShapeUtils.triangulateShape(rings[0],rings.slice(1))) {
+      for(const index of tri)point(outline[index].toArray(),.304,ink);
+    }
+    for(const [j,ring] of rings.entries()) {
+      // Traverse the perimeter counterclockwise and the holes clockwise.
+      if(ShapeUtils.isClockWise(ring)===(j===0))ring.reverse();
+      const around=i=>ring[(i+ring.length)%ring.length];
+      function normal(i) {
+        const d=around(i+1).clone().sub(around(i));
+        return new Vector2(d.y,-d.x).normalize();
+      }
+      const surround=ring.map((p,i)=>{
+        const bisector=normal(i).add(normal(i-1)).normalize();
+        return p.clone().addScaledVector(bisector,.108/Math.max(.59,bisector.dot(normal(i)))).toArray();
+      });
+      for(let i=0;i<ring.length;i++) {
+        const k=(i+1)%ring.length;
+        const a=ring[i].toArray(),b=ring[k].toArray(),c=surround[k],d=surround[i];
+        for(const [p,q,back,front,tint] of [[a,b,.224,.304,edge],[d,c,.124,.224,rim]]) {
+          point(p,back,tint);point(q,back,tint);point(q,front,tint);
+          point(p,back,tint);point(q,front,tint);point(p,front,tint);
+        }
+        for(const p of [a,d,c,a,c,b])point(p,.224,rim);
+      }
+    }
+  }
+}
+
 // The north side of the sign faces the garden. The pool itself is in
 // lagoon-details.json so the pedestrian route index also knows its outline.
 function firestone(parts,datum,bottom,api) {
   const {light,strip}=api;
-  const frame=facadeFrame(datum,api),word=signWriter(datum,api);
+  const frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const h=p.height_m;
     block(p.pts,bottom,datum+h,i<3?'#366184':cream,p.roof,api);
@@ -285,23 +343,27 @@ function firestone(parts,datum,bottom,api) {
       for(let k=0;k<bays;k++) f.ledge(w*k/bays,w*k/bays+.22,.12,3.4,cream,.14);
       f.ledge(0,w,3.27,3.55,cream,.65);
       if (i!==2 || j!==0) return;
-      const l=(w-24.384)/2;
-      f.ledge(l,w-l,h-4.15,h,'#a44622',.08);
-      f.panel(l+.26,w-l-.26,h-3.87,h-.28,shadow,.11);
-      word({xy:(x,d)=>f.xy(x,d+.12)},'FIRESTONE',l+.73,h-3.25,2.39,cream);
+      // The north roof overlaps the sign in plan. Raise the board above
+      // the 24 ft wing, as in the garden photograph, leaving the mapped
+      // roof and parapet below it. Back the board on the projecting ends.
+      const l=(w-24.384)/2,top=h+2.57;
+      f.ledge(l,w-l,top-4.15,top,'#a44622',.08);
+      strip(f.xy(w-l),f.xy(l),datum+top-4.15,datum+top,'#52453c');
+      f.panel(l+.26,w-l-.26,top-3.87,top-.28,'#e7d5b2',.11);
+      firestoneSign(f,top,datum,api);
     });
   }
   // Six crowns of spray and the higher twenty-foot central jet.
-  const e=1991.285, n=-3696.26, steps=light?3:6, jets=light?6:14;
+  const {e,n,spacing}=fountainGarden, steps=light?3:6, jets=light?6:14;
   for (let i=0;i<6;i++) {
-    const base=n+(i-2.5)*4.64;
+    const base=n+(i-2.5)*spacing;
     const tips=ring(e,base,1.58,jets);
     for (const tip of tips) {
       let p=[e,base], y=datum+.18;
       for (let k=1;k<=steps;k++) {
         const t=k/steps, q=mix([e,base],tip,t);
         const high=datum+.2+6.55*t*(1-t);
-        strip(p,[p[0]+.054,p[1]+.043],y,high,'#c8ece7',[q[0]+.054,q[1]+.043],q);
+        strip(p,[p[0]+.02,p[1]+.018],y,high,'#c8ece7',[q[0]+.02,q[1]+.018],q);
         p=q; y=high;
       }
     }
@@ -361,10 +423,65 @@ function playground(parts,datum,bottom,api) {
   }
 }
 
-// Fort Dearborn, Guide pp.128–131. The two-storey log buildings have hipped roofs.
-function fort(parts,datum,bottom,api) {
+// Guide p.128, view across the parade ground toward the pale gable.
+// The corner buildings have a second log stage above the main eaves.
+function fortRoof(pts,c,scale,cap,low,high,roof,frame,api) {
+  const skirt=pts.map(p=>mix(c,p,scale));
   const {strip,slab,light}=api;
+  edges(skirt,(a,b)=>{
+    const u=cap[skirt.indexOf(a)],v=cap[skirt.indexOf(b)];
+    const n=light?1:Math.ceil((high-low)/.19);
+    const f=frame(a,b);
+    strip(a,b,low-.114,low,'#432f24');
+    for(const point of [b,a,c])api.vertex(point,low-.114,'#503825');
+    for(let j=0;j<n;j++) {
+      const r=j/n,t=(j+1)/n,y=low+(high-low)*r,h=low+(high-low)*t;
+      const p=mix(a,u,r),q=mix(b,v,r);
+      strip(p,q,y,y+.03,'#412e25');
+      strip(p,q,y+.03,h,roof,mix(b,v,t),mix(a,u,t));
+    }
+    if(!light) {
+      const count=Math.max(2,Math.round(f.w/.58));
+      for(let j=0;j<count;j++) {
+        const x=(j+.5)*f.w/count;
+        const p=f.xy(x-.06),q=f.xy(x+.06);
+        const u=f.xy(x-.06,-.48),v=f.xy(x+.06,-.48);
+        strip(p,q,low-.212,low-.114,'#4d3424');
+        strip(u,p,low-.212,low-.114,'#59402e');
+        strip(q,v,low-.212,low-.114,'#59402e');
+        strip(q,p,low-.212,low-.212,'#543c2a',u,v);
+      }
+    }
+  });
+  slab(cap,high,roof);
+}
+
+function fort(parts,datum,bottom,api) {
+  const {strip,slab,light,vertex}=api;
   const frame=facadeFrame(datum,api);
+  const wood='#764e34', oak='#573b2a', mortar='#dfcba9';
+  const tone=['#916d4c','#775234','#926345','#805b41','#9e7756'];
+  const hearth='#cbb9a4';
+  const logWall=(f,from,to,side)=>{
+    const {w,panel,ledge}=f;
+    const count=Math.max(4,Math.round((to-from)/(light?.41:.245)));
+    const dy=(to-from)/count;
+    for(let k=0;k<count;k++) {
+      const y=from+k*dy,extra=(k+side)%2?.245:.064;
+      const tint=tone[(k*3+side)%tone.length];
+      if(light)panel(-extra,w+extra,y,y+dy*.79,tint,.054);
+      else {
+        ledge(-extra,w+extra,y,y+dy*.79,tint,.083,oak);
+        // Fill the inner cheeks of the projecting log ends.
+        if(extra>.1)for(const x of [-extra,w+extra]) {
+          const p=f.xy(x),q=f.xy(x,-.13),r=f.xy(x<0?0:w,-.13);
+          strip(x<0?q:p,x<0?p:q,datum+y,datum+y+dy*.79,oak);
+          strip(x<0?r:q,x<0?q:r,datum+y,datum+y+dy*.79,wood);
+        }
+      }
+      panel(0,w,y+dy*.79,y+dy-.003,mortar,.04);
+    }
+  };
   for (const [i,p] of parts.entries()) {
     const pts=p.pts,c=centre(pts),h=p.height_m;
     if (i>=7) {
@@ -376,52 +493,128 @@ function fort(parts,datum,bottom,api) {
         const width=f.w/count;
         for (let k=0;k<count;k++) {
           const left=k*width;
-          const wood=['#a17957','#896043','#926545','#ac7955'][(k*3+i)%4];
-          f.panel(left,left+width-.024,0,h-.035*(k%3),wood,.055);
+          const tint=tone[(k*3+i)%tone.length];
+          f.panel(left,left+width-.024,0,h-.035*(k%3),tint,.064);
         }
       });
       continue;
     }
-    const tower=i<2;
-    const eave=h*(tower ? .68 : .76);
-    const wood='#764e34';
+    if(i===6) {
+      // The little pale outbuilding stands between the blockhouse and
+      // the east log range. The guide resolves only its courtyard face.
+      const low=datum+2.96,high=datum+h;
+      block(pts,bottom,low,hearth,hearth,api);
+      const [a,b,d,e]=pts;
+      const ridge=[mix(a,b,.5),mix(d,e,.5)];
+      edges(pts,(u,v,k)=>{
+        if(k%2===0) {
+          vertex(u,low,hearth);vertex(v,low,hearth);vertex(ridge[k/2],high,hearth);
+        } else strip(u,v,low,high,'#b3a18a',ridge[k===1?0:1],ridge[k===1?1:0]);
+        if(k!==2)return;
+        const {w,panel,ledge}=frame(u,v),x=w*.39;
+        ledge(x-.45,x+.45,0,1.95,'#e2ceac',.07);
+        panel(x-.38,x+.38,0,1.86,shadow,.082);
+        panel(x-.19,x+.19,2.58,3.07,oak,.074);
+        ledge(x-.26,x+.26,2.51,2.58,hearth,.11);
+      });
+      continue;
+    }
+    const tower=i<2, eave=tower?4.54:4.22;
+    const upper=tower?pts.map(v=>mix(c,v,1.098)):pts;
     block(pts,bottom,datum+eave,wood,wood,api);
-    edges(pts,(a,b)=>{
+    if(tower) {
+      block(upper,datum+2.24,datum+eave,oak,wood,api);
+      edges(upper,(a,b)=>{
+        for(const point of [b,a,c])vertex(point,datum+2.24,oak);
+      });
+    }
+    edges(pts,(a,b,k)=>{
       const f=frame(a,b),w=f.w;
-      const courses=Math.max(5,Math.round(eave/(light?.44:.245)));
-      for(let k=0;k<courses;k++) {
-        const y=eave*k/courses, dy=eave/courses;
-        const extra=k%2===0?.15:.04;
-        f.panel(-extra,w+extra,y,y+dy*.82,k%3===0?'#a4764f':'#95613d',.045);
-        f.panel(0,w,y+dy*.82,y+dy-.006,'#d4b793',.055);
+      logWall(f,0,tower?2.24:eave,k);
+      if(tower) {
+        const g=frame(mix(c,a,1.098),mix(c,b,1.098));
+        logWall(g,2.24,eave,k);
+        g.ledge(-.12,g.w+.12,2.22,2.36,oak,.14);
+        if(k===2)f.ledge(w*.5-.68,w*.5+.68,0,2.1,oak,.105);
+        return;
       }
-      const levels=2;
       const bays=Math.max(1,Math.floor(w/2.8));
-      for(let j=0;j<levels;j++) for(let k=0;k<bays;k++) {
-        const x=w*(k+.5)/bays;
-        const door=j===0 && k===0 && bays>1;
-        const y=door?.06:.69+eave*j/levels,top=door?1.91:y+.92;
-        f.panel(x-.49,x+.49,y-.04,top+.08,'#d0a172',.08);
-        f.panel(x-.4,x+.4,y,top,shadow,.1);
-        if (!door&&!light) {
-          f.panel(x-.02,x+.02,y,top,cream,.12);
-          f.panel(x-.4,x+.4,y+.45,y+.49,cream,.12);
+      for(let j=0;j<2;j++) for(let t=0;t<bays;t++) {
+        const x=w*(t+.5)/bays;
+        const door=j===0 && bays>1 && (t===0 || (bays>2&&t===bays-1));
+        const y=door?.055:.68+2.1*j,top=door?1.91:y+.92;
+        f.ledge(x-.49,x+.49,y-.04,top+.08,'#bd9d7e',.114,oak);
+        f.panel(x-.4,x+.4,y,top,shadow,.135);
+        if(!light) {
+          f.ledge(x-.59,x+.59,top+.05,top+.13,wood,.19,oak);
+          if(door)continue;
+          f.ledge(x-.53,x+.53,y-.075,y,'#b78458',.18,oak);
+          for(const sign of [-1,1]) {
+            const m=x+sign*.73;
+            f.panel(m-.19,m+.19,y-.04,top+.04,oak,.107);
+            for(const v of [y+.12,top-.14])f.panel(m-.19,m+.19,v,v+.053,wood,.13);
+            f.panel(x+sign*.13-.016,x+sign*.13+.016,y,top,mortar,.15);
+          }
+          f.panel(x-.4,x+.4,y+.45,y+.49,mortar,.15);
         }
       }
     });
-    const skirt=pts.map(p=>mix(c,p,1.085));
-    const cap=pts.map(p=>mix(c,p,tower?.48:.57));
-    edges(skirt,(a,b)=>strip(a,b,datum+eave,datum+h,p.roof,cap[skirt.indexOf(b)],cap[skirt.indexOf(a)]));
-    slab(cap,datum+h,p.roof);
-    if (!tower&&!light) {
-      const [x,n]=mix(c,pts[0],.32);
-      block([[x-.28,n-.3],[x+.28,n-.3],[x+.28,n+.3],[x-.28,n+.3]],
-        datum+h-.82,datum+h+.52,'#cbb9a4','#7e6b5b',api);
+    const cap=pts.map((v,j)=>tower ? mix(c,v,.43) : mix(c,mix(v,pts[3-j],.48),.61));
+    const high=datum+(tower?5.61:h);
+    fortRoof(pts,c,tower?1.208:1.13,cap,datum+eave,high,p.roof,frame,api);
+    if(tower) {
+      // The guide shows a second, smaller hipped silhouette.
+      const drum=pts.map(v=>mix(c,v,.369));
+      block(drum,high,datum+h+.65,wood,wood,api);
+      edges(drum,(a,b,k)=>logWall(frame(a,b),5.61,h+.65,k));
+      const peak=drum.map(v=>mix(c,v,.14));
+      fortRoof(drum,c,1.14,peak,datum+h+.65,datum+h+1.35,p.roof,frame,api);
+    } else {
+      const [x,n]=c;
+      for(let k=0;k<6;k++) {
+        const r=k===5?.342:.28;
+        const y=datum+h-.122+k*.134;
+        block([[x-r,n-r],[x+r,n-r],[x+r,n+r],[x-r,n+r]],y,y+.134,
+          k%2?hearth:'#bda88c',oak,api);
+      }
     }
   }
   // The 70-foot mast and the fifteen stripes of the replica period flag.
   const e=2295.2,n=-4515.6,top=datum+21.336;
-  block(ring(e,n,.113,8),bottom,top,'#ae895d',cream,api);
+  const foot=ring(e,n,.565,12);
+  api.walkEdges(parts[6],[...parts[6].pts,parts[6].pts[0]],[...foot,foot[0]]);
+  block(foot,bottom,datum+1.59,wood,wood,api);
+  edges(foot,(a,b,k)=>{
+    const f=frame(a,b);
+    for(let j=0;j<2;j++)f.panel(j*f.w*.5,(j+1)*f.w*.5-.009,.08,1.57,tone[(k+j)%tone.length],.012);
+  });
+  for(const h of [.13,1.43])block(ring(e,n,.6,12),datum+h,datum+h+.104,oak,oak,api);
+  // A dark square with light edging surrounds the mast in the guide.
+  // Align its edges to the log buildings and keep the whole lawn walkable.
+  const along=frame(parts[2].pts[1],parts[2].pts[0]);
+  const yard=(x,z)=>along.xy(x,z).map((v,i)=>v-parts[2].pts[1][i]+[e,n][i]);
+  const grass=[yard(-8,-8),yard(-8,8),yard(8,8),yard(8,-8)];
+  block(grass,bottom,datum+.105,hearth,'#697442',api);
+  api.decks.push({id:'fort_dearborn_1933:lawn',kind:'terrace',noFall:true,pts:grass,y:datum+.105});
+  edges(grass,(a,b)=>{
+    const m=light?8:28;
+    for(let j=0;j<m;j++) {
+      const u=mix(a,b,j/m),v=mix(a,b,(j+1)/m);
+      block([u,v,mix([e,n],v,.98),mix([e,n],u,.98)],datum+.105,datum+.116,hearth,j%3?hearth:'#bda88c',api);
+    }
+  });
+  const rim=ring(e,n,2.53,light?16:32);
+  block(rim,bottom,datum+.112,'#bda88c','#bda88c',api);
+  edges(rim,(a,b,j)=>{
+    const u=mix([e,n],a,.92),v=mix([e,n],b,.92);
+    block([a,b,v,u],datum+.112,datum+.129,hearth,j%2?hearth:'#bda88c',api);
+  });
+  api.decks.push({id:'fort_dearborn_1933:circle',kind:'terrace',noFall:true,pts:rim,y:datum+.112});
+  block(ring(e,n,.123,8),bottom,top,'#ae895d',cream,api);
+  if(!light) {
+    const base=ring(e+.41,n,.018,4),head=ring(e+.115,n,.018,4);
+    edges(base,(a,b,k)=>strip(a,b,datum+1.55,top-.18,oak,head[(k+1)%4],head[k]));
+  }
   if (api.flags) return api.flags.fly([e,n],top-.18,4.3,2.25,cream,{sheet:2});
   const segments=light?4:12;
   for(let i=0;i<segments;i++) {

@@ -8,13 +8,17 @@ The April insurance map labels several outlines “From Plans”. The model keep
 
 For `home_planning_hall`, compare the photograph on printed page 67 of the guide, PDF leaf 77, with [Sanborn image 4](https://www.loc.gov/resource/g4104cm.g017901933/?sp=4). The photographed wall is about 2.6 times as wide as it is tall. The 26 m east end of the 34-foot hall has that proportion and faces the drive. The side gallery is 28 feet tall. The guide places Gas Industry Hall on the south side on printed pages 72 and 224.
 
-The dark entry and lettering span roughly a third of the photographed wall, and the steps extend across just over half its width. The reconstruction follows the five projecting vertical fins, lightly bowed sign and four pole silhouettes. Yellow between the fins and dark lettering follow the illustration on View Book leaf 46. The photograph shows bare poles, which the model retains. The four 0.125 m rises, door divisions and projection of the canopy are estimates. The side stair visible in the illustration needs more evidence.
+The dark entry and lettering span roughly a third of the photographed wall, and the steps extend across just over half its width. In the [guide photograph](PHOTOS.md#home-planning-hall), broad pale capitals follow a dark, slightly bowed fascia. The View Book illustration on leaf 46 reverses the contrast. The model follows the photograph for the sign, five projecting fins and four bare poles, and takes the ochre between the fins from the illustration.
+
+The three pale shapes under the sign are interpreted as lights. The letter shapes, their projection from the curved face, the four 0.125 m rises, three pairs of glazed doors and canopy depth are estimates. The side stair visible in the illustration needs more evidence.
 
 ## Florida Tropical House
 
 The guide describes Robert Law Weed’s house on printed page 70. Its photograph on printed page 72, PDF leaf 82, shows deep shade under the low projecting wing and a high three-part opening beside it. On image 4, the narrow two-storey centre joins two low wings. This supports placing the shaded entrance towards the inland drive and the double-height living room behind the tall glass. The text places a tiled loggia on the water side. The reconstruction uses the recess between the two projecting ends there.
 
-The colour, depth of the inland recess, arrangement of the other windows, rails on the roof decks and pattern of the loggia paving are estimates. The 1933 photograph gives little detail in the shadows. The visitor can cross the recessed entrance and the tiled loggia of `florida_tropical_house` up to the glass walls. The rises of 9 cm at the portico and 10 cm at the loggia follow the modeled paving. Both dimensions are estimates.
+The [guide photograph](PHOTOS.md#florida-house) gives little detail in the shadows. The model sets the three panes 0.29 m back from the face of the wall and carries them through the junction of the floors. The depth, mullion profiles, entrance doors and coral finish are estimates. The thin lines over the low wing are interpreted as deck rails. Their spacing, continuation across the loggia, the other windows and the tile pattern are conjectural.
+
+The visitor can cross the recessed entrance and the tiled loggia of `florida_tropical_house` up to the glass walls. The rises of 9 cm at the portico and 10 cm at the loggia follow the modeled paving. Both dimensions are estimates.
 
 ## Owens-Illinois Glass Block Building
 
@@ -32,10 +36,20 @@ Use local metres and headings clockwise from north. Positive pitch looks up.
 
 | Building | East | North | Heading | Pitch | Period comparison |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Home Planning Hall | 2336 | −4791.55 | 258.45° | 9° | Guide p. 67, PDF 77 |
-| Florida Tropical House | 2338.5 | −4807 | 117° | 5° | Guide p. 72, PDF 82 |
+| Home Planning Hall | 2339 | −4790.96 | 258.45° | 10.49° | Guide p. 67, PDF 77 |
+| Florida Tropical House | 2321 | −4803.13 | 104.14° | 0.18° | Guide p. 72, PDF 82 |
 | Glass Block Building | 2324 | −4776 | 109° | 12° | View Book PDF 47, upper left |
 | Johns-Manville | 2259 | −4709 | 239° | 7° | View Book PDF 47, lower right |
+
+For the first two views, use a 1.65 m eye height and vertical fields of view of 31° and 18.2° respectively. The Florida fit uses seven points on the 407 × 214 guide crop, in pixels from the top left.
+
+| Feature | Left to right |
+| --- | --- |
+| Upper roof corners over the tall window | (225, 16), (366, 34) |
+| Upper corners of the window opening | (285, 40), (348, 45) |
+| Top edge of the low wing below the railing | (52, 78), (146, 69), (243, 70) |
+
+The root mean square distance between the seven marks and the projected model corners fell from about 63 to 10 pixels after refitting the camera, window and edge of the deck. These marks also informed the fit. The largest remaining difference is at the right end of the canopy, about 17 pixels. The model retains the registered footprint.
 
 To check the steps on both detail settings, start on the ground at 2319.75 m east and −4794.89 m north and walk at 258.455° towards Home Planning Hall. Each tread shares a polygon with its walking surface. The landing is 0.5 m above the court.
 
