@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1485,
+  "count": 1486,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96572,6 +96572,48 @@
       ],
       "work_refs": [
         "T-4110"
+      ]
+    },
+    {
+      "id": "L-1933-hall-of-science",
+      "title": "The Hall of Science and its open court",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Start the July 1933 visit in the Court of Honor, looking toward the carillon. Keep the hall exterior only."
+        },
+        {
+          "label": "What is attested",
+          "text": "The April Sanborn plan, image 2, shows the wings and roof heights. The Official Guide, pages 21–22, 30 and 197–198, shows the court and the north entrance, describes the colors and puts a 176-foot tower in the southwest corner."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The guide gives the overall tower height. We use it for the silhouette because the plan also marks an upper part and shows a 125-foot figure beside the tower."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. There is no elevated approach or access to the roofs."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare construction sections, elevations, paint schedules and dated photographs of all four sides."
+        },
+        {
+          "label": "Review",
+          "text": "Walk from the 1933 Hall of Science stop toward the lagoon and back. Check the open side and compare the north terrace from Leif Eriksen Drive."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13."
+        }
+      ],
+      "work_refs": [
+        "T-4111"
       ]
     },
     {

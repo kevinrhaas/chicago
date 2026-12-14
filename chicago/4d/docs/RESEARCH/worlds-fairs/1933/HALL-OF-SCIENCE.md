@@ -1,0 +1,23 @@
+# Hall of Science and Court of Honor
+
+## Plan and entrance
+
+[Sanborn, April 1933, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) shows the Hall between the mainland drive and the lagoon. The pixels in `data/traces/century_progress_1933/hall_of_science.json` refer to the upper left of the 6,342 × 7,605 scan. The compiler adds the mosaic offset and uses the same similarity transform as the shoreline. The registration has a 1.49 m landmark RMS error. Intersections and corners within the line width are approximate.
+
+The two 32-foot wings enclose the court on the north and south. The western hall carries a 60-foot exterior reading, with 45-foot shoulders and lower stepped roofs. The main floor terrace sits over a 14-foot circular base with an open central well. The 16-foot apron, rounded returns and west ramps are simplified into adjoining masses. The lower north annex takes the adjacent terrace scale. Those choices preserve the open side rather than covering the court with a collision box.
+
+The dry [Jaunt stand](JAUNT-STOPS.md) at pixel (1000, 5000) doubles as the ordinary arrival. It faces southwest toward the tower. The mainland lagoon bank remains a separate destination. The original drive reaches the north approach. The elevated ramp, passage through the Hall and bridges are outside this exterior pass.
+
+## Height and color evidence
+
+The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) shows the Court of Honor and the north entrance on printed pages 21–22. Page 30 describes Paul Cret’s U-shaped plan and three-acre court. Pages 197–198 locate the carillon at the southwest corner and give a tower height of 176 feet. We use that overall figure (53.645 m). Sanborn also prints 125 feet next to the tower and distinguishes an upper part. The two figures may refer to different levels. The guide gives an interior height of 57 feet for the Great Hall.
+
+The guide names blue and white on the north and south, red and white on the east. Its photographs suggest the blade-like corner piers, recessed belfry, stepped crown and patterned wall above the court. The paint tones, bay divisions, openings and tower proportions are reconstructed. Full adds mullions and small steps to the relief. Light keeps the profile and major bands. No scan pixels are used as textures.
+
+The separate [Official Book of the Fair, an Introduction](https://archive.org/details/officialbookoffa00century), printed page 25, describes the pylons on the southern half of the circular terrace as 59 feet above the deck, with the wall set back. The count and spacing here are approximate. Page 26 shows the lagoon elevation. The advance description records the design, with the in-season guide used for the overall silhouette.
+
+## Reproduction
+
+Run `python3 tools/build_fair_context_1933.py --check` from the 4D root. The compiler verifies a connected plan on dry ground and a four-metre-wide clear walk through the court stand. The same footprint rings feed rendering, route heights, the map and walker collision. The complete Hall is one context mesh. Its scene-specific renderer loads only when the context names this building.
+
+Run `node tools/test_hall_of_science_1933.mjs` for both detail tiers. The test loads the committed heightfield and context, checks the tower and entrance view, walks around the north wing to the Jaunt stop and tests both court walls.

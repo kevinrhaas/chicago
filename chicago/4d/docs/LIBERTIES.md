@@ -50454,3 +50454,14 @@ strengths.
 **How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
 **Ticket:** T-4110.
 **Recorded:** 2026-12-13.
+
+### L-1933-hall-of-science — The Hall of Science and its open court
+
+**Decision:** Start the July 1933 visit in the Court of Honor, looking toward the carillon. Keep the hall exterior only.
+**What is attested:** The April Sanborn plan, image 2, shows the wings and roof heights. The Official Guide, pages 21–22, 30 and 197–198, shows the court and the north entrance, describes the colors and puts a 176-foot tower in the southwest corner.
+**What is inferred:** The guide gives the overall tower height. We use it for the silhouette because the plan also marks an upper part and shows a 125-foot figure beside the tower.
+**What is reconstructed:** The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. There is no elevated approach or access to the roofs.
+**How to resolve:** Compare construction sections, elevations, paint schedules and dated photographs of all four sides.
+**Ticket:** T-4111.
+**Review:** Walk from the 1933 Hall of Science stop toward the lagoon and back. Check the open side and compare the north terrace from Leif Eriksen Drive.
+**Recorded:** 2026-12-13.
