@@ -32,15 +32,15 @@
     "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 447646.103,
-    "utm_n": 4635765.003,
+    "utm_e": 447646.127,
+    "utm_n": 4635761.474,
     "rotation_deg": 269.25,
     "symbolic_location": "Corner of Clark and Polk Streets.",
     "confidence": "inferred",
     "sources": [
      "edwards_chicago_directory_1871"
     ],
-    "note": "'St. Peter's - Clark, cor. Polk' (the directory). Which corner is reconstructed. Its middle stands at local E 573.4 N -1630.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'St. Peter's - Clark, cor. Polk' (the directory). Which corner is reconstructed. Its middle stands at local E 573.4 N -1630.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.5 m (+0.0 E, -3.5 N), unturned, to stand on the building line of Polk Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

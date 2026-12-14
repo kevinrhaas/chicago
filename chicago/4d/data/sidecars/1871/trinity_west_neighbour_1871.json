@@ -26,14 +26,14 @@
   "change_note": "",
   "history": "A tall brick block stood beside Trinity Church on Jackson Street, among the houses of a quiet street near the lake. It burned with the church.",
   "placement": {
-    "local_e": 1024.13,
-    "local_n": -980.88,
+    "local_e": 1024.137,
+    "local_n": -981.252,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2_trinity_church_plate"
     ],
-    "position_note": "Beside the church's west wall, its front on the church's front line, as the engraving draws it. The footprint's origin is local E 1024.13 N -980.88.",
+    "position_note": "Beside the church's west wall, its front on the church's front line, as the engraving draws it. The footprint's origin is local E 1024.13 N -980.88. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of Jackson Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Jackson Street, next west of Trinity Church.",
     "uncertainty_m": 20,
     "placement_provisional": false,

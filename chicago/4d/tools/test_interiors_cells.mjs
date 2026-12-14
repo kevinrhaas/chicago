@@ -318,7 +318,12 @@ test('seeing from one room into the next works through doorways, archways and sl
         // and the room beyond is what is seen through it
         const o = [at[0], y, at[1]], top = Math.min(portal.head_m, 2.2) + p.graph.rooms[from].y0;
         const room2 = firstRoom(parts, o, [mid[0] - o[0], (p.graph.rooms[from].y0 + top) / 2 - o[1], mid[1] - o[2]]);
-        assert.ok(v.rooms.has(room2), `${p.b.id}: what is seen through ${portal.id} is drawn`);
+        // T-4167: a shop whose back door stands in line with the doorway (the town's re-laid sample
+        // drew one) is looked through and out of the building: the ray meets no room, and the room
+        // it crossed must then have an opening to the outside for it to leave by.
+        if (room2 === -1) assert.ok(p.plan.portals.some((x) => x.rooms.includes(p.plan.rooms[to].id) && x.rooms.includes('outside')),
+          `${p.b.id}: through ${portal.id} the eye leaves the building without an opening to leave by`);
+        else assert.ok(v.rooms.has(room2), `${p.b.id}: what is seen through ${portal.id} is drawn`);
         seen[portal.kind]++;
       }
     }

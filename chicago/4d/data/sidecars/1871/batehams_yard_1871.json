@@ -24,14 +24,14 @@
   "change_note": "",
   "history": "Bateham's yard held a thousand cords of kindling wood in piles twenty-five feet high, six hundred thousand feet of furniture lumber and three-quarters of a million shingles. Bateham and his watchman flooded it on the night of the fire, but it burned.",
   "placement": {
-    "local_e": -157.102,
-    "local_n": -1530.998,
+    "local_e": -157.099,
+    "local_n": -1531.399,
     "rotation_deg": 359.11,
     "position_confidence": "reconstructed",
     "position_sources": [
       "andreas_1885_v2"
     ],
-    "position_note": "In the mills' yard (Andreas vol. 2, pp. 713, 717); the piles are set along the Canal Street front and north of the mills, the lumber between the mills (reconstructed). The footprint's origin is local E -157.1 N -1531.0.",
+    "position_note": "In the mills' yard (Andreas vol. 2, pp. 713, 717); the piles are set along the Canal Street front and north of the mills, the lumber between the mills (reconstructed). The footprint's origin is local E -157.1 N -1531.0. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of with huntoon_house_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Canal Street south of Harrison, in front of and north of Bateham's mills.",
     "uncertainty_m": 20,
     "placement_provisional": false,

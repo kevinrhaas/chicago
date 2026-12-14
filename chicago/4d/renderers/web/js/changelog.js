@@ -1,4 +1,33 @@
 export const CHANGELOG = [ // newest first
+  { v: 3784, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'Everyone in 1812 and 1835 tells their own story', kind: 'feature',
+    items: [
+      'People of 1812 and 1835 tell their own life from their records, in their own words, instead of a town tale.',
+      'Crowd figures and ball-ground spectators can be greeted and tell a life of their own.',
+      'Ships follow a Detail change at once, easing in without a reload.',
+    ] },
+  { v: 3783, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: '1871 Union Depot\'s train shed opens to walk in', kind: 'feature',
+    items: [
+      'The Union Depot\'s passenger shed on Canal Street is open at both ends, its roof and walls drawn from inside.',
+      'Walk in from the depot or the yard to the Pittsburgh, Fort Wayne & Chicago coach at the platform.',
+    ] },
+  { v: 3782, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'A new trailer and opening film, shot with Ultra', kind: 'feature',
+    items: [
+      'The trailer cuts across the years, from Fort Dearborn and the river town to the night Chicago burned.',
+      'The opening film and a dozen page films are reshot on Ultra, the 1835 river flyover and 1904 evening retaken.',
+      'New site films: the fort\'s roofs falling, the Court House burning, a thunderstorm.',
+    ] },
+  { v: 3781, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: '1871 buildings off walks, church hedges, car barns, numbers', kind: 'fix',
+    items: [
+      'Seventy-five named buildings stand on their street\'s building line instead of on the plank walk; Pine Street stops at North Water Street.',
+      'Hedges front churches and schools; 58 more fire-alarm boxes; two horse-car barns, at State and Twentieth and on Madison at the city limits.',
+      'The THEN line gives an old house number on every numbered street.',
+    ] },
+  { v: 3780, ts: '2026-12-13T22:09:55.517Z', date: 'Dec 13, 2026, 4:09 PM CT', title: '1871 rooms get closets, chimney breasts and wide arches', kind: 'improvement',
+    items: [
+      'Bedrooms gain corner closets, heated rooms a chimney breast with the stove before it.',
+      'Double parlours open through archways or sliding doors; some best rooms have coved ceilings.',
+      'Rooms can now be L-shaped, bayed, sloped, mansard-ceilinged or double height with a gallery.',
+    ] },
   { v: 3779, ts: '2026-12-13T20:14:15.749Z', date: 'Dec 13, 2026, 2:14 PM CT', title: 'People inside 1871 shops and homes; knock to call them', kind: 'feature',
     items: [
       'Shopkeepers and clerks stand behind the counter by day; families gather in the kitchen and parlour in the evening.',

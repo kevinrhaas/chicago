@@ -35,8 +35,8 @@
    "build_note": "Built T-4166 (2026-12-12) on the landmark_1871 archetype from Andreas's engraving of the ruins.",
    "history": "Grace Methodist Church was new in 1871, a rock-faced stone church for a thousand people. Its tower still waited for its spire when the fire took the North Side.",
    "position": {
-    "utm_e": 447465.226,
-    "utm_n": 4638503.214,
+    "utm_e": 447465.218,
+    "utm_n": 4638504.193,
     "rotation_deg": 359.5,
     "symbolic_location": "North-west corner of La Salle Street and Chicago Avenue.",
     "confidence": "attested",
@@ -45,7 +45,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'Lots on the northwest corner of La Salle Street and Chicago Avenue' (Andreas vol. 2, p. 424); 'Grace Methodist Church, Chicago av. cor. LaSalle' (Edwards 1871). Set on the corner's building lines, its front on La Salle Street. The footprint's origin is local E 392.53 N 1107.41.",
+    "note": "'Lots on the northwest corner of La Salle Street and Chicago Avenue' (Andreas vol. 2, p. 424); 'Grace Methodist Church, Chicago av. cor. LaSalle' (Edwards 1871). Set on the corner's building lines, its front on La Salle Street. The footprint's origin is local E 392.53 N 1107.41. T-4167 (Kevin, 2026-12-12): moved 1.0 m (-0.0 E, +1.0 N), unturned, to stand on the building line of Chicago Avenue as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

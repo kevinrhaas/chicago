@@ -41,7 +41,7 @@ export const LAMP_K = 1.4;
 /** The near forms' bays and the detail fronts' panes: how wide and tall a room stands behind its glass (metres). */
 export const ROOM = { minW: 3.2, nearW: 1.15, sashW: 2.6, sashSill: 0.85, sashOver: 1.3, minH: 3.4, shopOver: 0.5, shopSill: 0.25, shopMinH: 3.8 };
 /** A detail front's pane carries its kind over this many bins in its colour's blue (city-fronts.js). */
-export const PANE_KINDS = 32;
+export const PANE_KINDS = 64;
 export const PANE_NONE = PANE_KINDS - 1;
 
 /** Shared by every patched material: one write turns the rooms on, or lights them. */
@@ -50,7 +50,7 @@ export const FR = {
   uFrAtlas: { value: null },
   uFrForms: { value: null },
   uFrKinds: { value: null },
-  uFrGrid: { value: new THREE.Vector4(5, 6, 64, 0.5) },      // cols, rows, cell px, back share
+  uFrGrid: { value: new THREE.Vector4(5, 7, 64, 0.5) },      // cols, rows, cell px, back share
   uFrDepth: { value: 4.8 },
   uFrDay: { value: DAY_K },
   uFrGlow: { value: 0 },

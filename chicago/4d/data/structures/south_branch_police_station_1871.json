@@ -35,8 +35,8 @@
     "note": "Standing by 1866 (inferred) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 446348.943,
-    "utm_n": 4633189.762,
+    "utm_e": 446352.638,
+    "utm_n": 4633189.479,
     "rotation_deg": 93.76,
     "symbolic_location": "Archer Avenue at Halsted Street.",
     "confidence": "reconstructed",
@@ -44,7 +44,7 @@
      "edwards_chicago_directory_1871",
      "andreas_1885_v2"
     ],
-    "note": "'South Branch Police Station. 589 Archer av.' (the directory); Andreas lists a sub-station 'at the corner of Archer Road and Halsted Street' from 1866. Set by the Halsted Street crossing; the place along the avenue and the side are reconstructed. Its middle stands at local E -723.8 N -4206.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "note": "'South Branch Police Station. 589 Archer av.' (the directory); Andreas lists a sub-station 'at the corner of Archer Road and Halsted Street' from 1866. Set by the Halsted Street crossing; the place along the avenue and the side are reconstructed. Its middle stands at local E -723.8 N -4206.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.7 m (+3.7 E, -0.3 N), unturned, to stand on the building line of Halsted Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

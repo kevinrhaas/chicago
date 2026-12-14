@@ -24,14 +24,14 @@
   "change_note": "",
   "history": "A country farmhouse that Judge John Dean Caton built, standing well back from the street among large trees, with twelve stacks of chimneys. Andreas called it 'a picturesque place in a neighborhood of puffing and impertinent modern factories.'",
   "placement": {
-    "local_e": -246.002,
-    "local_n": -1451.998,
+    "local_e": -245.999,
+    "local_n": -1452.399,
     "rotation_deg": 359.11,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2"
     ],
-    "position_note": "The north-west quarter of the block (Andreas vol. 2, p. 717), the house well back from both streets; its place in the grounds is reconstructed. The footprint's origin is local E -246.0 N -1452.0.",
+    "position_note": "The north-west quarter of the block (Andreas vol. 2, p. 717), the house well back from both streets; its place in the grounds is reconstructed. The footprint's origin is local E -246.0 N -1452.0. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of West Harrison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "The south-east corner of Harrison and Clinton Streets, set well back in its grounds.",
     "uncertainty_m": 20,
     "placement_provisional": false,

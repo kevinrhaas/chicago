@@ -443,6 +443,19 @@
       "lamps": [{ "kind": "lantern", "tags": ["kerosene"], "per_m2": 0.008 }],
       "grade": "reconstructed",
       "sources": []
+    },
+    "clothes_closet": {
+      "label": "Closet",
+      "levels": "any",
+      "area_m2": [1.2, 4],
+      "min_width_m": 0.9,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_whitewashed", "ceiling": "lime_plaster" },
+      "furnishing": ["pegs"],
+      "lamps": [],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4080: a clothes closet partitioned out of a corner of a chamber, through its own door: pegs and a shelf, unlit. The chamber is L-shaped round it."
     }
   }
 }

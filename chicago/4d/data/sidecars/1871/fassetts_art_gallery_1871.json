@@ -27,8 +27,8 @@
   "change_note": "",
   "history": "A mansard-roofed house on the south-west corner of Wabash Avenue and Van Buren Street, S. M. Fassett's photograph gallery, with a lettered studio on its roof, opposite St. Paul's Church.",
   "placement": {
-    "local_e": 950.55,
-    "local_n": -1107.67,
+    "local_e": 950.555,
+    "local_n": -1107.905,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "newberry_clark_st_pauls_universalist",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on Wabash Avenue's west building line and its north side on Van Buren Street's south building line, both from the 1871 plan. The directory gives the corner (281 Wabash Avenue, the first odd number south of Van Buren Street, St. Paul's pastor living at 267 north of the church; 'Van Buren, sw. cor. Wabash av.'), and the photograph agrees: through the camera solved on the church, the house's north-east corner falls at the corner of the two building lines, 35 m from a camera on the avenue's east side, the church's rear hidden behind it. The footprint's origin is local E 950.55 N -1107.67.",
+    "position_note": "Its front on Wabash Avenue's west building line and its north side on Van Buren Street's south building line, both from the 1871 plan. The directory gives the corner (281 Wabash Avenue, the first odd number south of Van Buren Street, St. Paul's pastor living at 267 north of the church; 'Van Buren, sw. cor. Wabash av.'), and the photograph agrees: through the camera solved on the church, the house's north-east corner falls at the corner of the two building lines, 35 m from a camera on the avenue's east side, the church's rear hidden behind it. The footprint's origin is local E 950.55 N -1107.67. T-4167 (Kevin, 2026-12-12): moved 0.2 m (+0.0 E, -0.2 N), unturned, to stand on the building line of Van Buren Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-west corner of Wabash Avenue and Van Buren Street, No. 281 Wabash Avenue, across Van Buren Street from St. Paul's Church.",
     "uncertainty_m": 20,
     "placement_provisional": false,

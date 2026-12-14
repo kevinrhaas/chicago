@@ -32,15 +32,15 @@
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
    },
    "position": {
-    "utm_e": 446915.598,
-    "utm_n": 4635864.802,
+    "utm_e": 446915.601,
+    "utm_n": 4635864.401,
     "rotation_deg": 359.11,
     "symbolic_location": "Canal Street south of Harrison, in front of and north of Bateham's mills.",
     "confidence": "reconstructed",
     "sources": [
      "andreas_1885_v2"
     ],
-    "note": "In the mills' yard (Andreas vol. 2, pp. 713, 717); the piles are set along the Canal Street front and north of the mills, the lumber between the mills (reconstructed). The footprint's origin is local E -157.1 N -1531.0.",
+    "note": "In the mills' yard (Andreas vol. 2, pp. 713, 717); the piles are set along the Canal Street front and north of the mills, the lumber between the mills (reconstructed). The footprint's origin is local E -157.1 N -1531.0. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of with huntoon_house_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Laid out from the accounts' description of the block against the 1871 plan's streets; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

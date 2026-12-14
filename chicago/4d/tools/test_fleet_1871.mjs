@@ -120,14 +120,36 @@ ok(layer.census.drawn === doc.vessels.length, `summer afternoon: ${layer.census.
 ok(layer.census.sailing >= 3, `summer afternoon: ${layer.census.sailing} under canvas`);
 ok(layer.census.near > 0, 'no near hulls in the full template');
 const fullNear = layer.census.near;
-layer.setDetail('light');
+// T-4187: a Detail change re-tiers the fleet live, without a reload, and eases it: at the switch
+// nothing moves, then every hull's share of the near template and of being drawn changes by a
+// little each frame until the new level's fleet stands.
+const shares = () => layer.vessels.map((v) => [v.drawn ? v.nearF : 0, v.drawn ? v.farF : 0]);
+const retiers = (to, frames = 20, dt = 1 / 15) => {
+  layer.setDetail(to);
+  let before = shares(), worst = 0;
+  tick(1, 0);
+  const still = shares().every(([n, f], i) => Math.abs(n - before[i][0]) < 1e-9 && Math.abs(f - before[i][1]) < 1e-9);
+  for (let i = 0; i < frames; i++) {
+    tick(1, dt);
+    const now = shares();
+    for (const [j, [n, f]] of now.entries()) worst = Math.max(worst, Math.abs(n - before[j][0]), Math.abs(f - before[j][1]));
+    before = now;
+  }
+  return { still, worst };
+};
+const h0 = h;
+h = 4;   // before dawn: nothing moves but the switch
 tick(1, 0);
-ok(layer.census.near < fullNear, 'a Full to Light switch kept Full near hulls');
+const toLight = retiers('light');
+ok(toLight.still, 'a Full to Light switch moved hulls the frame it was made (it would pop)');
+ok(toLight.worst < 0.35, `a Full to Light switch moved a hull's share by ${toLight.worst.toFixed(2)} in one frame (it would pop)`);
+ok(layer.census.near < fullNear && layer.census.retier === 0, 'a Full to Light switch kept Full near hulls');
 ok(layer.vessels.length === doc.vessels.length, 'changing detail lost a vessel');
-layer.setDetail('full');
-tick(1, 0);
+const toFull = retiers('full');
+ok(toFull.still && toFull.worst < 0.35, `a Light to Full switch moved a hull's share by ${toFull.worst.toFixed(2)} in one frame (it would pop)`);
 ok(layer.census.near === fullNear && layer.census.drawn === doc.vessels.length,
   'switching back to Full did not restore its fleet at the same camera and time');
+h = h0;
 const tug = at('v1871_tug_round_1'), tow = at('v1871_tug_tow_schooner'), towTug = at('v1871_tug_tow');
 const t0 = { ...tug.pose };
 tick(40);

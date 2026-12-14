@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_024",
  "scene": "1871",
- "name": "Daniel Schaefer's lodging at 104 W. Randolph",
+ "name": "Lewis Katz's lodging at W. Randolph",
  "head": "hh_1871_west_madison_024_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0236_004_s_r04",
+   "place_or_structure_id": "context1871_core_0236_002_n_r11",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Daniel Schaefer at 104 W. Randolph (p. 788); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Lewis Katz at W. Randolph (p. 489); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 788",
-   "claim": "The head of the household as the alphabetical directory prints them: Schaefer Daniel, saloon, 98 Randolph, r. 104 W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 489",
+   "claim": "The head of the household as the alphabetical directory prints them: Katz Lewis, clerk Katz Sons, r. W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_024_1",
-   "name": "Daniel Schaefer",
+   "name": "Lewis Katz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "saloon",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 788."
+    "note": "As Edwards' 1871 directory prints the calling, p. 489."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 788: printed 'Schaefer Daniel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 489: printed 'Katz Lewis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 788)",
+     "value": "As Edwards' 1871 directory prints it (p. 489)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "104 W. Randolph",
+     "value": "W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Saloon",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "98 Randolph",
+     "value": "Katz Sons, 203 W. Randolph",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 788",
-     "claim": "Schaefer Daniel, saloon, 98 Randolph, r. 104 W. Randolph"
+     "locator": "p. 489",
+     "claim": "Katz Lewis, clerk Katz Sons, r. W. Randolph"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Daniel Schaefer, saloon, living at 104 W. Randolph (p. 788). He was born about 1847 in Bavaria and came to Chicago about 1861. He works as a saloon, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at 98 Randolph (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Lewis Katz, clerk, living at W. Randolph (p. 489). He was born about 1847 in Bavaria and came to Chicago about 1861. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at Katz Sons, 203 W. Randolph (the directory prints it). The family's church is St. Michael's."
     ]
    }
   }

@@ -34,8 +34,8 @@
    },
    "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype beside Wood's Museum, read off the same plate, replacing the generated street fronts at its place.",
    "position": {
-    "utm_e": 447664.58,
-    "utm_n": 4637154.37,
+    "utm_e": 447664.806,
+    "utm_n": 4637154.459,
     "rotation_deg": 0.0,
     "symbolic_location": "North-east corner of Clark and Randolph Streets, Nos. 119 to 125 Randolph, to Wood's Museum.",
     "confidence": "inferred",
@@ -43,7 +43,7 @@
      "jevne_almini_1866_woods_museum_plate",
      "edwards_chicago_directory_1871"
     ],
-    "note": "The front's west end, the footprint's origin, at local E 591.88 N -241.43 on the 1871 plan's north building line of Randolph Street (data/context/1871/directory_fronts.json, randolph_n_dearborn_clark: Clark's east line at E 591.88, Dearborn's west line at E 692.22). The plate's order along the street fixes it against Wood's Museum; its length is the plate's, through the museum's solved camera, fitted to the block.",
+    "note": "The front's west end, the footprint's origin, at local E 591.88 N -241.43 on the 1871 plan's north building line of Randolph Street (data/context/1871/directory_fronts.json, randolph_n_dearborn_clark: Clark's east line at E 591.88, Dearborn's west line at E 692.22). The plate's order along the street fixes it against Wood's Museum; its length is the plate's, through the museum's solved camera, fitted to the block. T-4167 (Kevin, 2026-12-12): moved 0.2 m (+0.2 E, +0.1 N), unturned, to stand on the building line of Clark Street and Randolph Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines in the order the plate draws the fronts; no traced footprint is in data/traces."

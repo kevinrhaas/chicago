@@ -32,15 +32,15 @@
         "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
       },
       "position": {
-        "utm_e": 447290.352,
-        "utm_n": 4637995.983,
+        "utm_e": 447290.433,
+        "utm_n": 4637995.984,
         "rotation_deg": 179.36,
         "symbolic_location": "South side of Ohio Street between Wells and Franklin Streets.",
         "confidence": "inferred",
         "sources": [
           "edwards_chicago_directory_1871"
         ],
-        "note": "'Cregan Henry, 170 Ohio' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 286 W; even south. Inferred from the neighbouring street's table. Its middle stands at local E 217.7 N 600.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "note": "'Cregan Henry, 170 Ohio' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 286 W; even south. Inferred from the neighbouring street's table. Its middle stands at local E 217.7 N 600.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.1 E, +0.0 N), unturned, to stand on the building line of North Franklin Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
@@ -270,7 +270,7 @@
     ],
     "date_purchased": "1830-09-29",
     "type_of_sale": "canal land sale",
-    "margin_m": 175.6,
+    "margin_m": 175.7,
     "generated_by": "tools/resolve_land_tracts.py --build"
   }
 }

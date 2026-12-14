@@ -32,15 +32,15 @@
         "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
       },
       "position": {
-        "utm_e": 447924.616,
-        "utm_n": 4637925.381,
+        "utm_e": 447924.464,
+        "utm_n": 4637922.206,
         "rotation_deg": 88.72,
         "symbolic_location": "East side of North State Street near Indiana Street.",
         "confidence": "inferred",
         "sources": [
           "edwards_chicago_directory_1871"
         ],
-        "note": "'Gillett G. W. 51 to 57 N. State' (the classified list). Numbered like Dearborn Avenue in the 1909 table, old 54 is about new 523 North; odd east. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 851.9 N 529.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.4 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955).",
+        "note": "'Gillett G. W. 51 to 57 N. State' (the classified list). Numbered like Dearborn Avenue in the 1909 table, old 54 is about new 523 North; odd east. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 851.9 N 529.6, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Wolcott Street (North State Street by 1871), derived from the street control; this building fronts the building line of the 1871 scene's North State Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (5.4 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955). T-4167 (Kevin, 2026-12-12): moved 3.2 m (-0.2 E, -3.2 N), unturned, to stand on the building line of Indiana Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
@@ -271,7 +271,7 @@
     ],
     "date_purchased": "1831-05-07",
     "type_of_sale": "federal land sale (cash entry)",
-    "margin_m": 5.7,
+    "margin_m": 5.6,
     "generated_by": "tools/resolve_land_tracts.py --build"
   }
 }

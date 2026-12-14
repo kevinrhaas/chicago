@@ -123,7 +123,7 @@ def record(site, trouble=lambda P: []):
     fire["note"] = fire_note(site)
     comp = dict(comp)
     comp["fire"] = fire
-    comp["note"] = ("No picture of this building is read: its form is the period's type for a " + FUNCTION_WORD[site["function"]]
+    comp["note"] = ("No picture of this building is read: its form is the period's type for a " + site.get("function_word", FUNCTION_WORD[site["function"]])
                     + " at the size its use needs (forms.py), reconstructed" + (", at the size its source gives (" + site["size_note"] + ")" if site.get("size_note") else "")
                     + "; see " + LIBERTY + ".")
     comp["sources"] = site["sources"]

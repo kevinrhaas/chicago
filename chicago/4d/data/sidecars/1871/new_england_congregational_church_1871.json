@@ -25,8 +25,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 694.1,
-    "local_n": 1330.5,
+    "local_e": 694.465,
+    "local_n": 1330.503,
     "rotation_deg": 359.1,
     "position_confidence": "inferred",
     "position_sources": [
@@ -34,7 +34,7 @@
       "edwards_chicago_directory_1871",
       "ruger_1868_chicago_panorama"
     ],
-    "position_note": "At 'the corner of White and Dearborn streets' (Andreas) and 'Dearborn, cor. White' (the directory). Which corner is not in the words. The plate draws the front with its doorway and rose window to the right and a long side running away to the left with the transept's rose-windowed gable at its far end, a walk along both, so the front and that side each face a street; Ruger (1868) draws the church a block south of Unity Church's twin spires with its long axis east and west and the transept's rose window to the north. Both fit the south-east corner, the front to Dearborn Street and the north side, with the transept, along White Street; the north-east corner (the research massing's choice) fits neither picture. Its front on the east building line of Dearborn Street and its transept's north end on the south building line of White Street, each 11 m off the 1871 plan's centrelines (data/context/1871.json junction Dearborn/White at local E 683.1 N 1371.5), the nave's side set back the transept's 5 m projection. The footprint's origin is local E 694.1 N 1330.5.",
+    "position_note": "At 'the corner of White and Dearborn streets' (Andreas) and 'Dearborn, cor. White' (the directory). Which corner is not in the words. The plate draws the front with its doorway and rose window to the right and a long side running away to the left with the transept's rose-windowed gable at its far end, a walk along both, so the front and that side each face a street; Ruger (1868) draws the church a block south of Unity Church's twin spires with its long axis east and west and the transept's rose window to the north. Both fit the south-east corner, the front to Dearborn Street and the north side, with the transept, along White Street; the north-east corner (the research massing's choice) fits neither picture. Its front on the east building line of Dearborn Street and its transept's north end on the south building line of White Street, each 11 m off the 1871 plan's centrelines (data/context/1871.json junction Dearborn/White at local E 683.1 N 1371.5), the nave's side set back the transept's 5 m projection. The footprint's origin is local E 694.1 N 1330.5. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.4 E, +0.0 N), unturned, to stand on the building line of North Dearborn Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-east corner of Dearborn and White Streets, North Side, its front to Dearborn Street, its side along White Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

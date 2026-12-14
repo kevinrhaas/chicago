@@ -26,8 +26,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 938.91,
-    "local_n": -1364.78,
+    "local_e": 938.907,
+    "local_n": -1364.628,
     "rotation_deg": 0.0,
     "position_confidence": "attested",
     "position_sources": [
@@ -35,7 +35,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Sheahan's letterpress and Andreas (vol. 2, p. 390: 'the Wabash Avenue Methodist Church, at the northwest corner of Wabash Avenue and Harrison Street') put it on that corner, its front 65 ft on Wabash Avenue and 100 ft deep on Harrison Street; the plate agrees, drawing the side along the cross street at the front's left hand. Set with its front on Wabash Avenue's west building line and its south turrets on Harrison Street's north building line, both from the 1871 plan.",
+    "position_note": "Sheahan's letterpress and Andreas (vol. 2, p. 390: 'the Wabash Avenue Methodist Church, at the northwest corner of Wabash Avenue and Harrison Street') put it on that corner, its front 65 ft on Wabash Avenue and 100 ft deep on Harrison Street; the plate agrees, drawing the side along the cross street at the front's left hand. Set with its front on Wabash Avenue's west building line and its south turrets on Harrison Street's north building line, both from the 1871 plan. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, +0.2 N), unturned, to stand on the building line of Harrison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of Wabash Avenue and Harrison Street",
     "uncertainty_m": 20,
     "placement_provisional": false,

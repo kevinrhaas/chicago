@@ -35,8 +35,8 @@
         "note": "Standing by 1867 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
       },
       "position": {
-        "utm_e": 447040.285,
-        "utm_n": 4638460.951,
+        "utm_e": 447044.014,
+        "utm_n": 4638461.074,
         "rotation_deg": 170.75,
         "symbolic_location": "South side of Chicago Avenue near Sedgwick Street.",
         "confidence": "inferred",
@@ -44,7 +44,7 @@
           "edwards_chicago_directory_1871",
           "andreas_1885_v2"
         ],
-        "note": "No. 86 Chicago Avenue (the directory). The 1909 renumbering table gives old 86 Chicago Avenue (counted east from the river) as new 427 West, on the south side, near Sedgwick Street. Its middle stands at local E -32.4 N 1065.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "note": "No. 86 Chicago Avenue (the directory). The 1909 renumbering table gives old 86 Chicago Avenue (counted east from the river) as new 427 West, on the south side, near Sedgwick Street. Its middle stands at local E -32.4 N 1065.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.7 m (+3.7 E, +0.1 N), unturned, to stand on the building line of Sedgwick Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
@@ -313,7 +313,7 @@
     ],
     "date_purchased": "1830-09-28",
     "type_of_sale": "canal land sale",
-    "margin_m": 26.0,
+    "margin_m": 25.9,
     "generated_by": "tools/resolve_land_tracts.py --build"
   }
 }

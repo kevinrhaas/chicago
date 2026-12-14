@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -32.415,
-    "local_n": 1065.151,
+    "local_e": -28.686,
+    "local_n": 1065.274,
     "rotation_deg": 170.75,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "No. 86 Chicago Avenue (the directory). The 1909 renumbering table gives old 86 Chicago Avenue (counted east from the river) as new 427 West, on the south side, near Sedgwick Street. Its middle stands at local E -32.4 N 1065.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "No. 86 Chicago Avenue (the directory). The 1909 renumbering table gives old 86 Chicago Avenue (counted east from the river) as new 427 West, on the south side, near Sedgwick Street. Its middle stands at local E -32.4 N 1065.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.7 m (+3.7 E, +0.1 N), unturned, to stand on the building line of Sedgwick Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Chicago Avenue near Sedgwick Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

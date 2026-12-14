@@ -643,6 +643,55 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   camera.position.set(0, 1.6, 0);
 }
 
+// ── T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): a source's standing people
+// (the ball grounds' crowd, the fire's refugees) near the visitor are whole figures standing where
+// they are, nobody named but each someone to greet (an `extra:` id), given back as the visitor goes ──
+{
+  const walkersMod = await import(new URL('../renderers/web/js/crowd-walkers.js', import.meta.url).href);
+  const { CAP, BACK_M } = walkersMod;
+  const store = { acquire() { return new Promise(() => {}); }, release() {} };
+  const made = [];
+  const createActor = (instance, { identity }) => {
+    const a = { id: instance.id, instance, identity, e: instance.placement.local_e, n: instance.placement.local_n, heading: instance.placement.heading_deg,
+      body: null, frames: 0, disposed: false, root: new THREE.Object3D(), path: null, place() {},
+      walkPath() { throw new Error('a standing figure is never walked'); },
+      update() { if (++this.frames >= 3) this.body = {}; },
+      dispose() { this.disposed = true; this.root.removeFromParent(); } };
+    made.push(a);
+    return a;
+  };
+  const humans = { actors: [], assets: store, shown: true, createActor };
+  const days = { outdoors: () => [], get when() { return { date: '1871-09-29', hour: 15.5 }; }, get handedBack() { return 0; } };
+  // Thirty on a stand's rows a few metres off, facing the field, a metre and a half up its rows.
+  const stand = Array.from({ length: 30 }, (_, i) => ({ person: `ball:${i}`, asset_id: `dress_${i % 3}`, dress_of: `res_${i}`, far: true, kind: 'spectator',
+    at: { e: 4 + (i % 10) * 0.8, n: 6 + Math.floor(i / 10) * 0.9, heading_deg: 180 } }));
+  const layer = crowd.createCrowd({ humans, days, tier: 'full', scene: '1871', heightAt: () => 1.5 });
+  layer.addSource({ outdoors: (v) => stand.map((o) => ({ ...o, d: Math.hypot(o.at.e - v.e, o.at.n - v.n) })) });
+  const camera = { position: new THREE.Vector3(0, 1.6, 0), getWorldPosition(v) { return v.copy(this.position); } };
+  const step = (dt = 0.1) => layer.update(dt, camera, { e: camera.position.x, n: -camera.position.z });
+  let neither = 0, both = 0;
+  const check = () => {
+    for (const p of layer.sample(60)) {
+      if (p.d > 20) continue;
+      const crowdW = p.wm + p.wf, fig = p.walker === 'shown';
+      if (!fig && crowdW < 0.99 && (p.fade ?? 1) >= 1) neither++;
+      if (fig && crowdW > 0.01) both++;
+    }
+  };
+  for (let t = 0; t < 4; t += 0.1) { step(); if (t > 1.5) check(); }
+  const live = made.filter((a) => !a.disposed);
+  ok(live.length > 0 && live.length <= CAP.full, `standing people near the visitor are whole figures, within the cap (${live.length} of ${CAP.full})`);
+  ok(live.every((a) => a.identity.kind === 'extra' && /^extra:(m|f)c?:ball:\d+$/.test(a.extraId ?? '')), 'each someone of the crowd to greet, nobody named');
+  ok(live.every((a) => a.standY === 1.5 && a.instance.animation.clip === 'idle' && a.instance.behaviour.state === 'standing'), 'stood on the ground the crowd gave them (a stand\'s row), at rest');
+  ok(live.every((a) => { const o = stand.find((x) => `stander:${x.person}` === a.id); return o && Math.hypot(a.e - o.at.e, a.n - o.at.n) < 1e-6 && a.heading === 180; }), 'where they stand, facing as they face');
+  // The visitor walks off west: past BACK_M every figure is given back, drawn by the crowd where they stand.
+  for (let t = 0; t < 12; t += 0.1) { camera.position.x -= 0.5; step(); check(); }
+  ok(neither === 0 && both === 0, `none drawn by neither or by both at any frame (${neither}, ${both})`);
+  ok(made.every((a) => a.disposed), `past ${BACK_M} m they are the crowd's again`);
+  layer.dispose();
+  camera.position.set(0, 1.6, 0);
+}
+
 // ── T-4178: a held frame (a harness's clock stopped) draws the street a visitor stopped there
 // sees, settled, and the same every time; without setHeld, held frames still change nothing ──
 {
