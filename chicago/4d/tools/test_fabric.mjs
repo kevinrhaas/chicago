@@ -70,6 +70,16 @@ assert.equal(patchFabric(wool), CLOTHS.wool, 'a second patch is a no-op');
 const shader = compile(wool);
 assert.equal(priorRan, 1, 'the prior hook runs once, first');
 assert(shader.fragmentShader.includes('// prior'));
+{
+  const { createEntryLight } = await import('../interiors/lib/lit.mjs');
+  const light = createEntryLight({ THREE, group: new THREE.Group(), batches: [] });
+  const mesh = new THREE.Mesh(undefined, wool), owned = [];
+  light.lightFigure(mesh, owned);
+  const inside = compile(mesh.material).fragmentShader;
+  assert.match(inside, /float chiShe = [^;]+;\s+chiShe \*= dot\( irradiance,/);
+  assert(!compile(wool).fragmentShader.includes('chiShe *= dot( irradiance,'), 'only an indoor garment takes its sheen from the room');
+  mesh.material.dispose(); mesh.geometry.dispose(); light.dispose();
+}
 for (const marker of ['chiFabricPerturb( - vViewPosition', 'roughnessFactor = clamp( roughnessFactor - chiFabricGloss', 'chiFin.w ) - chiFinGloss',
   'reflectedLight.indirectDiffuse += ( diffuseColor.rgb * 2.0 + 0.035 ) * chiShe', 'float chiFabricH = 0.0', 'float chiFinGloss = 0.0']) {
   assert.equal(shader.fragmentShader.split(marker).length, 2, `spliced once: ${marker}`);

@@ -255,12 +255,15 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
           // after the physical chunk, so turn it off just before the light loop.
           prior.call(this, shader, renderer);
           patchShader(shader, uniforms);
-          shader.fragmentShader = '#define IP_FIGURE\n' + shader.fragmentShader.replace(
+          shader.fragmentShader = shader.fragmentShader.replace(
             '#include <lights_fragment_begin>', '#undef RE_Direct\n#include <lights_fragment_begin>');
           // The skin shader gives the soft edge of a face a constant outdoor fill.
           // Indoors that edge sees the same irradiance as the rest of the face.
           if (shader.uniforms.chiSkinSheen) shader.fragmentShader = shader.fragmentShader.replace(
             'chiSkinSheen.y * chiRim * 3.0', 'chiSkinSheen.y * chiRim * irradiance');
+          // Scale the cloth's sheen by the room's diffuse brightness as well.
+          if (shader.uniforms.chiFabricWear) shader.fragmentShader = shader.fragmentShader.replace(
+            /float chiShe = [^;]+;/, '$&\n    chiShe *= dot( irradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * RECIPROCAL_PI;');
           // Some shared materials have already been worn under street lamps.
           if (shader.uniforms.uFigK) shader.uniforms.uFigK = { value: 0 };
         };

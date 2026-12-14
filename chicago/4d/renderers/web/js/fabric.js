@@ -332,9 +332,6 @@ const SHEEN = `
     float chiRim = pow( 1.0 - clamp( abs( dot( normalize( vViewPosition ), normal ) ), 0.0, 1.0 ), 3.0 );
     float chiShe = chiFabricWear.x + chiFin.w * 0.35 + chiFinPat.w * 0.9;
     // and a little of the light itself, so a black cloth's nap still shows its form edge-on
-    #ifdef IP_FIGURE
-      chiShe *= dot( irradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * RECIPROCAL_PI;
-    #endif
     reflectedLight.indirectDiffuse += ( diffuseColor.rgb * 2.0 + 0.035 ) * chiShe * chiRim;
     reflectedLight.directDiffuse *= 1.0 + chiShe * chiRim;
   }`;
