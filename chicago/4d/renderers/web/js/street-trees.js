@@ -516,6 +516,10 @@ export async function createStreetTrees({
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
   const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
+  // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
+  // run shows whether the build it shot draws these trees; null in every other year.
+  stats.habit = String(doc.scene ?? sceneId) === '1871'
+    ? (({ woodK, barkRun, mottle }) => ({ woodK, barkRun, mottle: mottle?.k ?? 0 }))(habit(elmSpec('summer'), 'summer')) : null;
 
   /* ---- the material: the grown trees' own, so the two read as one wood --- */
   // T-2743: the elms are the American elm the 1835 timber grows from
