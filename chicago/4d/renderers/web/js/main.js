@@ -154,6 +154,7 @@ import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
 import { standOk, pickStand } from './jaunt-start.js'; // the teen playtest: a jaunt stop faces what it names
 import { createHumanSpacing, BODY_R_M } from './human-spacing.js';
+import { createTeamBodies } from './team-bodies.js';
 import { suitWords, bodyOf } from './human-menswear.js'; // T-3553: a man's card names his suit
 import { createHouseBarriers, BARRIER_STAND_M } from './house-barriers.js';
 import { createInteractions, createInteractKey, actionStyle, isDoorAction } from './interact.js';
@@ -5452,7 +5453,27 @@ async function boot() {
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.
-  api.spacing = createHumanSpacing({ humans: api.humans,
+  // T-4109 (the owner, 2026-12-08: "a person walks through a horse ... fix people walking through
+  // horses overall"): every year's horse teams, horse cars, omnibuses, hacks and riders, once a
+  // frame (team-bodies.js). People on foot wait for one going by (humans.js keepOff, crowd.js
+  // solid, as for a train), step out of its way, and walk round one standing (human-spacing.js).
+  api.teamBodies = createTeamBodies({ sources: () => [...(api.townTransport?.bodies?.() ?? []),
+    ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? [])] });
+  const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
+  keepOffWay.step = (e, n, fe, fn) => {
+    const train = (x, y) => !!api.trains1871?.trainAt?.(x, y, TRAIN_KEEP_OFF_M);
+    return (train(e, n) && !train(fe, fn)) || api.teamBodies.stepInto(e, n, fe, fn);
+  };
+  // For the crowd's people, who step out of a team's way themselves (crowd.js asideOfTeams).
+  keepOffWay.clearOf = (e, n, r) => api.teamBodies.clearOf(e, n, r);
+  keepOffWay.blocks = (e, n, r) => api.teamBodies.blocks(e, n, r) || api.teamBodies.at(e, n);
+  api.humans?.setKeepOff?.(keepOffWay);
+  api.crowd?.setSolid?.(keepOffWay);
+  // T-4109: one who could step nowhere out of a team's way is waited for (town-transport.js obstacles).
+  api.stuckInWay = () => (api.spacing?.inTeamsWay?.() ?? []).map(({ id: who, e: pe, n: pn }) => ({ id: `person:${who}`, word: 'someone in the way',
+    print: { corners: [[pe - BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn - BODY_R_M], [pe + BODY_R_M, pn + BODY_R_M], [pe - BODY_R_M, pn + BODY_R_M]],
+      w: pe - BODY_R_M, e: pe + BODY_R_M, s: pn - BODY_R_M, n: pn + BODY_R_M } }));
+  api.spacing = createHumanSpacing({ humans: api.humans, teams: api.teamBodies,
     visitor: () => ({ e: walker.state.e, n: walker.state.n }),
     // T-3553: and nobody walks into the visitor on foot; they go round.
     // A stander steps aside only when the visitor keeps walking into them.
@@ -5462,7 +5483,11 @@ async function boot() {
     // T-3554: anyone standing in a stair steps out of it (never into a building).
     clearOf: houseBarriers ? (e, n) => houseBarriers.clearOf(e, n, BODY_R_M,
       (q) => !(api.router?.built && api.router.blockedAt(q.e, q.n))) : null,
-    keepOut: lodgeWalls, more: () => api.jauntStage?.cast ?? null });
+    // T-4109: the fire night's and the burnt district's staged people too (kept off the engines).
+    keepOut: lodgeWalls, more: () => {
+      const all = [...(api.jauntStage?.cast ?? []), ...(api.fireScenes?.cast ?? []), ...(api.afterCast?.() ?? [])];
+      return all.length ? all : null;
+    } });
   // T-3553 (owner, 2026-11-14: "you should not see inside people's heads and bodies"): every
   // drawn figure is solid to the visitor on foot, who slides round them (walker.js).
   // T-3945: and the 1871 trains, standing and running, are solid too (discs along each car).
@@ -5567,7 +5592,7 @@ async function boot() {
         },
         footprints: () => footprints, visitor: () => walker.state,
         // Kevin, 2026-11-17: a team waits for a horse in its way (riding.js obstacles).
-        obstacles: () => [...(api.riding?.obstacles?.() ?? []), ...(api.horseRailway?.obstacles?.() ?? [])],
+        obstacles: () => [...(api.riding?.obstacles?.() ?? []), ...(api.horseRailway?.obstacles?.() ?? []), ...(api.stuckInWay?.() ?? [])],
         interactions, detail: detailLevel, problems,
         // T-3542: every memory-saving device (a phone, an integrated-GPU computer, Light) takes
         // a row's lighter horse, vehicle and driver; it no longer means no team at all.
@@ -5650,8 +5675,9 @@ async function boot() {
       // T-4141 (the owner's walkthrough, 2026-12-11: "the moving freight car passes through him"):
       // the people keep off a train going by, the whole figures (humans.js keepOff) and the
       // crowd's bodies (crowd.js solid): about to step into it, they wait for it to pass.
-      api.humans?.setKeepOff?.((e, n) => trains.trainAt(e, n, TRAIN_KEEP_OFF_M));
-      api.crowd?.setSolid?.((e, n) => trains.trainAt(e, n, TRAIN_KEEP_OFF_M));
+      // T-4109: the same test as the horse teams' (keepOffWay), which reads api.trains1871.
+      api.humans?.setKeepOff?.(keepOffWay);
+      api.crowd?.setSolid?.(keepOffWay);
       // T-3945 ride (owner, 2026-12-01: "I need to be able to board and ride or drive any of the
       // trains"): Interact by a coach boards it, by an engine climbs into the cab, by a train on the
       // move waves it down; in the cab the movement keys are the throttle and brake (train-ride-1871.js).
@@ -8199,6 +8225,8 @@ async function boot() {
       pick: (ray) => { const a = fs.stage.pick(ray), b = stopStage.pick(ray); return a && b ? (a.distance <= b.distance ? a : b) : a ?? b; },
       meet: (hit, v) => fs.stage.meet(hit, v) || stopStage.meet(hit, v),
       get named() { return [...fs.stage.named, ...stopStage.named]; }, get plan() { return fs.plan; },
+      // T-4109: the night's staged people, for the spacing pass (kept off the teams and each other).
+      get cast() { return [...fs.stage.cast, ...stopStage.cast, ...fs.draining.flatMap((d) => d.cast)]; },
       snapshot: () => ({ plan: fs.plan ? { id: fs.plan.id, kind: fs.plan.kind, why: fs.plan.why ?? null, dm: fs.plan.dm ?? null, street: fs.plan.street ?? null,
         only: fs.plan.only ?? null, draft: fs.plan.draft ?? null, movers: (fs.plan.stage?.teams ?? []).map((t) => t.mover) } : null, ...fs.stage.snapshot(), draining: fs.draining.length,
         stop: fs.stop ? { id: fs.stop.id, ...stopStage.snapshot() } : null }),
@@ -8219,6 +8247,7 @@ async function boot() {
   // stage of their own, as the fire night's) with the crowd layer's sightseers beyond. The
   // everyday Sunday townspeople are held out while it runs. Leave gives back the city before the fire.
   const afterRoam = { bar: null, opening: false, docLoading: null, doc: null, mod: null, clock: null, ruins: null, scenes: null, places: [], sky: { m: null, at: 0 } };
+  api.afterCast = () => afterRoam.scenes?.stage?.cast ?? [];
   const afterDoc = () => afterRoam.docLoading ??= fetch(new URL('fire/1871_after.json', resolveBases().dataBase))
     .then((r) => { if (!r.ok) throw Error(`after the fire: ${r.status}`); return r.json(); })
     .catch((err) => { afterRoam.docLoading = null; console.warn('[after fire] not drawn:', err?.message ?? err); return null; });
@@ -11943,6 +11972,8 @@ async function boot() {
     residency?.tick(camera.position);
     // Consume the same real elapsed interval as walking and the standing horse.
     // A 0.05 s visual-effects step made human clips/routes crawl on slow devices.
+    // T-4109: where the teams are now, after they have moved, before the people do.
+    api.teamBodies?.update(visualDt);
     api.humans?.update(frameDt, camera, walker.state, visualDt);
     // T-3555: after the figures, so a figure that left its range this frame is a card at once.
     // T-3816: the burning district's light on the crowd (none when the fire is out).
