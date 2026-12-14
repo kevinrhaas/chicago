@@ -50444,3 +50444,13 @@ strengths.
 **Ticket:** T-4185.
 **Review:** `node tools/test_crowd.mjs` (the T-4185 block), `node tools/test_tales.mjs`; on 29 September 1871 at four, walk up to the ball grounds' stands and greet a spectator.
 **Recorded:** 2026-12-13 (T-4185).
+
+### L-1893-administration-building — The gilded dome at the Court of Honor
+
+**Decision:** Set the Administration Building on the west side of the Grand Basin and face the normal 1893 arrival toward it.
+**What is attested:** The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44.
+**What is inferred:** The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances.
+**What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The simplified silhouette omits sculpture and flags.
+**How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
+**Ticket:** T-4110.
+**Recorded:** 2026-12-13.
