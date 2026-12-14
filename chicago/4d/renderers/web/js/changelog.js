@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3805, ts: '2026-12-14T13:49:17.772Z', date: 'Dec 14, 2026, 7:49 AM CT', title: 'Walk the 1933 fair and the South Side', kind: 'feature',
+    items: [
+      'Cross the North Bridge to Northerly Island or follow the garden walk toward the Chrysler showroom.',
+      'Walk the Science and Venetian bridges, explore the Streets of Paris and visit the model homes and the Wings of a Century grandstand.',
+      'Follow the Illinois Central yards and the South Side blocks from Roosevelt Road to Oakwood Boulevard.',
+    ] },
   { v: 3804, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'Explore Hyde Park and Woodlawn outside the 1893 fair', kind: 'feature',
     items: [
       'Leave the Midway for the veranda on 59th Street, the shops at Stony Island and the residential blocks along Oglesby.',
