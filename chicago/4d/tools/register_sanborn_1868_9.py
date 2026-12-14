@@ -928,11 +928,29 @@ def self_test():
         assert "not allowed on a whole-sheet fit" in str(error), error
     else:
         raise AssertionError("a frame naming an area on a whole-sheet fit was accepted")
+    # A sheet fitted by area projects each outline with its own area's fit; an outline in an area
+    # no fit holds is held back, and one outside every area frame is refused.
+    reg98, _ = build({**inputs, "sheets": [two]}, plan, source, structures, drawn)
+    band = lambda x0, x1: [[x0, -10], [x1, -10], [x1, 9000], [x0, 9000]]
+    area_frames = [{"frame": "fa", "area": "a", "covers": "test", "pixel_polygon": band(-5000, 1900)},
+                   {"frame": "fb", "area": "b", "covers": "test", "pixel_polygon": band(1900, 5000)}]
+    traced98 = {**traced, "sheet": 98, "buildings": [{**b, "id": b["id"].replace("s99", "s98")} for b in traced["buildings"]]}
+    doc, census = project_tracings({**t_inputs, "sheets": [{**two, "pin": pin, "frames": area_frames}]},
+                                   reg98, {98: traced98}, structures, town, readings)
+    assert [(b["id"], b["area"]) for b in doc["buildings"]] == [("s98_t0000", "a")], doc["buildings"]
+    assert census["98"]["traced"] == 2 and census["98"]["held_in_unregistered_frames"] == {"fb": 1}, census
+    try:
+        project_tracings({**t_inputs, "sheets": [{**two, "pin": pin, "frames": area_frames[:1]}]},
+                         reg98, {98: traced98}, structures, town, readings)
+    except ValueError as error:
+        assert "lies in none of sheet 98's area frames" in str(error), error
+    else:
+        raise AssertionError("an outline outside every area frame was accepted")
     print("Sanborn 1868-9 registration self-test OK · similarity recovered at 0.28 m/px · "
           "uncleared rights, thin control and a bad pick refused · footprint keyed to its structure · "
           "drawn-street controls, areas, held-out residuals, one-line strips and cross-sheet checks · "
           "today's centrelines, street-line picks and a sheet's own scale · "
-          "tracings projected, matched and refused when inconsistent, framed insets held back")
+          "tracings projected, matched and refused when inconsistent, framed insets held back, area sheets read by area")
 
 
 def main():

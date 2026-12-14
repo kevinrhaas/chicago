@@ -7,8 +7,8 @@
     "registered": 17,
     "partly_registered": 9,
     "not_registered": 4,
-    "traced": 10,
-    "buildings_traced": 4757
+    "traced": 13,
+    "buildings_traced": 5044
   },
   "rows": [
     {
@@ -1033,8 +1033,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 247,
+        "trace": "traced (T-4182): 247 outlines, storeys read on 208, 16 on a building the 1871 town draws, 231 on none"
       }
     },
     {
@@ -1464,8 +1464,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 28,
+        "trace": "traced (T-4182): 28 outlines, storeys read on 22, 7 on a building the 1871 town draws, 21 on none"
       }
     },
     {
@@ -1521,8 +1521,8 @@
           }
         ],
         "footprints_read": 0,
-        "buildings_traced": 0,
-        "trace": "not traced"
+        "buildings_traced": 12,
+        "trace": "traced (T-4182): 12 outlines, storeys read on 11, 3 on a building the 1871 town draws, 9 on none"
       }
     },
     {
