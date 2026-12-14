@@ -69,7 +69,6 @@ import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, par
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
 import { patchNightWindows } from './night-lights.js';
-import { landmarkSootKind, watchLandmarkSoot } from './landmark-soot-1871.js';
 import { layerPick } from './gpu-pick.js';
 import { shortIndexRuns } from './short-index.js';
 import {
@@ -646,11 +645,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
    *  `batch[k]`, `id[k]` … `toneFirst[k]`. */
   const toneRanges = { batch: [], id: [], instanceId: [], count: [], base: [], factors: [],
     toneSum: [], toneFirst: [] };
-  /** T-4179: the 1871 landmarks' sooted surfaces (landmark-soot-1871.js), { k, kind, base, e, n }
-   *  for tone row k, and each one's soot factor once the city's soot field is laid. */
-  const sootRows = [];
-  const sootOf = new Map();
-  let unwatchSoot = () => {};
   /** T-3173: one `[lo, hi]` array per distinct confidence range, shared by every
    *  instance that has it. The values are decoded from a packed byte (T-2574), so a
    *  town of some 78,000 pieces has a handful of ranges, and an array apiece was
@@ -1543,13 +1537,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       toneRanges.toneSum.push(+toneSum);
       toneRanges.toneFirst.push(count ? +scalar('_tone', 0) : 1);
       batch.setColorAt(instanceId, new THREE.Color(...albedoOf(base, factors)));
-      // T-4179: an 1871 landmark's walls, trim and iron take the city's soot once its field is laid.
-      const sootKind = landmarkSootKind(record, bodyRole);
-      if (sootKind) {
-        const at = placements.get(record.id);
-        if (at) sootRows.push({ k: toneRanges.batch.length - 1, kind: sootKind, base,
-          e: at.elements[12], n: -at.elements[14] });
-      }
       batch.setMatrixAt(instanceId, frame.matrix);
       batch.userData.positionScale[instanceId] = frame.scale;
       // `placement` below is the INSTANCE matrix, dequantize included, which is
@@ -1795,17 +1782,9 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     const { batch: rowBatch, instanceId: rowInstance, base: rowBase, factors: rowFactors } = toneRanges;
     for (let k = 0; k < rowBatch.length; k += 1) {
       rowBatch[k].setColorAt(rowInstance[k], colour.setRGB(...albedoOf(rowBase[k], rowFactors[k], t)));
-      const soot = sootOf.get(k);
-      if (soot) rowBatch[k].setColorAt(rowInstance[k], colour.setRGB(colour.r * soot[0], colour.g * soot[1], colour.b * soot[2]));
     }
     weathering = t;
     return weathering;
-  }
-  /** T-4179: the soot factor of tone row k, multiplied into its colour at the weathering as it stands. */
-  function sootRow(k, factor) {
-    sootOf.set(k, factor);
-    const c = new THREE.Color(...albedoOf(toneRanges.base[k], toneRanges.factors[k], weathering));
-    toneRanges.batch[k].setColorAt(toneRanges.instanceId[k], c.setRGB(c.r * factor[0], c.g * factor[1], c.b * factor[2]));
   }
 
   /**
@@ -1870,8 +1849,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   });
 
   occluderPlacements = occluderPlacements.slice(0, occluderPlacementCount * 16);
-  // T-4179: the landmarks' soot, as soon as the 1871 city lays its field (or now, if it has).
-  unwatchSoot = watchLandmarkSoot(sootRows, sootRow);
   return {
     group,
     batches,
@@ -1989,8 +1966,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  back on its archetype's flat colour. */
     setWeathering,
     get weathering() { return weathering; },
-    /** T-4179: the 1871 landmarks' sooted surfaces and how many have their factor. */
-    get landmarkSoot() { return { surfaces: sootRows.length, sooted: sootOf.size }; },
     /** T-3527: draw the structures dated `drawn_only_within` for `date`; the ids hidden. */
     setDate,
     get datedIds() { return [...datedIds]; },
@@ -2126,7 +2101,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     },
 
     dispose() {
-      unwatchSoot();
       for (const b of batches) {
         b.dispose?.();
         b.geometry.dispose();

@@ -157,8 +157,7 @@ export const sootState = { field: sootField, box: sootBox };
 export function setSootField(rows, extent, cells = SOOT_CELLS) {
   const [e0, e1] = extent?.e ?? [0, 0], [n0, n1] = extent?.n ?? [0, 0];
   if (!(e1 > e0) || !(n1 > n0)) return null;
-  const bytes = sootGrid(rows, extent, cells);
-  const texture = new THREE.DataTexture(bytes, cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
+  const texture = new THREE.DataTexture(sootGrid(rows, extent, cells), cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
   texture.name = 'city-1871-soot-field';
   texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -166,37 +165,7 @@ export function setSootField(rows, extent, cells = SOOT_CELLS) {
   texture.needsUpdate = true;
   sootField.value = texture;
   sootBox.value.set(e0, n0, 1 / (e1 - e0), 1 / (n1 - n0));
-  sootCpu = { bytes, cells, e0, n0, de: e1 - e0, dn: n1 - n0 };
-  for (const watch of [...sootWatchers]) {
-    try { watch(); } catch (err) { console.warn('soot field watcher failed', err); }
-  }
   return texture;
-}
-
-/** T-4179: the field's bytes as laid, for the CPU's readers (landmark-soot-1871.js); null until set. */
-let sootCpu = null;
-const sootWatchers = new Set();
-
-/**
- * T-4179: the soot field at (e, n), 0 to 1, read as the shader reads it (linear between cell
- * centres, clamped at the edge); null before the city has laid it.
- */
-export function sootAt(e, n) {
-  if (!sootCpu || !Number.isFinite(e) || !Number.isFinite(n)) return null;
-  const { bytes, cells, e0, n0, de, dn } = sootCpu;
-  const x = Math.min(cells - 1, Math.max(0, (e - e0) / de * cells - 0.5));
-  const y = Math.min(cells - 1, Math.max(0, (n - n0) / dn * cells - 0.5));
-  const i = Math.floor(x), j = Math.floor(y), i1 = Math.min(cells - 1, i + 1), j1 = Math.min(cells - 1, j + 1);
-  const fx = x - i, fy = y - j, at = (a, b) => bytes[b * cells + a] / 255;
-  return (at(i, j) * (1 - fx) + at(i1, j) * fx) * (1 - fy) + (at(i, j1) * (1 - fx) + at(i1, j1) * fx) * fy;
-}
-
-/** T-4179: call `watch` whenever the field is laid (at once if it already is). Returns the unwatch. */
-export function onSootField(watch) {
-  if (typeof watch !== 'function') return () => {};
-  sootWatchers.add(watch);
-  if (sootCpu) watch();
-  return () => { sootWatchers.delete(watch); };
 }
 
 const patched = new WeakSet();
