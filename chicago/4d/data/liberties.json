@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1487,
+  "count": 1489,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96559,7 +96559,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The simplified silhouette omits sculpture and flags."
+          "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work."
         },
         {
           "label": "How to resolve",
@@ -96652,6 +96652,74 @@
       ],
       "work_refs": [
         "T-4083"
+      ]
+    },
+    {
+      "id": "L-1893-exhibition-districts",
+      "title": "Jackson Park and Midway exhibition buildings",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the mapped state, territorial and national sites, principal halls, Midway concessions and southern exhibits as exterior reconstructions. Split the Midway walk around the wheel and its boarding platform."
+        },
+        {
+          "label": "Evidence",
+          "text": "Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See the research notes on worlds fairs and the 1893 data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13."
+        }
+      ],
+      "work_refs": [
+        "T-4189"
+      ]
+    },
+    {
+      "id": "L-1933-exhibition-districts",
+      "title": "The lagoon, northern entrance and southern fairgrounds",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the buildings and fair attractions supported by the registered Sanborn sheets and the guide, keeping the lagoon open below the Sky Ride. Use the 1933 approach to the Field Museum in place of the older line across the aquarium."
+        },
+        {
+          "label": "Evidence",
+          "text": "April 1933 Sanborn exhibition map, the official visitor guide and the Kaufmann and Fabry panorama. See the research notes on worlds fairs and the 1933 data."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the plan with season photographs, measured elevations and dated changes to individual exhibits. Preserve a distinction between the 1933 season and the 1934 reopening."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13."
+        }
+      ],
+      "work_refs": [
+        "T-4189"
       ]
     },
     {

@@ -10,7 +10,8 @@
   "layers": [
     "terrain",
     "water",
-    "context"
+    "context",
+    "street_trees"
   ],
   "structure_ids": [
     "shortall_gregory_house_1638_prairie_front",

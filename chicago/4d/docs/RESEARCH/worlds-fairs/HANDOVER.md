@@ -1,20 +1,68 @@
 # Chicago 4D World’s Fairs handover
 
-December 13, 2026
+December 14, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. The surrounding city can wait.
 
 ## Where to start
 
-**1893 · Administration Building (T-4110)**
+**1893 · Administration Building (T-4110)** · [PR #2917](https://github.com/kevinrhaas/chicago/pull/2917)
 
-[Enter Jackson Park](https://dev.chicago.polecat.live/4d/dev/1893/) facing the gilded dome. The arrival point has stayed on the west bank of the Grand Basin. The Jaunt still faces east across the water here, so turn around to see the building. The 1893 Union News plan locates the four pavilions. The official guide supplies the 250-foot height and an illustration. The model simplifies the ornament and omits the interior, flags and sculptural groups. [Trace, sources and reproduction steps](1893/ADMINISTRATION-BUILDING.md)
+[Enter Jackson Park](https://dev.chicago.polecat.live/4d/dev/1893/) facing the gilded dome. The arrival point has stayed on the west bank of the Grand Basin. The Jaunt still faces east across the water here, so turn around to see the building. The 1893 Union News plan locates the four pavilions. The official guide supplies the 250-foot height and an illustration. The model simplifies the ornament and uses schematic flags and crests. The interior remains open work. [Trace, sources and reproduction steps](1893/ADMINISTRATION-BUILDING.md)
 
-**1933 · Hall of Science (T-4111)**
+**1933 · Hall of Science (T-4111)** · [PR #2918](https://github.com/kevinrhaas/chicago/pull/2918)
 
 [Enter the Century of Progress](https://dev.chicago.polecat.live/4d/dev/1933/) in the same open court used by the Hall of Science Jaunt stop. Look southwest for the carillon tower, then turn east toward the lagoon between the wings. The former lagoon-bank arrival remains a separate destination. The April Sanborn plan supplies the footprint. The guide gives the tower’s overall height of 176 feet. Sanborn also prints 125 feet near the tower. Which level this mark refers to remains uncertain. The exterior has approximate finishes and no interior passage. [Plan, elevations and sources](1933/HALL-OF-SCIENCE.md)
 
-For the next pass, check the sightlines along the Grand Basin in 1893 and across the lagoon from the Hall in 1933. Register the features on the opposite banks against their own period maps. Keep the shores and approaches walkable. Recheck both arrivals and all ten stops per fair on desktop and Light phone after changing footprints.
+## Six exhibition districts (T-4189)
+
+[Building inventory and open questions](INVENTORY.md)
+
+| Fair | Ground | Sites and groups | Parts | Open questions |
+| --- | --- | ---: | ---: | ---: |
+| 1893 | [Court of Honor and the lakefront](1893/HONOR.md) | 39 | 105 | 5 |
+| 1893 | [North Pond, Wooded Island and the lagoons](1893/NORTH.md) | 90 | 211 | 8 |
+| 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
+| 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
+| 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 64 | 240 | 8 |
+| 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
+
+**1893.** From the west bank, look over the Grand Basin to the Peristyle. On the Midway, the path now forks around the Ferris Wheel and its 36 cars. The north district includes the state and territorial grounds, Fine Arts, the foreign exhibits and Wooded Island. The recorded plan has 28 routes and 132 dry segments after the fork.
+
+**1933.** From the Hall of Science court, walk toward the lagoon and find the Sky Ride towers. The north entrance includes Soldier Field and the museum grounds. South of the lagoon, visit the House of Tomorrow and the Travel and Transport Building. The 1933 Sanborn alignment takes Roosevelt Road to the museum approach clear of the aquarium. The network retains 40 routes and 235 dry segments.
+
+The models show exteriors. The wheel and cable cars stand still. Grouped buildings share architectural details and use estimated heights where the map supplies none. These counts exclude the two arrival landmarks. They are not a count of individual historic roofs.
+
+The [Terminal Station](1893/HONOR.md), [Moorish Palace](1893/MIDWAY.md), [Fisheries entrance](1893/NORTH.md) and [Chrysler building](1933/SOUTH.md) have individual exterior models in the district batches. Check their profiles from the recorded camera positions. Each district survey gives the reference number, coordinates, bearing and tilt under `views`. The tests visit all nineteen positions at both detail settings.
+
+**Repeat the checks** from the 4D directory with the following commands.
+
+```sh
+python3 tools/build_fair_context_1893.py --check
+python3 tools/build_fair_context_1933.py --check
+node tools/test_fair_districts.mjs
+node tools/test_court_walk_1893.mjs
+node tools/test_north_walk_1893.mjs
+node tools/test_hall_of_science_1933.mjs
+```
+
+For the next survey, refine the southern inlets and Wooded Island shoreline in 1893, then use season photographs to separate built exhibits from proposals on the 1933 insurance plans. Start with the missing and grouped sites in the inventory.
+
+### Walkways and paving
+
+The 1893 surveys contribute 497 lines and areas, including the two sides of the Grand Basin, the fork at the Ferris Wheel and the northern exhibition grounds. The 1933 surveys contribute 369, including the Hall of Science court, both banks of the lagoon and the model homes. The surveys overlap at intersections. These counts describe the drawing inputs.
+
+Each district note links its survey. The context generators join the walks, subtract walls and through roads, and generally stop before the sloping bank. At North Pond and the South Canal in 1893 and along the narrow 1933 shore walks the survey specifies a tighter clearance. The paving there follows the sampled slope in two-metre sections. Narrow gravel footways meet the buildings. Continuous edging follows the resulting perimeter. Courses, widths, colours and material finishes are estimates. The paving adds no bridges. Check the approaches to both sides of the water before designing navigable crossings.
+
+### Planting and street furniture
+
+The six district notes link photographic references, site registers and camera positions. Read each plate alongside its survey. These are reconstructions of selected views. A repeated lantern or a row of benches uses the photographed type, with individual positions inferred from the plan. The scene does not reproduce every detail of a photograph.
+
+**1893** has 1,746 placements, including 323 broadleaf trees, 482 lanterns, 214 benches, 100 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The southern bandstand is about 27 m inland from the round map symbol to keep the water and walking route clear. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
+
+**1933** has 1,784 placements, including 338 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 12 shallow pool models. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
+
+The seasonal Chicago tree renderer supplies the broadleaf canopies. The district layer groups repeated objects by model and colour and limits their drawing distance. The stands, pools, bandstands and stone rails share footprint checks with the map and walker. Benches, posts, plants and low ropes are scenery. Keep the scene’s street tree layer enabled when checking the views.
 
 ## Live on dev
 
