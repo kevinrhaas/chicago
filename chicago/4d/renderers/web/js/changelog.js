@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3802, ts: '2026-12-14T10:28:02.207Z', date: 'Dec 14, 2026, 4:28 AM CT', title: 'Tour twelve exhibition halls at the 1893 fair', kind: 'feature',
+    items: [
+      'Look across the Grand Basin for Machinery Hall’s paired towers, then follow the lagoon to the gilded arches of the Golden Door.',
+      'Continue north to the glass dome of Horticulture and the Palace of Fine Arts. Find Japan’s pavilion on Wooded Island.',
+    ] },
   { v: 3801, ts: '2026-12-14T08:12:09.230Z', date: 'Dec 14, 2026, 2:12 AM CT', title: 'People step aside for horses and wagons', kind: 'fix',
     items: [
       'People on foot wait for a passing team, step out of its road, and walk round one standing, in every year.',
