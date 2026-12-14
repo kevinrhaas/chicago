@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3806, ts: '2026-12-14T15:17:01.534Z', date: 'Dec 14, 2026, 9:17 AM CT', title: 'Shop rooms darken toward the back, away from their windows', kind: 'improvement',
+    items: [
+      'Daylight inside 1871 buildings now falls off from the glass, so a deep shop\'s back reads dim.',
+      'Corners and the joins of floor and wall are darker, but never black.',
+    ] },
   { v: 3805, ts: '2026-12-14T13:49:17.772Z', date: 'Dec 14, 2026, 7:49 AM CT', title: 'Walk the 1933 fair and the South Side', kind: 'feature',
     items: [
       'Cross the North Bridge to Northerly Island or follow the garden walk toward the Chrysler showroom.',

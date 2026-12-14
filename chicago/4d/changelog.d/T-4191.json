@@ -1,8 +1,0 @@
-{
-  "title": "Shop rooms darken toward the back, away from their windows",
-  "kind": "improvement",
-  "items": [
-    "Daylight inside 1871 buildings now falls off from the glass, so a deep shop's back reads dim.",
-    "Corners and the joins of floor and wall are darker, but never black."
-  ]
-}
