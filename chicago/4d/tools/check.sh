@@ -7625,6 +7625,12 @@ selftest "the 1904 paving-order check fires with the roadways' depthWrite or dra
 step "1871's walls take coal soot by district and in the street's band, its streets mud and dung (T-4179)" \
   node tools/test_soot_mud_1871.mjs
 
+# T-4180. The critic's mobile frames, 2026-12-13: State and Lake Streets "repeated identical facades
+# with flat empty shop windows and almost no shop signage". Twins vary in paint and roofline on every
+# tier, the phones hang boards near the stops, and a shop window shows goods by its trade.
+step "1871 shop fronts vary beside their twins, and their windows show goods by trade (T-4180)" \
+  node --test tools/test_shopfronts_1871.mjs
+
 # T-4002. The owner, 2026-12-04, 1871 by the North Division's docks: "a big square flashing
 # ground when you walk it flickers". The business blocks' yard ground (a no-depth decal, pulled
 # hard toward the eye) lay 3 mm under the docks' working ground and was drawn after it, so it
@@ -9615,6 +9621,9 @@ selftest "…and a misspelt locked term, a retired or renamed word, an id and a 
   python3 tools/check_strings.py --self-test
 step "string table: sections register and extend, placeholders fill, no key ever shown (T-2624)" \
   node tools/test_strings.mjs
+# T-4188 (Kevin, 2026-12-13): the arrival wears the Navigator's rail and its tips.
+step "the arrival's rail shows the simple Navigator's apps, lights only come on, every tip has its words (T-4188)" \
+  node tools/test_gate_device.mjs
 
 # T-2668 (NAV-1003). The visitor-UI lint: no file path, link, id, snake_case word, ticket
 # number, or the words "tier", "ticket" or "order book" in what a visitor reads — the string

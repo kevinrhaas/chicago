@@ -55,6 +55,17 @@
  * crown, the step) holds a black deposit. The fronts' cream stone trim, which read new white
  * on a brick front, wears the same soot and rain runs as the walls.
  *
+ * T-4180 (the critic's mobile frames, 2026-12-13: "corners and wall feet lack contact darkening;
+ * window glass is flat"): two more terms, still no geometry and no texture. CONTACT: the light
+ * the sky sends a wall (its indirect light, and a little of the sun's) falls off toward its foot,
+ * where the street and the wall shut out half the sky, and in the reveal round a pane set back in
+ * its wall, in a shop door's recess and under a soffit (`cwAo`, applied after three's own
+ * ambient-occlusion step). REFLECTION: a pane takes, by Fresnel, the fronts across the street and
+ * the roadway below them where its mirrored ray meets them (`cwStreetRefl`: a facade of storeys
+ * and windows some 20 m off, lit by the light the pane itself receives); where the ray clears
+ * their cornices the environment's sky stays. Nothing is clamped: a lamplit room behind the glass
+ * still shows, and from inside a room the street may still go white (the owner's rule).
+ *
  * Everything here is a reconstruction (L-1871-city-weathering-4025): which building is how old,
  * which roof is tin and which gravel, the blinds' colours. The photographs show the kinds; they do
  * not record these buildings.
@@ -63,6 +74,8 @@ import * as THREE from 'three';
 import { grimeTexture } from './weathering.js';
 // T-4077: the rooms behind the glass (fake-rooms-1871.js)
 import { FR, FR_VERT_DECL, FR_VERT_BODY, FR_FRAG_DECL, FR_FRAG_NEAR, FAKE_ROOMS_PATCH, ROOM, PANE_KINDS, PANE_NONE } from './fake-rooms-1871.js';
+// T-4180: a shop window's goods by its trade (shop-windows-1871.js)
+import { SW_FRAG, SHOW_BINS } from './shop-windows-1871.js';
 /** T-4077: a far form's lit pane at night, as a share of the lamp's radiance (a room's mean over its window). */
 const FAR_GLOW = 0.09;
 
@@ -157,7 +170,8 @@ export const sootState = { field: sootField, box: sootBox };
 export function setSootField(rows, extent, cells = SOOT_CELLS) {
   const [e0, e1] = extent?.e ?? [0, 0], [n0, n1] = extent?.n ?? [0, 0];
   if (!(e1 > e0) || !(n1 > n0)) return null;
-  const texture = new THREE.DataTexture(sootGrid(rows, extent, cells), cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
+  const bytes = sootGrid(rows, extent, cells);
+  const texture = new THREE.DataTexture(bytes, cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
   texture.name = 'city-1871-soot-field';
   texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -165,8 +179,65 @@ export function setSootField(rows, extent, cells = SOOT_CELLS) {
   texture.needsUpdate = true;
   sootField.value = texture;
   sootBox.value.set(e0, n0, 1 / (e1 - e0), 1 / (n1 - n0));
+  sootCpu = { bytes, cells, e0, n0, de: e1 - e0, dn: n1 - n0 };
+  for (const watch of [...sootWatchers]) {
+    try { watch(); } catch (err) { console.warn('soot field watcher failed', err); }
+  }
   return texture;
 }
+
+/** T-4179: the field's bytes as laid, for the CPU's readers (landmark-soot-1871.js); null until set. */
+let sootCpu = null;
+const sootWatchers = new Set();
+
+/**
+ * T-4179: the soot field at (e, n), 0 to 1, read as the shader reads it (linear between cell
+ * centres, clamped at the edge); null before the city has laid it.
+ */
+export function sootAt(e, n) {
+  if (!sootCpu || !Number.isFinite(e) || !Number.isFinite(n)) return null;
+  const { bytes, cells, e0, n0, de, dn } = sootCpu;
+  const x = Math.min(cells - 1, Math.max(0, (e - e0) / de * cells - 0.5));
+  const y = Math.min(cells - 1, Math.max(0, (n - n0) / dn * cells - 0.5));
+  const i = Math.floor(x), j = Math.floor(y), i1 = Math.min(cells - 1, i + 1), j1 = Math.min(cells - 1, j + 1);
+  const fx = x - i, fy = y - j, at = (a, b) => bytes[b * cells + a] / 255;
+  return (at(i, j) * (1 - fx) + at(i1, j) * fx) * (1 - fy) + (at(i, j1) * (1 - fx) + at(i1, j1) * fx) * fy;
+}
+
+/** T-4179: call `watch` whenever the field is laid (at once if it already is). Returns the unwatch. */
+export function onSootField(watch) {
+  if (typeof watch !== 'function') return () => {};
+  sootWatchers.add(watch);
+  if (sootCpu) watch();
+  return () => { sootWatchers.delete(watch); };
+}
+
+/**
+ * T-4180: contact darkening, the share of the sky's light left: at a wall's foot, under a soffit, in
+ * the reveal at a pane's edge, and (a factor more) in a shop door's recess. Reconstructed by eye
+ * from the period's street views (the dark line where every front meets its walk), not measured.
+ */
+export const CW_AO = Object.freeze({ foot: 0.5, soffit: 0.55, reveal: 0.6, door: 0.75 });
+/** T-4180: how far across the street the fronts a pane mirrors stand (m): Lake and State streets' 80 ft less a walk. */
+export const CW_ACROSS_M = 20;
+/** T-4180: the share of the sun's light on a wall that the contact term also takes (most is the sky's). */
+export const CW_AO_DIRECT = 0.3;
+/** T-4180: the light pass, after three's own ambient-occlusion step (standard materials only). */
+const LIGHT_BODY = `
+  #if defined( STANDARD ) && defined( RE_IndirectDiffuse )
+  {
+    reflectedLight.indirectDiffuse *= cwAo;
+    reflectedLight.directDiffuse *= mix(1.0, cwAo, ${CW_AO_DIRECT.toFixed(2)});
+    if (cwGlass > 0.0) {
+      vec3 cwNw = normalize(vCwN);
+      float cwHit;
+      vec3 cwRefl = cwStreetRefl(vCwP, cwNw, irradiance + iblIrradiance, cwHit);
+      float cwFr = 0.04 + 0.96 * pow(1.0 - clamp(dot(normalize(cameraPosition - vCwP), cwNw), 0.0, 1.0), 5.0);
+      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, cwRefl * cwFr, cwHit * cwGlass);
+    }
+    reflectedLight.indirectSpecular *= mix(1.0, cwAo, 0.6);
+  }
+  #endif`;
 
 const patched = new WeakSet();
 
@@ -289,6 +360,40 @@ float cwSmokeAt(vec3 p) {
   float d = uCwSootBox.z > 0.0 ? texture2D(uCwSoot, (vec2(p.x, -p.z) - uCwSootBox.xy) * uCwSootBox.zw).r : 0.5;
   return 0.42 + 0.88 * d;
 }
+/** T-4180: what a pane mirrors where its reflected ray meets the street: the fronts across it (about
+ *  CW_ACROSS_M off, storeys of windows to a ragged cornice) or the roadway; hit 0 where it clears
+ *  them (the sky, left to the environment). irr is the light the pane itself receives. */
+vec3 cwStreetRefl(vec3 p, vec3 n, vec3 irr, out float hit) {
+  hit = 0.0;
+  vec3 v = normalize(p - cameraPosition);
+  vec3 r = reflect(v, n);
+  float away = dot(r, n);
+  if (away < 0.02 || abs(n.y) > 0.5) return vec3(0.0);
+  float tf = ${CW_ACROSS_M.toFixed(1)} / max(away, 0.06);
+  float tg = r.y < -0.001 ? (uCwGround - p.y) / r.y : 1e6;
+  if (tg > 0.0 && tg < tf) {
+    // the roadway: mud and planks, darker for the street's own shadow
+    hit = 1.0;
+    vec2 g = (p + r * tg).xz;
+    return vec3(0.075, 0.062, 0.048) * (0.75 + 0.5 * cwNoise(g * 0.4)) * irr * RECIPROCAL_PI;
+  }
+  vec3 h = p + r * tf;
+  vec2 side = vec2(-n.z, n.x);
+  float along = dot(h.xz, side), up = h.y - uCwGround;
+  float bay = floor(along / 7.5);
+  float top = 9.0 + 9.0 * cwNoise(vec2(bay * 1.7, 3.1));
+  // the cornice's ragged line, softened so the sky does not cut in a stair
+  hit = 1.0 - smoothstep(top - 0.6, top + 0.6, up);
+  if (hit <= 0.0) return vec3(0.0);
+  float tone = cwNoise(vec2(bay * 2.3, 0.7));
+  vec3 wall = mix(vec3(0.15, 0.085, 0.06), vec3(0.2, 0.18, 0.15), step(0.6, tone)) * (0.8 + 0.3 * cwNoise(vec2(along, up) * 0.5));
+  // windows: storeys about 4 m, sash about every 2.5 m; the shops' wide glass below 4 m
+  float fx = fract(along / 2.5), fy = fract(up / 4.0);
+  float win = up < 4.0 ? step(0.08, fx) * step(0.25, fy) * step(fy, 0.92)
+    : step(0.3, fx) * step(fx, 0.7) * step(0.25, fy) * step(fy, 0.85);
+  vec3 c = mix(wall, vec3(0.012, 0.012, 0.014), win * 0.9);
+  return c * irr * RECIPROCAL_PI * 1.3;
+}
 /** T-4144: what a pane shows: goods on shelves, a blind part way down, lace, or the dark room. */
 vec3 cwDarkRoom(vec2 l, float s2) {
   // the room behind: dark, warmer toward the floor
@@ -296,27 +401,15 @@ vec3 cwDarkRoom(vec2 l, float s2) {
 }
 /** T-4077: and over the room behind it (fake-rooms-1871.js), the pane's dressing as before; keep is
  *  how much of the room still shows through the dressing (its lamplight shows through as much). */
+${SW_FRAG}
 vec3 cwPaneContent(vec2 l, float s1, float s2, float shop, float grain, vec3 room, out float keep) {
   vec3 c = room;
   keep = 1.0;
-  if (shop > 0.5 && s1 < 0.4) {
-    // a shop window dressed with goods: shelves of bolts, boxes and jars, a show of them at the sill
-    float rows = 5.0 + floor(s2 * 3.0);
-    float ry = l.y * rows, row = floor(ry);
-    vec2 g = vec2(floor(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))), row);
-    float h = fract(sin(dot(g + s2 * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
-    vec3 ware = h < 0.2 ? vec3(0.11, 0.04, 0.03) : h < 0.36 ? vec3(0.04, 0.05, 0.08) : h < 0.55 ? vec3(0.12, 0.1, 0.07)
-      : h < 0.66 ? vec3(0.05, 0.07, 0.04) : h < 0.78 ? vec3(0.16, 0.15, 0.13) : vec3(0.015);
-    // each piece stands on its shelf, some shorter than the shelf's height
-    float tall = 0.45 + 0.5 * fract(h * 7.3);
-    float piece = step(1.0 - tall, fract(ry)) * step(0.06, fract(l.x * (14.0 + 6.0 * fract(row * 0.37 + s2))));
-    float shelf = step(0.93, fract(ry));
-    // T-4077: with the room drawn behind, the show stands in the lower part of the window only
-    float from = uFrOn > 0.5 ? 0.58 : 0.22;
-    float fill = step(from, l.y) * step(0.25, h);
-    c = mix(room, ware * (0.6 + 0.5 * l.y) * (0.8 + 0.4 * grain), fill * piece * 0.9);
-    c = mix(c, vec3(0.05, 0.035, 0.022), shelf * step(from, l.y));
-    keep = (1.0 - fill * piece * 0.9) * (1.0 - shelf * step(from, l.y));
+  // T-4180: a shop window is dressed for its trade (shop-windows-1871.js): its show rides s1's bins
+  // (a detail front's green from its trade, a stand-in's from its seed); show 0, an office's, keeps a blind
+  float swKind = floor(clamp(s1, 0.0, 0.999) * ${SHOW_BINS}.0);
+  if (shop > 0.5 && swKind > 0.5) {
+    c = swShow(l, swKind > 9.5 ? 1.0 : swKind, s2, grain, room, keep);
   } else if (s1 < 0.72) {
     // a holland blind let part way down, its lath and pull at the foot
     float down = 0.18 + 0.62 * s2;
@@ -393,6 +486,10 @@ function fragmentBody(atlas, front) {
     float cwSmoke = cwSmokeAt(vCwP);
     float cwHt = vCwP.y - uCwGround;
     float cwBand = 1.0 - smoothstep(0.25, 3.0 + 2.0 * cwB.r, cwHt);
+    // T-4180: contact: the sky's light falls off toward a wall's foot (half the sky shut out by the
+    // street and the wall), more where the wall stands taller over it; a soffit sees no sky at all
+    cwAo = cwWall > 0.0 ? mix(${CW_AO.foot.toFixed(2)}, 1.0, smoothstep(0.0, 1.2 + 0.4 * cwB.r, cwHt) * (0.85 + 0.15 * smoothstep(0.0, 3.0, cwHt))) : 1.0;
+    cwAo *= mix(1.0, ${CW_AO.soffit.toFixed(2)}, smoothstep(0.6, 0.9, -cwN.y));
     vec3 cwT = diffuseColor.rgb;
     vec3 cwTint = vec3(1.0);
     #if defined(USE_COLOR)
@@ -491,6 +588,9 @@ function fragmentBody(atlas, front) {
           if (cwA.y < 4.0 && cwGlass > 0.0 && cwShop + cwWin > 0.5) {
             vec2 cwPaneL = cwShop > 0.5 ? vec2((cwAl.x - 0.1) / 0.8, clamp((cwAl.y - 0.2) / 0.6, 0.0, 1.0))
               : clamp(vec2((cwAl.x - 0.29) / 0.42, (cwAl.y - 0.19) / 0.6), 0.0, 1.0);
+            // T-4180: the reveal's shadow on a pane set back in its wall
+            float cwEdge = min(min(cwPaneL.x, 1.0 - cwPaneL.x), min(cwPaneL.y, 1.0 - cwPaneL.y));
+            cwAo *= mix(1.0, mix(${CW_AO.reveal.toFixed(2)}, 1.0, smoothstep(0.0, 0.14, cwEdge)), cwGlass);
             float cwS1 = cwShop > 0.5 ? fract(cwSeed * 3.71) * 0.72 : 0.4 + 0.6 * fract(cwSeed * 3.71);
             float cwS2 = fract(cwSeed * 11.3);
             vec3 cwRoom = cwDarkRoom(cwPaneL, cwS2), frNight = vec3(0.0);
@@ -586,6 +686,9 @@ function partsBody() {
       float frKeep;
       vec3 c = cwPaneContent(cwL, s1, s2, cwShopP, cwF.g, cwRoom, frKeep);
       frEmit += frNight * frKeep * cwPane * cwChar;
+      // T-4180: the reveal round a pane, and a shop door's recess, deeper still
+      float cwEdge = min(min(cwL.x, 1.0 - cwL.x), min(cwL.y, 1.0 - cwL.y));
+      cwAo = mix(1.0, mix(${CW_AO.reveal.toFixed(2)}, 1.0, smoothstep(0.0, 0.14, cwEdge)), cwPane) * (cwCell.x > 0.5 && cwCell.x < 1.5 ? ${CW_AO.door.toFixed(2)} : 1.0);
       cwGlass = cwPane;
       diffuseColor.rgb = mix(cwTx * cwChar, c * cwChar * 2.1, cwPane);
     } else if (cwCell.y > 0.5 && cwCell.y < 1.5 && cwCell.x < 2.5 || cwCell.y > 2.5 && cwCell.y < 3.5 && cwCell.x < 1.5) {
@@ -593,6 +696,8 @@ function partsBody() {
       float cwWall = 1.0 - smoothstep(0.45, 0.7, cwUp);
       vec3 c = cwT;
       float canvas = step(2.5, cwCell.y) * step(cwCell.x, 0.5);
+      // T-4180: contact at the foot, and the underside of a hood or a cornice
+      cwAo = mix(1.0, mix(${CW_AO.foot.toFixed(2)}, 1.0, smoothstep(0.0, 1.2 + 0.4 * cwB.r, cwH)), cwWall) * mix(1.0, ${CW_AO.soffit.toFixed(2)}, smoothstep(0.6, 0.9, -cwN.y));
       c *= 1.0 + (cwB.r - 0.5) * 0.35 * cwAge;
       // T-4179: the cream trim and the painted iron grey under the smoke like the walls they stand on
       c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.95, 0.88), clamp(0.5 * cwSmoke * (0.5 + 0.5 * cwAge), 0.0, 0.7) * (1.0 - canvas));
@@ -638,14 +743,16 @@ export function weatherCity(material, { atlas = true, family = null, groundY = 3
       .replace('#include <project_vertex>', `#include <project_vertex>${vertexBody(atlas)}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${FR_FRAG_DECL}${atlas ? FR_FRAG_NEAR : ''}${FRAG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front)}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n  float cwGlass = 0.0;\n  float cwAo = 1.0;\n  vec3 frEmit = vec3(0.0);${parts ? partsBody() : fragmentBody(atlas, front)}`)
       // T-4077: the rooms' lamplight at night (fake-rooms-1871.js)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += frEmit;')
       // T-4144: glass is polished: it takes the environment's sky and street at a glancing look
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.06, cwGlass);')
+      // T-4180: contact darkening on the light the sky gives, and the street in the glass
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>${LIGHT_BODY}`);
   };
   const kind = parts ? 'parts' : atlas ? 'atlas' : `front:${family}`;
-  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179:${kind}|${FAKE_ROOMS_PATCH}`;
+  material.customProgramCacheKey = () => `${priorKey}|chicago4d-city-weather-4179-4180:${kind}|${FAKE_ROOMS_PATCH}`;
   material.userData.cityWeather = kind;
   material.needsUpdate = true;
   return material;

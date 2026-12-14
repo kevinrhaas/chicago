@@ -1684,6 +1684,55 @@ for (const phone of [false, true]) {
   assert.equal(press('Escape'), false, `${where}: a closed Navigator leaves Escape alone`);
 }
 
+// ---- the pause screen (T-4188, Kevin 2026-12-13 "Mix B and C") --------------------------
+// Escape with nothing open pauses on the whole device (desktop only); only a real key does, and
+// only when no other listener took the press; Escape again goes back to the town.
+for (const phone of [false, true]) {
+  const dom = miniDom();
+  const keys = { fns: [], addEventListener(type, fn) { if (type === 'keydown') this.fns.push(fn); } };
+  const press = (key, extra = {}, after = null) => {
+    const e = { key, shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; }, ...extra };
+    for (const fn of keys.fns) fn(e);
+    after?.(e);
+    return e;
+  };
+  let quiet = false;
+  const nav = createNavigator({ root: dom.root, scene: json('data/scenes/1904.json'), isPhone: () => phone, storage: fakeStorage(),
+    apps: APPS, keyTarget: keys, keysActive: () => true, escFree: () => true, pauseOk: () => quiet, viewportHeight: () => 780,
+    context: () => ({ scene: { id: '1904' }, hasPeople: false, selected: null, confidenceOn: false, whatsNewUnread: false, actions: {} }) });
+  await Promise.resolve();
+  const where = phone ? 'phone' : 'desktop';
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  press('Escape'); await tick();
+  assert.equal(nav.paused, false, `${where}: a busy town (a card, a list, a pick) keeps Escape`);
+  assert.equal(nav.level, 0);
+  quiet = true;
+  press('Escape', { isTrusted: false }); await tick();
+  assert.equal(nav.paused, false, `${where}: a controller's made-up Escape (Back) never pauses`);
+  press('Escape', {}, (e) => e.preventDefault()); await tick();
+  assert.equal(nav.paused, false, `${where}: a press another listener took (a trek's "End trek?") never pauses`);
+  press('Escape'); await tick();
+  if (phone) {
+    assert.equal(nav.paused, false, 'phone: the sheet is its own full screen; Escape does not pause');
+    assert.equal(nav.level, 0);
+    continue;
+  }
+  assert.equal(nav.paused, true, 'desktop: Escape with nothing open pauses');
+  assert.equal(nav.level, 1, 'desktop: the pause screen is the open device');
+  assert.equal(dom.docEl.dataset.pause, 'on', 'desktop: the page knows it is paused (css/kit.css lays it out)');
+  assert.ok(dom.root.classList.contains('is-paused'));
+  assert.equal(press('Escape').defaultPrevented, true, 'desktop: Escape on the pause screen is taken');
+  assert.equal(nav.paused, false, 'desktop: and goes back to the town');
+  assert.equal(nav.level, 0);
+  assert.equal(dom.docEl.dataset.pause, undefined);
+  assert.equal(dom.root.classList.contains('is-paused'), false);
+  nav.pause();
+  assert.equal(nav.paused, true, 'desktop: pause() opens it from code');
+  nav.dock();
+  assert.equal(nav.paused, false, 'desktop: docking the device ends the pause');
+}
+
 // ---- the close key (T-2742): the header's X does what the collapse arrow does ----------
 for (const phone of [false, true]) {
   const dom = miniDom();
