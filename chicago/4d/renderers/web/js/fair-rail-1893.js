@@ -129,8 +129,8 @@ function span(g,a,b,x0,x1,y0,y1,color) {
   g.quad(a(x1,y0),a(x1,y1),b(x1,y1),b(x1,y0),color);
 }
 
-export function fairRail(doc,ground,detail,confidence) {
-  const light=detail==='light', meshes=[], footprints=[];
+export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
+  const light=detail==='light', meshes=[], footprints=[], decks=[];
   const g=sculpture(), wall=sheet(), ballast=sheet(), open=sheet();
   const batch=id=>doc.batches.find(b=>b.id===id).rows;
   function alignment(id) {
@@ -319,53 +319,121 @@ export function fairRail(doc,ground,detail,confidence) {
 
   // Three broad flights at the end of the Annex. The centre was the exit,
   // with ticket booths by the two outer entrances (Report, p. 360).
-  // These are exterior solids, not route links to a second walkable level.
+  // The public floor stops short of the tracks. Both platforms stay closed.
   function station() {
     const tip=el.at(el.length), angle=Math.atan2(-tip.z,tip.x);
     const deck=elBed(el.length)-base+.73, depth=21.5;
     const at=(x,s,h)=>[tip.e+tip.x*x+tip.z*s,base+h,-tip.n+tip.z*x-tip.x*s];
     const box=(x,s,h,w,d,H,col)=>g.box(at(x,s,h),[w,H,d],col,angle);
     const rod=(a,b,r,color)=>g.rod(at(...a),at(...b),r,r,color,4,false);
-    const solid=(name,x,w,s0,s1,h)=>footprint(name,[
-      at(x-w/2,s0,0),at(x+w/2,s0,0),at(x+w/2,s1,0),at(x-w/2,s1,0)],base+h);
+    const rect=(x,w,s0,s1)=>[
+      at(x-w/2,s0,0),at(x+w/2,s0,0),at(x+w/2,s1,0),at(x-w/2,s1,0)];
+    const en=([e,,z])=>[e,-z];
+    const plan=(...args)=>rect(...args).map(en);
+    const solid=(name,x,w,s0,s1,h)=>footprint(name,rect(x,w,s0,s1),base+h);
     const paint='#e1d9c7', wood='#86634b', red='#804c39';
-    // Cross-concourse spans the existing roof. Keep posts outside the walls.
+    // The upper floor crosses both low Annex roofs and the five bents
+    // below it. Only the canopy posts above this floor block the visitor.
+    const floor={id:'rail:station-concourse',pts:plan(0,25.3,0,depth),y:base+deck+.01};
+    decks.push(floor);
+    for (const fp of districtFootprints) {
+      if (!fp.id.startsWith('transportation_annex:')) continue;
+      // Keep the Annex solid everywhere except the guarded floor above it.
+      (fp.passages??=[]).push({kind:'concourse',floor:floor.y,clear:4,
+        pts:floor.pts,lane:floor.pts,walls:[],centre:en(at(0,depth/2,deck))});
+    }
     box(0,depth/2,deck-.60,25,depth,1.20,IRON);
-    box(0,depth/2,deck-.08,25.3,depth,.18,paint);
+    // Deck boards across the joists. The Jackson Park station photograph
+    // shows open framing, wide weathered steps and a continuous eave.
+    box(0,depth/2,deck-.09,25.3,depth,.16,DARK);
+    const board=['#a18c76','#a99581','#b6a089','#a38f7a','#ac9881'];
+    const boards=light?60:108;
+    for (let i=0;i<boards;i++) {
+      const s0=i*depth/boards, s1=(i+1)*depth/boards-.007;
+      g.quad(at(-12.65,s0,deck+.01),at(12.65,s0,deck+.01),
+        at(12.65,s1,deck+.01),at(-12.65,s1,deck+.01),board[(i+Math.floor(i/7))%5],board[(3*i+2)%5]);
+    }
     for (let i=-2;i<=2;i++) {
       const x=i*5.72;
       box(x,depth-.7,(deck-1.2)/2,.42,.55,deck-1.2,IRON);
       box(x,depth-.7,.35,.86,.88,.77,STONE);
-      solid('station-column',x,.86,depth-1.14,depth-.26,deck);
-      for (const side of sides) {
+      for (const side of sides)
         rod([x,depth-.7,deck-4],[x+side*2,depth-.7,deck-1.1],.15,FLANGE);
-        for (const s of [2,9,16]) {
-          const col=x+side*2.47;
-          box(col,s,deck+2.04,.18,.18,4.1,paint);
-          rod([col,s,deck+2.75],[col-side*1.37,s,deck+4],.095,paint);
-        }
+    }
+    // Place roof posts along the edges and between the three stair axes.
+    for (const col of [-12.4,-4.5,4.5,12.4]) for (const s of [2,9,16,21]) {
+      box(col,s,deck+2.04,.18,.18,4.1,paint);
+      // Allow for a full 50 ms sprint step against a 34 cm capsule.
+      solid('canopy-post',col,.36,s-.18,s+.18,deck+4.1);
+      for (const side of sides) {
+        if (Math.abs(col+side*1.37)<12.9)
+          rod([col,s,deck+2.75],[col+side*1.37,s,deck+4],.095,paint);
+      }
+    }
+    for(const s of [2,9,16,21]) {
+      box(0,s,deck+3.98,25.14,.16,.24,IRON);
+      for(const x of [-8,0,8]) {
+        rod([x,s,deck+4],[x,s,deck+6.49-.19*Math.abs(x)],.078,IRON);
+      }
+      if(!light)for(const x of [-6.3,6.3]) {
+        rod([x,s,deck+4],[x,s,deck+3.34],.035,DARK);
+        g.rod(at(x,s,deck+3.35),at(x,s,deck+3.22),.06,.19,IRON,6,false);
+        g.rod(at(x,s,deck+3.22),at(x,s,deck+2.97),.15,.075,'#fbefd7',6);
       }
     }
     for (const sign of sides) {
-      const x=12.9*sign;
+      const x=12.9*sign, eave=depth+.7;
       g.quad(at(0,0,deck+6.55),at(x,0,deck+4.1),
-        at(x,17,deck+4.1),at(0,17,deck+6.55),'#604c42');
-      box(x,8.5,deck+4.02,.21,17,.28,paint);
-      g.tri(at(0,17,deck+6.5),at(x,17,deck+4.1),at(0,17,deck+4.1),red);
-      rod([0,17,deck+6.55],[x,17,deck+4.1],.14,paint);
+        at(x,eave,deck+4.1),at(0,eave,deck+6.55),'#71665b');
+      box(x,eave/2,deck+4.02,.21,eave,.28,paint);
+      g.tri(at(0,21,deck+6.5),at(x,21,deck+4.1),at(0,21,deck+4.1),red);
+      rod([0,eave,deck+6.55],[x,eave,deck+4.1],.14,paint);
+      for(let s=0;s<=22;s+=light?2:1)
+        rod([0,s,deck+6.56],[x,s,deck+4.11],.047,FLANGE);
       for (const h of [.52,1.04]) rod([sign*12.4,0,deck+h],[sign*12.4,depth,deck+h],.065,paint);
       for (let s=0;s<=21;s+=3) box(sign*12.4,s,deck+.53,.12,.12,1.08,paint);
+      solid('concourse-rail',sign*12.4,.36,0,depth,deck+1.08);
     }
     // Three runs per flight, with two landings and continuous stringers.
-    const rise=deck/81, run=.305, w=4.8;
-    for (const x of [-9,0,9]) {
+    const rise=deck/81, run=.305, w=4.8, flights=[-9,0,9];
+    function guard(x0,x1,s) {
+      const n=Math.ceil((x1-x0)/3);
+      for (let i=0;i<=n;i++) box(x0+(x1-x0)*i/n,s,deck+.53,.12,.12,1.08,paint);
+      for (const h of [.52,1.04]) rod([x0,s,deck+h],[x1,s,deck+h],.065,paint);
+      solid('concourse-rail',(x0+x1)/2,x1-x0,s-.18,s+.18,deck+1.08);
+    }
+    guard(-12.4,12.4,.22);
+    let edge=-12.4;
+    for (const x of flights) {
+      guard(edge,x-w/2,depth);
+      edge=x+w/2;
+    }
+    guard(edge,12.4,depth);
+
+    // Join the tread centres rather than snapping up whole risers. Even
+    // a 50 ms sprint frame crossing two noses stays below the 35 cm limit.
+    // The two 1.5 m landings each have their own level stretch.
+    function heightAt(e,n) {
+      const s=(e-tip.e)*tip.z+(n-tip.n)*tip.x-depth-run/2;
+      let treads=0;
+      for (let k=0;k<3;k++)
+        treads+=THREE.MathUtils.clamp((s-k*(27*run+1.5))/run,0,27);
+      return base+deck-rise*treads;
+    }
+    for (const x of flights) {
       let s=depth, h=deck;
       for (let k=0;k<3;k++) {
         const end=s+27*run, low=h-27*rise;
         for (let j=0;j<27;j++) {
           const a=s+j*run, b=a+run, y=h-j*rise;
-          g.quad(at(x-w/2,a,y),at(x+w/2,a,y),at(x+w/2,b,y),at(x-w/2,b,y),paint);
-          g.quad(at(x-w/2,b,y),at(x+w/2,b,y),at(x+w/2,b,y-rise),at(x-w/2,b,y-rise),wood);
+          // The visitor at the foot sees risers almost head-on. Show the
+          // pale worn nosing on the vertical face as well as the tread top.
+          const lip=y-.066;
+          const timber=j%3?'#765c4c':'#826654';
+          g.quad(at(x-w/2,a,y),at(x+w/2,a,y),at(x+w/2,b,y),at(x-w/2,b,y),board[(j+2*k)%5]);
+          g.quad(at(x-w/2,b,y),at(x+w/2,b,y),at(x+w/2,b,lip),at(x-w/2,b,lip),'#b69c7e',timber);
+          g.quad(at(x-w/2,b,lip),at(x+w/2,b,lip),at(x+w/2,b,y-rise),at(x-w/2,b,y-rise),
+            timber,'#624b40');
         }
         g.quad(at(x-w/2,s,h-.31),at(x+w/2,s,h-.31),
           at(x+w/2,end,low-.31),at(x-w/2,end,low-.31),IRON);
@@ -382,7 +450,10 @@ export function fairRail(doc,ground,detail,confidence) {
         if (k<2) box(x,end+.75,low-.17,w,1.5,.34,wood);
         s=end+1.5; h=low;
       }
-      solid('stair',x,w+.14,depth,s-1.5,deck);
+      const foot=s-1.5;
+      decks.push({id:'rail:station-stair:'+x,pts:plan(x,w,depth-.01,foot+run/2),y:base,heightAt});
+      for (const sign of sides)
+        solid('stair-rail',x+sign*w/2,.36,depth,foot,deck+1.1);
       if (!x) continue;
       // A low ticket pavilion before each outer flight. Leave the exit clear.
       const z=s+3;
@@ -390,9 +461,14 @@ export function fairRail(doc,ground,detail,confidence) {
       box(x,z,1,5.82,2.58,.12,paint);
       box(x,z,2.73,6.28,3.1,.23,paint);
       for (const sign of sides) {
+        for(let j=-8;j<=8;j++)
+          box(x+.323*j,z+sign*1.179,.48,.025,.02,.90,wood);
         for (const dx of [-1.78,0,1.78]) {
           box(x+dx,z+sign*1.19,1.76,1.59,.05,1.3,paint);
           box(x+dx,z+sign*1.225,1.76,1.38,.04,1.13,'#323431');
+          const sash=z+sign*1.255;
+          for(const u of [-.46,0,.46])box(x+dx+u,sash,2.04,.046,.04,.59,paint);
+          for(const h of [1.76,2.07])box(x+dx,sash,h,1.42,.04,.047,paint);
           box(x+dx,z+sign*1.30,1.17,1.53,.27,.1,wood);
         }
         g.quad(at(x-3.16,z+sign*1.56,2.84),at(x+3.16,z+sign*1.56,2.84),
@@ -501,5 +577,5 @@ export function fairRail(doc,ground,detail,confidence) {
     confidence?.patch(material);
     add(skin.geometry(),kind,material);
   }
-  return {meshes,footprints};
+  return {meshes,footprints,decks};
 }

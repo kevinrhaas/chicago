@@ -174,7 +174,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const surfaces=[...paving,...city.group.children.filter(m=>city.doc.batches.some(
       b=>b.map_street && m.name==='context:fair:'+b.id))];
     const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
-    const walker = createWalker({camera,terrain,spawn:scene.spawn});
+    const walker = createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks ?? []});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
     if (sceneId==='1933') {
       for (const site of [city.doc.fair_landmark, city.doc.north_bridge, ...city.doc.lagoon_bridges, ...sites]) {
@@ -256,6 +256,124 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         }
         return metres;
       };
+      // Both bandstands have the same 17 treads. No jumping through
+      // the lower window or over the fretwork on the other seven faces.
+      for (const [,e,n,h,yaw] of city.doc.fair_furnishings.filter(r=>r[0]==='bandstand')) {
+        const a=yaw*Math.PI/180;
+        const start=[e+h*Math.sin(a),n+h*Math.cos(a)];
+        walk([start,[e,n]],'bandstand up');
+        assert.ok(Math.abs(walker.state.groundY-field.sample(e,n)-h*.278+.012)<.02);
+        walker.teleport({yaw_deg:yaw+180});
+        for(let j=0;j<60;j++)walker.update(.05,move);
+        assert.ok(Math.hypot(walker.state.e-e,walker.state.n-n)<h*.46);
+        walk([[e,n],start],'bandstand down');
+        assert.ok(Math.abs(walker.state.groundY-field.sample(...start))<.02);
+      }
+
+      {
+        // Three stairways share the elevated concourse above the Annex. Use
+        // the surveyed final tangent, independently of the collision polygons.
+        const [e0,n0,tipE,tipN]=city.doc.batches.find(b=>b.id==='south_side_elevated').rows.at(-1);
+        const len=Math.hypot(tipE-e0,tipN-n0),de=(tipE-e0)/len,dn=(tipN-n0)/len;
+        const station=(x,s)=>[tipE+dn*x+de*s,tipN-de*x+dn*s];
+        const start=(x,s)=>{
+          const [local_e,local_n]=station(x,s);
+          walker.teleport({local_e,local_n,yaw_deg:Math.atan2(-de,-dn)*180/Math.PI});
+        };
+        const {state}=walker;
+        const along=()=>de*(state.e-tipE)+dn*(state.n-tipN);
+        const across=()=>dn*(state.e-tipE)-de*(state.n-tipN);
+        const walk=(forward,strafe,until)=>{
+          const intent={...move,forward,strafe};
+          for(let i=0;i<300&&!until();i++) {
+            const y=state.groundY;
+            walker.update(.05,intent);
+            assert.ok(Math.abs(state.groundY-y)<=.35,'station step');
+          }
+          assert.ok(until(),'blocked at '+[across(),along()]);
+        };
+        for(const [a,b] of [[-9,0],[0,9],[9,-9]]) {
+          start(a,51);
+          const grade=state.groundY;
+          for(const [s,rise] of [[40.22,14.53/3],[30.485,29.06/3],[18,14.54]]) {
+            walk(1,0,()=>along()<=s);
+            assert.ok(Math.abs(state.groundY-grade-rise)<.02,'station landing at '+s);
+            assert.ok(Math.abs(across()-a)<.1);
+          }
+          walk(0,Math.sign(a-b),()=>Math.abs(across()-b)<.15);
+          walk(-1,0,()=>along()>=51);
+          assert.ok(Math.abs(state.groundY-grade)<.02,'return to grade');
+        }
+        // Closed platform edge, stair rail, and ground next to the stair.
+        for(const [x,s,forward,strafe] of [[0,2,1,0],[0,30.485,0,1],[3.5,30.485,0,1]]) {
+          start(x,s);
+          const y=state.groundY;
+          for(let i=0;i<16;i++) walker.update(.05,{...move,forward,strafe});
+          assert.ok(along()>.35 && Math.abs(across()-x)<2.1);
+          assert.ok(Math.abs(state.groundY-y)<.02 && (x!==3.5||y<2));
+        }
+      }
+
+      // Oglesby frame porch and two flats with opposite stair handedness,
+      // plus a low cottage and a lodging house. Stop outside the closed door.
+      {
+        const visitor=createWalker({camera,terrain,decks:city.decks});
+        visitor.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+        const walk={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+        for(const [east,north,bearing,doorE,doorN,rise,count] of [
+          [3671.18921,-12036.88344,89.0936,3674.89529,-12036.82481,.47357,3],
+          [3671.28927,-12043.24639,89.0936,3675.36236,-12043.18194,1.02,6],
+          [3671.41674,-12051.28727,89.0936,3675.48983,-12051.22283,1.02,6],
+          [3899.56021,-12312.17606,358.435,3899.47526,-12309.06682,.36329,2],
+          [4039.54656,-12011.43072,179.0236,4039.58897,-12013.91927,.50734,3],
+        ]) {
+          visitor.teleport({local_e:east,local_n:north,yaw_deg:bearing});
+          const state=visitor.state, base=state.groundY;
+          const levels=new Set();
+          walk.forward=1;
+          for(let i=0;i<30;i++) {
+            visitor.update(.05,walk);
+            if(state.groundY>base+.1) levels.add(state.groundY);
+          }
+          assert.equal(levels.size,count,'treads at '+east);
+          assert.ok(Math.abs(state.groundY-base-rise)<.01,'landing at '+east);
+          assert.ok(Math.hypot(state.e-doorE,state.n-doorN)<.04,'door stop at '+east);
+          walk.forward=-1;
+          for(let i=0;i<20;i++)visitor.update(.05,walk);
+          assert.ok(Math.abs(state.groundY-base)<.01,'back on the walk at '+east);
+        }
+      }
+
+      // Walk all entrance bays in the full context, including adjacent solids.
+      {
+        // The first test point is 72 cm in front of a bay. Walk straight
+        // into the doorway, then back out along the same line.
+        let visits=0;
+        const fps=20, decks=city.decks;
+        const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2);
+        for (const fp of footprints) for (const [index,lane] of (fp.passages??[]).entries()) {
+          if (lane.kind!=='stairs') continue;
+          const [a,b,c,d]=lane.pts, [x,y]=mid(a,b), [u,v]=mid(c,d);
+          const length=Math.hypot(u-x,v-y), de=(u-x)/length, dn=(v-y)/length;
+          const prefix=fp.id+':stairs:'+index+':';
+          const treads=decks.filter(d=>d.id.startsWith(prefix));
+          walker.teleport({local_e:x-.72*de,local_n:y-.72*dn,yaw_deg:Math.atan2(de,dn)*180/Math.PI});
+          const s=walker.state;
+          const progress=()=>(s.e-x)*de+(s.n-y)*dn;
+          function walk(forward) {
+            const intent={forward,strafe:0,pitchDelta:0,yawDelta:0,flying:false,sprint:false,clearLook(){}};
+            for (let i=0;i<Math.ceil((length+1.72)*fps/4.47);i++) walker.update(1/fps,intent);
+          }
+          walk(1);
+          assert.ok(Math.abs(s.groundY-treads.at(-1).y)<.002,prefix+' reach landing');
+          assert.ok(Math.abs(progress()-length+.34)<.05,prefix+' stop before door');
+          walk(-1);
+          assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
+          visits++;
+        }
+        assert.equal(visits,54,'52 exhibition approaches and two hotel doors');
+      }
+
       for (const [id,e0,n0,e1,n1] of passage) {
         const length=walk([[e0,n0],[e1,n1],[e0,n0]],id);
         assert.ok(length>2*Math.abs(n1-n0)-1,id+' through and back');

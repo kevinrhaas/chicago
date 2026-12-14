@@ -1,7 +1,7 @@
 /** Period planting and street furniture. Broadleaf trees use the same
  * grown, seasonal crowns and distance levels as the other Chicago years. */
 import { flagPanels } from './roof-cloth-1893.js';
-import { bandstand1893 } from './bandstand-1893.js';
+import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
 import * as THREE from 'three';
 import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
@@ -529,7 +529,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
     groups.get(key).instances.push({e,n,xform,range,petals:bed?new THREE.Color(tint):null,
       reach:kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
-    if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
+    if (historic && kind==='bandstand') {
+      bandstandWalk('furnishing:'+i,xform,decks,footprints);
+    } else if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
       const halfW=kind==='bandstand'?.51:.5;
       const halfD=booths.has(kind)?.35:halfW;
       const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{

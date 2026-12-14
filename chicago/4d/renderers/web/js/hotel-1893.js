@@ -1,4 +1,19 @@
 import { flagPanels } from './roof-cloth-1893.js';
+import { exteriorStairs } from './fair-stairs-1893.js';
+
+const verandaDepth=3.68, nosing=3.70;
+const treads=Array.from({length:5},(_,i)=>[i*.286,.18*(i+1)]);
+
+// Two flights under the veranda roof. The central post divides the
+// entrance, so keep a separate approach to each pair of closed doors.
+export function hotelStairs(decks,footprint,datum,front) {
+  const base=front.n-front.d/2+verandaDepth-nosing;
+  const xy=(x,z)=>[front.e+x,base+z];
+  const outer=front.w/20-.26;
+  for(const [left,right] of [[-outer,-.24],[.24,outer]]) {
+    exteriorStairs(decks,footprint,datum,xy,{left,right,end:nosing-.15,treads});
+  }
+}
 
 // 59th Street facing the Midway. The first part includes the full veranda.
 // Remaining parts in order: two short wings, dining wing, service block,
@@ -7,7 +22,7 @@ export function drawHotel(g, light, parts) {
   const [front, west, inner, hall, service, east, laundry, engine] = parts;
   const left = p => p.e-p.w/2, right = p => p.e+p.w/2;
   const south = p => -p.n+p.d/2, north = p => -p.n-p.d/2;
-  const x0=left(front), x1=right(front), z0=south(front)-3.68;
+  const x0=left(front), x1=right(front), z0=south(front)-verandaDepth;
   const buff='#cda978', trim='#efdab1', stone='#dac49d', base='#91816d';
   const felt='#5b5855', lead='#666b67', dark='#704c32', shadow='#795d44';
   const box=(x,y,z,w,h,d,color)=>g.box([x,y,z],[w,h,d],color);
@@ -175,10 +190,9 @@ export function drawHotel(g, light, parts) {
       } else veranda.panel(c,1.35,span,.88,0,'#af936a');
     }
   }
-  for(let i=0;i<5;i++) {
-    const h=.18*(i+1);
-    box(front.e,h/2-.065,z0+3.5-i*.286,2*span,h+.13,.29,base);
-    box(front.e,h-.038,z0+3.53-i*.286,2*span,.076,.34,stone);
+  for(const [z,h] of treads) {
+    box(front.e,h/2-.065,z0+nosing-.20-z,2*span,h+.13,.29,base);
+    box(front.e,h-.038,z0+nosing-.17-z,2*span,.076,.34,stone);
   }
 
   // Raised roof panels, central and corner crowns from the engraved view.

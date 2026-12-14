@@ -3,7 +3,7 @@ import { roofFlag } from './roof-cloth-1893.js';
 // Van Brunt & Howe. Jackson's southeast view, Official Views 28 and 29
 // and the Official Guide, pp. 66–68 and 72. Heights are from grade.
 // Local x increases east along the south portico, z goes toward the lagoon.
-export function drawElectricity(record, datum, bottom, { light, strip, vertex, slab }) {
+export function drawElectricity(record, datum, bottom, { light, strip, vertex, slab, stair }) {
   const [hall,nave,cross,...lanterns] = record.parts;
   const [a,b,c] = hall.pts;
   const length = (p,q) => Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -419,7 +419,13 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       f.column(x,1.18,.89,16.01,.72);
       f.block(x-.79,x+.79,.3,3.31,.08,.94,stone);
     }
-    if(!light) for(let i=0;i<5;i++) f.block(center-11+i*.51,center+11-i*.51,.08+i*.24,4.59,floor,.16*(i+1),stone);
+    const treads=Array.from({length:5},(_,i)=>[.08+i*.24,.16*(i+1)]);
+    for(const [i,[z,h]] of treads.entries()) f.block(center-11+i*.51,center+11-i*.51,z,4.59,floor,h,stone);
+    // Leave both square plinths and the projecting column bases solid.
+    for (let i=-2;i<=2;i++) {
+      const x=center+i*4.12, clear=Math.min(2.06-.72*1.33,11-4*.51-Math.abs(i*4.12));
+      stair?.((u,z)=>xy(f.at(u,z)),{left:x-clear,right:x+clear,end:4.17,treads});
+    }
     for(const s of signs) {
       const t=center+s*(span-3.23);
       f.block(t-3.19,t+3.19,.37,5.76,floor,31.18,ivory);

@@ -2,7 +2,7 @@
 // Dairy Building, C. D. Arnold, Portfolio of Views (1893).
 // The thirteen arches face southwest. The cafe turns the northwest
 // corner and its five open bays continue back toward the lake.
-export function drawDairy(record, datum, bottom, { light, vertex, strip, slab }) {
+export function drawDairy(record, datum, bottom, { light, vertex, strip, slab, stair }) {
   const hall=record.parts[0], [d,c,a,b]=hall.pts;
   const cream=hall.wall, lintel='#f5ecd9', masonry='#cfc7b6', joint='#bfb29c';
   const stone='#cabba5', ash='#a79882', trim='#eadbc0', tan='#b6a489';
@@ -68,13 +68,18 @@ export function drawDairy(record, datum, bottom, { light, vertex, strip, slab })
 
   function stairs(f,x,r,reach) {
     const y=.804, l=x-r, v=x+r;
-    const landing=.49;
+    // The two compact service flights need enough run for a boot.
+    const landing=Math.min(.49,reach-.78);
+    const treads=[];
     f.box(l,v,-landing,.36,floor,y,ash,stone);
     for(let i=0;i<6;i++) {
       const low=-reach+(reach-landing)*i/6;
       const high=-reach+(reach-landing)*(i+1)/6;
-      f.box(l,v,low,high+.008,i?y*i/6-.003:floor,y*(i+1)/6,joint,trim);
+      const h=y*(i+1)/6;
+      f.box(l,v,low,high+.008,i?y*i/6-.003:floor,h,joint,trim);
+      treads.push([low,h]);
     }
+    stair?.((u,d)=>at(...f.uv(u,d)),{left:l,right:v,end:.25,treads});
     for(const sign of signs) {
       const a=x+r*sign, b=a+sign*.177;
       const u=Math.min(a,b), v=Math.max(a,b);

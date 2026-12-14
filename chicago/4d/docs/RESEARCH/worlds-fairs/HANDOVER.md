@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [The elevated station and the exterior stairs](1893/NEIGHBORHOOD.md#walking-the-steps) (T-4214)**
+
+Find the elevated terminal by the Transportation Annex. Walk up between the two ticket booths, cross the covered concourse, then come down an outside stair. The track edge is closed. Also try the bandstands, the exhibition steps and the stoops at 64th and Oglesby. Doors to interiors remain closed.
+
 **1893 · [Court of Honor, from the paving to the flags](1893/COURT-SURFACES.md) (T-4212)**
 
 Start near the south bandstand, face Administration and try changing the wind in Settings. Look for the fluted urns and trailing flowers beside the musicians’ platform. Compare *Official Views* plate 26 from the stair side. The flag designs, surface colors, paving joints and individual plantings are estimates.

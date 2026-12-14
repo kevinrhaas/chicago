@@ -2,7 +2,7 @@
 import { roofFlag } from './roof-cloth-1893.js';
 // US Government Building. Werner's Columbian Gallery shows the west
 // portal from the lagoon. The shorter fronts have paired square turrets.
-export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak }) {
+export function drawGovernment(record, datum, bottom, { light, strip, vertex, slab, peak, stair }) {
   const [hall,longHall,cross,drum,lantern,...corners]=record.parts;
   const [se,ne,nw,sw]=hall.pts;
   const stone=hall.wall, warm=longHall.wall, roof=cross.roof, shade='#b4a891';
@@ -269,7 +269,10 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     f.arch(0,3.92,y,r,black,shade,.18,light?10:16);
     f.panel(-r,r,3.68,7.16,8.1,rim);
     f.panel(-r,r,3.68,13.91,14.5,rim);
-    for (let i=0;i<4;i++) f.box(-r+i*.48,r-i*.48,.18+i*.33,3.69,floor,.18*(i+1),warm);
+    const treads=Array.from({length:4},(_,i)=>[.18+i*.33,.18*(i+1)]);
+    for (const [i,[z,h]] of treads.entries()) f.box(-r+i*.48,r-i*.48,z,3.69,floor,h,warm);
+    const clear=r-3*.48;
+    stair?.((x,z)=>at(...f.uv(x,z)),{left:-clear,right:clear,end:3.69,treads},2);
     for(const s of signs) {
       const u=s<0?-span:r, v=s<0?-r:span, mid=(u+v)/2;
       f.box(u,v,.41,5.96,floor,h-.24,stone);

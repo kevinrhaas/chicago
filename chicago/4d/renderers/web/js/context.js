@@ -270,6 +270,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   if (out.doc.neighborhood) {
     const { streetFronts } = await import('./streets-1893.js');
     neighbors = streetFronts(out.doc,ground,detail,confidence,corners);
+    (out.decks ??= []).push(...neighbors.decks);
     footprints.push(...neighbors.footprints);
     for (const {mesh,owner} of neighbors.pieces) {
       out.group.add(mesh);
@@ -385,7 +386,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
-    const rail = fairRail(out.doc,ground,detail,confidence);
+    const rail = fairRail(out.doc,ground,detail,confidence,footprints);
+    (out.decks ??= []).push(...rail.decks);
     for (const mesh of rail.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);

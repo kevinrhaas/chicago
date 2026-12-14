@@ -19,7 +19,7 @@ export function sculpture() {
     colors.push(rgb.r, rgb.g, rgb.b);
     return xyz.length / 3 - 1;
   }
-  function face(p, r, s, color, t) {
+  function face(p, r, s, color, t, opposite=color) {
     a.fromArray(r).sub(v.fromArray(p));
     b.fromArray(s).sub(v);
     n.crossVectors(a, b);
@@ -27,16 +27,16 @@ export function sculpture() {
     n.normalize();
     const i = point(...p, n, color);
     point(...r, n, color);
-    point(...s, n, color);
+    point(...s, n, opposite);
     indices.push(i, i+1, i+2);
     if (t) {
-      point(...t, n, color);
+      point(...t, n, opposite);
       indices.push(i, i+2, i+3);
     }
     return i;
   }
   function tri(p, r, s, color) { face(p, r, s, color); }
-  function quad(p, r, s, t, color) { return face(p, r, s, color, t); }
+  function quad(p, r, s, t, color, opposite) { return face(p, r, s, color, t, opposite); }
 
   function box([x,y,z], [sx,sy,sz], color, yaw=0) {
     const c = Math.cos(yaw), s = Math.sin(yaw);

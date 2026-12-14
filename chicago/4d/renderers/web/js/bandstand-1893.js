@@ -100,3 +100,28 @@ export function bandstand1893({quad,pole,box,globe,light}) {
   pole(0,0,.942,.012,.022,bronze);
   globe(0,.976,0,.024,bronze);
 }
+
+// Same local corners, nosings, landings and handrail edges as the render.
+// Deck heights include the small embedding offset in the furnishing matrix.
+export function bandstandWalk(id,matrix,decks,footprints) {
+  const m=matrix.elements;
+  const en=([x,z])=>[m[12]+x*m[0]+z*m[8],-m[14]-x*m[2]-z*m[10]];
+  const level=h=>m[13]+h*m[5];
+  function surface(name,poly,h) {
+    decks.push({id:id+':'+name,pts:poly.map(en),y:level(h)});
+  }
+  function barrier(name,[x,z],[u,v],h) {
+    const dx=u-x,dz=v-z,t=.009/Math.hypot(dx,dz),a=-dz*t,b=dx*t;
+    footprints.push({id:id+':'+name,top:level(h),
+      pts:[[x-a,z-b],[x+a,z+b],[u+a,v+b],[u-a,v-b]].map(en)});
+  }
+  surface('stage',corners,floor);
+  for(let i=0;i<8;i++) {
+    if(i!==5)barrier('rail'+i,corners[i],corners[(i+1)%8],.371);
+  }
+  for(let i=0;i<count;i++) {
+    const z=-toe+i*run,end=z+run+.00001;
+    surface('step'+i,[[-half,z],[half,z],[half,end],[-half,end]],floor*(i+1)/count);
+  }
+  for(const x of [-.183,.183])barrier('side'+x,[x,-toe],[x,-front],.371);
+}

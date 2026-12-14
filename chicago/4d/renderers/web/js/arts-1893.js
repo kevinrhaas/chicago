@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Atwood's Palace of Fine Arts. The south portico follows the photograph
 // across the North Pond. For the returns see Official Views, plates 59–60.
-export function drawArts(record, datum, bottom, { light, strip, vertex, slab }) {
+export function drawArts(record, datum, bottom, { light, strip, vertex, slab, stair }) {
   const [hall, nave, transept, rotunda, west, east, westLink, eastLink, ...corners]=record.parts;
   const pts=hall.pts, base=bottom-datum, tau=2*Math.PI;
   const {cos,sin}=Math;
@@ -330,9 +330,18 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab }) 
     box(left-.46,right+.46,z-.54,7.34,20.4,20.95,trim,true);
     panel(left,right,z-.11,19.82,20.23,stone);
     if(main) {
-      box(.18,w-.18,.07,1.42,base,.16,recess);
-      box(.18,w-.18,.46,1.42,.16,.31,stone);
-      box(.18,w-.18,.87,1.42,.31,.51,trim);
+      const treads=[[.07,.16],[.46,.31],[.87,.51],[1.42,.48]];
+      for (const [i,tint] of [recess,stone,trim].entries()) {
+        const [z,h]=treads[i];
+        box(.18,w-.18,z,1.42,i?treads[i-1][1]:base,h,tint);
+      }
+      // Four clear bays pass between the square plinths. The central
+      // bay contains the stair figure and the cheeks carry the lions.
+      const clear=pitch/2-.7*1.24;
+      for (const i of [-2,-1,1,2]) {
+        const u=x+i*pitch;
+        stair?.(xy,{left:u-clear,right:u+clear,end:6.49,treads});
+      }
       box(.02,w-.02,1.42,7.16,base,.48,stone);
       stairFigure(x);
     }

@@ -2,7 +2,7 @@
 import { roofFlag } from './roof-cloth-1893.js';
 // S. S. Beman's Mines and Mining Building. The two lagoon plates give the
 // front proportions and Jackson's south entrance shows the carved surround.
-export function drawMines(record, datum, bottom, {light, strip, vertex}) {
+export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) {
   const [hall, nave, corner, , , , portal] = record.parts;
   const [a,b,c,d] = hall.pts;
   const len = (p,q) => Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -242,7 +242,10 @@ export function drawMines(record, datum, bottom, {light, strip, vertex}) {
       for (const s of [-1,1]) lantern(s*9,2.05,24.55,false);
     }
     // Steps are inside the protected footprint.
-    for (let i=0;i<4;i++) course(-r,r,.12+.27*i,back,base,.18*(i+1),stone);
+    const treads=Array.from({length:4},(_,i)=>[.12+.27*i,.18*(i+1)]);
+    for (const [z,h] of treads) course(-r,r,z,back,base,h,stone);
+    // The two posts ahead of the doors project to z=6.35.
+    stair?.(xy,{left:-r,right:r,end:6.35,treads});
   }
   function loggia(x) {
     const r=3.73, front=2.90, back=6.15, spring=10.67, top=16.16;
@@ -260,7 +263,13 @@ export function drawMines(record, datum, bottom, {light, strip, vertex}) {
     turn(x,front+.35,light?5:9,[[.67,.39],[7.13,.31,white]]);
     for (const y of [.63,6.8]) block(x-.48,x+.48,front-.13,front+.86,y,y+.38,stone);
     vault(x,r,spring,top,front,back);
-    for (let i=0;i<4;i++) course(x-r,x+r,.3+.6*i,back,base,.18*(i+1),stone);
+    const treads=Array.from({length:4},(_,i)=>[.3+.6*i,.18*(i+1)]);
+    for (const [z,h] of treads) course(x-r,x+r,z,back,base,h,stone);
+    // A pedestal splits the loggia into two independent doorways.
+    for (const s of [-1,1]) {
+      const left=x+(s<0?-r:.48),right=x+(s<0?-.48:r);
+      stair?.(xy,{left,right,end:back-.15,treads});
+    }
   }
   function cornerBay(x) {
     const r=4.18, y=10.64, front=1.14, back=1.87;
