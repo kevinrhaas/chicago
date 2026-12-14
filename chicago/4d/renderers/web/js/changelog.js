@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
+    items: [
+      'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
+    ] },
+  { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
+    items: [
+      'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
+      'In 1893, circle the Ferris Wheel or walk from the Elevated to the Water Gate.',
+      'In 1933, visit the Avenue of Flags, Sky Ride and House of Tomorrow. Select an exhibit for its sources.',
+    ] },
   { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
     items: [
       'Walk through the open court between two long wings and look up at the carillon tower.',
