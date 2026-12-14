@@ -881,7 +881,10 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "Lake and Wells centres at half the printed 80 ft from the drawn face; Market Street printed 140 ft wide",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "monroe_inset", "area": null, "covers": "Inset: Monroe Street from Wells to Market Street, framed below the river and matched to the plan only by the A-B line", "pixel_polygon": [[0, 1198], [1092, 1198], [1092, 1500], [0, 1500]]}
+      ]
     },
     {
       "sheet": 9,
@@ -1403,7 +1406,10 @@
       ],
       "control_method": "Centre of the printed street opening, read on a 10-px grid over the 2000-px rendering (T-4181): the midpoint of the two block faces either side, or, where a street runs along the sheet edge with one face drawn, that face moved by half the width the sheet prints for the street; checked by the fit's residuals and a held-out refit.",
       "note": "Lake centre at half the printed 80 ft where the far face is not drawn",
-      "readings": []
+      "readings": [],
+      "frames": [
+        {"frame": "dearborn_inset", "area": null, "covers": "Inset: the block on South Dearborn Street from Lake to South Water Street, framed at the right edge and matched to the plan only by the A-B line", "pixel_polygon": [[1778, 808], [2000, 808], [2000, 1500], [1778, 1500]]}
+      ]
     },
     {
       "sheet": 12,
@@ -1642,6 +1648,9 @@
         {"id": "s14_b075", "pixel_polygon": [[1445.1, 936.4], [1461.4, 936.4], [1461.4, 955.9], [1445.1, 955.9]], "use": null, "storeys": 1, "construction": "frame"},
         {"id": "s14_b076", "pixel_polygon": [[1494.5, 935.6], [1509.3, 935.6], [1509.3, 961.4], [1494.5, 961.4]], "use": null, "storeys": 2, "construction": "frame"},
         {"id": "s14_b077", "pixel_polygon": [[1549.3, 924.6], [1576.2, 924.6], [1576.2, 956.2], [1549.3, 956.2]], "use": null, "storeys": 2, "construction": "frame"}
+      ],
+      "frames": [
+        {"frame": "works_insets", "area": null, "covers": "Insets at the right edge: Sugg, Lesser & Co.'s furniture factory on South Canal Street, Schillo's foundry, F. Bartholomae's brewery and ice house, and Downer & Bemis' brewery on Twenty-third Street, each framed apart from the plan", "pixel_polygon": [[1668, 0], [2000, 0], [2000, 1500], [1668, 1500]]}
       ]
     },
     {

@@ -582,12 +582,21 @@ TRACING_CONSTRUCTION = {"brick", "frame", None}
 
 
 def project_tracings(inputs, registration, tracings, structures, town, readings):
-    """T-4182: project each traced sheet's outlines with its fit and say what each falls on."""
+    """T-4182: project each traced sheet's outlines with its sheet's or area's fit and say what each
+    falls on. A sheet's `frames` (pixel polygons on the 2000-px rendering) say which part of the sheet
+    an outline is drawn in: a framed inset on a whole-sheet fit, or one area of a sheet fitted by
+    area. An outline in a frame whose area is not registered is kept in its sheet's tracing but not
+    projected, since no fit holds there."""
     fits = {}
     for row in registration["sheets"]:
-        if row.get("registered") and not row.get("areas"):
-            fits[row["sheet"]] = row["fit"]
-    pins = {s["sheet"]: s.get("pin", {}) for s in inputs["sheets"]}
+        if row.get("areas"):
+            for part in row["areas"]:
+                if part.get("registered"):
+                    fits[(row["sheet"], part["area"])] = part["fit"]
+        elif row.get("registered"):
+            fits[(row["sheet"], None)] = row["fit"]
+    sheets = {s["sheet"]: s for s in inputs["sheets"]}
+    pins = {n: s.get("pin", {}) for n, s in sheets.items()}
     town_boxes = [(b["id"], b["e"], b["n"]) for b in town]
     by_sheet = {}
     for r in (readings or {}).get("footprints", []):
@@ -596,16 +605,23 @@ def project_tracings(inputs, registration, tracings, structures, town, readings)
     for number, doc in sorted(tracings.items()):
         if doc["sheet"] != number:
             raise ValueError(f"tracings/sheet_{number:02d}.json says it is sheet {doc['sheet']}")
-        if number not in fits:
-            raise ValueError(f"Sheet {number} is traced but has no single fit to project it with")
+        sheet = sheets.get(number, {})
+        by_area = bool(sheet.get("areas"))
+        names = {a["area"] for a in sheet.get("areas", [])}
+        frames = sheet.get("frames", [])
+        for frame in frames:
+            if (frame["area"] is not None) != by_area or (by_area and frame["area"] not in names):
+                raise ValueError(f"Sheet {number}'s frame {frame['frame']!r} names area {frame['area']!r}, "
+                                 f"which is not {'one of its areas' if by_area else 'allowed on a whole-sheet fit'}")
+        if not any(key[0] == number for key in fits):
+            raise ValueError(f"Sheet {number} is traced but has no fit to project it with")
         full = pins[number].get("full_px")
         if doc["rendering"]["rendered_px"] != full:
             raise ValueError(f"Sheet {number}'s tracing was read on {doc['rendering']['rendered_px']} px, not the full {full} px scan")
         if abs(doc["rendering"]["to_fit_px"] - 2000 / full[0]) > 1e-6:
             raise ValueError(f"Sheet {number}'s tracing does not scale to the 2000-px rendering its fit was picked on")
-        k = _coeffs(fits[number])
-        hull = _hull([pt["target_en_m"] for pt in fits[number]["residuals"] + fits[number]["checks"]])
-        seen, rows = set(), []
+        solved = {}
+        seen, rows, held = set(), [], {}
         for b in doc["buildings"]:
             if b["id"] in seen or not b["id"].startswith(f"s{number}_t"):
                 raise ValueError(f"Tracing {b['id']} is repeated or not named for sheet {number}")
@@ -614,11 +630,26 @@ def project_tracings(inputs, registration, tracings, structures, town, readings)
                 raise ValueError(f"Tracing {b['id']}: storeys {b['storeys']!r} and figure {b['figure']!r} disagree")
             if b["construction"] not in TRACING_CONSTRUCTION or len(b["pixel_polygon"]) < 3:
                 raise ValueError(f"Tracing {b['id']} has an unknown construction or fewer than three corners")
+            centre = _centroid(b["pixel_polygon"])
+            within = [f for f in frames if inside(centre, f["pixel_polygon"])]
+            if len(within) > 1:
+                raise ValueError(f"Tracing {b['id']} lies in two frames: {[f['frame'] for f in within]}")
+            if by_area and not within:
+                raise ValueError(f"Tracing {b['id']} lies in none of sheet {number}'s area frames")
+            key = (number, within[0]["area"] if within else None)
+            if within and (key[1] is None or key not in fits):
+                held[within[0]["frame"]] = held.get(within[0]["frame"], 0) + 1
+                continue
+            if key not in solved:
+                fit = fits[key]
+                solved[key] = (_coeffs(fit), _hull([pt["target_en_m"] for pt in fit["residuals"] + fit["checks"]]))
+            k, hull = solved[key]
             ring = [round_point(apply(k, p)) for p in b["pixel_polygon"]]
             e0, e1, n0, n1 = _bbox(ring)
             hits = [i for i, e, n in town_boxes if e0 <= e <= e1 and n0 <= n <= n1 and inside((e, n), ring)]
             beyond = _outside_by(_centroid(ring), hull)
-            rows.append({"id": b["id"], "sheet": number, "polygon_local_en_m": ring,
+            rows.append({"id": b["id"], "sheet": number, **({"area": key[1]} if by_area else {}),
+                         "polygon_local_en_m": ring,
                          "beyond_controls_m": round(beyond, 1) if beyond > BEYOND_CONTROLS_M else 0,
                          "structures_1871": [sid for sid, point in structures if inside(point, ring)],
                          "town_buildings": hits,
@@ -628,7 +659,9 @@ def project_tracings(inputs, registration, tracings, structures, town, readings)
                          "grade": "inferred", "describes": "1868-1869", "sources": [inputs["map_source"]]})
         carried = {rid for r in rows for rid in r["readings"]}
         census[str(number)] = {
-            "traced": len(rows),
+            "traced": len(seen),
+            "projected": len(rows),
+            **({"held_in_unregistered_frames": held} if held else {}),
             "storeys_read": sum(1 for r in rows if r["figure"] == "read"),
             "storeys_not_legible": sum(1 for r in rows if r["figure"] == "not legible"),
             "storeys_none_found": sum(1 for r in rows if r["figure"] == "none found"),
@@ -649,7 +682,7 @@ def project_tracings(inputs, registration, tracings, structures, town, readings)
         return None, census
     return ({"source_id": inputs["map_source"], "describes": inputs["describes"], "scene": "1871", "ticket": "T-4182",
              "coordinate_system": "local_enu_m",
-             "note": "Every building the traced 1868-9 Sanborn sheets draw, each outline the sheet's walls close, projected with its sheet's fit (registration.json). storeys is the lower figure on the outline (feet over stories), null with `figure` saying why; construction from the key's colours (pink brick, yellow frame, green special hazard frame unless edged pink, uncoloured null); use_label the name printed on it as written. town_buildings and structures_1871 are the 1871 buildings whose centre or placement falls inside; readings the T-4085 readings whose centre does. beyond_controls_m, where not 0, is how far an outline's centre lies outside the hull of the street crossings its sheet was fitted and checked on (over 40 m): its place is extrapolated, as across the river from a sheet's controls. Inferred for 1871, never attested. Data only: no generator reads this file (T-4183 will).",
+             "note": "Every building the traced 1868-9 Sanborn sheets draw, each outline the sheet's walls close, projected with its sheet's or area's fit (registration.json); outlines in a framed inset or area no fit holds stay in tracings/sheet_NN.json and are not here (census held_in_unregistered_frames). storeys is the lower figure on the outline (feet over stories), null with `figure` saying why; construction from the key's colours (pink brick, yellow frame, green special hazard frame unless edged pink, uncoloured null); use_label the name printed on it as written. town_buildings and structures_1871 are the 1871 buildings whose centre or placement falls inside; readings the T-4085 readings whose centre does. beyond_controls_m, where not 0, is how far an outline's centre lies outside the hull of the street crossings its sheet was fitted and checked on (over 40 m): its place is extrapolated, as across the river from a sheet's controls. Inferred for 1871, never attested. Data only: no generator reads this file (T-4183 will).",
              "census": census, "buildings": out}, census)
 
 
@@ -704,7 +737,9 @@ def ledger(inputs, registration, census=None):
         c = (census or {}).get(str(sheet["sheet"]))
         if c:
             trace = (f"traced (T-4182): {c['traced']} outlines, storeys read on {c['storeys_read']}, "
-                     f"{c['matched']} on a building the 1871 town draws, {c['unmatched']} on none")
+                     f"{c['matched']} on a building the 1871 town draws, {c['unmatched']} on none"
+                     + (f"; {sum(c['held_in_unregistered_frames'].values())} in framed parts the sheet's fits do not hold, kept on the sheet and not placed"
+                        if c.get("held_in_unregistered_frames") else ""))
         status = ("registered" if len(registered) == len(parts) else
                   "partly registered" if registered else "not registered")
         out.append({"sheet": sheet["sheet"], "canvas": sheet["canvas"], "source": source,
@@ -879,11 +914,25 @@ def self_test():
             assert why in str(error), error
         else:
             raise AssertionError(f"a tracing was accepted although {why}")
+    # A framed inset on a whole-sheet fit is held back; a frame naming an area on a whole sheet is refused.
+    inset = {"frame": "inset", "area": None, "covers": "test inset",
+             "pixel_polygon": [[x - 1, y - 1] for x, y in [[1900, -10], [5000, -10], [5000, 9000], [1900, 9000]]]}
+    framed = {**t_inputs, "sheets": [{**sheet, "pin": pin, "frames": [inset]}]}
+    doc, census = project_tracings(framed, registration, {99: traced}, structures, town, readings)
+    assert [b["id"] for b in doc["buildings"]] == ["s99_t0000"], doc["buildings"]
+    assert census["99"]["traced"] == 2 and census["99"]["projected"] == 1 and census["99"]["held_in_unregistered_frames"] == {"inset": 1}, census
+    try:
+        project_tracings({**framed, "sheets": [{**framed["sheets"][0], "frames": [{**inset, "area": "nowhere"}]}]},
+                         registration, {99: traced}, structures, town, readings)
+    except ValueError as error:
+        assert "not allowed on a whole-sheet fit" in str(error), error
+    else:
+        raise AssertionError("a frame naming an area on a whole-sheet fit was accepted")
     print("Sanborn 1868-9 registration self-test OK · similarity recovered at 0.28 m/px · "
           "uncleared rights, thin control and a bad pick refused · footprint keyed to its structure · "
           "drawn-street controls, areas, held-out residuals, one-line strips and cross-sheet checks · "
           "today's centrelines, street-line picks and a sheet's own scale · "
-          "tracings projected, matched and refused when inconsistent")
+          "tracings projected, matched and refused when inconsistent, framed insets held back")
 
 
 def main():
