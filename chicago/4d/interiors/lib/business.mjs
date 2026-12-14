@@ -91,6 +91,17 @@ export function placeBusiness(plan, business, trades, { kit = null } = {}) {
 }
 
 /**
+ * The business a plan records (plan.business, as placeBusiness wrote it) as placeBusiness takes it
+ * again, so a plan made elsewhere (the critic's, the sign-off run's) can be put to the same use as
+ * the page's: `above` is recorded, so a trade that keeps rooms above and has none had a firm upstairs.
+ */
+export function asRecorded(recorded, trades) {
+  if (!recorded?.trade) return null;
+  const spec = trades?.trades?.[recorded.trade];
+  return { trade: recorded.trade, source: recorded.source ?? null, upstairs: spec?.above && !recorded.above ? 1 : 0 };
+}
+
+/**
  * A shop block's occupancy in the compact index (interiors/library/shops-<year>.json): its trade
  * key, whether the directory lists it there (`listed`) and how many firms it lists upstairs.
  * Null for a building the index does not hold.
