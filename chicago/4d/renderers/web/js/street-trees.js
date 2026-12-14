@@ -514,7 +514,7 @@ export async function createStreetTrees({
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
-  // along it, a fuller and mottled crown (street-trees-1871.js). Every other year as it was.
+  // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
   const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
 
   /* ---- the material: the grown trees' own, so the two read as one wood --- */

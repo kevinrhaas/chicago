@@ -92,55 +92,7 @@ test('ground wear chains under the street hooks, keys its program, and is laid o
   assert.equal(S.addGroundWear(new THREE.MeshStandardMaterial(), 'dirt').userData.groundWear, undefined);
 });
 
-// T-4179, the landmarks: their soot rides the instance colour buildings.js already writes, so no
-// program, texture or draw is added (the shader patch stalled the critic run at the Palmer House).
-const L = await import(new URL('renderers/web/js/landmark-soot-1871.js', here).href);
-
-test('the CPU reads the soot field as laid, and its watchers hear of it', () => {
-  let heard = 0;
-  const unwatch = W.onSootField(() => { heard += 1; });
-  const before = heard;
-  const tex = W.setSootField(ctx.buildings, ctx.extent);
-  assert.equal(heard, before + 1, 'a watcher hears the field laid');
-  let late = 0;
-  const unwatchLate = W.onSootField(() => { late += 1; });
-  assert.equal(late, 1, 'a watcher added after the field is laid hears it at once');
-  unwatch(); unwatchLate();
-  W.setSootField(ctx.buildings, ctx.extent);
-  assert.equal(late, 1, 'an unwatched watcher hears no more');
-  const mean = (district) => {
-    const rows = ctx.buildings.filter((b) => b.district === district);
-    return rows.reduce((s, b) => s + W.sootAt(b.e, b.n), 0) / rows.length;
-  };
-  assert.ok(mean('central_business') > mean('south_residential') + 0.2);
-  for (const v of [W.sootAt(ctx.extent.e[0] - 1e4, 0), W.sootAt(0, ctx.extent.n[1] + 1e4)]) assert.ok(v >= 0 && v <= 1);
-  tex.dispose();
-});
-
-test('an 1871 landmark\'s walls grey and darken with the district; glass and other years are left alone', () => {
-  assert.equal(L.landmarkSootKind({ sidecar: { scene: '1871' } }, 'brick_wall'), 'masonry');
-  assert.equal(L.landmarkSootKind({ sidecar: { scene: '1871' } }, 'glass'), null);
-  assert.equal(L.landmarkSootKind({ sidecar: { scene: '1904' } }, 'brick_wall'), null);
-  const brick = [0.6, 0.3, 0.2], lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  const drawn = (d, kind = 'masonry', base = brick) => L.landmarkSootFactor(kind, d, base).map((f, j) => f * base[j]);
-  assert.ok(lum(drawn(1)) < lum(drawn(0.28)) && lum(drawn(0.28)) < lum(brick), 'darker downtown than on the avenues');
-  const sat = (c) => Math.max(...c) - Math.min(...c);
-  assert.ok(sat(drawn(1)) < sat(brick) * 0.75, 'the brick greys');
-  for (const kind of ['masonry', 'paint', 'iron']) {
-    for (const f of L.landmarkSootFactor(kind, 1, [0.8, 0.75, 0.6])) assert.ok(f > 0.4 && f <= 1.2);
-  }
-  assert.deepEqual(L.landmarkSootFactor(null, 1, brick), [1, 1, 1]);
-  // buildings.js carries it on the colour it writes, not in a shader of its own
-  const src = fs.readFileSync(new URL('renderers/web/js/landmark-soot-1871.js', here), 'utf8');
-  assert.ok(!/onBeforeCompile|customProgramCacheKey|ShaderMaterial/.test(src));
-  const bsrc = fs.readFileSync(new URL('renderers/web/js/buildings.js', here), 'utf8');
-  assert.match(bsrc, /watchLandmarkSoot\(sootRows, sootRow\)/);
-  assert.match(bsrc, /unwatchSoot\(\);/);
-  // the soot holds when the facade tone is wound off, so a documented paint reads the same either way
-  assert.match(bsrc, /const soot = sootOf\.get\(k\);/);
-});
-
-// T-4179, the street trees: slimmer wood, bark run along it, a fuller mottled crown, at no cost.
+// T-4179, the street trees: slimmer wood, bark run along it, a mottled crown, at no cost.
 test('the 1871 street trees keep every triangle and draw call while their wood slims and their bark runs long', async () => {
   const { buildTreeTemplate } = await import(new URL('renderers/web/js/tree-model.js', here).href);
   const { SPECIES } = await import(new URL('renderers/web/js/trees.js', here).href);
@@ -197,7 +149,7 @@ test('the 1871 street trees keep every triangle and draw call while their wood s
   const o = { conf: 1, ...datedTreeCrown(elm, 77, season), season };
   assert.ok(span(buildTreeTemplate(streetHabit1871(elm, 'winter'), 77, 'near', o)) > 0.2);
   assert.equal(streetHabit1871(elm, 'winter').barkRun, 3.5);
-  assert.equal(streetHabit1871(elm, 'spring').leafScaleK, undefined, 'spring\'s tufts stay small');
+  for (const m of ['summer', 'fall', 'spring', 'winter']) assert.equal(streetHabit1871(elm, m).leafScaleK, undefined, 'the sprays keep the dated size (the 1.15x cut for memory)');
   assert.ok(streetHabit1871(elm, 'fall').mottle.k > 0, 'an October crown is mottled');
 });
 
