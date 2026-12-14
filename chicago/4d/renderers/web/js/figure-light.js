@@ -65,9 +65,15 @@ export const SPAN_M = 1024;
 export const RECENTRE_M = 160;
 /** A lit house: light at its walls (x the scene's window intensity and colour), the distance
  *  it halves at, and how far it reaches into the street (m). */
-export const WINDOW = Object.freeze({ gain: 1.4, soft_m: 2.5, reach_m: 14 });
+// Kevin, 2026-12-14 ("at night in 1904 people appear to glow"): at 1.4 a lit house made a white
+// dress in its yard brighter than the house's own white front, and every figure down the street
+// read as lit from inside. A window's light on a figure is now about what the lamp pools put on the
+// ground (night-lights.js KINDS pool 0.14-0.2): a share of the pane's own glow, never more than it.
+export const WINDOW = Object.freeze({ gain: 0.25, soft_m: 2.5, reach_m: 14 });
 /** A lamp, lantern or street gas lamp: light at it, its half distance and reach (m). */
-export const LAMP = Object.freeze({ gain: 1.6, soft_m: 3.0, reach_m: 16 });
+// The same reading for a lamp: a figure under it as bright as the pool it stands in (pool 0.16 on
+// ground of about a third's albedo is ~0.5), not three times it (was 1.6).
+export const LAMP = Object.freeze({ gain: 0.55, soft_m: 3.0, reach_m: 16 });
 /** A burning building: light over it (x its heat; embers a share), its colour, the coarse
  *  grid's cell (texels a side), and the near and far spreads' box radii (m) and shares. */
 export const FIRE = Object.freeze({ gain: 2.4, ember: 0.25, colour: Object.freeze([1.0, 0.45, 0.14]),

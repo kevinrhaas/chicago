@@ -145,7 +145,7 @@ import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
-import { createTownCrowd } from './town-crowd-1871.js';
+import { createTownCrowd, porchPosts, furniturePosts } from './town-crowd-1871.js';
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
@@ -172,7 +172,7 @@ import { supportsTownTransport } from './transport-scenes.js';
 import { createWells } from './wells.js';
 import { createTimeStream } from './time-stream.js';
 import { createTimePortal } from './time-portal.js';
-import { createTransitMusic, transitLevel } from './transit-music.js';
+import { createTransitMusic, transitLevel, launchCarries } from './transit-music.js';
 import { createTelemetry } from './arrival-telemetry.js';
 import { paintArrivalDevice } from './arrival-device.js';
 import { setDraftHorseTextureCap } from './draft-horse-assets.js';
@@ -2068,9 +2068,17 @@ function soundNow() {
   try { saved = JSON.parse(localStorage.getItem('chicago4d.settings') || '{}'); } catch {}
   return { saved, current: api.hud?.settings ?? arrivalSoundSettings ?? soundLevelsFrom(saved) };
 }
+// Kevin, 2026-12-14: "the volume on off button did not seem to work during loading". With Sound
+// off and the launch page's music on, that music plays on through the trip (transit-music.js), so
+// the speaker showed "off" over music, and a press only turned Sound on and off under it. Now the
+// speaker reads what is heard, and a press while the launch page's music plays silences the trip.
+let tripMuted = false;
+function launchMusicOn() { try { return localStorage.getItem('chicago4d.launch.music'); } catch { return null; } }
+const launchHeard = (current) => launchCarries({ settings: current, launchMusic: launchMusicOn(), tripMuted,
+  landed: !!api.transitMusic?.state?.landed });
 function paintSoundToggle() {
   const { current } = soundNow();
-  const on = current.soundMaster > 0;
+  const on = current.soundMaster > 0 || launchHeard(current);
   if (soundToggle) {
     soundToggle.setAttribute('aria-pressed', String(on));
     soundToggle.setAttribute('aria-label', on ? 'Mute audio' : 'Enable audio');
@@ -2087,6 +2095,12 @@ function flipSoundKey(key) {
   // Resume synchronously inside the trusted click, before the dynamic import.
   gesture.unlockAudio();
   const { saved, current } = soundNow();
+  if (key === MUTE_KEYS.all && launchHeard(current)) {
+    tripMuted = true;
+    paintSoundToggle();
+    transitLevelAt = -Infinity; api.transitMusic?.sync();
+    return;
+  }
   const change = flipSound({ ...saved, ...current }, key);
   arrivalSoundSettings = { ...current, ...change };
   if (api.hud?.settings) Object.assign(api.hud.settings, change);
@@ -2124,13 +2138,13 @@ api.transitMusic = createTransitMusic({ targetYear: CIVIL_YEAR ?? 1835,
       transitLevelAt = at;
       let launchMusic = null, launchVolume = null;
       try { launchMusic = localStorage.getItem('chicago4d.launch.music'); launchVolume = localStorage.getItem('chicago4d.launch.musicVolume'); } catch { /* private mode */ }
-      transitLevelNow = document.hidden ? 0 : transitLevel({ settings: soundNow().current, launchMusic, launchVolume });
+      transitLevelNow = document.hidden ? 0 : transitLevel({ settings: soundNow().current, launchMusic, launchVolume, tripMuted });
     }
     return transitLevelNow;
   } });
 api.portal = createTimePortal({ el: document.getElementById('time-portal'),
   nowYearEl: document.getElementById('arrival-now-year'), music: api.transitMusic });
-bootController.on('ready', () => api.portal?.land());
+bootController.on('ready', () => { api.portal?.land(); paintSoundToggle(); });
 bootController.on('error', event => { if (event?.phase?.essential !== false) api.transitMusic?.stop(); });
 const arrival = createArrival({
   boot: bootController,
@@ -5343,18 +5357,31 @@ async function boot() {
       // hacks and horse cars"): the city before the fire, its streets' passers-by by the hour and the
       // day, most of them down town, each out of a door and in at another (town-crowd-1871.js). The
       // street is the fire night's crowd's while a fire time is set, and the days after's after it.
-      let townCrowd = null;
+      let townCrowd = null, townCrowdFurniture = false;
+      // Kevin, 2026-12-14 (the trailer's man walking through McVicker's colonnade): what stands on
+      // the walks, the landmarks' porch columns and the street furniture, for the lanes to step round.
+      const walkPosts = () => {
+        const recs = api.streetFurniture?.records;
+        const sidecars = [...(api.registry?.values?.() ?? [])].map((r) => r?.sidecar).filter((sc) => sc?.archetype === 'landmark_1871');
+        return [...porchPosts(sidecars), ...furniturePosts(Array.isArray(recs) ? recs : Object.values(recs ?? {}))];
+      };
       api.crowd.addSource({
         outdoors: (v, within, limit) => {
-          // Made again once the railway is here, so its stretches stop short of the tracks.
-          if (!townCrowd || (!townCrowd.rail && api.trains1871)) townCrowd = createTownCrowd({ streets: contextCity.streetRows(), hour: sunHour, date: () => world.sunDate ?? null,
-            people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
-            off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
-            rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null });
+          // Made again once the railway is here, so its stretches stop short of the tracks, and once
+          // the street furniture is, so they step round it.
+          const furniture = !!api.streetFurniture?.records;
+          if (!townCrowd || (!townCrowd.rail && api.trains1871) || (furniture && !townCrowdFurniture)) {
+            townCrowdFurniture = furniture;
+            townCrowd = createTownCrowd({ streets: contextCity.streetRows(), hour: sunHour, date: () => world.sunDate ?? null,
+              people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
+              off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
+              rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
+              posts: walkPosts() });
+          }
           return townCrowd.outdoors(v, within, limit);
         },
       });
-      api.townCrowd = { get stats() { return townCrowd?.stats ?? null; } };
+      api.townCrowd = { get stats() { return townCrowd?.stats ?? null; }, get posts() { return townCrowd?.posts ?? 0; } };
       // T-4157 (the owner, 2026-12-11: trains "should be coming in and out of that station regularly"):
       // the passengers on the depots' platforms, going aboard a train made up to leave and coming off
       // one in, out of and into the depot's building (depot-crowd-1871.js). Off with the town's crowd.

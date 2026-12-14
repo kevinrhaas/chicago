@@ -274,5 +274,40 @@ for (const tier of ['full', 'balanced', 'light']) {
   report.push(`depots: ${platforms} platforms, ${out.length} boarding at the Great Central, ${off.length} off, ${light.length} at light`);
 }
 
+// ── what stands on the walks (Kevin, 2026-12-14: the trailer's man walked through McVicker's colonnade) ──
+{
+  const { porchPosts, furniturePosts } = tc;
+  const sidecars = fs.readdirSync(new URL('../data/sidecars/1871/', import.meta.url)).filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(fs.readFileSync(new URL(`../data/sidecars/1871/${f}`, import.meta.url), 'utf8')))
+    .filter((sc) => sc.archetype === 'landmark_1871');
+  const porch = porchPosts(sidecars);
+  const mcv = porch.filter((p) => p.e > 750 && p.e < 778 && p.n > -540 && p.n < -538);
+  ok(mcv.length === 9, `McVicker's Theatre's nine colonnade columns on Madison Street's walk (${mcv.length})`);
+  const furniture = JSON.parse(fs.readFileSync(new URL('../data/street_furniture/1871.json', import.meta.url), 'utf8')).items;
+  const posts = [...porch, ...furniturePosts(furniture)];
+  ok(posts.length > 5000, `the posts the lanes step round (${posts.length})`);
+  hour = 20; date = '1871-10-08';
+  const near = (list, lanes, pad) => {
+    let n = 0;
+    for (const o of lanes) for (let i = 1; i < o.lane.length; i++) {
+      const [ae, an] = o.lane[i - 1], [be, bn] = o.lane[i], dx = be - ae, dy = bn - an, L2 = dx * dx + dy * dy;
+      for (const p of list) {
+        if (Math.abs(p.e - ae) > 40 || Math.abs(p.n - an) > 40) continue;
+        const t = L2 ? Math.max(0, Math.min(1, ((p.e - ae) * dx + (p.n - an) * dy) / L2)) : 0;
+        if (Math.hypot(p.e - ae - t * dx, p.n - an - t * dy) < p.r + pad) { n++; break; }
+      }
+    }
+    return n;
+  };
+  const v = { e: 764, n: -540 };
+  const plain = made('full').outdoors(v, 120, 1560);
+  const stepped = createTownCrowd({ streets, hour: () => hour, date: () => date, people: inside.people, tier: () => 'full',
+    rail: (e, n, pad = 0) => toTrack(e, n) < RAIL_CLEAR_M + pad, posts }).outdoors(v, 120, 1560);
+  const before = near(mcv, plain, 0.2), after = near(posts, stepped, 0.2);
+  ok(before > 0, `without them a lane runs through the colonnade (${before})`);
+  ok(stepped.length > 20 && after === 0, `with them no lane passes within a body's half-width (0.2 m) of a column or post (${after} of ${stepped.length})`);
+  report.push(`walk posts: ${posts.length} (${porch.length} porch columns), ${before} lanes through McVicker's columns before, ${after} after`);
+}
+
 for (const line of report) console.log(`  ${line}`);
 console.log(`test_town_crowd_1871: ${checks} checks ok`);

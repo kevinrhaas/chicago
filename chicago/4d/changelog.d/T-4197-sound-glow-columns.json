@@ -1,0 +1,9 @@
+{
+  "title": "Loading sound button works, night people no longer glow",
+  "kind": "fix",
+  "items": [
+    "The sound button on the loading screen turns the loading music off and on.",
+    "At night, people take window and lamp light softly instead of glowing.",
+    "In 1871 walkers step round porch columns and lamp posts."
+  ]
+}

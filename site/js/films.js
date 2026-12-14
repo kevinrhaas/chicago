@@ -54,7 +54,7 @@ window.CHICAGO_FILMS = {
     "1904-greeting": "1904-greeting.4a9ba6a6.mp4",
     "1904-host": "1904-host.8de0a5ab.mp4",
     "1904-monument": "1904-monument.b271de68.mp4",
-    "1904-night-people": "1904-night-people.5782072d.mp4",
+    "1904-night-people": "1904-night-people.28366de9.mp4",
     "1904-people-cards": "1904-people-cards.196b56d3.mp4",
     "1904-prairie-glide": "1904-prairie-glide.bf654e42.mp4",
     "1904-prairie-walk": "1904-prairie-walk.1284cc8b.mp4",
@@ -71,7 +71,7 @@ window.CHICAGO_FILMS = {
     "long-1871": "long-1871.9551efae.mp4",
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
-    "reel": "reel.4bba252c.mp4",
+    "reel": "reel.1eed3464.mp4",
     "trailer-30": "trailer-30.3905ac7a.mp4"
   }
 };
