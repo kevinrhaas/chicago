@@ -153,12 +153,13 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
   ok(FIGURE_LIGHT.uFigMap.value === figure.texture(), 'the map is bound');
   const tex = figure.texture(), px = tex.image.width, t = SPAN_M / px, [x0, z0] = st.corner;
   const L = (x, z) => decode(tex.image.data[(Math.floor((z - z0) / t) * px + Math.floor((x - x0) / t)) * 4]);
-  ok(L(47, -30) > 0.2 && L(47, -30) > L(52, -30) && L(52, -30) > L(60, -30), 'a lit house lights the street before it, falling off');
-  ok(L(-60, 0) > 0.3 && L(0, 80) > 0.3, 'the lantern and the street lamp light their ground');
+  // T-4197: windows at 0.25 and lamps at 0.55 of the scene's light (were 1.4 and 1.6)
+  ok(L(47, -30) > 0.03 && L(47, -30) > L(52, -30) && L(52, -30) > L(60, -30), 'a lit house lights the street before it, falling off');
+  ok(L(-60, 0) > 0.1 && L(0, 80) > 0.1, 'the lantern and the street lamp light their ground');
   ok(L(-200, 200) === 0, 'and nothing far from any light');
   // An hour when no house is lit: the house goes dark, the lamps stay.
   share.v = 0; figure.update(1 / 60, camera);
-  ok(L(47, -30) === 0 && L(-60, 0) > 0.3, 'the house dark when its windows are');
+  ok(L(47, -30) === 0 && L(-60, 0) > 0.1, 'the house dark when its windows are');
   // The fire night.
   const burning = { minute: 30, eachLight(fn) { fn(150, 150, 10, 1, 0); } };
   figure.setFire(burning); figure.update(1 / 60, camera);

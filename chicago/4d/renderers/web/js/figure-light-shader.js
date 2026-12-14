@@ -10,7 +10,9 @@ export const FIGURE_LIGHT_PATCH = 'figure-light-v1';
 /** The brightest light the map holds (linear); it is stored as sqrt(light / ENCODE_MAX). */
 export const ENCODE_MAX = 8;
 /** The shading: a share for every side, a share by facing the light, a share from above. */
-export const SHADE = Object.freeze({ ambient: 0.3, face: 0.9, top: 0.25 });
+// The side away from the light keeps less of it (was 0.3): a figure lit evenly all round reads
+// as glowing, not as lit (Kevin 2026-12-14).
+export const SHADE = Object.freeze({ ambient: 0.15, face: 0.9, top: 0.25 });
 
 /** Shared by every patched material, so one write relights every figure. */
 export const FIGURE_LIGHT = {

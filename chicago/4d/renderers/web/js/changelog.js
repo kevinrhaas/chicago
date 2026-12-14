@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3800, ts: '2026-12-14T07:07:11.630Z', date: 'Dec 14, 2026, 1:07 AM CT', title: 'Loading sound button works, night people no longer glow', kind: 'fix',
+    items: [
+      'The sound button on the loading screen turns the loading music off and on.',
+      'At night, people take window and lamp light softly instead of glowing.',
+      'In 1871 walkers step round porch columns and lamp posts.',
+    ] },
   { v: 3799, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Nothing to see yet: street checks name their build', kind: 'chore',
     items: [
       'The 1871 coal smoke, shop windows and street trees already draw on phones; nothing here changes a frame.',
