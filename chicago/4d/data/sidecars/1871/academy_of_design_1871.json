@@ -26,8 +26,8 @@
   "change_note": "",
   "history": "The Chicago Academy of Design's marble-fronted building on Adams Street, built for the Academy by Jonathan Clark and opened on 22 March 1870: stores below, and galleries, a lecture hall, school rooms and sixteen studios above.",
   "placement": {
-    "local_e": 787.4,
-    "local_n": -844.9,
+    "local_e": 787.408,
+    "local_n": -845.621,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
@@ -35,7 +35,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the south building line of Adams Street at Nos. 66 and 68 (Edwards 1871), on the even side, which on the other streets crossing State and Dearborn here is the south, with the numbers spaced as Madison Street's between State (56) and Dearborn (90); which side and how far along are inferred. Its 75-foot depth fills the lot to the Palmer House's north wall, a few tenths of a metre clear of it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 787.4 N -844.9.",
+    "position_note": "Its front on the south building line of Adams Street at Nos. 66 and 68 (Edwards 1871), on the even side, which on the other streets crossing State and Dearborn here is the south, with the numbers spaced as Madison Street's between State (56) and Dearborn (90); which side and how far along are inferred. Its 75-foot depth fills the lot to the Palmer House's north wall, a few tenths of a metre clear of it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 787.4 N -844.9. T-4167 (Kevin, 2026-12-12): moved 0.7 m (+0.0 E, -0.7 N), unturned, to stand on the building line of Adams Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Adams Street between State and Dearborn Streets, Nos. 66 and 68.",
     "uncertainty_m": 20,
     "placement_provisional": false,

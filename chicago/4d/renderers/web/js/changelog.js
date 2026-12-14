@@ -1,4 +1,73 @@
 export const CHANGELOG = [ // newest first
+  { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
+    items: [
+      'Walk through the open court between two long wings and look up at the carillon tower.',
+      'The tour stops here too. Turn toward the lagoon to see how the hall framed the water.',
+    ] },
+  { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
+    items: [
+      'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',
+    ] },
+  { v: 3790, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 landmarks lose their per-building coal soot tint', kind: 'fix',
+    items: [
+      'The Palmer House and the other 1871 landmarks keep their own colours again; the context fronts still carry the district soot.',
+    ] },
+  { v: 3789, ts: '2026-12-14T01:26:09.774Z', date: 'Dec 13, 2026, 7:26 PM CT', title: 'The Administration Building overlooks the 1893 Grand Basin', kind: 'feature',
+    items: [
+      'Look up at the gilded dome, then walk toward the arched entrances between the four office pavilions.',
+    ] },
+  { v: 3788, ts: '2026-12-14T00:26:06.430Z', date: 'Dec 13, 2026, 6:26 PM CT', title: 'One device: the arrival folds into the Navigator, Esc pauses', kind: 'feature',
+    items: [
+      'Loading wears the Navigator\'s rail with tips, then folds into the docked rail.',
+      'Riding, driving and treks show at the top left in one look; Interact sits by the crosshair.',
+      'Esc with nothing open pauses on the Navigator, full screen, its apps as tabs.',
+    ] },
+  { v: 3787, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 air turns smoky: haze, pale sky, softer shadows', kind: 'improvement',
+    items: [
+      'Coal-smoke haze thickens with distance, heaviest downtown and by the river; the sky is paler, shadows weaker.',
+      'Walls darken where they meet the street, under ledges, in window reveals and doorways.',
+      'Window glass mirrors the fronts and roadway across the street.',
+    ] },
+  { v: 3786, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 shop windows show their goods; State Street fronts vary', kind: 'improvement',
+    items: [
+      'Each shop window is dressed for its trade: bolts of cloth, hats, hardware, books, china, groceries, bottles or boots.',
+      'Neighbouring fronts differ in trim paint, cornice and roofline, on phones too.',
+      'Phones now show hanging shop boards over the walk near the stops.',
+    ] },
+  { v: 3785, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 street trees read as trees; landmarks take soot', kind: 'improvement',
+    items: [
+      'Street elms, maples and cottonwoods have slimmer trunks, long interlacing bark ridges in place of the diamond pattern, and fuller mottled crowns.',
+      'The Palmer House and the other 1871 landmarks grey and darken with coal soot by district, heaviest downtown.',
+    ] },
+  { v: 3784, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'Everyone in 1812 and 1835 tells their own story', kind: 'feature',
+    items: [
+      'People of 1812 and 1835 tell their own life from their records, in their own words, instead of a town tale.',
+      'Crowd figures and ball-ground spectators can be greeted and tell a life of their own.',
+      'Ships follow a Detail change at once, easing in without a reload.',
+    ] },
+  { v: 3783, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: '1871 Union Depot\'s train shed opens to walk in', kind: 'feature',
+    items: [
+      'The Union Depot\'s passenger shed on Canal Street is open at both ends, its roof and walls drawn from inside.',
+      'Walk in from the depot or the yard to the Pittsburgh, Fort Wayne & Chicago coach at the platform.',
+    ] },
+  { v: 3782, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'A new trailer and opening film, shot with Ultra', kind: 'feature',
+    items: [
+      'The trailer cuts across the years, from Fort Dearborn and the river town to the night Chicago burned.',
+      'The opening film and a dozen page films are reshot on Ultra, the 1835 river flyover and 1904 evening retaken.',
+      'New site films: the fort\'s roofs falling, the Court House burning, a thunderstorm.',
+    ] },
+  { v: 3781, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: '1871 buildings off walks, church hedges, car barns, numbers', kind: 'fix',
+    items: [
+      'Seventy-five named buildings stand on their street\'s building line instead of on the plank walk; Pine Street stops at North Water Street.',
+      'Hedges front churches and schools; 58 more fire-alarm boxes; two horse-car barns, at State and Twentieth and on Madison at the city limits.',
+      'The THEN line gives an old house number on every numbered street.',
+    ] },
+  { v: 3780, ts: '2026-12-13T22:09:55.517Z', date: 'Dec 13, 2026, 4:09 PM CT', title: '1871 rooms get closets, chimney breasts and wide arches', kind: 'improvement',
+    items: [
+      'Bedrooms gain corner closets, heated rooms a chimney breast with the stove before it.',
+      'Double parlours open through archways or sliding doors; some best rooms have coved ceilings.',
+      'Rooms can now be L-shaped, bayed, sloped, mansard-ceilinged or double height with a gallery.',
+    ] },
   { v: 3779, ts: '2026-12-13T20:14:15.749Z', date: 'Dec 13, 2026, 2:14 PM CT', title: 'People inside 1871 shops and homes; knock to call them', kind: 'feature',
     items: [
       'Shopkeepers and clerks stand behind the counter by day; families gather in the kitchen and parlour in the evening.',

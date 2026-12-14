@@ -34,8 +34,8 @@
     "note": "Completed 1857 (Sheahan); standing after the fire (Andreas vol. 2, p. 390). The phase opens at the picture (1866), the form the 1871 scene shows."
    },
    "position": {
-    "utm_e": 448011.61,
-    "utm_n": 4636031.02,
+    "utm_e": 448011.607,
+    "utm_n": 4636031.172,
     "rotation_deg": 0.0,
     "symbolic_location": "North-west corner of Wabash Avenue and Harrison Street",
     "confidence": "attested",
@@ -44,7 +44,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Sheahan's letterpress and Andreas (vol. 2, p. 390: 'the Wabash Avenue Methodist Church, at the northwest corner of Wabash Avenue and Harrison Street') put it on that corner, its front 65 ft on Wabash Avenue and 100 ft deep on Harrison Street; the plate agrees, drawing the side along the cross street at the front's left hand. Set with its front on Wabash Avenue's west building line and its south turrets on Harrison Street's north building line, both from the 1871 plan.",
+    "note": "Sheahan's letterpress and Andreas (vol. 2, p. 390: 'the Wabash Avenue Methodist Church, at the northwest corner of Wabash Avenue and Harrison Street') put it on that corner, its front 65 ft on Wabash Avenue and 100 ft deep on Harrison Street; the plate agrees, drawing the side along the cross street at the front's left hand. Set with its front on Wabash Avenue's west building line and its south turrets on Harrison Street's north building line, both from the 1871 plan. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, +0.2 N), unturned, to stand on the building line of Harrison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (data/context/1871.json, traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this church is in data/traces."

@@ -633,9 +633,20 @@ def build():
                 e0, e1 = wg["from_e"], wg["to_e"]
                 # The wing's front on the face's line, its own rows' offset.
                 n_front = a[1] + nrm[1] * (wg.get("front_o", face["half_m"]) + .36)
-                ce, cn = (e0 + e1) / 2, n_front + nrm[1] * wg["depth_m"] / 2
+                # T-4167: the wing stops at the back of the building's own rows on the other
+                # street: laid at its full depth over them, its roof lay in theirs at the same
+                # eave and the two flickered (the St. James's, over its State Street row).
+                own = [byid[r] for r in bd["rows"] if r in byid] + [
+                    {"e": x[1], "n": x[2], "width_m": x[3], "depth_m": x[4], "bearing_deg": x[6]} for x in fill if x[11] == bd["id"]]
+                depth = wg["depth_m"]
+                wing_bearing = round(math.degrees(math.atan2(-nrm[0], -nrm[1])), 2)
+                def wing_box(d):
+                    return {"e": (e0 + e1) / 2, "n": n_front + nrm[1] * d / 2, "width_m": e1 - e0, "depth_m": d, "bearing_deg": wing_bearing}
+                while depth > 6 and any(overlaps(wing_box(depth), o, reach=0.05) for o in own):
+                    depth -= .25
+                ce, cn = (e0 + e1) / 2, n_front + nrm[1] * depth / 2
                 wid = f"{bd['id']}_wing"
-                fill.append([wid, round(ce, 2), round(cn, 2), round(e1 - e0, 2), wg["depth_m"], eave,
+                fill.append([wid, round(ce, 2), round(cn, 2), round(e1 - e0, 2), depth, eave,
                              round(math.degrees(math.atan2(-nrm[0], -nrm[1])), 2), kit, bd["tone"], bd["facade"], st, bd["id"], 3.2])
                 rec["rows"].append(wid)
             if bd.get("lettering"):

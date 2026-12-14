@@ -32,15 +32,15 @@
         "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
       },
       "position": {
-        "utm_e": 447424.545,
-        "utm_n": 4637919.733,
+        "utm_e": 447424.574,
+        "utm_n": 4637916.495,
         "rotation_deg": 89.36,
         "symbolic_location": "East side of North Wells Street near Indiana Street.",
         "confidence": "inferred",
         "sources": [
           "edwards_chicago_directory_1871"
         ],
-        "note": "'Mortran Nathan, 53 and 55 N. Wells' (the classified list). Numbered like Dearborn Avenue in the 1909 table, about new 523 North; odd east. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 351.8 N 523.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "note": "'Mortran Nathan, 53 and 55 N. Wells' (the classified list). Numbered like Dearborn Avenue in the 1909 table, about new 523 North; odd east. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 351.8 N 523.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.2 m (+0.0 E, -3.2 N), unturned, to stand on the building line of Indiana Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."

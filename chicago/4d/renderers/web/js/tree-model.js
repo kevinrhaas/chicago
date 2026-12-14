@@ -1533,8 +1533,14 @@ function decimate(b, k) {
   return { ...b, pts, rad };
 }
 
+/** T-4179: the circumferences of wood one bark tile runs along (`spec.barkRun`), and the girth
+ *  the wood is drawn at against its skeleton's (`spec.woodK`), for the template being built by
+ *  buildTreeTemplate; 1.5 and 1 for every tree that names neither. The skeleton is grown at its
+ *  own girth either way, so its limbs, its leaf and which limbs a level draws do not move. */
+let barkRun = 1.5;
+let woodK = 1;
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
- *  scale: one tile per circumference and a half, so a trunk and a twig carry
+ *  scale: one tile per circumference and a half (`barkRun`), so a trunk and a twig carry
  *  furrows of the same size. */
 function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
   if (sides < 3) return;
@@ -1548,13 +1554,13 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
     const t = tangents[i];
     u = norm(sub(u, mul(t, dot(u, t))));
     const w = cross(t, u);
-    let r = b.rad[i];
+    let r = b.rad[i] * woodK;
     // The root flare: the bottom of a trunk widens into its buttresses.
     if (b.order === 0 && i === 0) r *= 1.55;
     else if (b.order === 0 && i === 1) r *= 1.08;
     else if (closeWood && b.order > 0 && i === 0) r *= 1.12;
     else if (closeWood && b.order > 0 && i === 1) r *= 1.035;
-    if (i > 0) vAcc += len(sub(b.pts[i], b.pts[i - 1])) / Math.max(0.05, 2 * Math.PI * r * 1.5);
+    if (i > 0) vAcc += len(sub(b.pts[i], b.pts[i - 1])) / Math.max(0.05, 2 * Math.PI * r * barkRun);
     rings.push({ p: b.pts[i], u, w, r, v: vAcc });
   }
   // Fold the accumulated length inside its atlas tile. Adjacent segments use
@@ -1786,7 +1792,20 @@ const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
  * @returns {{ wood: THREE.BufferGeometry, leaves: THREE.BufferGeometry, height: number,
  *             crownR: number, trunkR: number }}
  */
-export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
+export function buildTreeTemplate(spec, seed, lod = 'near', options = {}) {
+  // T-4179: a planter may draw its trees' wood slimmer than they grew (`woodK`) and their bark
+  // longer along the wood (`barkRun`). A spec naming neither is built exactly as before.
+  const prior = [barkRun, woodK];
+  barkRun = Number.isFinite(spec.barkRun) && spec.barkRun > 0 ? spec.barkRun : 1.5;
+  woodK = Number.isFinite(spec.woodK) && spec.woodK > 0 ? spec.woodK : 1;
+  try {
+    return grownTemplate(spec, seed, lod, options);
+  } finally {
+    [barkRun, woodK] = prior;
+  }
+}
+
+function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
   coarse = false, fullSprays = false, season = null } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
   if (spec.form === 'vine_wall') return buildWallVineTemplate(spec, seed, lod, { conf, leafCover });
@@ -1853,6 +1872,8 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
   const dark = linearRGB(spec.dark ?? 0x3d5a2c);
   const light = linearRGB(spec.light ?? 0x86a252);
   const [sunTile, clumpTile] = LEAF_TILES[arch.leaf] ?? LEAF_TILES.elm;
+  const mottle = spec.mottle && Number.isFinite(spec.mottle.k) && spec.mottle.k > 0
+    ? { dark: linearRGB(spec.mottle.dark), light: linearRGB(spec.mottle.light), k: Math.min(1, spec.mottle.k) } : null;
   const centre = [sk.off[0], sk.centreY, sk.off[2]];
   const shade = (at) => {
     const rel = sub(at, centre);
@@ -1862,7 +1883,12 @@ export function buildTreeTemplate(spec, seed, lod = 'near', { conf = 0.5, skelet
     const up = clamp01((at[1] - sk.baseY) / sk.crownH);
     const lit = clamp01(0.20 + 0.45 * shell + 0.40 * up);
     const tint = 0.86 + lrnd() * 0.26;
-    const colour = dark.map((v, j) => lerp(v, light[j], 0.25 + lit * 0.70) * lerp(0.72, 1, lit) * tint * LEAF_GAIN);
+    // T-4179: a mottled crown (`spec.mottle`): each mass leans its own way toward a second
+    // palette, so one spray drawn on many cards is not one colour repeated across the crown.
+    const m = mottle ? mottle.k * lrnd() ** 1.5 : 0;
+    const d0 = m ? dark.map((v, j) => lerp(v, mottle.dark[j], m)) : dark;
+    const l0 = m ? light.map((v, j) => lerp(v, mottle.light[j], m)) : light;
+    const colour = d0.map((v, j) => lerp(v, l0[j], 0.25 + lit * 0.70) * lerp(0.72, 1, lit) * tint * LEAF_GAIN);
     return { outward, colour, flex: 0.45 + 0.4 * up };
   };
   // A season's crown (the 1904 Season setting): `leafCover` is the share of the

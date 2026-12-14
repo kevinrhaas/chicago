@@ -112,6 +112,10 @@ export function createNavigator({
   // says no other surface (the drawer, a building card) is waiting for Escape.
   keysActive = () => true,
   escFree = () => true,
+  // T-4188 (Kevin, 2026-12-13, "Mix B and C"): Escape with nothing else open pauses on the whole
+  // device, as a console game's pause screen. `pauseOk` says nothing over the town is waiting
+  // for that press (a card, a list, a question, a pick); main.js answers it.
+  pauseOk = () => false,
   keyTarget = root?.ownerDocument?.defaultView ?? globalThis,
 } = {}) {
   if (!root) return null;
@@ -220,6 +224,8 @@ export function createNavigator({
 
   // ---- heights ----
   let level = 0;
+  // T-4188: the pause screen (§ the pause screen, below).
+  let paused = false, pauseBits = null, pausedFrom = null;
   function names() { return isPhone() ? PHONE_DETENTS : DESK_DETENTS; }
   function paintLevel() {
     const list = names();
@@ -246,7 +252,7 @@ export function createNavigator({
     const max = names().length - 1;
     const was = level;
     level = Math.max(0, Math.min(max, next));
-    if (level === 0) registry.dockPending();
+    if (level === 0) { registry.dockPending(); setPaused(false); }
     paintLevel();
     if (was > 0 && level === 0 && (by === 'hand' || by === 'back')) announce(str('nav.a11y.closed'), { doc: root.ownerDocument });
     listen(level > 0);
@@ -393,13 +399,91 @@ export function createNavigator({
   const typing = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName ?? ''));
   const onScene = (el) => !el || el === root.ownerDocument?.body || el.tagName === 'CANVAS';
   function close(by = 'hand') {
+    const fromPause = paused;
     setLevel(0, { by });
+    // T-4188: the pause screen was opened from the town, so focus goes back to the town (a
+    // second Escape pauses again) rather than to a rail key.
+    if (fromPause) {
+      const doc = root.ownerDocument, back = pausedFrom;
+      pausedFrom = null;
+      if (back?.isConnected && back !== doc?.body && !root.contains(back)) back.focus?.({ preventScroll: true });
+      else doc?.activeElement?.blur?.();
+      return;
+    }
     // The handle that reopens it: the grip on a phone; on a desktop, whose rail stays, the
     // rail key of the app that was open (T-3671, WCAG 2.4.3), else the collapse key.
     const shown = (el) => !!el && !el.hidden && (el.offsetParent !== null || el.getClientRects?.().length > 0);
     const railKey = [...(rail?.querySelectorAll?.('.nav-app') ?? [])].find((b) => b !== collapse && b.tabIndex === 0 && shown(b));
     (shown(grip) ? grip : railKey ?? collapse ?? grip)?.focus?.({ preventScroll: true });
   }
+  // ---- the pause screen (T-4188) ----
+  // The same device, opened over the whole screen: its rail turns into a row of tabs along the
+  // top, the town dims behind it, and a strip of keys runs along the foot. Every app is the one
+  // the rail opens, so nothing a visitor can do is lost to it. Desktop only: a phone's sheet is
+  // its own full screen already.
+  function pauseChrome() {
+    if (pauseBits) return pauseBits;
+    const doc = root.ownerDocument;
+    const scrim = doc.createElement('div');
+    scrim.className = 'nav-pause-scrim'; scrim.hidden = true; scrim.setAttribute('aria-hidden', 'true');
+    scrim.addEventListener('click', () => close('hand'));
+    const bar = doc.createElement('div');
+    bar.className = 'nav-pause-bar'; bar.hidden = true;
+    bar.innerHTML = '<span class="nav-pause-plate"></span><button type="button" class="nav-pause-resume"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span></span><kbd class="kit-key">Esc</kbd></button>';
+    bar.querySelector?.('.nav-pause-resume')?.addEventListener?.('click', () => close('hand'));
+    const keys = doc.createElement('div');
+    keys.className = 'nav-pause-keys'; keys.hidden = true;
+    root.before?.(scrim);
+    root.after?.(bar, keys);
+    pauseBits = { scrim, bar, keys };
+    return pauseBits;
+  }
+  function paintPause() {
+    const { bar, keys } = pauseChrome();
+    const plate = bar.querySelector?.('.nav-pause-plate'), resume = bar.querySelector?.('.nav-pause-resume > span');
+    if (plate) plate.textContent = str('nav.pause.plate');
+    if (resume) resume.textContent = str('nav.pause.resume');
+    keys.setAttribute?.('aria-label', str('nav.pause.keys'));
+    const n = Math.min(9, registry.shown().length);
+    keys.replaceChildren?.();
+    for (const [k, words] of [['Esc', str('nav.pause.key.esc')], [n > 1 ? `1–${n}` : '1', str('nav.pause.key.tabs')], ['N', str('nav.pause.key.nav')]]) {
+      const item = root.ownerDocument.createElement('span');
+      const cap = root.ownerDocument.createElement('kbd'); cap.className = 'kit-key'; cap.textContent = k;
+      item.append?.(cap, ' ', words);
+      keys.append?.(item);
+    }
+  }
+  function setPaused(on) {
+    on = !!on && !isPhone();
+    if (on === paused) return paused;
+    paused = on;
+    if (on) paintPause();
+    if (pauseBits) for (const el of Object.values(pauseBits)) el.hidden = !on;
+    root.classList.toggle('is-paused', on);
+    if (html?.dataset) { if (on) html.dataset.pause = 'on'; else delete html.dataset.pause; }
+    changed();
+    return paused;
+  }
+  function pause() {
+    if (isPhone()) return false;
+    pausedFrom = root.ownerDocument?.activeElement ?? null;
+    setLevel(1, { by: 'hand' });
+    setPaused(true);
+    focusTarget(registry.current)?.focus?.({ preventScroll: true });
+    return true;
+  }
+  // Escape's other owners (a card, a list, a trek's "End trek?") act first and may open
+  // something; the town is asked whether it was quiet as the press began, and again after every
+  // listener has had it, so a press that closed or opened anything never also pauses.
+  let quietAtEsc = false;
+  keyTarget?.addEventListener?.('keydown', (e) => {
+    // A real key only: a controller's Back (gamepad.js) sends a made-up Escape, and Back in the
+    // town is not a pause; its Start opens the Navigator as before.
+    // Focus on the town itself, too: a sheet or card that holds focus owns the press.
+    if (e?.key === 'Escape') quietAtEsc = e.isTrusted !== false && level === 0 && !isPhone() && keysActive() && escFree()
+      && onScene(root.ownerDocument?.activeElement) && !typing(e.target) && pauseOk();
+  }, { capture: true });
+
   function onKey(e) {
     if (!e?.key || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !keysActive()) return;
     const active = root.ownerDocument?.activeElement ?? null;
@@ -423,7 +507,13 @@ export function createNavigator({
       void registry.select(id, { by: 'hand' });
       return;
     }
-    if (e.key === 'Escape' && level > 0 && (inside || escFree())) {
+    if (e.key === 'Escape' && level === 0 && quietAtEsc && onScene(active)) {
+      quietAtEsc = false;
+      const press = e;
+      setTimeout(() => { if (!press.defaultPrevented && level === 0 && escFree() && pauseOk()) pause(); }, 0);
+      return;
+    }
+    if (e.key === 'Escape' && level > 0 && (inside || escFree() || paused)) {
       // Escape inside the device closes it; elsewhere only when nothing else wants it.
       e.preventDefault();
       close();
@@ -481,6 +571,9 @@ export function createNavigator({
     get apps() { return registry.shown(); },
     rail: () => registry.snapshot(),
     get detent() { return root.dataset.detent; },
+    /** T-4188: the pause screen (Escape with nothing else open; a controller's Start). */
+    pause: () => pause(),
+    get paused() { return paused; },
     get level() { return level; },
     /** 0 dock / rail, 1 half / open, 2 full (phone). */
     setLevel,

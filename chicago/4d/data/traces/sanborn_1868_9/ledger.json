@@ -1,0 +1,1572 @@
+{
+  "source_id": "sanborn_1868_9_chicago_insurance_map",
+  "ticket": "T-4181",
+  "note": "One row per printed sheet of the 1868-9 atlas and its index (31 canvases). source: what the sheet shows and the scratch copy it was read from (never committed). interpretation_1871: whether and how well each sheet or area is registered to the 1871 town's drawn streets, and how far it is traced. Written by tools/register_sanborn_1868_9.py from inputs.json and registration.json.",
+  "summary": {
+    "sheets": 30,
+    "registered": 17,
+    "partly_registered": 9,
+    "not_registered": 4,
+    "traced": 6,
+    "buildings_traced": 3896
+  },
+  "rows": [
+    {
+      "sheet": "index",
+      "canvas": 1,
+      "source": {
+        "reads": "title, key, scale note, street index and the list of specials; numbered sheets 1-30 are canvases 2-31",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/ht2501211",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:ht2501211",
+        "full_px": [
+          7936,
+          5924
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1493
+          ],
+          "rendered_sha256": "8c14dd66ee33056473b6c671039d7f58de4c232e1eebd73c51530c65e4228e4d",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "not a map sheet: read for sheet coverage, key and scale"
+      }
+    },
+    {
+      "sheet": 1,
+      "canvas": 2,
+      "source": {
+        "covers": "North Wells to North Dearborn Street across Superior, Huron and Erie Streets (North Division)",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz72s",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz72s",
+        "full_px": [
+          7960,
+          5936
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1492
+          ],
+          "rendered_sha256": "95cf1dce8e71e3e61dfcba929f3de9ff792cc32b7bb2bc08cd4af141e740e2f6",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 10,
+            "scale_m_per_px": 0.27433183,
+            "rms_m": 1.69,
+            "max_residual_m": 3.02,
+            "held_out_rms_m": 2.14,
+            "check_rms_m": 1.27,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 2,
+      "canvas": 3,
+      "source": {
+        "covers": "North Wells to North Dearborn Street across Ohio, Indiana and Illinois Streets (North Division)",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz732",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz732",
+        "full_px": [
+          7948,
+          5936
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1494
+          ],
+          "rendered_sha256": "ba1967600f22b3033cf5af9e83f2aae4fb20a03aa71fe550343d0f9c133aae56",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 10,
+            "scale_m_per_px": 0.27532914,
+            "rms_m": 0.81,
+            "max_residual_m": 1.54,
+            "held_out_rms_m": 1.07,
+            "check_rms_m": 0.73,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 3,
+      "canvas": 4,
+      "source": {
+        "covers": "South Water Street from Wells to Dearborn between Lake Street and the river, and the north bank from North Wells to North Dearborn, North Water to Michigan Street",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz74b",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz74b",
+        "full_px": [
+          7960,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1498
+          ],
+          "rendered_sha256": "c22e3cadc2f119f22e23c763eb1473286e6a5cddd4604595f8c0b293e8145cc4",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 15,
+            "scale_m_per_px": 0.27269652,
+            "rms_m": 5.47,
+            "max_residual_m": 10.46,
+            "held_out_rms_m": 6.52,
+            "check_rms_m": 5.36,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 475,
+        "trace": "traced (T-4182): 475 outlines, storeys read on 372, 106 on a building the 1871 town draws, 369 on none"
+      }
+    },
+    {
+      "sheet": 4,
+      "canvas": 5,
+      "source": {
+        "covers": null,
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz75m",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz75m",
+        "full_px": [
+          7948,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1500
+          ],
+          "rendered_sha256": "9a12404a8d0437cec0a1e3b75b2fd164a92a2d86cf13e76c2d94dfde7998e20b",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.2782511,
+            "rms_m": 2.55,
+            "max_residual_m": 3.61,
+            "held_out_rms_m": 4.06,
+            "check_rms_m": 10.76,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 5,
+      "canvas": 6,
+      "source": {
+        "covers": "The West Division by the river: North Clinton and North Canal Streets from West Randolph to West Kinzie Street, and West Lake to West Randolph Street from North Halsted to North Clinton",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz76w",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz76w",
+        "full_px": [
+          7979,
+          5949
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1492
+          ],
+          "rendered_sha256": "c728fce23c55e05fab48f47ef06aa97c8729539415cd02243820c97e9cbd75bc",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "south_lake_randolph",
+            "covers": "West Lake to West Randolph Street, North Halsted to North Clinton Street, with Eagle Street"
+          },
+          {
+            "area": "north_clinton_canal",
+            "covers": "North Clinton and North Canal Streets to West Water Street and the river, West Randolph to West Kinzie Street (across West Lake, Fulton and Carroll Streets)"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "south_lake_randolph",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.27806609,
+            "rms_m": 3.38,
+            "max_residual_m": 5.69,
+            "held_out_rms_m": 5.25,
+            "check_rms_m": 21.24,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "north_clinton_canal",
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.26970445,
+            "rms_m": 3.13,
+            "max_residual_m": 5.45,
+            "held_out_rms_m": 4.38,
+            "check_rms_m": 3.33,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 6,
+      "canvas": 7,
+      "source": {
+        "covers": "West Randolph to West Madison Street, North Halsted to North Clinton Street (West Division)",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz775",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz775",
+        "full_px": [
+          7983,
+          5959
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1493
+          ],
+          "rendered_sha256": "02f151ddeecbdb677fd0e5d04a6af502747dea0dbf7129fc4086ca6bacdb8b9d",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27762887,
+            "rms_m": 0.75,
+            "max_residual_m": 0.89,
+            "held_out_rms_m": 1.21,
+            "check_rms_m": 1.05,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 7,
+      "canvas": 8,
+      "source": {
+        "covers": "South Canal to South Clinton Street from West Randolph to West Monroe; West Lake to Carroll Street, North Clinton to North Desplaines; insets of Lill's brewery and Armour's pork house",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz78f",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz78f",
+        "full_px": [
+          7991,
+          5980
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1497
+          ],
+          "rendered_sha256": "c087433e0033bb95ed3b4e2c713eebf1c78a44e07389ac469848c64c31a59dab",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "south_canal_clinton",
+            "covers": "South Canal to South Clinton Street, West Randolph to West Monroe Street, with West Water Street and the South Branch bank above"
+          },
+          {
+            "area": "fulton_wayman",
+            "covers": "West Lake to Carroll Street, North Clinton to North Desplaines Street (across Fulton and Wayman Streets)"
+          },
+          {
+            "area": "brewery_inset",
+            "covers": "Inset: Lill's Chicago Brewery Co. on Pine Street by the lake"
+          },
+          {
+            "area": "armour_inset",
+            "covers": "Inset: Armour & Co.'s pork house on a slip by Salt Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "south_canal_clinton",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27713332,
+            "rms_m": 2.09,
+            "max_residual_m": 2.79,
+            "held_out_rms_m": 3.83,
+            "check_rms_m": 3.5,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "fulton_wayman",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27833218,
+            "rms_m": 0.79,
+            "max_residual_m": 1.29,
+            "held_out_rms_m": 1.64,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "brewery_inset",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: an inset with one street lettered (Pine Street); a fit needs four crossings"
+          },
+          {
+            "area": "armour_inset",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: an inset on a slip lettering Salt Street only, which the 1871 town does not draw"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 8,
+      "canvas": 9,
+      "source": {
+        "covers": "Wells to Market Street, Lake to Madison Street, with an inset of Monroe Street from Wells to Market",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz79q",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz79q",
+        "full_px": [
+          7978,
+          5962
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2001,
+            1495
+          ],
+          "rendered_sha256": "5466db33451f8104eeea878894a2d8094ceec9d2ab7039b53ac07320fdd2ba74",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.27825322,
+            "rms_m": 1.18,
+            "max_residual_m": 1.5,
+            "held_out_rms_m": 1.9,
+            "check_rms_m": 11.41,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 603,
+        "trace": "traced (T-4182): 603 outlines, storeys read on 421, 105 on a building the 1871 town draws, 498 on none"
+      }
+    },
+    {
+      "sheet": 9,
+      "canvas": 10,
+      "source": {
+        "covers": "Lake to Monroe Street, Wells to Dearborn Street, with the Court House square",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz80g",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz80g",
+        "full_px": [
+          8008,
+          5984
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1495
+          ],
+          "rendered_sha256": "f8bc6d20235a6a056e35c7a1e91b1cf209f330a773c617d6f441b1117cb711a1",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.276341,
+            "rms_m": 3.12,
+            "max_residual_m": 4.79,
+            "check_rms_m": 9.84
+          }
+        ],
+        "footprints_read": 186,
+        "buildings_traced": 691,
+        "trace": "traced (T-4182): 691 outlines, storeys read on 443, 165 on a building the 1871 town draws, 526 on none"
+      }
+    },
+    {
+      "sheet": 10,
+      "canvas": 11,
+      "source": {
+        "covers": "Lake to Monroe Street, Dearborn Street to Michigan Avenue (State Street and Wabash Avenue)",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz81r",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz81r",
+        "full_px": [
+          7994,
+          5988
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2001,
+            1498
+          ],
+          "rendered_sha256": "098aefc88064f94016d52f73c747e3c503365465d5ef29b9d3f74621d869c490",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27100825,
+            "rms_m": 10.83,
+            "max_residual_m": 13.26,
+            "check_rms_m": 11.48
+          }
+        ],
+        "footprints_read": 136,
+        "buildings_traced": 632,
+        "trace": "traced (T-4182): 632 outlines, storeys read on 339, 148 on a building the 1871 town draws, 484 on none"
+      }
+    },
+    {
+      "sheet": 11,
+      "canvas": 12,
+      "source": {
+        "covers": "Lake Street to the main river, Dearborn Street to Michigan Avenue, with the north bank from North Water to Michigan Street, North Dearborn to Rush Street",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz821",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz821",
+        "full_px": [
+          7996,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1491
+          ],
+          "rendered_sha256": "83d7c5acc176d8aec5d4fa07ede8fa6d11b92d7e92c5acd90139452c33455995",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27451121,
+            "rms_m": 2.67,
+            "max_residual_m": 3.5,
+            "held_out_rms_m": 5.32,
+            "check_rms_m": 8.69,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 374,
+        "trace": "traced (T-4182): 374 outlines, storeys read on 264, 97 on a building the 1871 town draws, 277 on none"
+      }
+    },
+    {
+      "sheet": 12,
+      "canvas": 13,
+      "source": {
+        "covers": "The lake-front depot grounds east of Michigan Avenue from South Water Street to the river: the Illinois Central depot and freight house, the Michigan Central freight depots and Buckingham's elevators A and B",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz839",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz839",
+        "full_px": [
+          8008,
+          5996
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1498
+          ],
+          "rendered_sha256": "a454fd354f88ab7df80755014a55599d61ec362ab9b945c4f184b86726285d28",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27042635,
+            "rms_m": 0.35,
+            "max_residual_m": 0.46,
+            "held_out_rms_m": 0.76,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 13,
+      "canvas": 14,
+      "source": {
+        "covers": "North Water Street from St. Clair Street to the lake (lumber yards, the sugar refinery, McCormick's reaper works), with an inset at Michigan and Rush Streets",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz84k",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz84k",
+        "full_px": [
+          7984,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1496
+          ],
+          "rendered_sha256": "268e121632577f3e04700be7d7e201cf925eb51755571af2cd0987bff843d98d",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "north_water",
+            "covers": "North Water Street from St. Clair Street east toward the lake (lumber yards, the sugar refinery, McCormick reaper works)"
+          },
+          {
+            "area": "michigan_rush",
+            "covers": "Inset: the north bank at Michigan and Rush Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "not registered",
+        "areas": [
+          {
+            "area": "north_water",
+            "registered": false,
+            "reason": "1 fit controls; a fit needs 4: St. Clair Street at Illinois Street is the one crossing the town draws; St. Clair and Illinois Streets give turn but no scale, Seneca Street has no successor line, and the sheet's North Water Street, about 100 m south of Illinois at the atlas's 50 ft scale, does not fall on the town's North Water Street (today's line, about 150 m south of Illinois), so it cannot serve as control; this disagreement is for T-4183"
+          },
+          {
+            "area": "michigan_rush",
+            "registered": false,
+            "reason": "1 fit controls; a fit needs 4: the lower plan is drawn with north at the foot: North Water, Michigan (Hubbard today), Pine (Michigan Avenue north of the river) and Rush Streets; its faces are too faint to read to the metre on this rendering and Pine Street has no line the town draws by that name"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 14,
+      "canvas": 15,
+      "source": {
+        "covers": "Monroe to Van Buren Street, Clark to Wells Street, with Griswold and Sherman Streets, and insets of breweries and works elsewhere",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz85v",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz85v",
+        "full_px": [
+          7984,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1496
+          ],
+          "rendered_sha256": "6fd8dab418c1b7f973cccf6aacfca8ee0c22afd5826d43ef9244e0948c09f29a",
+          "rights_read": "2026-12-08, on the catalogue page (Terms of Use) and in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27563296,
+            "rms_m": 6.84,
+            "max_residual_m": 10.8,
+            "check_rms_m": 15.8
+          }
+        ],
+        "footprints_read": 74,
+        "buildings_traced": 1121,
+        "trace": "traced (T-4182): 1121 outlines, storeys read on 898, 101 on a building the 1871 town draws, 1020 on none"
+      }
+    },
+    {
+      "sheet": 15,
+      "canvas": 16,
+      "source": {
+        "covers": "State Street from Monroe Street south to Twelfth Street, a block's depth either side",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz864",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz864",
+        "full_px": [
+          8008,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1489
+          ],
+          "rendered_sha256": "841087309c9a0885cdc488fd1a85c96c78a72e7a50774d52ece2c0ca7f0dabd2",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "state_monroe_van_buren",
+            "covers": "State Street, Monroe to Van Buren"
+          },
+          {
+            "area": "state_congress_peck",
+            "covers": "State Street, Congress Street to Peck Court"
+          },
+          {
+            "area": "state_eldridge_twelfth",
+            "covers": "State Street, Eldridge Court to Twelfth Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "state_monroe_van_buren",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27214565,
+            "rms_m": 0.71,
+            "max_residual_m": 0.86,
+            "held_out_rms_m": 1.79,
+            "control_geometry": "one line (a strip: across-street positions rest on the line's direction)"
+          },
+          {
+            "area": "state_congress_peck",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27400782,
+            "rms_m": 3.02,
+            "max_residual_m": 4.58,
+            "held_out_rms_m": 5.92,
+            "control_geometry": "one line (a strip: across-street positions rest on the line's direction)"
+          },
+          {
+            "area": "state_eldridge_twelfth",
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.28087986,
+            "rms_m": 2.58,
+            "max_residual_m": 5.4,
+            "held_out_rms_m": 4.11,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 16,
+      "canvas": 17,
+      "source": {
+        "covers": "State Street from Twelfth to Eighteenth Street, a block's depth either side, with insets of works",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz87d",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz87d",
+        "full_px": [
+          7972,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1498
+          ],
+          "rendered_sha256": "9b3a862f9d23e5782e919aac07fceba4084d29db30b18ce1cff3dd7d8cd711a6",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "state_fifteenth_eighteenth",
+            "covers": "State Street, Fifteenth to Eighteenth Street"
+          },
+          {
+            "area": "state_twelfth_fourteenth",
+            "covers": "State Street, Twelfth to Fourteenth Street"
+          },
+          {
+            "area": "insets",
+            "covers": "Insets of works below the strip"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "state_fifteenth_eighteenth",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.26777651,
+            "rms_m": 1.18,
+            "max_residual_m": 1.69,
+            "held_out_rms_m": 3.0,
+            "control_geometry": "one line (a strip: across-street positions rest on the line's direction)"
+          },
+          {
+            "area": "state_twelfth_fourteenth",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.26658064,
+            "rms_m": 1.01,
+            "max_residual_m": 1.66,
+            "held_out_rms_m": 4.38,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: insets of works (the Burlington warehouses at State and Sixteenth Streets, Boomer's planing mill, Schneider's candle works, the Garden City flour mill, Lyon's distillery on Clybourne Place), each lettering one or two streets"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 17,
+      "canvas": 18,
+      "source": {
+        "covers": "State Street from Eighteenth to Twenty-second Street, and Clark Street from Van Buren to Twelfth Street, a block's depth either side",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz88p",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz88p",
+        "full_px": [
+          8007,
+          5959
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1489
+          ],
+          "rendered_sha256": "57bc69ac801572fa0bb908995a6d9112229a777dbe519aba950331cb7205f96b",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "state_eighteenth_twentysecond",
+            "covers": "State Street, Eighteenth to Twenty-second Street"
+          },
+          {
+            "area": "clark_van_buren_polk",
+            "covers": "Clark Street, Van Buren to Polk Street"
+          },
+          {
+            "area": "clark_polk_twelfth",
+            "covers": "Clark Street, Polk to Twelfth Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "state_eighteenth_twentysecond",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.28585659,
+            "rms_m": 4.25,
+            "max_residual_m": 5.17,
+            "held_out_rms_m": 11.98,
+            "control_geometry": "one line (a strip: across-street positions rest on the line's direction)"
+          },
+          {
+            "area": "clark_van_buren_polk",
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.27204557,
+            "rms_m": 1.58,
+            "max_residual_m": 2.76,
+            "held_out_rms_m": 2.44,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "clark_polk_twelfth",
+            "registered": true,
+            "fit_controls": 7,
+            "scale_m_per_px": 0.29205317,
+            "rms_m": 1.95,
+            "max_residual_m": 3.68,
+            "held_out_rms_m": 6.2,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 18,
+      "canvas": 19,
+      "source": {
+        "covers": "Clark Street and Fourth Avenue from Twelfth to Fourteenth Street with the South Branch, the Rock Island freight depots and Flint & Thompson's elevators; insets of South Branch works",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/6q182z884",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:6q182z884",
+        "full_px": [
+          7984,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1496
+          ],
+          "rendered_sha256": "82be45c079f98669a7d0de72873ee62249008748fd1c864b43fa5305a72b75c2",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "clark_fourth_avenue",
+            "covers": "Clark Street and Fourth Avenue from Twelfth to Fourteenth Street, with the South Branch, the Rock Island freight depots and Flint & Thompson's elevators"
+          },
+          {
+            "area": "insets",
+            "covers": "The framed insets above and below the plan: works on the North Branch, on Archer Avenue and Wallace Street, on West Pearson and North Wells Street, on Scott Street and on Wallace and McGregor Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "clark_fourth_avenue",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.28152463,
+            "rms_m": 2.15,
+            "max_residual_m": 3.74,
+            "held_out_rms_m": 3.04,
+            "check_rms_m": 0.34,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 19,
+      "canvas": 20,
+      "source": {
+        "covers": "Clark Street from Sixteenth to Eighteenth Street between Arnold and Butterfield Streets, with the South Branch lumber yards and insets of breweries and planing mills",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz89z",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz89z",
+        "full_px": [
+          7972,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1495
+          ],
+          "rendered_sha256": "b702bb7e983e3e2f8f1de7974a0973182c53cc71dccfa7a5a6cb4493688366a3",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "clark_sixteenth_eighteenth",
+            "covers": "Clark Street from Sixteenth to Eighteenth Street between Arnold and Butterfield Streets, and the South Branch lumber and coal yards north to Burnside Street"
+          },
+          {
+            "area": "insets",
+            "covers": "The framed insets above and below the plan: planing mills, breweries and packing houses on Franklin, Burnside, South Canal and West Twelfth Streets and elsewhere"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "clark_sixteenth_eighteenth",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.28575588,
+            "rms_m": 1.54,
+            "max_residual_m": 2.29,
+            "held_out_rms_m": 2.77,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 20,
+      "canvas": 21,
+      "source": {
+        "covers": "Both banks of the South Branch from Madison to Van Buren Street (Market and South Canal Streets) and on to Polk Street, at the lumber-district scale; insets of North and South Branch works",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz90q",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz90q",
+        "full_px": [
+          7984,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1493
+          ],
+          "rendered_sha256": "3b2a241121c240fcef73f98d7c9d14c6abaa65bc0d858366d7e9617b6bc21293",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.53873179,
+            "rms_m": 9.55,
+            "max_residual_m": 13.6,
+            "held_out_rms_m": 14.7,
+            "check_rms_m": 10.78,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 21,
+      "canvas": 22,
+      "source": {
+        "covers": "The South Branch lumber district from Polk Street to the Twelfth Street slips (Beach Street, Stewart Avenue), at the lumber-district scale; insets of tanneries and packers",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz910",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz910",
+        "full_px": [
+          7972,
+          5948
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1492
+          ],
+          "rendered_sha256": "6b71e4ed0ec04f71c481842caae125e328a13140b087ca7fea6504b67b6016a4",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "south_branch_polk_twelfth",
+            "covers": "The South Branch lumber district from Polk Street to the Twelfth Street slips, between Wells and Sherman Streets and Beach Street and Stewart Avenue"
+          },
+          {
+            "area": "insets",
+            "covers": "The insets: a distillery and tannery on the North Branch (upper left), works on Indiana Avenue and Twenty-second Street (right), and the North Division horse railway stables and tanneries on Division Street, Elston Road, Maple Street and Archer Avenue (along the foot)"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "south_branch_polk_twelfth",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.54673839,
+            "rms_m": 1.03,
+            "max_residual_m": 2.03,
+            "held_out_rms_m": 3.05,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 22,
+      "canvas": 23,
+      "source": {
+        "covers": "The South Branch lumber district from Sixteenth to Twenty-first Street (Grove Street, Stewart Avenue), at the lumber-district scale; insets of mills",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz928",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz928",
+        "full_px": [
+          8000,
+          5975
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1494
+          ],
+          "rendered_sha256": "31012d50e263f5281f213bbb5231e536f13be7b695365d465b63d589b323696a",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "not registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: the district's lettered streets (Grove, Blackwell, Purple and Seward Streets, Stewart and Washington Avenues) were later taken by railway yards and have no successor line; the numbered streets cross the sheet at a slant and today's lines for them stop east of the river"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 23,
+      "canvas": 24,
+      "source": {
+        "covers": "The South Branch at Halsted Street and Archer Road with the lumber slips, at the lumber-district scale; insets of works",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz93j",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz93j",
+        "full_px": [
+          7996,
+          5996
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1500
+          ],
+          "rendered_sha256": "c18fbd265f287c9d45ba97f9ef537818a71a379987f2a3f883a94aa1b3fafda2",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "not registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: Halsted Street, Archer Road and Grove Street are the only lines with successors, and they cross each other off the sheet; Jefferson, Todd, Cologne and Lime Streets have no successor line here"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 24,
+      "canvas": 25,
+      "source": {
+        "covers": "The West Side lumber slips south of West Twenty-second Street (Allen's, Mason's and the Ogden canals), at the lumber-district scale; insets of packers and planing mills",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz94t",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz94t",
+        "full_px": [
+          7984,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1493
+          ],
+          "rendered_sha256": "b747713b62a3069559feccf7fe5f5836ac0fbedb2797b6b2fe50ae261c4eeccf",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "lumber_slips",
+            "covers": "The West Side lumber slips south of West Twenty-second Street from Centre Avenue to Morgan Street (Allen's, Mason's and Joy's canals) down to the South Branch and Lumber Street"
+          },
+          {
+            "area": "insets",
+            "covers": "The insets in the left column and along the foot: planing mills, pork houses and the Union Rolling Mill on Quarry Street, Archer Avenue and Twenty-second Street, and the planing mills by Twenty-second and Loomis Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "lumber_slips",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.57316999,
+            "rms_m": 2.94,
+            "max_residual_m": 4.33,
+            "held_out_rms_m": 7.39,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets (Quarry, Cologne and Main Streets have no successor line); none has four crossings or street lines the town or today's centrelines draw"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 25,
+      "canvas": 26,
+      "source": {
+        "covers": "The West Side lumber slips by West Twenty-second Street from Laflin to Throop Street, at the lumber-district scale; insets of North Division breweries",
+        "scale": "smaller than 50 ft to an inch (the lumber districts)",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz953",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz953",
+        "full_px": [
+          7996,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1494
+          ],
+          "rendered_sha256": "d9f989383a659990207f9937d5d96e040853f5a0bd512af102a02b6e169f607f",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "lumber",
+            "covers": "The West Side lumber slips by West Twenty-second Street, Laflin to Throop Street"
+          },
+          {
+            "area": "north_division_insets",
+            "covers": "Insets of North Division breweries (Huck's, Schoenhofen's and others) on North State, Astor, Banks and Schiller Streets"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "lumber",
+            "registered": true,
+            "fit_controls": 6,
+            "scale_m_per_px": 0.59588769,
+            "rms_m": 1.31,
+            "max_residual_m": 2.03,
+            "held_out_rms_m": 2.59,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "north_division_insets",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 26,
+      "canvas": 27,
+      "source": {
+        "covers": "The North Branch's east bank from Kinzie to Ontario Street (North Market and Kingsbury Streets); insets of North Division works",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz96c",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz96c",
+        "full_px": [
+          7948,
+          5960
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1500
+          ],
+          "rendered_sha256": "6967bcd0c79dee08876c78fc59c4924357693277ecfa244bb246b1f67d690519",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27078475,
+            "rms_m": 2.87,
+            "max_residual_m": 4.28,
+            "held_out_rms_m": 5.14,
+            "check_rms_m": 12.56,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 27,
+      "canvas": 28,
+      "source": {
+        "covers": "The North Branch's east bank along Kingsbury Street from Chicago Avenue to Ontario Street, and the west bank along West Water Street with the Chicago & North Western depots and elevator",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz97n",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz97n",
+        "full_px": [
+          7948,
+          5972
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1503
+          ],
+          "rendered_sha256": "ed527991f2e2a6ac229223b174ab9309f96fc515abf3e0d1a7830f3ebce4d5b4",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        }
+      },
+      "interpretation_1871": {
+        "status": "registered",
+        "areas": [
+          {
+            "area": "whole sheet",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27811801,
+            "rms_m": 1.28,
+            "max_residual_m": 1.56,
+            "held_out_rms_m": 2.36,
+            "check_rms_m": 1.17,
+            "control_geometry": "spread"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 28,
+      "canvas": 29,
+      "source": {
+        "covers": "The North Branch at Hawthorn Avenue and Indiana Avenue with the Chicago & North Western car shops and round houses by West Kinzie and North Halsted Streets; inset of the National elevator",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz98x",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz98x",
+        "full_px": [
+          7972,
+          5984
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1501
+          ],
+          "rendered_sha256": "a7b924adfcf732575e594a2d613acc80697448564f694222a5e01abdcca8d015",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "kinzie_union_halsted",
+            "covers": "The Chicago & North Western car shops (Galena Division) between West Kinzie and Carroll Streets, North Union to North Halsted Street"
+          },
+          {
+            "area": "north_branch",
+            "covers": "The North Branch at Hawthorn Avenue, North Branch Street and Indiana Avenue, with the railway shops and round houses below, and the inset on Market Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "kinzie_union_halsted",
+            "registered": true,
+            "fit_controls": 5,
+            "scale_m_per_px": 0.27554654,
+            "rms_m": 1.86,
+            "max_residual_m": 2.77,
+            "held_out_rms_m": 4.5,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "north_branch",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: Hawthorn Avenue, North Branch Street and the sheet's Indiana Avenue have no line the town or today's centrelines draw here, and Larrabee Street enters only at the sheet corner"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 29,
+      "canvas": 30,
+      "source": {
+        "covers": "Specials: the Michigan Southern & Northern Indiana passenger station and freight depots between Griswold and Sherman Streets, Van Buren to Polk; the Chicago & North Western and Burlington freight houses between West Fifteenth and West Sixteenth Streets",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92gz996",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92gz996",
+        "full_px": [
+          7952,
+          5966
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1501
+          ],
+          "rendered_sha256": "77bbda84539e99e6ea363b788df431655aa3ecccea82062abf815ea175300a7b",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "van_buren_polk",
+            "covers": "Special: the Michigan Southern & Northern Indiana passenger station and freight depots between Griswold and Sherman Streets, Van Buren to Polk Street"
+          },
+          {
+            "area": "west_fifteenth_sixteenth",
+            "covers": "Special: Chicago & North Western transfer houses and the Chicago, Burlington & Quincy freight depots between West Fifteenth and West Sixteenth Streets, with works on the North Branch"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "partly registered",
+        "areas": [
+          {
+            "area": "van_buren_polk",
+            "registered": true,
+            "fit_controls": 4,
+            "scale_m_per_px": 0.27963859,
+            "rms_m": 2.4,
+            "max_residual_m": 3.29,
+            "held_out_rms_m": 4.64,
+            "control_geometry": "spread"
+          },
+          {
+            "area": "west_fifteenth_sixteenth",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: a special lettering West Fifteenth and West Sixteenth Streets only, which run side by side; no cross street is lettered"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    },
+    {
+      "sheet": 30,
+      "canvas": 31,
+      "source": {
+        "covers": "Specials: the Illinois Central machine shops at the lake; the Chicago & North Western shops at Chicago Avenue; the Union Hide & Leather Co. on Elston Road",
+        "scale": "50 ft to an inch",
+        "rights": "public_domain, asset_use geometry",
+        "canvas_id": "https://ark.digitalcommonwealth.org/ark:/50959/ht250120r/canvas/1j92h000x",
+        "image_service": "https://iiif.digitalcommonwealth.org/iiif/2/commonwealth:1j92h000x",
+        "full_px": [
+          7970,
+          5953
+        ],
+        "fetched": {
+          "request": "full/2000,/0/default.jpg",
+          "rendered_px": [
+            2000,
+            1495
+          ],
+          "rendered_sha256": "c45245d72add91214d7a635ca850b33470846856d0978141c5095a22b9c8fe27",
+          "rights_read": "2026-12-13, in the IIIF manifest (attribution and Terms of Use)"
+        },
+        "areas": [
+          {
+            "area": "specials",
+            "covers": "Specials: Illinois Central machine shops on Kankakee Avenue at the lake; Chicago & North Western shops at Chicago Avenue; Union Hide & Leather Co. on Elston Road at Wade Street"
+          }
+        ]
+      },
+      "interpretation_1871": {
+        "status": "not registered",
+        "areas": [
+          {
+            "area": "specials",
+            "registered": false,
+            "reason": "0 fit controls; a fit needs 4: three specials: the Illinois Central machine shops letter Kankakee Avenue only; the Union Hide & Leather works letter Elston Road and Wade Street, which has no successor line; the Chicago & North Western shops give one crossing (Union at West Erie Street) and two street lines, an exact fit with no check whose scale comes out 5 per cent below the atlas's, so it is not used"
+          }
+        ],
+        "footprints_read": 0,
+        "buildings_traced": 0,
+        "trace": "not traced"
+      }
+    }
+  ]
+}

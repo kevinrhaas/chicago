@@ -50009,6 +50009,16 @@ What is the book's, and what is ours:
 **Review:** `api.contextCity.census.detail` (`templates`, `repeatedTemplates` 0, `rolled`, `walkBoards`, `frameBoards`); walk Dearborn south from Madison and State north from Washington at 16:00 on 8 October 1871.
 **Recorded:** 2026-12-11 (T-4144).
 
+### L-1871-union-shed-open-4184 — The Union Depot's passenger shed drawn open at both ends and walked into
+
+**Decision:** the owner, 2026-12-13 ("Create and work a ticket to fix union depots shed", T-4184), after T-4170 opened the Wells Street and Michigan Southern sheds and left the Union Depot's a closed box with its coach standing inside, out of reach on foot.
+**What is attested:** the Pittsburgh, Fort Wayne & Chicago's passenger and freight depots south of Madison Street, and north of Adams Street "the sheds and coach-yard of the railroad, in the latter of which were the usual number of cars" (Andreas v. 2, p. 705). No picture of the shed is read.
+**What is reconstructed:** the shed's form, as before (its size, board walls, gable roof and ridge lantern, L-skyline-landmarks-3859); now that it is open at both ends where its tracks run in, each gable boarded down to the eaves over the open mouth; the inside faces of its long walls and their windows; the boards' underside of its roof; tie beams across under the roof about every 5 m; and the floor walked from either end to the coach standing at the platform.
+**How to resolve:** a picture or a description of the Union Depot's train shed (its ends, its roof's trusses) would set those parts.
+**Ticket:** T-4184.
+**Review:** in 1871 go to the Union Depot (Canal and Madison) and walk south past the depot into the shed, to the Pittsburgh, Fort Wayne & Chicago coach standing at the platform.
+**Recorded:** 2026-12-13 (T-4184).
+
 ### L-1871-rail-leftovers-4170 — Trains and horse cars wait for an open swing bridge, rails across the street bridges, omnibuses giving way, the five-cent fare, lit coaches and the ride's views
 
 **Decision:** the owner, 2026-12-12 ("file all these tickets ... and start working them"): the leftovers of the 1871 rail and horse-car work, filed as T-4170: trains ran on while a railway swing span stood open; horse cars crossed an open street span; omnibuses drove through horse cars at crossings; the Pack had no horse-car fare; coaches were dark inside; the ride's view from behind could put the eye in a wall; a walked route stopped in the Washington Street tunnel's open cut.
@@ -50166,6 +50176,49 @@ What is the book's, and what is ours:
 **Ticket:** T-4160.
 **Review:** `data/reference_views/fassetts_art_gallery_1871/newberry_1421.match.json` and `data/reference_views/house_beside_first_presbyterian_1871/newberry_95.match.json`; at 16:00 on 8 October 1871 stand on Wabash Avenue's east walk south of Van Buren Street and look north-west, and at Congress Street look south-west.
 **Recorded:** 2026-12-12 (T-4160).
+
+### L-1871-structures-off-walks-4167 — Named 1871 buildings set back onto the building lines of the streets the 1871 plan draws
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list ("file all these tickets ... start working them"); the item: about 77 named 1871 structures stood on a plank walk or out in a roadway by their recorded footprints (PR 2809), most of them placed before the West and South Division streets were drawn from the 1870 map. `tools/seat_1871_structures_off_streets.py --write` moved 75 of them, each unturned, the shortest way off the walk or roadway onto the building line of the street it fronts (at most 24 m; Holy Family Church, St. Ignatius College, the First Congregational and Second Baptist churches moved furthest), and moved a touching neighbour with it where the move would have put one inside the other. Generated bird's-eye landmarks that stood inside a building the scene draws in full now step clear of it (`tools/build_landmarks.py`).
+**What is attested or inferred, unchanged:** each building's address and the street it fronts, as its record already cites them.
+**What is reconstructed:** each building's new place along and back from its street (the first clear ground on the building line, not a surveyed lot); the record's position note says how far and which way it moved.
+**Not moved, in writing:** the Michigan Southern and Rock Island depot (its train house spans Van Buren to Jackson and laps the Van Buren walk by 0.7 m); the Moseley School and the Protestant Orphan Asylum (their lots lie between the two Michigan Avenues the plan draws south of Twenty-second Street, a doubling of the mapped and the platted line). Four generated works massings with no clear ground within 24 m stay noted on the walk.
+**How to resolve:** a lot survey or Sanborn-type plan of 1869-71 for each would set its exact frontage.
+**Ticket:** T-4167.
+**Review:** `python3 tools/seat_1871_structures_off_streets.py --check`; stand on West Twelfth Street before Holy Family Church.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-institution-hedges-4167 — Hedges before the 1871 churches, schools, hospitals and asylums
+
+**Decision:** the owner, 2026-12-09 (T-4117): "Lots of things would have had greenery hedges along in front of buildings"; PR 2809 laid them on house lots only, and the leftovers list (2026-12-12) asked for them at the churches and institutions too. `tools/lay_1871_lots.py` lays a clipped hedge along each street face of a church, school, college, hospital or asylum where at least 1.3 m of ground lies between its wall and the plank walk, half a metre in from the walk, with a gate opening on the middle of a long face; none in the business district or the river works.
+**What is reconstructed:** every hedge: which places had one, its line, height, gaps and gates. No picture or account of a particular church's hedge was read; the period's photographs of residential churches show low fences and planting before many, and none downtown.
+**How to resolve:** a photograph of a church or school front of 1865-71 showing its railing or hedge would set it for that place.
+**Ticket:** T-4167.
+**Review:** `python3 tools/lay_1871_lots.py --check`; stand on Huron Street before St. James's Church, or Superior Street before Holy Name.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-horse-car-barns-4167 — The Chicago City Railway's car barn at State and Twentieth and the West Division Railway's at the city limits on Madison Street
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list; the item: "horse-railway car barns and stables unplaced (PR 2696; no source read places one); search again, else write why". Two were found and are built (docs/RESEARCH/civic-schools-1871-3955/sites.py).
+**What is attested:** that the barns stood: Andreas (vol. 2, p. 695) has Field, Leiter & Co. resume business after the fire "in the old horse-railway barn, at the corner of State and Twentieth streets"; Edwards' 1871 alarm list has box 264, "West Division Railway barn, city limits", between the Lake and Leavitt and the Madison and Leavitt boxes, and the directory a superintendent of the West Division's barn.
+**What is inferred or reconstructed:** the State Street barn's corner (set on the north-east, fronting State Street); the West Division barn's place on Madison Street's north side in the last block before Western Avenue (the 1863 limits, where the line ends); both barns' forms (a long brick shed with a tall doorway for each track, stalls and a hay loft; 22 by 64 m), dates and sizes, under L-1871-civic-schools-3955's types.
+**Not found:** the North Chicago Railway's barn and the South Side companies' car shop (the directory lists only their hands, with no place).
+**How to resolve:** a Sanborn-type plan or a view of either barn, or a company report giving the lots.
+**Covers:** `chicago_city_railway_barn_1871.built`, `chicago_city_railway_barn_1871.stable_1871.footprint`, `chicago_city_railway_barn_1871.stable_1871.form.composition`, `west_division_railway_barn_1871.built`, `west_division_railway_barn_1871.stable_1871.footprint`, `west_division_railway_barn_1871.stable_1871.form.composition`.
+**Ticket:** T-4167.
+**Review:** stand on State Street at Twentieth, and on West Madison Street near Western Avenue.
+**Recorded:** 2026-12-12 (T-4167).
+
+### L-1871-street-numbering-4167 — Old house numbers on every numbered 1871 street in the THEN line
+
+**Decision:** the owner, 2026-12-12, filing the leftovers list; the item: "1871 street numbers only on 71 block faces round jaunt stops (PR 2655)". The THEN line now reads an old (pre-1909) number anywhere along a numbered street (data/context/1871/street_numbering.json, tools/build_1871_street_numbering.py), on the same numbering the occupancy and residents builds place the directory's firms and people by (L-1871-occupancy-4007). The directory's faces round the stops still win where they reach.
+**What is attested:** the numbering rule (Edwards 1871, p. 55, 'Numbering of the Houses') and the anchors the directory prints at corners and in its Street Guide.
+**What is inferred:** the numbers along the 14 anchored streets (State, Clark, Dearborn, LaSalle, Lake, Randolph, Madison, Washington, Wabash, Michigan, Kinzie, South Water, West Madison and West Randolph), spread evenly between their anchors.
+**What is reconstructed:** the numbers on the other 332 streets, counted from each street's origin at its division's pooled rate of numbers per metre; the THEN line says "about" before them.
+**How to resolve:** more anchors read from the directory (a corner a firm or resident prints with a number) move a street from "about" to inferred.
+**Ticket:** T-4167.
+**Review:** `node tools/test_1871_street_numbering.mjs`; walk State Street south of Twentieth with the THEN line open.
+**Recorded:** 2026-12-12 (T-4167).
 
 ### L-1871-landmark-photo-finish-4168 — The Court House's walls and the Fort Wayne freight depots' walls and slate roofs wear the photographed stone and slate
 
@@ -50370,3 +50423,45 @@ strengths.
 **Ticket:** T-3553.
 **Review:** `node tools/test_horse_railway_1871.mjs` (the driver never jumps, turns on the spot, drops, or walks through the car or a horse; the evener's way; the round fits the shortest stand), `node tools/qa_horse_car_line_end_t3553.mjs`.
 **Recorded:** 2026-12-12 (T-3553).
+
+### L-own-words-1812-4186 — 1812 and 1835 people tell their own story from their records, in their own words
+
+**Decision:** Kevin, 2026-12-13 (T-4186: "People in 1812 and 1835 still tell a town story, because their records are too thin"). "Tell me your story" now tells every 1812 and 1835 person's own life wherever their record says two things of it (`renderers/web/js/life-story.js`). The 133 people of 1812 with a written story (`data/residents_1812/stories.json`) tell it in the first person, as they would on 14 August 1812 (`data/residents_1812/own_words.json`): only what the written story says had happened by then, each later paragraph said only on or after its day. The 1812 camp's people tell their reconstructed history (`history`, L-1812-native-cards-3507) sentence by sentence in the first person; a sentence not known to the turn is left untold, and the treaties they signed in 1815 and 1816 are no story of the day. 1835's people tell their household's record: where it came from, the year it came (the year a source reads, else "about" the year the household is carried at), why it came, its calling, family and side of the river, or for the strangers of the season and the garrison, where they sleep.
+**What is read, not invented:** every fact told is the record's: the written stories, the reconstructed histories, the household's origin, arrival, reason for coming and division as the household card shows them, each with its own grade there.
+**What is reconstructed:** the wording, in the first person, of what the records say in the third; that a household's roots are said by its family ("we came", "my family came"), not by its boarders or hired hands; the date each 1812 paragraph is first said (an event's own day where a story gives it, else about the middle of its month).
+**How to resolve:** a teller's own account (a memoir, a deposition) in their words.
+**Ticket:** T-4186.
+**Review:** `node tools/test_tales.mjs` (the T-4186 block); in 1812, ask John Kinzie, a soldier of Heald's company and someone of the camp; in 1835, ask a family on the south side.
+**Recorded:** 2026-12-13 (T-4186).
+
+### L-crowd-lives-4185 — The 1871 crowd's figures tell a life of their own, and its standing people can be greeted
+
+**Decision:** Kevin, 2026-12-13 (T-4185: "Crowd extras still can't tell stories"). A figure of the 1871 crowd that no record names (a walker of the fire night or the days after, a spectator at the ball grounds, a refugee with what they saved) is someone to greet, as the walkers were since 2026-12-09; now the crowd's standing people near the visitor are made whole figures standing where they are too (`crowd-walkers.js` `stand`), and "Tell me your story" tells each a life cut from the scene library's segments for a life like their stand-in's (sex, age, where from, what work: `life-story.js` `extraLife`), picked by the figure's own key so they tell the same one each time.
+**What is read, not invented:** nothing of anyone's record: no name, no place, no family is told.
+**What is reconstructed:** the life itself (the library's colour, L-life-stories-3553), and that a figure's kind of life is its stand-in's.
+**Not done (left over):** the figures still have no name; their lives have no family slot (no record says one).
+**How to resolve:** none needed: a figure with a record is a carded person, and tells that.
+**Ticket:** T-4185.
+**Review:** `node tools/test_crowd.mjs` (the T-4185 block), `node tools/test_tales.mjs`; on 29 September 1871 at four, walk up to the ball grounds' stands and greet a spectator.
+**Recorded:** 2026-12-13 (T-4185).
+
+### L-1893-administration-building — The gilded dome at the Court of Honor
+
+**Decision:** Set the Administration Building on the west side of the Grand Basin and face the normal 1893 arrival toward it.
+**What is attested:** The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44.
+**What is inferred:** The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances.
+**What is reconstructed:** The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The simplified silhouette omits sculpture and flags.
+**How to resolve:** A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment.
+**Ticket:** T-4110.
+**Recorded:** 2026-12-13.
+
+### L-1933-hall-of-science — The Hall of Science and its open court
+
+**Decision:** Start the July 1933 visit in the Court of Honor, looking toward the carillon. Keep the hall exterior only.
+**What is attested:** The April Sanborn plan, image 2, shows the wings and roof heights. The Official Guide, pages 21–22, 30 and 197–198, shows the court and the north entrance, describes the colors and puts a 176-foot tower in the southwest corner.
+**What is inferred:** The guide gives the overall tower height. We use it for the silhouette because the plan also marks an upper part and shows a 125-foot figure beside the tower.
+**What is reconstructed:** The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. There is no elevated approach or access to the roofs.
+**How to resolve:** Compare construction sections, elevations, paint schedules and dated photographs of all four sides.
+**Ticket:** T-4111.
+**Review:** Walk from the 1933 Hall of Science stop toward the lagoon and back. Check the open side and compare the north terrace from Leif Eriksen Drive.
+**Recorded:** 2026-12-13.

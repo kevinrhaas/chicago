@@ -27,8 +27,8 @@
   "change_note": "",
   "history": "Reed's Temple of Music, A. Reed & Sons' music store, in a pale stone front just south of the Tremont House, as Carbutt's stereograph of the hotel shows it.",
   "placement": {
-    "local_e": 711.199,
-    "local_n": -200.779,
+    "local_e": 711.97,
+    "local_n": -200.767,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the east building line of Dearborn Street, the Tremont House's own, between 5.2 and 20.0 m south of the hotel's south wall: where its two edges fall on that line through the stereograph's solved camera. The 5.2 m gap between is the alley through the middle of the block (the original town's blocks were cut by one), read off the picture, where the store's dark brick north wall shows. Its numbers are inferred from the directory's spacing: Nos. 47 and 49 fall 3 to 17 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.2 N -200.78.",
+    "position_note": "Its front on the east building line of Dearborn Street, the Tremont House's own, between 5.2 and 20.0 m south of the hotel's south wall: where its two edges fall on that line through the stereograph's solved camera. The 5.2 m gap between is the alley through the middle of the block (the original town's blocks were cut by one), read off the picture, where the store's dark brick north wall shows. Its numbers are inferred from the directory's spacing: Nos. 47 and 49 fall 3 to 17 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.2 N -200.78. T-4167 (Kevin, 2026-12-12): moved 0.8 m (+0.8 E, +0.0 N), unturned, to stand on the building line of Dearborn Street as the 1871 plan now draws it, off the plank walk; it laps the alley Couch Place behind, its recorded depth being more than the block's. Origins quoted above are from before the move.",
     "symbolic_location": "East side of Dearborn Street between Lake and Randolph Streets, Nos. 47 and 49, south of the Tremont House across the alley.",
     "uncertainty_m": 20,
     "placement_provisional": false,

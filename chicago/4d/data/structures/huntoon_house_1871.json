@@ -32,15 +32,15 @@
     "note": "Standing from Judge Caton's day until the fire destroyed it (Andreas vol. 2, p. 717)."
    },
    "position": {
-    "utm_e": 446826.698,
-    "utm_n": 4635943.802,
+    "utm_e": 446826.701,
+    "utm_n": 4635943.401,
     "rotation_deg": 359.11,
     "symbolic_location": "The south-east corner of Harrison and Clinton Streets, set well back in its grounds.",
     "confidence": "inferred",
     "sources": [
      "andreas_1885_v2"
     ],
-    "note": "The north-west quarter of the block (Andreas vol. 2, p. 717), the house well back from both streets; its place in the grounds is reconstructed. The footprint's origin is local E -246.0 N -1452.0.",
+    "note": "The north-west quarter of the block (Andreas vol. 2, p. 717), the house well back from both streets; its place in the grounds is reconstructed. The footprint's origin is local E -246.0 N -1452.0. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of West Harrison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Laid out from the accounts' description of the block against the 1871 plan's streets; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

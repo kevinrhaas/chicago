@@ -6,11 +6,11 @@ The visit uses the existing July 1, 1933 scene. The Field Museum, mainland lagoo
 | --- | ---: | ---: | ---: |
 | Adler Planetarium approach | 1 | 3550, 920 | 3579, 518 |
 | Sky Ride west approach | 2 | 295, 5880 | 70, 6030 |
-| Hall of Science court | 2 | 1000, 5000 | 1000, 4300 |
+| Hall of Science court | 2 | 1000, 5000 | 1220, 5550 |
 | House of Tomorrow site | 4 | 710, 6140 | 575, 5880 |
 | Travel and Transport approach | 5 | 350, 5900 | 70, 6320 |
 
-The pixels are measured from the upper left of each scan. Add its offset in `data/traces/century_progress_1933/registration.json` before applying the recorded similarity. The Hall of Science court looks out to the lagoon. Native anchor readings report dry ground throughout the route, with the nearest wet or outside cell 30–220 m away.
+The pixels are measured from the upper left of each scan. Add its offset in `data/traces/century_progress_1933/registration.json` before applying the recorded similarity. The Hall of Science stop doubles as the scene entrance and faces the carillon across the court. Native anchor readings report dry ground throughout the route, with the nearest wet or outside cell 30–220 m away.
 
 The July harbor chart continues the route to the existing Oakwood turnout beyond the South Entrance. The tour uses flight for the lagoon crossings and short hops, and offers direct arrivals for the longest gaps. [July U.S. Lake Survey chart](https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS)
 

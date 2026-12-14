@@ -85,6 +85,12 @@ function faces(shape, w, h, d, segs, under = false) {
       { n: [0, 0, 1], p: [[x, 0, z], [-x, 0, z], [0, h, z]] },
     ];
   }
+  if (shape === 'gable_in') {
+    // T-4184: an open shed's roof, seen from under it as well: the gable's two slopes, each with
+    // its face turned in (the boards' underside), and no ends (the shed's own boarded gables)
+    const out = faces('gable', w, h, d, segs).slice(0, 2);
+    return [...out, ...out.map((f) => ({ n: f.n.map((c) => -c), p: [...f.p].reverse() }))];
+  }
   if (shape === 'pyramid') {
     const top = [0, h, 0];
     const sx = Math.hypot(x, h) || 1; const sz = Math.hypot(z, h) || 1;
@@ -411,12 +417,16 @@ function heightOf(terrain, doc) {
   return (e, n) => (terrain.inBounds(e, n) ? terrain.surfaceHeight(e, n) : beyond);
 }
 
+/** T-4184: a `walk_parts` part whose foot stands this high is overhead: the walker goes under it. */
+const WALK_UNDER_M = 2.4;
+
 /** A `walk_parts` landmark's parts that stand over knee height, each as a plan polygon in (e, n). */
 function partSolids(L) {
   const t = (L.bearing * Math.PI) / 180;
   const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
   const at = (x, z) => [L.e + x * v[0] + z * u[0], L.n + x * v[1] + z * u[1]];
-  return L.parts.filter((p) => p[3] + p[5] > 0.8).map(([, dx, dz, , w, , d], k) => ({
+  // T-4184: a part whose foot is over a head (an open shed's roof, its tie beams) is walked under
+  return L.parts.filter((p) => p[3] + p[5] > 0.8 && p[3] < WALK_UNDER_M).map(([, dx, dz, , w, , d], k) => ({
     id: `landmark:${L.id}:${k}`, landmark: true,
     pts: [at(dx - w / 2, dz - d / 2), at(dx + w / 2, dz - d / 2), at(dx + w / 2, dz + d / 2), at(dx - w / 2, dz + d / 2)],
   }));

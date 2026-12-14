@@ -8,6 +8,7 @@ import { formatDistance } from './units.js';
 import { SORTS, normal } from './destinations.js';
 import { t } from './strings/index.js';
 import './strings/arrival.js';
+import { settleFold } from './gate-device.js';
 
 /** T-2740: the chosen order lasts the session (a tab), like the rest of an outing. */
 const SORT_KEY = 'chicago4d.goto.sort';
@@ -264,6 +265,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     }
   }
   function show({ focus = true } = {}) {
+    // T-4188: a card still folding into the Navigator comes home first.
+    try { settleFold(); } catch { /* the card is home either way */ }
     try { onShow(); } catch { /* the card shows regardless */ }
     pause(); state = 'welcome'; gate.hidden = false; gate.dataset.state = state;
     delete gate.dataset.region;

@@ -33,8 +33,8 @@
     "note": "Standing when Carbutt photographed the Tremont House (the Library dates the card between 1860 and 1870) and, by its numbers, in the 1871 directory; its building date is not found, and the range opens at the card's later years, which is reconstructed. Burned 9 October 1871."
    },
    "position": {
-    "utm_e": 447783.899,
-    "utm_n": 4637195.021,
+    "utm_e": 447784.67,
+    "utm_n": 4637195.033,
     "rotation_deg": 359.4,
     "symbolic_location": "East side of Dearborn Street between Lake and Randolph Streets, Nos. 47 and 49, south of the Tremont House across the alley.",
     "confidence": "inferred",
@@ -43,7 +43,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "Its front on the east building line of Dearborn Street, the Tremont House's own, between 5.2 and 20.0 m south of the hotel's south wall: where its two edges fall on that line through the stereograph's solved camera. The 5.2 m gap between is the alley through the middle of the block (the original town's blocks were cut by one), read off the picture, where the store's dark brick north wall shows. Its numbers are inferred from the directory's spacing: Nos. 47 and 49 fall 3 to 17 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.2 N -200.78.",
+    "note": "Its front on the east building line of Dearborn Street, the Tremont House's own, between 5.2 and 20.0 m south of the hotel's south wall: where its two edges fall on that line through the stereograph's solved camera. The 5.2 m gap between is the alley through the middle of the block (the original town's blocks were cut by one), read off the picture, where the store's dark brick north wall shows. Its numbers are inferred from the directory's spacing: Nos. 47 and 49 fall 3 to 17 m south of the hotel. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 711.2 N -200.78. T-4167 (Kevin, 2026-12-12): moved 0.8 m (+0.8 E, +0.0 N), unturned, to stand on the building line of Dearborn Street as the 1871 plan now draws it, off the plank walk; it laps the alley Couch Place behind, its recorded depth being more than the block's. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) beside a landmark whose picture's camera fixes it; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

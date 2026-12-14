@@ -349,10 +349,14 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // the rest are planned as they were.
     // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
-    '1871 shops': [9520, '64e798417b559951c0575809b783983550fd41563c7df9690ce06be44da1a302'],
+    // T-4167: Pine Street drawn through the works, named buildings set back off the walks and the
+    // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
+    '1871 shops': [9533, '285dc0e36270ec307d455306a45386889864805dc1c396d50f4cff444aff0687'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
-    // a servant's room or a water closet; a house without an ell is planned byte for byte as before
-    '1871 houses': [4936, '609911dfc08a3a7b01c6a615150c5a919d81709f339281186683996cbef7cc58'],
-    '1871 works': [9909, '595d50c8ac48a4bd0c546e39fe4ddada521f3c8811f49e7d8ea4dfc14253337d'],
+    // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
+    // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
+    // in about 2,800 of these houses (counted before T-4169), from their own seed
+    '1871 houses': [4939, '185802eb8365a25e5088465ec97f5d7b3192e1ba4693d6dd29deb923aabdb926'],
+    '1871 works': [9892, 'df7b4f793f4c2660a686f34257953d3809395543b16e363acabe75f30ca2906b'],
   });
 });

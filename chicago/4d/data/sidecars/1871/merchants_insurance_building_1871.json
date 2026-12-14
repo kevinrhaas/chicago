@@ -27,15 +27,15 @@
   "change_note": "",
   "history": "One of LaSalle Street's 'stone palaces of trade', where General Sheridan had his headquarters and Western Union its telegraph offices. Across from the Court House, the operators kept working on the night of the fire until it reached them.",
   "placement": {
-    "local_e": 416.506,
-    "local_n": -384.117,
+    "local_e": 416.515,
+    "local_n": -383.064,
     "rotation_deg": 358.46,
     "position_confidence": "attested",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its LaSalle Street front on the west building line of LaSalle Street and its Washington Street front on Washington Street's north building line, at the corner the 1871 directory gives ('LaSalle, nw. cor. Washington'). LaSalle Street's plan line runs 1.5 degrees west of north here, and the building is turned with it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 9 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3886; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's west building line; the 1871 scene draws the plan's street, and moving the building 9 m west to clear the older line would leave it standing back from the walk its neighbours front. The footprint's origin is local E 416.50 N -384.12.",
+    "position_note": "Its LaSalle Street front on the west building line of LaSalle Street and its Washington Street front on Washington Street's north building line, at the corner the 1871 directory gives ('LaSalle, nw. cor. Washington'). LaSalle Street's plan line runs 1.5 degrees west of north here, and the building is turned with it. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 9 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-3886; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's west building line; the 1871 scene draws the plan's street, and moving the building 9 m west to clear the older line would leave it standing back from the walk its neighbours front. The footprint's origin is local E 416.50 N -384.12. T-4167 (Kevin, 2026-12-12): moved 1.1 m (+0.0 E, +1.1 N), unturned, to stand on the building line of Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of LaSalle and Washington Streets, across LaSalle Street from the Court House square.",
     "uncertainty_m": 20,
     "placement_provisional": false,

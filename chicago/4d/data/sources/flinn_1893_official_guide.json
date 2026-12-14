@@ -1,0 +1,18 @@
+{
+  "id": "flinn_1893_official_guide",
+  "type": "book",
+  "citation": "John J. Flinn, compiler. Official Guide to the World's Columbian Exposition. Hand Book Edition. Chicago, The Columbian Guide Company, 1893.",
+  "author": "John J. Flinn",
+  "date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/officialguidetow00flin",
+  "locator": "Administration Building, printed pages 43–45, including the oblique exterior illustration on page 44 (PDF page 50).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Dimensions and independently drawn forms only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Pavilion, rotunda, colonnade and dome dimensions", "Gilding, ribbing, arched window pairs and upper silhouette"],
+  "what_it_does_not_supply": ["A georeferenced building survey", "Measured ornamental profiles or a paint schedule"],
+  "note": "Page 43 describes a 32-foot recess and page 45 describes a 50-foot entrance. The exterior uses the latter for the arch and reconstructs the depth of the recess."
+}

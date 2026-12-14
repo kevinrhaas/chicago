@@ -35,8 +35,8 @@
     "note": "Standing on the night of the fire, which destroyed it (Andreas vol. 2, pp. 406, 712-718)."
    },
    "position": {
-    "utm_e": 446897.298,
-    "utm_n": 4635883.402,
+    "utm_e": 446897.301,
+    "utm_n": 4635883.001,
     "rotation_deg": 359.11,
     "symbolic_location": "Canal Street south of Harrison, on the West Side.",
     "confidence": "inferred",
@@ -44,7 +44,7 @@
      "andreas_1885_v2",
      "edwards_chicago_directory_1871"
     ],
-    "note": "On the block bounded by Harrison, Mather, Canal and Clinton Streets, fronting Canal Street south of Harrison (Andreas vol. 2, pp. 712-717). Set 80 feet east of the west mill, whose south-west corner is put beside the church's north-east corner as Andreas has it, with the mills' south end eleven feet north of the Roelle building on Mather Street's line; the yard runs on to Canal Street. The 1871 plan's block is wider between Clinton and Canal than the accounts' (see L-1871-st-pauls-block-3831), so the yard between the mill and Canal Street is the room that leaves. The footprint's origin is local E -175.4 N -1512.4.",
+    "note": "On the block bounded by Harrison, Mather, Canal and Clinton Streets, fronting Canal Street south of Harrison (Andreas vol. 2, pp. 712-717). Set 80 feet east of the west mill, whose south-west corner is put beside the church's north-east corner as Andreas has it, with the mills' south end eleven feet north of the Roelle building on Mather Street's line; the yard runs on to Canal Street. The 1871 plan's block is wider between Clinton and Canal than the accounts' (see L-1871-st-pauls-block-3831), so the yard between the mill and Canal Street is the room that leaves. The footprint's origin is local E -175.4 N -1512.4. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of with huntoon_house_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Laid out from the accounts' description of the block against the 1871 plan's streets; no traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

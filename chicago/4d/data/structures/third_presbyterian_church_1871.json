@@ -37,8 +37,8 @@
    },
    "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off its Chicago Illustrated plate.",
    "position": {
-    "utm_e": 445774.421,
-    "utm_n": 4637005.914,
+    "utm_e": 445756.824,
+    "utm_n": 4637006.452,
     "rotation_deg": 359.53,
     "symbolic_location": "North-west corner of West Washington and South Carpenter Streets.",
     "confidence": "inferred",
@@ -48,7 +48,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The tower's front 2 m inside Carpenter Street's west building line and the long side 6 m inside West Washington Street's north building line (its centreline on the 1871 plan, 24 m wide with 3 m walks), at the corner Sheahan and Andreas name. The 1871 plan does not draw Carpenter Street: its line is taken at 1032 west on the address grid between the plan's Halsted and Ashland lines (local E -1251.58), as tools/build_landmarks.py does, with a 66-ft street's half-width. The plate draws the long side to a broad street with a lawn and the tower facing the side street, so the front faces Carpenter Street. The setbacks are reconstructed. The footprint's origin is local E -1298.28 N -389.89.",
+    "note": "The tower's front 2 m inside Carpenter Street's west building line and the long side 6 m inside West Washington Street's north building line (its centreline on the 1871 plan, 24 m wide with 3 m walks), at the corner Sheahan and Andreas name. The 1871 plan does not draw Carpenter Street: its line is taken at 1032 west on the address grid between the plan's Halsted and Ashland lines (local E -1251.58), as tools/build_landmarks.py does, with a 66-ft street's half-width. The plate draws the long side to a broad street with a lawn and the tower facing the side street, so the front faces Carpenter Street. The setbacks are reconstructed. The footprint's origin is local E -1298.28 N -389.89. T-4167 (Kevin, 2026-12-12): moved 17.6 m (-17.6 E, +0.5 N), unturned, to stand on the building line of North Carpenter Street and West Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines and the address grid at the corner the texts name; no traced footprint of the church is in data/traces."

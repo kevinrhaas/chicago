@@ -32,15 +32,15 @@
         "note": "Standing by 1866 (reconstructed) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
       },
       "position": {
-        "utm_e": 447383.868,
-        "utm_n": 4637907.942,
+        "utm_e": 447381.644,
+        "utm_n": 4637907.92,
         "rotation_deg": 179.36,
         "symbolic_location": "South side of Indiana Street near Wells Street.",
         "confidence": "inferred",
         "sources": [
           "edwards_chicago_directory_1871"
         ],
-        "note": "'Smith & Flagg, 214 and 216 Indiana' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 210 W; even south. Inferred from the neighbouring street's table. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 311.2 N 512.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+        "note": "'Smith & Flagg, 214 and 216 Indiana' (the classified list). Counted east from the river at Chicago Avenue's spacing, about 210 W; even south. Inferred from the neighbouring street's table. Slid 4 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 311.2 N 512.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 2.2 m (-2.2 E, -0.0 N), unturned, to stand on the building line of North Wells Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
@@ -263,14 +263,14 @@
     "sources": [
       "isa_public_domain_land_tract_sales"
     ],
-    "note": "THE MARGIN IS 132 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
+    "note": "THE MARGIN IS 135 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares.",
     "tract": "W2NE of section 09, T39N R14E",
     "entries": [
       "ls0050"
     ],
     "date_purchased": "1830-09-29",
     "type_of_sale": "canal land sale",
-    "margin_m": 132.5,
+    "margin_m": 134.8,
     "generated_by": "tools/resolve_land_tracts.py --build"
   }
 }

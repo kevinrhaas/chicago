@@ -34,8 +34,8 @@
     "note": "Re-erected 1864 (lecture room occupied 30 October 1864); drawn 1866; listed in the 1871 directory; west of the burned district, it stood after the fire. The range ends with the year the 1871 scene covers."
    },
    "position": {
-    "utm_e": 445858.975,
-    "utm_n": 4636692.254,
+    "utm_e": 445859.224,
+    "utm_n": 4636673.9,
     "rotation_deg": 359.4,
     "symbolic_location": "South-west corner of South Morgan and West Monroe Streets, its front to Morgan Street.",
     "confidence": "inferred",
@@ -43,7 +43,7 @@
      "jevne_almini_1866_second_baptist_plate",
      "edwards_chicago_directory_1871"
     ],
-    "note": "The footprint's origin is the church's south-west corner; its north-east corner stands at local E -1182.54 N -683.71, 2.0 m back of Morgan Street's west building line and 1.0 m back of Monroe Street's south line as the 1871 scene draws them (Monroe Street the 1870 plan's arterial, 24 m and 3 m walks; Morgan Street the scene's grid line there, 12 m and 2.3 m walks). The corner is the letterpress's and the directory's; the setbacks are the plate's fenced strips, reconstructed. The plate's camera, solved, stands 68 m east of the front in Monroe Street's line, short of Sangamon Street where the letterpress says the view was taken.",
+    "note": "The footprint's origin is the church's south-west corner; its north-east corner stands at local E -1182.54 N -683.71, 2.0 m back of Morgan Street's west building line and 1.0 m back of Monroe Street's south line as the 1871 scene draws them (Monroe Street the 1870 plan's arterial, 24 m and 3 m walks; Morgan Street the scene's grid line there, 12 m and 2.3 m walks). The corner is the letterpress's and the directory's; the setbacks are the plate's fenced strips, reconstructed. The plate's camera, solved, stands 68 m east of the front in Monroe Street's line, short of Sangamon Street where the letterpress says the view was taken. T-4167 (Kevin, 2026-12-12): moved 18.4 m (+0.2 E, -18.4 N), unturned, to stand on the building line of West Monroe Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set at the corner the letterpress names on the 1871 scene's street lines; no traced footprint of the church is in data/traces."

@@ -36,7 +36,7 @@ building (GLB-CONTRACT.md: placement comes from the sidecar).
 | `attached` | the building stands in an attached row: its flank bays are party wall |
 | `footprint` | `width_m`, `depth_m`, `eave_m`, as the building record gives them |
 | `levels[]` | ground first: `index`, `floor_m` (above the base), `height_m` (floor to floor). Storey heights follow the exterior's own `storey_bands` |
-| `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`}, `spans_levels` for a double-height room |
+| `rooms[]` | `id`, `level`, `kind` (a room-library kind), `polygon` (simple, either winding, inside the footprint; L-shapes, bays and alcoves are polygons, not boxes), `ceiling` {`form`: flat, coved, sloped, mansard, vaulted, open_joists or void; `height_m`; on a storey `cove_m`, `cove_run_m`, `low_m`, `fall` (T-4080)}, `spans_levels` for a double-height room, `chimney` {`edge`}: a chimney breast's face |
 | `portals[]` | `id`, `kind`, `rooms` (two ids, or one and `"outside"`), `edge` (two points along a wall of each room), `sill_m`, `head_m`, `state` (open, closed, ajar, fixed), and `exterior` {`side`, `floor`, `bay`} when it answers an opening drawn outside |
 | `rooms[].sunk_m`, `rooms[].steps` | a room whose floor lies `sunk_m` (up to 2 m) under its level's, and the steps that climb out of it {`polygon`, `risers`, `tread_m`, `width_m`}, inside the room, along the edge of each walked portal to the higher floor (T-4100) |
 | `stairs[]` | `id`, `from` and `to` {`level`, `room`}, `polygon` (the flight's outline, inside the room at its foot and the room at its head, where the well is cut), `width_m`, `risers`, `tread_m` |
@@ -269,6 +269,32 @@ a theatre, the Tribune, an engine house, marble works and the Custom House). Whe
 follow the sheets, so those interiors can follow them too, is the owner's to decide; this
 ticket changes no kit, lot or exterior.
 
+### Every building on the sheets, traced (T-4182)
+
+T-4085's readings are the main block round each building the town already drew. T-4182 traces
+every building a registered sheet draws: `data/traces/sanborn_1868_9/tracings/sheet_NN.json`
+holds each outline the sheet's walls close, read on the full-resolution scan, with its
+construction from the key's colours, its storeys (null with `figure` saying why: none found,
+not legible, or two figures in one outline where the scan's party wall did not close) and any
+printed name. `tools/register_sanborn_1868_9.py` projects them with their sheet's fit into
+`tracings.json` and names the 1871 structures, town buildings and T-4085 readings each falls on;
+`ledger.json` carries each sheet's counts. No generator reads `tracings.json` yet, so neither
+the exteriors nor the interiors above change; T-4183 draws the town to it.
+
+T-4182 also registers the sheets the town's named crossings could not hold (the owner asked,
+2026-12-13). Two more kinds of control join T-4181's: a crossing of today's City centrelines
+(`modern`, the lines the 1871 streets are drawn on) where the town draws the street unnamed or
+the sheet letters an old name, and a pick on one street's centre line (`line`), which holds the
+fit across that street only. A fit needs four controls and either two crossings, or one
+crossing and three street lines; a sheet at the lumber districts' smaller scale carries its own
+expected scale. This added the river-front depot grounds (sheet 12), Clark Street and Fourth
+Avenue south of Twelfth (18), Clark from Sixteenth to Eighteenth (19), the South Branch lumber
+district from Polk to Twelfth (21), the West Side slips by Twenty-second Street (24, 25), the
+North Western car shops by Kinzie and Halsted (28) and the State and Clark Street strips on
+15-17. Sheets 13, 22, 23 and 30 and the framed insets stay out, each with its reason in the
+ledger; one is a disagreement for T-4183 (sheet 13 puts North Water Street east of St. Clair
+some 50 m north of the town's).
+
 ### The exteriors follow the sheets (T-4113)
 
 The owner chose on 2026-12-08 to match the sheets. `generators/city_1871_emit.py`
@@ -343,6 +369,41 @@ roof as drawn where a room is under it: every storey 2.1 m clear, every room a 2
 and, under the roof, a floor 0.5 m wide and 1.2 m² under 2.1 m of clear; every walked
 doorway a 1.9 m head, with that much roof over both jambs; every flight 2.0 m of roof over
 the whole of its outline, where it lands.
+
+## Rooms that are not boxes (T-4080)
+
+A room's outline was always any simple polygon, so an L-shaped room, a canted bay, an alcove,
+a closet or a chimney breast is an outline, not a new kind of thing: the assembler triangulates
+it, the walk bakes it cell by cell, and furnishing keeps every piece inside it. T-4080 adds what
+an outline cannot say (`interiors/lib/shapes.mjs`, checked in `plan.mjs`):
+
+- **Ceilings on a storey.** `ceiling.cove_m` on a `coved` or `mansard` ceiling is how far it
+  comes down at the walls, `cove_run_m` how far in it reaches (the cove's own depth for
+  `coved`, half of it for a mansard's canted sides); it follows only the walls the whole room
+  stands inside of, so an L-shaped room's re-entrant walls keep the flat. A `sloped` ceiling
+  falls `fall` (`+x`, `-x`, `+z` or `-z`) from `height_m` to `low_m`. They are the assembler's
+  ceiling regions (`ceilingPlanes`), so walls, casings, windows and the walk's headroom read
+  one ceiling. None may come under 2.1 m, and none is given under the roof, where the roof's
+  own slopes are the ceiling (T-4082). A ceiling with no `cove_m` or `low_m` is flat, as before.
+- **Double-height voids.** A room with `spans_levels: k` rises through the k storeys above
+  its own (its `height_m` fits their sum less a slab); no room of those storeys may stand
+  inside it, and it answers the outside's openings on any storey it rises through. A `void`
+  portal from a room on one of those storeys (a gallery) lies along the wall the two share,
+  its sill and head over the gallery's floor: the assembler cuts it through both rooms' walls
+  over a parapet as high as its sill, and the walk keeps it a wall, so nobody steps off.
+- **Archways and sliding doors** were portal kinds already; the house placer now uses them.
+
+**In the houses.** `layShapes` (house.mjs, from the seed `<seed>:shapes`, so a house it leaves
+alone plans byte for byte as before) gives a parlour and the room behind it an archway or
+sliding doors where they share 2.6 m of wall (half of them); a cove round a brick or stone
+house's parlour and dining room, clear of every opening's head (half of them); a clothes
+closet (`clothes_closet`, 1.4-1.8 by 0.9-1.1 m, pegs and a shelf, unlit) in a corner of three
+chambers in ten, the chamber L-shaped round it with a band 2.2 m deep left for the bed; and a
+chimney breast (1.2-1.5 m wide, 0.30-0.42 m deep) on a flank wall of a heated room (three in
+four in brick or stone, nearly half in frame), clear of doors and windows, with the room's
+stove stood before it (`rooms[].chimney.edge`, which furnish.mjs prefers). Nothing is laid in
+a room a flight stands in or under the roof, and every plan is checked as before.
+`tools/test_interiors_shapes.mjs` walks and draws one plan of each shape through its portals.
 
 ## Drawn to be entered (T-4102)
 

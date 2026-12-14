@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_017",
  "scene": "1871",
- "name": "The Kramer household at W. 12th",
+ "name": "The Gordon household at 596 State",
  "head": "hh_1871_twelfth_street_017_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0202_007_n_06",
+   "place_or_structure_id": "context1871_core_0193_011_s_13",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Kramer at W. 12th (p. 520); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Gordon at 596 State (p. 365); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 520",
-   "claim": "The head of the household as the alphabetical directory prints them: Kramer John, painter, r. W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 365",
+   "claim": "The head of the household as the alphabetical directory prints them: Gordon John, laborer, r. 596 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_017_1",
-   "name": "John Kramer",
+   "name": "John Gordon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "painter",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 520."
+    "note": "As Edwards' 1871 directory prints the calling, p. 365."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 520: printed 'Kramer John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 365: printed 'Gordon John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 520)",
+     "value": "As Edwards' 1871 directory prints it (p. 365)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. 12th",
+     "value": "596 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Painter",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 775 S. Canal",
+     "value": "The yard of South Side Gas Works",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 520",
-     "claim": "Kramer John, painter, r. W. 12th"
+     "locator": "p. 365",
+     "claim": "Gordon John, laborer, r. 596 State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Kramer, painter, living at W. 12th (p. 520). He was born about 1838 in Connecticut. He works as a painter, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 775 S. Canal. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Gordon, laborer, living at 596 State (p. 365). He was born about 1838 in Connecticut. He works as a laborer, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at the yard of South Side Gas Works. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_017_2",
-   "name": "Caroline Kramer",
+   "name": "Caroline Gordon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -213,7 +213,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_017_3",
-   "name": "Henry Kramer",
+   "name": "Henry Gordon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +297,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_017_4",
-   "name": "James Kramer",
+   "name": "James Gordon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_017_5",
-   "name": "Caroline Kramer",
+   "name": "Caroline Gordon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

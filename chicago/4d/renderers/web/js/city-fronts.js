@@ -34,6 +34,8 @@ import * as THREE from 'three';
 import { onesAttribute } from './shared-ones.js';
 import { gateBoxes } from './gates.js';
 import { compactStreams } from './compact-streams.js';
+// T-4180: a shop window's goods by its trade, carried in its glass's green
+import { showOf, showGreen } from './shop-windows-1871.js';
 
 // 2026-12-01 (1871 crashing on the owner's phone): unit normals as Int8 x 4 (compact-streams.js),
 // 4 bytes a vertex for 12, on the page and on the GPU; readers decode through getX/fromBufferAttribute.
@@ -270,8 +272,12 @@ const HEADS_OF = { brick: ['segmental', 'round', 'hood', 'flat'], stone: ['round
   painted: ['segmental', 'hood', 'flat', 'round'], frame: ['flat', 'hood', 'segmental'] };
 /** T-4144: how wide a front's windows are drawn on its bays, a share of the widest. */
 const WINDOW_WIDTH = [1, .86, .74];
-/** T-4144: the paint of a front's cast iron and trim: its own stone or paint, a brown, a slate grey, a stone buff. */
-const TRIM_PAINT = [null, [.5, .42, .34], [.62, .63, .62], [.86, .8, .68]];
+/** T-4144: the paint of a front's cast iron and trim: its own stone or paint, a brown, a slate grey, a stone buff.
+ *  T-4180: and the iron fronts' bronze green and Indian red, and a dark drab (colours ours). */
+const TRIM_PAINT = [null, [.5, .42, .34], [.62, .63, .62], [.86, .8, .68], [.3, .36, .28], [.56, .3, .23], [.4, .37, .3]];
+/** T-4180: a blocking course over a front's cornice (metres; 0 none): the roofline steps along a block
+ *  without a storey added or a footprint changed (both stay the records' and the lots'). */
+const BLOCKING_M = [0, 0, .45, .8, 1.15];
 
 /** T-4144: what a window head costs to draw, in rank: an arch's segments over a lintel. */
 const HEAD_COST = { flat: 0, hood: 1, segmental: 2, round: 3 };
@@ -319,19 +325,26 @@ export function frontLooks({ rows, rings, detail = 'full', value }) {
         // paired windows only where a street profile drew them: a pair doubles a front's openings,
         // and the downtown is held to its triangle ceilings (T-4009/T-4010)
         pair: st.pair,
-        // the light tier (phones) varies its fronts by their heads, window widths and paint alone: a
-        // round-headed top storey or a heavy bracketed cornice would add to its triangles
+        // the light tier (phones) draws no round-headed top storey: its arches would add to its triangles
         top: st.top ?? (!lite && !st.attic && (h >>> 7) % 4 === 0),
         attic: st.attic,
-        cornice: st.cornice ?? (!lite && (h >>> 9) % 4 === 0 ? 'heavy' : undefined),
+        // T-4180: a heavy cornice on the phones too: its brackets stand wider apart, so it costs fewer triangles
+        cornice: st.cornice ?? ((h >>> 9) % 4 === 0 ? 'heavy' : undefined),
         ww: WINDOW_WIDTH[(h >>> 11) % WINDOW_WIDTH.length],
-        trim: TRIM_PAINT[(h >>> 13) % TRIM_PAINT.length],
+        trimIx: (h >>> 13) % TRIM_PAINT.length,
+        // T-4180: a blocking course over the cornice, where the street profile drew no parapet, mansard or belvedere
+        block: st.cornice || st.mansard || st.tower ? 0 : BLOCKING_M[(h >>> 17) % BLOCKING_M.length],
       };
       cand.key = templateKey(facade, cand);
       look = cand;
       if (!near.some(q => q.key === cand.key)) break;
     }
     if (near.some(q => q.key === look.key)) repeats++;
+    // T-4180: and never its neighbour's paint or blocking course (no triangles: kept out of the key,
+    // whose heads would cost arches)
+    for (let k = 0; k < TRIM_PAINT.length && near.some(q => q.trimIx === look.trimIx); k++) look.trimIx = (look.trimIx + 1) % TRIM_PAINT.length;
+    if (look.block > 0) for (let k = 0; k < BLOCKING_M.length && near.some(q => q.block === look.block); k++) look.block = BLOCKING_M[(BLOCKING_M.indexOf(look.block) + 1) % BLOCKING_M.length] || BLOCKING_M[2];
+    look.trim = TRIM_PAINT[look.trimIx];
     looks.set(r.id, look);
   }
   looks.repeats = repeats;
@@ -555,7 +568,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
   // T-3968: keep only references and vertex ranges for signs that actually draw.
   const renderedKinds = new Map();
   const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0,
-    templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0 };
+    templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0, blockingCourses: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
   const inset = 1.5 / 1024;
   const cellUv = (name, top = 0, bottom = 1) => {
@@ -629,14 +642,16 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
     // T-4077: with the rooms on (fake-rooms-1871.js), the blue carries instead the room kind its
     // form's table puts behind a front's pane (side walls: none, the shader picks one)
     const formEave = t.eave_m ?? h;
-    const glassColor = (a0, a1, y0, y1) => {
+    // T-4180: a shop glass's green carries its window's show (shop-windows-1871.js), set per shop below
+    let show = -1;
+    const glassColor = (a0, a1, y0, y1, name) => {
       const g = hash(`${r.id}:pane:${pane++}`);
       const blue = rooms?.on ? rooms.paneBlue(onFront ? rooms.kindOf(r.frKey ?? kind, 0, 1 - (a0 + a1) / 2 / w, (y0 + y1) / 2 * formEave / h) : -1)
         : .5 + .5 * (((g >>> 10) & 1023) / 1023);
-      return [1, .5 + .5 * ((g & 1023) / 1023), blue];
+      return [1, name === 'shop_glass' && show >= 0 ? showGreen(show, (g & 1023) / 1023) : .5 + .5 * ((g & 1023) / 1023), blue];
     };
     const part = (name, a0, a1, y0, y1, o, color = WHITE, uv = cellUv(name)) => {
-      if (color === WHITE && GLAZED.has(name)) color = glassColor(a0, a1, y0, y1);
+      if (color === WHITE && GLAZED.has(name)) color = glassColor(a0, a1, y0, y1, name);
       buf(name.startsWith('sign') ? name : 'parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
         [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], OUT, color);
     };
@@ -789,6 +804,8 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       const ground = st.ground ?? 'piers';
       const O = .16;
       const plan = signs?.plans.get(r.id);
+      // T-4180: the goods in its windows, by the trade its boards letter
+      show = showOf(plan?.trade ?? plan?.firm?.trade, r.id);
       // T-3803: a lettered sign: a quad on its atlas page, `uv` [u0, vTop, u1, vBottom].
       const markSign = (sg, emit) => {
         const name = `sign${sg.page}`, b = buf(name), v0 = b.vertices;
@@ -1143,6 +1160,16 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;
       box('cornice', -.04, w + .04, h - .12, h + crown, 0, O + reach, trimColor, 'ftb');
+      // T-4180: a blocking course of the front's own wall over its cornice (frontLooks), with its coping:
+      // the roofline steps from front to front along the block, no storey added
+      if (look?.block > 0 && !st.mansard && !st.tower && st.cornice !== 'parapet') {
+        const y0 = h + crown, y1 = y0 + look.block, o0 = O - .3, o1 = O + .08, uv = cellUv('trim');
+        box('trim', -.02, w + .02, y0, y1, o0, o1, wallColor, 'flr');
+        buf('parts').poly([P(w + .02, y0, o0), P(-.02, y0, o0), P(-.02, y1, o0), P(w + .02, y1, o0)],
+          [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(OUT), wallColor);
+        box('cornice', -.06, w + .06, y1, y1 + .12, o0 - .04, o1 + .07, trimColor, 'ft');
+        census.blockingCourses++;
+      }
       if (st.cornice === 'parapet') {
         for (let a = .5; a < w - .3; a += 2.1) box('trim', a - .24, a + .24, h + crown, h + crown + .62, O - .2, O + .3, wallColor, 'ftlr');
       }

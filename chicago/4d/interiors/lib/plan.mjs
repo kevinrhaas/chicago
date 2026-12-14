@@ -6,6 +6,7 @@ import {
   area, isSimple, overlap, segmentOnEdge, contains, length, onSegment, insideOrOn, strictlyInside,
 } from './geometry.mjs';
 import { validateParts } from './parts.mjs';
+import { lowestCeiling, FALLS } from './shapes.mjs';
 
 export const SCHEMA = 'interior-plan/1';
 export const GRADES = ['attested', 'inferred', 'reconstructed'];
@@ -120,8 +121,27 @@ export function validatePlan(plan, opts = {}) {
     // level's floor by its own `steps` (checked below with the portals they meet).
     const sunk = r.sunk_m ?? 0;
     if (r.sunk_m !== undefined && (!isNum(sunk) || sunk <= 0 || sunk > 2.0)) E(`${L}: sunk_m must be over 0 and at most 2 m`);
-    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - over + (isNum(sunk) ? sunk : 0) + (r.spans_levels ?? 0) * lv.height_m + 0.01)) {
+    // T-4080: a double-height room rises through `spans_levels` storeys above its own
+    const spans = r.spans_levels ?? 0;
+    if (r.spans_levels !== undefined && (!Number.isInteger(spans) || spans < 1 || !levels[r.level + spans] || levels[r.level + spans].roof !== undefined)) {
+      E(`${L}: spans_levels must be a whole number of storeys, at least 1, that stand over it below the roof`);
+    }
+    let through = 0;
+    for (let k = 1; k <= spans; k++) through += levels[r.level + k]?.height_m ?? 0;
+    if (lv && (!isNum(c.height_m) || c.height_m < 2.1 || c.height_m > lv.height_m - over + (isNum(sunk) ? sunk : 0) + through + 0.01)) {
       E(`${L}: ceiling.height_m ${c.height_m} must be at least 2.1 m and fit inside its storey`);
+    }
+    // T-4080: a coved or mansard ceiling comes down cove_m at the walls, a sloped one falls to
+    // low_m; on a storey only (under the roof the roof is the ceiling), and never too low to stand
+    if (c.cove_m !== undefined || c.cove_run_m !== undefined || c.low_m !== undefined || c.fall !== undefined) {
+      if (lv?.roof !== undefined) E(`${L}: a ceiling under the roof takes the roof's own shape, not cove_m or low_m`);
+      if (c.cove_m !== undefined && (!['coved', 'mansard'].includes(c.form) || !isNum(c.cove_m) || c.cove_m <= 0)) E(`${L}: ceiling.cove_m must be over 0, on a coved or mansard ceiling`);
+      if (c.cove_run_m !== undefined && (c.cove_m === undefined || !isNum(c.cove_run_m) || c.cove_run_m <= 0)) E(`${L}: ceiling.cove_run_m must be over 0, with a cove_m`);
+      if ((c.low_m !== undefined || c.fall !== undefined) && (c.form !== 'sloped' || !isNum(c.low_m) || !FALLS.includes(c.fall) || c.low_m > c.height_m)) {
+        E(`${L}: a sloped ceiling needs low_m, no higher than height_m, and a fall of ${FALLS.join(', ')}`);
+      }
+      const low = lowestCeiling(r);
+      if (isNum(low) && low < 2.1 - 1e-6) E(`${L}: its ceiling comes down to ${low.toFixed(2)} m, under 2.1 m`);
     }
     gradeFaults(r, L, errors, opts.sourceIds);
   }
@@ -132,6 +152,14 @@ export function validatePlan(plan, opts = {}) {
       if (overlap(rs[i].polygon, rs[j].polygon)) E(`rooms ${rs[i].id} and ${rs[j].id} overlap on level ${lvl}`);
     }
   }
+  // T-4080: no floor stands inside a double-height room's storeys
+  for (const t of rooms.values()) {
+    if (t._bad || !Number.isInteger(t.spans_levels) || t.spans_levels < 1) continue;
+    for (let k = 1; k <= t.spans_levels; k++) for (const o of byLevel.get(t.level + k) ?? []) {
+      if (overlap(t.polygon, o.polygon)) E(`room ${o.id} on level ${t.level + k} stands inside the double-height room ${t.id}`);
+    }
+  }
+  const spansTo = (r, level) => r.level === level || (Number.isInteger(r.spans_levels) && level > r.level && level <= r.level + r.spans_levels);
 
   // Sunk rooms (T-4100): steps within the room climbing sunk_m to the level's floor, and no
   // room of the level below standing under its floor
@@ -188,6 +216,11 @@ export function validatePlan(plan, opts = {}) {
     for (const r of inner) if (!r._bad && !segmentOnEdge(p.edge, r.polygon, 0.01) && p.kind !== 'stair_well' && p.kind !== 'void') {
       E(`${L}: edge does not lie along a wall of room ${r.id}`);
     }
+    // T-4080: a void into a double-height room from a room on a storey it rises through (a
+    // gallery) is an opening in the wall they share
+    const tall = p.kind === 'void' && inner.length === 2 && inner.every((r) => !r._bad) && inner[0].level !== inner[1].level
+      && (spansTo(inner[0], inner[1].level) || spansTo(inner[1], inner[0].level));
+    if (tall) for (const r of inner) if (!segmentOnEdge(p.edge, r.polygon, 0.01)) E(`${L}: edge does not lie along a wall of room ${r.id}`);
     if (outside && isNum(w) && !onOuterWall(p.edge, inner[0]?.level)) E(`${L}: an outside opening must lie on the outer wall`);
     if (p.kind !== 'blind') {
       // sill and head are over the higher floor of the rooms joined (a door out, its room's)
@@ -257,7 +290,7 @@ export function validatePlan(plan, opts = {}) {
       if (!p) { E(`exterior ${o.kind} at side ${o.side}, storey ${o.floor}, bay ${o.bay} has no opening inside`); continue; }
       if (p.kind !== o.portal) E(`portal ${p.id}: answers an exterior ${o.kind} as a ${p.kind} (expected ${o.portal})`);
       const r = rooms.get(p.rooms.find((x) => x !== 'outside'));
-      if (r && r.level !== o.floor) E(`portal ${p.id}: answers storey ${o.floor} from a room on level ${r.level}`);
+      if (r && !spansTo(r, o.floor)) E(`portal ${p.id}: answers storey ${o.floor} from a room on level ${r.level}`);
       if (!(onSegment(p.edge[0], o.edge[0], o.edge[1], 0.02) && onSegment(p.edge[1], o.edge[0], o.edge[1], 0.02)
         && Math.abs(length(p.edge) - length(o.edge)) < 0.02)) E(`portal ${p.id}: does not stand where the exterior ${o.kind} is drawn`);
       given.delete(key(o));
