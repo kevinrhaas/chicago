@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interior view (tool)</title>
+<!-- T-4079: one interior built and lit on its own, the way the page's door builds it
+     (renderers/web/js/interior-entry.js), for standalone pictures. Driven by
+     tools/interior_room_shots.mjs; served from chicago/4d. -->
+<style>html, body { margin: 0; background: #000; overflow: hidden; } canvas { display: block; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../renderers/web/vendor/three-0.185.1/three.module.js",
+  "three/addons/": "../renderers/web/vendor/three-0.185.1/addons/"
+} }
+</script>
+</head>
+<body>
+<script type="module" src="./interior_view.js"></script>
+</body>
+</html>

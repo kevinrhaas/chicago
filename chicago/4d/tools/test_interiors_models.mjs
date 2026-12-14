@@ -50,6 +50,7 @@ const fk = read('interiors/furniture/period-kit.json');
 const dk = read('interiors/furniture/dressing-kit.json');
 const library = read('interiors/materials/library.json');
 const libraries = Object.fromEntries(YEARS.map((y) => [y, read(`interiors/library/rooms-${y}.json`)]));
+const trades = { 1871: read('interiors/library/trades-1871.json') };   // T-4083: the business placer's recipes
 const sourceIds = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const CLASSES = new Set([...library.materials.map((m) => m.id), M.STAND_IN]);
 const MiB = 1048576;
@@ -65,7 +66,7 @@ const EYE_M = 1.68;                   // travel-settings.js WALK.eyeHeight
 const built = M.buildKit(mk);
 
 test('every kind the kits place has a model in every year it is placed', () => {
-  const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf });
+  const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf, trades });
   const all = [...fk.pieces, ...dk.pieces].map((p) => p.id);
   assert.deepEqual(all.filter((k) => !mk.kinds[k]), [], 'kinds with no entry in the model kit');
   assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k)), [], 'entries for kinds the kits do not hold');

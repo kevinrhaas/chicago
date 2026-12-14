@@ -177,7 +177,13 @@
     {"id": "feed_box", "name": "Feed box", "category": "Stable", "description": "A feed box.", "anchor": "wall", "footprint": [0.8, 0.5], "height": 0.6, "tags": ["box", "pine"], "basis": "reconstructed", "grade": "reconstructed"},
     {"id": "straw", "name": "Straw", "category": "Stable", "description": "Baled straw stacked to the wall.", "anchor": "wall", "footprint": [2.0, 1.5], "height": 1.2, "tags": ["straw"], "basis": "reconstructed", "w_range": [1.0, 3.0], "grade": "reconstructed"},
     {"id": "hay_chute", "name": "Hay chute", "category": "Fittings", "description": "The trap and chute down to the mangers.", "anchor": "hung", "footprint": [0.8, 0.1], "height": 0.0, "tags": ["chute", "pine"], "basis": "reconstructed", "mount_m": 0.0, "grade": "reconstructed"},
-    {"id": "peg_rail", "name": "Peg rail", "category": "Fittings", "description": "A rail of wall pegs, the least a lived-in room has.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["pegs", "pine"], "basis": "reconstructed", "mount_m": 1.6, "w_range": [0.4, 1.2], "grade": "reconstructed"}
+    {"id": "peg_rail", "name": "Peg rail", "category": "Fittings", "description": "A rail of wall pegs, the least a lived-in room has.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["pegs", "pine"], "basis": "reconstructed", "mount_m": 1.6, "w_range": [0.4, 1.2], "grade": "reconstructed"},
+    {"id": "bar_counter", "name": "Bar", "category": "Counters", "description": "A saloon's long panelled bar, standing out from the back bar with the barkeeper's aisle behind it.", "anchor": "wall", "footprint": [3.6, 0.7], "height": 1.1, "tags": ["counter", "bar", "walnut", "surface"], "basis": "reconstructed", "offset_m": 1.1, "end_gap_m": 0.9, "w_range": [2.0, 7.0], "end_gap_m": 0.9, "grade": "reconstructed"},
+    {"id": "back_bar", "name": "Back bar", "category": "Shelving", "description": "The shelves behind a bar, set with bottles and glasses.", "anchor": "wall", "prefer": "bar", "footprint": [2.4, 0.5], "height": 2.4, "tags": ["shelving", "bar", "walnut"], "basis": "reconstructed", "w_range": [1.4, 4.0], "grade": "reconstructed"},
+    {"id": "barber_chair", "name": "Barber's chair", "category": "Seating", "description": "A high upholstered chair a customer sits back in to be shaved, facing the glass on the wall.", "anchor": "wall", "footprint": [0.8, 0.9], "height": 1.1, "tags": ["chair", "leather", "upholstered"], "basis": "reconstructed", "offset_m": 0.3, "grade": "reconstructed"},
+    {"id": "chopping_block", "name": "Chopping block", "category": "Tables", "description": "A butcher's block: a thick end-grain block on stout legs, scored by the cleaver.", "anchor": "centre", "footprint": [0.8, 0.8], "height": 0.85, "tags": ["block", "oak", "surface"], "basis": "reconstructed", "clear_m": 0.6, "grade": "reconstructed"},
+    {"id": "meat_hooks", "name": "Meat rail", "category": "Fittings", "description": "An iron rail of hooks along the wall, where the joints hang.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["hooks", "iron"], "basis": "reconstructed", "mount_m": 1.9, "w_range": [0.8, 2.4], "grade": "reconstructed"},
+    {"id": "shoe_shelves", "name": "Shoe shelving", "category": "Shelving", "description": "Floor-to-head pigeonholes, each holding a pair of boots or shoes in its box.", "anchor": "wall", "prefer": "counter", "footprint": [1.0, 0.4], "height": 1.8, "tags": ["pigeonholes", "pine"], "basis": "reconstructed", "grade": "reconstructed"}
   ],
   "groups": {
     "counter_run": [{"piece": "shop_counter", "per_m2": 0.012, "min": 1, "max": 4}],
@@ -339,7 +345,19 @@
     "straw": [{"piece": "straw", "n": 1}],
     "hay_chute": [{"piece": "hay_chute", "n": 1}],
     "saddle_racks": [{"piece": "saddle_rack", "n": 2}],
-    "trunks": [{"piece": "trunk", "n": 2}]
+    "trunks": [{"piece": "trunk", "n": 2}],
+    "kegs": [{"piece": "keg", "per_m2": 0.03, "min": 2, "max": 8}],
+    "bar": [{"piece": "bar_counter", "n": 1}],
+    "back_bar": [{"piece": "back_bar", "n": 1}],
+    "chopping_block": [{"piece": "chopping_block", "n": 1}],
+    "meat_hooks": [{"piece": "meat_hooks", "n": 3}],
+    "show_cases": [{"piece": "show_case", "per_m2": 0.012, "min": 1, "max": 4}],
+    "stoves_for_sale": [{"piece": "box_stove", "n": 2}, {"piece": "parlor_stove", "n": 2}, {"piece": "cook_stove", "n": 1}],
+    "hat_stands": [{"piece": "hat_stand", "n": 3}],
+    "shoe_shelves": [{"piece": "shoe_shelves", "per_m2": 0.03, "min": 2, "max": 8}],
+    "cafe_tables": [{"piece": "tavern_table", "per_m2": 0.03, "min": 1, "max": 6}, {"piece": "chair", "n": 6}],
+    "barber_chairs": [{"piece": "barber_chair", "per_m2": 0.04, "min": 1, "max": 4}],
+    "furniture_for_sale": [{"piece": "bureau", "n": 2}, {"piece": "bedstead", "n": 1}, {"piece": "sofa", "n": 1}, {"piece": "center_table", "n": 1}, {"piece": "rocking_chair", "n": 2}, {"piece": "chair", "n": 4}]
   },
   "by_year": {
     "1904": {"fireplace": [{"piece": "mantel_fireplace", "n": 1}]},

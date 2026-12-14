@@ -77,7 +77,9 @@ const browser = await chromium.launch({
 let stands = flags['--stands-from'] ? JSON.parse(await readFile(path.resolve(flags['--stands-from']), 'utf8')) : null;
 const report = { label: LABEL, detail: DETAIL, viewports: {} };
 for (const vp of WANT_VP) {
-  const page = await browser.newPage({ viewport: VIEWPORTS[vp], deviceScaleFactor: 1 });
+  // T-4013: the mobile pose is a phone (coarse pointer), so the app takes its memory-saving path.
+  const page = await browser.newPage({ viewport: VIEWPORTS[vp], deviceScaleFactor: 1,
+    ...(vp === 'mobile' ? { isMobile: true, hasTouch: true } : {}) });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((d) => {

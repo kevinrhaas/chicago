@@ -398,8 +398,9 @@ export function furnishPlan(plan, opts) {
     if (li === undefined) continue;
     const kind = library.kinds[r.kind];
     const area_m2 = area(r.polygon);
-    for (const g of kind?.furnishing ?? []) {
-      const entries = groupOf(kit, plan.year, r.kind, g);
+    // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's groups
+    for (const g of r.use?.furnishing ?? kind?.furnishing ?? []) {
+      const entries = groupOf(kit, plan.year, r.use ? null : r.kind, g);
       if (!entries) { missing.add(g); continue; }
       for (const e of entries) {
         const count = e.n ?? Math.max(e.min ?? 1, Math.min(e.max ?? 99, Math.round(area_m2 * e.per_m2)));

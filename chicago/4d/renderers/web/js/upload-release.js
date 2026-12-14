@@ -87,7 +87,9 @@ export const RELEASE_KEEP = {
   // fronts' and landmarks' positions and colours as the fire burns them (and reads the fronts'
   // normals), and a tap raycasts their triangles. Those four stay; the uvs, grades and photo
   // layers, which only the shaders read, go once uploaded.
-  'context:1871': ['position', 'index', 'color', 'normal'],
+  // T-4013: the shop-sign meshes keep their uvs too (KEEP_ONLY_WHERE below): the sign close-ups
+  // (sign-closeups-1871.js) hide a board under its repaint by rewriting its uvs, and copy them.
+  'context:1871': ['position', 'index', 'color', 'normal', 'uv'],
 };
 
 function dropArray() { this.array = null; }
@@ -351,8 +353,15 @@ function markObject(o, layerKeep, lazyKeep = false) {
  * placeDetail) and no other 1871 normal: the far forms, landmarks, river front and
  * infrastructure kept 20-odd MB of normals on a phone for nothing.
  */
+const signMesh = (o) => o.userData?.signRanges?.length > 0;
 const KEEP_ONLY_WHERE = {
-  'context:1871': { normal: (o) => o.userData?.contextTier === 'detail' },
+  // T-4013 (the formal 1871 city smoke, phone): the close-ups also copy a sign mesh's normals and
+  // rewrite its uvs, so a sign mesh keeps both, read back off the GPU only when a board is near
+  // (READ_BACK_LAYERS). Before this a phone threw at the first board and switched them off.
+  'context:1871': {
+    normal: (o) => o.userData?.contextTier === 'detail' || signMesh(o),
+    uv: signMesh,
+  },
 };
 
 /** T-4009: layers whose kept arrays are read back off the GPU when asked, not kept. */

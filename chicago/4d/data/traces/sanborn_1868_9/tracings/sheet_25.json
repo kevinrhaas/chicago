@@ -1,0 +1,39 @@
+{
+  "sheet": 25,
+  "ticket": "T-4182",
+  "rendering": {
+    "request": "full/full/0/default.jpg",
+    "rendered_px": [
+      7996,
+      5972
+    ],
+    "rendered_sha256": "c0f25084c6823238feb7dd53c175bd6a63557413db06ebe238c638df586126d3",
+    "to_fit_px": 0.25012506
+  },
+  "method": "Read on the full-resolution scan (rendering.rendered_px), fetched to a scratch copy and deleted after. Outlines: the cells the sheet's ink lines close, found by separating lines from lettering (a line is an ink stroke longer than 4 m on the sheet, or a thin straight stroke over 2.2 m), closing gaps under 1 m along a wall, and taking each closed cell; its colour is the mean of its paper pixels; its outline is the cell grown back by the wall's half width and simplified to 3 px. A cell wholly inside a larger coloured cell (a skylight, well hole or stair drawn as a box) and an uncoloured cell with no figure or name (a yard, lot or way) are dropped and counted. Figures and names: every glyph group inside each cell was cut out and read by eye; storeys is the lower figure (feet over stories), half storeys as written; where a cell holds two different storey figures the scan's wall between two buildings did not close and storeys is null with figure 'differs within the outline'. Covered ways are not buildings. Pixel corners are given in the 2000-px rendering the sheet's fit was picked on (full px x to_fit_px).",
+  "dropped": {
+    "inside a coloured building (skylight, well hole or stair drawn as a box)": 71,
+    "uncoloured and unlettered (yard, lot or way)": 2,
+    "under 8 m2 with no figure or name (skylights, hoists and vaults drawn as boxes)": 124,
+    "a street, not a building": 7,
+    "margin lettering, a lot or a pile, not a building": 22,
+    "a strip between railway tracks, not a building": 1,
+    "closes round three or more other outlines (a tinted ground, yard or margin)": 5,
+    "in a framed part of the sheet no fit holds: not read": 145
+  },
+  "buildings": [
+    {"id": "s25_t0002", "pixel_polygon": [[1063.53, 89.29], [1063.78, 101.3], [1079.29, 101.05], [1079.04, 89.29]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0003", "pixel_polygon": [[1758.88, 88.04], [1758.63, 101.05], [1769.38, 101.05], [1769.38, 88.04]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0030", "pixel_polygon": [[1872.44, 85.29], [1868.43, 83.54], [1863.43, 83.79], [1863.43, 88.04], [1861.93, 91.3], [1857.18, 94.05], [1852.93, 93.3], [1850.43, 91.3], [1830.42, 91.55], [1830.42, 98.8], [1846.67, 99.3], [1830.17, 99.55], [1829.16, 104.05], [1807.15, 104.05], [1807.15, 115.81], [1829.91, 116.06], [1806.9, 116.81], [1806.9, 132.07], [1844.17, 131.32], [1849.17, 126.31], [1851.18, 126.56], [1850.93, 120.81], [1849.67, 120.06], [1852.43, 109.55], [1858.18, 103.55], [1872.69, 93.8]], "colour": "yellow", "construction": "frame", "storeys": 1, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0060", "pixel_polygon": [[1457.73, 277.64], [1457.73, 282.64], [1484.49, 282.64], [1485.24, 272.89], [1462.98, 272.89], [1462.98, 275.39], [1461.23, 277.64]], "colour": "yellow", "construction": "frame", "storeys": null, "figure": "none found", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0062", "pixel_polygon": [[1755.13, 251.63], [1754.63, 260.63], [1769.88, 260.38], [1769.88, 252.88], [1765.88, 252.88], [1765.38, 251.38]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0064", "pixel_polygon": [[1807.4, 286.39], [1807.4, 296.4], [1821.41, 296.4], [1821.16, 286.39]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0111", "pixel_polygon": [[1770.64, 341.42], [1758.88, 341.67], [1758.63, 351.93], [1770.39, 351.93]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0114", "pixel_polygon": [[1807.65, 390.7], [1807.65, 401.7], [1824.66, 401.7], [1824.91, 390.7]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0157", "pixel_polygon": [[1807.9, 502.25], [1807.9, 511.76], [1817.91, 511.76], [1817.91, 502.25]], "colour": "yellow", "construction": "frame", "storeys": 2, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0183", "pixel_polygon": [[1808.4, 654.33], [1808.65, 672.34], [1820.66, 672.84], [1819.66, 666.08], [1823.41, 665.58], [1822.91, 663.33], [1818.16, 662.33], [1815.91, 654.33]], "colour": "yellow", "construction": "frame", "storeys": null, "figure": "none found", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0184", "pixel_polygon": [[1808.15, 611.31], [1808.15, 619.06], [1822.41, 619.56], [1822.41, 611.06]], "colour": "yellow", "construction": "frame", "storeys": 1, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0185", "pixel_polygon": [[1823.16, 611.06], [1823.16, 619.56], [1835.67, 619.31], [1835.67, 611.31]], "colour": "yellow", "construction": "frame", "storeys": 1, "figure": "read", "use_label": "", "lettering": "", "note": ""},
+    {"id": "s25_t0202", "pixel_polygon": [[1824.16, 709.35], [1823.66, 723.86], [1846.42, 723.36], [1846.42, 718.61], [1841.67, 709.35]], "colour": "yellow", "construction": "frame", "storeys": null, "figure": "none found", "use_label": "", "lettering": "", "note": ""}
+  ]
+}
