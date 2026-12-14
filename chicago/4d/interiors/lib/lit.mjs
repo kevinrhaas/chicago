@@ -39,8 +39,8 @@ uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #define IP_REFL_MAX 1.5
-#define IP_CORNER_K 0.38
-#define IP_CORNER_M 0.55
+#define IP_CORNER_K 0.5
+#define IP_CORNER_M 0.7
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;

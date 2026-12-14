@@ -97,9 +97,11 @@ export const FACADE_ALBEDO = 0.6;
  * room's mean (bounceOf: the integrating sphere) times 1 - SHARE + SHARE (o / o mean) ^ POWER,
  * o the probe's view of the room's windows and openings, the weights' mean 1 over the room, so
  * its flux is the sphere's. Ours, set by eye against the critic's "evenly lit" (Dec 11 2026): a
- * shop's back is about a third as bright as its front, as a daylight factor falls off.
+ * shop's back is about a third as bright as its front, as a daylight factor falls off. The fix round
+ * after critic round 1 (Dec 14 2026: "no depth fall-off, no darks") steepens it: share 0.7 -> 0.85,
+ * power 0.6 -> 0.9, so the back of a deep room is about a fifth as bright as its front.
  */
-export const BOUNCE_FALLOFF = { share: 0.7, power: 0.6 };
+export const BOUNCE_FALLOFF = { share: 0.85, power: 0.9 };
 
 /**
  * The rooms' finishes' reflectance (linear): T-4115 draws them from the materials library

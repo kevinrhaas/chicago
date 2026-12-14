@@ -50493,3 +50493,13 @@ strengths.
 **How to resolve:** Compare the plan with season photographs, measured elevations and dated changes to individual exhibits. Preserve a distinction between the 1933 season and the 1934 reopening.
 **Ticket:** T-4189.
 **Recorded:** 2026-12-13.
+
+### L-1871-interior-cornice-soffit-4075 — Cornices, plastered stair soffits and bench tools in the 1871 rooms
+
+**Decision:** T-4075's one fix round after the first critic score (Kevin's pick, 2026-12-14, "One fix round, then landmarks"). Every finished room (plastered or papered walls) under a flat plastered ceiling gets a plaster cove cornice (`interiors/lib/assemble.mjs CORNICE`, 24 cm down the wall and 18 cm out along the ceiling, made shallower over a wall whose window or door casings rise near the ceiling); the underside of every flight and its head are lathed and plastered; tools laid on a bench are drawn as wooden handles with iron heads (`models.json tool_row`).
+**What is read, not invented:** nothing particular to any one building: no record of these rooms' cornices, soffits or tools survives.
+**What is reconstructed:** that a plain cove cornice ran round a commercial block's finished rooms and offices, its profile and size; that a flight over a hall was plastered beneath; the tools' number, size and shapes. All three follow the builders' manuals already cited for the interiors' trim (Woodward 1869, Bicknell 1872) in kind, not in any measured detail.
+**How to resolve:** a photograph or measured drawing of an 1860s Chicago commercial interior showing its cornice and stair; a period hardware catalogue for bench tools.
+**Ticket:** T-4075.
+**Review:** in 1871 enter the Lake Street slice (north side between State and Dearborn), look up where the walls meet the ceiling, look along the first-floor hall at the flight, and at the tools on the upper floors' work tables.
+**Recorded:** 2026-12-14 (T-4075).

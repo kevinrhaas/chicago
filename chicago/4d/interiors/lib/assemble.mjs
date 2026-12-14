@@ -63,6 +63,10 @@ const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dro
 export const PARTY_INSET_M = 0.03;
 /** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
 export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
+/** T-4075: a plaster cornice under a flat ceiling: its depth down the wall, the fascia's height
+ *  (`bed_m`) and stand (`fascia_m`), how far the cove runs out along the ceiling (`proud_m`), and the
+ *  shallowest it is made to clear a casing under it (`least_m`). */
+export const CORNICE = { depth_m: 0.24, bed_m: 0.06, fascia_m: 0.035, proud_m: 0.18, least_m: 0.1 };
 /** T-4075: a door's casing, its width on the wall and how far it stands out (prouder than SKIRTING). */
 export const CASING = { w_m: 0.1, proud_m: 0.028 };
 const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
@@ -600,10 +604,13 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
     for (const tri of triangulate(side)) quad(tri.map(([a, y]) => P(a, y, w)), tri, N(0, 0, nw));
     balustrade(quad, P, N, n, r, t, run, w - nw * RAIL.inset_m);   // an open side gets a rail
   }
+  // T-4075 (critic round 1, "the stair reads as a slab"): the soffit and its head are lathed and
+  // plastered, as a flight over a hall was, so it reads as the stair's underside, not a block of wood
+  const plaster = (pts, uvs, nrm) => B.poly(WELL_CLASS, L, pts, uvs, nrm, TAG.stair);
   const sa = run - aSoffit, sy = (n - 1) * r - SOFFIT_M, sl = Math.hypot(sa, sy);
-  quad([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],
+  plaster([P(aSoffit, 0, w0), P(aSoffit, 0, w1), P(run, sy, w1), P(run, sy, w0)],
     [[0, w0], [0, w1], [sl, w1], [sl, w0]], N(sy / sl, -sa / sl, 0));
-  quad([P(run, sy, w0), P(run, sy, w1), P(run, (n - 1) * r, w1), P(run, (n - 1) * r, w0)],
+  plaster([P(run, sy, w0), P(run, sy, w1), P(run, (n - 1) * r, w1), P(run, (n - 1) * r, w0)],
     [[w0, sy], [w1, sy], [w1, (n - 1) * r], [w0, (n - 1) * r]], N(1, 0, 0));
 }
 
@@ -765,6 +772,56 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         if (u1 - u0 < 1e-3) continue;
         B.poly(skirtCls, L, [off(u0, sh, 0), off(u1, sh, 0), off(u1, sh, so), off(u0, sh, so)],
           [[u0, 0], [u1, 0], [u1, so], [u0, so]], [0, 1, 0], TAG.skirting);
+      }
+      // T-4075 (critic round 1, "no cornice"): in a finished room, a plaster cove where the wall meets a flat
+      // plastered ceiling, in the ceiling's class, run the wall's length under the ceiling. Where a window's
+      // casing or a door's head rises near the ceiling the wall's whole cornice is made shallower
+      // to clear it, and a wall with less than CORNICE.least_m clear under its ceiling has none.
+      if (FINE_WALLS.has(finishes?.[r.kind]?.walls) && r.ceiling?.form !== 'void' && r.ceiling?.form !== 'open_joists' && strips.length) {
+        const cc = classOf(finishes, r.kind, 'ceiling');
+        const g = regionAt(regions, ...at(len / 2));
+        const top = valueIn(g, ...at(0));
+        // nor along a wall something hangs up in its band against, on either side (a works floor's line
+        // shafting on its hangers, a room's or its neighbour's)
+        const hungHigh = (plan.slots ?? []).some((sl) => {
+          if (sl.anchor !== 'hung' || levels[rooms.get(sl.room)?.level]?.floor_m !== y0) return false;
+          if ((sl.mount_m ?? 0) + (sl.height_m ?? 0) < top - CORNICE.depth_m - 0.05) return false;
+          const rx = sl.at[0] - p[0], rz = sl.at[1] - p[1], along = rx * d[0] + rz * d[1], away = Math.abs(rx * inward[0] + rz * inward[1]);
+          const reach = Math.hypot(...(sl.footprint ?? [0, 0])) / 2 + CORNICE.proud_m + 0.05;
+          return along > -reach && along < len + reach && away < reach;
+        });
+        const flat = !hungHigh && Math.abs(valueIn(g, ...at(len)) - top) < 1e-3 && regions.length === 1;
+        let ua = Infinity, ub = -Infinity, clear = Infinity;
+        for (const st of flat ? strips : []) {
+          const xs = st.filter(([, v]) => Math.abs(v - top) < 1e-4).map(([u]) => u);
+          if (xs.length < 2) continue;
+          ua = Math.min(ua, ...xs); ub = Math.max(ub, ...xs);
+          clear = Math.min(clear, top - Math.min(...st.map(([, v]) => v)));
+        }
+        // a span of the wall's head the strips leave out (an opening up to the ceiling) breaks it
+        const heads = (flat ? strips : []).map((st) => st.filter(([, v]) => Math.abs(v - top) < 1e-4).map(([u]) => u))
+          .filter((xs) => xs.length >= 2).map((xs) => [Math.min(...xs), Math.max(...xs)]).sort((p, q) => p[0] - q[0]);
+        const runs = [];
+        for (const [h0, h1] of heads) {
+          const last = runs[runs.length - 1];
+          if (last && h0 <= last[1] + 0.02) last[1] = Math.max(last[1], h1); else runs.push([h0, h1]);
+        }
+        const k = Math.min(1, (clear - 0.02) / CORNICE.depth_m);
+        if (ub - ua > 0.05 && CORNICE.depth_m * k >= CORNICE.least_m) {
+          const ch = CORNICE.depth_m * k, cb = CORNICE.bed_m * k, cf = CORNICE.fascia_m, cp = CORNICE.proud_m * k;
+          const l = Math.hypot(cp - cf, ch - cb), nCove = [inward[0] * (ch - cb) / l, -(cp - cf) / l, inward[1] * (ch - cb) / l];
+          const y = (dv) => top + dv;
+          for (const [u0, u1] of runs) {
+            if (u1 - u0 < 0.05) continue;
+            // the bed under the moulding, its fascia, and the cove up to the ceiling
+            B.poly(cc, L, [off(u0, y(-ch), 0), off(u1, y(-ch), 0), off(u1, y(-ch), cf), off(u0, y(-ch), cf)],
+              [[u0, 0], [u1, 0], [u1, cf], [u0, cf]], [0, -1, 0], TAG.trim);
+            B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
+              [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
+            B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
+              [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);
+          }
+        }
       }
     }
   }

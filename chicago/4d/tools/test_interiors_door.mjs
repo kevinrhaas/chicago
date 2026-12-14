@@ -604,6 +604,8 @@ test('the town\'s stone base under a held ground floor is cut out with the field
   const { in_m, grow_m } = W.HOLD_WALL;
   assert.ok(Math.abs(GROUND_CUT_INSET_M - grow_m - in_m) < 1e-9, `the cut's outline ${GROUND_CUT_INSET_M} m in, grown ${grow_m} m, is ${in_m} m in`);
   assert.ok(in_m > 0 && in_m < PARTY_INSET_M, `walls dropped ${in_m} m in: inside the outline, outside the party face's ${PARTY_INSET_M} m`);
+  // a flat face is dropped right out to the outline, never past it (the base's top outside the wall stays)
+  assert.ok(Math.abs(W.HOLD_FLAT_GROW_M - GROUND_CUT_INSET_M) < 1e-9, `flat faces cut ${GROUND_CUT_INSET_M - W.HOLD_FLAT_GROW_M} m in from the outline`);
   let wide = -Infinity;
   for (const p of g.meshes[node.mesh].primitives) for (const v of read(p.attributes.POSITION)) if (v[1] < 0.31) wide = Math.max(wide, Math.abs(v[0]));
   const proud = wide - t.width_m / 2;

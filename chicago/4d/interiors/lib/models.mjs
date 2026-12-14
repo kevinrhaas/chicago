@@ -1002,6 +1002,19 @@ export const FAMILIES = {
   /** Small things in a row: books, a ledger, goods on a shelf, bolts of cloth, tins, slates, tools, weights, toys. */
   stack(B, [w, h, d], p) {
     const n = p.n ?? 5, lay = p.lay ?? false;
+    // T-4075 (critic round 1, "grey untextured blocks"): tools laid on a bench, each a wooden
+    // handle with its iron head or blade, laid across the row, heads to alternate ends
+    if (p.tools) {
+      for (let k = 0; k < n; k++) {
+        const x = -w / 2 + (k + 0.5) * w / n + 0.01 * ((k * 5) % 3 - 1), end = k % 2 ? 1 : -1;
+        const hd = d * (0.22 + 0.08 * ((k * 3) % 3)), r = Math.min(0.014, h * 0.3);
+        const zh = end * (d / 2 - hd);   // where the handle meets the head
+        const hw = Math.min((w / n) * 0.55, 0.045) * (k % 3 === 1 ? 0.45 : 1), hh = h * (k % 3 === 2 ? 0.45 : 0.85);
+        B.as('handle', () => B.rod([x, r, -end * (d / 2 - 0.01)], [x, r, zh], r, 6));
+        B.as('body', () => B.box(x - hw / 2, 0, Math.min(zh, end * d / 2), x + hw / 2, hh, Math.max(zh, end * d / 2), '-y'));
+      }
+      return;
+    }
     B.as('body', () => {
       for (let k = 0; k < n; k++) {
         const x0 = -w / 2 + k * w / n, x1 = x0 + w / n - (p.gap ?? 0.006);

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1489,
+  "count": 1490,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96720,6 +96720,44 @@
       ],
       "work_refs": [
         "T-4189"
+      ]
+    },
+    {
+      "id": "L-1871-interior-cornice-soffit-4075",
+      "title": "Cornices, plastered stair soffits and bench tools in the 1871 rooms",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work's one fix round after the first critic score (Kevin's pick, 2026-12-14, \"One fix round, then landmarks\"). Every finished room (plastered or papered walls) under a flat plastered ceiling gets a plaster cove cornice (interiors/lib/the assemble tool CORNICE, 24 cm down the wall and 18 cm out along the ceiling, made shallower over a wall whose window or door casings rise near the ceiling); the underside of every flight and its head are lathed and plastered; tools laid on a bench are drawn as wooden handles with iron heads (the models data tool row)."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "nothing particular to any one building: no record of these rooms' cornices, soffits or tools survives."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that a plain cove cornice ran round a commercial block's finished rooms and offices, its profile and size; that a flight over a hall was plastered beneath; the tools' number, size and shapes. All three follow the builders' manuals already cited for the interiors' trim (Woodward 1869, Bicknell 1872) in kind, not in any measured detail."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or measured drawing of an 1860s Chicago commercial interior showing its cornice and stair; a period hardware catalogue for bench tools."
+        },
+        {
+          "label": "Review",
+          "text": "in 1871 enter the Lake Street slice (north side between State and Dearborn), look up where the walls meet the ceiling, look along the first-floor hall at the flight, and at the tools on the upper floors' work tables."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14 (T-4075)."
+        }
+      ],
+      "work_refs": [
+        "T-4075"
       ]
     },
     {
