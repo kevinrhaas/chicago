@@ -247,7 +247,7 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail) {
   throw new Error(`Unknown fair landmark: ${spec.id}`);
 }
 
-async function addFairMassing(out, ground, confidence, meshes, detail) {
+async function addFairMassing(out, ground, confidence, meshes, detail, streets) {
   const { background_massing: background, fair_landmark: landmark } = out.doc;
   const pickable = new Map();
   const footprints = addFairBackground(out, ground, confidence, meshes);
@@ -267,6 +267,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail) {
       const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
       footprints.push({ id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m });
     }
+  }
+  if (out.doc.north_bridge) {
+    const { northBridge } = await import('./north-bridge-1933.js');
+    const { mesh, deck, rails, street } = northBridge(out.doc.north_bridge, ground, confidence, detail);
+    out.group.add(mesh);
+    meshes.push(mesh);
+    pickable.set(mesh, out.doc.north_bridge);
+    out.census.triangles += mesh.geometry.getAttribute('position').count / 3;
+    out.decks = [deck];
+    footprints.push(...rails);
+    streets.push(street);
   }
   if (out.doc.fair_districts?.length) {
     const { createFairDistricts } = await import('./fair-districts.js');
@@ -371,7 +382,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
       census.triangles += mesh.geometry.index.count / 3;
     }
   }
-  await addFairMassing(out, ground, confidence, meshes, detail);
+  await addFairMassing(out, ground, confidence, meshes, detail, streets);
   census.meshes = meshes.length;
   census.street_km = Math.round(streetLength / 100) / 10;
   out.streetRows = () => streets;

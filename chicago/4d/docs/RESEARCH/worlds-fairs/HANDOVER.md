@@ -50,9 +50,9 @@ For the next survey, refine the southern inlets and Wooded Island shoreline in 1
 
 ### Walkways and paving
 
-The 1893 surveys contribute 497 lines and areas, including the two sides of the Grand Basin, the fork at the Ferris Wheel and the northern exhibition grounds. The 1933 surveys contribute 369, including the Hall of Science court, both banks of the lagoon and the model homes. The surveys overlap at intersections. These counts describe the drawing inputs.
+The 1893 surveys contribute 497 lines and areas, including the two sides of the Grand Basin, the fork at the Ferris Wheel and the northern exhibition grounds. The 1933 surveys contribute 370, including the Hall of Science court, both banks of the lagoon and the model homes. The surveys overlap at intersections. These counts describe the drawing inputs.
 
-Each district note links its survey. The context generators join the walks, subtract walls and through roads, and generally stop before the sloping bank. At North Pond and the South Canal in 1893 and along the narrow 1933 shore walks the survey specifies a tighter clearance. The paving there follows the sampled slope in two-metre sections. Narrow gravel footways meet the buildings. Continuous edging follows the resulting perimeter. Courses, widths, colours and material finishes are estimates. The paving adds no bridges. Check the approaches to both sides of the water before designing navigable crossings.
+Each district note links its survey. The context generators join the walks, subtract walls and through roads, and generally stop before the sloping bank. At North Pond and the South Canal in 1893 and along the narrow 1933 shore walks the survey specifies a tighter clearance. The paving there follows the sampled slope in two-metre sections. Narrow gravel footways meet the buildings. Continuous edging follows the resulting perimeter. Courses, widths, colours and material finishes are estimates. The [1933 North Bridge](1933/BURNHAM.md#north-bridge) carries the walk between the entrance plaza and Northerly Island. Check both landings before extending the remaining crossings.
 
 ### Planting and street furniture
 
@@ -60,7 +60,7 @@ The six district notes link photographic references, site registers and camera p
 
 **1893** has 1,746 placements, including 323 broadleaf trees, 482 lanterns, 214 benches, 100 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The southern bandstand is about 27 m inland from the round map symbol to keep the water and walking route clear. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
 
-**1933** has 1,784 placements, including 338 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 12 shallow pool models. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
+**1933** has 1,791 placements, including 338 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 12 shallow pool models. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
 
 The seasonal Chicago tree renderer supplies the broadleaf canopies. The district layer groups repeated objects by model and colour and limits their drawing distance. The stands, pools, bandstands and stone rails share footprint checks with the map and walker. Benches, posts, plants and low ropes are scenery. Keep the scene’s street tree layer enabled when checking the views.
 

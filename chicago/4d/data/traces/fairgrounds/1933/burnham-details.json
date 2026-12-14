@@ -54,7 +54,7 @@
   "notes": [
     "The 1933 guide photographs and color plate establish the silhouettes of flags, plantings and lamps. Its text supplies the flag colors, stand arrangement, dining location and number of pools. Repeated objects follow the walks traced from Sanborn image 1. Positions, heights and spacings are estimates, including the numbers of poles, lamps and stalls.",
     "The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.",
-    "The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings and the North Bridge deck require separate architectural work."
+    "The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace."
   ],
   "sites": [
     {
@@ -1608,7 +1608,7 @@
     {
       "kind": "standard",
       "e": 2090.93,
-      "n": -2291.2,
+      "n": -2292.8,
       "height": 5.5,
       "yaw": 357.5,
       "ref": 0,
@@ -3126,7 +3126,7 @@
     {
       "kind": "standard",
       "e": 2246.36,
-      "n": -2288.99,
+      "n": -2290.45,
       "height": 4.9,
       "yaw": 358.0,
       "ref": 3,

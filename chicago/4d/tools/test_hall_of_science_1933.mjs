@@ -17,6 +17,7 @@ const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 
+const { createRouter } = await import('../renderers/web/js/route.js');
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1933.json', dataBase), 'utf8'));
 const stop = scene.anchors.find(a => a.id === 'jaunt_hall_of_science_court');
@@ -58,10 +59,12 @@ for (const detail of ['full', 'light']) {
     b => b.parts.filter(part => !part.base_m).map(part => part.pts)));
   const booths = city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints
     .filter(f=>f.id.startsWith('furnishing:')).map(f=>f.pts);
-  assert.deepEqual(city.mapFootprints(), [...parts, ...districtPlans, ...booths]);
+  const rails = city.routeFeatures({e0:2165,e1:2175,n0:-2295,n1:-2275}).footprints;
+  assert.deepEqual(rails.map(f=>f.id), ['north_bridge_1933:rail:-1','north_bridge_1933:rail:1']);
+  assert.deepEqual(city.mapFootprints(), [...parts, ...rails.map(f=>f.pts), ...districtPlans, ...booths]);
 
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
-  const walker = createWalker({ camera, terrain, spawn: scene.spawn });
+  const walker = createWalker({ camera, terrain, decks: city.decks, spawn: scene.spawn });
   walker.setContextFootprints((e, n) => city.footprintsNear(e, n));
   walker.teleport(scene.spawn);
   camera.updateMatrixWorld();
@@ -92,6 +95,54 @@ for (const detail of ['full', 'light']) {
     const travelled = Math.hypot(2048 - state.e, state.n - local_n);
     assert.ok(travelled > 1 && travelled < 6, `missing or misplaced wall near ${local_n}`);
   }
+  const crossing = city.streetRows().find(row => row.name === 'North Bridge');
+  assert.ok(crossing && crossing.width_m > 12 && crossing.width_m < 13);
+  const [deck] = city.decks;
+  const [a,b] = [crossing.a,crossing.b];
+  const paving = city.group.children.filter(m => m.name.startsWith('context:fair:walk:'));
+  city.group.updateMatrixWorld(true);
+  for (const [e,n] of [a,b]) {
+    assert.ok(dry(e,n));
+    const down = new THREE.Raycaster(new THREE.Vector3(e,100,-n), new THREE.Vector3(0,-1,0));
+    assert.ok(down.intersectObjects(paving,false).length,'deck meets paving');
+  }
+  // Existing lamp pairs must stand outside the rails, including on the aprons.
+  const direction = Math.atan2(b[1]-a[1], b[0]-a[0]);
+  for (const [kind,e,n] of city.doc.fair_furnishings) {
+    if (kind !== 'standard' || e < a[0] || e > b[0]) continue;
+    const lateral = (n-a[1])*Math.cos(direction) - (e-a[0])*Math.sin(direction);
+    assert.ok(Math.abs(lateral) > crossing.width_m/2 + .2, 'lamp on the bridge');
+  }
+  const midE = (a[0]+b[0])/2, midN = (a[1]+b[1])/2;
+  assert.ok(!dry(midE,midN) && deck.y > field.meta.water_surface_m);
+  camera.position.set(midE,30,-midN);
+  camera.lookAt(midE,0,-midN);
+  camera.updateMatrixWorld();
+  const hit = city.pickAt({x:0,y:0},camera);
+  assert.equal(hit?.id,deck.id);
+  assert.ok(Math.abs(hit.point.y-deck.y)<.01);
+  const router = createRouter({terrain, decks:city.decks, surfaceAt:walker.surfaceAt,
+    ...city.routeFeatures({e0:2060,e1:2280,n0:-2310,n1:-2250})});
+  const west = {e:a[0]-8,n:a[1]}, east = {e:b[0]+8,n:b[1]};
+  for (const [from,to] of [[west,east],[east,west]]) {
+    const path = router.plan(from,to,{mode:'walk'});
+    assert.ok(path && path.length_m < 182, 'direct walking route across lagoon');
+    walker.teleport({local_e:from.e,local_n:from.n,
+      yaw_deg:Math.atan2(to.e-from.e,to.n-from.n)*180/Math.PI});
+    const remaining = () => Math.hypot(state.e-to.e,state.n-to.n);
+    while (remaining()>.2) {
+      const before = remaining();
+      walker.update(.05,move);
+      assert.ok(before-remaining()>.01, 'blocked at '+state.e+', '+state.n);
+      if (!dry(state.e,state.n)) assert.equal(state.groundY,deck.y);
+    }
+  }
+  for (const yaw_deg of [0,180]) {
+    walker.teleport({local_e:midE,local_n:midN,yaw_deg});
+    for (let i=0;i<140;i++) walker.update(.05,move);
+    const offset = Math.abs(state.n-midN);
+    assert.ok(offset>5 && offset<crossing.width_m/2,'rail stops the walker');
+  }
   city.dispose();
-  console.log(`1933 ${detail}: ${triangles} triangles, ${metres.toFixed(1)} m dry, both wings solid`);
+  console.log(`1933 ${detail}: ${triangles} triangles, ${metres.toFixed(1)} m dry, both wings solid, North Bridge walked and routed both ways`);
 }

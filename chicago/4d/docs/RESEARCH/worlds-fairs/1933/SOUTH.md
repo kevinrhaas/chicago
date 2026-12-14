@@ -30,7 +30,7 @@ Using the scene, street ribbons and water mask for 1933, the southern groups cle
 
 ## Pedestrian surfaces
 
-The [walk survey](../../../../data/traces/fairgrounds/1933/south-walks.json) records 95 lines and areas in local metres before clipping.
+The [walk survey](../../../../data/traces/fairgrounds/1933/south-walks.json) records 96 lines and areas in local metres before clipping.
 
 South grounds, April 1933 Sanborn images 4 and 5. Leif Eriksen Drive, the bus station return, 31st Street viaduct and two entrances give the alignments. The paired promenades follow the drive within the broad approach corridor.
 
@@ -40,7 +40,7 @@ The 31st Street walk ends at the fair gate. No elevated viaduct, railway platfor
 
 ## Period views and planting
 
-The [placement register](../../../../data/traces/fairgrounds/1933/south-details.json) lists 587 items. Each entry points to its reference by index, starting at zero.
+The [placement register](../../../../data/traces/fairgrounds/1933/south-details.json) lists 594 items. Each entry points to its reference by index, starting at zero.
 
 - [1933 Official Guide, Home and Industrial Arts Group](https://archive.org/details/officialguideboo00centu/page/72/mode/1up) — The House of Tomorrow photograph on printed p. 72 looks across a low strip of planting toward the dark ground floor, outside stair and shaded middle floor. No tall specimen blocks this facade. The Florida and Masonite views show small shrubs and lightly crowned young trees.
 
@@ -77,3 +77,5 @@ The house remains one mesh. Full uses 2,836 triangles and Light uses 1,736. Both
 ## Chrysler Motors Building exterior
 
 The [1933 Official Guide, p. 52](https://archive.org/details/officialguideboo00centu/page/52/mode/1up) shows CHRYSLER and MOTORS lettering, groups of six narrow vertical fins and two bands of glazing on the circular showroom. The text describes the viewing terrace over the vehicle displays. [Sanborn, April 1933, image 4](https://www.loc.gov/resource/g4104cm.g017901933/?sp=4) supplies the annular footprint, open court and 100- and 116-foot pylons. The letter profiles, repeated signs on the opposite face, colors, rails, doors and canopy depths are reconstructed. To compare with the photograph, look north from the south walk at local east 2461.35 m, north −5568.28 m, yaw 344.79° and pitch +12.54°.
+
+The straight walk in the foreground of page 52 now joins the gallery path to the promenade south of the showroom. From the comparison position it runs toward the gap between the fins. The 3.5 m width, low hedge interpretation of the dark borders and distance to the three-tier lamp on the right are estimates. The hedges stop before the crossing path. The guide does not establish the planting species or the paving color.

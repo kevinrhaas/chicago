@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from math import cos, dist, pi, sin
+from math import cos, dist, fsum, pi, sin
 from pathlib import Path
 
 from shapely.geometry import LineString, Point, Polygon, box, shape
@@ -336,6 +336,37 @@ def hall_of_science(inputs, registration, water):
     }
 
 
+def north_bridge(trace, registration, water):
+    """The fair walk follows the southern span, not the parallel water main."""
+    a, b, c, d, e, f = (registration["fit"]["coefficients"][axis] for axis in "abcdef")
+    dx, dy = registration["mosaic"]["offset_x_y_px"][str(trace["image"])]
+
+    def project(pixel):
+        x, y = pixel[0] + dx, pixel[1] + dy
+        return a*x + b*y + c, d*x + e*y + f
+
+    axis, widths = [], []
+    for bank in ("mainland", "island"):
+        left, right = map(project, trace["corners_px"][bank])
+        widths.append(dist(left, right))
+        axis.append([round((u + v)/2, 3) for u, v in zip(left, right)])
+    width = round(fsum(widths) / 2, 3)
+    wet = unary_union([shape(item["geometry"]) for item in water["features"]])
+    length = dist(*axis)
+    direction = [(v-u)/length for u, v in zip(*axis)]
+    for end, sign, apron in zip(axis, (-1, 1), trace["apron_m"]):
+        landing = Point([u + sign*apron*v for u, v in zip(end, direction)])
+        if wet.intersects(landing.buffer(width/2)):
+            raise ValueError("North Bridge apron must end on dry ground")
+    if not wet.contains(LineString(axis).interpolate(0.5, normalized=True)):
+        raise ValueError("North Bridge must cross the lagoon")
+    return {
+        "id": "north_bridge_1933", "label": "North Bridge", "confidence": "reconstructed",
+        "axis": axis, "width_m": width,
+        **{key: trace[key] for key in ("source_ids", "note", "apron_m", "rail_height_m", "bays")},
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--inputs", type=Path, default=TRACE / "context_inputs.json")
@@ -359,6 +390,7 @@ def main():
         replace_oakwood_approaches(readings, read(args.oakwood))
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
     runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
+    runtime["north_bridge"] = north_bridge(read(TRACE / "north_bridge.json"), registration, water)
     from fair_districts import compile_districts
     runtime["fair_districts"] = compile_districts("1933", runtime, water)
     from fair_walks import compile_walks

@@ -49,7 +49,8 @@
   "notes": [
     "Period photographs from the exposition’s own guide inform tree scale, clipped garden beds, open views to entrances and the stacked-cap lighting profile. These monochrome views give neither a planting schedule nor a full lamp plan. The positions, colors and heights are visual estimates on the registered 1933 plan.",
     "Low color beds and shrubs indicate the model home dahlia gardens. Trees in long beds by the dome reproduce the photographed rhythm. The deciduous form at General Motors stands in for willows. The conifer and upright forms represent narrow specimens, with species uncertain.",
-    "Street lights repeat the Chrysler lamp at intervals along the promenade. The benches, additional service stands and awnings illustrate the guide’s visitor services at likely stopping points. Each stand’s exact operator and appearance remain uncertain."
+    "Street lights repeat the Chrysler lamp at intervals along the promenade. The benches, additional service stands and awnings illustrate the guide’s visitor services at likely stopping points. Each stand’s exact operator and appearance remain uncertain.",
+    "The low dark borders in the page 52 view are shown as clipped hedges. Species, height and lamp distance are estimates. Both sides break before the crossing walk."
   ],
   "sites": [
     {
@@ -5134,6 +5135,75 @@
       "yaw": 208.14,
       "ref": 3,
       "planted": true
+    },
+    {
+      "kind": "hedge",
+      "e": 2458.192,
+      "n": -5565.356,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2457.222,
+      "n": -5561.786,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2456.29,
+      "n": -5558.36,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.4,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2462.593,
+      "n": -5564.16,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2461.622,
+      "n": -5560.589,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.7,
+      "ref": 2
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.69,
+      "n": -5557.164,
+      "height": 0.49,
+      "yaw": 344.79,
+      "width": 0.96,
+      "depth": 3.4,
+      "ref": 2
+    },
+    {
+      "kind": "standard",
+      "e": 2464.833,
+      "n": -5555.934,
+      "height": 5.8,
+      "yaw": 344.79,
+      "ref": 2,
+      "color": "#354040"
     }
   ],
   "views": [
