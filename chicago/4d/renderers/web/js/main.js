@@ -6016,6 +6016,25 @@ async function boot() {
     // T-4161: the splashes land on the ground under the visitor; lightning is dimmed for reduced motion.
     ground: () => (walker.state.flying ? null : walker.state.groundY), reducedMotion: () => reducedMotion() });
   hud.weatherStatus?.(api.weather);
+  // T-4180: the 1871 coal smoke round the eye (coal-smoke-1871.js), from the soot field T-4179
+  // lays (city-weather-1871.js, already loaded by the city): a haze that thickens with distance,
+  // a paler sky, a dimmer sun and weaker shadows. None during the fire roam; none in other years.
+  const coalSmoke = { mod: null, soot: null, asked: false };
+  const updateCoalSmoke = () => {
+    if (YEAR !== '1871') return;
+    if (!coalSmoke.asked) {
+      coalSmoke.asked = true;
+      Promise.all([import('./coal-smoke-1871.js'), import('./city-weather-1871.js')])
+        .then(([m, w]) => { coalSmoke.mod = m; coalSmoke.soot = w.sootState; })
+        .catch((error) => problems.push(`coal smoke: ${error.message}`));
+    }
+    const m = coalSmoke.mod;
+    if (!m) return;
+    const k = api.fire?.active ? 0 : m.smokeAt(coalSmoke.soot, walker.state.e, walker.state.n);
+    if (k === null) return;   // the city has not laid its soot field yet
+    const altitude = walker.state.flying ? Math.round((walker.state.altitude || 0) / 25) * 25 : 0;
+    world.setCoalSmoke?.(m.smokeLook({ k, cover: world.clouds?.look?.cover ?? 0, altitude }));
+  };
 
   // Carry an arrival choice even when browser storage is unavailable.
   if (arrivalSoundSettings) {
@@ -11782,6 +11801,7 @@ async function boot() {
     // function of the bearing the eye ended up facing this frame. `aim` reports
     // whether it actually moved, so the two surfaces that copy the haze are
     // only rewritten on the frames the view crossed one of the ring's bearings.
+    updateCoalSmoke();   // T-4180: before aim, which writes the smoke's colour into the haze
     if (world.aim(camera)) terrain.setHaze(scene3d.fog?.color);
     // The 2026-12-05 playtest (1812 at 469 ft, "the edge of the world is a flat grey slab"): the haze grows with height.
     world.setEyeAltitude?.(walker.state.flying ? walker.state.altitude : 0);
