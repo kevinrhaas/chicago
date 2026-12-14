@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3814, ts: '2026-12-14T19:05:58.948Z', date: 'Dec 14, 2026, 1:05 PM CT', title: '1871 places for the Great Fire stories', kind: 'feature',
+    items: [
+      'Pinkerton\'s agency and the three abstract firms: signs and cards at their 1871 addresses, saying how their books were saved.',
+      'Standard Hall at Michigan and 13th, the Relief and Aid Society\'s office after the fire, built from Andreas\' engraving.',
+      'Lull & Holmes\' planing mill on Canal, where the Saturday fire began, and the Union Rolling Mill works.',
+    ] },
   { v: 3813, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Follow the south walk at the 1893 fair', kind: 'feature',
     items: [
       'Follow the Stock Pavilion oval east to the Dairy and Anthropological buildings. Look for their new rooflines and entrance details.',
