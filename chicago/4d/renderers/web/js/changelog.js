@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3788, ts: '2026-12-14T00:26:06.430Z', date: 'Dec 13, 2026, 6:26 PM CT', title: 'One device: the arrival folds into the Navigator, Esc pauses', kind: 'feature',
+    items: [
+      'Loading wears the Navigator\'s rail with tips, then folds into the docked rail.',
+      'Riding, driving and treks show at the top left in one look; Interact sits by the crosshair.',
+      'Esc with nothing open pauses on the Navigator, full screen, its apps as tabs.',
+    ] },
   { v: 3787, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 air turns smoky: haze, pale sky, softer shadows', kind: 'improvement',
     items: [
       'Coal-smoke haze thickens with distance, heaviest downtown and by the river; the sky is paler, shadows weaker.',
