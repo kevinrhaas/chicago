@@ -4,12 +4,14 @@ These totals count mapped sites and exhibit groups. A record can represent sever
 
 | Fair | Ground | Sites and groups | Parts | Open questions |
 | --- | --- | ---: | ---: | ---: |
-| 1893 | [Court of Honor and the lakefront](1893/HONOR.md) | 39 | 105 | 5 |
+| 1893 | [Court of Honor and the lakefront](1893/HONOR.md) | 39 | 105 | 4 |
 | 1893 | [North Pond, Wooded Island and the lagoons](1893/NORTH.md) | 90 | 211 | 8 |
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
 | 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 64 | 240 | 8 |
 | 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
+
+The [Grand Basin](1893/GRAND-BASIN.md) has four sculptural groups counted separately from the buildings.
 
 ## What remains to locate
 
@@ -18,8 +20,7 @@ An open question can cover multiple structures, a proposed exhibit, landscape wo
 ### 1893 · [Court of Honor and the lakefront](1893/HONOR.md)
 
 - **Fire and Guard Station by Agriculture** — The Union News outline at (4781,2986), (4805,2977), (4814,2997), (4789,3009) lies entirely within the registered inlet. Revisit the headland trace before placing it.
-- **Statue of the Republic and the fountains** — The plan places these sculptural groups in the water. They require waterborne plinths and sculptural work.
-- **Vanderbilt railroad exhibit and Ore Mining Company** — The plan labels display areas without definite enclosing walls. The exhibition rail stock and track beds are separate from these building outlines.
+- **Vanderbilt railroad exhibit and Ore Mining Company** — The plan labels display areas without definite enclosing walls. The [Vanderbilt display siding and passenger coaches](1893/NEIGHBORHOOD.md) are in place. Check the extent of the Ore Mining exhibit before drawing its structures.
 - **Great landing pier and moving sidewalk** — This marine structure projects out over the lake. It needs a supported deck and connection to the bank.
 - **Ethnographical exhibit** — Union News labels an area west of the Leather Building without individual footprints. Check a later operating plan.
 

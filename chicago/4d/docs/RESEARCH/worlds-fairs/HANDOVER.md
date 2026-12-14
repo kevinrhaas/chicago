@@ -6,9 +6,17 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · Twelve exhibition halls (T-4203)**
+
+Begin with the paired towers of Machinery Hall. Look back across the basin at the arched entrance of Electricity. Continue to the Golden Door, Horticulture and Wooded Island, then take the northern walk to Fine Arts. [Photographs and camera readings](1893/ELEVATIONS.md) document the rebuilt exteriors and the remaining discrepancies. The mapped routes and footprints are unchanged. Check the side views of the lanterns and the full height of Manufactures against a second plate before adjusting its ridge.
+
 **1893 · Administration Building (T-4110)** · [PR #2917](https://github.com/kevinrhaas/chicago/pull/2917)
 
 [Enter Jackson Park](https://dev.chicago.polecat.live/4d/dev/1893/) facing the gilded dome. The arrival point has stayed on the west bank of the Grand Basin. The Jaunt still faces east across the water here, so turn around to see the building. The 1893 Union News plan locates the four pavilions. The official guide supplies the 250-foot height and an illustration. The model simplifies the ornament and uses schematic flags and crests. The interior remains open work. [Trace, sources and reproduction steps](1893/ADMINISTRATION-BUILDING.md)
+
+**1893 · Beyond the Midway (T-4200)**
+
+The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, the 59th Street hotel and 218 trees. The 13 existing storefront bays now have individually drawn fronts. Follow 63rd Street beneath the Illinois Central and the South Side Elevated or look behind Terminal Station for its fan of 35 tracks. The passenger cars at the Vanderbilt exhibit are stationary period stand-ins.
 
 **1933 · Hall of Science (T-4111)** · [PR #2918](https://github.com/kevinrhaas/chicago/pull/2918)
 
@@ -31,14 +39,14 @@ The 1933 district register has 115 building groups. T-4199 adds two walkable bri
 
 | Fair | Ground | Sites and groups | Parts | Open questions |
 | --- | --- | ---: | ---: | ---: |
-| 1893 | [Court of Honor and the lakefront](1893/HONOR.md) | 39 | 105 | 5 |
+| 1893 | [Court of Honor and the lakefront](1893/HONOR.md) | 39 | 105 | 4 |
 | 1893 | [North Pond, Wooded Island and the lagoons](1893/NORTH.md) | 90 | 211 | 8 |
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
 | 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 64 | 240 | 8 |
 | 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
 
-**1893.** From the west bank, look over the Grand Basin to the Peristyle. On the Midway, the path now forks around the Ferris Wheel and its 36 cars. The north district includes the state and territorial grounds, Fine Arts, the foreign exhibits and Wooded Island. The recorded plan has 28 routes and 132 dry segments after the fork.
+**1893.** From the west bank, look over the Grand Basin to the Peristyle. On the Midway, the path now forks around the Ferris Wheel and its 36 cars. The north district includes the state and territorial grounds, Fine Arts, the foreign exhibits and Wooded Island. The recorded plan has 35 routes and 160 dry segments, including the seven additional street alignments.
 
 **1933.** From the Hall of Science court, walk toward the lagoon and find the Sky Ride towers. The north entrance includes Soldier Field and the museum grounds. South of the lagoon, visit the House of Tomorrow and the Travel and Transport Building. The 1933 Sanborn alignment takes Roosevelt Road to the museum approach clear of the aquarium. The network retains 40 routes and 235 dry segments.
 
@@ -69,7 +77,9 @@ Each district note links its survey. The context generators join the walks, subt
 
 The six district notes link photographic references, site registers and camera positions. Read each plate alongside its survey. These are reconstructions of selected views. A repeated lantern or a row of benches uses the photographed type, with individual positions inferred from the plan. The scene does not reproduce every detail of a photograph.
 
-**1893** has 1,746 placements, including 323 broadleaf trees, 482 lanterns, 214 benches, 100 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The southern bandstand is about 27 m inland from the round map symbol to keep the water and walking route clear. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
+**1893** has 1,731 placements, including 323 broadleaf trees, 482 lanterns, 214 benches, 100 booths and awnings, and two bandstands. Start at Administration to compare the lamps, tubs and balustrades. The two bandstands stand farther inland on the forecourt. The Raymond plan identifies the paired symbols at the water as electric fountains. The Ferris Wheel has arched boarding canopies, stairs and tower flags.
+
+**T-4198** adds the [Grand Basin sculptures and fountains](1893/GRAND-BASIN.md). Walk from Administration toward the water for the rowers, then choose Night for the paired electric displays. For the next comparison, check the shoreline steps and the landing approaches against period water-level views before moving the bank.
 
 **1933** has 1,904 placements, including 420 broadleaf trees, 27 pairs of leaning flagpoles, 93 booths and awnings, 125 flower beds and 13 shallow pool models. The 1933 registers include the Sears entrance, Administration, Federal Building, Electrical water gate, Havoline Thermometer, Maya Temple and General Motors. From the Hall of Science compare the cypress silhouettes with the official guide. At the House of Tomorrow check the exterior stair and the ribbon of windows. The Sky Ride uses the design view in the guide for its upper cables.
 
@@ -81,7 +91,7 @@ Both fair doors and the launcher were verified on the official dev site. The fou
 
 | Work | What landed | Merged PRs |
 | --- | --- | --- |
-| 1893 Columbian Exposition | Eight reproducible dated map traces, Jackson Park and Midway terrain, four basins, Wooded Island, 27 surrounding routes and 13 storefront bays near the 57th Street gate. | [#2716](https://github.com/kevinrhaas/chicago/pull/2716) · [#2728](https://github.com/kevinrhaas/chicago/pull/2728) · [#2731](https://github.com/kevinrhaas/chicago/pull/2731) |
+| 1893 Columbian Exposition | Eight reproducible dated map traces, Jackson Park and Midway terrain, four basins, Wooded Island, 35 routes and 13 storefront bays near the 57th Street gate. | [#2716](https://github.com/kevinrhaas/chicago/pull/2716) · [#2728](https://github.com/kevinrhaas/chicago/pull/2728) · [#2731](https://github.com/kevinrhaas/chicago/pull/2731) |
 | 1933 Century of Progress | Registered April Sanborn maps, Burnham Park and Northerly Island terrain, and 40 period-mapped routes with 235 dry street sections. The context reuses 19 date-checked Prairie Avenue alignments from 1904. | [#2729](https://github.com/kevinrhaas/chicago/pull/2729) · [#2730](https://github.com/kevinrhaas/chicago/pull/2730) · [#2742](https://github.com/kevinrhaas/chicago/pull/2742) |
 | 1871 touch Light | Cold and switched Light now draw the same 2,494 near meshes in the regression scenario. | [#2720](https://github.com/kevinrhaas/chicago/pull/2720) |
 

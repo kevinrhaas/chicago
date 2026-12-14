@@ -1,5 +1,7 @@
 # North Pond, Wooded Island and the lagoons
 
+See the [photographic comparisons](ELEVATIONS.md) for the rebuilt elevations. The dimensions below describe the initial map records.
+
 The north district covers 90 sites in 211 parts. It includes all 36 numbered entries in the state index plus Illinois, 19 of 20 entries in the foreign index, seven other major halls and 27 smaller sites. A site may combine buildings. For instance, Japan’s Ho-o-den has three buildings and two covered links. The Court of Honor district covers Transportation and the lakeshore Van Houten pavilion (p, H20).
 
 ## Reading the plan

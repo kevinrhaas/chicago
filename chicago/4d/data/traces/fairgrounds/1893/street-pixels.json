@@ -1,0 +1,191 @@
+[
+  {
+    "id": "64th_st_west",
+    "name": "64th Street west of the Illinois Central",
+    "class": "street",
+    "coordinates": [
+      [
+        1147,
+        1809
+      ],
+      [
+        1271,
+        1807
+      ],
+      [
+        1395,
+        1805
+      ],
+      [
+        1517,
+        1803
+      ]
+    ]
+  },
+  {
+    "id": "monroe_north",
+    "name": "Monroe Avenue north of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1374,
+        271
+      ],
+      [
+        1377,
+        461
+      ],
+      [
+        1380,
+        656
+      ],
+      [
+        1384,
+        849
+      ]
+    ]
+  },
+  {
+    "id": "madison_north",
+    "name": "Madison Avenue north of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1503,
+        269
+      ],
+      [
+        1506,
+        459
+      ],
+      [
+        1509,
+        656
+      ],
+      [
+        1512,
+        846
+      ]
+    ]
+  },
+  {
+    "id": "washington_north",
+    "name": "Washington Avenue north of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1607,
+        266
+      ],
+      [
+        1610,
+        457
+      ],
+      [
+        1613,
+        654
+      ],
+      [
+        1616,
+        842
+      ]
+    ]
+  },
+  {
+    "id": "sheridan_south",
+    "name": "Sheridan Avenue south of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1265,
+        1032
+      ],
+      [
+        1265,
+        1239
+      ],
+      [
+        1267,
+        1429
+      ],
+      [
+        1269,
+        1618
+      ],
+      [
+        1271,
+        1807
+      ],
+      [
+        1274,
+        2005
+      ],
+      [
+        1278,
+        2192
+      ],
+      [
+        1281,
+        2390
+      ]
+    ]
+  },
+  {
+    "id": "oglesby_south",
+    "name": "Oglesby Avenue south of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1389,
+        1029
+      ],
+      [
+        1391,
+        1238
+      ],
+      [
+        1394,
+        1426
+      ],
+      [
+        1396,
+        1615
+      ],
+      [
+        1395,
+        1805
+      ],
+      [
+        1399,
+        2003
+      ],
+      [
+        1401,
+        2191
+      ]
+    ]
+  },
+  {
+    "id": "madison_south",
+    "name": "Madison Avenue south of the Midway",
+    "class": "street",
+    "coordinates": [
+      [
+        1514,
+        1026
+      ],
+      [
+        1516,
+        1236
+      ],
+      [
+        1520,
+        1424
+      ],
+      [
+        1521,
+        1610
+      ]
+    ]
+  }
+]

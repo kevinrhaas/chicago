@@ -50503,3 +50503,30 @@ strengths.
 **Ticket:** T-4075.
 **Review:** in 1871 enter the Lake Street slice (north side between State and Dearborn), look up where the walls meet the ceiling, look along the first-floor hall at the flight, and at the tools on the upper floors' work tables.
 **Recorded:** 2026-12-14 (T-4075).
+
+### L-1893-grand-basin — Sculpture and water displays in the Court of Honor
+
+**Decision:** Place the Republic facing the Administration Building opposite the Columbian Fountain. Give the two electric fountains a representative evening display and leave their rockwork and nozzles visible by day.
+**Evidence:** The Union News and Raymond & Whitcomb plans, Flinn's Official Guide pp. 38–41, Barrett's Electricity at the Columbian Exposition pp. 68–73 and period photographs identified in docs/RESEARCH/worlds-fairs/1893/GRAND-BASIN.md.
+**What is reconstructed:** The centers follow a common surveyed-map axis. The figures, poses, folds, colors, terraces and railings are interpreted from photographs. The display represents one possible arrangement of jets and colored light. Its hours are a viewing convention. The recorded operation was intermittent.
+**How to resolve:** Compare the two mapped banks with construction drawings and dated views from the Administration terrace and the Peristyle. Check contemporary accounts for an evening program.
+**Ticket:** T-4198.
+**Recorded:** 2026-12-14.
+
+### L-1893-approaches — Residential streets and rail approaches outside the fair
+
+**Decision:** Place reconstructed housing, shops and lodging along the mapped approaches to Jackson Park. Keep open areas in the historical pattern, and place the tracks on the 1893 alignments. The 57th Street range, Oglesby addresses and 59th Street hotel retain separate measured outlines.
+**Evidence:** Raymond & Whitcomb and Union News maps, the 1893 Chicago Blue Book, Flinn's guide, Sanborn volume 16 (1895), the views and engineering reports in the [neighborhood notes](RESEARCH/worlds-fairs/1893/NEIGHBORHOOD.md).
+**What is reconstructed:** Dates of individual walls on the later sheets, most lot lines, heights, materials, vegetation, pavement, bridge members, train types, signals of occupancy and turnout connections. The 1871 and 1904 kits supply compatible forms. No train service or occupants are inferred for a specific hour.
+**How to resolve:** Compare the registered blocks to dated views, permits and railroad track charts. Remove the corresponding frontage interval as each measured structure replaces its stand-in.
+**Ticket:** T-4200.
+**Recorded:** 2026-12-14.
+
+### L-1893-exhibition-elevations — The twelve hall exteriors
+
+**Decision:** Draw individual façades, roof profiles, glazing, sculpture silhouettes and ornament for twelve 1893 exhibition buildings. Keep each in its original district tile with the same ground plan and public name.
+**Evidence:** The 1893 Union News plan and Flinn’s Official Guide give the plans and principal dimensions. Jackson’s views and the Official Views plates show the elevations. The linked photographs, camera controls and discussion are in docs/RESEARCH/worlds-fairs/1893/ELEVATIONS.md.
+**What is reconstructed:** The registered outlines come from an illustrated map. Hidden returns, depths, ornament, statue forms, fabric, glass and colours are estimates. The reference photographs show particular sides. A flag or finial can rise above a mapped roof without changing the walking plan. The cropped views leave uncertainty in camera height, lens and shift.
+**How to resolve:** Compare with additional photographs of the returns and working sections for the lanterns, clerestories and long roof ridges. Recheck the visible arch and column counts from the main walks.
+**Ticket:** T-4203.
+**Recorded:** 2026-12-14.

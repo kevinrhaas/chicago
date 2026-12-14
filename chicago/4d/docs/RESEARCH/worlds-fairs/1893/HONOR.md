@@ -1,5 +1,7 @@
 # 1893 Court of Honor, railroad terminal and lakefront
 
+See the [photographic comparisons](ELEVATIONS.md) for the rebuilt elevations. The dimensions below describe the initial map records.
+
 The 39 exterior records here surround the separately modeled Administration Building. The district includes the two sides of the Grand Basin, the halls west of the North Canal, the terminal tracks’ head houses and service strip, and the lakefront as far south as Forestry. The north and Midway districts continue from there.
 
 ## Plan
@@ -21,10 +23,10 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 | Machinery and its plant | 84–86 | Three arched spans, ivory plaster and towers along the Court. Heights are estimated from the view on page 86. |
 | Manufactures and Liberal Arts | 91–93 | 66-foot walls, 97-foot corner pavilions, 132-foot central pavilions and a 245.6-foot roof. The proportions of the main roof follow the 382-foot truss span. |
 | Mines and Mining | 103–104 | Raised clerestory and corner pavilions, with heights estimated from the illustration. |
-| Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The modeled envelope cannot show the full series of gilded arches. |
+| Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The elevation now includes the concentric gilded arches. |
 | Storage, concessions, terminal and lakeside exhibits | 164–167 | Storage-house observatory, convent location, Leather Building galleries, Krupp Pavilion turrets and terminal layout. Heights, colors and roof pitches are reconstructed. |
 
-The district represents exteriors and broad roof profiles. It omits interiors, flagpoles, statuary, the quadriga, carved ornament and machinery. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
+The district represents exteriors. Selected elevations include flagpoles and simplified sculptural details. Interiors, the quadriga, exact carved ornament and working machinery are absent. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
 
 ## Where the terrain limits the plan
 
@@ -52,7 +54,7 @@ The two approaches around the head of the South Canal follow the sloping bank up
 
 ## Period views and planting
 
-The [placement register](../../../../data/traces/fairgrounds/1893/honor-details.json) lists 597 items. Each entry points to its reference by index, starting at zero.
+The [placement register](../../../../data/traces/fairgrounds/1893/honor-details.json) lists 582 items. Each entry points to its reference by index, starting at zero.
 
 - [Official Views of the World’s Columbian Exposition, plate 23. Administration Building](https://commons.wikimedia.org/wiki/File:Administration_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_23.jpg) — Looking over the lawn toward the Administration dome. A palm in a square tub, dark lamp standards with enclosed hanging globes, back-to-back ranks of slatted benches and plants on the low rail frame the view.
 
@@ -90,9 +92,9 @@ Locations use the Union News plan in the registered Jackson Park frame. The phot
 
 The open basin lawns and arrival square are deliberate. Tall leafy planting belongs along the lagoon, away from the formal courts. Tub palms and upright urn plants stand in for the photographed foliage. Most lanterns and benches follow the basin. The food booth and café awnings are inferred along the terminal approach from plate 38.
 
-Balustrades follow the current simulated banks and leave gaps for the landings, possible bridge approaches and tests. Waterline displacement changes the curvature, especially beside the Peristyle. Low rails suggest the chains around the long lawns. The central water sculpture, fountain and exact ornamental carving remain unresolved.
+Balustrades trace the reconstructed banks except at landings, possible bridge approaches and the water monuments. Around the fountains, fifteen straight rail sections would have crossed the pools or aprons. The new rims take their place. Paired seating, flags, urns and lamps follow the open forecourt arrangement in plate 115. The seating rows leave a broad aisle down the middle.
 
-Two bandstands mark the open apron by Administration. Their cream octagonal plinths, colonnades, roof lanterns and stair silhouettes follow plate 26. The Union News plan shows rounded marks south and north of the fountain. The southern reconstruction is set roughly 27 m inland from the mapped mark to keep the narrow dry route passable. The 10.5 m height is inferred from stair and person proportions.
+Plates 26 and 28 show a raised bandstand on the Administration forecourt and its relation to the Electricity Building. Compare the two round symbols with short approaches inland on Drawing 489. The round marks nearest the water on Union News correspond to electric fountains on the Raymond plan. The two octagonal bandstands now face Administration, 71 m along the court from its center and 76 m to either side. These offsets and the 10.5 m height are estimates.
 
 ## Terminal Railway Station exterior
 

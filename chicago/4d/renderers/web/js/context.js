@@ -265,15 +265,30 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail) {
 async function addFairMassing(out, ground, confidence, meshes, detail, streets) {
   const { background_massing: background, fair_landmark: landmark } = out.doc;
   const pickable = new Map();
-  const footprints = addFairBackground(out, ground, confidence, meshes, detail);
-  if (footprints.length) {
-    pickable.set(meshes.at(-1), (_,index)=>{
-      const m=background.masses[index];
-      if (!m?.sheet) return background;
-      return {...background,label:'South Side · Sanborn outline',
-        note:'A 1911 Sanborn outline from sheet '+m.sheet+' lies on built ground in the 1926 survey. The building’s survival in 1933, its height and its facade are uncertain.',
-        source_ids:['sanborn_1911_chicago_v3_sheet_'+m.sheet, 'usgs_jackson_park_quadrangle_1929']};
-    });
+  const footprints = [];
+  let neighbors;
+  if (out.doc.neighborhood) {
+    const { streetFronts } = await import('./streets-1893.js');
+    neighbors = streetFronts(out.doc,ground,detail,confidence,corners);
+    footprints.push(...neighbors.footprints);
+    for (const {mesh,owner} of neighbors.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh,owner);
+      out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
+    }
+    out.census.buildings += out.doc.neighborhood.rows.length + 1 + background.masses.length;
+  } else {
+    footprints.push(...addFairBackground(out, ground, confidence, meshes, detail));
+    if (footprints.length) {
+      pickable.set(meshes.at(-1), (_,index)=>{
+        const m=background.masses[index];
+        if (!m?.sheet) return background;
+        return {...background,label:'South Side · Sanborn outline',
+          note:'A 1911 Sanborn outline from sheet '+m.sheet+' lies on built ground in the 1926 survey. The building’s survival in 1933, its height and its facade are uncertain.',
+          source_ids:['sanborn_1911_chicago_v3_sheet_'+m.sheet, 'usgs_jackson_park_quadrangle_1929']};
+      });
+    }
   }
   if (out.doc.rail_yards) {
     const {railYards,prairieSurfaces}=await import('./rail-yards-1933.js');
@@ -328,6 +343,44 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     out.census.buildings += result.buildings;
     footprints.push(...result.footprints);
   }
+  if (out.doc.fair_basin) {
+    const { grandBasin } = await import('./grand-basin-1893.js');
+    const basin = grandBasin(out.doc.fair_basin, detail, confidence);
+    for (const {mesh,site} of basin.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      out.census.triangles += mesh.geometry.index.count / 3;
+      if (!site) continue; // Pick the carved group through the spray.
+      pickable.set(mesh,site);
+      const pier = site.model==='republic';
+      const pts = pier ? corners(site.e,site.n,2*site.radius_m,2*site.radius_m,site.bearing) : [];
+      if (!pier) for (let i=0;i<48;i++) {
+        const a=i*Math.PI/24;
+        pts.push([site.e+site.radius_m*Math.cos(a),site.n+site.radius_m*Math.sin(a)]);
+      }
+      mesh.geometry.computeBoundingBox();
+      footprints.push({id:site.id,pts,top:mesh.position.y+mesh.geometry.boundingBox.max.y});
+      if (site.model==='columbia') {
+        // Two three-metre-square eagle plinths straddle the outer edge of the basin.
+        for (const sign of [-1,1]) {
+          const a=site.bearing*Math.PI/180;
+          const e=site.e+sign*site.radius_m*Math.cos(a), n=site.n-sign*site.radius_m*Math.sin(a);
+          footprints.push({id:site.id+':column:'+sign,pts:corners(e,n,3,3,site.bearing),top:mesh.position.y+15.24});
+        }
+      }
+    }
+    out.updateBasin = basin.update;
+  }
+  if (out.doc.fair_rail) {
+    const { fairRail } = await import('./fair-rail-1893.js');
+    const rail = fairRail(out.doc,ground,detail,confidence);
+    for (const mesh of rail.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count/3 * (mesh.count ?? 1);
+    }
+    footprints.push(...rail.footprints);
+  }
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail);
@@ -338,7 +391,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     out.census.trees = furnishings.stems.length;
     out.treeStems = () => furnishings.stems;
-    out.update = furnishings.update;
+    out.update = (dt,camera) => {
+      furnishings.update(dt,camera);
+      if (camera?.position) neighbors?.update(camera);
+    };
     footprints.push(...furnishings.footprints);
   }
   if (!footprints.length) return;
@@ -385,7 +441,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   for (const batch of doc.batches) {
     // The railway has its own sleepers. Keep the older route for the map
     // without drawing an opaque marking over the centre tracks.
-    if (!(doc.rail_yards && batch.id === 'illinois_central')) {
+    if ((batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
       const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m });
       const material = new THREE.MeshStandardMaterial({
         color: batch.color, roughness: 1, metalness: 0,
@@ -430,6 +486,12 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   }
   for (const group of doc.rail_yards?.groups.slice(1) ?? []) {
     railLines.push({name:'Illinois Central Railroad corridor',colour:'#675a4e',weight:1,pts:group.line});
+  }
+  if (doc.fair_rail) {
+    for (const line of doc.fair_rail.lines) {
+      railLines.push({ name:'Exposition railways', colour:'#96c5c7', weight:1, pts:line.points });
+    }
+    railKey.set('Exposition railways',{ label:'Exposition railways', colour:'#96c5c7', dash:null });
   }
   if (doc.fair_walks?.length) {
     const { fairWalks } = await import('./fair-walks.js');
