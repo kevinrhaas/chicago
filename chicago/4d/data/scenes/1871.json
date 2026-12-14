@@ -270,7 +270,10 @@
     "north_side_gas_works_1871",
     "great_central_depot_passenger_house_1871",
     "trinity_west_neighbour_1871",
-    "trinity_east_neighbour_1871"
+    "trinity_east_neighbour_1871",
+    "standard_club_house_1871",
+    "lull_holmes_planing_mill_1871",
+    "union_rolling_mill_1871"
   ],
   "lighting": {
     "local_time": "16:00",

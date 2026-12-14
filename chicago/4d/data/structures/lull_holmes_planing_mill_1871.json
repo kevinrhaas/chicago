@@ -1,0 +1,304 @@
+{
+ "id": "lull_holmes_planing_mill_1871",
+ "name": "Lull & Holmes's planing mill",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "mill",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "'Lull & Holmes, 209 S. Canal' among the planing mills (Edwards 1871); 'Lull & Holmes's planing mill' (Andreas vol. 2, p. 705)."
+ },
+ "built": {
+  "value": "by 1871",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Listed in Edwards' 1871 directory; when it was built is not known."
+ },
+ "research_note": "LULL & HOLMES'S PLANING MILL, built by T-4175 for the 1871 scene: the mill at 209 South Canal Street whose boiler room caught fire between ten and eleven on the night of Saturday 7 October 1871, the fire that burned the four blocks between Van Buren and Adams Streets from Clinton Street to the river the night before the great fire. Andreas (vol. 2, p. 705) gives its size, storeys and material; the rest is reconstructed. It stands in ruins at every fire time.",
+ "phases": [
+  {
+   "id": "planing_mill_by_1871",
+   "documented_range": {
+    "from": "1871-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Listed in Edwards' 1871 directory; burned on the night of 7 October 1871, its ruins standing through the great fire (the scene's phase ends with it, as every 1871 building's does)."
+   },
+   "build_note": "Built T-4175 (2026-12-14) on the landmark_1871 archetype from Andreas's account; no picture.",
+   "history": "Isaac Holmes and his partner ran this steam planing mill among the lumber yards and frame houses west of the river. Between ten and eleven on Saturday night, 7 October 1871, fire broke out in its boiler room. The mill burned almost before the engines arrived, and in twenty minutes the wind had carried the fire north over the blocks to Adams Street, from Clinton Street to the river. Nobody could say how it began. The next night the great fire started half a mile to the south.",
+   "position": {
+    "utm_e": 446883.926,
+    "utm_n": 4636353.144,
+    "rotation_deg": 359.41,
+    "symbolic_location": "209 South Canal Street, west side, near the middle of the block between Jackson and Van Buren Streets.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'No. 209 South Canal Street ... The mill stood near the center of the block, on the west side of the street' (Andreas vol. 2, p. 705); Edwards 1871 lists 'Lull & Holmes, 209 S. Canal' under planing mills. The block is the one the Saturday fire's south line crossed 'about one-fourth the width of the block north of Van Buren', so the mill stands at the block's middle, north of that line. The footprint's origin is local E -188.77 N -1042.66.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the place the texts name; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      38.5,
+      0.0
+     ],
+     [
+      38.5,
+      18.3
+     ],
+     [
+      0.0,
+      18.3
+     ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "The mill's sixty by one hundred feet (18.3 by 30.5 m, attested) and the boiler room behind it (8.0 m, reconstructed, L-1871-story-places-4175)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "time": "1871-10-07T22:30",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "The Saturday night fire: 'between ten and eleven o'clock, on Saturday night ... a fire was raging in the boiler-room of Lull & Holmes's planing mill ... Almost before the firemen reached the spot, the mill and contents were consumed' (Andreas vol. 2, p. 705). That its brick walls stood is inferred."
+      },
+      "blocks": [
+       {
+        "name": "the planing mill",
+        "box": [
+         8.0,
+         0.0,
+         38.5,
+         18.3
+        ],
+        "storeys": [
+         4.4,
+         3.9
+        ],
+        "wall": "brick_red",
+        "belts": [
+         1
+        ],
+        "water_table": 0.2,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "stone_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.4,
+         "covering": "tin_dark",
+         "ridge": "x"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 4,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 3.4,
+            "h": 3.6,
+            "sill": 0.0
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 7,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "n": 7,
+           "margin": 2.6
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "none"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.1,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The mill: 'sixty by one hundred feet in dimensions; two stories high, and built of brick' (Andreas vol. 2, p. 705), its sixty feet to Canal Street. Its openings, roof and the wagon door are reconstructed."
+       },
+       {
+        "name": "the boiler room",
+        "box": [
+         0.0,
+         4.0,
+         8.0,
+         14.3
+        ],
+        "storeys": [
+         4.6
+        ],
+        "wall": "brick_red",
+        "roof": {
+         "kind": "flat",
+         "covering": "tin_dark"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            4.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "door_flat",
+            "w": 2.2,
+            "h": 2.9,
+            "sill": 0.0,
+            "hood": "none"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.0
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 1.8,
+            "sill": 1.4,
+            "hood": "none"
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "none"
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The boiler room where the fire was found ('a fire was raging in the boiler-room', Andreas vol. 2, p. 705); its place behind the mill and its size are reconstructed."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         2.0,
+         9.15
+        ],
+        "w": 1.6,
+        "d": 1.6,
+        "z0": 4.7,
+        "h": 13.0,
+        "confidence": "reconstructed",
+        "sources": [
+         "andreas_1885_v2"
+        ],
+        "note": "The boiler's stack (reconstructed: a steam planing mill's boiler had one)."
+       }
+      ],
+      "note": "Lull & Holmes's planing mill at 209 South Canal Street, from Andreas's account of the Saturday fire: two storeys of brick, sixty by one hundred feet, near the middle of the block on the west side of Canal Street. No picture of it is known; its openings, roof and boiler room are reconstructed.",
+      "sources": [
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Lull & Holmes's planing mill at 209 South Canal Street, from Andreas's account of the Saturday fire: two storeys of brick, sixty by one hundred feet, near the middle of the block on the west side of Canal Street. No picture of it is known; its openings, roof and boiler room are reconstructed."
+    }
+   }
+  }
+ ]
+}

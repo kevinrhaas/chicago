@@ -1,0 +1,527 @@
+{
+  "id": "standard_club_house_1871",
+  "phase": "club_house_1870_1871",
+  "name": "The Standard Club (Standard Hall), Relief and Aid Society headquarters",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/standard_club_house_1871__club_house_1870_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "attested",
+    "why": "Pictured: a picture on the Images tab shows it.",
+    "pictures": [
+      "andreas_1886_v3_standard_club_plate"
+    ]
+  },
+  "documented_range": {
+    "from": "1870-01-01",
+    "to": "1871-12-31",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1886_v3"
+    ],
+    "note": "Built for the club, which moved in with a ball on New Year's Day 1870; given up to the relief work in October 1871 for about a year (Andreas vol. 3, p. 409)."
+  },
+  "change_note": "",
+  "history": "The Standard Club, a society of Chicago's Jewish businessmen founded in 1869, built this house and opened it with a ball on New Year's Day 1870. The fire stopped well north of it. On 15 October 1871 the Chicago Relief and Aid Society took charge of the relief of the burnt-out city and made its headquarters here, at 'Standard Hall': its executive committee met here, gifts of money were receipted here, and the club gave the house up to the work for about a year.",
+  "placement": {
+    "local_e": 1087.998,
+    "local_n": -2358.778,
+    "rotation_deg": 359.54,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1886_v3",
+      "chicago_relief_aid_1871_first_special_report",
+      "andreas_1886_v3_standard_club_plate",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'On the corner of Michigan Avenue and Thirteenth Street' (Andreas vol. 3, p. 409); 'Standard Hall, corner 13th street and Michigan avenue' (Relief and Aid Society, 1871). Neither names the corner: the south-west one is reconstructed. The engraving's stone front faces the avenue and its long side the cross street; the directory's 'supt. Standard Club House, r. 413 and 415 Michigan av.' (Edwards 1871, John B. Gerlach) puts the house a few numbers south of Thirteenth on the avenue's numbering, which fits a south corner. The footprint's origin is local E 1088.00 N -2358.78.",
+    "symbolic_location": "South-west corner of Michigan Avenue and Thirteenth Street, its stone front to the avenue.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        30.7,
+        0.0
+      ],
+      [
+        30.7,
+        15.3
+      ],
+      [
+        0.0,
+        15.3
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1886_v3_standard_club_plate"
+    ],
+    "note": "30.7 m along Thirteenth Street by 15.3 m along Michigan Avenue, from the camera solved on the engraving (inferred: a drawn view, read through its own perspective)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1886_v3",
+            "chicago_relief_aid_1871_first_special_report"
+          ],
+          "note": "South of the burnt district; the Relief and Aid Society made it its headquarters a week after the fire (First Special Report, 1871; Andreas vol. 3, p. 409)."
+        },
+        "blocks": [
+          {
+            "name": "the stone front",
+            "box": [
+              29.9,
+              0.0,
+              30.7,
+              15.3
+            ],
+            "storeys": [
+              1.6,
+              4.7,
+              5.8
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1,
+              2
+            ],
+            "water_table": 0.3,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.75,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "at": [
+                    1.75,
+                    4.7,
+                    7.65,
+                    10.6,
+                    13.55
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.75,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.35,
+                    "h": 3.2,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.35,
+                    "h": 3.5,
+                    "sill": 1.1,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_round",
+                    "w": 1.7,
+                    "h": 3.6,
+                    "sill": 0.0
+                  },
+                  {
+                    "bays": [
+                      2
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "blank"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank",
+              "W": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "The front to Michigan Avenue in pale dressed stone: five bays, a raised basement with small windows, the ground storey's four round-arched windows and its arched door in the middle bay, five round-arched windows above with carved hoods, pilasters at the corners and the bracketed cornice, as Andreas's engraving draws it. Its width came out of the camera solved on the engraving (15.3 m, about 50 ft); the stone is reconstructed (the engraving draws it pale against the brick side)."
+          },
+          {
+            "name": "the brick house",
+            "box": [
+              0.0,
+              0.0,
+              29.9,
+              15.3
+            ],
+            "storeys": [
+              1.6,
+              4.7,
+              5.8
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.75,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.6,
+                    4.57,
+                    7.53,
+                    10.5,
+                    13.47,
+                    16.43,
+                    19.4,
+                    22.37,
+                    25.33,
+                    28.3
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.0,
+                    "h": 0.7,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 3.0,
+                    "sill": 1.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 3.3,
+                    "sill": 1.2,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    2.4,
+                    5.9,
+                    9.4,
+                    12.9
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.9,
+                    "h": 0.7,
+                    "sill": 0.5,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.6,
+                    "sill": 1.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.0,
+                    "h": 2.8,
+                    "sill": 1.2,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": "blank",
+              "E": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "The long side to Thirteenth Street in brick: ten bays of narrower round-arched windows on the raised basement and two storeys, under the same cornice, as the engraving draws it. Its length came out of the camera (30.7 m, about 100 ft); the brick's colour is reconstructed."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 6.75,
+            "s1": 8.55,
+            "n": 6,
+            "rise": 0.27,
+            "tread": 0.3,
+            "material": "stone_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "The stoop up to the arched door, as the engraving draws it with its stone cheeks; the number of risers is reconstructed from the basement's height."
+          }
+        ],
+        "railings": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 0.2,
+            "s1": 6.5,
+            "z": 0.0,
+            "h": 1.0,
+            "kind": "iron",
+            "d": 1.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "The iron railing round the basement's areaway along the front, south of the stoop, as the engraving draws it."
+          },
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 8.8,
+            "s1": 15.1,
+            "z": 0.0,
+            "h": 1.0,
+            "kind": "iron",
+            "d": 1.6,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "The iron railing round the basement's areaway along the front, north of the stoop, as the engraving draws it."
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              3.0,
+              14.8
+            ],
+            "w": 0.9,
+            "d": 0.7,
+            "z0": 12.2,
+            "h": 1.9,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "One of the five chimneys standing along the top of the side wall, as the engraving draws them; their size is reconstructed."
+          },
+          {
+            "at": [
+              9.0,
+              14.8
+            ],
+            "w": 0.9,
+            "d": 0.7,
+            "z0": 12.2,
+            "h": 1.9,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "One of the five chimneys standing along the top of the side wall, as the engraving draws them; their size is reconstructed."
+          },
+          {
+            "at": [
+              15.0,
+              14.8
+            ],
+            "w": 0.9,
+            "d": 0.7,
+            "z0": 12.2,
+            "h": 1.9,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "One of the five chimneys standing along the top of the side wall, as the engraving draws them; their size is reconstructed."
+          },
+          {
+            "at": [
+              21.0,
+              14.8
+            ],
+            "w": 0.9,
+            "d": 0.7,
+            "z0": 12.2,
+            "h": 1.9,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "One of the five chimneys standing along the top of the side wall, as the engraving draws them; their size is reconstructed."
+          },
+          {
+            "at": [
+              27.0,
+              14.8
+            ],
+            "w": 0.9,
+            "d": 0.7,
+            "z0": 12.2,
+            "h": 1.9,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1886_v3_standard_club_plate"
+            ],
+            "note": "One of the five chimneys standing along the top of the side wall, as the engraving draws them; their size is reconstructed."
+          }
+        ],
+        "note": "The Standard Club's house of 1870, built to Andreas's engraving through the camera solved on it (data/reference_views/standard_club_house_1871/): its front and side lengths and heights came out of that solve. Colours and the rear are reconstructed.",
+        "sources": [
+          "andreas_1886_v3_standard_club_plate",
+          "andreas_1886_v3",
+          "chicago_relief_aid_1871_first_special_report"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1886_v3_standard_club_plate",
+        "andreas_1886_v3",
+        "chicago_relief_aid_1871_first_special_report"
+      ],
+      "note": "The Standard Club's house of 1870, built to Andreas's engraving through the camera solved on it (data/reference_views/standard_club_house_1871/): its front and side lengths and heights came out of that solve. Colours and the rear are reconstructed."
+    },
+    "function": {
+      "value": "office_building",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1886_v3",
+        "chicago_relief_aid_1871_first_special_report"
+      ],
+      "note": "A club house with its rooms and hall (Andreas vol. 3, p. 409); from 15 October 1871 the headquarters of the Chicago Relief and Aid Society ('Standard Hall', First Special Report, 1871)."
+    },
+    "built": {
+      "value": 1870,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1886_v3"
+      ],
+      "note": "'The building erected for its accommodation in 1870, on the corner of Michigan Avenue and Thirteenth Street' (Andreas vol. 3, p. 409)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3_standard_club_plate",
+      "citation": "Wood engraving 'STANDARD CLUB HOUSE.' in A. T. Andreas, History of Chicago, vol. 3 (Chicago: A. T. Andreas, 1886), p. 409.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the house's front and side, storeys and bays",
+        "the round-arched openings, the stoop and the areaway railing",
+        "the cornice and the chimneys along the side wall"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour",
+        "which corner of the crossing the house stood on"
+      ]
+    },
+    {
+      "source_id": "chicago_relief_aid_1871_first_special_report",
+      "citation": "Chicago Relief and Aid Society. Chicago Relief. First Special Report of the Chicago Relief and Aid Society. Chicago: Culver, Page, Hoyne & Co., 1871.",
+      "url": "https://archive.org/details/chicagorelieffir00chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Society's headquarters at Standard Hall, Michigan Avenue and Thirteenth Street, from 15 October 1871",
+        "the committees' business offices at 409 West Washington Street"
+      ],
+      "what_it_does_not_supply": [
+        "which corner of the crossing Standard Hall stood on",
+        "the building's form"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE STANDARD CLUB'S HOUSE, built by T-4175 for the 1871 scene and its after-fire roam: the club's house of 1870 at Michigan Avenue and Thirteenth Street, which the Chicago Relief and Aid Society made its headquarters on 15 October 1871 ('It established its headquarters at once at Standard Hall', First Special Report, 1871; Andreas vol. 3, p. 409: 'In October, 1871, the organization gave up the club-house to the relief work of the city'). Built to Andreas's engraving 'STANDARD CLUB HOUSE.' (vol. 3, p. 409): a pale five-bay front, a long brick side, two storeys on a raised basement. Which corner of the crossing it stood on is reconstructed.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/standard_club_house_1871__club_house_1870_1871.light.glb"
+  }
+}

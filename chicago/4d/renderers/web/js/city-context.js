@@ -487,9 +487,15 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     confidence:'inferred',sources:f.placementEvidence?.sources ?? [source],
     note:f.placementEvidence?.note ?? 'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
   });
+  // T-4175: the researched notes on a listed firm (its business, its office, the fire), cited
+  const researched=(f,prefix)=>{
+    for (const [k,v] of Object.entries(f?.research?.attributes ?? {})) if (k!=='modeled_premises') firmAttrs[prefix+k]=v;
+  };
+  const firmCitations=[...(sign?.firm?.research?.citations ?? []),...(sign?.upper && sign.signs?.some(s=>s.kind==='upper') ? sign.upper.research?.citations ?? [] : [])];
   if (sign?.firm) {
     firmAttrs.firm=listed(sign.firm,'Business listed');
     firmAttrs.firm_place=position(sign.firm);
+    researched(sign.firm,'firm_');
   } else if (sign?.trade) {
     firmAttrs.trade={value:sign.trade,confidence:'reconstructed',sources:[source],
       note:'A period trade selected from the classified directory. No particular proprietor, business address or occupancy is established for this storefront.'};
@@ -497,6 +503,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   if (sign?.upper && sign.signs.some(s=>s.kind==='upper')) {
     firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
     firmAttrs.upstairs_place=position(sign.upper);
+    researched(sign.upper,'upstairs_');
   }
   if (sign?.advertiser && sign.signs.some(s=>s.kind==='wall')) {
     firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
@@ -537,7 +544,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:resAttrs.household ? [...(doc.citations ?? definition.citations ?? []),HOUSEHOLD_CITATION] : doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
@@ -1455,7 +1462,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.storefrontFaceFirms=joinStorefrontNames(directory,storefrontNames);
         out.businessCatalog=catalog;
         out.businessPlacements=crosswalk;
-        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id).map(f=>[f.id,f]));
+        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id || f.research?.attributes).map(f=>[f.id,f]));
         for (const firm of directory.firms ?? []) {
           const correction=annotations.get(firm.id);
           if (correction?.name_note) {
@@ -1465,6 +1472,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           }
           const evidence=crosswalk?.placements?.[firm.id];
           if (evidence) firm.placementEvidence=evidence;
+          // T-4175: what the firm was and how it came through the fire, researched beyond the listing
+          if (correction?.research?.attributes) firm.research=correction.research;
           const premises=correction?.research?.attributes?.modeled_premises;
           if (premises) firm.placementEvidence={label:'documented address on this block face',
             sources:premises.sources,note:`This generated sign represents the directory listing. ${premises.note}`};

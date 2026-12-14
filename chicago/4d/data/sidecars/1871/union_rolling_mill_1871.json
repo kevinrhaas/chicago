@@ -1,0 +1,1110 @@
+{
+  "id": "union_rolling_mill_1871",
+  "phase": "rolling_mill_1862_1871",
+  "name": "The Union Rolling Mill",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/union_rolling_mill_1871__rolling_mill_1862_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1862-07-04",
+    "to": "1871-12-31",
+    "confidence": "attested",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "'The mill ... was put into operation on July 4, of that year' (1862; Andreas vol. 2, p. 677); it ran on through the fire."
+  },
+  "change_note": "",
+  "history": "Andros B. Stone of Cleveland bought this ground on the south fork in 1862 and opened the mill on the Fourth of July that year to re-roll worn iron rails for the railroads, about fifty tons a day. In July 1871 the company took forty businessmen out by special train to see its new Bessemer steel works. It stood about four miles from the Court House, and the fire never came near it.",
+  "placement": {
+    "local_e": -2346.356,
+    "local_n": -5701.604,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "sanborn_1868_9_chicago_insurance_map",
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "Andreas (vol. 2, p. 677): land bought in 1862 'on the south fork of the South Branch ... near Thirty-fifth Street and Ashland Avenue'. The Sanborn inset puts the Chicago Plate & Bar Mill 160 ft north of it and the river just east; Edwards 1871 puts the Plate & Bar Mill at 'Ashland av. se. cor. Archer av.'. The mill is set south of that corner by the inset's distances and 8 m west of the plan's south fork, whose course south of Thirty-first Street is itself reconstructed (plan.json: south_fork_outer_extension). That places it about half a mile north of Andreas's 'near Thirty-fifth Street' (recorded as a disagreement). The footprint's origin is local E -2346.36 N -5701.60.",
+    "symbolic_location": "On the south fork of the South Branch, south of Archer Avenue, east of the line of Ashland Avenue.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        149.17,
+        29.64
+      ],
+      [
+        62.16,
+        29.64
+      ],
+      [
+        62.16,
+        0.0
+      ],
+      [
+        42.07,
+        0.0
+      ],
+      [
+        42.07,
+        19.12
+      ],
+      [
+        33.47,
+        19.12
+      ],
+      [
+        33.47,
+        29.64
+      ],
+      [
+        40.74,
+        29.64
+      ],
+      [
+        40.74,
+        109.97
+      ],
+      [
+        0.0,
+        109.97
+      ],
+      [
+        0.0,
+        127.18
+      ],
+      [
+        40.74,
+        127.18
+      ],
+      [
+        40.74,
+        161.03
+      ],
+      [
+        74.59,
+        161.03
+      ],
+      [
+        74.59,
+        184.55
+      ],
+      [
+        134.83,
+        184.55
+      ],
+      [
+        134.83,
+        138.65
+      ],
+      [
+        149.17,
+        138.65
+      ]
+    ],
+    "confidence": "inferred",
+    "sources": [
+      "sanborn_1868_9_chicago_insurance_map"
+    ],
+    "note": "The mill and its sheds as the Sanborn inset draws them, at the inset's own scale."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Far south-west of the burnt district; the company ran on after the fire (Andreas vol. 2, p. 677)."
+        },
+        "blocks": [
+          {
+            "name": "the mill's south half",
+            "box": [
+              40.74,
+              29.64,
+              149.17,
+              138.65
+            ],
+            "storeys": [
+              4.2,
+              2.6
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "flat",
+              "covering": "sand"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 14,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 12,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 12,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "none"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The south part of the frame mill, one and a half storeys, as the 1868-9 Sanborn atlas's inset plans it (green: a special hazard, frame), its 'roof partly gravel & partly boarded'. Its size is the inset's own scale (its 160 ft between this mill and the Chicago Plate & Bar Mill); its windows and doors are reconstructed."
+          },
+          {
+            "name": "the mill's middle",
+            "box": [
+              40.74,
+              138.65,
+              134.83,
+              161.03
+            ],
+            "storeys": [
+              4.2,
+              2.6
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "flat",
+              "covering": "sand"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": "none",
+              "N": {
+                "bays": {
+                  "n": 6,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": "none"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The mill's middle, where the inset narrows it on the east (frame, one and a half storeys)."
+          },
+          {
+            "name": "the mill's north end",
+            "box": [
+              74.59,
+              161.03,
+              134.83,
+              184.55
+            ],
+            "storeys": [
+              4.2,
+              2.6
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "flat",
+              "covering": "sand"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 5,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 3.6,
+                    "h": 3.8,
+                    "sill": 0.0,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 2,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 2,
+                  "margin": 4.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 1.4,
+                    "h": 2.0,
+                    "sill": 1.2,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 1.2,
+                    "h": 0.9,
+                    "sill": 0.9,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": "none"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The mill's north end, as the inset narrows it again (frame, one and a half storeys)."
+          },
+          {
+            "name": "the roof monitor over the south rolls",
+            "box": [
+              81.1,
+              42.07,
+              89.1,
+              101.36
+            ],
+            "z0": 6.800000000000001,
+            "storeys": [
+              1.5
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.2,
+              "eave": 0.4,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 14,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 2.4,
+                    "h": 0.9,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 14,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 2.4,
+                    "h": 0.9,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "A louvred monitor along the roof over the south train of rolls the inset draws down the mill's middle (reconstructed: a rolling mill let its heat out so)."
+          },
+          {
+            "name": "the roof monitor over the north rolls",
+            "box": [
+              81.1,
+              110.92,
+              89.1,
+              172.12
+            ],
+            "z0": 6.800000000000001,
+            "storeys": [
+              1.5
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.2,
+              "eave": 0.4,
+              "covering": "tin_dark",
+              "ridge": "y"
+            },
+            "faces": {
+              "E": {
+                "bays": {
+                  "n": 14,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 2.4,
+                    "h": 0.9,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 14,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 2.4,
+                    "h": 0.9,
+                    "sill": 0.3,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "S": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "A louvred monitor along the roof over the north train of rolls the inset draws down the mill's middle (reconstructed: a rolling mill let its heat out so)."
+          },
+          {
+            "name": "the south-west shed on the switches",
+            "box": [
+              120.49,
+              0.96,
+              136.74,
+              29.64
+            ],
+            "storeys": [
+              4.2
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.6,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "E": "blank",
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The south-west shed on the switches: a one-storey shed as the inset draws it (its doors reconstructed)."
+          },
+          {
+            "name": "the south-east shed on the switches",
+            "box": [
+              42.07,
+              0.0,
+              62.16,
+              29.64
+            ],
+            "storeys": [
+              4.2
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.6,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "E": "blank",
+              "W": {
+                "bays": {
+                  "n": 3,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The south-east shed on the switches: a one-storey shed as the inset draws it (its doors reconstructed)."
+          },
+          {
+            "name": "the small shed beside it",
+            "box": [
+              33.47,
+              19.12,
+              42.07,
+              29.64
+            ],
+            "storeys": [
+              4.2
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.6,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "y"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 1,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "E": "blank",
+              "W": {
+                "bays": {
+                  "n": 1,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The small shed beside it: a one-storey shed as the inset draws it (its doors reconstructed)."
+          },
+          {
+            "name": "the west shed",
+            "box": [
+              0.0,
+              109.97,
+              40.74,
+              127.18
+            ],
+            "storeys": [
+              4.2
+            ],
+            "wall": "boards",
+            "roof": {
+              "kind": "gable",
+              "h": 1.6,
+              "eave": 0.3,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "N": "blank",
+              "E": "blank",
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.0
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 2.8,
+                    "h": 3.2,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The west shed: a one-storey shed as the inset draws it (its doors reconstructed)."
+          }
+        ],
+        "towers": [
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              55.84
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              78.41
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              99.07
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              124.88
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              145.92
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a furnace stack",
+            "at": [
+              103.66,
+              166.38
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.5,
+                "h": 4.0,
+                "cornice_proj": 0.1
+              },
+              {
+                "w": 1.2,
+                "h": 14.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the six furnaces the inset draws along the mill's east side in brick (pink), at the end it marks with a circle; its height is reconstructed."
+          },
+          {
+            "name": "a boiler stack",
+            "at": [
+              121.44,
+              174.99
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.3,
+                "h": 15.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the two small brick works the inset draws at the mill's north end."
+          },
+          {
+            "name": "a boiler stack",
+            "at": [
+              92.75,
+              174.99
+            ],
+            "z0": 0.0,
+            "plan": "square",
+            "wall": "brick_red",
+            "stages": [
+              {
+                "w": 1.3,
+                "h": 15.0,
+                "cornice_proj": 0.15
+              }
+            ],
+            "cap": {
+              "kind": "flat"
+            },
+            "confidence": "inferred",
+            "sources": [
+              "sanborn_1868_9_chicago_insurance_map"
+            ],
+            "note": "The stack of one of the two small brick works the inset draws at the mill's north end."
+          }
+        ],
+        "note": "The Union Rolling Mill as the 1868-9 Sanborn atlas plans it in an inset of sheet 24: a frame mill of one and a half storeys, about 110 by 155 m (360 by 510 ft) at the inset's own scale, six furnaces in brick along its east side, two trains of rolls down its middle, engines of 30, 60, 12 and 80 horse-power, three water tanks, and sheds on the switches to the south and on the west. Heights, openings and the roof's form are reconstructed.",
+        "sources": [
+          "sanborn_1868_9_chicago_insurance_map",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871",
+          "greatchicagofire_org_union_rolling_mill"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "sanborn_1868_9_chicago_insurance_map",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871",
+        "greatchicagofire_org_union_rolling_mill"
+      ],
+      "note": "The Union Rolling Mill as the 1868-9 Sanborn atlas plans it in an inset of sheet 24: a frame mill of one and a half storeys, about 110 by 155 m (360 by 510 ft) at the inset's own scale, six furnaces in brick along its east side, two trains of rolls down its middle, engines of 30, 60, 12 and 80 horse-power, three water tanks, and sheds on the switches to the south and on the west. Heights, openings and the roof's form are reconstructed."
+    },
+    "function": {
+      "value": "mill",
+      "confidence": "attested",
+      "sources": [
+        "sanborn_1868_9_chicago_insurance_map",
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "'Union Rolling Mill' (Sanborn 1868-9, sheet 24 inset); the Union Rolling Mill Co., A. B. Stone president, William Chisholm secretary, Thomas Robinson superintendent (Edwards 1871)."
+    },
+    "built": {
+      "value": 1862,
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Opened 4 July 1862 (Andreas vol. 2, p. 677)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "greatchicagofire_org_union_rolling_mill",
+      "citation": "\"Better with Bessemer\" (timeline entry for Friday, 28 July 1871), The Great Chicago Fire & The Web of Memory, Chicago Historical Society and Northwestern University.",
+      "url": "https://greatchicagofire.org/timeline/item/1871-07-28/",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "That the Union Rolling Mill had a Bessemer steel works running by late July 1871"
+      ],
+      "what_it_does_not_supply": [
+        "Where in the works the converter house stood, or its form or size"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    },
+    {
+      "source_id": "sanborn_1868_9_chicago_insurance_map",
+      "citation": "D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9. New York: D.A. Sanborn, 117 Broadway, 1869. Atlas: index map and 30 numbered double-leaf sheets, coloured, 50 ft to an inch. Boston Public Library, Leventhal Map Center, G1409.C6G475 S26 1869.",
+      "url": "https://collections.leventhalmap.org/search/commonwealth:ht250120r",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Footprints, street numbers and building or firm names, block by block, for the sheets' areas as surveyed in 1868-9",
+        "Per its key: height in feet or stories; brick, frame, stone or iron fronts; cornices; wall thickness; roof covering; fire walls; skylights; openings in division walls and iron shutters; window openings by story; stables, steam boilers, chimneys and hydrants",
+        "The railroad depots, freight houses and shops drawn as specials on sheets 29-30"
+      ],
+      "what_it_does_not_supply": [
+        "Anything as of October 1871 on its own authority: buildings raised or altered in 1869-71 are missing or wrong unless a later corrected copy turns up",
+        "Room layouts, furnishings or finishes: an insurance map draws the envelope, party walls and openings, not rooms",
+        "The residential districts outside the sheets listed in the note",
+        "A usable georeference: the one on Allmaps covers a single sheet and misplaces it"
+      ]
+    }
+  ],
+  "research_note": "THE UNION ROLLING MILL, built by T-4175 for the 1871 scene: the iron rail mill Andros B. Stone opened on the south fork of the South Branch in 1862 (Andreas vol. 2, p. 677). Its plan is the 1868-9 Sanborn atlas's inset on sheet 24 (a frame mill of one and a half storeys, six brick furnaces, two trains of rolls, sheds on the switches). Andreas says the company rolled its first steel rails in 1872; the Chicago History Museum's fire timeline has businessmen shown its new Bessemer steel works on 28 July 1871, which the 1868-9 survey predates. No plan or picture of that converter house has been found, so the mill is built as the survey draws it, without one. Heights and openings are reconstructed.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/union_rolling_mill_1871__rolling_mill_1862_1871.light.glb"
+  }
+}
