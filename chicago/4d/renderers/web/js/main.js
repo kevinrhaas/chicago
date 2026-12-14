@@ -3126,7 +3126,23 @@ async function boot() {
         sphere: streetThrough.worldSphere,
         residency: () => api.textureResidency,
       };
+      // T-4086: the landmarks a visitor walks into (interiors/landmarks/1871.json): each placed where
+      // buildings.js stands it (its sidecar's placement and footprint, the height it was set at)
+      const landmarkRows = [];
+      try {
+        const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
+        const reg = await fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null));
+        const { landmarkRecord } = await import(new URL('../interiors/lib/landmark.mjs', bases.dataBase).href);
+        for (const L of reg?.landmarks ?? []) {
+          const rec = loaded.registry.get(L.id), m = buildings.matrixOf?.(L.id);
+          if (!rec?.sidecar || !m) continue;
+          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m });
+          if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
+        }
+      } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
+      const { setShellCut } = await import('./buildings.js');
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
+        landmarks: landmarkRows, shellCut: setShellCut,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,

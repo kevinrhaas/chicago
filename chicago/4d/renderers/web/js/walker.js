@@ -343,6 +343,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
    *  reach the band of heights y0..y1 (the visitor's feet to eye). Null: nobody is solid. */
   let bodiesNear = typeof bodies === 'function' ? bodies : null;
   let contextFootprints = null;
+  // T-4086: a landmark whose authored rooms are held (interior-entry.js) is walked by its rooms'
+  // own walls, so its outline does not push the visitor out of it while it is held
+  let skipFootprint = null;
   let contextFloor = null;
   /**
    * T-3887: ground UNDER the ground — the 1871 river tunnels' covered ways and the Lake
@@ -562,6 +565,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     for (const fp of candidates) {
       // T-3319: a parade is ground; an enclosure is its walls, not its plan.
       if (fp.ground) continue;
+      if (skipFootprint && skipFootprint(fp.id)) continue;
       if (fp.walls) { ({ e, n } = keepOffWalls(fp.walls, e, n)); continue; }
       const lane = laneAt(fp, e, n);
       if (lane) { ({ e, n } = keepInLane(lane, e, n)); continue; }
@@ -614,6 +618,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     /** T-3553: who is solid — `(e, n, y0, y1) => [{ e, n, r }]`, or null for nobody. */
     /** Spatially indexed context buildings, queried only around the current step. */
     setContextFootprints(fn) { contextFootprints = typeof fn === 'function' ? fn : null; },
+    /** T-4086: `(id) => boolean`, the structures whose outlines are not walls just now (a held landmark); null for none. */
+    setFootprintSkip(fn) { skipFootprint = typeof fn === 'function' ? fn : null; },
     /** Highest drawn context floor at (e,n), or null where none is present. */
     setContextFloor(fn) { contextFloor = typeof fn === 'function' ? fn : null; },
     /** T-3887: ground under the ground (see `subsurface` above); null removes it. */

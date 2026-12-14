@@ -5664,6 +5664,36 @@
     }
    },
    "reference": "trades_type"
+  },
+  "stage_platform": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "params": {
+    "plinth": 0.05,
+    "rows": 1,
+    "cols": 12,
+    "top_t": 0.04,
+    "overhang": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.55,
+      0.42,
+      0.3
+     ]
+    },
+    "top": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "note": "T-4086: an opera house's stage, a platform over the stage's floor, its front panelled to the house"
   }
  },
  "kinds": {
@@ -7947,6 +7977,15 @@
      1904
     ],
     "model": "letter_case"
+   }
+  ],
+  "stage_platform": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "stage_platform"
    }
   ]
  }

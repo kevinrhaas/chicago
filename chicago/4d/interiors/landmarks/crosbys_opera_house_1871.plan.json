@@ -1,0 +1,10335 @@
+{
+ "schema": "interior-plan/1",
+ "building": "crosbys_opera_house_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Crosby's Opera House",
+ "note": "T-4086/T-4087: Crosby's Opera House inside, behind the Washington Street front as Carbutt's stereograph shows it: the four music shops either side of the great door, the entrance hall and foyer, the parquet before the raised stage, with its circle, the dress and family circles and the proscenium boxes as Leslie's engraving of 6 September 1866 draws them, the stage, the concert room and Crosby's art gallery over the front, offices and studios. Andreas names the opera house, art gallery, concert hall and shops; where each stands, and every size inside, is reconstructed (docs/LIBERTIES.md L-1871-crosbys-interior-4086).",
+ "grade": "reconstructed",
+ "sources": [],
+ "footprint": {
+  "width_m": 45.46,
+  "depth_m": 54.36,
+  "eave_m": 18.5
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 5.6
+  },
+  {
+   "index": 1,
+   "floor_m": 5.6,
+   "height_m": 4.6
+  },
+  {
+   "index": 2,
+   "floor_m": 10.2,
+   "height_m": 4.3
+  },
+  {
+   "index": 3,
+   "floor_m": 14.5,
+   "height_m": 4
+  }
+ ],
+ "rooms": [
+  {
+   "id": "parquet",
+   "level": 0,
+   "kind": "auditorium",
+   "polygon": [
+    [
+     9,
+     13
+    ],
+    [
+     -9,
+     13
+    ],
+    [
+     -9,
+     1
+    ],
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -4.5,
+     -2
+    ],
+    [
+     4.5,
+     -2
+    ],
+    [
+     7.5,
+     -1
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 17.8,
+    "cove_m": 1.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior",
+    "andreas_1885_v2_buildings"
+   ],
+   "spans_levels": 3
+  },
+  {
+   "id": "parquet_circle",
+   "level": 0,
+   "kind": "auditorium",
+   "polygon": [
+    [
+     14,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     14,
+     -8
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Parquet circle"
+  },
+  {
+   "id": "dress_circle",
+   "level": 1,
+   "kind": "theatre_tier",
+   "polygon": [
+    [
+     14,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     14,
+     -8
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Dress circle"
+  },
+  {
+   "id": "family_circle",
+   "level": 2,
+   "kind": "theatre_tier",
+   "polygon": [
+    [
+     14,
+     9
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     14,
+     -8
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Family circle"
+  },
+  {
+   "id": "box_w0",
+   "level": 0,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     9,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     9,
+     13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "box_w1",
+   "level": 1,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     9,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     9,
+     13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "box_w2",
+   "level": 2,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     9,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     9,
+     13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "box_e0",
+   "level": 0,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     -9,
+     13
+    ],
+    [
+     -14,
+     13
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "box_e1",
+   "level": 1,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     -9,
+     13
+    ],
+    [
+     -14,
+     13
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "box_e2",
+   "level": 2,
+   "kind": "opera_box",
+   "polygon": [
+    [
+     -9,
+     13
+    ],
+    [
+     -14,
+     13
+    ],
+    [
+     -14,
+     9
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "label": "Proscenium box"
+  },
+  {
+   "id": "stage",
+   "level": 0,
+   "kind": "stage",
+   "polygon": [
+    [
+     -14,
+     13
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     14,
+     27.18
+    ],
+    [
+     -14,
+     27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 17.5
+   },
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ],
+   "spans_levels": 3
+  },
+  {
+   "id": "entrance_hall",
+   "level": 0,
+   "kind": "theatre_lobby",
+   "polygon": [
+    [
+     -2.1,
+     -27.18
+    ],
+    [
+     2.1,
+     -27.18
+    ],
+    [
+     2.1,
+     -12
+    ],
+    [
+     -2.1,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 5.3,
+    "cove_m": 0.45
+   },
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "shop_bauer",
+   "level": 0,
+   "kind": "sales_room",
+   "polygon": [
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     22.73,
+     -27.18
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ],
+   "label": "J. Bauer & Co., music and musical instruments"
+  },
+  {
+   "id": "shop_root_cady",
+   "level": 0,
+   "kind": "sales_room",
+   "polygon": [
+    [
+     2.1,
+     -27.18
+    ],
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -12
+    ],
+    [
+     2.1,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ],
+   "label": "Root & Cady, music publishers"
+  },
+  {
+   "id": "shop_kimball_pianos",
+   "level": 0,
+   "kind": "sales_room",
+   "polygon": [
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     -2.1,
+     -27.18
+    ],
+    [
+     -2.1,
+     -12
+    ],
+    [
+     -12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ],
+   "label": "W. W. Kimball's piano rooms"
+  },
+  {
+   "id": "shop_kimball",
+   "level": 0,
+   "kind": "sales_room",
+   "polygon": [
+    [
+     -22.73,
+     -27.18
+    ],
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     -12.41,
+     -12
+    ],
+    [
+     -22.73,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ],
+   "label": "W. W. Kimball, pianos and organs"
+  },
+  {
+   "id": "foyer",
+   "level": 0,
+   "kind": "theatre_lobby",
+   "polygon": [
+    [
+     -14,
+     -12
+    ],
+    [
+     14,
+     -12
+    ],
+    [
+     14,
+     -8
+    ],
+    [
+     -14,
+     -8
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 5.3,
+    "cove_m": 0.45
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_w0",
+   "level": 0,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     14,
+     -12
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_w1",
+   "level": 1,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     14,
+     -12
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_w2",
+   "level": 2,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     14,
+     -12
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_w3",
+   "level": 3,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     14,
+     -12
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.7
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_w0",
+   "level": 0,
+   "kind": "scene_room",
+   "polygon": [
+    [
+     14,
+     0
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     22.73,
+     27.18
+    ],
+    [
+     14,
+     27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_w1",
+   "level": 1,
+   "kind": "theatre_passage",
+   "polygon": [
+    [
+     14,
+     0
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     22.73,
+     27.18
+    ],
+    [
+     14,
+     27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_w2",
+   "level": 2,
+   "kind": "theatre_passage",
+   "polygon": [
+    [
+     14,
+     0
+    ],
+    [
+     22.73,
+     0
+    ],
+    [
+     22.73,
+     27.18
+    ],
+    [
+     14,
+     27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_e0",
+   "level": 0,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     -14,
+     0
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -14,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_e1",
+   "level": 1,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     -14,
+     0
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -14,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_e2",
+   "level": 2,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     -14,
+     0
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -14,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_e3",
+   "level": 3,
+   "kind": "theatre_stair",
+   "polygon": [
+    [
+     -14,
+     0
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -14,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.7
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_e0",
+   "level": 0,
+   "kind": "scene_room",
+   "polygon": [
+    [
+     -14,
+     27.18
+    ],
+    [
+     -22.73,
+     27.18
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_e1",
+   "level": 1,
+   "kind": "theatre_passage",
+   "polygon": [
+    [
+     -14,
+     27.18
+    ],
+    [
+     -22.73,
+     27.18
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "passage_e2",
+   "level": 2,
+   "kind": "theatre_passage",
+   "polygon": [
+    [
+     -14,
+     27.18
+    ],
+    [
+     -22.73,
+     27.18
+    ],
+    [
+     -22.73,
+     0
+    ],
+    [
+     -14,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "saloon",
+   "level": 1,
+   "kind": "theatre_saloon",
+   "polygon": [
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -12
+    ],
+    [
+     14,
+     -12
+    ],
+    [
+     14,
+     -8
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     -14,
+     -12
+    ],
+    [
+     -12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.3,
+    "cove_m": 0.35
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "concert_room",
+   "level": 2,
+   "kind": "concert_room",
+   "polygon": [
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -12
+    ],
+    [
+     14,
+     -12
+    ],
+    [
+     14,
+     -8
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     -14,
+     -12
+    ],
+    [
+     -12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4,
+    "cove_m": 0.35
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "art_gallery",
+   "level": 3,
+   "kind": "picture_gallery",
+   "polygon": [
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -12
+    ],
+    [
+     14,
+     -12
+    ],
+    [
+     14,
+     -8
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     -14,
+     -12
+    ],
+    [
+     -12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 3.7,
+    "cove_m": 0.5
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w1",
+   "level": 1,
+   "kind": "office",
+   "polygon": [
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     22.73,
+     -27.18
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "office_w2",
+   "level": 2,
+   "kind": "office",
+   "polygon": [
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     22.73,
+     -27.18
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "studio_w3",
+   "level": 3,
+   "kind": "studio",
+   "polygon": [
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     22.73,
+     -27.18
+    ],
+    [
+     22.73,
+     -12
+    ],
+    [
+     12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.7
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "office_e1",
+   "level": 1,
+   "kind": "office",
+   "polygon": [
+    [
+     -12.41,
+     -12
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -22.73,
+     -27.18
+    ],
+    [
+     -12.41,
+     -27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "office_e2",
+   "level": 2,
+   "kind": "office",
+   "polygon": [
+    [
+     -12.41,
+     -12
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -22.73,
+     -27.18
+    ],
+    [
+     -12.41,
+     -27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "studio_e3",
+   "level": 3,
+   "kind": "studio",
+   "polygon": [
+    [
+     -12.41,
+     -12
+    ],
+    [
+     -22.73,
+     -12
+    ],
+    [
+     -22.73,
+     -27.18
+    ],
+    [
+     -12.41,
+     -27.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.7
+   },
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "street_door",
+   "rooms": [
+    "entrance_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.7,
+     -27.18
+    ],
+    [
+     1.7,
+     -27.18
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.7,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p2",
+   "kind": "archway",
+   "rooms": [
+    "entrance_hall",
+    "foyer"
+   ],
+   "edge": [
+    [
+     -2.1,
+     -12
+    ],
+    [
+     2.1,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "shop_root_cady",
+    "foyer"
+   ],
+   "edge": [
+    [
+     6,
+     -12
+    ],
+    [
+     7.2,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "shop_kimball_pianos",
+    "foyer"
+   ],
+   "edge": [
+    [
+     -7.2,
+     -12
+    ],
+    [
+     -6,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "archway",
+   "rooms": [
+    "foyer",
+    "parquet_circle"
+   ],
+   "edge": [
+    [
+     -2,
+     -8
+    ],
+    [
+     2,
+     -8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "open",
+   "rooms": [
+    "parquet_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "void",
+   "rooms": [
+    "parquet",
+    "stage"
+   ],
+   "edge": [
+    [
+     -9,
+     13
+    ],
+    [
+     9,
+     13
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 11,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p14",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p15",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p16",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p17",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p18",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p19",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p20",
+   "kind": "void",
+   "rooms": [
+    "dress_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p21",
+   "kind": "doorway",
+   "rooms": [
+    "saloon",
+    "dress_circle"
+   ],
+   "edge": [
+    [
+     4.4,
+     -8
+    ],
+    [
+     6,
+     -8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p22",
+   "kind": "doorway",
+   "rooms": [
+    "saloon",
+    "dress_circle"
+   ],
+   "edge": [
+    [
+     -6,
+     -8
+    ],
+    [
+     -4.4,
+     -8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p24",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     1
+    ],
+    [
+     7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     7.5,
+     -1
+    ],
+    [
+     4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     4.5,
+     -2
+    ],
+    [
+     -4.5,
+     -2
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -4.5,
+     -2
+    ],
+    [
+     -7.5,
+     -1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -7.5,
+     -1
+    ],
+    [
+     -9,
+     1
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p29",
+   "kind": "void",
+   "rooms": [
+    "family_circle",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     1
+    ],
+    [
+     -9,
+     9
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p30",
+   "kind": "doorway",
+   "rooms": [
+    "concert_room",
+    "family_circle"
+   ],
+   "edge": [
+    [
+     4.4,
+     -8
+    ],
+    [
+     6,
+     -8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p31",
+   "kind": "doorway",
+   "rooms": [
+    "concert_room",
+    "family_circle"
+   ],
+   "edge": [
+    [
+     -6,
+     -8
+    ],
+    [
+     -4.4,
+     -8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p32",
+   "kind": "archway",
+   "rooms": [
+    "stair_w0",
+    "foyer"
+   ],
+   "edge": [
+    [
+     14,
+     -9.2
+    ],
+    [
+     14,
+     -10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p33",
+   "kind": "doorway",
+   "rooms": [
+    "shop_bauer",
+    "stair_w0"
+   ],
+   "edge": [
+    [
+     16,
+     -12
+    ],
+    [
+     17.2,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p34",
+   "kind": "archway",
+   "rooms": [
+    "stair_w1",
+    "saloon"
+   ],
+   "edge": [
+    [
+     14,
+     -9.2
+    ],
+    [
+     14,
+     -10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p35",
+   "kind": "archway",
+   "rooms": [
+    "stair_w2",
+    "concert_room"
+   ],
+   "edge": [
+    [
+     14,
+     -9.2
+    ],
+    [
+     14,
+     -10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p36",
+   "kind": "archway",
+   "rooms": [
+    "stair_w3",
+    "art_gallery"
+   ],
+   "edge": [
+    [
+     14,
+     -9.2
+    ],
+    [
+     14,
+     -10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p37",
+   "kind": "doorway",
+   "rooms": [
+    "office_w1",
+    "stair_w1"
+   ],
+   "edge": [
+    [
+     17.8,
+     -12
+    ],
+    [
+     19,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p38",
+   "kind": "doorway",
+   "rooms": [
+    "office_w2",
+    "stair_w2"
+   ],
+   "edge": [
+    [
+     17.8,
+     -12
+    ],
+    [
+     19,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p39",
+   "kind": "doorway",
+   "rooms": [
+    "studio_w3",
+    "stair_w3"
+   ],
+   "edge": [
+    [
+     17.8,
+     -12
+    ],
+    [
+     19,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p40",
+   "kind": "doorway",
+   "rooms": [
+    "stair_w1",
+    "dress_circle"
+   ],
+   "edge": [
+    [
+     14,
+     -3.4
+    ],
+    [
+     14,
+     -5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p41",
+   "kind": "doorway",
+   "rooms": [
+    "stair_w2",
+    "family_circle"
+   ],
+   "edge": [
+    [
+     14,
+     -3.4
+    ],
+    [
+     14,
+     -5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p42",
+   "kind": "doorway",
+   "rooms": [
+    "stair_w0",
+    "passage_w0"
+   ],
+   "edge": [
+    [
+     17.8,
+     0
+    ],
+    [
+     19,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p43",
+   "kind": "doorway",
+   "rooms": [
+    "passage_w0",
+    "box_w0"
+   ],
+   "edge": [
+    [
+     14,
+     11.5
+    ],
+    [
+     14,
+     10.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p44",
+   "kind": "void",
+   "rooms": [
+    "box_w0",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     12.6
+    ],
+    [
+     9,
+     9.4
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "doorway",
+   "rooms": [
+    "stair_w1",
+    "passage_w1"
+   ],
+   "edge": [
+    [
+     17.8,
+     0
+    ],
+    [
+     19,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p46",
+   "kind": "doorway",
+   "rooms": [
+    "passage_w1",
+    "box_w1"
+   ],
+   "edge": [
+    [
+     14,
+     11.5
+    ],
+    [
+     14,
+     10.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p47",
+   "kind": "void",
+   "rooms": [
+    "box_w1",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     12.6
+    ],
+    [
+     9,
+     9.4
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "doorway",
+   "rooms": [
+    "stair_w2",
+    "passage_w2"
+   ],
+   "edge": [
+    [
+     17.8,
+     0
+    ],
+    [
+     19,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p49",
+   "kind": "doorway",
+   "rooms": [
+    "passage_w2",
+    "box_w2"
+   ],
+   "edge": [
+    [
+     14,
+     11.5
+    ],
+    [
+     14,
+     10.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p50",
+   "kind": "void",
+   "rooms": [
+    "box_w2",
+    "parquet"
+   ],
+   "edge": [
+    [
+     9,
+     12.6
+    ],
+    [
+     9,
+     9.4
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "doorway",
+   "rooms": [
+    "passage_w0",
+    "stage"
+   ],
+   "edge": [
+    [
+     14,
+     16.2
+    ],
+    [
+     14,
+     15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.8,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p52",
+   "kind": "archway",
+   "rooms": [
+    "stair_e0",
+    "foyer"
+   ],
+   "edge": [
+    [
+     -14,
+     -10.8
+    ],
+    [
+     -14,
+     -9.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p53",
+   "kind": "doorway",
+   "rooms": [
+    "shop_kimball",
+    "stair_e0"
+   ],
+   "edge": [
+    [
+     -17.2,
+     -12
+    ],
+    [
+     -16,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p54",
+   "kind": "archway",
+   "rooms": [
+    "stair_e1",
+    "saloon"
+   ],
+   "edge": [
+    [
+     -14,
+     -10.8
+    ],
+    [
+     -14,
+     -9.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p55",
+   "kind": "archway",
+   "rooms": [
+    "stair_e2",
+    "concert_room"
+   ],
+   "edge": [
+    [
+     -14,
+     -10.8
+    ],
+    [
+     -14,
+     -9.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p56",
+   "kind": "archway",
+   "rooms": [
+    "stair_e3",
+    "art_gallery"
+   ],
+   "edge": [
+    [
+     -14,
+     -10.8
+    ],
+    [
+     -14,
+     -9.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p57",
+   "kind": "doorway",
+   "rooms": [
+    "office_e1",
+    "stair_e1"
+   ],
+   "edge": [
+    [
+     -19,
+     -12
+    ],
+    [
+     -17.8,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p58",
+   "kind": "doorway",
+   "rooms": [
+    "office_e2",
+    "stair_e2"
+   ],
+   "edge": [
+    [
+     -19,
+     -12
+    ],
+    [
+     -17.8,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p59",
+   "kind": "doorway",
+   "rooms": [
+    "studio_e3",
+    "stair_e3"
+   ],
+   "edge": [
+    [
+     -19,
+     -12
+    ],
+    [
+     -17.8,
+     -12
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p60",
+   "kind": "doorway",
+   "rooms": [
+    "stair_e1",
+    "dress_circle"
+   ],
+   "edge": [
+    [
+     -14,
+     -5
+    ],
+    [
+     -14,
+     -3.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p61",
+   "kind": "doorway",
+   "rooms": [
+    "stair_e2",
+    "family_circle"
+   ],
+   "edge": [
+    [
+     -14,
+     -5
+    ],
+    [
+     -14,
+     -3.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p62",
+   "kind": "doorway",
+   "rooms": [
+    "stair_e0",
+    "passage_e0"
+   ],
+   "edge": [
+    [
+     -19,
+     0
+    ],
+    [
+     -17.8,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p63",
+   "kind": "doorway",
+   "rooms": [
+    "passage_e0",
+    "box_e0"
+   ],
+   "edge": [
+    [
+     -14,
+     10.5
+    ],
+    [
+     -14,
+     11.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p64",
+   "kind": "void",
+   "rooms": [
+    "box_e0",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     9.4
+    ],
+    [
+     -9,
+     12.6
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "doorway",
+   "rooms": [
+    "stair_e1",
+    "passage_e1"
+   ],
+   "edge": [
+    [
+     -19,
+     0
+    ],
+    [
+     -17.8,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p66",
+   "kind": "doorway",
+   "rooms": [
+    "passage_e1",
+    "box_e1"
+   ],
+   "edge": [
+    [
+     -14,
+     10.5
+    ],
+    [
+     -14,
+     11.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p67",
+   "kind": "void",
+   "rooms": [
+    "box_e1",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     9.4
+    ],
+    [
+     -9,
+     12.6
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "doorway",
+   "rooms": [
+    "stair_e2",
+    "passage_e2"
+   ],
+   "edge": [
+    [
+     -19,
+     0
+    ],
+    [
+     -17.8,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p69",
+   "kind": "doorway",
+   "rooms": [
+    "passage_e2",
+    "box_e2"
+   ],
+   "edge": [
+    [
+     -14,
+     10.5
+    ],
+    [
+     -14,
+     11.5
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p70",
+   "kind": "void",
+   "rooms": [
+    "box_e2",
+    "parquet"
+   ],
+   "edge": [
+    [
+     -9,
+     9.4
+    ],
+    [
+     -9,
+     12.6
+    ]
+   ],
+   "sill_m": 0.95,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "leslies_1866_11_10_crosbys_opera_house_interior"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "doorway",
+   "rooms": [
+    "passage_e0",
+    "stage"
+   ],
+   "edge": [
+    [
+     -14,
+     15
+    ],
+    [
+     -14,
+     16.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.8,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "shop_bauer",
+    "outside"
+   ],
+   "edge": [
+    [
+     22.577,
+     -27.18
+    ],
+    [
+     19.977,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "office_w1",
+    "outside"
+   ],
+   "edge": [
+    [
+     22.127,
+     -27.18
+    ],
+    [
+     20.427,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     22.077,
+     -27.18
+    ],
+    [
+     20.477,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p75",
+   "kind": "window",
+   "rooms": [
+    "studio_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     22.527,
+     -27.18
+    ],
+    [
+     20.027,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "shop_bauer",
+    "outside"
+   ],
+   "edge": [
+    [
+     19.031,
+     -27.18
+    ],
+    [
+     16.431,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p77",
+   "kind": "window",
+   "rooms": [
+    "office_w1",
+    "outside"
+   ],
+   "edge": [
+    [
+     18.581,
+     -27.18
+    ],
+    [
+     16.881,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p78",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     18.531,
+     -27.18
+    ],
+    [
+     16.931,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p79",
+   "kind": "window",
+   "rooms": [
+    "studio_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     18.981,
+     -27.18
+    ],
+    [
+     16.481,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p80",
+   "kind": "window",
+   "rooms": [
+    "shop_bauer",
+    "outside"
+   ],
+   "edge": [
+    [
+     15.485,
+     -27.18
+    ],
+    [
+     12.885,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p81",
+   "kind": "window",
+   "rooms": [
+    "office_w1",
+    "outside"
+   ],
+   "edge": [
+    [
+     15.035,
+     -27.18
+    ],
+    [
+     13.335,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p82",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     14.985,
+     -27.18
+    ],
+    [
+     13.385,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p83",
+   "kind": "window",
+   "rooms": [
+    "studio_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     15.435,
+     -27.18
+    ],
+    [
+     12.935,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p84",
+   "kind": "window",
+   "rooms": [
+    "shop_root_cady",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.938,
+     -27.18
+    ],
+    [
+     9.338,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p85",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.488,
+     -27.18
+    ],
+    [
+     9.788,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p86",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.438,
+     -27.18
+    ],
+    [
+     9.838,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p87",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.888,
+     -27.18
+    ],
+    [
+     9.388,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p88",
+   "kind": "window",
+   "rooms": [
+    "shop_root_cady",
+    "outside"
+   ],
+   "edge": [
+    [
+     8.392,
+     -27.18
+    ],
+    [
+     5.792,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p89",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.942,
+     -27.18
+    ],
+    [
+     6.242,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p90",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.892,
+     -27.18
+    ],
+    [
+     6.292,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p91",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     8.342,
+     -27.18
+    ],
+    [
+     5.842,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p92",
+   "kind": "window",
+   "rooms": [
+    "shop_root_cady",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.846,
+     -27.18
+    ],
+    [
+     2.246,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p93",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.396,
+     -27.18
+    ],
+    [
+     2.696,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p94",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.346,
+     -27.18
+    ],
+    [
+     2.746,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p95",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     4.796,
+     -27.18
+    ],
+    [
+     2.296,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p96",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.2,
+     -27.18
+    ],
+    [
+     -1.2,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.9,
+   "head_m": 4.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p97",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.8,
+     -27.18
+    ],
+    [
+     -0.8,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p98",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.25,
+     -27.18
+    ],
+    [
+     -1.25,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p99",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball_pianos",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.246,
+     -27.18
+    ],
+    [
+     -4.846,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p100",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.696,
+     -27.18
+    ],
+    [
+     -4.396,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p101",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.746,
+     -27.18
+    ],
+    [
+     -4.346,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p102",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.296,
+     -27.18
+    ],
+    [
+     -4.796,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p103",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball_pianos",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.792,
+     -27.18
+    ],
+    [
+     -8.392,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p104",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.242,
+     -27.18
+    ],
+    [
+     -7.942,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p105",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.292,
+     -27.18
+    ],
+    [
+     -7.892,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p106",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.842,
+     -27.18
+    ],
+    [
+     -8.342,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p107",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball_pianos",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.338,
+     -27.18
+    ],
+    [
+     -11.938,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p108",
+   "kind": "window",
+   "rooms": [
+    "saloon",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.788,
+     -27.18
+    ],
+    [
+     -11.488,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p109",
+   "kind": "window",
+   "rooms": [
+    "concert_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.838,
+     -27.18
+    ],
+    [
+     -11.438,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p110",
+   "kind": "window",
+   "rooms": [
+    "art_gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.388,
+     -27.18
+    ],
+    [
+     -11.888,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p111",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.885,
+     -27.18
+    ],
+    [
+     -15.485,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p112",
+   "kind": "window",
+   "rooms": [
+    "office_e1",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.335,
+     -27.18
+    ],
+    [
+     -15.035,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p113",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.385,
+     -27.18
+    ],
+    [
+     -14.985,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p114",
+   "kind": "window",
+   "rooms": [
+    "studio_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.935,
+     -27.18
+    ],
+    [
+     -15.435,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p115",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball",
+    "outside"
+   ],
+   "edge": [
+    [
+     -16.431,
+     -27.18
+    ],
+    [
+     -19.031,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p116",
+   "kind": "window",
+   "rooms": [
+    "office_e1",
+    "outside"
+   ],
+   "edge": [
+    [
+     -16.881,
+     -27.18
+    ],
+    [
+     -18.581,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p117",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -16.931,
+     -27.18
+    ],
+    [
+     -18.531,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p118",
+   "kind": "window",
+   "rooms": [
+    "studio_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -16.481,
+     -27.18
+    ],
+    [
+     -18.981,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p119",
+   "kind": "window",
+   "rooms": [
+    "shop_kimball",
+    "outside"
+   ],
+   "edge": [
+    [
+     -19.977,
+     -27.18
+    ],
+    [
+     -22.577,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.3,
+   "head_m": 5.1,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p120",
+   "kind": "window",
+   "rooms": [
+    "office_e1",
+    "outside"
+   ],
+   "edge": [
+    [
+     -20.427,
+     -27.18
+    ],
+    [
+     -22.127,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p121",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -20.477,
+     -27.18
+    ],
+    [
+     -22.077,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  },
+  {
+   "id": "p122",
+   "kind": "window",
+   "rooms": [
+    "studio_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -20.027,
+     -27.18
+    ],
+    [
+     -22.527,
+     -27.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 3.3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s47902_crosbys_opera_house"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "s_w01",
+   "from": {
+    "level": 0,
+    "room": "stair_w0"
+   },
+   "to": {
+    "level": 1,
+    "room": "stair_w1"
+   },
+   "polygon": [
+    [
+     19.5,
+     -10.5
+    ],
+    [
+     21.5,
+     -10.5
+    ],
+    [
+     21.5,
+     -1.5
+    ],
+    [
+     19.5,
+     -1.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 30,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s_w12",
+   "from": {
+    "level": 1,
+    "room": "stair_w1"
+   },
+   "to": {
+    "level": 2,
+    "room": "stair_w2"
+   },
+   "polygon": [
+    [
+     15.2,
+     -10.5
+    ],
+    [
+     17.2,
+     -10.5
+    ],
+    [
+     17.2,
+     -2.5
+    ],
+    [
+     15.2,
+     -2.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 25,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s_w23",
+   "from": {
+    "level": 2,
+    "room": "stair_w2"
+   },
+   "to": {
+    "level": 3,
+    "room": "stair_w3"
+   },
+   "polygon": [
+    [
+     19.5,
+     -10.5
+    ],
+    [
+     21.5,
+     -10.5
+    ],
+    [
+     21.5,
+     -2.5
+    ],
+    [
+     19.5,
+     -2.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 23,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s_e01",
+   "from": {
+    "level": 0,
+    "room": "stair_e0"
+   },
+   "to": {
+    "level": 1,
+    "room": "stair_e1"
+   },
+   "polygon": [
+    [
+     -19.5,
+     -1.5
+    ],
+    [
+     -21.5,
+     -1.5
+    ],
+    [
+     -21.5,
+     -10.5
+    ],
+    [
+     -19.5,
+     -10.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 30,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s_e12",
+   "from": {
+    "level": 1,
+    "room": "stair_e1"
+   },
+   "to": {
+    "level": 2,
+    "room": "stair_e2"
+   },
+   "polygon": [
+    [
+     -15.2,
+     -2.5
+    ],
+    [
+     -17.2,
+     -2.5
+    ],
+    [
+     -17.2,
+     -10.5
+    ],
+    [
+     -15.2,
+     -10.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 25,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "s_e23",
+   "from": {
+    "level": 2,
+    "room": "stair_e2"
+   },
+   "to": {
+    "level": 3,
+    "room": "stair_e3"
+   },
+   "polygon": [
+    [
+     -19.5,
+     -2.5
+    ],
+    [
+     -21.5,
+     -2.5
+    ],
+    [
+     -21.5,
+     -10.5
+    ],
+    [
+     -19.5,
+     -10.5
+    ]
+   ],
+   "width_m": 2,
+   "risers": 23,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "lamps": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "parquet_seat1",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.75,
+    -1.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.64,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat2",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -2.05,
+    -1.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.64,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat3",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    2.05,
+    -1.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.64,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat4",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.75,
+    -1.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.64,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat5",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.169,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat6",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.981,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat7",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.794,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat8",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.794,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat9",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.981,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat10",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.169,
+    -0.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.128,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat11",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.762,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat12",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.337,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat13",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.912,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat14",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.913,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat15",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.338,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat16",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.763,
+    0.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.365,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat17",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat18",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat19",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat20",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat21",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat22",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    1.65
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat23",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat24",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat25",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat26",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat27",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat28",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    2.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat29",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat30",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat31",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat32",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat33",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat34",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    3.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat35",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat36",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat37",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat38",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat39",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat40",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat41",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat42",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat43",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat44",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat45",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat46",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    5.45
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat47",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat48",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat49",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat50",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat51",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat52",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat53",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat54",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat55",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat56",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat57",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat58",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    7.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat59",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat60",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat61",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat62",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat63",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat64",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    8.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat65",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.95,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat66",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -4.45,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat67",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -1.95,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat68",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    1.95,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat69",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    4.45,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_seat70",
+   "room": "parquet",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.95,
+    9.25
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.44,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat71",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat72",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat73",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat74",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat75",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat76",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat77",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat78",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -2.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat79",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat80",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat81",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat82",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat83",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat84",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat85",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat86",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -3.85
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat87",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat88",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat89",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat90",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat91",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat92",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat93",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat94",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -4.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat95",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat96",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat97",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat98",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat99",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat100",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat101",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat102",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat103",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat104",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat105",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat106",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat107",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat108",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat109",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat110",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    2.7
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat111",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    4.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "parquet_circle_seat112",
+   "room": "parquet_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    7.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "stage_platform",
+   "room": "stage",
+   "group": "stage",
+   "piece": "stage_platform",
+   "anchor": "centre",
+   "at": [
+    0,
+    20.09
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    27.7,
+    14.03
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "stage",
+    "platform"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat113",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat114",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat115",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat116",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat117",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat118",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat119",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat120",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -2.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat121",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat122",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat123",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat124",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat125",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat126",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat127",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat128",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -3.85
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat129",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat130",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat131",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat132",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat133",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat134",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat135",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat136",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -4.8
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat137",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat138",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat139",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat140",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat141",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat142",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat143",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat144",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -5.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat145",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat146",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat147",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat148",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat149",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat150",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat151",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat152",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat153",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat154",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat155",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat156",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat157",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat158",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat159",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat160",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    2.7
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat161",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    4.9
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "dress_circle_seat162",
+   "room": "dress_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    7.1
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat163",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat164",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat165",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat166",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat167",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat168",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat169",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat170",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -2.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat171",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat172",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat173",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat174",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat175",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat176",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat177",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat178",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -3.85
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat179",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat180",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat181",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat182",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat183",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat184",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat185",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat186",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -4.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat187",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.525,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat188",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -8.975,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat189",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -6.425,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat190",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -3.875,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat191",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    3.875,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat192",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    6.425,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat193",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    8.975,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat194",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.525,
+    -5.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 90,
+   "footprint": [
+    2.49,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat195",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat196",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat197",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    9.9,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat198",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat199",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat200",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    10.85,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat201",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat202",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat203",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    11.8,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat204",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat205",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat206",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -9.9,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat207",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat208",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat209",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -10.85,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat210",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    2.7
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat211",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    4.9
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "family_circle_seat212",
+   "room": "family_circle",
+   "group": "seating",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.8,
+    7.1
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    2.14,
+    0.5
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "pew",
+    "bench",
+    "seat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ]
+}

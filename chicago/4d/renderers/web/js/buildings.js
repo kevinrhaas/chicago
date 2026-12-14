@@ -349,6 +349,53 @@ function roughnessAttribute(material, count) {
  * compiled program — measured on the first build of T-2574: both roofs at the
  * spawn ~10 % dark.
  */
+/**
+ * T-4086: a landmark's own shell, cut away round a visitor inside its authored rooms
+ * (interior-entry.js holds them behind the exterior's walls, WALL_M in). While the eye stands
+ * inside a held landmark's rooms (the box, in the world's x and z, over its floors), every
+ * structure fragment more than SHELL_CUT.grow_m outside that box's walls and inside its outline
+ * is dropped: the exterior's window glass and backing, its door leaves, so the rooms see out
+ * through their windows. Outside, nothing is cut: prepared or not, a landmark looks the same
+ * from the street. Up to SHELL_CUT.max boxes; none, and the test costs one compare a fragment.
+ */
+export const SHELL_CUT = { max: 2, grow_m: 0.12 };
+const shellCut = {
+  boxes: { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) },
+  count: { value: 0 },
+};
+/** Each cut { e, n, axis: [ae, an] (the plan's x across its front, a unit vector), hw, hd, y0, y1 }; [] for none. */
+export function setShellCut(cuts = []) {
+  const use = (Array.isArray(cuts) ? cuts : []).filter((c) => [c?.e, c?.n, c?.hw, c?.hd, c?.y0, c?.y1].every(Number.isFinite)).slice(0, SHELL_CUT.max);
+  use.forEach((c, i) => {
+    // the world's x is east and its z is south: the axis turns with it
+    shellCut.boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
+    shellCut.boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+  });
+  shellCut.count.value = use.length;
+  return use.length;
+}
+export const shellCutState = shellCut;
+const SHELL_CUT_VERTEX = `
+  vec4 lmW = vec4( transformed, 1.0 );
+#ifdef USE_BATCHING
+  lmW = batchingMatrix * lmW;
+#endif
+#ifdef USE_INSTANCING
+  lmW = instanceMatrix * lmW;
+#endif
+  vLmW = ( modelMatrix * lmW ).xyz;`;
+const SHELL_CUT_FRAGMENT = `
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN ) break;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
+    vec2 lmC = cameraPosition.xz - lmA.xy;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    vec2 lmP = vLmW.xz - lmA.xy;
+    if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
+      && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
+  }`;
+
 function perVertexScalars(material) {
   // The batch's base roughness cannot describe its individual finishes.
   // Keep its varying channel on the physical environment-lighting path.
@@ -358,15 +405,19 @@ function perVertexScalars(material) {
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior(shader, renderer);
     shader.uniforms.chiToneScale = { value: material.userData.chiToneScale ?? 255 };
+    shader.uniforms.uLmCut = shellCut.boxes;   // T-4086
+    shader.uniforms.uLmCutN = shellCut.count;
     shader.vertexShader = SCALARS_GLSL.declare('uniform float chiToneScale;\n'
-      + 'varying float vChiRough;\nvarying float vChiTone;\n'
+      + 'varying float vChiRough;\nvarying float vChiTone;\nvarying vec3 vLmW;\n'
       + shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>\n  vChiRough = ${SCALARS_GLSL.roughness};\n`
         + `  vChiTone = ${SCALARS_GLSL.tone};`,
-      ));
-    shader.fragmentShader = 'varying float vChiRough;\nvarying float vChiTone;\n'
+      ).replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`));
+    shader.fragmentShader = 'varying float vChiRough;\nvarying float vChiTone;\nvarying vec3 vLmW;\n'
+      + `uniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
       + shader.fragmentShader
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`)
         .replace('#include <roughnessmap_fragment>', `#ifdef USE_ROUGHNESSMAP
 #include <roughnessmap_fragment>
 #else

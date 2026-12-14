@@ -39,6 +39,7 @@ import { instancesOf } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
+import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -60,6 +61,11 @@ export function planFor(building, template, library) {
   if (housePlans(template)) return generateHousePlan(building, template, library);
   if (worksPlans(template)) return generateWorksPlan(building, template, library);
   return { ok: false, errors: [`no planner for kit ${template?.id}`] };
+}
+/** T-4086: an authored plan, as its file holds it, checked as a generated one is (plan.mjs). */
+export function authoredPlan(plan) {
+  const v = validatePlan(plan);
+  return v.ok ? { ok: true, plan } : { ok: false, errors: (v.errors ?? []).map((e) => `authored plan ${plan?.building}: ${e}`) };
 }
 /** Whether a kit template has a planner at all. */
 export const enterable = (template) => !!template && !!(shopPlans(template) || housePlans(template) || worksPlans(template));
@@ -126,19 +132,24 @@ const inBox = (x, z, pts) => {
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null, business = null }) {
+export function prepareEntry({ building, template, library, kits = null, business = null, authored = null }) {
   const t0 = Date.now();
-  const g = planFor(building, template, library);
+  // T-4086: a landmark's rooms are authored (interiors/landmarks/<year>.json), checked, never generated
+  const g = authored ? authoredPlan(authored) : planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
   // T-4083: a shop block's rooms put to its business's use (its trade's furnishing and dressing)
   if (business && kits?.trades && shopPlans(template)) g.plan = placeBusiness(g.plan, business, kits.trades, { kit: building.kit });
-  const form = formOf(template, building);
-  let bake = bakeWalk(g.plan, { template: form });
+  const form = authored ? null : formOf(template, building);
+  // T-4086: a landmark's plan may walk on a coarser grid (`walk_cell_m`): an opera house's floors
+  // at the generated buildings' cell are four million cells a level, and its dressing walked them for seconds
+  let bake = bakeWalk(g.plan, { template: form, ...(authored && g.plan.walk_cell_m > 0 ? { cell: g.plan.walk_cell_m } : {}) });
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
   let furniture = null, inspect = null, people = null;
   if (kits?.period && kits?.dressing && kits?.models) {
     const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
+    // T-4086: an authored plan's own seats (an opera house's rows), set after the rooms are furnished
+    if (Array.isArray(g.plan.seats) && g.plan.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...g.plan.seats] };
     furniture = instancesOf(d.plan, kits.models);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);
@@ -152,7 +163,8 @@ export function prepareEntry({ building, template, library, kits = null, busines
   packWalk(bake);
   // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
   const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
-  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, inspect, people, ms: Date.now() - t0 };
+  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: form ? stoopOf(form, building) : (g.plan.stoop ?? []),
+    furniture, inspect, people, ms: Date.now() - t0 };
 }
 export { transferablesOf, contextFrame, toPlan, toWorld };
 

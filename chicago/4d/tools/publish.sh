@@ -138,7 +138,7 @@ fi
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
 # room library, the lamps and the furniture kits (the generators' shells and exteriors stay home).
 rm -rf "$SITE/interiors"
-for part in lib library light furniture; do
+for part in lib library light furniture landmarks; do
   if [ -d "interiors/$part" ]; then
     mkdir -p "$SITE/interiors/$part"
     cp -a "interiors/$part/." "$SITE/interiors/$part/"

@@ -47,11 +47,16 @@ export function showLevels(batches, visible) {
 export function showRooms(batches, visible) {
   let drawn = 0;
   for (const b of batches) {
-    let any = false;
+    let any = false, was = false;
+    // T-4086: a batch drawn by runs (drawRuns) costs a draw for each run of neighbouring parts in
+    // view, not one a part: an opera house's twenty rooms seen from its parquet are a few runs
+    const runs = !!b.userData.drawsRuns;
     for (const { room, instance } of b.userData.interior.levels) {
       const on = room < 0 || visible.has(room);
       if (b.getVisibleAt(instance) !== on) b.setVisibleAt(instance, on);
-      if (on) { drawn++; any = true; }
+      if (on && (!runs || !was)) drawn++;
+      if (on) any = true;
+      was = on;
     }
     b.visible = any;
   }
@@ -73,6 +78,7 @@ export function drawRuns(batch) {
   const original = batch.onBeforeRender;
   batch.sortObjects = false;
   batch.perObjectFrustumCulled = false;
+  batch.userData.drawsRuns = true;
   batch.onBeforeRender = function onBeforeRender(renderer, scene, camera, geometry, material, group) {
     original.call(this, renderer, scene, camera, geometry, material, group);
     coalesce(this, geometry);
