@@ -248,7 +248,10 @@ def rolling_mill_bounds():
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
-    for p in (Path(__file__), PLAN, ROLLING_MILL, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
+    # The street cut reads just the yard extent. A card text edit must not
+    # invalidate the city, terrain, or water meshes.
+    h.update(encoded({"union_rolling_mill_bounds": rolling_mill_bounds()}))
+    for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
     return h.hexdigest()
