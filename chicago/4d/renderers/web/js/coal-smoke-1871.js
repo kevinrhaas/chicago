@@ -41,8 +41,12 @@ export const SMOKE = Object.freeze({
   tint: Object.freeze([1.04, 0.96, 0.84]),
   /** how much of the haze's colour the smoke takes, at k = 0 and k = 1 */
   tintK: Object.freeze([0.35, 0.8]),
-  /** the veil over the sky dome (at the horizon; half of it at the zenith), at k = 0 and 1 */
-  veil: Object.freeze([0.12, 0.42]),
+  /**
+   * the veil over the sky dome (at the horizon; 0.65 of it at the zenith), at k = 0 and 1. Raised
+   * from 0.12/0.42 (half at the zenith) at the look check of 2026-12-14: the sky overhead still
+   * read the clear blue the critic flagged.
+   */
+  veil: Object.freeze([0.18, 0.55]),
   /** the haze band over the horizon sky (direction.y), at k = 0 and 1 */
   band: Object.freeze([0.03, 0.08]),
   /** the sun's light left after the smoke at k = 1 */

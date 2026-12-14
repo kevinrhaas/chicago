@@ -199,6 +199,10 @@ test('the smoke round the eye is heaviest over the business district, from the s
 test('the world wires the smoke into the haze, the sky, the key and the shadow, in 1871 only', () => {
   const w = read('renderers/web/js/world.js');
   assert.match(w, /uniform float uHazeVeil/);
+  // the veil pales the dome toward the sky's own brightness, never down to the darker haze colour
+  assert.match(w, /vec3 veilColor = uVeilTint \* max\( dot\( gl_FragColor\.rgb, veilLuma \) \* \$\{VEIL_LIFT\.toFixed\(2\)\}, dot\( uHazeColor, veilLuma \) \);/);
+  assert.match(w, /mix\( gl_FragColor\.rgb, veilColor, uHazeVeil/);
+  assert.doesNotMatch(w, /mix\( gl_FragColor\.rgb, uHazeColor, uHazeVeil/);
   assert.match(w, /setCoalSmoke\(look\)/);
   assert.match(w, /scene\.fog\.density = hazeDensityNow\(\);[\s\S]*hazeBand = a > 0/, 'from the air');
   assert.match(w, /if \(scene\.fog\) scene\.fog\.density = hazeDensityNow\(\);\n      hazeSlot = -1;   \/\/ the next aim\(\) writes the greyed colour/, 'in the weather');
