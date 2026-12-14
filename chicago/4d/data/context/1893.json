@@ -1161,5 +1161,120 @@
         "height_m": 3.65
       }
     ]
+  },
+  "fair_landmark": {
+    "id": "administration_building_1893",
+    "label": "Administration Building",
+    "source_ids": [
+      "union_news_jackson_park_1893",
+      "flinn_1893_official_guide"
+    ],
+    "liberty": "L-1893-administration-building",
+    "note": "Four office pavilions surrounded the rotunda. Its gilded dome rose 250 feet over the Court of Honor. The 1893 plan fixes the location approximately. The exterior follows the official guide and its illustration, with simplified ornament.",
+    "confidence": "attested",
+    "e": 4716.821,
+    "n": -12043.24,
+    "bearing_deg": -23.8368,
+    "span_m": 78.979,
+    "dimensions_m": {
+      "pavilion": 25.6032,
+      "lower_stage": 19.812,
+      "upper_stage": 19.812,
+      "rotunda": 53.34,
+      "colonnade_depth": 6.096,
+      "column_height": 12.192,
+      "column_diameter": 1.2192,
+      "entrance": 15.24,
+      "drum_height": 9.144,
+      "dome_diameter": 36.576,
+      "total_height": 76.2
+    },
+    "footprints": [
+      {
+        "pts": [
+          [
+            4720.078,
+            -12084.974
+          ],
+          [
+            4696.659,
+            -12095.321
+          ],
+          [
+            4686.312,
+            -12071.901
+          ],
+          [
+            4698.038,
+            -12066.721
+          ],
+          [
+            4686.814,
+            -12041.317
+          ],
+          [
+            4675.088,
+            -12046.497
+          ],
+          [
+            4664.741,
+            -12023.078
+          ],
+          [
+            4688.16,
+            -12012.731
+          ],
+          [
+            4693.341,
+            -12024.457
+          ],
+          [
+            4718.745,
+            -12013.233
+          ],
+          [
+            4713.564,
+            -12001.507
+          ],
+          [
+            4736.983,
+            -11991.16
+          ],
+          [
+            4747.331,
+            -12014.579
+          ],
+          [
+            4735.604,
+            -12019.76
+          ],
+          [
+            4746.828,
+            -12045.164
+          ],
+          [
+            4758.555,
+            -12039.983
+          ],
+          [
+            4768.902,
+            -12063.402
+          ],
+          [
+            4745.482,
+            -12073.75
+          ],
+          [
+            4740.302,
+            -12062.023
+          ],
+          [
+            4714.897,
+            -12073.247
+          ]
+        ],
+        "height_m": 76.2
+      }
+    ]
   }
 }

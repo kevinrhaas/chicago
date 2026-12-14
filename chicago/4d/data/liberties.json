@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1484,
+  "count": 1485,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96534,6 +96534,44 @@
       ],
       "work_refs": [
         "T-4185"
+      ]
+    },
+    {
+      "id": "L-1893-administration-building",
+      "title": "The gilded dome at the Court of Honor",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-13",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Set the Administration Building on the west side of the Grand Basin and face the normal 1893 arrival toward it."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Union News plan shows the four corner wings. Flinn's 1893 Official Guide, pages 43–45, describes the pavilions, colonnade and 250-foot gilded dome and shows the arches and exterior in the drawing on page 44."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The outside corners share the fair terrain registration. Squaring their envelope preserves its centre and mean side. The projecting pavilions frame the recessed entrances."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The simplified silhouette omits sculpture and flags."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A measured elevation and detailed finish schedule would refine the openings, ornament and surface treatment."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-13."
+        }
+      ],
+      "work_refs": [
+        "T-4110"
       ]
     },
     {

@@ -6,12 +6,15 @@ import json
 from math import atan2, degrees, hypot
 from pathlib import Path
 
+from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 READINGS = ROOT / "docs/RESEARCH/worlds-fairs/1893/terrain/period_context.geojson"
 MASSING = ROOT / "docs/RESEARCH/worlds-fairs/1893/terrain/stony-island-massing.json"
+ADMINISTRATION = MASSING.with_name("administration-building.json")
+FIELD_NOTES = MASSING.with_name("field-notes.json")
 EPOCH = ROOT / "data/terrain/epochs/e1893_jackson_park"
 OUTPUT = ROOT / "data/context/1893.json"
 
@@ -165,6 +168,50 @@ def compile_storefront_massing(source, context, water, geometry):
             "color": source["finish"], "registration_check_m": round(residual, 2), "masses": masses}
 
 
+def compile_administration(source, field_notes, water, geometry, context):
+    """Square the four mapped outside corners, preserving centre and mean side length."""
+    if field_notes["coordinate_frame"] != water["coordinate_frame"]:
+        raise ValueError("The Administration Building must use the Jackson Park survey frame")
+    east, north = field_notes["coordinate_frame"]["origin_projected_m"]
+    x_axis, y_axis, origin = field_notes["registration"]["union"]["pixel_to_projected_xy"]
+    corners = [(x * x_axis[0] + y * y_axis[0] + origin[0] - east,
+                x * x_axis[1] + y * y_axis[1] + origin[1] - north)
+               for x, y in source["envelope_nw_ne_se_sw_px"]]
+    nw, ne, se, sw = corners
+    center_e = sum(point[0] for point in corners) / 4
+    center_n = sum(point[1] for point in corners) / 4
+    bearing = degrees(atan2(nw[0] + ne[0] - sw[0] - se[0], nw[1] + ne[1] - sw[1] - se[1]))
+    span = Polygon(corners).length / 4
+    dimensions = {name: round(feet * 0.3048, 4) for name, feet in source["guide_ft"].items()}
+    half = span / 2
+    core = dimensions["rotunda"] / 2
+    wing = dimensions["pavilion"]
+    plan = unary_union([box(-core, -core, core, core)] + [
+        box(x * (half - wing), y * (half - wing), x * half, y * half)
+        for x in (-1, 1) for y in (-1, 1)
+    ])
+    if plan.geom_type != "Polygon" or plan.interiors:
+        raise ValueError("Four pavilions must connect to the Administration Building rotunda")
+    plan = translate(rotate(plan, -bearing, origin=(0, 0)), center_e, center_n)
+    wet = unary_union([shape(feature["geometry"]) for feature in water["features"]])
+    e0, e1 = geometry["box_local_enu_m"]["e"]
+    n0, n1 = geometry["box_local_enu_m"]["n"]
+    dry = box(e0, n0, e1, n1).difference(wet.buffer(geometry["cell_m"]))
+    if not dry.covers(plan):
+        raise ValueError("Administration Building crosses the dry bank")
+    for batch in context["batches"]:
+        for row in batch["rows"]:
+            if plan.distance(LineString([row[:2], row[2:4]])) <= batch["width_m"] / 2:
+                raise ValueError(f"Administration Building overlaps {row[4]}")
+    outline = [[round(x, 3), round(y, 3)] for x, y in list(plan.exterior.coords)[:-1]]
+    return {
+        **{key: source[key] for key in ("id", "label", "source_ids", "liberty", "note")},
+        "confidence": "attested", "e": round(center_e, 3), "n": round(center_n, 3),
+        "bearing_deg": round(bearing, 4), "span_m": round(span, 3), "dimensions_m": dimensions,
+        "footprints": [{"pts": outline, "height_m": dimensions["total_height"]}],
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--readings", type=Path, default=READINGS)
@@ -179,6 +226,8 @@ def main():
     doc = compile_context(read(args.readings), water, geometry)
     if not args.no_massing:
         doc["background_massing"] = compile_storefront_massing(read(args.massing), doc, water, geometry)
+        doc["fair_landmark"] = compile_administration(read(ADMINISTRATION), read(FIELD_NOTES),
+                                                       water, geometry, doc)
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:
