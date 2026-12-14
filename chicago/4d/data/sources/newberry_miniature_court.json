@@ -1,0 +1,23 @@
+{
+  "id": "newberry_miniature_court",
+  "type": "illustration",
+  "citation": "Miniature village, Century of Progress. Postcard NBY 417393.",
+  "author": "Publisher unidentified",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Curt Teich Postcard Archives, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Midget_Village,_Chicago_Worlds_Fair_(NBY_417393).jpg",
+  "locator": "NBY 417393, front of card.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). 7.jpg f11727a976c557e67929e38c7db36d4579936191eb90c6641c3ccc699b0365f1.",
+  "what_it_supplies": [
+    "Timber framing, court-facing gables and low counter openings."
+  ],
+  "what_it_does_not_supply": [
+    "Exact scale, colors, exposure date or the location of every shop."
+  ]
+}

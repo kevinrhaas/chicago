@@ -1,6 +1,6 @@
 # The 1933 lagoon and Midway
 
-This district covers 64 structures or groups in 240 parts. It includes both Sky Ride towers, the Federal and States buildings, the island exhibition halls and children's grounds, General Exhibits, the 23rd Street gate, the Midway and the Lincoln Group. The existing Hall of Science keeps its own model.
+This district covers 65 structures or groups in 244 parts, including the estimated outline of the Sinclair rock display and three show fronts adjoining Carter. It includes both Sky Ride towers, the Federal and States buildings, the island exhibition halls and children's grounds, General Exhibits, the 23rd Street gate, the Midway and the Lincoln Group. The existing Hall of Science keeps its own model.
 
 ## Evidence
 
@@ -101,7 +101,7 @@ The [exhibit halls](EXHIBIT-HALLS.md) and [temples and pavilions](TEMPLES.md) ha
 
 * [Sanborn, scan 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) marks a 45-foot Magic Mountain within the curved concession row. [Guide, p. 122](https://archive.org/details/officialguideboo00centu/page/n133/mode/1up) shows the silhouette and awnings. [View Book leaf 55](https://archive.org/details/officialviewbook00cent/page/n54/mode/1up) suggests a red mountain, yellow roofs and a round pavilion. The faceted slopes, summit turrets, striped awnings and pavilion roof are interpretations. The giant elephant, other figures and most rides are absent.
 * [Guide, pp. 128–129](https://archive.org/details/officialguideboo00centu/page/n139/mode/1up). The fair attraction included a 70-foot flagstaff, a parade ground, two-storey quarters and a timber enclosure. Use the 1933 outline. The fifteen-stripe flag depicts the earlier period evoked by the attraction. The dimensions of the flag, hewn log courses, posts and openings are estimates. [View Book leaf 50](https://archive.org/details/officialviewbook00cent/page/n49/mode/1up) supports the warm timber and dark roof palette. The storehouse and smaller objects in the yard still need measurements.
-* [Guide, p. 132](https://archive.org/details/officialguideboo00centu/page/n143/mode/1up) shows the gabled cabin and store. [View Book leaf 49](https://archive.org/details/officialviewbook00cent/page/n48/mode/1up) shows hewn logs, light chinking and a low pitched roof. The three Sanborn rectangles share that treatment. There is insufficient evidence to assign a name to each rectangle.
+* [Guide, p. 132](https://archive.org/details/officialguideboo00centu/page/n143/mode/1up) shows the gabled cabin and store. [View Book leaf 49](https://archive.org/details/officialviewbook00cent/page/n48/mode/1up) shows hewn logs, light chinking and a low pitched roof. The [Lincoln Group study](LINCOLN.md) uses postcards to propose the order of the three cabins and place the timber gate.
 
 ## Dining and the Midway
 

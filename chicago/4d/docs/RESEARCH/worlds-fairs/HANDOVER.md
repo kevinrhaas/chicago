@@ -28,7 +28,7 @@ The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, th
 
 ## Comparing the 1933 exteriors
 
-The 1933 district register has 115 building groups. T-4199 adds two walkable bridges and revises 41 groups. The April Sanborn survey sets the plans. Photographs, written dimensions and color illustrations serve different purposes. Check each side against the cited view before treating an elevation as complete. The [inventory](INVENTORY.md) links each new exterior study to its evidence. The 1933 entry remains in development.
+See [22 exterior studies and four desktop and phone comparisons](1933/VIEWS.md). The 1933 district register has 116 building groups. T-4199 adds two walkable bridges and revises 41 groups. T-4206 adds the three show fronts south of Carter as a group, refines the cabins and revises another 23 groups across the [Midway stalls](1933/STALLS.md), [ride entrances](1933/RIDES.md), [entrances](1933/ENTRANCES.md), [Sinclair rock garden](1933/SINCLAIR.md), [village court](1933/VILLAGE.md), [miniature village](1933/MINIATURE.md), [Dance Ship](1933/DANCE-SHIP.md), [Carter’s show](1933/MIDWAY.md) and [Lincoln Group](1933/LINCOLN.md). The April Sanborn survey sets the plans. Photographs, written dimensions and color illustrations serve different purposes. Check each side against the cited view before treating an elevation as complete. The [inventory](INVENTORY.md) links each new exterior study to its evidence. The 1933 entry remains in development.
 
 | Area | Comparison notes |
 | --- | --- |
@@ -47,12 +47,12 @@ The 1933 district register has 115 building groups. T-4199 adds two walkable bri
 | 1893 | [North Pond, Wooded Island and the lagoons](1893/NORTH.md) | 90 | 211 | 8 |
 | 1893 | [Midway Plaisance and the south grounds](1893/MIDWAY.md) | 73 | 178 | 9 |
 | 1933 | [North Entrance and Northerly Island](1933/BURNHAM.md) | 19 | 61 | 4 |
-| 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 64 | 240 | 8 |
+| 1933 | [Lagoon, Northerly Island and Midway](1933/LAGOON.md) | 65 | 244 | 8 |
 | 1933 | [Model homes and the South Entrance](1933/SOUTH.md) | 32 | 78 | 6 |
 
 **1893.** From the west bank, look over the Grand Basin to the Peristyle. On the Midway, the path now forks around the Ferris Wheel and its 36 cars. The north district includes the state and territorial grounds, Fine Arts, the foreign exhibits and Wooded Island. The recorded plan has 35 routes and 160 dry segments, including the seven additional street alignments.
 
-**1933.** From the Hall of Science court, walk toward the lagoon and find the Sky Ride towers. The north entrance includes Soldier Field and the museum grounds. South of the lagoon, visit the House of Tomorrow and the Travel and Transport Building. The 1933 Sanborn alignment takes Roosevelt Road to the museum approach clear of the aquarium. The network retains 40 routes and 235 dry segments.
+**1933.** From the Hall of Science court, walk toward the lagoon and find the Sky Ride towers. The north entrance includes Soldier Field and the museum grounds. South of the lagoon, visit the House of Tomorrow and the Travel and Transport Building. The 1933 Sanborn alignment takes Roosevelt Road to the museum approach clear of the aquarium. The enlarged network has 80 mapped routes in 341 dry segments. Two more routes remain in the archive.
 
 The models show exteriors. The wheel and cable cars stand still. Grouped buildings share architectural details and use estimated heights where the map supplies none. These counts exclude the two arrival landmarks. They are not a count of individual historic roofs.
 

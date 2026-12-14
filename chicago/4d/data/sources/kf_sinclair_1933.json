@@ -1,0 +1,23 @@
+{
+  "id": "kf_sinclair_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry. Sinclair exhibit, Chicago, 1933.",
+  "author": "Kaufmann & Fabry (high view). Second picture from the Official Guide.",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair46/",
+  "locator": "The aerial perspective is captioned The Official Pictures of Century of Progress Exposition Chicago 1933. The lower view in front of the sauropod is credited to the Official Guide.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). sinclairview.jpg 52f9f935d8969e5767aa479d1b4ed6fbe0652b9cfad0268e5166b12568eb3222. sinclairexhibit.jpg 08abdc97fd78fb3ea7aa1e6073ca1b9776d3139033cb7f6daa3886165714514a.",
+  "what_it_supplies": [
+    "The rock surface, display animals, vegetation, visitor scale and lower cave opening."
+  ],
+  "what_it_does_not_supply": [
+    "A measured site plan, exact poses over time, working mechanism or paint colors."
+  ]
+}

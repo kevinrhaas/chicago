@@ -5393,7 +5393,7 @@
     {
       "id": "south_entrance",
       "label": "South Entrance",
-      "note": "The gate buildings framed the drive. Only the two 28-foot sides are represented, keeping the opening passable.",
+      "note": "Two 28-foot buildings flank the drive. The crossed bay between them is interpreted as an overhead link. The opening stays clear.",
       "parts": [
         {
           "pts": [

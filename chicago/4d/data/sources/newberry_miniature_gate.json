@@ -1,0 +1,23 @@
+{
+  "id": "newberry_miniature_gate",
+  "type": "illustration",
+  "citation": "Miniature village, Century of Progress. Postcard NBY 415868.",
+  "author": "Publisher unidentified",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Curt Teich Postcard Archives, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Midget_Village_(NBY_415868).jpg",
+  "locator": "NBY 415868, front of card.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). 2.jpg 75b31012072c8f53a8157aeea1e59c71e78d020db03e4a59a90ff85d0412226b.",
+  "what_it_supplies": [
+    "Crenellated entrance, arched opening, small turrets and larger tower."
+  ],
+  "what_it_does_not_supply": [
+    "Exact scale, colors, exposure date or the location of every shop."
+  ]
+}

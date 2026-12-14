@@ -1,0 +1,23 @@
+{
+  "id": "newberry_miniature_skyline",
+  "type": "illustration",
+  "citation": "Miniature village, Century of Progress. Postcard NBY 415899.",
+  "author": "Publisher unidentified",
+  "date": "undated",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Curt Teich Postcard Archives, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Midget_Village_(NBY_415899).jpg",
+  "locator": "NBY 415899, front of card.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The reproductions are used to study architectural forms. Reproduction rights are unconfirmed. No scan is packaged with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). 3.jpg fbc7fdbd80eabc8f879112712ff7bd1c08a609f0145bc7ddfb0bbefbac85613f.",
+  "what_it_supplies": [
+    "Relationship of the pointed roofs and tower to the lakeshore and crowd."
+  ],
+  "what_it_does_not_supply": [
+    "Exact scale, colors, exposure date or the location of every shop."
+  ]
+}
