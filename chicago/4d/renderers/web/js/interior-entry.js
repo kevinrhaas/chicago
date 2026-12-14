@@ -91,8 +91,10 @@ export const SCAN_S = 0.25;
 export const SCAN_M = 2;
 /** At most this many buildings prepared at once: the one being walked and the next. */
 export const HELD = 2;
-/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. */
-export const GROUND_CUT_INSET_M = 0.05;
+/** T-4075: how far inside a held building's walls the field is cut out under its ground floor. 5 cm
+ *  left the field's sunlit edge showing as a white line along the shop's skirting (critic round 1,
+ *  2026-12-14), and at 1 cm still showed: 2 mm, the outline itself under the walls. */
+export const GROUND_CUT_INSET_M = 0.002;
 /** A building takes a held one's place only if it is this much nearer the visitor (m). */
 export const SWAP_M = 2;
 
