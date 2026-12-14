@@ -21,3 +21,15 @@ The separate [Official Book of the Fair, an Introduction](https://archive.org/de
 Run `python3 tools/build_fair_context_1933.py --check` from the 4D root. The compiler verifies a connected plan on dry ground and a four-metre-wide clear walk through the court stand. The same footprint rings feed rendering, route heights, the map and walker collision. The complete Hall is one context mesh. Its scene-specific renderer loads only when the context names this building.
 
 Run `node tools/test_hall_of_science_1933.mjs` for both detail tiers. The test loads the committed heightfield and context, checks the tower and entrance view, walks around the north wing to the Jaunt stop and tests both court walls.
+
+## Hall of Science exterior and carillon
+
+The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) supplies photographs keyed to the printed pages below.
+
+- Page 21 shows narrow, forked relief repeated in vertical groups on the pale Great Hall wall. Two projecting blades cast shadows under the tower. Page 31 looks across the water and shows the spacing of the tall decorative panels above a long, dark horizontal opening.
+- Page 22 shows the north approach with a broad central stair, a side railing, dark recesses and pale upright fins. Pages 27 and 79 show the deep eaves, narrow piers around the open belfry, three small projecting trays, stepped corner cap and thin finial.
+- Pages 197–198 give a 176-foot tower at the southwest corner, steel frame and plywood construction, red and white on the east, and blue and white on the north and south. Painted surface panels and fine joints suggest that construction. The available photographs do not establish readable lettering for the court.
+
+The model retains the April Sanborn plan, mapped roof heights, existing terrace height and 176-foot limit including the mast. The guide photographs inform the relief shapes, carillon profile, pilasters, dark entrance strips and shallow canopies. The tower’s corner orientation, proportions within the overall height, panel count, colors, glazing, trim, stair count and rail heights are reconstructions. The north stair is visual detail within the terrace footprint. The terrace and interiors remain closed to walking.
+
+The local Hall test passed in Full and Light with the garden scene. It checked the initial pick, map outlines, 312.1 m of dry walking, both wing collisions, maximum height and mesh limits. The single opaque mesh contains 12,324 triangles in Full and 7,518 in Light. Separate WebGL renders checked the carillon from the arrival point with and without the cypresses, the Great Hall from across the court and the north approach.
