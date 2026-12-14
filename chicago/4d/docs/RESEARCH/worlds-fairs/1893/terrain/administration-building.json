@@ -1,0 +1,21 @@
+{
+  "id": "administration_building_1893",
+  "label": "Administration Building",
+  "source_ids": ["union_news_jackson_park_1893", "flinn_1893_official_guide"],
+  "liberty": "L-1893-administration-building",
+  "note": "Four office pavilions surrounded the rotunda. Its gilded dome rose 250 feet over the Court of Honor. The 1893 plan fixes the location approximately. The exterior follows the official guide and its illustration, with simplified ornament.",
+  "envelope_nw_ne_se_sw_px": [[3843, 3061], [3965, 3008], [4018, 3131], [3896, 3183]],
+  "guide_ft": {
+    "pavilion": 84,
+    "lower_stage": 65,
+    "upper_stage": 65,
+    "rotunda": 175,
+    "colonnade_depth": 20,
+    "column_height": 40,
+    "column_diameter": 4,
+    "entrance": 50,
+    "drum_height": 30,
+    "dome_diameter": 120,
+    "total_height": 250
+  }
+}

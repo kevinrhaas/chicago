@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
+    items: [
+      'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',
+    ] },
+  { v: 3790, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 landmarks lose their per-building coal soot tint', kind: 'fix',
+    items: [
+      'The Palmer House and the other 1871 landmarks keep their own colours again; the context fronts still carry the district soot.',
+    ] },
+  { v: 3789, ts: '2026-12-14T01:26:09.774Z', date: 'Dec 13, 2026, 7:26 PM CT', title: 'The Administration Building overlooks the 1893 Grand Basin', kind: 'feature',
+    items: [
+      'Look up at the gilded dome, then walk toward the arched entrances between the four office pavilions.',
+    ] },
   { v: 3788, ts: '2026-12-14T00:26:06.430Z', date: 'Dec 13, 2026, 6:26 PM CT', title: 'One device: the arrival folds into the Navigator, Esc pauses', kind: 'feature',
     items: [
       'Loading wears the Navigator\'s rail with tips, then folds into the docked rail.',

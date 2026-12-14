@@ -1793,19 +1793,13 @@ const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
  *             crownR: number, trunkR: number }}
  */
 export function buildTreeTemplate(spec, seed, lod = 'near', options = {}) {
-  // T-4179: a planter may draw its trees' wood slimmer than they grew (`woodK`), their bark
-  // longer along the wood (`barkRun`) and their leaf sprays larger (`leafScaleK`). A spec
-  // naming none of them is built exactly as before.
+  // T-4179: a planter may draw its trees' wood slimmer than they grew (`woodK`) and their bark
+  // longer along the wood (`barkRun`). A spec naming neither is built exactly as before.
   const prior = [barkRun, woodK];
   barkRun = Number.isFinite(spec.barkRun) && spec.barkRun > 0 ? spec.barkRun : 1.5;
   woodK = Number.isFinite(spec.woodK) && spec.woodK > 0 ? spec.woodK : 1;
   try {
-    // The far and distant masses of a crown other than the elm's are sized by the leaf area they
-    // stand for, and a larger one is crossed by a second card: they keep the dated size, so the
-    // larger sprays add no triangle at any level.
-    const sized = lod === 'near' || lod === 'mid' || (lod === 'far' && archFor(spec).elm);
-    const k = sized && Number.isFinite(spec.leafScaleK) && spec.leafScaleK > 0 ? spec.leafScaleK : 1;
-    return grownTemplate(spec, seed, lod, k === 1 ? options : { ...options, leafScale: (options.leafScale ?? 1) * k });
+    return grownTemplate(spec, seed, lod, options);
   } finally {
     [barkRun, woodK] = prior;
   }

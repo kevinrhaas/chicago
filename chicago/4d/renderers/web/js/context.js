@@ -202,9 +202,9 @@ function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, l
   return g;
 }
 
-function addFairMassing(out, ground, confidence, meshes) {
+function addFairBackground(out, ground, confidence, meshes) {
   const massing = out.doc.background_massing;
-  if (!massing?.masses?.length) return;
+  if (!massing?.masses?.length) return [];
   const geo = boxGeometry(true, false);
   const material = new THREE.MeshStandardMaterial({ color: fadeHex(massing.color), vertexColors: true, roughness: 1 });
   confidence?.patch(material);
@@ -231,6 +231,40 @@ function addFairMassing(out, ground, confidence, meshes) {
   meshes.push(mesh);
   out.census.buildings = massing.masses.length;
   out.census.triangles += geo.getAttribute('position').count / 3 * massing.masses.length;
+  return footprints;
+}
+
+// Only fetch the landmark geometry when its fair is open.
+async function fairLandmarkMeshes(spec, ground, confidence, detail) {
+  if (spec.id === 'administration_building_1893') {
+    const { createAdministrationBuilding } = await import('./administration-building-1893.js');
+    return createAdministrationBuilding(spec, ground, confidence, detail);
+  }
+  throw new Error(`Unknown fair landmark: ${spec.id}`);
+}
+
+async function addFairMassing(out, ground, confidence, meshes, detail) {
+  const { background_massing: background, fair_landmark: landmark } = out.doc;
+  const pickable = new Map();
+  const footprints = addFairBackground(out, ground, confidence, meshes);
+  if (footprints.length) pickable.set(meshes.at(-1), background);
+  if (landmark) {
+    const pieces = await fairLandmarkMeshes(landmark, ground, confidence, detail);
+    for (const piece of pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, landmark);
+      const geo = piece.geometry;
+      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
+    }
+    out.census.buildings++;
+    for (const [index, part] of landmark.footprints.entries()) {
+      const pts = part.pts ?? corners(part.e, part.n, part.w, part.d, part.bearing_deg);
+      const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
+      footprints.push({ id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m });
+    }
+  }
+  if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
   const bounds = indexFootprints(footprints);
   const around = (e0, e1, n0, n1) => footprints.filter((_, i) => {
@@ -243,11 +277,13 @@ function addFairMassing(out, ground, confidence, meshes) {
   out.routeFeatures = ({ e0, e1, n0, n1 }) => ({ footprints: around(e0, e1, n0, n1) });
 
   const raycaster = new THREE.Raycaster();
+  const targets = [...pickable.keys()];
   out.pickAt = (ndc, camera) => {
     if (!camera) return null;
     raycaster.setFromCamera(ndc ?? new THREE.Vector2(), camera);
-    const hit = raycaster.intersectObject(mesh, false)[0];
+    const hit = raycaster.intersectObjects(targets, false)[0];
     if (!hit) return null;
+    const massing = pickable.get(hit.object);
     const sidecar = {
       name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
       placement: { position_confidence: 'inferred', position_sources: massing.source_ids },
@@ -259,7 +295,7 @@ function addFairMassing(out, ground, confidence, meshes) {
 
 /** A small dated network uses the same ribbons as the Prairie Avenue context.
  *  The source compiler clips the full band widths to the epoch's dry ground. */
-function fairNeighborhood(out, terrain, confidence) {
+async function fairNeighborhood(out, terrain, confidence, detail) {
   const { doc, group, census } = out;
   const at = Object.fromEntries(doc.fields.map((key, index) => [key, index]));
   const ground = (e, n) => terrain.surfaceHeight(e, n);
@@ -296,7 +332,7 @@ function fairNeighborhood(out, terrain, confidence) {
       }
     }
   }
-  addFairMassing(out, ground, confidence, meshes);
+  await addFairMassing(out, ground, confidence, meshes, detail);
   census.meshes = meshes.length;
   census.street_km = Math.round(streetLength / 100) / 10;
   out.streetRows = () => streets;
@@ -573,7 +609,7 @@ export async function createContext({
     return out;
   }
   out.doc = doc;
-  if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence);
+  if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence, detail);
   // T-3859: the skyline's landmarks (churches, elevators, works and their stacks), drawn
   // before the stand-ins, which give way to each one drawn as to a placed structure.
   const isCity1871 = doc.kind === 'city_context_1871';
