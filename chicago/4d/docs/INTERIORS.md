@@ -1312,6 +1312,18 @@ building; `interiors/light/lamps.json` is the lamp kit.
   the bounce's weights averaging 1 over the room so its flux is the sphere's, the lift's never
   under the room's lift), so a side-lit room is brightest by its windows and doors and dimmest in
   its far corners, as the critic asked ("evenly lit", Dec 11 2026). The weights are ours.
+  T-4191 (the critic's lighting still about 3 of 10, Dec 13 2026: a deep shop's pale walls as
+  bright at its back as by its glass) goes further. The bounce's weights are all fall-off
+  (`BOUNCE_FALLOFF` share 1, power 0.6), and an opening counts toward them by how bright the room
+  beyond it is beside a window (`glow`: what a window lets in, spread over that room by the
+  sphere), so a doorway into a dim back store no longer lights up the back of the shop. The lift
+  of a room with windows of its own is now a toe, not a fill: each probe's dimmest way, m, is
+  raised to m + T exp(-m / T), T the irradiance the room's darkest finish needs to show at sRGB 1
+  (`DARK_OUT`, no margin), so its deepest shade is held off black and the lit part keeps its
+  fall-off; a room with no window keeps T-4075's lift (sRGB 2, a quarter stop over). On the
+  slice at the scene's hour the sales room's floor in its back third takes 2.9 stops less light
+  than its floor within 2 m of the front glass (1.4 under T-4075), the back store's 1.1 (it was
+  -0.2: brighter at the back); `tools/test_interiors_light.mjs` holds both to a stop.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
@@ -1557,7 +1569,11 @@ the ceiling comes down; grained wood where the walls are finished, plain boards 
 The probe grid (a probe a metre) cannot hold the dark in a room's corners, so `lit.mjs ipCorner`
 takes it from the room's box, the reflection probe's: within `IP_CORNER_M` (0.55 m) of two of
 its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in a three-face
-corner. The sun's patches are added after it, undimmed.
+corner. The sun's patches are added after it, undimmed. T-4191 deepens it (`lit.mjs CORNER`: 55%
+within 0.75 m) and stops it at the room's toe, which the reflection probe's box carries: a join
+is cut to max(E k, min(E, toe)), so a floor-wall join reads half to three quarters of the open
+floor beside it and no corner is cut to black. The floor under what stands on it is the
+furniture's own contact patches' (T-4075, models.mjs `CONTACT`).
 
 ### The fix round and the verdict (2026-12-14)
 
@@ -1572,7 +1588,7 @@ inside the walls (`GROUND_CUT_INSET_M` 0.05 -> 0.002 m, flat faces dropped out t
 under a wooden arch; a flight's soffit and head plastered, so it reads as a stair's underside;
 bench tools drawn as handles with iron heads (`models.json tool_row`); the daylight bounce's
 fall-off steepened (`BOUNCE_FALLOFF` 0.7/0.6 -> 0.85/0.9) and the corners darkened more
-(`IP_CORNER_K` 0.38 -> 0.5 over 0.7 m); every anchor tipped 6 degrees down.
+(`IP_CORNER_K` 0.38 -> 0.5 over 0.7 m; T-4191 then took both further, above); every anchor tipped 6 degrees down.
 
 A second independent critic on the new phone frames scored a mean of 4.33 (lighting 4.0, material
 4.5, texture 4.7, geometry 3.9, atmosphere 4.1, post 4.5, composition 4.6, history 4.4). The fixes

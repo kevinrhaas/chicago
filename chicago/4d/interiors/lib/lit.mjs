@@ -23,8 +23,27 @@
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4072-probe-grid-3';
-const SUN_KEY = 't4072-probe-grid-sun-3';
+export const LIT_KEY = 't4191-probe-grid-4';
+const SUN_KEY = 't4191-probe-grid-sun-4';
+
+/**
+ * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
+ * of the room box's faces a surface's light is cut by up to K. T-4191 deepens it (it was K 0.38
+ * over 0.55 m) so the joins of floor and wall read, and stops it at the room's toe (light.mjs
+ * compose `toe`, the light its darkest finish needs to show), so no corner clips to black.
+ */
+export const CORNER = Object.freeze({ k: 0.55, m: 0.75 });
+const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+/** ipCorner's factor in JS, for the tests: p a point, bmin and bmax its room's box (plan frame). */
+export function cornerOf(p, bmin, bmax) {
+  const d = [0, 1, 2].map((i) => Math.max(0, Math.min(p[i] - bmin[i], bmax[i] - p[i]))).sort((x, y) => x - y);
+  const near = (1 - smooth(0, CORNER.m, d[0])) * (1 - smooth(0, CORNER.m, d[1]));
+  return 1 - CORNER.k * near * (0.75 + 0.25 * (1 - smooth(0, CORNER.m, d[2])));
+}
+/** The occluded irradiance (rgb) as the shader takes it: cut by the corner, never under the toe. */
+export function occluded(e, corner, toe) {
+  return e.map((v) => Math.max(v * corner, Math.min(v, toe)));
+}
 
 const PARS = /* glsl */ `
 #undef RE_Direct
@@ -39,8 +58,8 @@ uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #define IP_REFL_MAX 1.5
-#define IP_CORNER_K 0.5
-#define IP_CORNER_M 0.7
+#define IP_CORNER_K ${CORNER.k.toFixed(3)}
+#define IP_CORNER_M ${CORNER.m.toFixed(3)}
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
@@ -77,12 +96,16 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 }
 // T-4075: the dark in a room's corners and along its edges, which the probe grid (a probe a metre)
 // cannot hold: the two nearest of the room box's faces, each counting within IP_CORNER_M of it, so
-// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls
-float ipCorner( vec3 p, float room ) {
+// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls.
+// T-4191: toe is the room's toe (light.mjs), which the dark never takes the light under.
+float ipCorner( vec3 p, float room, out float toe ) {
+	toe = 0.0;
 	if ( room < -0.5 ) return 1.0;
 	float F = uIPFace;
 	float row = floor( room + 0.5 ) * F;
-	vec3 bmin = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 ).xyz;
+	vec4 bmin4 = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 );
+	vec3 bmin = bmin4.xyz;
+	toe = bmin4.w;
 	vec3 bmax = texelFetch( uIPRefl, ivec2( int( 6.0 * F ) + 1, int( row ) ), 0 ).xyz;
 	vec3 d = max( min( p - bmin, bmax - p ), vec3( 0.0 ) );
 	float a = min( d.x, min( d.y, d.z ) ), c = max( d.x, max( d.y, d.z ) ), b = d.x + d.y + d.z - a - c;
@@ -119,7 +142,9 @@ const MAPS = /* glsl */ `
 	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
 	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
-	irradiance *= ipCorner( ipP, ipRoom );
+	float ipToe;
+	float ipC = ipCorner( ipP, ipRoom, ipToe );
+	irradiance = max( irradiance * ipC, min( irradiance, vec3( ipToe ) ) );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
