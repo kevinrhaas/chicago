@@ -1,0 +1,519 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Libbey Glass on the 1893 Midway. The Field Museum's GN90799d_CON_198w
+// and the southeast Conkey photograph show the factory as built. Both
+// show round lights and a tall stack in place of the design's arched wing.
+export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, peak}) {
+  const [lot]=record.parts;
+  const [nw,sw,se]=lot.pts;
+  const W=Math.hypot(se[0]-sw[0],se[1]-sw[1]);
+  const D=Math.hypot(nw[0]-sw[0],nw[1]-sw[1]);
+  const pi=Math.PI, signs=[-1,1], axis=17.18;
+  const wall='#f3e6ca', trim='#fff6df', stone='#d3c5a9', shadow='#ab957b';
+  const dark='#292522', sash='#5b5e56', bronze='#a37541', sky='#637980';
+  const roof='#929991', seam='#697269', tile='#757e78', brick='#8b523f';
+  const flagRed='#ad4437', blue='#32476a';
+
+  // Looking north at the entrance, x runs east and z north. Rotating the
+  // local frame lets the same openings return around each tower.
+  let side=0;
+  function xy(x,z) {
+    const u=(side===0?x:side===1?W-z:side===2?W-x:z)/W;
+    const v=(side===0?z:side===1?x:side===2?D-z:D-x)/D;
+    return [sw[0]+u*(se[0]-sw[0])+v*(nw[0]-sw[0]),sw[1]+u*(se[1]-sw[1])+v*(nw[1]-sw[1])];
+  }
+  function put([x,z,y],tint) { vertex(xy(x,z),datum+y,tint); }
+  function face(tint,p,q,r,s) {
+    put(p,tint); put(q,tint); put(r,tint);
+    if (s) { put(p,tint); put(r,tint); put(s,tint); }
+  }
+  function panel(l,r,z,y,h,tint) {
+    strip(xy(l,z),xy(r,z),datum+y,datum+h,tint);
+  }
+  function shell(pts,y,h,tint,cover=tint) {
+    pts.forEach((p,i)=>strip(p,pts[(i+1)%pts.length],datum+y,datum+h,tint));
+    if (cover) slab(pts,datum+h,cover);
+  }
+  function block(l,r,f,t,y,h,tint,cover) {
+    shell([xy(l,f),xy(r,f),xy(r,t),xy(l,t)],y,h,tint,cover);
+    if (y>.01) face(tint,[l,f,y],[l,t,y],[r,t,y],[r,f,y]);
+  }
+  function glass(l,r,z,y,h,door=false,tint=sash) {
+    const u=(door?113:1)/256,v=u+109/256;
+    const p=xy(l,z), q=xy(r,z);
+    vertex(p,datum+y,tint,u,0);vertex(q,datum+y,tint,v,0);vertex(q,datum+h,tint,v,1);
+    vertex(p,datum+y,tint,u,0);vertex(q,datum+h,tint,v,1);vertex(p,datum+h,tint,u,1);
+  }
+  function ring(x,z,r,n) {
+    const row=[];
+    for (let i=0;i<n;i++) {
+      const theta=(2*i+1)*pi/n;
+      row.push(xy(x+r*Math.cos(theta),z+r*Math.sin(theta)));
+    }
+    return row;
+  }
+  function profile(x,z,n,courses,cap=false) {
+    let row;
+    courses.forEach(([h,r,color],k)=>{
+      const next=ring(x,z,r,n);
+      if (row) for (let i=0;i<n;i++) {
+        const j=(i+1)%n;
+        strip(row[i],row[j],datum+courses[k-1][0],datum+h,color,next[j],next[i]);
+      }
+      row=next;
+    });
+    if (cap) slab(row,datum+courses.at(-1)[0],cap);
+  }
+
+  function opening(x,z,y,h,w,bar=true) {
+    glass(x-w,x+w,z,y,h);
+    panel(x-w-.09,x+w+.09,z-.04,y-.08,y+.045,trim);
+    const hh=h-(h-y)*.29;
+    panel(x-w,x+w,z-.056,hh-.044,hh+.042,stone);
+    if (!light) {
+      panel(x-w-.07,x+w+.07,z-.038,h,h+.078,shadow);
+      for (const s of signs) {
+        const edge=x+s*w;
+        panel(edge-.049,edge+.049,z-.03,y,h,trim);
+      }
+      if (bar) panel(x-.042,x+.042,z-.06,y,h,stone);
+    }
+  }
+
+  // Physical strokes keep the trade signs visible in the shared district
+  // material, even when displaying the light geometry.
+  function sign(text,x,z,y,width,h,color=dark) {
+    const letters={
+      A:'043064 1353',B:'04005061625203636404',C:'6100030464',E:'60000464 0252',
+      G:'6001031454636232',I:'1060 3034 1464',L:'000464',M:'0400326064',N:'04006460',
+      O:'100103145463615010',R:'04005061625202 3264',S:'600002626404',T:'0060 3034',
+      U:'000314546360',Y:'003260 3234'
+    };
+    const pitch=width/text.length;
+    for(let i=0;i<text.length;i++) {
+      const l=x+(i-text.length*.5)*pitch;
+      if(text[i]==='.'||text[i]==='•') {
+        const u=l+pitch*.5,v=y+h*(text[i]==='.'?.08:.48);
+        panel(u-.09,u+.09,z,v-.084,v+.084,color);
+      }
+      if(!letters[text[i]])continue;
+      for (const path of letters[text[i]].split(' ')) {
+        const loc=j=>[l+pitch*(.16+.112*Number(path[j])),y+h*(1-Number(path[j+1])*.25)];
+        for(let j=2;j<path.length;j+=2) {
+          const [a,b]=loc(j-2), [c,d]=loc(j);
+          const r=Math.min(h*.074,.079)/Math.hypot(c-a,d-b);
+          const u=(b-d)*r,v=(c-a)*r;
+          face(color,[a-u,z,b-v],[c-u,z,d-v],[c+u,z,d+v],[a+u,z,b+v]);
+        }
+      }
+    }
+  }
+
+  // In the Conkey photograph the lower sash pairs sit directly under
+  // the circular lights. The continuous lettering turns the east corner.
+  function wing(l,r,z,centers,label) {
+    for(const [y,h,c] of [[.09,.62,stone],[.60,.74,trim],[3.94,4.16,stone],
+      [4.12,4.23,trim],[7.86,7.94,shadow],[7.94,8.06,trim],[9.21,9.38,shadow],[9.38,9.52,trim]]) {
+      panel(l,r,z-.10,y,h,c);
+    }
+    for (const x of centers) {
+      for (const s of signs) opening(x+s*.79,z-.04,.82,3.81,.42,false);
+      const n=light?9:16;
+      const edge=(i,r,t)=>[x+r*Math.cos(2*pi*i/n),z-t,6.25+r*Math.sin(2*pi*i/n)];
+      for(let i=0;i<n;i++) {
+        face(dark,[x,z-.038,6.25],edge(i,.67,.038),edge(i+1,.67,.038));
+        face(i<n/2?shadow:trim,edge(i+1,.67,.038),edge(i,.67,.038),
+          edge(i,.77,.135),edge(i+1,.77,.135));
+        if(!light) face(wall,edge(i+1,.77,.135),edge(i,.77,.135),edge(i,.85,.035),edge(i+1,.85,.035));
+      }
+    }
+    if(label)sign('LIBBEY • GLASS • CO.',(l+r)/2,z-.05,8.25,r-l-1.12,.77);
+  }
+
+  // The original mapped polygon remains a continuous paved foundation.
+  shell(lot.pts,bottom-datum,.076,stone,wall);
+  block(.84,50.8,8.04,D-.61,.06,9.45,wall,seam);
+  block(.62,51.03,7.87,D-.44,9.34,9.52,trim,roof);
+  wing(33.64,50.8,8.04,[36.74,41.83,46.96],true);
+  side=1;
+  wing(8.04,26.01,W-50.8,[10.75,14.52,18.65,22.98],true);
+  side=0;
+
+  // A low louvred roof behind the parapet, with the rest of the service
+  // elevation inferred from the working factory rather than a public front.
+  for (side of [1,2,3]) {
+    const l=side===1?26.01:side===2?W-50.8:.61;
+    const r=side===1?D-.61:side===2?W-.84:D-8.04;
+    const z=side===1?W-50.8:side===2?.61:.84;
+    const n=Math.round((r-l)/3.85);
+    for(let i=0;i<n;i++){
+      const x=l+(i+.5)*(r-l)/n;
+      if(i===2)glass(x-1.1,x+1.1,z-.026,.12,3.93,true,'#876548');
+      else glass(x-.83,x+.83,z-.026,1.01,3.81);
+      opening(x,z-.035,5.08,7.93,.88);
+    }
+    panel(l,r,z-.084,4.06,4.23,stone);
+    panel(l,r,z-.07,8.78,9.04,trim);
+  }
+  side=0;
+  function ridge(l,r,z,w) {
+    block(l,r,z-w,z+w,9.49,10.51,seam,dark);
+    for (const s of signs) {
+      const x0=s<0?l:r, x1=s<0?r:l;
+      const f=z+s*w;
+      panel(x0,x1,f+s*.036,9.91,10.39,dark);
+      panel(x0,x1,f+s*.063,10.1,10.18,roof);
+      if (!light) for(let i=0;i<8;i++) {
+        const x=l+(r-l)*(i+.43)/8;
+        panel(x,x-s*.11,f+s*.067,9.88,10.42,stone);
+      }
+      face(tile,[x0,f,10.47],[x1,f,10.47],[x1,z,11.63],[x0,z,11.63]);
+      face(dark,[x1,z+s*w,10.49],[x1,z-s*w,10.49],[x1,z,11.63]);
+    }
+  }
+  ridge(27.4,42.7,12.89,2.37);
+  ridge(4.32,46.5,36.69,4.97);
+  ridge(4.32,46.5,46.63,4.95);
+
+  function rail(l,r,z,y,h,n) {
+    panel(l,r,z+.069,y,y+h,dark);
+    panel(l,r,z,y,y+.13,wall);
+    panel(l,r,z-.046,y+h-.15,y+h,trim);
+    for(let i=0;i<=n;i++) {
+      const x=l+(r-l)*i/n, w=i%6===0?.23:.058;
+      panel(x-w,x+w,z-.018,y+.11,y+h-.12,wall);
+    }
+  }
+  function band(l,r,z,y) {
+    panel(l,r,z,y-.114,y,shadow);
+    panel(l,r,z-.06,y,y+.137,trim);
+  }
+  // Southern face, four sash bays on each side and operable awnings to
+  // the west. A dark clerestory shows above the balustrade in both views.
+  block(4.63,29.63,1.54,8.56,.06,10.13,wall,seam);
+  block(27.71,33.51,5.46,8.47,.06,10.31,wall,seam);
+  block(.84,6.35,5.46,8.61,.06,10.31,wall,seam);
+  for (const s of signs) {
+    const x=axis+s*8.18,l=x-3.34,r=x+3.34;
+    for(let i=0;i<4;i++) {
+      const u=l+(i+.5)*(r-l)/4;
+      opening(u,1.49,.73,3.77,.448,false);
+      opening(u,1.48,5.08,7.74,.53,false);
+      if(s<0&&i!==0) {
+        const h=i===2?5.24:5.65;
+        face(stone,[u-.52,.894,h],[u+.52,.894,h],[u+.52,1.46,6.57],[u-.52,1.46,6.57]);
+        panel(u-.52,u+.52,.894,h-.08,h,shadow);
+      }
+    }
+    for(const y of [.69,4.09,7.94,9.51]) band(l,r,1.42,y);
+    sign(s<0?'AMERICAN':'CUT GLASS.',x,1.42,8.39,6.12,.89);
+    rail(l,r,1.46,9.91,.96,20);
+    for(let i=0;i<=3;i++) {
+      const u=l+(r-l)*i/3;
+      block(u-.121,u+.121,2.22,2.48,10.11,12.69,trim);
+    }
+  }
+
+  // Flared arch. Recess each course to leave a visibly deep opening.
+  // Lens-shaped reliefs echo the carved ornament beside the name panel.
+  function portal() {
+    const l=12.32,r=22.04, spring=3.91, n=light?14:24;
+    block(l,r,.94,3.2,.05,11.29,wall,seam);
+    block(l,r,.29,2.4,8.44,11.41,wall,stone);
+    for(const s of signs) {
+      const x=s<0?l:axis+2.25;
+      const w=s<0?axis-2.25:r;
+      block(x,w,.32,1.13,.061,4.1,stone);
+      for(let i=0;i<6;i++)panel(x,w,.29,.28+i*.606,.32+i*.606,shadow);
+      band(x,w,.2,3.99);
+    }
+    panel(axis-2.22,axis+2.22,.91,.13,spring,dark);
+    for(let i=-1;i<=1;i++)glass(axis+i*1.38-.61,axis+i*1.38+.61,.86,.13,3.21,true,'#6f4931');
+    panel(axis-2.29,axis+2.29,.78,3.16,3.31,trim);
+    if(!light)sign('ENTRANCE',axis,.765,3.45,3.26,.32,trim);
+    const edge=(i,r,z)=>[axis+r*Math.cos(pi*i/n),z,spring+r*Math.sin(pi*i/n)];
+    const courses=light?[[2.16,.86],[2.53,.68],[2.92,.61],[3.36,.42],[3.87,.33],[4,.26]]:
+      [[2.16,.86],[2.32,.83],[2.45,.72],[2.57,.74],[2.76,.63],[2.94,.64],
+        [3.05,.58],[3.27,.52],[3.39,.45],[3.62,.44],[3.74,.37],[3.87,.33],[4,.26]];
+    for(let i=0;i<n;i++){
+      face(dark,[axis,.86,spring],edge(i,2.16,.86),edge(i+1,2.16,.86));
+      for(let j=1;j<courses.length;j++) {
+        const inner=k=>edge(k,...courses[j-1]), outer=k=>edge(k,...courses[j]);
+        face([shadow,trim,stone,wall][j%4],inner(i+1),inner(i),outer(i),outer(i+1));
+      }
+      const a=edge(i,4,.26), b=edge(i+1,4,.26);
+      face(wall,b,a,[a[0],.32,8.46],[b[0],.32,8.46]);
+      if (!light) for (const [r,z] of [[2.71,.565],[3.6,.345]]) {
+        face(trim,edge(i+.68,r-.073,z),edge(i+.29,r-.073,z),
+          edge(i+.29,r+.073,z),edge(i+.68,r+.073,z));
+      }
+    }
+    for (const s of signs) {
+      const u=axis+4*s,v=u+s*.86;
+      panel(Math.min(u,v),Math.max(u,v),.26,spring,8.46,wall);
+      if (!light) for(let i=0;i<3;i++) {
+        const a=axis+s*(3.67-.5*i), b=6.52+.47*i;
+        face(stone,[a-.36,.196,b],[a,.196,b-.36],[a+.36,.196,b],[a,.196,b+.36]);
+        face(trim,[a-.17,.15,b],[a,.15,b-.17],[a+.17,.15,b],[a,.15,b+.17]);
+      }
+    }
+    for(let i=-6;i<=6;i++) {
+      const u=i*.318;
+      panel(axis+u-.035,axis+u+.035,.815,3.95,spring+Math.sqrt(2.16**2-u*u),shadow);
+    }
+    for(let j=0;j<7;j++) {
+      const h=.034+j*.307, w=Math.sqrt(2.16**2-h*h);
+      panel(axis-w,axis+w,.795,spring+h,spring+h+.05,stone);
+    }
+    sign('LIBBEY.',axis,.207,8.93,7.45,1.52);
+    for(const s of signs) {
+      const x=axis+s*4.09, y=9.66;
+      const at=(i,r)=>[x+r*Math.cos(i*pi/7),.215,y+r*Math.sin(i*pi/7)];
+      for(let i=0;i<14;i++) face(stone,at(i+1,.43),at(i,.43),at(i,.56),at(i+1,.56));
+    }
+    band(l,r,.21,8.54);
+    block(l-.27,r+.27,.082,2.78,10.91,11.19,trim);
+    if(!light)for(let i=0;i<16;i++) {
+      const x=l+(i+.5)*(r-l)/16;
+      block(x-.093,x+.093,.155,.32,10.69,10.93,stone);
+    }
+    rail(l+.21,r-.21,.31,11.19,1,26);
+  }
+  portal();
+
+  function shaft(x,z,y,top,w) {
+    profile(x,z,light?4:7,light?[[y,w*1.15],[top,w,trim]]:
+      [[y,w*1.29],[y+.13,w*1.29,stone],[y+.22,w,trim],[top-.21,w*.82,wall],
+        [top-.13,w*1.36,stone],[top,w*1.38,trim]]);
+  }
+
+  function balcony(x,z) {
+    panel(x-1.49,x+1.49,z-.032,14.12,15.25,dark);
+    for(let i=-1;i<=1;i++){
+      const u=x+i*.92;
+      const edge=(j,r)=>[u+r*Math.cos(j*pi/6),z-.039,15.21+r*Math.sin(j*pi/6)];
+      for(let j=0;j<6;j++) {
+        face(dark,[u,z-.039,15.21],edge(j,.363),edge(j+1,.363));
+        face(trim,edge(j+1,.363),edge(j,.363),edge(j,.46),edge(j+1,.46));
+      }
+    }
+    for(let i=0;i<4;i++) {
+      const u=x+(i-1.5)*.92;
+      panel(u-.1,u+.1,z-.096,14.18,15.27,trim);
+      panel(u-.16,u+.16,z-.132,15.12,15.29,stone);
+      if (!light) {
+        block(u-.16,u+.16,z-.59,z+.03,13.22,13.37,trim);
+        for(const s of signs){
+          const a=u+s*.098;
+          const p=[a,z-.53,13.28],q=[a,z-.01,12.55],r=[a,z-.01,13.28];
+          if(s===1)face(stone,p,q,r);
+          else face(stone,q,p,r);
+        }
+        face(wall,[u-.10,z-.01,12.55],[u+.10,z-.01,12.55],
+          [u+.10,z-.53,13.28],[u-.10,z-.53,13.28]);
+      }
+    }
+    block(x-1.7,x+1.7,z-.66,z+.12,13.34,14.18,wall,trim);
+    band(x-1.76,x+1.76,z-.69,14.1);
+    if(!light)for(let j=0;j<11;j++) {
+      const u=x+(j-5)*.29;
+      for(const y of [13.47,13.82])panel(u-.063,u+.063,z-.68,y,y+.146,shadow);
+    }
+  }
+
+  function tower(x) {
+    const z=3.25;
+    const base=(w,lo,hi,t)=>block(x-w,x+w,z-w,z+w,lo,hi,t);
+    base(2.41,.061,16.68,wall);
+    base(2.54,3.99,4.2,trim);
+    base(2.52,15.96,16.37,stone);
+    base(2.96,16.33,16.64,trim);
+    base(3.12,16.63,16.89,stone);
+    base(2.36,16.85,17.72,wall);
+    for(side of [0,1,2,3]) {
+      const u=side===0?x:side===1?z:side===2?W-x:D-z;
+      const v=(side===0?z:side===1?W-x:side===2?D-z:x)-2.41;
+      if(side===0||side===1&&x>axis||side===3&&x<axis) {
+        for(const s of signs) {
+          opening(u+s*.88,v-.04,.68,3.84,.47,false);
+          if(!light) {
+            for (const k of [-1,1]) {
+              const edge=u+s*.88+k*.57;
+              panel(edge-.056,edge+.056,v-.07,.68,3.87,trim);
+            }
+          }
+        }
+        band(u-2.41,u+2.41,v-.037,.57);
+        for (const y of [5.32,9.3]) {
+          opening(u,v-.08,y,y+2.73,.65);
+          if(!light) {
+            for(const s of signs) {
+              const t=u+s*.79;
+              panel(t-.098,t+.098,v-.09,y-.13,y+2.91,stone);
+              const m=u+s*.936;
+              panel(m-.077,m+.077,v-.15,y-.16,y+2.96,trim);
+            }
+            band(u-.98,u+.98,v-.092,y+2.9);
+            band(u-.95,u+.95,v-.10,y-.18);
+          }
+        }
+        if(!light)for(let j=0;j<6;j++) {
+          const h=.84+j*.52;
+          for(const s of signs){
+            const a=u+s*1.49,b=u+s*2.41;
+            panel(Math.min(a,b),Math.max(a,b),v-.06,h,h+.033,shadow);
+          }
+        }
+      }
+      balcony(u,v);
+      rail(u-1.93,u+1.93,v-.054,16.89,1.04,14);
+      if(!light) for(let j=0;j<9;j++) {
+        const a=u+(j-4)*.54;
+        block(a-.113,a+.113,v-.33,v+.04,16.01,16.35,trim);
+      }
+    }
+    side=0;
+    // The open octagonal lantern has an arch between each pair of shafts.
+    // Inner and outer curves share spring points with the impost.
+    const n=8;
+    const place=(i,r)=>[x+r*Math.cos((2*i+1)*pi/n),z+r*Math.sin((2*i+1)*pi/n)];
+    profile(x,z,n,[[17.66,1.93],[17.98,1.95,trim]],stone);
+    for(let i=0;i<n;i++) {
+      const p=place(i,1.77),q=place(i+1,1.77);
+      shaft(...p,17.91,19.73,.145);
+      const count=light?4:8;
+      const left=.5-.428,right=.5+.428;
+      const edge=(t,r,h)=>[x+((1-t)*p[0]+t*q[0]-x)*r,z+((1-t)*p[1]+t*q[1]-z)*r,h];
+      const arc=(j,r)=>edge(left+(right-left)*(.5+.5*Math.cos(pi*j/count)),r,
+        19.71+.81*Math.sin(pi*j/count));
+      for(let j=0;j<count;j++) {
+        const a=arc(j,1.065),b=arc(j+1,1.065);
+        face(wall,b,a,[a[0],a[1],20.86],[b[0],b[1],20.86]);
+        face(shadow,a,b,arc(j+1,.85),arc(j,.85));
+        if(!light) {
+          const c=arc(j,.85),d=arc(j+1,.85);
+          face(stone,c,d,[d[0],d[1],20.86],[c[0],c[1],20.86]);
+        }
+      }
+      for(const [lo,hi] of [[0,left],[right,1]])face(wall,edge(lo,1.065,19.69),edge(hi,1.065,19.69),
+        edge(hi,1.065,20.87),edge(lo,1.065,20.87));
+    }
+    profile(x,z,n,[[20.79,1.91],[20.99,2.13,trim],[21.14,2.19,stone],
+      [21.32,2.32,seam],[25.36,.066,tile]],bronze);
+    for(let j=1;j<=(light?4:12);j++) {
+      const t=j/(light?5:13);
+      const y=21.32+t*4.04,r=2.32-2.254*t;
+      profile(x,z,n,[[y,r+.03],[y+.049,r+.015,seam]]);
+    }
+    if(!light)for(let i=0;i<n;i++){
+      face(roof,[...place(i,2.37),21.32],[...place(i+.054,2.37),21.32],[x,z,25.4]);
+    }
+  }
+  tower(3.25);
+  tower(31.1);
+  // The blowing room is covered by the low ribbed dome. The tapered
+  // chimney rises out of a separate glazed and louvred monitor. Below
+  // the cap a light chevron runs all around the dark shaft in both views.
+  function furnace() {
+    const x=axis,z=15.63,n=light?24:48;
+    const at=(a,r,h)=>[x+r*Math.cos(a),z+r*Math.sin(a),h];
+    const arc=(a,b,r,y,h,c)=>{
+      face(c,at(a,r,y),at(b,r,y),at(b,r,h),at(a,r,h));
+    };
+    // The drum sits behind the gallery. Its wall stops inside the entry.
+    profile(x,z,n,[[9.43,13.72],[10.24,13.72,stone],[12.56,13.72,sash],
+      [12.83,14.49,dark],[13.06,14.67,seam]]);
+    for(let i=0;i<24;i++){
+      const a=i*pi/12;
+      const u=x+13.88*Math.cos(a),v=z+13.88*Math.sin(a);
+      profile(u,v,4,[[9.47,.168],[12.72,.168,trim]]);
+      if(!light) {
+        const left=at(a,13.93,10.04),right=at(a+pi/12,13.93,10.04);
+        for(const [p,q] of [[left,right],[right,left]]) {
+          const hi=[q[0],q[1],12.6],lo=[p[0],p[1],10.08];
+          const b=[...hi],d=[...lo];
+          b[2]-=.135;d[2]+=.135;
+          if (p===left)face(stone,lo,b,hi,d);
+          else face(stone,d,hi,b,lo);
+        }
+      }
+    }
+    const courses=[[13.03,14.71],[14.24,13.37],[15.87,11.24],[17.44,8.68],
+      [18.82,5.16],[19.44,4.72]];
+    profile(x,z,n,courses.map(([y,r])=>[y,r,roof]));
+    for(let i=0;i<12;i++) {
+      const a=i*pi/6;
+      for(let j=1;j<courses.length;j++){
+        const point=(k,d)=>{
+          const [h,r]=courses[k];
+          return at(a+d/r,r+.061,h+.021);
+        };
+        face(seam,point(j-1,-.069),point(j-1,.069),point(j,.069),point(j,-.069));
+      }
+    }
+    profile(x,z,n,[[19.4,4.76],[19.56,4.81,trim],[21.84,4.82,dark],
+      [22.05,5.14,stone],[22.21,5.23,seam],[24.39,1.29,tile]]);
+    for(let i=0;i<24;i++){
+      const a=i*pi/12;
+      arc(a-.012,a+.012,4.94,19.51,21.89,wall);
+      if(!light) {
+        for (const h of [19.96,20.34,20.69,21.03])arc(a,a+pi/12,4.89,h,h+.065,seam);
+        face(seam,at(a,5.29,22.21),at(a+.026,5.29,22.21),at(a,1.39,24.4));
+      }
+    }
+    const m=light?12:24;
+    profile(x,z,m,[[23.96,1.45],[28.92,1.01,brick],[29.09,1.087,stone],[29.91,.985,brick],
+      [30.03,1.04,stone],[30.22,1.11,brick],[30.35,1.06,seam],[30.48,.93,brick]],dark);
+    for(let i=0;i<12;i++) {
+      const a=i*pi/6;
+      for(const s of signs) {
+        const top=at(a,1.049,29.95), low=at(a+s*pi/12,1.094,29.23);
+        const t=[top[0],top[1],29.81],b=[low[0],low[1],29.09];
+        if(s>0)face(trim,t,b,low,top);
+        else face(trim,b,t,top,low);
+      }
+    }
+  }
+  furnace();
+
+  // The photograph shows striped flags over the sign and a plain flag
+  // at the west turret. Stars are represented by a field of 44 flecks.
+  function mast(x,z,y,top,length=0,striped=false) {
+    profile(x,z,light?4:6,[[y,.062],[top,.039,bronze]],bronze);
+    if(!length)return;
+    const width=length*.54;
+    const stripes=striped?13:1, count=light?4:8;
+    const p=(u,v)=>[x+length*u,z+length*(.186*u+.065*Math.sin(u*pi*3)),
+      top-.26-width*v-length*(.43*u+.034*Math.sin(2.8*pi*u))];
+    const cloth=(a,b,c,d,tint)=>{
+      for(const points of [[a,b,c,d],[d,c,b,a]]) face(tint,...points);
+    };
+    for(let i=0;i<count;i++)for(let j=0;j<stripes;j++){
+      const a=i/count,b=(i+1)/count,c=j/stripes,d=(j+1)/stripes;
+      const canton=i<count/2&&j<7;
+      cloth(p(a,d),p(b,d),p(b,c),p(a,c),striped?(canton?blue:j%2?trim:flagRed):flagRed);
+    }
+    if(!light&&striped)for(let j=0;j<6;j++){
+      const n=j===0||j===5?8:7;
+      for(let i=0;i<n;i++){
+        const a=(i+.5)/n*.5, b=(j+.5)/6*7/13;
+        for(const s of signs){
+          const star=(u,v)=>{
+            const q=p(u,v);
+            q[1]+=.032*s;
+            return q;
+          };
+          const l=star(a-.013,b),r=star(a+.013,b),t=star(a,b-.033);
+          if(s<0)face(trim,l,r,t);
+          else face(trim,r,l,t);
+        }
+      }
+    }
+  }
+  mast(3.25,3.25,25.26,32.09,5.07);
+  mast(31.1,3.25,25.26,31.88);
+  mast(13.27,.72,11.28,20.4,5.27,true);
+  mast(21.46,.72,11.28,20.4,5.23,true);
+  mast(50.27,8.62,9.43,16.13);
+  mast(49.78,14.72,9.43,15.12);
+  mast(49.78,21.23,9.43,14.42);
+}
