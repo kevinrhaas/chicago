@@ -1655,8 +1655,8 @@
           -10705.22
         ],
         [
-          4634.86,
-          -10650.87
+          4634.87,
+          -10653
         ]
       ]
     },
@@ -3688,8 +3688,8 @@
           -10839.04
         ],
         [
-          4844.71,
-          -10834.35
+          4850.5,
+          -10832.8
         ]
       ]
     },
@@ -3997,6 +3997,14 @@
           -10953.44
         ],
         [
+          4538,
+          -10951
+        ],
+        [
+          4538,
+          -10948
+        ],
+        [
           4531.97,
           -10937.32
         ],
@@ -4281,8 +4289,12 @@
           -10937.6
         ],
         [
-          4695.61,
-          -10926.94
+          4691.445,
+          -10929.363
+        ],
+        [
+          4698.867,
+          -10927.339
         ]
       ]
     },
@@ -4642,6 +4654,14 @@
           -11008.95
         ],
         [
+          4470,
+          -11007
+        ],
+        [
+          4476,
+          -11007
+        ],
+        [
           4483.34,
           -11009.93
         ]
@@ -4865,8 +4885,12 @@
           -11224.33
         ],
         [
-          4234.74,
-          -11228.7
+          4236,
+          -11229
+        ],
+        [
+          4236,
+          -11258
         ],
         [
           4235.07,
@@ -5690,8 +5714,8 @@
       "width_m": 6,
       "line": [
         [
-          4307.95,
-          -11632.05
+          4307.96,
+          -11634
         ],
         [
           4308.06,
@@ -5832,8 +5856,8 @@
           -10978.21
         ],
         [
-          4628.56,
-          -10984.12
+          4629.8,
+          -10982.5
         ]
       ]
     },
@@ -6075,12 +6099,20 @@
           -11116.75
         ],
         [
-          4602.29,
-          -11108.36
+          4602,
+          -11106
         ],
         [
-          4612.36,
-          -11095.89
+          4608,
+          -11095
+        ],
+        [
+          4609,
+          -11092
+        ],
+        [
+          4611,
+          -11091
         ],
         [
           4626.59,
@@ -6641,6 +6673,14 @@
           -11127.06
         ],
         [
+          4693,
+          -11140
+        ],
+        [
+          4692,
+          -11139
+        ],
+        [
           4691.17,
           -11138.48
         ]
@@ -6842,8 +6882,12 @@
       "width_m": 8,
       "line": [
         [
-          4616.19,
-          -11153.17
+          4623,
+          -11168
+        ],
+        [
+          4625,
+          -11170
         ],
         [
           4638.48,
@@ -6908,8 +6952,16 @@
       "width_m": 5,
       "line": [
         [
-          4616.19,
-          -11153.17
+          4623,
+          -11168
+        ],
+        [
+          4625,
+          -11170
+        ],
+        [
+          4629,
+          -11169
         ],
         [
           4635.26,
@@ -7693,20 +7745,16 @@
           -11631.39
         ],
         [
-          4552.47,
-          -11632.83
+          4541,
+          -11628
         ],
         [
-          4550.04,
-          -11634.64
+          4535,
+          -11628
         ],
         [
-          4547.92,
-          -11636.71
-        ],
-        [
-          4539.7,
-          -11645.82
+          4536,
+          -11632
         ]
       ]
     },
@@ -8296,8 +8344,8 @@
           -11629.89
         ],
         [
-          4539.7,
-          -11645.82
+          4536,
+          -11632
         ]
       ]
     },
@@ -9908,8 +9956,12 @@
       "width_m": 6,
       "line": [
         [
-          4844.32,
-          -10829.24
+          4850.5,
+          -10832.8
+        ],
+        [
+          4849,
+          -10828
         ],
         [
           4854.37,
@@ -11089,6 +11141,7 @@
     "The east entrances of Washington and Colorado follow Cameron’s description. Short walks connect the reconstructed stair landings and porches of Colorado, Connecticut, Idaho, Washington and the Territorial Building to the nearest paths. Their precise alignments and widths are inferred.",
     "Short paths lead to the photographed fronts of Arkansas, Delaware, Iowa, Kansas, Kentucky, Louisiana and Maine. Their widths and bends are inferred. At Iowa and Louisiana the ground meets the doors at grade.",
     "Short walks lead to the three Maryland porches, two New Hampshire stairs and the entrances of Massachusetts, Michigan, Minnesota, Montana and New Jersey. The side stair at New Hampshire and the reconstructed walkway alignments are approximate.",
-    "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates."
+    "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates.",
+    "The Illinois, Marine Café, Fisheries and Hunters’ Camp approaches follow the ends of the bridge rails. Walks around Germany meet outside the oriel corner. The Swedish walk turns to face the west stair. Offsets at Fine Arts, Choral Hall, Ducker Hospital and the kiosk beside the Swedish restaurant are estimates at the reconstructed walls and fixtures."
   ]
 }

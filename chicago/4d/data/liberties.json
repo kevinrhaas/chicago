@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1503,
+  "count": 1505,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97248,6 +97248,74 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-fair-waterfront",
+      "title": "Bridges and boats at the two July fairs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show the 1893 canal and island crossings, the lake pier and both fairs’ boats and landings at walking height. Small craft darken the water beneath their hulls and awnings."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 5, 27, 43–44, 46, 48, 51–53, 67 and 82–83 show the 1893 bridges, boats and pier. The 1933 Official Guide shows the Electrical Building launch on page 56 and the expedition ship on page 124. Page 195 gives the five shuttle stops and fare."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Rail fittings, lantern proportions, pier seats and wire partitions, bridge shops, gangway and float hardware, signs, lamps, launch fittings, oars, rigging, patterns, colors and individual vessel positions are estimates. A simplified reflection uses the dimensions of nearby hulls. Plate 51 guides the striped awning and open sides of the Japanese boat. Its colors and location remain estimates. Ripples and wakes illustrate movement. The moving sidewalk remains stationary because service on July 1 is uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check the hidden sides of the bridges and vessels against other photographs, section drawings and July operating records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4283"
+      ]
+    },
+    {
+      "id": "L-1893-waterfront-walks",
+      "title": "Shore and pavilion approaches",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Follow dry ground and the edge of the timber apron past the Casino. Turn around rail ends on the north and south canals and follow the restored Agriculture corner and head of the La Rábida inlet."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Union News map, the registered shoreline and the pier and bridge studies linked in the 1893 audit locate these crossings and buildings."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The north walks turn around the bridge rails, stair cheeks, kiosk and pavilion corners. The exact turns, exposed paving widths and three timber treads at the Casino side of the pier are estimates. The steps join the graded bank to the apron without raising the shore."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a measured pier section and close views of the bank with the walk and stair profiles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4284"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

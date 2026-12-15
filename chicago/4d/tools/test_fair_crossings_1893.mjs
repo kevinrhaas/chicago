@@ -67,6 +67,48 @@ for (const detail of ['full','light']) {
       assert.ok(dry(...en(x + (x<mid ? -4 : 4))), id+' bank misses approach');
       assert.ok(!dry(...en(x + (x<mid ? 4 : -4))), id+' bank misses water');
     }
+    if (style==='stone') {
+      // Plate 5 shows a high central globe, a pair of lower lights and
+      // the date. Check the built geometry at the western lamp pier.
+      const pier=left+.26*(right-left), rail=width/2-.22;
+      const {position}=piece.geometry.attributes;
+      const height=deckHeightAt(deck,...en(pier));
+      const stations=[-.41,0,.41];
+      for(const side of [-1,1]) {
+        const peaks=stations.map(()=>-Infinity);
+        let first=0,last=0;
+        for(let i=0;i<position.count;i++) {
+          const e=position.getX(i)-a[0], n=-position.getZ(i)-a[1];
+          const x=e*de+n*dn-pier, z=(n*de-e*dn)*side;
+          if(Math.abs(x)>.68 || Math.abs(z-rail)>.7) continue;
+          const level=position.getY(i)-height;
+          if(Math.abs(z-rail)<.2) {
+            for(let j=0;j<3;j++) if(Math.abs(x-stations[j])<.09) peaks[j]=Math.max(peaks[j],level);
+          }
+          if(level<-.59 && level>-.91 && Math.abs(z-width/2-.344)<.002) {
+            // The narrow 1 has fewer vertices than the curved 2. As
+            // seen from the water, the narrow digit must be on the left.
+            const u=-side*x;
+            if(u<-.22) first++;
+            if(u>.22) last++;
+          }
+        }
+        assert.ok(peaks[1]>5 && peaks[0]>2 && peaks[2]>2 &&
+          peaks[1]-Math.max(peaks[0],peaks[2])>1.5, id+' stepped lanterns '+side);
+        if(detail==='full') assert.ok(first>0 && first<last,id+' outward date '+side);
+      }
+    } else if (style==='iron') {
+      // At the arch crown the old lower chord disappeared into the
+      // upper girder. Check the rib from the water on both flanks.
+      for(const side of [-1,1]) {
+        const [e,n]=en(mid,side*(width/2-.22));
+        const water=field.meta.water_surface_m;
+        const ray=new THREE.Raycaster(new THREE.Vector3(e,water,-n),new THREE.Vector3(0,1,0));
+        const hit=ray.intersectObject(piece)[0];
+        assert.ok(hit && hit.distance>1.4 && deckHeightAt(deck,e,n)-hit.point.y>1,
+          id+' missing open rib or blocked waterway '+side);
+      }
+    }
     // Compare collision with the drawn surface at the crest, inclined
     // approaches, bank lines and every tread on the stag staircase.
     const samples = [.34,left*.69,left,(left+mid)/2,mid,(mid+right)/2,right,length-.34];

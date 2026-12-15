@@ -59,6 +59,28 @@ for(const detail of ['full','light']) {
   const others=city.group.children.filter(m=>/^context:fair:lake:(lagoon_|christopher_columbus)/.test(m.name));
   assert.equal(others.length,7,'six lagoon boats and the lake steamer');
   assert.equal(crossings.length,12);
+  // The pier study holds the other four launches and gondolas in local
+  // coordinates with the bow on -X. Test both drawing conventions.
+  for(const boat of others) {
+    function localTop(x,y,z) {
+      const p=new T.Vector3(x,y,z).applyMatrix4(boat.matrixWorld);
+      const hit=new T.Raycaster(p,down).intersectObject(boat)[0];
+      return hit?.point.y-boat.position.y;
+    }
+    if(boat.name.includes('lagoon_japan')) {
+      for(const side of [-1,1]) {
+        assert.ok(Math.abs(localTop(.3,1,side*.61)-.505)<.01,'Japanese boat side bench');
+        assert.ok(Math.abs(localTop(.3,1,0)-.18)<.01,'Japanese boat centre aisle');
+        assert.ok(Math.abs(localTop(1,3,side*.51)-2.1)<.01,'striped canopy');
+      }
+    }
+    if(/lagoon_(launch|gondola)/.test(boat.name)) {
+      const launch=boat.name.includes('launch');
+      assert.ok(Math.abs(localTop(0,3,0)-(launch?2.77:1.76))<.01,boat.name+' roof');
+      assert.ok(Math.abs(localTop(.8,1,launch ? .59 : .36)-.5)<.01,boat.name+' seat');
+      assert.ok(Math.abs(localTop(0,.7,0)-.16)<.01,boat.name+' floor');
+    }
+  }
   const occupied=others.map(m=>envelope(m));
   let triangles=0,minBridge=Infinity,minBoat=Infinity;
   for(const site of sites) {
@@ -88,6 +110,26 @@ for(const detail of ['full','light']) {
     const canopy=site.kind==='launch'?2.77:1.76;
     assert.ok(Math.abs(ray(e,10,n)-lake-canopy)<.01,'passenger shelter '+id);
     assert.ok(Math.abs(ray(e,lake+.7,n)-lake-.16)<.01,'inset floor '+id);
+    const angle=site.heading*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+    const at=(x,z)=>[e+x*cos-z*sin,n-x*sin-z*cos];
+    const height=(x,z,y=1.4)=>{
+      const [u,v]=at(x,z);
+      return ray(u,lake+y,v)-lake;
+    };
+    for(const side of [-1,1]) {
+      assert.ok(Math.abs(height(side*(site.kind==='launch' ? .74 : .36),-.85)-.5)<.01,id+' seat');
+      if(site.kind==='gondola') {
+        const x=side*1.86,z=side*3.13+1.67;
+        assert.ok(terrain.isWater(...at(x,z)),id+' oar beyond bank');
+        assert.ok(Math.abs(height(x,z)-.1)<.02,id+' oar blade');
+      }
+    }
+    if(site.kind==='gondola') {
+      // A horizontal ray above the end of the wooden hull hits the iron prow.
+      const [u,v]=at(.5,-5.45);
+      const hit=new T.Raycaster(new T.Vector3(u,lake+1.84,-v),new T.Vector3(-cos,0,-sin)).intersectObject(mesh)[0];
+      assert.ok(Math.abs(hit?.distance-.5)<.01,id+' prow');
+    }
     const a=glints.geometry.attributes.position;
     triangles+=(mesh.geometry.index.count+a.count)/3;
     const original=a.array.slice();
@@ -102,6 +144,13 @@ for(const detail of ['full','light']) {
       assert.ok(a.getY(i)>lake&&a.getY(i)<lake+.03,id+' surface');
     }
     if(!landing) continue;
+    for(const z of [.38,.85,1.32]) {
+      for(let x=-2.39;x< -1.33;x+=.08)
+        assert.ok(Math.abs(height(x,z)-.93)<.01,id+' boarding plank');
+      for(let i=0;i<3;i++)
+        assert.ok(Math.abs(height(-1.175+.25*i,z)-(.93-(i+1)*.1925))<.01,id+' step '+i);
+      assert.ok(Math.abs(height(0,z)-.16)<.01,id+' open aisle');
+    }
     const start=landing.head_e-3,stop=e-2.8;
     assert.ok(!terrain.isWater(start,n)&&terrain.isWater(stop,n));
     for(const dz of [-.62,0,.62]) {
