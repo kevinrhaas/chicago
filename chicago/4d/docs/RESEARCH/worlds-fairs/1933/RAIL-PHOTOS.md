@@ -42,3 +42,10 @@ The Koss position comes from a cylindrical horizontal fit to the Field Museum, S
 ## Rights and dates
 
 For each LOC panorama, the Library of Congress reports no known restrictions on publication and no renewal found in Copyright Office records. For the two Newberry prints, the [NBY 2768](https://commons.wikimedia.org/wiki/Special:PermanentLink/1050922508) and [NBY 2791](https://commons.wikimedia.org/wiki/Special:PermanentLink/1051915364) file pages identify US public domain status under PD-US-not renewed. These are file-specific assessments. No independent renewal search or worldwide clearance is claimed. The [Newberry policy](https://www.newberry.org/rights-and-reproductions) permits lawful reuse without library licensing fees. Both Newberry records give 1933–34. Only the two panoramas have unambiguous 1933 deposits. None of these sources fixes the precise conditions on July 1.
+
+## Entrance to the Burlington exhibit
+
+* [Newberry 2837](https://kevinrhaas.github.io/chicago-images/fair-1933/files/nby-2837.jpg) shows both locomotives. Look for the round number plate on the smaller engine, the flared stack and the divided stair to the right.
+* [Newberry 2851](https://kevinrhaas.github.io/chicago-images/fair-1933/files/nby-2851.jpg) adds the mesh sign and the larger engine’s number board. The framing helps place the left edge of the shelter.
+
+Both exposures are dated 1933–34. The [display study](RAIL-DISPLAY.md) gives the reconstructed positions, stair heights, camera estimates and limits of the comparison. [Image archive PR 25](https://github.com/kevinrhaas/chicago-images/pull/25) records the files, source attributions and checksums.

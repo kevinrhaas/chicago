@@ -1422,5 +1422,63 @@
     ],
     "display_sha256": "37add6be5605c9c8760203e75d92a0bc2fde9969dd93b2cf83e75404fc74ed49",
     "thumb_sha256": "873279bcf60bf24fc205fe977af7c582963f2c37734d02a0c0fcf6fe2ffc4d15"
+  },
+  {
+    "id": "nby-2837",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport"
+    ],
+    "kind": "PHOTO",
+    "caption": "Compare the long boiler of No. 3000 with the smaller engine at right. Above its Burlington Route emblem, No. 35 carries the date 1882. The stair risers mark separate lanes for entrance and exit. The photograph is catalogued as 1933–34.",
+    "title": "Burlington engines No. 3000 and No. 35",
+    "credit": "Photographer unidentified, Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4015, NBY 2837, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2837).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2837%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2837%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1051274255",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2837",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "display_sha256": "9d3e4b4d31feb7582d2c32925af20e586a59ce4aeabc99a6c5e1be2061fdc86a",
+    "thumb_sha256": "5bd6265073fffe8dc0e3745ce36137778bb6da65a0519d3a3bfd8a456f5948f2",
+    "spot": {
+      "frame": "scene",
+      "u": 2517.644,
+      "v": -5822.555,
+      "bearing": 147.075,
+      "pitch": 3.257,
+      "h": 1.68,
+      "fov": 33.965
+    }
+  },
+  {
+    "id": "nby-2851",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look for the Burlington name on the open mesh sign, the entrance beneath the canopy and the two engines facing the camera. The photograph is catalogued as 1933–34.",
+    "title": "The entrance to the Burlington train",
+    "credit": "Photographer unidentified, Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4013, NBY 2851, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:The_Aristocrat_Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2851).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/The_Aristocrat_Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2851%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/8/87/The_Aristocrat_Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2851%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1173746344",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2851",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "display_sha256": "fa057498a021902de3f46e136a33fdbebba11a1fed1ac42ebd9f8c61b6139251",
+    "thumb_sha256": "d08d53480eeb3a51fd32699c21fcd8fb327e6dae8d8aece35938355837013e3b",
+    "spot": {
+      "frame": "scene",
+      "u": 2519.168,
+      "v": -5819.282,
+      "bearing": 150.731,
+      "pitch": 7.408,
+      "h": 1.68,
+      "fov": 32.169
+    }
   }
 ]

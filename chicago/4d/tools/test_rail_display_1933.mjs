@@ -50,9 +50,9 @@ for (const [ix,part] of rec.parts.slice(0,2).entries()) {
 for(const tier of ['full','light']) {
  const pack=await createFairDistricts([{year:'1933',buildings:[rec]}],f.sample,null,tier);
  const {footprints,decks,pieces}=pack;
- assert.equal(footprints.length,5);
+ assert.equal(footprints.length,6);
  assert.equal(pieces.length,1);
- assert.equal(decks.length,40);
+ assert.equal(decks.length,49);
  const {piece,pick}=pieces[0],v=piece.geometry.attributes.position;
  for(const attr of Object.values(piece.geometry.attributes)) assert(attr.array.every(Number.isFinite));
  for (const fp of footprints) for (const pt of fp.pts) assert(!terrain.isWater(...pt));
@@ -73,7 +73,7 @@ for(const tier of ['full','light']) {
   assert.equal(pick(hit.faceIndex).id,rec.id);
  }
  for (const {pts,y,id} of decks) {
-  if (!id.includes(':inner:') && !id.includes(':outer:')) continue;
+  if (!id.includes(':inner:') && !id.includes(':outer:') && !id.includes(':burlington:')) continue;
   const [x,north]=pts.reduce(([a,b],[u,v])=>[a+u/pts.length,b+v/pts.length],[0,0]);
   const hit=new THREE.Raycaster(new THREE.Vector3(x,y+.1,-north),new THREE.Vector3(0,-1,0))
     .intersectObject(piece,false)[0];
@@ -128,5 +128,47 @@ for(const tier of ['full','light']) {
   assert(i<1100 && Math.abs(walker.state.groundY-datum)<.01);
   move.forward=1;
  }
+ const [a,b,,corner]=rec.parts[7].pts;
+ const l=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dn=(b[1]-a[1])/l;
+ assert(Math.abs(l-55*.3048)<.003);
+ const p=(t,u)=>[(a[0]+corner[0])/2+t*dx-u*dn,(a[1]+corner[1])/2+t*dn+u*dx];
+ for (const [x,y,yaw,pitch,fov,h,px,py] of [
+   [2517.644,-5822.555,147.075,3.257,33.965,937,894,540],
+   [2519.168,-5819.282,150.731,7.408,32.169,914,1004,649]
+ ]) {
+  walker.teleport({local_e:x,local_n:y,yaw_deg:yaw,pitch_deg:pitch});
+  assert(Math.hypot(walker.state.e-x,walker.state.n-y)<.01);
+  camera.position.set(x,walker.state.eyeY,-y);
+  camera.rotation.set(pitch*Math.PI/180,-yaw*Math.PI/180,0,'YXZ');
+  camera.fov=fov;camera.aspect=1200/h;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera({x:px/600-1,y:1-2*py/h},camera);
+  const hit=ray.intersectObject(piece,false)[0], [e,n]=p(3.81,0);
+  assert(hit && hit.point.distanceTo(new THREE.Vector3(e,datum+1.965,-n))<.26,'No. 35 plate');
+  assert.equal(pick(hit.faceIndex).id,rec.id);
+ }
+ camera.aspect=1080/849;
+ const start=(t,u)=>{
+  const [local_e,local_n]=p(t,u);
+  walker.teleport({local_e,local_n,yaw_deg:Math.atan2(dx,dn)*180/Math.PI});
+ };
+ const go=(t,u,forward,strafe)=>{
+  const [x,y]=p(t,u);
+  for (let i=0;i<200;i++) {
+   if (Math.hypot(walker.state.e-x,walker.state.n-y)<.115) return;
+   const prev=walker.state.groundY;
+   walker.update(.04,{...move,forward,strafe});
+   assert(Math.abs(walker.state.groundY-prev)<.16);
+  }
+  assert.fail('Blocked route beside No. 35 at '+t+', '+u);
+ };
+ start(2.8,-3.13);
+ go(13,-3.13,1,0);
+ assert(Math.abs(walker.state.groundY-datum-1.136)<.01);
+ go(13,-2.03,0,-1);
+ go(2.8,-2.03,-1,0);
+ assert(Math.abs(walker.state.groundY-datum)<.01);
+ start(-1,1.96);
+ go(l+1,1.96,1,0);
  console.log('OK',tier,v.count/3,'triangles');
 }

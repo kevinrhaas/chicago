@@ -44,7 +44,7 @@ for (const tier of ['full','light']) {
   // Check the stepped crown above the mapped 60 ft octagon, including
   // its projecting ledge and the inward sloping faces of the tent.
   const shedd=museums[1], drum=shedd.parts[2], centre=mid(drum.pts);
-  const cornice=footprints.find(f=>f.id===shedd.id+':3').top+3.58;
+  const cornice=footprints.find(f=>f.id===shedd.id+':3').top+2.05+3.58;
   assert.ok(close(down(centre,cornice+14)-cornice,11.55,.01),'Shedd finial');
   drum.pts.forEach((p,i)=>{
     const edge=mid([p,drum.pts[(i+1)%8]]);
@@ -54,7 +54,12 @@ for (const tier of ['full','light']) {
   });
 
   const steps=decks.filter(d=>d.kind==='step');
-  assert.equal(steps.length,75);
+  assert.equal(steps.length,89);
+  const forecourt=steps.filter(d=>d.id.startsWith(shedd.id+':forecourt:'));
+  const west=steps.filter(d=>d.id.startsWith(shedd.id+':west:'));
+  assert.equal(forecourt.length,14);
+  assert.equal(west.length,24);
+  assert.ok(close(west.at(-1).y-forecourt.at(-1).y,3.58));
   for (const step of steps) step.noFall=true;
   const camera=new THREE.PerspectiveCamera();
   const walker=createWalker({camera,terrain,decks,spawn:scene.spawn});
@@ -64,6 +69,25 @@ for (const tier of ['full','light']) {
     const p=mid(pts);
     assert(!terrain.isWater(...p),id);
     assert(close(down(p,y+.05),y) && close(walker.surfaceAt(...p),y),id);
+  }
+  // Walk straight across the open landing between the lower and upper
+  // Shedd flights. Check the return both walking and at sprint speed.
+  for(const sprint of [false,true]) {
+    const foot=mid(forecourt[0].pts);
+    walker.teleport({local_e:foot[0]-2,local_n:foot[1],yaw_deg:90});
+    const ground=state.groundY, dt=sprint?.05:.026;
+    let landing=false;
+    for(let i=0;i<650 && state.e<1919.92;i++) {
+      walker.update(dt,{...move,sprint});
+      if(state.e>1901 && state.e<1907 && close(state.groundY-ground,2.05))landing=true;
+    }
+    assert.ok(landing && close(state.groundY-ground,5.63),'Shedd terrace to portico');
+    for(let i=0;i<650 && state.e>foot[0]-1;i++)walker.update(dt,{...move,sprint,forward:-1});
+    assert.ok(state.e<=foot[0]-1 && close(state.groundY,ground),'Shedd return to grade');
+    walker.teleport({local_e:1967,local_n:-2181,yaw_deg:180});
+    for(let i=0;i<145;i++)walker.update(dt,{...move,sprint});
+    assert.ok(close(state.groundY-ground,2.05) && close(state.n,-2187+WALK.radius,.02),
+      'Shedd south terrace to balustrade');
   }
   // The central pier stays solid. Visitors can climb from the pavement to
   // either recessed entrance at Adler, stop against the door and walk back.
@@ -86,5 +110,5 @@ for (const tier of ['full','light']) {
       assert.ok(along()<=-8.35 && close(state.groundY,ground),'return to pavement');
     }
   }
-  console.log('1933 '+tier+': Shedd crown, 75 museum treads and both Adler doors passed');
+  console.log('1933 '+tier+': Shedd crown, 89 museum treads and both Adler doors passed');
 }

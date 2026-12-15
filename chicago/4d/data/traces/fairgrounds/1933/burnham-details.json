@@ -54,12 +54,23 @@
       "title": "Official Guide, 1933, p. 26, Administration Building by day",
       "url": "https://archive.org/details/officialguideboo00centu/page/26/mode/1up",
       "reading": "Two views show a projecting horizontal cap, tall dark openings, three doors and two matching vertical fixtures on the Avenue of Flags elevation. Colors follow the description of the headquarters."
+    },
+    {
+      "title": "Shedd Aquarium from the west, September 29, 1933",
+      "url": "https://catalog.archives.gov/id/23939593",
+      "reading": "Two dark lampposts stand at the curb opposite the edges of the lower flight. Low masses of planting follow the stepped and diagonal walls on either side, leaving the approach clear."
+    },
+    {
+      "title": "Kaufmann & Fabry, Adler Planetarium and Terrazzo Esplanade, 1933",
+      "url": "https://chicagology.com/centuryprogress/1933fair60/",
+      "reading": "The daylight view shows a snowflake and branching mosaic, rectangular pools divided by narrow crossbars, clipped borders, paired lamps, benches and trees. The night view shows the flaring posts lit beneath conical shades."
     }
   ],
   "notes": [
     "The 1933 guide photographs and color plate establish the silhouettes of flags, plantings and lamps. Its text supplies the flag colors, stand arrangement, dining location and number of pools. Repeated objects follow the walks traced from Sanborn image 1. Positions, heights and spacings are estimates, including the numbers of poles, lamps and stalls.",
     "The grass near Sears and Dairy follows the small groups and low borders in the photographs. Tree types represent the fair-wide palette. The exact species, summer foliage, individual flower colors and the use of similar plantings around the lawns and stadium are inferred. The open apron at Adler and the sightlines to the museums are intentional.",
-    "The monthly pools use a single file of simple basins. Their exact patterns and proportions are unknown. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace."
+    "The twelve pools share continuous side coping. The 13.75 m pitch and 5.4 m width are estimates. Only two mosaic motifs are legible. The low cone lights and side trees follow the photographs. Their number and spacing are approximate. The speaker, kiosk roofs, parasols, benches, stadium lighting and small stands near the island walks are interpreted street furniture. The concession buildings need further study. The North Bridge has a separate trace.",
+    "The lamp spacing at Shedd follows the September aerial. The lamp tops, shrub species, individual heights and groups are estimates. The north return is partly hidden in shadow."
   ],
   "sites": [
     {
@@ -2677,276 +2688,1059 @@
     },
     {
       "kind": "pool",
-      "e": 2336.7,
-      "n": -2280.3,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
+      "e": 2336.6892,
+      "n": -2281.7809,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
       "depth": 5.4
     },
     {
-      "kind": "pool",
-      "e": 2350.41,
-      "n": -2281.28,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2364.16,
-      "n": -2281.47,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2377.91,
-      "n": -2281.55,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2391.66,
-      "n": -2281.64,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2405.41,
-      "n": -2281.72,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2419.16,
-      "n": -2281.8,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2432.91,
-      "n": -2281.89,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2446.65,
-      "n": -2281.97,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2460.4,
-      "n": -2282.06,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2474.15,
-      "n": -2282.14,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
-    },
-    {
-      "kind": "pool",
-      "e": 2487.9,
-      "n": -2282.23,
-      "height": 0.22,
-      "yaw": 0,
-      "ref": 3,
-      "width": 9.8,
-      "depth": 5.4
+      "kind": "hedge",
+      "e": 2336.7312,
+      "n": -2284.8806,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
     },
     {
       "kind": "standard",
-      "e": 2331.0,
-      "n": -2268.86,
-      "height": 4.9,
-      "yaw": 184.1,
-      "ref": 3,
-      "color": "#414b50"
+      "e": 2336.7312,
+      "n": -2284.8806,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2336.8628,
+      "n": -2294.5797,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2336.8763,
+      "n": -2295.5796,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2336.6472,
+      "n": -2278.6812,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
     },
     {
       "kind": "standard",
-      "e": 2357.97,
-      "n": -2270.43,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
+      "e": 2336.6472,
+      "n": -2278.6812,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2336.5156,
+      "n": -2268.9821,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2336.5021,
+      "n": -2267.9822,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2350.4379,
+      "n": -2281.5944,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2350.48,
+      "n": -2284.6942,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
     },
     {
       "kind": "standard",
-      "e": 2385.47,
-      "n": -2270.6,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
+      "e": 2350.48,
+      "n": -2284.6942,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
     },
     {
-      "kind": "standard",
-      "e": 2412.97,
-      "n": -2270.77,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
+      "kind": "hedge",
+      "e": 2350.6115,
+      "n": -2294.3933,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
     },
     {
-      "kind": "standard",
-      "e": 2440.47,
-      "n": -2270.94,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2467.97,
-      "n": -2271.1,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2495.47,
-      "n": -2271.27,
-      "height": 4.9,
-      "yaw": 180.4,
-      "ref": 3,
-      "color": "#414b50"
+      "kind": "deciduous",
+      "e": 2350.6251,
+      "n": -2295.3932,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
       "kind": "bench",
-      "e": 2344.94,
-      "n": -2270.16,
+      "e": 2350.5912,
+      "n": -2292.8934,
       "height": 0.9,
-      "yaw": 184.1,
-      "ref": 6
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2350.3959,
+      "n": -2278.4947,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2350.3959,
+      "n": -2278.4947,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2350.2644,
+      "n": -2268.7956,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2350.2508,
+      "n": -2267.7957,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
       "kind": "bench",
-      "e": 2399.22,
-      "n": -2270.98,
+      "e": 2350.2847,
+      "n": -2270.2955,
       "height": 0.9,
-      "yaw": 180.4,
-      "ref": 6
+      "yaw": 179.22306,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2364.1867,
+      "n": -2281.408,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2364.2287,
+      "n": -2284.5077,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2364.2287,
+      "n": -2284.5077,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2364.3602,
+      "n": -2294.2068,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2364.3738,
+      "n": -2295.2067,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2364.1446,
+      "n": -2278.3083,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2364.1446,
+      "n": -2278.3083,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2364.0131,
+      "n": -2268.6092,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2363.9996,
+      "n": -2267.6093,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2377.9354,
+      "n": -2281.2215,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2377.9775,
+      "n": -2284.3213,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2377.9775,
+      "n": -2284.3213,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2378.109,
+      "n": -2294.0204,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2378.1225,
+      "n": -2295.0203,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2377.8934,
+      "n": -2278.1218,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2377.8934,
+      "n": -2278.1218,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2377.7619,
+      "n": -2268.4227,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2377.7483,
+      "n": -2267.4228,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2391.6842,
+      "n": -2281.0351,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2391.7262,
+      "n": -2284.1348,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2391.7262,
+      "n": -2284.1348,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2391.8577,
+      "n": -2293.8339,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2391.8713,
+      "n": -2294.8338,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2391.6421,
+      "n": -2277.9354,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2391.6421,
+      "n": -2277.9354,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2391.5106,
+      "n": -2268.2363,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2391.497,
+      "n": -2267.2364,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2405.4329,
+      "n": -2280.8486,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2405.4749,
+      "n": -2283.9484,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2405.4749,
+      "n": -2283.9484,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2405.6065,
+      "n": -2293.6475,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2405.62,
+      "n": -2294.6474,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
       "kind": "bench",
-      "e": 2454.22,
-      "n": -2271.32,
+      "e": 2405.5861,
+      "n": -2292.1476,
       "height": 0.9,
-      "yaw": 180.4,
-      "ref": 6
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
-      "kind": "flowerbed",
-      "e": 2348.21,
-      "n": -2266.49,
-      "height": 0.35,
-      "yaw": 184.1,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "hedge",
+      "e": 2405.3909,
+      "n": -2277.7489,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
     },
     {
-      "kind": "flowerbed",
-      "e": 2374.75,
-      "n": -2266.93,
-      "height": 0.35,
-      "yaw": 180.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "standard",
+      "e": 2405.3909,
+      "n": -2277.7489,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
     },
     {
-      "kind": "flowerbed",
-      "e": 2402.25,
-      "n": -2267.1,
-      "height": 0.35,
-      "yaw": 180.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "hedge",
+      "e": 2405.2593,
+      "n": -2268.0498,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
     },
     {
-      "kind": "flowerbed",
-      "e": 2429.75,
-      "n": -2267.27,
-      "height": 0.35,
-      "yaw": 180.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "deciduous",
+      "e": 2405.2458,
+      "n": -2267.0499,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
-      "kind": "flowerbed",
-      "e": 2457.24,
-      "n": -2267.44,
-      "height": 0.35,
-      "yaw": 180.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "bench",
+      "e": 2405.2797,
+      "n": -2269.5497,
+      "height": 0.9,
+      "yaw": 179.22306,
+      "ref": 12
     },
     {
-      "kind": "flowerbed",
-      "e": 2484.74,
-      "n": -2267.61,
-      "height": 0.35,
-      "yaw": 180.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#ca4936"
+      "kind": "pool",
+      "e": 2419.1816,
+      "n": -2280.6622,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2419.2237,
+      "n": -2283.7619,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2419.2237,
+      "n": -2283.7619,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2419.3552,
+      "n": -2293.461,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2419.3687,
+      "n": -2294.4609,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2419.1396,
+      "n": -2277.5625,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2419.1396,
+      "n": -2277.5625,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2419.0081,
+      "n": -2267.8634,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2418.9945,
+      "n": -2266.8635,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2432.9304,
+      "n": -2280.4758,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2432.9724,
+      "n": -2283.5755,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2432.9724,
+      "n": -2283.5755,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2433.1039,
+      "n": -2293.2746,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2433.1175,
+      "n": -2294.2745,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2432.8883,
+      "n": -2277.376,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2432.8883,
+      "n": -2277.376,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2432.7568,
+      "n": -2267.6769,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2432.7432,
+      "n": -2266.677,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2446.6791,
+      "n": -2280.2893,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2446.7211,
+      "n": -2283.389,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2446.7211,
+      "n": -2283.389,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2446.8527,
+      "n": -2293.0881,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2446.8662,
+      "n": -2294.088,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2446.6371,
+      "n": -2277.1896,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2446.6371,
+      "n": -2277.1896,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2446.5055,
+      "n": -2267.4905,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2446.492,
+      "n": -2266.4906,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2460.4278,
+      "n": -2280.1029,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.4699,
+      "n": -2283.2026,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2460.4699,
+      "n": -2283.2026,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.6014,
+      "n": -2292.9017,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2460.615,
+      "n": -2293.9016,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "bench",
+      "e": 2460.5811,
+      "n": -2291.4018,
+      "height": 0.9,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.3858,
+      "n": -2277.0031,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2460.3858,
+      "n": -2277.0031,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2460.2543,
+      "n": -2267.304,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2460.2407,
+      "n": -2266.3041,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "bench",
+      "e": 2460.2746,
+      "n": -2268.8039,
+      "height": 0.9,
+      "yaw": 179.22306,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2474.1766,
+      "n": -2279.9164,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2474.2186,
+      "n": -2283.0161,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2474.2186,
+      "n": -2283.0161,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2474.3501,
+      "n": -2292.7152,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2474.3637,
+      "n": -2293.7151,
+      "height": 4.75,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2474.1345,
+      "n": -2276.8167,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2474.1345,
+      "n": -2276.8167,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2474.003,
+      "n": -2267.1176,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2473.9894,
+      "n": -2266.1177,
+      "height": 4.4,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "pool",
+      "e": 2487.9253,
+      "n": -2279.73,
+      "height": 0.25,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 5.4
+    },
+    {
+      "kind": "hedge",
+      "e": 2487.9673,
+      "n": -2282.8297,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2487.9673,
+      "n": -2282.8297,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2488.0989,
+      "n": -2292.5288,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2488.1124,
+      "n": -2293.5287,
+      "height": 4.6,
+      "yaw": -0.77694,
+      "ref": 12
+    },
+    {
+      "kind": "hedge",
+      "e": 2487.8833,
+      "n": -2276.6302,
+      "height": 0.62,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 0.78
+    },
+    {
+      "kind": "standard",
+      "e": 2487.8833,
+      "n": -2276.6302,
+      "height": 1.53,
+      "yaw": -0.77694,
+      "ref": 12,
+      "color": "#b7b8a8"
+    },
+    {
+      "kind": "hedge",
+      "e": 2487.7517,
+      "n": -2266.9311,
+      "height": 0.8,
+      "yaw": -0.77694,
+      "ref": 12,
+      "width": 13.75,
+      "depth": 1.3
+    },
+    {
+      "kind": "deciduous",
+      "e": 2487.7382,
+      "n": -2265.9312,
+      "height": 4.3,
+      "yaw": -0.77694,
+      "ref": 12
     },
     {
       "kind": "standard",
@@ -2974,159 +3768,6 @@
       "yaw": 178.1,
       "ref": 3,
       "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2329.42,
-      "n": -2290.81,
-      "height": 4.9,
-      "yaw": 4.1,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2357.84,
-      "n": -2292.43,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2385.34,
-      "n": -2292.6,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2412.84,
-      "n": -2292.77,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2440.34,
-      "n": -2292.94,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2467.84,
-      "n": -2293.1,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "standard",
-      "e": 2495.34,
-      "n": -2293.27,
-      "height": 4.9,
-      "yaw": 0.4,
-      "ref": 3,
-      "color": "#414b50"
-    },
-    {
-      "kind": "bench",
-      "e": 2343.41,
-      "n": -2291.51,
-      "height": 0.9,
-      "yaw": 4.1,
-      "ref": 6
-    },
-    {
-      "kind": "bench",
-      "e": 2399.09,
-      "n": -2292.38,
-      "height": 0.9,
-      "yaw": 0.4,
-      "ref": 6
-    },
-    {
-      "kind": "bench",
-      "e": 2454.09,
-      "n": -2292.72,
-      "height": 0.9,
-      "yaw": 0.4,
-      "ref": 6
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2346.12,
-      "n": -2295.61,
-      "height": 0.35,
-      "yaw": 4.1,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2374.57,
-      "n": -2296.13,
-      "height": 0.35,
-      "yaw": 0.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2402.07,
-      "n": -2296.3,
-      "height": 0.35,
-      "yaw": 0.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2429.57,
-      "n": -2296.47,
-      "height": 0.35,
-      "yaw": 0.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2457.06,
-      "n": -2296.64,
-      "height": 0.35,
-      "yaw": 0.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
-    },
-    {
-      "kind": "flowerbed",
-      "e": 2484.56,
-      "n": -2296.81,
-      "height": 0.35,
-      "yaw": 0.4,
-      "ref": 6,
-      "width": 12,
-      "depth": 1.8,
-      "color": "#efb639"
     },
     {
       "kind": "standard",
@@ -4447,11 +5088,11 @@
     },
     {
       "kind": "globe",
-      "e": 1894.39,
-      "n": -2133.5,
+      "e": 1885.34,
+      "n": -2121.11,
       "height": 5.4,
-      "yaw": 273.0,
-      "ref": 3,
+      "yaw": 270,
+      "ref": 11,
       "color": "#414b50"
     },
     {
@@ -4537,11 +5178,11 @@
     },
     {
       "kind": "globe",
-      "e": 1886.11,
-      "n": -2146.66,
+      "e": 1886.53,
+      "n": -2152.43,
       "height": 5.4,
-      "yaw": 2.4,
-      "ref": 3,
+      "yaw": 270,
+      "ref": 11,
       "color": "#414b50"
     },
     {
@@ -5646,6 +6287,214 @@
       "height": 1.38,
       "yaw": 32,
       "ref": 5
+    },
+    {
+      "kind": "shrub",
+      "e": 1913.2,
+      "n": -2160.9,
+      "height": 1.85,
+      "yaw": 41,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1913.35,
+      "n": -2162.96,
+      "height": 1.54,
+      "yaw": 180,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1915.19,
+      "n": -2164.22,
+      "height": 1.64,
+      "yaw": 319,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1917.1,
+      "n": -2164.45,
+      "height": 1.52,
+      "yaw": 98,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1917.68,
+      "n": -2166.62,
+      "height": 1.91,
+      "yaw": 237,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1919.45,
+      "n": -2168.17,
+      "height": 1.42,
+      "yaw": 16,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1924.51,
+      "n": -2168.17,
+      "height": 1.62,
+      "yaw": 155,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1926.24,
+      "n": -2168.4,
+      "height": 1.87,
+      "yaw": 294,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1927.75,
+      "n": -2169.45,
+      "height": 1.78,
+      "yaw": 73,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1929.64,
+      "n": -2171.32,
+      "height": 1.71,
+      "yaw": 212,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1931,
+      "n": -2172.77,
+      "height": 1.92,
+      "yaw": 351,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1932.37,
+      "n": -2173.96,
+      "height": 1.46,
+      "yaw": 130,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1940.57,
+      "n": -2181.35,
+      "height": 1.68,
+      "yaw": 269,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1940.66,
+      "n": -2183.45,
+      "height": 1.81,
+      "yaw": 48,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1913.12,
+      "n": -2107.59,
+      "height": 1.82,
+      "yaw": 187,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1913.3,
+      "n": -2105.62,
+      "height": 1.54,
+      "yaw": 326,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1915.2,
+      "n": -2104.44,
+      "height": 1.66,
+      "yaw": 105,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1917.46,
+      "n": -2104.06,
+      "height": 1.84,
+      "yaw": 244,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1917.6,
+      "n": -2101.97,
+      "height": 1.58,
+      "yaw": 23,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1919.44,
+      "n": -2100.55,
+      "height": 1.75,
+      "yaw": 162,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1925.59,
+      "n": -2100.65,
+      "height": 1.59,
+      "yaw": 301,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1927.32,
+      "n": -2099.66,
+      "height": 1.88,
+      "yaw": 80,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1928.64,
+      "n": -2098.25,
+      "height": 1.56,
+      "yaw": 219,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1930.6,
+      "n": -2096.82,
+      "height": 1.72,
+      "yaw": 358,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1932.38,
+      "n": -2095.37,
+      "height": 1.89,
+      "yaw": 137,
+      "ref": 11
+    },
+    {
+      "kind": "shrub",
+      "e": 1934.2,
+      "n": -2093.28,
+      "height": 1.44,
+      "yaw": 276,
+      "ref": 11
     }
   ],
   "views": [

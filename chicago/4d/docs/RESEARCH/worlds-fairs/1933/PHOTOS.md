@@ -1,6 +1,8 @@
 # A Century of Progress in the photographs
 
-In the 1933 walk, use **Go to → Places** for the 123 mapped buildings, groups, rides and bridges. Open **Inspect → Photos** to see the pictures attached to that site. **From this spot** and **Go to → Photos** offer 34 estimated ground positions. A shared exposure appears once in the destination list.
+[Compare the restored rail exhibit, Sky Ride, Jehol, North Bridge and Adler](LAGOON-VIEWS.md).
+
+In the 1933 walk, use **Go to → Places** for the 123 mapped buildings, groups, rides and bridges. Open **Inspect → Photos** to see the pictures attached to that site. **From this spot** and **Go to → Photos** offer 36 estimated ground positions. A shared exposure appears once in the destination list.
 
 The pairs below use the original aspect ratio and an estimated camera. The app keeps the visitor’s normal field of view and eye height. The isolated daylight studies use level ground. They leave out crowds, the lagoon and much of the surrounding construction to make differences in silhouette easier to see. Some pictures show a different season or a later version of a sign.
 
@@ -27,6 +29,8 @@ The narrow canopy and stepped jambs appear in daylight. Compare the ornamental T
 At night the window appears a second time in the water below the rim. The [four cover studies](TIME-FORTUNE.md) show both sides of the pavilion by day. Compare the [evening reconstruction](NIGHT.md) with the photograph. The hues of the glass are estimates.
 
 [Source and credit](<https://archive.org/details/officialguideboo00centu/page/n113/mode/1up>) · Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.
+
+See the [lettering study](LETTERING.md) and [surface finishes](SURFACES.md) for close comparisons.
 
 ## The Royal Scot and Burlington No. 3000
 
