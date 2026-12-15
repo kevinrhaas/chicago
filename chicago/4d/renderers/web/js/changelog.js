@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3835, ts: '2026-12-15T07:47:42.059Z', date: 'Dec 15, 2026, 1:47 AM CT', title: 'Clearer people on crowded streets', kind: 'improvement',
+    items: [
+      'Crowds keep more detail in the direction you’re looking. People stay visible as you turn and change focus.',
+      'Full and Balanced show clearer faces. Full keeps more people in 3D on busy streets.',
+      'Distant people fade in once their models are ready.',
+    ] },
   { v: 3834, ts: '2026-12-15T07:33:10.391Z', date: 'Dec 15, 2026, 1:33 AM CT', title: 'A closer look at Chicago’s two world’s fairs', kind: 'improvement',
     items: [
       'See the 1893 Anthropology Building from a nearby terrace.',

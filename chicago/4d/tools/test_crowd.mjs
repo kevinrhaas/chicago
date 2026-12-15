@@ -255,6 +255,44 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   ok(hat && Math.abs(hat[0] - 0.62) < 1e-6, 'a body\'s hat put by for their own is drawn in their hat\'s colour');
   const bare = dressSlots(hatted, { hide: ['headwear_lady_hat'] }, { hair: [0.1, 0.05, 0.02] });
   ok(bare && Math.abs(bare[0] - 0.1) < 1e-6, 'and with no hat of their own, as their hair');
+
+  // A delayed dress, a full middle tier and a turn in a crowd large enough for
+  // half-rate cards. Exercise real instance counts with a no-op atlas renderer.
+  const renderer = { getRenderTarget: () => null, getClearColor: (c) => c, getClearAlpha: () => 0,
+    setRenderTarget() {}, setClearColor() {}, render() {} };
+  let deliver;
+  const pending = new Promise((resolve) => { deliver = resolve; });
+  const assets = { acquire: () => pending, release() {} };
+  const spots = Array.from({ length: 620 }, (_, i) => {
+    const at = { e: (i % 20) - 10, n: (i < 180 ? 50 : i < 360 ? -42 : 180) + Math.floor((i % 180) / 20), heading_deg: 0 };
+    return { person: String(i), asset_id: 'coat', at, d: Math.hypot(at.e, at.n) };
+  });
+  const layer = crowd.createCrowd({ renderer, humans: { actors: [], assets }, days: { outdoors: () => spots }, tier: 'full' });
+  const camera = new THREE.PerspectiveCamera(60, 1.6);
+  const step = () => layer.update(0.05, camera);
+  const samples = () => layer.sample(spots.length);
+  for (let i = 0; i < 18; i++) step();
+  ok(!layer.census().mid && !layer.census().far, 'nothing drawn while waiting for the source model');
+  deliver({ scene, animations: [walk, idle] });
+  await new Promise((resolve) => setImmediate(resolve));
+  step();
+  ok(layer.census().mid && layer.census().far && samples().every(p => p.wm + p.wf > 0 && p.wm + p.wf < 0.2),
+    'both representations begin their fade on the first drawable frame even after a long load');
+  for (let i = 0; i < 18; i++) step();
+  ok(samples().filter(p => p.n > 0 && p.n < 60 && p.wm === 1).length === 180, 'Full keeps a crowded street ahead in 3D even with a closer crowd behind');
+  camera.rotation.y = Math.PI;
+  let blended = false;
+  for (let i = 0; i < 48; i++) {
+    step();
+    const ps = samples(), c = layer.census();
+    blended ||= ps.some(p => p.wm > 0 && p.wf > 0);
+    ok(ps.length === spots.length && ps.every(p => Math.abs(p.wm + p.wf - 1) < 0.02), 'a turn keeps everyone whole');
+    ok(ps.filter(p => p.wm > 0).length <= 224 && c.mid === ps.filter(p => p.n < 0 && p.wm > 0).length && c.far <= 1400, 'bodies and cards stay within budget throughout the hand-off');
+  }
+  ok(blended && samples().filter(p => p.n < 0 && p.wm === 1).length === 180, 'the new view takes over smoothly');
+  ok(crowd.CAPS.full.total === 1560 && crowd.CAPS.light.mid === 60 && crowd.CLUSTER_M.light === 0.1,
+    'Full has the same population and Light keeps its original geometry budget');
+  layer.dispose();
 }
 
 // ── teams ──────────────────────────────────────────────────────────────────────────────────
@@ -694,6 +732,27 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   ok(made.every((a) => a.disposed), `past ${BACK_M} m they are the crowd's again`);
   layer.dispose();
   camera.position.set(0, 1.6, 0);
+
+  // Fill every figure slot, then turn toward other spectators. A displaced
+  // figure must rejoin the shared mesh list in the exact frame of the swap.
+  made.length = 0;
+  const rows = Array.from({ length: 48 }, (_, i) => ({ person: `row${i}`, asset_id: 'dress', far: true,
+    at: { e: i % 12 - 6, n: (i < 24 ? 1 : -1) * (19 + Math.floor((i % 24) / 12)), heading_deg: 0 } }));
+  const turn = crowd.createCrowd({ humans, days, tier: 'full', heightAt: () => 0 });
+  turn.addSource({ outdoors: () => rows });
+  const view = new THREE.PerspectiveCamera(60, 1.6);
+  for (let i = 0; i < 80; i++) turn.update(0.1, view);
+  ok(made.filter(a => !a.disposed && a.n > 0).length === CAP.full, 'the facing stand has the detailed figures');
+  view.rotation.y = Math.PI;
+  for (let i = 0; i < 80; i++) {
+    turn.update(0.1, view);
+    const figures = made.filter(a => !a.disposed && a.body).map(a => a.id.slice('stander:'.length));
+    const shared = turn.sample(50).filter(p => p.wm + p.wf > 0.99).map(p => p.key);
+    ok(figures.length + shared.length === rows.length && new Set([...figures, ...shared]).size === rows.length,
+      'each spectator drawn exactly once during a full-budget turn');
+  }
+  ok(made.filter(a => !a.disposed && a.n < 0).length === CAP.full, 'the new stand gains the detailed figures');
+  turn.dispose();
 }
 
 // ── T-4178: a held frame (a harness's clock stopped) draws the street a visitor stopped there
