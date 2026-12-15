@@ -50661,3 +50661,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare the staging with dated street photographs and accounts of shopping or visiting along Lake Street.
 **Ticket:** T-4337.
 **Recorded:** 2026-12-15.
+
+### L-elm-height — The height of a branch within a crown
+
+**Decision:** Let some arms rise and others hang below their neighbours. Keep each lateral rooted on its parent, carry its buds along with it and retain the main forks through winter. Reuse the same leaf textures on tilted groups at street distance.
+**Evidence:** The street views discussed in L-elm-vase-3017 show the shape of a mature elm. The planting record fixes the tree and its location. The views do not locate each branch in depth.
+**What is reconstructed:** The rise, sag and spread of each shoot and the angles of its leaves. The same method gives smaller variations to other broadleaf trees. Coarse crowns group many leaves on a few surfaces.
+**How to resolve:** Compare the same tree from two documented viewpoints where these survive, especially a bare winter view.
+**Ticket:** T-4341.
+**Recorded:** 2026-12-15.

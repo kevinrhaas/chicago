@@ -1,3 +1,16 @@
+## Heights of broadleaf branches (15 December 2026)
+
+T-4341 varies the elevation of limbs and shoots and follows their sockets into
+the foliage. In the ten 20 m vase elms in tools/test_tree_forms_t4286.mjs,
+46 of 629 secondary branches end within 20 cm of their starting height.
+The same ten trees had 185 such branches before this change. The comparison
+uses the summer skeleton. Winter keeps the main limbs and grows its own fringe.
+See L-elm-height for the limits of this reconstruction.
+
+Run `ELMS=street MONTHS=1,4,7,10 WEATHER=none DISTANCES=1,2.4 OUT=/tmp/elm-heights node tools/review_botanical_calendar.cjs 1871 1904`
+to compare the two street cameras. Distant clusters still use cutout textures.
+The phone checks use emulation. Physical device performance is unverified.
+
 ## Planting detail and seasonal movement (15 December 2026)
 
 T-4286 keeps the planting records and dates. On Full detail the close broadleaf
