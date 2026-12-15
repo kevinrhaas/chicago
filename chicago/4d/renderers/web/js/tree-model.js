@@ -115,8 +115,8 @@ export const ARCH = {
     crown: 'elm', crownBase: 0.30, fork: 'decurrent', stems: [1, 1], scaffolds: [2, 4],
     limbAngle: 20, rise: 0.02, twist: 0.18, order2: [5, 46], order3: [4, 0], droop: 0.55,
     clump: 0.10, clumpMin: 0.62, density: 1.0, gaps: 0.30, leaf: 'elm', bark: 'interlaced',
-    // `distant` keeps the stoutest stems (16 cm and more), so a background elm
-    // is a stem or a V into its crown, not a post under a floating mass. The
+    // Distant wood budgets for stems over 16 cm. T-4278 keeps the fork
+    // even when a slender tree would otherwise be left with no arms.
     // T-3032: full wood down to 4.5 cm at mid, tapering tips below it.
     // Three-sided wood down to 10 cm at far, 12 cm on the phone.
     farBins: [8, 3], sides: { near: [10, 7, 4, 3], far: [3, 3, 0, 0], distant: [3, 3, 0, 0] },
@@ -2022,14 +2022,47 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   }
 }
 
+// T-4278. Keep the gaps between arms when fine shoots become too
+// small to draw. Split the summer crown along its widest dimension,
+// then follow the mean twig direction inside each group. Never sort
+// the skeleton itself: its bud order belongs to every season and level.
+function elmGroups(clumps, count) {
+  const groups = [];
+  function split(row,n) {
+    const lo = [...row[0].at], hi = [...lo];
+    for (const c of row) for (let i=0;i<3;i++) {
+      if (c.at[i]<lo[i]) lo[i]=c.at[i];
+      if (c.at[i]>hi[i]) hi[i]=c.at[i];
+    }
+    const span = sub(hi,lo);
+    if (n>1) {
+      const axis = span.indexOf(Math.max(...span));
+      const left = n>>1, cut = Math.round(row.length*left/n);
+      row.sort((a,b)=>a.at[axis]-b.at[axis]);
+      split(row.slice(0,cut),left);
+      split(row.slice(cut),n-left);
+      return;
+    }
+    let at=[0,0,0], dir=[0,0,0];
+    for (const c of row) {
+      at=add(at,c.at);
+      dir=add(dir,c.dir);
+    }
+    groups.push({at:mul(at,1/row.length),dir:norm(dir),span:len(span)});
+  }
+  split(clumps.slice(),Math.min(count,clumps.length));
+  return groups;
+}
+
 // Follow the actual twig. In the street view a shoot twists between
 // successive leaf pairs and bends at its tip. The close view carries
 // two diverging woody shoots with individual terminal blades.
 function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
-  const far = lod==='far';
-  const size = c.r*scale*(.95 + rnd()*.56);
+  const far = lod==='far' || lod==='distant';
+  const size = c.r*scale*(far ? .94 + rnd()*.12 : .95 + rnd()*.56);
   const axis = norm(add(c.dir,mul(randUnit(rnd),.55)));
-  const side = norm(cross(axis,randUnit(rnd)));
+  const side = far ? norm(cross(axis,add(outward,mul(randUnit(rnd),1.6))))
+    : norm(cross(axis,randUnit(rnd)));
   if (buf.sprays) {
     for (const sign of [-1,1]) {
       const d = norm(add(axis,mul(side,sign*.78)));
@@ -2039,12 +2072,12 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   }
   const tile = far || (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
   const [u,v,lo,hi] = LEAF_CROP[tile];
-  const h = size*(far ? .94 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
-  const w = h*(.80 + rnd()*.38);
+  const h = size*(far ? 1 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
+  const w = h*(far ? .84 + rnd()*.24 : .80 + rnd()*.38);
   const across = norm(cross(side,axis));
-  const twist = (rnd()<.5 ? -1 : 1)*(.75 + rnd()*.65);
+  const twist = (rnd()<.5 ? -1 : 1)*(far ? .32 + rnd()*.22 : .75 + rnd()*.65);
   const layers = lod==='near' ? 2 : 1;
-  const origin = far ? sub(c.at,mul(axis,h*.38)) : c.at;
+  const origin = far ? sub(c.at,mul(axis,h*.47)) : c.at;
   for (let i=0;i<=layers;i++) {
     const t = i/layers;
     const angle = twist*t;
@@ -2299,11 +2332,38 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const span = Math.min(step,link.parent.pts.length-1-i*step);
     return attachment(null,{pts},i,(link.k+link.f-i*step)/span);
   }
+  // Distant wood sometimes stopped at the top of the bole. Keep
+  // the leader and low shoulder even on a slender tree, paying for
+  // their tapered tips out of the same triangle allocation.
+  const coarseElm = sk.elm && !spec.dead && (lod==='far' || lod==='distant') && !wintry;
+  const bole = sk.branches[0];
+  let extraWoodTris = 0;
+  const forks = coarseElm ? [] : null;
   let joined = null;
   for (const b of wsk.branches) {
     if (b === joined) continue;
     const s = sides[Math.min(3, b.order)];
     if (!s || b.fringe) continue;
+    if (coarseElm && b.order===1) {
+      // Measure against the old straight, open-ended tubes. Reinvest
+      // the last ring in a bend on each main arm and in thinner forks.
+      const main = b===bole.leader || b.socket?.parent===bole;
+      if (b.rad[0]>=minRad) extraWoodTris -= 2*s*Math.ceil((b.pts.length-1)/(stride*2));
+      if (!main && b.rad[0]<minRad) {
+        if (chords.has(b.socket?.parent)) forks.push(b);
+        continue;
+      }
+      const segments = main && lod==='far' ? 2 : 1;
+      const step = Math.ceil((b.pts.length-1)/segments);
+      const arm = decimate(b,step);
+      arm.pts[0] = socket(b);
+      arm.rad[arm.rad.length-1] = 0;
+      arm.pointTip = true;
+      chords.set(b,{pts:arm.pts,step});
+      tube(wood,arm,s,barkTile,barkUpper,flexOf);
+      extraWoodTris += s*(2*arm.pts.length-3);
+      continue;
+    }
     // Thin wood a far tree cannot resolve is not drawn at all.
     if (b.rad[0] < minRad && b !== keep) {
       // Spend part of the mid foliage budget on the actual secondary
@@ -2357,6 +2417,14 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       branchSocket(wood, b, seed, pruned, barkTile, barkTint, flexOf);
     }
     drawnWood.push(drawnB);
+  }
+  // Only forks whose parent was drawn can take a seat on its chord.
+  if (forks?.length) {
+    forks.sort((a,b)=>b.rad[0]-a.rad[0]);
+    for (const b of forks.slice(0,lod==='far' ? 3 : 1)) {
+      tube(wood,{pts:[socket(b),b.pts.at(-1)],rad:[b.rad[0],0],pointTip:true},3,barkTile,barkUpper,flexOf);
+      extraWoodTris += 3;
+    }
   }
 
   const dark = linearRGB(spec.dark ?? 0x3d5a2c);
@@ -2423,14 +2491,26 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         }
       }
     }
-  } else if (sk.elm && lod === 'far') {
-    // T-3017: the elm's far crown is its own sprays, a few and large, not a
-    // ring of binned fans: at the far ring's near edge it still fills a third
-    // of a phone's screen.
-    for (const c of clumps) {
-      lrnd = mulberry32(leafSeeds.get(c));
-      if (lrnd() > elmShare.far) continue;
-      elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare.far);
+  } else if (coarseElm) {
+    // Use the same ranked buds across the year. The other leaf clusters
+    // determine each representative's shape even before their buds open.
+    const far = lod==='far';
+    // At the outermost level, up to 13 pairs of triangles replace
+    // the old crossed masses. The wood takes its share first.
+    const spacing = Math.ceil(sk.clumps.length/13);
+    const samples = far ? sk.clumps.filter(c=>mulberry32(leafSeeds.get(c))()<=elmShare.far)
+      : sk.clumps.filter((c,i)=>i%spacing===0);
+    const limit = Math.max(1,samples.length-Math.ceil(Math.max(0,extraWoodTris)/2));
+    const groups = elmGroups(sk.clumps,limit);
+    const open = new Set(clumps);
+    const size = sk.R*(far ? .60 : .93);
+    for (let i=0;i<groups.length;i++) {
+      const bud = samples[i] ?? sk.clumps[0];
+      if (!open.has(bud)) continue;
+      const g = groups[i];
+      g.r = Math.min(size*1.18, size*.61 + g.span*.33);
+      lrnd = mulberry32(leafSeeds.get(bud));
+      elmCards(leaves,g,lod,shade(g.at),leafScale,sunTile,clumpTile,lrnd);
     }
   } else if (lod === 'far' || lod === 'distant') {
     // The crown as a few broad masses: clumps binned by bearing and height,
@@ -2454,11 +2534,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       g.n++;
       bins.set(key, g);
     }
-    // T-3017: an elm's crown is wide and open, and a bin holding a few strays at
-    // its edge would be a lone card in the sky; its leaf is the crown's, not lost.
-    const strays = sk.elm ? clumps.length * 0.025 : 0;
     for (const g of bins.values()) {
-      if (g.n < strays) continue;
       const at = mul(g.at, 1 / g.n);
       const { outward, colour, flex } = shade(at);
       // A card reaches about 0.6 of its size past its centre, so a big bin's
@@ -2467,9 +2543,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // water. What the cap takes off the one card, a second, crossed card
       // gives back.
       const want = Math.sqrt(g.area) * 1.45;
-      // An elm's leaf is all at its crown's rim, where that cap would shrink every
-      // mass to a scrap: its masses are held to the crown's reach instead.
-      const room = sk.elm ? sk.R * 0.9 : Math.max(sk.R * 0.35, (sk.R * 1.1 - Math.hypot(at[0], at[2])) / 0.6);
+      const room = Math.max(sk.R * 0.35, (sk.R * 1.1 - Math.hypot(at[0], at[2])) / 0.6);
       // T-1934: a sheared plant's masses are its body's texture, not its outline: held to
       // its own clipped face, so no spray stands out of the shape the shears left.
       const size = arch.core ? Math.min(want, room, sk.R * 0.7) : Math.min(want, room);
