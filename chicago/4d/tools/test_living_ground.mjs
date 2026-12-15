@@ -121,3 +121,40 @@ for (const id of ['grass','trifolium_repens','polygonum_aviculare']) {
   assert.deepEqual(args.slice(0,14),baseline);
 }
 console.log('PASS living ground, six habitats, packed edge flags, species, roots and four triangle budgets');
+
+// The low seedlings in the stone joints have matching colour and height.
+// Recover their centres from the painted blades and check the slab seams.
+{
+  const {paintSurface}=await import('../renderers/web/js/street-surfaces-1871.js');
+  function tile(px) {
+    const seams=[], stems=[], relief=[];
+    let layer=0;
+    const doc={ createElement() {
+      const color=layer++===0;
+      const ctx={
+        createLinearGradient:()=>({addColorStop(){}}),
+        fillRect(x,y,w,h) {
+          if(color && w>px*.1 && h>px*.1 && w<px)
+            seams.push([x,y-Math.max(.75,px*.007/2.4),x+w]);
+        },
+        ellipse(x,y,r,b,a) {
+          if (Math.abs(b/r-.34)>1e-6) return;
+          if(color && ['rgb(76,88,38)','rgb(91,102,47)'].includes(this.fillStyle))
+            stems.push([x,y,r,a]);
+          if(!color && this.fillStyle==='rgb(174,174,174)') relief.push([x,y,r,a]);
+        },
+        fill(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},
+      };
+      return {getContext:()=>ctx};
+    }};
+    paintSurface('flags',px,doc);
+    assert(stems.length>=6);
+    assert.deepEqual(relief,stems);
+    return stems.map(([x,y,r,a])=>{
+      const e=x-Math.cos(a)*r*.81, n=y-Math.sin(a)*r*.81;
+      assert(seams.some(([x0,y0,x1])=>e>=x0 && e<=x1 && Math.abs(n-y0-px*Math.round((n-y0)/px))<.001));
+      return [e/px,n/px];
+    });
+  }
+  assert.deepEqual(tile(256),tile(512),'the seedlings stay on the same joints at both resolutions');
+}
