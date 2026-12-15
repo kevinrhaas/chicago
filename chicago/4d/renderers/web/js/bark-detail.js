@@ -36,9 +36,15 @@ export function patchBark(material, grain) {
       float nearWood = 1.-smoothstep(7.,22.,distanceWood);
       // Blob fruit and petals have a single constant map coordinate.
       if (nearWood>0. && chiPetal<.5 && dot(abs(fract(tile)-.5),vec2(1.))>.0001) {
-        vec2 st = vec2(2.*tile.x+.03*stemLocal.y, stemLocal.y*.99);
+        // Undo the six-pixel gutter before wrapping the grain. Adjacent
+        // sides of the atlas seam then sample the same part of the photo.
+        float turn = (fract(tile.x)*512.-6.)/500.;
+        float drift = .019*sin(3.7*stemLocal.y+stemLocal.x)+.013*sin(stemLocal.y*7.1+stemLocal.z);
+        vec2 st = vec2(2.*turn+drift, stemLocal.y*.99+.037*sin(12.56637*turn));
         vec3 photo = texture2D(barkGrain,st).rgb;
-        float age = smoothstep(.025,.22,length(stemLocal.xz));
+        // Local XZ measures distance from the tree axis. A leaning
+        // trunk can cross that axis, so keep relief on its inside too.
+        float age = .66+.34*smoothstep(.025,.22,length(stemLocal.xz));
         float base = 1.-smoothstep(.27,1.52,stemLocal.y);
         vec3 worldNormal = normal*mat3(viewMatrix);
         float up = smoothstep(.35,.93,worldNormal.y);
@@ -94,6 +100,6 @@ export function patchBark(material, grain) {
       #endif
     `);
   };
-  material.customProgramCacheKey = () => key+'|grain-relief';
+  material.customProgramCacheKey = () => key+'|grain-contour';
   patchLeafLight(material, { mask: 'chiPetal' });
 }

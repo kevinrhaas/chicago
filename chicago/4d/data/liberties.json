@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1500,
+  "count": 1501,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97110,6 +97110,38 @@
         {
           "label": "How to resolve",
           "text": "Compare form against the named botanical references and compare yard planting against dated photographs. Change individual placements only on evidence of the site and date."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-elm-forks",
+      "title": "Bark and root contours",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the trunk surface into the first rising stem of a mature vase-shaped elm. Roll the bark texture back at a change of section. Raise the strongest root ridges and shade the hollows between them."
+        },
+        {
+          "label": "Evidence",
+          "text": "The existing tree records and species models determine the planting and the branching habit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The selected leading stem, bark grain, individual root profiles and local shading are visual estimates. The planting records and the space allowed for each root stay unchanged."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Revise an individual fork or root profile where a dated close view establishes its shape."
         },
         {
           "label": "Recorded",
