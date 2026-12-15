@@ -12,8 +12,9 @@
   "target_date": "1893-07-01",
   "grade": {
     "value": "attested",
-    "why": "Pictured: 10 of the pictures on the Images tab show it.",
+    "why": "Pictured: 12 of the pictures on the Images tab show it.",
     "pictures": [
+      "a18-cornell-adw-glessner",
       "a18-gh-cornell-glessner-rear-c1887",
       "a18-glessner-habs-photo-13",
       "a18-glessner-habs-photo-15",
@@ -21,6 +22,7 @@
       "a18-glessner-habs-photo-17",
       "a18-glessner-habs-sheet-4",
       "a18-glessner-habs-sheet-5",
+      "a18-rba-ia-1888-glessner",
       "a18-rba-taylor-2135-glessner-ne",
       "habs_glessner_photo_01_nw_1963",
       "habs_glessner_photo_14_north_inclined_1965"
