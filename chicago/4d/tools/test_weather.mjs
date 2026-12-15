@@ -240,3 +240,30 @@ test('T-4161: rain wets the town and dries off; storms flash within safe limits;
   assert.match(read('renderers/web/js/terrain.js'), /keepDry\(/);
   assert.match(read('renderers/web/js/interior-entry.js'), /CHI_DRY/);
 });
+
+test('manual weather survives a synchronous repaint when the planting date changes',async()=>{
+  const { weatherGroup }=await import('../renderers/web/js/weather-settings.js');
+  const controls=[];
+  const doc={getElementById:id=>controls.find(e=>e.id===id),createElement(){
+    const e=Object.assign(new EventTarget(),{dataset:{},append(){},setAttribute(){}});
+    controls.push(e);
+    return e;
+  }};
+  const settings={};
+  const group=weatherGroup({doc,after:{after(){}},settings,save(){}});
+  let repaint;
+  group.paint({
+    onChange(fn){repaint=fn;},describe(){return '';},
+    get current(){
+      // The first read after moving the hour updates the weather line.
+      repaint();
+      return {precip:'rain',intensity:.4,windMps:3,windFrom:270,cloud:'overcast'};
+    }
+  });
+  const mode=doc.getElementById('s-weather');
+  mode.value='manual';
+  mode.dispatchEvent(new Event('change'));
+  assert.equal(settings.weather,'manual');
+  assert.equal(settings.weatherPrecip,'rain');
+  assert.equal(mode.value,'manual');
+});

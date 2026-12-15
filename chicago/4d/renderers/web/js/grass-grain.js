@@ -80,10 +80,18 @@ export function grassGrainPixels({ surface = false, shortLawn = false } = {}) {
     const dx = Math.cos(ang), dy = Math.sin(ang);
     const steps = Math.ceil(len * 2);
     const R = Math.ceil(width * 2);
+    // T-4286. A dry stem kinks beyond a broken joint. Green blades
+    // arc gradually. A blade in a hollow lies closer to the ground.
+    // Site-derived bends leave every seeded root in its original place.
+    const bend = Math.sin(cx*3.7+cy*1.9);
+    const joint = .41+.24*Math.abs(Math.sin(cx-cy));
+    const height = straw ? amp : amp*(.73+.46*tus[Math.floor(cy)*S+Math.floor(cx)]);
     for (let s = 0; s <= steps; s++) {
       const f = s / steps;
-      const px = cx + dx * len * f, py = cy + dy * len * f;
-      const a = amp * (1 - 0.7 * f);
+      const bow = bend*len*(straw ? .42*Math.max(0,f-joint) : .19*f*f);
+      const px = cx + dx * len * f - dy*bow, py = cy + dy * len * f + dx*bow;
+      const node = straw && Math.abs(f-joint)*len<.83;
+      const a = height * (1 - 0.7 * f) * (node ? 1.7 : 1);
       for (let oy = -R; oy <= R; oy++) {
         for (let ox = -R; ox <= R; ox++) {
           // Distance across the stroke only, so a blade is a ridge, not a bead.
@@ -92,7 +100,7 @@ export function grassGrainPixels({ surface = false, shortLawn = false } = {}) {
           const k = Math.exp(-(across * across) / (width * width) * 1.6) / (steps + 1) * 2.5;
           const i = wrap(Math.floor(py) + oy) * S + wrap(Math.floor(px) + ox);
           h[i] += a * k;
-          if (mark && straw && across < width*.52) mark[i] = 129 + 31*f;
+          if (mark && straw && across < width*(node ? .81 : .52)) mark[i] = node ? 165 : 129+31*f;
         }
       }
     }

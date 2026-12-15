@@ -50644,6 +50644,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4272, T-4274.
 **Recorded:** 2026-12-15.
 
+### L-plant-visits — Shoots, seed drift and visitors to flowers
+
+**Decision:** Draw finer twig forks, individual blades and curled petals close to the eye. Show weathered plant debris at the foot of a stem. Occasional moving seeds, falling leaves, insects and a small bird use the plants already present in the scene.
+**Evidence:** The shore grove planting records link the 1812 and 1835 cottonwoods. The 1835 wet and mesic prairie fauna accounts describe butterflies in July. The 1871 streetscape and 1904 parkway and front yard records place urban plantings. The fair district registers supply the beds and tubs of 1893 and 1933. L-plant-calendar describes the dates and weather. The botanical references in `tools/flora_references.json` illustrate form.
+**What is reconstructed:** The angle of a blade, healed cuts, shaded twig loss, veins, light through the leaf, petal folds and markings, maturing hips, dry capsules and apparent age are estimates. Folded scraps, twig and bark fragments, moss in sheltered hollows, jointed thatch and decay are visual suggestions. Drifting particles, ripening windows, foraging visits, bird landings and branch movement are illustrative. No particular animal, cultivar or weather event is attested by these additions.
+**How to resolve:** Compare crowns, maintenance and beds against dated street photographs and gardeners’ records. A planting list can establish a species without establishing the shape or condition of a particular specimen.
+**Ticket:** T-4286.
+**Recorded:** 2026-12-15.
+
 ### L-1871-shop-windows-4337 — Window shopping and passing conversations
 
 **Decision:** Let a few daytime pedestrians on the downtown walks pause beside the shop windows or turn towards one another and exchange gestures.

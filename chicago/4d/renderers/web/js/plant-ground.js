@@ -8,35 +8,61 @@ import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
 
 const LIMIT = 64;
-const patch = 4;
+// T-4286. Keep the 32 static triangles per patch. Split the middle cell
+// of a three-by-three grid at the exact foot of the plant (20 faces),
+// then spend 12 on three folded leaves or petals. All share one draw.
+const patch = 3;
+const fallen = 3;
+// Tip and heel lie on a central crease. Two lifted margins, one rolled
+// farther than the other, separate from the soil at a grazing angle.
+const blade = [[-1,0],[-.45,1],[.42,.94],[1,0],[.52,-.94],[-.42,-1]];
+const leafFamilies = { populus:1, quercus:2, acer:3, salix:4 };
+
 export function plantGround(group, groundAt, confidence, level, name) {
   if (!groundAt || level==='light') return null;
-  const geometry = new THREE.PlaneGeometry(1,1,patch,patch).rotateX(-Math.PI/2);
-  const gridSize = (patch+1)**2;
+  const geometry = new THREE.BufferGeometry();
+  const gridSize = (patch+1)**2 + 1;
+  const gridIndices = [];
+  for(let z=0;z<patch;z++) for(let x=0;x<patch;x++) {
+    const a=z*(patch+1)+x, b=a+patch+1;
+    if (z===1 && x===1) {
+      const c=gridSize-1;
+      gridIndices.push(a,b,c, b,b+1,c, b+1,a+1,c, a+1,a,c);
+    } else gridIndices.push(a,b,a+1, b,b+1,a+1);
+  }
   // Two phased leaves (or petals) and one drip, in the same ground draw.
   const events = level === 'full' ? 3 : 2;
-  const stride = gridSize + 4 * events;
-  const positions = [], local = [], indices = [];
+  const bedSize = gridSize + fallen*blade.length;
+  const stride = bedSize + 4 * events;
+  const local = [], indices = [];
   for(let j=0;j<LIMIT;j++) {
-    for(let i=0;i<gridSize;i++) {
-      const attr=geometry.attributes.position;
-      positions.push(0,0,0); local.push(attr.getX(i),attr.getZ(i));
+    for(let z=0;z<=patch;z++) for(let x=0;x<=patch;x++) {
+      local.push(x/patch-.5,z/patch-.5);
     }
-    for(const index of geometry.index.array) indices.push(j*stride+index);
+    local.push(0,0);
+    for(const index of gridIndices) indices.push(j*stride+index);
+    // Attribute bands separate ground, falling leaf, drip and folded blade.
+    for(let k=0;k<fallen;k++) {
+      const b=j*stride+gridSize+blade.length*k;
+      for (const [x,z] of blade) local.push(x+9,z);
+      indices.push(b,b+1,b+2, b,b+2,b+3, b,b+3,b+4, b,b+4,b+5);
+    }
     for (let k=0;k<events;k++) {
-      const b=j*stride+gridSize+4*k;
+      const b=j*stride+bedSize+4*k;
       const u=k===events-1 ? 6 : 3;
-      positions.push(...Array(12).fill(0));
       local.push(u-1,-1,u+1,-1,u+1,1,u-1,1);
       indices.push(b,b+1,b+2,b,b+2,b+3);
     }
   }
   geometry.setIndex(indices);
-  geometry.deleteAttribute('normal');
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  const perPlant = indices.length/LIMIT;
+  // The phone upload pass uses position.usage to identify static meshes.
+  // Each change of nearby stems rewrites these channels and reads the UVs.
+  for (const [key, width] of [['position',3],['petals',4],['_confidence',1]]) {
+    geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(stride*LIMIT*width),width)
+      .setUsage(THREE.DynamicDrawUsage));
+  }
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(local,2));
-  geometry.setAttribute('petals',new THREE.Float32BufferAttribute(new Float32Array(stride*LIMIT*4),4));
-  geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(stride*LIMIT),1));
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,polygonOffset:true,
     polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.onBeforeCompile=shader=>{
@@ -49,13 +75,14 @@ export function plantGround(group, groundAt, confidence, level, name) {
     shader.uniforms.groundFall=seasonUniforms.uChiLitter;
     shader.uniforms.groundBloom=seasonUniforms.uChiBloom;
     shader.uniforms.groundSnow=seasonUniforms.uChiSnow;
+    shader.uniforms.patchDry=seasonUniforms.uChiDry;
     shader.vertexShader='uniform float driftClock,groundFall,groundBloom; uniform vec4 driftWind, driftRain; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         patchUv=uv;
         petal=petals;
         reach=1.-smoothstep(8.,15.,distance(position.xz,cameraPosition.xz));
-        if(uv.x>1.) {
+        if(uv.x>1. && uv.x<7.5) {
           // Each quad is anchored at a sampled landing point. At rest
           // the gust term vanishes, so a fallen leaf stays on the ground.
           // The periods divide the 240 s town clock, including paused tours.
@@ -95,13 +122,62 @@ export function plantGround(group, groundAt, confidence, level, name) {
           }
         }
       `);
-    shader.fragmentShader='uniform vec4 driftRain; uniform float patchSky,patchTurn,patchBare,groundFall,groundSnow; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
-      shader.fragmentShader.replace('#include <color_fragment>',`
-        if (patchUv.x>1.) {
+    shader.fragmentShader=/* glsl */`
+      uniform vec4 driftRain;
+      uniform float patchSky,patchTurn,patchBare,patchDry,groundFall,groundSnow,groundBloom;
+      varying vec2 patchUv;
+      varying vec4 petal;
+      varying float reach;
+
+      // T-4286. Curve the margins in from the vein. Torn edges and
+      // dark patches remain where the previous season's blade decayed.
+      vec4 fallenBlade(vec2 q, float rank) {
+        float u=q.x, v=q.y+.081*sin(4.*u+rank*6.);
+        float away=abs(v);
+        float halfSpan=max(.0,1.-u*u);
+        float age=1.-smoothstep(.06,.96,groundFall-.47*(1.-rank));
+        float vein=1.-smoothstep(.025,.075,away);
+        vec3 color;
+        float alpha;
+        if(petal.r>0.) {
+          // A pinched heel and a nick in the open, papery lip.
+          halfSpan*=max(.16,.76+.39*u);
+          halfSpan-=.16*smoothstep(.42,.84,u)*(1.-smoothstep(.01,.19,away));
+          color=petal.rgb*(.74+.22*u+.11*cos(14.*v-2.*u));
+          alpha=groundBloom;
+        } else if(petal.a<0.) {
+          // An evergreen sheds narrow, split bark scales in every season.
+          halfSpan*=.78+.17*cos(14.*u);
+          color=vec3(.094,.047,.023)*(.85+.18*sin(v*16.+u));
+          alpha=.86;
+        } else {
+          if(petal.g>.5 && petal.g<1.5) halfSpan*=max(.12,1.-.49*u); // cottonwood
+          if(petal.g>1.5 && petal.g<2.5) halfSpan*=.82+.18*cos(16.*u+.81*v); // oak
+          if(petal.g>2.5 && petal.g<3.5) halfSpan*=.76+.24*cos(9.*u-2.*away); // maple
+          float spot=.5+.23*sin(11.*u+19.*rank+5.*v)+.27*cos(7.*v-4.*u+2.*sin(u*8.));
+          halfSpan-=.32*age*smoothstep(.56,.96,spot);
+          halfSpan+=.036*sin(39.*u+6.*v+17.*rank);
+          vec3 fresh=mix(vec3(.24,.061,.007),vec3(.60,.33,.046),rank);
+          color=mix(fresh,vec3(.108,.055,.021)*(.59+.64*spot),age);
+          float ribs=1.-smoothstep(.0,.12,abs(fract(3.6*u-1.27*away)-.5));
+          color*=.90+.39*vein+.12*ribs+.32*v;
+          alpha=1.-.27*age;
+        }
+        float edge=1.-smoothstep(halfSpan-.09,halfSpan,away);
+        return vec4(color,alpha*edge*(1.-smoothstep(.94,1.,abs(u))));
+      }
+    `+shader.fragmentShader.replace('#include <color_fragment>',`
+        float day=clamp(patchSky/.22,.0,1.);
+        if (patchUv.x>7.5) {
+          diffuseColor=fallenBlade(patchUv-vec2(9.,0.),fract(abs(petal.a)));
+          diffuseColor.rgb*=(.17+.83*day)*(1.-.47*driftRain.x);
+          diffuseColor.a*=1.-smoothstep(.04,.7,groundSnow);
+          if(reach*diffuseColor.a<.001) discard;
+        } else if (patchUv.x>1.) {
           vec2 q=patchUv-vec2(patchUv.x>4.5 ? 6. : 3.,0.);
           float body=patchUv.x>4.5 ? length(q) : abs(q.y)+q.x*q.x;
           if (reach<.001 || body>1.) discard;
-          diffuseColor=vec4(petal.rgb*(.92+.23*q.y+.17*(1.-smoothstep(.0,.1,abs(q.y)))),.91);
+          diffuseColor=vec4(petal.rgb*(.92+.23*q.y+.17*(1.-smoothstep(.0,.1,abs(q.y))))*(.17+.83*day),.91);
         } else {
         float r=length(patchUv)*2.;
         if(r>1. || reach<.001) discard;
@@ -113,43 +189,60 @@ export function plantGround(group, groundAt, confidence, level, name) {
         float foot=1.-smoothstep(.06,.32+.24*ridge,r);
         float damp=driftRain.x*(1.-.68*ridge);
         float canopy=petal.a<0.?1.:1.-max(patchBare,groundSnow);
-        // The filtered light here is an estimate of canopy tint. The
-        // shadow map still supplies the actual sun visibility below.
+        // Filtered light is an estimate of canopy tint. The opaque
+        // ground under this patch still receives the shadow map.
         vec3 filterLight=mix(vec3(.009,.024,.006),vec3(.052,.023,.004),patchTurn);
         vec3 soil=mix(vec3(.022,.013,.006),filterLight,canopy*k*.82);
-        float day=clamp(patchSky/.22,.0,1.);
+        // A thin rim of cool shade survives when snow buries the tufts.
+        soil=mix(soil,vec3(.12,.147,.175),groundSnow);
         diffuseColor=vec4(soil*(.23+.77*day)*(1.-.58*damp),
-          clamp(.31*k*k+.23*foot+.16*damp*k+.10*canopy*k,.0,.83));
-        // Density falls off toward the drip line. Alternate colours and
-        // rotate each silhouette in its own cell. Negative w is evergreen.
-        if (groundSnow<.5) {
-          vec2 uv0=patchUv*14.+abs(petal.a);
+          clamp(.31*k*k+.23*foot+.16*damp*k+.10*canopy*k,.0,.83)*(1.-.36*groundSnow));
+        // The same summer shoots shelter the foot through a wet spell.
+        // Drying hollows expose soil while the ridges retain flakes of bark.
+        float snowFree=1.-smoothstep(.04,.7,groundSnow);
+        if (snowFree>.0) {
+          // A cell stays close to leaf scale under a small tree. The
+          // offsets and rotated frame avoid regular rows across the lawn.
+          float density=petal.r>0.?11.:max(5.,petal.b*4.9);
+          vec2 uv0=patchUv*mat2(.8,.6,-.6,.8)*density+abs(petal.a);
           vec3 h=fract(floor(uv0).xyx*vec3(.1031,.1030,.0973));
           h+=dot(h,h.yzx+33.33);
           vec2 rand=fract((h.xx+h.yz)*h.zy);
-          vec2 p=fract(uv0)-.5+(rand-.5)*.29;
-          float a=rand.x*6.283;
+          vec2 offset=fract(rand*vec2(7.32,11.94)+rand.yx);
+          vec2 p=fract(uv0)-.5+(offset-.5)*.34;
+          float a=fract(rand.x*13.49+rand.y*2.36)*6.283;
           p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-          // Fallen leaves curl to one side of a pale midrib. Sparse,
-          // weathered twigs stay between seasons, beneath the litter.
-          float curl=abs(p.y+.037*sin(10.*p.x+rand.y*5.));
-          float twig=abs(p.y+.042*abs(p.x))*36.+.84*abs(p.x);
-          float leaf=curl*5.8+9.*p.x*p.x+.096*cos(46.*p.x);
-          float shape=petal.r>0.?length(p*vec2(3.3,4.5)):leaf;
-          float cover=1.-smoothstep(.78,1.02,shape);
-          float rib=1.-smoothstep(.003,.016,curl);
-          vec3 dye=petal.r>0.?petal.rgb:mix(vec3(.19,.06,.01),vec3(.56,.31,.04),rand.x);
-          float fall=petal.r>0.?1.:(petal.a>=.0?groundFall:0.);
-          if (rand.x<.14*k && petal.r==0.)
-            diffuseColor=mix(diffuseColor,vec4(.072,.034,.014,.78),1.-smoothstep(.62,1.,twig));
-          if(rand.y<.49*k) diffuseColor=mix(diffuseColor,vec4(dye*(.62+.43*rand.y+.31*rib+.27*p.y)
-            *(.17+.83*day)*(1.-.42*damp),.92),cover*fall);
-          // Flakes of old bark in the hollows. Keep them close to the
-          // trunk and leave blooms and snow alone.
+          float hollow=foot*(1.-ridge)*(1.-.86*patchDry)*(.69+.31*damp);
+          vec2 moss=uv0*2.35;
+          float pocket=.52+.26*sin(moss.x+sin(moss.y))+.22*cos(moss.y-.71*moss.x);
+          float green=smoothstep(.46,.9,pocket+.15*cos(6.*moss.y+4.*moss.x));
+          hollow*=smoothstep(.06,.22,r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.021,.052,.011)*day,
+            .66*green*hollow*snowFree*(.48+.52*canopy));
+          float light=(.17+.83*day)*(1.-.47*damp);
+          if (rand.x<.17*k && petal.r==0.) {
+            // Weathered fork and broken side spur.
+            float twig=abs(p.y+.14*abs(p.x))*33.+1.85*abs(p.x);
+            float spur=abs(p.y-(.45+rand.y)*(p.x+.07))*42.+5.3*abs(p.x-.04)+step(.48,rand.y);
+            diffuseColor=mix(diffuseColor,vec4(vec3(.102,.061,.025)*light,.92),
+              (1.-smoothstep(.6,1.,min(twig,spur)))*snowFree);
+          }
+          // Old leaves remain in pockets over spring and summer. Each
+          // autumn more occupy the stable sites as the canopy sheds.
+          float share=petal.r>0.? .53 : petal.a<0.? .16 : .18+.55*groundFall;
+          float cluster=share*k*(.36+1.28*pocket);
+          float keep=1.-smoothstep(cluster,cluster+.055,rand.y+.055);
+          if(keep>.0) {
+            float aspect=petal.r>0. ? .81 : (petal.a<0. || petal.g>3.5) ? .22 : .61;
+            float scale=3.18+2.13*fract(11.3*rand.x+7.*rand.y);
+            vec4 scrap=fallenBlade(p*vec2(scale,scale/aspect),rand.x);
+            diffuseColor=mix(diffuseColor,vec4(scrap.rgb*light,.92),
+              keep*scrap.a*snowFree);
+          }
           if(petal.r==0. && rand.y>.68 && r<.58) {
-            float chip=abs(p.y+.1*p.x)*13.+abs(p.x)*3.7;
-            diffuseColor=mix(diffuseColor,vec4(vec3(.074,.045,.022)*day*(1.-.52*damp),.8),
-              (1.-smoothstep(.68,1.,chip))*k);
+            float chip=abs(p.y+.10*p.x+.02*sin(27.*p.x))*16.+p.x*p.x*14.+.23*sin(88.*p.y);
+            diffuseColor=mix(diffuseColor,vec4(vec3(.074,.045,.022)*light,.8),
+              (1.-smoothstep(.68,1.,chip))*k*snowFree);
           }
         }
         }
@@ -170,11 +263,20 @@ export function plantGround(group, groundAt, confidence, level, name) {
       if(s.parked||s.bare) continue;
       const spec=s.kind.spec;
       const width=Math.min(3,Math.max(.32,s.h*.46));
-      const rgb=seasonUniforms.uChiSpringView.value || seasonUniforms.uChiLitter.value ? null : spec.bloom?.rgb;
+      const inBloom=seasonUniforms.uChiBloom.value>0 && !seasonUniforms.uChiSpringView.value && !seasonUniforms.uChiLitter.value;
+      const rgb=inBloom ? spec.bloom?.rgb : null;
       const dye=rgb?new THREE.Color().setRGB(...rgb.map(c=>c/255), THREE.SRGBColorSpace):null;
       const phase=(spec.evergreen?-1:1)*(1+s.pick*81);
       const y0=groundAt(s.x,-s.z);
-      const b=count*stride+gridSize;
+      const b=count*stride+bedSize;
+      const family=leafFamilies[spec.speciesId?.split('_')[0]] ?? 0;
+      // Only an actual bloom uses the colour channels. On trees the
+      // same slots carry the leaf family and the ground patch width.
+      const red=dye ? Math.max(.001,dye.r) : 0, green=dye?.g??family, blue=dye?.b??width;
+      const size=dye ? (spec.bloom.size_m?.[0]??.075)*(spec.bloom.shape==='cup' ? .22 : .12)
+        : Math.min(.06,Math.max(.016,s.h*.026));
+      const narrow=spec.evergreen || family===4;
+      const aspect=dye ? .78 : narrow ? .21 : family===1 || family===3 ? .87 : .59;
       for (let k=0;k<events;k++) {
         const turn=phase+k*2.399963;
         const radius=width*(.18+.20*Math.abs(Math.sin(turn)));
@@ -187,17 +289,44 @@ export function plantGround(group, groundAt, confidence, level, name) {
           _confidence.setX(i,spec.conf??.5);
         }
       }
-      for(let i=count*stride;i<b;i++) {
+      for(let i=count*stride;i<count*stride+gridSize;i++) {
         const x=s.x+width*uv.getX(i), z=s.z+width*uv.getY(i);
         const dy=groundAt(x,-z)-y0;
         position.setXYZ(i,x,s.y+.005+Math.max(-.25,Math.min(.25,dy)),z);
-        petals.setXYZW(i,dye?.r??0,dye?.g??0,dye?.b??0,phase);
+        petals.setXYZW(i,red,green,blue,phase);
         _confidence.setX(i,spec.conf??.5);
+      }
+      for(let k=0;k<fallen;k++) {
+        const seed=phase+Math.sign(phase)*(k+1)*.618034;
+        const bearing=seed*4.31;
+        const radius=width*(.17+.22*Math.abs(Math.sin(seed*7.1)));
+        const cx=s.x+radius*Math.cos(bearing), cz=s.z+radius*Math.sin(bearing);
+        const dx=Math.cos(seed*12.1), dz=Math.sin(seed*12.1);
+        const length=size*(.8+.4*Math.abs(Math.sin(seed)));
+        const halfWidth=length*aspect;
+        const start=count*stride+gridSize+k*blade.length;
+        let low=Infinity, high=-Infinity;
+        for (let j=0;j<blade.length;j++) {
+          const [u,v]=blade[j];
+          const x=cx+u*length*dx-v*halfWidth*dz, z=cz+u*length*dz+v*halfWidth*dx;
+          const lift=length*(Math.abs(v)*(.23+.12*v)+.13*Math.max(0,u));
+          const dy=groundAt(x,-z)-y0;
+          low=Math.min(low,dy); high=Math.max(high,dy);
+          const i=start+j;
+          position.setXYZ(i,x,s.y+.007+lift+dy,z);
+          petals.setXYZW(i,red,green,blue,seed);
+          _confidence.setX(i,spec.conf??.5);
+        }
+        // Collapse a leaf at a curb cut so its margins cannot stretch
+        // into a bright vertical ribbon up the step.
+        if(high-low>length || low<-.25 || high>.25) {
+          for(let j=0;j<blade.length;j++) position.setXYZ(start+j,s.x,s.y,s.z);
+        }
       }
       if(++count===LIMIT)break;
     }
     mesh.visible=count>0;
-    geometry.setDrawRange(0,count*(patch*patch+events)*6);
+    geometry.setDrawRange(0,count*perPlant);
     for(const attr of [position,petals,_confidence]) attr.needsUpdate=true;
   }
   return {
