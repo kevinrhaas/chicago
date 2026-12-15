@@ -25,7 +25,10 @@ WHAT JOINS A PICTURE TO A BUILDING, and nothing else does:
     whose `building_ids` name a building at that number (buildings-index.tsv) are its
     pictures. A building the index marks demolished before 1904 or absent from the site
     is a different house on the same lot, so its pictures are not this one's.
-  - every scene: a photograph or illustration record in data/sources/ that the
+  - 1893_downtown: only reviewed Prairie plates of the same property in or before
+    the fair year. The downtown sidecar index identifies the modeled houses. Neither
+    a 1904 camera nor a shared address can identify the appearance of an earlier house.
+  - other scenes: a photograph or illustration record in data/sources/ that the
     structure record names, and the picture named by a reference view's camera
     (data/reference_views/<id>/<view>.json, the image gate).
   - a group camera's `card_members` (T-3335): the `also_render` members that camera's
@@ -277,6 +280,76 @@ def is_picture(r):
     return True
 
 
+# T-4271. The 1893 district uses some of the same structure IDs as 1904.
+# Keep these joins independent of later parcel histories, citations and cameras.
+# The single-property plates precede the street views on each card.
+DOWNTOWN = "1893_downtown"
+PRAIRIE_PLATES = {
+    "a16-cgy-landowner-1874-1620-law": ("law_house_1620_prairie",),
+    "a16-inland-1890-hj-mcbirney-residence": ("house_1625_prairie",),
+    # The edge of this plate shows Pullman before the 1892 remodeling.
+    "a16-inland-1891-dexter-residence": ("dexter_house_1721_prairie",),
+    "a16-cgy-landowner-1874-1730-dewey": ("house_1730_prairie",),
+    "a18-rba-taylor-2135-glessner-ne": ("glessner_house", "keith_house_1808_prairie"),
+    "a18-rba-ia-1888-glessner": ("glessner_house",),
+    "a18-cornell-adw-glessner": ("glessner_house",),
+    "a18-gh-cornell-glessner-rear-c1887": ("glessner_house",),
+    "dw-rb-inland-kimball-1801-entrance-plate": ("kimball_house_1801_prairie",),
+    "a18-rba-ia-1888-keith-1808": ("keith_house_1808_prairie",),
+    "dw-rb-inland-ames-coleman-1811-plate": ("coleman_ames_house_1811_prairie",),
+    "cgn-1816-landowner-1874-henderson": ("henderson_house_1816_prairie",),
+    "a19-pictorial-1893-ream": ("ream_house_1901_prairie",),
+    "a19-pictorial-1893-field": ("marshall_field_house_1905_prairie",),
+    "a20-chicagology-2026-wahl-landowner-1874": ("house_2026_prairie",),
+    "dw-aabn-1876-09-30-sherman-2100-plate": ("sherman_house_2100_prairie",),
+    "a19-nby-newchicagoalbum-1883-residences": (
+        "dent_house_1823_prairie", "marshall_field_house_1905_prairie", "moulton_lowden_house_1912_prairie"),
+    "st-picturesque-chicago-1892-prairie-avenue-p199": (
+        "glessner_house", "keith_house_1808_prairie", "wheeler_house_1812_prairie"),
+    # The 1893 guide numbers these fronts along each curb. Omit the uncertain
+    # succession at 1709, the earlier house at 1726 and the renumbered Allerton lot.
+    "st-randmcnally-1893-p233-east-1700-1800": (
+        "hibbard_house_1701_prairie", "dexter_house_1721_prairie", "pullman_house_1729_prairie",
+        "kimball_house_1801_prairie", "coleman_ames_house_1811_prairie"),
+    "st-randmcnally-1893-p233-west-1700-1800": (
+        "house_1712_prairie", "walker_house_1720_prairie", "house_1730_prairie", "house_1736_prairie",
+        "glessner_house", "keith_house_1808_prairie", "wheeler_house_1812_prairie"),
+    "st-randmcnally-1893-p269-east-1800-1900": (
+        "dent_house_1823_prairie", "doane_house_1827_prairie", "ream_house_1901_prairie",
+        "marshall_field_house_1905_prairie", "kellogg_house_1923_prairie", "armour_corwith_house_1945_prairie"),
+    "st-randmcnally-1893-p269-west-1800-1900": (
+        "henderson_house_1816_prairie", "marsh_house_1824_prairie", "house_1828_prairie",
+        "jones_house_1834_prairie", "elbridge_keith_house_1900_prairie", "edson_keith_house_1906_prairie",
+        "moulton_lowden_house_1912_prairie"),
+}
+
+
+def downtown_structure_ids(index):
+    return {row["id"] for key in ("structures", "context_models") for row in index.get(key, [])}
+
+
+def prairie_pictures(sids, records, store):
+    """Use the held, credited plates directly, without importing the 1904 gallery."""
+    cards = {}
+    for iid, subjects in PRAIRIE_PLATES.items():
+        row = records.get(iid)
+        if not row or not is_picture(row):
+            continue
+        lo, hi = row.get("date_earliest"), row.get("date_latest")
+        if not (isinstance(lo, int) and isinstance(hi, int) and lo <= hi <= 1893):
+            continue
+        if row.get("rights") not in {"public domain", "no known restrictions"}:
+            continue
+        picture = library_entry(row, store)
+        if not (picture.get("held") and picture["url"] and picture["holder"]):
+            continue
+        picture.pop("_sort")
+        for sid in subjects:
+            if sid in sids:
+                cards.setdefault(sid, []).append({k: v for k, v in picture.items() if v})
+    return cards
+
+
 def derive(images, tsv_text, sources, structure_texts, scenes, views):
     """-> {scene: {"image_store": ..., "by_structure": {sid: [entry, ...]}}}.
 
@@ -327,6 +400,19 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
     out = {}
     for scene, sids in sorted(scenes.items()):
         by_structure = {}
+        out[scene] = {
+            "_doc": "GENERATED by chicago/4d/tools/compile_pictures.py at publish — the pictures of each "
+                    "building for its card's Images tab, with their credits. Not committed; edit the "
+                    "Prairie library's streams or data/sources/, not this file.",
+            "scene": scene,
+            "image_store": {"base_url": store.get("base_url"), "repository": store.get("repository")}
+            if store.get("base_url") else None,
+            "library_viewer": "../prairie-1904/" if scene == "1904" else None,
+            "by_structure": by_structure,
+        }
+        if scene == DOWNTOWN:
+            out[scene]["by_structure"] = prairie_pictures(sids, recs, store)
+            continue  # Never run the ordinary source or camera joins for these houses.
         for sid in sorted(sids):
             entries, seen_urls = {}, set()
             number, accessory = structure_place(sid)
@@ -377,16 +463,6 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
                         if k not in ("held",):
                             del e[k]
                 by_structure[sid] = ordered
-        out[scene] = {
-            "_doc": "GENERATED by chicago/4d/tools/compile_pictures.py at publish — the pictures of each "
-                    "building for its card's Images tab, with their credits. Not committed; edit the "
-                    "Prairie library's streams or data/sources/, not this file.",
-            "scene": scene,
-            "image_store": {"base_url": store.get("base_url"), "repository": store.get("repository")}
-            if store.get("base_url") else None,
-            "library_viewer": "../prairie-1904/" if scene == "1904" else None,
-            "by_structure": by_structure,
-        }
     return out
 
 
@@ -403,6 +479,9 @@ def read_tree():
     scenes = {}
     for d in sorted(p for p in SIDECARS.iterdir() if p.is_dir() and re.fullmatch(r"\d{4}", p.name)):
         scenes[d.name] = [f.stem for f in d.glob("*.json") if f.stem not in skip]
+    downtown = SIDECARS / DOWNTOWN / "index.json"
+    if downtown.exists():
+        scenes[DOWNTOWN] = downtown_structure_ids(load_json(downtown))
     views = {}
     if VIEWS.exists():
         for f in sorted(VIEWS.glob("*/*.json")):
@@ -527,6 +606,26 @@ def self_test():
            f"a camera whose photo is not the copy keeps its own source entry ({sorted(stale)})")
     tilt = camera_spot({"eye": [0, 0, 2], "basis_right_up_forward": [[1, 0, 0], [0, 0, 1], [0, -0.9950042, 0.0998334]]})
     expect(tilt and tilt["bearing"] == 180.0 and tilt["pitch"] == 5.7, f"a basis camera's bearing and pitch ({tilt})")
+    # T-4271. One published sidecar and one additional model. The two scenes
+    # can share the very same plate without sharing the camera or the gallery.
+    house, loan = "glessner_house", "dexter_house_1721_prairie"
+    ids = downtown_structure_ids({"structures": [{"id": house}], "context_models": [{"id": loan}]})
+    taylor, dexter = "a18-rba-taylor-2135-glessner-ne", "a16-inland-1891-dexter-residence"
+    later = "a18-rba-ia-1888-glessner"
+    def plate(i, end):
+        return img(i, date_earliest=1887, date_latest=end, repository="Museum", local=held,
+                   rights="public domain", catalog_url="https://holder.test/" + i)
+    photos = {"image_store": store, "images": [
+        plate(taylor, 1889), plate(dexter, 1891), plate(later, 1904), plate("other", 1888)]}
+    views = {house: [{"library_image": taylor, "eye": [1, 2, 3], "yaw_deg": 90},
+                     {"library_image": "other", "eye": [2, 0, 3], "yaw_deg": 60}]}
+    both = derive(photos, "", sources, {house: '"plate"'}, {"1904": [house], DOWNTOWN: ids}, views)
+    prairie = both[DOWNTOWN]["by_structure"]
+    expect({s: [p["id"] for p in items] for s, items in prairie.items()} == {house: [taylor], loan: [dexter]},
+           "Prairie cards require a reviewed subject and a plate dated through 1893")
+    expect(not both[DOWNTOWN]["library_viewer"] and not any("spot" in p for v in prairie.values() for p in v)
+           and any(p.get("spot") for p in both["1904"]["by_structure"][house]),
+           "the 1904 camera and gallery stay in 1904")
     for fail in fails:
         print(f"FAIL: {fail}")
     if fails:

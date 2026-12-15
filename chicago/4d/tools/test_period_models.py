@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""T-4271. Compare the downtown index to the independent dated and geometry records."""
+import json
+import unittest
+from pathlib import Path
+
+from period_models import TARGET, VISIT, period_evidence, period_models, review_site
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class PeriodModelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scene = load(f"data/scenes/{VISIT}.json")
+        cls.index = load(f"data/sidecars/{VISIT}/index.json")
+        cls.rows = load("data/traces/fairgrounds/1893/prairie-models.json")["models"]
+        cls.timeline = {r["id"]: r for r in load("data/traces/structure_lifetimes.json")["houses"]}
+
+    def test_dated_houses_keep_their_individual_sidecars(self):
+        entries = self.index["structures"]
+        self.assertEqual(4, len(entries))
+        self.assertEqual({r["id"] for r in entries}, set(self.scene["structure_ids"]))
+        self.assertNotIn("dated_models", self.index)
+        for entry in entries:
+            sid = entry["id"]
+            self.assertEqual("asset", self.timeline[sid]["july_1893"])
+            self.assertEqual(f"sidecars/{VISIT}/{sid}.json", entry["sidecar"])
+            sidecar = load("data/" + entry["sidecar"])
+            self.assertEqual(entry["asset"], sidecar["asset"])
+            self.assertEqual(TARGET.isoformat(), sidecar["target_date"])
+            self.assertNotIn("model_reuse", sidecar)
+            if sid == "glessner_house":
+                self.assertIn("/pre-v4/", sidecar["asset"])
+
+    def test_source_identity_placement_and_scope(self):
+        home = load("data/sidecars/1904/index.json")
+        self.assertNotIn("context_models", home)
+        assets = {r["id"]: r["asset"] for r in home["structures"]}
+        web = load("assets/manifest.web.json")["masters"]
+        models = self.index["context_models"]
+        self.assertEqual(133, len(models))
+        self.assertEqual([r["id"] for r in self.rows], [m["id"] for m in models])
+        ids = {m["id"] for m in models}
+        self.assertEqual(len(models), len(ids))
+        self.assertTrue(ids.isdisjoint(self.scene["structure_ids"]))
+        self.assertTrue(ids.issubset(self.index["excluded_by_scope"]))
+        self.assertEqual({k for k, v in self.timeline.items() if v["july_1893"] == "context"}
+                         - {"sears_meeker_house_1815_prairie"}, ids.intersection(self.timeline))
+        offsets = {
+            "house_2011_prairie": -.05, "house_2027_prairie": .07,
+            "stone_house_2035_prairie": -.01,
+            **{f"house_{n}_e20th": -1.43 for n in (213, 215, 217)},
+        }
+        for model, row in zip(models, self.rows):
+            sid = model["id"]
+            with self.subTest(sid=sid):
+                source = load(f"data/sidecars/1904/{sid}.json")
+                self.assertEqual(assets[sid], model["asset"])
+                self.assertIn(model["asset"].removeprefix("gltf/"), web)
+                self.assertEqual("reconstructed_1893", model["phase"])
+                self.assertEqual("reconstructed", model["grade"]["value"])
+                self.assertEqual(VISIT, model["scene"])
+                self.assertEqual(TARGET.isoformat(), model["target_date"])
+                self.assertEqual({"scene": "1904", "phase": source["phase"], "address": row["address"]},
+                                 model["model_reuse"])
+                self.assertEqual([], model["residents"])
+                self.assertEqual({}, model["attributes"])
+                for key in ("lodging", "documented_range", "change_note", "aka", "research_note"):
+                    self.assertNotIn(key, model)
+                self.assertEqual(row["note"], model["history"])
+                self.assertEqual(source["footprint"]["polygon"], model["footprint"]["polygon"])
+                self.assertEqual("reconstructed", model["footprint"]["confidence"])
+                before, after = source["placement"], model["placement"]
+                for key in ("local_e", "rotation_deg", "vertical_anchor", "walk_surface_m"):
+                    self.assertEqual(before[key], after[key])
+                self.assertAlmostEqual(before["local_n"] + offsets.get(sid, 0), after["local_n"], places=3)
+                if sid in offsets:
+                    self.assertEqual(row["placement_note"], after["position_note"])
+        names = {m["id"]: m["name"] for m in models}
+        self.assertEqual("1936 Prairie Avenue", names["house_1918_prairie"])
+        self.assertEqual("2013 Indiana", names["house_2013_indiana"])
+
+    def test_model_references(self):
+        refs = self.index["model_sources"]
+        keys = {k for row in self.rows for k in row["source_ids"]}
+        self.assertEqual(keys, set(refs))
+        sources = {key: load(f"data/sources/{key}.json") for key in keys}
+        for key, source in sources.items():
+            self.assertEqual(key, refs[key]["source_id"])
+            self.assertEqual(source["citation"], refs[key]["citation"])
+            self.assertEqual(source.get("url"), refs[key]["url"])
+        for model, row in zip(self.index["context_models"], self.rows):
+            self.assertEqual(row["source_ids"], model["citation_ids"])
+            self.assertEqual(row["source_ids"], model["footprint"]["sources"])
+            self.assertTrue(any(period_evidence(sources[k]) for k in row["source_ids"]), row["id"])
+
+    def test_chronology_and_reuse_guards(self):
+        for sid, history in self.timeline.items():
+            if history["july_1893"] != "context" or sid == "sears_meeker_house_1815_prairie":
+                with self.assertRaises(ValueError, msg=sid):
+                    review_site({"address": str(history["address"])}, {"id": sid}, history)
+        item = {"address": "1609"}
+        record = {"id": "house_1609_prairie"}
+        history = self.timeline[record["id"]]
+        review_site(item, record, history)
+        for key, value in (("standing_by", 1894), ("construction_years", [1892, 1894]),
+                           ("loss_years", [1892, 1893]), ("address", 1611)):
+            with self.assertRaises(ValueError, msg=key):
+                review_site(item, record, {**history, key: value})
+        with self.assertRaises(ValueError):
+            review_site(item, {**record, "built": {"value": "1894"}}, history)
+        with self.assertRaises(ValueError):
+            review_site({**item, "north_offset_m": 2}, record, history)
+        for when in ("1893-07-02", "1904", "1911", "accessed 2026-10-17", "undated"):
+            self.assertFalse(period_evidence({"date": when, "verified": True}))
+        self.assertFalse(period_evidence({"date": "1887-01-02", "verified": False}))
+        for scene in ({"id": "1893"}, {"id": "1904"}, {"id": VISIT, "structure_ids": []}):
+            self.assertEqual({}, period_models(scene, [], {}, None, None, ROOT))
+
+
+if __name__ == "__main__":
+    unittest.main()

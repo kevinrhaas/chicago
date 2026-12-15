@@ -1,0 +1,19 @@
+{
+  "id": "chicagology_prairie_2000_2100_address_files",
+  "type": "website",
+  "citation": "Chicagology, Prairie Avenue, Twentieth to Twenty-second Streets. Address pages containing directory and newspaper transcriptions and site histories.",
+  "author": "Chicagology",
+  "date": "accessed 2026-12-15",
+  "describes_date": "1867–1934",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/",
+  "locator": "Follow the numbered links under the 2000 and 2100 blocks or append the number and prairie/ to this URL, for example 2021prairie/. Read the dated directory entries, permit notices and historical accounts identified in the notes.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Text cited for facts only. No images or transcriptions incorporated into the scene.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Address pages read 15 December 2026. This record verifies the contents of the website. The original newspaper and directory pages were not independently checked.",
+  "note": "The 1892 telephone entry places Clark at 2000. Lakeside 1885 lists Streeter at 2001, Grey at 2010, Tolman at 2031 and Wheeler at 2125. Tribune reports of 3 February 1915 and 5 June 1919 still place Grey at 2010 and Tolman at 2031 respectively. At 2011 the Tribune on 7 August 1890 places Mrs Storey there and on 9 January 1898 identifies the same former home. At 2013 the site's two phases and the 4 March 1894 permit identify Reid's replacement. Inter Ocean 20 August 1887 reports High's rear addition at 2021. Tribune 12 February 1934 records Otis's 62 years at 2033. The 2035 page dates Stone's corner house to 1869. Tribune 7 June 1884 gives Pike a 27 ft square rear addition at 2101. Lakeside 1880, 1884 and 1885 and Tribune 7 June 1899 put Roloson at 2109 despite 2107 on the earlier atlas. Tribune 6 September 1893 places Rothschild at 2112. Tribune 8 July 1887 records Papin's one-storey addition at 2123. The 2130 page dates Murdoch's house to 1890 and describes smooth ashlar, a corner porch and a conical tower. The account conflicts with the reconstructed rough stone finish.",
+  "what_it_supplies": ["Address and occupancy cross-checks", "Permit dates, reported alterations and replacements", "A secondary description of the Murdoch house"],
+  "what_it_does_not_supply": ["Measured plans", "Exact construction dates from occupancy alone", "Proof that every later facade detail existed in July 1893"]
+}

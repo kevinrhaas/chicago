@@ -1363,6 +1363,44 @@ def test_sidecar_shape_includes_only_indexed_structure_versions() -> None:
         V.DATA = original
 
 
+def test_downtown_context_models_share_the_sidecar_and_publication_contract() -> None:
+    original = V.DATA
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            V.DATA = Path(tmp) / "source"
+            site = Path(tmp) / "site"
+            index = Path("sidecars/1893_downtown/index.json")
+            direct = "gltf/versions/house/pre-v4/house.glb"
+            reused = "gltf/neighbour.glb"
+            manifest = {
+                "structures": [{"id": "house", "sidecar": "sidecars/1893_downtown/house.json",
+                                "asset": direct}],
+                "context_models": [{"id": "neighbour", "model_reuse": {"phase": "original"},
+                                    "asset": reused}],
+                "model_sources": {"unrelated": {"orphan_field": 1}},
+            }
+            (V.DATA / index).parent.mkdir(parents=True)
+            (V.DATA / index).write_text(json.dumps(manifest))
+            (V.DATA / index.parent / "house.json").write_text('{"id":"house","grade":{"value":"attested"}}')
+            check("embedded and direct sidecars supply the contract without unrelated index fields",
+                  V.sidecar_shape() == {"id": None, "grade": {"value": None}, "asset": None,
+                                        "model_reuse": {"phase": None}})
+            rep = V.Report()
+            V.check_downtown_publication(site, rep)
+            paths = [index, "pictures/1893_downtown.json", direct, reused]
+            check("missing index, picture catalogue and both kinds of exterior fail the site check",
+                  all(any(str(path) in error for error in rep.errors) for path in paths), rep.errors)
+            for path in paths:
+                published = site / "data" / path
+                published.parent.mkdir(parents=True, exist_ok=True)
+                published.touch()
+            rep = V.Report()
+            V.check_downtown_publication(site, rep)
+            check("a district can share existing published web assets", not rep.errors, rep.errors)
+    finally:
+        V.DATA = original
+
+
 def test_the_renderer_cannot_read_a_sidecar_field_the_compiler_never_writes() -> None:
     """The § 28 failure class, mechanised.
 
@@ -1426,7 +1464,10 @@ def test_the_renderer_cannot_read_a_sidecar_field_the_compiler_never_writes() ->
     # written, which is the failure mode a green gate cannot show you.
     real = sorted(p for p in (Path(__file__).resolve().parent.parent / "renderers").rglob("*.js")
                   if "vendor" not in p.parts)
-    found = {f.name: V.sidecar_field_reads(f.read_text()) for f in real}
+    # As in check_sidecar_contract, the emitted fields are the same for
+    # every renderer. Read the current dataset once for this scan.
+    shape = V.sidecar_shape()
+    found = {f.name: V.sidecar_field_reads(f.read_text(), shape) for f in real}
     live = {k: v for k, v in found.items() if v}
     check("the scan still finds the renderer's real reads",
           len(live) >= 4 and sum(len(v) for v in live.values()) >= 20,

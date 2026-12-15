@@ -291,6 +291,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       });
     }
   }
+  // Preserve the three surveyed solids for roofs, picking and collision.
+  // The projecting stonework follows the same corners and grade.
+  if (background?.id === 'auditorium_massing_1893') {
+    const { auditorium } = await import('./auditorium-1893.js');
+    const facade = auditorium(background, ground, corners, confidence, detail);
+    out.group.add(facade);
+    meshes.push(facade);
+    pickable.set(facade, background);
+    out.census.triangles += facade.geometry.getAttribute('position').count / 3;
+  }
   if (out.doc.prairie_houses || out.doc.downtown_fronts) {
     const { createPrairieHouses } = await import('./prairie-houses-1893.js');
     const { createDowntownFronts } = await import('./downtown-fronts-1893.js');
@@ -692,6 +702,11 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   const railKey = new Map();
   const meshes = [];
   let streetLength = 0;
+  // Keep the aggregate continuous across adjacent street strips. A single
+  // colour can serve several batches without allocating another texture.
+  const paving = doc.terrain_epoch === 'e1893_downtown'
+    ? (await import('./fair-paving-1893.js')).finish1893 : null;
+  const streetMaterials = new Map();
   const retain=doc.fair_landmark?.id==='hall_of_science_1933'
     ? (await import('./south-access-1933.js')).gradeStreet : null;
   for (const source of doc.batches) {
@@ -701,11 +716,27 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     // without drawing an opaque marking over the centre tracks.
     if ((batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
       const geo = streetGeometry(batch.rows, at, batch.width_m, ground, { pieceM: 12.5, liftM: batch.lift_m });
-      const material = new THREE.MeshStandardMaterial({
-        color: batch.color, roughness: 1, metalness: 0,
-        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-      });
-      confidence?.patch(material);
+      let material = streetMaterials.get(batch.color);
+      if (!material) {
+        material = new THREE.MeshStandardMaterial({
+          color: batch.color, roughness: 1, metalness: 0,
+          polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+        });
+        if (paving) {
+          paving('path', detail === 'light', material);
+          streetMaterials.set(batch.color, material);
+        }
+        confidence?.patch(material);
+      }
+      if (paving) {
+        const positions = geo.getAttribute('position');
+        const uv = new Float32Array(positions.count * 2);
+        for (let i = 0; i < positions.count; i++) {
+          uv[2 * i] = positions.getX(i) / 8;
+          uv[2 * i + 1] = -positions.getZ(i) / 8;
+        }
+        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      }
       const mesh = new THREE.Mesh(geo, material);
       mesh.name = `context:fair:${batch.id}`;
       mesh.receiveShadow = true;
@@ -1030,6 +1061,45 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
 /* the layer                                                                    */
 /* -------------------------------------------------------------------------- */
 
+// A plan catalogued by address sometimes has a different record ID
+// from the loaned mesh. Only a plain house number denotes Prairie.
+// Indiana and Calumet addresses include a street name.
+export function placedPrairieModels(registry, missing = new Set()) {
+  const placed = new Set();
+  for (const [id, record] of registry) {
+    if (missing.has(id) || record.loadFailed || (record.gltf === null && !record.sourceReleased)) continue;
+    placed.add(id);
+    const address = record.sidecar?.model_reuse?.address;
+    if (/^[0-9]{4}$/.test(address)) placed.add('prairie_1893_address_' + address);
+  }
+  return placed;
+}
+
+// Fronts whose rectangular massing closes a recessed landing. Limit the
+// opening to the measured jambs and stop it at the baked, closed door.
+// u and v are metres in each GLB plan. doors_1904.json contains the
+// closed leaf positions, or the top surfaces alone for Ames and Murdoch.
+const recessed = [
+  ['hibbard_house_1701_prairie',12.5,11.55,5.89,8.11],
+  ['house_1621_prairie',13.3,12.35,1.19,2.41],
+  ['armour_corwith_house_1945_prairie',15.75,14.8,4.94,6.26],
+  ['high_house_2021_prairie',7.8,6.3,1.64,2.66],
+  ['murdoch_house_2130_prairie',21.93,19.1,.91,2.29],
+  ['kimball_house_1801_prairie',20.5,17.75,.84,2.36],
+  ['coleman_ames_house_1811_prairie',7.57,6.75,7.18,8.74],
+];
+
+export function prairieLandings(footprints,registry,toWorld) {
+  for (const [id,front,back,left,right] of recessed) {
+    const sc=registry.get(id)?.sidecar;
+    const poly=sc?.footprint?.polygon;
+    const fp=footprints.find(p=>p.id===id);
+    if (!fp || poly?.length!==4 || poly[1][0]!==front || poly[2][0]!==front) continue;
+    const notch=[[front,left],[back,left],[back,right],[front,right]];
+    fp.pts=[...poly.slice(0,2),...notch,...poly.slice(2)].map(toWorld(sc.placement));
+  }
+}
+
 /**
  * @param {object} o
  * @param {URL|null} o.dataBase   where data/ lives; null (a scene that does not list
@@ -1039,12 +1109,13 @@ function touchesStructure(fps, e, n, w, d, bearing, grow = 1.0) {
  * @param {Array}  [o.footprints] placed structures' plan footprints ({pts}) to give way to
  * @param {object} [o.confidence] the confidence view
  * @param {string} [o.detail]     full | balanced | light: light draws a nearer ring and fewer trees
+ * @param {Set<string>} [o.placedModels] IDs and Prairie address aliases of drawn models
  * @param {boolean} [o.splitNearTiles] split the 1871 Light near batches into smaller frustum groups
  * @param {string[]} [o.problems]
  */
 export async function createContext({
   dataBase, sceneId, terrain, footprints = [], confidence = null, detail = 'full', problems = [],
-  trackLaid = false, splitNearTiles = true,
+  trackLaid = false, splitNearTiles = true, placedModels = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertContext();
@@ -1056,6 +1127,11 @@ export async function createContext({
   } catch (err) {
     problems.push(`context city: ${err.message} — none is drawn`);
     return out;
+  }
+  if (sceneId === '1893_downtown' && doc.prairie_houses && placedModels?.size) {
+    // Filter before building meshes, hit targets, walking obstacles or maps.
+    // Leave the independently drawn streets, walkways and trees intact.
+    doc = { ...doc, prairie_houses: doc.prairie_houses.filter(site => !placedModels.has(site.id)) };
   }
   out.doc = doc;
   if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence, detail);
