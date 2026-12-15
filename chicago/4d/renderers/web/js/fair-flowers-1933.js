@@ -3,7 +3,7 @@
  * positions, dimensions and accent colours remain the furnishing rows'.
  * Pots on p. 125 show one setting. The turned rims and relief are studies. */
 import * as THREE from 'three';
-import { fairPlantSeason, smoothFlowerFolds } from './fair-plant-season.js';
+import { fairPlantSeason, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 import { patchLeafLight } from './leaf-light.js';
 
 const tau=2*Math.PI;
@@ -47,7 +47,7 @@ function gardenMaterial(confidence,light) {
   // vessel and bed shares a draw with its flowers. Only the petals take
   // the recorded accent. Thin-leaf transmission skips opaque containers.
   mat.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute vec2 garden; varying float vLeaf;\n'+shader.vertexShader
+    shader.vertexShader='varying float vLeaf;\n'+shader.vertexShader
       .replace('#include <color_vertex>',THREE.ShaderChunk.color_vertex.replace(
         'vColor.rgb *= instanceColor.rgb;',
         'vColor.rgb *= mix(vec3(1.),instanceColor.rgb,garden.x);')+'\nvLeaf=garden.y;');
@@ -65,7 +65,7 @@ function geometry(root = .08) {
   // Non-indexed petals and blades share points by identity. Smooth just
   // those seams, keeping the stamens, facets and pot rims separate.
   const folds = new Map();
-  let flower = 0, rank = 0;
+  let flower = 0, rank = 0, corolla = null, advance = 0;
   const xyz=[],rgb=[],garden=[],uv=[],palette=new Map();
   function vertex(p,tint,shade,bloom,thin) {
     if(!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
@@ -76,6 +76,9 @@ function geometry(root = .08) {
     }
     xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
     garden.push(bloom,thin);
+    // Carry the blade coordinates of folded leaves in the same slots.
+    if (p.length===5) garden.push(p[3]-2,p[4]);
+    else petalOffset(garden,p,corolla,advance);
     const part = flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
     fairPlant.push(part, Math.min(1, Math.abs(p[1]-root)/(1-root)));
     if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
@@ -91,7 +94,7 @@ function geometry(root = .08) {
   }
   function finish() {
     const g=new THREE.BufferGeometry();
-    for(const [k,a,n] of [['position',xyz,3],['color',rgb,3],['uv',uv,2],['garden',garden,2],['fairPlant',fairPlant,2]]) {
+    for(const [k,a,n] of [['position',xyz,3],['color',rgb,3],['uv',uv,2],['garden',garden,4],['fairPlant',fairPlant,2]]) {
       g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
     }
     g.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
@@ -100,7 +103,15 @@ function geometry(root = .08) {
     return g;
   }
   // Give every triangle of a head the same season, down to its pollen.
-  return {tri,quad,finish, beginFlower(){ flower = rank++ % 3 ? 3 : 2; }, endFlower(){ flower = 0; }};
+  return {tri,quad,finish,
+    beginFlower(p,form) {
+      corolla=p;
+      flower = rank++ % 3 ? 3 : 2;
+      // Approximate relative flushes within the fair's planting window.
+      advance = form==='peony' ? 21 : form==='rose' ? 6 : form==='trumpet' ? -7 : form==='dahlia' ? -17 : 0;
+    },
+    endFlower(){ corolla=null; flower = 0; }};
+
 }
 
 const stone='#e7d6b2', clay='#ad5b38', soil='#513427', stem='#477035';
@@ -196,7 +207,9 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
   const mid=[...radial(p,t,length*.48,lift*.58+width*.6),0,.48];
   for(const s of [-1,1]) {
     const side=t+s*Math.PI/2, shade=s>0?1.08:.87;
-    const edge=[...radial(mid,side,width,-width*.32),s,.48];
+    // A generous corner lets the fragment outline round the shoulders
+    // of the four-triangle leaves between flowers.
+    const edge=[...radial(mid,side,width*1.27,-width*.32),s*1.27,.48];
     g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,1);
     g.tri(mid,edge,tip,tint,shade,0,1);
   }
@@ -206,7 +219,7 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
 // a broad five-lobed trumpet, dahlias many narrow rays. Tilt the flower
 // in its own plane so the blooms can look sideways over a container.
 function bloom(g,p,r,t,tilt,form,light) {
-  g.beginFlower();
+  g.beginFlower(p,form);
   const rose=form==='rose', peony=form==='peony', double=rose||peony||form==='dahlia';
   // Vary each flower without consuming the bed's random stream.
   const open = light ? 1 : .58+.42*Math.abs(Math.sin(p[0]*71+p[2]*67+t*3));
@@ -244,10 +257,18 @@ function bloom(g,p,r,t,tilt,form,light) {
       g.tri(m,d,e,'#ffffed',[.94,1.25,1.21],.97,1);
       if(i%3===0) {
         const u=turn+tau*i/segments;
-        g.tri(pt(u,.14,.2),pt(u+.39,.16,.17),pt(u+.14,.104,.41),'#ffe899',1.3,0,1);
+        const filament=pt(u+.14,.104,.42+.045*Math.sin(i*3));
+        g.tri(pt(u,.14,.2),pt(u+.39,.16,.17),filament,'#ffe899',1.3,0,1);
+        g.tri(filament,pt(u-.31,.157,.48),pt(u+.58,.148,.49),'#ffb011',[1.48,.83,1.62],0,1);
         // Narrow green sepals clasp the tube just above the stem.
         g.tri(pt(u-.46,.064,-.04),pt(u+.46,.064,-.04),pt(u,.31,.367),stem,1.32,0,1);
       }
+    }
+    // One longer style ends in a pale, two-lobed stigma.
+    const top=pt(t,.023,.57);
+    g.tri(pt(t,.034,.063),pt(t+Math.PI,.034,.063),top,'#eff49b',1.15,0,1);
+    for(const a of [t,t+Math.PI]) {
+      g.tri(top,pt(a,.068,.626),pt(a+1.17,.047,.651),'#fffccc',1.31,0,1);
     }
     g.endFlower();
     return;
@@ -285,7 +306,7 @@ function bloom(g,p,r,t,tilt,form,light) {
 
 // Sepals rise around the rolled corolla. The whole bud responds to one season tag.
 function bud(g,p,t,r) {
-  g.beginFlower();
+  g.beginFlower(p);
   const tip=radial(p,t,.35*r,1.36*r);
   const ring=Array.from({length:5},(_,i)=>radial(radial(p,t,.19*r),t+i*tau/5,.46*r,.63*r));
   for(let i=0;i<5;i++) {
@@ -357,7 +378,7 @@ function potModel(urn,near,light) {
 }
 
 function simpleHead(g,p,r) {
-  g.beginFlower();
+  g.beginFlower(p);
   for(let i=0;i<4;i++) {
     g.tri(radial(p,i*tau/4,r),radial(p,(i+1)*tau/4,r),radial(p,0,0,r*.65),'#fff1cf',1.04,1,1);
   }

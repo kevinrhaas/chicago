@@ -30,7 +30,15 @@ for(const shape of ['cup','umbel','head','single']) {
 }
 const radius=points=>Math.max(...points.map(({p})=>Math.hypot(p[0],p[2])));
 assert(radius(flower('cup',.02,0)) < .6*radius(flower('cup',1,0)));
-assert(!flower('cup',1,1).some(v=>v.tissue===true),'spent head has shed its pollen');
+for (const shape of ['cup','head','umbel','single']) {
+  const seed=flower(shape,1,1);
+  assert(!seed.some(v=>v.tissue===true),'spent '+shape+' has shed its pollen');
+  const spread=radius(seed)/radius(flower(shape,1,0));
+  assert(shape==='head' ? spread>.86 : spread<.9,'dry hydrangea retains its showy sepals');
+}
+const pollen=spent=>flower('head',1,spent).filter(v=>v.tissue===true).length;
+assert(pollen(.73)>0 && pollen(.73)<pollen(0),'florets mature at different times on one head');
+assert(flower('single',1,0).filter(v=>v.tissue===true).length>=6,'raised pollen cone');
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
@@ -38,8 +46,45 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 }`),import.meta.url);
 const { fairFlowers }=await import('../renderers/web/js/fair-flowers-1893.js');
 const { createFairFlowers }=await import('../renderers/web/js/fair-flowers-1933.js');
+const { fairPlantSeason }=await import('../renderers/web/js/fair-plant-season.js');
+const { seasonUniforms }=await import('../renderers/web/js/season.js');
+const { ShaderLib }=await import('three');
+for (const blades of [false,true]) {
+  for (const lib of ['standard','depth','distance']) {
+    const shader={...ShaderLib[lib],uniforms:{}};
+    fairPlantSeason(shader,{blades,shadow:lib!=='standard'});
+    assert(shader.uniforms.fairDay && shader.uniforms.fairDay===seasonUniforms.uChiPlantDay);
+    assert(shader.vertexShader.includes('float bud =') && shader.vertexShader.includes('float seed ='));
+    assert(shader.fragmentShader.includes('abs(fairUv.x)>outline'));
+    if (lib==='standard') assert(shader.fragmentShader.includes('through*membrane'));
+  }
+}
 function inspect(g) {
   const {position,normal,fairPlant}=g.attributes;
+  const offset=g.attributes.gardenLeaf??g.attributes.garden;
+  assert.equal(offset.itemSize,4);
+  const cohorts=new Set();
+  // All vertices of a moving triangle must resolve to the same bloom
+  // centre (± half a quantisation step on each vertex), including pollen.
+  for(let i=0;i<position.count;i+=3) {
+    let centre=null, timing=null;
+    for(let j=i;j<i+3;j++) {
+      const xz=offset.getZ(j), yDay=offset.getW(j);
+      assert.equal(xz>0,offset.getZ(i)>0,'consistent corolla assignment');
+      if(xz<=0) continue;
+      assert(fairPlant.getX(j)>1,'never animate the pot as a petal');
+      assert(yDay>=0 && yDay<2**24 && xz<2**20);
+      const packed=Math.floor(yDay/1024);
+      timing??=packed;
+      assert.equal(packed,timing);
+      cohorts.add(packed);
+      const anchor=[xz%1024,yDay%1024,Math.floor(xz/1024)]
+        .map((v,k)=>position.array[3*j+k]-(v-512)/1024);
+      centre??=anchor;
+      assert(anchor.every((v,k)=>Math.abs(v-centre[k])<.001));
+    }
+  }
+  if(cohorts.size) assert(cohorts.size>3,'flowers vary within a planter');
   assert.equal(position.count,normal.count);
   assert.equal(position.count,fairPlant.count);
   for(const attr of Object.values(g.attributes)) assert(attr.array.every(Number.isFinite));

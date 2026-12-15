@@ -60,6 +60,7 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { resolveBases } from './scene-loader.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';
+import { seasonUniforms } from './season.js';
 import { puddleGround } from './rain-wet.js';
 import { grimeTexture as wearTile } from './weathering.js';
 
@@ -528,6 +529,9 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     // whole trodden with the street's mud, spat tobacco and the wet a sweeping leaves.
     c.fillStyle = rgb(62, 56, 46); c.fillRect(0, 0, px, px);
     h.fillStyle = grey(40); h.fillRect(0, 0, px, px);
+    // Recessed, dirt-filled joints catch a few flat seedlings. Use an
+    // independent stream so the flag sizes and chips never move.
+    const seams = [], pioneer = rng(187142);
     const joint = Math.max(1.5, 0.014 * s);
     let x = 0; const lens = []; let total = 0;
     while (total < px) { const l = (0.55 + R() * 0.45) * s; lens.push(l); total += l; }
@@ -564,6 +568,7 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
           h.fillStyle = grey(150); h.globalAlpha = 0.5;
           h.beginPath(); h.ellipse((X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) * 0.3, (Y1 - Y0) * 0.3, 0, 0, Math.PI * 2); h.fill(); h.globalAlpha = 1;
         }
+        if (pioneer() < .27) seams.push([x + l*(.12 + pioneer()*.76), y0 % px]);
         if (R() < 0.22) { // a cracked stone
           const cy = y0 + (y1 - y0) * (0.2 + R() * 0.6);
           c.strokeStyle = rgb(60, 54, 46); c.globalAlpha = 0.75; c.lineWidth = Math.max(1, px / 500);
@@ -577,6 +582,19 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     blotsWrapped(c, 60, 0.22 * s, () => R() < 0.6 ? rgb(104, 88, 66) : rgb(86, 80, 70), 0.2, 1.5); // trodden mud and wet
     blotsWrapped(c, 22, 0.05 * s, rgb(64, 54, 42), 0.3);                                         // spat tobacco and spills
     blotsWrapped(c, Math.round(900 * area), 0.008 * s, rgb(84, 72, 56), 0.4);                       // grit and straw dust
+    for (const [cx, cy] of seams) for (let i = 0; i < 6; i++) {
+      const a = i*2.4 + pioneer()*.55, r = s*(.009 + pioneer()*.015);
+      for (const offset of [-px, 0, px]) {
+        const y = cy + offset;
+        if (y < -2*r || y > px + 2*r) continue;
+        for (const pen of [c, h]) {
+          pen.fillStyle = pen === h ? grey(174) : i%2 ? rgb(91,102,47) : rgb(76,88,38);
+          pen.beginPath();
+          pen.ellipse(cx + Math.cos(a)*r*.81, y + Math.sin(a)*r*.81, r, r*.34, a, 0, Math.PI*2);
+          pen.fill();
+        }
+      }
+    }
   } else if (kind === 'yard') {
     // Trodden yard ground behind the fronts: earth, cinders and ash, wood chips and
     // straw, worn bare; a little grass only along the fences, which no tile knows.
@@ -817,8 +835,18 @@ function addYardPatches(material, lots = null) {
         '      if ( ground > 2.5 ) lotTint *= vec3( 1.2, 1.12, 0.95 );', // sand and gravel
         '      diffuseColor.rgb *= mix( vec3( 1.0 ), lotTint, lfade );',
         '      if ( tone > 0.82 && ground < 1.5 ) yGrassAmount = mix( yGrassAmount, 0.7, lfade );', // a weedy lot
-        '      float bits = floor( lot.g * 255.0 / 16.0 + 0.5 );',
+        '      float sides = floor( lot.g*255.0+.5 ), bits = floor( sides/16.0 );',
         '      vec2 f = fract( lc ), w = vec2( 0.11 / yardLotCell );',
+        // A broken fringe of low leaves where feet seldom pass. The
+        // footprint sample is coarse, so keep the boundary irregular.
+        '      float walls = mod(sides,16.);',
+        '      if (walls>.5 && ground<1.5 && lfade>0.) {',
+        '        vec4 wall = mod(floor(walls / vec4(1.,2.,4.,8.)),2.);',
+        '        vec4 gaps = vec4(1.-f.x,f.x,1.-f.y,f.y)*yardLotCell;',
+        '        float edge = dot(wall,1.-smoothstep(vec4(.03),vec4(.42),gaps));',
+        '        float sprig = smoothstep(.41,.81,YN(yp*3.5))*smoothstep(.36,.67,yBig);',
+        '        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.076,.113,.032),min(1.,edge)*sprig*lfade);',
+        '      }',
         '      float fence = max( max( mod( bits, 2.0 ) * step( 1.0 - w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, w.x ) ),',
         '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - w.y, f.y ), floor( bits / 8.0 ) * step( f.y, w.y ) ) );',
         '      float shade = max( max( mod( bits, 2.0 ) * step( 1.0 - 4.0 * w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, 4.0 * w.x ) ),',
@@ -1243,6 +1271,21 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     // T-4161: the street's dirt, paving and yards hold standing water in the rain; planks and kerbs shed it.
     if (PUDDLE_KINDS.has(kind)) puddleGround(material);
     addGroundWear(material, kind);
+    if (kind === 'flags' && name !== '1871_kerbstone' || kind === 'yard') {
+      const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+      material.onBeforeCompile = function growth(shader, renderer) {
+        prior.call(this, shader, renderer);
+        shader.uniforms.chiJointDry = seasonUniforms.uChiDry;
+        shader.uniforms.chiJointStraw = seasonUniforms.uChiStraw;
+        shader.fragmentShader = 'uniform float chiJointDry, chiJointStraw;\n'
+          + shader.fragmentShader.replace('#include <color_fragment>', `
+          float jointGreen = smoothstep(.004,.018,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.g*vec3(1.13,.88,.46),
+            jointGreen*max(chiJointDry,chiJointStraw));
+          #include <color_fragment>`);
+      };
+      material.customProgramCacheKey = () => key+'|joint-growth';
+    }
     confidence?.patch?.(material);
     materials.push(material);
     return material;
@@ -1470,7 +1513,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
  * in one texture. `uvs(positions)` gives each yard vertex its place in it (the Water Works'
  * ground, in no box, gets -1: graded ground, no lots); `mask(walkSurfaces)` takes the streets
  * and their walks out; `lay(footprints)` gives each cell to its building and returns the
- * texture. R: the lot's tone; G: its fence edges (E 1, W 2, N 4, S 8) x 16; B: its ground
+ * texture. R: the lot's tone; G: fence edges in the high nibble, adjacent foundations in the low (E 1, W 2, N 4, S 8); B: its ground
  * (0 common, 1 trodden earth, 2 cinders and ash, 3 sand and gravel) x 85; A: 255 in a lot.
  */
 function yardLotMap(cell) {
@@ -1611,7 +1654,17 @@ function yardLotMap(cell) {
         const k = owner[c]; if (!k || street[c]) continue;
         const h = tone[k - 1], pick = (h >>> 8) % 100;
         const ground = pick < 56 ? 1 : pick < 72 ? 2 : pick < 86 ? 3 : 1;
-        data[c * 4 + 1] = edges(c);
+        // Carry the footprint boundary already sampled by this lot.
+        // The same owner must occupy the adjacent footprint cell.
+        const i = c % W;
+        let wall = 0;
+        if (!fp[c]) {
+          if (i+1<W && fp[c+1]===k) wall |= 1;
+          if (i>0 && fp[c-1]===k) wall |= 2;
+          if (fp[c+W]===k) wall |= 4;
+          if (fp[c-W]===k) wall |= 8;
+        }
+        data[c * 4 + 1] = edges(c) | wall;
         data[c * 4] = h & 255; data[c * 4 + 2] = ground * 85; data[c * 4 + 3] = 255;
         census.cells++;
       }

@@ -27,7 +27,15 @@ export function patchBlade(material) {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader,renderer) => {
     prior(shader,renderer);
-    shader.fragmentShader = 'float chiVeinHeight = 0.; float chiTissue = 1.;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+    // One stable identity per blade. lamina() adds .13 times the
+    // length coordinate to the shared petiole flex. Recover the base
+    // before bending so a hole stays in place in the shadow map too.
+    const tag = shader.vertexShader.includes('attribute float aFlex;')
+      ? 'aFlex - .13*uv.y' : '0.';
+    shader.vertexShader = 'varying float chiBladeId;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+      chiBladeId = .5+.5*sin(291.7*(${tag}));`);
+    shader.fragmentShader = 'varying float chiBladeId;\nfloat chiVeinHeight = 0.; float chiTissue = 1.;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
 vec4 bladeBase = diffuseColor;
 #include <map_fragment>
 #ifdef USE_MAP
@@ -36,26 +44,45 @@ if (vMapUv.x < -.5) {
   vec2 st = vec2(vMapUv.x + 2.*family, vMapUv.y);
   float x = abs(st.x*2.-1.), t = st.y;
   float arc = max(.0, sin(3.14159265*t));
-  float teeth = sin(120.*t+st.x*2.)*.035;
+  // The harder teeth of an elm run in pairs. A willow has much
+  // finer teeth, the cottonwood broader scallops.
+  float seed = chiBladeId;
+  float row = family==4. ? 15. : family==5. ? 11. : family==7. ? 26. : 17.;
+  float tooth = fract(row*t + .29*st.x + .4*seed);
+  float teeth = (.5-abs(tooth-.74)*step(tooth,.74)/.74
+                    -max(.0,tooth-.74)/.26)*.089;
+  if (family==4.) teeth += .019*sin(12.56637*tooth);
+  if (family==7.) teeth *= .45;
   float rim = pow(arc, family<1.5 ? .78 : .58) * (.94+teeth+.2*(.45-t));
-  float theta = atan(t-.43,st.x-.5);
+  float theta = atan(t-.43,st.x-.5+.00001);
   if (family>7.5) rim = sqrt(arc)*(.77+.22*cos(5.*theta-1.57))+teeth;
   else if (family>6.5) rim = pow(arc,.81)*(.93+teeth);
   else if (family>5.5) rim = sqrt(arc)*(.79+.17*cos(26.*t+st.x*1.2)+.21*(t-.5));
   else if (family>4.5) rim = min(1.,t*8.)*pow(1.-t,.92)*1.13+teeth;
   else if (family>3.5) rim += .02*sin(t*240.)+.073*(st.x-.5)*(1.-t);
   else if (family>2.5) rim = sqrt(arc)*(.89+.085*cos(7.*theta))+.015;
-  // The same small nick remains in the colour and shadow silhouettes.
+  // Interrupted margins and occasional internal holes. A subset of
+  // blades on a shoot are whole, even among the oldest leaves.
+  rim *= 1.-.038*seed + .045*(seed-.5)*sin(15.*t);
+  vec2 hole = vec2(.23+.54*fract(seed*6.17),.26+.39*fract(seed*13.));
+  float wound = length((st-hole)*vec2(1.,1.41));
+  if (seed>.85 && wound<.032) discard;
   float bite = length((st-vec2(.94,.38)) * vec2(1.,1.22));
-  if (family<3.5 && bite<.043 && t>.35) discard;
+  if (seed<.18 && bite<.079-seed*.16 && t>.30) discard;
   if (x>rim) discard;
   float rib = 1.-smoothstep(.008,.052,x);
-  float y = t-.24*x+.067*x*x;
+  // Veins spread from a fan in maple and geranium. On the
+  // other blades the secondaries leave the rib in staggered ranks.
+  float y = t-.24*x+.067*x*x + (st.x<.5 ? .035 : 0.);
+  if (family==3. || family==8.)
+    y = atan(st.x-.5,t+.08)*.37;
+  if (family==6.) y = (t-.18*x)*.62;
+  if (family==7.) y = (t-.11*x)*1.91;
   float veins = 1.-smoothstep(.01,.073,abs(fract(7.*y+.5)-.5));
   float small = 1.-smoothstep(.02,.11,abs(fract(27.*y+3.*x)-.5));
   float fine = 1.-smoothstep(.01,.05,fwidth(t));
   veins = (veins+.39*small)*fine;
-  float speckle = sin(47.*t+3.*sin(21.*x))*sin(24.*x+6.*t);
+  float speckle = sin(47.*t+3.*sin(21.*x)+seed*6.)*sin(24.*x+6.*t);
   float k = (.58+.25*t+.16*x+.2*rib+.095*veins+.034*speckle)*(st.x<.5 ? .93 : 1.);
   sampledDiffuseColor = vec4(k*.93,k,k*.82,1.);
   // Shallow folded lamina. Carry one height through the standard
@@ -66,6 +93,10 @@ if (vMapUv.x < -.5) {
     vec3(k*.95,k*1.08,k*.96),.67);
   float spot = fine*smoothstep(.86,.99,speckle)*smoothstep(.54,.78,x);
   sampledDiffuseColor.rgb *= mix(vec3(1.),vec3(.93,.46,.18),spot);
+  float scar = step(.85,seed)*(1.-smoothstep(.032,.05,wound));
+  sampledDiffuseColor.rgb *= mix(vec3(1.),vec3(.78,.39,.13),scar);
+  // Older margins curl back, shading the concave side.
+  chiVeinHeight += (.0006+.0016*seed)*x*x*x*sin(t*7.+seed*4.)*arc;
   diffuseColor = bladeBase*sampledDiffuseColor;
 }
 #endif
@@ -94,9 +125,14 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
     const relief = !lowSpec && shader.fragmentShader.includes('float chiVeinHeight =');
     shader.uniforms.chiCanopySnow = seasonUniforms.uChiBranchSnow;
     shader.uniforms.canopyRain = WET_UNIFORMS.chiWetP;
+    shader.uniforms.chiCanopyLife = seasonUniforms.uChiFresh;
+    shader.uniforms.chiCanopyTurn = seasonUniforms.uChiTurn;
+    shader.uniforms.chiCanopyDust = seasonUniforms.uChiDry;
+    shader.uniforms.chiCanopyHeat = seasonUniforms.uChiWilt;
+    shader.uniforms.chiCanopyIce = seasonUniforms.uChiGlaze;
     shader.uniforms.canopyDew = seasonUniforms.uChiDew;
     shader.uniforms.canopyFrost = seasonUniforms.uChiFrost;
-    shader.fragmentShader = 'uniform vec4 canopyRain; uniform float canopyFrost, canopyDew; float chiMembrane = 1.0;\nuniform float chiCanopySnow;\n' + shader.fragmentShader.replace(at, /* glsl */`{
+    shader.fragmentShader = 'uniform vec4 canopyRain; uniform float canopyFrost, canopyDew, chiCanopyLife, chiCanopyTurn, chiCanopyDust, chiCanopyHeat, chiCanopyIce; float chiMembrane = 1.0;\nuniform float chiCanopySnow;\n' + shader.fragmentShader.replace(at, /* glsl */`{
   // how squarely this card faces the eye: its face normal (screen derivatives) on the view ray
   vec3 chiLsFn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
   float chiLsFace = abs(dot(chiLsFn, normalize(vViewPosition)));
@@ -107,6 +143,16 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
   float chiLsV = vMapUv.x < 0. ? vMapUv.y : fract(vMapUv.y * ${LEAF_ROWS.toFixed(1)});
   float exposed = smoothstep(.04,.88,chiLsV);
   diffuseColor.rgb *= mix(.46,1.11,exposed);
+  ${!lowSpec ? `// Younger tips are lighter. During the turn some interior
+  // leaves retain chlorophyll while exposed margins go russet.
+  float rank = ${relief ? 'vMapUv.x<-.5 ? chiBladeId :' : ''} fract(vMapUv.x*4.);
+  float age = .58*rank+.42*exposed;
+  float shift = (age-.5)*4.*chiCanopyTurn*(1.-chiCanopyTurn);
+  float heat = chiCanopyHeat*exposed;
+  vec3 hue = vec3(1.+.54*shift+.20*heat,1.-.46*shift-.07*heat,1.-.30*heat);
+  hue += (chiCanopyLife*age)*vec3(.22,.15,-.12);
+  diffuseColor.rgb *= hue * (.90+.19*rank);
+  ` : ''}
   // Pigment and coverage are already available from the single atlas read.
   // Thinner edges transmit more light. The dark inner twig stays matte.
   float edge = 1.0 - sampledDiffuseColor.a;
@@ -143,8 +189,17 @@ if (chiCanopySnow > .0) {
   chiMembrane *= 1.-cover;
 }
 roughnessFactor = clamp(.89-.24*chiMembrane,.47,.96);
+// In the dated 1871 dry spell, dust settles on sky-facing tissue
+// and washes away on wet leaves. The fire mask removes burnt foliage.
+if (chiCanopyDust>0.) {
+  float face = (normal*mat3(viewMatrix)).y*(gl_FrontFacing ? 1. : -1.);
+  float dust = chiCanopyDust*(1.-canopyRain.x)*smoothstep(.04,.9,face);
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.31,.22,.12),.19*dust);
+  roughnessFactor = mix(roughnessFactor,.97,dust);
+  chiMembrane *= 1.-.25*dust;
+}
 #ifdef USE_MAP
-if (canopyRain.x+canopyFrost+canopyDew>.001 && dot(vViewPosition,vViewPosition)<144.) {
+if (canopyRain.x+canopyFrost+canopyDew+chiCanopyIce>.001 && dot(vViewPosition,vViewPosition)<144.) {
   float sky = clamp((normal*mat3(viewMatrix)).y,.0,1.);
   vec2 uv = vMapUv * (vMapUv.x<0. ? vec2(11.,17.) : vec2(142.,173.));
 
@@ -157,6 +212,9 @@ if (canopyRain.x+canopyFrost+canopyDew>.001 && dot(vViewPosition,vViewPosition)<
   vec2 delta = fract(uv)-.5-.62*jitter;
   delta.y *= 1.-.47*flow;
   float drop = (1.-smoothstep(.04,.14,length(delta)))*(1.-smoothstep(.15,.7,fwidth(uv.y)));
+  float ice = chiCanopyIce * (.32+.68*sky);
+  roughnessFactor = mix(roughnessFactor,.19,ice);
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.59,.74,.83),ice*(.08+.19*drop));
   float wet = (.28+.72*sky)*max(canopyRain.x,canopyDew*drop);
   roughnessFactor = max(.14,roughnessFactor-wet*(.23+.5*drop));
   vec3 dome = vec3(delta,0.);
