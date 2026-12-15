@@ -8,8 +8,10 @@ import { isDeepStrictEqual } from 'node:util';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
   ['data/frontage/town_street_edge.json', ['walks', 'fences', 'posts', 'fittings']],
+  ['data/front_yards/1904.json', ['lots']],
   ['data/railway/1904.json', ['tracks', 'right_of_way', 'lake_edge', 'edge']],
   ['data/railway/1904_context.json', ['tracks', 'right_of_way', 'lake_edge']],
+  ['data/enclosures/1812/potawatomi_camp_1812_ground.json', ['ground']],
   ['data/enclosures/1812/worn_trails_1812.json', ['ground']],
   ['data/yard/town_kept_ground.json', ['lots']],
   ['data/yard/town_yard_outbuildings.json', ['outbuildings']],
