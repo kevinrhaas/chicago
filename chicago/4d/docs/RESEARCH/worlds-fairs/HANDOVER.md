@@ -4,6 +4,14 @@ December 14, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## From Woodlawn to the north state grounds
+
+[The Intramural line](1893/INTRAMURAL.md) follows the July railway at fair scale. Its elevational clearances are reconstructed. The 36 state and territorial buildings now have separate exterior studies. Their source notes are grouped by model in the six State Houses files under 1893. The [Ferris Wheel](1893/FERRIS-WHEEL.md) has a new whole-wheel camera and a separate pedestrian approach. Compare [the 57th Street corner](1893/STONY-ISLAND-MASSING.md) and the [Vendome](1893/VENDOME.md) before reusing those profiles in Woodlawn.
+
+On the Midway, follow the passages into the [two Irish compounds](1893/IRISH-MIDWAY.md), the [bazaars](1893/MIDWAY-BAZAARS.md) and the [Turkish Village](1893/TURKISH-MIDWAY.md). The freestanding awning at the Japanese gate now stands by its east stalls. Its exact position is inferred. The [Dahomey exhibit](1893/MIDWAY-DAHOMEY.md) keeps a compressed yard. Compare the silhouettes of [Hagenbeck’s arena and Muybridge’s hall](1893/SHOWS-MIDWAY.md). Their entrances are separate from the earlier Ferris Wheel study. Seven new routes and two stair approaches run in both detail levels in the district checks.
+
+Still open for research and modeling are individual railway exhibition fixtures, other Midway concessions and their booth lines, the remaining hotels, and the west grounds. Treat the background homes as context. Keep their footprints separate from a proved address or building history.
+
 ## Jackson Park water and walking routes
 
 See the [1893 audit register](1893/AUDIT.md) before moving a bank or fitting another station. The bridge decks and the pier are separate from the terrain. A bare mask query will still find water under a bridge. Use the walker with the site geometry, including at both ends of every flight.

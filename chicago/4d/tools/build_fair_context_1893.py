@@ -282,6 +282,16 @@ def main():
         doc["fair_furnishings"] = compile_planting("1893", doc, water)
         rail = read(traces / "rail-yard.json")
         doc["fair_rail"] = {k:rail[k] for k in ("lines", "platforms", "source_ids", "note")}
+        # The Intramural bents often stand in a broad paved avenue. Keep the
+        # centres of signed walks open through them, including at junctions.
+        # Ground mesh triangles alone cannot distinguish two paths in a plaza.
+        doc["fair_rail"]["walk_axes_cm"] = [
+            " ".join(str(round(c*100)) for pt in points for c in pt)
+            for district in ("honor", "midway", "north")
+            for item in read(traces / f"{district}-walks.json")["features"]
+            for points in [item.get("line") or (item["polygon"] + item["polygon"][:1] if item["name"] == "Stock Pavilion oval" else [])]
+            if points
+        ]
         from fair_neighbors_1893 import compile_neighbors
         from fair_walks import compile_walks
         walls, paths = compile_neighbors(doc, water, geometry)

@@ -35,7 +35,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     } finally { globalThis.fetch = original; }
     assert.equal(city.doc.fair_districts.length,3);
     const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
-    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+1 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
+    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+2 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
     assert.equal(city.census.buildings,count);
     assert.ok(sites.length >= (sceneId==='1893'?200:110));
     const custom = sites.filter(b=>b.custom);
@@ -154,7 +154,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           eye.position.set(e,height,-n);
           eye.updateMatrixWorld();
           city.update(.016,eye);
-          assert.equal(count(':front')+count(':far'),neighborhood.rows.length+city.doc.background_massing.masses.length);
+          assert.equal(count(':front')+count(':far'),neighborhood.rows.length);
           assert.equal(count(':front')>0,height<100);
           const found=city.pickAt({x:0,y:0},eye);
           assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
@@ -280,6 +280,63 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           }
         }
       }
+      // From over the 62nd Street frontage both detail ranges pick the same hotel.
+      {
+        const vendome='vendome_club_hotel_1893';
+        const hotel=footprints.find(f=>f.id===vendome);
+        assert.equal(hotel.passages[0].kind,'stairs');
+        assert.equal(city.decks.filter(d=>d.id.startsWith(vendome+':stairs:')).length,4);
+        const model=city.group.children.find(m=>m.name==='context:fair:vendome_1893');
+        assert.ok(model.material.map.isDataTexture);
+        assert.equal(model.geometry.attributes.uv.count,model.geometry.attributes.position.count);
+        assert.ok(model.geometry.attributes.uv.array.every(Number.isFinite));
+        const lens=new THREE.PerspectiveCamera(65,1,.1,5000);
+        lens.rotation.set(-Math.PI/2,0,0);
+        for(const y of [470,65]) {
+          lens.position.set(3618,y,11636);
+          lens.updateMatrixWorld();
+          city.update(.016,lens);
+          assert.equal(city.pickAt({x:0,y:0},lens)?.id,vendome);
+        }
+      }
+      // East 57th and the Stony Island return share a draw, but have 13
+      // distinct plans, addresses and walkable recessed entrances.
+      {
+        const shops=city.doc.background_massing;
+        const row=city.group.children.find(m=>m.name==='context:fair:shops_57th_1893');
+        assert.equal(shops.masses.length,13);
+        assert.equal(row.geometry.attributes.aFairObject.count,row.geometry.attributes.position.count);
+        const shader={...THREE.ShaderLib.standard,uniforms:{}};
+        row.material.onBeforeCompile(shader);
+        assert.ok(shader.uniforms.uFairFinish);
+        assert.match(shader.vertexShader,/#define FAIR_SHOPS/);
+        const eye=new THREE.PerspectiveCamera(65,1,.1,5000);
+        eye.rotation.set(-Math.PI/2,0,0);
+        for(const [i,bay] of shops.masses.entries()) {
+          const id=shops.id+':'+(i+1), number=i<9?218-i*2:5702+(i-9)*2;
+          for(const height of [460,49]) {
+            eye.position.set(bay.e,height,-bay.n);
+            eye.updateMatrixWorld();
+            city.update(.016,eye);
+            assert.equal(row.geometry.drawRange.start===0,height<100);
+            const found=city.pickAt({x:0,y:0},eye);
+            assert.equal(found?.id,id);
+            assert.ok(found.record.sidecar.name.startsWith(number+' '));
+          }
+          const [a,b,c,d]=footprints.find(f=>f.id===id).pts;
+          const x=(c[0]+d[0])/2, z=(c[1]+d[1])/2;
+          const angle=Math.atan2(b[0]-a[0],b[1]-a[1])-Math.PI/2;
+          const u=Math.sin(angle),v=Math.cos(angle);
+          walker.teleport({local_e:x-4*u,local_n:z-4*v,yaw_deg:angle*180/Math.PI});
+          const s=walker.state;
+          for(let j=0;j<49;j++) walker.update(.05,move);
+          const gap=(x-s.e)*u+(z-s.n)*v;
+          assert.ok(gap>=0 && gap<.61,id+' threshold '+gap);
+          assert.ok(Math.abs(s.groundY-field.sample(x,z)-.14)<.01);
+          for(let j=0;j<39;j++) walker.update(.05,{...move,forward:-1});
+          assert.ok((x-s.e)*u+(z-s.n)*v>3.2,id+' return');
+        }
+      }
       walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(x-e,y-n)*180/Math.PI});
       while (walker.state.e<3925) {
         const before=walker.state.e;
@@ -327,6 +384,26 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         }
         return metres;
       };
+      // New courts have their own floor finishes inside the building tile.
+      // Start on the public walk. The Irish gates lead to paths with turns.
+      const courts = [
+        ['Donegal', [[3824,-11100],[3824,-11086],[3825.8,-11082],[3825.7,-11053],[3837.6,-11053],[3837.6,-11063],[3836.3,-11065],[3836.3,-11070]]],
+        ['Blarney', [[4119,-11103],[4119.21,-11154],[4119.21,-11169],[4142,-11169],[4142,-11155],[4138,-11155],[4119.21,-11154]]],
+        ['Japanese Bazaar', [[3799.92,-11103.19],[3799.82,-11054]]],
+        ['Turkish street', [[3484.72,-11116],[3484.72,-11151.42]]],
+        ['Mosque approach', [[3453.75,-11121.55],[3453.75,-11144.47]]],
+        ['Striped gateway', [[3498.72,-11121.55],[3498.72,-11154.72]]],
+        ['Persian entrance', [[3281.91,-11103],[3281.91,-11096.26]]],
+      ];
+      for (const [label,line] of courts) {
+        for (let i=1;i<line.length;i++) {
+          const at=([e,n])=>new THREE.Vector3(e,field.sample(e,n)+1.65,-n);
+          const from=at(line[i-1]), to=at(line[i]), span=from.distanceTo(to);
+          const sight=new THREE.Raycaster(from,to.sub(from).normalize(),0,span);
+          assert.equal(sight.intersectObjects(tiles,false).length,0,label+' clear at eye level, leg '+i);
+        }
+        walk([...line,...line.slice(0,-1).reverse()],label);
+      }
       // Both bandstands have the same 17 treads. No jumping through
       // the lower window or over the fretwork on the other seven faces.
       for (const [,e,n,h,yaw] of city.doc.fair_furnishings.filter(r=>r[0]==='bandstand')) {
@@ -442,7 +519,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,84,'82 previous approaches plus both Marine Café stairs');
+        assert.equal(visits,133,'85 earlier approaches, 46 state stairs, the Indian Bazaar and lecture hall');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }

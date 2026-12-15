@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
+import { vendomeHotel } from './vendome-hotel-1893.js';
+import { shopFronts } from './gibbs-shops-1893.js';
 import { drawHotel, hotelStairs } from './hotel-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -20,7 +22,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   const up=new THREE.Vector3(0,1,0), q=new THREE.Quaternion();
   const p=new THREE.Vector3(), scale=new THREE.Vector3();
 
-  function insert(row,source) {
+  function insert(row) {
     const [e,n,angle,kind,variant,w,d,h,face,address]=row;
     const [width,depth,label]=forms[kind];
     const levels=h>=12?4:h>=9?3:h>=5?2:1;
@@ -29,7 +31,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     const pts=corners(e,n,w,d,angle);
     const y=ground(e,n);
     const place=address ? address+' Oglesby Avenue' : plan.faces[face]?.street;
-    const record=source ?? {
+    const record={
       id:'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),
       label:label+' · '+place, source_ids:plan.source_ids, confidence:'reconstructed',
       note:address
@@ -53,13 +55,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     if(group.walk) neighborStairs(decks,footprint,matrix,group.walk,depth/2);
     footprints.push(footprint);
   }
-  plan.rows.forEach(row=>insert(row));
-  // Keep the 13 registered plans. The four long side lots face Stony Island.
-  shops.masses.forEach(({e,n,w,d,bearing_deg,height_m},i)=>{
-    const side=w>d;
-    const row=[e,n,bearing_deg-(side?90:180),'store',i%4,side?d:w,side?w:d,height_m];
-    insert(row,{...shops,id:shops.id+':'+(i+1)});
-  });
+  plan.rows.forEach(insert);
+  const updateVendome=vendomeHotel(doc,ground,confidence,light,pieces,footprints,decks);
+  const updateShops=shopFronts(shops,ground,material,light,pieces,footprints,decks);
 
   // Repartition only on movement. Each pick follows the current instance order.
   const batches=[];
@@ -101,6 +99,8 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     const eye=camera.position;
     if (last.distanceToSquared(eye)<16) return;
     last.copy(eye);
+    updateShops(eye);
+    updateVendome(eye);
     const limit=(light?175:330)**2;
     for (const {front,far,rows} of batches) {
       front.mesh.count=far.mesh.count=0;
