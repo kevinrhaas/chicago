@@ -49,3 +49,5 @@ Setbacks, wall tones, rib spacing, widths and lantern profiles are interpreted a
 | Island, E 2464, N −2288 | 329.10°, +2.99° | 328.40°, +3.13° |
 
 Run `node tools/test_midcity_1933.mjs` for both detail settings. The test measures the cross sections of the upper shafts and casts rays to both crowns at 149 m elevation from both sides of the fair. The towers reverse their apparent order between these two viewpoints. The check measures the skyline before haze or intervening trees.
+
+The two 3° browser views use the same island bearings and pitch up 2.8°. This centers the upper shafts so that the central samples hit the buildings while the narrow caps remain in view. The table above targets the higher measuring points used by the geometry test.

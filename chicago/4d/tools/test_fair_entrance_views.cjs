@@ -86,8 +86,8 @@ const districts = {
     ['sky_ride_1933',2404,-2916,58,8,'east'],
     ['sky_ride_1933',2420,-2982,0,38,'boarding'],
     // Remain on the ground but use a narrow lens to resolve the distant crowns.
-    ['loop_1933',2464,-2288,328.4,3.13,'carbide',3],
-    ['loop_1933',2464,-2288,329.1,2.99,'mather',3]
+    ['loop_1933',2464,-2288,328.4,2.8,'carbide',3],
+    ['loop_1933',2464,-2288,329.1,2.8,'mather',3]
   ]
 };
 
