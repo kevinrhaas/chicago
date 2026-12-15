@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Flinn, Official Guide, pp. 43–45, supplies the dimensions. Official Views
-// plate 23 shows the arched sashes, terrace, paneled dome and roof flags.
+// plates 23 and 25 show the arched sashes, rounded corner bays and panelled dome.
 // Repeat those exterior motifs on the unseen sides. The depth of the staff mouldings is inferred.
 import * as THREE from 'three';
 import { flagPanels } from './roof-cloth-1893.js';
@@ -250,7 +250,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       }
       if (light) panel(x, base - .12, z + lip + .01, w + .85, .45, trim);
       else block(x, base - .12, z + .215, w + .85, .45, .52, trim, true);
-      for (const k of [-1, 1]) panel(x + k*w*.24, 1.52, z + .2, w*.38, 1.62, glazing);
+      // The sill of each tall sash spans two narrow basement lights
+      // flanking a broad one (plate 23, right pavilion).
+      panel(x, 1.49, z + .18, w, 1.91, recess);
+      for (const k of [-1, 1]) panel(x + k*w*.24, 1.49, z + .22, .34, 1.91, plaster);
     }
   }
   function flag(x, z, base, striped) {
@@ -302,9 +305,37 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   block(0, (base + parapet)/2, 0, 2*core, base - parapet, 2*core, plaster);
   block(0, (base + terrace)/2, 0, 2*rotunda, terrace - base, 2*rotunda, recess);
   block(0, base, 0, 2*core + .72, .54, 2*core + .72, trim);
-  block(0, terrace - 1.5, 0, 2*core, 3, 2*core, plaster);
-  block(0, terrace - 2.7, 0, 2*core + .8, .45, 2*core + .8, cornice);
-  block(0, terrace, 0, 2*core + .98, .55, 2*core + .98, trim);
+  // Plate 25 looks almost straight into the two-column return between
+  // adjacent piers. Wrap the whole entablature around it, including
+  // the underside seen from the street. Tangency is an estimate.
+  const pierAxis = 17.28, pierWidth = 4.2;
+  const tangent = pierAxis + pierWidth/2;
+  const bend = core - tangent;
+  function entablature() {
+    const steps = light ? 3 : 7;
+    const edge = (i, y, out) => {
+      const a = i*quarter/steps;
+      return [i < 0 ? -tangent : tangent + (bend + out)*Math.sin(a),
+        terrace + y, i < 0 ? core + out : tangent + (bend + out)*Math.cos(a)];
+    };
+    const mouldings = light
+      ? [[-3, .29, shade], [-2.54, .29, cornice], [-2.48, 0, shade],
+        [-.4, 0, plaster], [-.18, .51, shade], [.27, .51, trim]]
+      : [[-3, .29, shade], [-2.83, .29, trim], [-2.73, .38, cornice],
+        [-2.51, .38, trim], [-2.48, 0, shade], [-1.01, 0, plaster],
+        [-.77, .28, cornice], [-.44, .28, trim], [-.23, .54, shade], [.27, .54, trim]];
+    for (let i = -1; i < steps; i++) {
+      let p = [0, terrace - 3, 0], q = p;
+      for (const [h, d, color] of mouldings) {
+        const a = edge(i, h, d), b = edge(i + 1, h, d);
+        if (p === q) facet(color, p, b, a);
+        else facet(color, p, q, b, a);
+        p = a;
+        q = b;
+      }
+      facet(plaster, p, q, [0, terrace + .27, 0]);
+    }
+  }
 
   for (let face = 0; face < 4; face++) {
     turn(face*quarter);
@@ -327,6 +358,10 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
           block(shaft, 3.05, half, 1.41, .58, 1.17, cornice, true);
         }
         block(x + offset, parapet + 1.15, half - .5, 1.5, 2.3, 1.5, plaster);
+        if (!light) {
+          block(x + offset, parapet + 2.21, half - .5, 1.77, .21, 1.76, trim);
+          block(x + offset, parapet + .16, half - .5, 1.72, .32, 1.73, cornice);
+        }
       }
       for (const k of [-1, 1]) {
         const pier = x + k*11.21;
@@ -335,16 +370,29 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
         if (side === 1 || k === 1) flag(x + k*7.45, half - 2.4, parapet + 1.86, k === side);
       }
       crest(x - side*10.55, parapet + 2.22, half - .53, 1.92);
-      // Pierced attic panels above the paired windows.
+      // Plate 23 shows two groups of four pierced stars between solid
+      // end blocks. Model their dark openings against a continuous wall.
+      block(x, parapet + .83, half - .76, wing, 1.68, .6, plaster);
       block(x, parapet + 1.83, half - .55, wing, .33, .9, trim);
-      for (let j = 0; j < 10; j++) {
-        const q = x+(j - 4.5)*2.03;
-        panel(q, parapet + .84, half - .49, 1.84, 1.68, shade);
-        panel(q, parapet + .84, half - .45, .26, 1.68, trim);
-        if (!light) {
-          for (const k of [-1, 1]) facet(trim, [q - .91, parapet + .84 - k*.72, half - .43], [q + .91, parapet + .84 + k*.72, half - .43],
-            [q + .91, parapet + 1 + k*.72, half - .43], [q - .91, parapet + 1 - k*.72, half - .43]);
+      for (const k of [-1, 1]) for (let j = 0; j < 4; j++) {
+        const q = x + k*(1.95 + j*2.1), y = parapet + .97;
+        panel(q, y, half - .43, 1.88, 1.44, 0x80786e);
+        panel(q, y, half - .39, .19, 1.44, trim);
+        panel(q, y, half - .36, 1.88, .18, trim);
+        for (const d of [-1, 1]) {
+          facet(trim, [q - .94, y - d*.65 - .07, half - .33], [q + .94, y + d*.65 - .07, half - .33],
+            [q + .94, y + d*.65 + .07, half - .33], [q - .94, y - d*.65 + .07, half - .33]);
         }
+      }
+      if (!light) {
+        // The triglyph frieze continues from the entrance to the corners.
+        for (let j = -6; j <= 6; j++) {
+          const u = x + j*1.96;
+          panel(u, parapet - 1.73, half + .43, .86, .61, plaster);
+          for (let i = -1; i <= 1; i++) panel(u + i*.245, parapet - 1.73, half + .46, .105, .52, shade);
+        }
+        for (const k of [-1, 1]) for (let j = 0; j < 3; j++)
+          panel(x + k*10.55, .74 + .72*j, half + .235, 4.32, .083, shade);
       }
       turn((face - side)*quarter);
       // Carry the outer pier's grooves around the recessed return.
@@ -379,71 +427,96 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
     for (let j = -4; j <= 4; j++) panel(j*2.81, 23.42, core + .12, 1.38, .49, recess);
 
     // Eight exposed shafts in the central colonnade and a return at each end.
-    panel(0, (base + terrace - 3)/2, rotunda + .15, 2*core, dimensions.column_height, recess);
+    entablature();
     for (let i = 0; i < 10; i++) {
-      const x = i === 0 ? -22 : i === 9 ? 22 : (i - 4.5)*3.79;
+      const returning = i === 0 || i === 9;
+      const a = returning ? Math.sign(i - 4.5)*quarter/4 : 0;
+      // Put the Ionic volutes normal to the curve at the two ends.
+      if (returning) turn(face*quarter + a);
+      const x = returning ? Math.sign(a)*tangent*(Math.cos(a) - Math.sin(Math.abs(a))) : (i - 4.5)*3.79;
+      const front = core + tangent*(Math.cos(a) + Math.sin(Math.abs(a)) - 1);
       const r = dimensions.column_diameter/2;
-      course(x, core - 1.15, base + .38, r*1.08, terrace - 3.6, r*.9, trim, light ? 6 : 9);
-      block(x, terrace - 3.41, core - 1.15, 1.94, .88, 1.94, trim);
-      block(x, base + .39, core - 1.15, 1.76, .78, 1.76, cornice);
+      course(x, front - 1.15, base + .38, r*1.08, terrace - 3.6, r*.9, trim, light ? 6 : 9);
+      block(x, terrace - 3.41, front - 1.15, 1.94, .88, 1.94, trim);
+      block(x, base + .39, front - 1.15, 1.76, .78, 1.76, cornice);
       if (!light) {
-        course(x, core - 1.15, base + .75, .86, base + 1, .61, trim, 6);
-        course(x, core - 1.15, terrace - 4.28, .57, terrace - 3.8, .95, cornice, 6);
+        course(x, front - 1.15, base + .75, .86, base + 1, .61, trim, 6);
+        course(x, front - 1.15, terrace - 4.28, .57, terrace - 3.8, .95, cornice, 6);
         for (const k of [-1, 1]) {
           const u = x + k*.69, t = terrace - 3.78;
-          const scroll = (j, r, z) => [u + r*Math.cos(j*Math.PI/3), t + r*Math.sin(j*Math.PI/3), core + z];
+          const scroll = (j, r, z) => [u + r*Math.cos(j*Math.PI/3), t + r*Math.sin(j*Math.PI/3), front + z];
           for (let j = 0; j < 6; j++) facet(cornice, scroll(j, .32, -.16), scroll(j + 1, .32, -.16), scroll(j, 0, .03));
-          panel(u, t, core + .021, .17, .17, trim);
+          panel(u, t, front + .021, .17, .17, trim);
         }
       }
+      if (returning) turn(face*quarter);
     }
     for (const k of [-1, 1]) {
-      block(k*17.28, (base + terrace - 3)/2, core - 1.98, 4.2, dimensions.column_height, 3.96, plaster);
-      block(k*(core - 1.28), (base + terrace - 3)/2, core - 1.28, 2.56, dimensions.column_height, 2.56, plaster);
+      block(k*pierAxis, (base + terrace - 3)/2, core - 1.98, pierWidth, dimensions.column_height, 3.96, plaster);
+      if (!light) {
+        panel(k*pierAxis, base + 6.1, core + .024, 3.35, 10.88, cornice);
+        panel(k*pierAxis, base + 6.1, core + .045, 3.08, 10.59, plaster);
+      }
     }
+    // Shade the return behind the two shafts. At an oblique angle
+    // the opposite colonnade would otherwise show through the recess.
+    const inner = core - 3.96;
+    facet(recess, [tangent, base, inner], [inner, base, tangent],
+      [inner, terrace - 3, tangent], [tangent, terrace - 3, inner]);
     for (const h of [2, 7.8]) panel(0, base + h, rotunda + .21, 2*rotunda, .18, 0x5b5346);
-    panel(0, terrace - 1.73, core + .05, 2*core, .18, shade);
+    panel(0, terrace - 1.73, core + .05, 2*tangent, .18, shade);
     for (let j = -4; j <= 4; j++) {
       const x = j*3.4;
-      block(x, terrace + .94, core - .5, .43, 1.7, .48, plaster);
-      panel(x, terrace + 1.92, core - .2, .11, 2.41, bronze);
-      if (!light) panel(x, terrace + 2.93, core - .17, .69, .13, bronze);
+      if (!light) block(x, terrace + .94, core - .5, .43, 1.7, .48, plaster);
+      panel(x, terrace + 3.14, core - .2, .14, 1.78, recess);
+      panel(x, terrace + 3.88, core - .17, .58, .14, recess);
+      if (!light) {
+        panel(x, terrace + 2.56, core - .18, .26, .23, bronze);
+        panel(x, terrace + 1.47, core - .21, .28, 1.37, trim);
+      }
     }
-    block(0, terrace + 1.95, core - .5, 29, .18, .56, bronze);
-    block(0, terrace + .41, core - .47, 32, .58, .66, plaster);
+    block(0, terrace + 2.33, core - .5, 31, .21, .56, recess);
+    block(0, terrace + 1.21, core - .65, 32, 2.12, .62, plaster);
     if (!light) {
       for (let i = -4; i < 4; i++) {
         const x = i*3.4;
-        for (let j = 0; j < 3; j++) {
-          const p = (n, h) => [x + n*1.13, terrace + 1.71 - .73*Math.sin(n*Math.PI/3) + h, core - .1];
-          facet(cornice, p(j, 0), p(j + 1, 0), p(j + 1, .4), p(j, .4));
+        const p = (n, h) => [x + n*3.4/8, terrace + 1.76 - .65*Math.abs(Math.sin(n*Math.PI/4)) + h, core - .1];
+        for (let j = 0; j < 8; j++) {
+          facet(shade, p(j, 0), p(j + 1, 0), p(j + 1, .32), p(j, .32));
+          facet(trim, p(j, .32), p(j + 1, .32), p(j + 1, .51), p(j, .51));
         }
       }
     }
     for (const k of [-1, 1]) {
-      block(k*17.27, terrace + 1, core - 2.24, 4.9, 2.08, 4.93, plaster);
-      crest(k*17.27, terrace + 1.98, core - 1.08, 2.8);
+      block(k*17.27, terrace + 1.45, core - 2.24, 4.9, 2.63, 4.93, plaster);
+      crest(k*17.27, terrace + 2.71, core - 1.08, 3.19);
     }
-    // Deep lintel mouldings and a broken shadow below the colonnade cornice.
-    panel(0, terrace - 3.01, core + .25, 2*core, .21, shade);
-    panel(0, terrace - .67, core + .06, 2*core, .44, cornice);
-    if (!light) for (let i = -21; i <= 21; i++) panel(i*1.21, terrace - 1, core + .1, .48, .33, trim);
-    // Small rounded caps back the corner ornaments on plate 23.
-    const corner = core - 6.35;
-    course(corner, corner, terrace, 4.05, terrace + 1.85, 4.05, plaster);
-    course(corner, corner, terrace + 1.85, 4.09, terrace + 3.21, 3.59, gilt);
-    course(corner, corner, terrace + 3.21, 3.59, terrace + 4.35, 2.2, gilt);
-    course(corner, corner, terrace + 4.35, 2.2, terrace + 4.89, .47, highlight, 8, true);
+    if (!light) for (let i = -22; i <= 22; i++) panel(i*.85, terrace - 1.1, core + .1, .39, .28, trim);
+    // Each small dome sits on a curved parapet between sculptural groups.
+    // The caps read darker than the main dome in both views.
+    const corner = core - 5.31, n = light ? 8 : 14;
+    course(corner, corner, terrace + .2, 4.6, terrace + 2.56, 4.6, plaster, n);
+    course(corner, corner, terrace + 2.56, 4.6, terrace + 2.93, 4.83, trim, n, true);
+    course(corner, corner, terrace + 2.91, 4.29, terrace + 4.61, 3.76, bronze, n);
+    course(corner, corner, terrace + 4.61, 3.76, terrace + 5.87, 2.29, bronze, n);
+    course(corner, corner, terrace + 5.87, 2.29, terrace + 6.42, .47, bronze, n, true);
+    if (!light) {
+      course(corner, corner, terrace + 6.41, .38, terrace + 7.1, .22, trim, 6, true);
+      course(corner, corner, terrace + 7.1, .48, terrace + 7.82, .05, cornice, 6, true);
+    }
   }
 
-  // The drum and dome have eight planar faces. Plate 23 shows four
-  // recessed gold fields on each, with broad ribs continuing to the cap.
+  // Count between the wide ribs rising to the neck, clearest on the
+  // north elevation (plate 33). Three sprays, six festoons and three
+  // roundels share one face of the octagon on plates 23, 25 and 33.
+  const fields = 3, pitch = 2/fields;
   turn(0);
   const drum = radius + 1.4;
   course(0, 0, terrace, drum, spring, drum, plaster);
   course(0, 0, spring - 1, drum + .4, spring - .35, drum + .8, cornice);
   course(0, 0, spring - .35, drum + .8, spring + .1, drum + .8, trim, 8, true);
-  course(0, 0, spring, radius, spring + 2.1, radius, gilt);
+  course(0, 0, spring, radius, spring + 2.1, radius, 0x725131);
+  course(0, 0, spring + .08, radius + .12, spring + .51, radius + .12, gilt);
   course(0, 0, spring + 1.94, radius + .3, spring + 2.28, radius + .36, highlight, 8, true);
   const profile = [
     [0, 1], [.16, .984], [.36, .934], [.55, .844], [.69, .737], [.771, .652],
@@ -466,13 +539,14 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
     for (let i = 1; i < profile.length; i++) {
       ribbon(i, -1, 1, 0, i === profile.length - 1 ? highlight : gilt);
       const neck = profile[i][0] > .813;
-      for (let j = -2; j <= 2; j++) {
-        if (neck && Math.abs(j) !== 2) continue;
-        const u = j*.5, w = Math.abs(j) === 2 ? .074 : .043;
+      for (let j = 0; j <= fields; j++) {
+        const seam = j === 0 || j === fields;
+        if (neck && !seam) continue;
+        const u = j*pitch - 1, w = seam ? .077 : .045;
         const l = Math.max(-1, u - w), r = Math.min(1, u + w);
         ribbon(i, l, r, .26, highlight);
-        if (j < 2) ribbon(i, r, r + .037, .26, bronze, 0);
-        if (!light && j > -2) ribbon(i, l - .037, l, 0, gilt, .26);
+        if (j < fields) ribbon(i, r, r + .037, .26, bronze, 0);
+        if (!light && j > 0) ribbon(i, l - .037, l, 0, gilt, .26);
       }
       if (profile[i][0] === .812) {
         // Keep the rail the same height when Light skips a profile ring.
@@ -481,50 +555,103 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
         ribbon(i, -1, 1, .28, highlight, .28, start);
       }
     }
-    const z = drum*cs, mid = terrace + 5.14;
-    for (let j = 0; j < 4; j++) {
-      const u = (j - 1.5)*.5, x = u*drum*sn;
-      panel(x, mid, z + .08, 3.13, 4.2, cornice);
-      panel(x, mid, z + .13, 2.79, 3.79, trim);
-      const medallion = (q, r, d) => [x + Math.cos(q*quarter/2)*r, mid + Math.sin(q*quarter/2)*r, z + d];
+    // Raised bottom border and the shadow beneath the upper rail.
+    // Interpolate along the actual facets, including the coarser Light shell.
+    function relief(t, u, d) {
+      const i = profile.findIndex(p => p[0] >= t);
+      const [a, ra] = profile[i - 1], [b, rb] = profile[i];
+      return shell([t, ra + (t - a)*(rb - ra)/(b - a)], u, d);
+    }
+    function border(a, b, d, color) {
+      facet(color, relief(a, -1, d), relief(a, 1, d), relief(b, 1, d), relief(b, -1, d));
+    }
+    border(.004, .039, .09, highlight);
+    border(.75, .771, .1, bronze);
+    if (!light) {
+      border(.039, .045, .08, bronze);
+      border(.82, .846, .08, bronze);
+      // Bands of alternating light and shade along the studded ribs.
+      for (let j = 0; j < fields; j++) {
+        const u = j === 0 ? -.976 : j*pitch - 1;
+        for (let i = 0; i < 17; i++) {
+          const t = .047 + .044*i;
+          const p = (v, a) => relief(t + a, u + v, .304);
+          facet(0xb47728, p(-.019, 0), p(.019, 0), p(.019, .019), p(-.019, .019));
+          facet(0xffedbe, p(-.019, .019), p(.019, .019), p(0, .031));
+        }
+      }
+    }
+    const z = drum*cs, mid = terrace + 5.62;
+    if (!light) {
+      panel(0, terrace + 3.47, z + .07, 2*drum*sn, .16, cornice);
+      panel(0, terrace + 7.76, z + .09, 2*drum*sn, .14, shade);
+    }
+    for (let j = 0; j < fields; j++) {
+      const u = (j + .5)*pitch - 1, x = u*drum*sn;
+      panel(x, mid, z + .08, 3.63, 3.79, cornice);
+      panel(x, mid, z + .13, 3.29, 3.41, plaster);
+      const pier = (u + pitch/2)*drum*sn;
+      panel(pier, mid, z + .15, .63, 4.85, cornice);
+      if (!light) {
+        panel(pier, mid, z + .21, .35, 4.27, trim);
+        panel(pier, mid + 2.12, z + .24, .94, .28, trim);
+        panel(pier, mid - 1.98, z + .24, .84, .24, trim);
+      }
+      const n = light ? 8 : 12;
+      const medallion = (q, r, d) => [x + Math.cos(q*4*quarter/n)*r, mid + Math.sin(q*4*quarter/n)*r, z + d];
       const disc = [];
-      for (let q = 0; q < 8; q++) {
-        disc.push(medallion(q, 1, .24));
-        if (!light) facet(cornice, disc[q], medallion(q, 1.28, .13), medallion(q + 1, 1.28, .13), medallion(q + 1, 1, .24));
+      for (let q = 0; q < n; q++) {
+        disc.push(medallion(q, .83, .31));
+        if (!light) {
+          facet(cornice, disc[q], medallion(q, 1.13, .19), medallion(q + 1, 1.13, .19), medallion(q + 1, .83, .31));
+          facet(trim, medallion(q, 1.13, .19), medallion(q, 1.27, .34), medallion(q + 1, 1.27, .34), medallion(q + 1, 1.13, .19));
+        }
       }
-      if (light) facet(shade, ...disc);
-      else for (let q = 0; q < 8; q++) facet(0xbda997, disc[q], disc[(q + 1)%8], [x, mid, z + .65]);
-      // Follow each facet exactly so the small leaf sprays stay on
-      // the dome, including the more coarsely sampled Light profile.
-      function relief(t, v, d = .18) {
-        const i = profile.findIndex(p => p[0] >= t);
-        const [a, ra] = profile[i - 1], [b, rb] = profile[i];
-        const r = ra+(t - a)*(rb - ra)/(b - a);
-        return shell([t, r], u + v, d);
-      }
+      if (light) facet(0x655749, ...disc);
+      else for (let q = 0; q < n; q++) facet(0x716456, disc[q], disc[(q + 1)%n], [x, mid, z + .6]);
+      const leaf = (t, v, d = .18) => relief(t, u + v, d);
       // A suspended shield under a narrow spray. The scallops on the
       // casting are too small to trace securely on the photograph.
-      const levels = light ? [.47, .56] : [.38, .47, .56, .63];
+      const levels = light ? [.4, .51, .61] : [.4, .46, .52, .58, .64];
       for (const t of levels) {
-        const w = t === .38 ? .13 : t === .47 ? .086 : .063;
+        const w = .146 - (t - .4)*.26;
         for (const k of [-1, 1]) {
-          const a = relief(t - .044, 0, .29), b = relief(t - .023, k*w*.8, .13);
-          const d = relief(t + .033, k*w, .08), e = relief(t + .008, k*.011, .39);
+          const a = leaf(t - .044, 0, .29), b = leaf(t - .023, k*w*.8, .13);
+          const d = leaf(t + .033, k*w, .08), e = leaf(t + .008, k*.011, .39);
           if (k === 1) facet(highlight, a, b, d, e);
           else facet(cornice, a, e, d, b);
         }
       }
       if (!light) {
-        for (const [a, b] of [[.28, .55], [.55, .665]]) {
-          facet(bronze, relief(a, -.013), relief(a, .013), relief(b, .013), relief(b, -.013));
+        for (const [a, b] of [[.265, .36], [.36, .55], [.55, .665]]) {
+          facet(bronze, leaf(a, -.013), leaf(a, .013), leaf(b, .013), leaf(b, -.013));
         }
-        facet(gilt, relief(.284, 0, .3), relief(.318, .061), relief(.35, 0, .29), relief(.318, -.061));
+        const p = j => leaf(.364 + .044*Math.sin(j*quarter/2), .116*Math.cos(j*quarter/2), .3);
+        for (let i = 0; i < 8; i++) {
+          facet(i < 4 ? highlight : 0xbc873d, p(i), p(i + 1), leaf(.364, 0, .68));
+        }
+        facet(highlight, leaf(.269, 0, .3), leaf(.298, .071), leaf(.328, 0, .29), leaf(.298, -.071));
       }
+      // Plate 23 resolves two festoons under each field, with a pendant
+      // under the rib. Their highlights stand out on a much darker band.
+      const steps = light ? 3 : 5;
+      const swag = (q, h, d) => [sn*radius*(u + pitch/2*(q/steps - 1)),
+        spring + 1.89 - .78*Math.abs(Math.sin(q*Math.PI/steps)) + h, cs*radius + d];
+      for (let i = 0; i < 2*steps; i++) {
+        if (!light) facet(gilt, swag(i, -.19, .18), swag(i + 1, -.19, .18),
+          swag(i + 1, .035, .36), swag(i, .035, .36));
+        facet(highlight, swag(i, .035, .36), swag(i + 1, .035, .36),
+          swag(i + 1, .24, .19), swag(i, .24, .19));
+      }
+      const foot = (u + pitch/2)*sn*radius;
+      panel(foot, spring + 1, cs*radius + .21, .34, 1.89, gilt);
       if (!light) {
-        for (let q = 0; q < 3; q++) {
-          const end = (i, h) => [u*sn*radius+(i - 1.5)*1.16, spring + 1.87 - Math.sin(i*Math.PI/3)*.95 + h, cs*radius + .16];
-          facet(bronze, end(q, 0), end(q + 1, 0), end(q + 1, .29), end(q, .29));
-        }
+        const tip = [foot, spring + .28, cs*radius + .67];
+        const l = [foot - .34, spring + .73, cs*radius + .23];
+        const r = [foot + .34, spring + .73, cs*radius + .23];
+        const top = [foot, spring + 1.17, cs*radius + .23];
+        facet(highlight, tip, r, top);
+        facet(gilt, tip, top, l);
       }
     }
     // Finial silhouettes on the crown.

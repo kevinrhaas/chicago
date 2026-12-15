@@ -98,7 +98,7 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     if (f===south || !light) {
       f.block(u,v,.08,.72,16.08,16.47,trim);
       face(relief,f.p(u,16.08,.08),f.p(u,16.08,.21),f.p(v,16.08,.21),f.p(v,16.08,.08));
-      f.panel(u,v,.36,20.06,20.33,relief);
+      if (light || f!==south) f.panel(u,v,.36,20.06,20.33,relief);
       if (!light) for(let x=u+.3;x<v-.16;x+=.64) f.panel(x-.14,x+.14,.06,17.31,17.78,stone);
     }
     if (!light) {
@@ -119,7 +119,32 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       for (const dx of [-.31,0,.31]) f.panel(x+dx-.036,x+dx+.036,.08,3.08,14.14,stone);
       f.panel(x-.39,x+.39,.1,2.91,14.38,trim);
       f.panel(x-.23,x+.23,.08,14.56,15.07,relief);
+      if(f===south) {
+        f.panel(x-.53,x+.53,.06,13.74,14.52,relief);
+        f.panel(x-.58,x+.58,.03,13.64,13.81,stone);
+        for(let i=-2;i<=2;i++) {
+          const u=x+i*.23;
+          face(trim,f.p(u,13.76,.05),f.p(u+.135,14.27,.025),f.p(u,14.56,.01),f.p(u-.135,14.27,.025));
+        }
+        f.panel(x-.75,x+.75,.03,16.23,17.32,ivory);
+        f.panel(x-.29,x+.29,.02,16.54,16.93,relief);
+        f.block(x-.44,x+.44,.17,.62,18.6,eave,ivory);
+        f.panel(x-.24,x+.24,.14,19.32,20.54,relief);
+        f.panel(x-.19,x+.19,.09,19.47,20.39,stone);
+      }
     }
+  }
+  // Two swags between the uprights. Their relief and the carved
+  // leaves on the pilasters are simplified from the entrance detail.
+  function southBay(u,v) {
+    const f=south, x=(u+v)/2;
+    for(const s of signs) {
+      const mid=x+s*(v-u)/4;
+      const point=(k,h)=>f.p(mid+(k/6-.5)*(v-u)*.4,20.27-.4*Math.sin(k*pi/6)+h,.29);
+      for(let k=0;k<6;k++) face(relief,point(k,0),point(k+1,0),point(k+1,.15),point(k,.15));
+    }
+    f.panel(x-.16,x+.16,.24,19.71,20.38,stone);
+    f.panel(x-.12,x+.12,.19,19.98,20.29,relief);
   }
   function arcades(f,u,v,count,open=false) {
     const stride=(v-u)/count;
@@ -128,11 +153,12 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     for(let k=0;k<count;k++) {
       const left=u+k*stride, right=left+stride, x=(left+right)/2, r=stride/2-.66;
       if (k) pier(f,left);
+      if(open && !light) southBay(left,right);
       f.panel(left,right,.65,9.05,15.21,ivory);
       f.panel(left,right,.33,9,9.43,stone);
       f.panel(x-r,x+r,.6,9.52,11.41,'#4d514f');
       f.arch(x,11.4,.59,r,.21,trim,'#4d514f',light?5:10);
-      f.panel(x-.095,x+.095,.53,9.52,11.4+r,glass);
+      if(!open || light) f.panel(x-.095,x+.095,.53,9.52,11.4+r,glass);
       f.panel(x-r,x+r,.51,11.28,11.47,glass);
       const j=r-.57;
       if (open) {
@@ -150,10 +176,18 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
         f.panel(x-r-.17,x+r+.17,.29,9.36,9.61,trim);
         f.panel(x-r-.05,x+r+.05,.28,9.15,9.29,relief);
         if (open) {
+          f.arch(x,11.4,.31,r+.22,.13,stone,null,12);
+          f.arch(x,11.4,.25,r+.39,.1,trim,null,12);
           // The small diamond lights in the rectangular part of the fanlight.
-          for(let i=-3;i<=3;i++) for(const s of signs) {
+          for(const i of [-3,-2,2,3]) for(const s of signs) {
             const line=(v,w)=>f.p(x+r*(i+s*v)/4+w,10.44+.82*v,.56);
             face(glass,line(-1,-.028),line(-1,.028),line(1,.028),line(1,-.028));
+          }
+          // Several centre sashes tilt out over the sill in plate 28.
+          if(Math.abs(x)>26) {
+            const j=.34*r, h=Math.abs(x)>38?10.74:10.19;
+            face(glass,f.p(x-j,h,.05),f.p(x+j,h,.05),f.p(x+j,11.34,.48),f.p(x-j,11.34,.48));
+            f.panel(x-j,x+j,.04,h-.11,h,stone);
           }
         }
         for (const s of signs) {
@@ -163,12 +197,20 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
         f.panel(x-.19,x+.19,.27,11.26+r,11.89+r,stone);
         for(const s of signs) {
           f.column(x+s*j,.84,2.31,open?8.23:9.04,.23);
-          const t=x+s*r*.56;
-          f.panel(t-.06,t+.06,.5,9.55,11.38+r*.8,relief);
+          const t=x+s*r*(open ? .36 : .56);
+          f.panel(t-.06,t+.06,.5,9.55,11.38+r*(open ? .92 : .8),relief);
         }
       } else if (open) {
         for(const s of signs) f.column(x+s*j,.84,2.41,8.23,.23);
       } else f.panel(x-.13,x+.13,.92,2.3,9.04,trim);
+    }
+  }
+  // Segmental hoods on the upper windows and at the ends of the arcade.
+  function hood(g,x,y,d) {
+    for(let i=-5;i<5;i++) {
+      const arc=(j,h)=>g.p(x+.29*j,y+(.15+.48*(1-(j/5)**2))*h,d);
+      face(trim,arc(i,.54),arc(i+1,.54),arc(i+1,1),arc(i,1));
+      face(stone,arc(i,0),arc(i+1,0),arc(i+1,.54),arc(i,.54));
     }
   }
   function pavilion(f,u,v) {
@@ -177,8 +219,34 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     f.block(u,v,.55,2.96,2.28,15.29,ivory);
     f.window(x-1.03,x+1.03,.44,2.39,6.19,true);
     f.window(x-1.08,x+1.08,.44,9.68,13.15);
-    f.block(x-1.84,x+1.84,.02,.74,9.08,9.67,stone);
     f.pediment(x,.29,eave,(v-u)/2,1.98);
+    if(f===south) {
+      // Plate 28, the two narrow end bays. Return the rail on the
+      // brackets and place the window inside the balcony, under its hood.
+      for(const t of [u+.77,v-.77]) pier(f,t);
+      f.block(x-2.15,x+2.15,.02,1.1,8.43,8.82,stone);
+      f.panel(x-2.15,x+2.15,0,9.52,9.69,trim);
+      f.panel(x-2.15,x+2.15,.1,8.82,9.52,shadow);
+      if(!light) {
+        southBay(u+.77,v-.77);
+        hood(f,x,13.55,.21);
+        f.panel(x-1.12,x+1.12,.35,11.66,11.8,stone);
+        f.panel(x-1.03,x+1.03,.35,12.86,13.09,relief);
+        for(const s of signs) {
+          const t=x+s*1.05;
+          f.block(t-.13,t+.13,.23,.62,9.23,13.36,stone);
+          f.block(t-.23,t+.23,.14,.61,13.11,13.48,trim);
+          f.block(t-.15,t+.15,.16,.63,7.87,8.45,ivory);
+          f.block(t-.12,t+.12,.32,.6,7.28,7.94,relief);
+          f.block(t-.13,t+.13,.19,.61,2.35,6.21,stone);
+          const e=x+s*2;
+          f.block(e-.13,e+.13,.02,.63,8.8,9.69,ivory);
+        }
+        for(let i=-8;i<=8;i++) f.panel(x+i*.22-.046,x+i*.22+.046,.04,8.79,9.52,trim);
+      }
+      return;
+    }
+    f.block(x-1.84,x+1.84,.02,.74,9.08,9.67,stone);
     if (!light) {
       f.panel(x-1.7,x+1.7,.37,13.16,13.49,stone);
       f.panel(x-1.6,x+1.6,.33,6.26,6.55,stone);
@@ -268,14 +336,6 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   function hemicycle() {
     const f=south, spring=18.15, radius=9.25, back=3.4, steps=light?12:24;
     f.block(-radius,radius,0,13,floor,.12,stone);
-    // Segmental hoods on the upper windows of the niche and its piers.
-    function hood(g,x,y,d) {
-      for(let i=-5;i<5;i++) {
-        const arc=(j,h)=>g.p(x+.29*j,y+(.15+.48*(1-(j/5)**2))*h,d);
-        face(trim,arc(i,.54),arc(i+1,.54),arc(i+1,1),arc(i,1));
-        face(stone,arc(i,0),arc(i+1,0),arc(i+1,.54),arc(i,.54));
-      }
-    }
     const wallPoint=i=>[-radius*Math.cos(i*pi/8),back+radius*Math.sin(i*pi/8)];
     for(let i=0;i<8;i++) {
       const g=facade(wallPoint(i),wallPoint(i+1)), span=g.size;
@@ -340,7 +400,15 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     f.block(-10.34,10.34,.63,9.12,28.39,31.5,ivory);
     // The projecting pediment needs its underside in both detail tiers.
     f.block(-12.85,12.85,.08,9.02,31.44,32.79,ivory,ivory,true);
-    if (!light) f.panel(-12.85,12.85,.05,32.11,32.44,recess);
+    if (!light) {
+      f.panel(-12.85,12.85,.05,32.11,32.44,recess);
+      // Plate 28 resolves the frieze immediately above the keystone.
+      inscription(f,'DEPARTMENT OF ELECTRICITY',0,30.76,.63,.58,.15,recess);
+      for(const s of signs) for(const x of [8.83,10.24,11.63]) {
+        const petal=i=>f.p(x*s+.19*Math.cos(i*pi/4),31.05+.19*Math.sin(i*pi/4),.29);
+        for(let i=0;i<8;i++) face(i%2?relief:stone,petal(i),petal(i+1),f.p(x*s,31.05,.09));
+      }
+    }
     f.panel(-12.93,12.93,.01,31.72,32.04,relief);
     if (!light) for(let j=-22;j<=22;j++) {
       f.panel(j*.56-.18,j*.56+.18,.03,32.17,32.49,trim);
@@ -512,53 +580,73 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     franklin();
   }
 
-  // All four open corner lanterns and the pairs flanking the three
-  // smaller entrances have a square base below a rounded metal cap.
+  // Plates 28 and 29 distinguish the tall arched corner openings
+  // from the flat lintels and paired shafts at the three entrances.
   function tower(x,z,start,top,corner=false) {
-    const r=corner?3.27:2.86, opening=corner?6.36:5.09;
-    const crown=top-6.29, sill=crown-opening;
+    const base=corner?3.55:2.86, r=corner?2.58:2.74;
+    const crown=top-(corner?6.72:7.08), sill=crown-(corner?9.92:6.28);
     const block=(a,b,width,color)=>shell([[x-width,z-width],[x+width,z-width],[x+width,z+width],[x-width,z+width]],a,b,color);
-    block(start,sill,r,ivory);
-    block(sill-.42,sill+.1,r+.43,stone);
-    block(crown,crown+.82,r+.44,stone);
-    block(crown+.82,crown+2.65,r-.18,ivory);
+    block(start,sill,base,ivory);
+    block(sill-.36,sill+.1,base+.19,stone);
+    block(crown-.64,crown+.12,r+.15,ivory);
+    block(crown+.12,crown+.55,r+.43,stone);
+    block(crown+.55,crown+(light?2.61:2.3),1.82,ivory);
     if (!light) {
-      block(sill-1.31,sill-1.06,r+.13,stone);
-      block(crown+.75,crown+1.12,r+.19,trim);
-      block(crown+2.25,crown+2.77,r+.07,stone);
+      block(crown+2.3,crown+2.61,1.96,stone);
+      block(sill-1.04,sill-.88,base+.09,stone);
+      block(crown-.87,crown-.63,r+.23,trim);
+      block(crown+.48,crown+.68,r+.5,trim);
     }
-    const size=r-.81;
+    const inner=corner?1.14:1.76;
     for(const sx of signs) for(const sz of signs) {
-      const u=x+sx*size, v=z+sz*size, radius=.82;
-      shell([[u-radius,v-radius],[u+radius,v-radius],[u+radius,v+radius],[u-radius,v+radius]],sill,crown,ivory,null);
-      if (!light) {
-        spindle(u,v,sill+.06,crown,.73,.58,trim,6);
-        spindle(u,v,crown+.94,crown+1.95,.3,.17,bronze,5);
+      const a=x+sx*r, b=z+sz*r, c=x+sx*inner, d=z+sz*inner;
+      const post=[[a,b],[c,b],[c,d],[a,d]];
+      shell(sx===sz?post:post.reverse(),sill,crown,ivory,null);
+      const u=x+sx*(base-.28), v=z+sz*(base-.28);
+      if(corner) {
+        spindle(u,v,sill,sill+1.52,.45,.34,ivory,4);
+        spindle(u,v,sill+1.52,sill+4.48,.31,.14,stone,5);
+        if(!light) {
+          spindle(u,v,sill+1.5,sill+2.26,.46,.21,trim,6);
+          spindle(u,v,sill+4.34,sill+4.62,.19,.46,trim,6);
+          spindle(u,v,sill+4.62,sill+4.72,.46,.04,stone,6);
+        }
+      } else if(!light) {
+        // Urns on the entrance lanterns, below their domes.
+        spindle(u,v,crown+.65,crown+1.45,.12,.43,stone,6);
+        spindle(u,v,crown+1.45,crown+2.04,.43,.1,trim,6);
       }
     }
-    const roof=crown+2.64;
-    const n=light?8:12;
-    spindle(x,z,roof,roof+1.3,r-.25,r-.52,metal,n);
-    spindle(x,z,roof+1.3,roof+2.47,r-.52,r-1.39,metal,n);
-    spindle(x,z,roof+2.47,top-.55,r-1.39,.3,metal,n);
-    spindle(x,z,top-.57,top,.27,.1,gold,5);
-    if (!light) {
-      const at=(a,b)=>[x+a,z+b];
-      const corners=[at(-r,-r),at(r,-r),at(r,r),at(-r,r)];
-      for(let k=0;k<4;k++) {
-        const f=facade(corners[k],corners[(k+1)%4]);
-        const inner=r-1.59;
-        f.arch(r,crown-2,-.02,inner,.25,trim,null,7,crown);
-        for(const s of signs) {
-          f.column(r+s*(r-.61),.03,sill+.03,crown-.19,.26);
-          const u=r+s*(r-.43);
-          f.panel(u-.18,u+.18,-.09,sill+.21,crown-.16,stone);
-        }
-        const v=(a,y,h)=>[x+h*Math.cos(a),y,z+h*Math.sin(a)];
-        for(const [y,t,h,g] of [[roof,roof+1.3,r-.17,r-.44],[roof+1.3,roof+2.47,r-.44,r-1.31],[roof+2.47,top-.55,r-1.31,.34]]) {
-          const a=k*pi/2;
-          face(trim,v(a-.06,y,h),v(a+.06,y,h),v(a+.06,t,g),v(a-.06,t,g));
-        }
+    const roof=crown+2.6, spring=top-2.54, n=light?8:12;
+    spindle(x,z,roof,spring,1.9,1.71,ivory,n);
+    spindle(x,z,spring,top-1.41,1.71,1.34,metal,n);
+    spindle(x,z,top-1.41,top-.68,1.34,.23,metal,n);
+    spindle(x,z,top-.71,top,.17,.06,gold,5);
+    const corners=[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]];
+    face(recess,...corners.map(([u,v])=>[u,crown-.64,v]).reverse());
+    for(let k=0;k<4;k++) {
+      const f=facade(corners[k],corners[(k+1)%4]);
+      if(corner) f.arch(r,crown-2.78,-.04,inner,.22,trim,null,light?4:8,crown-.63,light?0:1.44);
+      const d=r-base, rail=sill+(corner?1.23:.94);
+      f.panel(d,2*r-d,d,sill+.1,rail,light?stone:shadow);
+      if (light) continue;
+      f.panel(d,2*r-d,d-.1,rail-.18,rail+.03,trim);
+      if(!corner) f.block(r-inner,r+inner,d-.04,.63,rail-.18,rail+.02,stone);
+      for(let i=0;i<15;i++) {
+        const u=d+(i+.5)*2*base/15;
+        f.panel(u-.1,u+.1,d-.06,sill+.1,rail-.18,ivory);
+      }
+      for(const s of signs) {
+        const u=r+s*(r-.34);
+        f.block(u-.44,u+.44,-.12,.52,sill,rail+.35,stone);
+        f.block(u-.43,u+.43,-.13,.57,crown-1.75,crown-1.3,stone);
+        f.panel(u-.24,u+.24,-.06,rail+.35,crown-1.75,trim);
+        if(!corner) f.column(r+s*1.43,.36,rail,crown-.67,.19);
+      }
+      const v=(a,y,h)=>[x+h*Math.cos(a),y,z+h*Math.sin(a)];
+      for(const [y,t,h,g] of [[spring,top-1.41,1.75,1.38],[top-1.41,top-.68,1.38,.25]]) {
+        const a=k*pi/2;
+        face(trim,v(a-.12,y,h),v(a+.12,y,h),v(a+.12,t,g),v(a-.12,t,g));
       }
     }
   }
@@ -576,6 +664,72 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     }
   }
 
+  function restaurant(f) {
+    // Plate 29. A deep valance shades a balustrade over the five arches.
+    const a=f.p(-17,12.25,.12), b=f.p(17,12.25,.12);
+    const c=f.p(17,14.72,3.66), d=f.p(-17,14.72,3.66);
+    face(trim,a,b,c,d);
+    face(recess,d,c,b,a);
+    f.panel(-17,17,.12,11.13,12.25,shadow);
+    f.panel(-17,17,.28,10.23,11.22,dark);
+    for(let i=-2;i<=2;i++) {
+      const x=i*6.9;
+      f.panel(x-2.87,x+2.87,.21,10.96,11.13,trim);
+      if(light) continue;
+      for(let j=-12;j<=12;j++) {
+        const u=x+j*.23;
+        f.panel(u-.057,u+.057,.24,10.26,10.96,stone);
+      }
+      for(let j=0;j<7;j++) {
+        const u=x+(j-3)*.88;
+        f.panel(u-.045,u+.045,.09,11.13,12.25,recess);
+      }
+    }
+    if(light) return;
+    for(let i=0;i<6;i++) {
+      const x=(i-2.5)*6.62;
+      f.panel(x-.44,x+.44,.18,10.26,11.1,ivory);
+    }
+    // The visible board is off centre. Only its large line is legible.
+    f.block(-11.92,-5.64,.01,.19,9.95,11.22,ivory);
+    inscription(f,'RESTAURANT',-8.78,10.23,.59,.63,0,dark);
+  }
+
+  // Approximate the two readable inscriptions with strokes in the same
+  // district mesh, including the taller R on the restaurant board.
+  function inscription(f,text,mid,y,step,height,depth,ink) {
+    const letters={
+      D:[[[0,0],[0,1],[.61,1],[1,.76],[1,.24],[.61,0],[0,0]]],
+      P:[[[0,0],[0,1],[.74,1],[1,.82],[1,.6],[.75,.44],[0,.44]]],
+      M:[[[0,0],[0,1],[.5,.32],[1,1],[1,0]]],
+      O:[[[.27,0],[0,.24],[0,.76],[.27,1],[.73,1],[1,.76],[1,.24],[.73,0],[.27,0]]],
+      F:[[[0,0],[0,1],[1,1]],[[0,.5],[.84,.5]]],
+      L:[[[0,1],[0,0],[1,0]]],
+      C:[[[1,.81],[.77,1],[.29,1],[0,.76],[0,.24],[.27,0],[.77,0],[1,.19]]],
+      I:[[[.5,0],[.5,1]],[[.16,0],[.84,0]],[[.16,1],[.84,1]]],
+      Y:[[[0,1],[.5,.5],[1,1]],[[.5,.5],[.5,0]]],
+      R:[[[0,0],[0,1],[.74,1],[1,.82],[1,.6],[.75,.44],[0,.44]],[[.44,.44],[1,0]]],
+      E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.5],[.84,.5]]],
+      S:[[[1,1],[.19,1],[0,.78],[.13,.57],[.83,.45],[1,.22],[.77,0],[0,0]]],
+      T:[[[0,1],[1,1]],[[.5,1],[.5,0]]],
+      A:[[[0,0],[.5,1],[1,0]],[[.19,.37],[.81,.37]]],
+      U:[[[0,1],[0,.22],[.23,0],[.77,0],[1,.22],[1,1]]],
+      N:[[[0,0],[0,1],[1,0],[1,1]]],
+    };
+    for(const [i,letter] of [...text].entries()) {
+      if(letter===' ') continue;
+      const left=mid+step*(i+.15-text.length/2), rise=height*(i===0 && letter==='R' ? 1.3 : 1);
+      const point=([a,b])=>[left+a*.7*step,y+b*rise];
+      const halfStroke=ink===dark ? .055 : .038;
+      for(const stroke of letters[letter]) for(let j=1;j<stroke.length;j++) {
+        const [x,h]=point(stroke[j-1]), [u,v]=point(stroke[j]);
+        const t=Math.atan2(v-h,u-x), dx=halfStroke*Math.cos(t), dy=halfStroke*Math.sin(t);
+        face(ink,f.p(x-dx*.54+dy,h-dy*.54-dx,depth),f.p(u+dx*.54+dy,v+dy*.54-dx,depth),
+          f.p(u+dx*.54-dy,v+dy*.54+dx,depth),f.p(x-dx*.54-dy,h-dy*.54+dx,depth));
+      }
+    }
+  }
+
   function northernEnd() {
     const f=north;
     // Plate 29 and the lagoon stereograph show a separate restaurant
@@ -588,19 +742,42 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       f.panel(x-2.72,x+2.72,.52,.1,5.45,dark);
       f.arch(x,5.44,.52,2.72,.23,trim,dark,light?6:10,8.91);
       f.panel(x-2.72,x+2.72,.48,5.22,5.42,shadow);
-      if(!light) f.window(x-2.14,x+2.14,.46,.17,5.17,true);
+      if(!light) {
+        f.arch(x,5.44,.27,2.72,.16,ivory,null,10,0,.52);
+        f.panel(x-.21,x+.21,.17,8.01,8.71,stone);
+        f.panel(x-2.52,x+2.52,.46,4.66,4.88,metal);
+        for(const s of signs) f.panel(x+s*.88-.06,x+s*.88+.06,.46,.16,7.95,metal);
+      }
     }
     for(let i=0;i<=5;i++) {
       const x=-17.25+i*6.9;
       f.block(x-.58,x+.58,.33,4.03,floor,8.92,ivory);
       f.panel(x-.64,x+.64,.18,4.93,5.41,stone);
     }
-    f.panel(-9.32,9.32,3.59,13,17.94,dark);
-    f.arch(0,17.92,3.6,9.32,.71,stone,dark,light?12:20);
-    f.panel(-9.28,9.28,3.34,17.66,18.25,stone);
-    for(const x of [-3.07,3.07]) f.panel(x-.3,x+.3,3.33,13,26.64,stone);
+    restaurant(f);
+    // The lunette starts above a separate row of short rectangular lights.
+    for(const x of [-6.13,0,6.13]) f.panel(x-2.76,x+2.76,3.56,15.03,16.63,dark);
+    f.block(-9.84,9.84,3.09,3.76,17.07,17.65,stone);
+    f.arch(0,17.65,3.59,9.32,.68,stone,dark,light?12:24);
+    f.panel(-8.06,8.06,3.34,21.97,22.63,ivory);
+    for(const x of [-3.07,3.07]) f.panel(x-.35,x+.35,3.33,17.65,26.41,ivory);
+    if(!light) {
+      f.arch(0,17.65,3.18,9.32,.18,trim,null,24,0,3.59);
+      f.arch(0,17.65,3.24,9.64,.27,ivory,null,24);
+      f.arch(0,17.65,3.17,10.02,.31,trim,null,24);
+      for(let i=-5;i<=5;i++) {
+        const x=i*1.54;
+        f.panel(x-.05,x+.05,3.51,17.65,17.65+Math.sqrt(9.32**2-x*x),metal);
+        if(Math.abs(i)!==2) f.panel(x-.05,x+.05,3.52,15.03,16.63,metal);
+      }
+      f.panel(-8.11,8.11,3.28,22.48,22.7,stone);
+      f.panel(-10.46,10.46,3.28,16.73,17.1,relief);
+      f.panel(-10.83,10.83,3.28,28.17,28.48,stone);
+    }
     f.block(-17.34,17.34,3.15,8.9,29.61,30.24,stone);
-    f.panel(-17,17,3.43,12.28,13.11,stone);
+    // Low roof spanning the gap between the entrance lanterns.
+    face(metal,f.p(-11,31.12,3.66),f.p(11,31.12,3.66),f.p(10.5,33.08,6.67),f.p(-10.5,33.08,6.67));
+    face(metal,f.p(-10.5,33.08,6.67),f.p(10.5,33.08,6.67),f.p(11,31.12,10.8),f.p(-11,31.12,10.8));
     const bend=12.7, wing=half-bend;
     for(const s of signs) {
       f.pediment(s*13.65,3.33,29.77,3.8,2.09);
@@ -608,6 +785,8 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       tower(s*13.64,l-6.72,30.39,46.18);
       const u=s<0?-wing:17.25, v=s<0?-17.25:wing;
       arcades(f,u,v,3);
+      pier(f,s*17.71);
+      for(const t of [19.04,31.21]) flag(f,s*t);
       const arc=i=>f.at(s*(wing+bend*Math.sin(i*pi/6)),bend*(1-Math.cos(i*pi/6)));
       for(let j=0;j<3;j++) {
         const k=s>0?j:3-j;
@@ -740,8 +919,10 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   northernEnd();
   for(const f of [west,east]) {
     const a=f===east?7:12.7, b=l-(f===east?12.7:7);
-    if(f===east) pavilion(f,0,a);
-    else pavilion(f,b,l);
+    // Keep the end of the side wall behind the projecting south cornice.
+    // Its former return across the corner concealed half the balcony.
+    if(f===east) pavilion(f,1.36,a);
+    else pavilion(f,b,l-1.36);
     arcades(f,a,48,f===east?6:5);
     pavilion(f,48,58.4);
     arcades(f,58.4,88.54,4);

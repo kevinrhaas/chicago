@@ -1,14 +1,18 @@
 # Seeing the 1893 fair through its photographs
 
-Use **Go to → Photos** for the nineteen standing views. Try the Chinese Village entrance. Read the three lines of lettering between the towers, then cross the promenade to Old Vienna. In **Inspect**, the Overview gives a visitor's account and a source. The Photos tab shows the dated view, its credit, a larger copy and, where available, **From this spot** or **Compare views**.
+Use **Go to → Photos** for the twenty standing views. Try the Chinese Village entrance. Read the three lines of lettering between the towers, then cross the promenade to Old Vienna. In **Inspect**, the Overview gives a visitor's account and a source. The Photos tab shows the dated view, its credit, a larger copy and, where available, **From this spot** or **Compare views**.
 
-[209 visitor notes](../../../../data/traces/fairgrounds/1893/exhibits.json) cover the 203 district entries, the Administration Building and the five Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
+[211 visitor notes](../../../../data/traces/fairgrounds/1893/exhibits.json) cover the 205 district entries, the Administration Building and the five Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
 
 Two corrections to the south boundary follow Union News keys 1m (S-26) and 1h (S-27). The square beside the oil tank vault is the pump house and the adjoining wedge at the track is Engle’s garbage furnace. The dwelling at 1i is farther west beside the silos. The internal plot identifiers stay stable.
 
+## The Administration Building
+
+[Plate 23](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_23) looks toward the dome over the Basin. The [display copy and thumbnail](https://github.com/kevinrhaas/chicago-images/pull/27) retain the full plate. Use the north bank for a similar view with the fountain to the left. The walking position is approximate. The [comparison notes](COURT-ELEVATIONS.md) explain the alignment.
+
 ## Along North Pond
 
-Ten [photographs of the pavilions](NATIONAL-PAVILIONS.md) bring the collection to 33 distinct views. Plate 72 appears on both Germany and Spain. Plate 75 appears on Sweden, Haiti and New South Wales. Six walking positions are estimates based on the façades and modern scene coordinates. They have a separate [record of provenance and viewpoints](../../../../data/traces/fairgrounds/1893/photos.json). The original 23 sightline records below retain their survey cameras.
+Ten [photographs of the pavilions](NATIONAL-PAVILIONS.md) are among the 34 distinct views. Plate 72 appears on both Germany and Spain. Plate 75 appears on Sweden, Haiti and New South Wales. Six walking positions are estimates based on the façades and modern scene coordinates. They have a separate [record of provenance and viewpoints](../../../../data/traces/fairgrounds/1893/photos.json). The original 23 sightline records below retain their survey cameras.
 
 ## The twenty-three original views
 

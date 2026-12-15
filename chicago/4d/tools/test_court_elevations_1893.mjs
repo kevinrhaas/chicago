@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Inspect each Court elevation in isolation, so a neighbouring hall cannot
+// stand in for a missing wall. Heights are in metres above a nonzero grade.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
+const { createAdministrationBuilding } = await import('../renderers/web/js/administration-building-1893.js');
+const city = JSON.parse(await readFile(new URL('../data/context/1893.json', import.meta.url)));
+const sites = city.fair_districts.flatMap(d => d.buildings);
+const grade = 2;
+const ground = () => grade;
+
+function near(value, expected, tolerance, label) {
+  assert.ok(Math.abs(value - expected) <= tolerance, `${label}: got ${value}, expected ${expected} ± ${tolerance} m`);
+}
+
+// Stand outside a traced edge, looking inward. x runs right from its
+// midpoint. Measure the first visible surface relative to the trace.
+function elevation(mesh, [e,n], [u,v]) {
+  const width = Math.hypot(u-e, v-n);
+  const along = new THREE.Vector3((u-e)/width, 0, (n-v)/width);
+  const inward = new THREE.Vector3(along.z, 0, -along.x);
+  function point(x, y, depth) {
+    return new THREE.Vector3((e+u)/2, grade+y, -(n+v)/2)
+      .addScaledVector(along, x).addScaledVector(inward, depth);
+  }
+  // With a setback, sight up from eye height to (x,y) on the trace.
+  // Otherwise use a horizontal section to probe the mouldings directly.
+  function depth(x, y, setback = 0) {
+    const origin = setback ? point(x,1.65,-setback) : point(x,y,-5);
+    const target = point(x,y,0);
+    const ray = new THREE.Raycaster(origin, target.clone().sub(origin).normalize());
+    const [hit] = ray.intersectObject(mesh);
+    assert.ok(hit, `${mesh.name} missing surface at ${x}, ${y}`);
+    return hit.point.sub(target).dot(inward);
+  }
+  return { depth, point, width, inward };
+}
+
+function administration(mesh, site) {
+  const { pts } = site.footprints[0];
+  // The landmark outline runs clockwise. Look in from the Basin.
+  const { depth } = elevation(mesh, pts[14], pts[13]);
+  assert.ok(depth(1.5,5,35) - depth(8,5,35) > .5, 'Administration entrance reveal');
+  assert.ok(depth(0,30) - depth(1.9,30) > 4, 'open colonnade between the shafts');
+  // Three roundels on the face of the drum above the entrance.
+  for (const x of [-5,0,5]) {
+    assert.ok(depth(x+1.5,45.2) - depth(x,45.2) > .12, 'Administration roundel at ' + x);
+  }
+  // At each end the entablature curves away from the traced face.
+  // A square corner pier would block the view through the return.
+  for (const s of [-1,1]) {
+    near(depth(s*25.6,36,60), 3.55, .4, 'Administration rounded entablature');
+    assert.ok(depth(s*24.2,30) - depth(s*21.73,30) > 5, 'open corner colonnade');
+  }
+}
+
+function electricity(mesh, site) {
+  const [a,b,c,d] = site.parts[0].pts;
+  const south = elevation(mesh, b, c);
+  assert.ok(south.depth(3,5,35) - south.depth(10,5,35) > 10, 'Electricity hemicycle');
+  // Just below the lantern arch's crown the centre is open and
+  // the sides curve in. A rectangular opening would miss the sides.
+  const [,left,right] = site.parts[5].pts;
+  const lantern = elevation(mesh, left, right);
+  const opening = new THREE.Raycaster(lantern.point(0,33.85,-1), lantern.inward, 0, 15);
+  assert.equal(opening.intersectObject(mesh).length, 0, 'Electricity open corner lantern');
+  for (const x of [-.94,.94]) near(lantern.depth(x,33.85), 4.5, .3, 'Electricity lantern arch');
+
+  const north = elevation(mesh, d, a);
+  assert.ok(north.depth(1.2,21) - north.depth(1.2,22.3) > .15, 'Electricity lunette transom');
+  // Sight down onto the canvas at two depths. Both rays would hit
+  // the same arcade cornice if the awning vanished.
+  for (const [z,y] of [[.7,12.65],[2.6,13.98]]) {
+    const ray = new THREE.Raycaster(north.point(.5,16,z), new THREE.Vector3(0,-1,0));
+    const [hit] = ray.intersectObject(mesh);
+    near(hit?.point.y - grade, y, .15, 'Electricity restaurant awning');
+  }
+}
+
+function agriculture(mesh, site, detail) {
+  const [a,b] = site.parts[0].pts;
+  const { depth } = elevation(mesh, a, b);
+  for (const s of [-1,1]) {
+    assert.ok(depth(s*6.9,5,35) - depth(s*3.6,5,35) > 5, 'Agriculture recessed doors');
+    assert.ok(depth(s*12,5,35) - depth(s*15,5,35) > 2, 'narrow bay by Agriculture portico');
+    if (detail === 'full') {
+      // Sight through a wreath to the drum, then onto its raised rim.
+      assert.ok(depth(s*1.2,30.85) - depth(s*1.2,31.34) > .8, 'Agriculture open wreath');
+    }
+  }
+  // Count separate high hoists, excluding rigid flagpoles and the lower
+  // flags along the wings. Wind data stores zero run at the attachment.
+  const { position, aFairCloth } = mesh.geometry.attributes;
+  assert.ok(aFairCloth, 'Agriculture flag attachments');
+  const hoists = new Set();
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) > grade+37 && aFairCloth.getW(i) > 0 && aFairCloth.getZ(i) === 0)
+      hoists.add([position.getX(i), position.getZ(i)].join(','));
+  }
+  assert.equal(hoists.size, 2, 'Agriculture portico flags');
+}
+
+function machinery(mesh, site) {
+  const [a,b] = site.parts[0].pts;
+  const { width, depth } = elevation(mesh, a, b);
+  // Three lower arches on each corner facing the Court. Probe the
+  // recessed doors and the intervening piers separately.
+  for (const s of [-1,1]) {
+    const center = s*(width/2-10);
+    for (const dx of [-5.8,0,5.8]) near(depth(center+dx,2.55,25), 5.2, .5, 'Machinery door');
+    for (const dx of [-2.9,2.9]) near(depth(center+dx,2.55,25), 1.2, .5, 'Machinery pier');
+    near(depth(center,9), 5.2, .5, 'Machinery open gallery above central arch');
+    for (const dx of [-7.28,-2.9,2.9,7.28]) near(depth(center+dx,9), 1.3, .4, 'Machinery gallery column');
+    // Louvres and inset upper eave of the broadened roof monitor.
+    near(depth(s*70,22.63), 13, .35, 'Machinery roof louvres');
+    near(depth(s*70,25), 15.1, .35, 'Machinery upper eave');
+  }
+}
+
+function manufactures(mesh, site) {
+  // The longer west and east fronts and the shorter end fronts have
+  // different gate widths. Both outer shafts must fall inside each gate.
+  for (const [part,i] of [[8,0],[7,1],[9,2],[6,3]]) {
+    const pts = site.parts[part].pts;
+    const { width, depth } = elevation(mesh, pts[i], pts[(i+1)%4]);
+    for (const s of [-1,1]) {
+      const x = s*(width/2-1.95);
+      near(depth(x,10,35), .45, .2, 'Manufactures outer shaft ' + part);
+      near(depth(x+s*.85,37.6,35), .3, .28, 'Manufactures raised eagle wing ' + part);
+    }
+    assert.ok(depth(0,9,35) - depth(8.4,9,35) > 7, 'Manufactures vaulted entrance ' + part);
+  }
+}
+
+// Model summits include finials and standards above the mapped roof heights.
+for (const [id, summit, inspect] of [
+  ['administration_building_1893', 76.2, administration],
+  ['electricity_building', 51.51, electricity],
+  ['agriculture_hall', 46.13, agriculture],
+  ['machinery_hall', 60, machinery],
+  ['manufactures_liberal_arts', 74.86, manufactures],
+]) {
+  const site = [city.fair_landmark, ...sites].find(s => s.id === id);
+  assert.ok(site, id);
+  const pts = (site.parts ?? site.footprints)[0].pts;
+  const plan = new THREE.Box3().setFromPoints(pts.map(([e,n]) => new THREE.Vector3(e,grade,-n)));
+  let full;
+  for (const detail of ['full','light']) {
+    const label = id + ' ' + detail;
+    let mesh;
+    if (site === city.fair_landmark) {
+      [mesh] = createAdministrationBuilding(site, ground, null, detail);
+    } else {
+      const layer = await createFairDistricts([{ year:'1893', buildings:[site] }], ground, null, detail);
+      assert.equal(layer.pieces.length, 1, label);
+      mesh = layer.pieces[0].piece;
+    }
+    const g = mesh.geometry;
+    const { position, normal } = g.attributes;
+    assert.ok(g.hasAttribute('color') && g.hasAttribute('_confidence'), label + ' vertex attributes');
+    if (site !== city.fair_landmark) assert.ok(g.hasAttribute('uv') && mesh.material.map, label + ' atlas');
+    for (const [name, attr] of Object.entries(g.attributes)) {
+      assert.equal(attr.count, position.count, label + ' ' + name);
+      assert.ok(attr.array.every(Number.isFinite), label + ' ' + name);
+    }
+    for (let i = 0; i < normal.count; i++) {
+      if (Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) < .98)
+        assert.fail(label + ' degenerate normal at vertex ' + i);
+    }
+    const triangles = (g.index ?? position).count / 3;
+    if (detail === 'full') full = triangles;
+    else assert.ok(triangles < full, id + ' Light should simplify the mesh');
+    // Administration is indexed and also has a local map transform.
+    // Measure the actual vertices in world space for all five halls.
+    const bounds = new THREE.Box3().setFromObject(mesh, true);
+    near(bounds.min.y, grade, .2, label + ' foundation');
+    near(bounds.max.y, grade+summit, .25, label + ' summit');
+    // Electricity's rounded lagoon corners fall about 4 m inside the plan.
+    for (const edge of ['min','max']) for (const axis of ['x','z']) {
+      near(bounds[edge][axis], plan[edge][axis], 5, label + ' ' + edge + ' ' + axis);
+    }
+    inspect(mesh, site, detail);
+    console.log(label, triangles, 'triangles');
+    g.dispose();
+    mesh.material.dispose();
+  }
+}

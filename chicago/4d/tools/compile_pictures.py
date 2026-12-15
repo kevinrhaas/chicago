@@ -789,7 +789,13 @@ def add_fair_pictures(out, scene):
                 picture = dict(entry)
                 spot = picture.pop("spot", None)
                 if spot and sid == sites[0]:
-                    u, v = sites_by_id[sid]["parts"][0]["pts"][0]
+                    # Match context.js recordFor. The Administration Building
+                    # is registered by its centre, not by a district vertex.
+                    landmark = context["fair_landmark"]
+                    if sid == landmark["id"]:
+                        u, v = landmark["e"], landmark["n"]
+                    else:
+                        u, v = sites_by_id[sid]["parts"][0]["pts"][0]
                     picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h", "fov")}
                     picture["spot"].update(u=round(spot["u"] - u, 4), v=round(spot["v"] - v, 4))
                     picture["view_note"] = "Estimated position at walking height."

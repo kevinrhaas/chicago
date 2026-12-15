@@ -1,5 +1,35 @@
 [
   {
+    "id": "official-views-1893-23",
+    "sites": [
+      "administration_building_1893"
+    ],
+    "kind": "PHOTO",
+    "title": "Administration Building from the Grand Basin",
+    "caption": "Follow the paired arched windows up to the columns and look for the garlands below the gilded dome. The walking position near the north bank is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 23 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_23",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/023.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/023.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "9a1cc435cab5a0c00f4200e1dccda297a3d72f6478019c47161f276a7bd3219c",
+    "display_sha256": "e2a3bdef47ba50d7fee52898bfac0e9fb6c6d932c4cbf551bcca41768870177d",
+    "thumb_sha256": "c79a0c4530aaad1c1eb366cca0d101dd6461ab83c0e8212b898acae38efe5d2f",
+    "spot": {
+      "frame": "scene",
+      "u": 4922.06,
+      "v": -11872.99,
+      "bearing": 230.32,
+      "pitch": 7,
+      "h": 1.65,
+      "fov": 25
+    }
+  },
+  {
     "id": "official-views-1893-71",
     "sites": [
       "foreign_great_britain"
