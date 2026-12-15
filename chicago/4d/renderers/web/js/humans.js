@@ -2227,6 +2227,14 @@ export class HumanActor {
       this.heading = (this.heading + turn + 360) % 360;
       return Math.abs(diff - turn);
     };
+    // A stop mid-walk keeps its leg and fractional progress. Use the normal
+    // turn rate both to face the point of interest and to rejoin the walk.
+    if (p.pauseHeading != null) {
+      turnToward(p.pauseHeading);
+      this.pathV = 0;
+      this.place();
+      return;
+    }
     if (p.arrived) {
       // Stood at the end: turn to face where it was asked, then it is done.
       const left = p.endHeading === null ? 0 : turnToward(p.endHeading);

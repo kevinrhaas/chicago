@@ -19,6 +19,12 @@ Turning can reclaim slots behind the viewer once their distant images are
 ready. Balanced and Light keep their limits. Use `tools/qa_crowd_walk.mjs`
 to repeat the walk across devices.
 
+## Life along the shop windows (15 December 2026)
+
+On a daytime walk through 1871 before the fire, look for someone slowing
+to study a display or two people stopping to chat. The people passing
+them continue on their errands. The new encounters use gestures alone.
+
 ## Fort Dearborn's fire reaches the grass (14 December 2026)
 
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
