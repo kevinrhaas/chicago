@@ -4604,7 +4604,7 @@
     {
       "id": "foreign_france",
       "label": "France Pavilion",
-      "note": "Union News keyed this site P. The guide describes a one-story Renaissance building on a triangular plot. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site P. Plate 73 shows the pointed arches and projecting piers of a French pavilion. Flinn describes a pair of pavilions linked by colonnades. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -4773,7 +4773,7 @@
     {
       "id": "foreign_ceylon",
       "label": "Ceylon Pavilion",
-      "note": "Union News keyed this site O. A small mark sits beside the long gallery. The guide illustration shows a pointed central roof. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site O. Plate 79 shows a high roof with deep eaves over a low, railed gallery. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -5007,7 +5007,7 @@
     {
       "id": "foreign_norway",
       "label": "Norway Pavilion",
-      "note": "Union News keyed this site M. Flinn describes this small timber-style building near the lakeshore. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site M. The timber pavilion recalled a Norwegian stave church. Look for the carved dragon heads at the roof ends. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -5060,7 +5060,7 @@
     {
       "id": "foreign_costa_rica",
       "label": "Costa Rica Pavilion",
-      "note": "Union News keyed this site I. A low classical front is shown in the illustrated guide. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site I. The guide illustrates a classical entrance. The west steps face the pond. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -5145,7 +5145,7 @@
     {
       "id": "foreign_guatemala",
       "label": "Guatemala Pavilion",
-      "note": "Union News keyed this site J. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site J. Plate 78 shows two square towers by the water with a taller lantern behind them. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893"
       ],
@@ -5547,7 +5547,7 @@
     {
       "id": "foreign_spain",
       "label": "Spain Pavilion",
-      "note": "Union News keyed this site R. The square tower follows the outline in Flinn’s engraving. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site R. Plate 72 shows the battlements of Valencia’s Silk Exchange beside Germany. The Magic City gives a tower height of 65 feet. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -5590,7 +5590,7 @@
               -10858.996
             ]
           ],
-          "height_m": 11,
+          "height_m": 15.85,
           "style": "gable",
           "wall": "#c7bfad",
           "roof": "#ae5942"
@@ -5648,7 +5648,7 @@
               -10875.407
             ]
           ],
-          "height_m": 10,
+          "height_m": 15.85,
           "style": "hall",
           "wall": "#c7bfad",
           "roof": "#ae5942"
@@ -5690,7 +5690,7 @@
               -10871.372
             ]
           ],
-          "height_m": 18,
+          "height_m": 19.812,
           "style": "tower",
           "wall": "#c7bfad",
           "roof": "#ae5942",
@@ -5701,7 +5701,7 @@
     {
       "id": "foreign_colombia",
       "label": "Colombia Pavilion",
-      "note": "Union News keyed this site U. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site U. The commissioners adapted the classical façade of the Capitol in Bogotá. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893"
       ],
@@ -5753,7 +5753,7 @@
     {
       "id": "foreign_east_india",
       "label": "East India Pavilion",
-      "note": "Union News keyed this site T. The guide’s East India illustration shows a central dome and smaller flanking domes. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site T. Plate 81 shows the name INDIA below the scalloped arch. A row of smaller arches runs along each wing. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -5796,251 +5796,10 @@
               -10891.264
             ]
           ],
-          "height_m": 8,
+          "height_m": 10.2,
           "style": "hall",
           "wall": "#e7d5b5",
           "roof": "#ae5942"
-        },
-        {
-          "pixels": [
-            [
-              3994.47,
-              1144.7
-            ],
-            [
-              3996.0,
-              1140.0
-            ],
-            [
-              3994.47,
-              1135.3
-            ],
-            [
-              3990.47,
-              1132.39
-            ],
-            [
-              3985.53,
-              1132.39
-            ],
-            [
-              3981.53,
-              1135.3
-            ],
-            [
-              3980.0,
-              1140.0
-            ],
-            [
-              3981.53,
-              1144.7
-            ],
-            [
-              3985.53,
-              1147.61
-            ],
-            [
-              3990.47,
-              1147.61
-            ]
-          ],
-          "pts": [
-            [
-              4749.933,
-              -10890.357
-            ],
-            [
-              4750.832,
-              -10887.574
-            ],
-            [
-              4749.909,
-              -10884.804
-            ],
-            [
-              4747.519,
-              -10883.101
-            ],
-            [
-              4744.577,
-              -10883.121
-            ],
-            [
-              4742.202,
-              -10884.857
-            ],
-            [
-              4741.303,
-              -10887.639
-            ],
-            [
-              4742.226,
-              -10890.41
-            ],
-            [
-              4744.616,
-              -10892.113
-            ],
-            [
-              4747.558,
-              -10892.093
-            ]
-          ],
-          "height_m": 15,
-          "style": "rotunda",
-          "wall": "#e7d5b5",
-          "roof": "#b08a50",
-          "base_m": 7
-        },
-        {
-          "pixels": [
-            [
-              3978.12,
-              1139.12
-            ],
-            [
-              3979.0,
-              1137.0
-            ],
-            [
-              3978.12,
-              1134.88
-            ],
-            [
-              3976.0,
-              1134.0
-            ],
-            [
-              3973.88,
-              1134.88
-            ],
-            [
-              3973.0,
-              1137.0
-            ],
-            [
-              3973.88,
-              1139.12
-            ],
-            [
-              3976.0,
-              1140.0
-            ]
-          ],
-          "pts": [
-            [
-              4740.181,
-              -10887.127
-            ],
-            [
-              4740.699,
-              -10885.871
-            ],
-            [
-              4740.17,
-              -10884.622
-            ],
-            [
-              4738.905,
-              -10884.111
-            ],
-            [
-              4737.645,
-              -10884.64
-            ],
-            [
-              4737.126,
-              -10885.896
-            ],
-            [
-              4737.655,
-              -10887.145
-            ],
-            [
-              4738.92,
-              -10887.656
-            ]
-          ],
-          "height_m": 12,
-          "style": "rotunda",
-          "wall": "#e7d5b5",
-          "roof": "#b08a50",
-          "base_m": 7
-        },
-        {
-          "pixels": [
-            [
-              4003.12,
-              1145.12
-            ],
-            [
-              4004.0,
-              1143.0
-            ],
-            [
-              4003.12,
-              1140.88
-            ],
-            [
-              4001.0,
-              1140.0
-            ],
-            [
-              3998.88,
-              1140.88
-            ],
-            [
-              3998.0,
-              1143.0
-            ],
-            [
-              3998.88,
-              1145.12
-            ],
-            [
-              4001.0,
-              1146.0
-            ]
-          ],
-          "pts": [
-            [
-              4755.085,
-              -10890.57
-            ],
-            [
-              4755.604,
-              -10889.314
-            ],
-            [
-              4755.075,
-              -10888.065
-            ],
-            [
-              4753.81,
-              -10887.554
-            ],
-            [
-              4752.549,
-              -10888.082
-            ],
-            [
-              4752.031,
-              -10889.338
-            ],
-            [
-              4752.56,
-              -10890.587
-            ],
-            [
-              4753.825,
-              -10891.098
-            ]
-          ],
-          "height_m": 12,
-          "style": "rotunda",
-          "wall": "#e7d5b5",
-          "roof": "#b08a50",
-          "base_m": 7
         }
       ]
     },
@@ -6289,7 +6048,7 @@
     {
       "id": "foreign_great_britain",
       "label": "Great Britain Pavilion",
-      "note": "Union News keyed this site A. The house in the fair guide has gables and a small central turret. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site A. Plate 71 shows the patterned gables of Victoria House above a striped ground floor and open entrance arches. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -6481,7 +6240,7 @@
     {
       "id": "foreign_canada",
       "label": "Canada Pavilion",
-      "note": "Union News keyed this site S. The guide describes a balcony and dome on this lakeshore pavilion. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site S. A photograph by J. F. Jarvis shows a projecting bay above the entrance and the balcony running round the corner. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -6641,7 +6400,7 @@
     {
       "id": "foreign_sweden",
       "label": "Sweden Pavilion",
-      "note": "Union News keyed this site D. The stepped roof rises to a slender tower in the official engraving. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site D. Plate 75 shows the tower rising over the avenue beyond Haiti. A tall lantern crowns the stepped roof. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -6876,7 +6635,7 @@
     {
       "id": "foreign_haiti",
       "label": "Haiti Pavilion",
-      "note": "Union News keyed this site B. Flinn illustrates a low columned pavilion with a small dome. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site B. Plate 75 places a gabled porch beside New South Wales. The Library of Congress color print shows the inscription above the columns. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -7036,7 +6795,7 @@
     {
       "id": "foreign_new_south_wales",
       "label": "New South Wales Pavilion",
-      "note": "Union News keyed this site L. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site L. Plate 75 shows a wide flight of steps below the row of tall columns. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893"
       ],
@@ -7088,7 +6847,7 @@
     {
       "id": "foreign_brazil",
       "label": "Brazil Pavilion",
-      "note": "Union News keyed this site G. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site G. Plate 74 shows the great central dome above the smaller roof towers across North Pond. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893"
       ],
@@ -7423,7 +7182,7 @@
     {
       "id": "foreign_turkey",
       "label": "Turkey Pavilion",
-      "note": "Union News keyed this site F. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site F. Plate 77 shows the steps and deep eaves behind a row of trees. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893"
       ],
@@ -7475,7 +7234,7 @@
     {
       "id": "foreign_venezuela",
       "label": "Venezuela Pavilion",
-      "note": "Union News keyed this site E. The visitor guide describes a single story of white marble within gardens. The roofline, colors and height are approximate.",
+      "note": "Union News keyed this site E. Plate 76 shows wreaths between the tall windows and a shallow dome behind the cornice. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"

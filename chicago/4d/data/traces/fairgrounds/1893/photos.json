@@ -1,0 +1,273 @@
+[
+  {
+    "id": "official-views-1893-71",
+    "sites": [
+      "foreign_great_britain"
+    ],
+    "kind": "PHOTO",
+    "title": "Victoria House",
+    "caption": "Look above the low arcade for the patterned timber gables and the little tower rising behind them. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 71 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_71",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/071.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/071.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "f9862cc65867f46915bf44c547f5f5f4eeed00671e679d0a4d5b57bbea7dc686",
+    "display_sha256": "a848c4730b39d20b577ff2eef46da74181e85ca830938691ffc78855bcbdc647",
+    "thumb_sha256": "9d2dfb0abf0d4682c90f2a2667968daeeb1a402db66eb7598a670bd6e063b7e4",
+    "spot": {
+      "frame": "scene",
+      "u": 4932.7232,
+      "v": -10952.6931,
+      "bearing": 69,
+      "pitch": 8,
+      "h": 1.65,
+      "fov": 60
+    }
+  },
+  {
+    "id": "official-views-1893-72",
+    "sites": [
+      "foreign_germany",
+      "foreign_spain"
+    ],
+    "kind": "PHOTO",
+    "title": "Spain and Germany",
+    "caption": "The battlements of Spain appear on the left. Follow the line of trees to the lantern and sharp gables of Germany. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 72 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_72",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/072.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/072.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "f88cfbb1c50720ddc7b135ea74a7bf1dbddb830e9ab45fc7fc12c54eb3784396",
+    "display_sha256": "fe123f38b319243e516f77ba6b9eb900a76bdcc449d8c484cf1d7d970882ba49",
+    "thumb_sha256": "81cf8f081dc5ca51fc0ac010dcb4f6e0020b32ce30e6c0363b0075292b2e4632",
+    "spot": {
+      "frame": "scene",
+      "u": 4926.34,
+      "v": -10839.9,
+      "bearing": 273.1,
+      "pitch": 10.7,
+      "h": 1.65,
+      "fov": 60
+    }
+  },
+  {
+    "id": "official-views-1893-73",
+    "sites": [
+      "foreign_france"
+    ],
+    "kind": "PHOTO",
+    "title": "The French pavilion",
+    "caption": "A statue occupies the deep recess at the end of the row of arches.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 73 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_73",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/073.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/073.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "8c7a0f5d1b18c82dea33da990c1837d21c89a98e4543e38371670bc60ccd7586",
+    "display_sha256": "4602d53d9ad215c09e20218e085d74afae0fce8798f0b91190fb3381258fd9af",
+    "thumb_sha256": "4cfc0c099c949a463b3db83593a0119848894aa4edf21f371ac9d91fc6b29f69",
+    "view_note": "The exact camera angle along this façade is uncertain."
+  },
+  {
+    "id": "official-views-1893-74",
+    "sites": [
+      "foreign_brazil"
+    ],
+    "kind": "PHOTO",
+    "title": "Brazil from the water",
+    "caption": "Four smaller towers surround the high central dome. Visitors on the opposite bank could see the long staircase reflected in the water.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 74 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_74",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/074.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/074.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "3736a9adc43816f4a290ffa20952d589623516cef98e7fead2b6f8504d576c44",
+    "display_sha256": "6281645a34e308965a0ca87f1bf824a7c870c33efb6136cdba22be895c616d77",
+    "thumb_sha256": "950564b9abcd79285dfdf029de896be81cb713f6966eb323afef26d6b3315d5c",
+    "view_note": "The photograph looks across the pond."
+  },
+  {
+    "id": "official-views-1893-75",
+    "sites": [
+      "foreign_sweden",
+      "foreign_haiti",
+      "foreign_new_south_wales"
+    ],
+    "kind": "PHOTO",
+    "title": "Sweden, Haiti and New South Wales",
+    "caption": "Sweden closes the vista. Compare the gabled porch of Haiti with the columns of New South Wales on the right.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 75 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/075.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/075.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "24c0174ea8a47cf41b370a968dca7cd8b0503c81d27ec858de7ffd5fc52db63d",
+    "display_sha256": "41dda9b53e9a4cf98f89472373364a0d6bf40916b3efee6e4f69b9092d600652",
+    "thumb_sha256": "a77319a007a104e5a22134c9b80b8acbedae022492e584d1bd10b3ee937ecc50",
+    "view_note": "The precise line of sight down the avenue is uncertain."
+  },
+  {
+    "id": "official-views-1893-76",
+    "sites": [
+      "foreign_venezuela"
+    ],
+    "kind": "PHOTO",
+    "title": "Venezuela among the trees",
+    "caption": "Wreaths fill the spaces between the tall windows. A small stand sits under the trees at right. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 76 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_76",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/076.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/076.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "aea2e3830da9b19e8f92686f7442e05479ec41e62dabf7bed4be235ee5746150",
+    "display_sha256": "d59fca3fd3526df7c873f57261574c397515d39cad317d1d6f8699794394b389",
+    "thumb_sha256": "90bc175fe8c49a174a60bb4f45c37810a15c4ed8257b6497aec9e5873d25742d",
+    "spot": {
+      "frame": "scene",
+      "u": 4642.164,
+      "v": -10968.7178,
+      "bearing": 8,
+      "pitch": 8,
+      "h": 1.65,
+      "fov": 60
+    }
+  },
+  {
+    "id": "official-views-1893-77",
+    "sites": [
+      "foreign_turkey"
+    ],
+    "kind": "PHOTO",
+    "title": "The Turkish pavilion",
+    "caption": "Visitors walk past a broad flight of steps. Trees shade the deep overhang above the entrance. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 77 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_77",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/077.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/077.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "e30a6072de14c2fcec766c9d1ffce21384e74356d26bf65e65c89d85a07bf270",
+    "display_sha256": "570bbc9eb1647b463549b3cfd68bf52b62fc1ba1255691037372eee8ae8789aa",
+    "thumb_sha256": "e0c9607aded4bd018dcb4c405bdfab784935d8fed405b09cf0fdd29073dcfe66",
+    "spot": {
+      "frame": "scene",
+      "u": 4604.0095,
+      "v": -10960.8381,
+      "bearing": 15,
+      "pitch": 8,
+      "h": 1.65,
+      "fov": 60
+    }
+  },
+  {
+    "id": "official-views-1893-78",
+    "sites": [
+      "foreign_guatemala"
+    ],
+    "kind": "PHOTO",
+    "title": "Guatemala across North Pond",
+    "caption": "Two square towers frame the entrance and a dark lantern rises behind them. Look for the steps down to the water.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 78 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_78",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/078.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/078.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "fb003827f773fb009d5a3017bb06b53bc0a03630b6e64c0d36e46bfc19829e2b",
+    "display_sha256": "e7d32cf936283c0d7f62e5c8fdb8a9bddabb2912bf42ee1fa9594b9410024bbf",
+    "thumb_sha256": "4a84102237f3667f2b91b6ca3367c96079f0a48d0b1365c999c9f4a5492ceb46",
+    "view_note": "The photograph looks across the pond."
+  },
+  {
+    "id": "official-views-1893-79",
+    "sites": [
+      "foreign_ceylon"
+    ],
+    "kind": "PHOTO",
+    "title": "The Ceylon building",
+    "caption": "The steep roof rises above the long gallery. A lamp and a tree stand by the rail. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 79 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_79",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/079.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/079.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "cf282509f37573ebdf35b213bd29a63f1f49fe6b187af5497e8f5a7f3dbac828",
+    "display_sha256": "69ec546d051b568b421e73f11567eec321162d38f1c2d47d646f4582c337133c",
+    "thumb_sha256": "e1fb22b867fdcf68a7126c9b604410c1050c23ce6d1bf0e7a0646cfbbfc031a8",
+    "spot": {
+      "frame": "scene",
+      "u": 4717.4294,
+      "v": -10711.3122,
+      "bearing": 71,
+      "pitch": 8,
+      "h": 1.65,
+      "fov": 60
+    }
+  },
+  {
+    "id": "official-views-1893-81",
+    "sites": [
+      "foreign_east_india"
+    ],
+    "kind": "PHOTO",
+    "title": "The Indian pavilion",
+    "caption": "Look beneath the scalloped entrance arch for the name INDIA. Smaller arches run along both wings. The walking viewpoint is an estimate.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 81 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_81",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/081.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/081.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "f5f871898548c2f2a8b7f61f25d63c695406410b402d4c2395988dbfefe0678a",
+    "display_sha256": "cba063e9924d99e06d7c87da4edb5366244dd495628786c0dcc244a672244626",
+    "thumb_sha256": "7250a47f4f4afc261621a6cb81322f97dae4feaadebc8ab64df49418e8453ed9",
+    "spot": {
+      "frame": "scene",
+      "u": 4759.4068,
+      "v": -10922.1175,
+      "bearing": 339.7686,
+      "pitch": 8,
+      "h": 1.65,
+      "fov": 60
+    }
+  }
+]
