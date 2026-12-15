@@ -37,6 +37,20 @@ pointer lock error on both this branch and unchanged dev. Local macOS asset
 checks also fail on unchanged dev. Physical mobile and headset tests have
 not run. The Linux PR checks report separately.
 
+## Offscreen walkers on Lake Street (15 December 2026)
+
+The nearest crowd members keep moving while each camera skips skins beyond
+a 2.2 m sphere around the walking pose. The renderer checks shadow cameras
+independently. Each level gets its own bound in the skin's local coordinates.
+
+Compared 30 pairs of renders of the same poses on 1871 Lake Street at 09:15
+in Chromium, Full, 1280 by 800, across four headings. All pairs matched
+pixel for pixel. The main camera submitted an average of 144,209 triangles
+for these skins, down from 506,202. Shadow triangle counts matched. With
+a shadow update on every render, 5 of 30 frames exceeded the scene budget
+of 5,615,000 triangles, down from 19. All five faced 150 degrees. This
+measures drawing work. Frame rate was not sampled.
+
 ## The ground around the burning fort (14 December 2026)
 
 In the 1812 battle jaunt, the foot of each burning wall discolors the turf and

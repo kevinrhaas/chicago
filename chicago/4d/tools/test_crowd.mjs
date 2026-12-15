@@ -585,6 +585,44 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
 }
 
 
+// A whole walker keeps moving behind the visitor. Each camera tests its own view of
+// the walking envelope, including after a change to a quantised level.
+{
+  const { createCrowdWalkers } = await import('../renderers/web/js/crowd-walkers.js');
+  const root = new THREE.Group(), geometry = new THREE.BoxGeometry();
+  const actor = { root, update() { root.position.x += 0.1; } };
+  const walkers = createCrowdWalkers({ humans: { createActor: () => actor } });
+  walkers.stand({ key: 'test', assetId: 'test', e: 0, n: 0 });
+  const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  const light = new THREE.OrthographicCamera(-4, 4, 4, -4, 0.1, 100);
+  light.position.z = 20;
+  function sees(camera, mesh) {
+    camera.updateMatrixWorld();
+    root.updateMatrixWorld();
+    return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4()
+      .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsObject(mesh);
+  }
+  for (const scale of [1, 0.001]) {
+    const mesh = new THREE.SkinnedMesh(geometry);
+    mesh.frustumCulled = false;
+    mesh.scale.setScalar(scale);
+    mesh.position.set(1, 0, -2);
+    root.clear().add(mesh);
+    root.position.set(0, 0, 10);
+    root.rotation.y = 0.7;
+    actor.body = { meshes: [mesh] };
+    walkers.update(0.1, eye.position);
+    ok(mesh.frustumCulled && !sees(eye, mesh) && sees(light, mesh), 'offscreen walker still in the shadow camera');
+    const sphere = mesh.boundingSphere;
+    walkers.update(0.1, eye.position);
+    ok(root.position.x === 0.2 && mesh.boundingSphere === sphere, 'walking continues without rebuilding the bound');
+    root.position.set(6.5, 0, -10);
+    ok(sees(eye, mesh), 'a limb at the edge keeps the whole walker drawn');
+    root.position.set(0, 0, -10);
+    ok(sees(eye, mesh) && geometry.boundingSphere === null, 'in view again with shared geometry untouched');
+  }
+}
+
 // ── T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
 // all of the free roam"): a source's walker near the visitor is a whole figure walking their
 // stretch (crowd-walkers.js), drawn by the crowd only until it stands and from where it got to ──
