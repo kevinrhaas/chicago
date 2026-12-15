@@ -64,6 +64,55 @@ function stairs(decks,meshes){
     assert(hit&&Math.abs(hit.point.y-d.y)<.01,d.id+' wrong height '+(hit?.point.y-d.y));
   }
 }
+const {approach1933,keithApproaches}=await import('../renderers/web/js/prairie-links-1933.js');
+const {prairie1933}=await import('../renderers/web/js/prairie-1933.js');
+const streets=doc.batches.find(b=>b.id==='streets');
+const links=[...rows.filter(r=>r.walk),...keithApproaches()];
+assert(links.length>=39);
+const midpoint=([e,n],[E,N])=>[(e+E)/2,(n+N)/2];
+function top(mesh,[e,n]){
+  const ray=new THREE.Raycaster(new THREE.Vector3(e,field.sample(e,n)+1.9,-n),new THREE.Vector3(0,-1,0));
+  return ray.intersectObject(mesh,true)[0]?.point.y-field.sample(e,n);
+}
+function gateHeight(row,mesh){
+  const {pts:[a,,,d]}=approach1933(row,streets);
+  const [e,n]=midpoint(a,d), th=-row.rotation_deg*Math.PI/180;
+  const end=top(mesh,[e-.055*Math.cos(th),n-.055*Math.sin(th)]);
+  assert(Math.abs(end-row.walk[3])<.012,row.id+' private stone missing at '+end);
+}
+async function entrances(detail,h,walker){
+  const district=await prairie1933(doc,field.sample,null,detail);
+  const curbs=district.pieces.find(({record})=>record.id==='prairie_curbs').mesh;
+  walker.setContextFootprints(()=>[...h.footprints,...district.footprints]);
+  for(const row of links){
+    const {pts:[a,b,c,d],id}=approach1933(row,streets);
+    assert(id.startsWith(row.id.includes('_calumet')?'prairie_grid_calumet_':'prairie_grid_prairie_'),row.id);
+    const [x,y,X,Y]=streets.rows.find(r=>r[4]===id);
+    for(const [e,n] of [b,c]){
+      const offset=Math.abs((e-x)*(Y-y)-(n-y)*(X-x))/Math.hypot(X-x,Y-y);
+      assert(Math.abs(offset-streets.width_m/2-1.9)<1e-6,row.id+' does not meet sidewalk');
+    }
+    const adopted=h.pieces.find(p=>p.record.id===row.id);
+    if(adopted)gateHeight(row,adopted.mesh);
+    else if(row.id==='wheeler_1812')gateHeight(row,district.pieces.find(p=>p.record.id==='keith_house_1808_prairie').mesh);
+    else assert.equal(row.id,'keith_1808'); // The existing Keith tread is in the landmark GLB.
+    const [e,n]=midpoint(b,c),[E,N]=midpoint(a,d);
+    const length=Math.hypot(E-e,N-n);
+    for(const t of [.01,.25,.5,.75,.99]){
+      const height=top(curbs,[e+t*(E-e),n+t*(N-n)]);
+      assert(Math.abs(height-(.029+t*(row.walk[3]-.029)))<.01,row.id+' gap '+height);
+    }
+    walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(E-e,N-n)*180/Math.PI});
+    const steps=Math.ceil(length/.06);
+    for(const direction of [1,-1]){
+      move.forward=direction;
+      for(let i=0;i<steps;i++)walker.update(length/steps/WALK.speed,move);
+      const [x,y]=direction===1?[E,N]:[e,n];
+      assert(Math.hypot(walker.state.e-x,walker.state.n-y)<.06,row.id+' blocked front walk');
+    }
+  }
+  console.log(detail,links.length,'garden paths meet sidewalks and private paving');
+}
 for(const detail of ['light','full']){
   const h=sample(rows,detail);
   assert.equal(h.pieces.length,rows.length);
@@ -71,6 +120,7 @@ for(const detail of ['light','full']){
   for(const {record} of h.pieces)assert(record.source_ids.length&&record.note&&!record.residents);
   stairs(h.decks,h.pieces.map(p=>p.mesh));
   const walker=createWalker({camera,terrain,decks:h.decks,spawn:scene.spawn});
+  await entrances(detail,h,walker);
   walker.setContextFootprints(()=>h.footprints);
   for(const row of rows){
     const [, ,x,,,,,flight]=row.front;
@@ -143,6 +193,7 @@ for(const row of rows){
   gltf.scene.traverse(o=>{if(o.isMesh)original.push([o,o.material.name,o.material.map,o.material.normalMap])});
   resolve({gltf});await settle();
   assert(!shell.visible&&gltf.scene.parent===h.city.group,row.id);
+  if(row.walk)gateHeight(row,gltf.scene);
   // Verify both street sides against the mapped polygon, independently
   // of the staircase hit checks. A north/south sign error flips the plan.
   for(const [u,v] of s.footprint.polygon){

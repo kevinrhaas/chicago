@@ -1,12 +1,13 @@
 """Project reviewed earlier exteriors in the common Chicago local frame."""
 from datetime import date
 from math import radians, tan
+import structure_registry
 
 from shapely.affinity import rotate, translate
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from structure_history import DATA, evidence_for, read, supports_reuse
-from prairie_fronts_1933 import front
+from prairie_fronts_1933 import front, walk_end
 
 
 def _source(key, data):
@@ -34,6 +35,10 @@ def reserve_geometry(row, data=DATA):
 
 def street_label(key, name):
     # Source titles also include modeling notes and ticket numbers.
+    if key.endswith('_coach_house') and key != 'marshall_field_house_1905_prairie_coach_house':
+        number = next(part for part in key.split('_') if part.isdecimal())
+        avenue = 'Indiana' if '_indiana_' in key else 'Calumet' if '_calumet_' in key else 'Prairie'
+        return f'{number} {avenue} Avenue · rear carriage building'
     address, _, description = name.partition(' — ')
     short = {
         'coleman_ames_house_1811_prairie': 'Miner T. Ames (Coleman) house',
@@ -52,6 +57,11 @@ def earlier_buildings(data=DATA):
     day = date.fromisoformat(scene['target_date'])
     bounds = read(data/'terrain/epochs'/scene['terrain_epoch']/'terrain_spec.json')['grid']
     land = box(bounds['e_min_m'], bounds['n_min_m'], bounds['e_max_m'], bounds['n_max_m'])
+    # A review can bridge the end of a survey, never an actual phase end,
+    # recorded loss, conflicting version, missing asset or damaged site.
+    registry = structure_registry.build_registry(data.parent)
+    candidates = {(p["id"], p["phase"], p["asset"]): p
+                  for p in structure_registry.select(registry, day) if p["asset_registered"]}
     rows = []
     for key, ruling in evidence_for(day, data).items():
         if key in scene['structure_ids'] or not supports_reuse(ruling, day):
@@ -66,6 +76,9 @@ def earlier_buildings(data=DATA):
         outline = translate(rotate(local, -angle, origin=(0, 0)), e, n)
         if not land.covers(outline):
             continue
+        phase = candidates.get((key, sidecar['phase'], sidecar['asset']))
+        if not phase or year not in phase['selected_scenes'] or phase['reason'] not in (None, 'after_phase'):
+            raise ValueError(f"Check shared phase and source model for {key}")
         attrs = {k: v['value'] for k, v in sidecar['attributes'].items() if 'value' in v}
         height = sum(attrs.get('storey_heights_m', [])) or 3.6*attrs['stories']
         height += attrs.get('principal_floor_m', 0)
@@ -84,6 +97,12 @@ def earlier_buildings(data=DATA):
         }
         if sidecar.get('asset_lods'):
             row['asset_lods'] = sidecar['asset_lods']
-        row["front"] = front(sidecar, data.parent/"assets")
+        flags = []
+        row["front"] = front(sidecar, data.parent/"assets", flags)
+        flight = row["front"][7]
+        center = sum(flight[:2])/2 if flight else local.centroid.y
+        walk = walk_end(flags, row["front"][2], center)
+        if walk:
+            row["walk"] = walk
         rows.append(row)
     return rows

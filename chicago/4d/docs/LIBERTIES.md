@@ -50635,6 +50635,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4284.
 **Recorded:** 2026-12-15.
 
+### L-1933-south-side — Prairie, Calumet and Indiana avenues
+
+**Decision:** Reuse earlier exteriors where individual records support survival, rebuild replaced properties along Indiana and leave the remaining street blocks approximate.
+**Evidence:** Sanborn volume 3 sheets 20, 27, 28 and 35, surveyed in 1911 and corrected to June 1950, together with the 1932 and September 1933 Chicago telephone directories. See docs/RESEARCH/worlds-fairs/1933/STRUCTURES.md.
+**What is reconstructed:** Continuous occupation between surveys, finishes, windows, alley elevations and garden paths remain estimates. Seven trees follow earlier planting positions. The later aerial and street photographs suggest a sparse canopy. They cannot identify individual trees in 1933.
+**How to resolve:** Match dated street and alley photographs, building permits and directory entries to individual addresses, especially the garages and the altered industrial properties.
+**Ticket:** T-4272, T-4274.
+**Recorded:** 2026-12-15.
+
 ### L-plant-visits — Shoots, seed drift and visitors to flowers
 
 **Decision:** Draw finer twig forks, individual blades and curled petals close to the eye. Show weathered plant debris at the foot of a stem. Occasional moving seeds, falling leaves, insects and a small bird use the plants already present in the scene.

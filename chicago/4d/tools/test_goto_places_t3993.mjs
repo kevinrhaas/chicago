@@ -97,6 +97,13 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     const mid = a.map((x, i) => (x + b[i]) / 2);
     assert(Math.hypot(t.of[0] - mid[0], t.of[1] - mid[1]) < .02, house.id + ' faces the center of the frontage');
     const outward = (t.e - mid[0]) * (b[1] - a[1]) - (t.n - mid[1]) * (b[0] - a[0]);
+    if (['house_2011_prairie_coach_house', 'mayer_house_2009_prairie_coach_house',
+          'hanford_house_2008_calumet_coach_house'].includes(house.id)) {
+      assert.equal(t.glyph, 'stable');
+      assert(Math.abs(outward / Math.hypot(b[0]-a[0], b[1]-a[1]) - 4.6) < .02,
+        house.id + ' must stay in its own narrow yard or service lane');
+      continue;
+    }
     assert(outward / Math.hypot(b[0] - a[0], b[1] - a[1]) > (t.glyph === 'stable' ? 9 : 19),
       house.id + ' looks back at the facade from the opposite verge or stable yard');
   }

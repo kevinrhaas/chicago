@@ -6,19 +6,20 @@
   "describes_date": "1932 directory issue, month unspecified",
   "repository": "Library of Congress, General Collections, U.S. Telephone Directory Collection",
   "url": "https://www.loc.gov/item/usteledirec04773x/",
-  "locator": "Reel contents, scan 5. MERCY, p. 839 col. 1, scan 44. MONTI, p. 868 col. 4, scan 59. OTIS, p. 949 col. 5, scan 99. REST HAVEN, p. 1044 col. 2, scan 148. SHINADLE, p. 1151 col. 3, scan 201.",
+  "locator": "Reel contents, scan 5. MERCY, p. 839 col. 1, scan 44. MONTI, p. 868 col. 4, scan 59. OTIS, p. 949 col. 5, scan 99. REST HAVEN, p. 1044 col. 2, scan 148. SHINADLE, p. 1151 col. 3, scan 201. WESTERN, Bank Note & Engraving Co, p. 1340 col. 4, scan 299.",
   "tier": 2,
   "rights_status": "check_required",
   "rights_note": "Factual findings only. No directory scans reproduced in the scene.",
   "asset_use": "text_only",
   "verified": true,
-  "access_notes": "Read the printed columns directly on the digitized microfilm. Append ?sp=44, ?sp=59, ?sp=99, ?sp=148 or ?sp=201 to https://www.loc.gov/resource/gdcmassbookdig.usteledirec04773x/ to locate the respective two-page spreads.",
+  "access_notes": "Read the printed columns directly on the digitized microfilm. Append ?sp=44, ?sp=59, ?sp=99, ?sp=148, ?sp=201 or ?sp=299 to https://www.loc.gov/resource/gdcmassbookdig.usteledirec04773x/ to locate the respective two-page spreads.",
   "what_it_supplies": [
     "Mercy Hospital at 2537 Prairie Avenue, Mercy Club at 2525 Prairie Avenue and Mercy Free Dispensary at 2526 Calumet.",
     "The MONTI entry for O, marked “rms”, at 2018 Prairie Avenue, CALumt-1269. The September 1933 issue lists Monti’s Restaurant at the same address and number.",
     "The Otis residence listing at 2033 Prairie Avenue, CALumt-0500.",
     "Rest Haven Convalescent Home at 1919 Prairie Avenue, VICtry-0404.",
-    "A residence listing under SHINADLE at 2035 Prairie Avenue, VICtry-2059."
+    "A residence listing under SHINADLE at 2035 Prairie Avenue, VICtry-2059.",
+    "Western Bank Note & Engraving Co at 118 East Cullerton Street, CALumt-1712."
   ],
   "what_it_does_not_supply": [
     "Proof of conditions on July 1, 1933.",

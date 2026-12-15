@@ -5,6 +5,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.affinity import rotate
 from shapely.ops import unary_union
 from care_1933 import buildings
+from indiana_1933 import indiana_buildings
 from fair_survivals_1933 import reserve_geometry
 
 
@@ -24,6 +25,8 @@ def check():
     reused = {h["id"]: reserve_geometry(h, root) for h in ctx["reused_structures"]}
     factories = {"calumet_factory_1933": ("calumet_2032", [33.53, 6.1, 33.53]),
                  "cullerton_block_1933": ("prairie_2000", [30.48])}
+    indiana = {b["id"] for b in indiana_buildings()}
+    assert indiana == {"western_bank_note_1933", "indiana_service_1933", "indiana_lofts_1933", "e18th_flats_1933"}
     for s in buildings():
         assert sites[s["id"]]==s
         assert all((root/"sources"/(k+".json")).exists() for k in s["source_ids"])
@@ -37,6 +40,14 @@ def check():
         assert all(plan.distance(LineString(g["line"]))>=g["count"]*rails["pitch_m"]/2+3
                    for g in rails["groups"])
         assert all(plan.distance(Polygon(r))>1 for r in rails["ballast"])
+        if s["id"] in indiana:
+            assert all(plan.distance(house) > 1.7 for house in reused.values())
+            assert {"sanborn_1911_chicago_v3_sheet_27", "sanborn_1950_chicago_v3_sheet_27"} <= set(s["source_ids"])
+            if s["id"] == "indiana_lofts_1933":
+                assert plan.distance(reused["house_1813_indiana_coach_house"]) < 1.8
+            if s["id"] == "western_bank_note_1933":
+                assert [p["height_m"] for p in s["parts"]] == [20.12, 4.88, 12.19, 14.63]
+                assert {"loc_chicago_white_pages_1932_m_z", "loc_chicago_white_pages_1933_09_lyngd_z"} <= set(s["source_ids"])
         if s["id"] in factories:
             parcel, heights = factories[s["id"]]
             land = Polygon(lots[parcel]["polygon_local_m"])

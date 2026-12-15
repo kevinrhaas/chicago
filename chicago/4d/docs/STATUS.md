@@ -71,6 +71,29 @@ a shadow update on every render, 5 of 30 frames exceeded the scene budget
 of 5,615,000 triangles, down from 19. All five faced 150 degrees. This
 measures drawing work. Frame rate was not sampled.
 
+## Crowd detail during turns (15 December 2026)
+
+Full starts at 208 shared figures, 16 transition slots and 24 nearby rigs.
+Each step adds 32 shared figures, two rigs, eight metres of shared reach
+and two metres of rig reach. Full allows two steps and Ultra four. Growth
+requires two seconds of spare frame time, draw calls and triangles. A slow
+second drops one step. Changes reuse the same meshes and atlas. A camera
+turn of about 16 degrees can start a handoff after 120 ms. A conversation
+protects its walker from replacement when the budget tightens.
+
+After publishing, run `node tools/qa_crowd_walk.mjs` from chicago/4d. Repeat
+with `--phone` and `--ultra`. Chromium walked east and west on 1871 Lake
+Street at 09:15. The Full, Balanced phone emulation and Ultra trials found
+no missing frames across sampled changes between walkers and shared bodies.
+No sampled route walker inside 28 m relied mainly on a flat image. These
+tests check transitions, not every pixel of a person's silhouette. The
+1893 fair has no crowd source and serves as a camera and timing control.
+
+The test Mac stayed at the base allowance in ordinary 1871 runs. Supplying
+fast frame readings to the same layer in Chromium reached 32 rigs with
+no missed handoff in the sample. This proves the allocation path. Sustained
+upper levels on a faster physical machine remain to be measured.
+
 ## The ground around the burning fort (14 December 2026)
 
 In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
@@ -29003,4 +29026,4 @@ The Lake Park lagoon is a murky, wind-ruffled basin with a silty shelf and a wan
 
 ## The 1933 walks and South Side
 
-The [walking audit](RESEARCH/worlds-fairs/1933/ROUTE-AUDIT.md) identifies the 59 flagged lines among 294 current walks. The [building register](RESEARCH/worlds-fairs/1933/STRUCTURES.md) explains the 40 earlier models used at the fair date. The [exhibit review](RESEARCH/worlds-fairs/1933/EXHIBIT-REVIEW.md) separates located attractions from those still awaiting evidence. Downtown remains a distant skyline. The buses and Sky Ride cars are stationary. Two launches move on illustrative routes. Many smaller buildings and garden details still lack photographs or a precise July position.
+The [walking audit](RESEARCH/worlds-fairs/1933/ROUTE-AUDIT.md) identifies the 59 flagged lines among 294 current walks. Of those 294 walks, 128 have rounded bends. The [building register](RESEARCH/worlds-fairs/1933/STRUCTURES.md) explains the 56 earlier models used at the fair date. The [South Side views](RESEARCH/worlds-fairs/1933/SOUTH-SIDE.md) show the reconstructions along Indiana and Prairie. The [exhibit review](RESEARCH/worlds-fairs/1933/EXHIBIT-REVIEW.md) separates located attractions from those still awaiting evidence. Downtown remains a distant skyline. The buses and Sky Ride cars are stationary. Two launches move on illustrative routes. Many smaller buildings and garden details still lack photographs or a precise July position.

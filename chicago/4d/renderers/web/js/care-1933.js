@@ -232,7 +232,7 @@ function drawFactory(record,datum,bottom,api) {
 
 // Wire glass marked W.G. on both roofs. The curbs, pitch and glazing bars
 // are inferred. The frame looks down from the north edge, so v runs south.
-function skylight(xy,x,v,width,depth,base,{strip,vertex,light}) {
+export function skylight(xy,x,v,width,depth,base,{strip,vertex,light}) {
   const metal='#453a31', y=base+.19, top=y+depth*.22;
   const edge=(i,j)=>xy(x+i*width/2,v+j*depth/2);
   const a=edge(-1,-1), b=edge(-1,0), c=edge(-1,1);

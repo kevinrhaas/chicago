@@ -3,6 +3,68 @@
   "readings": [
     {
       "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 301,
+      "takenAt": "2026-12-15T14:45:44.000Z",
+      "ref": "steward/t-4285-alley-fence-visibility",
+      "commit": "50eb8a3353d5",
+      "devCommit": "50eb8a3353d5",
+      "treeHash": "sha256:5a46da1f0a32d7ec",
+      "treeDirty": true,
+      "changelogHash": "sha256:8e8763a33a684653",
+      "host": {
+        "kind": "local",
+        "cpus": 5,
+        "memGB": 17.6,
+        "loadavg": [
+          4.5,
+          5.1,
+          4.8
+        ]
+      },
+      "source": "stdin"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 1131,
+      "takenAt": "2026-12-15T14:40:38.000Z",
+      "ref": "steward/t-4285-alley-fence-visibility",
+      "commit": "50eb8a3353d5",
+      "devCommit": "50eb8a3353d5",
+      "treeHash": "sha256:5a46da1f0a32d7ec",
+      "treeDirty": true,
+      "changelogHash": "sha256:8e8763a33a684653",
+      "host": {
+        "kind": "local",
+        "cpus": 5,
+        "memGB": 17.6,
+        "loadavg": [
+          4.8,
+          5.2,
+          4.9
+        ]
+      },
+      "source": "stdin"
+    },
+    {
+      "viewport": "mobile",
       "stage": "3",
       "parts": [
         3
@@ -1607,68 +1669,6 @@
         ]
       },
       "source": "/tmp/t3656-renderer-mobile-3.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "2",
-      "parts": [
-        2
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 115,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 407,
-      "takenAt": "2026-11-18T18:58:33.952Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "6c83e8cf9558",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          4.5,
-          5.2,
-          4.7
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-2.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "1",
-      "parts": [
-        1
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 95,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 295,
-      "takenAt": "2026-11-18T18:58:33.551Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "6c83e8cf9558",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          4.5,
-          5.2,
-          4.7
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-1.log"
     },
     {
       "viewport": "desktop",

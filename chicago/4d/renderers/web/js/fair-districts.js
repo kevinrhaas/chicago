@@ -35,6 +35,7 @@ import { drawSinclair } from './sinclair-1933.js';
 import { drawMiniature } from './miniature-1933.js';
 import { drawDanceShip } from './dance-ship-1933.js';
 import { drawCareBuildings } from './care-1933.js';
+import { drawIndiana } from "./indiana-1933.js";
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -42,6 +43,10 @@ const facades = new Map([
   ['mercy_hospital_1933', drawCareBuildings],
   ['calumet_factory_1933', drawCareBuildings],
   ['cullerton_block_1933', drawCareBuildings],
+  ['western_bank_note_1933', drawIndiana],
+  ['indiana_service_1933', drawIndiana],
+  ['indiana_lofts_1933', drawIndiana],
+  ['e18th_flats_1933', drawIndiana],
   ['midway_games', drawStalls],
   ['ride_booths', drawStalls],
   ['midway_washrooms', drawStalls],

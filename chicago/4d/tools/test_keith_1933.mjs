@@ -79,17 +79,17 @@ for(const detail of ['full','light']) {
     assert(err<.03,'blocked '+[x,y,err,s.e-e,s.n-n]);
     assert(Math.abs(s.groundY-frame.base-h)<.001,h+' '+(s.groundY-frame.base));
   }
-  start(40,5.85);
+  start(43,5.85);
   walk(35.6,5.85,2);
   walk(35.6,8.7,2);
   walk(35.1,8.7,2);
   walk(35.6,8.7,2);
   walk(35.6,5.85,2);
-  walk(40,5.85,0);
+  walk(43,5.85,0);
   for(let i=1;i<=12;i++)assert(heights.has(Math.round(i*1000/6)));
-  start(40,-3.49);
+  start(43,-3.49);
   walk(32.45,-3.49,1.65);
-  walk(40,-3.49,0);
+  walk(43,-3.49,0);
   start(40,-.53);
   walk(22,-.53,0);
   walk(4,-.53,0);

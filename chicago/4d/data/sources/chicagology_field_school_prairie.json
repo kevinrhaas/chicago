@@ -1,0 +1,22 @@
+{
+  "id": "chicagology_field_school_prairie",
+  "type": "photograph",
+  "citation": "Chicagology, 1905 S. Prairie Avenue. Undated exterior photograph of the former Marshall Field residence after conversion for school use.",
+  "author": "Unidentified photographer",
+  "date": "undated",
+  "describes_date": "undated",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/1905prairie/",
+  "locator": "The yard behind the front iron fence, beside the former house. The school photograph postdates the fair.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Late photographic comparison only. No image, texture or tracing used.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Reference checked in kevinrhaas/chicago-images, prairie-1904/files/a19-cgy-1905-field-school.jpg, against the Prairie library catalogue.",
+  "what_it_supplies": [
+    "Woody planting at the front of this lot. School-era additions and the fire escape are later features."
+  ],
+  "what_it_does_not_supply": [
+    "A July 1933 census of street plantings, exact trunk locations, heights or species."
+  ]
+}

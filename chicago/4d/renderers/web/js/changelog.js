@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3877, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Follow smoother bends around the 1933 fair', kind: 'feature',
+    items: [
+      'Another 69 paths round their corners along the lagoon, on Enchanted Island and around Flying Turns. Formal terraces keep straight edges.',
+    ] },
+  { v: 3876, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Explore Indiana Avenue in 1933', kind: 'feature',
+    items: [
+      'Find Western Bank Note & Engraving at Cullerton, corner lofts on 18th, the house at 2120 Prairie and 15 more alley buildings.',
+    ] },
+  { v: 3875, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Walk to the front steps on Prairie Avenue', kind: 'feature',
+    items: [
+      'Follow 39 stone paths past grassy verges in 1933. Look for brickwork and shop windows on the surrounding blocks.',
+    ] },
+  { v: 3874, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Crowds keep their stride as you turn', kind: 'improvement',
+    items: [
+      'Look down another street and the people ahead gain detail sooner. Walkers keep their step as you approach.',
+      'Full and Ultra can show more people in 3D when your computer has room. Ultra can keep up to 32 nearby people fully animated.',
+    ] },
   { v: 3873, ts: '2026-12-15T15:39:39.819Z', date: 'Dec 15, 2026, 9:39 AM CT', title: 'Look up from the Court of Honor', kind: 'improvement',
     items: [
       'Compare the Administration Building’s gilded dome with its 1893 photograph from the north bank.',
