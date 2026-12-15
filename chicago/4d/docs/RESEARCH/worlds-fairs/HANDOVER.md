@@ -8,7 +8,7 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 **Both fairs · [Comparing the pictures](PHOTO-CHECKS.md) and [walking the grounds](WALKING-DETAIL.md) (T-4228, T-4230, T-4231, T-4232, T-4233)**
 
-Start with the [65-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Only the Anthropology visitor position changed. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
+Start with the [78-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Only the Anthropology visitor position changed. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
 
 **1893 · [National pavilions and promenade](1893/NATIONAL-PAVILIONS.md) (T-4224, T-4225, T-4226)**
 

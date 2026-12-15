@@ -4,7 +4,7 @@ T-4228 covers the photographs and prints linked to the fair exhibits in Inspect.
 
 | Fair | Inspect sites | Sites with plates | Sites with multiple plates | Distinct plates | Walking positions |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1893 | 207 | 21 | 2 | 23 | 10 |
+| 1893 | 207 | 34 | 2 | 33 | 16 |
 | 1933 | 123 | 44 | 18 | 51 | 34 |
 
 The 1933 total includes the three lagoon bridges. The 73 site links reuse some originals. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
@@ -21,7 +21,7 @@ python3 -m http.server 8113 --bind 127.0.0.1
 
 Open [Anthropology](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1893&view=anthropology/fair-1893-anthropology) or [Adler](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1933&view=adler_planetarium/guide-adler-planetarium). The [review tool](../../../tools/fair_photo_review.html) loads the retained copy from the project image store and renders the district, terrain and neighbouring geometry from source in neutral light. Each entry links the credit to its catalogue. It omits the walkthrough’s people, atmosphere and time of day. Keep the 1933 guide’s monochrome shading separate from evidence of colour.
 
-* **1893** uses the [survey controls](../../../data/traces/fairgrounds/1893/sightlines.json), including the off-centre crop and roll. The Stock Pavilion is a drawing. Its perspective fit is only a projection aid.
+* **1893** uses the [survey controls](../../../data/traces/fairgrounds/1893/sightlines.json), including the off-centre crop and roll. The Stock Pavilion is a drawing. Its perspective fit is only a projection aid. The ten additional [national pavilion plates](../../../data/traces/fairgrounds/1893/photos.json) include six estimated positions. Open the primary subject for a shared view. Spain shares Germany’s plate and the view of Sweden also includes Haiti and New South Wales.
 * **1933** uses the [estimated positions and vertical fields of view](../../../data/traces/fairgrounds/1933/photos.json) at the display copy’s aspect ratio. The 17 plates without a pose have a directional site overview. Overlay is disabled for these views.
 * Move the overlay slider to compare edges. Select Walking position to test the published visitor view at 1.65 m and 65° vertical field of view. The actual screen aspect and visitor height can vary.
 * Under Comparison notes, record visible differences for each plate. Use another view to resolve blocked or cropped elements. Record uncertainty where the source cannot answer a question. Download notes before reloading or changing years. The tool keeps entries in page memory and never alters a match verdict.
@@ -30,7 +30,7 @@ Open [Anthropology](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1893
 
 The [check](../../../tools/check_fair_photos.mjs) joins each plate back to its sites and reprojects all 444 survey points. It verifies the recorded residuals at their hundredth-pixel precision. RMS describes how a camera fits its control points. It cannot establish whether the rendered windows or roof are right.
 
-For all 44 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
+For all 50 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
 
 | 1893 source view | Occupied footprint in the survey projection | Visitor treatment |
 | --- | --- | --- |

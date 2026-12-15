@@ -32,6 +32,26 @@ Use [the measured elevations](1893/ELEVATIONS.md) for scan dimensions and contro
 | United States Government | The drum, main arch and roof lantern read above the water. The left foreground roof covers part of the exposure. Compare the height of the corner sections and the openings in the drum from a second angle. |
 | Woman’s Building | The long upper gallery and raised middle section follow the plate. Check the narrower lower arcades, end terraces, parapet groups and the planting that breaks up the water’s edge. |
 
+## National pavilions, 1893
+
+The ten [Official Views plates](1893/NATIONAL-PAVILIONS.md) add thirteen site links. Only the principal subject of a shared view gets the estimated camera. The other subjects open in a site overview. None of the six estimates has the survey fit used for the earlier set.
+
+| Site and plate | What remains visible from the comparison |
+| --- | --- |
+| Brazil · 74 | The central dome and smaller lanterns rise in the right order. The side roofs look plainer than the open cupolas in the print. Compare from across the lagoon to judge the height above the trees. |
+| Ceylon · 79 | The two projecting eaves and lantern are visible. The camera looks almost straight at the front while the plate looks along the wing. Check its length and the angle of the tapering roof from the left. |
+| East India · 81 | The gateway has the tall scalloped recess and three arches to its right. The plate fills more of the frame and the parapet reads as a pierced strip. Check the fine pattern and the name tablet closer. |
+| France · 73 | The site overview shows both buildings and the curve between them. The single corner in the plate shows three arched bays and a deep end recess. Judge the upper figures from that corner before changing the promenade. |
+| Germany · 72 | The timber gables, tower and pointed end roofs appear above the lower walls. Germany fills less of the view than in the photograph. Check the camera distance before enlarging the tower. |
+| Great Britain · 71 | The paired projecting bays, chimneys and central roof lantern stand out. The plate exposes the side arcade. The estimate faces the entrance more directly and puts a lamp near the right edge. |
+| Guatemala · 78 | The four corner caps surround a rectangular opening in the overview. The plate shows the taller spire behind the middle and trees crossing the base. Verify the line of sight beyond the roof before assigning that spire to Guatemala. |
+| Haiti · 75 | The low wings and central porch appear between Sweden and the tall columns of New South Wales. The plate barely exposes the drum. Use the [separate pavilion print](1893/HAITI-INDIA-CEYLON.md) for the dome. |
+| New South Wales · 75 | A deep colonnade and high steps fill the right edge of the plate. The overview shows the name above the columns. It cannot settle the roof detail hidden beyond the parapet. |
+| Spain · 72 | Pointed openings and the low battlement show at the left of the shared view. Use the [Spain fit](1893/SPAIN.md) to test the distance to the German tower. The two buildings overlap less in the estimated view. |
+| Sweden · 75 | The glazed upper curve and tall spire close the photographed avenue. The overhead view reveals two projecting wings. Recheck the entrance steps and skyline at street height between the neighboring façades. |
+| Turkey · 77 | The projecting eave and central stairs agree in outline. Summer trees obscure both sides of the photographed porch. Check that shade and the wall along the pavement in the walk before inferring a wider entrance. |
+| Venezuela · 76 | The three roundels and three rectangular openings show clearly. The raised roof and relief between the openings read more strongly in the photograph. Compare at a shorter range before increasing their depth. |
+
 ## Century of Progress, 1933
 
 The [1933 catalogue](1933/PHOTOS.md) links sources and exposure caveats. Estimated cameras can establish a likely side and viewing direction. Avoid inferring measurements from their framing. For unregistered views compare outlines and the relative placement of roofs, roads and neighboring structures using the overview. Compare a night plate with daylight for shape only. Color printing, exposure and the second season all affect interpretation.

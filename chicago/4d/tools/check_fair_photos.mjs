@@ -57,9 +57,10 @@ for (const sceneId of ['1893','1933']) {
   const records = new Map(sites.map(s => [s.id, {label:s.label, views:[]}]));
   const cameras = new Map();
   const controls = sceneId === '1893' ? await read('traces/fairgrounds/1893/sightlines') : {};
-  const links = sceneId === '1893'
-    ? Object.entries(controls).map(([key,c]) => ({id:'fair-1893-'+key.replaceAll('_','-'),sites:[c.structure_id],control:c}))
-    : await read('traces/fairgrounds/1933/photos');
+  const links = [
+    ...Object.entries(controls).map(([key,c]) => ({id:'fair-1893-'+key.replaceAll('_','-'),sites:[c.structure_id],control:c})),
+    ...await read('traces/fairgrounds/'+sceneId+'/photos')
+  ];
   const ground = (e,n) => ({
     e,n, dry:dry(e,n), grade_m:field.sample(e,n),
     occupied:city.footprintsNear(e,n).filter(f=>!f.ground && !f.walls && inside([e,n],f.pts)).map(f=>f.id)
@@ -87,7 +88,7 @@ for (const sceneId of ['1893','1933']) {
       info.kind = picture.kind;
       const pose = spotTarget(picture, record.sidecar.placement);
       if (!picture.spot) {
-        assert(!spot,id);
+        assert(!spot || sid !== subjects[0],id);
         continue;
       }
       // Some cards link a neighbouring subject's photograph. E.g. the
@@ -119,7 +120,7 @@ for (const sceneId of ['1893','1933']) {
     else assert.deepEqual([...row.views].sort(),pics.map(p=>p.id).sort(),id);
   }
   const covered = [...records.values()].filter(r=>r.views.length);
-  const baseline = sceneId==='1893' ? [21,23,10] : [44,51,34];
+  const baseline = sceneId==='1893' ? [34,33,16] : [44,51,34];
   [covered.length,cameras.size,destinations].forEach((n,i)=>assert(n>=baseline[i],sceneId+' lost photo coverage'));
   report[sceneId] = {sites:Object.fromEntries(records),cameras:Object.fromEntries(cameras),additional};
   console.error(sceneId,covered.length+'/'+records.size,'fair sites with pictures,',

@@ -1,6 +1,6 @@
 # Beyond the 23 registered views at Jackson Park
 
-**Check the attribution of India’s three domes first.** The [north district record](../../../../data/traces/fairgrounds/1893/north.json) attributes them to a handbook illustration. The drawing embedded in the India entry on [Flinn p. 139](https://archive.org/details/officialguidetow00flin/page/139/mode/1up) is captioned **GUATEMALA BUILDING**. Its three visible tower caps correspond to the Guatemala photograph. The record needs a separate source for India’s domes.
+The illustration under India in [Flinn, p. 139](https://archive.org/details/officialguidetow00flin/page/139/mode/1up) is captioned **GUATEMALA BUILDING**. Its three visible tower caps correspond to the Guatemala photograph. The [updated India elevation](HAITI-INDIA-CEYLON.md) follows the scalloped entrance and parapet in plate 81.
 
 This is an elevation review for July 1, 1893, supplementing the [registered photographs](EXHIBIT-PHOTOS.md). Plate numbers link to C. D. Arnold and H. D. Higinbotham’s [*Official Views*](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm). Page numbers refer to the printed [Flinn handbook](https://archive.org/details/officialguidetow00flin). The plates show visible surfaces. The handbook adds descriptions and design drawings that can differ from the finished buildings. Neither establishes the day a movable awning, flag or sign appeared.
 
@@ -40,22 +40,9 @@ These are checks against the engravings, with the page linked for direct compari
 
 ## Foreign group
 
-| Building and evidence | Present model and correction to test |
-| --- | --- |
-| Victoria House · [71](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_71), [67](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_67), p. 130 | The hall and tower omit the five front gables, three porch arches, patterned upper framing, striped lower walls and tall grouped chimneys. Use the bridge view to check the open lantern’s height. |
-| Spain and Germany · [72](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_72), pp. 136, 143 | Test Spain’s narrow pointed openings and battlement silhouette against its exposed gable. Check the [existing German tower and cross gables](GERMANY.md) relative to Spain. Trees hide much of the lower gallery. |
-| France · [73](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_73), p. 135 | Fit three tall round-headed glazed openings below a figure frieze, fluted corner columns and a stepped parapet. The end arch contains sculpture. Open the rear connecting hall into a curved colonnade. |
-| Brazil · [74](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_74) | The hall and rotunda omit at least three visible open cupolas. Add two window levels, grouped arches beneath pediments, projecting corner bays and stairs behind the bank trees. |
-| Sweden · [75](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75), p. 144 | Replace the straight tower profile with a curved roof pierced by tall arched glazing, a windowed drum and an open lantern. Keep the distant dome visually separate. |
-| Haiti and New South Wales · [75](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75), pp. 129, 136 | Haiti’s low wings flank a raised pedimented porch. New South Wales has a deep straight colonnade, broad steps and a dated fascia at right. Its shallow dome is shown in the engraving. Preserve the narrow lawn strips. |
-| Venezuela · [76](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_76) | The flat hall needs a shallow faceted roof. Fit rectangular doors below arched reliefs, with the emblem and VENEZUELA lettering above one. Trees obscure the right return. |
-| Turkey · [77](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_77) | Extend the hip roof over a shaded timber porch. Raise the paneled wall behind posts and set broad steps between the trees. |
-| Guatemala · [78](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_78) | Replace the single hip with square corner towers, patterned caps and arched upper windows. A signed landing lies left of the front steps. Verify the intervening path and ownership of the dark dome behind. |
-| Ceylon · [79](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_79), p. 133 | Replace the flat wings and abrupt tower with layered spreading eaves, pierced trim and a glazed upper band. Keep the visible paneled and glazed bays enclosed. |
-| East India · [81](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_81), p. 139 | The model has three domes. The photograph shows no domes above the parapet. Verify the roof from a second angle. Fit the deep scalloped portal, INDIA panel and three visible right-hand arches. |
-| Canada and Costa Rica · pp. 132, 134 | Extend Canada’s balcony around the central rounded bay. Test Costa Rica’s three arched windows each side of a pedimented entrance. Its illustration and the guide’s temple description disagree. |
+See [the comparison of the ten photographs](../VISUAL-REVIEW.md#national-pavilions-1893) and the [individual elevation studies](NATIONAL-PAVILIONS.md). The original registration covers 23 views. Plates 71–79 and 81 bring the total to 33. Only the first set has the complete survey controls in the viewer.
 
-Colombia, Nicaragua and Norway still need securely identified exterior views. The guide’s general descriptions (pp. 133–134, 142) do not settle the window counts or the ownership of Nicaragua’s detached marks.
+For Canada and Costa Rica, compare the wraparound balcony and the arched entrance bays with [Flinn, pp. 132–134](https://archive.org/details/officialguidetow00flin/page/132/mode/1up). Costa Rica’s illustration and the guide’s temple description disagree. The Nicaragua label alone does not settle ownership of the detached marks beside it.
 
 ## Water approaches and the Midway
 
