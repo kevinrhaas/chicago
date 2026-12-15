@@ -419,7 +419,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
         register(decks,byPart.get(record.parts[part]),datum,xy,flight));
       if (record.custom) {
         const { createCustom } = await specialists[record.custom]();
-        for (const piece of await createCustom(record,ground,confidence,detail,{decks,walkEdges})) {
+        for (const piece of await createCustom(record,ground,confidence,detail,{decks,walkEdges,footprints})) {
           pieces.push({ piece, pick: () => record });
         }
       } else {

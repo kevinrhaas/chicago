@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3822, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Look up at the Germany Pavilion by the lagoon', kind: 'feature',
+    items: [
+      'Climb the three stairways under the tower. Look for the lantern above the figures and the weathercock on the pointed turret.',
+      'Walk around the corner to see the projecting windows, timber diamonds and patterned roof tiles.',
+    ] },
+  { v: 3821, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Cross the 1893 Water Gate promenade', kind: 'feature',
+    items: [
+      'Walk from Music Hall toward the Casino. From the crest, see the second bridge and the channel beneath the arch.',
+      'Look for the carved panels on the banks and the raised lettering on both faces of the arch in Full detail.',
+    ] },
   { v: 3820, ts: '2026-12-15T02:53:22.994Z', date: 'Dec 14, 2026, 8:53 PM CT', title: 'See the lakeshore grove grow between 1812 and 1835', kind: 'feature',
     items: [
       'Follow sixty reconstructed shore cottonwoods as the grove grows taller.',

@@ -108,7 +108,10 @@ const project=/* glsl */`
   #elif defined(FAIR_STONE)
     // Tapered shafts in peristyle-1893.js have a 0.24 m change in
     // radius over 16.524 m. Flat walls and piers use the usual courses.
-    if(position.y<26. && abs(normal.y-.01452)<.001) {
+    if(uv.y>900.) {
+      kind=2.;
+      pale=0.;
+    } else if(position.y<26. && abs(normal.y-.01452)<.001) {
       kind=1.;
       pale=0.;
     }
@@ -116,7 +119,8 @@ const project=/* glsl */`
   #endif
   vec2 st=abs(normal.y)>.74?p.xz:vec2(dot(p.xz,vec2(normal.z,-normal.x)),p.y);
   #ifdef FAIR_STONE
-    if(kind>.5) st=vec2(uv.x*4.398,position.y);
+    if(kind>1.5) st=uv-vec2(0.,1000.);
+    else if(kind>.5) st=vec2(uv.x*4.398,position.y);
   #endif
   vFairFace=vec4(st,position.y,kind);
   vFairFinish=vec4(pale*(1.0-step(.22,abs(normal.y))),glass,wood,gold);
@@ -216,7 +220,19 @@ if(vFairFace.w>=0.) {
         h+=.08;
         // Plate 13 shows vertical grooves ending below the capitals.
         // Assume 24 flutes, using the cylinder UV seam for the join.
-        if(vFairFace.w>.5) {
+        if(vFairFace.w>1.5) {
+          // Staggered paving with a recessed edge and worn shoulders.
+          float row=floor(st.y/.5);
+          float u=st.x+.5*mod(row,2.);
+          vec2 d=vec2(fairRepeat(u,1.),fairRepeat(st.y,.5));
+          vec2 seam=vec2(fairGroove(d.x,.006,px.x),fairGroove(d.y,.006,px.y));
+          float block=fract(52.982*fract(dot(vec2(floor(u),row),vec2(.06711,.00584))));
+          shade+=.079*(block-.5)*(1.-smoothstep(.06,.32,max(px.x,px.y)));
+          shade-=.41*max(seam.x,seam.y);
+          shade-=.14*(1.-smoothstep(.3,.9,4.5-abs(st.y-30.)))*step(25.5,st.y)*step(st.y,34.5);
+          tone*=2.9;
+          fairBump+=.29*sign(d)*seam;
+        } else if(vFairFace.w>.5) {
           float flutes=24./4.398;
           float weight=(1.-smoothstep(.10,.50,px.x*flutes))
             *smoothstep(1.80,1.98,h)*(1.-smoothstep(16.55,16.76,h));

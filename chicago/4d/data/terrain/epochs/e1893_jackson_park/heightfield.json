@@ -24,11 +24,11 @@
   "min_m": -2.807,
   "max_m": 1.718,
   "water_surface_m": 0.193,
-  "water_fraction": 0.26179,
+  "water_fraction": 0.26171,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "472b94b726de97d805aaa8d26c6e13119c786d095089d0a5de827c3daa4643a8",
+  "inputs_sha256": "5e4533d6a15989f90c78ba5d537dc06496fbe03b730373fed1b137a30aab3f46",
   "controls": [
     {
       "id": "midway_woodlawn_crossing",
@@ -102,10 +102,38 @@
     },
     {
       "id": "peristyle_water_gate",
+      "local_e": 5254.42,
+      "local_n": -11818.6,
+      "surface": "wet",
+      "ground_m": -0.3469
+    },
+    {
+      "id": "peristyle_basin_return",
+      "local_e": 5228.25,
+      "local_n": -11828.23,
+      "surface": "wet",
+      "ground_m": -0.2178
+    },
+    {
+      "id": "peristyle_south_paving",
       "local_e": 5263.54,
       "local_n": -11828.73,
-      "surface": "wet",
-      "ground_m": 0.0069
+      "surface": "dry",
+      "ground_m": 1.6676
+    },
+    {
+      "id": "peristyle_music_landing",
+      "local_e": 5232.47,
+      "local_n": -11806.49,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "peristyle_casino_landing",
+      "local_e": 5248.12,
+      "local_n": -11843.02,
+      "surface": "dry",
+      "ground_m": 1.718
     },
     {
       "id": "dry_spawn",

@@ -3,6 +3,7 @@
 // triumphal arch 20 feet above the promenade. The map supplies the two
 // bearing lines. Their inner ends stop short of the mapped water channel.
 import * as THREE from 'three';
+import { addCrossings, outerBridge, outerStations, crossingHeight } from './water-gate-1893.js';
 import { addQuadriga } from './quadriga-1893.js';
 import { addDedications } from './peristyle-inscriptions-1893.js';
 import { addFigure } from './peristyle-figures-1893.js';
@@ -13,7 +14,89 @@ const trim = 0xfff5de;
 const shadow = 0xc5b293;
 const recess = 0xab9b82;
 
-export function createCustom(building, ground, confidence, detail) {
+// Bank limits, return rail centre and landward end, in Peristyle coordinates.
+// Panel rhythm and balustrades extrapolate Jackson's Grand Basin views.
+const quays = [[6.1, 25.5, 6.3, 6.5], [34.5, 50, 49.8, 15]];
+const quayTop = 0.108;
+
+function addQuays(add, light, box) {
+  for (const s of [-1, 1]) {
+    box(s * 5.25, quayTop - 1, 4.4, 2.5, 2, 3.4, 0xe2d4bc);
+    for (const [a, b, turn, limit] of quays) {
+      const inner = limit === 6.5;
+      const far = inner ? b - 0.25 : a + 0.25;
+      const mid = (a + b) / 2;
+      // Set the paving flush against a narrow band of darker border stone.
+      if (light) box(s * 9.5, quayTop - 1, mid, 11, 2, b - a, 0xe2d4bc);
+      else {
+        box(s * 4.35, quayTop - 1, mid, 0.7, 2, b - a, stone);
+        box(s * 4.9, quayTop - 1, mid, 0.4, 2, b - a, 0xcdbda5);
+        box(s * 10.05, quayTop - 1, mid, 9.9, 2, b - a, 0xe2d4bc);
+        box(s * 4, -1.39, mid, 0.17, 0.75, b - a, 0x988d79);
+        const bays = inner ? 9 : 7;
+        const pitch = (b - a) / bays;
+        for (let i = 0; i < bays; i++) {
+          add(new THREE.PlaneGeometry(pitch - 0.14, 0.78).rotateY(-s * Math.PI / 2),
+            s * 3.985, -0.47, a + (i + 0.5) * pitch, shadow);
+        }
+      }
+
+      function rail(across, span, bays, count) {
+        function place(t, y, length, h, w, tint) {
+          const x = across ? 4.25 + t : 4.25;
+          const z = across ? turn : turn + t;
+          box(s * x, y, z, across ? length : w, h, across ? w : length, tint);
+        }
+        const len = Math.abs(span);
+        place(span / 2, 1.05, len, 0.14, 0.32, trim);
+        if (!light) place(span / 2, 0.19, len, 0.18, 0.39, shadow);
+        for (let i = across ? 1 : 0; i <= bays; i++) {
+          const t = span * i / bays;
+          place(t, 0.62, 0.42, 1.04, 0.42, stone);
+          if (light) continue;
+          place(t, 1.17, 0.46, 0.1, 0.46, trim);
+          if (!i) continue;
+          for (let k = 1; k <= count; k++) {
+            const u = t - span * k / (bays * (count + 1));
+            const shaft = new THREE.CylinderGeometry(0.095, 0.19, 0.74, 4, 1, true);
+            add(shaft, s * (across ? 4.25 + u : 4.25), 0.63, across ? turn : turn + u, stone);
+          }
+        }
+      }
+      rail(false, far - turn, inner ? 3 : 2, inner ? 5 : 6);
+      rail(true, limit - 4.5, inner ? 1 : 2, inner ? 2 : 5);
+    }
+  }
+}
+
+// Use the same local axes and grade breaks as the visible arch. The
+// short crossing inside the gate ends at doors in the two solid piers.
+function addPromenade({ decks, footprints }, centre, along, groundY) {
+  const xy = (u, v) => [centre.x + along.x*u - along.y*v, -centre.y - along.y*u - along.x*v];
+  const rect = (a, b, c, d) => [xy(a,c), xy(b,c), xy(b,d), xy(a,d)];
+  const { z, halfLength: l, halfWidth: w, rail } = outerBridge;
+  const [e0, n0] = xy(-l, z);
+  const id = 'peristyle_promenade';
+  decks.push({
+    id, kind: 'bridge', pts: rect(-l, l, z-w, z+w), y: groundY + crossingHeight(-l),
+    profile: { version: 1, axis: 'local_x',
+      stations_m: outerStations.map(u => [u+l, groundY + crossingHeight(u)]) },
+    profileFrame: { e0, n0, cos: along.x, sin: along.y }
+  });
+  for (const [i, s] of [-1, 1].entries()) {
+    const line = z + s*rail;
+    footprints.push({ id: id + ':' + (i+1), pts: rect(-l, l, line-.11, line+.11), top: groundY+3.24 });
+    for (const [j, [a, b, turn, limit]] of quays.entries()) {
+      const key = 'peristyle_quay_' + i + '_' + j;
+      const top = groundY + 1.22;
+      decks.push({ id: key, pts: rect(s*4, s*15, a, b), y: groundY + quayTop });
+      footprints.push({ id: key + ':1', pts: rect(s*4.02, s*4.48, a, b), top },
+        { id: key + ':2', pts: rect(s*4.02, s*limit, turn-.23, turn+.23), top });
+    }
+  }
+}
+
+export function createCustom(building, ground, confidence, detail, route = null) {
   const light = detail === 'light';
   const [north, south] = building.parts.map(part => part.pts);
   // Pairs 0/3 and 1/2 mark the two short ends. The plan runs from Music
@@ -335,6 +418,22 @@ export function createCustom(building, ground, confidence, detail) {
     addFigure(add, x, attic - 4.92, 6.94, pose, light);
   }
   addQuadriga(add, cap, light);
+  const firstSpan = pieces.length;
+  addCrossings(add, light);
+  addQuays(add, light, box);
+  if (route) addPromenade(route, centre, along, groundY);
+  // Preserve gate-local paving coordinates through the world transform.
+  // Only the upper wearing course carries this UV offset.
+  for (let k = firstSpan; k < pieces.length; k++) {
+    const { position, normal, uv } = pieces[k].attributes;
+    for (let i = 0; i < position.count; i++) {
+      if (normal.getY(i) < .97) continue;
+      const x = position.getX(i), z = position.getZ(i);
+      const onSpan = Math.abs(z - outerBridge.z) <= outerBridge.halfWidth;
+      const height = onSpan ? crossingHeight(x) : Math.abs(z) < 2.71 ? crossingHeight(x, true) : quayTop;
+      if (Math.abs(position.getY(i) - height) < .001) uv.setXY(i, x, z+1000);
+    }
+  }
   const geo = mergeGeometries(pieces);
   for (const piece of pieces) piece.dispose();
   geo.rotateY(-Math.atan2(along.y, along.x));
