@@ -1,3 +1,7 @@
+## Elm forks and exposed roots (14 December 2026)
+
+Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
 ## Inspecting plant form and motion (14 December 2026)
 
 In the six landscapes, look for differences in the outline of the crown, relief on the bark and light across individual leaves. Weather, flowering and leaf colour follow the viewing date. Grass bends near moving people and teams. The plant forms and their response to weather and traffic are reconstructed.

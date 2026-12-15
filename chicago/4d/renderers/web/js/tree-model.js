@@ -1103,6 +1103,9 @@ function growElm(spec, arch, rnd) {
     const start = add(top, [0, -(i === 0 ? topR * 0.4 : topR * (1.0 + rnd() * 1.4)), 0]);
     limbs.push(arc(start, az, a0, a1, L, lr, lr * 0.16, 1, { bend: 2.0, wander: 0.32 }));
   }
+  // Retain the actual first stem. A bare elm keeps this same object when
+  // winterElm replaces the finer twigs. No new growth or random draws.
+  trunk.leader = limbs[0];
   /* each forks once low, and the forks again: the vase's repeated V */
   const forks = (lb, t0, t1, p, spread, k, climbP) => {
     if (rnd() > p) return null;
@@ -1568,7 +1571,7 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   const rise = top.p[1] - ground;
   const extent = Math.max(0, Math.min(limit, 3.8 * radius) - radius * 1.28);
   const bearing = Math.atan2(top.u[2], top.u[0]);
-  const rows = [[], [], []];
+  const rows = [[], [], []], crests = [];
   for (let row = 0; row < rows.length; row++) {
     for (let s = 0; s < count; s++) {
       // Looking down a vertical tangent, increasing U proceeds clockwise.
@@ -1576,12 +1579,15 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       let strength = 0;
       for (const k of knots) {
         const c = Math.cos(a - k.az - k.curl * (2 - row));
-        strength += k.length * Math.max(0, c) ** (12 - 2 * row);
+        strength += k.length * Math.max(0, c) ** (18 - 4 * row);
       }
+      // Rounded shoulders rise above the hollows between roots. A long
+      // root stays exposed further out, while its neighbours sink quickly.
+      if (row === 1) crests.push(strength);
       const y = ground + (row === 0 ? -.06
-        : row === 1 ? Math.min(.22 * rise, radius * (.46 - .22 * strength))
-        : Math.min(.70 * rise, radius * (1.9 - .6 * strength)));
-      const d = radius * [1.28, 1.19, 1.06][row] + extent * strength * [1, .64, .14][row];
+        : row === 1 ? Math.min(.26 * rise, radius * (.10 + .27 * strength))
+        : Math.min(.70 * rise, radius * (1.05 + .57 * strength)));
+      const d = radius * [1.28, 1.12, 1.02][row] + extent * strength * [1, .56, .10][row];
       const base = mul(top.p, y / top.p[1]);
       const p = add(base, [Math.cos(a) * d, 0, Math.sin(a) * d]);
       // Clamp the actual toe, not the reach measured from a leaning bole.
@@ -1598,9 +1604,10 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       const high = i === 2 ? add(top.p, mul(norm([p[0], 0, p[2]]), top.r)) : rows[i+1][j];
       const slope = sub(high, i ? rows[i-1][j] : p);
       const normal = norm(cross(around, slope));
-      const occlusion = .39 + .18 * i + .07 * normal[1];
+      const valley = (1 - crests[j]) * (i === 1 ? .29 : .1);
+      const occlusion = (.39 + .18 * i + .07 * normal[1]) * (1 - valley);
       buf.vert(p, normal, mul(tint, occlusion),
-        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i), flexOf(p));
+        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i + .048 * crests[j]), flexOf(p));
     }
   }
   // Stitch the three rings to the trunk's next ring. Referencing that ring
@@ -1608,11 +1615,17 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   for (let i = 0; i < rows.length; i++) {
     const n = i === 2 ? sides : count;
     const a = start + i * (count + 1), b = a + count + 1;
-    let u = 0, v = 0;
-    while (u < count || v < n) {
-      if ((u+1) * n <= (v+1) * count) { buf.tri(a+u, a+u+1, b+v); u++; }
-      else { buf.tri(a+u, b+v+1, b+v); v++; }
-    }
+    joinRings(buf, a, count, b, n);
+  }
+}
+
+// Both rings have a duplicate vertex for their UV seam. Advance the
+// nearer angle first so the root and fork can change resolution in place.
+function joinRings(buf, a, m, b, n) {
+  let u = 0, v = 0;
+  while (u < m || v < n) {
+    if ((u+1) * n <= (v+1) * m) { buf.tri(a+u, a+u+1, b+v); u++; }
+    else { buf.tri(a+u, b+v+1, b+v); v++; }
   }
 }
 
@@ -1627,8 +1640,10 @@ function branchCollar(b) {
   const f = Math.min(.54, 2.4 * r / d);
   const p = add(b.pts[0], mul(v, f));
   p[1] -= r * .24 * Math.hypot(v[0], v[2]) / d;
+  // The first ring sits inside the parent. An oversized open end
+  // protrudes like a saw cut, especially on the slim 1871 elms.
   return { ...b, pts: [b.pts[0], p, ...b.pts.slice(1)],
-    rad: [1.25 * r, lerp(r, b.rad[1], f) * 1.06, ...b.rad.slice(1)] };
+    rad: [.76 * r, lerp(r, b.rad[1], f) * 1.11, ...b.rad.slice(1)] };
 }
 
 /** A tube along a branch polyline. Bark v runs along the wood at the bark's own
@@ -1640,7 +1655,7 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
   // A frame per node, carried along the polyline so the seams do not twist.
   const tangents = b.pts.map((p, i) => norm(sub(b.pts[Math.min(n - 1, i + 1)], b.pts[Math.max(0, i - 1)])));
   let u = norm(cross(tangents[0], Math.abs(tangents[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-  let vAcc = 0;
+  let barkY = 0, direction = 1;
   const rings = [];
   for (let i = 0; i < n; i++) {
     const t = tangents[i];
@@ -1652,13 +1667,18 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
     else if (b.order === 0 && i === 1) r *= 1.08;
     else if (closeWood && b.order > 0 && i === 0) r *= 1.12;
     else if (closeWood && b.order > 0 && i === 1) r *= 1.035;
-    if (i > 0) vAcc += len(sub(b.pts[i], b.pts[i - 1])) / Math.max(0.05, 2 * Math.PI * r * barkRun);
-    rings.push({ p: b.pts[i], u, w, r, v: vAcc });
+    // Mirror at a ring, never midway through a polygon. Folding both
+    // endpoints of a long span independently could give them the same V
+    // and stretch a single line of bark over several metres of trunk.
+    if (i > 0) {
+      const run = len(sub(b.pts[i], b.pts[i-1])) / Math.max(.05, 2 * Math.PI * r * barkRun);
+      const room = direction > 0 ? 1 - barkY : barkY;
+      if (room < Math.min(.49, run * .72)) direction *= -1;
+      barkY = clamp01(barkY + direction * run);
+    }
+    const count = b.limbSides && i > b.forkRing ? b.limbSides : sides;
+    rings.push({ p: b.pts[i], u, w, r, v: barkY, count });
   }
-  // Fold the accumulated length inside its atlas tile. Adjacent segments use
-  // exactly the same UV at their shared ring: furrows no longer restart at
-  // every joint. Reflection stays inside this species' tile without new faces.
-  const barkV = (v) => 1 - Math.abs(1 - ((v % 2 + 2) % 2));
   if (flare) rootCollar(buf, flare, rings[1], sides, barkTile, tint, flexOf);
   for (let i = flare ? 1 : 0; i < n - 1; i++) {
     const A = rings[i];
@@ -1666,6 +1686,7 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
     const base = buf.count;
     for (const ring of [A, B]) {
       const flex = flexOf(ring.p);
+      const sides = ring.count;
       for (let s = 0; s <= sides; s++) {
         // Slow spiral in large stems. Use the ring's own coordinate so
         // adjoining segments share every vertex, even at the seam.
@@ -1682,19 +1703,13 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
         // Darker low on the bole and on the underside of a limb.
         const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
         const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
-        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, barkV(ring.v)), flex);
+        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
       }
     }
-    for (let s = 0; s < sides; s++) {
-      const a = base + s;
-      const b2 = base + s + 1;
-      const c = a + sides + 1;
-      const d = b2 + sides + 1;
-      buf.tri(a, b2, c);
-      // A fine supporting shoot ends at one point: one face per side.
-      // Other branches keep both faces and their existing geometry counts.
-      if (!(b.pointTip && i === n - 2 && B.r === 0)) buf.tri(b2, d, c);
-    }
+    if (b.pointTip && i === n - 2 && B.r === 0) {
+      // A fine supporting shoot ends at one point.
+      for (let s = 0; s < A.count; s++) buf.tri(base+s, base+s+1, base+s+A.count+1);
+    } else joinRings(buf, base, A.count, base+A.count+1, B.count);
   }
 }
 
@@ -2154,7 +2169,16 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // Carry the same bark rings through the fork. The leader starts
     // inside the bole for coarse views. At arm's length that overlap
     // left two open rims on opposite sides of a leaning stem.
-    if (rooted && wsk === sk && b.leader && k === 1) {
+    if (rooted && sk.elm && b.leader && k === 1) {
+      joined = b.leader;
+      // Keep the elm's seven-sided leading limb. Blend the ten-sided
+      // trunk straight into its collar, sharing the last ring all round.
+      const limb = branchCollar(joined);
+      const rad = [...b.rad, ...limb.rad.slice(1)];
+      rad[b.pts.length-1] *= 1.08;
+      drawnB = { order: 0, forkRing: b.pts.length-1, limbSides: sides[1],
+        pts: [...b.pts, ...limb.pts.slice(1)], rad };
+    } else if (rooted && wsk === sk && b.leader && k === 1) {
       joined = b.leader;
       const top = b.pts.at(-1), run = sub(joined.pts[1], top);
       const transition = add(top, mul(run, .35));

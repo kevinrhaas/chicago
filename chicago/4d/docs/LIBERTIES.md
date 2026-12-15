@@ -50590,3 +50590,11 @@ strengths.
 **What is reconstructed:** Crown asymmetry, branch loss, bark markings, leaf age, chewing damage, bloom stages, trampling, thaw and heat stress are visual estimates. The nearest person, the visitor and one moving horse or vehicle team can bend nearby grass and crops. The response leaves no permanent track. Qualities of modern cultivars do not establish their presence in any year. The weather response follows the instant selected, without simulating prior rainfall or accumulated heat.
 **How to resolve:** Compare form against the named botanical references and compare yard planting against dated photographs. Change individual placements only on evidence of the site and date.
 **Recorded:** 2026-12-14.
+
+### L-elm-forks — Bark and root contours
+
+**Decision:** Carry the trunk surface into the first rising stem of a mature vase-shaped elm. Roll the bark texture back at a change of section. Raise the strongest root ridges and shade the hollows between them.
+**Evidence:** The existing tree records and species models determine the planting and the branching habit.
+**What is reconstructed:** The selected leading stem, bark grain, individual root profiles and local shading are visual estimates. The planting records and the space allowed for each root stay unchanged.
+**How to resolve:** Revise an individual fork or root profile where a dated close view establishes its shape.
+**Recorded:** 2026-12-14.

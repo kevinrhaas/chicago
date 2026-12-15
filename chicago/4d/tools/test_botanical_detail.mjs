@@ -205,3 +205,47 @@ console.log('PASS passage, heat stress and reversible thaw');
     t.wood.dispose(); t.leaves.dispose();
   }
 }
+
+// The parkway elm keeps one continuous bark surface up the leading arm
+// of its fork. Read the actual mesh in both seasons. Each side of the
+// last trunk ring belongs to one face below and one above it.
+for (const woodK of [.7, 1]) {
+  const spec = { speciesId:'ulmus_americana', arch:'ulmus_americana_vase', form:'gallery',
+    h:[20,20], dbh:[.53,.53], lean:.05, woodK, barkRun:woodK===1 ? 1.5 : 3.5 };
+  const seed = 337;
+  const summer = buildTreeTemplate(spec,seed,'near');
+  const winter = buildTreeTemplate(spec,seed,'near',{skeleton:summer.skeleton,leafCover:0});
+  const trunk = summer.skeleton.branches[0];
+  const segments = trunk.pts.length-1;
+  const lastRing = 22*segments-11;
+  for (const tree of [summer,winter]) {
+    const {position,uv} = tree.wood.attributes;
+    const xyz = i => [position.getX(i),position.getY(i),position.getZ(i)];
+    const index = tree.wood.index.array;
+    const uses = Array(10).fill(0);
+    for (let i=0; i<segments; i++) {
+      const v = uv.getY(i*22), next = uv.getY(i*22+11);
+      assert(Math.abs(v-next)>.06, 'a trunk segment must not stretch a sliver of bark');
+      if (i) assert.equal(v,uv.getY(i*22-11),'continuous bark between segments');
+    }
+    for (let i=0; i<=10; i++) {
+      const a = lastRing+i, b = a+11;
+      assert.deepEqual(xyz(a),xyz(b),'coincident fork rings');
+      assert.equal(uv.getY(a),uv.getY(b));
+      assert.deepEqual(xyz(a),Array.from(summer.wood.attributes.position.array.slice(3*a,3*a+3)));
+    }
+    for (let i=0; i<segments*60+17*3; i+=3) {
+      for (let j=0; j<3; j++) {
+        const a=index[i+j], b=index[i+(j+1)%3];
+        for (const start of [lastRing,lastRing+11]) {
+          if (Math.abs(a-b)!==1) continue;
+          const side=Math.min(a,b)-start;
+          if (side>=0 && side<10) uses[side]++;
+        }
+      }
+    }
+    assert(uses.every(n=>n===2),'the fork has a closed shoulder');
+  }
+  for (const tree of [summer,winter]) { tree.wood.dispose(); tree.leaves.dispose(); }
+}
+console.log('PASS continuous elm forks and bark in leaf and in winter');
