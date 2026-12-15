@@ -56,7 +56,7 @@ The [Official Guide, pp. 38–40](https://archive.org/details/officialguidetow00
 
 The model treats 150 feet as the outside diameter of the masonry and 50 feet as the nominal height from the approach to the eagle’s perch. Column centres are 22.86 m either side of the centreline. The upper pool is 2.35 m above basin water, the rear lip 2.40 m and the eagles reach 18.55 m. The barge points toward the Republic. These elevations, the roughly 17 m hull length, ornamental carving, poses, colours, rear group spacing, six dolphins and individual jet paths are estimates. The monochrome photographs do not establish colours. The spillway uses alternating tinted faces and pale crests. The sprays use the shared jet emitter.
 
-The geometry check produced 34,236 triangles and 56 jets at Full detail, 12,724 triangles and 18 jets at Light detail, with identical bounds and no zero-area triangles. Light keeps the major figures and omits inscription strokes, reins, some ornament and secondary sprays.
+Before the additional rail and spray work below, the geometry check produced 34,236 triangles and 56 jets at Full detail, 12,724 triangles and 18 jets at Light detail, with identical bounds and no zero-area triangles. Light keeps the major figures and omits inscription strokes, reins, some ornament and secondary sprays.
 
 ## Stieringer’s two electric fountains
 
@@ -69,8 +69,20 @@ The two circular beds flanking the MacMonnies fountain show their rockwork and j
 
 The model treats 60 feet as the outer bed diameter. The 31 m terrace diameter, jet openings, submerged skirt, railing bays, tones and secondary spray heights are estimates. The deck sits 1.645 m above the simulated water to clear the bank. The two gaps in the rear rail suggest the stair approaches visible in 129F. The model omits the stair flights and underground plant. Night jets represent one possible performance with grouped streams, estimated trajectories and timing. The guide gives a nominal maximum, and no particular evening or measured pump performance is implied.
 
+## Lion Fountain and Obelisk · South Canal
+
+From the Colonnade between Agriculture and Machinery Hall, look north along the canal. Four reclining lions extend their paws over the ends of stepped pedestals. An eagle perches above each one. The southern tablet copies the period inscription in [William Henry Jackson’s view from the Colonnade](https://commons.wikimedia.org/wiki/File:View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg). On the 4,260 × 5,392 scan, look at the lettering near (3,090, 3,620), the bolsters beside it and the low trough below it. Compare [the view toward the Colonnade](https://commons.wikimedia.org/wiki/File:Lion_Fountain_and_Obelisk_-_Chicago_World%27s_Fair_1893.jpg) for the outward steps, animal positions and upper finial. [Werner, pp. 69 and 189](https://archive.org/details/aas8217.0001.001.umich.edu/page/69/mode/1up) identifies the lions and eagles.
+
+[Flinn, p. 85](https://archive.org/details/officialguidetow00flin/page/85/mode/1up) describes a 60-foot obelisk in the lagoon between the two halls. The trefoil-like tip of the South Canal on the Union News plan has a small fountain symbol at (4,380, 3,359). The registered reading is (4,985.206, −12,196.927) m. Rounding the Court coordinates to 188.4 m along and 245.2 m right places the center 5 cm from that reading. The accuracy of the map fit is still several meters. The entire 7.3 m radius is inside the water mask. The pier faces up the canal at 337.33°.
+
+**Liberties.** Treating the 60 feet as height above water gives a scale of about 3 cm per pixel on Jackson’s view reduced to 850 pixels high. The water, cornice and tip are near rows 692, 520 and 96. The footprint, fourfold symmetry, details of the animal carving, stone and metal colors, lettering style and water levels in the troughs are estimates. Only the south inscription is reproduced. No date-specific observation establishes that the jets played on July 1, so this fountain is quiet.
+
+## Further readings of the Court
+
+In [plate 115](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_115), the fountain and statue align between the wings of the Peristyle, with a gap to each electric terrace. The oblique image leaves too much uncertainty to revise the plan-based positions. [Plate 24](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_24) shows the projecting column ribs and light between the turned balusters. The stepped spillway faces the water, with a continuous raised promenade on its reverse. The jets now break the pool surface where they land. Their glints are illustrative. Jackson’s view of the Republic shows a plain square pier with a dark waterline and a narrow broken shadow under its cornice. The dentils, paired laurel leaves and raised sockets around the diadem interpret this photograph and Flinn’s text. The lamp count and moulding sections are estimated.
+
 ## Checking the scene
 
 From Administration, turn toward the gilded figure at the far end of the water. Look to either side of Columbia for the rock terraces. Choose Night for the illuminated fountains. They run after the sun drops three degrees below the horizon until 23:00. The display is illustrative. Its timing and jet animation do not reconstruct an individual performance.
 
-From `chicago/4d` run `node tools/test_fair_districts.mjs` for the four pick targets, map footprints and daylight transitions in both detail levels. Run `node tools/test_court_walk_1893.mjs` and `node tools/test_north_walk_1893.mjs` for the two dry walks.
+From `chicago/4d` run `node tools/test_fair_districts.mjs` for the five pick targets, map footprints and daylight transitions in both detail levels. Run `node tools/test_court_walk_1893.mjs` and `node tools/test_north_walk_1893.mjs` for the two dry walks.

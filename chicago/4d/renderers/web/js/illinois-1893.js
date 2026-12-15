@@ -104,14 +104,13 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
     sill(x-w,x+w,z-.18,h);
   }
 
-  // The terrace follows the actual mapped polygons. In particular, the
-  // northeast cutback reaches the roof, leaving the pond edge clear.
+  // Carry the wall and roof across the restored northeast corner.
   for(const part of [hall,north,south]) shell(part.pts,base,part===north?terrace-.018:terrace,shade,cream);
-  const outline=[[.89,.96],[W-.89,.96],[W-.89,34.55],[117.8,D-.96],[.89,D-.96]];
+  const outline=[[.89,.96],[W-.89,.96],[W-.89,D-.96],[.89,D-.96]];
   const plan=pts=>pts.map(p=>xy(...p));
   shell(plan(outline),terrace-.03,eave,cream,slate);
   shell(plan(outline.map(([x,z])=>[x+(x<68?-.41:.41),z+(z<20?-.39:.39)])),eave-.52,eave,wall,slate);
-  const belt=[[2.15,4.45],[W-2.15,4.45],[W-2.15,34.1],[118.99,D-4.45],[2.15,D-4.45]];
+  const belt=[[2.15,4.45],[W-2.15,4.45],[W-2.15,D-4.45],[2.15,D-4.45]];
   shell(plan(belt),eave-.07,end+.39,wall,slate);
   // A glazed monitor runs behind the small round-headed clerestory.
   const mid=24.45, half=10.71;
@@ -132,7 +131,7 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
   }
 
   for (side of [0,2]) {
-    const front=side===0, start=front?1.6:W-117.54;
+    const front=side===0, start=1.6;
     const stop=front?50.99:W-80;
     const ranges=[[start,stop],[front?87.16:W-56.12,W-1.6]];
     for(const [l,r] of ranges){
@@ -152,7 +151,7 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
       const count=Math.round((r-l)/2.14);
       for(let i=0;i<count;i++){
         const x=l+(i+.5)*(r-l)/count;
-        if(front||x>W-117) arch(x,4.08,.59,14.47,15.42,.31,.13);
+        arch(x,4.08,.59,14.47,15.42,.31,.13);
       }
       panel(l,r,4.02,16.29,16.57,white);
     }

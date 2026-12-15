@@ -2406,7 +2406,7 @@
     {
       "id": "agriculture_hall",
       "label": "Agricultural Building",
-      "note": "A central glass dome and four smaller domes rose over the Palace of Agriculture. Their heights follow the official guide. The arcade and corner pavilions are simplified. The southeast corner stops at the reconstructed inlet.",
+      "note": "A central glass dome and four smaller domes rose over the Palace of Agriculture. Their heights follow the official guide. The arcade and corner pavilions are simplified.",
       "parts": [
         {
           "pts": [
@@ -2423,44 +2423,28 @@
               -12187.123
             ],
             [
-              5251.628,
-              -12093.811
-            ],
-            [
-              5245.116,
-              -12075.523
-            ],
-            [
-              5247.113,
-              -12062.182
+              5259.314,
+              -12090.479
             ]
           ],
           "height_m": 19.8,
           "style": "hall",
           "pixels": [
             [
-              4738.0,
-              2938.0
+              4738,
+              2938
             ],
             [
-              4363.0,
-              3099.0
+              4363,
+              3099
             ],
             [
-              4466.0,
-              3343.0
+              4466,
+              3343
             ],
             [
-              4828.07,
-              3187.55
-            ],
-            [
-              4817.27,
-              3156.52
-            ],
-            [
-              4820.72,
-              3133.96
+              4841,
+              3182
             ]
           ],
           "wall": "#f3e9ce",
@@ -2598,6 +2582,10 @@
         {
           "pts": [
             [
+              5249.213,
+              -12067.053
+            ],
+            [
               5225.808,
               -12077.198
             ],
@@ -2606,25 +2594,17 @@
               -12100.624
             ],
             [
-              5251.628,
-              -12093.811
-            ],
-            [
-              5245.159,
-              -12075.742
-            ],
-            [
-              5245.119,
-              -12074.85
-            ],
-            [
-              5246.139,
-              -12068.386
+              5259.314,
+              -12090.479
             ]
           ],
           "height_m": 29.261,
           "style": "flat",
           "pixels": [
+            [
+              4824.21,
+              3142.23
+            ],
             [
               4784.84,
               3159.13
@@ -2634,20 +2614,8 @@
               3198.9
             ],
             [
-              4828.07,
-              3187.55
-            ],
-            [
-              4817.34,
-              3156.89
-            ],
-            [
-              4817.28,
-              3155.38
-            ],
-            [
-              4819.04,
-              3144.45
+              4841,
+              3182
             ]
           ],
           "wall": "#f3e9ce",
@@ -2697,6 +2665,11 @@
           "roof": "#9caaa6",
           "base_m": 19.5
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -3792,7 +3765,7 @@
     {
       "id": "exposition_music_hall",
       "label": "Music Hall",
-      "note": "The guide gives the auditorium a capacity of 2,500. The Casino across the water matched its dimensions. The roof is reconstructed. The north wall is cut back to the present terrain mask.",
+      "note": "The guide gives the auditorium a capacity of 2,500. The Casino across the water matched its dimensions. The roof is reconstructed.",
       "parts": [
         {
           "pts": [
@@ -3805,36 +3778,8 @@
               -11724.328
             ],
             [
-              5230.843,
-              -11704.595
-            ],
-            [
-              5228.057,
-              -11700.856
-            ],
-            [
-              5212.584,
-              -11703.621
-            ],
-            [
-              5188.597,
-              -11718.33
-            ],
-            [
-              5187.788,
-              -11718.631
-            ],
-            [
-              5186.925,
-              -11718.608
-            ],
-            [
-              5185.964,
-              -11718.13
-            ],
-            [
-              5173.508,
-              -11705.342
+              5222.419,
+              -11684.861
             ],
             [
               5156.428,
@@ -3845,48 +3790,20 @@
           "style": "hall",
           "pixels": [
             [
-              4699.0,
-              2608.0
+              4699,
+              2608
             ],
             [
-              4810.0,
-              2562.0
+              4810,
+              2562
             ],
             [
-              4796.0,
-              2528.5
+              4782,
+              2495
             ],
             [
-              4791.35,
-              2522.14
-            ],
-            [
-              4765.35,
-              2526.64
-            ],
-            [
-              4724.97,
-              2551.26
-            ],
-            [
-              4723.61,
-              2551.76
-            ],
-            [
-              4722.16,
-              2551.71
-            ],
-            [
-              4720.55,
-              2550.89
-            ],
-            [
-              4699.73,
-              2529.1
-            ],
-            [
-              4671.0,
-              2541.0
+              4671,
+              2541
             ]
           ],
           "wall": "#f3e9ce",
@@ -3903,28 +3820,8 @@
               -11722.316
             ],
             [
-              5216.874,
-              -11702.853
-            ],
-            [
-              5212.584,
-              -11703.621
-            ],
-            [
-              5188.003,
-              -11718.583
-            ],
-            [
-              5186.925,
-              -11718.608
-            ],
-            [
-              5185.964,
-              -11718.13
-            ],
-            [
-              5178.976,
-              -11710.958
+              5214.13,
+              -11696.361
             ],
             [
               5170.51,
@@ -3943,28 +3840,8 @@
               2558.43
             ],
             [
-              4772.56,
-              2525.39
-            ],
-            [
-              4765.35,
-              2526.64
-            ],
-            [
-              4723.97,
-              2551.68
-            ],
-            [
-              4722.16,
-              2551.71
-            ],
-            [
-              4720.55,
-              2550.89
-            ],
-            [
-              4708.87,
-              2538.67
+              4768,
+              2514.37
             ],
             [
               4694.63,
@@ -3975,12 +3852,17 @@
           "roof": "#7b806c",
           "base_m": 20.7
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
       "id": "exposition_casino",
       "label": "Casino",
-      "note": "Visitors could dine upstairs overlooking the water. The official guide describes three stories. Their heights are approximate. The corner stops short of the reconstructed inlet.",
+      "note": "Visitors could dine upstairs overlooking the water. The official guide describes three stories. Their heights are approximate.",
       "parts": [
         {
           "pts": [
@@ -3997,12 +3879,8 @@
               -11943.66
             ],
             [
-              5321.703,
-              -11917.187
-            ],
-            [
-              5322.889,
-              -11908.92
+              5325.71,
+              -11915.447
             ]
           ],
           "height_m": 21,
@@ -4021,12 +3899,8 @@
               2933.5
             ],
             [
-              4947.01,
-              2889.4
-            ],
-            [
-              4949.06,
-              2875.42
+              4953.75,
+              2886.5
             ]
           ],
           "wall": "#f3e9ce",
@@ -4075,6 +3949,11 @@
           "roof": "#7b806c",
           "base_m": 20.7
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -4847,17 +4726,29 @@
     {
       "id": "la_rabida_convent",
       "label": "Convent of La Rábida",
-      "note": "The convent stood on the lakefront south of the Casino. Its stepped outline follows the Union News plan. Roof heights and internal divisions are approximate. The east corner is shortened at the shoreline.",
+      "note": "The convent stood on the lakefront south of the Casino. Its stepped outline follows the Union News plan. Roof heights and internal divisions are approximate.",
       "parts": [
         {
           "pts": [
             [
-              5351.563,
-              -12022.486
+              5353.119,
+              -12021.305
             ],
             [
-              5342.036,
-              -11994.051
+              5345.89,
+              -12002.45
+            ],
+            [
+              5351.24,
+              -12000.05
+            ],
+            [
+              5347.012,
+              -11986.491
+            ],
+            [
+              5338.089,
+              -11988.915
             ],
             [
               5333.594,
@@ -4940,12 +4831,24 @@
           "style": "flat",
           "pixels": [
             [
-              4996.38,
-              3067.98
+              4999,
+              3066
             ],
             [
-              4980.59,
-              3019.74
+              4987,
+              3034
+            ],
+            [
+              4996,
+              3030
+            ],
+            [
+              4989,
+              3007
+            ],
+            [
+              4974,
+              3011
             ],
             [
               4966.5,
@@ -5034,16 +4937,12 @@
               -12007.117
             ],
             [
-              5342.199,
-              -11994.535
+              5342.876,
+              -11994.199
             ],
             [
-              5342.036,
-              -11994.051
-            ],
-            [
-              5336.709,
-              -11986.703
+              5338.076,
+              -11985.961
             ],
             [
               5308.35,
@@ -5054,23 +4953,19 @@
           "style": "flat",
           "pixels": [
             [
-              4929.0,
+              4929,
               3041.5
             ],
             [
-              4980.86,
-              3020.56
+              4982,
+              3020
             ],
             [
-              4980.59,
-              3019.74
+              4974,
+              3006
             ],
             [
-              4971.7,
-              3007.24
-            ],
-            [
-              4924.0,
+              4924,
               3026.5
             ]
           ],
@@ -5078,6 +4973,11 @@
           "roof": "#b45f38",
           "base_m": 9
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -5493,24 +5393,65 @@
           "base_m": 8.5
         }
       ]
+    },
+    {
+      "id": "agriculture_fire_guard",
+      "label": "Fire and Guard Station by Agriculture",
+      "note": "Union News marks the small station on the dry headland east of Agriculture with a lowercase a. The April plan shows the site as number 1. The roof and height are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5223.079,
+              -11974.933
+            ],
+            [
+              5227.902,
+              -11988.488
+            ],
+            [
+              5242.761,
+              -11981.297
+            ],
+            [
+              5237.349,
+              -11969.518
+            ]
+          ],
+          "pixels": [
+            [
+              4781,
+              2986
+            ],
+            [
+              4789,
+              3009
+            ],
+            [
+              4814,
+              2997
+            ],
+            [
+              4805,
+              2977
+            ]
+          ],
+          "wall": "#e1d6be",
+          "roof": "#756b61",
+          "style": "gable",
+          "height_m": 7
+        }
+      ]
     }
   ],
   "unresolved": [
     {
-      "label": "Fire and Guard Station by Agriculture",
-      "reason": "The Union News outline at (4781,2986), (4805,2977), (4814,2997), (4789,3009) lies entirely within the registered inlet. Revisit the headland trace before placing it."
-    },
-    {
-      "label": "Statue of the Republic and the fountains",
-      "reason": "The plan places these sculptural groups in the water. They require waterborne plinths and sculptural work."
-    },
-    {
-      "label": "Vanderbilt railroad exhibit and Ore Mining Company",
-      "reason": "The plan labels display areas without definite enclosing walls. The exhibition rail stock and track beds are separate from these building outlines."
-    },
-    {
-      "label": "Great landing pier and moving sidewalk",
-      "reason": "This marine structure projects out over the lake. It needs a supported deck and connection to the bank."
+      "label": "Ore Mining Company",
+      "reason": "Union News labels display ground without enclosing walls. Its equipment and exact bounds remain uncertain."
     },
     {
       "label": "Ethnographical exhibit",
