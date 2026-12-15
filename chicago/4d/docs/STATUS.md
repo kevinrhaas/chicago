@@ -107,6 +107,19 @@ fast frame readings to the same layer in Chromium reached 32 rigs with
 no missed handoff in the sample. This proves the allocation path. Sustained
 upper levels on a faster physical machine remain to be measured.
 
+## Window shopping and passing conversations (15 December 2026)
+
+The 1871 town crowd uses the actual shop bays between 08:00 and 18:00.
+At most one pair and one other shopper pause nearby. A stop keeps the
+walker's path, yields to the visitor's interaction and ends for both
+partners if one leaves the detailed crowd. Named residents keep their
+daily schedules. The fire and its aftermath use separate crowds.
+
+Run `node tools/test_crowd.mjs` and `node tools/test_town_crowd_1871.mjs`.
+For a visual check, look along Lake Street at e 377.9, n -122.6 at 09:15
+on 15 July 1871. Watch the turn towards the glass, a listener's nod and
+the return to the walk. See L-1871-shop-windows-4337.
+
 ## The ground around the burning fort (14 December 2026)
 
 In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
