@@ -372,7 +372,7 @@ function bedPlanting(b) {
  */
 export async function createFrontYards({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', levelAt = null,
-  lowSpec = false, mode = 'summer', grownMaterials = null, checkpoint = () => null, back = null,
+  lowSpec = false, mode = 'summer', initialDate = null, grownMaterials = null, checkpoint = () => null, back = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertFrontYards({ detail, mode });
@@ -627,7 +627,7 @@ export async function createFrontYards({
     });
     return pending;
   };
-  await build(SEASON[mode] ? mode : 'summer', detail);
+  await build(SEASON[mode] ? mode : 'summer', detail, initialDate);
 
   let wind = 0;
   out.update = (dt, camera = null) => {

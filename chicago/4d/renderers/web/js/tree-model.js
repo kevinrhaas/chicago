@@ -32,6 +32,7 @@
  */
 
 import * as THREE from 'three';
+import { flowerStage } from './tree-phenology.js';
 import { blossom } from './blossom.js';
 
 /** T-2784: the open plain's shrubs draw their stems with fewer sides at the
@@ -1579,14 +1580,18 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false) {
     for (const ring of [A, B]) {
       const flex = flexOf(ring.p);
       for (let s = 0; s <= sides; s++) {
-        const a = (s / sides) * Math.PI * 2;
+        // Slow spiral in large stems. Use the ring's own coordinate so
+        // adjoining segments share every vertex, even at the seam.
+        const age = closeWood && b.order === 0 ? clamp01((ring.r-.035)*4) : 0;
+        const a = (s / sides) * Math.PI * 2 + age*.19*Math.sin(.76*ring.p[1]);
         const nrm = add(mul(ring.u, Math.cos(a)), mul(ring.w, Math.sin(a)));
         // Full's close bole has uneven buttresses; the second ring eases back
         // into the trunk. Root positions and the rest of the skeleton stay put.
         const buttress = closeWood && b.order === 0 && i < 2
           ? 1 + (ring === rings[0] ? 0.12 : ring === rings[1] ? 0.035 : 0)
             * (Math.sin(a * 3 + 0.4) + Math.sin(a * 5 - 0.7) * 0.45) : 1;
-        const p = add(ring.p, mul(nrm, ring.r * buttress));
+        const grain = 1 + age*(.042*Math.sin(3*a+.37*ring.p[1])+.026*Math.cos(5*a));
+        const p = add(ring.p, mul(nrm, ring.r * buttress * grain));
         // Darker low on the bole and on the underside of a limb.
         const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
         const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
@@ -1743,27 +1748,31 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     const root = add(at, mul(shoot, along));
     const anchorFlex = lerp(buf.sprays.flexOf(at),flex+.027,along);
     const across = norm(add(side, mul(cardN, turn)));
-    if (!buf.sprays.blade) {
+    // A single scale leaf at selected shoot ends. Other sprays carry
+    // the mass of the canopy. Reuse the replaced quad's two triangles.
+    const blade = buf.sprays.blade;
+    if (!blade || (blade >= 4 && (along !== 1 || !flip || Math.sin(87*at[0]+19*at[2])<.68))) {
       quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
       continue;
     }
     // Close garden leaves use one folded lamina, with a procedural margin
     // and midrib. Their UVs occupy a separate range left of the spray atlas.
     const family = buf.sprays.blade;
-    const length = Math.min(h * .62, [0,.078,.16,.10][family]);
-    const width = length * [0,.57,.72,1.08][family];
+    const length = Math.min(h * .62, [0,.078,.16,.10,.145,.124,.164,.132,.15][family]);
+    const width = length * [0,.57,.72,1.08,.72,.94,.64,.21,1.07][family];
     const heading = norm(add(add(t, mul(across,turn*1.8)), [0,pitch,0]));
     const up = norm(add([0,1,0],mul(outward,.82)));
     const right = norm(cross(heading,up));
     const base = buf.count;
-    for (const v of [0,.5,1]) for (const u of [0,1]) {
+    const twist = .14*Math.sin(at[0]*131+at[2]*31);
+    for (const v of (family >= 4 ? [0,1] : [0,.5,1])) for (const u of [0,1]) {
       const along = add(root,mul(heading,length*v));
       const p = add(along,mul(right,width*(u-.5)));
-      p[1] += length*(.55*v-.67*v*v);
+      p[1] += length*(.55*v-.67*v*v+twist*v*(u-.5));
       const normal = norm(add(up, add(mul(right,(.5-u)*.66),mul(heading,1.34*v-.55))));
       buf.vert(p,normal,mul(colour, .37+.31*v),[u-family*2,v],anchorFlex+.13*v);
     }
-    for(const i of [base,base+2]) {
+    for(const i of (family >= 4 ? [base] : [base,base+2])) {
       buf.tri(i,i+1,i+3); buf.tri(i,i+3,i+2);
     }
   }
@@ -1867,7 +1876,8 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const stiff = spec.dead === 'log' ? 0 : spec.dead ? 0.35 : 1;
   const flexOf = (p) => clamp01((p[1] / Math.max(1, sk.H)) * 0.55 + Math.hypot(p[0], p[2]) / Math.max(1, sk.R) * 0.25) * 0.6 * stiff;
   if (fullSprays && !coarse && lod === 'near') leaves.sprays = { wood, barkTile, tint: barkUpper, flexOf,
-    blade: {rosa_garden:1,hydrangea_arborescens:2,pelargonium_bed:3}[spec.arch ?? spec.speciesId] };
+    blade: {rosa_garden:1,hydrangea_arborescens:2,pelargonium_bed:3}[spec.arch ?? spec.speciesId]
+      ?? {ulmus:4,populus:5,quercus:6,salix:7,acer:8}[(spec.arch ?? spec.speciesId ?? '').split('_')[0]] };
   // Low, asymmetric woody ridges descend through the planting plane.
   // Confine street buttresses to the soil opening. No floating root ends.
   // The planting layer supplies the available ground radius. Requesting
@@ -1880,9 +1890,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     for (let j=0;j<6;j++) {
       const angle=j*Math.PI/3+rootRand()*.47;
       const point=(d,y,a=angle)=>[d*Math.cos(a),ground+y,d*Math.sin(a)];
-      const reach = Math.min(rootLimit, r * (2.35 + rootRand() * 1.4));
-      tube(wood,{pts:[point(.52*r,1.18*r),point(.76*reach,.19*r),point(reach,-.1,angle+.17)],
-        rad:[.46*r,.24*r,0],pointTip:true},4,barkTile,mul(barkTint,.68),()=>0);
+      const reach = Math.min(rootLimit, r * (2.95 + rootRand() * 1.9));
+      tube(wood,{pts:[point(.75*r,1.05*r),point(.69*reach,.07*r),point(reach,-.1,angle+.17)],
+        rad:[.48*r,.23*r,0],pointTip:true},4,barkTile,mul(barkTint,.68),()=>0);
     }
   }
   // Coarser levels walk every second (mid) or fourth (far) node of a limb:
@@ -1920,6 +1930,18 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const k = (lod === 'far' || lod === 'distant') && b.order > 0 && !(wintry && lod === 'far') ? stride * 2 : stride;
     const drawnB = k > 1 ? decimate(b, k) : b;
     tube(wood, drawnB, s, barkTile, b.order === 0 ? barkTint : barkUpper, flexOf, closeWood);
+    // A broken low branch with a swollen collar on some mature stems.
+    // Keep it anchored to a node and below the living crown.
+    if (closeWood && b.order === 0 && !spec.dead && !arch.core && sk.H>8
+        && sk.dbh>.24 && seed%3 !== 0 && b.pts.length>2) {
+      const i = b.pts.findIndex(p => p[1]>2.35);
+      if (i>0 && b.rad[i]>.08) {
+        const a = seed*2.4, r = b.rad[i]*woodK, p = b.pts[i];
+        const stub = t => add(p,mul([Math.cos(a),.53,Math.sin(a)],r*t));
+        tube(wood,{pts:[stub(.71),stub(1.16),stub(1.57),stub(1.66)],
+          rad:[.46*r,.31*r,.23*r,0],pointTip:true},4,barkTile,mul(barkTint,.82),flexOf);
+      }
+    }
     drawnWood.push(drawnB);
   }
 
@@ -2064,7 +2086,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         card(leaves, c.at, c.dir, c.r * 2.2 * leafScale * ks, clumpTile, colour, outward, flex, lrnd, facing);
       } else {
         for (let i = 0; i < 2; i++) {
-          const jit = mul(randUnit(lrnd), leaves.sprays?.blade ? 0 : c.r * 0.55 * ks);
+          const jit = mul(randUnit(lrnd), leaves.sprays?.blade <= 3 ? 0 : c.r * 0.55 * ks);
           card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * leafScale * ks, i === 0 ? clumpTile : sunTile, colour, outward, flex, lrnd);
         }
       }
@@ -2131,15 +2153,17 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // and the branch skeleton fixed when this plant changes detail.
       if (lod === 'near' && !(bloom.shape === 'cup' && bloom.size_m[1] <= .03)) {
         const age = mulberry32(leafSeeds.get(c) ^ 0x582a)();
-        const rank = bloom.shape === 'head' ? .42+.58*age : age;
+        const stage = flowerStage(bloom.shape, season?.date, age);
+        const rank = bloom.shape === 'head' ? .18+.82*stage.open : stage.open;
+        const petal = fc.map((v,i)=>lerp(v,[.58,.34,.13][i],.69*stage.spent));
         const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, .5, .5);
-        const axis = norm(add(outward, [0, .4 + rank * .75, 0]));
+        const axis = norm(add(outward, [0, .4 + rank * .75 - stage.spent, 0]));
         const stalkFlex = flexOf(c.at);
         tube(wood, {pts:[c.at, top], rad:[r*.047, r*.065]}, 3,
           barkTile, mul(dark, 4.5), p => p === top ? stalkFlex+.11 : stalkFlex);
         blossom(bloom.shape, top, axis, r, rank,
-          (p,n,k,pollen) => wood.vert(p,n,pollen ? [1.92,.97,.08] : mul(fc,k),uv,stalkFlex+.11),
-          (a,b,d) => wood.tri(a,b,d), true);
+          (p,n,k,pollen) => wood.vert(p,n,pollen === 'sepal' ? mul(dark,4) : pollen ? [1.92,.97,.08] : mul(petal,k),uv,stalkFlex+.11),
+          (a,b,d) => wood.tri(a,b,d), true, stage.spent);
         // Consume the same sequence as the coarse rosette.
         for (let f=0; f<shaped.florets; f++) randUnit(brnd);
         continue;

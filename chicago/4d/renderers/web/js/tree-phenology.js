@@ -97,3 +97,36 @@ export function datedLeafColour(name, date) {
   return { fresh: name === 'spring' ? 1 - smooth(95, 151, day) : 0,
     turn: name === 'fall' ? Math.min(1, smooth(251, 310, day) + 0.25 * dry) : 0 };
 }
+
+// Reconstruction curves in non-leap days. The first and last weeks meet
+// through New Year. Keep the visual seasons separate from dated evidence.
+export function groundCalendar(date) {
+  const d = treeDay(date);
+  if (d == null) return null;
+  const dormant = 1 - smooth(65, 115, d) + smooth(242, 311, d);
+  const flush = smooth(67, 108, d) * (1 - smooth(108, 151, d));
+  const snow = 1 - smooth(46, 86, d) + smooth(325, 361, d);
+  const frost = 1 - smooth(71, 114, d) + smooth(277, 327, d);
+  const litter = smooth(253, 298, d) * (1 - smooth(315, 356, d));
+  return { snow, frost, litter, brown: .8*dormant, straw: dormant,
+    green: [1-.04*flush, 1+.2*flush, 1-.18*flush],
+    beds: smooth(99,145,d) * (1 - smooth(273,309,d)),
+    bloom: smooth(151, 178, d) * (1 - smooth(229, 279, d)) };
+}
+
+// Stagger opening across one plant. These are visual stages of already
+// recorded heads. Never add a flower outside its planting's season.
+export function flowerStage(shape, date, rank) {
+  const d = treeDay(date);
+  if (d == null || d < 152 || d > 243) return { open: rank, spent: 0 };
+  const onset = shape === 'head' ? 162 : shape === 'umbel' ? 153 : 150;
+  const age = d - onset + (rank-.5)*34;
+  return { open: .04 + .96*smooth(-6, 22, age),
+    spent: smooth(shape === 'head' ? 40 : 54, 85, age) };
+}
+
+export function viewingDay(date, target) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || date.slice(0,4) !== target?.slice(0,4)) return null;
+  const day = new Date(date+'T00:00:00Z');
+  return Number.isFinite(day.getTime()) && day.toISOString().startsWith(date) ? date : null;
+}

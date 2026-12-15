@@ -1,3 +1,4 @@
+import { patchBark } from './bark-detail.js';
 /**
  * tree-instances.js — a wood of grown trees, each species built ONCE and stood
  * wherever the planters put it (T-2743).
@@ -223,7 +224,9 @@ export class TreeInstances {
     const geo = { shade: { wood: [], leaves: [] }, far: { wood: [], leaves: [] } };
     for (const kind of this.kinds.values()) {
       const n = this.variantsFor(kind.count);
-      const midH = (kind.hMin + kind.hMax) / 2;
+      // The same authored stem uses the same adult skeleton in both
+      // years. Its record supplies a separate instance scale each time.
+      const midH = kind.spec.referenceHeight ?? (kind.hMin + kind.hMax) / 2;
       const spec = { ...kind.spec, h: [midH, midH] };
       kind.variants = [];
       for (let v = 0; v < n; v++) {
@@ -231,7 +234,7 @@ export class TreeInstances {
         // Leaf palettes belong to the date, not the tree's architecture. Using
         // kind.key here used to grow a different set of limbs in every season.
         const shapeKey = spec.summerPalette ? archetypeKey({ ...spec, ...spec.summerPalette }) : kind.key;
-        const seed = (hashString(shapeKey) + v * 7919) >>> 0;
+        const seed = (hashString(spec.referenceHeight ? spec.own : shapeKey) + v * 7919) >>> 0;
         const light = this.level === 'light';
         // T-3017: the phone's tier asks a grown habit that has one (the parkway
         // elm) for its coarse leaf: fewer, larger sprays.
@@ -693,8 +696,8 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   // The .ktx2 first, where this GPU takes a block format (ktx2.js: a quarter to an
   // eighth of the memory, and the phone's tier drops its top level there too);
   // the WebP otherwise.
-  const load = async (name, srgb) => {
-    const packed = await loadCompressed(new URL(name.replace(/\.webp$/, '.ktx2'), base).href, { srgb });
+  const load = async (name, srgb, plain = false) => {
+    const packed = !plain && await loadCompressed(new URL(name.replace(/\.webp$/, '.ktx2'), base).href, { srgb });
     if (packed) {
       countSheet(packed);
       packed.anisotropy = lowSpec ? 2 : 8;
@@ -727,9 +730,10 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
       return null;
     }
   };
-  const [barkC, barkN, leafA] = await Promise.all([
+  const [barkC, barkN, leafA, grain] = await Promise.all([
     // A phone draws bark without its relief, so it does not fetch the map.
     load('bark_basecolor.webp', true), lowSpec ? null : load('bark_normal.webp', false), load('leaf_atlas.webp', true),
+    lowSpec ? null : load('bark_grain.webp', false, true),
   ]);
   const woodMat = new THREE.MeshStandardMaterial({
     vertexColors: true, map: barkC, normalMap: lowSpec ? null : barkN, roughness: 0.94, metalness: 0,
@@ -744,6 +748,10 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
   });
   leafMat.name = 'timber-leaves';
   patchWind(woodMat, uWind);
+  if (grain) {
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    patchBark(woodMat, grain);
+  }
   const leafFlutter = { value: lowSpec ? 0 : 1 };
   leafMat.userData.treeLeafFlutter = leafFlutter;
   patchWind(leafMat, uWind, { leaves: leafFlutter });
@@ -770,8 +778,8 @@ export async function createGrownTreeMaterials({ assetBase, uWind, confidence = 
     woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance,
     setLeafFlutter(enabled) { leafFlutter.value = enabled ? 1 : 0; },
     dispose() {
-      for (const x of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, barkC, barkN, leafA]) x?.dispose();
-      for (const t of [barkC, barkN, leafA]) t?.image?.close?.();
+      for (const x of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance, barkC, barkN, leafA, grain]) x?.dispose();
+      for (const t of [barkC, barkN, leafA, grain]) t?.image?.close?.();
     },
   };
 }

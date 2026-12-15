@@ -50566,3 +50566,11 @@ strengths.
 **What is reconstructed:** Individual petal counts, opening stages, veins, surface sheen, root shapes and scatter under plants are illustrative. A local estimate of open sky guides the crown. Fair beds share a flower form where no species is identified. Seasonal views outside fair dates are exploratory.
 **How to resolve:** Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds.
 **Recorded:** 2026-12-14.
+
+### L-botanical-calendar — A day in the life of the plantings
+
+**Decision:** Offer a viewing date within each landscape's year. Let individual flower heads open, ripen and fade at different rates, and carry the shapes of the two Kinzie cottonwoods between 1812 and 1835. Keep each year's own planting positions and heights.
+**Evidence:** The two stems recur by name in the Kinzie house planting records. The trees behind the house are described for 1831 in Wau-Bun. Their survival and the exact dimensions used by each scene are inferences and reconstructions in those records. The existing weather records supply the dry spell of 1871. The planting and fair records determine which plants appear. The bark photograph credited in assets/LICENSES.md gives a general surface texture.
+**What is reconstructed:** The fork and direction of each cottonwood, scars, lichen, twigs, leaf damage, dew, frost, snow on limbs, drying, opening dates, seasonal bedding and leaf litter are visual estimates. Dates outside an exposition's run are seasonal previews. A changed day leaves the town, its historical date and its evidence grades in place.
+**How to resolve:** Compare dated views of the same ground with the planting records, meteorological reports and contemporary planting schedules. Revise the timing or form where a source identifies a particular plant.
+**Recorded:** 2026-12-14.

@@ -36,8 +36,9 @@ export function plantGround(group, groundAt, confidence, level, name) {
     shader.uniforms.driftClock=uGustClock;
     shader.uniforms.driftWind=uTownWind;
     shader.uniforms.groundFall=seasonUniforms.uChiLitter;
+    shader.uniforms.groundBloom=seasonUniforms.uChiBloom;
     shader.uniforms.groundSnow=seasonUniforms.uChiSnow;
-    shader.vertexShader='uniform float driftClock,groundFall; uniform vec4 driftWind; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
+    shader.vertexShader='uniform float driftClock,groundFall,groundBloom; uniform vec4 driftWind; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         patchUv=uv;
@@ -48,18 +49,21 @@ export function plantGround(group, groundAt, confidence, level, name) {
           // opacity. The phase wraps with the shared 240-second gust clock.
           float t=fract(driftClock/20.+abs(petal.a));
           float f=clamp(t*3.,0.,1.);
-          reach*=groundFall*step(.0,petal.a)*smoothstep(.0,.09,f)*(1.-smoothstep(.88,1.,f));
+          bool flower = petal.y<0.;
+          reach*=(flower ? .67*groundBloom : groundFall)*step(.0,petal.a)*smoothstep(.0,.09,f)*(1.-smoothstep(.88,1.,f));
           float a=petal.a+f*16.;
-          transformed.y+=petal.x*(1.-f)+.043*uv.y*cos(a);
+          float size=flower ? .36 : 1.;
+          transformed.y+=petal.x*(1.-f)+size*.043*uv.y*cos(a);
+          if (flower) petal.rgb=vec3(-petal.y,petal.z,.067);
           transformed.xz+=driftWind.xy*(.38+.88*f*driftWind.z)+.22*vec2(cos(a*.4),sin(a*.4));
-          transformed.xz+=vec2(.055*(uv.x-3.),.025*uv.y)*mat2(cos(a),sin(a),-sin(a),cos(a));
+          transformed.xz+=size*vec2(.055*(uv.x-3.),.025*uv.y)*mat2(cos(a),sin(a),-sin(a),cos(a));
         }
       `);
     shader.fragmentShader='uniform float groundFall,groundSnow; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.fragmentShader.replace('#include <color_fragment>',`
         if (patchUv.x>1.) {
           if (reach<.001 || length(patchUv-vec2(3.,0.))>1.) discard;
-          diffuseColor=vec4(.49,.21,.023,.95);
+          diffuseColor=vec4(petal.z>0. ? petal.rgb : vec3(.49,.21,.023),.95);
         } else {
         float r=length(patchUv)*2.;
         if(r>1. || reach<.001) discard;
@@ -67,7 +71,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
         diffuseColor=vec4(.021,.015,.007,.46*k*k);
         // Density falls off toward the drip line. Alternate colours and
         // rotate each silhouette in its own cell. Negative w is evergreen.
-        if (groundSnow<.5 && (petal.r>0. || (groundFall>.0 && petal.a>=.0))) {
+        if (groundSnow<.5) {
           vec2 uv0=patchUv*14.+abs(petal.a);
           vec3 h=fract(floor(uv0).xyx*vec3(.1031,.1030,.0973));
           h+=dot(h,h.yzx+33.33);
@@ -75,10 +79,19 @@ export function plantGround(group, groundAt, confidence, level, name) {
           vec2 p=fract(uv0)-.5+(rand-.5)*.29;
           float a=rand.x*6.283;
           p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-          float shape=length(p*vec2(3.3,petal.r>0.?4.5:6.7))+.22*abs(p.x)*3.;
-          float cover=1.-smoothstep(.78,1.08,shape);
+          // Fallen leaves curl to one side of a pale midrib. Sparse,
+          // weathered twigs stay between seasons, beneath the litter.
+          float curl=abs(p.y+.037*sin(10.*p.x+rand.y*5.));
+          float twig=abs(p.y+.042*abs(p.x))*36.+.84*abs(p.x);
+          float leaf=curl*5.8+9.*p.x*p.x+.096*cos(46.*p.x);
+          float shape=petal.r>0.?length(p*vec2(3.3,4.5)):leaf;
+          float cover=1.-smoothstep(.78,1.02,shape);
+          float rib=1.-smoothstep(.003,.016,curl);
           vec3 dye=petal.r>0.?petal.rgb:mix(vec3(.19,.06,.01),vec3(.56,.31,.04),rand.x);
-          if(rand.y<.32*k) diffuseColor=mix(diffuseColor,vec4(dye*(.66+.5*rand.y),.92),cover);
+          float fall=petal.r>0.?1.:(petal.a>=.0?groundFall:0.);
+          if (rand.x<.14*k && petal.r==0.)
+            diffuseColor=mix(diffuseColor,vec4(.072,.034,.014,.78),1.-smoothstep(.62,1.,twig));
+          if(rand.y<.49*k) diffuseColor=mix(diffuseColor,vec4(dye*(.62+.43*rand.y+.31*rib+.27*p.y),.92),cover*fall);
         }
         }
         diffuseColor.a*=reach;
@@ -105,7 +118,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
       const b=count*stride+gridSize;
       for(let i=b;i<b+4;i++) {
         position.setXYZ(i,s.x,s.y+.05,s.z);
-        petals.setXYZW(i,s.h*.6,0,0,phase);
+        petals.setXYZW(i,s.h*.6,dye ? -Math.max(.001,dye.r) : 0,dye?.g??0,phase);
         _confidence.setX(i,spec.conf??.5);
       }
       for(let i=count*stride;i<b;i++) {

@@ -16,7 +16,7 @@
  */
 
 import * as THREE from 'three';
-import { datedLeafColour, droughtOn } from './tree-phenology.js';
+import { datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -93,6 +93,11 @@ export const seasonUniforms = {
   // T-4140: 0..1 a recorded drought on the day shown (tree-phenology.js DRY_SPELLS): the
   // sward bleached to straw and worn to dust in patches, less so where it was watered.
   uChiDry: { value: 0 },
+  uChiFrost: { value: 0 },
+  uChiDew: { value: 0 },
+  uChiBranchSnow: { value: 0 },
+  uChiBloom: { value: 1 },
+  uChiBeds: { value: 1 },
 };
 
 const LOOK = {
@@ -106,9 +111,15 @@ const LOOK = {
 /** Set the shared uniforms for a season. Returns the season actually applied. */
 export function applySeasonLook(season, date = null) {
   const s = SEASONS.includes(season) ? season : 'summer';
-  const l = LOOK[s];
+  const calendar = seasonForDate(date) === s ? groundCalendar(date) : null;
+  const l = { ...LOOK[s], ...calendar };
+  seasonUniforms.uChiDew.value = 0;
+  seasonUniforms.uChiFrost.value = l.frost ?? l.snow;
+  seasonUniforms.uChiBeds.value = l.beds ?? (s === 'winter' ? 0 : 1);
+  seasonUniforms.uChiBloom.value = l.bloom ?? (s === 'summer' ? 1 : 0);
   const leaf = datedLeafColour(s, date);
   seasonUniforms.uChiSnow.value = l.snow;
+  seasonUniforms.uChiBranchSnow.value = l.snow;
   seasonUniforms.uChiGreen.value.set(...l.green);
   seasonUniforms.uChiBrown.value = l.brown;
   seasonUniforms.uChiLitter.value = l.litter;
@@ -121,6 +132,21 @@ export function applySeasonLook(season, date = null) {
   // winter's snow covers it (and neither view's day falls in one).
   seasonUniforms.uChiDry.value = s === 'summer' || s === 'fall' ? droughtOn(date) : 0;
   return s;
+}
+
+// A cool calm morning can leave droplets or rime. A snow shower
+// dusts upper branches even before the seasonal ground cover builds up.
+// Keep the town snow and its historic weather records untouched.
+export function plantWeather(weather, hhmm) {
+  const temperature = weather.tempF ?? 50;
+  const hour = Number(String(hhmm).slice(0,2));
+  const morning = Math.max(0,1-Math.abs(hour-6)/4);
+  const calm = Math.max(0,1-weather.windMps/7);
+  const dew = weather.falling ? 0 : morning*calm*(1-seasonUniforms.uChiDry.value);
+  const dust = weather.falling && weather.precip === 'snow' ? weather.intensity : 0;
+  seasonUniforms.uChiDew.value = temperature>32 ? dew : 0;
+  seasonUniforms.uChiFrost.value = temperature<=32 ? Math.max(.18,morning*calm) : 0;
+  seasonUniforms.uChiBranchSnow.value = Math.max(seasonUniforms.uChiSnow.value,dust);
 }
 
 /** Install the shared uniforms on a shader (inside an onBeforeCompile). */
@@ -454,7 +480,7 @@ export function patchFoliage(material, role = FOLIAGE.leaf, { xz = null, evergre
   // (the grown trees' cedar scale and pine needle) leaves those texels as they are.
   const apply = role === FOLIAGE.vine ? vineApply(at)
     : Number.isFinite(evergreenBelowV)
-      ? `\n  #ifdef USE_MAP\n  if (vMapUv.y >= ${evergreenBelowV.toFixed(3)})\n  #endif\n${foliageApply(at)}`
+      ? `\n  #ifdef USE_MAP\n  if (vMapUv.x < 0. || vMapUv.y >= ${evergreenBelowV.toFixed(3)})\n  #endif\n${foliageApply(at)}`
       : foliageApply(at);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior.call(material, shader, renderer);

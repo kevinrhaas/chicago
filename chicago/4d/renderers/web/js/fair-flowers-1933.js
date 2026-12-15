@@ -62,11 +62,18 @@ function gardenMaterial(confidence,light) {
 
 function geometry(root = .08) {
   const fairPlant = [];
+  // Non-indexed petals and blades share points by identity. Smooth just
+  // those seams, keeping the stamens, facets and pot rims separate.
+  const folds = new Map();
   let flower = 0, rank = 0;
   const xyz=[],rgb=[],garden=[],uv=[],palette=new Map();
   function vertex(p,tint,shade,bloom,thin) {
     if(!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
     const c=palette.get(tint);
+    if (thin) {
+      if (!folds.has(p)) folds.set(p,[]);
+      folds.get(p).push(xyz.length/3);
+    }
     xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
     garden.push(bloom,thin);
     const part = flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
@@ -89,6 +96,26 @@ function geometry(root = .08) {
     }
     g.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(xyz.length/3).fill(1),1));
     g.computeVertexNormals();
+    const normal=g.attributes.normal;
+    const sum=new THREE.Vector3(), face=new THREE.Vector3(), axis=new THREE.Vector3();
+    for (const group of folds.values()) {
+      if (group.length<2) continue;
+      // Mirrored halves can have opposite winding. Keep the face sign
+      // for double-sided lighting while averaging into a common frame.
+      axis.fromBufferAttribute(normal,group[0]);
+      sum.set(0,0,0);
+      for(const i of group) {
+        face.fromBufferAttribute(normal,i);
+        sum.addScaledVector(face,face.dot(axis)<0 ? -1 : 1);
+      }
+      sum.normalize();
+      for(const i of group) {
+        face.fromBufferAttribute(normal,i);
+        face.addScaledVector(sum,face.dot(sum)<0 ? -2.4 : 2.4).normalize();
+        normal.setXYZ(i,face.x,face.y,face.z);
+      }
+    }
+    folds.clear();
     return g;
   }
   // Give every triangle of a head the same season, down to its pollen.
@@ -188,6 +215,9 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
 function bloom(g,p,r,t,tilt,form,light) {
   g.beginFlower();
   const rose=form==='rose', peony=form==='peony', double=rose||peony||form==='dahlia';
+  // Vary each flower without consuming the bed's random stream.
+  const open = light ? 1 : .58+.42*Math.abs(Math.sin(p[0]*71+p[2]*67+t*3));
+  r *= open;
   const count=double?(light?10:rose?18:peony?16:23):5;
   const axis=[Math.cos(t)*Math.sin(tilt),Math.cos(tilt),Math.sin(t)*Math.sin(tilt)];
   const across=[-Math.sin(t),0,Math.cos(t)];
@@ -196,7 +226,8 @@ function bloom(g,p,r,t,tilt,form,light) {
   for(let i=0;i<count;i++) {
     const f=double?i/count:0, a=double?2.39996*i:i*tau/5;
     const end=1-f*.78;
-    const curl=rose ? .41+.68*f : peony ? .56+.19*Math.sin(5*a) : .38+.22*f;
+    const curl=(rose ? .41+.68*f : peony ? .56+.19*Math.sin(5*a) : .38+.22*f)
+      + .89*(1-open)+.061*Math.sin(17*a+t*5);
     const w=rose ? .74 : peony ? .86 : double ? .325 : .79;
     const l=pt(a-w,end*.83,curl*.8), m=pt(a,end,curl), u=pt(a+w,end*.83,curl*.8);
     const heart=pt(a,end*.46,curl*.59+.06);
