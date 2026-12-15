@@ -62,6 +62,23 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## Walking while a street loads (T-4346, 15 December 2026)
+
+In Full detail, a moving route walker refreshes a held pose after 1/75 s
+or 3.5% of a stride. The last pose before rejoining the shared mesh was
+sometimes a frame behind. Across 160 level crossings at simulated rates of
+20, 30, 60 and 120 Hz the worst drawn phase error fell from 6.86% to 1.14%
+of a cycle. Balanced and Light keep their pose schedules.
+
+Shared bodies now take short turns in distance order. A frame-only queue
+left 746 people waiting after 15 seconds on Lake Street while nearby rigs
+took the frame budget. Browser tasks let shared work proceed between frames.
+The 3 ms target is checked between steps. A single operation such as fitting
+a skirt can take longer. The colour and mask atlases still draw every pose
+and heading but rebuild each mip chain just once per complete row. A
+one-pixel draw during crowd setup lets the renderer check the colour sampler
+before the first real textures arrive. The same shader measures every map.
+
 ## Walking at different distances (T-4289, 15 December 2026)
 
 Shared walkers now advance their sampled pose by distance and scaled stride.
