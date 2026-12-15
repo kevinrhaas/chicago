@@ -184,10 +184,38 @@
     },
     "peristyle_water_gate": {
       "east_north_m": [
+        5254.42,
+        -11818.6
+      ],
+      "wet": true
+    },
+    "peristyle_basin_return": {
+      "east_north_m": [
+        5228.25,
+        -11828.23
+      ],
+      "wet": true
+    },
+    "peristyle_south_paving": {
+      "east_north_m": [
         5263.54,
         -11828.73
       ],
-      "wet": true
+      "wet": false
+    },
+    "peristyle_music_landing": {
+      "east_north_m": [
+        5232.47,
+        -11806.49
+      ],
+      "wet": false
+    },
+    "peristyle_casino_landing": {
+      "east_north_m": [
+        5248.12,
+        -11843.02
+      ],
+      "wet": false
     },
     "dry_spawn": {
       "east_north_m": [

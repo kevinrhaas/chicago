@@ -598,6 +598,8 @@ selftest "1871 grounds stay over the terrain and under the streets; walks are on
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
+step "All six planting calendars, weather effects and close tree leaf families" \
+  node tools/test_botanical_detail.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
@@ -9962,6 +9964,11 @@ step "1868-9 Sanborn sheet registration rederives from its dated readings (T-406
   python3 tools/register_sanborn_1868_9.py --check
 selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
   python3 tools/register_sanborn_1868_9.py --self-test
+
+step "Close garden and fair flowers keep their shape through bud and bloom" \
+  node tools/test_living_flowers.mjs
+step "Prairie fans and prostrate mats stay rooted in their recorded communities" \
+  node tools/test_living_ground.mjs
 
 check_summary
 exit $CHECK_FAILED

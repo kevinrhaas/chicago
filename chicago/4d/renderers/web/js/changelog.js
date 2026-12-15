@@ -1,4 +1,39 @@
 export const CHANGELOG = [ // newest first
+  { v: 3823, ts: '2026-12-15T03:51:49.266Z', date: 'Dec 14, 2026, 9:51 PM CT', title: 'Follow a gust through the prairie and the gardens', kind: 'feature',
+    items: [
+      'Brush past grass and garden plants to see them bend and rise. Nearby people and passing teams move the stems too.',
+      'Look up through uneven crowns for backlit leaf veins, small holes and patches of autumn colour.',
+      'Look closely at the centres of flowers, then change the date to compare buds, blossoms and seed heads.',
+      'Watch heat soften the leaves on dry afternoons and a thaw clear snow from the branches.',
+    ] },
+  { v: 3822, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Look up at the Germany Pavilion by the lagoon', kind: 'feature',
+    items: [
+      'Climb the three stairways under the tower. Look for the lantern above the figures and the weathercock on the pointed turret.',
+      'Walk around the corner to see the projecting windows, timber diamonds and patterned roof tiles.',
+    ] },
+  { v: 3821, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Cross the 1893 Water Gate promenade', kind: 'feature',
+    items: [
+      'Walk from Music Hall toward the Casino. From the crest, see the second bridge and the channel beneath the arch.',
+      'Look for the carved panels on the banks and the raised lettering on both faces of the arch in Full detail.',
+    ] },
+  { v: 3820, ts: '2026-12-15T02:53:22.994Z', date: 'Dec 14, 2026, 8:53 PM CT', title: 'See the lakeshore grove grow between 1812 and 1835', kind: 'feature',
+    items: [
+      'Follow sixty reconstructed shore cottonwoods as the grove grows taller.',
+      'Walk among layered prairie grasses and look closely at the folded leaves, flower buds and curved petals in the gardens and at both fairs.',
+      'Watch rain beads and autumn leaves fall from nearby plants. In winter, look for the fine forks at the ends of bare branches.',
+    ] },
+  { v: 3819, ts: '2026-12-15T02:10:11.504Z', date: 'Dec 14, 2026, 8:10 PM CT', title: 'Follow Chicago’s trees and gardens through the year', kind: 'feature',
+    items: [
+      'Pick a viewing date in Settings to see changing leaves, garden flowers and ground cover.',
+      'Find the same two cottonwoods behind the Kinzie house in 1812 and 1835.',
+      'Look closely for folded leaves, pollen, weathered bark and raindrops.',
+    ] },
+  { v: 3818, ts: '2026-12-14T23:49:12.187Z', date: 'Dec 14, 2026, 5:49 PM CT', title: 'From Cairo Street to the Water Gate in 1893', kind: 'feature',
+    items: [
+      'Follow the bands of glass above Manufactures, the gilded ribs of Administration and the deep arch at Electricity.',
+      'Find the corner spires of Terminal Station and the panels under the Water Gate. Watch the glass change as you move.',
+      'Step up to the Egyptian Theatre on the Midway. Look for the admission price in script, the painted chariot and the pierced balconies on the minaret.',
+    ] },
   { v: 3817, ts: '2026-12-14T21:35:47.001Z', date: 'Dec 14, 2026, 3:35 PM CT', title: 'Explore the 1893 fair from the station to the Court', kind: 'feature',
     items: [
       'Find ten original viewpoints in Go to → Photos. Examine exhibits for pictures, stories and lettering from the fair.',

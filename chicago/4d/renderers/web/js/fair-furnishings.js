@@ -583,7 +583,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
       distance=new THREE.MeshDistanceMaterial();
       for (const shadow of [depth,distance]) {
-        shadow.onBeforeCompile=shader=>fairPlantSeason(shader,{shadow:true});
+        shadow.onBeforeCompile=shader=>fairPlantSeason(shader,{blades:true,shadow:true});
         foliage.addEventListener('dispose',()=>shadow.dispose());
       }
     }

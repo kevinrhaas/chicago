@@ -6,6 +6,8 @@
  */
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
+import { seasonUniforms } from './season.js';
+import { WET_UNIFORMS } from './rain-wet.js';
 import { patchLeafLight } from './leaf-light.js';
 import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
@@ -256,12 +258,16 @@ export async function createTreeAtlasSliced(checkpoint = () => null, { bare = fa
 export function patchTreeWind(material, uWind, { surface = false, leaves = false } = {}) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWind = uWind;
+    shader.uniforms.branchRain = WET_UNIFORMS.chiWetP;
+    shader.uniforms.branchSnow = seasonUniforms.uChiBranchSnow;
+    shader.uniforms.branchDry = seasonUniforms.uChiDry;
+    if (leaves) shader.uniforms.branchWilt = seasonUniforms.uChiWilt;
     if (leaves) shader.uniforms.uChiLeafFlutter = typeof leaves === 'object' ? leaves : { value: 1 };
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
     shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind, direction and strength
-    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
+    shader.vertexShader = `attribute float aFlex; uniform vec4 branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter, branchWilt;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
 mat4 chiWindMatrix = modelMatrix;
@@ -298,10 +304,18 @@ if (chiWall > 0.5) {
   // the terminal shoot nods across the wind. Match all shadow passes.
   float chiSize = length(chiWindFrame[1]);
   float twig = smoothstep(.18,.89,chiFlex);
+  // Branch stiffness follows flex from trunk through tips. One snow
+  // field in world metres keeps nearby twigs under a common load.
+  float snowLoad = branchSnow * (.85+.22*sin(chiW.x*1.13+chiW.y*.78)
+                          +.13*sin(chiW.z*1.47-chiW.y*.61));
+  float load = .052*branchRain.x + .105*snowLoad + .041*branchDry;
+  transformed.y -= load*twig*chiFlex;
   float forkPhase = dot(chiW, vec3(.37,.26,-.31)) - 1.8*twig;
   float branch = sin(uWind*2.12+forkPhase) - sin(forkPhase);
   float tip = sin(uWind*3.27+forkPhase*1.7) - sin(forkPhase*1.7);
-  float wave = chiGust * twig * (.027*branch + .011*tip) * chiSize;
+  // Water damps the quick tip movement more strongly than large bends.
+  float damp = clamp(.29*branchRain.x+.46*snowLoad,0.,.82);
+  float wave = chiGust * twig * (.027*branch + .011*tip*(1.-damp)) * chiSize;
   vec2 crossWind = vec2(-chiWindDirection.y,chiWindDirection.x);
   transformed += chiWindToLocal(vec3(crossWind.x*wave, -.37*wave, crossWind.y*wave), chiWindFrame);
   vec2 chiDelta = chiWindDirection * (chiS * chiFlex * 0.4939636 * chiSize);
@@ -314,6 +328,18 @@ if (uChiLeafFlutter > 0.5) {
   float chiPhase = chiW.x * 1.7 + chiW.z * 1.3 + chiW.y * 2.3;
   float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
     * 0.019 * chiFlex * chiFlex * (1.0 - chiWall) * chiGust;
+  // Anchor the blade by its petiole. Broad leaves can twist along
+  // their midrib while the branch still carries the entire spray.
+  chiFlutter *= 1.-.44*branchRain.x-.46*branchSnow;
+  if (uv.x < -.5) {
+    float side = (uv.x+2.*floor((-uv.x+1.5)*.5))*2.-1.;
+    float end = smoothstep(.0,.86,uv.y);
+    // Heat softens the unsupported blade first. Preserve the petiole,
+    // with each half curling slightly toward the midrib as the tip sags.
+    float wilt = branchWilt * end * (.48+.52*chiFlex);
+    transformed.y += end*side*chiFlutter*.34 - wilt*(.021+.009*abs(side));
+    chiFlutter *= end;
+  }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
     * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));
   transformed += chiWindToLocal(vec3(chiLeafDelta.x, 0.0, chiLeafDelta.y), chiWindFrame);
@@ -342,6 +368,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-t3866-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
+  material.customProgramCacheKey = () => `tree-surface-wilt-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

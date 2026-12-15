@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1497,
+  "count": 1501,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97017,6 +97017,134 @@
         {
           "label": "How to resolve",
           "text": "Compare close views with dated garden photographs, nursery records and fair planting schedules as they become available. Use those records to refine particular beds."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-botanical-calendar",
+      "title": "A day in the life of the plantings",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Offer a viewing date within each landscape's year. Let individual flower heads open, ripen and fade at different rates, and carry the shapes of the two Kinzie cottonwoods between 1812 and 1835. Keep each year's own planting positions and heights."
+        },
+        {
+          "label": "Evidence",
+          "text": "The two stems recur by name in the Kinzie house planting records. The trees behind the house are described for 1831 in Wau-Bun. Their survival and the exact dimensions used by each scene are inferences and reconstructions in those records. The existing weather records supply the dry spell of 1871. The planting and fair records determine which plants appear. The bark photograph credited in the licenses model gives a general surface texture."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The fork and direction of each cottonwood, scars, lichen, twigs, leaf damage, dew, frost, snow on limbs, drying, opening dates, seasonal bedding and leaf litter are visual estimates. Dates outside an exposition's run are seasonal previews. A changed day leaves the town, its historical date and its evidence grades in place."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated views of the same ground with the planting records, meteorological reports and contemporary planting schedules. Revise the timing or form where a source identifies a particular plant."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-living-landscapes",
+      "title": "Form and motion of nearby plants",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the shape and bearing of the shore cottonwoods between 1812 and 1835. Render the roots as part of the stem and show folded leaf blades, finer shoots, grass fans, flower parts, and the fall of leaves and water close to a plant."
+        },
+        {
+          "label": "Evidence",
+          "text": "The two shore grove records and the separate 1812 pair on the Eighteenth Street line already match the stems across the two years. The planting files describe the basis for the grove and its uncertainty. The 58 younger stems are back-projections and the two named positions are reconstructed. The planting and zone records continue to supply each year's location, species, height and confidence."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-flora-field-study",
+      "title": "Growth, weather and passing traffic",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Vary tree and ground plant forms within the recorded planting, light the two sides of a leaf differently, and let nearby stems respond to weather and passing bodies."
+        },
+        {
+          "label": "Evidence",
+          "text": "Planting records, the existing community zones and the 1871 dry spell still govern the scenes. The three default Prairie Avenue comparisons use the project's existing photographic camera solves. The botanical references identified in the flora references tool illustrate growth habit and anatomy only."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Crown asymmetry, branch loss, bark markings, leaf age, chewing damage, bloom stages, trampling, thaw and heat stress are visual estimates. The nearest person, the visitor and one moving horse or vehicle team can bend nearby grass and crops. The response leaves no permanent track. Qualities of modern cultivars do not establish their presence in any year. The weather response follows the instant selected, without simulating prior rainfall or accumulated heat."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare form against the named botanical references and compare yard planting against dated photographs. Change individual placements only on evidence of the site and date."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-elm-forks",
+      "title": "Bark and root contours",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the trunk surface into the first rising stem of a mature vase-shaped elm. Roll the bark texture back at a change of section. Raise the strongest root ridges and shade the hollows between them."
+        },
+        {
+          "label": "Evidence",
+          "text": "The existing tree records and species models determine the planting and the branching habit."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The selected leading stem, bark grain, individual root profiles and local shading are visual estimates. The planting records and the space allowed for each root stay unchanged."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Revise an individual fork or root profile where a dated close view establishes its shape."
         },
         {
           "label": "Recorded",

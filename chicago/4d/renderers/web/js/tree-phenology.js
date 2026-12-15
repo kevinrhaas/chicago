@@ -97,3 +97,56 @@ export function datedLeafColour(name, date) {
   return { fresh: name === 'spring' ? 1 - smooth(95, 151, day) : 0,
     turn: name === 'fall' ? Math.min(1, smooth(251, 310, day) + 0.25 * dry) : 0 };
 }
+
+// Reconstruction curves in non-leap days. The first and last weeks meet
+// through New Year. Keep the visual seasons separate from dated evidence.
+export function groundCalendar(date) {
+  const d = treeDay(date);
+  if (d == null) return null;
+  const dormant = 1 - smooth(65, 115, d) + smooth(242, 311, d);
+  const flush = smooth(67, 108, d) * (1 - smooth(108, 151, d));
+  const snow = 1 - smooth(46, 86, d) + smooth(325, 361, d);
+  const frost = 1 - smooth(71, 114, d) + smooth(277, 327, d);
+  const litter = smooth(253, 298, d) * (1 - smooth(315, 356, d));
+  return { snow, frost, litter, brown: .8*dormant, straw: dormant,
+    green: [1-.04*flush, 1+.2*flush, 1-.18*flush],
+    beds: smooth(99,145,d) * (1 - smooth(273,309,d)),
+    bloom: smooth(151, 178, d) * (1 - smooth(229, 279, d)) };
+}
+
+// Stagger opening across one plant. These are visual stages of already
+// recorded heads. Never add a flower outside its planting's season.
+export function flowerStage(shape, date, rank) {
+  const d = treeDay(date);
+  if (d == null || d < 152 || d > 243) return { open: rank, spent: 0 };
+  const onset = shape === 'head' ? 162 : shape === 'umbel' ? 153 : 150;
+  const age = d - onset + (rank-.5)*34;
+  return { open: .04 + .96*smooth(-6, 22, age),
+    spent: smooth(shape === 'head' ? 40 : 54, 85, age) };
+}
+
+export function viewingDay(date, target) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || date.slice(0,4) !== target?.slice(0,4)) return null;
+  const day = new Date(date+'T00:00:00Z');
+  return Number.isFinite(day.getTime()) && day.toISOString().startsWith(date) ? date : null;
+}
+
+// The 1812 planting is the explicit back-projection of the 1835 grove
+// (generate_shore_grove_1812.py). The two on the Eighteenth Street line
+// have a separate record. Positions, evidence and height remain per scene.
+// Share templates within the stand, never allocate one mesh per tree.
+export function shoreCottonwood(record, stem) {
+  if (stem.species !== 'populus_deltoides') return null;
+  let id;
+  if (record === 'shore_cottonwood_grove_1812') id = stem.id.replace(/^grove1812_/, 'grove_');
+  else if (record === 'shore_cottonwood_grove_1835') id = stem.id;
+  else if (record === 'massacre_cottonwoods_1812') {
+    if (stem.id === 'massacre_cottonwood_north') id = 'grove_eighteenth_street_tree';
+    if (stem.id === 'massacre_cottonwood_south') id = 'grove_eighteenth_street_fellow';
+  }
+  if (!id) return null;
+  let hash = 2166136261;
+  for (const c of id) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  const turn = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0;
+  return { id, yaw: turn * (Math.PI * 2 / 4294967296), variant: hash & 1 };
+}

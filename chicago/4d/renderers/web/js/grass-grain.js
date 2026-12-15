@@ -11,6 +11,8 @@
  *
  *   R  height, 0..1 — read as luminance grain (over the tile's own mean)
  *   G  normal east component, B  normal north component (OpenGL, 0.5 = flat)
+ *   A  optional surface marking, 192 neutral, below it fallen straw, above
+ *      it new shoots. Keep alpha >= 129 for the canvas premultiplication.
  *
  * 256 px over 1.6 m, the grit's own density (6 mm a texel). What it draws, all
  * of it RECONSTRUCTED (docs/LIBERTIES.md): no source records the relief of a July
@@ -21,6 +23,7 @@
  *   blades     2,400 short raised strokes, 3-9 cm long and a texel or two
  *              wide, laid at any bearing but denser on a tussock — a blade
  *              catches the light along its spine and shades the soil beside it
+ *   crowns     125 curled fans, with a shadowed hollow at the root
  *   thatch     260 longer flat strokes, 8-20 cm, lower than the blades: last
  *              year's litter lying between the crowns
  *
@@ -38,7 +41,7 @@ export const GRASS_GRAIN_M = 1.6;
  *
  * @returns {Uint8ClampedArray} length `GRASS_GRAIN_PX ** 2 * 4`
  */
-export function grassGrainPixels() {
+export function grassGrainPixels({ surface = false } = {}) {
   const S = GRASS_GRAIN_PX;
   let seed = 20891835;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -59,6 +62,7 @@ export function grassGrainPixels() {
   const leaf = octave(40);      // ~4 cm
   const h = new Float32Array(S * S);
   const tus = new Float32Array(S * S);
+  const mark = surface ? new Uint8ClampedArray(S * S).fill(192) : null;
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const t = tussock(x, y);
@@ -69,7 +73,7 @@ export function grassGrainPixels() {
   const wrap = (v) => ((v % S) + S) % S;
   // A stroke: a line of soft dabs from (cx, cy) along `ang`, its height tapering
   // to the tip, wrapping at the tile's edges so the tile still tiles.
-  const stroke = (cx, cy, ang, len, width, amp) => {
+  const stroke = (cx, cy, ang, len, width, amp, straw = false) => {
     const dx = Math.cos(ang), dy = Math.sin(ang);
     const steps = Math.ceil(len * 2);
     const R = Math.ceil(width * 2);
@@ -83,7 +87,9 @@ export function grassGrainPixels() {
           const across = Math.abs(ox * -dy + oy * dx);
           if (across > width * 2) continue;
           const k = Math.exp(-(across * across) / (width * width) * 1.6) / (steps + 1) * 2.5;
-          h[wrap(Math.floor(py) + oy) * S + wrap(Math.floor(px) + ox)] += a * k;
+          const i = wrap(Math.floor(py) + oy) * S + wrap(Math.floor(px) + ox);
+          h[i] += a * k;
+          if (mark && straw && across < width*.52) mark[i] = 129 + 31*f;
         }
       }
     }
@@ -91,7 +97,7 @@ export function grassGrainPixels() {
   // Thatch first, so the blades lie over it.
   for (let k = 0; k < 260; k++) {
     stroke(rnd() * S, rnd() * S, rnd() * Math.PI * 2, 13 + rnd() * 20, 0.9 + rnd() * 0.6,
-      0.10 + 0.08 * rnd());
+      0.10 + 0.08 * rnd(), true);
   }
   let placed = 0;
   for (let tries = 0; placed < 2400 && tries < 20000; tries++) {
@@ -100,6 +106,31 @@ export function grassGrainPixels() {
     if (rnd() > 0.25 + 0.95 * tus[wrap(Math.floor(cy)) * S + wrap(Math.floor(cx))]) continue;
     stroke(cx, cy, rnd() * Math.PI * 2, 5 + rnd() * 10, 0.6 + rnd() * 0.5, 0.22 + 0.16 * rnd());
     placed++;
+  }
+  // Fill the joins between the tall clumps with fine rooted relief. The
+  // existing terrain mask and mirrors of this tile in yards and on banks
+  // preserve paths, wear, and each habitat's own share of exposed soil.
+  // Reconstruct a bent blade as a ridge and shallow channel, sharing a
+  // bearing within a fan. Wrap both so no clipped edge repeats down a street.
+  for (let fan = 0; fan < 125; fan++) {
+    const cx = rnd()*S, cy = rnd()*S, phi = rnd()*Math.PI*2;
+    const strength = .09 + .14*tus[Math.floor(cy)*S + Math.floor(cx)];
+    for (let blade = 0; blade < 7; blade++) {
+      const a = phi + (blade-3)*.51 + rnd()*.32;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const bow = (rnd()-.5)*10;
+      const len = 7 + Math.floor(15*rnd());
+      for (let k = 0; k <= len; k++) {
+        const t = k/len;
+        const x = Math.floor(cx + dx*k - dy*t*t*bow);
+        const y = Math.floor(cy + dy*k + dx*t*t*bow);
+        const lift = strength * Math.sin(Math.PI*t);
+        const i = wrap(y)*S + wrap(x);
+        h[i] += lift;
+        if (mark) mark[i] = 192 + 63*Math.sin(Math.PI*t);
+        h[wrap(y+Math.round(dx))*S+wrap(x-Math.round(dy))] -= lift*.48;
+      }
+    }
   }
   // Normalised between the 0.5th and 99.5th percentiles, not the extremes: where
   // a dozen blades cross, the sum spikes, and a min-max range would spend most of
@@ -123,7 +154,7 @@ export function grassGrainPixels() {
       data[i] = H(x, y) * 255;
       data[i + 1] = (nx * inv * 0.5 + 0.5) * 255;
       data[i + 2] = (ny * inv * 0.5 + 0.5) * 255;
-      data[i + 3] = 255;
+      data[i + 3] = mark ? mark[y*S+x] : 255;
     }
   }
   return data;

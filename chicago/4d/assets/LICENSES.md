@@ -1371,6 +1371,15 @@ a claim that the plate approval covers later photographs.
 
 Glessner T-2228 entrance-section update (2026-10-16): generated geometry additionally cites public-domain Richardson office doorway23A, `artic_glessner_sheet_23a_entrance_detail`, corroborated by U.S. Government HABS IL-1015 sheet5. No photographic or drawing pixels are embedded in the asset; exact relief dimensions remain reconstructed.
 
+## textures/trees/bark_grain.webp
+
+Rob Tuytel, [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), Poly Haven,
+[CC0 1.0](https://polyhaven.com/license). Local WebP of the
+[1K diffuse map](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg)
+(MD5 6669cca520594bdca19f94084984ab72), encoded with
+`cwebp -resize 512 512 -q 86`. Used for small-scale surface variation only.
+No historical identification is implied.
+
 ## textures/trees/ — the grown trees' leaf and bark atlases (T-2743)
 
 textures/trees/leaf_atlas.webp

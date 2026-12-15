@@ -1,3 +1,25 @@
+## Elm forks and exposed roots (14 December 2026)
+
+Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Inspecting plant form and motion (14 December 2026)
+
+In the six landscapes, look for differences in the outline of the crown, relief on the bark and light across individual leaves. Weather, flowering and leaf colour follow the viewing date. Grass bends near moving people and teams. The plant forms and their response to weather and traffic are reconstructed.
+
+Run `OUT=/tmp/chicago-field node tools/review_flora_references.cjs` from chicago/4d with Playwright available. Open the resulting index.html to compare the six cameras in January, April, July and October. The botanical photographs load on request. A separate section pairs three historical photographs with renders from the project's 1904 camera solves. This writes no curator verdict. For other viewing conditions, set the calendar tool's MONTHS, HOURS, WEATHER, TIERS and DISTANCES lists, using a fresh output directory for each study. HISTORY=all runs every historical camera with planting enabled.
+
+## Lakeshore trees, prairie and garden flowers (14 December 2026)
+
+The sixty shore cottonwoods shared by the 1812 and 1835 plantings now keep their branching pattern and orientation as they grow. The younger grove is a reconstruction. No locations or planting records changed. At close range, roots flow into the trunk, bare twigs fork, grass blades fan out, and leaves and flowers show folds under changing light. Watch the ground beneath a tree in rain or during leaf fall.
+
+Local review covered 27 paired views, a full monthly cycle for each of the six eras, and 42 variations in weather, time, distance or detail. The paired views used the same cameras and dates at Full detail. None added draw calls. The two fair scenes remain development views.
+
+## Viewing dates and plant detail in six eras (14 December 2026)
+
+Choose a viewing date under The town to follow growth within the selected year. The two Kinzie cottonwoods retain their distinctive forks from 1812 to 1835. Close views show bark grain, root flares, individual leaf margins, fine prairie shoots and flowers at different stages. Weather affects the surfaces and posture of plants. The fair beds go dormant in winter. See L-botanical-calendar for the limits of the reconstruction.
+
+Local review covered 25 summer comparisons, 72 monthly views across 1812, 1835, 1871, 1893, 1904 and 1933, and 42 views varying weather, time, distance or detail. The two fair scenes are development views. Use `tools/review_botanical_calendar.cjs` to repeat a calendar sweep. All 22 targeted checks passed. On the 1280 × 800 West Prairie source build, settled Full fell from 3,700,619 to 3,609,103 triangles, Balanced from 2,717,681 to 2,631,655 and Light from 1,341,124 to 1,294,453. Each garden now refines its soil independently. These counts measure one view, with the existing ceilings unchanged.
+
 ## Seasonal plant detail in six eras (14 December 2026)
 
 Full detail now gives nearby foliage curved surfaces, roses cupped petals, hydrangeas clusters of florets and geraniums separate flowers. Prairie plants, street trees and fair beds respond to the seasonal controls. Nearby stems shade the ground and leaves collect beneath trees in autumn. Crown orientation accounts for neighbouring stems and available roof heights. Light keeps simpler geometry.

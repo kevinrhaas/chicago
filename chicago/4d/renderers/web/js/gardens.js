@@ -1600,6 +1600,7 @@ export async function createGardens({
   let plants = [];
   const geoIds = new Map();
   let leaves = null, solids = null, built = false;
+  let townSoil = null;
   let walkMat = null, bedMat = null, townBedMat = null;
   let seasonNow = ['spring', 'fall', 'winter'].includes(season) ? season : 'summer';
   stats.season = seasonNow;
@@ -1634,7 +1635,7 @@ export async function createGardens({
       polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     walkMat.name = 'garden-walks'; bedMat.name = 'garden-beds';
     for (const m of [walkMat, bedMat]) confidence?.patch?.(m);
-    const shared = [];
+    const plots = [];
     disposers.push(() => { walkMat.dispose(); bedMat.dispose(); walkTex.dispose(); bedTex.dispose(); });
     for (const g of gardens) {
       const toWorld = frameOf(g);
@@ -1643,6 +1644,7 @@ export async function createGardens({
       // garden go into one mesh, so ninety gardens are one draw and not four hundred
       const ground = g.ground !== false && g.ground !== 'beds';
       const bedsOnly = g.ground === 'beds';
+      const shared = [], distant = [], centres = [];
       const walkConf = CONF[g.walk_grade] ?? 0.5;
       const inset = g.paling_inset_m ?? 0.15;
       const [W, D] = g.size_m;
@@ -1669,8 +1671,12 @@ export async function createGardens({
         // offset, which at a field's distances and grazing angles grows past the corn's own
         // height and paints the soil over the stands (from the air, half the field bare).
         if (bedsOnly && !g.ground_cell_m) {
-          shared.push(drape(bed.poly, toWorld, groundAt, { lift: SOIL_LIFT.bed, crown: SOIL_LIFT.crown,
-            conf, uvScale: 0.5, cell: bedCell, colorAt: () => tint([1, 1, 1], 0.92 + r() * 0.16) }));
+          const opts = { lift: SOIL_LIFT.bed, crown: SOIL_LIFT.crown, conf, uvScale: 0.5 };
+          shared.push(drape(bed.poly, toWorld, groundAt, { ...opts, cell: bedCell,
+            colorAt: () => tint([1, 1, 1], 0.92 + r() * 0.16) }));
+          // Keep the outline and soil texture at distance. The
+          // raised centre of a bed is then too small to resolve.
+          distant.push(drape(bed.poly, toWorld, groundAt, { ...opts, cell: 1.8 }));
         } else if (ground || bedsOnly) {
         const mesh = new THREE.Mesh(drape(bed.poly, toWorld, groundAt, { lift: SOIL_LIFT.bed, crown: SOIL_LIFT.crown,
           conf, uvScale: 0.5, cell: bedCell, colorAt: () => tint([1, 1, 1], 0.92 + r() * 0.16) }), bedMat);
@@ -1681,31 +1687,46 @@ export async function createGardens({
         }
         const c = bed.poly.reduce((a, p) => [a[0] + p[0] / bed.poly.length, a[1] + p[1] / bed.poly.length], [0, 0]);
         const [ce, cn] = toWorld(c);
+        if (bedsOnly && !g.ground_cell_m) centres.push([ce, cn]);
         bedsHit.push({ garden: g, bed, e: ce, n: cn, y: groundAt(ce, cn) + 0.15 });
         stats.beds += 1;
       }
-    }
-    if (shared.length) {
-      const geo = mergeGeometries(shared, false);
-      for (const gg of shared) gg.dispose();
-      if (geo) {
-        // The yards layer's ground under these gardens is a transparent surface drawn after
-        // the opaque pass with a strong polygon offset (yards.js surfaceMaterial), so an
-        // opaque bed a few centimetres over it is painted out. These beds are drawn as it is,
-        // after it (renderOrder) and a little nearer.
-        townBedMat = bedMat.clone();
-        Object.assign(townBedMat, { transparent: true, depthWrite: false, alphaTest: 0.02,
-          polygonOffsetFactor: -9, polygonOffsetUnits: -36 });
-        townBedMat.name = 'garden-beds:town';
-        confidence?.patch?.(townBedMat);
-        const mesh = new THREE.Mesh(geo, townBedMat);
-        mesh.renderOrder = 4;
-        mesh.name = 'garden-beds:merged';
-        mesh.receiveShadow = true;
-        group.add(mesh);
-        groundMeshes += 1;
-        disposers.push(() => { geo.dispose(); townBedMat.dispose(); });
+      if (shared.length) {
+        const near = mergeGeometries(shared, false);
+        const far = mergeGeometries(distant, false);
+        for (const part of [...shared, ...distant]) part.dispose();
+        plots.push({ near, far, centres });
       }
+    }
+    if (plots.length) {
+      // The yards layer's ground under these gardens is a transparent surface drawn after
+      // the opaque pass with a strong polygon offset (yards.js surfaceMaterial), so an
+      // opaque bed a few centimetres over it is painted out. These beds are drawn as it is,
+      // after it (renderOrder) and a little nearer.
+      townBedMat = bedMat.clone();
+      Object.assign(townBedMat, { transparent: true, depthWrite: false, alphaTest: 0.02,
+        polygonOffsetFactor: -9, polygonOffsetUnits: -36 });
+      townBedMat.name = 'garden-beds:town';
+      confidence?.patch?.(townBedMat);
+      // One multi-draw, one selectable pair of ground grids per garden.
+      // Walking up to a plot refines only its own soil, including the bed crown.
+      const parts = plots.flatMap(({ near, far }) => [near, far]);
+      const mesh = new THREE.BatchedMesh(plots.length,
+        parts.reduce((n, g) => n + g.attributes.position.count, 0),
+        parts.reduce((n, g) => n + g.index.count, 0), townBedMat);
+      const beds = plots.map(({ near, far, centres }) => {
+        const fine = mesh.addGeometry(near), coarse = mesh.addGeometry(far);
+        near.dispose();
+        far.dispose();
+        return { centres, fine, coarse, id: mesh.addInstance(coarse), close: false };
+      });
+      townSoil = { mesh, beds };
+      mesh.renderOrder = 4;
+      mesh.name = 'garden-beds:merged';
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      groundMeshes += 1;
+      disposers.push(() => { mesh.dispose(); townBedMat.dispose(); });
     }
     seasonGround();
     plant();
@@ -1876,6 +1897,15 @@ export async function createGardens({
   applyCast();
   const deal = (eye) => {
     if (!built) return;
+    if (townSoil) {
+      for (const bed of townSoil.beds) {
+        const radius = bed.close ? 65 : 55;
+        const close = bed.centres.some(([e, n]) => (e - eye.x) ** 2 + (n + eye.z) ** 2 < radius ** 2);
+        if (close === bed.close) continue;
+        townSoil.mesh.setGeometryIdAt(bed.id, close ? bed.fine : bed.coarse);
+        bed.close = close;
+      }
+    }
     // T-3476: a file may draw its plants nearer than the level's far ring (1835's ninety
     // town gardens behind their fences: a cabbage 300 m off is a pixel, ninety of them a load)
     const L = { ...LEVELS[current], far: farOf() };

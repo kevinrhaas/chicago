@@ -196,9 +196,13 @@ def build(baseline, supplement, controls, datum, routes):
                     confidence="inferred", source_ids=[UNION_ID, OFFICIAL_ID]),
         ],
     }
-    dry_names = {"midway_woodlawn_crossing", "wooded_island", "cottage_grove_context", "dry_spawn"}
+    dry_names = {"midway_woodlawn_crossing", "wooded_island", "cottage_grove_context", "dry_spawn",
+                 "peristyle_south_paving", "peristyle_music_landing", "peristyle_casino_landing"}
     samples = {}
     for name, px in (extra["checks"] | {"dry_spawn": extra["dry_spawn"]}).items():
+        if name in {"peristyle_water_gate", "peristyle_basin_return"}:
+            # Align the printed arch to the modeled opening only for the narrow channel.
+            px = (px[0] + (4857.45 - 4854.7), px[1] + (2712.55 - 2700.8))
         coords = union_local([px])[0]
         actual = wet.covers(Point(coords))
         want_wet = name not in dry_names

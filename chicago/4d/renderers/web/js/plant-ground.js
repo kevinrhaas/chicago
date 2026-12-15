@@ -3,6 +3,7 @@
 // all of the pattern coordinates are anchored to the plant, never the eye.
 import * as THREE from 'three';
 import { uGustClock, uTownWind } from './wind-gust.js';
+import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
 
 const LIMIT = 64;
@@ -11,7 +12,9 @@ export function plantGround(group, groundAt, confidence, level, name) {
   if (!groundAt || level==='light') return null;
   const geometry = new THREE.PlaneGeometry(1,1,patch,patch).rotateX(-Math.PI/2);
   const gridSize = (patch+1)**2;
-  const stride = gridSize+4; // one tumbling leaf uses the same draw
+  // Two phased leaves (or petals) and one drip, in the same ground draw.
+  const events = level === 'full' ? 3 : 2;
+  const stride = gridSize + 4 * events;
   const positions = [], local = [], indices = [];
   for(let j=0;j<LIMIT;j++) {
     for(let i=0;i<gridSize;i++) {
@@ -19,10 +22,13 @@ export function plantGround(group, groundAt, confidence, level, name) {
       positions.push(0,0,0); local.push(attr.getX(i),attr.getZ(i));
     }
     for(const index of geometry.index.array) indices.push(j*stride+index);
-    const b=j*stride+gridSize;
-    positions.push(...Array(12).fill(0));
-    local.push(2,-1,4,-1,4,1,2,1);
-    indices.push(b,b+1,b+2,b,b+2,b+3);
+    for (let k=0;k<events;k++) {
+      const b=j*stride+gridSize+4*k;
+      const u=k===events-1 ? 6 : 3;
+      positions.push(...Array(12).fill(0));
+      local.push(u-1,-1,u+1,-1,u+1,1,u-1,1);
+      indices.push(b,b+1,b+2,b,b+2,b+3);
+    }
   }
   geometry.setIndex(indices);
   geometry.deleteAttribute('normal');
@@ -33,33 +39,65 @@ export function plantGround(group, groundAt, confidence, level, name) {
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,polygonOffset:true,
     polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.onBeforeCompile=shader=>{
+    shader.uniforms.driftRain=WET_UNIFORMS.chiWetP;
     shader.uniforms.driftClock=uGustClock;
     shader.uniforms.driftWind=uTownWind;
     shader.uniforms.groundFall=seasonUniforms.uChiLitter;
+    shader.uniforms.groundBloom=seasonUniforms.uChiBloom;
     shader.uniforms.groundSnow=seasonUniforms.uChiSnow;
-    shader.vertexShader='uniform float driftClock,groundFall; uniform vec4 driftWind; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
+    shader.vertexShader='uniform float driftClock,groundFall,groundBloom; uniform vec4 driftWind, driftRain; attribute vec4 petals; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         patchUv=uv;
         petal=petals;
         reach=1.-smoothstep(8.,15.,distance(position.xz,cameraPosition.xz));
         if(uv.x>1.) {
-          // One event per 20 seconds per stem. Start and finish at zero
-          // opacity. The phase wraps with the shared 240-second gust clock.
-          float t=fract(driftClock/20.+abs(petal.a));
-          float f=clamp(t*3.,0.,1.);
-          reach*=groundFall*step(.0,petal.a)*smoothstep(.0,.09,f)*(1.-smoothstep(.88,1.,f));
-          float a=petal.a+f*16.;
-          transformed.y+=petal.x*(1.-f)+.043*uv.y*cos(a);
-          transformed.xz+=driftWind.xy*(.38+.88*f*driftWind.z)+.22*vec2(cos(a*.4),sin(a*.4));
-          transformed.xz+=vec2(.055*(uv.x-3.),.025*uv.y)*mat2(cos(a),sin(a),-sin(a),cos(a));
+          // Each quad is anchored at a sampled landing point. At rest
+          // the gust term vanishes, so a fallen leaf stays on the ground.
+          // The periods divide the 240 s town clock, including paused tours.
+          float phase=abs(petal.a);
+          bool rain=uv.x>4.5;
+          bool flower=petal.y<0.;
+          float seconds=rain ? 4. : 20.;
+          float t=fract(driftClock/seconds+phase)*seconds;
+          float height=petal.x;
+          float duration=rain ? sqrt(2.*height/9.81) : clamp(height/1.7,1.5,11.);
+          float f=min(1.,t/duration);
+          float a=phase+min(t,duration)*4.;
+          float width=flower ? .021 : .063;
+          vec2 wind=driftWind.xy*min(1.55,driftWind.z);
+          if (rain) {
+            // Accelerate out of the canopy. Let lingering wet branches
+            // drip after the downpour has stopped.
+            reach*=smoothstep(.3,.95,driftRain.x)*smoothstep(.0,.06,f)*(1.-smoothstep(.93,1.,f));
+            transformed.y+=height*(1.-f*f)+uv.y*mix(.009,.042,f);
+            transformed.xz+=wind*.16*(f-1.)+.006*(uv.x-6.)*vec2(cos(phase),sin(phase));
+            petal.rgb=vec3(.48,.62,.73);
+          } else {
+            float sit=clamp((t-duration)*1.7,0.,1.);
+            reach*=(flower ? .67*groundBloom : groundFall)*step(.0,petal.a)
+              *smoothstep(.0,.08,f)*(1.-smoothstep(duration+2.,duration+6.,t));
+            float theta=a*.59;
+            float swing=sin(phase+3.1*t)*.22+sin(a*1.6)*.075;
+            float roll=cos(a)*1.23*(1.-sit);
+            transformed.y+=height*(1.-f*(.62+.38*f))+.026*sin(3.141593*sit)
+               +width*.5*(1.-sit)*(1.+uv.y*sin(roll));
+            transformed.xz+=wind*(f-1.)*min(height*.12,1.25)
+              +vec2(-wind.y,wind.x)*swing*sin(f*3.141593);
+            transformed.xz+=width*vec2(uv.x-3.,.52*uv.y*cos(roll))
+                *mat2(cos(theta),sin(theta),-sin(theta),cos(theta));
+            petal.rgb=flower ? vec3(-petal.y,petal.z,.067) :
+              mix(vec3(.26,.062,.008),vec3(.65,.35,.039),fract(phase));
+          }
         }
       `);
     shader.fragmentShader='uniform float groundFall,groundSnow; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.fragmentShader.replace('#include <color_fragment>',`
         if (patchUv.x>1.) {
-          if (reach<.001 || length(patchUv-vec2(3.,0.))>1.) discard;
-          diffuseColor=vec4(.49,.21,.023,.95);
+          vec2 q=patchUv-vec2(patchUv.x>4.5 ? 6. : 3.,0.);
+          float body=patchUv.x>4.5 ? length(q) : abs(q.y)+q.x*q.x;
+          if (reach<.001 || body>1.) discard;
+          diffuseColor=vec4(petal.rgb*(.92+.23*q.y+.17*(1.-smoothstep(.0,.1,abs(q.y)))),.91);
         } else {
         float r=length(patchUv)*2.;
         if(r>1. || reach<.001) discard;
@@ -67,7 +105,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
         diffuseColor=vec4(.021,.015,.007,.46*k*k);
         // Density falls off toward the drip line. Alternate colours and
         // rotate each silhouette in its own cell. Negative w is evergreen.
-        if (groundSnow<.5 && (petal.r>0. || (groundFall>.0 && petal.a>=.0))) {
+        if (groundSnow<.5) {
           vec2 uv0=patchUv*14.+abs(petal.a);
           vec3 h=fract(floor(uv0).xyx*vec3(.1031,.1030,.0973));
           h+=dot(h,h.yzx+33.33);
@@ -75,10 +113,19 @@ export function plantGround(group, groundAt, confidence, level, name) {
           vec2 p=fract(uv0)-.5+(rand-.5)*.29;
           float a=rand.x*6.283;
           p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-          float shape=length(p*vec2(3.3,petal.r>0.?4.5:6.7))+.22*abs(p.x)*3.;
-          float cover=1.-smoothstep(.78,1.08,shape);
+          // Fallen leaves curl to one side of a pale midrib. Sparse,
+          // weathered twigs stay between seasons, beneath the litter.
+          float curl=abs(p.y+.037*sin(10.*p.x+rand.y*5.));
+          float twig=abs(p.y+.042*abs(p.x))*36.+.84*abs(p.x);
+          float leaf=curl*5.8+9.*p.x*p.x+.096*cos(46.*p.x);
+          float shape=petal.r>0.?length(p*vec2(3.3,4.5)):leaf;
+          float cover=1.-smoothstep(.78,1.02,shape);
+          float rib=1.-smoothstep(.003,.016,curl);
           vec3 dye=petal.r>0.?petal.rgb:mix(vec3(.19,.06,.01),vec3(.56,.31,.04),rand.x);
-          if(rand.y<.32*k) diffuseColor=mix(diffuseColor,vec4(dye*(.66+.5*rand.y),.92),cover);
+          float fall=petal.r>0.?1.:(petal.a>=.0?groundFall:0.);
+          if (rand.x<.14*k && petal.r==0.)
+            diffuseColor=mix(diffuseColor,vec4(.072,.034,.014,.78),1.-smoothstep(.62,1.,twig));
+          if(rand.y<.49*k) diffuseColor=mix(diffuseColor,vec4(dye*(.62+.43*rand.y+.31*rib+.27*p.y),.92),cover*fall);
         }
         }
         diffuseColor.a*=reach;
@@ -103,10 +150,17 @@ export function plantGround(group, groundAt, confidence, level, name) {
       const phase=(spec.evergreen?-1:1)*(1+s.pick*81);
       const y0=groundAt(s.x,-s.z);
       const b=count*stride+gridSize;
-      for(let i=b;i<b+4;i++) {
-        position.setXYZ(i,s.x,s.y+.05,s.z);
-        petals.setXYZW(i,s.h*.6,0,0,phase);
-        _confidence.setX(i,spec.conf??.5);
+      for (let k=0;k<events;k++) {
+        const turn=phase+k*2.399963;
+        const radius=width*(.18+.20*Math.abs(Math.sin(turn)));
+        const x=s.x+radius*Math.cos(turn), z=s.z+radius*Math.sin(turn);
+        const landing=s.y+.009+Math.max(-.32,Math.min(.32,groundAt(x,-z)-y0));
+        for(let i=b+4*k;i<b+4*k+4;i++) {
+          position.setXYZ(i,x,landing,z);
+          petals.setXYZW(i,s.h*(.54+.065*k),dye ? -Math.max(.001,dye.r) : 0,dye?.g??0,
+            phase+Math.sign(phase)*k*.427);
+          _confidence.setX(i,spec.conf??.5);
+        }
       }
       for(let i=count*stride;i<b;i++) {
         const x=s.x+width*uv.getX(i), z=s.z+width*uv.getY(i);
@@ -118,7 +172,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
       if(++count===LIMIT)break;
     }
     mesh.visible=count>0;
-    geometry.setDrawRange(0,count*(patch*patch+1)*6);
+    geometry.setDrawRange(0,count*(patch*patch+events)*6);
     for(const attr of [position,petals,_confidence]) attr.needsUpdate=true;
   }
   return {
