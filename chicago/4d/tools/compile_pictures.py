@@ -752,7 +752,9 @@ def add_fair_pictures(out, scene):
     context = load_json(ROOT / f"data/context/{scene}.json")
     sites_by_id = {item["id"]: item for district in context["fair_districts"] for item in district["buildings"]}
     names = {key: item["label"] for key, item in sites_by_id.items()}
-    names[context["fair_landmark"]["id"]] = context["fair_landmark"]["label"]
+    # These freestanding landmarks use a centre rather than a district polygon.
+    centred = {site["id"]: site for site in (context["fair_landmark"], *context.get("fair_basin", {}).get("sites", []))}
+    names.update({sid: site["label"] for sid, site in centred.items()})
     base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
@@ -789,11 +791,9 @@ def add_fair_pictures(out, scene):
                 picture = dict(entry)
                 spot = picture.pop("spot", None)
                 if spot and sid == sites[0]:
-                    # Match context.js recordFor. The Administration Building
-                    # is registered by its centre, not by a district vertex.
-                    landmark = context["fair_landmark"]
-                    if sid == landmark["id"]:
-                        u, v = landmark["e"], landmark["n"]
+                    # Match recordFor in context.js for all centre-based sites.
+                    if sid in centred:
+                        u, v = centred[sid]["e"], centred[sid]["n"]
                     else:
                         u, v = sites_by_id[sid]["parts"][0]["pts"][0]
                     picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h", "fov")}

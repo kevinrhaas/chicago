@@ -42,7 +42,7 @@ Keep temporary review files out of the commit. Run `node tools/test_fair_distric
 
 ### Manufactures and Liberal Arts
 
-George B. Post’s exhibition hall retains all ten registered parts. The [Official Guide, pp. 91–93](https://archive.org/details/officialguidetow00flin/page/91/mode/2up) describes a 1,687 by 787 ft hall, 66 ft walls, 97 ft corner pavilions and 132 ft axial pavilions. The model retains the registered roof height of 74.859 m, the reported 27-truss rhythm, 40 by 80 ft central openings and eagles on the principal attics. The map registration fixes the plan, so its length and width differ slightly from the printed dimensions.
+George B. Post’s exhibition hall retains all ten registered parts. The [Official Guide, pp. 91–93](https://archive.org/details/officialguidetow00flin/page/91/mode/2up) describes a 1,687 by 787 ft hall, 66 ft walls, 97 ft corner pavilions and 132 ft axial pavilions. The model keeps 40 by 80 ft central openings and eagles on the principal attics. The [engineering section](COURT-SECTIONS.md) sets the ridge at 72.085 m and distinguishes 18 main arches from the other trusses. The map registration fixes the plan, so its length and width differ slightly from the printed dimensions.
 
 * [Official Views, plate 1](https://commons.wikimedia.org/wiki/File:Manufactures_And_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_1.jpg) and the [cropped print used for comparison](https://commons.wikimedia.org/wiki/File:Manufactures_And_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_1_%28cropped%29.jpg) show both the north and west fronts, the stepped apron and clerestory, the hipped and curved upper roof and the rooftop lantern.
 * [Plate 2](https://commons.wikimedia.org/wiki/File:Northern_Facade_Of_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_2.jpg) and [plate 5](https://commons.wikimedia.org/wiki/File:Southwest_Pavilion_Of_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_5.jpg) show the pairs of Corinthian shafts, the corner arches, inset lunettes, coffered vaults and flag finials.
@@ -50,7 +50,7 @@ George B. Post’s exhibition hall retains all ten registered parts. The [Offici
 
 Twenty-nine bays per long wing are estimated from the photographs. Other estimates include the upper pavilion setbacks, corner arch width, roof curvature, sash pattern, flags, relief work and colours. The pictured decorations are simplified in geometry. Inscription text and painted figures remain unresolved. No surfaces beyond the mapped building are assigned to it.
 
-In the plate 1 comparison, the first twelve anchor points at the pavilions fit within nine pixels at 1280 px wide. The three ridge anchors miss by roughly 28–39 pixels, with the model’s roof higher in the frame. The guide and registered summit height were retained. The bare building comparison excludes the foreground lagoon, trees and bridges. Full uses 31,912 triangles and Light 10,356.
+In the original plate 1 comparison, the first twelve anchor points at the pavilions fit within nine pixels at 1280 px wide. The three ridge anchors miss by roughly 28–39 pixels, with the model’s roof higher in the frame. The [revised comparison](COURT-SECTIONS.md) measures the new eave corners from the same camera. The bare building comparison excludes the foreground lagoon, trees and bridges. Full uses 31,912 triangles and Light 10,356.
 
 ### Electricity Building
 

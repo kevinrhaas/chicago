@@ -50670,3 +50670,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare the same tree from two documented viewpoints where these survive, especially a bare winter view.
 **Ticket:** T-4341.
 **Recorded:** 2026-12-15.
+
+### L-1893-court-sections — Roof measurements and Grand Basin carving
+
+**Decision:** Use the 236 ft 6 in floor-to-ridge section of Manufactures and the 120 ft measurement across the faces of the Administration dome. Model the visible folds, raised lettering and carved details of the Republic and the Columbian and Lion fountains from the period views.
+**Evidence:** [Engineering News, September 1, 1892, p. 194](https://archive.org/details/sim_enr_1892-09-01_28_36/page/n1/mode/1up) gives the roof section and truss spacing. Flinn gives a higher figure. [Comparisons with the plates and Jackson photographs](RESEARCH/worlds-fairs/1893/COURT-SECTIONS.md) cover both roofs, the figures and the surrounding stonework.
+**Limits:** The engineering account predates opening. The octagon measurement is inferred from two views. Exact camera positions, concealed sculpture, finishes and the behavior of the water on July 1 remain uncertain.
+**How to resolve:** Check a dimensioned final section and additional views of the drum, cornice, stern and obelisk. Compare the wet areas with an operating record.
+**Ticket:** T-4332.
+**Recorded:** 2026-12-15.

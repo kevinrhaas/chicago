@@ -56,7 +56,7 @@ The [Official Guide, pp. 38–40](https://archive.org/details/officialguidetow00
 
 The model treats 150 feet as the outside diameter of the masonry and 50 feet as the nominal height from the approach to the eagle’s perch. Column centres are 22.86 m either side of the centreline. The upper pool is 2.35 m above basin water, the rear lip 2.40 m and the eagles reach 18.55 m. The barge points toward the Republic. These elevations, the roughly 17 m hull length, ornamental carving, poses, colours, rear group spacing, six dolphins and individual jet paths are estimates. The monochrome photographs do not establish colours. The spillway uses alternating tinted faces and pale crests. The sprays use the shared jet emitter.
 
-Before the additional rail and spray work below, the geometry check produced 34,236 triangles and 56 jets at Full detail, 12,724 triangles and 18 jets at Light detail, with identical bounds and no zero-area triangles. Light keeps the major figures and omits inscription strokes, reins, some ornament and secondary sprays.
+Before the additional rail and spray work below, the geometry check produced 34,236 triangles and 56 jets at Full detail, 12,724 triangles and 18 jets at Light detail, with identical bounds and no zero-area triangles. The original Light model omitted the inscription strokes, reins, some ornament and secondary sprays. Both levels now show the [raised lettering and revised sculpture](COURT-SECTIONS.md).
 
 ## Stieringer’s two electric fountains
 

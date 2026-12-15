@@ -21,7 +21,7 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 | Electricity | 66, 68 | 68½-foot walls, 114-foot nave and transept, four 169-foot towers and subordinate lanterns. |
 | Forestry | 76–77 | Low veranda, bark-clad columns and tanbark roof. The model uses a two-level, timber-colored silhouette. |
 | Machinery and its plant | 84–86 | Three arched spans, ivory plaster and towers along the Court. Heights are estimated from the view on page 86. |
-| Manufactures and Liberal Arts | 91–93 | 66-foot walls, 97-foot corner pavilions, 132-foot central pavilions and a 245.6-foot roof. The proportions of the main roof follow the 382-foot truss span. |
+| Manufactures and Liberal Arts | 91–93 | 66-foot walls, 97-foot corner pavilions, 132-foot central pavilions and a 245.6-foot roof. The [1892 engineering section](COURT-SECTIONS.md) supersedes the guide’s roof figures in the model. |
 | Mines and Mining | 103–104 | Raised clerestory and corner pavilions, with heights estimated from the illustration. |
 | Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The elevation now includes the concentric gilded arches. |
 | Storage, concessions, terminal and lakeside exhibits | 164–167 | Storage-house observatory, convent location, Leather Building galleries, Krupp Pavilion turrets and terminal layout. Heights, colors and roof pitches are reconstructed. |

@@ -47,6 +47,18 @@ function elevation(mesh, [e,n], [u,v]) {
 }
 
 function administration(mesh, site) {
+  // Measure across the flats of the dark band, below the hanging
+  // garlands. Both ends of each ray are in the landmark's local frame.
+  const dims = site.dimensions_m;
+  const band = dims.lower_stage + dims.upper_stage + dims.drum_height + 1.4;
+  for (let i = 0; i < 8; i++) {
+    const direction = new THREE.Vector3(Math.cos(i*Math.PI/4),0,Math.sin(i*Math.PI/4));
+    const from = direction.clone().multiplyScalar(25).setY(band);
+    const ray = new THREE.Raycaster(mesh.localToWorld(from), direction.negate().transformDirection(mesh.matrixWorld));
+    const [hit] = ray.intersectObject(mesh);
+    assert.ok(hit, 'Administration dome face ' + i);
+    near(2*(25-hit.distance), 120*.3048, .05, 'Administration dome diameter');
+  }
   const { pts } = site.footprints[0];
   // The landmark outline runs clockwise. Look in from the Basin.
   const { depth } = elevation(mesh, pts[14], pts[13]);
@@ -128,6 +140,20 @@ function machinery(mesh, site) {
 }
 
 function manufactures(mesh, site) {
+  // Engineering News, 1 September 1892, p. 194. Verify the slope on both
+  // sides so a flat roof with the right peak would still fail this check.
+  const nave = site.parts[1];
+  const ridge = 236.5 * .3048;
+  near(nave.height_m, ridge, .001, 'Manufactures survey height');
+  const [a,b,,d] = nave.pts;
+  const {point} = elevation(mesh,a,b);
+  const halfWidth = Math.hypot(d[0]-a[0],d[1]-a[1])/2;
+  for (const offset of [-20,20]) {
+    const origin = point(0,80,halfWidth+offset);
+    const [hit] = new THREE.Raycaster(origin,new THREE.Vector3(0,-1,0)).intersectObject(mesh);
+    assert.ok(hit, 'Manufactures clerestory');
+    near(hit.point.y-grade, ridge-Math.abs(offset)*21/76, .15, 'Manufactures roof section');
+  }
   // The longer west and east fronts and the shorter end fronts have
   // different gate widths. Both outer shafts must fall inside each gate.
   for (const [part,i] of [[8,0],[7,1],[9,2],[6,3]]) {
@@ -148,7 +174,7 @@ for (const [id, summit, inspect] of [
   ['electricity_building', 51.51, electricity],
   ['agriculture_hall', 46.13, agriculture],
   ['machinery_hall', 60, machinery],
-  ['manufactures_liberal_arts', 74.86, manufactures],
+  ['manufactures_liberal_arts', 236.5 * .3048, manufactures],
 ]) {
   const site = [city.fair_landmark, ...sites].find(s => s.id === id);
   assert.ok(site, id);
