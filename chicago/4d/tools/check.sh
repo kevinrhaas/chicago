@@ -10037,5 +10037,24 @@ step "Dated exposition flags use the right stars for the day (T-4233)" \
 step "Fair arrivals update the ground and water before a frame is drawn (T-4232)" \
   node tools/test_fair_reach.mjs
 
+step "Cairo shop shades, recessed counters and the street passage remain visible (T-4340)" \
+  node tools/test_cairo_detail_1893.mjs
+step "The Japanese and Indian displays have clear thresholds and distinct fronts (T-4340)" \
+  node tools/test_bazaars_midway_1893.mjs
+step "The Turkish Village retains its court displays and entrance passage (T-4340)" \
+  node tools/test_turkish_midway_1893.mjs
+step "The Donegal booths and Irish Industries gate leave the approaches clear (T-4340)" \
+  node tools/test_irish_midway_1893.mjs
+step "The Midway show entrances retain their signs and relief (T-4340)" \
+  node tools/test_shows_midway_1893.mjs
+step "The Paris café counters and liner entrance retain their depth (T-4340)" \
+  node tools/test_paris_detail_1933.mjs
+step "Show ticket windows and the Carter booth match their visitor views (T-4340)" \
+  node tools/test_show_detail_1933.mjs
+step "Visitors can walk between the games and see the food counters (T-4340)" \
+  node tools/test_midway_counters_1933.mjs
+step "The village arcade has open stalls and a closed tower end (T-4340)" \
+  node tools/test_village_arcade_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

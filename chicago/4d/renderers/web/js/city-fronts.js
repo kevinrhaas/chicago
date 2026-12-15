@@ -195,6 +195,21 @@ function shopDims(r) {
 function doorBayOf(r, bays) {
   return r.t.shop && r.t.front_bays > 0 ? bays - 1 - Math.floor(bays / 2) : bays >= 3 ? Math.floor(bays / 2) : 0;
 }
+/** T-4337: pavement-side targets for a passing look. Keep neither the frame nor its building alive. */
+export function shopWindows(frames) {
+  const windows = [];
+  for (const { r, bays, bw, centre, out: [oe, on], far } of frames) {
+    if (far && !r.t.shop) continue;
+    const door = doorBayOf(r, bays);
+    for (let bay = 0; bay < bays; bay++) {
+      if (bay === door) continue;
+      const x = ((bays - 1) / 2 - bay) * bw;
+      windows.push({ e: centre[0] + x * on, n: centre[1] - x * oe, oe, on, front: r.id, half: bw / 2 });
+    }
+  }
+  return windows;
+}
+
 /** T-4075: the drawn door's half-width, the building's own between the bay's iron piers. */
 const doorWidthOf = (doorHalf, bw) => Math.min(doorHalf, bw / 2 - .17);
 /**

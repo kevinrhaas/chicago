@@ -34,6 +34,7 @@
  */
 
 import * as THREE from 'three';
+import { streetLife } from './street-life.js';
 import { extraId } from './stand-ins.js';
 export const CAP = Object.freeze({ full: 24, balanced: 12, light: 6 });
 /** At the cap, the furthest figure is given back for a walker this much nearer (m). */
@@ -100,8 +101,9 @@ function boundWalker(actor) {
  * @param {() => string} [o.tier]  the scene detail now
  * @param {(e: number, n: number) => number} [o.groundAt]  a dragged trunk's ground
  */
-export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', extra = () => 0, groundAt = null, problems = null } = {}) {
+export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', extra = () => 0, groundAt = null, problems = null, engaged = null } = {}) {
   const held = new Map();          // crowd key -> walker
+  const street = streetLife(held, engaged);
   let props = null, propsAsked = false;
   const wantProps = () => {
     if (propsAsked) return;
@@ -111,6 +113,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
 
   function give(w) {
     if (!w || w.gone) return;
+    street.release(w);
     w.gone = true;
     held.delete(w.key);
     try { w.actor?.dispose(); } catch { /* gone already */ }
@@ -206,7 +209,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       parent?.add?.(actor.root);
       actor.place?.();
       if (!actor.walkPath(rest, { speed: p.pace })) { try { actor.dispose(); } catch { /* */ } return null; }
-      const w = { key: p.key, actor, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
+      const w = { key: p.key, actor, source: p, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
@@ -252,6 +255,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     give,
     /** One frame: every figure walked, levelled for the eye and carrying what it carries. */
     update(dt, eyeAt) {
+      street.update(dt);
       for (const w of held.values()) {
         if (w.actor.disposed) { give(w); continue; }
         w.since += dt;

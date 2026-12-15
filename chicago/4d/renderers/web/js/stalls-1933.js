@@ -281,9 +281,90 @@ export function drawStalls(record,datum,bottom,api) {
     if(front) word(face,'TOILETS',w/2-1.62,2.74,.44,blue);
   }
 
+  // Three game types in the 1933 guide. The rotation, equipment and
+  // stock are illustrative. No tenant has been identified for a lane.
+  function gameDisplay(f,mid,step,kind,offset) {
+    const {xy,panel}=f;
+    const left=mid-step*.414,right=mid+step*.414;
+    function block(a,b,front,back,lo,hi,tint,top=tint) {
+      panel(a,b,lo,hi,tint,front);
+      strip(xy(a,back),xy(a,front),y(lo),y(hi),wood);
+      strip(xy(b,front),xy(b,back),y(lo),y(hi),wood);
+      slab([xy(a,front),xy(b,front),xy(b,back),xy(a,back)],y(hi),top);
+    }
+    function hoop(x,z,r,color) {
+      const n=light?8:14;
+      const point=(j,size)=>{
+        const a=2*Math.PI*j/n;
+        vertex(xy(x+size*Math.cos(a),-.36),y(z+size*Math.sin(a)),color);
+      };
+      for(let j=0;j<n;j++) {
+        point(j,r); point(j+1,r); point(j,r-.042);
+        point(j,r-.042); point(j+1,r); point(j+1,r-.042);
+      }
+    }
+    // A high shelf for prizes behind the counter. Split the bundles
+    // into individual parcels with a contrasting paper band.
+    block(left,right,-.21,-.48,1.57,1.63,wood,ivory);
+    for(let i=0;i<6;i++) {
+      const x=mid+(i-2.5)*.416;
+      const col=[red,blue,gold,'#779061'][(offset+i)%4];
+      const h=1.76+((offset+i)%3)*.049;
+      block(x-.145,x+.145,-.245,-.443,1.63,h,col,ivory);
+      if(!light) panel(x-.026,x+.026,1.63,h,ivory,-.233);
+    }
+    if(kind===0) {
+      // Hanging hoops above a row of pegs on a raised board.
+      block(left,right,-.035,-.43,1,1.09,sill,ivory);
+      for(let i=-2;i<=2;i++) {
+        const x=mid+.51*i;
+        const col=[gold,red,ivory,blue,gold][i+2];
+        block(x-.048,x+.048,-.166,-.262,1.09,1.34,col,ivory);
+        hoop(x,2.088,.192,col);
+        if(!light) panel(x-.016,x+.016,2.25,2.44,wood,-.374);
+      }
+    } else if(kind===1) {
+      // Rollaball. Shallow sloping alleys with end pockets and rails.
+      const ramp=(a,b,l,h,tint)=>
+        strip(xy(a,.134),xy(b,.134),y(l),y(h),tint,xy(b,-.461),xy(a,-.461));
+      const pitch=(right-left)/3;
+      for(let i=0;i<3;i++) {
+        const a=left+pitch*i,b=a+pitch;
+        ramp(a,b,1.044,1.38,i===1?'#ce995d':'#e2b577');
+        panel(a,b,1,1.044,wood,.134);
+        strip(xy(a+.17,-.31),xy(b-.17,-.31),y(1.305),y(1.367),dark,
+          xy(b-.17,-.42),xy(a+.17,-.42));
+        for(let k=0;k<(i===2?2:1);k++) {
+          const x=k?b-.042:a;
+          ramp(x,x+.042,1.101,1.437,red);
+          strip(xy(x,.134),xy(x+.042,.134),y(1.044),y(1.101),wood);
+          for(const u of [x,x+.042]) {
+            const p=xy(u,.134),q=xy(u,-.461);
+            const side=[[p,1.044],[q,1.38],[q,1.437],[p,1.044],[q,1.437],[p,1.101]];
+            if(u===x) side.reverse();
+            for(const [pt,z] of side) vertex(pt,y(z),wood);
+          }
+        }
+        const c=(a+b)/2;
+        hoop(c,2.081,.188,[red,gold,blue][i]);
+      }
+    } else {
+      // Shallow tank with painted floats and stems.
+      block(left,right,.079,-.447,1,1.154,blue,'#50868b');
+      panel(left,right,1.105,1.154,ivory,.087);
+      for(let i=0;i<7;i++) {
+        const x=mid+(i-3)*.36, z=i%2?-.052:-.282;
+        const r=.085;
+        const points=[[x-r,z],[x,z+r],[x+r,z],[x,z-r]].map(p=>xy(...p));
+        peak(points,y(1.154),xy(x,z),y(1.287),i%2?gold:red);
+        if(!light) panel(x-.011,x+.011,1.27,1.398,ivory,z);
+      }
+    }
+  }
+
   // The stripes, open counters and trim follow the small stands visible
   // in the southward street view. They do not identify individual tenants.
-  function counter(f,h,tint,games,centre) {
+  function counter(f,h,tint,games,row) {
     const {w,xy,ledge,panel}=f;
     const n=Math.max(2,Math.round(w/3.27)), step=w/n;
     const head=h-.74;
@@ -306,42 +387,23 @@ export function drawStalls(record,datum,bottom,api) {
         const a=x+step*k/bands, b=x+step*(k+1)/bands;
         const c=k%2?ivory:tint;
         strip(xy(a,.68),xy(b,.68),y(head-.12),y(head+.31),c,xy(b),xy(a));
+        strip(xy(b,.68),xy(a,.68),y(head-.12),y(head+.31),c,xy(a),xy(b));
         panel(a,b,head-.27,head-.12,c,.68);
       }
-      if (light && games) continue;
-      if (!games) {
-        panel(x+.2,x+step-.19,1.41,head-.16,'#435762',-.412);
-        if(light) continue;
-        for(const t of [.27,.5,.73]) {
-          const u=x+step*t;
-          panel(u-.023,u+.023,1.4,head-.14,ivory,-.39);
-        }
-        panel(x+.19,x+step-.18,head-.49,head-.44,ivory,-.36);
-        panel(x+.29,x+.92,1.6,2.19,ivory,-.33);
-        for(let k=0;k<4;k++)
-          panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,-.31);
+      if (games) {
+        gameDisplay(f,x+step/2,step,(i+row)%3,i+row);
         continue;
       }
-      // Narrow prize shelves and painted hoops on the backs of the stalls.
-      const mid=x+step/2;
-      for (let k=-1;k<=1;k++) {
-        const u=mid+k*.64;
-        const col=[red,ivory,gold][(i+k+1)%3];
-        const t=1.14+.17*((k+i+1)%3);
-        panel(u-.17,u+.17,1,t,col,-.129);
-        strip(xy(u-.17,-.26),xy(u-.17,-.129),y(1),y(t),sill);
-        strip(xy(u+.17,-.129),xy(u+.17,-.26),y(1),y(t),sill);
-        slab([xy(u-.17,-.129),xy(u+.17,-.129),xy(u+.17,-.26),xy(u-.17,-.26)],y(t),ivory);
-        if (centre) {
-          panel(u-.22,u+.22,1.79,2.22,col,-.38);
-          panel(u-.15,u+.15,1.85,2.16,ivory,-.34);
-        } else {
-          const pt=(j,r)=>[xy(u+r*Math.cos(j*Math.PI/6),-.36),y(2+r*Math.sin(j*Math.PI/6))];
-          for(let j=0;j<12;j++)
-            for (const [l,r] of [[j,.26],[j+1,.26],[j,.21],[j,.21],[j+1,.26],[j+1,.21]])
-              vertex(...pt(l,r),col);
-        }
+      panel(x+.2,x+step-.19,1.41,head-.16,'#435762',-.412);
+      if(light) continue;
+      for(const t of [.27,.5,.73]) {
+        const u=x+step*t;
+        panel(u-.023,u+.023,1.4,head-.14,ivory,-.39);
       }
+      panel(x+.19,x+step-.18,head-.49,head-.44,ivory,-.36);
+      panel(x+.29,x+.92,1.6,2.19,ivory,-.33);
+      for(let k=0;k<4;k++)
+        panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,-.31);
     }
     ledge(w-.105,w,.02,head,tint,.062);
   }
@@ -481,7 +543,7 @@ export function drawStalls(record,datum,bottom,api) {
       const {w,panel,ledge}=f;
       const display=games ? (j===0&&i!==2)||(j===2&&i!==0) : j===(lincoln&&i===3?2:0);
       if (!wash&&display) {
-        counter(f,h,tint,games,i===1);
+        counter(f,h,tint,games,i+j);
         return;
       }
       panel(0,w,atGrade,h,wall,0);

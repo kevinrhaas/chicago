@@ -45,6 +45,27 @@ for(const id of ['midway_25','midway_42']) {
       assert.ok(hit&&hit.point.y>h,id+' roof '+x+' '+z);
       assert.equal(pick(hit.faceIndex).id,id);
     }
+    // Cast through the sales windows from the public walk. A flat wall
+    // behind the sill would leave the roof and collision probes green.
+    function sight(x,h,min,max) {
+      const [e,n]=at(x,-2),[u,v]=at(x,0);
+      const ray=new THREE.Raycaster(new THREE.Vector3(e,h,-n),new THREE.Vector3(u-e,0,n-v).normalize());
+      const [hit]=ray.intersectObject(piece);
+      assert.ok(hit&&hit.distance-2>min&&hit.distance-2<max,
+        id+' sight '+[x,h]+' first surface at '+(hit?.distance-2));
+      assert.equal(pick(hit.faceIndex).id,id);
+    }
+    if(japan) {
+      for(const wing of [-9.48,9.48])for(const bay of [-2.58,0,2.58]){
+        sight(wing+bay,.3,.1,.23);       // paneled sill
+        sight(wing+bay,1.14,.29,.86);   // porcelain
+        sight(wing+bay,2.55,1.8,1.9);   // rear wall above the ware
+      }
+    } else {
+      sight(.46,.34,3.44,3.48);        // raised threshold
+      sight(.46,1.83,4.15,4.22);       // recessed leaf
+      sight(.46,3.51,3.41,3.51);       // transom
+    }
     const walker=createWalker({terrain,decks:layer.decks,camera});
     walker.setContextFootprints(()=>layer.footprints);
     function walk(x,stop) {
@@ -70,7 +91,7 @@ for(const id of ['midway_25','midway_42']) {
       }
       walk(3.14,0);
     } else walk(0,3.46);
-    console.log(id,detail,position.count/3,'triangles,',layer.decks.length,'steps, roof and walk OK');
+    console.log(id,detail,position.count/3,'triangles,',layer.decks.length,'steps, roof, displays and walk OK');
     g.dispose();
     piece.material.dispose();
   }

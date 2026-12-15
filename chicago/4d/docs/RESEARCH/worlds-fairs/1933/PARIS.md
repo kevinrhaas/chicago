@@ -13,13 +13,23 @@ The most distinctive part of the concession faced Leif Eriksen Drive. A visitor 
 
 The model places the liner on the 26 m street frontage of the fourth traced part. Its building roof stays at 4.267 m. The upper deck front is scenery rising to 6.59 m and the estimated funnel rims reach 9.5 m. Their dimensions, stripes, flag colors, typography and poster graphics are approximations. The doorway remains closed. Visitors can explore the courts through the spaces between the buildings.
 
-The central row carries signs for La Rotonde and Le Select. Du Dôme appears on the south row. The guide names the cafés without identifying their respective sites. The grouping of window bays, shallow scenic gables above some parapets, roof pitches, tent treatment and placement of furniture are inferred. The two open dance areas remain clear. The pictured pool, individual theatre entrances, lighting and activity in the courts are unresolved.
+The central row carries signs for La Rotonde and Le Select. Du Dôme appears on the south row and Café de la Paix on the north. The guide names the cafés on p. 133 without identifying their respective sites. The grouping of window bays, shallow scenic gables above some parapets, roof pitches, tent treatment and placement of furniture are inferred. The two open dance areas remain clear. The pictured pool, individual theatre entrances and complete lighting arrangements are unresolved.
+
+### At street level on July 1
+
+The entrance photograph shows a second row of portholes near the railing. The canopy shades the approach, hiding much of the reception room mentioned on p. 217. The model uses a low gangway between the existing rails and a pair of closed glazed doors with side windows 0.86 m behind the hull. The opening fits between the dark panels in the photograph. Its depth, joinery and metal pulls are reconstructions.
+
+At the right of the night café photograph, bottles stand in a row behind the counter. Farther left, the striped canvas wraps the ends of the awnings. The same photograph shows a wall lamp, a paneled barrier and glasses and bottles on small round tables. The interior street view supplies the divided upper windows and dark shop interiors. The four court frontages use 15 bays within the traced lengths. The model makes the space behind each counter 0.64 m deep to hold a shelf and display. Each door sits 0.285 m back to fit its threshold and handle. These depths, colors, fixture designs and individual settings are reconstructed. The photographs establish the types of furnishings, with their precise distribution on July 1 unknown. The model leaves the courts open where the barrier's course cannot be established.
 
 ## Comparing views
 
-Local positions are in metres and angles in degrees, with eye height 1.65 m. Both detail settings share the original building footprints and selection. Full adds finer lettering, deck rails, shutters, chairs and parasols.
+Local positions are in metres and angles in degrees, with eye height 1.65 m. Both detail settings share the original building footprints and selection. Full adds finer lettering, upper deck rails, shutters, chairs, lamps, counter bottles and table settings.
 
 | View | East | North | Yaw | Pitch | Vertical field of view |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Liner entrance, from the south | 2128 | −3876 | 48 | 7.4 | 38 |
+| Gangway and reception doors | 2137 | −3857.92 | 96.85 | 3 | 50 |
 | Central café row and kiosk | 2174 | −3844 | 152 | 2.4 | 39 |
+| La Rotonde counter and doorway | 2187.55 | −3855.72 | 202 | 1 | 45 |
+
+`node tools/test_paris_detail_1933.mjs` checks the generated fronts against the 1933 terrain in both detail settings. It probes each doorway and display, the gangway, reception windows and portholes, and compares the collision outlines with all twelve source polygons.

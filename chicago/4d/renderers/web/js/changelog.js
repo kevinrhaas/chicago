@@ -1,4 +1,18 @@
 export const CHANGELOG = [ // newest first
+  { v: 3882, ts: '2026-12-15T20:33:32.790Z', date: 'Dec 15, 2026, 2:33 PM CT', title: 'Look up through the elm branches', kind: 'improvement',
+    items: [
+      'Some limbs now arch above their neighbours while others bend lower. Look up from the sidewalk to see daylight between the branches.',
+    ] },
+  { v: 3881, ts: '2026-12-15T20:07:13.266Z', date: 'Dec 15, 2026, 2:07 PM CT', title: 'Look inside the shops on both Midways', kind: 'improvement',
+    items: [
+      'In 1893, follow the striped awnings in Cairo, browse the bazaar displays and visit the Irish village gates.',
+      'In 1933, look across the Paris café counters, peer through a ticket window or walk between rows of games.',
+    ] },
+  { v: 3880, ts: '2026-12-15T19:51:21.751Z', date: 'Dec 15, 2026, 1:51 PM CT', title: 'Window shopping and sidewalk conversations in 1871', kind: 'improvement',
+    items: [
+      'Watch passersby glance into shops, slow down for a closer look or stop to chat before continuing on their way.',
+      'Look along Lake Street during the day before the fire.',
+    ] },
   { v: 3879, ts: '2026-12-15T18:35:11.068Z', date: 'Dec 15, 2026, 12:35 PM CT', title: 'Look through the leaves and into the flowers', kind: 'improvement',
     items: [
       'Look up under the elms to see smaller forks, twisted leaves and sunlight between the branches.',

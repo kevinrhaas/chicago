@@ -100,21 +100,36 @@ function india(record,datum,bottom,api) {
   const sand='#d7b88d', stone='#edcf9e', tile='#9f5442';
   const f=side(0,0),back=side(0,14,-1);
   const steps=[[0,.147],[.36,.294]];
-  box(-6.7,6.7,3.51,14,floor,4.33,cream,tin);
+  box(-6.7,6.7,4.26,14,floor,4.33,cream,tin);
   box(-6.67,6.67,.36,3.51,floor,.294,sand,stone);
   box(-1.79,1.79,0,.36,floor,.147,stone);
   k.stair(at,{left:-1.79,right:1.79,end:3.46,treads:steps});
-  // Deep porch. The dark carved screen and stock are set well back.
-  f.panel(-6.67,6.67,.31,4.29,shade,3.49);
-  const doors=side(0,3.45);
+  // Jarvis shows a second dark opening behind the four posts. The
+  // depth and leaf details beyond the porch threshold are inferred.
+  const doors=side(0,4.19);
+  box(-1.79,1.79,3.46,4.26,.294,.364,teak,stone);
+  box(-1.79,1.79,3.49,4.26,3.26,3.83,wood);
+  face(dark,[-1.79,3.26,3.49],[-1.79,3.26,4.26],[1.79,3.26,4.26],[1.79,3.26,3.49]);
+  f.panel(-1.79,1.79,3.36,3.72,blue,3.46);
+  for(let i=-5;i<=5;i++)for(const s of signs)
+    f.line(i*.29,3.37,i*.29+s*.145,3.71,.042,brass,3.43);
   for(const s of signs) {
+    const inner=1.79*s,outer=6.7*s;
+    box(Math.min(inner,outer),Math.max(inner,outer),3.51,4.26,floor,4.33,cream);
+    f.panel(s<0?-6.67:inner,s<0?inner:6.67,.31,3.83,shade,3.49);
+    post(1.86*s,3.51,.094,.293,3.82,teak);
     const x=s*.88;
     doors.panel(x-.86,x+.86,.32,3.26,wood);
     doors.panel(x-.73,x+.73,.48,1.12,teak,-.012);
     doors.panel(x-.73,x+.73,1.25,3.1,blue,-.012);
     doors.line(x-.71,2.1,x+.71,2.1,.055,brass,-.023);
-    if(!light)for(const i of signs)doors.line(x+.28*i,1.27,x+.28*i,3.08,.04,ochre,-.022);
+    if(!light) {
+      for(const i of signs)doors.line(x+.28*i,1.27,x+.28*i,3.08,.04,ochre,-.022);
+      post(s*.12,4.12,.033,1.28,1.61,brass);
+      for(const h of [1.28,1.57])box(s*.12-.027,s*.12+.027,4.12,4.2,h,h+.04,brass);
+    }
     const a=4.24*s;
+    box(a-2,a+2,3.24,3.43,3.61,3.71,wood);
     box(a-1.7,a+1.7,.62,1.75,floor,1.04,dark,teak);
     f.panel(a-1.62,a+1.62,.31,.99,blue,.6);
     for(let j=0;j<5;j++) {
@@ -128,11 +143,20 @@ function india(record,datum,bottom,api) {
     // Shawls, with borders and woven diamond motifs.
     for(let j=0;j<3;j++) {
       const u=a+1.19*(j-1),b=1.34+j*.32;
-      f.panel(u-.53,u+.53,b,3.66,silk[j],3.27);
-      for(const y of [b+.08,3.51])f.panel(u-.51,u+.51,y,y+.06,brass,3.24);
+      f.panel(u-.48,u+.48,b,3.66,silk[j],3.21);
       for(const m of signs) {
-        f.line(u+m*.39,2.68,u,3.28,.079,cream,3.23);
-        f.line(u+m*.39,2.68,u,2.11,.079,ochre,3.23);
+        const l=u+m*.48,r=u+m*.57;
+        face(silk[j],f.p(l,b,3.21),f.p(r,b+.09,3.34),f.p(r,3.66,3.34),f.p(l,3.66,3.21));
+        face(silk[j],f.p(l,3.66,3.21),f.p(r,3.66,3.34),f.p(r,b+.09,3.34),f.p(l,b,3.21));
+      }
+      if(!light)for(let i=-6;i<=6;i++) {
+        const v=u+i*.071;
+        face(cream,f.p(v,b-.096,3.2),f.p(v+.023,b,3.21),f.p(v-.023,b,3.21));
+      }
+      for(const y of [b+.08,3.51])f.panel(u-.51,u+.51,y,y+.06,brass,3.19);
+      for(const m of signs) {
+        f.line(u+m*.39,2.68,u,3.28,.079,cream,3.18);
+        f.line(u+m*.39,2.68,u,2.11,.079,ochre,3.18);
       }
     }
     const w=side(6.7*s,8.65,0,s);
@@ -145,15 +169,23 @@ function india(record,datum,bottom,api) {
         w.panel(x+j*.33-.014,x+j*.33+.014,1.14,2.35,wood,-.061);
         w.panel(x-1.3,x+1.3,1.73+j*.14,1.76+j*.14,teak,-.077);
       }
-      for(let i=0;i<12;i++) {
-        const u=x+2.8*(i/12-.5),v=u+2.8/12;
-        face(i%2?blue:white,w.p(u,2.37,-1.22),w.p(v,2.37,-1.22),w.p(v,3.6,-.07),w.p(u,3.6,-.07));
-        w.panel(u,v,2.18,2.37,i%2?blue:white,-1.22);
+      // The stripes turn down the two triangular ends in the stereo.
+      const n=light?12:20;
+      for(let i=0;i<n;i++) {
+        const u=x+2.8*(i/n-.5),v=u+2.8/n,c=i%2?blue:white;
+        face(c,w.p(u,2.37,-1.22),w.p(v,2.37,-1.22),w.p(v,3.6,-.07),w.p(u,3.6,-.07));
+        face(c,w.p(u,3.6,-.07),w.p(v,3.6,-.07),w.p(v,2.37,-1.22),w.p(u,2.37,-1.22));
+        w.panel(u,v,2.23,2.37,c,-1.22);
+        face(c,w.p(u,2.23,-1.22),w.p((u+v)/2,2.17,-1.22),w.p(v,2.23,-1.22));
       }
       for(const t of signs) {
         const u=x+t*1.4;
-        face(wood,w.p(u,2.37,-1.22),w.p(u,3.6,-.07),w.p(u,2.37,-.07));
-        face(wood,w.p(u,2.37,-1.22),w.p(u,2.37,-.07),w.p(u,3.6,-.07));
+        const edge=(i,base)=>w.p(u,2.37+(base?0:1.23*i/8),-1.22+1.15*i/8);
+        for(let i=0;i<8;i++) {
+          const a=edge(i,true),b=edge(i+1,true),c=edge(i+1,false),d=i?edge(i,false):null;
+          face(i%2?blue:white,a,b,c,d);
+          face(i%2?blue:white,c,b,a,d);
+        }
       }
     }
     w.label('EAST INDIAN PALACE',-.4,3.88,6,.31,-.04,dark,'block',s<0);
@@ -240,18 +272,37 @@ function japan(record,datum,bottom,api) {
   function range(x,s) {
     const l=x-4.04,r=x+4.04;
     const front=side(x,.21);
-    box(l,r,.21,34,floor,3.77,teak,null);
-    for(let j=-1;j<=1;j++) {
-      const u=j*2.58;
-      front.panel(u-1.15,u+1.15,.45,3.27,shade,-.035);
-      front.panel(u-1.17,u+1.17,.37,.58,wood,-.115);
-      front.panel(u-1.19,u+1.19,2.78,3.12,blue,-.086);
-      front.panel(u-1.06,u+1.06,3.01,3.06,cream,-.103);
-      urn(x+u,.07,.56,[1.16,1.51,.88][j+1],white,blue);
-      if(!light)for(const a of signs)urn(x+u+.78*a,.06,.56,.61,blue,brass);
-      if(j===1)front.label('BAZAAR',u,2.8,1.04,.187,-.12,cream);
+    // Midway Types n177. The vases stand within dark openings over a
+    // low paneled sill. Keep the stop at the front of the display.
+    box(l,r,1.87,34,floor,3.77,teak,null);
+    box(l,r,.21,1.87,floor,.48,wood,teak);
+    box(l,r,.21,1.87,3.15,3.77,teak,null);
+    face(dark,[l,3.15,.21],[l,3.15,1.87],[r,3.15,1.87],[r,3.15,.21]);
+    front.panel(-4.04,4.04,.48,3.15,shade,1.64);
+    for(const a of signs) {
+      const v=x+a*3.96;
+      box(v-.08,v+.08,.21,1.87,.48,3.15,wood);
     }
-    for(const a of [-3.89,-1.29,1.29,3.89])post(x+a,.13,.096,floor,3.59,wood);
+    for(let j=-1;j<=1;j++) {
+      const u=j*2.58,mid=x+u;
+      front.panel(u-1.17,u+1.17,.11,.386,teak,-.025);
+      front.panel(u-1.24,u+1.24,.416,.51,dark,-.068);
+      box(mid-.45,mid+.45,.38,1.36,.48,.64,dark,teak);
+      urn(mid,.87,.64,[1.28,1.66,1.08][1+j*s],white,blue);
+      if(!light)for(const a of signs) {
+        urn(mid+.9*a,.77+.17*a,.48,a===s?1.02:.79,blue,cream);
+        // A second rank of wares at the back, partly occluded at eye level.
+        box(mid+.91*a-.22,mid+.91*a+.22,1.37,1.84,.48,1.18,wood);
+        urn(mid+.91*a,1.6,1.18,.64,white,brass);
+      }
+    }
+    for(const a of [-3.89,-1.29,1.29,3.89]) {
+      post(x+a,.21,.096,floor,3.59,wood);
+      if(Math.abs(a)<2) {
+        front.panel(a-.143,a+.143,2.04,2.69,cream,-.117);
+        front.panel(a-.143,a+.143,2.48,2.57,red,-.133);
+      }
+    }
     const surface=side(x-4.04*s,16,0,-s);
     const rear=side(x+4.04*s,16,0,s);
     for(const shop of [surface,rear]) {

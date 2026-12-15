@@ -5,6 +5,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 // group outlines. Its scenic fronts appear in the 1933 photographs and
 // the Official View Book, leaf 35. See PARIS.md for the placement limits.
 const chalk='#fff4d9', slate='#515563', navy='#203447', shadow='#2e2b31';
+const brass='#b7924e', glass='#39474b';
 const fronts=['#e8c088','#ddc6ab','#c39978','#e4dac7','#d3b88f','#d39b84'];
 const paint=['#256155','#953835','#34475c','#6c4037','#4b6467','#84413c'];
 
@@ -18,6 +19,7 @@ export function drawParis(record,datum,bottom,api) {
   const glyphs={
     A:[[[.05,.02],[.41,.918],[.49,.918],[.85,.02]],[[.19,.388],[.71,.388]]],
     N:[[[.095,0],[.095,.908],[.164,.908],[.74,.092],[.805,.092],[.805,1]]],
+    X:[[[.08,.02],[.82,.98]],[[.08,.98],[.82,.02]]],
   };
 
   function band(pts,y,high,tint,top=pts) {
@@ -25,6 +27,18 @@ export function drawParis(record,datum,bottom,api) {
       const j=(i+1)%pts.length;
       strip(a,pts[j],at(y),at(high),tint,top[j],top[i]);
     });
+  }
+
+  // Cut a shallow display or doorway back into a solid scenic front.
+  // Close both reveals, the sill and the underside of the lintel.
+  function recess({xy},a,b,lo,hi,depth,trim,back) {
+    const l=xy(a), r=xy(b), p=xy(a,-depth), q=xy(b,-depth);
+    strip(l,p,at(lo),at(hi),trim);
+    strip(q,r,at(lo),at(hi),trim);
+    strip(p,q,at(lo),at(hi),back);
+    slab([l,r,q,p],at(lo),trim);
+    for(const v of [l,p,q,l,q,r]) vertex(v,at(hi),trim);
+    return frame(p,q);
   }
 
   // Kaufmann & Fabry's entry view. Dark hull, two white decks between
@@ -37,7 +51,7 @@ export function drawParis(record,datum,bottom,api) {
     ledge(0,w,6.45,6.59,paper,.17);
     strip(xy(w),xy(0),at(h),at(6.59),blue);
     for (const x of [0,right]) {
-      panel(x,x+left,0,h,blue,.05);
+      panel(x,x+left,0,h,blue,0);
       // The second line begins beneath the second M, on both
       // shoulders. Use the exposed letter edges to set the spaces.
       const type={glyphs,gap:.083,radius:.081,depth:.118};
@@ -65,7 +79,20 @@ export function drawParis(record,datum,bottom,api) {
         }
       }
     }
-    panel(left,right,0,2.72,navy,.06);
+    for (const [a,b] of [[left,mid-1.7],[mid+1.7,right]]) panel(a,b,0,2.72,navy,0);
+    panel(mid-1.7,mid+1.7,2.5,2.72,navy,0);
+    // The gangway leads to a small reception room (guide p. 217).
+    // Terminate its shaded recess with glazed doors inside the solid.
+    const entry=recess(face,mid-1.7,mid+1.7,.045,2.5,.86,shadow,navy);
+    for(const x of [0,.64,1.7,2.76]) {
+      const end=x===0 ? .64:Math.min(3.4,x+1.06);
+      entry.panel(x+.064,end-.064,.58,2.03,glass,.022);
+      if(!light) entry.ledge(x+.06,end-.06,.14,.46,blue,.049);
+    }
+    for(const x of [.64,1.7,2.76]) entry.ledge(x-.031,x+.031,.045,2.5,paper,.085);
+    for(const x of [1.55,1.85]) entry.ledge(x-.022,x+.022,.91,1.25,brass,.13);
+    entry.ledge(0,3.4,2.12,2.18,paper,.082);
+    ledge(mid-1.7,mid+1.7,0,.045,slate,2.55);
     ledge(left,right,2.72,6.42,paper,.1);
     ledge(left,right,4.31,4.45,paper,.46);
     for (let j=0;j<=3;j++) {
@@ -76,19 +103,22 @@ export function drawParis(record,datum,bottom,api) {
       const p=left+(j+.5)*1.18;
       panel(p-.17,p+.17,5.22,6.01,navy,.125);
       if (j!==3 && j!==6) panel(p-.19,p+.19,3.18,3.92,navy,.125);
-      // Circular portholes and raised rims in the lower hull.
-      const count=light ? 8 : 14;
-      const ring=r=>Array.from({length:count},(_,i)=>{
-        const a=i*2*Math.PI/count;
-        return [xy(p+r*Math.cos(a),.102),at(2.1+r*Math.sin(a))];
-      });
-      const rim=ring(.172), pane=ring(.125);
-      rim.forEach((a,i)=>{
-        const k=(i+1)%count;
-        for (const v of [a,rim[k],pane[i],pane[i],rim[k],pane[k]]) vertex(...v,chalk);
-        vertex(...pane[i],shadow); vertex(...pane[k],shadow);
-        vertex(xy(p,.102),at(2.1),shadow);
-      });
+      // The entrance print shows two rows of portholes flanking the gangway.
+      if (Math.abs(p-mid)<2.1) continue;
+      for(const y of [.82,2.1]) {
+        const count=light ? 8 : 14;
+        const ring=(r,z)=>Array.from({length:count},(_,i)=>{
+          const a=i*2*Math.PI/count;
+          return [xy(p+r*Math.cos(a),z),at(y+r*Math.sin(a))];
+        });
+        const rim=ring(.172,0), pane=ring(.125,.052);
+        rim.forEach((a,i)=>{
+          const k=(i+1)%count;
+          for (const v of [a,rim[k],pane[i],pane[i],rim[k],pane[k]]) vertex(...v,chalk);
+          vertex(...pane[i],glass); vertex(...pane[k],glass);
+          vertex(xy(p,.024),at(y),glass);
+        });
+      }
     }
     if (!light) {
       for (const y of [4.64,4.91]) ledge(left,right,y,y+.043,slate,.39);
@@ -97,7 +127,6 @@ export function drawParis(record,datum,bottom,api) {
         ledge(p-.019,p+.019,4.45,4.95,slate,.38);
       }
     }
-    panel(mid-1.7,mid+1.7,0,2.53,shadow,.13);
     for (const x of [mid-1.9,mid+1.9]) ledge(x-.09,x+.09,0,2.54,paper,.42);
     ledge(mid-2.2,mid+2.2,2.5,2.65,paper,1.2);
     // Three light boat forms between the deck and the name.
@@ -157,7 +186,7 @@ export function drawParis(record,datum,bottom,api) {
     }
   }
 
-  function awning(face,a,b,tint) {
+  function awning(face,a,b,tint,cafeRow) {
     const {xy}=face;
     const n=light ? 11 : 2*Math.floor((b-a)/.51)+1;
     for (let k=0;k<n;k++) {
@@ -177,23 +206,128 @@ export function drawParis(record,datum,bottom,api) {
         }
       }
     }
+    // In the night view the stripes continue down the triangular ends.
+    // Keep a clear head height under the side curtains and their rails.
+    if (cafeRow) for(const x of [a,b]) {
+      const side=frame(xy(x,1.26),xy(x));
+      const n=light ? 5:7;
+      for(let i=0;i<n;i++) {
+        const low=i/n, high=(i+1)/n;
+        const p=side.xy(1.26*low), q=side.xy(1.26*high);
+        const top=at(2.49+.49*low), end=at(2.49+.49*high);
+        const color=i%2 ? chalk:tint;
+        const triangle=(a,b,c)=>{
+          for(const v of [a,b,c,c,b,a]) vertex(...v,color);
+        };
+        triangle([p,at(2.49)],[q,at(2.49)],[q,end]);
+        if(i) triangle([p,at(2.49)],[q,end],[p,top]);
+      }
+      side.ledge(.02,1.26,2.459,2.49,'#4c5657',.032);
+      strip(side.xy(1.26),side.xy(.02),at(2.459),at(2.49),'#4c5657');
+    }
+  }
+
+  // The café photograph shows bottles on the service counter and smaller
+  // groups on the round tables. Necks and paper labels read at eye level.
+  function bottle({xy},x,z,y,tint) {
+    const section=r=>Array.from({length:6},(_,j)=>{
+      const a=j*Math.PI/3;
+      return xy(x+r*Math.cos(a),z-r*Math.sin(a));
+    });
+    const body=section(.041), neck=section(.016);
+    band(body,y,y+.06,tint);
+    band(body,y+.06,y+.153,chalk);
+    band(body,y+.153,y+.202,tint);
+    band(body,y+.202,y+.243,tint,neck);
+    band(neck,y+.243,y+.31,tint);
+    slab(neck,at(y+.31),brass);
+  }
+
+  // The four café streets face the courts. The carved-out openings stop
+  // well short of the opposite façade, even on the narrow central block.
+  function cafe(face,a,b,head,i,trim,wall,door) {
+    const {panel,ledge}=face;
+    const l=i%2 ? door+1.46:a+.32, r=i%2 ? b-.32:door-.24;
+    const tall=i%3===0, sill=tall ? .63:.98;
+    panel(a,a+.12,0,head,wall,0);
+    panel(b-.12,b,0,head,wall,0);
+    panel(a+.12,b-.12,2.6,head,trim,0);
+    const [first,second]=i%2 ? [[door,door+1.22],[l,r]]:[[l,r],[door,door+1.22]];
+    panel(a+.12,first[0],0,2.6,trim,0);
+    panel(first[1],second[0],0,2.6,trim,0);
+    panel(second[1],b-.12,0,2.6,trim,0);
+
+    const leaf=recess(face,door,door+1.22,.06,2.6,.285,shadow,trim);
+    ledge(door,door+1.22,0,.06,slate,.18);
+    for(const x of [door-.074,door+1.22]) ledge(x,x+.074,0,2.6,chalk,.07);
+    leaf.panel(.095,1.125,.63,2.07,glass,.016);
+    leaf.panel(.095,1.125,2.18,2.51,glass,.016);
+    leaf.ledge(.18,.218,.92,1.24,brass,.108);
+    if(!light) {
+      leaf.ledge(.59,.63,.63,2.07,trim,.051);
+      leaf.ledge(.095,1.125,.15,.51,shadow,.028);
+      leaf.ledge(.13,1.09,.185,.475,trim,.046);
+    }
+
+    const width=r-l;
+    panel(l,r,0,sill,trim,0);
+    ledge(l-.06,r+.06,sill-.084,sill,chalk,.224);
+    const room=recess(face,l,r,sill,2.6,.64,paint[3],i%2 ? glass:'#456271');
+    room.ledge(0,width,1.56,1.615,paint[3],.23);
+    for(const x of [l-.06,r]) ledge(x,x+.06,sill,2.6,trim,.108);
+    const panes=Math.ceil(width/1.18);
+    for(let k=1;k<panes;k++) {
+      const x=width*k/panes;
+      room.ledge(x-.034,x+.034,sill,2.6,shadow,.078);
+      if(!light) {
+        ledge(l+x-.025,l+x+.025,2.15,2.6,chalk,.062);
+        if(tall) ledge(l+x-.025,l+x+.025,sill,2.095,trim,.062);
+      }
+    }
+    ledge(l,r,2.095,2.15,trim,.09);
+    if(light) return;
+    for(let k=0;k<panes;k++) {
+      const x=l+width*k/panes, y=l+width*(k+1)/panes;
+      ledge(x+.042,y-.042,.1,sill-.14,shadow,.025);
+      ledge(x+.081,y-.081,.14,sill-.18,trim,.046);
+    }
+    for(let k=0;k<5;k++) {
+      const x=l+width*(i%2 ? .25:.75)+(k-2)*.117;
+      bottle(face,x,-.18,sill,(i+k)%3 ? '#23453c':'#6c3824');
+    }
+    // Faceted wall lantern beside the door, under the striped canopy.
+    const x=i%2 ? door-.215:door+1.435;
+    ledge(x-.036,x+.036,1.87,1.935,brass,.206);
+    const ring=r=>Array.from({length:6},(_,k)=>{
+      const a=k*Math.PI/3;
+      return face.xy(x+r*Math.cos(a),.166-r*Math.sin(a));
+    });
+    const base=ring(.065), rim=ring(.112);
+    band(base,1.935,2.146,'#f9e1a9',rim);
+    band(rim,2.146,2.21,brass,base);
+    slab(base,at(2.21),brass);
   }
 
   // Shop bays and painted upper stories. The guide and night photograph
   // show shutters, divided windows, gables and striped café awnings.
-  function shop(face,a,b,h,i,label,gable) {
+  function shop(face,a,b,h,i,label,gable,cafeRow) {
     const {xy,panel,ledge}=face;
     const w=b-a, mid=(a+b)/2;
     const wall=fronts[i%6], trim=paint[(i*5+2)%6];
     const upper=h>4, head=upper ? 3.02:Math.min(h-.14,3.24);
-    panel(a,b,0,h,wall,.016);
-    panel(a+.12,b-.12,0,head,trim,.03);
-    panel(a+.28,b-.28,.45,2.6,i%3 ? '#566666':'#916853',.047);
     const door=i%2 ? a+.46:b-1.68;
-    panel(door,door+1.22,0,2.6,shadow,.064);
-    panel(door+.09,door+1.13,.6,2.11,'#343e46',.08);
-    for (const x of [door,door+1.17]) panel(x,x+.05,0,2.61,chalk,.093);
-    if (!light) {
+    if(cafeRow) {
+      panel(a,b,head,h,wall,0);
+      cafe(face,a,b,head,i,trim,wall,door);
+    } else {
+      panel(a,b,0,h,wall,.016);
+      panel(a+.12,b-.12,0,head,trim,.03);
+      panel(a+.28,b-.28,.45,2.6,i%3 ? '#566666':'#916853',.047);
+      panel(door,door+1.22,0,2.6,shadow,.064);
+      panel(door+.09,door+1.13,.6,2.11,'#343e46',.08);
+      for (const x of [door,door+1.17]) panel(x,x+.05,0,2.61,chalk,.093);
+    }
+    if (!light && !cafeRow) {
       const count=Math.round(w/1.13);
       for (let j=1;j<count;j++) {
         const x=a+w*j/count;
@@ -206,8 +340,9 @@ export function drawParis(record,datum,bottom,api) {
     if (label) {
       const size=Math.min(.29,(w-.7)/(label.length*1.07));
       const width=(label.length*1.07-.18)*size;
-      painted(face,label,mid-width/2,2.68,size,chalk,{width,gap:.167*size,depth:.128});
-    } else if (i%4!==1) awning(face,a+.15,b-.15,trim);
+      ledge(a+.14,b-.14,2.605,head-.026,trim,.096);
+      painted(face,label,mid-width/2,2.68,size,chalk,{glyphs,width,gap:.167*size,depth:.108});
+    } else if (i%4!==1) awning(face,a+.15,b-.15,trim,cafeRow);
 
     if (light) panel(a,b,head,head+.12,chalk,.086);
     else ledge(a,b,head,head+.12,chalk,.19);
@@ -217,13 +352,16 @@ export function drawParis(record,datum,bottom,api) {
       const n=Math.max(1,Math.floor(w/2.46)), r=Math.min(.51,(hi-lo)*.4);
       for (let j=0;j<n;j++) {
         const x=a+(j+.5)*w/n;
-        panel(x-r,x+r,lo,hi,navy,.041);
+        panel(x-r,x+r,lo,hi,cafeRow ? glass:navy,.041);
         panel(x-.028,x+.028,lo,hi,chalk,.059);
         panel(x-r,x+r,hi-.35*(hi-lo),hi-.35*(hi-lo)+.041,chalk,.059);
         if (!light) {
           panel(x-r*1.78,x-r-.04,lo,hi,trim,.05);
           panel(x+r+.04,x+r*1.78,lo,hi,trim,.05);
-          panel(x-r-.08,x+r+.08,lo-.06,lo,chalk,.089);
+          if(cafeRow) {
+            ledge(x-r-.08,x+r+.08,lo-.06,lo,chalk,.152);
+            if(hi-lo>1) panel(x-r,x+r,lo+.34,lo+.381,chalk,.059);
+          } else panel(x-r-.08,x+r+.08,lo-.06,lo,chalk,.089);
         }
       }
     };
@@ -278,7 +416,8 @@ export function drawParis(record,datum,bottom,api) {
 
   // Grouped round tables just outside the café windows. Leave the
   // center of each Sanborn dance floor and both ends of each row clear.
-  function terrace({xy},x) {
+  function terrace(face,x) {
+    const {xy}=face;
     const ring=(offset,out,r,n=8)=>Array.from({length:n},(_,i)=>{
       const a=2*Math.PI*i/n;
       return xy(x+offset+r*Math.cos(a),out-r*Math.sin(a));
@@ -306,10 +445,14 @@ export function drawParis(record,datum,bottom,api) {
     const top=ring(0,outset,.39,light ? 8:14);
     slab(top,at(.76),chalk);
     band(top,.69,.76,iron);
-    band(ring(0,outset,.21,6),.02,.18,iron,ring(0,outset,.05,6));
+    band(ring(0,outset,.21,6),0,.18,iron,ring(0,outset,.05,6));
     band(ring(0,outset,.05,6),.18,.69,iron);
     if (light) return;
+    bottle(face,x+.115,outset+.043,.76,'#23453c');
     for (const side of [-1,1]) {
+      const cup=ring(side*.207,outset-.079,.035,6);
+      band(cup,.76,.865,'#86adbc');
+      slab(cup,at(.865),glass);
       const seat=ring(side*.58,outset,.203);
       slab(seat,at(.451),paint[3]);
       band(seat,.396,.451,iron);
@@ -360,7 +503,7 @@ export function drawParis(record,datum,bottom,api) {
 
   // Indices follow the Sanborn traces, including their mixed winding.
   // The named cafés are attested, their distribution here is inferred.
-  const labels=new Map([['2/6','CAFE'],['4/0','LA ROTONDE'],
+  const labels=new Map([['2/6','CAFE DE LA PAIX'],['4/0','LA ROTONDE'],
     ['4/2','LE SELECT'],['9/0','DU DOME']]);
   for (const [i,{pts,height_m:h}] of record.parts.entries()) {
     if (i===5) { kiosk(pts,h); continue; }
@@ -372,15 +515,15 @@ export function drawParis(record,datum,bottom,api) {
     pts.forEach((p,j)=>{
       const a=ccw ? p:next(j), b=ccw ? next(j):p;
       const face=frame(a,b), w=face.w;
-      strip(a,b,bottom,at(eave),fronts[i%6]);
-      if (i===3 && j===3) return liner(face,h);
+      const label=labels.get(i+'/'+j), ship=i===3 && j===3;
+      strip(a,b,bottom,ship || label ? datum:at(eave),fronts[i%6]);
+      if (ship) return liner(face,h);
       if (w<3.7 || (i===0 && j===5) || (i===8 && j===2) || (i===2 && j===0)) return;
       if(i===2 && j===5)return posterWall(face);
       const count=Math.max(1,Math.round(w/6.3));
-      const label=labels.get(i+'/'+j);
       for (let k=0;k<count;k++) {
         const gable=!roof && (i+2*j+k)%3===0 && i!==2;
-        shop(face,k*w/count,(k+1)*w/count,eave,i+2*j+k,k===1 ? label:null,gable);
+        shop(face,k*w/count,(k+1)*w/count,eave,i+2*j+k,k===1 ? label:null,gable,!!label);
         if (label && k!==1) terrace(face,(k+.5)*w/count);
       }
     });
