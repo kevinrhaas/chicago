@@ -202,22 +202,22 @@ function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, l
   return g;
 }
 
-function addFairBackground(out, ground, confidence, meshes, detail) {
+async function addFairBackground(out, ground, confidence, meshes, detail) {
   const massing = out.doc.background_massing;
   if (!massing?.masses?.length) return [];
   const facade = massing.masses[0].style !== undefined;
+  const south = massing.id === 'south_side_1933' ? await import('./south-walls-1933.js') : null;
   const geo = boxGeometry(true, facade && detail !== 'light');
   const material = new THREE.MeshStandardMaterial({
     color: facade ? 0xffffff : fadeHex(massing.color), vertexColors: true, roughness: 1,
   });
   if (facade) {
-    // Use the Prairie Avenue context shader, including its door and shop
-    // treatments. Both tiers keep the same silhouettes and picking order.
-    patchFacade(material);
+    // Both tiers keep the same silhouettes and picking order.
+    patchFacade(material, south);
     const styles = new Float32Array(massing.masses.length * 4);
     massing.masses.forEach((m,i)=>{
       const pitch=m.style===1 || m.style===2 ? m.d/Math.max(1,Math.round(m.d/HOUSE_LOT_M)) : 0;
-      styles.set([m.style,2,Math.abs(m.e*.731+m.n*.377)%1,pitch],i*4);
+      styles.set([m.style,south ? south.finishCode(m.color) : 2,Math.abs(m.e*.731+m.n*.377)%1,pitch],i*4);
     });
     geo.setAttribute('aStyle',new THREE.InstancedBufferAttribute(styles,4));
   }
@@ -237,7 +237,7 @@ function addFairBackground(out, ground, confidence, meshes, detail) {
     size.set(m.w, m.height_m, m.d);
     orientation.setFromAxisAngle(up, -m.bearing_deg * Math.PI / 180);
     mesh.setMatrixAt(i, matrix.compose(pos, orientation, size));
-    if (facade) mesh.setColorAt(i,fadeHex(m.color));
+    if (facade) mesh.setColorAt(i, south ? new THREE.Color(m.color) : fadeHex(m.color));
     return { id: `${massing.id}:${i + 1}`, pts, top: bottom + m.height_m };
   });
   mesh.instanceMatrix.needsUpdate = true;
@@ -280,7 +280,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     out.census.buildings += out.doc.neighborhood.rows.length + 3 + background.masses.length + 2 + neighbors.west;
   } else {
-    footprints.push(...addFairBackground(out, ground, confidence, meshes, detail));
+    footprints.push(...await addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {
       pickable.set(meshes.at(-1), (_,index)=>{
         const m=background.masses[index];
@@ -1002,16 +1002,16 @@ if (vWall != 0.0 && vFacB.x < 4.5) {
 `;
 
 /** Hook the facade onto a material (before the confidence view's own hook). */
-function patchFacade(material) {
+function patchFacade(material, south = null) {
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function' && prior !== THREE.Material.prototype.onBeforeCompile) prior(shader, renderer);
-    shader.vertexShader = FACADE_VERTEX_DECL + shader.vertexShader.replace(
-      '#include <begin_vertex>', `#include <begin_vertex>\n${FACADE_VERTEX}`);
-    shader.fragmentShader = FACADE_FRAGMENT_DECL + shader.fragmentShader.replace(
-      '#include <roughnessmap_fragment>', `${FACADE_FRAGMENT}\n#include <roughnessmap_fragment>`);
+    shader.vertexShader = FACADE_VERTEX_DECL + (south?.varying ?? '') + shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>\n${FACADE_VERTEX}${south?.eye ?? ''}`);
+    shader.fragmentShader = FACADE_FRAGMENT_DECL + (south?.declarations ?? '') + shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>', `${south?.walls ?? FACADE_FRAGMENT}\n#include <roughnessmap_fragment>`);
   };
-  material.customProgramCacheKey = () => 'context-facade-t2833';
+  material.customProgramCacheKey = () => south ? 'context-south-1933' : 'context-facade-t2833';
   return material;
 }
 

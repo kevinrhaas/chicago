@@ -1,7 +1,9 @@
+import {prairieVerges} from './prairie-verges-1933.js';
 // Only the July fair. Registered 1904 drawing frames supply three surviving
 // house cores. Reserve their approaches in fair_mainland_1933.py as well.
 import * as THREE from 'three';
 import {applyFairFinish} from './fair-materials-1933.js';
+import {paveLinks} from './prairie-links-1933.js';
 import {houseFrame} from './prairie-frame-1933.js';
 import {parkedCar} from './approaches-1933.js';
 import {signWriter} from './exhibition-signs-1933.js';
@@ -194,6 +196,7 @@ export async function prairie1933(doc,ground,confidence,detail) {
       sheet,...sources);
   }
   id='prairie_curbs';
+  paveLinks(doc,ground,quad);
   const street=doc.batches.find(b=>b.id==='streets');
   for(const [e,n,u,v,key] of street.rows) {
     if(!key.startsWith('prairie_grid_prairie_'))continue;
@@ -205,6 +208,13 @@ export async function prairie1933(doc,ground,confidence,detail) {
       block(x,y,0,2.11,.17,.116,((a*3)|0)%4?0x90887c:0x807970);
     }
   }
-  finish('South Prairie Avenue','The street alignment follows Sanborn. The curb material, joints and profile are estimated.','sanborn_1911_chicago_v3_sheet_20',sheet,'sanborn_1911_chicago_v3_sheet_35');
+  finish('South Prairie Avenue','The street alignment follows Sanborn. The curb, joints and paths from the private flagstones to the public sidewalk are estimates.','sanborn_1911_chicago_v3_sheet_20',sheet,'sanborn_1911_chicago_v3_sheet_35');
+  pieces.push({mesh:prairieVerges(doc,ground,confidence,detail),record:{
+    id:'prairie_verges',label:'Prairie Avenue and Calumet street plantings',
+    note:'Early views show trees lining the avenue. Later photographs show open streets and isolated crowns. The gaps, grass, heights and individual survivors in July 1933 are estimates.',
+    source_ids:['picturesque_chicago_1892_prairie_avenue','chicagology_donnelley_aerial_1935',
+      'aic_reed_prairie_1820_1941','chicagology_2115_armour_photo','chicagology_field_school_prairie'],
+    confidence:'reconstructed',
+  }});
   return {pieces,footprints,decks};
 }
