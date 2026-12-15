@@ -960,8 +960,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const {createDestinations}=await import('../renderers/web/js/destinations.js');
       const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,
         index:{intersections:[]},exhibitRecord:id=>city.exhibitRecord(id)});
-      assert.equal(menu.addPhotos(doc),19);
+      assert.equal(menu.addPhotos(doc),20);
       assert.equal(menu.byId("photo","official-views-1893-72").of,"foreign_germany");
+      const dome = menu.byId("photo","official-views-1893-23");
+      assert.equal(dome.of,city.doc.fair_landmark.id);
+      assert.ok(Math.hypot(dome.e-4922.06,dome.n+11872.99)<.01, 'Administration north bank view');
       const uniquePlates=new Set(),uniqueStands=new Set();
       const comparisons=[];
       const idle={forward:0,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
@@ -1003,7 +1006,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         }
       }
       assert.deepEqual(comparisons.sort((a,b)=>a-b),[6,10,22,29]);
-      assert.deepEqual([count,uniquePlates.size,stands],[36,33,19]);
+      assert.deepEqual([count,uniquePlates.size,stands],[37,34,20]);
       console.log('1893', detail, all.length, 'exhibit notes,', uniquePlates.size, 'pictures,', stands, 'standing views');
     }
     if (detail==='full') full=city.census.triangles;

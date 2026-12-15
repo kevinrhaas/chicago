@@ -91,7 +91,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       }
     }
   }
-  function gable(x,y,w,rise,z,detail) {
+  function gable(x,y,w,rise,z,detail,west=false) {
     const l=x-w,r=x+w;
     face(shadow,[l,y,z],[r,y,z],[x,y+rise,z]);
     for(const end of [l,r]) {
@@ -100,6 +100,14 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     }
     panel(l,r,z-.16,y-.16,y+.09,edge);
     if(!detail)return;
+    // A projecting rake casts the narrow shadow under the cornice.
+    for(const end of [l,r]) {
+      face(stone,[end,y,z-.16],[x,y+rise,z-.16],[x,y+rise,z+1],[end,y,z+1]);
+      if(!light)for(let i=0;i<12;i++) {
+        const t=(.5+i)/12, a=end+(x-end)*t, b=y+rise*t-.52;
+        panel(a-.13,a+.13,z-.17,b-.1,b+.2,edge);
+      }
+    }
     // Shallow relief of Ceres and the reclining groups on each side.
     for(const s of [-1,1]) {
       for(let i=0;i<5;i++) {
@@ -109,7 +117,16 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         beam(a-s*.42,y+h,a-s*.41,y+h+.38,z-.27,.19,edge);
       }
     }
-    figure(x,y+.14,z-.58,rise*.69);
+    if(!west)figure(x,y+.14,z-.58,rise*.69);
+    else {
+      // Jackson's northwest detail has a wreath around an oval shield.
+      const n=light?8:16;
+      for(let i=0;i<n;i++) {
+        const p=(j,r)=>[x+r*cos(j*tau/n),y+1.82+1.16*r*sin(j*tau/n),z-.38];
+        face(wall,p(i,.92),p(i,1.16),p(i+1,1.16),p(i+1,.92));
+        face(stone,[x,y+1.82,z-.49],p(i,.74),p(i+1,.74));
+      }
+    }
   }
   function door(x,z) {
     panel(x-1.29,x+1.29,z,.38,4.82,edge);
@@ -138,8 +155,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       beam(u+.72*w*s,y+h*.46,u+w*s,y+h*.69,z-w,.38*w,edge);
     }
   }
-  function flag(x,z,y,h,striped,stars=false) {
-    const w=h*.46;
+  function flag(x,z,y,h,striped,stars=false,w=h*.46) {
     if(light)panel(x-.105,x+.105,z,y,y+h,bronze);
     else ring(x,z,y,y+h,.095,.071,4,bronze);
     roofFlag(vertex,xy(x,z),xy(x-w,z),datum+y+h-.24,w*.58,light,striped
@@ -149,7 +165,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
 
   // Three round heads over a smaller nine-bay order. Each upper opening
   // has a pair of thick mullions in front of a recessed grid of glass.
-  function arcade(l,r,rich) {
+  function arcade(l,r,rich,central=false) {
     const w=(r-l)/3, z=rich?2.04:1.24;
     panel(l,r,z+2.88,base,16.3,dark);
     box(l,r,z-.36,z+3,8.52,9.75,stone);
@@ -197,7 +213,12 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         const t=a+w*(j+.5)/3;
         if(rich)opening(t-.98,t+.98,z+2.77,.36,7.8);
         const u=t-w/6;
-        if(rich)column(u,z+.41,.36,8.54,.39,false);
+        if(central && j===0) {
+          if(i>0) {
+            column(u,1.35,.36,15.64,.65,true);
+            box(u-.9,u+.9,.45,2.23,17.72,18.83,stone);
+          }
+        } else if(rich)column(u,z+.41,.36,8.54,.39,false);
         else panel(u-.4,u+.4,z,base,8.7,wall);
       }
     }
@@ -214,7 +235,13 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     }
     if(rich) {
       group(x,19.86,2.1,4.43);
-      if(!light)garland(l,r,15.34,1.38,3);
+      if(!light) {
+        garland(l,r,15.34,1.38,3);
+        panel(x-1.74,x+1.74,1.6,10.07,13.55,shadow);
+        panel(x-1.61,x+1.61,1.52,10.2,13.42,wall);
+        box(l,r,.86,3.32,17.72,18.09,edge);
+        box(l,r,1.1,3.31,19.58,19.91,edge);
+      }
     }
   }
   function wing(l,r,count,rich) {
@@ -234,16 +261,29 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   }
   function corner(l,r,rich) {
     const x=(l+r)/2;
-    box(l,r,.82,5.16,base,22.96,wall);
-    box(l,r,.45,5.19,17.68,18.12,stone);
-    box(l,r,.48,5.21,22.72,23.08,edge,true);
+    // Keep the end return behind the outer west pilaster.
+    const back=2.18;
+    box(l,r,.82,back,base,22.96,wall);
+    box(l,r,.45,back,17.68,18.12,stone);
+    box(l,r,.48,back,22.72,23.08,edge,true);
     panel(l+.64,r-.64,.69,15.45,16.44,shadow);
     if(rich) {
       door(x,.73);
       for(let j=0;j<4;j++) {
         const t=l+(j+.5)*(r-l)/4;
-        column(t,1.15,.35,15.62,.73,true);
+        column(t,.79,.35,15.62,.73,true);
         figure(t,18.42,.55,3.53);
+      }
+      if(!light) {
+        garland(l,r,17.32,.22,12);
+        garland(l,r,15.12,.58,9);
+        for(let i=0;i<3;i++) {
+          const u=x+(i-1)*(r-l)/4;
+          for(const y of [10.04,19.04]) {
+            panel(u-1.25,u+1.25,.68,y,y+3.07,shadow);
+            panel(u-1.1,u+1.1,.61,y+.14,y+2.93,wall);
+          }
+        }
       }
       group(x,23.1,1.86,4.23);
     } else {
@@ -256,37 +296,80 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   }
   function portico(x,w,main) {
     const low=main ?23.83:18.15, high=main?29.4:23.02;
-    const span=main?9.76:7.52;
+    const span=main?9.76:7.03;
     const width=main?11.34:8.48;
+    // In the north entrance plate the paired orders stand under the
+    // standards, leaving two narrow recessed bays beside the portico.
+    const offset=main?17.42:10.62, pair=main?2.54:1.48;
     box(x-w,x+w,1.34,7.12,15.56,main?23.4:22.65,wall,true);
     panel(x-w,x+w,6.9,base,15.58,dark);
     for(const s of [-1,1]) {
-      const u=x+s*(w+width)/2, v=(w-width)/2;
-      box(u-v,u+v,1.86,7.19,base,low,stone);
-      box(u-v,u+v,.68,7.19,17.77,18.13,edge);
-      box(u-v,u+v,.82,7.13,low-.27,low+.18,edge,true);
+      const u=x+s*offset, v=w-offset;
+      box(u-v,u+v,1.86,7.19,base,low,wall);
+      box(u-v,u+v,.35,7.19,17.77,18.13,edge);
+      const cap=main?low:23.02;
+      box(u-v,u+v,.46,7.13,cap-.27,cap+.18,edge,true);
+      if(!main) {
+        box(u-v,u+v,.71,3.52,18.13,cap-.26,wall);
+        panel(u-1.24,u+1.24,.62,19.14,22.09,shadow);
+        panel(u-1.09,u+1.09,.54,19.29,21.94,wall);
+      }
+      if(main) {
+        const a=x+s*width,b=u-s*v;
+        panel(Math.min(a,b),Math.max(a,b),3.18,base,15.58,stone);
+      }
       door(u,1.59);
       for(const j of [-1,1]) {
-        const t=u+j*(v-1.24);
-        column(t,1.38,.36,15.64,.75,true);
-        if(main)figure(t,19.31,1.33,3.78);
+        const t=u+j*pair;
+        if(main) {
+          column(t,1.38,.36,15.64,.75,true);
+          box(t-.91,t+.91,.64,1.54,18.13,19.37,stone);
+          figure(t,19.37,.81,3.78);
+        } else {
+          box(t-.62,t+.62,1.06,2.42,.36,15.64,wall);
+          if(!light) {
+            box(t-.71,t+.71,.9,2.42,.36,.76,stone);
+            box(t-.73,t+.73,.86,2.42,14.73,15.61,stone);
+            box(t-.77,t+.77,.8,2.42,15.48,15.68,edge);
+          }
+        }
       }
       if(main) {
         group(u,low+.18,2.13,5.13);
-        flag(u,2.6,low+1.41,6.95,true,true);
+        flag(u,2.6,low+1.41,12.46,true,true,3.78);
+      }
+      if(!light) {
+        const a=u-pair+.64,b=u+pair-.64;
+        panel(a,b,1.58,9.78,13.49,shadow);
+        panel(a+.14,b-.14,1.47,9.94,13.33,wall);
+        box(u-v,u+v,1.04,2.01,9.34,9.72,edge);
+        garland(u-v+.11,u+v-.11,15.1,1.17,main?6:3);
+        garland(u-v,u+v,17.33,.29,main?7:4);
+        if(main) {
+          panel(a,b,1.16,19.42,22.88,shadow);
+          panel(a+.15,b-.15,1.07,19.56,22.74,wall);
+        }
       }
     }
     // The four fluted shafts frame three entrance doors, the middle one
     // wider, under a second pediment on the main pavilion.
     for(const s of [-1,-.37,.37,1]) {
       column(x+s*span,1.54,.36,15.6,.762,true);
-      if(main)figure(x+s*span,19.44,.85,3.82);
+      if(main) {
+        const t=x+s*span;
+        box(t-.95,t+.95,.38,1.16,18.13,19.44,stone);
+        figure(t,19.44,.68,3.82);
+      }
     }
     for(const j of [-1,0,1]) {
-      const u=x+j*.686*span, r=span*(j?.204:.3);
-      opening(u-r,u+r,6.66,.35,8.56,true);
+      const u=x+j*.686*span, r=span*(j?.16:.341);
+      opening(u-r,u+r,6.66,.35,8.56);
       panel(u-r-.42,u+r+.42,6.51,8.53,8.92,shadow);
-      gable(u,9,r+.48,1,6.4,false);
+      if(j)gable(u,9,r+.48,1,6.4,false);
+      else for(const s of [-1,1]) {
+        const t=u+s*r*.43;
+        panel(t-.106,t+.106,6.46,.35,8.53,stone);
+      }
       if(!light) {
         for(const s of [-1,1])panel(u+s*r-.11,u+s*r+.11,6.51,.35,8.53,stone);
         panel(u-r,u+r,6.58,3.45,3.77,stone);
@@ -296,22 +379,16 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     panel(x-width,x+width,.21,16.51,17.62,shadow);
     if(!light) {
       garland(x-width,x+width,17.33,.18,13);
-      for(const s of [-1,1]) {
-        const u=x+s*(w+width)/2, v=(w-width)/2;
-        const a=u-v+1.37,b=u+v-1.37;
-        panel(a,b,1.58,9.78,13.49,shadow);
-        panel(a+.22,b-.22,1.47,9.98,13.26,wall);
-        panel(u-v,u+v,1.56,9.34,9.72,edge);
-        garland(u-v+.11,u+v-.11,14.93,1.58,4);
-      }
-      const rad=3.93;
+      const rad=span*.372;
       for(let j=0;j<14;j++) {
         const p=(i,r)=>[x-r*cos(i*Math.PI/14),9.12+r*sin(i*Math.PI/14),6.37];
         face(shadow,p(j,rad),p(j+1,rad),p(j+1,rad+.33),p(j,rad+.33));
         face('#252a2e',[x,9.12,6.37],p(j+1,rad),p(j,rad));
       }
-      for(let i=-3;i<=3;i++)
-        panel(x+i-.045,x+i+.045,6.3,9.12,9.12+Math.sqrt(rad*rad-i*i),shadow);
+      for(let i=-3;i<=3;i++) {
+        const d=i*rad/4;
+        panel(x+d-.045,x+d+.045,6.3,9.12,9.12+Math.sqrt(rad*rad-d*d),shadow);
+      }
     }
     panel(x-width,x+width,.17,17.64,18.1,edge);
     const n=light?14:27;
@@ -328,24 +405,25 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       }
       figure(x,high,.92,3.14);
     }
-    gable(x,low,width,high-low,.47,true);
+    gable(x,low,width,high-low,.47,true,!main);
   }
 
   // Jackson's front elevation shows 3 triplets per wing, tall paired
   // columns on the intervening piers and a screen of square attic lights.
-  function cornice(w,rich) {
+  function cornice(w,rich,left=0,right=w) {
     panel(0,w,0,base,.36,stone);
     if(rich) {
       box(.15,w-.15,-.77,-.39,base,.12,shadow);
       box(.32,w-.32,-.39,.02,base,.24,stone);
     }
-    box(0,w,1.15,5.16,16.24,18,stone,true);
-    box(0,w,.87,4.6,17.71,18.12,edge,true);
-    box(.17,w-.17,5.04,7.91,17.8,22.03,wall,true);
-    box(.24,w-.24,4.7,8.16,21.82,22.28,stone,true);
+    box(left,right,1.15,5.16,16.24,18,stone,true);
+    box(left,right,.87,4.6,17.71,18.12,edge,true);
+    box(left+.17,right-.17,5.04,7.91,17.8,22.03,wall,true);
+    box(left+.24,right-.24,4.7,8.16,21.82,22.28,stone,true);
     const n=Math.round(w/2.72);
     for(let i=0;i<n;i++) {
       const t=w*(i+.5)/n;
+      if(t<left+.84||t>right-.84)continue;
       panel(t-.84,t+.84,4.92,19,21.23,i%3?'#8d816b':shadow);
       if(!light && rich) {
         panel(t-.045,t+.045,4.84,18.95,21.3,stone);
@@ -356,7 +434,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   const width=frame(a,b,.82);
   slab(hall.pts,datum+.36,stone);
   slab(hall.pts,datum+17.97,hall.roof);
-  cornice(width,true);
+  cornice(width,true,0,width-3.36);
   const half=width/2, ends=16.18, main=21.87;
   for(const s of [0,width-ends])corner(s,s+ends,true);
   wing(ends,half-main,3,true);
@@ -366,12 +444,26 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   cornice(depth,true);
   portico(12.76,12.76,false);
   portico(depth-12.76,12.76,false);
-  wing(25.52,depth-25.52,4,false);
+  // Jackson from the Colonnade shows nine west arches between the
+  // two porticoes. A full-height order separates the middle three.
+  const start=25.52, stop=depth-start, bay=(stop-start-14)/3;
+  arcade(start,start+bay,true);
+  pier(start+bay,start+bay+7,true);
+  arcade(start+bay+7,stop-bay-7,true,true);
+  pier(stop-bay-7,stop-bay,true);
+  arcade(stop-bay,stop,true);
+  for(const s of [-1,1]) {
+    flag(depth/2+s*bay/6,1.23,18.83,14.2,true,false,4.48);
+    if(!light) {
+      flag(depth/2+s*(bay/2+3.5),2.04,20.16,12.85,false,false,4.3);
+      for(const k of [1,2])flag(depth/2+s*(bay/2+7+bay*k/3),1.96,18.12,11.34,false,false,3.67);
+    }
+  }
   // The Union News headland carries the full southeast corner.
   // Repeat the pavilion rhythm on the less documented rear elevations.
   for(const [p,q,count] of [[c,d,7],[d,a,4]]) {
     const w=frame(p,q,0,p===d?1.91:.036);
-    cornice(w,false);
+    cornice(w,false,p===c?3.36:0);
     corner(0,ends,false);
     wing(ends,w-ends,count,false);
     corner(w-ends,w,false);
@@ -382,8 +474,10 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     const pts=part.pts;
     const mid=pts.reduce(([e,n],[u,v])=>[e+u/pts.length,n+v/pts.length],[0,0]);
     const row=k=>pts.map(([u,v])=>[mid[0]+(u-mid[0])*k,mid[1]+(v-mid[1])*k]);
-    let y=17.96, bottomRow=row(.94);
-    for(const [k,h,color] of [[.94,22.91,wall],[.65,23.02,stone],[.65,25.82,wall],
+    // The drum must sit behind both attic faces. At .94 of the plan
+    // width the block would completely bury the west pediment.
+    let y=17.96, bottomRow=row(.71);
+    for(const [k,h,color] of [[.71,22.91,wall],[.65,23.02,stone],[.65,25.82,wall],
       [.68,26.24,edge],[.59,26.39,shadow],[.59,27.08,wall],[.48,27.3,stone],
       [.48,27.93,wall],[.38,28.16,stone],[.38,28.67,edge],[.22,part.height_m,wall]]) {
       const top=row(k);
@@ -401,10 +495,16 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       figure(.56*s,y+.66,0,3.91);
       beam(s*.82,y+3.19,s*1.35,y+5.07,-.27,.16,wall);
     }
-    const count=light?5:10;
-    for(let j=0;j<count;j++) {
-      const u=tau*j/count,v=tau*(j+1)/count;
-      beam(1.51*cos(u),y+6.07+1.51*sin(u),1.51*cos(v),y+6.07+1.51*sin(v),-.05,.097,bronze);
+    // Upright open meridians read from the bridge as well as the basin.
+    const count=light?8:12, meridians=light?2:5;
+    for(let k=0;k<meridians;k++) {
+      const a=k*Math.PI/meridians;
+      const p=(i,r)=>[r*cos(a)*cos(i*tau/count),y+6.07+r*sin(i*tau/count),r*sin(a)*cos(i*tau/count)];
+      for(let j=0;j<count;j++) {
+        const l=p(j,1.46),r=p(j,1.56),s=p(j+1,1.56),t=p(j+1,1.46);
+        face(bronze,l,r,s,t);
+        face(bronze,t,s,r,l);
+      }
     }
     ring(0,0,y+5.99,y+6.16,1.52,1.52,count,bronze);
   }
@@ -449,7 +549,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   frame(axis,[axis[0]+b[0]-a[0],axis[1]+b[1]-a[1]]);
   const dome=center.height_m;
   box(-20.8,20.8,-18.55,18.55,17.95,26.44,wall,true);
-  const n=light?24:44;
+  const n=light?20:44;
   let y=25.92,w=15.15;
   for(const [rise,radius,color] of [[27.6,15.15,wall],[28.12,15.56,stone],
     [29.38,15.58,wall],[29.6,16.04,shadow],[30.2,16.04,edge],
@@ -462,6 +562,15 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   }
   slab(Array.from({length:n},(_,j)=>xy(w*cos(j*tau/n),w*sin(j*tau/n))),datum+dome,edge);
   if(!light) {
+    // The main entrance view resolves two continuous dark reveals and
+    // an upper string course above the garlands.
+    ring(0,0,29.73,29.83,16.07,16.07,n,shadow);
+    ring(0,0,30,30.11,16.08,16.15,n,stone);
+    ring(0,0,33.04,33.18,14.66,14.66,n,shadow);
+    ring(0,0,33.34,33.53,14.71,14.76,n,edge);
+    ring(0,0,33.53,33.67,14.76,14.22,n,stone);
+    ring(0,0,34.56,34.71,13.38,13.39,n,edge);
+    ring(0,0,34.71,34.81,13.39,12.94,n,stone);
     for(let j=0;j<40;j++) {
       const at=(t,r,h)=>[r*cos(t*tau/40),h,r*sin(t*tau/40)];
       const a=j+.5;
@@ -471,14 +580,26 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         face(shadow,at(u,15.73,y(u)-.25),at(v,15.73,y(v)-.25),
           at(v,15.73,y(v)),at(u,15.73,y(u)));
       }
-      face(stone,at(a-.26,15.49,30.2),at(a+.26,15.49,30.2),
-        at(a+.13,15.29,31.17),at(a-.13,15.29,31.17));
+      // Open wreaths stand on the ledge, each between two angled feet.
+      // The hidden half repeats the rhythm of the visible drum.
+      const wreath=(i,r,depth)=>at(a+r*cos(i*tau/10)*40/(tau*depth),depth,30.85+r*sin(i*tau/10));
+      for(let i=0;i<10;i++) {
+        const p=wreath(i,.55,15.44),q=wreath(i+1,.55,15.44);
+        face(stone,wreath(i,.39,15.19),p,q,wreath(i+1,.39,15.19));
+        face(wall,p,wreath(i,.63,15.19),wreath(i+1,.63,15.19),q);
+      }
+      for(const s of [-1,1]) {
+        face(stone,at(a+s*.21-.085,15.62,30.2),at(a+s*.21+.085,15.62,30.2),
+          at(a+s*.15+.028,15.38,30.56),at(a+s*.15-.028,15.38,30.56));
+      }
     }
   }
   ring(0,0,dome-.03,dome+.78,.68,.31,8,bronze);
   // Diana above the lantern, one foot on the ball and veil swept back.
   const gold='#ac7936', h=dome+.86;
   ring(0,0,h-.25,h+.16,.33,.28,6,gold);
+  // Give the existing foot-to-plinth connection depth in the west view.
+  ring(.05,0,h+.1,h+1.84,.13,.175,6,gold);
   ring(0,0,h+1.81,h+3.65,.47,.4,7,gold);
   ring(0,0,h+3.65,h+4.37,.4,.65,7,gold);
   ring(.15,0,h+4.37,h+4.58,.22,.21,6,gold);
