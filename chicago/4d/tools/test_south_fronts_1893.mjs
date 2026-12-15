@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// South Michigan, Wabash and State. Check ray ownership against all rendered
+// lots plus a few isolated profiles where a neighbour could hide a defect.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {register} from 'node:module';
+
+const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
+register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  return next(s,c);
+}`),import.meta.url);
+const T=await import('three');
+const {createSouthFronts}=await import('../renderers/web/js/south-fronts-1893.js');
+
+function fixtures() {
+  return [
+    ['row','house','gable',6,2,7],
+    ['residence','house','hip',12,3,10],
+    ['hotel','hotel','mansard',15,6,22],
+    ['shop','store','brick',7,1,4],
+    ['office','office','stone',11,8,28],
+    ['mill','industry','brick',21,2,11],
+    ['kimball','store','brick',25,7,115*.3048],
+    ['manual_training','school','brick',18,4,16],
+    ['panorama_east','store','brick',39,2,16],
+    ['libby_prison','store','brick',36,3,12],
+    ['st_marys','church','gable',25.6,2,12.7],
+  ].map(([key,kind,style,width,stories,height_m],i)=>{
+    const e=100*i,n=10,a=e-10,b=e+10,c=n-width/2,d=n+width/2;
+    return {id:'south_1893_'+key,e,n,pts:[[a,c],[b,c],[b,d],[a,d]],faces:[1,2],kind,style,stories,height_m,
+      sign:key==='shop'?'DRY GOODS':null};
+  });
+}
+
+function measure(fronts,detail) {
+  const datum=3;
+  const result=createSouthFronts(fronts,()=>datum,null,detail);
+  const {pieces,footprints}=result;
+  assert.equal(result.buildings,fronts.length);
+  assert.equal(footprints.length,fronts.length);
+  const meshes=pieces.map(({piece})=>piece);
+  const hit=(origin,direction)=>new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction))
+    .intersectObjects(meshes,false)[0];
+  let triangles=0;
+  for(const {piece,pick} of pieces) {
+    const {position,_confidence,uv,normal,color}=piece.geometry.attributes;
+    triangles+=position.count/3;
+    for(const a of [position,_confidence,uv,normal,color]) {
+      assert.equal(a.count,position.count);
+      assert.ok(a.array.every(Number.isFinite),piece.name);
+    }
+    assert.ok(_confidence.array.every(v=>v===1),piece.name);
+    assert.ok(uv.array.every(v=>v>=0&&v<=1),piece.name);
+    for(let i=0;i<normal.count;i+=3) {
+      assert.ok(normal.getX(i)||normal.getY(i)||normal.getZ(i),'collapsed triangle in '+piece.name);
+    }
+    assert.ok(pick(0)&&pick(position.count/3-1),piece.name);
+    assert.ok(piece.castShadow&&piece.receiveShadow);
+  }
+  for(const [i,record] of fronts.entries()) {
+    const {e,n,id}=record;
+    const footprint=footprints[i];
+    assert.equal(footprint.id,id);
+    assert.deepEqual(footprint.pts,record.pts);
+    const roof=hit([e,160,-n],[0,-1,0]);
+    assert.ok(roof,'missing roof '+id);
+    assert.equal(pieces.find(({piece})=>piece===roof.object).pick(roof.faceIndex),record);
+    assert.ok(roof.point.y>datum+record.height_m-.15&&roof.point.y<=footprint.top+.01,id);
+    // Aim horizontally from the pavement, perpendicular to the front.
+    const edge=record.faces[0];
+    const [a,b]=record.pts[edge], [x,y]=record.pts[(edge+1)%4];
+    const span=Math.hypot(x-a,y-b),dx=(x-a)/span,dy=(y-b)/span;
+    const front=hit([(a+x)/2+3*dy,datum+1.55,-(b+y)/2+3*dx],[-dy,0,-dx]);
+    assert.ok(front,'missing street face '+id);
+    assert.equal(pieces.find(({piece})=>piece===front.object).pick(front.faceIndex).id,id);
+  }
+  return {triangles,hit,footprints};
+}
+
+for(const detail of ['full','light']) {
+  const rows=fixtures();
+  const {hit,footprints}=measure(rows,detail);
+  const fromAbove=(e,n)=>hit([e,80,-n],[0,-1,0])?.point.y-3;
+  // Steps and the hood project in front of the foundation.
+  const row=rows[0];
+  assert.ok([row.n+2,row.n-2].some(n=>Math.abs(fromAbove(row.e+11.3,n)-.16)<.01));
+  const school=rows[7];
+  assert.ok(fromAbove(school.e,school.n)>fromAbove(school.e+9.8,school.n)+2);
+  const drum=rows[8];
+  assert.ok(fromAbove(drum.e,drum.n)>fromAbove(drum.e+9,drum.n+17)+8);
+  const tower=rows[6];
+  assert.ok(Math.abs(fromAbove(tower.e+9,tower.n+10)-140*.3048)<.01);
+  assert.equal(footprints[10].top,3+30.8);
+  const church=rows[10];
+  for(const side of [-1,1])assert.ok(fromAbove(church.e+9.6,church.n+side*.256*25.6)>28);
+  const museum=rows[9];
+  const wall=hit([museum.e+13,4.5,-museum.n],[-1,0,0]);
+  assert.ok(wall.point.x>museum.e+10.85);
+}
+
+const {south_fronts:fronts}=JSON.parse(await readFile(new URL('../data/context/1893_downtown.json',import.meta.url)));
+assert.ok(fronts.length>0);
+assert.equal(new Set(fronts.map(r=>r.id)).size,fronts.length);
+const full=measure(fronts,'full'),light=measure(fronts,'light');
+assert.deepEqual(full.footprints,light.footprints);
+assert.ok(light.triangles<full.triangles);
+console.log('1893 South Michigan, Wabash and State:',fronts.length,'fronts,',full.triangles,'Full and',light.triangles,'Light triangles');

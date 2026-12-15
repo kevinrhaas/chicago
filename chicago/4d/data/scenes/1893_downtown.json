@@ -64,6 +64,24 @@
       "local_e": 1406.03,
       "local_n": -3629,
       "yaw_deg": 270
+    },
+    {
+      "id": "central_station_approach",
+      "label": "Illinois Central Station at Lake Park Place",
+      "short": "Central Station",
+      "local_e": 1224,
+      "local_n": -1974,
+      "yaw_deg": 172,
+      "pitch_deg": 17
+    },
+    {
+      "id": "wabash_eldridge",
+      "label": "St Mary’s at Wabash and Eldridge",
+      "short": "St Mary’s",
+      "local_e": 985.7,
+      "local_n": -1772,
+      "yaw_deg": 147,
+      "pitch_deg": 12
     }
   ],
   "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie stops face west.",

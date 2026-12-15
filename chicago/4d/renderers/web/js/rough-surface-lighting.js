@@ -60,6 +60,9 @@ export function createRoughSurfaceLighting() {
         if (!material.defines?.[DEFINE] || !eligible(material)) return;
         const marker = '#include <lights_physical_pars_fragment>';
         if (!shader.fragmentShader.includes(marker)) return;
+        // A prepared material can lend its compile hook to a clone which the
+        // scene walk prepares again. Only the first hook should emit the pair.
+        if (shader.fragmentShader.includes('void chiRoughDirect(')) return;
         // Keep the standard include available to a later leaf/box/grade hook.
         // Aliasing the physical entry points also preserves a leaf's outer wrapper.
         shader.fragmentShader = shader.fragmentShader.replace(marker,

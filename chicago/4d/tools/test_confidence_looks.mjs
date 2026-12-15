@@ -441,6 +441,27 @@ check('rough Light composes with actual leaf and confidence hooks and Full resto
   material.dispose(); baseline.dispose();
 });
 
+check('a prepared clone reusing a prepared source hook emits one Light function pair', () => {
+  const policy = R.createRoughSurfaceLighting();
+  const source = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  const view = C.createConfidenceView({ prepareMaterial: policy.prepare });
+  view.patch(source);
+  const physical = shaderOf(source).fragmentShader;
+  const clone = source.clone();
+  clone.onBeforeCompile = source.onBeforeCompile;
+  policy.prepare(clone);
+  policy.set(true);
+  const light = shaderOf(clone).fragmentShader;
+  for (const name of ['chiRoughDirect', 'chiRoughEnvironment']) {
+    assert.equal(light.split('void ' + name + '(').length - 1, 1, name);
+  }
+  assert.equal(light, shaderOf(source).fragmentShader);
+  policy.set(false);
+  assert.equal(shaderOf(clone).fragmentShader, physical);
+  source.dispose();
+  clone.dispose();
+});
+
 check('a leaf hook installed after the Light policy keeps its lighting anchors and transmission wrapper', () => {
   const policy = R.createRoughSurfaceLighting(); policy.set(true);
   const material = new THREE.MeshStandardMaterial({ roughness: 0.9 });

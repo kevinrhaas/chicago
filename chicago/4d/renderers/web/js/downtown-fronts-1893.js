@@ -261,27 +261,8 @@ function roundRoof(vertex,[e,n],rows,segments) {
 }
 
 export function createDowntownFronts(fronts, ground, confidence, detail) {
-  const light=detail==='light', map=openingAtlas();
-  const material=new THREE.MeshStandardMaterial({vertexColors:true,map,roughness:.84});
-  material.addEventListener('dispose',()=>map.dispose());
-  confidence?.patch(material);
-  const tiles=new Map(), pieces=[], footprints=[], palette=new Map();
-  for(const record of fronts) {
+  return createFrontTiles(fronts, ground, confidence, detail, 'downtown', (record,base,light,vertex,lid)=>{
     const {pts,e,n,height_m:height}=record;
-    const k=Math.floor(e/180)+':'+Math.floor(n/180);
-    if(!tiles.has(k))tiles.set(k,{positions:[],colors:[],uv:[],grades:[],ranges:[]});
-    const tile=tiles.get(k);
-    const grades=pts.map(p=>ground(...p)), datum=Math.max(...grades);
-    function vertex([u,v],y,color,s=.875,t=.5) {
-      tile.positions.push(u,datum+y,-v);
-      if(!palette.has(color)) palette.set(color,new THREE.Color(color).toArray());
-      tile.colors.push(...palette.get(color));
-      tile.uv.push(s,t);
-      tile.grades.push(1); // Neither an approximate footprint nor a facade is attested.
-    }
-    function lid(path,y,tint) {
-      for(const i of [0,1,2,0,2,3])vertex(path[i],y,tint);
-    }
     const style=record.style;
     const pitched=['mansard','pavilions','palmer','temple','music','memorial'].includes(style);
     const rise=pitched?Math.min(height*.16,style==='temple'?8:style==='memorial'?9:4):0;
@@ -292,7 +273,7 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
       return p.map((r,j)=>r+rise*.47*((next[j]-r)/length(next,p)+(prev[j]-r)/length(prev,p)));
     });
     for(let i=0;i<4;i++) {
-      elevation(record,i,Math.min(...grades)-datum-.36,light,vertex,eave);
+      elevation(record,i,base,light,vertex,eave);
       const j=(i+1)%4;
       if(rise)for(const [p,h] of [[pts[i],eave],[pts[j],eave],[rim[j],height],
         [pts[i],eave],[rim[j],height],[rim[i],height]])vertex(p,h,slate);
@@ -331,6 +312,35 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
       }
       lid(tower,top,slate);
     }
+    return top;
+  });
+}
+
+// The southward extension uses the same opening atlas, triangle picking,
+// ground datum and confidence grades as the commercial blocks to the north.
+export function createFrontTiles(fronts, ground, confidence, detail, district, draw) {
+  const light=detail==='light', map=openingAtlas();
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,map,roughness:.84});
+  material.addEventListener('dispose',()=>map.dispose());
+  confidence?.patch(material);
+  const tiles=new Map(), pieces=[], footprints=[], palette=new Map();
+  for(const record of fronts) {
+    const {pts,e,n}=record;
+    const k=Math.floor(e/180)+':'+Math.floor(n/180);
+    if(!tiles.has(k))tiles.set(k,{positions:[],colors:[],uv:[],grades:[],ranges:[]});
+    const tile=tiles.get(k);
+    const grades=pts.map(p=>ground(...p)), datum=Math.max(...grades);
+    function vertex([u,v],y,color,s=.875,t=.5) {
+      tile.positions.push(u,datum+y,-v);
+      if(!palette.has(color)) palette.set(color,new THREE.Color(color).toArray());
+      tile.colors.push(...palette.get(color));
+      tile.uv.push(s,t);
+      tile.grades.push(1); // Neither an approximate footprint nor a facade is attested.
+    }
+    function lid(path,y,tint) {
+      for(const i of [0,1,2,0,2,3])vertex(path[i],y,tint);
+    }
+    const top=draw(record, Math.min(...grades)-datum-.36, light, vertex, lid);
     footprints.push({id:record.id,pts,top:datum+top});
     tile.ranges.push({record,end:tile.positions.length/9});
   }
@@ -341,7 +351,7 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const piece=new THREE.Mesh(geometry,material);
-    piece.name='context:downtown-1893:'+key;
+    piece.name='context:'+district+'-1893:'+key;
     piece.receiveShadow=true;
     piece.castShadow=true;
     const ranges=tile.ranges;

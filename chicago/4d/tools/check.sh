@@ -5223,6 +5223,16 @@ step "The cross-year inventory separates building histories, sightings and Great
   python3 tools/test_structure_timeline.py
 step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
   python3 tools/test_prairie_streets_1893.py
+step "South cross streets join Congress and Sixteenth without entering Prairie lots (T-4279)" \
+  python3 tools/test_south_streets_1893.py
+step "South State, Wabash and Michigan retain historical addresses, dated footprints and openings (T-4279)" \
+  python3 tools/test_south_fronts_1893.py
+step "Southern downtown elevations keep their profiles and inspection targets in both detail settings (T-4279)" \
+  node tools/test_south_fronts_1893.mjs
+step "South sidewalks connect across the blocks and keep trees and lamps clear (T-4279)" \
+  node tools/test_south_walks_1893.mjs
+step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
+  node tools/test_south_station_1893.mjs
 step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
   node tools/test_prairie_houses_1893.mjs
 step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \

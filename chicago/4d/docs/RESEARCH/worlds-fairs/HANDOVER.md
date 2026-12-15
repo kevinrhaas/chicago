@@ -4,9 +4,15 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## The Court of Honor at walking height
+
+Choose **Go to → Photos → Administration Building** and compare the gold panels and drum with plate 23. The [five elevations](1893/COURT-ELEVATIONS.md) have tests for their entrances and roof detail in both settings. Walk the north and south sides of Electricity separately. The restaurant faces the lagoon. The long department inscription faces the Court.
+
+Next compare the dome’s apparent width from Wooded Island against plate 33 and verify the Manufactures ridge from another angle. Keep the guide dimensions until the camera and roof measurements can be reconciled.
+
 ## From Congress to Prairie Avenue
 
-The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Continue south from the commercial streets to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
+The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Follow the [southern streets](1893/downtown/SOUTH-FRONTS.md) past St Mary’s and [Central Station](1893/downtown/SOUTH-STATION.md). Continue to Prairie Avenue to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
 
 Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The next walking pass should measure entrances at the 69 models without stair grids.
 
@@ -75,7 +81,7 @@ Start near the south bandstand, face Administration and try changing the wind in
 
 **1893 · [Exhibit pictures, lettering and visitor notes](1893/EXHIBIT-PHOTOS.md) (T-4209)**
 
-Choose **Go to → Photos** for nineteen standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two views. The second looks through Venice and Murano Glass from the fitted camera, so **Compare views** places the visitor 29 m closer. The Egyptian Theatre, Cairo minaret and Anthropology comparisons also give their offsets. Check the original drawing at the Stock Pavilion and the lettering at Java Village.
+Choose **Go to → Photos** for twenty standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two views. The second looks through Venice and Murano Glass from the fitted camera, so **Compare views** places the visitor 29 m closer. The Egyptian Theatre, Cairo minaret and Anthropology comparisons also give their offsets. Check the original drawing at the Stock Pavilion and the lettering at Java Village.
 
 **1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
 

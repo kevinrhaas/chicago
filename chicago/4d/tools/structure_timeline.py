@@ -173,7 +173,7 @@ def street_key(name):
     # The three surveys use written and numbered forms on the south side.
     # Limit aliases to this comparison. Later names
     # must not silently become evidence about Chicago's earlier grid.
-    numbers = {'Sixteenth': 16, 'Eighteenth': 18, 'Twentieth': 20,
+    numbers = {'Twelfth': 12, 'Thirteenth': 13, 'Fourteenth': 14, 'Sixteenth': 16, 'Eighteenth': 18, 'Twentieth': 20,
                'Twenty-first': 21, 'Twenty-second': 22}
     stem = name.removeprefix('East ').removesuffix(' Street')
     if stem in numbers:

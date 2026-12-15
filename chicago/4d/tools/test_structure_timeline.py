@@ -37,7 +37,7 @@ def main():
     for key in ('plymouth_congregational_church_1871', 'moseley_school_1871'):
         item = by_id[key]
         assert item['within_bounds'] and item['status'] == 'same building, check appearance'
-        assert item['identity']['july_1893'] == 'hold'
+        assert item['identity']['july_1893'] == ('context' if key.startswith('plymouth_') else 'hold')
         assert status(item['documented_range'], date(1893, 7, 2), item['identity']) == 'after evidence'
     baptist = by_id['first_baptist_church_1871']
     assert baptist['status'] == 'lost'

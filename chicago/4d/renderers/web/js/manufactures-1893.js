@@ -8,7 +8,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   const [hall,nave,nw,ne,sw,se,north,south,west,east]=record.parts;
   const wall=hall.wall, cap=hall.height_m, low=bottom-datum;
   const trim='#fff5e3', stone='#dfd2bc', sill='#c4b69e', shadow='#938674';
-  const recess='#514941', dark='#28292b', sash='#97a39e', metal='#5a615d';
+  const recess='#514941', dark='#28292b', sash='#73817f', metal='#5a615d';
   const {cos,sin,PI}=Math;
   const sides=[-1,1];
   const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -116,7 +116,8 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     band(0,length,z-.28,z+.09,6.88,7.128,stone);
     if (!light) {
       panel(0,length,z-.191,head,head+.257,stone);
-      panel(0,length,z-.182,crown-.579,crown-.399,shadow);
+      panel(0,length,z-.182,crown-.781,crown-.399,shadow);
+      panel(0,length,z-.217,crown-.947,crown-.775,sill);
       band(0,length,z-.38,z+.122,cap-.173,cap,trim);
     }
     for (let j=0;j<count;j++) {
@@ -137,7 +138,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       }
       // Window plane continues behind the arch. The masonry masks the
       // upper corners. A horizontal rail crosses it at the spring line.
-      window(l,t,back,7.128,spring+r,false,[sash,'#83908e','#768480',sash,'#879590'][j%5]);
+      window(l,t,back,7.128,spring+r,false,[sash,'#5c6869','#535e5c',sash,'#677273'][j%5]);
       arch(x,r,spring,r,head,z,back,light?4:6);
       panel(l,t,z-.052,spring-.101,spring+.115,trim);
       if (!light) {
@@ -163,7 +164,13 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
         panel(k-.511,k+.511,z-.292,crown+.08,cap-.117,trim);
         panel(k-.621,k+.621,z-.105,low,.581,stone);
         panel(k-.743,k+.743,z-.128,spring-.305,spring+.056,stone);
-        graded([k,14.583,z-.138],[k+.556,15.313,z-.075],[k,16.045,z-.075],[k-.556,15.313,z-.138],sill,trim);
+        // Framed ovals between the round heads in plates 3, 5 and 21.
+        const oval=i=>[k+.664*cos(i*PI/4),15.158+.917*sin(i*PI/4),z-.153];
+        for (let i=0;i<8;i++) {
+          face(i<4?shadow:sill,[k,15.158,z-.026],oval(i),oval(i+1));
+        }
+        graded([k,14.526,z-.181],[k+.451,15.191,z-.167],
+          [k,15.802,z-.181],[k-.451,15.191,z-.167],stone,trim);
       }
       if (!light) {
         // Shallow diamond relief along the openwork parapet.
@@ -175,10 +182,23 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       }
       if (j && (!light || j%2===1)) {
         // Roof-line urns and the narrow forked pennants of plate 5.
-        const u=cap+1.174;
+        const u=cap+1.593;
         panel(k-.413,k+.413,z-.31,crown,u-.965,trim);
-        face(trim,[k-.189,u-.965,z],[k+.189,u-.965,z],[k+.53,u-.33,z],[k-.53,u-.33,z]);
-        face(stone,[k-.53,u-.33,z],[k+.53,u-.33,z],[k+.151,u,z],[k-.151,u,z]);
+        face(trim,[k-.189,u-.965,z],[k+.189,u-.965,z],[k+.298,u-.33,z],[k-.298,u-.33,z]);
+        face(stone,[k-.298,u-.33,z],[k+.298,u-.33,z],[k+.151,u,z],[k-.151,u,z]);
+        // Leave daylight between the paired handles and the urn.
+        if (!light) for (const d of sides) {
+          const v=(r,h)=>[k+r*d,u-h,z-.074];
+          const a=v(.248,.963), b=v(.733,.469), c=v(.527,.483);
+          const e=v(.214,.199), g=v(.274,.363);
+          if (d>0) {
+            face(wall,a,b,c);
+            face(trim,c,b,e,g);
+          } else {
+            face(wall,a,c,b);
+            face(trim,c,g,e,b);
+          }
+        }
         panel(k-.057,k+.057,z,u,u+4.45,metal);
         roofFlag(vertex,xy(k,z),xy(k+2.633,z),datum+u+4.32,.794,light,
           {colors:[metal],tip:0});
@@ -253,8 +273,17 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
         // Plates 2 and 5 show a second tier of round arches under
         // the painted half-moon at the rear of the entrance vault.
         const radius=(b-a)*.5-.19, base=y-radius-1, m=light?4:6;
-        window(a+.162,b-.162,back-.124,5.79,y-.975,false,'#707b7a');
+        window(a+.162,b-.162,back-.124,5.79,y-.975,false,'#454f50');
         if (i) panel(a-.19,a+.19,back-.246,.13,base,sill);
+        if (!light) {
+          const u=(a+b)*.5;
+          panel(u-.072,u+.072,back-.192,5.79,y-1.034,sill);
+          panel(u-.171,u+.171,back-.286,y-1.17,y-.74,stone);
+          if (i) {
+            panel(a-.348,a+.348,back-.287,base-.36,base+.083,stone);
+            panel(a-.394,a+.394,back-.321,base-.13,base+.069,trim);
+          }
+        }
         for(let j=0;j<m;j++) {
           const arc=(v,w)=>[(a+b)*.5-(radius+w)*cos(v*PI/m),base+(radius+w)*sin(v*PI/m),back-.246];
           const p=arc(j,.19),q=arc(j+1,.19);
@@ -268,7 +297,9 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       panel(l,t,back-.23,y-.99,y-.726,sill);
     } else {
       window(l+.349,t-.349,back-.078,.185,5.442,true,'#947658');
-      window(l+.349,t-.349,back-.078,5.963,y-.49);
+      window(l+.349,t-.349,back-.078,5.963,h-.27,false,'#4b5452');
+      panel(l,t,back-.14,y-.132,y+.041,stone);
+      if (!light) panel(x-.085,x+.085,back-.153,5.78,h-.27,stone);
     }
     if (!side) {
       // Painted lunette behind the coffered soffit, seen in plate 5.
@@ -333,17 +364,22 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     }
   }
 
-  function shaft(f,x,corner) {
+  function shaft(f,x,corner,shared) {
     const {post,panel,block,face,graded}=f;
-    const z=1.229, foot=corner?4.014:5.924, top=corner?18.97:25.48;
+    const z=shared?1.36:1.229, foot=corner?4.014:5.924, top=corner?18.97:25.48;
     const r=corner ? .756 : .909, n=light?5:10;
-    block(x-r-.229,x+r+.229,.164,1.983,low,foot,sill);
-    post(x,z,foot,top-1.22,r,r*.872,wall,light?6:32,!light);
-    post(x,z,top-1.22,top,r*.821,r*1.241,shadow,n);
+    const width=shared?z-.164:r+.229;
+    block(x-width,x+width,.164,1.983,low,foot,sill);
+    // Two fluted faces meet at the outer corner. They share a single
+    // column, each with its own capital carving and pedestal face.
+    if (shared!=='return') {
+      post(x,z,foot,top-1.22,r,r*.872,wall,light?6:32,!light);
+      post(x,z,top-1.22,top,r*.821,r*1.241,shadow,n);
+      if (!light) post(x,z,foot,foot+.293,r*1.23,r*1.16,stone,8);
+    }
     panel(x-1.08,x+1.08,.041,foot-.455,foot,trim);
     panel(x-1.098,x+1.098,.059,top-.198,top,trim);
     if (!light) {
-      post(x,z,foot,foot+.293,r*1.23,r*1.16,stone,8);
       panel(x-1.02,x+1.02,.108,.24,.583,stone);
       panel(x-1.06,x+1.06,.106,foot-.643,foot-.435,shadow);
       panel(x-.904,x+.904,.135,.667,foot-.703,wall);
@@ -374,46 +410,78 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
 
   function finial(f,x,top,corner,index) {
     const {post,panel,face}=f;
-    const y=top-(corner?2.046:5.434), z=1.38;
+    const y=top-(corner?2.046:5.434), z=corner?1.36:1.03;
     if (corner) {
       post(x,z,y,top-.663,.36,.743,trim,light?4:6);
       post(x,z,top-.663,top,.743,.117,stone,light?4:6);
-    } else {
-      // High relief eagles with upright wings against the attic.
-      panel(x-1.291,x+1.291,.382,y-.873,y+.45,stone);
-      post(x,z,y-.027,y+1.293,.439,.898,trim,5);
-      post(x,z,y+1.293,y+2.123,.898,.27,trim,5);
-      for (const d of sides) {
-        const p=(dx,h,dz)=>[x+d*dx,y+h,z+dz];
-        const a=p(.172,.85,-.217), b=p(1.37,2.714,-.588);
-        const c=p(1.83,4.709,-.167), t=p(.283,2.63,-.642);
-        if (d>0) face(trim,a,b,c,t);
-        else face(trim,a,t,c,b);
-        if (!light) for (let i=0;i<4;i++) {
-          const q=p(.392+.221*i,1.455+.331*i,-.695);
-          const r=p(1.141+.167*i,3.118+.482*i,-.744);
-          const s=p(.328+.219*i,2.258+.218*i,-.721);
-          if (d>0) face(stone,q,r,s);
-          else face(stone,q,s,r);
+      // Scrolls on the flared foot of the corner staff in plate 2.
+      if (!light) {
+        post(x,z,y,y+.239,.983,.864,stone,6);
+        post(x,z,top-.69,top-.557,.816,.795,metal,6);
+        for (let j=0;j<4;j++) {
+          const a=PI*(.25+j*.5);
+          const scroll=(r,u,h)=>[x+r*sin(a)+u*cos(a),y+h,z-r*cos(a)+u*sin(a)];
+          const left=scroll(.891,-.25,.381), right=scroll(.891,.25,.381);
+          const tip=scroll(.752,0,1.42), lip=scroll(1.052,0,.563);
+          face(stone,left,right,lip);
+          face(sill,left,lip,tip);
+          face(trim,lip,right,tip);
+          face(wall,scroll(.36,0,.231),right,left);
         }
       }
+    } else {
+      // Plate 3. Each eagle perches above the attic, with raised
+      // wings and a dark gap between the head and the primaries.
+      panel(x-1.29,x+1.29,.093,y-.3,y+.35,stone);
+      post(x,z,y,y+.74,.42,.801,stone,5);
+      post(x,z,y+.74,y+1.31,.801,.373,trim,5);
+      post(x,z-.29,y+1.18,y+2.22,.589,.305,wall,5);
+      for (const d of sides) {
+        const p=(u,h,w)=>[x+d*u,y+h,z-w];
+        function wing(c,a,b,t,q) {
+          if (d>0) face(c,a,b,t,q);
+          else if (q) face(c,a,q,t,b);
+          else face(c,a,t,b);
+        }
+        const root=p(.148,1.36,.615), elbow=p(1.322,2.44,.919);
+        const tip=p(1.833,4.979,.34), wrist=p(.716,3.412,.807);
+        wing(stone,root,elbow,tip,wrist);
+        wing(trim,root,wrist,p(.568,2.956,.784),p(.231,1.991,.923));
+        if (!light) {
+          // Overlap the lower edges. The longest quills point up.
+          for (let j=0;j<6;j++) {
+            const u=j/5, end=1.001+.791*sin(2.11*u);
+            const h=1.77+u*3.18;
+            const a=p(.238+.496*u,1.619+u*1.51,.941);
+            const b=p(end,h,.992), c=p(end-.07,h+.394,.707);
+            wing(sill,a,b,c);
+            wing(trim,a,c,p(.318+.325*u,1.885+u*1.51,.944));
+          }
+          wing(sill,p(.056,2.269,.922),p(.186,2.234,.962),p(.204,2.43,.832));
+        }
+      }
+      post(x,z-.467,y+2.18,y+2.581,.351,.075,trim,light?4:6);
+      face(sill,[x-.146,y+2.382,.196],[x,y+2.069,.043],[x+.146,y+2.382,.196]);
     }
     const h=top+(corner?8.77:6.965);
     post(x,z,corner?top:y+1.077,h,.081,.062,metal,light?3:4);
-    const dir=index<2?1:-1;
+    const dir=corner || index<2?1:-1;
     const tint=index%2?'#79433b':'#415769';
     roofFlag(vertex,f.xy(x,z),f.xy(x+dir*4.73,z+.998),datum+h-.042,2.278,light,light
       ? {colors:[tint]}
       : {colors:[tint,trim,tint],edges:[0,.389,.605,1]});
   }
 
-  function pavilionFace(a,b,top,corner) {
+  function pavilionFace(a,b,top,corner,sharedIndex) {
     const f=frame(a,b);
-    const {panel,band,face,graded,length}=f, mid=length/2, z=1.73;
+    const {panel,band,block,face,graded,length}=f, mid=length/2, z=1.73;
     const attic=top-(corner?2.046:5.434);
     const ledge=corner?22.61:27.8, h=corner?17.446:24.384;
     const center=corner?5.116:6.096;
-    const offset=(mid+9.084)*.5;
+    // Plate 3. The outer shafts stand inside the returns. Centre the
+    // minor arches in the clear spans between the four pedestals.
+    const outer=1.95, inner=8.39;
+    const offset=(mid-outer+inner)*.5;
     const open=corner?[[mid,center,h]]:[
       [mid-offset,2.507,14.394],[mid,center,h],[mid+offset,2.507,14.394],
     ];
@@ -484,26 +552,59 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     face(stone,[0,fascia+.543,.61],[length,fascia+.543,.61],[length,fascia+.543,z],[0,fascia+.543,z]);
     graded([length,ledge,.574],[length,attic,.574],[0,attic,.574],[0,ledge,.574],wall,stone);
     const list=corner?[1.36,3.431,length-3.431,length-1.36]:
-      [mid-2*offset+8.5,mid-8.39,mid+8.39,mid+2*offset-8.5];
+      [outer,mid-inner,mid+inner,length-outer];
+    const piers=corner?[list[0],list[3]]:list;
+    const half=corner?1.34:1.63;
     for (let i=0;i<4;i++) {
       const x=list[i];
-      shaft(f,x,corner);
+      const shared=i===sharedIndex && (i===3?'return':'front');
+      shaft(f,x,corner,shared);
       if (corner && (i===1 || i===2)) continue;
-      panel(x-1.188,x+1.188,.336,ledge,attic,stone);
-      if (!light) panel(x-.976,x+.976,.224,ledge+.412,attic-.512,wall);
-      finial(f,x,top,corner,i);
+      // Break the main cornice out over the shafts. Above the
+      // pairs at the corners, return it flush around the angle.
+      const pier=(depth,back,y,h,c)=>{
+        const w=corner ? 1.36-depth : half;
+        block(x-w,x+w,depth,back,y,h,c);
+      };
+      pier(.094,z,fascia+.03,ledge-.52,stone);
+      pier(.176,.62,ledge,attic,stone);
+      if (!light) {
+        pier(.023,.527,ledge-.523,ledge+.25,trim);
+        panel(x-half+.068,x+half-.068,.07,ledge-1.39,ledge-.523,shadow);
+        panel(x-half+.068,x+half-.068,.067,fascia+.321,fascia+.551,sill);
+        panel(x-half+.2,x+half-.2,.121,ledge+.412,attic-.576,wall);
+        band(x-half,x+half,.051,.31,attic-.62,attic-.43,trim);
+        if (corner) {
+          // Circular recess on the corner pedestals in plate 2.
+          const at=(j,r,d)=>[x+r*cos(j*PI/8),(ledge+attic)/2+r*sin(j*PI/8),d];
+          for (let j=0;j<16;j++) {
+            graded(at(j,.79,.099),at(j,.912,.043),at(j+1,.912,.043),at(j+1,.79,.099),
+              j<8?shadow:trim,j<8?trim:sill);
+          }
+        }
+      }
+      if (!corner) finial(f,x,top,false,i);
     }
-    panel(0,length,.694,ledge-.899,ledge-.611,shadow);
+    panel(0,length,.66,ledge-1.392,ledge-.523,shadow);
     band(0,length,.066,z,ledge-.53,ledge,trim);
     band(0,length,.038,1.092,attic-.313,attic,trim);
     if (!light) {
-      panel(0,length,1.329,ledge-1.46,ledge-1.168,stone);
+      band(0,length,.513,z,ledge-1.55,ledge-1.38,stone);
       panel(.451,length-.451,.422,ledge+.758,ledge+1.024,sill);
+      panel(.451,length-.451,.419,ledge+1.024,ledge+1.182,trim);
+      panel(.451,length-.451,.442,attic-1.49,attic-1.28,sill);
       panel(.451,length-.451,.443,attic-1.36,attic-1.131,stone);
-      const count=corner?20:34;
+      // Two scales of teeth beneath the projecting lip, visible in
+      // the oblique west view and along the northern return.
+      const count=corner?20:38;
       for (let i=0;i<count;i++) {
         const x=length*(i+.5)/count;
-        panel(x-.164,x+.164,.448,ledge-.884,ledge-.488,trim);
+        const depth=piers.some(u=>Math.abs(u-x)<half) ? .039 : .448;
+        panel(x-.182,x+.182,depth,ledge-.918,ledge-.519,trim);
+        for (const d of sides) {
+          const u=x+d*length/(count*4);
+          panel(u-.127,u+.127,depth+.024,ledge-1.33,ledge-.997,wall);
+        }
       }
     }
     // Close the head above the vestibule without laying the low gallery
@@ -537,8 +638,12 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     const a=part.pts[i], b=part.pts[(i+1)%4], d=part.pts[(i+3)%4];
     const l=blend(a,d,20/len(a,d)),r=blend(a,b,20/len(a,b));
     const t=[l[0]+r[0]-a[0],l[1]+r[1]-a[1]];
-    const high=pavilionFace(l,a,part.height_m,true);
-    pavilionFace(a,r,part.height_m,true);
+    const high=pavilionFace(l,a,part.height_m,true,3);
+    pavilionFace(a,r,part.height_m,true,0);
+    // One staff at each vertex of the upper square (plates 1 and 2).
+    // Two visible fronts must not double the outermost staff.
+    const square=[l,a,r,t];
+    square.forEach((p,j)=>finial(frame(p,square[(j+1)%4]),1.36,part.height_m,true,j));
     for (const [a,b] of [[r,t],[t,l]]) {
       const {length,panel}=frame(a,b);
       panel(0,length,0,low,high,wall);
@@ -580,7 +685,11 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   // corners. Estimate the set-back from the gallery and corner returns.
   const apron=depth=>ring(depth/len(hall.pts[0],hall.pts[1]),depth/len(hall.pts[0],hall.pts[3]),hall);
   const belt=apron(15.24), lantern=ring(.118,.29);
-  function hip(lo,hi,y,h,color,seams=false) {
+  function rail(a,b,base,top) {
+    vertex(a,base,metal); vertex(b,top,metal); vertex(b,top+.101,metal);
+    vertex(a,base,metal); vertex(b,top+.101,metal); vertex(a,base+.101,metal);
+  }
+  function hip(lo,hi,y,h,color,seams=false,walk=false) {
     for (let i=0;i<4;i++) {
       const k=(i+1)%4;
       strip(lo[i],lo[k],datum+y,datum+h,color,hi[k],hi[i]);
@@ -588,9 +697,31 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       // Flinn counts 27 trusses. Use that rhythm along each long slope.
       const n=i%2?6:26;
       const at=(r,t)=>blend(r[i],r[k],t);
-      for (let j=0;j<n;j++) {
-        const t=j/n,w=(j===0?1.16:.296)/len(hi[i],hi[k]);
+      for (let j=walk?1:0;j<n;j++) {
+        const t=j/n,w=.247/len(hi[i],hi[k]);
         strip(at(lo,t),at(lo,t+w),datum+y+.091,datum+h+.091,metal,at(hi,t+w),at(hi,t));
+      }
+      if (walk) {
+        // Interpret the dark strips in plates 1 and 21 as railed walks
+        // on each curved hip. Centre each across the seam so that
+        // successive sections meet even as the slopes narrow.
+        const foot=(row,offset)=>{
+          const next=row[offset>0?k:(i+3)%4];
+          return blend(row[i],next,Math.abs(offset)/len(row[i],next));
+        };
+        const a=foot(lo,1.19), b=foot(hi,1.19);
+        strip(lo[i],a,datum+y+.157,datum+h+.157,'#3e4241',b,hi[i]);
+        strip(foot(lo,-1.19),lo[i],datum+y+.157,datum+h+.157,'#3e4241',hi[i],foot(hi,-1.19));
+        if (!light) {
+          for (const side of sides) {
+            const w=1.062*side;
+            const p=foot(lo,w), q=foot(hi,w), r=foot(lo,w+.108);
+            rail(p,q,datum+y+1.111,datum+h+1.111);
+            rail(q,p,datum+h+1.111,datum+y+1.111);
+            strip(p,r,datum+y+.136,datum+y+1.214,metal);
+            strip(r,p,datum+y+.136,datum+y+1.214,metal);
+          }
+        }
       }
     }
   }
@@ -598,10 +729,10 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     for (let i=0;i<4;i++) {
       const {panel,length,window}=frame(pts[i],pts[(i+1)%4]);
       const count=i%2?Math.ceil(n*ratio):n;
-      const pitch=length/count;
+      const pitch=length/count, edge=pts===lantern ? .126 : .056;
       panel(0,length,0,start,h,stone);
       for (let j=0;j<count;j++) {
-        const l=(j+.04)*pitch,r=(j+.96)*pitch;
+        const l=(j+edge)*pitch,r=(j+1-edge)*pitch;
         if (light) panel(l,r,-.043,start+.159,h-.151,dark);
         else window(l,r,-.054,start+.142,h-.166,false,'#475458');
       }
@@ -613,19 +744,32 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   lights(skirt,24.2,27.1,152,.43);
   const toe=ring(.022,.037), glass=ring(.037,.066);
   hip(skirt,toe,27.1,34.45,roof,!light);
-  hip(toe,glass,34.45,39.617,'#788f90',true);
+  // Three horizontal joints across the lower slope in plate 3.
+  if (!light) for (const t of [.24,.49,.74]) {
+    const row=k=>skirt.map((p,i)=>blend(p,toe[i],k));
+    hip(row(t),row(t+.009),27.166+7.35*t,27.166+7.35*(t+.009),metal);
+  }
+  hip(toe,glass,34.45,39.617,'#677b7d',true,true);
   let last=glass,y=39.617;
   const sections=light?5:10;
   for (let i=1;i<=sections;i++) {
     const t=i/sections;
     const r=ring(.037+.081*t,.066+.224*t);
     const h=y+(high-5.89-39.617)*(sin(t*1.16)-sin((i-1)/sections*1.16))/sin(1.16);
-    hip(last,r,y,h,roof,true);
+    hip(last,r,y,h,roof,true,true);
     last=r; y=h;
   }
   lights(lantern,y,high-1.613,light?78:108,.26);
   const ridge=ring(.119,.296);
   hip(lantern,ridge,high-1.613,high-1.164,metal);
+  if (!light) for (let i=0;i<4;i++) {
+    // Dark terminals above the four hip walks in plates 1 and 21.
+    const {length,band,post}=frame(lantern[i],lantern[(i+1)%4]);
+    band(0,length,-.222,.21,y,y+.296,stone);
+    band(0,length,-.269,.218,high-1.993,high-1.649,stone);
+    post(.512,.544,high-1.968,high-1.043,.309,.661,metal,6);
+    post(.512,.544,high-1.043,high-.262,.661,.101,metal,6);
+  }
   const [a,b,c,d]=ridge, l=blend(a,d,.5), r=blend(b,c,.5);
   strip(a,b,datum+high-1.164,datum+high,roof,r,l);
   strip(c,d,datum+high-1.164,datum+high,roof,l,r);
