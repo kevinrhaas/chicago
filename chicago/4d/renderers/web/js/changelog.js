@@ -1,4 +1,88 @@
 export const CHANGELOG = [ // newest first
+  { v: 3861, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Follow Michigan Avenue and East 22nd Street in 1933', kind: 'feature',
+    items: [
+      'Three street connections use earlier surveys checked against the later grid, with sidewalks continuing to the next junction.',
+    ] },
+  { v: 3860, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find 40 earlier Chicago buildings in the 1933 walk', kind: 'feature',
+    items: [
+      'Find the buildings under Go to. Climb the stoops on Prairie Avenue and compare two industrial blocks with their Sanborn plans.',
+    ] },
+  { v: 3859, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Check which Chicago buildings survived until the 1933 fair', kind: 'feature',
+    items: [
+      'The building register now links dated reviews to the earlier models, including known demolitions and uncertain identifications.',
+    ] },
+  { v: 3858, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Walk the Shortall–Gregory property in 1933', kind: 'feature',
+    items: [
+      'Approach the gate and follow the driveway toward the side and rear of the house.',
+    ] },
+  { v: 3857, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the Keith House in 1933', kind: 'feature',
+    items: [
+      'Follow the front garden path to the steps and inspect the base of the house.',
+    ] },
+  { v: 3856, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Examine the stonework at Glessner House in 1933', kind: 'feature',
+    items: [
+      'Approach the recessed arch from the street to see the masonry, windows and garden edge.',
+    ] },
+  { v: 3855, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Explore the exhibition gardens of 1933', kind: 'feature',
+    items: [
+      'Find the shade structures, pool hedges, vines and seating along the walks.',
+    ] },
+  { v: 3854, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the former Pullman property in 1933', kind: 'feature',
+    items: [
+      'See the parking station and the changed frontage on Prairie Avenue. The number of parked cars is estimated.',
+    ] },
+  { v: 3853, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the 1933 fair after dark', kind: 'feature',
+    items: [
+      'Compare illuminated signs, colored building fronts and light on the lagoon after sunset.',
+    ] },
+  { v: 3852, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find the Whiting–Nash tower at the 1933 fair', kind: 'feature',
+    items: [
+      'Look through the glass toward the parking machinery, then compare the nearby railway exhibits and automobile displays.',
+    ] },
+  { v: 3851, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Read the signs along the 1933 Midway', kind: 'feature',
+    items: [
+      'Look for prices, awnings, ticket windows and separate shopfronts. The research guide records which exhibits still lack firm locations.',
+    ] },
+  { v: 3850, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Enter the 1933 Hall of Science gardens', kind: 'feature',
+    items: [
+      'Follow the flags to the northern entrance and compare the courtyard planting, glazing and tower.',
+    ] },
+  { v: 3849, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Follow the cables of the 1933 Sky Ride', kind: 'feature',
+    items: [
+      'Look up from the entrances to compare the car platforms, tower equipment and suspended cables. The cars remain stationary.',
+    ] },
+  { v: 3848, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Walk from the 1933 lagoon bridges to Adler', kind: 'feature',
+    items: [
+      'Compare the three crossings, the Science Bridge shops and the lamps reflected in Adler’s pools.',
+    ] },
+  { v: 3847, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'See the eleven homes listed in the 1933 guide', kind: 'feature',
+    items: [
+      'Compare the different rooflines, materials and window patterns on the island. Five locations are estimates.',
+    ] },
+  { v: 3846, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Look north from the 1933 fair', kind: 'feature',
+    items: [
+      'Find the stepped skyline beyond the railway platforms, overhead wires and yards. Distant buildings mark the skyline beyond the walking area.',
+    ] },
+  { v: 3845, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Cross the railway at the southern 1933 gates', kind: 'feature',
+    items: [
+      'Compare the two viaduct approaches at 31st Street and Oakwood with the July lake survey.',
+    ] },
+  { v: 3844, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Look behind the Flying Turns entrance', kind: 'feature',
+    items: [
+      'See how the banked wooden trough winds above the loading track on the 1933 Midway. The course is an estimate.',
+    ] },
+  { v: 3843, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find a Greyhound auto-liner at the 1933 fair', kind: 'feature',
+    items: [
+      'See the two routes at the North Entrance and follow the fenced express lane past Soldier Field. Eight stationary buses represent the fleet.',
+    ] },
+  { v: 3842, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find the 1933 lagoon landings', kind: 'feature',
+    items: [
+      'Trace the five shuttle stops and the Water Gate. Look for the launches, gondolas and moored expedition ship.',
+    ] },
+  { v: 3841, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Round the bends on the 1933 fair walks', kind: 'feature',
+    items: [
+      'Walk west of General Exhibits, around the lagoon and through the Midway. Curved paths follow the gardens and waterfront.',
+    ] },
   { v: 3840, ts: '2026-12-15T09:04:40.203Z', date: 'Dec 15, 2026, 3:04 AM CT', title: 'Walk from downtown Chicago to Prairie Avenue in 1893', kind: 'feature',
     items: [
       'Explore State Street, climb the Congress terminal stairs and visit the houses along Prairie Avenue.',
