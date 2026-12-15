@@ -215,6 +215,18 @@
           -11677.129
         ],
         [
+          4703,
+          -11682.3
+        ],
+        [
+          4709.727,
+          -11687.761
+        ],
+        [
+          4713,
+          -11695
+        ],
+        [
           4724.658,
           -11720.764
         ],
@@ -223,10 +235,15 @@
           -11859.212
         ],
         [
-          4805.822,
-          -11896.263
+          4795,
+          -11892
+        ],
+        [
+          4799.889,
+          -11901.621
         ]
-      ]
+      ],
+      "bank_clearance_m": 4
     },
     {
       "name": "North canal west landing",
@@ -1073,10 +1090,19 @@
           -12059.489
         ],
         [
+          4957.7,
+          -12052.5
+        ],
+        [
+          4957.3,
+          -12049
+        ],
+        [
           4954.768,
           -12044.712
         ]
-      ]
+      ],
+      "bank_clearance_m": 3
     },
     {
       "name": "Colonnade to Machinery plant",
@@ -1157,16 +1183,20 @@
           -12106.618
         ],
         [
-          5253.376,
-          -12094.656
+          5253,
+          -12096.5
         ],
         [
-          5246.145,
-          -12075.209
+          5261.5,
+          -12092
         ],
         [
-          5248.456,
-          -12058.651
+          5260.7,
+          -12088
+        ],
+        [
+          5249,
+          -12060
         ],
         [
           5224.991,
@@ -1180,7 +1210,8 @@
           5194.256,
           -11920.778
         ]
-      ]
+      ],
+      "bank_clearance_m": 3
     },
     {
       "name": "Agriculture north frontage",
@@ -1355,22 +1386,23 @@
           -11949.599
         ],
         [
-          5251.549,
-          -11947.562
+          5248,
+          -11947
         ],
         [
-          5261.668,
-          -11946.311
+          5252.638,
+          -11945.918
         ],
         [
-          5309.831,
-          -11927.667
+          5253.869,
+          -11948.764
         ],
         [
-          5321.707,
-          -11919.314
+          5320.87,
+          -11919.782
         ]
-      ]
+      ],
+      "bank_clearance_m": 1.75
     },
     {
       "name": "Manufactures south frontage",
@@ -1496,6 +1528,22 @@
           -11589.45
         ],
         [
+          4768,
+          -11633.7
+        ],
+        [
+          4776.7,
+          -11641.4
+        ],
+        [
+          4781.9,
+          -11647.1
+        ],
+        [
+          4781.1,
+          -11650.1
+        ],
+        [
           4776.194,
           -11656.015
         ],
@@ -1511,7 +1559,8 @@
           4869.457,
           -11874.559
         ]
-      ]
+      ],
+      "bank_clearance_m": 4
     },
     {
       "name": "Manufactures lagoon portal",
@@ -2155,10 +2204,19 @@
           -12064.306
         ],
         [
-          5269.342,
-          -12067.961
+          5282.2,
+          -12056.6
+        ],
+        [
+          5278.6,
+          -12054.1
+        ],
+        [
+          5272.7,
+          -12056.1
         ]
-      ]
+      ],
+      "bank_clearance_m": 2.5
     },
     {
       "name": "Electricity north canal apron",
@@ -2212,6 +2270,7 @@
     "Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The walk atop the Peristyle is omitted.",
     "Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. The three canal bridges and ramps are separate walking surfaces. The north crossing shifts south at Electricity to meet level ground.",
     "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.",
-    "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface."
+    "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface.",
+    "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline."
   ]
 }

@@ -2,6 +2,7 @@
 // Fair-season water transport. The 1893 deck arrangement precedes the
 // additional passenger deck later built on Christopher Columbus.
 import { sculpture } from './basin-mesh.js';
+import { drawBoat } from './marine-landing-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const white='#f5ecd8',salt='#e4d9c3',block='#52483e',black='#24282c';
@@ -190,18 +191,25 @@ function columbus({light,attach,en,flag,text,axis,water}) {
 // Plate 35. Two separate booms carry striped, quadrilateral sails.
 // Bow and stern rise clear of the lagoon on the Venetian hulls.
 function smallBoat(s,kind,light) {
-  const launch=kind==='launch', venetian=kind==='sail', gondola=kind==='gondola';
-  const r=launch?5.62:gondola?5.41:4.9,w=launch?1.23:gondola ? .72 : 1.02;
+  if(kind==='gondola' || kind==='launch') {
+    const launch=kind==='launch';
+    // Keep these shorter launches and the photographed gondolas in the
+    // original -X bow convention of the pier study.
+    drawBoat(s,([x,y,z])=>[z,y,-x],pi/2,0,light,
+      {launch,length:launch?11.24:10.82,width:launch?2.46:1.44,doubleSided:true});
+    return;
+  }
+  const venetian=kind==='sail',r=4.9,w=1.02;
   const m=light?14:24;
   const rows=[];
   for(let i=0;i<=m;i++) {
     const t=i*2/m-1,x=t*r,q=Math.abs(t);
-    const v=w*(1-.94*Math.pow(q,launch?3:2.53));
-    const y=(launch ? .73 : .49)+(launch ? .13 : gondola ? .65 : .37)*Math.pow(q,5);
+    const v=w*(1-.94*Math.pow(q,2.53));
+    const y=.49+.37*Math.pow(q,5);
     rows.push([[x,y,-v],[x,y-.053,-v],[x,.075,-v*.86],[x,-.29,-v*.43],
       [x,-.29,v*.43],[x,.075,v*.86],[x,y-.053,v],[x,y,v]]);
   }
-  const color=launch?salt:kind==='japan'?jade:black;
+  const color=kind==='japan'?jade:black;
   skin(s,rows,[deck,color,hull,hull,hull,color,deck]);
   for(let i=1;i<rows.length;i++) {
     const a=rows[i-1],b=rows[i];
@@ -209,18 +217,36 @@ function smallBoat(s,kind,light) {
     const cap=i<m*.22 || i>m*.8;
     if(cap) s.quad(a[0],a[7],b[7],b[0],hull);
     else s.quad(floor(a[0]),floor(a[7]),floor(b[7]),floor(b[0]),oak);
-    if(!light) for(const j of [0,7]) {
+    // Two pale undulating lines follow the flared sides of the
+    // Japanese boat in plate 51. Interpolate on each hull plank.
+    if(!venetian && i<=m*.71)for(const side of signs) {
+      const j=side<0?1:6,k=side<0?2:5;
+      const n=light?4:8;
+      for(const stripe of [.32,.69]) {
+        const paint=(step,edge)=>{
+          const f=step/n;
+          const x=a[j][0]+(b[j][0]-a[j][0])*f;
+          const v=stripe+.084*Math.sin(2*pi*x/.36)+edge;
+          const along=l=>a[l][2]+f*(b[l][2]-a[l][2]);
+          const y=a[j][1]+f*(b[j][1]-a[j][1]);
+          const p=[x,y+v*(.075-y),along(j)*(1-v)+along(k)*v+side*.006];
+          return p;
+        };
+        for(let h=0;h<n;h++)s.quad(paint(h,0),paint(h+1,0),paint(h+1,.063),paint(h,.063),white);
+      }
+    }
+    if(!light && venetian) for(const j of [0,7]) {
       const p=([x,y,z])=>[x,y-.148,z*1.012];
       const u=([x,y,z])=>[x,y-.109,z*1.012];
-      s.quad(p(a[j]),p(b[j]),u(b[j]),u(a[j]),launch?jade:gold);
+      s.quad(p(a[j]),p(b[j]),u(b[j]),u(a[j]),gold);
     }
   }
   function bench(x,v) {
     s.box([x,.49,0],[.29,.078,v],deck);
     s.box([x+.113,.68,0],[.057,.39,v],oak);
   }
-  for(let i=launch?-4:-2;i<=(launch?4:2);i++) bench(i*.82,w*(1.71-i*i*.032));
   if(venetian) {
+    for(let i=-2;i<=2;i++) bench(i*.82,w*(1.71-i*i*.032));
     for(const a of signs) {
       const x=a<0?-1.87:2.36,h=a<0?6.33:3.92;
       s.rod([x,.14,0],[x,h,0],.066,.041,oak,6);
@@ -240,41 +266,36 @@ function smallBoat(s,kind,light) {
     }
     return;
   }
-  if(gondola) {
-    // High iron prow and a low removable cabin, as on plates 43 and 52.
-    const x=-r;
-    s.quad([x,.92,.02],[x+.172,.97,.02],[x+.055,1.87,.02],[x-.173,1.97,.02],salt);
-    for(let k=0;k<5;k++) s.box([x+.113,1.22+k*.083,.02],[.27,.039,.043],salt);
-    for(const a of signs) {
-      s.rod([a*1.41,.43,-.58],[a*1.41,1.37,-.58],.046,.041,hull,5);
-      s.rod([a*1.41,.43,.58],[a*1.41,1.37,.58],.046,.041,hull,5);
-    }
-    for(let i=0;i<10;i++) for(const side of signs) {
-      const p=(t,h)=>[2.93*(t-.5),1.48-h,.663*side];
-      const x=i/10,z=(i+1)/10;
-      s.quad(p(x,0),p(z,0),p(z,.44-.27*Math.abs(Math.sin(z*3*pi))),p(x,.44-.27*Math.abs(Math.sin(x*3*pi))),salt);
-    }
-    s.box([0,1.49,0],[2.98,.079,1.36],hull);
-    s.rod([1.8,1.27,.28],[5.98,.056,1.99],.035,.042,deck,6);
-    s.oval([5.82,.117,1.92],[.47,.031,.115],deck,6,4,[0,-.4,-.27]);
-    return;
-  }
-  // Battery launch and the striped Japanese boat in plates 51 and 57.
-  const v=w*.89;
+  // Plate 51. The striped canopy covers two long seats. The uprights
+  // spring from the narrowing sides, with low rails between them.
   for(const side of signs) {
-    for(const x of [-3.33,-1.11,1.11,3.33]) s.rod([x,.41,side*v],[x,2.04,side*v],.038,.032,launch?white:oak,5);
-    s.rod([-3.37,1.01,v*side],[3.37,1.01,v*side],.035,.034,block,5);
+    s.box([0,.32,side*.61],[5.42,.3,.17],oak);
+    s.box([0,.47,side*.61],[5.54,.07,.36],deck);
+    const onRail=(i,y)=>{
+      const u=i*.821,q=Math.abs(u)/r,base=.49+.37*Math.pow(q,5);
+      const v=1-.94*Math.pow(q,2.53);
+      y??=base;
+      return [u,y,side*w*(v+(.87-v)*(y-base)/(2.045-base))];
+    };
+    for(let i=-4;i<=4;i++) {
+      s.rod(onRail(i),onRail(i,2.045),.038,.032,oak,5);
+      if(i<4 && i!==-1)for(const y of [.72,1.01])
+        s.rod(onRail(i,y),onRail(i+1,y),.027,.027,block,5,false);
+    }
     for(let i=0;i<24;i++) {
-      const a=(i-12)*.314,b=a+.314,c=i%2?salt:launch?white:'#aa7457';
+      const a=(i-12)*.314,b=a+.314,c=i%2?salt:'#aa7457';
       s.quad([a,2.02,w*side],[a,2.18,0],[b,2.18,0],[b,2.02,w*side],c);
-      s.quad([a,1.9,w*side],[a,2.02,w*side],[b,2.02,w*side],[b,1.9,w*side],c);
+      const middle=(a+b)/2;
+      for(const x of [a,b])s.quad([x,1.96,w*side],[x,2.02,w*side],
+        [middle,2.02,w*side],[middle,1.88,w*side],c);
     }
   }
-  if(!launch) {
-    s.rod([-4.79,.55,0],[-5.01,1.46,0],.086,.144,deck,7);
-    s.oval([-4.94,1.48,0],[.25,.19,.11],oak,9,4);
-    for(const a of signs) for(let i=0;i<4;i++)
-      s.rod([-4.92,1.58,a*.061],[-4.68+.087*i,1.96-i*.111,a*.143],.051,.009,gold,5);
+  s.rod([-4.79,.55,0],[-5.01,1.46,0],.086,.144,deck,7);
+  s.oval([-4.94,1.48,0],[.25,.19,.11],oak,9,4);
+  s.oval([-5.14,1.43,0],[.174,.085,.11],gold,8,4);
+  for(const a of signs) {
+    s.oval([-5.036,1.53,a*.099],[.045,.044,.026],block,7,4);
+    for(let i=0;i<4;i++)s.rod([-4.92,1.58,a*.061],[-4.68+.087*i,1.96-i*.111,a*.143],.051,.009,gold,5);
   }
 }
 

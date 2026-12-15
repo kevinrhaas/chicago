@@ -2,6 +2,7 @@
 // Registered plan, measured water cuts, photographic plates and limits of
 // the reconstruction in docs/RESEARCH/worlds-fairs/1893/CANAL-CROSSINGS.md.
 import * as THREE from 'three';
+import { lettering } from './fair-signs-1893.js';
 import { islandCrossings, courtAnimal } from './island-crossings-1893.js';
 
 // Coordinates are EN metres. Banks are distances from the west threshold,
@@ -172,6 +173,28 @@ function buildCrossing(spec, ground, material, full, out) {
     }
   }
 
+  // Plate 5. The shadow line below the balusters breaks into small
+  // projecting teeth. Form the front, sides and soffit of each one. Its
+  // back meets the fascia and its top is covered by the projecting lip.
+  function dentils(x,u,z,s) {
+    const n=Math.max(1,Math.round((u-x)/.245));
+    const inner=z+s*.035, outer=z+s*.13;
+    for(let i=0;i<n;i++) {
+      const p=x+(u-x)*(i+.24)/n,q=x+(u-x)*(i+.76)/n;
+      const a=y(p)-.058,b=y(q)-.058,d=.128;
+      const A=[p,a,outer],B=[q,b,outer],C=[q,b-d,outer],D=[p,a-d,outer];
+      const E=[p,a-d,inner],F=[q,b-d,inner];
+      quad(ivory,A,B,C,D);
+      quad(trim,A,D,E,[p,a,inner]);
+      quad(trim,C,B,[q,b,inner],F);
+      quad(shadow,D,C,F,E);
+    }
+  }
+
+  // The café photograph reads as one muted walking surface. Avoid a
+  // five-board repeating stripe, especially in the coarser Light mesh.
+  const boards=iron ? [0xaa947d,0xb09a83,0xa8927b,0xb29c85,0xad9780]
+                    : [0xaa8765,0xb19070,0xa98362,0xb59673,0xb18d69];
   // Keep deck joint lines exactly on the numeric stations. Subdivide only
   // within a linear segment so seams cannot make a lip or a floating tread.
   for (let i=1; i<stations.length; i++) {
@@ -181,7 +204,8 @@ function buildCrossing(spec, ground, material, full, out) {
     for (let j=0; j<count; j++) {
       const p=x+j*(u-x)/count, q=x+(j+1)*(u-x)/count;
       const end=stone || tread ? q : q-.009;
-      const color=tread ? (k>h ? shadow : trim) : stone ? 0xc7bba5 : [0xaa8765,0xb19070,0xa98362,0xb59673,0xb18d69][(j+i*2)%5];
+      const variation=Math.imul(1009*i+j,0x9e3779b9)>>>16;
+      const color=tread ? (k>h ? shadow : trim) : stone ? 0xc7bba5 : boards[variation%boards.length];
       quad(color,[p,y(p),-w],[end,y(end),-w],[end,y(end),w],[p,y(p),w],true);
       if (!stone && !tread) quad(rail,[end,y(end),-w],[q,y(q),-w],[q,y(q),w],[end,y(end),w]);
     }
@@ -190,7 +214,8 @@ function buildCrossing(spec, ground, material, full, out) {
       const z=s*w;
       quad(stone ? ashlar : oak,[x,h,z],[x,h-.23,z],[u,k-.23,z],[u,k,z]);
       if (stone && !tread) {
-        girder(x,u,h-.19,k-.19,.085,z-.095,z+.095,trim);
+        girder(x,u,h-.19,k-.19,.132,z-.052,z+.052,shadow);
+        if (full) dentils(x,u,z,s);
         girder(x,u,h-.06,k-.06,.05,z-.14,z+.14,ivory);
       }
     }
@@ -202,13 +227,31 @@ function buildCrossing(spec, ground, material, full, out) {
   // Ramped embankments. Continue down through the sampled shore slope,
   // rather than stopping at the flat datum and exposing an air gap.
   function approach(x,u) {
-    const course = stone ? ashlar : 0x9f9481;
+    const end = x === 0 ? u : x;
+    const course = stone ? ashlar : 0xbcb29e;
     const cuts = [x, ...stations.map(([t])=>t).filter(t=>t>x && t<u),u];
     for (let i=1; i<cuts.length; i++) {
       const p=cuts[i-1], q=cuts[i];
       for (const s of [-1,1]) {
         const z=s*(w-.06);
         quad(course,[p,-1,z],[q,-1,z],[q,y(q)-.18,z],[p,y(p)-.18,z]);
+        if (iron && p>=runA) {
+          // Pale coping and strongly shaded horizontal joints at the
+          // stepped quoins of plate 48. Continue the coping up the bank.
+          girder(p,q,y(p)-.34,y(q)-.34,.151,z-.156,z+.156,trim);
+          if (full) {
+            const cap=y(end)-.34, rows=Math.floor(cap/.365);
+            const start=y(p)-.344, stop=y(q)-.344;
+            for(let j=1;j<=rows;j++) {
+              const h=cap-j*.365;
+              // Clip the bed joint to the foot of the sloping coping.
+              if(h>=Math.max(start,stop)) continue;
+              const at=start===stop ? p : p+(q-p)*(start-h)/(start-stop);
+              const a=start<h ? at : p,b=stop<h ? at : q,t=z+s*.015;
+              quad(rail,[a,h,t],[b,h,t],[b,h-.017,t],[a,h-.017,t]);
+            }
+          }
+        }
         if (stone && full && p >= runA) {
           const t=z+s*.018;
           const n=Math.ceil((q-p)/2);
@@ -219,16 +262,32 @@ function buildCrossing(spec, ground, material, full, out) {
         }
       }
     }
-    const end = x === 0 ? u : x;
     const h=y(end)-.2;
     quad(shadow,[end,-1,-w],[end,-1,w],[end,h,w],[end,h,-w]);
     // Rusticated abutment courses meet the springing line at each bank.
     for (const s of [-1,1]) {
       const z=s*(w-.22);
-      const rows=Math.ceil((h+1)/.35);
+      const cap=iron ? h-.14 : h;
+      const rows=Math.ceil((cap+1)/.35);
+      if (iron) block(end-.61,end+.61,cap,h+.017,z-.411,z+.411,ivory);
       for (let j=0; j<rows; j++) {
-        const d=h-j*(h+1)/rows;
-        block(end-.56,end+.56,d-(h+1)/rows+.012,d,z-.35,z+.35,j%2 ? course : trim);
+        const dy=iron ? .365 : (cap+1)/rows;
+        const d=cap-j*dy;
+        if (!iron) {
+          block(end-.56,end+.56,d-dy+.012,d,z-.35,z+.35,j%2 ? course : trim);
+          continue;
+        }
+        const b=d-dy+.01, endFace=z+s*.354;
+        block(end-.53,end+.53,b,d,z-.35,z+.35,shadow);
+        // Bevel each outer block and alternate the projection. The
+        // photograph gives a broken edge but no measured joint spacing.
+        const face=endFace+s*(j%2 ? .043 : .076);
+        const l=end-.50, r=end+.50;
+        quad(j%2 ? ashlar : 0xcac0a9,[l,b+.045,face],[r,b+.045,face],[r,d-.04,face],[l,d-.04,face]);
+        quad(trim,[l,d-.04,face],[r,d-.04,face],[r+.03,d,endFace],[l-.03,d,endFace]);
+        quad(rail,[l,b+.045,face],[r,b+.045,face],[r+.03,b,endFace],[l-.03,b,endFace]);
+        for (const t of [-1,1]) quad(ashlar,[end+.50*t,b+.045,face],[end+.50*t,d-.04,face],
+          [end+.53*t,d,endFace],[end+.53*t,b,endFace]);
       }
     }
   }
@@ -237,30 +296,50 @@ function buildCrossing(spec, ground, material, full, out) {
     approach(right,L);
   }
 
+  // The central lamp in plates 5 and 27 stands well above the two
+  // smaller lanterns. The pale globe is cradled by a dark open frame.
   function lantern(x,h,z,triple) {
-    const height=triple ? 2.45 : 2.08;
-    const top=h+height;
-    lathe(x,h,z,[[0,.19],[.13,.19],[.28,.115],[.48,.095],[.55,.13],[.62,.084],[height,.057]],bronze);
+    const height=triple ? 3.01 : 2.08, top=h+height;
+    lathe(x,h,z,[[0,.215],[.11,.215],[.16,.16],[.48,.113],[.55,.145],[.62,.092],[height,.057]],bronze);
     if (triple) {
-      block(x-.66,x+.66,top-.12,top-.035,z-.057,z+.057,bronze);
-      for (const s of [-1,1]) brace(x,top-.56,x+s*.60,top-.07,z,.065,bronze);
-    }
-    for (const offset of triple ? [-.6,0,.6] : [0]) {
-      const u=x+offset, k=top+(!offset && triple ? .25 : 0);
-      lathe(u,k,z,[[-.38,.067],[0,.079],[.08,.15],[.115,.16]],bronze,6);
-      lathe(u,k,z,[[.11,.129],[.51,.204]],0xf4e5b6,6);
-      if (full) {
-        for (let j=0; j<6; j++) {
-          const angle=(j+.5)*Math.PI/3;
-          const a=Math.cos(angle), b=Math.sin(angle);
-          const p=u+.13*a, q=z+.13*b, t=u+.207*a, v=z+.207*b;
-          quad(bronze,[p-.019*b,k+.11,q+.019*a],[p+.019*b,k+.11,q-.019*a],
-            [t+.019*b,k+.51,v-.019*a],[t-.019*b,k+.51,v+.019*a]);
+      const arm=h+1.15;
+      lathe(x,h,z,[[.86,.09],[.94,.148],[1.02,.148],[1.16,.092]],bronze);
+      for (const s of [-1,1]) {
+        const u=x+s*.411;
+        brace(x,arm-.13,u,arm,z,.077,bronze);
+        if(full) brace(x,arm-.34,u,arm,z,.044,bronze);
+        lathe(u,arm,z,[[-.062,.054],[.08,.092],[.122,.155]],bronze,6);
+        lathe(u,arm,z,[[.122,.114],[.405,.141]],0xf4e5b6,6);
+        lathe(u,arm,z,[[.405,.154],[.443,.178],[.515,.081],[.616,.006]],bronze,6);
+        if (full) for (let j=0; j<6; j++) {
+          const t=(j+.5)*Math.PI/3, a=Math.cos(t), b=Math.sin(t);
+          const frame=(y,r,d)=>[u+r*a+d*b,arm+y,z+r*b-d*a];
+          quad(bronze,frame(.12,.115,.015),frame(.12,.115,-.015),
+            frame(.41,.143,-.015),frame(.41,.143,.015));
         }
       }
-      lathe(u,k,z,[[.50,.22],[.545,.25],[.675,.102],[.73,.06]],bronze,6);
-      lathe(u,k,z,[[.73,.045],[.77,.069],[.87,.007]],gilt,5);
+      if (full) {
+        block(x-.29,x+.29,h,h+.066,z-.29,z+.29,bronze);
+        lathe(x,h,z,[[1.67,.073],[1.72,.109],[1.77,.096],[1.815,.072]],bronze);
+        lathe(x,h,z,[[2.84,.059],[2.88,.098],[2.91,.098],[2.986,.066]],bronze);
+      }
     }
+    lathe(x,top,z,[[-.05,.067],[.018,.106],[.056,.134],[.108,.09]],bronze);
+    lathe(x,top,z,[[.078,.055],[.156,.122],[.253,.15],[.329,.139],[.398,.083],[.418,.006]],0xfff7d7);
+    // Each curved support returns to the underside of the crown.
+    for (let j=0;j<4;j++) {
+      const t=(j+.5)*Math.PI/2, a=Math.cos(t), b=Math.sin(t);
+      const row=(y,r,d)=>[x+a*r+b*d,top+y,z+b*r-a*d];
+      const cage=full ? [[.06,.103],[.16,.211],[.35,.246],[.69,.169],[.8,.179]]
+                      : [[.06,.103],[.26,.244],[.8,.179]];
+      for (let i=1;i<cage.length;i++) {
+        const [k,r]=cage[i-1],[l,v]=cage[i];
+        quad(bronze,row(k,r,-.027),row(k,r,.027),row(l,v,.027),row(l,v,-.027));
+        quad(bronze,row(k,r-.022,0),row(k,r+.022,0),row(l,v+.022,0),row(l,v-.022,0));
+      }
+    }
+    lathe(x,top,z,[[.778,.003],[.78,.19],[.881,.237],[.933,.27],[1.045,.066]],bronze);
+    lathe(x,top,z,[[1.045,.049],[1.098,.069],[1.18,.007]],gilt,5);
   }
 
   // Official Views 5: broad centre light with narrower side arches,
@@ -291,17 +370,12 @@ function buildCrossing(spec, ground, material, full, out) {
     }
   }
   function datePanel(x,h,z,s) {
-    block(x-.48,x+.48,h-.29,h+.29,z-.05,z+.05,trim);
-    // A small raised date on each pier face ("1892" on plate 5).
-    const bars=[[0,0,0,.14],[0,.14,.13,.14],[.13,.14,.13,0],
-      [.13,0,.13,-.14],[.13,-.14,0,-.14],[0,-.14,0,0],[0,0,.13,0]];
-    ['23','0123456','012346','12456'].forEach((glyph,i)=>{
-      const p=x-.391+i*.212;
-      for (const j of glyph) {
-        const [a,b,c,d]=bars[j];
-        brace(p+a,h+b,p+c,h+d,z+s*.054,.025,shadow);
-      }
-    });
+    // Plate 5. The framed numerals face the water on BOTH elevations.
+    // A visitor on the +z bank sees decreasing deck stations to the right.
+    block(x-.48,x+.48,h-.29,h+.29,z-.05,z+.05,shadow);
+    block(x-.45,x+.45,h-.265,h+.265,z-.074,z+.074,ivory);
+    const face=(color,...points)=>quad(color,...points.map(([u,v,w])=>[x-s*u,v,w]));
+    lettering(face,'1892',0,h-.138,z+s*.081,.714,.276,0x796f61,'roman');
   }
   if (stone) {
     arch(left,pierA-.8);
@@ -327,21 +401,32 @@ function buildCrossing(spec, ground, material, full, out) {
   if (iron) {
     // Plate 48 shows the sky through a light lattice between the arched
     // lower chord and the roadway. Keep the centre open for launches.
-    const count=Math.ceil((right-left)/1.75);
-    const rib=t=>base-.64+(rise+.16)*4*t*(1-t);
+    const count=Math.ceil((right-left)/1.32);
+    // Keep the cross-bracing open even at the crown, where the old
+    // lower chord rose directly into the deck in both detail settings.
+    const rib=t=>base-.92+(rise-.25)*4*t*(1-t);
     for (let i=0; i<count; i++) {
       const t=i/count, v=(i+1)/count;
       const x=left+(right-left)*t, u=left+(right-left)*v;
       const h=rib(t), k=rib(v);
       for (const s of [-1,1]) {
         const z=s*(w-.22);
-        girder(x,u,h,k,.185,z-.145,z+.145,0x8b8271);
+        girder(x,u,h,k,.155,z-.145,z+.145,ashlar);
         girder(x,u,y(x)-.39,y(u)-.39,.17,z-.13,z+.13,rail);
-        if (i) block(x-.058,x+.058,h+.11,y(x)-.3,z-.06,z+.06,ashlar);
-        brace(x,h+.14,u,y(u)-.34,z,.079,trim);
+        if (i) block(x-.052,x+.052,h+.105,y(x)-.335,z-.066,z+.066,trim);
+        brace(x,h+.105,u,y(u)-.357,z,.067,trim);
         if (full) {
-          brace(x,y(x)-.34,u,k+.14,z-.08*s,.079,trim);
+          brace(x,y(x)-.357,u,k+.105,z-.074*s,.067,trim);
           girder(x,u,h-.04,k-.04,.041,z-.176,z+.176,trim);
+          // The narrow girder above the main diagonals has its own
+          // zigzag in plate 48. Keep it directly behind the pale flange.
+          const t=z+s*.144;
+          girder(x,u,y(x)-.409,y(u)-.409,.035,t-.026,t+.026,ashlar);
+          for(let j=0;j<6;j++) {
+            const p=x+j*(u-x)/6,q=x+(j+1)*(u-x)/6;
+            const a=y(p)-(j%2 ? .232 : .38),b=y(q)-(j%2 ? .38 : .232);
+            quad(trim,[p,a,t],[q,b,t],[q,b+.029,t],[p,a+.029,t]);
+          }
         }
       }
       if (i) block(x-.077,x+.077,h,h+.16,-w+.22,w-.22,rail);
@@ -380,8 +465,10 @@ function buildCrossing(spec, ground, material, full, out) {
     if (full) {
       for (const sign of [-1,1]) {
         const t=z+sign*d, panels=Math.max(1, Math.round(len/.78));
+        // A long middle field between two short ones below each standard.
+        const edge=i=>x-r+len*(panels===3 ? [0,.24,.76,1][i] : i/panels);
         for (let i=0; i<panels; i++) {
-          const p=x-r+i*len/panels, q=p+len/panels;
+          const p=edge(i), q=edge(i+1);
           block(p+.067,q-.067,h+.29,h+.9,t-.014,t+.014,shadow);
           block(p+.085,q-.085,h+.316,h+.876,t-.023,t+.023,ashlar);
         }
@@ -395,7 +482,7 @@ function buildCrossing(spec, ground, material, full, out) {
     girder(x,u,y(x)+1.02,y(u)+1.02,.063,z-.205,z+.205,ivory);
     const count=Math.max(1,Math.round((u-x)/(full ? .335 : .42)));
     const rings=full
-      ? [[.255,.109],[.34,.095],[.435,.139],[.57,.131],[.783,.062],[.839,.079],[.918,.126]]
+      ? [[.255,.109],[.345,.085],[.415,.14],[.521,.138],[.714,.063],[.806,.066],[.918,.137]]
       : [[.255,.082],[.46,.146],[.78,.072],[.92,.117]];
     for (let i=0; i<count; i++) {
       const p=x+(i+.5)*(u-x)/count;
@@ -447,6 +534,16 @@ function buildCrossing(spec, ground, material, full, out) {
       }
     }
   }
+  // Dark pipes through pale, tapered posts. A round section carries
+  // the highlight around the handrail as the visitor turns.
+  function pipe(x,u,h,k,z,radius) {
+    const n=full ? 7 : 4;
+    for(let i=0;i<n;i++) {
+      const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
+      const p=radius*Math.sin(a),q=radius*Math.sin(b),t=z+radius*Math.cos(a),v=z+radius*Math.cos(b);
+      quad(bronze,[x,h+p,t],[u,k+p,t],[u,k+q,v],[x,h+q,v]);
+    }
+  }
   function lightRail(s) {
     const z=s*(w-.14), tint=iron ? ashlar : trim;
     const pitch=x=>x<runA ? base+climb*x/runA+.075 : y(x);
@@ -456,18 +553,35 @@ function buildCrossing(spec, ground, material, full, out) {
       const count=Math.ceil((u-p)/2.4);
       const post=x=>{
         const h=pitch(x);
-        block(x-.061,x+.061,h-.075,h+1.135,z-.061,z+.061,tint);
-        if (full) block(x-.081,x+.081,h+1.135,h+1.185,z-.081,z+.081,rail);
+        if (iron) {
+          const top=h+1.138;
+          block(x-.091,x+.091,h-.087,h+.096,z-.091,z+.091,ashlar);
+          const ring=(k,r)=>[[x-r,k,z-r],[x-r,k,z+r],[x+r,k,z+r],[x+r,k,z-r]];
+          const foot=ring(h+.096,.073), cap=ring(top,.046);
+          for(let j=0;j<4;j++) {
+            const k=(j+1)%4;
+            quad(trim,foot[j],foot[k],cap[k],cap[j]);
+          }
+          quad(ivory,...cap);
+          if (full) block(x-.061,x+.061,top-.112,top-.025,z-.058,z+.058,trim);
+        } else {
+          block(x-.061,x+.061,h-.075,h+1.135,z-.061,z+.061,tint);
+          if (full) block(x-.081,x+.081,h+1.135,h+1.185,z-.081,z+.081,rail);
+        }
       };
       for (let j=0; j<count; j++) {
         const x=p+j*(u-p)/count, q=p+(j+1)*(u-p)/count;
         const h=pitch(x), k=pitch(q);
         post(x);
         if (i===bounds.length-1 && j===count-1) post(q);
-        girder(x,q,h+.02,k+.02,.115,z-.085,z+.085,oak);
-        girder(x,q,h+.52,k+.52,.06,z-.042,z+.042,tint);
-        girder(x,q,h+1,k+1,.09,z-.085,z+.085,rail);
-        if (!iron) {
+        if (iron) {
+          girder(x,q,h-.018,k-.018,.081,z-.13,z+.13,ashlar);
+          pipe(x,q,h+1.04,k+1.04,z,.042);
+          pipe(x,q,h+.455,k+.455,z,.027);
+        } else {
+          girder(x,q,h+.02,k+.02,.115,z-.085,z+.085,oak);
+          girder(x,q,h+.52,k+.52,.06,z-.042,z+.042,tint);
+          girder(x,q,h+1,k+1,.09,z-.085,z+.085,rail);
           brace(x,h+.112,q,k+1,z-.048*s,.072,tint);
           if (full) brace(x,h+1,q,k+.112,z+.048*s,.072,tint);
         }
@@ -526,13 +640,25 @@ function buildCrossing(spec, ground, material, full, out) {
       block(a-.042,b+.042,top-.08,top,z-.039,v+.039,ivory);
       out.footprints.push({id:key+':'+tag,pts:rect(a,b,z,v),top});
     }
-    // The raised cheeks turn down alongside the treads. Keep the
-    // waterside parapet through the bend onto the lower landing.
+    // Continue the inclined coping to the level quay instead of
+    // stepping the cheek at each tread. Preserve the collision runs.
     for (const [name,x] of [['inner',inner-end*.32],['outer',outer]]) {
-      const at=x+end*.32;
+      const at=x+end*.32, a=Math.min(x,at), b=Math.max(x,at);
+      const z=s*w, v=s*bottom, top=h+.94, foot=base+.94;
+      for (const u of [a,b]) {
+        quad(ashlar,[u,-.65,z],[u,-.65,v],[u,foot-.08,v],[u,top-.08,z]);
+        const t=u+(u===a ? -.042 : .042);
+        quad(trim,[t,top-.08,z],[t,foot-.08,v],[t,foot,v],[t,top,z]);
+        quad(shadow,[t,top-.08,z],[t,foot-.08,v],[u,foot-.08,v],[u,top-.08,z]);
+      }
+      quad(ivory,[a-.042,top,z],[b+.042,top,z],[b+.042,foot,v],[a-.042,foot,v]);
+      for (const [t,k] of [[z,top],[v,foot]]) {
+        quad(ashlar,[a,-.65,t],[b,-.65,t],[b,k-.08,t],[a,k-.08,t]);
+        quad(trim,[a-.042,k-.08,t],[b+.042,k-.08,t],[b+.042,k,t],[a-.042,k,t]);
+      }
       for (let j=0; j<count; j++) {
-        const p=w+j*run/count;
-        wall(name+j,x,at,p,p+run/count,h+.83-j*.15);
+        const p=z+s*j*run/count, q=z+s*(j+1)*run/count;
+        out.footprints.push({id:key+':'+name+j,pts:rect(a,b,Math.min(p,q),Math.max(p,q)),top:h+.83-j*.15});
       }
     }
     wall('return',inner-end*.32,inner,bottom,edge,base+.94);
@@ -549,10 +675,21 @@ function buildCrossing(spec, ground, material, full, out) {
     for (let j=0; j<=n; j++) {
       const x=inner+j*(exit-inner)/n;
       block(x-.145,x+.145,base-.20,base+.95,at-.145,at+.145,trim);
-      block(x-.168,x+.168,base+.95,base+1.03,at-.168,at+.168,ivory);
+      block(x-.174,x+.174,base+.95,base+1.03,at-.174,at+.174,ivory);
+      if(full) {
+        block(x-.164,x+.164,base+.036,base+.138,at-.164,at+.164,ashlar);
+        block(x-.156,x+.156,base+.899,base+.95,at-.156,at+.156,ashlar);
+        lathe(x,base+1.03,at,[[0,.194],[.084,.128],[.126,.018]],ivory,4);
+        // On plate 27 these square standards stand over projecting
+        // courses. Extend the lowest blocks down to the waterline.
+        for(let k=0;k<4;k++) {
+          const h=base-.155-.415*k,t=at+s*.084;
+          block(x-.264,x+.264,h-.387,h,t-.126,t+.126,k%2 ? trim : ashlar);
+        }
+      }
     }
     for (const k of [.45,.86]) {
-      block(Math.min(inner,exit),Math.max(inner,exit),base+k,base+k+.048,at-.037,at+.037,bronze);
+      pipe(inner,exit,base+k,base+k,at,.031);
     }
     out.footprints.push({id:key+':edge',
       pts:rect(Math.min(inner,exit),Math.max(inner,exit),at-.16,at+.16),top:base+1.03});

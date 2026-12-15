@@ -418,3 +418,44 @@ console.log('PASS reversible fortnight, dry spell, canopy competition and water 
   }
 }
 console.log('PASS staggered elm shoulders, attached limbs, twisted foliage and bare winter wood');
+
+// T-4278. The summer fork must reach the crown at both reduced levels.
+// A seasonal change can shed a group but must not move the remaining ones.
+{
+  const spec = {speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',
+    h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  const cards = (t) => {
+    const p = t.leaves.attributes.position.array;
+    assert(p.length && p.length%12===0);
+    const keys = [];
+    for (let i=0;i<p.length;i+=12) keys.push(p.slice(i,i+12).join(','));
+    return keys;
+  };
+  // The combined wood and leaf counts of these four trees before T-4278.
+  for (const [seed,far,distant] of [[0,92,34],[1,108,38],[3,136,42],[5,110,44]]) {
+    for (const [lod,budget] of [['far',far],['distant',distant]]) {
+      const summer = buildTreeTemplate(spec,seed,lod);
+      const {skeleton} = summer;
+      const order = skeleton.clumps.slice();
+      const full = new Set(cards(summer));
+      assert((summer.wood.index.count+summer.leaves.index.count)/3<=budget);
+      for (const coarse of [false,true]) {
+        const spring = buildTreeTemplate(spec,seed,lod,{coarse,skeleton,leafCover:.6});
+        spring.wood.computeBoundingBox();
+        assert(spring.wood.boundingBox.max.y>skeleton.H*.70,'the main fork must reach into the crown');
+        const partial = cards(spring);
+        if (!coarse) assert(partial.length<full.size && partial.every(k=>full.has(k)));
+        spring.wood.dispose(); spring.leaves.dispose();
+      }
+      const winter = buildTreeTemplate(spec,seed,lod,{skeleton,leafCover:0});
+      assert.equal(winter.leaves.attributes.position.count,3);
+      const repeat = buildTreeTemplate(spec,seed,lod,{skeleton});
+      assert(order.every((c,i)=>skeleton.clumps[i]===c));
+      assert.deepEqual(cards(repeat),[...full]);
+      for (const tree of [summer,winter,repeat]) {
+        tree.wood.dispose(); tree.leaves.dispose();
+      }
+    }
+  }
+}
+console.log('PASS distant elm forks, seasonal shoot positions and triangle budgets');

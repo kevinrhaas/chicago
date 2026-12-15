@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { lettering } from './fair-signs-1893.js';
-import { drawBoats, waterGlints } from './marine-landing-1893.js';
+import { drawBoat, launchBoardingOffset, waterGlints } from './marine-landing-1893.js';
 
 const wood=0x976e46, oak=0x654933, stone=0xe3d6b9, cream=0xfff3d5, green=0x38514a;
 
@@ -105,13 +105,38 @@ function boardingPlace(g,site,level,out,light) {
   for(const offset of [-.74,.74])
     box((c+d)/2+offset,level-.025,0,1.12,.72,17.8,oak);
   if(!light)for(let j=1;j<12;j++)box(c+j*.25,low,0,.014,.004,18,oak);
+  // With a launch alongside, span the gap from the edge of the float
+  // to the opening between benches. The boat is scenery beyond the walk.
+  const lip=site.e-site.width_m/2,board=(lip+d)/2;
+  const centre=launchBoardingOffset(site.length_m);
+  for(const x of [d-.09,lip+.09])
+    box(x,(low+level+.87)/2,centre,.17,level+.87-low,1.2,oak);
+  for(let j=-2;j<=2;j++)
+    box(board,level+.9,centre+j*.236,lip-d+.46,.06,.229,wood);
+  // The rubbing strip stands proud of the edge. Place paired fenders
+  // between it and the narrowing sides of the launch.
+  box(d+.055,low-.17,0,.12,.19,17.92,oak);
   for(const sign of [-1,1]) {
+    const fender=sign*3.5;
+    box(d+.3,level+.44,fender,.36,.59,.23,wood);
+    if(!light) {
+      for(const dz of [-.068,.068])
+        g.rod(point(d-.08,low,fender+dz),point(d+.43,low+.025,fender+dz),.018,.018,oak,5);
+      for(let j=0;j<=8;j++)
+        g.rod(point(d+.11,low-.17,sign*(j+.5)),point(d+.14,low-.17,sign*(j+.5)),.034,.034,green,6);
+    }
     for(const u of [c+.18,d-.18]) {
-      for(const z of [7,8.73])box(u,(low-1.46)/2,sign*z,.19,low+2.54,.19,oak);
-      g.rod(point(u,low+.54,sign*7),point(u,low+.61,sign*7),.14,.14,cream,10);
+      for(const z of [7,8.73]) {
+        const h=low+(z===7?.54:.81);
+        box(u,(h+level-.92)/2,sign*z,.19,h-level+.92,.19,oak);
+        g.rod(point(u,h,sign*z),point(u,h+.07,sign*z),.14,.14,cream,10);
+      }
+      if(u===d-.18)for(const dy of [-.04,0,.04])
+        g.rod(point(u,level+1.03+dy,sign*7),point(u,level+1.07+dy,sign*7),.147,.147,wood,8,false);
     }
     rail('end',c,d,sign*8.8,low+.86);
-    box((c+d)/2,low+.52,sign*8.73,d-c,.14,.14,oak);
+    box((c+d)/2,low+.74,sign*8.73,d-c,.14,.14,oak);
+    box((c+d)/2,low+.34,sign*8.73,d-c,.085,.085,oak);
   }
 }
 
@@ -128,15 +153,12 @@ export function inlandBoats(sites,level,detail,confidence) {
       const [e,n]=at(x,z);
       return [e,y,-n];
     };
-    const box=(x,z,w,d,b,t,color)=>g.box(world([x,(b+t)/2,z]),[w,t-b,d],color,-angle);
-    // Reversing the local north axis also reverses face winding.
-    const face=(color,...pts)=>g.quad(...pts.reverse().map(world),color);
     const boat={x:0,z:0,length:site.length_m,width:site.width_m,launch:site.kind==='launch',wake:!site.landing};
     if(site.landing) {
       boardingPlace(g,site,level,out,light);
       boat.moor={side:-1,x:-2.38,z:0,span:7,y:1.05};
     }
-    drawBoats({face,box,light,water:level},[boat]);
+    drawBoat(g,world,-angle,level,light,boat);
     const mesh=new THREE.Mesh(g.geometry(),material);
     mesh.name='context:fair:boat:'+site.id;
     mesh.castShadow=mesh.receiveShadow=true;

@@ -5,11 +5,21 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Keeping walkers in motion out of sight (15 December 2026)
+
+The nearest crowd now skips drawing unseen bodies while keeping their steps
+and shadows. The 150-degree view on Lake Street still exceeds the scene
+budget with shadows refreshed, even when the camera draws no walker skins.
+
 ## Fort Dearborn's fire reaches the grass (14 December 2026)
 
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Walking the two fair waterfronts (15 December 2026)
+
+Check the [ten waterfront views](RESEARCH/worlds-fairs/WATERFRONT.md) against further close photographs of bridge fittings, boats, landing stages and the pier. The [1893 walking survey](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) identifies the remaining lines to inspect. Verify the landing and the public passage separately before moving a building or a bank.
 
 ## Evidence for the two July fairs (14 December 2026)
 

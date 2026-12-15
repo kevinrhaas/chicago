@@ -50603,7 +50603,7 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 
 ### L-plant-calendar — Recent weather, shelter and winter growth
 
-**Decision:** Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water.
+**Decision:** Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water. At a distance the mature vase elm retains its main fork and groups the summer shoots by position and direction. Each group uses a representative bud for seasonal leaf cover (T-4278).
 **Evidence:** The existing planting records, terrain mask, season curves and weather model determine the sites and available inputs. The dated weather overrides, including those covering the 1871 drought and fire, take precedence in the weather model.
 **What is reconstructed:** Where the project has no dated observations, its weather model draws from modern Chicago climate normals. Three-hour samples give visual estimates of accumulated warmth, frost, recent rain and snow. Moisture, dormancy, flower shape, individual twigs, wind response and filtered light are illustrative. The fourteen days exclude the selected day. Manual weather affects that instant only. The approximate southern sky opening uses nearby stems and available roof edges. Neither this choice nor a change of season revises species, historical planting dates or locations.
 **How to resolve:** Check individual plants and the care of beds against dated photographs, planting lists and weather observations. Keep reconstructed viewing dates separate from the scene date.
@@ -50616,6 +50616,24 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** A contemporary description or plan of the ruins showing the extent of the fire could constrain these marks.
 **Review:** `renderers/web/js/fort-fire.js`.
 **Recorded:** 2026-12-14.
+
+### L-fair-waterfront — Bridges and boats at the two July fairs
+
+**Decision:** Show the 1893 canal and island crossings, the lake pier and both fairs’ boats and landings at walking height. Small craft darken the water beneath their hulls and awnings.
+**Evidence:** Official Views plates 5, 27, 43–44, 46, 48, 51–53, 67 and 82–83 show the 1893 bridges, boats and pier. The 1933 Official Guide shows the Electrical Building launch on page 56 and the expedition ship on page 124. Page 195 gives the five shuttle stops and fare.
+**What is reconstructed:** Rail fittings, lantern proportions, pier seats and wire partitions, bridge shops, gangway and float hardware, signs, lamps, launch fittings, oars, rigging, patterns, colors and individual vessel positions are estimates. A simplified reflection uses the dimensions of nearby hulls. Plate 51 guides the striped awning and open sides of the Japanese boat. Its colors and location remain estimates. Ripples and wakes illustrate movement. The moving sidewalk remains stationary because service on July 1 is uncertain.
+**How to resolve:** Check the hidden sides of the bridges and vessels against other photographs, section drawings and July operating records.
+**Ticket:** T-4283.
+**Recorded:** 2026-12-15.
+
+### L-1893-waterfront-walks — Shore and pavilion approaches
+
+**Decision:** Follow dry ground and the edge of the timber apron past the Casino. Turn around rail ends on the north and south canals and follow the restored Agriculture corner and head of the La Rábida inlet.
+**Evidence:** The Union News map, the registered shoreline and the pier and bridge studies linked in the 1893 audit locate these crossings and buildings.
+**What is reconstructed:** The north walks turn around the bridge rails, stair cheeks, kiosk and pavilion corners. The exact turns, exposed paving widths and three timber treads at the Casino side of the pier are estimates. The steps join the graded bank to the apron without raising the shore.
+**How to resolve:** Compare a measured pier section and close views of the bank with the walk and stair profiles.
+**Ticket:** T-4284.
+**Recorded:** 2026-12-15.
 
 ### L-1933-south-side — Prairie, Calumet and Indiana avenues
 

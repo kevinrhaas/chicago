@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3871, ts: '2026-12-15T14:59:07.041Z', date: 'Dec 15, 2026, 8:59 AM CT', title: 'A closer look at Chicago’s fair waterfronts', kind: 'improvement',
+    items: [
+      'Look for the 1893 pier seats, the lamps on the canal bridges and launches reflected in both lagoons.',
+      'Follow the dry approaches along the canals and past the Casino, then try the bridges and the Swedish steps on the north grounds.',
+    ] },
+  { v: 3870, ts: '2026-12-15T14:02:04.533Z', date: 'Dec 15, 2026, 8:02 AM CT', title: 'Busy streets take less work to draw', kind: 'improvement',
+    items: [
+      'People behind you keep walking and casting shadows. Skipping their unseen detail leaves more room for the crowd ahead.',
+    ] },
+  { v: 3869, ts: '2026-12-15T13:27:46.483Z', date: 'Dec 15, 2026, 7:27 AM CT', title: 'Elm branches stay visible farther down the street', kind: 'improvement',
+    items: [
+      'Look down Indiana Avenue in 1904. As you step back, gaps between the leafy branches keep each elm’s familiar shape.',
+    ] },
   { v: 3868, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Walk to Prairie Avenue in 1893', kind: 'feature',
     items: [
       'Continue south from downtown to see houses along Prairie, Indiana and Calumet.',

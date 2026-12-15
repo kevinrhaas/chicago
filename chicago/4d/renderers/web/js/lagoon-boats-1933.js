@@ -1,7 +1,8 @@
-/** Lagoon traffic, July 1933. Guide pp. 124, 144, 184, 195, 207.
+/** Lagoon traffic, July 1933. Guide pp. 53, 56, 124, 144, 184, 195, 207.
  * Berths and cruising tracks are estimates. See WATER-TRANSPORT.md.
  * Local x follows the berth, z runs out from the bank, y above water. */
 import * as T from 'three';
+import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { reducedMotion } from './motion.js';
 
@@ -33,6 +34,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   function face(a,b,c,d,color) {
     for(const p of [a,b,c,a,c,d])put(p,color);
   }
+  const word=signWriter(0,{light:!full,vertex:([x,z],y,c)=>put([x,y,z],c)});
   function solid(g,x,y,z,w,h,d,c,q) {
     const p=g.attributes.position;
     for(let i=0;i<p.count;i++){
@@ -56,7 +58,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     positions=[]; colors=[];
     return g;
   }
-  function place(id,label,note,e,n,a,g=geometry()){
+  function place(id,label,note,e,n,a,g=geometry(),hulls=[]){
     const mesh=new T.Mesh(g,material);
     mesh.name='context:fair:'+id;
     mesh.position.set(e,level,-n);
@@ -64,55 +66,108 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     mesh.castShadow=mesh.receiveShadow=true;
     const record={id,label,note,confidence:'reconstructed',
       source_ids:['century_of_progress_1933_official_guide','sanborn_1933_century_progress']};
-    pieces.push({mesh,record});
+    pieces.push({mesh,record,hulls});
     return mesh;
   }
 
   // Loft the waterline, flared sides and sheer together. The last
   // stations gather at the bow. A continuous rail follows the gunwale.
-  function hull(z,l,w,h,c,deck,pointed=false){
-    const rows=[[-1,pointed ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
+  function hull(z,l,w,h,c,deck,profile='launch'){
+    const rows=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
     const pt=([x,r,t],s,low)=>[x*l*(low ? .93 : 1),low?-.24:t*h,z+s*r*w*(low ? .73 : 1)];
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1], b=rows[i];
       const p=pt(a,-1),q=pt(a,1),r=pt(b,1),u=pt(b,-1);
       face(p,q,r,u,deck);
       for(const s of sides){
-        const left=pt(a,s),right=pt(b,s);
-        face(left,right,pt(b,s,1),pt(a,s,1),c);
+        const left=pt(a,s),right=pt(b,s), l0=pt(a,s,1), r0=pt(b,s,1);
+        face(left,right,r0,l0,c);
         spar(left,right,.065*h+.025,wood);
+        if(profile==='barque'){
+          // The barque's sheer rises at both ends. Carry the bright
+          // rail and hull rubbing strip round the bow with the deck.
+          const rail=p=>[p[0],p[1]+.88,p[2]];
+          const strip=(p,q)=>p.map((x,k)=>.83*x+.17*q[k]);
+          spar(strip(left,l0),strip(right,r0),.124,oak);
+          if(s<0&&left[0]<-3.25&&right[0]>-.75){
+            // Open a gate the width of the central visitor gangway.
+            for(const [p,x] of [[left,-3.25],[right,-.75]]){
+              const pivot=[x,h,-w];
+              spar(rail(p),rail(pivot),.081,cream);
+              spar(pivot,rail(pivot),.093,cream);
+            }
+          }else spar(rail(left),rail(right),.081,cream);
+          spar(left,rail(left),.093,cream);
+          if(i===rows.length-1)spar(right,rail(right),.093,cream);
+        }
       }
     }
     for(const a of [rows[0],rows.at(-1)])face(pt(a,-1),pt(a,1),pt(a,1,1),pt(a,-1,1),c);
   }
-  function launch(z,c){
-    hull(z,5.7,1.34,.6,c,oak);
+  function launch(z,c,covered){
+    const length=11.4,width=2.68,height=.6;
+    hull(z,length/2,width/2,height,covered?c:cream,oak);
     for(const s of sides){
       for(const t of sides){
-        box(s*2.7,.85,z+t*.94,3.2,.1,.46,wood);
-        box(s*2.7,1.07,z+t*1.17,3.2,.43,.083,c);
+        // Leave the central boarding aisle open. Tuck the last seat
+        // under the canopy post where the bow begins to narrow.
+        box(s*2.45,.72,z+t*.86,2.6,.27,.23,wood);
+        box(s*2.45,.85,z+t*.86,2.7,.1,.46,oak);
+        box(s*2.45,1.07,z+t*1.06,2.7,.43,.083,c);
+        if(full)box(s*2.45,1.29,z+t*1.06,2.74,.065,.098,wood);
       }
-      for(const x of [-4,-1.12,1.12,4])spar([x,.57,z+s*1.15],[x,2.76,z+s*1.15],.058,brass,full);
-      box(0,2.66,z+s*1.3,8.81,.16,.074,c);
+      if(!covered)continue;
+      for(const x of [-3.75,-1.12,1.12,3.75]){
+        spar([x,.57,z+s*1.07],[x,2.74,z+s*1.07],.058,brass,full);
+        spar([x,2.70,z+s*1.3],[x,2.89,z],.06,wood);
+      }
+      // Estimated canvas awning, with a free edge below the frame.
       for(let i=0;i<11;i++){
-        const x=i*.8-4.4;
-        face([x,2.92,z],[x,2.73,z+s*1.3],[x+.8,2.73,z+s*1.3],[x+.8,2.92,z],i%2?cream:c);
+        const x=i*.8-4.4, edge=z+s*1.3, cloth=i%2?cream:c;
+        face([x,2.92,z],[x,2.73,edge],[x+.8,2.73,edge],[x+.8,2.92,z],cloth);
+        const hem=[[0,2.59],[.19,2.51],[.4,2.48],[.61,2.51],[.8,2.59]];
+        const step=full?1:4;
+        for(let j=step;j<hem.length;j+=step){
+          const [a,b]=hem[j-step], [u,v]=hem[j];
+          face([x+a,2.73,edge],[x+u,2.73,edge],[x+u,v,edge],[x+a,b,edge],cloth);
+        }
       }
     }
     box(3.75,1.02,z,.74,.81,1.19,wood);
-    box(4,1.67,z,.06,.5,1.21,0x456271);
-    box(4,1.94,z,.08,.055,1.23,brass);
-    for(const x of [-3,3])for(const s of sides)solid(pipe,x,.49,z+s*1.35,.24,.66,.24,cream);
+    const screen=covered ? .5 : .27;
+    box(4,1.42+screen/2,z,.06,screen,1.21,0x456271);
+    box(4,1.42+screen,z,.08,.055,1.23,brass);
+    if(full){
+      for(const s of sides)box(4,1.42+screen/2,z+s*.6,.084,screen,.04,brass);
+      // Wheel and shaft against the after face of the helm.
+      spar([3.16,1.22,z],[3.4,1.22,z],.056,brass);
+      const rim=i=>[3.16,1.22+.2*Math.sin(i*Math.PI/6),z+.2*Math.cos(i*Math.PI/6)];
+      for(let i=0;i<12;i++){
+        spar(rim(i),rim(i+1),.032,wood);
+        if(i%3===0)spar([3.16,1.22,z],rim(i),.023,brass);
+      }
+    }
+    if(covered)for(const x of [-3,3])for(const s of sides){
+      solid(pipe,x,.39,z+s*1.38,.22,.56,.22,cream);
+      spar([x,.65,z+s*1.38],[x,.87,z+s*1.06],.037,iron);
+    }
+    return {z,length,width,height,canopy:covered?2.92:0};
   }
   function gondola(z){
-    hull(z,5.3,.73,.4,dark,wood,true);
+    hull(z,5.3,.73,.4,dark,wood,'gondola');
     for(const s of sides){
       spar([s*5.2,.5,z],[s*5.45,1.18,z],.1,s>0?0x81969e:dark);
       box(s*1.62,.67,z,.52,.26,1.17,red);
       box(s*1.87,.92,z,.1,.66,1.18,dark);
     }
+    // The oar rests in a fork at the quarter, beyond the seats.
     spar([-3.6,1.05,z-.29],[-1.4,.07,z+2.4],.06,oak);
-    for(let i=0;i<5;i++)box(5.48,.77+i*.083,z,.24,.034,.052,0x81969e);
+    spar([-2.81,.39,z+.71],[-2.81,.71,z+.71],.09,wood);
+    for(const s of sides)spar([-2.81,.62,z+.71],[-2.81+s*.125,.84,z+.71],.05,wood);
+    spar([-1.64,.18,z+2.11],[-1.4,.07,z+2.4],.12,oak);
+    // The six teeth of a Venetian ferro project from a common stem.
+    for(let i=0;i<6;i++)box(5.45+i*.025,.73+i*.08,z,.26,.036,.052,0x81969e);
+    return {z,length:10.6,width:1.46,height:.4,canopy:0};
   }
   function access(id,e,n,a,x0=0,start=-8,end=6.4,low=.58,sign=1){
     const co=Math.cos(a), si=Math.sin(a);
@@ -131,6 +186,14 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       const b=start+j*(end-start)/boards, d=b+(end-start)/boards;
       face([x0-1.25,grade(b),b],[x0-1.25,grade(d),d],[x0+1.25,grade(d),d],[x0+1.25,grade(b),b],j%3?oak:0xb28655);
     }
+    // The ramps previously had only a single sheet between the rails.
+    // End beams and seams trace the grade without raising the tread.
+    for(const z of [start,end])box(x0,grade(z)-.11,z,2.45,.21,.14,wood);
+    if(full)for(let i=1;i<boards;i++){
+      const z=start+i*(end-start)/boards;
+      const seam=(x,t)=>[x0+x,grade(t)+.003,t];
+      face(seam(-1.17,z-.006),seam(-1.17,z+.006),seam(1.17,z+.006),seam(1.17,z-.006),wood);
+    }
     for(const s of sides){
       const x=x0+s*1.2;
       guard(x-.06,x+.06,start,end,top+1);
@@ -139,9 +202,41 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       for(let j=0;j<=steps;j++){
         const z=start+j*(end-start)/steps;
         box(x,grade(z)+.47,z,.115,1.19,.115,cream);
+        if(full){
+          box(x,grade(z)+.055,z,.148,.13,.147,iron);
+          box(x,grade(z)+1.07,z,.143,.04,.144,wood);
+        }
+        if(j>0){
+          const b=z-(end-start)/steps;
+          spar([x,grade(b)-.13,b],[x,grade(z)-.13,z],.168,wood);
+          if(id==='lagoon_byrd_1933'){
+            // The truss below the handrail is visible in the guide, p. 124.
+            spar([x,grade(b)+.09,b],[x,grade(z)+.91,z],.065,cream);
+            spar([x,grade(b)+.91,b],[x,grade(z)+.09,z],.065,cream);
+          }
+        }
       }
     }
     return {ring,guard,floor,point};
+  }
+
+  function boardingBoard(gate){
+    // Guide p. 195 quotes 15 cents per stop. The Water Gate appears
+    // separately on p. 53 and is not named in that five-stop tariff.
+    // Wording, sign shape, position and the evening lamps are estimates.
+    for(const x of [-3.84,-1.76])box(x,1.67,6.72,.089,2.2,.091,teal);
+    box(-2.8,2.2,6.72,2.48,1.04,.096,teal);
+    box(-2.8,2.72,6.72,2.57,.055,.136,cream);
+    box(-2.8,1.68,6.72,2.57,.055,.136,cream);
+    const front={xy:(u,d)=>[-2.8-u,6.67-d]};
+    const paint={inlay:true,depth:.008,gap:.056,width:1.78};
+    word(front,'BOATS',-.89,2.21,.344,cream,paint);
+    const glyphs={
+      '5':[[[.78,.95],[.15,.95],[.11,.54],[.43,.63],[.64,.59],[.79,.43],[.77,.21],[.6,.06],[.31,.03],[.1,.16]]],
+      '¢':[[[.75,.75],[.51,.85],[.26,.79],[.12,.59],[.12,.38],[.26,.2],[.51,.14],[.75,.25]],[[.53,1],[.38,0]]],
+    };
+    word(front,gate?'GONDOLAS':'15¢ PER STOP',-1.07,1.84,.22,white,
+      {...paint,width:2.14,gap:.036,space:.094,glyphs});
   }
 
   for(const [i,[key,name,e,n,deg]] of sites.entries()){
@@ -154,15 +249,21 @@ export function lagoonBoats(ground,confidence,detail,flags) {
         solid(pipe,5*s,.74,z,.18,.34,.18,iron);
         solid(pipe,5*s,.91,z,.28,.07,.28,iron);
       }
-      spar([5*s,.91,10.1],[4.7*s,.72,11.44],.042,iron);
+      box(4.6*s,.72,11.52,.24,.17,.114,brass);
+      spar([5*s,.91,10.1],[4.6*s,.79,11.52],.042,iron);
       box(s*7.03,.68,8.4,.12,.2,3.96,cream);
       guard(s*7.03-.09,s*7.03+.09,6.4,10.4);
       box(7*s,1.39,8.4,.082,.086,3.48,cream);
       box(4.12*s,1.39,6.73,5.7,.086,.082,cream);
+      for(const x of [1.29,4.12])box(x*s,.98,6.73,.086,.86,.089,cream);
+      box(s*7,1.64,6.74,.29,.15,.29,iron);
+      solid(pipe,s*7,1.83,6.74,.274,.28,.274,0xf7edd2);
+      solid(pipe,s*7,2,6.74,.36,.072,.36,iron);
       guard(s*4.12-2.84,s*4.12+2.84,6.67,6.79);
       guard(s*2.8-1.8,s*2.8+1.8,10.96,13.4);
       for(const z of [6.63,10.21])guard(s*7-.22,s*7+.22,z-.28,z+.28);
     }
+    boardingBoard(gate);
     // A locker for the mooring gear against the shoreward rail.
     box(-3,.92,7.14,2.13,.68,.74,teal);
     box(-3,1.26,7.14,2.21,.09,.8,cream);
@@ -178,17 +279,17 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     floor(ring(-1,1,11.3,13.42),.6);
     guard(-1,1,13.37,13.49);
     box(0,.91,13.43,2.15,.6,.084,cream);
-    launch(12.11,[teal,red,0x274c67,0xb66928,teal,red][i]);
+    const hulls=[launch(12.11,[teal,red,0x274c67,0xb66928,teal,red][i],true)];
     if(gate){
-      gondola(15.2);
+      hulls.push(gondola(15.2));
       for(const x of [-3,3]){
         solid(pipe,x,.55,16.32,.26,2.1,.26,wood);
         spar([x,.49,15.82],[x,1.12,16.32],.044,iron);
       }
-      place(id,name,'The guide describes motor launches and gondolas at the red pylons. Gondola hire cost $2 per person per hour, with a 50-cent minimum. The craft and berth are inferred.',e,n,a);
+      place(id,name,'The guide describes motor launches and gondolas at the red pylons. Gondola hire cost $2 per person per hour, with a 50-cent minimum. The craft, sign and berth are estimates.',e,n,a,geometry(),hulls);
       continue;
     }
-    place(id,name+' boat landing','The 1933 guide lists this shuttle stop at 15 cents per stop. The exact berth, covered motor launch and boarding float are estimates.',e,n,a);
+    place(id,name+' boat landing','The 1933 guide lists this shuttle stop at 15 cents per stop. The sign, berth, covered motor launch and boarding float are estimates.',e,n,a,geometry(),hulls);
   }
 
   // Guide p. 124. Three masts with bare yards, stays, a raised stern
@@ -197,13 +298,20 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   const gangway=access(byrd,...ship,-2,-27.2,-4.28,2.82,-1);
   gangway.floor(gangway.ring(-5,1,-4.72,3),2.68);
   gangway.guard(-5,1,2.94,3.04,3.95);
-  hull(0,23.25,4.72,2.68,cream,oak);
+  hull(0,23.25,4.72,2.68,cream,oak,'barque');
   box(-14,3.93,0,9,2.45,6,white);
   box(-14,5.18,0,9.4,.22,6.5,wood);
   box(5,3.38,0,7,1.45,4.6,cream);
   for(const s of sides){
-    for(let i=0;i<7;i++)box(-17.77+i*1.25,4.18,s*3,.79,.82,.07,0x26405a);
-    for(const x of [-17,-12,-6,4,10,15])spar([x,2.75,s*3],[x,3.97,s*3],.11,cream);
+    for(let i=0;i<7;i++){
+      const x=-17.77+i*1.25;
+      box(x,4.18,s*3,.79,.82,.07,0x26405a);
+      if(full){
+        box(x,3.76,s*3.05,.94,.07,.155,wood);
+        box(x,4.18,s*3.045,.06,.82,.07,cream);
+      }
+    }
+    for(const x of [-17,-12,-6,4,10,15])spar([x,2.68,s*3],[x,3.73,s*3],.11,cream);
     const x=-2+s*3;
     gangway.guard(x-.05,x+.05,-4.66,3,3.95);
     spar([x,3.73,-4.66],[x,3.73,3],.08,cream);
@@ -215,21 +323,43 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   }
   spar([-13,8,0],[-19,11,0],.145,wood);
   flags?.fly(gangway.point(-19,0),level+11,2.48,1.32,white,{sheet:1});
-  spar([17,3.38,0],[33,7.4,0],.39,wood);
+  spar([15.7,2.82,0],[33,7.4,0],.39,wood);
+  spar([21.8,2,0],[32.8,7.29,0],.071,iron);
+  spar([20.2,3.12,0],[28,6.06,0],.18,wood);
+  spar([22.61,3.37,0],[22.61,4.68,0],.24,wood);
   for(const [x,h] of [[-13,21],[2,29],[11,31]]){
     spar([x,2.5,0],[x,h,0],.36,wood,true);
-    for(const s of sides)for(const dz of full?[0,1,...(x===2?[]:[-1])]:[0])
-      spar([x+dz*2.1,2.78,s*3.5],[x,h*.78,0],.039,dark);
+    // On the side view the low platforms project below the paired
+    // topsail yards. The main shrouds land ahead of the visitor deck.
+    const spread=x<0 ? 1.34 : 1.86, lower=2.68, top=x<0 ? 11.3 : 2.68+(h-2.68)*.36;
+    const offset=x===2 ? 1.08 : 0;
+    box(x,top,0,1.38,.16,2.13,wood);
+    for(const s of sides){
+      const line=(k,t)=>[x+(offset+spread*k)*(1-t),lower+t*(top-lower),s*(3.53-2.79*t)];
+      for(const k of full?[-1,0,1]:sides){
+        spar(line(k,0),line(k,1),.053,dark);
+      }
+      if(full)for(let j=1;j<18;j++){
+        const u=j/19;
+        spar(line(-1,u),line(1,u),.035,dark);
+      }
+      spar(line(0,1),[x,h*.78,0],.046,dark);
+    }
     // Guide plate, p. 124. Attach small signal flags to the after stays.
     const foot=x<0?-20:x-8.2;
-    spar([foot,3,0],[x,h,0],.038,dark);
+    spar([foot,lower,0],[x,h,0],.038,dark);
     for(let j=1;j<=5;j++){
       const u=j/6;
-      flags?.fly(gangway.point(foot+u*(x-foot),0),level+3+(h-3)*u,1,.61,[red,teal,cream,brass][j%4]);
+      flags?.fly(gangway.point(foot+u*(x-foot),0),level+lower+(h-lower)*u,1,.61,[red,teal,cream,brass][j%4]);
     }
-    if(x>=0)for(const k of [.36,.56,.68,.85]){
-      const w=10-6*k;
-      spar([x,h*k,-w],[x,h*k,w],.21,wood,true);
+    if(x>=0){
+      // Scale the visible levels by the height from deck to masthead.
+      // The photograph shows two closely spaced yards in mid-rig.
+      for(const [k,w] of [[.29,8.15],[.43,6.65],[.47,6.49],[.73,5.18],[1,1.13]]){
+        const y=2.68+(h-2.68)*k;
+        spar([x,y,-w],[x,y,w],k===1 ? .1 : .21,wood,true);
+        if(full&&k<1)for(const s of sides)spar([x,y,s*w*.93],[x,y+3,0],.038,dark);
+      }
     }
   }
   for(const [a,b] of [[[-13,21,0],[2,29,0]],[[2,29,0],[11,31,0]],[[11,31,0],[33,7.4,0]],[[11,21,0],[32,7.1,0]]])spar(a,b,.043,iron);
@@ -239,14 +369,25 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   }
   place(byrd,'City of New York','Admiral Byrd’s Antarctic ship was exhibited on the west shore of the South Lagoon near the Venetian Bridge. The 1933 guide lists admission at 25 cents. The precise mooring and rig are inferred.',...ship).scale.x=-1;
 
-  launch(0,teal);
-  for(const s of sides)for(const j of [0,1]){
-    const p=(x,w)=>[x,.04+.012*j,s*(1.2-(x+4)*(.23+j*.06)+w)];
-    face(p(-4,0),p(-4,.12),p(-16,.24),p(-16,.2),j?0x8cb2ad:0xc6d6c7);
+  // The small launch in the Electrical Building view (guide p. 56)
+  // has exposed seating, light sides and a low twin wake.
+  const cruising=launch(0,teal,false);
+  for(const s of sides)for(let j=0;j<(full?3:2);j++){
+    const bands=full?14:8;
+    const point=(u,edge)=>{
+      const radius=1.23+u*(3.48-.66*j)+.085*Math.sin(19*u+j+s);
+      const width=(.1+.08*Math.sin(27*u+s))*(1-u*.94);
+      return [-3.86-12.14*u,.038+.012*j,s*(radius+edge*width)];
+    };
+    for(let i=0;i<bands;i++){
+      const a=i/bands,b=(i+1)/bands;
+      if(i>bands*.45 && (i+j)%3===0)continue;
+      face(point(a,0),point(a,1),point(b,1),point(b,0),i%3===1||j?0x8cb2ad:0xc6d6c7);
+    }
   }
   const moving=geometry();
   const traffic=[[-2580,2181,205,45],[-3350,2196,269,61]].map(([n,e,r,w],i)=>{
-    const mesh=place('lagoon_launch_'+i,'Lagoon motor launch','In 1933 motorboats carried visitors between the island and the mainland. This excursion and its speed are illustrative.',e,n,0,moving);
+    const mesh=place('lagoon_launch_'+i,'Lagoon motor launch','In 1933 motorboats carried visitors between the island and the mainland. This excursion and its speed are illustrative.',e,n,0,moving,[cruising]);
     let t=i*3.11;
     return dt=>{
       t+=dt*2.7/Math.hypot(w*Math.cos(t),r*Math.sin(t));

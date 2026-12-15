@@ -1,3 +1,15 @@
+## Elm crowns down the street (15 December 2026)
+
+Mature vase elms keep their fork and a few smaller branches when the viewer
+steps back. At the two farthest levels, groups of shoots follow the distribution
+and direction of the tree's summer twigs. The same buds open and drop on
+seasonal dates. These groups still use textured geometry. Individual leaves
+and the fine structure of the branches belong to closer views.
+
+Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
+Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
+touch viewport. Compare the gaps between arms as the trees recede.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The crowd assigns detail by distance and camera direction. A pedestrian who
@@ -25,6 +37,20 @@ pointer lock error on both this branch and unchanged dev. Local macOS asset
 checks also fail on unchanged dev. Physical mobile and headset tests have
 not run. The Linux PR checks report separately.
 
+## Offscreen walkers on Lake Street (15 December 2026)
+
+The nearest crowd members keep moving while each camera skips skins beyond
+a 2.2 m sphere around the walking pose. The renderer checks shadow cameras
+independently. Each level gets its own bound in the skin's local coordinates.
+
+Compared 30 pairs of renders of the same poses on 1871 Lake Street at 09:15
+in Chromium, Full, 1280 by 800, across four headings. All pairs matched
+pixel for pixel. The main camera submitted an average of 144,209 triangles
+for these skins, down from 506,202. Shadow triangle counts matched. With
+a shadow update on every render, 5 of 30 frames exceeded the scene budget
+of 5,615,000 triangles, down from 19. All five faced 150 degrees. This
+measures drawing work. Frame rate was not sampled.
+
 ## The ground around the burning fort (14 December 2026)
 
 In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
@@ -48,6 +74,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Waterfronts at both fairs (15 December 2026)
+
+The [waterfront inspection](RESEARCH/worlds-fairs/WATERFRONT.md) covers the 1893 pier, canal and island crossings, both fleets, the 1933 lagoon bridges and the small craft reflected in the water. Six [1893 shore walks](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) now pass in both directions in Full and Light. Fifteen additional corrections cover the north grounds and Wooded Island. The Casino walk joins the timber apron by three treads. The date of the first moving sidewalk ride remains uncertain.
 
 ## Windows, walks and photo views at both fairs (14 December 2026)
 
