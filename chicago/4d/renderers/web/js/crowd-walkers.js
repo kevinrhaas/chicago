@@ -202,6 +202,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         const variationRecord = Number.isFinite(heightScale) ? { looks: { height_scale: heightScale } } : null;
         actor = humans.createActor(instance, { variationRecord, identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be made (${err?.message ?? err})`); return null; }
+      actor.routeWalker = true;
       actor.e = rest[0].e; actor.n = rest[0].n; actor.heading = p.heading ?? 0; actor.standY = null;
       actor.crowdShown = true;
       // Kevin 2026-12-09: someone you can still greet, hear a story from and ask (stand-ins.js).

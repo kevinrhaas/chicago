@@ -403,6 +403,30 @@ function measuringStage(renderer) {
   return stage;
 }
 
+// Warm the sampler on its actual target type while the town is loading.
+// A first draw can synchronously query program diagnostics even after a
+// successful compileAsync. Never read this dummy pixel back to the page.
+function warmMeasurement(renderer) {
+  if (!renderer?.isWebGLRenderer || MEASURING.has(renderer)) return;
+  const { material, scene, cam } = measuringStage(renderer);
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
+  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  const previous = renderer.getRenderTarget();
+  const face = renderer.getActiveCubeFace?.(), mip = renderer.getActiveMipmapLevel?.();
+  try {
+    tex.needsUpdate = true;
+    material.uniforms.map.value = tex;
+    renderer.setRenderTarget(target);
+    renderer.render(scene, cam);
+  } catch { /* An unavailable sampler can still be tried on the first real texture. */ }
+  finally {
+    material.uniforms.map.value = null;
+    renderer.setRenderTarget(previous, face, mip);
+    target.dispose();
+    tex.dispose();
+  }
+}
+
 /** fabric.js's mean cover of each pattern (its far fade), so a crowd figure is the cloth's mean. */
 const PATTERN_MEAN = Object.freeze({ stripe: 0.5, check: 0.5, dot: 0.13, sprig: 0.16, damask: 0.3, plaid: 0.45, pinstripe: 0.12, herringbone: 0.5, windowpane: 0.28 });
 const rgbOk = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
@@ -478,9 +502,19 @@ export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKI
  * walkStride is the distance in metres baked into a cycle at unit scale.
  * Returns { geometry, vat: DataTexture, reps, height, walkSeconds, walkStride, runFrames, runStride } or null.
  */
-export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false } = {}) {
+export function buildCrowdBody(gltf, options) {
+  const steps = crowdBodySteps(gltf, options);
+  let result = steps.next();
+  while (!result.done) result = steps.next();
+  return result.value;
+}
+
+// T-4325. Only the private clone is posed. Leave it off the scene until
+// every walk, idle and run sample and all garment slots are complete.
+function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false } = {}) {
   if (!gltf?.scene) return null;
   const root = cloneSkinned(gltf.scene);
+  yield;
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   const clips = gltf.animations ?? [];
   const walk = clips.find((c) => c.name === 'walk') ?? null;
@@ -504,7 +538,9 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   };
   const placeOf = (entry, i, target) => entry.mesh.getVertexPosition(i, target).applyMatrix4(entry.mesh.matrixWorld);
   // Cluster at rest (the idle's first frame).
+  yield;
   pose(idle, 0);
+  yield;
   // A point of an inner layer (the body under a coat, a shirt under a waistcoat) within a cell
   // of a point an outer layer already keeps is merged INTO that outer point, so the inner
   // layer's triangles fold away under the outer and never show through it at a cell's edge.
@@ -518,14 +554,18 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   const reps = [];          // [{ entry, index }]
   const repPos = [];        // x, y, z of each kept point
   const repOf = meshes.map(({ mesh }) => new Int32Array(mesh.geometry.attributes.position.count).fill(-1));
-  const cellKey = (x, y, z) => `${x},${y},${z}`;
+  // Pack ordinary signed cell coordinates into an exact integer. Odd
+  // scales and out-of-range coordinates retain their original string keys.
+  const cellKey = (x, y, z) => Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) < 32768
+    ? (x * 65536 + y) * 65536 + z : `${x},${y},${z}`;
   // What lies under each outer layer (the material, or skin or hair, folded into it most): a
   // piece a person does not wear today is drawn in what it covers (`dressSlots`).
   const under = new Map();          // material name -> Map(inner key -> points)
   const innerKey = (entry) => (entry.region === 1 ? '#skin' : entry.region === 2 ? '#hair' : entry.material.name ?? '');
-  meshes.forEach((entry, k) => {
+  for (const [k, entry] of meshes.entries()) {
     const n = entry.mesh.geometry.attributes.position.count;
     for (let i = 0; i < n; i++) {
+      if ((i & 127) === 0) yield;
       placeOf(entry, i, v);
       const fine = v.y >= neckY;
       const cells = fine ? headCells : bodyCells, size = fine ? headCell : cell;
@@ -554,19 +594,21 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
       }
       repOf[k][i] = best;
     }
-  });
+  }
   const tris = [], seen = new Set();
-  meshes.forEach(({ mesh }, k) => {
+  for (const [k, { mesh }] of meshes.entries()) {
     const idx = mesh.geometry.index;
     const n = idx ? idx.count : mesh.geometry.attributes.position.count;
     for (let t = 0; t + 2 < n; t += 3) {
+      if (t % 1152 === 0) yield;
       const a = repOf[k][idx ? idx.getX(t) : t], b = repOf[k][idx ? idx.getX(t + 1) : t + 1], c = repOf[k][idx ? idx.getX(t + 2) : t + 2];
       if (a === b || b === c || a === c) continue;
       const key = [a, b, c].sort((x, y) => x - y).join(',');
       if (seen.has(key)) continue;
       seen.add(key); tris.push(a, b, c);
     }
-  });
+  }
+  yield;
   const count = reps.length;
   const skirt = meshes.some(({ mesh, material }) => /skirt|dress|gown/i.test(`${material.name} ${mesh.name}`));
   const makeGait = (id, age) => {
@@ -584,15 +626,16 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   const vatH = Math.ceil((count * frames) / vatW);
   const data = new Uint16Array(vatW * vatH * 4);
   const rest = new Float32Array(count * 3);
-  const writeFrame = (f) => {
+  function* writeFrame(f) {
     for (let r = 0; r < count; r++) {
+      if ((r & 255) === 0) yield;
       placeOf(reps[r].entry, reps[r].index, v);
       const o = (f * count + r) * 4;
       data[o] = THREE.DataUtils.toHalfFloat(v.x); data[o + 1] = THREE.DataUtils.toHalfFloat(v.y);
       data[o + 2] = THREE.DataUtils.toHalfFloat(v.z); data[o + 3] = THREE.DataUtils.toHalfFloat(1);
       if (f === WALK_FRAMES) { rest[r * 3] = v.x; rest[r * 3 + 1] = v.y; rest[r * 3 + 2] = v.z; }
     }
-  };
+  }
   const walkSeconds = walk?.duration > 0 ? walk.duration : 1;
   const clipSpeed = walk?.userData?.speed_m_s;
   let walkStride = Number.isFinite(clipSpeed) && clipSpeed > 0 ? clipSpeed * walkSeconds : STRIDE_M;
@@ -601,9 +644,13 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   // The rig ages follow test_human_gait.mjs so a toddler gets child proportions.
   const asset = root.userData.chicago4d_human?.asset_id ?? '';
   const age = /toddler/.test(asset) ? 3 : /^(child_|potawatomi_(boy|girl)_)/.test(asset) ? 8 : 32;
+  yield;
   const walking = makeGait('crowd-walk', age);
   let walkOrigin = 0;
   if (walking) {
+    // The first gait and garment bindings are separately expensive.
+    // Let the shared queue recheck its budget between them.
+    yield;
     const cloth = createHumanSkirt({ scene: root });
     const advance = (dt, frame = null) => {
       if (frame !== null) {
@@ -616,30 +663,31 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
       if (frame === null) return;
       root.updateMatrixWorld(true);
       for (const { mesh } of meshes) if (mesh.isSkinnedMesh) mesh.skeleton.update();
-      writeFrame(frame);
     };
     // Warm up the speed filter, then align both foot plants with an entire
     // lead-in cycle. Use identical distances between samples including the
     // loop seam. Rounding to 60 Hz would put a sole up to 2 cm out of place.
-    for (let i = 0; i < 24; i++) advance(1 / 15);
+    for (let i = 0; i < 24; i++) { yield; advance(1 / 15); }
     walkStride = walking.strideNow;
     const cycle = walkStride / PACE_M_S;
     const divisions = 4;
     const lead = (1.01 - walking.phase) % 1; // just past the left heel strike
     const steps = Math.ceil(lead * WALK_FRAMES * divisions);
-    for (let i = 0; i < steps; i++) advance(lead * cycle / steps);
+    for (let i = 0; i < steps; i++) { yield; advance(lead * cycle / steps); }
     const dt = cycle / (divisions * WALK_FRAMES);
-    for (let i = 0; i < (WALK_FRAMES - 1) * divisions; i++) advance(dt);
+    for (let i = 0; i < (WALK_FRAMES - 1) * divisions; i++) { yield; advance(dt); }
     for (let f = 0; f < WALK_FRAMES; f++) {
-      for (let i = 1; i < divisions; i++) advance(dt);
+      for (let i = 1; i < divisions; i++) { yield; advance(dt); }
+      yield;
       advance(dt, f);
+      yield* writeFrame(f);
       if (f === 0) walkOrigin = walking.phase;
     }
     cloth?.dispose();
   } else {
-    for (let f = 0; f < WALK_FRAMES; f++) { pose(walk ?? idle, (walkSeconds * f) / WALK_FRAMES); writeFrame(f); }
+    for (let f = 0; f < WALK_FRAMES; f++) { pose(walk ?? idle, (walkSeconds * f) / WALK_FRAMES); yield* writeFrame(f); }
   }
-  pose(idle, 0); writeFrame(WALK_FRAMES);
+  pose(idle, 0); yield* writeFrame(WALK_FRAMES);
   let runStride = 0;
   if (gait) {
     // On the spot: the root stays, and the ground the run would cover is handed to the gait as
@@ -653,18 +701,19 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
       gait.apply(dt, { state: 'walking', moved: RUN_M_S * dt });
       root.updateMatrixWorld(true);
     };
-    for (let i = 0; i < 90; i++) step();
+    for (let i = 0; i < 90; i++) { yield; step(); }
     let prev = gait.phase;
-    for (let i = 0; i < 120; i++) { step(); if (gait.phase < prev) break; prev = gait.phase; }
+    for (let i = 0; i < 120; i++) { yield; step(); if (gait.phase < prev) break; prev = gait.phase; }
     for (let k = 0; k < RUN_FRAMES; k++) {
       const want = k / RUN_FRAMES;
-      for (let i = 0; i < 60 && gait.phase < want; i++) step();
+      for (let i = 0; i < 60 && gait.phase < want; i++) { yield; step(); }
       for (const { mesh } of meshes) if (mesh.isSkinnedMesh) mesh.skeleton.update();
-      writeFrame(WALK_FRAMES + 1 + k);
+      yield* writeFrame(WALK_FRAMES + 1 + k);
     }
     runStride = gait.strideNow > 0.5 ? gait.strideNow : RUN_M_S * 0.72;
   }
   mixer.stopAllAction(); mixer.uncacheRoot(root);
+  yield;
   let height = 0;
   for (let r = 0; r < count; r++) height = Math.max(height, rest[r * 3 + 1]);
   // aRegion carries the point's region (0 cloth, 1 skin, 2 hair) and its slot, as region + 4 x
@@ -713,6 +762,7 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
     for (const [key, n] of counts ?? []) if (n > most) { most = n; best = key; }
     return { material: sl.material, meshes: [...sl.meshes], base: sl.base ?? [1, 1, 1], under: best };
   });
+  yield;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(rest, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
@@ -721,6 +771,7 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   geometry.setAttribute('aMask', new THREE.BufferAttribute(mask, 4));
   geometry.setIndex(count > 65535 ? new THREE.Uint32BufferAttribute(tris, 1) : new THREE.Uint16BufferAttribute(tris, 1));
   geometry.computeVertexNormals();
+  yield;
   geometry.computeBoundingSphere();
   const vat = new THREE.DataTexture(data, vatW, vatH, THREE.RGBAFormat, THREE.HalfFloatType);
   vat.minFilter = vat.magFilter = THREE.NearestFilter;
@@ -962,6 +1013,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
   drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null } = {}) {
+  warmMeasurement(renderer);
   const group = new THREE.Group();
   group.name = 'crowd';
   // T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
@@ -1139,10 +1191,21 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const scene = new THREE.Scene(); scene.add(mesh);
     const cam = new THREE.OrthographicCamera(-0.5, 0.5, 1, -1, 0.1, 20);
     const prevTarget = renderer.getRenderTarget();
+    const prevFace = renderer.getActiveCubeFace?.(), prevMip = renderer.getActiveMipmapLevel?.();
     const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
     const [cw, ch] = atlasCell;
     const strides = [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2];
+    // Three allocates the mip chain on the first bind, then regenerates the
+    // entire target after every render. Keep the allocation and finish each
+    // chain on its last cell, before the row can be used by a card.
+    function drawCell(target, last) {
+      renderer.setRenderTarget(target);
+      const texture = target.texture, generate = texture.generateMipmaps;
+      texture.generateMipmaps = last && generate;
+      try { renderer.render(scene, cam); }
+      finally { texture.generateMipmaps = generate; }
+    }
     try {
       renderer.setClearColor(0x000000, 0);
       renderer.autoClear = true;
@@ -1158,33 +1221,33 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           atlas.scissor.set(x, y, cw, ch);
           atlas.scissorTest = true;
           material.userData.uMaskPass.value = 0;
-          renderer.setRenderTarget(atlas);
-          renderer.render(scene, cam);
+          const last = p === CARD_POSES - 1 && k === CARD_YAWS - 1;
+          drawCell(atlas, last);
           if (maskAtlas) {
             const mw = cw >> 1, mh = ch >> 1, mx = (p * CARD_YAWS + k) * mw, my = row * mh;
             maskAtlas.viewport.set(mx, my, mw, mh);
             maskAtlas.scissor.set(mx, my, mw, mh);
             maskAtlas.scissorTest = true;
             material.userData.uMaskPass.value = 1;
-            renderer.setRenderTarget(maskAtlas);
-            renderer.render(scene, cam);
+            drawCell(maskAtlas, last);
           }
         }
       }
-    } catch (err) { problems.push(`crowd: ${id} could not be baked (${err?.message ?? err})`); }
-    material.userData.uMaskPass.value = 0;
-    if (maskAtlas) {
-      maskAtlas.scissorTest = false;
-      maskAtlas.viewport.set(0, 0, maskAtlas.width, maskAtlas.height);
-      maskAtlas.scissor.set(0, 0, maskAtlas.width, maskAtlas.height);
+    } catch (err) {
+      problems.push(`crowd: ${id} could not be baked (${err?.message ?? err})`);
+      return false; // A partial row must not be drawn. Retry on a later frame.
+    } finally {
+      material.userData.uMaskPass.value = 0;
+      bakeUniforms.uVat.value = null;
+      for (const target of [atlas, maskAtlas]) if (target) {
+        target.scissorTest = false;
+        target.viewport.set(0, 0, target.width, target.height);
+        target.scissor.set(0, 0, target.width, target.height);
+      }
+      renderer.setRenderTarget(prevTarget, prevFace, prevMip);
+      renderer.setClearColor(prevClear, prevAlpha);
+      renderer.autoClear = prevAuto;
     }
-    atlas.scissorTest = false;
-    atlas.viewport.set(0, 0, atlas.width, atlas.height);
-    atlas.scissor.set(0, 0, atlas.width, atlas.height);
-    renderer.setRenderTarget(prevTarget);
-    renderer.setClearColor(prevClear, prevAlpha);
-    renderer.autoClear = prevAuto;
-    bakeUniforms.uVat.value = null;
     stats.baked++;
     return true;
   }
@@ -1207,12 +1270,34 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (disposed || bodies.get(id) !== b) return;
       const k0 = performance.now();
       try {
-        const body = buildCrowdBody(gltf, { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run });
+        const options = { cell: CLUSTER_M[tier] ?? CLUSTER_M.full, measured, run };
+        const live = () => !disposed && bodies.get(id) === b;
+        let activeMs = 0, longest = 0;
+        function* build() {
+          const work = crowdBodySteps(gltf, options);
+          while (live()) {
+            const start = performance.now();
+            const step = work.next();
+            const elapsed = performance.now() - start;
+            activeMs += elapsed;
+            longest = Math.max(longest, elapsed);
+            if (step.done) return step.value;
+            yield;
+          }
+          work.return();
+          return null;
+        }
+        const body = humans.scheduleCrowdBody
+          ? await humans.scheduleCrowdBody(() => nearestOf.get(id) ?? Infinity, build)
+          : buildCrowdBody(gltf, options);
+        if (!live()) { body?.geometry.dispose(); body?.vat.dispose(); return; }
         if (!body) throw Error('no body');
         b.body = body;
         mountMid(b);
         stats.bodies++;
-        stats.buildMs = performance.now() - k0;
+        stats.buildWallMs = performance.now() - k0;
+        stats.buildMs = humans.scheduleCrowdBody ? activeMs : stats.buildWallMs;
+        stats.buildStepMs = humans.scheduleCrowdBody ? longest : stats.buildMs;
         b.status = 'warming';
         await warm(b.mesh);
         if (disposed || bodies.get(id) !== b) return;
