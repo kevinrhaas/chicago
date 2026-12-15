@@ -4,6 +4,8 @@ The woodland edge in 1835, the Indiana Avenue rose in 1904 and the fair planting
 
 For twelve monthly views in each of the six years run `TIERS=full,balanced,light OUT=/tmp/plant-desktop node tools/review_botanical_calendar.cjs` and repeat with `VIEWPORT=mobile` and a separate `OUT`. These are browser viewport checks. They do not measure a physical handset. Resume an interrupted sweep with `RESUME=1` only against the same build.
 
+Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEATHER=none OUT=/tmp/elm-street node tools/review_botanical_calendar.cjs` and repeat with `ELMS=side OUT=/tmp/elm-side` keeping the months and weather. Look at the uneven forks, secondary wood and twist of the leaf sprays in 1871 and 1904.
+
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.

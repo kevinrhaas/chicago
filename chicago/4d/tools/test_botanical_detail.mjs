@@ -373,3 +373,48 @@ console.log('PASS reversible fortnight, dry spell, canopy competition and water 
   }
   console.log('PASS rose pedicels run from branch to calyx in July');
 }
+
+// A pair of planar fans can look dense head-on. Check the actual mesh
+// edge-on as well, including the levels seen from across the street.
+{
+  const spec = { speciesId:'ulmus_americana', arch:'ulmus_americana_vase',
+    h:[20,20], dbh:[.45,.7], form:'gallery', spreadK:.85, lean:.05 };
+  const THREE = await import('three');
+  const point = (p,i) => new THREE.Vector3().fromBufferAttribute(p,i);
+  for (const seed of [0,1,2,337]) {
+    const near = buildTreeTemplate(spec,seed,'near');
+    const {skeleton} = near;
+    const [trunk] = skeleton.branches;
+    const shoulder = skeleton.branches.find(b=>b.socket?.parent===trunk);
+    assert(shoulder && trunk.pts.at(-1)[1]-shoulder.pts[0][1]>.4);
+    for (const b of skeleton.branches) {
+      if (!b.socket) continue;
+      const {parent,k,f} = b.socket;
+      const at = new THREE.Vector3(...parent.pts[k]).lerp(new THREE.Vector3(...parent.pts[k+1]),f);
+      assert(at.distanceTo(new THREE.Vector3(...b.pts[0]))<1e-6);
+    }
+    for(const [lod,coarse] of [['near',false],['mid',false],['mid',true],['far',false]]) {
+      const tree = lod==='near' ? near : buildTreeTemplate(spec,seed,lod,{skeleton,coarse});
+      const p = tree.leaves.attributes.position;
+      const stride = lod==='near' ? 6 : 4;
+      assert(p.count>0 && p.count%stride===0);
+      let curved = 0;
+      for(let i=0;i<p.count;i+=stride) {
+        const axis = point(p,i+1).sub(point(p,i)).normalize();
+        const end = point(p,i+stride-1).sub(point(p,i+stride-2)).normalize();
+        const run = point(p,i+stride-2).sub(point(p,i)).normalize();
+        if(Math.abs(axis.cross(end).dot(run))>.15) curved++;
+      }
+      assert(curved>.95*p.count/stride,lod+' shoots must have depth');
+      tree.wood.dispose(); tree.leaves.dispose();
+    }
+    const bare = buildTreeTemplate(spec,seed,'mid',{skeleton,leafCover:0});
+    const empty = bare.leaves.attributes.position;
+    assert.equal(empty.count,3);
+    assert(point(empty,0).equals(point(empty,1)) && point(empty,0).equals(point(empty,2)),
+      'the empty leaf batch contains only its placeholder triangle');
+    assert.equal(bare.skeleton.winter.branches[0].leader,trunk.leader);
+    bare.wood.dispose(); bare.leaves.dispose();
+  }
+}
+console.log('PASS staggered elm shoulders, attached limbs, twisted foliage and bare winter wood');

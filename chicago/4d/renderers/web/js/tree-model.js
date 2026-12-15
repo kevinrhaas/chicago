@@ -105,7 +105,7 @@ export const ARCH = {
   // owner, 2026-10-22, with two photographs of street elms: the grown crowns read
   // "as fans of leaves and not branches with variation". An open-grown elm is the
   // fountain everyone knows it by: a clear bole to about a third of its height,
-  // where it breaks into two to four co-dominant stems that climb in a V, fork
+  // with two to four unevenly spaced ascending limbs that fork
   // again, and arch outward, the outer branches long and the twigs hanging in a
   // fringe below them, so the crown is widest near its top, flat-domed, and open
   // underneath where the limbs show. `elm` switches growSkeleton to growElm;
@@ -117,9 +117,8 @@ export const ARCH = {
     clump: 0.10, clumpMin: 0.62, density: 1.0, gaps: 0.30, leaf: 'elm', bark: 'interlaced',
     // `distant` keeps the stoutest stems (16 cm and more), so a background elm
     // is a stem or a V into its crown, not a post under a floating mass. The
-    // 1904 spawn sees 500 far and 2,630 distant elms, so those levels leave out
-    // what they cannot resolve (T-3032): mid under 4.5 cm, far under 10 cm on
-    // three-sided wood. The phone's tier (`coarse`) also drops far under 12 cm.
+    // T-3032: full wood down to 4.5 cm at mid, tapering tips below it.
+    // Three-sided wood down to 10 cm at far, 12 cm on the phone.
     farBins: [8, 3], sides: { near: [10, 7, 4, 3], far: [3, 3, 0, 0], distant: [3, 3, 0, 0] },
     minRad: { mid: 0.045, far: 0.1, distant: 0.16 }, minRadCoarse: { far: 0.12 }, elm: true,
   },
@@ -1114,8 +1113,11 @@ function growElm(spec, arch, rnd, joints) {
     let b = az;
     for (let i = 1; i <= n; i++) {
       const t = i / n;
-      const a = a0 + (a1 - a0) * Math.pow((i - 0.5) / n, bend);
-      b += (rnd() - .5)*wander*.6 + .055*t*Math.sin(leanA-b);
+      // An old arm sweeps away from its socket, recovers upward under
+      // the next fork, then bows under the weight of its finer wood.
+      const sweep = order === 1 ? Math.sin(t*6.28 + az)*.17 : 0;
+      const a = a0 + (a1 - a0) * Math.pow((i - 0.5) / n, bend) + sweep;
+      b += (rnd() - .5)*wander*(order===1 ? 1.25 : .6) + .055*t*Math.sin(leanA-b);
       const d = norm(add([Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)],
         mul(randUnit(rnd), wander * 0.10)));
       p = add(p, mul(d, L / n));
@@ -1134,6 +1136,7 @@ function growElm(spec, arch, rnd, joints) {
       rad.push(lerp(r0, r1, Math.pow(t, 0.85)));
     }
     const br = { pts, rad, order, az, a0, a1, L };
+    if (order===1 || order===2) br.socket = joints?.get(start);
     branches.push(br);
     return br;
   }
@@ -1162,26 +1165,22 @@ function growElm(spec, arch, rnd, joints) {
   const top = trunk.pts[trunk.pts.length - 1];
   const topR = r0 * 0.80;
 
-  /* the co-dominant stems: a V of two to four, each climbing and arching out */
+  // A leader, a lower shoulder on the bole and later forks at
+  // different heights up the leader. Carry the sockets through releaseCrown.
   const nLead = arch.scaffolds[0] + Math.floor(rnd() * (arch.scaffolds[1] - arch.scaffolds[0] + 1));
   const azBase = rnd() * Math.PI * 2;
   const limbs = [];
   for (let i = 0; i < nLead; i++) {
-    const az = azBase + (i / nLead) * Math.PI * 2 + (rnd() - 0.5) * 0.7;
-    const a0 = (arch.limbAngle * (nLead === 2 ? 0.85 : 0.8) + (rnd() - 0.5) * 10) * D;
-    const a1 = (66 + rnd() * 20) * D;
-    const L = lengthFor(H * (0.80 + rnd() * 0.12) - forkY, a0, a1, 2.0);
-    // Pipe model, roughly: the stems' cross-sections make up the bole's. The
-    // first starts at the bole's top at its full section; the others leave a
-    // little below it, inside the bole.
-    const lr = i === 0 ? topR * 0.86 : topR * (0.62 + rnd() * 0.16) / Math.sqrt(Math.max(1, (nLead - 1) / 1.6));
-    const start = add(top, [0, -(i === 0 ? topR * 0.4 : topR * (1.0 + rnd() * 1.4)), 0]);
-    limbs.push(arc(start, az, a0, a1, L, lr, lr * 0.16, 1, { bend: 2.0, wander: 0.32 }));
+    const az = azBase + i*2.4 + (rnd() - .5)*.87;
+    const a0 = (i ? 22 + rnd()*17 : 5 + rnd()*10)*D;
+    const a1 = (i ? 68 + rnd()*24 : 43 + rnd()*27)*D;
+    const start = !i ? top : i===1 ? along(trunk,.74 + rnd()*.19).at
+      : along(limbs[0],.09 + (i-2)*.17 + rnd()*.11).at;
+    const L = lengthFor(H * ((i ? .70 : .87) + rnd()*.11) - start[1], a0, a1, 1.8);
+    const lr = topR * (!i ? .85 : (.52 + rnd()*.16)/Math.sqrt(Math.max(1,(nLead-1)/1.7)));
+    limbs.push(arc(start,az,a0,a1,L,lr,lr*.16,1,{bend:1.8,wander:.35}));
   }
-  // Retain the actual first stem. A bare elm keeps this same object when
-  // winterElm replaces the finer twigs. No new growth or random draws.
   trunk.leader = limbs[0];
-  /* each forks once low, and the forks again: the vase's repeated V */
   const forks = (lb, t0, t1, p, spread, k, climbP) => {
     if (rnd() > p) return null;
     const t = lerp(t0, t1, rnd());
@@ -1194,12 +1193,12 @@ function growElm(spec, arch, rnd, joints) {
     const a0 = climb ? Math.max(3 * D, w.theta - (14 + rnd() * 14) * D) : Math.min(w.theta + (6 + rnd() * 10) * D, 70 * D);
     const a1 = climb ? (34 + rnd() * 26) * D : Math.max(a0 + 8 * D, lb.a1 + (rnd() * 14) * D);
     const L = lb.L * (1 - t) * (0.85 + rnd() * 0.25);
-    const az = lb.az + side * spread * (climb ? 0.5 : 1) * (0.7 + rnd() * 0.6);
+    const az = w.az + side * spread * (1.2 + rnd());
     return arc(w.at, az, a0, a1, L, w.r * k, w.r * k * 0.2, 1, { bend: 1.3, wander: 0.32 });
   };
   // The first fork on each stem climbs (the middle of the vase is filled from
   // the start); later ones go either way.
-  for (const [t0, t1, p, spread, k, climbP] of [[0.26, 0.44, 0.95, 0.62, 0.80, 1], [0.48, 0.66, 0.75, 0.55, 0.72, 0.4],
+  for (const [t0, t1, p, spread, k, climbP] of [[0.18, 0.41, 1, 1.05, 0.80, 1], [0.48, 0.66, 0.75, 0.55, 0.72, 0.4],
     [0.68, 0.84, 0.45, 0.50, 0.66, 0.4]]) {
     for (const lb of [...limbs]) {
       const f = forks(lb, t0, t1, p, spread, k, climbP);
@@ -1212,12 +1211,12 @@ function growElm(spec, arch, rnd, joints) {
   for (const lb of limbs) {
     const n = Math.max(2, Math.min(9, Math.round((lb.L / 1.6) * (0.8 + rnd() * 0.4) * arch.order2[0] / 5)));
     for (let i = 0; i < n; i++) {
-      const t = lerp(0.30, 0.97, (i + 0.2 + rnd() * 0.6) / n);
+      const t = lerp(0.21, 0.97, (i + 0.2 + rnd() * 0.6) / n);
       const w = along(lb, t);
       // Mostly to the limb's outer side and its flanks; a few climb inward to
       // fill the dome.
       const inward = rnd() < 0.28;
-      const az = lb.az + (inward ? Math.PI + (rnd() - 0.5) * 1.2 : (rnd() - 0.5) * 2.6);
+      const az = w.az + (inward ? Math.PI + (rnd() - 0.5) * 1.2 : (rnd() - 0.5) * 2.6);
       const a0 = inward ? (10 + rnd() * 25) * D : Math.min(w.theta + (arch.order2[1] - 16 + rnd() * 18) * D, 75 * D);
       const a1 = (inward ? 70 + rnd() * 20 : 100 + rnd() * 28) * D;
       const L = R * (0.34 + rnd() * 0.28) * (inward ? 0.8 : 1.0) * (0.75 + 0.35 * t);
@@ -1968,7 +1967,7 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     // Twist the tip in opposite directions on either side. Retain four
     // corners and a real crease along the diagonal on every close spray.
     const bladeN = norm(cross(across, along));
-    const curl = buf.sprays ? .19 : 0;
+    const curl = buf.sprays ? .19 : buf.elm ? .68 : 0;
     for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
       const cu = flip ? 0.5 - tu : tu - 0.5;
       const cv = tv - 0.15;
@@ -2023,57 +2022,50 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   }
 }
 
-/**
- * T-3017 — THE ELM'S LEAF. An elm carries its leaves in flat two-ranked sprays
- * on twigs that hang, so a clump on a hanging twig is a SPRAY (the single-twig
- * tile, never the massed clump's fan) hung from where it grows: its length runs
- * down the twig and it faces out of the crown, with a second spray at the near
- * level lying nearly flat, as the sprays are held, so from under the tree the
- * leaf is a layered ceiling and not blades seen edge-on. The dome's clumps and
- * the branch ends take the massed tile, faced out. `mid` draws one spray for
- * most clumps (ELM_SHARE), each scaled to carry the leaf of the ones it stands
- * for, so a crown down the street is twigs of leaves with sky between them
- * rather than a few big fans; `far` a few large sprays grown out of the crown.
- */
-function elmCards(leaves, c, lod, { outward, colour, flex }, leafScale, sunTile, clumpTile, lrnd, share = 1) {
-  const out = norm([outward[0], 0, outward[2]]);
-  // Faced out of the crown and tipped to the ground, so a spray shows its face
-  // both to the street and to a visitor standing under it.
-  const tipped = (k) => norm(add(add(out, [0, -k, 0]), mul(randUnit(lrnd), 0.3)));
-  // A coarser level carries a share of the clumps on cards scaled to hold the
-  // leaf of the ones it stands for.
-  const k = 1 / Math.sqrt(share);
-  if (lod === 'far') {
-    // Few and large: each card is centred on its clump and grown up and out
-    // of the crown, so a far spray does not hang below the tree's own leaf.
-    const size = c.r * (c.hang ? 1.45 : 1.7) * k * 0.8 * leafScale;
-    const up = norm([out[0], 0.6, out[2]]);
-    card(leaves, sub(c.at, mul(up, size * 0.35)), up, size, c.hang ? sunTile : clumpTile, colour, outward, flex, lrnd, tipped(0.4));
-    return;
-  }
-  if (c.hang) {
-    const size = c.r * 1.45 * k * leafScale;
-    card(leaves, c.at, c.dir, size, sunTile, colour, outward, flex, lrnd, tipped(0.45));
-    if (lod === 'near') {
-      const flat = norm(add([0, 1, 0], mul(add(out, mul(randUnit(lrnd), 0.4)), 0.8)));
-      card(leaves, add(c.at, mul(randUnit(lrnd), c.r * 0.4)), c.dir, size * 0.95, sunTile, colour, outward, flex, lrnd, flat, c.at);
+// Follow the actual twig. In the street view a shoot twists between
+// successive leaf pairs and bends at its tip. The close view carries
+// two diverging woody shoots with individual terminal blades.
+function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
+  const far = lod==='far';
+  const size = c.r*scale*(.95 + rnd()*.56);
+  const axis = norm(add(c.dir,mul(randUnit(rnd),.55)));
+  const side = norm(cross(axis,randUnit(rnd)));
+  if (buf.sprays) {
+    for (const sign of [-1,1]) {
+      const d = norm(add(axis,mul(side,sign*.78)));
+      card(buf,c.at,d,size,sun,colour,outward,flex,rnd);
     }
     return;
   }
-  if (lod !== 'near') {
-    card(leaves, c.at, c.dir, c.r * 1.7 * k * leafScale, clumpTile, colour, outward, flex, lrnd, tipped(0.6));
-    return;
+  const tile = far || (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
+  const [u,v,lo,hi] = LEAF_CROP[tile];
+  const h = size*(far ? .94 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
+  const w = h*(.80 + rnd()*.38);
+  const across = norm(cross(side,axis));
+  const twist = (rnd()<.5 ? -1 : 1)*(.75 + rnd()*.65);
+  const layers = lod==='near' ? 2 : 1;
+  const origin = far ? sub(c.at,mul(axis,h*.38)) : c.at;
+  for (let i=0;i<=layers;i++) {
+    const t = i/layers;
+    const angle = twist*t;
+    const edge = add(mul(side,Math.cos(angle)),mul(across,Math.sin(angle)));
+    const at = add(origin,mul(axis,h*t));
+    at[1] -= h*t*t*(c.hang ? .18 : .08);
+    const n = norm(add(outward,mul(cross(edge,axis),.43)));
+    const k = buf.count;
+    for (const a of [u,v]) {
+      const pos = add(at,mul(edge,(a-.5)*w));
+      buf.vert(pos,n,colour,atlasUV(LEAF_GRID,tile,a,lerp(lo,hi,t)),flex+t*.14);
+    }
+    if (i) { buf.tri(k-2,k-1,k); buf.tri(k,k-1,k+1); }
   }
-  card(leaves, c.at, c.dir, c.r * 1.5 * leafScale, clumpTile, colour, outward, flex, lrnd, tipped(0.3));
-  const flat = norm(add([0, 1, 0], mul(out, 0.6)));
-  card(leaves, add(c.at, mul(randUnit(lrnd), c.r * 0.5)), c.dir, c.r * 1.4 * leafScale, sunTile, colour, outward, flex, lrnd, flat, c.at);
 }
 /** The share of an elm's clumps each level draws (T-3017); `coarse`, the
  *  phone's tier, draws fewer, larger sprays, the same leaf area on fewer cards.
  *  Far is 0.02, not 0.05 (T-3032): the 1904 spawn sees 500 far elms, and at 0.05
  *  they took its frame to 4,603,239 triangles, over the 4.6M ceiling. */
-const ELM_SHARE = { near: 1, mid: 0.62, far: 0.02 };
-const ELM_SHARE_COARSE = { near: 1, mid: 0.40, far: 0.02 };
+const ELM_SHARE = { near: 1, mid: 0.51, far: 0.02 };
+const ELM_SHARE_COARSE = { near: 1, mid: 0.33, far: 0.02 };
 
 /**
  * Build a species template at one level of detail. The skeleton is grown from
@@ -2249,6 +2241,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   let lrnd = mulberry32(seed ^ 0x9e3779b9);
   const wood = new Buf();
   const leaves = new Buf();
+  leaves.elm = sk.elm || (spec.arch ?? spec.speciesId ?? '').startsWith('ulmus_');
   const sides = arch.cane && lod === 'near' ? [3, 3, 3, 0]
     : arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
   const barkTile = BARK_TILES[arch.bark] ?? 0;
@@ -2295,19 +2288,42 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   }, 0);
   // T-3429: the wood as drawn (decimated), which a bare far elm's branches are seated on.
   const drawnWood = [];
+  // After skipping nodes, the point of a fork lies on the chord we
+  // actually draw, including on the opposite side of a winter street.
+  const chords = sk.elm && stride>1 ? new Map() : null;
+  function socket(b) {
+    const link = b.socket, parent = chords?.get(link?.parent);
+    if (!parent) return b.pts[0];
+    const {pts,step} = parent;
+    const i = Math.floor(link.k/step);
+    const span = Math.min(step,link.parent.pts.length-1-i*step);
+    return attachment(null,{pts},i,(link.k+link.f-i*step)/span);
+  }
   let joined = null;
   for (const b of wsk.branches) {
     if (b === joined) continue;
     const s = sides[Math.min(3, b.order)];
     if (!s || b.fringe) continue;
     // Thin wood a far tree cannot resolve is not drawn at all.
-    if (b.rad[0] < minRad && b !== keep) continue;
+    if (b.rad[0] < minRad && b !== keep) {
+      // Spend part of the mid foliage budget on the actual secondary
+      // branches. Keep the arc through the middle of each long shoot.
+      if (sk.elm && !wintry && lod==='mid' && b.order===2
+          && chords.has(b.socket?.parent) && b.rad[0]>(coarse ? .032 : .021)) {
+        const i = b.pts.length>>1;
+        tube(wood,{pts:[socket(b),b.pts[i],b.pts.at(-1)],rad:[b.rad[0],b.rad[i],0],pointTip:true},
+          3,barkTile,barkUpper,flexOf);
+      }
+      continue;
+    }
     // A far tree's limbs are a few strokes against the sky: twice the trunk's stride.
     // (T-3429: a bare elm's far limbs keep the far stride, so its branches seat on them.)
     const k = (lod === 'far' || lod === 'distant') && b.order > 0 && !(wintry && lod === 'far') ? stride * 2 : stride;
     // The coarser shrub stands on the same single supporting cane
     // as before. Its tip stays in the crown, never partway up a pole.
     let drawnB = arch.cane && k>1 ? decimate(b, 7) : k > 1 ? decimate(b, k) : b;
+    if (chords && b.order<=1) chords.set(b,{pts:drawnB.pts,step:k});
+    if (chords && b.socket) drawnB.pts[0] = socket(b);
     // Carry the same bark rings through the fork. The leader starts
     // inside the bole for coarse views. At arm's length that overlap
     // left two open rims on opposite sides of a leaning stem.
@@ -2375,7 +2391,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     leafSeeds.set(c, (seed ^ Math.imul(i + 1, 0x45d9f3b)) >>> 0);
     return buds() < leafCover;
   });
-  const elmShare = coarse ? ELM_SHARE_COARSE : ELM_SHARE;
+  const elmShare = !sk.elm ? {near:1,mid:.50} : coarse ? ELM_SHARE_COARSE : ELM_SHARE;
   if (!clumps.length) {
     if (rooted && !wintry && sk.clumps.length && sides[3] && !spec.evergreen) {
       terminalForks(wood, sk, arch, seed, barkTile, barkUpper, flexOf);
@@ -2470,7 +2486,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // size and the crown keeps most of its leaf area.
     for (const c of clumps) {
       lrnd = mulberry32(leafSeeds.get(c));
-      if (sk.elm) {
+      if (leaves.elm) {
         if (lod === 'mid' && lrnd() > elmShare.mid) continue;
         elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;

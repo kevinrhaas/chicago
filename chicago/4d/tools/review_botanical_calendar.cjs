@@ -15,7 +15,14 @@ const out = path.resolve(process.env.OUT || '/tmp/chicago-plant-calendar');
 const list = (key, def) => (process.env[key] || def).split(',');
 const mobile = process.env.VIEWPORT === 'mobile';
 const viewport = mobile ? {width:390,height:780} : {width:990,height:660};
-const poses = {
+// ELMS=street or ELMS=side frames the same two street trees across
+// the seasons. Use a separate OUT for each profile.
+const elms = process.env.ELMS;
+if (elms) assert(['street','side'].includes(elms) && process.env.SPECIMENS!=='1');
+const poses = elms ? {
+  1871:[...(elms==='street' ? [1106,-817] : [1120,-805]),1.6,1103.28,-797.27,9.3],
+  1904:[...(elms==='street' ? [1261,-3325] : [1265,-3303]),1.6,1274.01,-3316.99,8.8],
+} : {
   1812:[1151,315,1.6,1156,323,5],
   1835:[-186,692,1.55,-179,692,2],
   1871:[1099,-800,1.6,1103.28,-797.27,1],
@@ -142,7 +149,7 @@ async function review(browser, year) {
           for(const weather of list('WEATHER','auto'))
             for(const distance of list('DISTANCES','1').map(Number)) {
               const date=year+'-'+m.padStart(2,'0')+'-15';
-              const key=(specimens ? 'plant-' : '')+[date,tier,hour.replace(':',''),weather,distance].join('_');
+              const key=(elms ? 'elm-'+elms+'-' : specimens ? 'plant-' : '')+[date,tier,hour.replace(':',''),weather,distance].join('_');
               const record = path.join(out,key+'.json');
               if (process.env.RESUME==='1' && fs.existsSync(record) && fs.existsSync(path.join(out,key+'.jpg'))) {
                 const previous=JSON.parse(fs.readFileSync(record));

@@ -50601,7 +50601,7 @@ strengths.
 
 ### L-plant-calendar — Recent weather, shelter and winter growth
 
-**Decision:** Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water.
+**Decision:** Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water.
 **Evidence:** The existing planting records, terrain mask, season curves and weather model determine the sites and available inputs. The dated weather overrides, including those covering the 1871 drought and fire, take precedence in the weather model.
 **What is reconstructed:** Where the project has no dated observations, its weather model draws from modern Chicago climate normals. Three-hour samples give visual estimates of accumulated warmth, frost, recent rain and snow. Moisture, dormancy, flower shape, individual twigs, wind response and filtered light are illustrative. The fourteen days exclude the selected day. Manual weather affects that instant only. The approximate southern sky opening uses nearby stems and available roof edges. Neither this choice nor a change of season revises species, historical planting dates or locations.
 **How to resolve:** Check individual plants and the care of beds against dated photographs, planting lists and weather observations. Keep reconstructed viewing dates separate from the scene date.
