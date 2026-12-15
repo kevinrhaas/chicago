@@ -131,6 +131,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Shopping on both Midways (15 December 2026)
+
+T-4340 adds depth to the booths, signs, gates and displays along the two fair walks. The [Midway viewing guide](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) links the historic views and identifies the details we have had to estimate.
+
 ## Fair entrances and exhibition houses (15 December 2026)
 
 All 467 [1893 fair paths](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) pass both ways in Full and Light. The 57 former endpoint misses now have 13 stair landings and 44 paved standing spots. Five pavilion entrances have new relief. [Visitor views](RESEARCH/worlds-fairs/ENTRANCE-VIEWS.md) also cover the eleven 1933 guide houses and four related displays. Rooms behind the windows are partial reconstructions. The houses remain closed to entry.

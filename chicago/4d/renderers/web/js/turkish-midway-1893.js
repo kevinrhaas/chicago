@@ -42,7 +42,9 @@ function kit(record,datum,bottom,api,index,turn) {
     face(t,...q);
   }
   function bar(x,y,u,v,z,w,t){
-    const k=.5*w/hypot(u-x,v-y),i=(v-y)*k,j=(x-u)*k;
+    // Wind the strip toward the public side, like panel(). A reversed
+    // quad makes every batten and woven border disappear from the walk.
+    const k=.5*w/hypot(u-x,v-y),i=(y-v)*k,j=(u-x)*k;
     face(t,[x-i,y-j,z],[u-i,v-j,z],[u+i,v+j,z],[x+i,y+j,z]);
   }
   function eye(x,y,z,r,t,round=true,spokes=0) {
@@ -228,13 +230,16 @@ function persia(rec,datum,bottom,api) {
 
 // Canvas projects from a timber batten. Set each stripe around the
 // same shallow roll and end it in a separate pointed valance.
-function shade(k,x,z,w,y,h,run,n) {
+function shade(k,x,z,w,y,h,run,n,cloth=red) {
   const {face,bar}=k;
   const lo=x-w/2;
   for(let i=0;i<n;i++){
-    const a=lo+i*w/n,b=lo+(i+1)*w/n,t=i%2?ivory:red;
+    const a=lo+i*w/n,b=lo+(i+1)*w/n,t=i%2?ivory:cloth;
+    // Single-sided material. The canopy is visible from the street
+    // and the gallery above, the points hang toward the viewer.
     face(t,[a,h,z],[b,h,z],[b,y,z-run],[a,y,z-run]);
-    face(t,[a,y,z-run],[b,y,z-run],[(a+b)/2,y-.19,z-run]);
+    face(t,[a,y,z-run],[b,y,z-run],[b,h,z],[a,h,z]);
+    face(t,[a,y,z-run],[(a+b)/2,y-.19,z-run],[b,y,z-run]);
   }
   bar(lo,y,lo+w,y,z-run-.016,.064,wood);
 }
@@ -328,11 +333,27 @@ function entrance(k) {
   // The paired boards span the ticket openings. Only the gap between
   // the two banks of posts is open through to the square.
   for(const x of [12.46,15.32,24.67,27.52]){
-    box(x-1.38,x+1.38,.92,2.42,.046,4.08,nut);
-    panel(x-1.21,x+1.21,.89,.42,3.33,dark);
+    box(x-1.38,x+1.38,2.16,2.42,.046,4.08,nut);
+    box(x-1.38,x+1.38,.92,2.16,3.33,4.08,nut);
+    panel(x-1.21,x+1.21,2.13,1.16,3.33,dark);
+    for(const u of [x-1.29,x+1.29])
+      box(u-.09,u+.09,.92,2.16,.046,3.33,wood);
+    box(x-1.21,x+1.21,1.04,2.16,1.04,1.17,nut);
+    panel(x-1.2,x+1.2,1.02,2.77,3.33,glass);
+    for(let i=-3;i<=3;i++) {
+      const u=x+i*.34;
+      panel(u-.025,u+.025,.98,2.77,3.33,buff);
+    }
+    box(x-1.2,x+1.2,.87,1.05,2.71,2.78,nut);
+    // The pale valances in plate 171 sit below the free-entry boards.
+    shade(k,x,.93,2.75,2.35,2.77,.79,light?7:13,chalk);
     box(x-1.37,x+1.37,.63,1.02,.046,1.08,wood);
     box(x-1.42,x+1.42,.55,1.09,1.08,1.19,pale);
-    for(const u of [x-1.27,x+1.27])box(u-.068,u+.068,.71,.98,1.13,4.16,buff);
+    for(const u of [x-1.27,x+1.27]){
+      box(u-.068,u+.068,.71,.98,1.13,4.16,buff);
+      if(!light)for(let i=0;i<6;i++)
+        panel(u-.068,u+.068,.7,1.22+i*.21,1.31+i*.21,ivory);
+    }
   }
   for(const [x,label] of [[15.6,'STREET OF CONSTANTINOPLE'],[24.4,'TURKISH VILLAGE']]){
     box(x-4.39,x+4.39,.57,1.47,4,5.39,wood);
@@ -408,28 +429,84 @@ function mosque(k) {
   spin(u,z,[[14.85,1.41],[14.96,1.41]],wood);
 }
 
+// Official Views 102 looks straight over a textile counter. The upper
+// lights, roundels and fringe frame the shop, with a hanging on each
+// side. Its placement on the court and the textile colors are estimates.
+function constantinople(k,x) {
+  const {box,panel,eye,face,bar,light}=k;
+  box(x-2.54,x+2.54,1.72,2.45,3.88,4.84,wood);
+  k.text('CONSTANTINOPLE.',x,4.148,1.68,4.65,.43,chalk);
+  panel(x-2.24,x+2.24,1.84,3.14,3.91,glass);
+  for(let i=-6;i<=6;i++){
+    const u=x+i*.34;
+    panel(u-.027,u+.027,1.81,3.14,3.91,pale);
+  }
+  box(x-2.22,x+2.22,1.72,1.95,2.37,3.16,blue);
+  for(let i=-5;i<=5;i++){
+    const u=x+i*.32;
+    eye(u,2.64,1.69,.134,gold);
+    if(!light)eye(u,2.64,1.67,.088,ivory);
+    for(const v of [u-.08,u+.08])
+      face(buff,[v,2.15,1.71],[v+.05,2.4,1.71],[v-.05,2.4,1.71]);
+  }
+  for(const sign of [-1,1]){
+    const u=x+sign*2.06;
+    // Gather the fabric between the transom and counter.
+    face(red,[u-.19,1.48,1.41],[u+.19,1.48,1.41],[u+.51,3.97,1.63],[u-.51,3.97,1.63]);
+    for(const t of [-1,1]){
+      const v=u+t*.51;
+      bar(u+.19*t,1.46,v,3.97,1.39,.039,buff);
+      bar(u+.19*t,1.46,v,.23,1.39,.039,buff);
+    }
+    face(red,[u-.51,.23,1.42],[u+.51,.23,1.42],[u+.19,1.48,1.41],[u-.19,1.48,1.41]);
+    eye(u,3.46,1.4,.19,gold);
+    panel(u-.23,u+.23,1.36,1.4,1.5,pale);
+  }
+}
+
 function bazaar(k){
   k.frontage();
-  const {W,D,box,hip,panel,wall,opening,mast,light}=k;
+  const {W,D,box,hip,panel,wall,opening,mast,light,bar}=k;
   const count=Math.floor(W/5.43);
   for(let j=0;j<count;j++){
     const a=j*W/count,b=(j+1)*W/count,x=(a+b)/2,h=7.33+(j*5%7)*.29;
-    box(a+.12,b-.12,2.45,D-.12,.046,h,j%3?ivory:buff);
+    const special=W>60&&j===1;
+    // Set the rear display behind the outer gallery, returning both
+    // jambs to it. The public edge still follows the hanging textiles.
+    const coat=j%3?ivory:buff;
+    box(a+.12,b-.12,4.17,D-.12,.046,h,coat);
+    box(a+.12,b-.12,2.45,4.17,3.41,h,coat);
     hip(a+.025,b-.025,2.18,D-.02,h,h+.94,j%3?nut:red);
     box(a+.015,b-.015,2.06,D-.01,h-.24,h,wood);
-    panel(a+.21,b-.21,2.396,.12,3.41,dark);
-    for(const u of [a+.31,b-.31])box(u-.08,u+.08,.89,2.41,.046,3.75,wood);
+    panel(a+.12,b-.12,4.14,.046,3.41,black);
+    for(const u of [a+.31,b-.31])box(u-.19,u+.19,1.32,4.17,.046,3.75,wood);
     for(const u of [x-.92,x+.92])opening(u,2.381,h-2.98,h-.65,1.18);
-    if(j%4===2)bay(k,x,2.39,3.98);
-    else shade(k,x,2.365,b-a-.33,2.87,3.78,1.62,15);
-    box(a+.53,b-.53,1.37,2.38,.046,1.04,nut,wood);
-    if(!light) {
-      // Folded textiles on the front counter, framed by upright screens.
-      for(let i=0;i<6;i++){
-        const u=x+(i-2.5)*.65;
-        box(u-.315,u+.315,1.319,2.14,.57,1.09,[blue,red,buff][(i+j)%3]);
-        panel(u-.26,u+.26,1.282,.64,.72,pale);
-        panel(u-.19,u+.19,2.36,1.54,2.27,i%2?teal:red);
+    if(special)constantinople(k,x);
+    else if(j%4===2)bay(k,x,2.39,3.98);
+    else shade(k,x,2.365,b-a-.33,2.87,3.78,1.62,light?9:15);
+    box(a+.5,b-.5,1.32,2.38,.046,1.066,nut,wood);
+    panel(a+.5,b-.5,3.47,.046,1.39,wood);
+    k.lid(a+.5,b-.5,3.47,4.15,1.39,nut);
+    panel(a+.5,b-.5,3.97,2.96,3.04,nut);
+    // Hanging stock at the back and rugs folded over the forward edge.
+    const fabrics=[blue,red,teal,buff];
+    for(let i=0;i<4;i++) {
+      const u=x+i-1.5,y=.49+((j+i*3)%5)*.059;
+      const rug=fabrics[(2*i+j+1)%4];
+      panel(u-.43,u+.43,3.99,1.39,2.98,fabrics[(i+j)%4]);
+      panel(u-.48,u+.48,1.29,y,1.074,rug);
+      k.lid(u-.48,u+.48,1.29,2.19,1.074,rug);
+      if(!light){
+        panel(u-.43,u+.43,3.95,1.5,1.57,gold);
+        panel(u-.48,u+.48,1.28,y+.05,y+.114,pale);
+        for(const s of [-1,1]){
+          bar(u,2.71,u+.29*s,2.22,3.95,.047,buff);
+          bar(u+.29*s,2.22,u,1.74,3.95,.047,gold);
+        }
+        if(special)for(let n=-6;n<=6;n++){
+          const v=u+.069*n;
+          panel(v-.013,v+.013,1.285,y-.083,y+.012,buff);
+        }
       }
     }
   }
@@ -441,14 +518,6 @@ function bazaar(k){
     k.spin(x,9.65,[[7.46,5.26],[9.42,5.16],[9.68,5.38,nut],[10.97,4.93],
       [12.26,3.92],[13.51,2.25],[14.14,0]],lead);
     mast(x,9.65,14,15.02);
-    // Plate 102, upper windows and fringed counter in the bazaar.
-    const a=1.5*W/count;
-    box(a-2.54,a+2.54,1.72,2.45,3.88,4.84,wood);
-    k.text('CONSTANTINOPLE.',a,4.148,1.68,4.65,.43,chalk);
-    if(!light)for(let i=-6;i<=6;i++) {
-      k.eye(a+i*.32,1.87,2.186,.129,gold);
-      panel(a+i*.32-.035,a+i*.32+.035,2.175,1.56,1.8,buff);
-    }
   }
 }
 

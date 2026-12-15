@@ -1148,17 +1148,85 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
   box(4.69,5.7,.018,.27,1.27,1.33,wood,sand);
   box(4.17,6.23,.056,1.4,2.76,2.87,umber,roof);
 
-  // Recessed shops, projecting screened windows and corbelled timber
-  // boxes alternate along the *inside* streets (parade and donkey views).
-  function shop(x,z,k,h=8.35) {
-    const c=[wood,umber,ochre][k%3];
-    panel(x-1.03,x+1.03,z-.03,.34,2.84,dark);
-    panel(x-1.15,x+1.15,z-.065,.22,.7,c);
-    if (!light) {
-      for (const dx of [-1.04,1.04]) panel(x+dx-.08,x+dx+.08,z-.08,.6,2.96,c);
-      for (let j=0;j<4;j++) panel(x-.86+j*.43,x-.54+j*.43,z-.09,.83,1.24+j%3*.24,[red,blue,gilt,stone][j]);
+  // The parade lantern slide shows consecutive numbers on two different
+  // shades. No. 50 drops low and has a broad pale band. No. 51 is raised,
+  // with a striped underside. Their position along the row is estimated.
+  function merchantShade(x,z,number) {
+    const raised=number===51, y=raised?2.97:2.47, f=z-(raised?1.13:1.43);
+    const left=x-1.51,right=x+1.51,back=z+.01,high=3.46;
+    const fabric=(a,b,t,u,c)=>{
+      const p=(v,t)=>[v,y+(high-y)*t,f+(back-f)*t];
+      face(c,p(a,t),p(b,t),p(b,u),p(a,u));
+      face(c,p(b,t),p(a,t),p(a,u),p(b,u));
+    };
+    const stripes=light?9:43, start=raised?0:.42;
+    if (!raised) fabric(left,right,0,start,ivory);
+    for(let i=0;i<stripes;i++) {
+      const at=j=>left+(right-left)*j/stripes;
+      fabric(at(i),at(i+1),start,1,i%2?ivory:blue);
     }
-    if (!(k%2)) awning(x-1.43,x+1.43,z-1.36,z+.01,2.42,k%4?red:blue);
+    face(ivory,[left,y,f],[left,high,back],[left,y,back]);
+    face(ivory,[right,y,f],[right,y,back],[right,high,back]);
+    strip(xy(left,back),xy(left,f),datum+y-.26,datum+y,ivory);
+    strip(xy(right,f),xy(right,back),datum+y-.26,datum+y,ivory);
+    panel(left,right,f,y-.26,y,ivory);
+    const tabs=light?11:29;
+    for(let i=0;i<tabs;i++) {
+      const a=left+(right-left)*i/tabs,b=a+.59*(right-left)/tabs;
+      face(ivory,[a+.013,y-.333,f],[b-.013,y-.333,f],[b,y-.26,f],[a,y-.26,f]);
+    }
+    if (!light) {
+      lettering(face,number+' RAPHAEL & BENYAKAR '+number,x,y-.209,f-.014,2.91,.162,dark);
+    }
+  }
+  function stall(x,z,k,c) {
+    const front=z-.36,back=z-.022;
+    panel(x-1.04,x+1.04,back,.12,2.84,dark);
+    for (const s of [-1,1]) {
+      const u=x+s*1.04,v=u+s*.155;
+      strip(xy(u,s<0?front:back),xy(u,s<0?back:front),datum+.12,datum+2.84,umber);
+      panel(Math.min(u,v),Math.max(u,v),front,.12,2.84,c);
+      strip(xy(v,s<0?z:front),xy(v,s<0?front:z),datum+.12,datum+2.84,c);
+    }
+    // Leave a side opening at some stalls. Keep the counters and textiles
+    // behind the awning edge, including on the narrowest apron.
+    const a=x-1.02+(k%4===0 ? .79 : 0),b=x+1.02-(k%4===1 ? .79 : 0);
+    if (light) {
+      // Bevel the lintel into the plaster and omit the hidden counter back.
+      lid(x+1.195,x-1.195,front,z,2.84,umber);
+      strip(xy(x-1.195,front),xy(x+1.195,front),datum+2.84,datum+3.03,c,xy(x+1.195,z),xy(x-1.195,z));
+      face(c,[x-1.195,2.84,front],[x-1.195,3.03,z],[x-1.195,2.84,z]);
+      face(c,[x+1.195,2.84,front],[x+1.195,2.84,z],[x+1.195,3.03,z]);
+      panel(a,b,z-.64,.12,.81,c);
+      strip(xy(a,back),xy(a,z-.64),datum+.12,datum+.81,c);
+      strip(xy(b,z-.64),xy(b,back),datum+.12,datum+.81,c);
+      lid(a,b,z-.64,back,.81,ochre);
+      return;
+    }
+    box(x-1.24,x+1.24,front-.05,z,2.84,3.03,c,wood);
+    box(a,b,z-.64,back,.12,.81,c,ochre);
+    box(a-.042,b+.042,z-.71,back,.805,.87,umber,stone);
+    const cloth=[red,blue,ochre,ivory];
+    const u=a+.087,w=(b-a)*.54,h=.31+.097*(k%3);
+    lid(u,u+w,z-.73,z-.15,.874,cloth[k%4]);
+    panel(u,u+w,z-.73,h,.874,cloth[k%4]);
+    panel(u,u+w,z-.744,h+.054,h+.095,k%4===3?wood:ivory);
+    panel(x-1.04,x+1.04,z-.18,2.58,2.66,wood);
+    lid(x+1.04,x-1.04,z-.18,z-.09,2.58,umber);
+    lid(x-1.04,x+1.04,z-.18,z-.09,2.66,ochre);
+    const side=k%2?1:-1;
+    for (let i=0;i<3;i++) {
+      const l=x+side*(.29+.265*i);
+      panel(l-.138,l+.138,back-.09-i*.019,1.18+.13*((i+k)%3),2.62,cloth[(k+i)%4]);
+    }
+  }
+  // Projecting screened windows and corbelled timber boxes alternate
+  // along the inside streets (parade and donkey views).
+  function shop(x,z,k,h=8.35,number) {
+    const c=[wood,umber,ochre][k%3];
+    stall(x,z,k,c);
+    if (number) merchantShade(x,z,number);
+    else if (!(k%2)) awning(x-1.43,x+1.43,z-1.36,z+.01,2.64,k%4?red:blue);
     const y=4.04+(k%3)*.19;
     if (k%3===1) {
       for (const d of [-.49,.49]) screen(x+d,z-.055,y,h-1.56,.35,c);
@@ -1173,7 +1241,10 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     panel(x-.87,x+.87,f-.069,top-.89,top-.807,c);
     for (const s of [-1,1]) {
       const u=x+s*.56;
-      strip(xy(u-.08,z-.05),xy(u+.08,z-.05),datum+y-.83,datum+y,umber,xy(u+.08,f+.08),xy(u-.08,f+.08));
+      // Side cheeks close the triangular brackets visible in profile.
+      strip(xy(u-.08,z),xy(u+.08,z),datum+y-.54,datum+y,umber,xy(u+.08,f+.08),xy(u-.08,f+.08));
+      face(wood,[u-.08,y-.54,z],[u-.08,y,f+.08],[u-.08,y,z]);
+      face(wood,[u+.08,y-.54,z],[u+.08,y,z],[u+.08,y,f+.08]);
       const l=x+s*.91;
       strip(xy(l,f+.4-.26*s),xy(l,f+.4+.26*s),datum+y+.29,datum+top-.17,umber);
     }
@@ -1364,7 +1435,10 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
     screen(x,1.534,7.48,9,.53);
   }
   orient(3,2);
-  for (let i=0;i<19;i++) shop(-33.21+i*3.55,1.5,i);
+  for (let i=0;i<19;i++) {
+    const number=i===16?50:i===17?51:null;
+    shop(-33.21+i*3.55,1.5,i,8.35,number);
+  }
   // The return walls of the west court and the small temple furnishings.
   orient(1,1);
   for (let i=0;i<5;i++) {

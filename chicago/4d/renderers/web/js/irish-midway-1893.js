@@ -105,6 +105,12 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
   // Pointed archivolts at Cashel, circular segments at Drogheda.
   function arch(x,z,t,y,r,rise,h,c,pointed=false) {
     const n=light?10:20;
+    // [distance out from opening, projection towards street]. The three
+    // narrow orders on leaf 165 sit inside a much broader pointed hood.
+    const profile=pointed
+      ? [[0,0],[0,.09],[.14,.09],[.14,.18],[.29,.18],[.29,.27],[.44,.27],
+          [.44,.15],[1.01,.15],[1.01,.33],[1.17,.33],[1.17,0]]
+      : [[0,0],[0,.14],[.216,.14],[.216,0]];
     const at=(k,b=0,d=z)=>{
       const u=k*PI/n;
       return [x-(r+b)*cos(u),y+(rise+b)*sin(u)*(pointed?1-.31*Math.abs(cos(u)):1),d];
@@ -113,11 +119,23 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       const a=at(i),b=at(i+1),p=at(i,0,t),q=at(i+1,0,t);
       const up=v=>[v[0],h,v[2]];
       face(c,a,b,up(b),up(a)); face(c,q,p,up(p),up(q)); face(flint,p,q,b,a);
-      const m=pointed?4:1;
-      for(let k=0;k<m;k++) {
-        const v=j=>at(j,k*.216,z-.12-k*.07);
-        face(k%2?sand:i%3===0?grey:ash,v(i),v(i+1),at(i+1,(k+1)*.216,z-.19-k*.07),at(i,(k+1)*.216,z-.19-k*.07));
+      for(let k=1;k<profile.length;k++) {
+        const v=(j,[w,d])=>at(j,w,z-d);
+        const a=profile[k-1],b=profile[k];
+        const stone=a[0]===b[0]?flint:k===8?grey:(i+k)%3?ash:sand;
+        face(stone,v(i,a),v(i+1,a),v(i+1,b),v(i,b));
       }
+    }
+    // Carry the arch section down both jambs, including the returns.
+    if(pointed)for(const j of [0,n]){
+      const foot=([u,,v])=>[u,.09,v];
+      const row=profile.map(([w,d])=>at(j,w,z-d));
+      if(!j)row.reverse();
+      for(let k=1;k<row.length;k++){
+        const a=row[k-1],b=row[k];
+        face(a[0]===b[0]?flint:Math.abs(b[0]-a[0])>.5?grey:ash,foot(a),foot(b),b,a);
+      }
+      close(row.map(([u,,v])=>xy(u,v)));
     }
     top(x-r,x+r,z,t,h,c);
   }
@@ -157,31 +175,66 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     }
     turn();
   }
+  // Laird 188 shows two hipped, striped shelters flanking the low gate.
+  // The counter and rear lining are inferred behind the shaded openings.
+  function booth(x) {
+    box(x-.67,x+.67,.2,1.11,ground,1.02,green);
+    box(x-.67,x+.67,1.03,1.11,1.02,2.28,oak);
+    box(x-.74,x+.74,.09,1.16,1.01,1.09,oak);
+    for(const s of [-1,1]){
+      const u=x+s*.62;
+      box(u-.045,u+.045,.2,.29,1.08,2.29,green);
+      if(!light){
+        box(u-.045,u+.045,.29,1.03,1.08,1.21,green);
+        wall(u-.036,u+.036,.18,.15,.99,gorse);
+      }
+    }
+    if(!light){
+      wall(x-.53,x+.53,.18,.24,.9,oak);
+      wall(x-.47,x+.47,.16,.3,.84,green);
+      wall(x-.57,x+.57,1.01,1.19,2.16,rush);
+      box(x-.67,x+.67,.2,1.1,2.19,2.29,green);
+    }
+    const corners=[[x-.87,.03],[x+.87,.03],[x+.87,1.26],[x-.87,1.26]];
+    for(let i=0;i<4;i++){
+      const [u,v]=corners[i],[w,d]=corners[(i+1)%4];
+      const at=(j,h)=>[u+(w-u)*j/9,h,v+(d-v)*j/9];
+      for(let j=0;j<9;j++){
+        const shade=j%2?green:chalk;
+        face(shade,at(j,2.28),at(j+1,2.28),[x,2.87,.65]);
+        face(shade,at(j,2.15),at(j+1,2.15),at(j+1,2.28),at(j,2.28));
+        if(!light)face(shade,at(j,2.15),at(j+.5,2.09),at(j+1,2.15));
+      }
+    }
+    round(x,.65,2.84,3.02,.065,.024,gold,6);
+  }
   // Laird 188. Twin drums and a high bridge above the low entry.
   function drogheda() {
     top(.02,11.29,-.66,9.75,.09,sand);
     paving(4.03,7.25,-.64,9.71);
     for(let i=0;i<2;i++) {
       const x=i?9.12:2.2;
-      drum(x,2.37,12.33,1.93);
-      standard(x,2.37,12.32,18.28,2.93,!i);
+      booth(i?7.97:3.35);
+      drum(x,3.23,12.33,1.93);
+      standard(x,3.23,12.32,18.28,2.93,!i);
       const a=i?7.21:.18;
-      box(a,a+3.91,4.11,8.87,ground,3.06,lime);
-      for(let j=0;j<2;j++)pane(a+.98+1.96*j,4.11,.97,1.21,1.41);
-      box(a-.11,a+4.03,3.91,9,3,3.22,slate);
-      turn(i?7.21:4.09,i?8.87:4.11,i?3:1);
-      pane(2.37,0,1.08,2.25,1.34);
-      box(.9,3.83,-.19,.06,1,1.1,oak);
-      if(!light)banner(2.37,-.12,2.51,2.3,.48,'TICKETS');
+      box(a,a+3.91,4.81,8.87,ground,3.06,lime);
+      box(a-.11,a+4.03,4.66,9,3,3.22,slate);
+      turn(i?7.21:4.09,i?8.87:4.81,i?3:1);
+      pane(2.03,0,1.08,2.25,1.34);
+      box(.57,3.49,-.19,.06,1,1.1,oak);
+      if(!light)banner(2.03,-.12,2.51,2.3,.48,'TICKETS');
       turn();
     }
     const x=5.66;
-    arch(x,1.27,3.7,2.75,1.68,1.07,4.48,ash);
-    arch(x,1.44,3.53,8.65,1.83,.85,11.57,ash);
-    for(let i=0;i<4;i++)box(4.37+i*.79,4.6+i*.79,1.09,1.5,4.48,4.91,sand);
-    for(let i=0;i<7;i++)box(4.15+.47*i,4.37+.47*i,1.27,1.51,9.84,10.14,grey);
-    banner(x,1.19,10.09,3.68,1.12,'IRISH VILLAGE',chalk,black,'sans');
-    if(!light)bannerBack(x,3.64,10.12,3.83,1,'IRISH VILLAGE');
+    arch(x,2.62,3.84,2.75,1.68,1.07,4.48,ash);
+    arch(x,2.78,3.68,8.65,1.83,.85,11.57,ash);
+    box(3.96,7.36,2.43,2.71,4.26,4.53,sand);
+    teeth(4.04,7.28,2.56,4.53,4);
+    teeth(3.98,7.34,2.78,11.57,5);
+    for(let i=0;i<7;i++)box(4.15+.47*i,4.37+.47*i,2.13,2.85,9.84,10.14,grey);
+    banner(x,2.21,10.09,3.68,1.12,'IRISH VILLAGE',chalk,black,'sans');
+    if(!light)bannerBack(x,3.78,10.12,2.96,1,'IRISH VILLAGE');
   }
   function bannerBack(x,z,y,w,h,text){
     turn(x,z,2);banner(0,0,y,w,h,text);turn();
@@ -195,10 +248,6 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       const x=8.04+6.52*s,a=s<0?.36:11.28;
       box(a,a+4.44,.61,5.71,ground,11.76,grey);
       rubble(a,a+4.44,.61,.12,11);
-      for(let i=0;i<4;i++){
-        const l=8.04+s*(3.24+.216*i)-(s<0?.216:0);
-        box(l,l+.216,.47-.072*i,.69,.09,4.38,i%2?sand:ash);
-      }
       const u=s<0?.28:13.36;
       pane(u+1.22,.61,1,1.29,1.18);
       box(u+.33,u+2.1,.18,.65,.91,1.06,oak);
@@ -207,7 +256,14 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       round(x,1.08,7.54,13.89,.77,.77,ash,9);
       round(x,1.08,13.89,14.5,.78,1.03,grey,9);
       round(x,1.08,14.5,14.88,1.03,1.03,sand,9);
-      round(x,1.08,14.88,15.53,1.04,.14,slate,9);
+      round(x,1.08,14.88,15.53,.85,.14,slate,9);
+      for(let j=0;j<8;j++){
+        const a=j*PI/4;
+        turn(x+.89*sin(a),1.08-.89*cos(a),j/2);
+        box(-.18,.18,-.12,.13,14.87,15.21,ash);
+        if(!light)box(-.115,.115,-.09,.23,14.09,14.54,flint);
+      }
+      turn();
       standard(x,1.08,15.31,18.74,3.14,s<0,s>0);
     }
     arch(8.04,.61,5.71,4.38,3.24,4.07,11.75,grey,true);

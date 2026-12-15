@@ -31,6 +31,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Midway shops and shows (15 December 2026)
+
+T-4340 covers the village gates, shopping streets and ticket counters on both Midways. The [street views](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) give repeatable positions for comparing the two detail levels. A dated view of the actual shop displays would help settle the placement and colors of the goods.
+
 ## Looking in from the fair walks (15 December 2026)
 
 The [entrance survey](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) ties each corrected position to paving or a landing and a wall. Compare further photographs before opening a doorway. In the [1933 home group](RESEARCH/worlds-fairs/1933/MODEL-HOMES.md), the Sloane and Cypress identifications need corroboration. Floor plans and interior photographs could refine the depth, furnishings and arrangement of the displays.

@@ -154,6 +154,19 @@ function arena(record,datum,bottom,args) {
       }
       panel(wall,l,r,4.09,4.76,-.076);
       if(!light && s<0 && j>0)title(j===2?'CAFE AND':'RESTAURANT',c,4.24,-.115,3.47,.32,base,'roman');
+      // Plate 94. A large notice and a smaller slip straddle the rail
+      // across the first pair of windows on each side of the portico.
+      if(!j){
+        box(ink,l,r,2.07,2.18,-.23,.01);
+        box(base,c-1.08,c+1.08,2.18,3.41,-.18,-.09);
+        panel(pale,c-1.02,c+1.02,2.23,3.36,-.19);
+        panel(cream,c-.41,c+.41,1.48,1.98,-.15);
+        if(!light){
+          for(const dx of [-.34,.34])box(ink,c+dx-.02,c+dx+.02,1.48,2.09,-.14,-.09);
+          for(const [y,width] of [[1.74,.29],[2.43,.67],[2.68,.84],[3.02,.74]])
+            panel(shade,c-width,c+width,y,y+.08,-.204);
+        }
+      }
     }
     // The printed show bills are separate boards in narrow framing.
     for(let j=0;j<2;j++) {
@@ -188,9 +201,21 @@ function arena(record,datum,bottom,args) {
     box(wall,a-1.17,a+1.17,low,9.9,-.45,.1);
     for(const q of [-.49,.49])post(a+q,-.68,.21,8.02,.42);
     box(base,a-1.13,a+1.13,low,.6,-1.22,-.03);
-    box(brick,a-.78,a+.78,.58,5,-1.24,-1.158);
-    title('ARENA',a,4.45,-1.27,1.39,.28,pale);
-    for(const y of [2.61,3.23,3.85])panel(wall,a-.72,a+.72,y,y+.36,-1.27);
+    // Separate dark programme boards in front of the columns. Retain
+    // the legible headings without assigning a time or price for July 1.
+    box(ink,a-.81,a+.81,.58,5.03,-1.24,-1.158);
+    panel('#714038',a-.77,a+.77,.63,4.99,-1.253);
+    title('ARENA.',a,4.27,-1.27,1.39,.31,pale);
+    title('TO-DAY AT',a,3.67,-1.27,1.25,.18,cream,'sans');
+    if(!light){
+      title('HAGENBECK’S',a,4.7,-1.27,1.4,.17,pale,'sans');
+      title('PERFORMANCES',a,3.97,-1.27,1.39,.17,pale,'sans');
+    }
+    for(const y of [2.2,2.64,3.23])panel(wall,a-.77,a+.77,y,y+.28,-1.27);
+    for(const y of [.91,1.19,1.47,1.75]){
+      panel(cream,a-.68,a+.31,y,y+.09,-1.27);
+      panel(cream,a+.46,a+.69,y,y+.09,-1.27);
+    }
     // Pediment and eave flashings. Run the fold up both raking edges.
     const l=s<0?-5.95:0,r=s<0?0:5.95;
     const slope=(t,b,h,z)=>face(t,[l,pitch(l)+b,z],[r,pitch(r)+b,z],[r,pitch(r)+h,z],[l,pitch(l)+h,z]);
@@ -214,6 +239,22 @@ function arena(record,datum,bottom,args) {
     const p=(j,r,z)=>[r*.52*cos(j*tau/n),11.02+r*.73*sin(j*tau/n),z];
     face(dark,p(i,.83,-1.62),p(i+1,.83,-1.62),[0,11.02,-1.62]);
     face(base,p(i+1,.83,-1.62),p(i,.83,-1.62),p(i,1,-1.67),p(i+1,1,-1.67));
+    face(shade,p(i,1,-1.67),p(i+1,1,-1.67),p(i+1,1,-1.53),p(i,1,-1.53));
+  }
+  // Paired scrolls curl back up from the foot of the attic light.
+  for(const s of signs){
+    const n=light?8:16;
+    const curl=(j,inset=0)=>{
+      const u=j/n,a=tau*(.5+.91*u),r=.33-.21*u-inset;
+      return [s*(.8+r*cos(a)),10.47+r*sin(a),-1.68];
+    };
+    const front=(...q)=>face(cream,...(s<0?q.reverse():q));
+    front(curl(0),curl(0,.085),[s*.55,10.97,-1.68],[s*.45,10.97,-1.68]);
+    for(let i=0;i<n;i++){
+      front(curl(i),curl(i+1),curl(i+1,.085),curl(i,.085));
+      const back=([x,y])=>[x,y,-1.53];
+      face(base,curl(i),back(curl(i)),back(curl(i+1)),curl(i+1));
+    }
   }
   title('HAGENBECK’S ARENA.',0,8.41,-1.53,5.88,.50,ink,'roman');
   panel(ink,-2.95,2.95,0,7.92,-.036);

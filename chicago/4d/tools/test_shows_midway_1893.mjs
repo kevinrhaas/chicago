@@ -10,6 +10,24 @@ const file=new URL('../data/context/1893.json',import.meta.url);
 const records=JSON.parse(readFileSync(file)).fair_districts.flatMap(d=>d.buildings);
 const delta=(a,b)=>a.map((x,i)=>x-b[i]);
 const centre=q=>[0,1].map(i=>q.reduce((s,p)=>s+p[i],0)/q.length);
+// Project onto the horizontal plane for roofs and stairs. Swap north
+// and height for the visitor's view south towards the arena entrance.
+function intersections(points,rays,front=false){
+  const project=front?([e,n,h])=>[e,h,n]:p=>p;
+  const hits=rays.map(()=>[]);
+  for(let i=0;i<points.length;i+=3){
+    const a=project(points[i]), [x,y,z]=delta(project(points[i+1]),a),
+      [u,v,w]=delta(project(points[i+2]),a);
+    const det=x*v-y*u;
+    assert.ok(Math.hypot(det,y*w-z*v,z*u-x*w)>1e-8,'collapsed face');
+    if(Math.abs(det)<1e-8)continue;
+    rays.forEach((p,j)=>{
+      const [e,n]=delta(p,a),s=(e*v-n*u)/det,t=(x*n-y*e)/det;
+      if(s>=-1e-7 && t>=-1e-7 && s+t<=1.0000001)hits[j].push(a[2]+s*z+t*w);
+    });
+  }
+  return hits;
+}
 assert.deepEqual(showsMidway.map(([id])=>id),['midway_26','midway_38']);
 for(const [id,draw] of showsMidway) {
   const rec=records.find(b=>b.id===id),plan=structuredClone(rec);
@@ -42,16 +60,19 @@ for(const [id,draw] of showsMidway) {
     const peak=Math.max(...points.map(p=>p[2]))-datum;
     assert.ok(Math.abs(peak-(arena?23.23:14.92))<.01,id+' skyline');
     const rays=[centre(fp.pts),...decks.map(deck=>centre(deck.pts))];
-    const hits=rays.map(()=>[]);
-    for(let i=0;i<points.length;i+=3){
-      const a=points[i], [x,y,z]=delta(points[i+1],a),[u,v,w]=delta(points[i+2],a);
-      const det=x*v-y*u;
-      assert.ok(Math.hypot(det,y*w-z*v,z*u-x*w)>1e-8,id+' collapsed face');
-      if(Math.abs(det)<1e-8)continue;
-      rays.forEach((p,j)=>{
-        const [e,n]=delta(p,a),s=(e*v-n*u)/det,t=(x*n-y*e)/det;
-        if(s>=-1e-7 && t>=-1e-7 && s+t<=1.0000001)hits[j].push(a[2]+s*z+t*w);
-      });
+    const hits=intersections(points,rays);
+    if(arena){
+      const [e,n]=centre(fp.pts.slice(2));
+      for(const s of [-1,1]){
+        const probes=[[0,1.65],[3.93,3.35],[7.44,2.62],[.78,10.235]]
+          .map(([x,h])=>[e+s*x,datum+h]);
+        const [door,bill,notice,scroll]=intersections(points,probes,true)
+          .map(depths=>n-Math.max(...depths));
+        assert.ok(door>3.9&&door<4.1,'clear arena approach');
+        assert.ok(bill>2.85&&bill<2.96,'programme board projects from column');
+        assert.ok(notice>3.8&&notice<3.93,'first bay window notice');
+        assert.ok(scroll>2.5&&scroll<2.56,'attic scroll projects from pediment');
+      }
     }
     assert.ok(Math.max(...hits[0])>datum+9,id+' roof');
     assert.equal(decks.length,arena?0:7);
