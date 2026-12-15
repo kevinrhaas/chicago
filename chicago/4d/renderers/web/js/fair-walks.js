@@ -1,5 +1,6 @@
 /** Fair promenades. The paving is keyed to the world grid, so a court reads
  * continuously across joins between districts. The 1933 layer adds shared close-up grain. */
+import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import * as THREE from 'three';
 
@@ -77,8 +78,9 @@ export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
   const a = (year === '1893' ? -1 : 2) * Math.PI / 180;
   const c = Math.cos(a)/8, s = Math.sin(a)/8;
-  return doc.fair_walks.map(({ finish, en_cm, triangles }) => {
-    const coords = en_cm.split(' ').map(Number);
+  return doc.fair_walks.map(walk => {
+    const {finish}=walk;
+    const {coords,indices}=pavingData(walk);
     const positions = [], uv = [], normals = [], flags = [];
     for (let i=0; i<coords.length; i+=2) {
       const e = coords[i]/100, n = coords[i+1]/100;
@@ -92,7 +94,7 @@ export function fairWalks(doc, ground, confidence, detail) {
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(flags, 1));
-    geometry.setIndex(triangles.split(' ').map(Number));
+    geometry.setIndex(indices);
     const material = new THREE.MeshStandardMaterial({
       color:palette[year][finish], roughness:1,
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2

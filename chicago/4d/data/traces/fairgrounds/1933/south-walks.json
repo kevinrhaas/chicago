@@ -76,6 +76,14 @@
           -4773.582
         ],
         [
+          2325,
+          -4790
+        ],
+        [
+          2327,
+          -4803
+        ],
+        [
           2333.105,
           -4862.087
         ],
@@ -132,7 +140,8 @@
           -5704.85
         ]
       ],
-      "width_m": 7.5
+      "width_m": 7.5,
+      "bend_radius_m": 100
     },
     {
       "name": "Glass block pavilion garden entrance",
@@ -272,7 +281,8 @@
           -4828.352
         ]
       ],
-      "width_m": 3.8
+      "width_m": 3.8,
+      "bend_radius_m": 7.6
     },
     {
       "name": "House of Tomorrow garden entrance",
@@ -419,7 +429,8 @@
           -4879.321
         ]
       ],
-      "width_m": 4.5
+      "width_m": 4.5,
+      "bend_radius_m": 9.0
     },
     {
       "name": "Sample residence west entry",
@@ -430,8 +441,8 @@
           -4852.071
         ],
         [
-          2308.459,
-          -4859.949
+          2307.76,
+          -4857.19
         ]
       ],
       "width_m": 4
@@ -503,8 +514,8 @@
       "kind": "path",
       "line": [
         [
-          2271.907,
-          -4833.579
+          2266.0,
+          -4835.08
         ],
         [
           2251.719,
@@ -564,8 +575,8 @@
           -5057.374
         ],
         [
-          2310.839,
-          -5063.711
+          2315.15,
+          -5061.89
         ]
       ],
       "width_m": 5.5
@@ -700,7 +711,8 @@
           -5254.023
         ]
       ],
-      "width_m": 4.5
+      "width_m": 4.5,
+      "bend_radius_m": 9.0
     },
     {
       "name": "Lake garden north entrance",
@@ -719,7 +731,8 @@
           -4919.161
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "bend_radius_m": 10
     },
     {
       "name": "Lake garden south entrance",
@@ -738,7 +751,8 @@
           -5133.081
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "bend_radius_m": 10
     },
     {
       "name": "Lake garden central entrance",
@@ -952,8 +966,8 @@
           -5191.098
         ],
         [
-          2394.963,
-          -5172.347
+          2391,
+          -5176.5
         ]
       ],
       "width_m": 5
@@ -971,8 +985,12 @@
           -5135.627
         ],
         [
-          2396.309,
-          -5169.386
+          2401,
+          -5157
+        ],
+        [
+          2401,
+          -5177
         ],
         [
           2395.229,
@@ -1011,7 +1029,8 @@
           -5449.613
         ]
       ],
-      "width_m": 11.5
+      "width_m": 11.5,
+      "bend_radius_m": 23.0
     },
     {
       "name": "Bus station transfer apron",
@@ -1052,8 +1071,8 @@
           -5167.558
         ],
         [
-          2395.705,
-          -5173.207
+          2401,
+          -5177
         ]
       ],
       "width_m": 6
@@ -1086,8 +1105,8 @@
           -5320.988
         ],
         [
-          2483.141,
-          -5315.588
+          2479.25,
+          -5316.16
         ]
       ],
       "width_m": 9
@@ -1167,8 +1186,8 @@
           -5254.023
         ],
         [
-          2519.685,
-          -5263.358
+          2517.68,
+          -5255.64
         ]
       ],
       "width_m": 6
@@ -1194,8 +1213,8 @@
           -5404.404
         ],
         [
-          2569.632,
-          -5394.28
+          2570.81,
+          -5398.91
         ]
       ],
       "width_m": 6
@@ -1304,8 +1323,8 @@
       "kind": "terrace",
       "line": [
         [
-          2400.473,
-          -5353.307
+          2403.57,
+          -5353.73
         ],
         [
           2399.346,
@@ -1320,8 +1339,8 @@
           -5479.615
         ],
         [
-          2436.029,
-          -5491.543
+          2431.77,
+          -5481.77
         ]
       ],
       "width_m": 8
@@ -1347,8 +1366,8 @@
           -5478.711
         ],
         [
-          2408.809,
-          -5493.725
+          2406.58,
+          -5486.59
         ]
       ],
       "width_m": 5
@@ -1357,10 +1376,6 @@
       "name": "Chrysler rotunda circuit",
       "kind": "promenade",
       "line": [
-        [
-          2420.059,
-          -5483.094
-        ],
         [
           2426.257,
           -5478.39
@@ -1390,20 +1405,16 @@
           -5482.172
         ],
         [
-          2475.121,
-          -5487.874
+          2480.68,
+          -5486.2
         ],
         [
-          2479.11,
-          -5494.555
+          2485.82,
+          -5497.79
         ],
         [
-          2481.616,
-          -5501.922
-        ],
-        [
-          2482.53,
-          -5509.649
+          2485.78,
+          -5508.8
         ],
         [
           2481.811,
@@ -1450,7 +1461,8 @@
           -5537.767
         ]
       ],
-      "width_m": 7.5
+      "width_m": 7.5,
+      "bend_radius_m": 100
     },
     {
       "name": "Chrysler entrance axis",
@@ -1465,8 +1477,8 @@
           -5497.789
         ],
         [
-          2468.712,
-          -5502.649
+          2476.11,
+          -5500.41
         ]
       ],
       "width_m": 9
@@ -1510,8 +1522,8 @@
       "kind": "path",
       "line": [
         [
-          2406.82,
-          -5487.941
+          2402.63,
+          -5489.0
         ],
         [
           2404.911,
@@ -1587,8 +1599,8 @@
           -5539.919
         ],
         [
-          2565.561,
-          -5545.703
+          2564.43,
+          -5541.85
         ]
       ],
       "width_m": 4
@@ -1629,6 +1641,10 @@
           -5952.411
         ],
         [
+          2684,
+          -5975
+        ],
+        [
           2708.337,
           -6024.939
         ],
@@ -1657,7 +1673,8 @@
           -6395.707
         ]
       ],
-      "width_m": 7.5
+      "width_m": 7.5,
+      "bend_radius_m": 15.0
     },
     {
       "name": "Pageant to South Entrance, inland walk",
@@ -1704,11 +1721,24 @@
           -6351.506
         ],
         [
+          2839.5,
+          -6357
+        ],
+        [
+          2838,
+          -6369
+        ],
+        [
+          2847,
+          -6373
+        ],
+        [
           2864.724,
           -6400.324
         ]
       ],
-      "width_m": 7.5
+      "width_m": 7.5,
+      "bend_radius_m": 15.0
     },
     {
       "name": "Travel and Transport dome terrace",
@@ -1863,7 +1893,8 @@
           -5781.87
         ]
       ],
-      "width_m": 10
+      "width_m": 10,
+      "bend_radius_m": 100
     },
     {
       "name": "Travel and Transport front court",
@@ -1992,8 +2023,8 @@
       "kind": "promenade",
       "line": [
         [
-          2420.766,
-          -5557.035
+          2423.03,
+          -5556.46
         ],
         [
           2434.924,
@@ -2066,7 +2097,8 @@
           -5672.22
         ]
       ],
-      "width_m": 7
+      "width_m": 7,
+      "bend_radius_m": 14
     },
     {
       "name": "Transport court garden circuit",
@@ -2139,8 +2171,8 @@
           -5836.982
         ],
         [
-          2476.83,
-          -5827.89
+          2482.29,
+          -5834.94
         ]
       ],
       "width_m": 7
@@ -2158,16 +2190,20 @@
           -5803.817
         ],
         [
-          2528.794,
-          -5819.961
+          2521.2,
+          -5821.62
         ],
         [
-          2531.317,
-          -5838.186
+          2517.73,
+          -5834.61
         ],
         [
-          2555.872,
-          -5926.809
+          2525.57,
+          -5860.6
+        ],
+        [
+          2569.54,
+          -5995.03
         ],
         [
           2575.935,
@@ -2364,8 +2400,8 @@
           -5701.252
         ],
         [
-          2635.464,
-          -5699.13
+          2633.35,
+          -5699.67
         ]
       ],
       "width_m": 3
@@ -2387,8 +2423,8 @@
           -5666.653
         ],
         [
-          2626.362,
-          -5665.28
+          2622.96,
+          -5666.14
         ]
       ],
       "width_m": 3.5
@@ -2413,8 +2449,8 @@
       "kind": "path",
       "line": [
         [
-          2585.585,
-          -5665.658
+          2582.35,
+          -5666.53
         ],
         [
           2575.737,
@@ -2428,8 +2464,8 @@
       "kind": "path",
       "line": [
         [
-          2612.005,
-          -5759.573
+          2608.82,
+          -5760.43
         ],
         [
           2605.111,
@@ -2447,8 +2483,8 @@
           -5713.882
         ],
         [
-          2598.279,
-          -5705.41
+          2592.6,
+          -5707.01
         ]
       ],
       "width_m": 10
@@ -2527,8 +2563,8 @@
       "kind": "path",
       "line": [
         [
-          2696.88,
-          -5986.969
+          2694.04,
+          -5988.16
         ],
         [
           2690.236,
@@ -2546,8 +2582,8 @@
           -5995.781
         ],
         [
-          2638.923,
-          -6008.469
+          2646.64,
+          -6005.83
         ]
       ],
       "width_m": 5
@@ -2583,8 +2619,8 @@
       "kind": "path",
       "line": [
         [
-          2681.717,
-          -5945.747
+          2678.83,
+          -5947.37
         ],
         [
           2658.103,
@@ -2618,8 +2654,8 @@
           -6035.314
         ],
         [
-          2630.903,
-          -6042.99
+          2635.07,
+          -6040.83
         ]
       ],
       "width_m": 3
@@ -2641,12 +2677,12 @@
           -5997.447
         ],
         [
-          2626.573,
-          -5999.022
+          2625.31,
+          -5994.26
         ],
         [
-          2635.068,
-          -5997.393
+          2633.73,
+          -5992.12
         ]
       ],
       "width_m": 4.5
@@ -2706,7 +2742,8 @@
           -6215.114
         ]
       ],
-      "width_m": 4.5
+      "width_m": 4.5,
+      "bend_radius_m": 9.0
     },
     {
       "name": "Domestic Animals crossing",
@@ -2717,8 +2754,8 @@
           -6182.576
         ],
         [
-          2757.791,
-          -6194.238
+          2760.78,
+          -6193.22
         ]
       ],
       "width_m": 5.5
@@ -2752,7 +2789,8 @@
           -6240.526
         ]
       ],
-      "width_m": 5.5
+      "width_m": 5.5,
+      "bend_radius_m": 11.0
     },
     {
       "name": "South Entrance concession court",
@@ -2866,8 +2904,8 @@
           -6377.178
         ],
         [
-          2789.07,
-          -6381.768
+          2794.49,
+          -6378.98
         ]
       ],
       "width_m": 4
@@ -2886,12 +2924,44 @@
         ]
       ],
       "width_m": 3.5
+    },
+    {
+      "name": "South auto-liner loading apron",
+      "kind": "promenade",
+      "polygon": [
+        [
+          2837,
+          -6350
+        ],
+        [
+          2843.6,
+          -6349.8
+        ],
+        [
+          2855,
+          -6373
+        ],
+        [
+          2848,
+          -6376
+        ],
+        [
+          2838,
+          -6369
+        ],
+        [
+          2839.5,
+          -6357
+        ]
+      ]
     }
   ],
   "notes": [
     "South grounds, April 1933 Sanborn images 4 and 5. Leif Eriksen Drive, the bus station return, 31st Street viaduct and two entrances give the alignments. The paired promenades follow the drive within the broad approach corridor.",
     "The fair plan gives fronts, circles, stages, tracks, fences, lots and gardens. Curved terraces, forecourts, crossings, widths and secondary garden paths are reconstructions. Open space around the model homes, Chrysler demonstration field, transport displays and pageant stage is retained.",
     "The 31st Street walk ends at the fair gate. No elevated viaduct, railway platform or independent pedestrian connection to Oakwood is implied.",
-    "The 1933 Official Guide photograph on page 52 shows a straight approach to the rotunda. Its width and connection to the gallery walk are inferred along the photograph axis."
+    "The 1933 Official Guide photograph on page 52 shows a straight approach to the rotunda. Its width and connection to the gallery walk are inferred along the photograph axis.",
+    "At the lane and the loop, pedestrian paths pass outside the stopped auto-liners and the loading rails. The 1933 guide establishes the service, but the parked vehicle positions and individual bends in the footways are inferred.",
+    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii."
   ]
 }

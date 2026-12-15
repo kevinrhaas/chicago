@@ -3050,6 +3050,11 @@ async function boot() {
   let contextCity = await buildCityContext(detailLevel, layerProblems('context'));
   scene3d.add(contextCity.group);
   api.contextCity = contextCity;
+  if (YEAR === '1933') {
+    const { visitGlessner1933 } = await import('./glessner-1933.js');
+    visitGlessner1933({ loaded, buildings, city: contextCity, confidence, lowMem, renderer, dispose: disposeLoadedAsset });
+    contextCity.visitPrairie?.({ loaded, city: contextCity, lowMem, dispose: disposeLoadedAsset });
+  }
   // T-4140: the parks and squares the city kept watered stay greener through a drought.
   terrain.setWatered?.(contextCity.landmarks?.watered?.() ?? []);
   // T-3654: bridge surfaces share the walker’s deck contract; nearby context

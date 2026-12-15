@@ -94095,7 +94095,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The 10.5 m streets, 1.9 m sidewalks, 12 m drive, rail section, track counts, cinder surface and yard connections follow the preview grade. The map retains the original through route. The overhead wires represent four electric tracks in six unobstructed sections. Heights, spacings and supports are inferred from the Koss panorama. Visible rails replace the former 14 m marking. The Cermak and Oakwood viaducts await profiles. The inland volumes represent developed areas. Lot divisions, survival of individual buildings, heights, facades and tree positions are estimates."
+          "text": "The 10.5 m streets, 1.9 m sidewalks, 12 m drive, rail section, track counts, cinder surface and yard connections follow the preview grade. The map retains the original through route. The overhead wires represent four electric tracks in six unobstructed sections. Heights, spacings and supports are inferred from the Koss panorama. Visible rails replace the former 14 m marking. The Cermak and Oakwood viaducts await profiles. The inland volumes represent developed areas. Lot divisions, survival of individual buildings, heights, facades and tree positions are estimates. An earlier exterior can stand in for the 1933 building only after a dated review. Alterations, yard treatments, parking arrangements, window and roof finishes, distant skyline profiles and hospital wings remain interpretive. Four houses shift by one to thirteen centimetres at shared walls. Street widths, bridge grades and the transition between the inland streets and the exhibition gates are estimated."
         },
         {
           "label": "How to resolve",
@@ -94113,7 +94113,16 @@
       "work_refs": [
         "T-4042",
         "T-4202",
-        "T-4211"
+        "T-4211",
+        "T-4243",
+        "T-4244",
+        "T-4254",
+        "T-4256",
+        "T-4257",
+        "T-4258",
+        "T-4267",
+        "T-4268",
+        "T-4269"
       ]
     },
     {
@@ -96607,7 +96616,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. The north approach is shortened to fit the mapped space. The stepped end caps are estimates from the 1932 photographs and fair guide. There is no access to the roofs. The walk uses the reconstructed tread heights. The incline, riser spacing and edge protection follow the shortened approach. The guide describes coloured rare-gas lighting. The colour changes along the ribs and the simulated pools of light are estimates."
+          "text": "The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. The north approach is shortened to fit the mapped space. The stepped end caps are estimates from the 1932 photographs and fair guide. There is no access to the roofs. The walk uses the reconstructed tread heights. The incline, riser spacing and edge protection follow the shortened approach. The guide describes coloured rare-gas lighting. The colour changes along the ribs and the simulated pools of light are estimates. The planter layouts, vines, shade structures, courtyard reflections and flag movement approximate the summer views."
         },
         {
           "label": "How to resolve",
@@ -96626,7 +96635,9 @@
         "T-4111",
         "T-4211",
         "T-4213",
-        "T-4216"
+        "T-4216",
+        "T-4249",
+        "T-4255"
       ]
     },
     {
@@ -96723,7 +96734,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes."
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions."
         },
         {
           "label": "How to resolve",
@@ -96744,7 +96755,17 @@
         "T-4211",
         "T-4213",
         "T-4215",
-        "T-4216"
+        "T-4216",
+        "T-4238",
+        "T-4240",
+        "T-4241",
+        "T-4242",
+        "T-4246",
+        "T-4247",
+        "T-4248",
+        "T-4251",
+        "T-4252",
+        "T-4253"
       ]
     },
     {

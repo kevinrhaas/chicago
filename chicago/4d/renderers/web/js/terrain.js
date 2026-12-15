@@ -478,7 +478,8 @@ export async function createTerrain({
   const farSward = farSwardGround();
   // T-4140: the watered ground (parks, squares), filled by the scene (`setWatered`).
   const watered = wateredGround();
-  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered });
+  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered,
+    swardTex: epochId === 'e1933_burnham_park' ? swardTexture(true) : null });
   let walkOffset = null;
   let passageGround = [];
   /** The radius around the eye inside which the 15 m base is not drawn. See
@@ -3224,8 +3225,8 @@ export function prairieTexture() {
  * the prairie tile gives above. `userData.mean` is the divisor the shader reads
  * the grain over, measured from the pixels.
  */
-export function swardTexture() {
-  const data = grassGrainPixels({ surface: true });
+export function swardTexture(shortLawn = false) {
+  const data = grassGrainPixels({ surface: true, shortLawn });
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);
