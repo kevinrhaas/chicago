@@ -36,7 +36,10 @@ void chiLeafDirect(const in IncidentLight light, const in vec3 position,
   // A broad transmitted lobe and a tighter halo when looking into the
   // sun. Use the shadowed light for both. Back faces scatter more.
   float chiLobe = chiForward * chiForward;
-  float chiTransmit = (.09 + .13*chiLobe + .19*chiLobe*chiLobe*chiLobe)
+  // Thin tissue carries the sun through a spray. A slanted path
+  // through the blade absorbs more light than a normal one.
+  float chiPath = .68+.32*sqrt(chiBack);
+  float chiTransmit = chiPath*(.105 + .19*chiLobe + .24*chiLobe*chiLobe*chiLobe)
     * (gl_FrontFacing ? .94 : 1.12);`}
   // light.color has already received the light's attenuation and shadow test.
   // The record's leaf colour still controls the hue; wood is masked out.
@@ -60,6 +63,14 @@ ${lowSpec ? '' : `
   float chiSkyView = clamp((normal * mat3(viewMatrix)).y*.5+.5,0.,1.);
   vec3 chiBounce = gl_FrontFacing ? vec3(.96,1.,.98) : vec3(1.07,1.06,1.13);
   reflectedLight.indirectDiffuse *= mix(vec3(1.),chiBounce*(.68+.34*chiSkyView),chiBladeWeight);
+  // Smoothly darken the undersides occluded from the sky. A distant
+  // sun-facing rim blends with the same haze already used by the town.
+  #if defined(USE_FOG) && NUM_DIR_LIGHTS > 0
+    float sunward = max(.0,dot(-normalize(vViewPosition),directionalLights[0].direction));
+    float halo = pow(sunward,10.)*smoothstep(7.,62.,vFogDepth);
+    reflectedLight.indirectDiffuse += fogColor*halo*(.56*uLeafSky)*chiBladeWeight
+      * clamp(directionalLights[0].color,vec3(0.),vec3(1.));
+  #endif
   reflectedLight.directSpecular *= mix(1.,gl_FrontFacing ? 1. : .43,chiBladeWeight);
 `}
 `);

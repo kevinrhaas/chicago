@@ -1,0 +1,92 @@
+{
+  "1812": {
+    "name": "Eastern cottonwood",
+    "pose": [
+      1144.9,
+      351.35,
+      0.53,
+      1146,
+      352.5,
+      0.45
+    ],
+    "check": "Look at the buttress profile and the direction of the bark furrows.",
+    "source": "The Morton Arboretum",
+    "page": "https://mortonarb.org/plant-and-protect/trees-and-plants/eastern-cottonwood/",
+    "photo": "https://mortonarb.org/app/uploads/2020/12/20501_ca_object_representations_media_44806_large-1120x840-c-default.jpg"
+  },
+  "1835": {
+    "name": "Big bluestem",
+    "pose": [
+      -250,
+      -150,
+      0.78,
+      -248,
+      -150,
+      0.59
+    ],
+    "check": "Compare the basal fans, blade widths and gaps between plants.",
+    "source": "Matt Lavin via NC State Extension",
+    "page": "https://plants.ces.ncsu.edu/plants/andropogon-gerardi/common-name/bluestem/",
+    "photo": "https://eit-planttoolbox-prod.s3.amazonaws.com/media/images/Andropogon-gerardii--Matt-Lavin--CC-BY-SA.jpg"
+  },
+  "1871": {
+    "name": "American elm",
+    "pose": [
+      1101,
+      -801,
+      1.6,
+      1103.28,
+      -797.27,
+      5
+    ],
+    "check": "Follow the scaffold limbs and the outer sprays of the crown.",
+    "source": "The Morton Arboretum",
+    "page": "https://mortonarb.org/plant-and-protect/trees-and-plants/american-elm/",
+    "photo": "https://mortonarb.org/app/uploads/2020/12/11491_ca_object_representations_media_27969_large-1120x748.125-c-default.jpg"
+  },
+  "1893": {
+    "name": "Geranium",
+    "pose": [
+      4825.1,
+      -12087.4,
+      1.55,
+      4826.858,
+      -12086.147,
+      1.23
+    ],
+    "check": "Compare the way flower heads rise clear of overlapping leaves.",
+    "source": "Forest and Kim Starr via NC State Extension",
+    "page": "https://plants.ces.ncsu.edu/plants/pelargonium-x-hybridum/common-name/geranium/",
+    "photo": "https://eit-planttoolbox-prod.s3.amazonaws.com/media/images/Pelargonium-x-hortorum-2--Forest-and-Kim-Starr--CC-BY.jpg"
+  },
+  "1904": {
+    "name": "Rose",
+    "pose": [
+      1283.18,
+      -3313.72,
+      1.34,
+      1284.43,
+      -3313.59,
+      0.91
+    ],
+    "check": "Check the outer petals, the overlapping inner whorl and the buds.",
+    "source": "Cathy DeWitt via NC State Extension",
+    "page": "https://plants.ces.ncsu.edu/plants/rosa/",
+    "photo": "https://eit-planttoolbox-prod.s3.amazonaws.com/media/images/Rosa_Bonita_82_flo_ILIYiMgheQ1d.jpeg"
+  },
+  "1933": {
+    "name": "Petunia",
+    "pose": [
+      1945.41,
+      -2469.38,
+      0.94,
+      1946,
+      -2469,
+      0.8
+    ],
+    "check": "Check the joined funnel, lobes and change in colour near the throat.",
+    "source": "Malcolm Manners via NC State Extension",
+    "page": "https://plants.ces.ncsu.edu/plants/petunia-x-hybrida/",
+    "photo": "https://eit-planttoolbox-prod.s3.amazonaws.com/media/images/Petunia-x-hybrida--Malcolm-Manners--cc-by-2-0.jpg"
+  }
+}

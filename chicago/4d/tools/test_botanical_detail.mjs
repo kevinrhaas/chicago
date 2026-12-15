@@ -122,3 +122,86 @@ for(const [family,id] of ['ulmus_americana','populus_deltoides','quercus_alba','
   for (const t of [tree,winter,ordinary,bare]) { t.wood.dispose(); t.leaves.dispose(); }
 }
 console.log('PASS six calendars, weather, flowers, blades, root collars, winter twigs and 60 shore identities');
+
+// The same four impulses drive nearby grass, crops and their shadows.
+{
+  const {createPlantPassage}=await import('../renderers/web/js/plant-passage.js');
+  const terms=new Float32Array(16), step=createPlantPassage(terms);
+  const walker={e:23,n:-89}, pedestrian={position:{e:23,n:-88},root:{parent:{}}};
+  const cart={id:'coach',e:25,n:-87,s:0,c:1,z0:-2,z1:3,x0:-1,x1:1,moving:true,v:2};
+  const advance=(dt=.1,reduce=false)=>step(dt,walker,[pedestrian],[cart],reduce);
+  advance();
+  assert([3,7,11,15].every(i=>terms[i]===0),'no impulse on arrival');
+  walker.e+=.15; pedestrian.position.n-=.10; cart.n-=.2;
+  advance();
+  assert([3,7,11,15].every(i=>terms[i]>0),'walker, pedestrian, wheels and team brush plants');
+  assert(terms[13]>terms[9] && terms[5]>0,'north is negative scene z');
+  const moving=terms.slice();
+  advance(0);
+  assert.deepEqual(terms,moving,'a paused scene stays still');
+  pedestrian.indoors=true; cart.moving=false;
+  for (let i=0;i<15;i++) advance();
+  assert([3,7,11,15].every(i=>terms[i]<.001),'grass recovers after passage');
+  walker.e+=50; advance();
+  assert.equal(terms[3],0,'teleport never tramples a path');
+  advance(.1,true);
+  assert(terms.every(v=>v===0),'reduced motion');
+}
+{
+  const u=seasonUniforms;
+  applySeasonLook('summer','1871-07-01');
+  assert.equal(u.uChiPlantDay.value,182);
+  const hot={tempF:96,windMps:3,wet:0};
+  plantWeather(hot,'14:00');
+  assert.equal(u.uChiWilt.value,1);
+  plantWeather({...hot,wet:1},'14:00');
+  assert.equal(u.uChiWilt.value,0);
+  plantWeather(hot,'00:00');
+  assert.equal(u.uChiWilt.value,0);
+  applySeasonLook('winter','1835-01-15');
+  plantWeather({tempF:27,windMps:3,wet:.8},'06:00');
+  const cold=u.uChiBranchSnow.value;
+  assert(u.uChiGlaze.value>.7);
+  plantWeather({tempF:46,windMps:3},'14:00');
+  assert(u.uChiBranchSnow.value<cold && !u.uChiGlaze.value);
+  plantWeather({tempF:27,windMps:3,wet:.8},'06:00');
+  assert.equal(u.uChiBranchSnow.value,cold,'reversing the date restores the branch snow');
+  applySeasonLook('spring');
+  assert.equal(u.uChiPlantDay.value,105);
+  assert.equal(u.uChiGlaze.value,0);
+}
+console.log('PASS passage, heat stress and reversible thaw');
+
+// A heavier tree of the same habit develops its open side more strongly.
+// Changing level or dropping foliage must never apply the growth twice.
+{
+  const spec = { speciesId:'populus_deltoides', form:'gallery', h:[25,25], dbh:[.78,.78],
+    crownW:[13,13], lean:0 };
+  const seed = 3291414532;
+  const young = buildTreeTemplate({...spec,dbh:[.17,.17]},seed,'far');
+  const mature = buildTreeTemplate(spec,seed,'near',{fullSprays:true,rootLimit:1.25,leafCover:0});
+  const {skeleton} = mature;
+  const before = [...skeleton.off];
+  const plain = buildTreeTemplate(spec,seed,'near',{skeleton,leafCover:0,fullSprays:true});
+  const summer = buildTreeTemplate(spec,seed,'far');
+  assert(Math.hypot(...before)>Math.hypot(...young.skeleton.off));
+  assert.deepEqual(skeleton.off,before);
+  assert.deepEqual(summer.skeleton.off,before);
+  assert.deepEqual(summer.skeleton.branches[1].pts,skeleton.branches[1].pts);
+  const extra = (mature.wood.index.count-plain.wood.index.count)/3;
+  assert.equal(extra,95,'70 root and 25 branch socket faces in close winter view');
+  const petalCount = tree => {
+    const uv = tree.wood.attributes.uv;
+    let count = 0;
+    for(let i=0;i<uv.count;i++) if(uv.getX(i)===.375+1/2048 && uv.getY(i)===.25) count++;
+    return count;
+  };
+  const bush = {speciesId:'rosa_spp',form:'edge_shrub',h:[1.2,1.2],crownW:[1.1,1.1]};
+  const rose = buildTreeTemplate({...bush,bloom:{shape:'cup',rgb:[214,110,142],
+    size_m:[.04,.07],height_frac:.5}},3866,'near');
+  assert(petalCount(rose)>0 && petalCount(rose)<rose.wood.attributes.uv.count);
+  for (const t of [young,mature,plain,summer,rose]) {
+    if (t!==rose) assert.equal(petalCount(t),0);
+    t.wood.dispose(); t.leaves.dispose();
+  }
+}

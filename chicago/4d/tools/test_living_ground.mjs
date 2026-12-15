@@ -18,7 +18,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }
 `),import.meta.url);
 const { tuftGeometry, placeGraminoid } = await import('../renderers/web/js/flora.js');
-const { matFamily } = await import('../renderers/web/js/flora-sward.js');
+const { matFamily, swardFamily } = await import('../renderers/web/js/flora-sward.js');
 
 for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6]]) {
   const g = tuftGeometry(n,steps,fans);
@@ -53,20 +53,55 @@ for (let i = 0; i < grain.length; i+=4) {
   assert(Math.hypot(grain[i+1]-127.5, grain[i+2]-127.5) <= 128.5);
 }
 
+const surface = grassGrainPixels({ surface: true });
+assert.deepEqual(surface,grassGrainPixels({ surface: true }));
+let fresh = 0, straw = 0;
+for (let i = 0; i < grain.length; i++) {
+  if (i%4 !== 3) assert.equal(grain[i],surface[i]);
+  else {
+    assert(surface[i] >= 129);
+    if (surface[i] < 192) straw++;
+    if (surface[i] > 192) fresh++;
+  }
+}
+assert(straw > 0 && fresh > 0 && fresh + straw < GRASS_GRAIN_PX**2 / 2);
+
+// A placed slot's appearance travels in the fraction below its integer word.
+// Both rounding and truncation must preserve water, outcome and species row.
+const {nearWord} = await import('../renderers/web/js/flora-gpu-near.js');
+for (let family = -2; family < 6; family++) {
+  for (const edge of [0,.25]) {
+    for (const wet of [false,true]) {
+      for (const row of [0,1,33,127,1023]) {
+        const word = ((row+1)<<4) | (wet ? 8 : 0) | 6;
+        const packed = Math.fround(word + (2+family+edge)/16);
+        assert.deepEqual(nearWord(packed),{ code:6, wet, row });
+        assert.equal(Math.round(packed),word);
+        assert.equal((packed % 1)*16-2,family+edge);
+      }
+    }
+  }
+}
+
 const folder = new URL('../data/flora/zones/',import.meta.url);
 const counts = new Map();
+const communities = new Set();
 for (const file of fs.readdirSync(folder).filter(f=>f.endsWith('.json'))) {
   const zone = JSON.parse(fs.readFileSync(new URL(file,folder),'utf8'));
   for (const sp of zone.species) {
     const family = matFamily(sp);
+    const profile = swardFamily(sp,Number(file.slice(1,3)));
+    if (sp.role === 'matrix') communities.add(profile);
     if (!family) continue;
+    assert.equal(family,profile);
     assert.equal(sp.form,'mat_prostrate');
     assert.equal(sp.id,family === -1 ? 'trifolium_repens' : 'polygonum_aviculare');
     counts.set(family,(counts.get(family) ?? 0)+1);
   }
 }
+assert.deepEqual([...communities].sort(),[0,1,2,3,4,5]);
 for (const family of [-1,-2]) {
-  assert(counts.get(family) > 0 && counts.get(family) <= 2,'extend the mat-row uniform for new communities');
+  assert(counts.get(family) > 0);
 }
 // Every family consumes the same placement draws and reports the same height.
 let baseline;
@@ -78,7 +113,11 @@ for (const id of ['grass','trifolium_repens','polygonum_aviculare']) {
   assert.equal(calls,7);
   assert.equal(args[4],h);
   assert.equal(args[14],matFamily(sp));
+  const original = args;
+  placeGraminoid({push(...a){args=a;return true;}},sp,40,2,90,()=>.5,true);
+  assert.equal(args[14],matFamily(sp)+.25);
+  assert.deepEqual(args.slice(0,14),original.slice(0,14));
   baseline ??= args.slice(0,14);
   assert.deepEqual(args.slice(0,14),baseline);
 }
-console.log('PASS living ground shapes, species, placement, roots and four triangle budgets');
+console.log('PASS living ground, six habitats, packed edge flags, species, roots and four triangle budgets');

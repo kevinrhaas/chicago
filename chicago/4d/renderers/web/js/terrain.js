@@ -2398,7 +2398,13 @@ export const PRAIRIE_FRAGMENT = /* glsl */`
   float chiSwardClump = clamp(dot(chiTex, vec3(0.2126, 0.7152, 0.0722))
                               / max(uPrairieLuma, 1e-6) - 0.45, 0.0, 1.0);
   float chiSwardK = mix(0.20, 0.44, chiSwardClump) * (1.0 - 0.55 * chiWet);
-  float chiSwardTone = mix(1.0, chiSwardGrain, chiSwardK);
+  // Use the same strokes that raised the normal. Gold collects in the
+  // openings, green runners catch light along their arch. The neutral band
+  // removes both marks as mipmaps average the fine strokes at a distance.
+  float chiShoot = (chiSward.a*255.-192.)/63.;
+  vec3 chiSwardTone = vec3(mix(1.0, chiSwardGrain, chiSwardK));
+  chiSwardTone += smoothstep(.14,.85,chiShoot) * vec3(.22,.38,.07)
+    + smoothstep(.16,.94,-chiShoot) * (1.-.59*chiWet) * vec3(.82,.24,-.15);
   chiPrairie *= chiSwardTone;
   // How much of the sward a fragment carries: 1 on grass, taken down by any
   // substrate zone that is not sward (zoneGlsl).
@@ -2536,6 +2542,10 @@ const TURF_FRAGMENT = /* glsl */`
       // sunlit third green on a blade tip: the grain decides which, steeply.
       vec3 chiTurfGreen = mix(uTurfSodDark * 0.62, uTurfSodLight,
                               clamp((chiTurfG - 0.22) * 2.1 + 0.30 * chiTurfVig, 0.0, 1.0));
+      // Only the sod receives shoots. At its worn margin last season's
+      // dry blades show through. Reuse the prairie sample above.
+      chiTurfGreen *= 1. + smoothstep(.18,.9,chiShoot) * vec3(.18,.29,.08)
+        + smoothstep(.16,.94,-chiShoot) * (1.-.72*chiTurfSod) * vec3(.74,.17,-.18);
       // Bare ground takes the crumbs and not the blades: a blade stroke in the
       // dirt would read as a scratch.
       vec3 chiTurfSoil = mix(uTurfBare, uTurfDust,
@@ -3210,12 +3220,12 @@ export function prairieTexture() {
  * The grass grain as a texture (T-2089) — `grass-grain.js`'s pixels on a
  * runtime canvas, the way the grit is drawn for the road: no image fetch and no
  * wire bytes, 256 KiB of texture (a third more with its mips). Data, not colour
- * (`NoColorSpace`): R is a height and G/B a normal. Anisotropy 4, for the reason
+ * (`NoColorSpace`): R is a height, G/B a normal, A the shoot mask. Anisotropy 4, for the reason
  * the prairie tile gives above. `userData.mean` is the divisor the shader reads
  * the grain over, measured from the pixels.
  */
 export function swardTexture() {
-  const data = grassGrainPixels();
+  const data = grassGrainPixels({ surface: true });
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);

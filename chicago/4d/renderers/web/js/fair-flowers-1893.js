@@ -2,7 +2,7 @@
  * for the silhouettes. Flinn pp. 81–82 for the season's flowering plants.
  * The cultivars, stone profiles and colors are interpretive. */
 import * as THREE from 'three';
-import { smoothFlowerFolds } from './fair-plant-season.js';
+import { petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 
 const { cos, sin, PI }=Math;
 const turn=PI*2;
@@ -17,7 +17,7 @@ export const planted=new Set(['urn','planter','flowerbed','hedge','shrub']);
 export function fairFlowers(kind,tint,light,close) {
   const body={p:[],c:[],tags:[],uv:[]}, petals={p:[],c:[],tags:[],uv:[]}, palette=new Map();
   const bodyFolds=new Map(), petalFolds=new Map();
-  let target=body, stoneVertices=0, part=1;
+  let corolla=null, target=body, stoneVertices=0, part=1;
   // A single season tag covers a whole head, down to its pollen.
   // Keep a third of the clumps flowering in the autumn viewing mode.
   const season=i=>i%3?3:2;
@@ -41,7 +41,8 @@ export function fairFlowers(kind,tint,light,close) {
     p.push(v[0],v[1],v[2]);
     c.push(rgb[0]*k,rgb[1]*k,rgb[2]*k);
     target.tags.push(part);
-    target.uv.push(v[3]??0,v[4]??-1);
+    target.uv.push(v[3]??0,v[4]??(corolla?-4:-1));
+    petalOffset(target.uv,v,corolla,0,W,H,D);
   }
   function tri(a,b,d,col,i=1,j=i,k=i) {
     const rgb=ink(col);
@@ -181,9 +182,14 @@ export function fairFlowers(kind,tint,light,close) {
   // Petals spread over an inclined receptacle. Some heads face the path,
   // others the sky. Keep an ochre eye and a dark throat even in Light.
   function bloom(center,a,r,tilt,col,detail) {
+    corolla=center;
     const sx=cos(tilt),sy=sin(tilt), t0=rand()*turn;
     function v(t,w,h) {
-      return at(center,a,r*(w*cos(t)*sx+h*sy),r*(h*sx-w*cos(t)*sy),r*w*sin(t));
+      const pos=at(center,a,r*(w*cos(t)*sx+h*sy),r*(h*sx-w*cos(t)*sy),r*w*sin(t));
+      // Unfold the five lobes into the flower plane for the throat veins
+      // and notched margin. The circlet of stamens shares the same centre.
+      pos.push(w*cos(t-t0),-4+w*sin(t-t0));
+      return pos;
     }
     // Slightly cupped and newly opened florets among mature umbels.
     const openness = close ? .64+.36*Math.sin(t0*2.5)**2 : 1;
@@ -220,16 +226,21 @@ export function fairFlowers(kind,tint,light,close) {
         tri(center,tip,v(t+.537,.78,rise+.03),col,.22,1.39,.98);
       }
     }
-    if (!close) return;
+    if (!close) { corolla=null; return; }
     // Keep the pollen yellow in the beds, independent of petal tint.
     if (bed) target=body;
     const count=detail?5:3;
     for(let i=0;i<count;i++) {
       const t=t0+i*turn/count;
       tri(v(0,0,.253),v(t,.204,.091),v(t+turn/count,.204,.091),0xffbf37,1.53,.83,.41);
-      if(detail&&!bed) tri(v(t,.142,.16),v(t+.45,.146,.16),v(t,.164,.367+.051*sin(i*5)),
-        0xffdd71,.63,.81,1.56);
+      if(detail&&!bed) {
+        const filament=v(t+.22,.164,.367+.051*sin(i*5));
+        tri(v(t,.142,.16),v(t+.45,.146,.16),filament,0xffdd71,.63,.81,1.56);
+        tri(filament,v(t-.1,.17,.43),v(t+.58,.17,.45),0xffad14,1.41,.85,1.62);
+      }
     }
+    if(detail) tri(v(0,.045,.21),v(PI,.045,.21),v(t0,.044,.48),0xfff5b8,.82,.71,1.47);
+    corolla=null;
   }
   function bouquet() {
     const radius=kind==='urn'?.345:.29;
@@ -453,12 +464,12 @@ export function fairFlowers(kind,tint,light,close) {
       parts[2*i]=tags[i];
       // Reserve +4 in the leaf U channel for tender bedding, including
       // stalks. Hedges, shrubs and the vessel itself stay year-round.
-      if ((bed||pot) && tags[i]) uv[2*i]+=4;
+      if ((bed||pot) && tags[i]) uv[4*i]+=4;
       if(tags[i]) parts[2*i+1]=Math.min(1,Math.max(0,pot?Math.abs(h):h)/(1-root));
     }
     g.setAttribute('fairPlant',new THREE.BufferAttribute(parts,2));
     // These leaves already have folded outlines and ribs in their mesh.
-    g.setAttribute('gardenLeaf',new THREE.Float32BufferAttribute(uv,2));
+    g.setAttribute('gardenLeaf',new THREE.Float32BufferAttribute(uv,4));
     g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
     g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));

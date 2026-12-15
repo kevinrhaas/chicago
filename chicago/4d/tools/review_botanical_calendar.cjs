@@ -19,6 +19,11 @@ const poses = {
   1904:[1283.18,-3313.72,1.34,1284.43,-3313.59,.91],
   1933:[2015.8,-2723,1.22,2018.79,-2721.18,.33],
 };
+// SPECIMENS=1 uses the matched botanical review poses. Keep those
+// captures separate from the default wider landscape camera set.
+const specimens = process.env.SPECIMENS === '1';
+if (specimens) for (const [year,row] of Object.entries(require('./flora_references.json')))
+  poses[year] = row.pose;
 const years = process.argv.length>2 ? process.argv.slice(2) : Object.keys(poses);
 const types = {'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm',
   '.json':'application/json','.html':'text/html','.css':'text/css','.svg':'image/svg+xml',
@@ -93,7 +98,8 @@ async function capture({pose, distance, tier, weather, hour, date}) {
   const code = gl.getError();
   if(gl.isContextLost() || code!==gl.NO_ERROR) throw Error('WebGL '+code+' on '+date+' at '+tier);
   return { date:world.sunDate, season:a.season.current, time:world.sunTime, tier, weather:a.weather.current.precip,
-    camera:camera.position.toArray(), distance, census, renderMs,
+    camera:camera.position.toArray(), pose, distance, census, renderMs,
+    orientation:camera.quaternion.toArray(), fov:camera.fov,
     jpg:renderer.domElement.toDataURL('image/jpeg',.93).split(',')[1] };
 }
 
@@ -132,7 +138,7 @@ async function review(browser, year) {
           for(const weather of list('WEATHER','auto'))
             for(const distance of list('DISTANCES','1').map(Number)) {
               const date=year+'-'+m.padStart(2,'0')+'-15';
-              const key=[date,tier,hour.replace(':',''),weather,distance].join('_');
+              const key=(specimens ? 'plant-' : '')+[date,tier,hour.replace(':',''),weather,distance].join('_');
               const {jpg,...data}=await page.evaluate(capture,{date,tier,hour,weather,distance,pose:poses[year]});
               assert.equal(data.date,date);
               if(weather!=='auto') assert.equal(data.weather,weather);

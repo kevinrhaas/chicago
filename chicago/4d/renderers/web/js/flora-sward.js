@@ -17,6 +17,51 @@ export function matFamily(sp) {
   return 0;
 }
 
+// Visual responses of the basal foliage, not a second species lottery.
+// Ground already selects the community, including era-specific replacements.
+// 0 mixed prairie, 1 wet grass, 2 tussock, 3 woody litter, 4 sand, 5 lot.
+export function swardFamily(sp, zone) {
+  const mat = matFamily(sp);
+  if (mat) return mat;
+  if (zone === 5 || zone === 6 || zone === 7) return 3;
+  if (zone === 8 || zone === 9) return 4;
+  if (zone === 10 || zone === 11) return 5;
+  if (sp.form === 'sedge_tussock') return 2;
+  if (zone === 1 || zone === 3) return 1;
+  return 0;
+}
+
+// A broken fork and scraps of last year's canopy on an outward, almost
+// horizontal fan. Strokes share the atlas's light, straw and roll channels.
+function paintLitter(ctx, rand) {
+  for (let j = 0; j < 22; j++) {
+    ctx.save();
+    ctx.translate(.12+.76*rand(),.15+.74*rand());
+    ctx.rotate(rand()*6.28);
+    const r = 65+Math.floor(rand()*110);
+    for (const s of [-1,1]) {
+      ctx.fillStyle = 'rgb('+(r+s*20)+',255,'+(128+s*58)+')';
+      ctx.beginPath();
+      ctx.moveTo(0,.11);
+      ctx.bezierCurveTo(.07*s,.08,.04*s,-.04,0,-.1);
+      ctx.lineTo(.012*s,-.016);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.lineCap = 'round';
+  for (const pass of [0,1]) {
+    ctx.strokeStyle = pass ? 'rgb(151,255,158)' : 'rgb(39,255,67)';
+    ctx.lineWidth = pass ? .017 : .036;
+    ctx.beginPath();
+    ctx.moveTo(.21,.94); ctx.lineTo(.43,.58); ctx.lineTo(.58,.43); ctx.lineTo(.69,.1);
+    ctx.moveTo(.43,.58); ctx.lineTo(.35,.38); ctx.lineTo(.38,.24);
+    ctx.moveTo(.58,.43); ctx.lineTo(.8,.31);
+    ctx.stroke();
+    ctx.translate(.004,-.005);
+  }
+}
+
 function paintMat(ctx, clover, rand) {
   for (let k = 0; k < (clover ? 15 : 6); k++) {
     const x = .1 + .8*rand(), y = .12 + .73*rand();
@@ -56,9 +101,9 @@ function paintMat(ctx, clover, rand) {
 }
 
 export function swardAtlas() {
-  const tile = 160;
+  const tile = 136; // eight tiles stay below the old 480 × 320 allocation
   const canvas = document.createElement('canvas');
-  canvas.width = 3 * tile;
+  canvas.width = 4 * tile;
   canvas.height = 2 * tile;
   const ctx = canvas.getContext('2d');
   let state = 0x61835;
@@ -66,25 +111,28 @@ export function swardAtlas() {
   // Each blade is a bent, tapered ribbon. Encode light, dry straw and roll
   // separately, so thin interleaved blades can shade each other in a single
   // alpha-tested draw and still take the species colour and seasonal controls.
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     ctx.save();
-    ctx.translate((i % 3) * tile, (1 - Math.floor(i / 3)) * tile);
+    ctx.translate((i % 4) * tile, (1 - Math.floor(i / 4)) * tile);
     ctx.scale(tile, tile);
     ctx.beginPath();
     ctx.rect(.008, .008, .984, .984);
     ctx.clip();
-    if (i >= 4) {
-      paintMat(ctx, i === 4, rand);
+    if (i >= 4 && i <= 6) {
+      if (i === 6) paintLitter(ctx, rand);
+      else paintMat(ctx, i === 4, rand);
       ctx.restore();
       continue;
     }
-    for (let j = 0; j < 32; j++) {
-      const x = .24 + .52 * rand(), target = .06 + .88 * rand();
-      const lean = target - x;
-      const old = j < 6;
+    // The final tile is low, spreading regrowth between taller blades.
+    const basal = i === 7;
+    for (let j = 0; j < (basal ? 64 : 35); j++) {
+      const x = basal ? .04 + .92*rand() : .24 + .52 * rand(), target = .06 + .88 * rand();
+      const lean = (target-x) * (basal ? .39 : .84);
+      const old = j < (basal ? 15 : 6);
       const length = (old ? .23 : .48) + rand() * (old ? .24 : .5);
-      const fall = old ? .44 : .6 * Math.abs(lean);
-      const half = .005 + .012 * rand();
+      const fall = old ? .44 : (basal ? .17 : .6) * Math.abs(lean);
+      const half = (.005 + .012 * rand()) * (basal ? .59 : .86);
       const light = Math.round(87 + 117 * rand());
       const roll = Math.floor(rand() * 255);
       const bend = (rand() - .5) * .21;

@@ -261,12 +261,13 @@ export function patchTreeWind(material, uWind, { surface = false, leaves = false
     shader.uniforms.branchRain = WET_UNIFORMS.chiWetP;
     shader.uniforms.branchSnow = seasonUniforms.uChiBranchSnow;
     shader.uniforms.branchDry = seasonUniforms.uChiDry;
+    if (leaves) shader.uniforms.branchWilt = seasonUniforms.uChiWilt;
     if (leaves) shader.uniforms.uChiLeafFlutter = typeof leaves === 'object' ? leaves : { value: 1 };
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
     shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind, direction and strength
-    shader.vertexShader = `attribute float aFlex; uniform vec4 branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
+    shader.vertexShader = `attribute float aFlex; uniform vec4 branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter, branchWilt;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
 mat4 chiWindMatrix = modelMatrix;
@@ -333,7 +334,10 @@ if (uChiLeafFlutter > 0.5) {
   if (uv.x < -.5) {
     float side = (uv.x+2.*floor((-uv.x+1.5)*.5))*2.-1.;
     float end = smoothstep(.0,.86,uv.y);
-    transformed.y += end*side*chiFlutter*.34;
+    // Heat softens the unsupported blade first. Preserve the petiole,
+    // with each half curling slightly toward the midrib as the tip sags.
+    float wilt = branchWilt * end * (.48+.52*chiFlex);
+    transformed.y += end*side*chiFlutter*.34 - wilt*(.021+.009*abs(side));
     chiFlutter *= end;
   }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
@@ -364,6 +368,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-t3866-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
+  material.customProgramCacheKey = () => `tree-surface-wilt-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

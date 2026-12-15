@@ -50,6 +50,7 @@ import * as THREE from 'three';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
 import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
+import { WILD_PETAL_VERTEX, WILD_PETAL_SURFACE } from './wild-flowers.js';
 import { seasonUniforms } from './season.js';
 // The shrub archetype's LAYOUT, in a module that imports nothing, so
 // `tools/measure_spray_grain.mjs` can measure the grain without a browser and
@@ -62,7 +63,8 @@ import { GROUND_WET, GROUND_FLOOR, GROUND_TRODDEN, GROUND_KEEP, GROUND_TRACK, GR
   VERGE_KEEP_SHARE, vergeBand, footprintCircles, circleGrid, onFloor, groundAnswers, trackHeld } from './flora-ground.js';
 import { vergeRecords } from './street-verge.js';
 import { FIELD_TABLE_TURF, FIELD_TABLE_CEILING, slotPoint } from './jobs/zone-kernel.js';
-import { swardAtlas, matFamily } from './flora-sward.js';
+import { swardAtlas, matFamily, swardFamily } from './flora-sward.js';
+import { PASSAGE_GLSL, uPlantPassage } from './plant-passage.js';
 import { foliageAtlas, foliageFamily } from './foliage-atlas.js';
 // T-2085: which community is short turf, and the box its extent can reach.
 import { isTurfCommunity, extentBounds } from './turf-tile.js';
@@ -1649,6 +1651,8 @@ export async function createFlora({
     };
     nearest(tab);
     const pass = {
+      uSwardRows: { value: table.items.length
+        ? Float32Array.from(table.items, ({sp}) => sp.sward) : new Float32Array(1) },
       uTarget: { value: new THREE.Vector2(W, H) },
       uFieldClass: { value: null }, uFieldHeight: { value: null },
       uFieldOrigin: { value: new THREE.Vector2() }, uFieldTexel: { value: FIELD_SPEC.texel },
@@ -1662,7 +1666,7 @@ export async function createFlora({
       uNearSalt: { value: [...HANDOVER_SALT] },
     };
     const passMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: pass,
-      ...nearPassShaders({ lattice: LATTICE_GLSL, field: FIELD_GLSL, deal: DEAL_GLSL }) });
+      ...nearPassShaders({ rows: table.items.length, lattice: LATTICE_GLSL, field: FIELD_GLSL, deal: DEAL_GLSL }) });
     const passGeo = new THREE.BufferGeometry();
     passGeo.setAttribute('position', new THREE.BufferAttribute(new Uint8Array(max * 3), 3));
     const points = new THREE.Points(passGeo, passMat);
@@ -1915,13 +1919,6 @@ export async function createFlora({
       uNearI0: { value: rt.textures[0] }, uNearI1: { value: rt.textures[1] },
       uNearI2: { value: rt.textures[2] }, uNearI3: { value: rt.textures[3] },
       uNearW: { value: W },
-      // The existing row in the deal word identifies the selected species.
-      // Encode only the three mat rows present in today's records. A missing
-      // row is zero, impossible for a placed plant (one-based).
-      uMatRows: { value: new THREE.Vector4(...[-1,-2].flatMap(f => {
-        const rows = table.items.flatMap(({sp}, i) => matFamily(sp) === f ? [i+1] : []);
-        return [rows[0] ?? 0, rows[1] ?? 0];
-      })) },
     };
     const mat = plantMaterial({ uniforms, billboard: false,
       gpuNear: { glsl: NEAR_FETCH_GLSL, uniforms: fetch } });
@@ -2759,7 +2756,7 @@ export async function createFlora({
           _rec[0] = b3[o]; _rec[1] = b3[o + 1]; _rec[2] = b3[o + 2]; _rec[3] = b3[o + 3];
           record.ring(_rec);
           record.push(b0[o], b0[o + 1], -b0[o + 2], b1[o + 3], b1[o], b1[o + 1], b1[o + 2],
-            b2[o], b2[o + 1], b2[o + 2], b2[o + 3], 0, 0, 0, matFamily(items[(b0[o+3] >> 4)-1].sp));
+            b2[o], b2[o + 1], b2[o + 2], b2[o + 3], 0, 0, 0, (b0[o+3] % 1)*16-2);
         }
         stats.readBacks++;
       }
@@ -3885,7 +3882,11 @@ export async function createFlora({
     set.ring(ring);
     out.code = NEAR_DEAL.placed;
     out.y = y;
-    out.h = placeGraminoid(set, sp, e, y, n, rng);
+    // The CPU walk has no neighbouring field texels. Use the same street's
+    // trodden band on the held slot without another track search per blade.
+    const flags = heldFlags(e, n);
+    const margin = (flags < 0 ? vergeBand(verge(e, n)) : flags) & GROUND_TRODDEN;
+    out.h = placeGraminoid(set, sp, e, y, n, rng, margin !== 0);
     return ring;
   }
   const _nearDealt = { code: 0, zone: null, sp: null, y: 0, h: 0, wet: false };
@@ -5683,8 +5684,10 @@ function compileZones({ index, files }, terrain, problems, stats) {
       const built = buildSpecies(sp, palette, problems, entry.id);
       if (!built) continue;
       stats.species++;
-      if (isGrass) graminoids.push(built);
-      else if (built.form === 'shrub_low') shrubs.push(built);
+      if (isGrass) {
+        built.sward = swardFamily(sp, entry.zone);
+        graminoids.push(built);
+      } else if (built.form === 'shrub_low') shrubs.push(built);
       else forbs.push(built);
     }
 
@@ -7575,7 +7578,7 @@ function tint(sp, u, v) {
   ];
 }
 
-function placeGraminoid(set, sp, e, y, n, rng) {
+function placeGraminoid(set, sp, e, y, n, rng, verge = false) {
   // Where in the record's own range this tuft stands is about a third its own
   // draw and two thirds its stand's vigour (T-1825). The range is the
   // record's, untouched: the field only decides which tufts sit high in it and
@@ -7605,7 +7608,8 @@ function placeGraminoid(set, sp, e, y, n, rng) {
   // a zero says the cap was reached and nothing was drawn here, so nothing may
   // be hung off it either.
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread,
-    sp.shape.arch * (0.7 + rng() * 0.7), col[0], col[1], col[2], sp.conf, 0, 0, 0, matFamily(sp)) ? h : 0;
+    sp.shape.arch * (0.7 + rng() * 0.7), col[0], col[1], col[2], sp.conf, 0, 0, 0,
+    (sp.sward ?? matFamily(sp)) + (verge ? .25 : 0)) ? h : 0;
 }
 
 /** T-2894: `tone` is the stand's, when the GPU's deal brought it (flora-gpu-mid.js);
@@ -8067,7 +8071,7 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
       const k = .27 + .64*y;
       const start = g.n;
       for (const side of [-1,1]) {
-        const across = side*w*(.63+.37*t) + tilt*t;
+        const across = side*w*(.45+.55*t) + tilt*t;
         const v = vert(g, x*out+z*across, y, z*out-x*across,
           -x*h/norm, slope/norm, -z*h/norm, k,k,k,x,z);
         botany(g,v, .5+.5*side, t,kind);
@@ -8336,6 +8340,8 @@ function rayGeometry(droop) {
     const e = vert(g, dx*radius+dz*.084, y+.037, dz*radius-dx*.084, nx,.87,nz, 1.21,1.18,1.16,0,0);
     g.idx.push(b,d,c,c,d,e);
   }
+  // Local coordinates survive yaw and cupping. Never fold the stalk.
+  for (let i=0; i<g.n; i++) botany(g,i,g.pos[3*i],g.pos[3*i+2],9);
   peduncle(g, droop ? PEDUNCLE.raydroop : PEDUNCLE.ray, 0.020);
   return finishGeo(g, droop ? 'flora-head-raydroop' : 'flora-head-ray');
 }
@@ -8703,14 +8709,21 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiFoliage: uniforms.uChiFoliage,
       uChiSward: uniforms.uChiSward ?? uniforms.uChiFoliage,
       uChiSpring: seasonUniforms.uChiSpringView,
+      uPlantPassage,
+      uBladeWilt: seasonUniforms.uChiWilt ?? { value: 0 },
       uBladeDry: seasonUniforms.uChiDry,
       uBladeSnow: seasonUniforms.uChiSnow,
+      uChiPlantDay: seasonUniforms.uChiPlantDay,
       uBladeFlowers: seasonUniforms.uChiBloom,
       uBladeWeather: WET_UNIFORMS.chiWetP,
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `
+uniform float uChiPlantDay;
+varying vec2 vWildStage;
 uniform float uBladeDry, uBladeSnow;
+uniform float uBladeWilt;
+${PASSAGE_GLSL}
 uniform vec4 uBladeWeather;
 attribute vec4 aDir;        // xy blade azimuth, zw local botanical UV
 attribute float aChiFamily; // atlas row selected from the species id
@@ -8795,6 +8808,7 @@ float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
   vChiBotany = vec3(aDir.zw, aSide.w);
   vChiFamily = aChiFamily;
   vec3 chiInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+${WILD_PETAL_VERTEX}
   float chiT = clamp(transformed.y, 0.0, 1.0);
   // The ring ramp, measured from where the camera IS this frame. It used to be
   // baked into the height on the CPU, where it could only change when the
@@ -8842,15 +8856,54 @@ float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
   transformed.xz *= aFlora.y;
   transformed += aSide.xyz;
   if (aSide.w > 3.05 && aSide.w < 3.5) {
-    // The low outer fans include last season's thatch. A fixed fraction of
-    // the flattened litter stays behind on a short, cropped clump. Keep the
-    // tall fans narrow to preserve the shape of the stand.
-    float low = 1.-mod(floor((aSide.w-3.125)*16.+.5), 2.);
-    if (aChiFamily < -.5) {
-      transformed.xz = position.xz * (.62*aFlora.y);
+    // The tallest leaves and seed-bearing stems retain the recorded stature.
+    // Neighbours compete for light below it. Broad fans occupy the openings,
+    // narrower upright leaves crowd the centre of a stand. Two oblique waves
+    // warp the bands and root jitter breaks a sharp boundary between them.
+    float family = floor(aChiFamily);
+    float verge = fract(aChiFamily)*4.;
+    float f = floor((aSide.w-3.125)*16.+.5);
+    float low = 1.-mod(f,2.);
+    float stand = clamp(.24 + .27*sin(dot(chiInst.xz,vec2(1.29,-.62))
+      + sin(dot(chiInst.xz,vec2(.86,2.12)))) + .42*vChiDither
+      + .22*smoothstep(.18,1.2,aFlora.x),0.,1.);
+    vChiFamily = family;
+    if (family < 0.) {
+      // The community's own creeping weeds hug the shoulder of a path.
+      transformed.xz = position.xz * ((.58+.25*stand+.11*verge)*aFlora.y);
     } else {
-      transformed.xz += position.xz * low * max(0.,.36 - .62*aFlora.y);
+      float sand = float(family == 4.);
+      float wet = float(family == 1. || family == 2.);
+      float shortGrass = float(family == 5.);
+      float spread = .52 + .094*shortGrass + .07*wet - .19*sand;
+      float reach = max(0.,spread-.62*aFlora.y);
+      transformed.xz += position.xz*low*reach;
+      transformed.xz *= (1.16-.35*stand)*(1.-.39*verge);
+      // Each fan catches a different amount of light. A sheltered fan
+      // beneath a broad neighbour reaches up from the otherwise open skirt.
+      float lift = dot(aDir.xy,vec2(cos(aFlora.w),sin(aFlora.w)));
+      transformed.y *= min(1.09,.69+.39*stand+.11*wet)
+        * (1.+low*(.17+.42*lift));
+      transformed.xz *= 1.-.12*low*lift;
+      // A sedge fountain stands up at its crown and falls away at its skirt.
+      if (family == 2.) transformed.xz *= mix(.75,1.17,low);
+      if (low > .5 && family == 3. && (f == 2. || stand < .38)) {
+        // Decaying leaves and a broken fork, stationary under the sedge.
+        transformed.y = .046*chiT;
+        transformed.xz = position.xz*(.23+.24*stand);
+        objectNormal = vec3(0.,1.,0.);
+        chiPlantWind = 0.;
+        vChiFamily = 6.;
+      } else if (low > .5 && (f == 0. || verge > .5)) {
+        vChiFamily = 7.;
+      }
+      #ifdef USE_COLOR
+        vColor.rgb *= mix(vec3(1.13,.95,.82),vec3(.74,.93,.99),stand)
+          * mix(vec3(1.),vec3(1.29,1.04,.84),sand);
+      #endif
     }
+    // A flattened rim in the existing clump. No root on a travelled surface.
+    transformed.y *= 1.-.66*verge;
   }
   // ...and nothing scales it by the ramp. See \`vChiFade\` above: a plant is
   // drawn at its own height or it is not drawn.
@@ -8879,7 +8932,12 @@ float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
   // Bend grass blades, leaving the stalk of an independently
   // instanced flower in contact with the flower.
   if (aSide.w>2.5 && aSide.w<3.5) {
-    float load = .18*uBladeDry + .32*uBladeSnow + .075*uBladeWeather.x;
+    float load = .18*uBladeDry + .32*uBladeSnow + .075*uBladeWeather.x + .21*uBladeWilt;
+    if (chiD < 12. && vChiFamily != 6. && chiFade > .0001) {
+      vec3 pressure = chiPassage(chiInst) * (chiT*(1.-smoothstep(9.,12.,chiD)));
+      pressure.y = max(-.56*transformed.y,pressure.y);
+      transformed += pressure;
+    }
     transformed.y -= load*chiT*chiT*max(0.,transformed.y);
   }
   // A mat has leafy stems only. Suppress the individual grass culms.
@@ -8929,6 +8987,7 @@ uniform vec3 uChiSun;
 uniform vec3 uChiSunCol;
 uniform vec3 uChiSky;
 uniform sampler2D uChiFoliage, uChiSward;
+varying vec2 vWildStage;
 uniform float uChiSpring, uBladeFlowers;
 uniform vec4 uBladeWeather;
 varying vec3 vChiBotany;
@@ -9012,8 +9071,9 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   // A single mipmapped lookup keeps the blades separated close to the
   // eye, and resolves their combined coverage at carry distances.
   float tile = floor((vChiBotany.z - 3.125)*16. + .5);
-  tile = vChiFamily < -.5 ? 3.-vChiFamily : mod(tile+floor(vChiDither*4.),4.);
-  vec2 uv = (vec2(mod(tile,3.),floor(tile/3.)) + .01 + .98*vChiBotany.xy)/vec2(3.,2.);
+  tile = vChiFamily < -.5 ? 3.-vChiFamily : vChiFamily > 5.5 ? vChiFamily
+    : mod(tile+floor(vChiDither*4.),4.);
+  vec2 uv = (vec2(mod(tile,4.),floor(tile/4.)) + .01 + .98*vChiBotany.xy)/vec2(4.,2.);
   vec4 stem = texture2D(uChiSward,uv);
   float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));
   if (stem.a < mix(.46,.25,distant)) discard;
@@ -9024,9 +9084,11 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   // The main seasonal and weather passes still apply to the whole clump.
   float litter = stem.g * (1.-.56*vChiBotany.y);
   float exposed = smoothstep(.04,.72,vChiBotany.y);
-  chiLeafSurface = (.44+stem.r) * (.78+.28*exposed)
+  chiLeafSurface = (.40+stem.r) * (.77+.24*exposed)
     * mix(vec3(1.),vec3(2.1,1.16,.69),litter);
   if (vChiFamily < -.5) chiLeafSurface *= vec3(.77,.84,.86);
+  else if (vChiFamily > 6.5) chiLeafSurface *= vec3(.91,.89,.75);
+  else if (vChiFamily > 5.5) chiLeafSurface = vec3(2.48,.53,.29)*(.44+stem.r);
 } else if (vChiBotany.z > 2.5 && vChiBotany.z < 3.05) {
   // Longitudinal ridges at leaf scale, faded when smaller than a pixel.
   float chiRidges = sin(vChiBotany.x * 94.248);
@@ -9091,6 +9153,7 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   chiLeafSurface *= mix(vec3(.96),colour,resolved);
   chiLeafSurface *= mix(vec3(.83,.61,.34),vec3(1.),uBladeFlowers);
 }
+${WILD_PETAL_SURFACE}
 
 `).replace('#include <color_fragment>', /* glsl */`
 // Set stem albedo BEFORE color_fragment, where confidence.patch applies
@@ -9139,6 +9202,8 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
   // photographs.
   float chiOpen = pow(clamp(vChiLit, 0.0, 2.30), 2.0) * ${f(membrane)};
   if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) chiOpen *= .68;
+  if (vChiBotany.z>8.5) chiOpen *= 1.+2.4*smoothstep(.29,.46,length(vChiBotany.xy))
+    *vWildStage.x*(1.-vWildStage.y);
   vec3 chiFilter = chiHue
     * vec3(${f(LEAF.tint[0])}, ${f(LEAF.tint[1])}, ${f(LEAF.tint[2])}) * chiOpen;
   vec3 chiExtra = uChiSunCol * (
@@ -9191,7 +9256,7 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
       shader.vertexShader = gpuNear.glsl + v;
     };
   }
-  mat.customProgramCacheKey = () => `flora-botanical-5-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
+  mat.customProgramCacheKey = () => `flora-botanical-6-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
   mat.needsUpdate = true;
   return mat;
 }

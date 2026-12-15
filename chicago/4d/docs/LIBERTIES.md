@@ -50582,3 +50582,11 @@ strengths.
 **What is reconstructed:** The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year.
 **How to resolve:** Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed.
 **Recorded:** 2026-12-14.
+
+### L-flora-field-study — Growth, weather and passing traffic
+
+**Decision:** Vary tree and ground plant forms within the recorded planting, light the two sides of a leaf differently, and let nearby stems respond to weather and passing bodies.
+**Evidence:** Planting records, the existing community zones and the 1871 dry spell still govern the scenes. The three default Prairie Avenue comparisons use the project's existing photographic camera solves. The botanical references identified in tools/flora_references.json illustrate growth habit and anatomy only.
+**What is reconstructed:** Crown asymmetry, branch loss, bark markings, leaf age, chewing damage, bloom stages, trampling, thaw and heat stress are visual estimates. The nearest person, the visitor and one moving horse or vehicle team can bend nearby grass and crops. The response leaves no permanent track. Qualities of modern cultivars do not establish their presence in any year. The weather response follows the instant selected, without simulating prior rainfall or accumulated heat.
+**How to resolve:** Compare form against the named botanical references and compare yard planting against dated photographs. Change individual placements only on evidence of the site and date.
+**Recorded:** 2026-12-14.

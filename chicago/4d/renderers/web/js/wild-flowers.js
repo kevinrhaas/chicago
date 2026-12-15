@@ -1,0 +1,46 @@
+// The instance is a single head. Its root and yaw survive rebuilds, wind and
+// camera movement. Keep a cohort of late flowers beside the first seed heads.
+// This is a visual spread around the shared seasonal envelope, not dated records.
+export const WILD_PETAL_VERTEX = /* glsl */`
+  vWildStage = vec2(1.,0.);
+  if (aSide.w > 4.5) {
+    float cohort = fract(dot(chiInst.xz,vec2(.361,.247)) + .31*aFlora.w);
+    // Winter carries last year's spent heads, never January buds.
+    float day = uChiPlantDay < 95. ? uChiPlantDay+365. : uChiPlantDay;
+    float phase = day + 52.*(cohort-.5) - 4.*(aSide.w-7.);
+    float opened = smoothstep(154.,176.,phase);
+    float spent = smoothstep(201.,243.,phase);
+    vWildStage = vec2(opened,spent);
+    if (aSide.w > 8.5) {
+      // Lift the rays around a bud, then let them hang and shrivel.
+      // The cone and stalk share their original attachment point.
+      float tip = smoothstep(.34,.46,length(aDir.zw));
+      transformed.xz *= 1.-.55*(1.-opened)-.31*spent*tip;
+      transformed.y += tip*(.40*(1.-opened)-.24*spent);
+    }
+    #ifdef USE_COLOR
+      vColor.rgb = mix(vColor.rgb,vec3(.16,.22,.044),.81*(1.-opened));
+      vColor.rgb = mix(vColor.rgb,vec3(.24,.133,.048),.87*spent);
+    #endif
+  }
+`;
+
+export const WILD_PETAL_SURFACE = /* glsl */`
+if (vChiBotany.z > 8.5) {
+  float r = length(vChiBotany.xy);
+  float angle = atan(vChiBotany.x,vChiBotany.y+.00001);
+  float resolved = 1.-smoothstep(.018,.083,fwidth(r));
+  float ray = cos(angle*9.);
+  float tip = smoothstep(.32,.46,r);
+  // Rounded shoulders, a shallow notch and fine radial pleats.
+  if (r > .476-.036*ray-.015*smoothstep(.89,1.,-ray)-.16*vWildStage.y) discard;
+  float fold = .94-.085*ray+.056*cos(angle*45.)*resolved;
+  // Offset successive rings of disc florets. Subpixel grains converge
+  // to ochre instead of producing a glittering moiré.
+  float ring = floor(r*17.);
+  vec2 cell = fract(vec2(r*17., angle*(3.*ring+3.)*.159155 + .382*ring))-.5;
+  float pollen = 1.-smoothstep(.17,.40,length(cell));
+  vec3 seed = mix(vec3(.52,.35,.26),vec3(1.28,1.17,.77),mix(.38,pollen,resolved));
+  chiLeafSurface *= mix(seed,vec3(fold+.13*tip),smoothstep(.26,.35,r));
+}
+`;

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1499,
+  "count": 1500,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97078,6 +97078,38 @@
         {
           "label": "How to resolve",
           "text": "Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-flora-field-study",
+      "title": "Growth, weather and passing traffic",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Vary tree and ground plant forms within the recorded planting, light the two sides of a leaf differently, and let nearby stems respond to weather and passing bodies."
+        },
+        {
+          "label": "Evidence",
+          "text": "Planting records, the existing community zones and the 1871 dry spell still govern the scenes. The three default Prairie Avenue comparisons use the project's existing photographic camera solves. The botanical references identified in the flora references tool illustrate growth habit and anatomy only."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Crown asymmetry, branch loss, bark markings, leaf age, chewing damage, bloom stages, trampling, thaw and heat stress are visual estimates. The nearest person, the visitor and one moving horse or vehicle team can bend nearby grass and crops. The response leaves no permanent track. Qualities of modern cultivars do not establish their presence in any year. The weather response follows the instant selected, without simulating prior rainfall or accumulated heat."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare form against the named botanical references and compare yard planting against dated photographs. Change individual placements only on evidence of the site and date."
         },
         {
           "label": "Recorded",

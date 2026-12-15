@@ -1,3 +1,4 @@
+import { patchLeafLight } from './leaf-light.js';
 import { seasonUniforms } from './season.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 
@@ -11,34 +12,41 @@ export function patchBark(material, grain) {
   material.onBeforeCompile = (shader, renderer) => {
     prior.call(material,shader,renderer);
     Object.assign(shader.uniforms, { barkGrain: { value: grain },
-      barkRain: WET_UNIFORMS.chiWetP, barkSnow: seasonUniforms.uChiBranchSnow });
-    shader.vertexShader = 'varying vec3 stemLocal;\n' +
+      barkRain: WET_UNIFORMS.chiWetP, barkSnow: seasonUniforms.uChiBranchSnow,
+      barkIce: seasonUniforms.uChiGlaze });
+    shader.vertexShader = 'varying vec3 stemLocal; varying float chiPetal;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
         stemLocal = position;
+        // Only petals use the texel beside tile 5's centre. Test at
+        // vertices, so a bark triangle crossing that texel never lights.
+        chiPetal = float(all(lessThan(abs(uv-vec2(.375+1./2048.,.25)),vec2(.00001))));
       `);
     shader.fragmentShader = `
-      varying vec3 stemLocal;
+      varying vec3 stemLocal; varying float chiPetal;
       uniform sampler2D barkGrain;
       uniform vec4 barkRain;
-      uniform float barkSnow;
+      uniform float barkSnow, barkIce;
     ` + shader.fragmentShader.replace('#include <normal_fragment_maps>', `
       vec3 barkSmooth = normal;
       #include <normal_fragment_maps>
       #ifdef USE_MAP
       vec2 tile = vMapUv * vec2(4.,2.);
-      float nearWood = 1.-smoothstep(7.,22.,length(vViewPosition));
+      float distanceWood = length(vViewPosition);
+      float nearWood = 1.-smoothstep(7.,22.,distanceWood);
       // Blob fruit and petals have a single constant map coordinate.
-      if (nearWood>0. && dot(abs(fract(tile)-.5),vec2(1.))>.0001) {
+      if (nearWood>0. && chiPetal<.5 && dot(abs(fract(tile)-.5),vec2(1.))>.0001) {
         vec2 st = vec2(2.*tile.x+.03*stemLocal.y, stemLocal.y*.99);
         vec3 photo = texture2D(barkGrain,st).rgb;
         float age = smoothstep(.025,.22,length(stemLocal.xz));
         float base = 1.-smoothstep(.27,1.52,stemLocal.y);
-        float wet = barkRain.x;
-        float up = smoothstep(.35,.93,(normal*mat3(viewMatrix)).y);
-        float ridge = dot(photo, vec3(.3,.59,.11));
-        float moss = base*smoothstep(.012,.063,photo.g-photo.r+.031*ridge);
-        float lichen = smoothstep(.45,.66,ridge)*smoothstep(.32,.51,photo.g);
+        vec3 worldNormal = normal*mat3(viewMatrix);
+        float up = smoothstep(.35,.93,worldNormal.y);
+        const vec3 luma = vec3(.3,.59,.11);
+        float ridge = dot(photo, luma);
+        float shelter = .5+.5*worldNormal.z;
+        float moss = 0., lichen = 0.;
+        float closeWood = 1.-smoothstep(4.,11.,distanceWood);
         // Long bole segments can span several repeats of the older
         // atlas. Recover metre-scale contrast without bleaching burnt wood.
         float rough = 1.-step(1.,tile.x)*step(tile.x,2.)*step(tile.y,1.);
@@ -46,18 +54,46 @@ export function patchBark(material, grain) {
         vec3 pigment = vec3(ridge*ridge)*vec3(.99,.91,.81);
         vec3 colour = mix(diffuseColor.rgb, pigment*vColor.rgb,.78*detail);
         normal = normalize(mix(normal,barkSmooth,.69*detail));
-        colour = mix(colour,vec3(.17,.185,.12),.32*lichen);
-        colour = mix(colour,vec3(.045,.072,.017),moss*.59);
+        if (closeWood>0.) {
+          // Colonies run across multiple ridges. Vary their outlines with
+          // the same photograph at a different scale, fixed to the trunk.
+          vec2 patchUV = vec2(stemLocal.x-.73*stemLocal.z, stemLocal.y)*vec2(.63,.48);
+          vec3 colony = texture2D(barkGrain,patchUV+vec2(.37,.17)).rgb;
+          float stain = dot(colony,luma);
+          float pocket = .16*shelter+.22*base;
+          float green = max(photo.g-photo.r, colony.g-colony.r);
+          moss = smoothstep(.36,.59, .28-stain*.47+green*3.+pocket+.14*ridge);
+          float islands = stain+.35*ridge+.042*shelter;
+          lichen = smoothstep(.67,.79,islands)*(1.-moss);
+          // Sample the actual relief in the bark's circumferential frame.
+          // A reflected V in the older atlas must not flip the grain.
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            float dx = dot(texture2D(barkGrain,st+vec2(.002,0.)).rgb,luma)-ridge;
+            float dy = dot(texture2D(barkGrain,st+vec2(0.,.002)).rgb,luma)-ridge;
+            vec3 along = mat3(viewMatrix)*vec3(0.,1.,0.);
+            along -= normal*dot(normal,along);
+            normal = normalize(normal-(tbn[0]*dx+along*dy)*1.84*detail*closeWood);
+          #endif
+          vec3 crustose = mix(vec3(.25,.265,.195),vec3(.133,.15,.097),smoothstep(.76,.82,islands));
+          colour = mix(colour,crustose,.48*lichen*closeWood*rough);
+          colour = mix(colour,vec3(.043,.077,.019)*(.49+1.4*ridge),moss*.79*closeWood*rough);
+        }
+        // Water remains darkest in fissures. Exposed high points catch
+        // highlights, with a smoother glaze under freezing rain.
+        float wet = barkRain.x*(1.+.27*base+.32*(1.-ridge));
+        float ice = barkIce*smoothstep(.08,.83,ridge+.49*up);
         colour *= (1.-.32*wet)*(1.-.22*base);
+        colour = mix(colour,vec3(.31,.39,.47),.25*ice);
         // The first powder sits on ridges and the upper sides of limbs.
         // Fissures and the shelter of the bole remain visible underneath.
         float crust = smoothstep(.15,.83,ridge+up*.47-.16*wet);
         colour = mix(colour,vec3(.72,.78,.83),barkSnow*up*(.41+.59*crust));
         diffuseColor.rgb = mix(diffuseColor.rgb,colour,nearWood*(.32+.68*age));
-        roughnessFactor = clamp(roughnessFactor-nearWood*(.36*wet+.13*ridge),.36,1.);
+        roughnessFactor = clamp(roughnessFactor-nearWood*(.28*wet+.13*ridge+.40*ice),.25,1.);
       }
       #endif
     `);
   };
-  material.customProgramCacheKey = () => key+'|grain';
+  material.customProgramCacheKey = () => key+'|grain-relief';
+  patchLeafLight(material, { mask: 'chiPetal' });
 }

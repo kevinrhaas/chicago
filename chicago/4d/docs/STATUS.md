@@ -1,3 +1,9 @@
+## Inspecting plant form and motion (14 December 2026)
+
+In the six landscapes, look for differences in the outline of the crown, relief on the bark and light across individual leaves. Weather, flowering and leaf colour follow the viewing date. Grass bends near moving people and teams. The plant forms and their response to weather and traffic are reconstructed.
+
+Run `OUT=/tmp/chicago-field node tools/review_flora_references.cjs` from chicago/4d with Playwright available. Open the resulting index.html to compare the six cameras in January, April, July and October. The botanical photographs load on request. A separate section pairs three historical photographs with renders from the project's 1904 camera solves. This writes no curator verdict. For other viewing conditions, set the calendar tool's MONTHS, HOURS, WEATHER, TIERS and DISTANCES lists, using a fresh output directory for each study. HISTORY=all runs every historical camera with planting enabled.
+
 ## Lakeshore trees, prairie and garden flowers (14 December 2026)
 
 The sixty shore cottonwoods shared by the 1812 and 1835 plantings now keep their branching pattern and orientation as they grow. The younger grove is a reconstruction. No locations or planting records changed. At close range, roots flow into the trunk, bare twigs fork, grass blades fan out, and leaves and flowers show folds under changing light. Watch the ground beneath a tree in rain or during leaf fall.

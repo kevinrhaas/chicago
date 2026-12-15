@@ -56,7 +56,8 @@ export function nearSlotsMax({ cell, perCell, radius }) {
  * code it came to (0 when the ring does not keep it or the tile does not cover
  * it), whether it stands in water, and its deal-table row plus one (0 before
  * the deal) — `code | wet << 3 | (row + 1) << 4`, an integer a float32 carries
- * exactly. A tuft is drawn where the code is `placed` (6).
+ * exactly. The fraction carries an appearance code below 0.5, so neither
+ * integer truncation nor rounding changes a census or head row. A tuft is drawn where the code is `placed` (6).
  */
 export function nearWord(w) {
   const x = w | 0;
@@ -153,11 +154,12 @@ bool flInTile(vec2 en) {
  *   2  r, g, b, confidence
  *   3  the slot's own ring (`aChiRing`)
  */
-export function nearPassShaders({ lattice, field, deal }) {
+export function nearPassShaders({ lattice, field, deal, rows = 1 }) {
   const vertexShader = /* glsl */ `precision highp float; precision highp int;
 precision highp usampler2D;
 in vec3 position;
 uniform vec2 uTarget;
+uniform float uSwardRows[${Math.max(1, rows)}];
 ${lattice}
 ${field}
 ${deal}
@@ -186,6 +188,15 @@ void main() {
       v0 = vec4(en.x, 0.0, -en.y, word);
       if (code == 6) {
         v0.xyz = vec3(ground.x, ground.y, -ground.z);
+        // Once per placed clump, not once per vertex. Sample the existing
+        // blocked and trodden ground bits around this root. Four tenths of a
+        // metre diagonally reaches the outer leaves beside a path.
+        vec2 d = vec2(.28,-.28);
+        uint rim = fieldClass(en+d.xx).y | fieldClass(en-d.xx).y
+                 | fieldClass(en+d).y | fieldClass(en-d).y;
+        float verge = (rim & 12u) != 0u ? .25 : 0.;
+        // Families -2 through 5, with a quarter step for a beaten margin.
+        v0.w += (uSwardRows[row] + 2. + verge) / 16.;
         v1 = fl;
         v2 = col;
         v3 = flNearRing(ground.xz);
@@ -237,7 +248,6 @@ uniform highp sampler2D uNearI1;
 uniform highp sampler2D uNearI2;
 uniform highp sampler2D uNearI3;
 uniform int uNearW;
-uniform vec4 uMatRows; // one-based clover and knotweed rows, absent = 0
 void chiNearInstance() {
   ivec2 t = ivec2(gl_InstanceID % uNearW, gl_InstanceID / uNearW);
   vec4 root = texelFetch(uNearI0, t, 0);
@@ -250,11 +260,7 @@ void chiNearInstance() {
     chiNearConf = 0.0;
     return;
   }
-  float row = float(int(root.w) >> 4);
-  if (row > 0.) {
-    if (any(equal(uMatRows.xy, vec2(row)))) aChiFamily = -1.;
-    if (any(equal(uMatRows.zw, vec2(row)))) aChiFamily = -2.;
-  }
+  if ((int(root.w) >> 4) != 0) aChiFamily = fract(root.w)*16.-2.;
   instanceMatrix[3] = vec4(root.xyz, 1.0);
   aFlora = texelFetch(uNearI1, t, 0);
   vec4 col = texelFetch(uNearI2, t, 0);

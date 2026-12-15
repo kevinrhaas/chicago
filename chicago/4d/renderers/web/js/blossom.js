@@ -12,7 +12,7 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
   // Rose shoots do not all carry the same flush on one day. Use the
   // plant-local centre so adjacent heads can be at different stages
   // even while the seasonal opening envelope is at its maximum.
-  const phase = rose ? Math.sin(centre[0]*52 + centre[1]*29 + centre[2]*63) : 0;
+  const phase = Math.sin(centre[0]*52 + centre[1]*29 + centre[2]*63);
   const delay = rose ? Math.max(0,phase)**8*(1-spent) : 0;
   const open = .19 + .81*Math.sqrt(rank)*(1-.91*delay);
   const put = (a, b, h, light, pollen = false, na = .75*a, nb = .75*b) => {
@@ -34,6 +34,11 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
     const a = spread * Math.cos(bearing), b = spread * Math.sin(bearing);
     const h = count === 1 ? 0 : .34 - spread * spread * .61 + .06 * Math.cos(j * 5);
     const width = count === 1 ? 1 : head ? .36+.065*Math.sin(j*3+rank) : .55;
+    // Outer florets open first. Successive rings can carry pollen, rolled
+    // buds and papery bracts on the very same day.
+    const lag = count===1 ? 0 : .5*Math.cos(phase+2.4*j) + .5 - spread;
+    const unfolding = Math.max(.12, Math.min(1, open-.37*lag*(1-spent)));
+    const dry = Math.max(0, Math.min(1, spent-1.2*lag*spent*(1-spent)));
     const petals = rose ? 13 : head ? 4 : 5;
     const base = put(a,b,h,rose ? .34 : .68);
     // Connect each floret to its own umbel. A narrow pedicel never shares
@@ -44,16 +49,19 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
         put(a,b,h,.79,'sepal'));
     }
     for (let i=0; i<petals; i++) {
+      // Petals detach in succession. Hydrangea's showy sterile sepals
+      // instead stay on the dried head.
+      if (!head && dry>.68+.29*(.5+.5*Math.cos(5*i+j))) continue;
       const angle = bearing + i * (rose ? 2.399963 : tau / petals);
       const ca = Math.cos(angle), sa = Math.sin(angle);
       const layer = rose ? 1 - .86*(i / petals)**1.22 : 1;
-      const r = width * (.95 + .08 * Math.sin(17*i + j)) * layer * (rose ? open : .68 + .32*open);
-      const rise = width * (rose ? .38 + .48*(1-open) + .38*(1-layer) + .065*Math.sin(i*7+phase) : .19 + .14*Math.sin(3*i+j));
+      const r = width * (.95 + .08 * Math.sin(17*i + j)) * layer * (rose ? open : .26 + .74*unfolding);
+      const rise = width * (rose ? .38 + .48*(1-open) + .38*(1-layer) + .065*Math.sin(i*7+phase) : .17 + .14*Math.sin(3*i+j) + .58*(1-unfolding));
       // The blade turns inward with depth and its rim folds back.
       // Different normals on the two flanks preserve the concave section
       // even on a side-lit rose. Damaged older edges sag independently.
       const twist = Math.sin(angle*3.1 + 2*j);
-      const stretch=spent*(.36+.24*Math.sin(i*3+j));
+      const stretch=dry*(.36+.24*Math.sin(i*3+j));
       const point = (t, side, curl, gain) => {
         const sweep = side*(rose ? 1.26 : 1) + .087*twist*t*t;
         if(rose) t += (1-open)*t*(1.55-2.04*t);
@@ -101,9 +109,26 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
         face(stalk(-.042,.21,.48),stalk(.042,.21,.48),stalk(0,.23,.57));
       }
     }
+    if (rose && twoSided && open>.67 && spent<.8) {
+      // The pale style rises inside the ring of golden anthers.
+      const tip=put(0,0,.62,1.3);
+      face(put(-.037,0,.04,.75),put(.037,0,.04,.75),tip);
+      face(put(0,-.037,.04,.75),put(0,.037,.04,.75),tip);
+      face(tip,put(-.057,.034,.659,1.49),put(.057,.029,.678,1.61));
+    }
     if (!rose) {
-      const w = width*.16;
-      face(put(a-w,b-w,h+.05,1,true),put(a+w,b-w,h+.05,1,true),put(a,b+w,h+.11,1,true));
+      // A raised, lobed pollen cone. The remnant capsule darkens when
+      // the pollen is shed. Share the ring vertices across facets.
+      const fertile = unfolding>.5 && dry<.74;
+      const w = width * (head ? .136 : .17);
+      const style=put(a,b,h+width*(fertile?.38:.25),fertile?1.36:.68,fertile);
+      const n=head?3:5, ring=[];
+      for(let k=0;k<n;k++) {
+        const t=bearing+k*tau/n;
+        ring.push(put(a+w*Math.cos(t),b+w*Math.sin(t),h+.016*width,
+          fertile?.98:.41,fertile));
+      }
+      for(let k=0;k<n;k++) face(ring[k],ring[(k+1)%n],style);
     }
   }
 }

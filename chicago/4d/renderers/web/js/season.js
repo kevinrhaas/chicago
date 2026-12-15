@@ -16,7 +16,7 @@
  */
 
 import * as THREE from 'three';
-import { datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
+import { treeDay, datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -96,6 +96,9 @@ export const seasonUniforms = {
   uChiFrost: { value: 0 },
   uChiDew: { value: 0 },
   uChiBranchSnow: { value: 0 },
+  uChiPlantDay: { value: 182 },
+  uChiWilt: { value: 0 },
+  uChiGlaze: { value: 0 },
   uChiBloom: { value: 1 },
   uChiBeds: { value: 1 },
 };
@@ -113,6 +116,8 @@ export function applySeasonLook(season, date = null) {
   const s = SEASONS.includes(season) ? season : 'summer';
   const calendar = seasonForDate(date) === s ? groundCalendar(date) : null;
   const l = { ...LOOK[s], ...calendar };
+  seasonUniforms.uChiPlantDay.value = treeDay(date) ?? ({spring:105, summer:182, fall:288, winter:15})[s];
+  seasonUniforms.uChiWilt.value = seasonUniforms.uChiGlaze.value = 0;
   seasonUniforms.uChiDew.value = 0;
   seasonUniforms.uChiFrost.value = l.frost ?? l.snow;
   seasonUniforms.uChiBeds.value = l.beds ?? (s === 'winter' ? 0 : 1);
@@ -146,7 +151,17 @@ export function plantWeather(weather, hhmm) {
   const dust = weather.falling && weather.precip === 'snow' ? weather.intensity : 0;
   seasonUniforms.uChiDew.value = temperature>32 ? dew : 0;
   seasonUniforms.uChiFrost.value = temperature<=32 ? Math.max(.18,morning*calm) : 0;
-  seasonUniforms.uChiBranchSnow.value = Math.max(seasonUniforms.uChiSnow.value,dust);
+  // Reconstruct the look at the selected instant. Scrubbing the calendar
+  // back to the same hour must not retain snow or stress from another year.
+  const sun = Math.max(0,1-Math.abs(hour-14)/6);
+  const warmth = Math.max(0,Math.min(1,(temperature-79)/17));
+  const water = Math.max(0,Math.min(1,weather.wet ?? 0));
+  const thaw = Math.max(0,Math.min(1,(temperature-32)/12));
+  const snow = seasonUniforms.uChiSnow.value;
+  seasonUniforms.uChiWilt.value = sun*warmth*(1-water)*(1-snow);
+  seasonUniforms.uChiGlaze.value = Math.min(1, Math.max(0,(36-temperature)*.25))
+    * Math.max(water, snow*.36, dust*.28);
+  seasonUniforms.uChiBranchSnow.value = Math.max(snow*(1-thaw*(.54+.46*sun)),dust);
 }
 
 /** Install the shared uniforms on a shader (inside an onBeforeCompile). */
