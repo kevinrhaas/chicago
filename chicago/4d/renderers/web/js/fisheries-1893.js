@@ -90,6 +90,22 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
         pane(f(s*len,-.1),f(t*len,-.1),6.99,7.28,stucco);
       }
     }
+    // Plate 53. A row of narrow framed roof lights just below the
+    // clerestory. Repeat the exposed run on the other side of the roof.
+    for (const [s,t] of [[0,.363],[.637,1]]) {
+      const point=(x,f)=>mix(mix(hall.pts[i],hall.pts[i+1],x),mix(upper[i],upper[i+1],x),f);
+      const sash=(x,y,start,end,offset,color)=>pane(point(x,start),point(y,start),
+        8.02+1.76*start+offset,8.02+1.76*end+offset,color,point(y,end),point(x,end));
+      for(let j=0;j<8;j++) {
+        const x=s+(j+.16)*(t-s)/8, y=x+.026;
+        sash(x,y,.719,.925,.04,dark);
+        sash(x+.001,y-.001,.736,.912,.052,glass);
+        if(!light) for (let k=1;k<4;k++) {
+          const bar=x+.026*k/4;
+          sash(bar,bar+.00062,.725,.92,.063,shadow);
+        }
+      }
+    }
     const p=upper[i], q=upper[i+1];
     pane(p,q,12.5,hall.height_m,tile,mix(q,upper[(i+2)%4],.5),mix(p,upper[(i+3)%4],.5));
   }
@@ -143,53 +159,123 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
       const arcadeEdge=s*8.57;
       windows(p(s<0 ? arcadeEdge : half,body),p(s<0 ? -half : arcadeEdge,body),3,.86,6.55,dark,.74);
       const edge=s*half;
-      pane(p(edge,front),p(edge,body),foot,eave,stucco);
-      pane(p(edge,front),p(edge,body),eave,apex,tile,p(0,body),p(0,front));
+      const l=s>0?front:body, r=s>0?body:front;
+      pane(p(edge,l),p(edge,r),foot,eave,stucco);
+      pane(p(edge,l),p(edge,r),eave,apex,tile,p(0,r),p(0,l));
       tri(p(edge,body),eave,p(0,body),apex,p(0,11.35),apex,tile);
     }
     // The ornamental gable stands proud of the transverse roof. A
     // contrasting undercourse and alternating blocks pick out the rake.
-    tri(p(-half,front),eave,p(half,front),eave,p(0,front),apex,stucco);
+    // Share every vertex across the spring wall and gable. A single
+    // long edge here produced a sliver of sky at walking height.
+    const gable=(a,b)=>tri(a,eave,b,eave,p(0,front),apex,stucco);
     for (const s of [-1,1]) {
       const q=s*half;
-      pane(p(q,front),p(q,.18),eave,apex,clay,p(0,.18),p(0,front));
+      const l=s>0?.18:front, r=s>0?front:.18;
+      pane(p(q,l),p(q,r),eave,apex,clay,p(0,r),p(0,l));
       const molding=(h0,h1,d,tint) => {
-        const v=p(q,d), w=p(0,d);
-        tri(v,eave+h0,w,apex+h0,w,apex+h1,tint);
-        tri(v,eave+h0,w,apex+h1,v,eave+h1,tint);
+        const left=s<0?q:0,right=s<0?0:q;
+        const y=s<0?eave:apex,z=s<0?apex:eave;
+        tri(p(left,d),y+h0,p(right,d),z+h0,p(right,d),z+h1,tint);
+        tri(p(left,d),y+h0,p(right,d),z+h1,p(left,d),y+h1,tint);
       };
       molding(-.52,-.2,.5,relief);
       molding(-.26,.05,.18,chalk);
-      if (!light) for (let i=1;i<=11;i++) {
-        const t=i/12, x=q*(1-t), y=eave+(apex-eave)*t;
-        panel(x-.095,x+.095,.43,y-.81,y-.39,chalk);
+      // Six projecting brackets under each rake. Close the soffit
+      // at both offsets so the molding also reads from the steps.
+      for (const [h,u,v] of [[.26,.18,.5],[.52,.5,front]]) {
+        const a=s>0?v:u,b=s>0?u:v;
+        pane(p(q,a),p(q,b),eave-h,apex-h,sand,p(0,b),p(0,a));
+      }
+      for (let i=1;i<7;i++) {
+        const t=i/7, x=q*(1-t), y=eave+(apex-eave)*t;
+        const a=p(x-.12,.32),b=p(x+.12,.32),c=p(x+.12,front),d=p(x-.12,front);
+        pane(a,b,y-.85,y-.26,chalk);
+        pane(d,a,y-.85,y-.26,sand);
+        pane(b,c,y-.85,y-.26,relief);
+        tri(a,y-.85,d,y-.85,c,y-.85,shadow);
+        tri(a,y-.85,c,y-.85,b,y-.85,shadow);
+      }
+    }
+    // The north entrance photograph (LOC 2016650685) resolves a
+    // circular light over two smaller arches and divided glazed leaves.
+    // The centre opening has four upright lights below the fanlight.
+    const joinery='#77543b', shade='#2c2621', paneColor='#596369';
+    function lights(x,width,spring) {
+      const transom=spring-.59;
+      const depth=body-.205;
+      const bar=(u,v,lo,hi,color=joinery)=>panel(x+width*u,x+width*v,depth,lo,hi,color);
+      const arch=(cx,cy,r,circle)=>{
+        const count=(light?5:10)*(circle?2:1);
+        const point=(j,r)=>[p(x+width*(cx+r*Math.cos(j*Math.PI*(circle?2:1)/count)),depth),
+          spring+width*(cy+r*Math.sin(j*Math.PI*(circle?2:1)/count))];
+        for(let i=0;i<count;i++) {
+          const [a,u]=point(i,r),[b,v]=point(i+1,r);
+          const [c,m]=point(i,r+.073),[d,n]=point(i+1,r+.073);
+          tri(a,u,c,m,d,n,joinery);
+          tri(a,u,d,n,b,v,joinery);
+        }
+      };
+      arch(0,.26,.232,true);
+      for(const sign of [-1,1]) {
+        arch(sign*.46,-.43,.387,false);
+        const x0=x+sign*width*.84;
+        const x1=x+sign*width*.95;
+        panel(Math.min(x0,x1),Math.max(x0,x1),depth-.017,sill,spring,joinery);
+      }
+      // The three transoms line up under arches of unequal width.
+      bar(-.073,.073,transom,spring-.43*width);
+      bar(-.949,.949,transom-.12,transom);
+      bar(-.046,.046,.61,1.31);
+      // Seat the mullions on the sill, leaving the hardware proud.
+      panel(x-.046*width,x+.046*width,depth-.012,1.43,transom-.12,shadow);
+      bar(-.94,.94,1.31,1.43);
+      bar(-.94,.94,.47,.61);
+      const divisions=x===0?4:2;
+      for(let k=0;k<divisions;k++) {
+        const l=-.87+1.74*k/divisions,r=l+1.74/divisions;
+        const front=depth+.03;
+        panel(x+l*width,x+r*width,front,1.41,transom-.126,paneColor);
+        if(k>0 && k!==divisions/2) bar(l-.03,l+.03,1.43,transom-.12);
+        if(light) continue;
+        const a=x+width*(l+.055), b=x+width*(r-.055);
+        panel(a,b,front,.6,1.32,joinery);
+        panel(a+.047,b-.047,front-.01,.71,1.21,shade);
+        panel(a,b,front-.01,transom-.26,transom-.21,shadow);
+      }
+      if(!light) for(const sign of [-1,1]) {
+        const t=x+sign*.092;
+        panel(t-.025,t+.025,depth-.018,1.39,1.7,brass);
       }
     }
     const n=light ? 6 : 12, sill=.44;
     let cursor=-half;
-    for (const [x,width,spring] of [[-3.16,.91,4.49],[0,1.43,4.59],[3.16,.91,4.49]]) {
+    // LOC scan. The openings span about 44, 80 and 44 pixels on
+    // centres 94 pixels apart. Preserve the mapped porch and its axis.
+    for (const [x,width] of [[-3.16,.75],[0,1.34],[3.16,.75]]) {
+      const spring=4.59;
       const left=x-width,right=x+width;
       panel(cursor,left,front,sill,eave,stucco);
+      gable(p(cursor,front),p(left,front));
       cursor=right;
       panel(left,right,body-.13,sill,spring+width+.12,dark);
       pane(p(left,front),p(left,body-.13),sill,spring,shadow);
       pane(p(right,body-.13),p(right,front),sill,spring,sand);
-      if (!light) {
-        panel(x-.067,x+.067,body-.17,sill,spring,shadow);
-        panel(left,right,body-.17,spring-.09,spring+.04,relief);
-      }
+      lights(x,width,spring);
       const arc=(i,rad,depth) => {
         const theta=i*Math.PI/n;
         return [p(x+rad*Math.cos(theta),depth),spring+rad*Math.sin(theta)];
       };
       for(let i=0;i<n;i++) {
         const [a,h]=arc(i,width,front), [b,k]=arc(i+1,width,front);
+        gable(b,a);
         tri(a,h,a,eave,b,eave,stucco);
         tri(a,h,b,eave,b,k,stucco);
         const [c]=arc(i,width,body-.13), [d]=arc(i+1,width,body-.13);
         tri(a,h,b,k,c,h,shadow);
         tri(c,h,b,k,d,k,shadow);
         function archivolt(inner,outer,depth,color) {
+          if(x===0) depth-=.025;
           const [s,e]=arc(i,inner,depth), [t,g]=arc(i+1,inner,depth);
           const [u,j]=arc(i,outer,depth), [v,m]=arc(i+1,outer,depth);
           tri(s,e,u,j,v,m,color);
@@ -199,15 +285,12 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
         archivolt(width+.21,width+.47,.68,i%2 ? sand : relief);
         if(!light) {
           archivolt(width+.47,width+.56,.57,chalk);
-          if (x===0) {
-            const [q,y]=arc(i,width,body-.21),[r,z]=arc(i+.095,width,body-.21);
-            tri(p(x,body-.21),spring,q,y,r,z,shadow);
-          }
         }
       }
       panel(x-.13,x+.13,.52,spring+width+.05,spring+width+.6,chalk);
     }
     panel(cursor,half,front,sill,eave,stucco);
+    gable(p(cursor,front),p(half,front));
     // Engaged columns standing in pairs, with plinths and stepped capitals.
     for (const x of [-4.53,-1.84,1.84,4.53]) {
       for (const delta of light?[0]:[-.18,.18]) {

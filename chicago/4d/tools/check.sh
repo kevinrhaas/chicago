@@ -10067,5 +10067,20 @@ step "Prairie entrance heights agree with the borrowed exteriors (T-4336)" \
 step "Climb the Prairie stairs and check the substitute fronts (T-4336)" \
   node tools/test_prairie_loans.mjs --stairs
 
+step "Court windows, arch coffers and entrance proportions follow the 1893 photographs (T-4350)" \
+  node tools/test_honor_views_1893.mjs
+step "The Ho-o-den, Fisheries and Marine Café retain their galleries and roof details (T-4350)" \
+  node tools/test_island_views_1893.mjs
+step "The Ferris entrance and Midway concessions retain their measured street fronts (T-4350)" \
+  node tools/test_plaisance_views_1893.mjs
+step "The Hall of Science keeps its open railings and two-sided display (T-4350)" \
+  node tools/test_science_views_1933.mjs
+step "Flying Turns and its neighbors keep their signs, openings and walking space (T-4350)" \
+  node tools/test_amusement_views_1933.mjs
+step "Sky Ride entrances and observatory profiles remain visible at both detail settings (T-4350)" \
+  node tools/test_lagoon_views_1933.mjs
+step "The two Loop crowns have distinct profiles from the 1933 shore (T-4350)" \
+  node tools/test_midcity_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

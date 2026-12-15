@@ -4,6 +4,10 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Six visitor districts
+
+Use the [walks and camera checks](SIX-DISTRICTS.md) and [full reference register](FAIR-REFERENCE-REGISTER.md) for T-4350. Select **No linked view** in the comparison tool to find uncovered sites. A view may cover a different date. Verify each July 1 installation separately.
+
 ## The Court of Honor at walking height
 
 Choose **Go to → Photos → Administration Building** and compare the gold panels and drum with plate 23. The [five elevations](1893/COURT-ELEVATIONS.md) have tests for their entrances and roof detail in both settings. Walk the north and south sides of Electricity separately. The restaurant faces the lagoon. The long department inscription faces the Court.

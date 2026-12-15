@@ -2,6 +2,7 @@
 // Midway concessions in Official Views, 1893. The map gives the lots.
 // Reconstruct the photographed elevations in each lot's local frame,
 // with x to the visitor's right and z increasing away from the promenade.
+import { roofFlag } from './roof-cloth-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 const cream='#f9edd3', plaster='#e5d3b7', ashlar='#bab1a1';
@@ -71,22 +72,73 @@ function frontage(part,i,datum,bottom,api) {
     }
     panel(l,r,z-.05,y+h*.68,y+h*.68+.065,c);
   }
+  // The lot collision stays at the foot of the wall. Cut real reveals
+  // above that line, with a deep sill, an inner sash and a shaded head.
+  function windowBay(x,half,f,t,h,windows) {
+    const L=x-half,R=x+half,back=f+.36;
+    api.walkEdges(part,[point(L,f),point(R,f),point(R,t),point(L,t),point(L,f)]);
+    box(L,R,back,t,base,h,cream);
+    let lower=base;
+    for(const [sill,head,r,bays,arched] of windows) {
+      const l=x-r,u=x+r;
+      box(L,R,f,back,lower,sill,cream);
+      box(L,l,f,back,sill,head,cream);
+      box(u,R,f,back,sill,head,cream);
+      box(l-.1,u+.1,f-.14,back,sill-.12,sill+.025,ashlar);
+      panel(l,u,back-.019,sill,head,glass);
+      for(let i=0;i<=bays;i++) {
+        const v=l+.047+i*(2*r-.094)/bays;
+        box(v-.044,v+.044,back-.118,back-.013,sill,head,timber);
+      }
+      box(l,u,back-.123,back-.041,sill+.51*(head-sill),sill+.51*(head-sill)+.063,timber);
+      if(arched) {
+        const pieces=light?8:16;
+        const arc=(j,rad,z)=>[x-rad*cos(j*PI/pieces),head+rad*sin(j*PI/pieces),z];
+        for(let j=0;j<pieces;j++) {
+          const a=arc(j,r,f),b=arc(j+1,r,f);
+          face(cream,a,b,[b[0],h,f],[a[0],h,f]);
+          face(ashlar,a,arc(j,r,back),arc(j+1,r,back),b);
+          face(glass,[x,head,back-.019],arc(j+1,r,back-.019),arc(j,r,back-.019));
+          face(timber,arc(j,r,f-.027),arc(j+1,r,f-.027),arc(j+1,r+.075,f-.027),arc(j,r+.075,f-.027));
+        }
+        for(const a of [l-.075,u]) box(a,a+.075,f-.037,f+.021,sill,head,timber);
+        for(const a of [L,u]) {
+          const b=a===L?l:R;
+          box(a,b,f,back,head,h,cream);
+        }
+        face(cream,[l,h,f],[u,h,f],[u,h,back],[l,h,back]);
+        return;
+      }
+      face(ashlar,[l,head,f],[l,head,back],[u,head,back],[u,head,f]);
+      lower=head;
+    }
+    box(L,R,f,back,lower,h,cream);
+  }
   function board(text,x,z,y,w,h,c=cream,ink=shadow) {
     box(x-w/2,x+w/2,z,z+.16,y,y+h,c);
     lettering(face,text,x,y+h*.18,z-.02,w*.91,h*.64,ink,'roman');
   }
-  function awning(l,r,f,t,y,h,c) {
-    const strips=Math.ceil((r-l)/.38);
+  function awning(l,r,f,t,y,h,c,fringe=false) {
+    const strips=fringe ? (light?15:29) : Math.ceil((r-l)/.38);
     for(let i=0;i<strips;i++) {
       const a=l+i*(r-l)/strips,b=l+(i+1)*(r-l)/strips,tint=i%2?cream:c;
       face(tint,[a,y,f],[b,y,f],[b,h,t],[a,h,t]);
       face(tint,[a,h,t],[b,h,t],[b,y,f],[a,y,f]);
       panel(a,b,f,y-.19,y,tint);
+      if(fringe) {
+        face(tint,[a,y-.19,f],[(a+b)/2,y-.262,f],[b,y-.19,f]);
+        if(!light) panel(b,a,f+.011,y-.19,y,tint);
+      }
+    }
+    if(fringe) for(const x of [l,r]) {
+      const a=[x,y-.19,f],b=[x,h,t],p=[x,y-.475,t];
+      face(c,a,b,p);
+      face(c,p,b,a);
     }
   }
   // Open vaulted passage. Arch masonry has a shaded soffit all the way
   // through to the courtyard. Keep the shell clear of the walking lane.
-  function arch(x,r,f,t,y,h,c,pointed=false) {
+  function arch(x,r,f,t,y,h,c,pointed=false,band=.24) {
     const n=light?10:20;
     function edge(j,z,dr=0) {
       const a=PI*(j/n-.5), u=sin(a);
@@ -97,26 +149,31 @@ function frontage(part,i,datum,bottom,api) {
       face(c,a,b,[b[0],h,f],[a[0],h,f]);
       face(c,q,s,[s[0],h,t],[q[0],h,t]);
       face(timber,a,s,q,b);
-      face(j%2?cream:ashlar,edge(j,f-.04),edge(j+1,f-.04),edge(j+1,f-.04,.24),edge(j,f-.04,.24));
+      face(j%2?cream:ashlar,edge(j,f-.04),edge(j+1,f-.04),edge(j+1,f-.04,band),edge(j,f-.04,band));
     }
     face(c,[x-r,h,f],[x+r,h,f],[x+r,h,t],[x-r,h,t]);
   }
-  return {w,d,base,light,face,box,panel,block,paving,hip,round,sash,board,awning,arch};
+  return {w,d,base,light,point,face,box,panel,block,paving,hip,round,sash,windowBay,board,awning,arch};
 }
 
 // Plate 111. A lettered semicircle, flared brackets, paired upper
 // windows and a screen of painted panels in front of the taller hall.
 function lapland(record,datum,bottom,api) {
-  const {w,d,light,block,box,face,panel,hip,sash,paving}=frontage(record.parts[0],3,datum,bottom,api);
+  const {w,d,light,block,box,face,panel,hip,sash,paving,round,windowBay}=frontage(record.parts[0],3,datum,bottom,api);
   const x=w/2;
   for(const side of [-1,1]) {
     const u=x+side*3.13;
-    block(u-1.44,u+1.44,1.33,7.24,3.66,cream);
-    sash(u,1.33,1.1,.92,1.36,timber,1);
-    for(let j=0;j<12;j++) {
-      const pt=k=>[u+.47*cos(PI*k/12),2.4+.47*sin(PI*k/12),1.31];
-      face(glass,[u,2.4,1.31],pt(j),pt(j+1));
+    windowBay(u,1.44,1.33,7.24,3.66,[[1.1,2.4,.47,1,true]]);
+    // Plate 111 resolves the price on each reveal and the paired
+    // inscriptions. The little notices around them are illegible.
+    const paint=x+side*2.155;
+    lettering(face,'25',paint,1.53,1.295,.48,.344,shadow,'block');
+    if(!light) {
+      lettering(face,'WELCOME',paint,2.66,1.295,.829,.162,shadow);
+      lettering(face,'TO',paint,2.48,1.295,.218,.122,shadow);
+      lettering(face,'LAPLAND',paint,2.24,1.295,.784,.173,shadow);
     }
+    box(u-1.415,u+1.42,1.217,1.342,.061,.272,plaster);
     const l=side<0?0:x+4.57;
     block(l,l+5.55,3.94,4.26,4.25,cream);
     for(const v of [l+.06,l+2.78,l+5.49]) box(v-.055,v+.055,3.81,3.95,0,4.26,timber);
@@ -141,6 +198,10 @@ function lapland(record,datum,bottom,api) {
       face(ashlar,[a,3.62,3.89],[a+.77,3.62,3.89],[a+.385,4.22,3.89]);
     }
   }
+  // EXIT appears on the right as the camera looks into the gate.
+  // Set the letters flat against the inner return.
+  lettering((color,...p)=>face(color,...p.map(([u,y,z])=>[x+1.69+z,y,4.4-u])),
+    'EXIT',0,1.876,-.019,.982,.276,shadow,'block');
   paving(x-1.69,x+1.69,0,7.24);
   paving(.49,w-.49,7.24,14.32);
   box(x-4.57,x+4.57,1.33,7.24,3.66,6.84,cream);
@@ -153,7 +214,25 @@ function lapland(record,datum,bottom,api) {
     arc(timber,[l,1.78,1.26],[r,1.78,1.26],[r,2.57,1.26],[l,2.57,1.26]);
     arc(plaster,[l,1.86,1.24],[r,1.86,1.24],[r,2.49,1.24],[l,2.49,1.24]);
   }
-  lettering(arc,'LAPLAND VILLAGE',0,1.95,1.22,2.88,.43,shadow,'roman');
+  lettering(arc,'LAPLAND',-.843,1.95,1.22,1.28,.43,shadow,'roman');
+  lettering(arc,'VILLAGE',.843,1.95,1.22,1.28,.43,shadow,'roman');
+  arc(timber,[-.181,1.867,1.225],[.181,1.867,1.225],[.181,2.481,1.225],[-.181,2.481,1.225]);
+  lettering(arc,'1893',0,2.038,1.208,.331,.242,cream);
+  // The hanging globe projects into the opening. A short arm carries
+  // it from the lintel. Keep the lowest point above the public path.
+  box(x-.044,x+.044,.716,1.43,3.78,3.86,timber);
+  const globe=[[2.287,.016],[2.344,.265],[2.495,.488],[2.721,.639],[2.985,.693],
+    [3.249,.639],[3.475,.488],[3.626,.265],[3.683,.025]];
+  round(x,.771,globe,'#acb0a6');
+  round(x,.771,[[3.663,.095],[3.714,.095],[3.744,.032],[3.79,.032]],timber);
+  if(!light) for(const [y,r] of globe.slice(1,-1)) {
+    round(x,.771,[[y-.012,r+.004],[y+.012,r+.004]],ashlar);
+  }
+  for(const side of [-1,1]) {
+    const u=x+5.01*side;
+    round(u,4.091,[[4.24,.237],[4.32,.237],[4.41,.14],[4.48,.235],[4.76,.342]],slate);
+    round(u,4.091,[[4.76,.342],[4.87,.31],[5.02,.189],[5.12,.059],[5.16,0]],cream);
+  }
   for(let j=0;j<9;j++) {
     const a=x-4.14+j*1.035;
     face(timber,[a-.49,6.83,1.29],[a,6.21,1.29],[a+.49,6.83,1.29]);
@@ -161,6 +240,19 @@ function lapland(record,datum,bottom,api) {
   }
   hip(x-5.66,x+5.66,.16,8.43,6.81,8.09,slate);
   block(.22,w-.22,14.32,d-.23,6.48,plaster);
+  // Inferred timber doors in the inner court remain shut, with their
+  // threshold flush to the mapped wall. The plate hides this elevation.
+  box(x-1.424,x+1.424,14.219,14.36,.047,3.146,timber);
+  for(const side of [-1,1]) {
+    const u=x+.655*side;
+    panel(u-.617,u+.617,14.201,.091,2.964,oak);
+    for(let j=0;j<5;j++) {
+      const edge=u-.544+.266*j;
+      panel(edge,edge+.019,14.182,.092,2.966,timber);
+    }
+    for(const y of [.36,2.55]) box(u-.701,u+.701,14.135,14.238,y,y+.115,timber);
+    if(!light) box(x+.113*side-.037,x+.113*side+.037,14.103,14.253,1.073,1.33,shadow);
+  }
   hip(.06,w-.06,13.81,d-.03,6.48,9.85,'#7e7770',1.82);
   for(const u of [x-6,x+6]) {
     face(timber,[u-1.91,6.82,14.04],[u+1.91,6.82,14.04],[u,8.91,14.04]);
@@ -180,34 +272,106 @@ function dress(record,datum,bottom,api) {
   const {w,d,light,block,face,box,arch,sash,awning,round,paving}=b;
   const x=w/2;
   block(.14,w-.14,5.44,d-.19,7.47,plaster,slate);
+  // The two tall masts and shorter standards break up the roof line.
+  // The designs on the smaller flags cannot be read from plate 92.
+  const standard=(u,z,top,span,tint)=>{
+    round(u,z,[[7.44,.044],[top-.1,.034],[top,0]],timber,6);
+    roofFlag(api.vertex,b.point(u,z),b.point(u-span,z+.152),datum+top-.19,
+      .64*span,light,{colors:[tint]});
+  };
+  for(let j=0;j<6;j++) standard(x+(j-2.5)*1.718,3.81,9.87,1.203,[blue,red,oak][j%3]);
   for(const u of [2.2,w-2.2]) {
-    block(u-2.03,u+2.03,1.44,5.46,7.46,cream);
-    for(const y of [.54,4.56]) {
-      sash(u,1.44,y,2.28,1.86,timber,3);
-      awning(u-1.25,u+1.25,.08,1.42,y+1.35,y+1.95,blue);
+    b.windowBay(u,2.03,1.44,5.46,7.46,[[.54,2.4,1.14,3],[4.56,6.42,1.14,3]]);
+    for(const y of [.54,4.56]) awning(u-1.25,u+1.25,.08,1.42,y+1.35,y+1.95,blue,true);
+    // The shadows below the patterned balconies and the diagonal
+    // trellis on the outer bays are visible even at the street corner.
+    box(u-1.45,u+1.45,.94,1.45,3.54,3.71,plaster);
+    box(u-1.36,u+1.36,.97,1.45,4.27,4.37,cream);
+    for(const side of [-1,1]) {
+      const v=u+side*1.212;
+      box(v-.093,v+.093,1.032,1.45,3.29,3.55,ashlar);
+      box(v-.083,v+.083,1.221,1.45,3.12,3.34,plaster);
     }
-    box(u-1.45,u+1.45,1.12,1.45,3.58,4.09,plaster);
-    for(let j=0;j<8;j++) box(u-1.39+j*.37,u-1.2+j*.37,1.08,1.15,3.66,4.04,cream);
+    for(let j=0;j<5;j++) {
+      const v=u-1.04+j*.52;
+      for(const sign of [-1,1]) {
+        const a=v+.225*sign,c=v-.225*sign;
+        face(cream,[a-.055,3.71,1],[a+.055,3.71,1],[c+.055,4.27,1],[c-.055,4.27,1]);
+      }
+    }
+    if(!light) for(const side of [-1,1]) {
+      const l=u+(side<0?-2.02:1.305);
+      for(let j=0;j<14;j++) {
+        const y=.39+.479*j;
+        for(const k of [-1,1]) {
+          const r=l+.705, top=y+.465, lower=k<0?l:r,upper=k<0?r:l;
+          face(plaster,[lower,y,1.42],[lower+.034,y,1.42],
+            [upper+.034,top,1.42],[upper,top,1.42]);
+        }
+      }
+    }
     box(u-1.05,u+1.05,1.45,3.34,7.46,8.69,plaster);
     box(u-1.13,u+1.13,1.37,3.44,8.65,8.78,cream);
-    const rim=(j,r)=>[u+r*cos(PI*j/12),7.57+r*sin(PI*j/12),1.36];
-    for(let j=0;j<12;j++) face(cream,rim(j,.61),rim(j,.85),rim(j+1,.85),rim(j+1,.61));
-    round(u,2.2,[[8.71,.05],[12.52,.045],[12.7,0]],timber,6);
+    const rim=(j,r)=>[u+r*cos(PI*j/12),7.57+r*sin(PI*j/12),1.132];
+    for(let j=0;j<12;j++) {
+      face(cream,rim(j,.61),rim(j,.85),rim(j+1,.85),rim(j+1,.61));
+      face(j%2 ? ashlar:plaster,[u,7.57,1.27],rim(j,.61),rim(j+1,.61));
+    }
+    standard(u,2.2,12.7,2.095,red);
   }
-  const half=1.075;
-  for(const u of [x-3.75,x-1.25,x+1.25,x+3.75]) {
-    arch(u,half,1.84,2.48,1.97,3.62,cream);
-    sash(u,5.44,.03,1.94,2.95,timber);
+  // Four unobstructed arches flank a partly screened middle bay.
+  // A springing curve appears to the left of the framed image.
+  // The lower centre is obscured. Recess the assumed counter behind it.
+  const half=.95, outer=x-4.23-half, inner=1.86, middle=.645;
+  for(const sign of [-1,1]) {
+    for(const dx of [inner,outer]) {
+      const u=x+sign*dx;
+      arch(u,half,1.84,2.48,1.97,3.62,cream,false,.112);
+      sash(u,5.44,.03,1.82,2.95,timber);
+      for(const edge of [-1,1]) {
+        const v=u+.628*edge;
+        box(v-.077,v+.077,1.769,1.84,3.189,3.343,plaster);
+        box(v-.044,v+.044,1.737,1.771,3.218,3.312,ashlar);
+      }
+    }
+    for(const [l,r] of [[middle,inner-half],[inner+half,outer-half]]) {
+      const u=x+sign*(l+r)/2,radius=(r-l)/2;
+      const footRadius=Math.min(.137,radius);
+      const foot=[[u-radius,2.16-radius],[u+radius,2.16-radius],
+        [u+radius,2.16+radius],[u-radius,2.16+radius]];
+      api.walkEdges(record.parts[0],[...foot,foot[0]].map(([a,z])=>b.point(a,z)));
+      round(u,2.16,[[b.base,footRadius],[.12,footRadius],[.18,.094],[1.71,.086],
+        [1.76,.108],[1.82,.108],[1.9,radius]],cream,light?8:12);
+      box(u-radius-.041,u+radius+.041,1.832,2.49,1.883,1.97,plaster);
+      box(u-radius,u+radius,1.84,2.48,1.97,3.62,cream);
+    }
   }
-  for(const u of [x-2.5,x,x+2.5]) block(u-.175,u+.175,1.84,2.48,3.62,cream);
+  arch(x,middle,1.84,2.48,1.97,3.62,cream,false,.112);
+  block(x-middle,x+middle,2.12,2.485,.998,timber);
+  box(x-middle,x+middle,2.056,2.555,.97,1.068,oak);
+  box(x-middle,x+middle,2.435,2.49,1.067,2.62,shadow);
+  box(x-.742,x+.742,1.439,1.858,1.89,3.55,ashlar);
+  b.panel(x-.631,x+.631,1.428,2.02,3.429,glass);
+  // Radial rays in the upper half of the panel. Omit its indistinct subject.
+  if(!light) for(let j=0;j<7;j++) {
+    const p=k=>[x+.588*cos(PI*k/7),2.692+.686*sin(PI*k/7),1.412];
+    face(slate,[x,2.692,1.412],p(j+.15),p(j+.86));
+  }
+  box(x-.746,x+.746,1.378,1.88,1.82,1.938,plaster);
   paving(4.25,w-4.25,0,5.41);
   box(4.21,w-4.21,1.84,5.61,3.62,7.43,cream);
   face(timber,[4.21,3.62,2.48],[4.21,3.62,5.61],[w-4.21,3.62,5.61],[w-4.21,3.62,2.48]);
   box(4.2,w-4.2,1.66,1.89,3.54,4.04,plaster);
+  for(const y of [3.535,4.055]) box(x-5,x+5,1.565,1.85,y-.047,y+.047,cream);
+  if(!light) for(let j=0;j<28;j++) {
+    const u=x+(j-13.5)*.351;
+    face(cream,[u,3.619,1.637],[u+.154,3.8,1.633],[u,3.983,1.637],[u-.154,3.8,1.633]);
+  }
   box(.06,w-.06,1.17,3.1,7.11,7.33,plaster);
   box(.06,w-.06,1.21,3.29,7.7,7.86,cream);
   for(let j=0;j<35;j++) box(.21+j*.519,.37+j*.519,1.29,1.44,7.3,7.71,cream);
   lettering(face,'INTERNATIONAL DRESS & COSTUME EXHIBIT',x,6.19,1.8,8.87,.36,shadow);
+  if(!light) lettering(face,'REPRESENTING',x,5.997,1.794,2.49,.137,shadow);
   lettering(face,'40 LADIES FROM 40 NATIONS',x,5.33,1.8,9.53,.62,shadow,'block');
   lettering(face,'WORLD’S CONGRESS OF BEAUTY',x,4.59,1.8,9.06,.45,shadow);
   // High windows and shades are visible along the windowed return.

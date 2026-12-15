@@ -1,3 +1,4 @@
+import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** 1933 Sky Ride. Two map anchors, one mesh and a clear span for passage.
  * The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
@@ -53,71 +54,168 @@ export function createCustom(building, ground, confidence, detail) {
     beam([x - length / 2, y, z], [x + length / 2, y, z], width, height, tint, true);
   }
 
-  // The roof view looking down on the crossing shows a projecting bay
-  // on the centre of each long side, canted sashes and an open promenade.
+  // Project the upper edge of the window ribbon as in the high view.
+  // Sum the edge normals at each right-angle corner so that the glass
+  // closes at the four re-entrant corners as well as the outer bays.
+  const hangerDrop=12.85;
   function observatory(x, crown) {
     const roof = crown - 4.3;
     const outline = [[-7,-10],[7,-10],[7,-5],[10,-5],[10,5],[7,5],
       [7,10],[-7,10],[-7,5],[-10,5],[-10,-5],[-7,-5]];
+    const edge=(i,d)=>{
+      const n=outline.length;
+      const p=outline[i], a=outline[(i+n-1)%n], b=outline[(i+1)%n];
+      return [x+p[0]+Math.sign(b[1]-a[1])*d,p[1]-Math.sign(b[0]-a[0])*d];
+    };
     for (const [i, a] of outline.entries()) {
-      const b = outline[(i + 1) % outline.length];
-      const n = Math.round(Math.hypot(b[0]-a[0], b[1]-a[1]) / 1.48);
-      const dx = (b[0]-a[0])/n, dy = (b[1]-a[1])/n;
-      const pt = (j,z,offset=0) => [x+a[0]+dx*j+Math.sign(dy)*offset,
-        a[1]+dy*j-Math.sign(dx)*offset,roof+z];
-      // The top hinge projects out beyond the sill.
-      beam(pt(0,-1.45,.06),pt(n,-1.45,.06),.37,2,glass,true);
-      beam(pt(0,-2.4),pt(n,-2.4),.6,.24,pale,true);
-      beam(pt(0,-.52,.14),pt(n,-.52,.14),.64,.21,trim,true);
-      beam(pt(0,1),pt(n,1),.12,.12,trim,true);
-      if (!light) for (let j=0; j<n; j++) {
-        beam(pt(j,-2.35,.29),pt(j,-.53,.45),.12,.14,trim);
+      const k=(i+1)%outline.length, b=outline[k];
+      const n=Math.round(Math.hypot(b[0]-a[0], b[1]-a[1]) / 1.48);
+      const pt=(j,z,d=0)=>{
+        const [u,v]=edge(i,d),[r,s]=edge(k,d);
+        return [u+(r-u)*j/n,v+(s-v)*j/n,roof+z];
+      };
+      const rail=(z,d,w,h,tint)=>beam(pt(0,z,d),pt(n,z,d),w,h,tint,true);
+      color.setHex(glass);
+      face([pt(0,-2.38,.14),pt(n,-2.38,.14),pt(n,-.52,.72),pt(0,-.52,.72)]
+        .map(p=>new THREE.Vector3(...p)),0,1,2,3);
+      rail(-2.42,.09,.52,.2,pale);
+      rail(-.45,.36,.99,.22,trim);
+      rail(1,0,.11,.11,trim);
+      if (!light) {
+        rail(-1.41,.48,.105,.073,pale);
+        rail(.51,0,.08,.08,steel);
+      }
+      for (let j=0;j<n;j+=light?2:1) {
+        beam(pt(j,-2.38,.165),pt(j,-.52,.745),.11,.12,trim);
         beam(pt(j,0),pt(j,1),.09,.09,steel);
+        if (!light) box(...pt(j,-3.12,.024),.125,.125,1.16,pale);
       }
     }
     for (const [z,h,tint] of [[-3.18,1.4,pale],[-.23,.48,trim]]) {
       box(x,0,roof+z,14,20,h,tint);
       for (const s of [-1,1]) box(x+s*8.5,0,roof+z,3,10,h,tint);
     }
-    box(x,0,crown-2.17,6,9,4.26,pale);
-    box(x,0,crown-.12,6.3,9.3,.24,steel);
+    // Twin dark roof vents on the machinery house and glazed returns
+    // on the small enclosures facing the promenade.
+    box(x,0,crown-2.42,6,9,3.82,pale);
+    box(x,0,crown-.52,6.3,9.3,.19,steel);
     for (const s of [-1,1]) {
+      box(x+s*1.9,2*s,crown-.22,.23,.24,.44,steel);
+      box(x+s*1.9,2*s,crown-.08,.47,.45,.16,cable);
       box(x+s*4.25,0,roof+1.24,2.6,4,2.48,steel);
       box(x+s*4.25,0,roof+2.52,2.86,4.26,.18,pale);
-      for (const t of [-1,1]) {
-        const tip=[x+s*7,t*10,roof-8.7];
-        beam(tip,[x+s*7,t*10,roof-3.6],.48,.48,steel);
-        beam(tip,[x+s*5,t*7.4,roof-3.6],.39,.39,steel);
+      box(x+s*5.57,0,roof+1.82,.08,3.18,.67,glass);
+      for(const t of [-1,1]) {
+        box(x+s*5.64,t*.53,roof+1.82,.095,.085,.72,pale);
+        box(x+1.87*t,s*4.53,roof+2.56,.86,.12,1.18,trim);
+        // Paired open anchor frames hang below the corners of the deck.
+        const foot=[x+s*6.45,t*9.86,crown-hangerDrop];
+        const strut=(u,h)=>[foot[0]+u,foot[1],foot[2]+h];
+        for(const u of [-.54,.54]) {
+          beam(strut(u,0),strut(u,5.1),.21,.23,steel);
+          for(let i=0;i<2;i++)beam(strut(u,i*2.5),strut(-u,(i+1)*2.5),.13,.15,steel);
+        }
+        box(...foot,1.56,.52,.33,steel);
+        beam(foot,[x+s*5,t*7.4,roof-3.6],.39,.39,steel);
       }
     }
   }
 
   const ride = 200 * .3048;
 
-  // Keep the low light enclosure and the dark eaves visible in the
-  // Kaufmann & Fabry print. The doorway widths and sash layout are inferred.
-  function station(x, base) {
-    box(x,0,base+1.9,15,22.8,5.2,trim);
-    box(x,0,base+.28,15.25,23.04,.62,steel);
-    box(x,0,base+4.47,15.84,23.62,.32,steel);
-    box(x,0,base+4.75,15.91,23.69,.25,pale);
-    for (const s of [-1,1]) {
-      box(x+s*7.66,0,base+1.57,.44,4.95,3.17,glass);
-      box(x+s*8.05,0,base+3.25,1.24,5.5,.18,steel);
-      for (const j of [-1,0,1]) box(x+s*7.88,2.45*j,base+1.59,.12,.12,3.2,pale);
-      box(x, s*11.46,base+2.64,11.6,.17,1.55,glass);
-      for (const k of [-1,1]) {
-        box(x+s*7.54,k*7.14,base+2.64,.17,6.12,1.55,glass);
-        box(x+s*7.66,k*2.71,base+2.09,.39,.36,4.25,pale);
+  // The uncaptioned entrance photograph reproduced by Chicagology shows
+  // the four lift doors along the left of an open, covered queue. The
+  // facing and dimensions within the two traced stations are estimates.
+  function station(x, base, dir) {
+    const local = (u,v,h) => [x+dir*u,dir*v,base+h];
+    const block = (u,v,h,l,w,d,tint) => box(...local(u,v,h),l,w,d,tint);
+    // Retain the low enclosure under the outboard side of the lift bank.
+    // The canopy is carried through to the outer row of narrow columns.
+    block(0,-4.41,1.8,15,13.98,5,trim);
+    block(0,-4.41,.28,15.25,14.14,.62,steel);
+    block(0,0,4.37,15.84,23.62,.32,steel);
+    block(0,0,4.65,15.91,23.69,.25,pale);
+    block(0,-11.46,2.64,11.6,.17,1.55,glass);
+    for (const k of [-1,1]) {
+      block(k*7.54,-5.68,2.64,.17,9.12,1.55,glass);
+      block(k*7.64,-5.68,1.84,.32,9.3,.11,pale);
+      if (!light) for (let j=-4;j<=4;j++)
+        block(k*7.64,-5.68+j,2.64,.11,.08,1.64,pale);
+    }
+    if (!light) for (let j=-5;j<=5;j++) block(j*1.15,-11.56,2.64,.082,.11,1.64,pale);
+
+    // Lift headers, recessed paired leaves and narrow numbered panels.
+    // Face the doors toward +v, hence increasing letter x runs toward -u.
+    const word=signWriter(base,{
+      light,
+      vertex([u,v],z,paint) {
+        positions.push(west.e+u*de-v*dn,z,-(west.n+u*dn+v*de));
+        color.set(paint);
+        colors.push(color.r,color.g,color.b);
       }
-      if (!light) {
-        for (let j=-5;j<=5;j++) box(x+j*1.15,s*11.56,base+2.64,.082,.11,1.64,pale);
-        for (const k of [-1,1]) for (let j=-3;j<=3;j++)
-          box(x+s*7.64,k*7.14+j,base+2.64,.11,.08,1.64,pale);
-        for (const j of [-1,1]) box(x+s*7.88,j*1.21,base+1.12,.12,2.44,.11,pale);
-        box(x+s*7.88,0,base+2.61,.12,4.91,.11,pale);
+    });
+    const bank={xy:(t,d)=>[x-dir*t,dir*(3.07+d)]};
+    const numbers={
+      1:[[[.26,.79],[.46,.99],[.46,.02]],[[.23,.02],[.69,.02]]],
+      2:[[[.12,.73],[.16,.89],[.3,.98],[.61,.98],[.75,.86],[.75,.66],[.11,.02],[.8,.02]]],
+      3:[[[.12,.93],[.66,.93],[.8,.8],[.74,.58],[.34,.48],[.69,.47],[.82,.29],[.75,.1],[.55,.02],[.09,.02]]]
+    };
+    block(0,2.82,3.56,7.41,.45,1.35,trim);
+    for (let i=0;i<4;i++) {
+      const u=(1.5-i)*1.74;
+      block(u,2.88,1.29,1.48,.1,2.47,cable);
+      for (const k of [-1,1]) {
+        block(u+k*.34,2.95,1.29,.657,.063,2.41,steel);
+        block(u+k*.77,2.82,1.29,.175,.57,2.51,pale);
+        if (!light) block(u+k*.704,3,1.29,.04,.24,2.43,cable);
+      }
+      block(u,2.93,2.71,1.74,.49,.39,0xefe8c8);
+      block(u,3.046,3.14,1.32,.048,.45,pale);
+      word(bank,String(i+1),-u-.118,3,.27,cable,{glyphs:numbers,depth:.026});
+    }
+    // The print has broad light panels separated by dark transverse
+    // members. Only the sign, light panels and headers get a glass finish.
+    block(0,6.92,4.17,15.34,8.76,.09,0xefe8c8);
+    block(0,6.92,-.16,15.4,8.94,.48,pale);
+    for (let j=-4;j<=4;j++) {
+      block(j*1.88,6.98,4.09,.105,8.96,.13,steel);
+      if (j%2===0 && j!==4) block(j*1.88,11.32,2.07,.15,.15,4.2,steel);
+    }
+    if(!light) for(const u of [-5.64,0,5.64]) {
+      block(u,9.08,3.965,.09,.09,.17,steel);
+      block(u,9.08,3.91,.32,.32,.1,0xefe8c8);
+    }
+    for (const v of [2.65,7.02,11.32]) {
+      block(7.52,v,2.07,.116,.116,4.12,steel);
+      block(0,v,4.04,15.39,.13,.1,steel);
+    }
+    // The entrance plane stays behind the walk boundary. The rails
+    // terminate at the back, leaving turn pockets in alternate lanes.
+    for (let i=0;i<5;i++) {
+      const v=4.56+i*1.34, bend=i%2;
+      const l=bend?-5.84:-4.2, r=bend?4.2:5.84;
+      block((l+r)/2,v,1.06,r-l,.06,.06,pale);
+      for (const u of [l,0,r]) block(u,v,.57,.061,.061,1.02,pale);
+      if (!light) block((l+r)/2,v,.62,r-l,.035,.04,steel);
+    }
+    for (const v of [2.68,4.88,7.04,9.24,11.32]) block(7.56,v,.99,.067,.067,1.87,cable);
+    for (const h of [.18,1.85]) block(7.56,7,h,.062,8.64,.063,cable);
+    if (!light) {
+      // Sparse expanded wire screen behind the top rail. Cut each
+      // diagonal at the outer uprights and both horizontal boundaries.
+      for (let i=0;i<33;i++) for (const d of [-1,1]) {
+        const v=1.04+i*.32, a=Math.max(v,2.68), b=Math.min(v+1.63,11.32);
+        if (a>=b) continue;
+        const pt=t=>local(7.56,t,1.015+d*(t-v-.815));
+        beam(pt(a),pt(b),.014,.014,steel);
       }
     }
+    // The light board is just over half the height of the gate, measured
+    // at both ends in the entrance photograph. See SKYLINE-VIEWS.md.
+    const fascia={xy:(t,d)=>[x+dir*(7.81+d),dir*t]};
+    block(7.63,7,5.245,.31,7.58,.99,steel);
+    block(7.794,7,5.245,.032,7.4,.9,0xefe8c8);
+    word(fascia,'SKYRIDE',3.55,4.88,.72,cable,{width:6.9,gap:.22,depth:.054,radius:.069});
   }
 
   // The east tower print shows three flared lower bays and a nearly
@@ -131,20 +229,22 @@ export function createCustom(building, ground, confidence, detail) {
       const r = 1 + .35 * Math.max(0,1-z/ride) - .05 * Math.max(0,z-ride)/(height-ride);
       return [[-5.4,-7.7],[5.4,-7.7],[5.4,7.7],[-5.4,7.7]].map(([i,j]) => [x+i*r,j*r,base+z]);
     };
-    station(x, base);
+    station(x, base, dir);
     const shaft = (ride+height)/2;
-    box(x,0,base+ride/2,4.6,5.7,ride,pale);
+    box(x,0,base+(ride+4.4)/2,6.24,5.7,ride-4.4,pale);
     box(x,0,base+shaft,4.6,5.7,height-ride-2,steel);
     for (const s of [-1,1]) {
       // Reflective lower lift faces and the central mullions.
-      box(x+s*2.32,0,base+ride/2+2, .12,5.6,ride-5,0xb7cad1);
-      box(x+s*2.4,0,base+ride/2+2, .14,.19,ride-5,trim);
-      box(x,s*2.86,base+ride/2+2,4.55,.12,ride-5,0xb7cad1);
-      box(x,s*2.94,base+ride/2+2,.19,.14,ride-5,trim);
-      if (!light) for (const k of [-1,1])
-        box(x+s*2.32,k*2.86,base+height/2,.31,.31,height-12,pale);
+      box(x+s*3.12,0,base+ride/2+2.25, .12,5.6,ride-5,0xb7cad1);
+      box(x+s*3.2,0,base+ride/2+2.25, .14,.19,ride-5,trim);
+      box(x,s*2.86,base+ride/2+2.25,6.2,.12,ride-5,0xb7cad1);
+      box(x,s*2.94,base+ride/2+2.25,.19,.14,ride-5,trim);
+      if (!light) for (const k of [-1,1]) {
+        box(x+s*3.12,k*2.86,base+ride/2+2.25,.31,.31,ride-5,pale);
+        box(x+s*2.32,k*2.86,base+shaft,.31,.31,height-ride-2,pale);
+      }
     }
-    for (const [floor,top,bays] of [[4.8,ride-1,3],[ride-1,ride+8,1],[ride+8,height-7,7]]) {
+    for (const [floor,top,bays] of [[4.7,ride-1,3],[ride-1,ride+8,1],[ride+8,height-7,7]]) {
       const foot=ring(floor), head=ring(top);
       for (let i=0;i<4;i++) beam(foot[i],head[i],.8,.8,steel);
       if (bays===1) continue;
@@ -161,6 +261,12 @@ export function createCustom(building, ground, confidence, detail) {
     }
     box(x,0,deck-.55,24,19.6,1.1,steel);
     box(x,0,deck+.08,24.5,19.9,.2,trim);
+    // The Koss panorama shows a narrow dark line beneath the boarding
+    // level. Fit the projecting beams back to the shaft and two trusses.
+    for(const j of [-2,-1,0,1,2]) {
+      box(x+j*5.25,0,deck-1.26,.37,19.5,.38,steel);
+      box(x+j*5.25,0,deck-1.45,.51,19.55,.095,pale);
+    }
     box(x,0,deck+6.8,23,21,.55,pale);
     // Outboard platform brackets, rail and framed ends. A short open
     // truss continues each track beyond the edge towards the lagoon.
@@ -203,7 +309,7 @@ export function createCustom(building, ground, confidence, detail) {
       const ax=x+dir*(x?172:175), ay=s*(x?10:s>0?14.4:11.5);
       const base=ground(west.e+ax*de-ay*dn,west.n+ax*dn+ay*de);
       const shoe=[ax,ay,base];
-      const cap=[x+dir*5.2,s*7.25,tower.base+tower.height-7];
+      const cap=[x+dir*6.45,s*9.86,tower.base+tower.height-hangerDrop];
       const lower=[x+dir*11,s*track,tower.base+ride+5.79];
       beam(shoe,cap,.26,.26,steel);
       beam(shoe,lower,.26,.26,steel);
@@ -318,25 +424,27 @@ export function createCustom(building, ground, confidence, detail) {
     }
     // The two long diagonal stays meet over midspan. The smaller
     // crossed members below them taper toward the two stations.
-    const westTop = west.base + west.height - 7;
-    const eastTop = east.base + east.height - 7;
-    const upperChord = t => {
-      const [x,y]=cableAt(t);
-      const fromWest = westTop + (east.base + ride + 7.44 - westTop) * t;
-      const fromEast = west.base + ride + 7.44 + (eastTop - west.base - ride - 7.44) * t;
-      return [x, y-side*4.4*Math.min(t,1-t), Math.min(fromWest,fromEast)];
-    };
-    const head=(i,z)=>[i*span,side*7.2,z];
+    const head=i=>[i?span-6.45:6.45,side*9.86,
+      (i?east.base+east.height:west.base+west.height)-hangerDrop];
     const hanger=t=>cableAt(t,0,1.65);
-    beam(head(0,westTop),hanger(1),.25,.25,steel);
-    beam(head(1,eastTop),hanger(0),.25,.25,steel);
+    // Attach the crossing stays to the frames below the observatories.
+    // Interpolate each lattice node on the actual diagonal from the
+    // opposite tower so that its end cannot hang free in the air.
+    const upperChord=t=>{
+      const source=t<.5?1:0;
+      const a=head(source),b=hanger(1-source);
+      const f=(t*span-a[0])/(b[0]-a[0]);
+      return a.map((v,i)=>v+(b[i]-v)*f);
+    };
+    beam(head(0),hanger(1),.25,.25,steel);
+    beam(head(1),hanger(0),.25,.25,steel);
     for (let i = 0; i < panels; i++) {
       const t0 = i / panels, t1 = (i + 1) / panels;
       if (i > 0) beam(upperChord(t0), hanger(t1), .116, .116, pale);
       if (i + 1 < panels) beam(upperChord(t1), hanger(t0), .116, .116, pale);
     }
     for (const source of [0, 1]) {
-      const start = head(source,source ? eastTop : westTop);
+      const start = head(source);
       for (const ratio of light ? [.10, .25, .40] : [.08, .11, .22, .25, .32, .39, .44]) {
         beam(start, upperChord(source ? 1 - ratio : ratio), .147, .147, steel);
       }

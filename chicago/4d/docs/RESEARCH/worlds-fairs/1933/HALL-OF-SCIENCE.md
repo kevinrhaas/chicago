@@ -28,11 +28,11 @@ The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) s
 
 - Page 21 shows narrow, forked relief repeated in vertical groups on the pale Great Hall wall. Two projecting blades cast shadows under the tower. Page 31 looks across the water and shows the spacing of the tall decorative panels above a long, dark horizontal opening.
 - Page 22 shows the north approach with a broad central stair, a side railing, dark recesses and pale upright fins. Pages 27 and 79 show the deep eaves, narrow piers around the open belfry, three small projecting trays, stepped corner cap and thin finial.
-- Pages 197–198 give a 176-foot tower at the southwest corner, steel frame and plywood construction, red and white on the east, and blue and white on the north and south. Painted surface panels and fine joints suggest that construction. The available photographs do not establish readable lettering for the court.
+- Pages 197–198 give a 176-foot tower at the southwest corner, steel frame and plywood construction, red and white on the east, and blue and white on the north and south. Painted surface panels and fine joints suggest that construction. The guide's distant views leave lettering unresolved. UIC 44 supplies the lettering on the court display.
 
 The model retains the April Sanborn plan, mapped roof heights, existing terrace height and 176-foot limit including the mast. The guide photographs inform the relief shapes, carillon profile, pilasters, dark entrance strips and shallow canopies. The tower’s corner orientation, proportions within the overall height, panel count, colors, glazing, trim, stair count and rail heights are reconstructions. The walkable part of the north entrance occupies the same four terrace sectors as the rendered incline, twelve 18 cm steps and upper landing. The well parapet and outer rails bound this path. The remaining terrace and interiors stay closed.
 
-The local Hall test passed in Full and Light with the garden scene. It checked the initial pick, map outlines, 312.1 m of dry walking, both wing collisions, maximum height and mesh limits. The single opaque mesh contains 12,324 triangles in Full and 7,518 in Light. Separate WebGL renders checked the carillon from the arrival point with and without the cypresses, the Great Hall from across the court and the north approach.
+The local Hall test passed in Full and Light with the garden scene. It checked the initial pick, map outlines, 312.1 m of dry walking, both wing collisions, maximum height and mesh limits. The single opaque mesh now contains 19,737 triangles in Full and 9,901 in Light. Separate WebGL renders checked the carillon from the arrival point with and without the cypresses, the Great Hall from across the court and the north approach.
 
 ## North entrance from the Avenue of Flags
 
@@ -53,3 +53,26 @@ For a proportion check, use the 2059 × 3136 scan of p. 17. In a 450 × 1210 cro
 In the [court view, printed p. 21](https://archive.org/details/officialguideboo00centu/page/n28/mode/1up), the carillon has a broad, horizontally jointed corner and narrow vertical ribs ending below an open top. The model leaves gaps beneath the cap, with a smaller dark core. The long strokes of the forked wall ornament stand proud of the short branches. Recessed surrounds and changes of glass tone suggest depth at the north entrance and court doors. The glazing stays opaque. No interior layout is inferred.
 
 A young tree and low planting appear beside the gathering. The short seasonal borders by the rostrum and the south end of the avenue, flower colors, varying pot heights, curb profiles and exact location of the young tree are interpretive. They leave the walk centerlines open. The fine planting on elevated parapets remains unresolved.
+
+## The Arcturus board on the rostrum
+
+The [Official Guide, pp. 197–198](https://archive.org/details/officialguideboo00centu/page/n210/mode/1up) directs visitors to the electrical board in the middle of the inner terrace. Its demonstration explained how starlight had switched on the fair lights. The tall framed object in the [view across the court on p. 31](https://archive.org/details/officialguideboo00centu/page/n38/mode/1up) presents a pale face toward the lagoon. [UIC 45, Kaufmann & Fabry](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/45) shows the opening ceremony from above the terrace, with the lagoon beyond the board. The display faced west toward the hall. The model preserves this orientation even though the empty reverse is what a walker first sees from the lawn.
+
+[UIC 44, Museum of Science and Industry Library](https://collections.carli.illinois.edu/digital/collection/uic_cop/id/44) shows the other side. In the 603 × 750 study image the frame extends from about x 207 to 406 and y 45 to 519. The two flanking standards connect to it at three levels. A flight rises between the plinths to the opening beneath the display. WESTERN UNION heads a panel with paired signals for Yerkes, Urbana, Allegheny and Harvard. The lower map reads THE LIGHT OF ARCTURUS and 1893. The date recalls the earlier fair.
+
+At an estimated 19 mm per image pixel the main frame measures about 3.8 × 9.0 m. Its cap stands 12.45 m above the reconstructed rostrum. This scale fits the terrace and keeps the top near the Great Hall roof in the long view. The photograph has perspective distortion. The structure's depth, precise setback, finishes and stair dimensions remain estimates. Full includes the lettering and a schematic diagram. Light retains the supports, display, indicators and pale reverse. The rooftop terrace remains closed. Neither a particular lighting sequence nor operation on July 1 is assumed.
+
+Both UIC records belong to the Century of Progress records at the University of Illinois Chicago Library, Special Collections and University Archives (COP_17_0002_00023_016 and COP_17_0002_00023_017). The catalogue gives 1933–1934 for both. The opening view and the separate description in the 1933 guide support inclusion. The UIC photographs were consulted for study. No scan is embedded.
+
+## Checks from the walk
+
+In the 715 × 558 construction view UIC 1133, compare x 307–376, y 230–247. Thin upright bars interrupt the pale strip between the fin shoulders. The same pattern appears in UIC 50 near x 267–302, y 344–351. The reconstruction opens the roof rail across all eleven bays. The exact bar section, spacing and colors are inferred. Downstairs, Newberry 416377 shows horizontal metal rails at the doors. The sill and push bars now project from the glazing beside both ends of the stairs.
+
+| View | East (m) | North (m) | Bearing | Pitch up |
+| --- | ---: | ---: | ---: | ---: |
+| North approach and rail openings | 1970.9 | −2884 | 180° | 10° |
+| Lower terrace doors | 1998.2 | −2899 | 212° | 2° |
+| Back of the Arcturus board | 2008 | −3042 | 270° | 17° |
+| Oblique view across the rostrum | 2014 | −3033 | 257° | 13° |
+
+These are dry walking positions with ordinary eye height in both detail settings. Run `node tools/test_science_views_1933.mjs` for both sides of the board, its supports, the four signal banks, the gaps under the rails and the lower doors. The separate hall test exercises the actual approach steps and visitor routes.

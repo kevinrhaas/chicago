@@ -183,7 +183,24 @@ export function createCustom(building, ground, confidence, detail, access={}) {
       for (const outer of [0, 1]) {
         const footPoint = post(x, outer, 0);
         box(footPoint.x, 0.5, footPoint.z, 1.54, 1.22, 1.54, 0x8f8778);
-        beam(footPoint, post(x, outer, 1), 0.65, iron);
+        if (light || !outer) {
+          beam(footPoint, post(x, outer, 1), 0.65, iron);
+        } else {
+          // Open lattice on the two outer legs in the street photograph.
+          // Keep the shoes and bearings fixed. Station visitors see daylight
+          // between the paired chords and alternating web members.
+          const at=(t,flange)=>{
+            const v=post(x,outer,t);
+            v.x+=flange*.267;
+            return v;
+          };
+          for (const flange of [-1,1]) beam(at(0,flange),at(1,flange),.172,iron);
+          const divisions=56;
+          for (let j=0;j<divisions;j++) {
+            const side=j%2?1:-1;
+            beam(at(j/divisions,side),at((j+1)/divisions,-side),.096,edge);
+          }
+        }
       }
     }
     const bays = light ? 4 : 7;

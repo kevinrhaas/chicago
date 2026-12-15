@@ -1,0 +1,68 @@
+{
+  "manufactures_liberal_arts": {
+    "2": "Compare the northern arch and the long window rows on either side.",
+    "3": "Trace the inner arch of the west entrance above the bridge.",
+    "5": "Compare the southwest corner pavilion with the lower arcade.",
+    "56": "Use the break in the trees to check how much of the high roof was visible."
+  },
+  "peristyle": {
+    "12": "Follow the columns on either side of the central arch.",
+    "13": "Look at the horses above the arch and the depth of the soffit."
+  },
+  "agriculture_hall": {"18": "Compare the central entrance with the paired corner towers."},
+  "agricultural_colonnade": {"20": "Look across the obelisk toward the screen of columns."},
+  "machinery_hall": {"22": "Follow the roof spans between the towers."},
+  "administration_building_1893": {
+    "25": "Compare the lower stage of the dome with Machinery Hall.",
+    "33": "Use the leafy foreground on Wooded Island to judge the distant dome."
+  },
+  "electricity_building": {
+    "28": "Look over the fountain at the recessed central arch.",
+    "29": "Compare the height and spacing of the towers along the front."
+  },
+  "fair_railway_terminal": {"36": "Compare the clock and the rhythm of the glazed station arches."},
+  "transportation_building": {"39": "Follow the arcade along the water to the projecting corner."},
+  "choral_hall": {"42": "Compare the central portico with the blank walls on either side."},
+  "marine_cafe": {
+    "46": "Find the pointed roofs between the trees and the approach bridge.",
+    "52": "Look at the gallery posts and the roofs over the water."
+  },
+  "japanese_tea_house": {
+    "49": "Compare the low waterfront roof and the taller roof among the trees.",
+    "50": "Look beneath the eaves for the open sides of the pavilion."
+  },
+  "fisheries": {
+    "46": "Compare the distant dome with the closer café roofline.",
+    "53": "Look over the trees at the lantern and the smaller corner roofs.",
+    "loc-2016650685": "Compare the paired lights and wider central doors of the Fisheries north entrance."
+  },
+  "foreign_japan": {"55": "Compare the porch floor and screen divisions at the Ho-o-den."},
+  "merchant_tailors": {"58": "Count the steps beneath the pediment and deep columned porch."},
+  "palace_fine_arts": {
+    "59": "Compare the length of the waterfront with the central dome.",
+    "60": "Follow the south steps down to the water."
+  },
+  "state_new_york": {"64": "Look above the cornice for the rooftop pavilions."},
+  "state_pennsylvania": {"65": "Compare the clock tower with the width of the entrance."},
+  "life_saving": {"67": "Find the station beside the lighthouse and follow the small boats to the slips."},
+  "lighthouse": {"67": "Compare the lantern, gallery and base with the station beside it."},
+  "la_rabida_convent": {"84": "Trace the low enclosure around the convent at the water’s edge."},
+  "krupp_exhibit": {"87": "Look at the tall gable and open framework on the exhibition building."},
+  "cliff_dwellers": {"90": "Compare the sloping rock face with the lower entrance structure."},
+  "ferris_wheel": {
+    "91": "Compare the fan of supports with the height of the wheel.",
+    "105": "Use the narrow western profile to check the cars and boarding platform."
+  },
+  "midway_30": {"92": "Look at the central display, balconies and flagpoles."},
+  "midway_34": {"93": "Compare the gateway with the replica castle in the background."},
+  "midway_26": {"94": "Look at the programme boards and oval opening above the entrance."},
+  "midway_37": {"95": "Look below the two towers for the striped booths."},
+  "midway_21": {"100": "Compare the turrets, roof pitches and signs above the stalls."},
+  "midway_20": {"102": "Follow the hanging fabrics and round ornaments along the shopfront."},
+  "midway_7": {
+    "108": "Compare the stepped gables and painted façades.",
+    "109": "Look toward the wheel from inside the court."
+  },
+  "midway_5": {"110": "Compare the entrance structure with the elevated railway behind it."},
+  "midway_11": {"111": "Check the globe and the notices on either side of the gate."}
+}

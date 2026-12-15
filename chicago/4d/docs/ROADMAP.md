@@ -43,6 +43,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Comparing the two fairs (15 December 2026)
+
+T-4350 adds [six walks](RESEARCH/worlds-fairs/SIX-DISTRICTS.md) and a searchable list of sites with no linked view. Next seek a dated profile of the Flying Turns sign and a station photograph identifying the bank of the lagoon. Look for second angles before changing an inferred dimension.
+
 ## Midway shops and shows (15 December 2026)
 
 T-4340 covers the village gates, shopping streets and ticket counters on both Midways. The [street views](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) give repeatable positions for comparing the two detail levels. A dated view of the actual shop displays would help settle the placement and colors of the goods.
