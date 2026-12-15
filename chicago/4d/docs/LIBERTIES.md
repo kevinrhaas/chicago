@@ -50598,3 +50598,11 @@ strengths.
 **What is reconstructed:** The selected leading stem, bark grain, individual root profiles and local shading are visual estimates. The planting records and the space allowed for each root stay unchanged.
 **How to resolve:** Revise an individual fork or root profile where a dated close view establishes its shape.
 **Recorded:** 2026-12-14.
+
+### L-1812-fort-grass — Scorched grass around Fort Dearborn
+
+**Decision:** In the burning of the fort on 16 August 1812, grass near burning wood turns brown and black. Some sections of the stockade and walls appear to fall outward, leaving longer patches of scorched grass.
+**What is reconstructed:** The accounts cited in L-1812-burning-of-the-fort describe the fire. They give no outline of the burned ground. The direction of each fall, the extent of the marks, the timing and the surviving grass between them are conjectural.
+**How to resolve:** A contemporary description or plan of the ruins showing the extent of the fire could constrain these marks.
+**Review:** `renderers/web/js/fort-fire.js`.
+**Recorded:** 2026-12-14.

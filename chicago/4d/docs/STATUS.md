@@ -1,3 +1,15 @@
+## The ground around the burning fort (14 December 2026)
+
+In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
+grass blades. Sections that fall outward leave tapering patches of char and a few
+fallen timbers. The grass between those patches survives. Leaving the stop restores
+the ground. The pattern is a visual reconstruction (L-1812-fort-grass).
+
+The fort test checks local spread, the outward fall, unburned gaps, replay from
+the later stop and cleanup. The jaunt stage tests cover both tellings. Checked the
+overhead view in Chromium at full and light detail. The full release checks have
+not run for this change.
+
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
