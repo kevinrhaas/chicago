@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1506,
+  "count": 1508,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97354,6 +97354,74 @@
       "work_refs": [
         "T-4272",
         "T-4274"
+      ]
+    },
+    {
+      "id": "L-plant-visits",
+      "title": "Shoots, seed drift and visitors to flowers",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw finer twig forks, individual blades and curled petals close to the eye. Show weathered plant debris at the foot of a stem. Occasional moving seeds, falling leaves, insects and a small bird use the plants already present in the scene."
+        },
+        {
+          "label": "Evidence",
+          "text": "The shore grove planting records link the 1812 and 1835 cottonwoods. The 1835 wet and mesic prairie fauna accounts describe butterflies in July. The 1871 streetscape and 1904 parkway and front yard records place urban plantings. The fair district registers supply the beds and tubs of 1893 and 1933. “Recent weather, shelter and winter growth” describes the dates and weather. The botanical references in the flora references tool illustrate form."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The angle of a blade, healed cuts, shaded twig loss, veins, light through the leaf, petal folds and markings, maturing hips, dry capsules and apparent age are estimates. Folded scraps, twig and bark fragments, moss in sheltered hollows, jointed thatch and decay are visual suggestions. Drifting particles, ripening windows, foraging visits, bird landings and branch movement are illustrative. No particular animal, cultivar or weather event is attested by these additions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare crowns, maintenance and beds against dated street photographs and gardeners’ records. A planting list can establish a species without establishing the shape or condition of a particular specimen."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4286"
+      ]
+    },
+    {
+      "id": "L-1871-shop-windows-4337",
+      "title": "Window shopping and passing conversations",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let a few daytime pedestrians on the downtown walks pause beside the shop windows or turn towards one another and exchange gestures."
+        },
+        {
+          "label": "What is attested",
+          "text": "The street layout and storefront reconstruction follow the city context and the downtown walks described in “1871's Sunday afternoon crowd on the downtown walks”."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window chosen, the hours, length and frequency of stops, who meets whom and their gestures are invented. The encounters give no named resident a new errand or relationship. The gestures supply no spoken words."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the staging with dated street photographs and accounts of shopping or visiting along Lake Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4337"
       ]
     },
     {

@@ -924,7 +924,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   group.add(walkerGroup);
   const headroom = crowdHeadroom();
   const walkers = typeof humans?.createActor === 'function'
-    ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems }) : null;
+    ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems, engaged }) : null;
   // Carry a step aside through either change of detail without changing route progress.
   function spacingBody(p, source = null) {
     return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
@@ -1268,6 +1268,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
+        p.windowAt = o.windowAt ?? null;
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
         // T-3553: listed again while walking their last lap out: on with their laps.
@@ -1961,6 +1962,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const releaseWorst = (candidate) => {
             let far = null;
             for (const q of people.values()) if (q.walker && (!far || q.viewRank > far.viewRank)
+              && !(candidate && q.walker.pause && q.d < 12)
               && !engaged?.(q.walker.actor)) far = q;
             if (!far || (candidate && !(far.viewRank > candidate.viewRank + WALKER_SWAP_M))) return false;
             const drawn = walkers.shown(far.walker), visibility = far.v;

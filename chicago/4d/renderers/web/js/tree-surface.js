@@ -9,7 +9,7 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { seasonUniforms } from './season.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { patchLeafLight } from './leaf-light.js';
-import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
+import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind, uBranchVisit } from './wind-gust.js';
 
 export const TREE_ALPHA_CUTOFF = 0.38;
 const TILE = 512;
@@ -257,6 +257,7 @@ export async function createTreeAtlasSliced(checkpoint = () => null, { bare = fa
 /** Colour AND depth use exactly this deformation; cutout shadows cannot lag. */
 export function patchTreeWind(material, uWind, { surface = false, leaves = false } = {}) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uBranchVisit = uBranchVisit;
     shader.uniforms.uWind = uWind;
     shader.uniforms.branchRain = WET_UNIFORMS.chiWetP;
     shader.uniforms.branchSnow = seasonUniforms.uChiBranchSnow;
@@ -267,7 +268,7 @@ export function patchTreeWind(material, uWind, { surface = false, leaves = false
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
     shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind, direction and strength
-    shader.vertexShader = `attribute float aFlex; uniform vec4 branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter, branchWilt;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
+    shader.vertexShader = `attribute float aFlex; uniform vec4 uBranchVisit, branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter, branchWilt;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
 mat4 chiWindMatrix = modelMatrix;
@@ -320,6 +321,10 @@ if (chiWall > 0.5) {
                           +.13*sin(chiW.z*1.47-chiW.y*.61));
   float load = .052*branchRain.x + .105*snowLoad + .041*branchDry;
   transformed.y -= load*twig*chiFlex;
+  if (uBranchVisit.w != 0.) {
+    vec3 away = chiW - uBranchVisit.xyz;
+    transformed.y -= uBranchVisit.w * twig * (1.-smoothstep(.06,2.25,dot(away,away)))/max(.01,chiSize);
+  }
   float forkPhase = dot(chiW, vec3(.37,.26,-.31)) - 1.8*twig;
   float branch = sin(uWind*2.12+forkPhase) - sin(forkPhase);
   float tip = sin(uWind*3.27+forkPhase*1.7) - sin(forkPhase*1.7);

@@ -39,14 +39,28 @@ function paintLitter(ctx, rand) {
     ctx.translate(.12+.76*rand(),.15+.74*rand());
     ctx.rotate(rand()*6.28);
     const r = 65+Math.floor(rand()*110);
+    // Keep the same four draws per scrap. Their age and the split
+    // below follow the same seed on every visit to this woodland.
+    const split=j%3===0, spread=.63+(r-65)/193;
+    ctx.scale(spread,.72+.23*Math.sin(j*4.17));
     for (const s of [-1,1]) {
       ctx.fillStyle = 'rgb('+(r+s*20)+',255,'+(128+s*58)+')';
       ctx.beginPath();
       ctx.moveTo(0,.11);
-      ctx.bezierCurveTo(.07*s,.08,.04*s,-.04,0,-.1);
-      ctx.lineTo(.012*s,-.016);
+      ctx.quadraticCurveTo(.042*s,.092,.044*s,.031);
+      if(split && s===1) ctx.lineTo(.014,-.006);
+      ctx.lineTo(.047*s,-.013);
+      ctx.quadraticCurveTo(.035*s,-.062,0,-.1);
+      ctx.lineTo(.009*s,-.016);
       ctx.fill();
     }
+    ctx.strokeStyle='rgb('+(r+61)+',255,134)';
+    ctx.lineWidth=.008;
+    ctx.beginPath();
+    ctx.moveTo(-.013,.147); ctx.quadraticCurveTo(.012,.063,0,-.076);
+    ctx.moveTo(-.036,-.023); ctx.lineTo(.003,.012);
+    if(!split) ctx.lineTo(.034,-.018);
+    ctx.stroke();
     ctx.restore();
   }
   ctx.lineCap = 'round';
@@ -56,7 +70,8 @@ function paintLitter(ctx, rand) {
     ctx.beginPath();
     ctx.moveTo(.21,.94); ctx.lineTo(.43,.58); ctx.lineTo(.58,.43); ctx.lineTo(.69,.1);
     ctx.moveTo(.43,.58); ctx.lineTo(.35,.38); ctx.lineTo(.38,.24);
-    ctx.moveTo(.58,.43); ctx.lineTo(.8,.31);
+    ctx.moveTo(.58,.43); ctx.lineTo(.73,.37); ctx.lineTo(.8,.31);
+    ctx.moveTo(.73,.37); ctx.lineTo(.82,.38);
     ctx.stroke();
     ctx.translate(.004,-.005);
   }
@@ -93,7 +108,17 @@ function paintMat(ctx, clover, rand) {
       ctx.lineWidth = .008;
       ctx.beginPath();
       ctx.moveTo(0,0); ctx.lineTo(0,-.076);
-      if (clover) { ctx.moveTo(-.039,-.06); ctx.lineTo(0,-.082); ctx.lineTo(.039,-.06); }
+      ctx.stroke();
+      // Shallow chevrons on clover, alternate ribs on knotweed.
+      ctx.strokeStyle=clover ? 'rgb(236,0,151)' : 'rgb(171,0,125)';
+      ctx.lineWidth=clover ? .019 : .006;
+      ctx.beginPath();
+      if (clover) {
+        ctx.moveTo(-.046,-.056); ctx.lineTo(0,-.082); ctx.lineTo(.046,-.056);
+      } else {
+        ctx.moveTo(-.019,-.062); ctx.lineTo(0,-.039);
+        ctx.moveTo(0,-.05); ctx.lineTo(.018,-.073);
+      }
       ctx.stroke();
       ctx.restore();
     }

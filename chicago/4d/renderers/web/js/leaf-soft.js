@@ -158,6 +158,14 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
   float edge = 1.0 - sampledDiffuseColor.a;
   float blade = smoothstep(.04,.56,sampledDiffuseColor.g);
   chiMembrane = (.34+.87*blade+.38*edge)*(.66+.55*exposed);
+  ${relief ? `// T-4286. Recover shallow ridges on the atlas leaves too. The
+  // coverage boundary slopes into each blade and the darker clefts sit
+  // below it. Use the existing sample before the alpha cut. Keep the
+  // separately drawn blades' rib network and the shadow cutout intact.
+  if (vMapUv.x >= 0.) {
+    chiVeinHeight = .0013*sampledDiffuseColor.a + .0021*blade;
+    chiTissue = .67+.39*blade+.19*edge;
+  }` : ''}
   diffuseColor.rgb *= mix(vec3(.83,.94,.89),vec3(1.11,1.04,.94),blade);
 #endif
 }
@@ -169,14 +177,21 @@ ${relief ? `
   // distance branch to keep neighbouring raster samples in lockstep.
   vec3 tx = dFdx(-vViewPosition), ty = dFdy(-vViewPosition);
   vec2 chiSlope = vec2(dFdx(chiVeinHeight),dFdy(chiVeinHeight));
-  if (vMapUv.x < -.5) {
+  float chiReach = length(vViewPosition);
+  bool chiIndividual = vMapUv.x < -.5;
+  float chiRelief = chiIndividual ? 1.-smoothstep(1.5,6.,chiReach) : 1.-smoothstep(4.,18.,chiReach);
+  if (chiRelief>0.) {
     vec3 s = cross(ty,normal), t = cross(normal,tx);
     float det = dot(tx,s);
-    float nearBlade = 1.-smoothstep(1.5,6.,length(vViewPosition));
     vec3 grad = (chiSlope.x*s+chiSlope.y*t)*sign(det)/max(abs(det),1.e-9);
-    normal = normalize(normal - nearBlade * grad / (1.+length(grad)));
-    chiMembrane *= chiTissue;
+    // Turn the relief over with the leaf. Bound the slope where
+    // the eye grazes the surface or the atlas is under a pixel wide.
+    float face = gl_FrontFacing ? 1. : -1.;
+    normal = normalize(normal - face*chiRelief*grad/(1.+1.7*length(grad)));
   }
+  chiMembrane *= mix(1.,chiTissue,chiIndividual ? 1. : chiRelief);
+  // Fresh tissue transmits more than a dry, aging margin.
+  chiMembrane *= 1.+.18*chiCanopyLife-.13*chiCanopyHeat-.08*chiCanopyTurn;
 #endif` : ''}
 if (chiCanopySnow > .0) {
   vec3 outward = (normal*mat3(viewMatrix))*(gl_FrontFacing ? 1. : -1.);
@@ -217,7 +232,14 @@ if (canopyRain.x+canopyFrost+canopyDew+chiCanopyIce>.001 && dot(vViewPosition,vV
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.59,.74,.83),ice*(.08+.19*drop));
   float wet = (.28+.72*sky)*max(canopyRain.x,canopyDew*drop);
   roughnessFactor = max(.14,roughnessFactor-wet*(.23+.5*drop));
-  vec3 dome = vec3(delta,0.);
+  // A bead's bright side turns with the leaf. Resolve its local axes
+  // in the surface plane, so walking around it does not rotate the bead.
+  vec3 pu = dFdx(-vViewPosition), pv = dFdy(-vViewPosition);
+  vec2 du = dFdx(vMapUv), dv = dFdy(vMapUv);
+  vec3 tangent = pu*dv.y-pv*du.y;
+  vec3 across = pv*du.x-pu*dv.x;
+  vec3 dome = sign(du.x*dv.y-du.y*dv.x) *
+      (delta.x*tangent/max(length(tangent),1.e-10)+delta.y*across/max(length(across),1.e-10));
   normal = normalize(normal+(dome-normal*dot(dome,normal))*wet*drop*4.);
   diffuseColor.rgb *= 1.-.16*wet;
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.71,.79,.83),sky*canopyFrost*(.11+.56*drop));

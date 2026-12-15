@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3880, ts: '2026-12-15T19:51:21.751Z', date: 'Dec 15, 2026, 1:51 PM CT', title: 'Window shopping and sidewalk conversations in 1871', kind: 'improvement',
+    items: [
+      'Watch passersby glance into shops, slow down for a closer look or stop to chat before continuing on their way.',
+      'Look along Lake Street during the day before the fire.',
+    ] },
+  { v: 3879, ts: '2026-12-15T18:35:11.068Z', date: 'Dec 15, 2026, 12:35 PM CT', title: 'Look through the leaves and into the flowers', kind: 'improvement',
+    items: [
+      'Look up under the elms to see smaller forks, twisted leaves and sunlight between the branches.',
+      'Look closely at the fair gardens for curled petals and insects visiting open flowers on warm, dry days.',
+      'Fallen leaves, twigs and bark gather around trunks as the seasons change.',
+    ] },
   { v: 3878, ts: '2026-12-15T17:52:16.990Z', date: 'Dec 15, 2026, 11:52 AM CT', title: 'At the doors of two Chicago fairs', kind: 'improvement',
     items: [
       'Look through the House of Tomorrow and into the Florida Tropical House’s two-story living room in 1933.',

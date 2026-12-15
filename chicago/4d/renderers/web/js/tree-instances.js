@@ -124,6 +124,21 @@ function archetypeKey(spec) {
  * (a far canopy tree not yet placed) is not a crown anywhere and is left out.
  */
 const LIVE = new Set();
+// Stand coordinates for a handful of nearby visitors. Borrow each forest's
+// existing range walk and matrix. Never read back a released vertex buffer.
+const neighbours = new Map();
+export function visitNearbyPlants(scene,visit) {
+  for (const [group, local] of neighbours) {
+    let root = group;
+    while (root && root.visible && !root.isScene) root = root.parent;
+    if (root!==scene || !root.visible) continue;
+    for (const s of local.stems) {
+      if (s.parked || s.bare || s.culled) continue;
+      local.wood.getMatrixAt(s.inst.shade.wood, local.matrix);
+      visit(s,local.matrix,group);
+    }
+  }
+}
 let liveEpoch = 0;
 /** Changes whenever a forest is built or disposed: a stamp for the flight index. */
 export const crownsEpoch = () => liveEpoch;
@@ -256,6 +271,10 @@ export class TreeInstances {
           return p;
         }, [0,0]);
         const bearing = mass && Math.hypot(...mass) > .001 ? Math.atan2(mass[1],mass[0]) : null;
+        // Keep only an actual outer twig and the centres of open flowers.
+        // The large skeleton still dies with the grow pass.
+        const twig = first.skeleton?.clumps?.find(c=>!c.spent && c.at[1] > first.height*.55)?.at;
+        const tips = first.flowerTips;
         first.skeleton = null;
         if (close) close.skeleton = null;
         far.skeleton = null;
@@ -263,7 +282,7 @@ export class TreeInstances {
         const levels = light ? { mid, far } : { near: first, mid, far };
         if (close) levels.close = close;
         if (distant) levels.distant = distant;
-        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels });
+        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels, twig, tips });
         stats.variants++;
       }
     }
@@ -504,6 +523,7 @@ export class TreeInstances {
       if (s.fade) live.add(s);
     };
     let at = null;
+    const local = { stems: [], wood: batches.shade.wood, matrix: new THREE.Matrix4() };
     const update = (eye, dt = 0) => {
       if (!eye) return;
       if (live.size && dt > 0) {
@@ -522,6 +542,7 @@ export class TreeInstances {
       if (!smooth) settleAll();
       at = { x: eye.x, z: eye.z };
       contact?.begin();
+      local.stems.length = 0;
       let t = 0; let nn = 0; let nm = 0; let nf = 0; let nd = 0; let ns = 0; let nc = 0;
       for (const s of this.stems) {
         if (s.parked) continue;
@@ -549,6 +570,7 @@ export class TreeInstances {
           s.level = null;
           s.culled = false;
         }
+        if (!s.pool && dx*dx+dz*dz < 22*22 && (s.v.tips?.length || (s.h>3 && s.v.twig))) local.stems.push(s);
         let level = levelAt(d);
         if (hyst && s.level && ORDER[level] > ORDER[s.level]) level = levelAt(Math.max(0, d - hyst));
         // The nearest level the set holds to the one wanted (see `sets`).
@@ -639,12 +661,14 @@ export class TreeInstances {
     };
     const dispose = () => {
       if (LIVE.delete(this.stems)) liveEpoch++;
+      neighbours.delete(group);
       contact?.dispose();
       live.clear();
       for (const set of Object.values(batches)) for (const b of Object.values(set)) { group.remove(b); b.dispose(); }
       for (const held of kept.values()) for (const v of held) for (const g of Object.values(v.levels)) { g.wood.dispose(); g.leaves.dispose(); }
       kept.clear();
     };
+    neighbours.set(group,local);
     LIVE.add(this.stems); liveEpoch++;
     return { group, stats, update, settle: settleAll, dispose, batches, setBare, place, park, pool: pool.length,
       /** T-3885: the kept levels of a spec's variants ([{ H, R, levels }]), or null. */

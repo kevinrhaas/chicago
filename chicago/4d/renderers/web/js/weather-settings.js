@@ -93,12 +93,15 @@ export function weatherGroup({ doc, after, settings, save, onSetting }) {
   };
   mode.addEventListener('change', () => {
     // Set by hand starts from what Auto was showing, so nothing jumps at the switch.
-    if (mode.value === 'manual' && view) {
+    // Reading the weather after a date or hour edit can synchronously
+    // repaint this select from the previous setting. Keep the user's choice.
+    const selected = mode.value;
+    if (selected === 'manual' && view) {
       const w = view.current;
       Object.assign(settings, { weatherPrecip: w.precip, weatherIntensity: w.precip === 'none' ? 0.5 : Math.round(w.intensity * 20) / 20,
         weatherWind: Math.round(w.windMps * 2) / 2, weatherWindFrom: Math.round(w.windFrom / 45) * 45 % 360, weatherCloud: w.cloud });
     }
-    choose('weather', mode.value);
+    choose('weather', selected);
   });
   falling.addEventListener('change', () => choose('weatherFalling', falling.checked));
   precip.addEventListener('change', () => choose('weatherPrecip', precip.value));

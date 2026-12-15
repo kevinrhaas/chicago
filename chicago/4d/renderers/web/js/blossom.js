@@ -13,6 +13,9 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
   // plant-local centre so adjacent heads can be at different stages
   // even while the seasonal opening envelope is at its maximum.
   const phase = Math.sin(centre[0]*52 + centre[1]*29 + centre[2]*63);
+  // T-4286. The spiral belongs to the shoot. Using the opening rank
+  // for its azimuth spun the entire flower as spring turned to summer.
+  const roll = tau * (.5 + .5*phase);
   const delay = rose ? Math.max(0,phase)**8*(1-spent) : 0;
   const open = .19 + .81*Math.sqrt(rank)*(1-.91*delay);
   const put = (a, b, h, light, pollen = false, na = .75*a, nb = .75*b) => {
@@ -29,11 +32,11 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
   // flowers. The florets of a hydrangea sit on an uneven dome.
   const count = rose ? 1 : head ? 11 : shape === 'single' ? 1 : 3;
   for (let j=0; j<count; j++) {
-    const bearing = j * 2.399963 + rank * tau;
+    const bearing = j * 2.399963 + roll;
     const spread = count === 1 ? 0 : .77 * Math.sqrt(j / count);
     const a = spread * Math.cos(bearing), b = spread * Math.sin(bearing);
     const h = count === 1 ? 0 : .34 - spread * spread * .61 + .06 * Math.cos(j * 5);
-    const width = count === 1 ? 1 : head ? .36+.065*Math.sin(j*3+rank) : .55;
+    const width = count === 1 ? 1 : head ? .36+.065*Math.sin(j*3+phase) : .55;
     // Outer florets open first. Successive rings can carry pollen, rolled
     // buds and papery bracts on the very same day.
     const lag = count===1 ? 0 : .5*Math.cos(phase+2.4*j) + .5 - spread;
@@ -52,7 +55,7 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       // Petals detach in succession. Hydrangea's showy sterile sepals
       // instead stay on the dried head.
       if (!head && dry>.68+.29*(.5+.5*Math.cos(5*i+j))) continue;
-      const angle = bearing + i * (rose ? 2.399963 : tau / petals);
+      const angle = bearing + i * (rose ? 2.399963 : tau / petals) + .053*Math.sin(i*13+phase*7);
       const ca = Math.cos(angle), sa = Math.sin(angle);
       const layer = rose ? 1 - .86*(i / petals)**1.22 : 1;
       const r = width * (.95 + .08 * Math.sin(17*i + j)) * layer * (rose ? open : .26 + .74*unfolding);
@@ -64,16 +67,25 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       const stretch=dry*(.36+.24*Math.sin(i*3+j));
       const point = (t, side, curl, gain) => {
         let sweep = side + .087*twist*t*t;
+        let fold = 0;
         if (rose) {
           // The outer guard petals roll outward while the tighter inner
           // whorl cups the style. Keep their tips broad when seen in profile.
           const inner = 1-layer;
-          sweep += side*(.27+.39*inner)+.13*inner*t*t;
-          curl += (.11*inner-.073*layer*open)*t*t + .033*twist*t;
-          gain *= .92+.09*twist+.11*t-.17*inner;
-          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.63-.79*t);
+          // The outer lip turns back first. Carry its bend into the
+          // normal so grazing light distinguishes the lip from the cup.
+          fold = Math.max(0, (t-.62)/.38) * open * layer;
+          const edge = fold * (.88+.27*twist+.24*side);
+          sweep += side*(.25+.47*inner)+.31*inner*t*t;
+          curl += .15*inner*t*t + .061*twist*t - .24*edge*edge;
+          gain *= (.91+.08*twist+.1*t-.24*inner) * (1-.26*dry*edge);
+          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.64-.84*t);
+        } else {
+          // A crease runs up the showy sepals. Let alternating margins
+          // buckle as the umbel dries, without shrinking a hydrangea.
+          curl += (head?.105:.045)*twist*side*t + dry*.14*Math.sin(9*side+angle)*t;
         }
-        const along = .73*t-.66*rise/width;
+        const along = .63*t-.76*rise/width+.74*fold;
         return put(a + r*(t*ca-sweep*sa), b + r*(t*sa+sweep*ca),
           h + rise*t + width*(curl-stretch*t*t+.07*twist*side) - .64*r*t*(a*ca+b*sa),
           gain*(.65+.35*layer),false, a+along*ca+side*sa, b+along*sa-side*ca);
@@ -100,21 +112,40 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
         face(left,point(.9,-.34,.083,1.16),tip);
       }
     }
+    // Once the guard petals drop, use the calyx's fifteen triangles
+    // for a closed receptacle with a five-pointed crown. The bottom
+    // of the hip shares the end of the pedicel with the summer calyx.
+    if (rose && twoSided && spent>=.8) {
+      const neck = put(0,0,-.12,.46);
+      const tip = put(0,0,.42,.81);
+      const waist=[];
+      for(let k=0;k<5;k++) {
+        const t = bearing + tau*k/5;
+        const w = .22 + .034*spent + .012*Math.cos(t*3);
+        waist.push(put(w*Math.cos(t),w*Math.sin(t),.17,1.17));
+      }
+      for(let k=0;k<5;k++) {
+        const t = bearing + tau*(k+.5)/5;
+        const l=waist[k], q=waist[(k+1)%5];
+        face(neck,q,l); face(l,q,tip);
+        const bract = (w,y,r) => put(r*Math.cos(t)-w*Math.sin(t),
+          r*Math.sin(t)+w*Math.cos(t),y,.46,'sepal');
+        face(bract(-.074,.22,.115),bract(.074,.22,.115),bract(0,.46+.044*Math.sin(t),.24));
+      }
+    }
     // Narrow, upward sepals enclose buds. Anthers sit above open cups.
-    if (rose && twoSided) for (let j=0;j<5;j++) {
+    if (rose && twoSided && spent<.8) for (let j=0;j<5;j++) {
       const t = bearing + tau*j/5, c=Math.cos(t), s=Math.sin(t);
       const sepal = (w,z,l) => put(l*c-w*s,l*s+w*c,z,.62,'sepal');
       const left=sepal(-.14,.04,.22), right=sepal(.14,.04,.22);
       face(sepal(0,-.12,0),right,left);
       face(left,right,sepal(0,.99-open,.23+.37*open));
-      if (spent>=.8) {
-        // A drying central receptacle remains as the petals lose their lift.
-        const edge=(dt)=>put(.19*Math.cos(t+dt),.19*Math.sin(t+dt),.21,.61);
-        face(edge(0),edge(tau/5),put(0,0,.39,.89));
-      } else if (open>.67) {
+      if (open>.67) {
         const stalk = (w,l,h) => put(l*c-w*s,l*s+w*c,h,1,true);
-        face(stalk(-.025,.02,.1),stalk(.025,.02,.1),stalk(0,.21,.49));
-        face(stalk(-.042,.21,.48),stalk(.042,.21,.48),stalk(0,.23,.57));
+        const len=.48+.073*Math.sin(3*t+phase);
+        const pollen=stalk(0,.21,len);
+        face(stalk(-.027,0,0),stalk(.027,0,0),pollen);
+        face(stalk(-.067,.232,len+.06),stalk(.062,.232,len+.072),pollen);
       }
     }
     if (rose && twoSided && open>.67 && spent<.8) {
@@ -128,15 +159,20 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       // A raised, lobed pollen cone. The remnant capsule darkens when
       // the pollen is shed. Share the ring vertices across facets.
       const fertile = unfolding>.5 && dry<.74;
-      const w = width * (head ? .136 : .17);
-      const style=put(a,b,h+width*(fertile?.38:.25),fertile?1.36:.68,fertile);
+      const w = width * (head ? .136 : .17) * (1+.21*dry);
+      const style=put(a,b,h+width*(fertile?.38:.25+.25*dry),fertile?1.36:.68,fertile);
       const n=head?3:5, ring=[];
       for(let k=0;k<n;k++) {
         const t=bearing+k*tau/n;
         ring.push(put(a+w*Math.cos(t),b+w*Math.sin(t),h+.016*width,
           fertile?.98:.41,fertile));
       }
-      for(let k=0;k<n;k++) face(ring[k],ring[(k+1)%n],style);
+      for(let k=0;k<n;k++) {
+        face(ring[k],ring[(k+1)%n],style);
+        // On a spent umbel the capsule is the only remaining tissue
+        // above the pedicel. Close it with the shed petals' faces.
+        if (!head && dry>.97) face(ring[(k+1)%n],ring[k],base);
+      }
     }
   }
 }

@@ -192,8 +192,12 @@ export function fairFlowers(kind,tint,light,close) {
     const openness = close ? .64+.36*Math.sin(t0*2.5)**2 : 1;
     r *= openness;
     const n=5;
+    // The upper pair of a geranium straddles the uphill axis of its
+    // receptacle (negative x). Let the pair roll with the individual
+    // flower without changing the random sequence of the next shoot.
+    const roll = close ? PI-PI/n + .49*sin(t0*3) : t0;
     for (let i=0;i<n;i++) {
-      const t=t0+i*turn/n, rise=.226+rand()*.16+(1-openness)*1.27;
+      const t=roll+i*turn/n, rise=.226+rand()*.16+(1-openness)*1.27;
       if (!close) {
         tri(center,v(t-.7,.873,.25),v(t+.7,.84,.235),col,.33,1.23,1.09);
         continue;
@@ -201,13 +205,17 @@ export function fairFlowers(kind,tint,light,close) {
       // The two upper petals extend past the three lower ones. A cupped
       // surface rolls over near its rim. The outer vertices deliberately
       // extend past the rounded margin cut by the shared depth/colour shader.
-      const span=(i<2?1.073:.965)+.047*sin(13*t);
-      const width=(i<2?.453:.399)+.034*cos(8*t);
+      const upper=i<2;
+      const span=(upper?1.093:.927)+.047*sin(13*t);
+      const width=(upper?.469:.391)+.034*cos(8*t);
+      const turnBack=(upper?1.12:1.65)+.47*cos(t0+3*t);
       function blade(x,y) {
         const curl=Math.max(0,y-.67);
-        const h=rise*y+.119*x*x+.079*x*y*sin(4*t)-1.25*curl*curl;
-        const pos=v(t,span*y,h,width*x+.053*y*y*cos(5*t));
-        pos.push(x,y-5);
+        const h=rise*y+.101*x*x+.109*x*y*sin(4*t)-turnBack*curl*curl;
+        const pos=v(t,span*y,h,width*x+.078*y*y*cos(5*t));
+        // The extra band identifies the upper pair's nectar guides.
+        // Keep the two tissue flags outside the local [-2,2] span.
+        pos.push(x+(upper?4:0),y-5);
         return pos;
       }
       const base=blade(0,0);
@@ -241,7 +249,7 @@ export function fairFlowers(kind,tint,light,close) {
         // A fine, splayed filament carries a two-lobed amber anther.
         // Two triangles per anther replace the old solid yellow centre.
         const h=.33+.065*sin(i*5+t0), w=.159+.026*sin(2*t);
-        tri(v(t,.056,.012,-.024),v(t,.056,.012,.024),v(t,w,h),0xffdeb3,.75,.93,1.43);
+        tri(v(t,.022,.004,-.022),v(t,.022,.004,.022),v(t,w,h),0xffdeb3,.75,.93,1.43);
         const end=(x,y)=>{
           const pos=v(t,w+.034*y,h+.044*y,.068*x);
           pos.push(x,y-9);

@@ -1,3 +1,23 @@
+## Planting detail and seasonal movement (15 December 2026)
+
+T-4286 keeps the planting records and dates. On Full detail the close broadleaf
+shoots fork in wood and carry individual blades. More distant sprays still
+use textures. The flower and ground changes use existing planting batches.
+Folded debris requires a ground sampler and Full or Balanced detail. Nearby
+visits and drift use at most one extra draw, hidden with reconstructed detail
+and reduced motion. See L-plant-visits for the limits of the evidence.
+
+For matching views run `SPECIMENS=1 MONTHS=1,4,7,10 WEATHER=none OUT=/tmp/specimens node tools/review_botanical_calendar.cjs`.
+Repeat with `VIEWPORT=mobile TIERS=light` and a different directory.
+Set `BASELINE` to the old output directory on a second run for a camera,
+weather and triangle comparison. Inspect pairs by eye for visual defects.
+For a look up through individual crowns, use `CANOPY=1` in place of
+`SPECIMENS=1`. Use `MONTHS=7,10,7,10` and year 1871 to exercise seasonal
+shader replacement. Review a year's twelve dates by omitting MONTHS.
+Use `FRAMES=0 OUT=/tmp/specimens node tools/review_flora_references.cjs`
+to add the historical camera pairs to a completed specimen set. None of
+these comparisons certifies a historical match or measures a physical phone.
+
 ## Elm crowns down the street (15 December 2026)
 
 Mature vase elms keep their fork and a few smaller branches when the viewer
@@ -73,6 +93,19 @@ The test Mac stayed at the base allowance in ordinary 1871 runs. Supplying
 fast frame readings to the same layer in Chromium reached 32 rigs with
 no missed handoff in the sample. This proves the allocation path. Sustained
 upper levels on a faster physical machine remain to be measured.
+
+## Window shopping and passing conversations (15 December 2026)
+
+The 1871 town crowd uses the actual shop bays between 08:00 and 18:00.
+At most one pair and one other shopper pause nearby. A stop keeps the
+walker's path, yields to the visitor's interaction and ends for both
+partners if one leaves the detailed crowd. Named residents keep their
+daily schedules. The fire and its aftermath use separate crowds.
+
+Run `node tools/test_crowd.mjs` and `node tools/test_town_crowd_1871.mjs`.
+For a visual check, look along Lake Street at e 377.9, n -122.6 at 09:15
+on 15 July 1871. Watch the turn towards the glass, a listener's nod and
+the return to the walk. See L-1871-shop-windows-4337.
 
 ## The ground around the burning fort (14 December 2026)
 

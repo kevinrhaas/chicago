@@ -5,6 +5,8 @@
 // (camera distance multipliers) restrict or expand the review.
 // VIEWPORT=mobile uses the touch viewport. Keep its OUT separate from
 // desktop. RESUME=1 continues an interrupted sweep in the same build.
+// BASELINE=/path/to/previous/out requires identical cameras, conditions
+// and a bounded total scene cost for each pair. CANOPY=1 looks upward.
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -12,6 +14,22 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname,'..');
 const out = path.resolve(process.env.OUT || '/tmp/chicago-plant-calendar');
+const baseline = process.env.BASELINE && path.resolve(process.env.BASELINE);
+assert(!baseline || baseline!==out,'Use separate directories for the two builds');
+function checkFrame(key,data) {
+  const {activityTriangles,weather,season,census} = data;
+  assert(census.triangles>0 && census.calls>0,key+' empty render');
+  assert(activityTriangles<=144,key+' visitor budget');
+  if (season==='winter' || weather!=='none') assert.equal(activityTriangles,0,key+' inactive season or weather');
+  if (!baseline) return;
+  const old=JSON.parse(fs.readFileSync(path.join(baseline,key+'.json'),'utf8'));
+  for (const field of ['camera','orientation','fov','viewport','pose','distance','weather','date','season','tier','time'])
+    assert.deepEqual(data[field],old[field],key+' mismatch in '+field);
+  // Traffic and streaming change the total even at a fixed camera.
+  // Flag large excursions for a fresh matched review. The renderer's
+  // own worst-case gate still enforces the device-specific ceilings.
+  assert(census.triangles<=1.10*old.census.triangles,key+' scene triangle count grew by over 10%');
+}
 const list = (key, def) => (process.env[key] || def).split(',');
 const mobile = process.env.VIEWPORT === 'mobile';
 const viewport = mobile ? {width:390,height:780} : {width:990,height:660};
@@ -39,6 +57,17 @@ const poses = elms==='avenue' ? {
 const specimens = process.env.SPECIMENS === '1';
 if (specimens) for (const [year,row] of Object.entries(require('./flora_references.json')))
   poses[year] = row.pose;
+// Under the same trees, looking up through the sunlit branches.
+const canopy = process.env.CANOPY==='1';
+if (canopy) {
+  assert(!elms && !specimens);
+  for (const year of Object.keys(poses)) delete poses[year];
+  Object.assign(poses,{
+    1812:[1142.4,350.6,1.55,1146,352.5,10],
+    1871:[1103,-801.5,1.62,1103.28,-797.27,12],
+    1904:[1272,-3320,1.63,1274.01,-3316.99,12],
+  });
+}
 const years = process.argv.length>2 ? process.argv.slice(2) : Object.keys(poses);
 const types = {'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm',
   '.json':'application/json','.html':'text/html','.css':'text/css','.svg':'image/svg+xml',
@@ -68,7 +97,7 @@ async function capture({alongStreet,pose, distance, tier, weather, hour, date}) 
   }
   if (hour!=='scene') await a.timeOfDay.set(hour);
   const mode=weather==='auto'?'auto':'manual';
-  if(document.getElementById('s-weather').value!==mode) change('s-weather',mode);
+  change('s-weather',mode);
   if (weather!=='auto') {
     change('s-weather-precip',weather);
     change('s-weather-cloud',weather==='none'?'clear':'overcast');
@@ -81,7 +110,8 @@ async function capture({alongStreet,pose, distance, tier, weather, hour, date}) 
   const u=alongStreet ? e : x+(e-x)*distance, v=y+(n-y)*distance;
   a.walker.teleport({local_e:u,local_n:v,altitude_m:h,yaw_deg:Math.atan2(x-u,y-v)*180/Math.PI,
     pitch_deg:Math.atan2(k-h,Math.hypot(x-u,y-v))*180/Math.PI});
-  await delay(850);
+  await delay(950);
+  if (a.welcome.state!=='world') throw Error('Planting review needs an active walk');
   const {camera,renderer,terrain,world}=a;
   renderer.setPixelRatio(1);
   camera.position.set(u,terrain.surfaceHeight(u,v)+h,-v);
@@ -112,7 +142,9 @@ async function capture({alongStreet,pose, distance, tier, weather, hour, date}) 
   }
   const code = gl.getError();
   if(gl.isContextLost() || code!==gl.NO_ERROR) throw Error('WebGL '+code+' on '+date+' at '+tier);
-  return { date:world.sunDate, season:a.season.current, time:world.sunTime, tier, weather:a.weather.current.precip,
+  const activity=a.scene3d.getObjectByName('plant-visitors');
+  return { activityTriangles:activity?.visible ? activity.geometry.drawRange.count/3 : 0,
+    date:world.sunDate, season:a.season.current, time:world.sunTime, tier, weather:a.weather.current.precip,
     camera:camera.position.toArray(), pose, distance, census, renderMs,
     orientation:camera.quaternion.toArray(), fov:camera.fov,
     jpg:renderer.domElement.toDataURL('image/jpeg',.93).split(',')[1] };
@@ -135,7 +167,16 @@ async function review(browser, year) {
     await page.evaluate(async()=>{
       const a=window.__chicago4d;
       if(a.error) throw Error(a.error);
-      if(a.welcome.state!=='world') await a.welcome.enter('spawn');
+      // The renderer can be ready several frames before the welcome
+      // screen accepts entry. A locked preview suppresses local activity.
+      const until=Date.now()+90000;
+      while (a.welcome.state!=='world') {
+        if (Date.now()>until) throw Error('Failed to enter the walk');
+        if (a.welcome.state==='welcome') a.welcome.enter('spawn');
+        await new Promise(r=>setTimeout(r,120));
+      }
+      document.exitPointerLock?.();
+      document.getElementById('control-help-gotit')?.click();
       a.setFly(true);
     });
     for(const tier of list('TIERS','full')) {
@@ -153,17 +194,19 @@ async function review(browser, year) {
           for(const weather of list('WEATHER','auto'))
             for(const distance of list('DISTANCES','1').map(Number)) {
               const date=year+'-'+m.padStart(2,'0')+'-15';
-              const key=(elms ? 'elm-'+elms+'-' : specimens ? 'plant-' : '')+[date,tier,hour.replace(':',''),weather,distance].join('_');
+              const key=(canopy ? 'canopy-' : elms ? 'elm-'+elms+'-' : specimens ? 'plant-' : '')+[date,tier,hour.replace(':',''),weather,distance].join('_');
               const record = path.join(out,key+'.json');
               if (process.env.RESUME==='1' && fs.existsSync(record) && fs.existsSync(path.join(out,key+'.jpg'))) {
                 const previous=JSON.parse(fs.readFileSync(record));
                 assert.deepEqual(previous.viewport,viewport);
                 assert.equal(previous.date,date);
+                checkFrame(key,previous);
                 continue;
               }
               const {jpg,...data}=await page.evaluate(capture,{alongStreet:elms==='avenue' && +year===1904,date,tier,hour,weather,distance,pose:poses[year]});
               assert.equal(data.date,date);
               if(weather!=='auto') assert.equal(data.weather,weather);
+              checkFrame(key,{...data,viewport});
               assert.ok(jpg.length>16000);
               assert.deepEqual(errors.slice(0,3),[]);
               fs.writeFileSync(path.join(out,key+'.jpg'),Buffer.from(jpg,'base64'));
