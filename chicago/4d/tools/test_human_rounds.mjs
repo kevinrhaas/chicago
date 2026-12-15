@@ -19,6 +19,7 @@
 // take breaks at their own doors, and 1904's staff gather now and then.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { mock } from 'node:test';
 const here = new URL('../', import.meta.url);
 const data = (text) => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
 const js = async (name) => fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8');
@@ -196,9 +197,21 @@ function play(hour, seconds = 600, dt = 0.25, { recs: rs = recs, date: dd = date
 }
 
 const report = [];
-const first = play(10, 120);
-const again = play(10, 120);
-assert.deepEqual(again.snap, first.snap, 'the same round on every load');
+// Day entry checks a wall-clock budget. A cold process can spread entry
+// across different frames than a warm one, changing how many simulated
+// steps each actor has taken. Replay identical timing inputs for each pair.
+// Exercise both immediate entry and a busy street with deferred arrivals.
+function replay(msPerCheck) {
+  let elapsed = 0;
+  const now = mock.method(performance, 'now', () => (elapsed += msPerCheck));
+  try { return play(10, 120); }
+  finally { now.mock.restore(); }
+}
+for (const cost of [0, 1]) {
+  const first = replay(cost);
+  const again = replay(cost);
+  assert.deepEqual(again.snap, first.snap, 'the same round on every load');
+}
 for (const hour of [7, 10, 15.5, 19.5]) {
   const { tally, knots, askable, kids } = play(hour);
   let talk = 0, all = 0, worst = 0, worstKey = '', idle = 0, breaks = 0;
