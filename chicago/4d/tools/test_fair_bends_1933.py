@@ -28,10 +28,18 @@ def test_forks():
 
 
 def test_survey():
-    changed = 0
+    changed = set()
+    keep_square = {
+        'Field Museum perimeter terrace', 'Hall of Science north stair walk',
+        'Court of States perimeter', 'Chrysler viewing terrace steps',
+        'Pageant audience north aisle', 'Pageant audience south aisle',
+    }
     for district in ('burnham', 'lagoon', 'south'):
         survey = read(ROOT/'data/traces/fairgrounds/1933'/f'{district}-walks.json')
         for f in survey['features']:
+            if f['name'] in keep_square:
+                assert 'bend_radius_m' not in f, f['name']
+                keep_square.remove(f['name'])
             if 'bend_radius_m' not in f:
                 continue
             width = f['width_m']
@@ -51,9 +59,14 @@ def test_survey():
             else:
                 assert curve.length <= LineString(line).length + 1e-6
             assert all(curve.distance(Point(p)) < .33*width for p in line), f['name']
-            changed += pts != line
-    assert changed >= 59, changed
-    print(f'{changed} curved walks keep survey corners inside the paving band')
+            if pts != line:
+                changed.add(f['name'])
+    assert not keep_square, keep_square
+    assert len(changed) >= 128, len(changed)
+    assert {'Avenue of Flags', 'General Exhibits western gallery',
+            'Electrical Group lagoon promenade', 'Enchanted Island entrance',
+            'Flying Turns and Lindy Loop bypass', 'Maya Temple outer circuit'} <= changed
+    print(f'{len(changed)} curved walks keep survey corners inside the paving band')
 
 
 if __name__ == '__main__':

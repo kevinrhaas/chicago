@@ -39,7 +39,7 @@ from fair_walks import round_bends
 print(json.dumps([dict(name=f['name']+' (curved)',line=round_bends(f['line'], f['width_m'], f['bend_radius_m']))
                   for f in json.load(sys.stdin) if 'bend_radius_m' in f]))
 `],{cwd:new URL('.',import.meta.url),input:JSON.stringify(paths),encoding:'utf8'}));
-assert.ok(curves.length>=59);
+assert.ok(curves.length>=128);
 const field = await loadHeightfield(scene.terrain_epoch);
 const dry = (e,n) => field.contains(e,n) && field.sample(e,n)>field.meta.water_surface_m;
 const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n)=>!dry(e,n)};

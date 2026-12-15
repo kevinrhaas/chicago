@@ -71,6 +71,38 @@ export const CAPS = Object.freeze({
   balanced: Object.freeze({ mid: 110, overlap: 0, far: 900, total: 1010 }),
   light: Object.freeze({ mid: 60, overlap: 0, far: 500, total: 560 }),
 });
+// Grow only the already-loaded 3D tiers. The population and the atlas stay put.
+// A step buys 32 shared bodies and two rigged walkers. Reserve room in the
+// actual scene budget for a rig arriving and casting a shadow on the next turn.
+const EXTRA_MID = 32, EXTRA_RIGS = 2, NEAR_STEP_M = 2, MID_STEP_M = 8;
+const FULL_STEPS = 2, ULTRA_STEPS = 4;
+const MAX_MID = CAPS.full.mid + ULTRA_STEPS * EXTRA_MID;
+export function crowdHeadroom() {
+  let level = 0, good = 0, seconds = 0, frames = 0, tight = 0, spare = 0;
+  const clear = () => { seconds = frames = tight = spare = 0; };
+  return {
+    get level() { return level; },
+    reset() { level = good = 0; clear(); },
+    observe(dt, triangles, calls, budget, native, ultra) {
+      if (!(dt > 0) || dt > 2) { clear(); good = 0; return; }
+      const limit = ultra ? ULTRA_STEPS : FULL_STEPS;
+      seconds += Math.min(dt, 0.5); frames++;
+      if (!native || triangles > budget.triangles * 0.97 || calls > budget.drawCalls * 0.95) tight++;
+      if (native && triangles > 0 && triangles + 350000 < budget.triangles && calls + 160 < budget.drawCalls) spare++;
+      if (seconds < 1) return;
+      // Two good seconds to add a step, one slow second to give one back.
+      // A single stutter or an occasional expensive shadow pass is harmless.
+      const ms = seconds * 1000 / frames;
+      if (level > limit || tight * 4 >= frames || ms > (ultra ? 40 : 33)) {
+        level = Math.max(0, level - 1); good = 0;
+      } else if (level < limit && spare >= frames * 0.9 && ms < (ultra ? 30 : 24)) {
+        if (++good >= 2) { level++; good = 0; }
+      } else good = 0;
+      clear();
+    },
+  };
+}
+
 /**
  * Seconds a person takes to dissolve in or out (`FADE_S`) and to cross from the middle body
  * to the card (`CROSS_S`). A fade is in TIME, not across a band of distance, so nobody stands
@@ -237,7 +269,7 @@ export function hash01(key) {
  * boundary by HYST_M. `built`: a figure humans.js draws itself out to `drawM`; it is a card only
  * past that. Pure, so tools/test_crowd.mjs walks every boundary.
  */
-export function tierTargets(d, tier = 'full', { built = false, drawM = 140, was = null, held = false } = {}) {
+export function tierTargets(d, tier = 'full', { built = false, drawM = 140, was = null, held = false, reach = 0 } = {}) {
   const [m0, m1] = MID[tier] ?? MID.full, f1 = FAR[tier] ?? FAR.full;
   if (!(d >= 0)) return { v: 0, t: was?.t ?? 0 };
   if (built) return { v: d > drawM && d < f1 ? 1 : 0, t: 1 };
@@ -249,7 +281,7 @@ export function tierTargets(d, tier = 'full', { built = false, drawM = 140, was 
   // drawn here only until that figure stands.
   const shownNow = was?.v > 0, farNow = was?.t > 0;
   const v = d < (shownNow ? f1 + HYST_M : f1) && !(held && d < (shownNow ? m0 - HYST_M : m0)) ? 1 : 0;
-  const t = d > (farNow ? m1 - HYST_M : m1 + HYST_M) ? 1 : 0;
+  const t = d > m1 + reach + (farNow ? -HYST_M : HYST_M) ? 1 : 0;
   return { v, t };
 }
 
@@ -880,7 +912,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null } = {}) {
   const group = new THREE.Group();
   group.name = 'crowd';
   // T-3553 (the owner, 2026-12-05, 1871 after the fire: "TONS of blurry people walking around in
@@ -890,8 +922,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const walkerGroup = new THREE.Group();
   walkerGroup.name = 'crowd-walkers';
   group.add(walkerGroup);
+  const headroom = crowdHeadroom();
   const walkers = typeof humans?.createActor === 'function'
-    ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, groundAt: heightAt, problems }) : null;
+    ? createCrowdWalkers({ humans, parent: walkerGroup, scene, tier: () => tier, extra: () => EXTRA_RIGS * headroom.level, groundAt: heightAt, problems }) : null;
   // Carry a step aside through either change of detail without changing route progress.
   function spacingBody(p, source = null) {
     return { id: `walker:${p.key}`, root: walkerGroup, crowdShown: true, e: p.e, n: p.n,
@@ -910,6 +943,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       p.s = walkers.arrived(w) ? Math.max(0, len - WALKER_END_M) : Math.min(len, walkers.progress(w));
       p.sAt = clock; p.leg = 0;
       p.e = w.actor.e; p.n = w.actor.n; p.heading = w.actor.heading ?? p.heading;
+      const gait = w.actor.gait;
+      if (gait?.bound && Number.isFinite(gait.phase)) p.cycle = gait.phase;
       if (w.actor.spaceE || w.actor.spaceN) p.spacing = spacingBody(p, w.actor);
       p.snap = true; p.v = null;
     }
@@ -1134,7 +1169,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   }
 
   function mountMid(b) {
-    const cap = (CAPS[tier] ?? CAPS.full).mid;
+    // Reserve instance rows once. Changing quality must not rebuild the mesh
+    // or take a dress out of the scene while its replacement warms up.
+    const cap = tier === 'full' ? MAX_MID : (CAPS[tier] ?? CAPS.full).mid;
     const geometry = new THREE.InstancedBufferGeometry();
     for (const [k, a] of Object.entries(b.body.geometry.attributes)) if (k !== 'aMask') geometry.setAttribute(k, a);
     geometry.index = b.body.geometry.index;
@@ -1594,7 +1631,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), w3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const eye = new THREE.Vector3(), sortEye = new THREE.Vector3();
   const order = [], ranked = [];
-  const forward = new THREE.Vector3();
+  const forward = new THREE.Vector3(), facing = new THREE.Vector3();
   const frustum = new THREE.Frustum(), bounds = new THREE.Sphere(new THREE.Vector3(), 2);
   function inView(p) {
     bounds.center.set(p.e, p.yd + 1, -p.n);
@@ -1607,20 +1644,33 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   function rank(e, n, d) {
     if (!directional || d <= 6) return d;
     const dot = ((e - eye.x) * forward.x - (n + eye.z) * forward.z) / d;
-    return d + (d - 6) * Math.min(1, Math.max(0, (viewEdge - dot) * 2));
+    // Within the view, break close contests in favour of whoever the visitor
+    // is facing. Keep a person at arm's length ahead of every distant one.
+    const centre = Math.max(0, (dot - viewEdge) / (1 - viewEdge));
+    return d + (d - 6) * (Math.min(1, Math.max(0, (viewEdge - dot) * 2)) - 0.15 * centre);
   }
 
   // Distance hysteresis (tt) and a shortage of shared bodies are separate. A body
   // being retired keeps its slot through the dissolve. A newcomer stays on its card
   // until a slot is free. Within a few metres of a tie keep the current occupant.
   function allotBodies({ mid, overlap }, still) {
-    let free = mid;
+    const target = mid - overlap + EXTRA_MID * headroom.level;
+    let free = target + overlap;
+    // A reduced limit still leaves rows for people finishing a visible fade.
+    // A card far behind the eye can take over immediately. A visible retiree
+    // keeps its slot for the whole dissolve, including the padded screen edge.
+    const wanted = Math.min(target, ranked.length);
+    for (let i = wanted; i < ranked.length; i++) {
+      const p = ranked[i];
+      if (p.slot && directional && p.body?.baked && cardsReady()
+        && (p.e - eye.x) * forward.x - (p.n + eye.z) * forward.z < -3) p.slot = false;
+    }
     for (const p of order) {
       if (!still && p.slot && p.t < 1 && p.v > 0) free--;
       else p.slot = false;
       p.card = 1;
     }
-    for (let i = 0; i < Math.min(mid - overlap, ranked.length); i++) {
+    for (let i = 0; i < wanted; i++) {
       const p = ranked[i];
       if (!p.slot && free <= 0) continue;
       if (!p.slot) free--;
@@ -1702,7 +1752,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     setTier(next) {
       if (!CAPS[next] || next === tier) return false;
       for (const p of people.values()) if (p.walker) giveBack(p);
-      tier = next;
+      tier = next; headroom.reset();
       // Bodies are clustered per detail: made again at the new one's cell.
       for (const b of bodies.values()) dropBody(b);
       bodies.clear();
@@ -1765,13 +1815,19 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
       return { people, runners };
     },
+    // Observe the town pass before any full-screen effects replace its counters.
+    observeFrame(dt, triangles, calls, budget, native, ultra) {
+      if (tier !== 'full' || !group.visible || heldDraw) return;
+      if (!headroom.level && order.length < CAPS.full.mid) return;
+      headroom.observe(dt, triangles, calls, budget, native, ultra);
+    },
     /** What the crowd holds now, for the smoke and the measurements. */
     census() {
       let tris = 0, bytes = 0;
       for (const b of bodies.values()) if (b.body) { tris += b.body.triangles * (b.mesh?.count ?? 0); bytes += b.body.vatBytes + b.body.reps * 60 + b.body.triangles * 6 + (b.dress?.image.data.byteLength ?? 0); }
       if (atlas) bytes += Math.round(atlas.width * atlas.height * 4 * 4 / 3);
       if (maskAtlas) bytes += Math.round(maskAtlas.width * maskAtlas.height * 4 * 4 / 3);
-      return { ...stats, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
+      return { ...stats, detailStep: headroom.level, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
         problemsLast: problems.filter((x) => /^crowd/.test(x)).slice(-2), bodyStates: [...bodies.values()].reduce((o, b) => { o[b.status] = (o[b.status] ?? 0) + 1; return o; }, {}),
         atlas: atlas ? [atlas.width, atlas.height] : null, tier };
     },
@@ -1806,14 +1862,20 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const caps = CAPS[tier] ?? CAPS.full;
       // Who is in a tier, nearest first, read again every SORT_S (or once the eye has moved
       // SORT_MOVE_M); the fades themselves run every frame, in time.
-      if (still || clock - sortAt > SORT_S || Math.abs(eye.x - sortEye.x) + Math.abs(eye.z - sortEye.z) > SORT_MOVE_M) {
+      // A turn can expose a whole new street without moving a metre. Start
+      // its hand-off now, with a throttle for continuous mouse movement.
+      facing.set(0, 0, 0);
+      camera.getWorldDirection?.(facing);
+      facing.y = 0;
+      const aimed = facing.lengthSq() > 0.1 && !visitor?.flying;
+      facing.normalize();
+      const turned = aimed && directional && facing.dot(forward) < 0.96 && clock - sortAt >= 0.12;
+      const sorted = still || turned || clock - sortAt > SORT_S || Math.abs(eye.x - sortEye.x) + Math.abs(eye.z - sortEye.z) > SORT_MOVE_M;
+      if (sorted) {
         sortAt = clock; sortEye.copy(eye);
         order.length = 0; ranked.length = 0;
-        forward.set(0, 0, 0);
-        camera.getWorldDirection?.(forward);
-        forward.y = 0;
-        directional = forward.lengthSq() > 0.1 && !visitor?.flying;
-        forward.normalize();
+        directional = aimed;
+        forward.copy(facing);
         const halfFov = Math.atan(Math.tan((camera.fov ?? 60) * Math.PI / 360) * (camera.aspect ?? 1));
         viewEdge = Math.cos(halfFov + 0.2);
         const keeping = humans?.crowdKept != null && typeof humans.keeps === 'function';
@@ -1858,7 +1920,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // me"): a walker on a source's loop (the fire night's crowd) is never held: drawn however
           // near, coming and going only at their stretch's ends.
           const held = !p.built && !p.route && keeping && !p.going && !humans.keeps(p.key, p.e, p.n);
-          const goal = tierTargets(d, tier, { built: p.built && !waiting, drawM, was: { v: p.tv ?? 0, t: p.tt ?? 0 }, held });
+          const goal = tierTargets(d, tier, { built: p.built && !waiting, drawM, was: { v: p.tv ?? 0, t: p.tt ?? 0 }, held, reach: headroom.level * MID_STEP_M });
           // T-3553: gone in at their door: dissolved out in its doorway.
           if (p.gone) goal.v = 0;
           // T-3553: drawn on from a figure let go (or taken over from the street one): at once.
@@ -1877,8 +1939,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         nearestOf.clear();
         for (const p of order) if (p.tv > 0 && !nearestOf.has(p.assetId)) nearestOf.set(p.assetId, p.d);
         if (store) {
-          for (const [id, d] of nearestOf) if (d < HOLD_M[0] && !held.has(id)) { held.add(id); store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity).catch(() => held.delete(id)); }
-          for (const id of held) if (!((nearestOf.get(id) ?? Infinity) < HOLD_M[1])) { held.delete(id); store.release(id, 3); }
+          // Keep the same lead on an incoming figure as its handoff moves
+          // farther out. This includes approaches just outside the view.
+          const lead = NEAR_STEP_M * headroom.level;
+          for (const [id, d] of nearestOf) if (d < HOLD_M[0] + lead && !held.has(id)) {
+            held.add(id);
+            store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity).catch(() => held.delete(id));
+          }
+          for (const id of held) if (!((nearestOf.get(id) ?? Infinity) < HOLD_M[1] + lead)) { held.delete(id); store.release(id, 3); }
         }
         // The hand-over: the nearest not built inside the near edge, HAND_PER_SORT a sort, are
         // built where they stand (not from high in the air: a visitor flying over the town walks
@@ -1890,10 +1958,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (walkers && !still) {
           let asked = 0;
           const returned = [];
+          const releaseWorst = (candidate) => {
+            let far = null;
+            for (const q of people.values()) if (q.walker && (!far || q.viewRank > far.viewRank)
+              && !engaged?.(q.walker.actor)) far = q;
+            if (!far || (candidate && !(far.viewRank > candidate.viewRank + WALKER_SWAP_M))) return false;
+            const drawn = walkers.shown(far.walker), visibility = far.v;
+            giveBack(far);
+            far.snap = false;
+            // A drawn walker was skipped above. Restore the shared body this frame.
+            if (drawn) { far.tv = far.v = 1; far.tt = far.t = 0; returned.push(far); }
+            else far.v = visibility;
+            return true;
+          };
+          // Retire only one extra rig at a time when frames get expensive.
+          if (walkers.count > walkers.cap) releaseWorst(null);
           // A spectator at our elbow has the same claim as someone walking by.
           for (const p of ranked) {
-            if (asked >= HAND_PER_SORT) break;
-            if (p.d >= m0 || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            if (walkers.count > walkers.cap || asked >= HAND_PER_SORT) break;
+            if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
               if (p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
@@ -1903,20 +1986,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               if (!Number.isFinite(y)) continue;
             }
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
-            if (walkers.count >= walkers.cap) {
-              let far = null;
-              for (const q of people.values()) if (q.walker && (!far || q.viewRank > far.viewRank)) far = q;
-              if (!far || !(far.viewRank > p.viewRank + WALKER_SWAP_M)) break;
-              const drawn = walkers.shown(far.walker), visibility = far.v;
-              giveBack(far);
-              // A drawn walker was skipped above. Put them back in THIS frame's
-              // list or they disappear for a whole SORT_S after a swap.
-              far.snap = false;
-              if (drawn) {
-                far.tv = far.v = 1; far.tt = far.t = 0;
-                returned.push(far);
-              } else far.v = visibility;
-            }
+            if (walkers.count >= walkers.cap && !releaseWorst(p)) break;
             asked++;
             const w = p.route ? walkers.take(p) : walkers.stand(p, y);
             if (w) {
@@ -1961,7 +2031,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // cards, and what everyone carries, written every other frame: on the frames between,
       // those who are only a card are left where they were drawn (a few centimetres, hundreds
       // of metres off) and the middle tier alone is written. The town's own crowd is never so many.
-      const half = order.length >= HALF_RATE_FROM && (++frameNo & 1) === 1 && lastFar > 0;
+      const half = !sorted && order.length >= HALF_RATE_FROM && (++frameNo & 1) === 1 && lastFar > 0;
       if (!half) for (const l of loads.values()) l.mesh.count = 0;
       // Keep simulating, loading and cross-fading in every direction. Only skip
       // the expensive instance write/draw outside this frame's view, with room
@@ -2100,9 +2170,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : STRIDE_M * Math.sqrt(pace / PACE_M_S);
         p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
+        // Keep the incoming clip on this footfall while its model streams in.
+        if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;
         // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
         let wf = p.wf;
-        if (p.wm > 0 && !(nMid < caps.mid && b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
+        if (p.wm > 0 && !(b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
         else if (p.wm > 0 && (!cull || inView(p))) {
           const i = b.mesh.count++;
           w3.set(p.e, p.yd, -p.n);

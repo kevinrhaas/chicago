@@ -69,7 +69,8 @@
           1649.94,
           -2231.02
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Field Museum north promenade",
@@ -505,7 +506,8 @@
           1835.19,
           -2246.8
         ]
-      ]
+      ],
+      "bend_radius_m": 14
     },
     {
       "name": "Stadium north approach",
@@ -616,7 +618,8 @@
           1881.19,
           -2840.84
         ]
-      ]
+      ],
+      "bend_radius_m": 22
     },
     {
       "name": "Sears side walk",
@@ -1253,7 +1256,8 @@
           1959.32,
           -2231.06
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Aquarium lakeside walk",
@@ -1550,7 +1554,8 @@
           1967.88,
           -2363.46
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Administration rear walk",
@@ -1608,7 +1613,8 @@
           1970.57,
           -2821.34
         ]
-      ]
+      ],
+      "bend_radius_m": 30
     },
     {
       "name": "Administration entrance terrace",
@@ -1783,7 +1789,8 @@
           1970.57,
           -2821.34
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Sears reception court",
@@ -1899,7 +1906,8 @@
           1881.42,
           -2829.31
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Island bridge approach",
@@ -2384,7 +2392,8 @@
           2399.81,
           -2635.53
         ]
-      ]
+      ],
+      "bend_radius_m": 22
     },
     {
       "name": "Agriculture north entrance",
@@ -2624,7 +2633,8 @@
           2296.83,
           -2413.4
         ]
-      ]
+      ],
+      "bend_radius_m": 10
     },
     {
       "name": "Island beach promenade",
@@ -2679,7 +2689,8 @@
           2515.37,
           -2402.98
         ]
-      ]
+      ],
+      "bend_radius_m": 10
     },
     {
       "name": "Agricultural Building beach approach",
@@ -2698,7 +2709,8 @@
           2482.19,
           -2416.58
         ]
-      ]
+      ],
+      "bend_radius_m": 10
     },
     {
       "name": "Beach comfort station walk",
@@ -2721,7 +2733,8 @@
           2494.15,
           -2606.43
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     }
   ],
   "notes": [
@@ -2731,6 +2744,7 @@
     "NARA 23939593, September 29, 1933, shows a broad lower stair and lawn reaching the stepped returns of the Shedd terrace. The reconstructed inner walk curves out to meet the forecourt at street level. The outer circle and public approaches retain their April registration.",
     "The Field Museum perimeter walk bends around the foot of each projecting stair. Newberry 2993 and the Official Guide, p. 43, show the portico. The clearance beyond the lowest tread is estimated.",
     "Museum approaches follow the outer sides of steps, the north walk at the Adler pools and the loading points at North Entrance. The separate paved apron retains the south walk. See the 1933 Official Guide pp. 43–44 and 143–144. Clearances and the locations of stopped vehicles are estimates.",
-    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii."
+    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
+    "The Field Museum approach, beach connections, Avenue of Flags and Foods and Agriculture frontage follow the same image 1 survey. The maximum radii soften turns within the traced width. They are estimates. The corners of the Field Museum perimeter terrace and the esplanade stay square."
   ]
 }

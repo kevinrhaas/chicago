@@ -10,7 +10,15 @@ The western walk measured 393.15 m. The old line passed through 258.22 m of the 
 
 ## Curbs and corners
 
-At Shedd and Adler the paired circuits follow the bends continuously, including where the survey closes each ring. In the gardens and on the shore walks, arcs meet the straight sections tangentially. Of the 294 lines, 59 use these rounded joins. That group and the 59 routes flagged in the audit are different selections. Front steps, rectilinear courts and bridge abutments keep their own corners. Inferred maximum radii are recorded on each affected walk. Adjacent turns share the available length, and the original survey points must remain within the paved width. The resulting surface is still clipped to level land, banks, walls and street edges.
+At Shedd and Adler the paired circuits follow the bends continuously, including where the survey closes each ring. In the gardens and on the shore walks, arcs meet the straight sections tangentially. Of the 294 lines, 128 use these rounded joins. That group and the 59 routes flagged in the audit are different selections. Front steps, rectilinear courts and bridge abutments keep their own corners. Inferred maximum radii are recorded on each affected walk. Adjacent turns share the available length, and the original survey points must remain within the paved width. The resulting surface is still clipped to level land, banks, walls and street edges.
+
+The second pass added tangent arcs to 69 walks. The surveyed lines total 10,004 m before rounding and 9,968 m with the bends. Every original point lies within a third of the nominal width of the new centerline. The radii are inferred from the width and available space. The maps establish the alignments and neighboring structures but do not measure the individual curb radii.
+
+| Survey | Walks added | Bends to compare at walking height | Corners left square |
+| --- | ---: | --- | --- |
+| [Burnham, Sanborn 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) | 13 | South of Shedd, the Avenue of Flags and the beach approaches | Field Museum perimeter terrace |
+| [Lagoon, Sanborn 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) and [3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) | 44 | Sixteenth Street entrance, General Exhibits west walk, Electrical promenade, Enchanted Island entrance and Flying Turns bypass | Hall of Science stair walk and the Court of States perimeter |
+| [South, Sanborn 4](https://www.loc.gov/resource/g4104cm.g017901933/?sp=4) and [5](https://www.loc.gov/resource/g4104cm.g017901933/?sp=5) | 12 | Maya Temple circuit, General Motors kiosk approach and garden near Travel and Transport | Chrysler viewing steps and the Pageant aisles |
 
 Run `python3 tools/test_fair_bends_1933.py` for the tangent and clearance checks, `node tools/test_paving_data_1933.mjs` to compare the encoded vertices and faces with the uncompressed compiler output, and `node tools/test_fair_routes_1933.mjs` for the pedestrian test. The last test walks both the original tangents and the new curved centerlines. Fitting the surveyed circle at Shedd keeps the south stair wall clear of the walker. At forks, the inside curb rounds into the adjoining path. Separate walks retain the strip of ground between them.
 
@@ -51,7 +59,7 @@ Thirty lagoon routes and twenty-seven southern routes were checked along every c
 
 ## Crosswalk to the 59 reported lines
 
-The lengths are the plan lengths of the current centerlines, rounded to the nearest metre. A loop counts once. Several lines share parts of the same promenade.
+The lengths follow the surveyed lines before rounding the bends, rounded to the nearest metre. A loop counts once. Several lines share parts of the same promenade.
 
 | Audit ID | Survey | Route | Metres |
 | --- | --- | --- | ---: |

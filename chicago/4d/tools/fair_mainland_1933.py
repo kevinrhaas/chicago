@@ -264,6 +264,8 @@ def compile_mainland(context, water, raster, registration):
             continue
         trees.append((e,n))
         context["fair_furnishings"].append(["elm",e,n,h,0,None,0,0])
+    import parkway_1933
+    parkway_1933.plant(context, read(ROOT / "street_trees/1904.json"), protected, buildings, trees)
     context["mainland_tree_count"] = len(trees)
     context["source_ids"] = sorted(set(context["source_ids"]) | {
         "chicago_tribune_1922_07_06_pullman_wrecked", "glessner_prairie_avenue_in_the_news_1933",

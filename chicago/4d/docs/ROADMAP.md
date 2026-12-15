@@ -11,6 +11,14 @@ The nearest crowd now skips drawing unseen bodies while keeping their steps
 and shadows. The 150-degree view on Lake Street still exceeds the scene
 budget with shadows refreshed, even when the camera draws no walker skins.
 
+## More 3D pedestrians on fast frames (15 December 2026)
+
+Full and Ultra spend spare frame time on the street ahead while keeping
+the same population. The visitor's current conversation keeps its place.
+Turning can reclaim slots behind the viewer once their distant images are
+ready. Balanced and Light keep their limits. Use `tools/qa_crowd_walk.mjs`
+to repeat the walk across devices.
+
 ## Fort Dearborn's fire reaches the grass (14 December 2026)
 
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as

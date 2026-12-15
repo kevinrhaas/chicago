@@ -66,6 +66,17 @@ async function load(asset, lod = 0) {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(bytes), '');
 }
 
+// Handoff from an animated shared body partway through a stride.
+for (const phase of [0, 0.24, 0.51, 0.93]) {
+  const { scene } = await load('bardwell_otis_1835', 2);
+  scene.updateMatrixWorld(true);
+  const gait = createHumanGait({ scene });
+  gait.resumeAt(phase);
+  gait.apply(1 / 60, { state: 'walking', moved: 0.02 });
+  assert.ok(Math.abs(gait.phase - ((phase + 0.02 / gait.strideNow) % 1)) < 1e-6);
+  assert.equal(gait.pace, 1, 'a person already walking does not start from rest');
+}
+
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */
 async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false } = {}) {
   let gltf = await load(asset, lod);
