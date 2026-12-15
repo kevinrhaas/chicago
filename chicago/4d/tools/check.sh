@@ -10056,6 +10056,17 @@ step "Visitors can walk between the games and see the food counters (T-4340)" \
 step "The village arcade has open stalls and a closed tower end (T-4340)" \
   node tools/test_village_arcade_1933.mjs
 
+step "Registry phases join dated survival decisions to the placed buildings (T-4342)" \
+  python3 tools/test_structure_registry.py
+step "July 1893 reuse distinguishes held sites and replaced buildings (T-4342)" \
+  python3 tools/test_context_reuse_1893.py
+step "Prairie carriage houses clear front lots, walks and alleys (T-4342)" \
+  python3 tools/test_prairie_loans.py
+step "Verify Woodlawn street numbers against the Lakeside directory (T-4344)" \
+  python3 tools/test_woodlawn_addresses_1893.py
+step "Walk both island cafés and check the eight Marine towers (T-4344)" \
+  node tools/test_marine_cafe_1893.mjs
+
 step "Woodlawn addresses and door paths agree with the survey (T-4335)" \
   python3 tools/test_woodlawn_lots_1893.py
 step "Woodlawn house details fit their plots and stairs at both grades (T-4335)" \

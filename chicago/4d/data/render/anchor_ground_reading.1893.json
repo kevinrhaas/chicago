@@ -211,14 +211,27 @@
       "deck_m": null,
       "margin_m": null,
       "inside_a_roof": null
+    },
+    {
+      "id": "woodlawn_alley",
+      "local_e": 3587.2,
+      "local_n": -12054,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 15,
+    "anchors": 16,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
     "on_a_deck": 0,
-    "southernmost_n": -12017
+    "southernmost_n": -12054
   }
 }
