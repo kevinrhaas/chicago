@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3820, ts: '2026-12-15T02:53:22.994Z', date: 'Dec 14, 2026, 8:53 PM CT', title: 'See the lakeshore grove grow between 1812 and 1835', kind: 'feature',
+    items: [
+      'Follow sixty reconstructed shore cottonwoods as the grove grows taller.',
+      'Walk among layered prairie grasses and look closely at the folded leaves, flower buds and curved petals in the gardens and at both fairs.',
+      'Watch rain beads and autumn leaves fall from nearby plants. In winter, look for the fine forks at the ends of bare branches.',
+    ] },
   { v: 3819, ts: '2026-12-15T02:10:11.504Z', date: 'Dec 14, 2026, 8:10 PM CT', title: 'Follow Chicago’s trees and gardens through the year', kind: 'feature',
     items: [
       'Pick a viewing date in Settings to see changing leaves, garden flowers and ground cover.',
