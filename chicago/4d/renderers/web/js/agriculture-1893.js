@@ -7,7 +7,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   const [hall, nw, sw, ne, se, center] = record.parts;
   const wall=hall.wall, edge='#fffaf1', stone='#d9c7ae', shadow='#a68d70';
   const dark='#4e4742', glass='#98aaa8', bronze='#906e41', rib='#c4c6b5';
-  const [a,b,c,d,e,f]=hall.pts, base=bottom-datum;
+  const [a,b,c,d]=hall.pts, base=bottom-datum;
   const tau=2*Math.PI, {cos,sin}=Math;
   // A frame runs left to right from outside. Positive z goes into the hall.
   let xy;
@@ -367,21 +367,17 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   portico(12.76,12.76,false);
   portico(depth-12.76,12.76,false);
   wing(25.52,depth-25.52,4,false);
-  // The reverse and lake elevations are less well documented. Follow
-  // the existing cutback on the inlet. Do not bridge that corner.
-  for(const [p,q,count] of [[c,d,7],[d,e,0],[e,f,0],[f,a,4]]) {
-    const w=frame(p,q,0,p===f?1.91:.036);
+  // The Union News headland carries the full southeast corner.
+  // Repeat the pavilion rhythm on the less documented rear elevations.
+  for(const [p,q,count] of [[c,d,7],[d,a,4]]) {
+    const w=frame(p,q,0,p===d?1.91:.036);
     cornice(w,false);
-    if(!count) corner(0,w,false);
-    else {
-      corner(0,ends,false);
-      wing(ends,w-ends,count,false);
-      corner(w-ends,w,false);
-    }
+    corner(0,ends,false);
+    wing(ends,w-ends,count,false);
+    corner(w-ends,w,false);
   }
 
   // The corner "domes" have rectilinear stepped crowns in the plates.
-  // Preserve all the mapped vertices, including the clipped southeast one.
   for(const part of [nw,sw,ne,se]) {
     const pts=part.pts;
     const mid=pts.reduce(([e,n],[u,v])=>[e+u/pts.length,n+v/pts.length],[0,0]);

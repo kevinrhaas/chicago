@@ -2,13 +2,13 @@
 
 See the [photographic comparisons](ELEVATIONS.md) for the rebuilt elevations. The dimensions below describe the initial map records.
 
-The north district covers 90 sites in 211 parts. It includes all 36 numbered entries in the state index plus Illinois, 19 of 20 entries in the foreign index, seven other major halls and 27 smaller sites. A site may combine buildings. For instance, Japan’s Ho-o-den has three buildings and two covered links. The Court of Honor district covers Transportation and the lakeshore Van Houten pavilion (p, H20).
+The north district covers 92 sites in 210 parts. It includes all 36 numbered entries in the state index plus Illinois, 19 of 20 entries in the foreign index, seven other major halls and 29 smaller sites. A site may combine buildings. For instance, Japan’s Ho-o-den has three buildings and two covered links. The Court of Honor district covers Transportation and the lakeshore Van Houten pavilion (p, H20).
 
 ## Reading the plan
 
 The [Union News map](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg) distinguishes colored footprints from the larger lots around them. The map uses numbers for the state buildings, uppercase letters for foreign sites and lowercase letters for concessions. The model retains the street angles, detached marks, courts and projecting wings where legible. It simplifies fine projections, stairways and ornamental curves.
 
-The source image measures 5,949 by 4,338 pixels. Its SHA-256 is `64cd826b2e1725576a88a58ed36ed3fb8d7c824f78cc568a5c7b426ea90ef227`. The existing terrain registration in `docs/RESEARCH/worlds-fairs/1893/terrain/field-notes.json` converts full-sheet pixels to local east and north in metres. Its 11 controls give 7.31 m RMS error. The held-out Fine Arts portico axis misses by 2.74 m. Decimal precision lets adjoining parts meet. It does not imply a surveyed location. Pixels on roof volumes, regularized outlines and the clipped Illinois corner describe reconstruction choices.
+The source image measures 5,949 by 4,338 pixels. Its SHA-256 is `64cd826b2e1725576a88a58ed36ed3fb8d7c824f78cc568a5c7b426ea90ef227`. The existing terrain registration in `docs/RESEARCH/worlds-fairs/1893/terrain/field-notes.json` converts full-sheet pixels to local east and north in metres. Its 11 controls give 7.31 m RMS error. The held-out Fine Arts portico axis misses by 2.74 m. Decimal precision lets adjoining parts meet. It does not imply a surveyed location. Pixels on roof volumes and regularized outlines describe reconstruction choices.
 
 ## Dimensions and profiles
 
@@ -24,11 +24,11 @@ Printed pages in [Flinn’s Official Guide](https://archive.org/details/official
 | States and territories | 146–162 | California has 50-foot eaves and an 80-foot dome. Illinois has a 200-foot dome, Missouri a 140-foot tower and Pennsylvania a 165-foot profile. The Texas mark is far smaller than the published length. |
 | Smaller structures and Choral Hall | 163–166 | The guide describes four entrances and a dome at Choral Hall, the Life-Saving Station lookout, the Children’s Building roof garden and the Service Building offices. |
 
-Except where dimensions are documented, heights, materials, roof positions and colors are estimates. The small white circle by Puck is interpreted as White Star. The four unlettered marks beside the Nicaragua label have uncertain ownership. At Illinois, the northeast corner of the mapped rectangle crosses the pond mask. A diagonal cut keeps the other corners in place with 2.51 m of dry clearance. The water mask also covers the small mark north of the Ho-o-den and the Australian hut on Wooded Island. These and other ambiguous sites are listed in the district’s unresolved entries. Siam has a labeled lot without a colored building outline.
+Except where dimensions are documented, heights, materials, roof positions and colors are estimates. The small white circle by Puck is interpreted as White Star. The four unlettered marks beside the Nicaragua label have uncertain ownership. The [island and shore survey](terrain/README.md#harbor-inlet-and-island-banks) restores Illinois’s northeast corner, a small unnamed building north of the Ho-o-den and the Australian Squatters’ Hut on the separate island marked Hunters’ Camp. The appearance of both small buildings is conjectural. Siam has a labeled lot without a colored building outline.
 
 ## Checks
 
-The district passed checks for invalid geometry, ground overlaps, unsupported upper parts, water, roads, the Administration Building and all 11 visitor positions. The nearest visitor position was 19.93 m away. Along 13,799 perimeter samples spaced at most 1.25 m apart, the lowest interpolated terrain was 0.48 m above water. The same outlines were checked against the Court of Honor and Midway groups.
+The district passed checks for invalid geometry, ground overlaps, unsupported upper parts, water, roads, the Administration Building and all 11 visitor positions. Along 12,582 samples of the combined ground perimeters spaced at most 1.25 m apart, the lowest interpolated terrain was 0.51 m above water. The same outlines were checked against the Court of Honor and Midway groups.
 
 Run `node tools/test_north_walk_1893.mjs` from `chicago/4d` to exercise actual walking and building collisions. Both Full and Light walked 1,317.2 m from the Stony Island entrance past the Palace of Fine Arts, around the east end of North Pond and on to North Inlet. The route visits the Jaunt’s North Pond and North Inlet viewpoints without a bridge or a flight.
 
@@ -42,7 +42,7 @@ The 1893 Union News plan supplies the street openings, open court shapes, spaces
 
 The centerlines interpolate between those readings. Widths, surface treatment, subdivisions of large courts, short door connections and adjustments around the current water mask are estimates. The 57th Street, Stony Island, Wooded Island, North Pond and North Inlet walks include the scene’s visitor positions.
 
-The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. They do not provide a crossing. No dry path is assigned to the partly submerged Hunters’ Camp or the island hut.
+Bank paving stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. A route to Hunters’ Camp requires two spans, with dry ground between them.
 
 The north district joins the Midway at Stony Island. The walks between Choral Hall and Transportation, and between the Government Building and Manufactures, meet those of the Court of Honor district.
 

@@ -130,8 +130,15 @@ def join_southern_shores(union, raymond):
 def build(baseline, supplement, controls, datum, routes):
     require(datum["crs"] == "EPSG:26916", "the working grid is in NAD83 / UTM zone 16N")
     require((baseline["width"], baseline["height"]) == (5949, 4338), "wrong Union News frame")
-    main = baseline["features"]
+    main = baseline["features"].copy()
     extra = supplement["union"]
+    # Re-read only the named stretches on the same Union News sheet.
+    # Keep the original source-pixels survey and registration reproducible.
+    for name, revision in extra["revised_banks"].items():
+        chain = main[name]
+        start, end = chain.index(revision["from"]), chain.index(revision["through"])
+        require(start < end, f"{name}: reversed bank anchors")
+        main[name] = chain[:start] + revision["pixels"] + chain[end + 1:]
     nearby = supplement["raymond"]
     union_local, union_fit = registration(controls, "union", datum)
     raymond_local, raymond_fit = registration(controls, "raymond", datum)
@@ -146,7 +153,9 @@ def build(baseline, supplement, controls, datum, routes):
     require(len(sides.geoms) == 2, "shoreline must cross both model edges exactly once")
     lake = next(side for side in sides.geoms if side.covers(Point(5985, -11500)))
     wooded_island = Polygon(union_local(main["woodedIsland"]))
-    lagoon = Polygon(union_local(main["lagoon"]), [wooded_island.exterior.coords])
+    hunters_camp = Polygon(union_local(extra["hunters_camp"]))
+    lagoon = Polygon(union_local(main["lagoon"]),
+                     [wooded_island.exterior.coords, hunters_camp.exterior.coords])
     basins = {
         "north_pond": Polygon(union_local(main["northPond"])),
         "lagoon": lagoon,
@@ -197,7 +206,10 @@ def build(baseline, supplement, controls, datum, routes):
         ],
     }
     dry_names = {"midway_woodlawn_crossing", "wooded_island", "cottage_grove_context", "dry_spawn",
-                 "peristyle_south_paving", "peristyle_music_landing", "peristyle_casino_landing"}
+                 "peristyle_south_paving", "peristyle_music_landing", "peristyle_casino_landing",
+                 "music_hall_north", "casino_east", "convent_headland", "guard_station",
+                 "agriculture_east", "illinois_corner", "island_north_booth", "hunters_camp",
+                 "squatters_hut"}
     samples = {}
     for name, px in (extra["checks"] | {"dry_spawn": extra["dry_spawn"]}).items():
         if name in {"peristyle_water_gate", "peristyle_basin_return"}:
