@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3823, ts: '2026-12-15T03:51:49.266Z', date: 'Dec 14, 2026, 9:51 PM CT', title: 'Follow a gust through the prairie and the gardens', kind: 'feature',
+    items: [
+      'Brush past grass and garden plants to see them bend and rise. Nearby people and passing teams move the stems too.',
+      'Look up through uneven crowns for backlit leaf veins, small holes and patches of autumn colour.',
+      'Look closely at the centres of flowers, then change the date to compare buds, blossoms and seed heads.',
+      'Watch heat soften the leaves on dry afternoons and a thaw clear snow from the branches.',
+    ] },
   { v: 3822, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Look up at the Germany Pavilion by the lagoon', kind: 'feature',
     items: [
       'Climb the three stairways under the tower. Look for the lantern above the figures and the weathercock on the pointed turret.',
