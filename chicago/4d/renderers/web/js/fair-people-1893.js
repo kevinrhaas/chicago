@@ -359,3 +359,47 @@ function numberPin(body,asset,number) {
   bone.add(pin);
   return () => { pin.removeFromParent(); pin.geometry.dispose(); pin.material.dispose(); map.dispose(); };
 }
+
+// The path mesh sits above the heightfield. Read its real faces so shoes
+// and brooms meet the paving without lifting visitors on bare ground.
+// Index once per context, including when changing the detail setting.
+const pavingByCity = new WeakMap();
+function pavingIndex(city) {
+  const cells = new Map();
+  for (const {name,geometry} of city.group.children) {
+    if (!name.startsWith('context:fair:walk:') && name!=='context:fair:midway' && name!=='context:fair:streets') continue;
+    const p = geometry.attributes.position.array, index = geometry.index?.array;
+    const count = index?.length ?? p.length/3;
+    for (let i=0;i<count;i+=3) {
+      const a=3*(index?.[i] ?? i), b=3*(index?.[i+1] ?? i+1), c=3*(index?.[i+2] ?? i+2);
+      const x0=Math.floor(Math.min(p[a],p[b],p[c])/12), x1=Math.floor(Math.max(p[a],p[b],p[c])/12);
+      const z0=Math.floor(Math.min(p[a+2],p[b+2],p[c+2])/12), z1=Math.floor(Math.max(p[a+2],p[b+2],p[c+2])/12);
+      for (let x=x0;x<=x1;x++) for (let z=z0;z<=z1;z++) {
+        const key=x*65536+z;
+        if (!cells.has(key)) cells.set(key,[]);
+        cells.get(key).push(p,a,b,c);
+      }
+    }
+  }
+  return cells;
+}
+
+export function fairFooting(city,e,n) {
+  if (!city?.group) return null;
+  if (!pavingByCity.has(city)) pavingByCity.set(city,pavingIndex(city));
+  const faces = pavingByCity.get(city).get(Math.floor(e/12)*65536+Math.floor(-n/12));
+  if (!faces) return null;
+  let y = -Infinity;
+  for (let i=0;i<faces.length;i+=4) {
+    const p=faces[i], a=faces[i+1], b=faces[i+2], c=faces[i+3];
+    const x=e-p[a], z=-n-p[a+2];
+    const bx=p[b]-p[a], bz=p[b+2]-p[a+2], cx=p[c]-p[a], cz=p[c+2]-p[a+2];
+    const det=bx*cz-bz*cx;
+    if (Math.abs(det)<1e-9) continue;
+    const u=(x*cz-z*cx)/det, v=(bx*z-bz*x)/det;
+    if (u>=-1e-7 && v>=-1e-7 && u+v<=1.0000001) {
+      y=Math.max(y,p[a+1]*(1-u-v)+p[b+1]*u+p[c+1]*v);
+    }
+  }
+  return Number.isFinite(y) ? y : null;
+}

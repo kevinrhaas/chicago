@@ -257,7 +257,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
     if (sceneId === "1893") {
       const { checkFairPeople } = await import("./test_fair_people_1893.mjs");
-      await checkFairPeople({walker,terrain,dry,detail});
+      await checkFairPeople({walker,terrain,dry,detail,city});
     }
     if (sceneId==='1933') {
       for (const site of [city.doc.fair_landmark, city.doc.north_bridge, ...city.doc.lagoon_bridges, ...sites]) {

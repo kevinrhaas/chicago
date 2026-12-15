@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extraId, extraClass } from '../renderers/web/js/stand-ins.js';
-import { createFairPeople } from '../renderers/web/js/fair-people-1893.js';
+import * as THREE from 'three';
+import { createFairPeople, fairFooting } from '../renderers/web/js/fair-people-1893.js';
 import { createCrowdWalkers } from '../renderers/web/js/crowd-walkers.js';
 
-export async function checkFairPeople({ walker, terrain, dry, detail }) {
+export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   let hour = 9.25;
   const source = createFairPeople(() => hour);
   const eye = {e:3199, n:-11086};
@@ -43,6 +44,23 @@ export async function checkFairPeople({ walker, terrain, dry, detail }) {
   hour = 23;
   assert.equal(all().length, 0);
 
+  // Cross-check the fast sampler against the rendered triangles. These
+  // include indexed courts, unindexed streets and uncovered soil.
+  const surfaces = city.group.children.filter(m=>/^context:fair:(walk:|midway$|streets$)/.test(m.name));
+  const ray = new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+  let paved = 0;
+  for (const p of people.filter(p=>!p.path)) {
+    const {e,n} = p.at;
+    ray.ray.origin.set(e,12,-n);
+    const hit = ray.intersectObjects(surfaces,false)[0];
+    const height = fairFooting(city,e,n);
+    if (hit) {
+      assert.ok(Math.abs(height-hit.point.y)<.001,p.person);
+      paved++;
+    } else assert.equal(height,null,p.person);
+  }
+  assert.ok(paved>=20);
+  assert.equal(fairFooting(city,0,0),null);
   const idle = {forward:0,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
   let samples = 0;
   for (const p of people) {
