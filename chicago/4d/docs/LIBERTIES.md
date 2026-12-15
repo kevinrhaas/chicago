@@ -50682,7 +50682,7 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 
 ### L-device-story-reader — An English reader for 1904 stories
 
-Where the displayed words lack a complete recording, an installed English
-voice reads them. Its accent and delivery belong to the device. They convey
-no evidence about how a Chicago resident sounded. The words and their
-existing reconstruction notices are unchanged.
+**Decision:** When a 1904 story lacks a complete recording of the displayed words, an installed English device voice can read them.
+**Limits:** The accent and delivery belong to the device. They convey no evidence about how a Chicago resident sounded. The text and its reconstruction notices are unchanged.
+**How to resolve:** Supply recordings of every paragraph in the matching reading level and character voice. The player selects a complete recording first.
+**Recorded:** 2026-12-15.
