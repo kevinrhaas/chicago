@@ -76,3 +76,34 @@ for (const lod of ['near','mid']) {
   retire(rose); retire(bare); retire(hips);
 }
 console.log('PASS broadleaf forks, wind continuity, terminal blades, reduced trees and blossom anchors');
+
+// T-4341. Repeated near-level laterals form shelves even if their leaf
+// masks twist. Measure height along the actual wood before meshing it.
+{
+  const spec = {speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',
+    h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  let flat=0, rising=0, falling=0, total=0;
+  for (let seed=0;seed<10;seed++) {
+    const tree = buildTreeTemplate(spec,seed,'mid');
+    const {skeleton} = tree;
+    const bare = buildTreeTemplate(spec,seed,'mid',{leafCover:0,skeleton});
+    for (const b of skeleton.branches) {
+      if (b.order!==2) continue;
+      const {parent,k,f}=b.socket;
+      const seat=new Vector3(...parent.pts[k]).lerp(new Vector3(...parent.pts[k+1]),f);
+      assert(seat.distanceTo(new Vector3(...b.pts[0]))<1e-6,'the lateral stays on its parent');
+      const dy=b.pts.at(-1)[1]-seat.y;
+      total++;
+      if (Math.abs(dy)<.2) flat++;
+      if (dy>.4) rising++;
+      if (dy<-.4) falling++;
+      assert(b.pts.every(p=>p.every(Number.isFinite) && p[1]<=skeleton.H));
+    }
+    const wood=skeleton.branches.filter(b=>b.order<2);
+    assert(wood.every(b=>skeleton.winter.branches.includes(b)),'the winter scaffold retains its elevations');
+    retire(tree); retire(bare);
+  }
+  assert(total>500 && flat<total*.15 && rising>total*.3 && falling>total*.1,
+    JSON.stringify({total,flat,rising,falling}));
+  console.log('PASS attached, staggered elm branches', {total,flat,rising,falling});
+}

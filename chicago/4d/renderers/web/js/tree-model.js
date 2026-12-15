@@ -672,7 +672,7 @@ function woodIndex(branches, cell, maxRing = 6) {
   for (const b of branches) {
     for (let k = 0; k + 1 < b.pts.length; k++) {
       const a = b.pts[k]; const c = b.pts[k + 1];
-      const seg = { a, ab: sub(c, a), r0: b.rad[k], r1: b.rad[k + 1] };
+      const seg = { parent:b, k, a, ab: sub(c, a), r0: b.rad[k], r1: b.rad[k + 1] };
       for (let i = cellOf(Math.min(a[0], c[0])); i <= cellOf(Math.max(a[0], c[0])); i++) {
         for (let j = cellOf(Math.min(a[1], c[1])); j <= cellOf(Math.max(a[1], c[1])); j++) {
           for (let q = cellOf(Math.min(a[2], c[2])); q <= cellOf(Math.max(a[2], c[2])); q++) {
@@ -700,7 +700,7 @@ function woodIndex(branches, cell, maxRing = 6) {
           const at = add(s.a, mul(s.ab, t));
           const d = len(sub(p, at));
           const r = lerp(s.r0, s.r1, t);
-          if (!best || d - r < best.gap) best = { at, r, d: Math.max(d, 1e-6), gap: d - r };
+          if (!best || d - r < best.gap) best = { at, parent:s.parent, k:s.k, f:t, r, d: Math.max(d, 1e-6), gap: d - r };
         }
       }
     }
@@ -1039,7 +1039,10 @@ function growSkeleton(spec, arch, rnd, joints) {
     const near = woodIndex(branches.filter((b) => b.order > 0), clumpR * 2);
     for (const c of shell) {
       const w = near(c.at);
-      if (w) c.seat = w.at;
+      if (w) {
+        c.seat = w.at;
+        joints?.set(c.seat, {parent:w.parent, k:w.k, f:w.f});
+      }
       if (w && w.gap > c.r * SHELL_REACH) c.at = add(w.at, mul(sub(c.at, w.at), (w.r + c.r * SHELL_REACH) / w.d));
       clumps.push(c);
     }
@@ -2030,12 +2033,15 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     const right = cross(face,axis);
     const maple = broad==='maple';
     const down = broad==='willow' ? -.44 : .08;
+    // The two small side shoots are rarely level across the stem.
+    // Keep the paired maple sockets opposite but let one leaflet rise.
+    const tilt = .23 + .19*Math.sin(7*seat[0]+11*seat[2]);
     const spread = broad==='willow' ? .38 : broad==='elm' ? .70 : .86;
     for (const hand of [-1,1]) {
       // Opposite leaves on a maple. Stagger the others along the shoot.
       const f = maple ? .54 : hand < 0 ? .21 : .69;
       const root = add(seat,mul(sub(tip,seat),f));
-      const dir = norm(add(add(axis,mul(right,spread*hand)),[0,down,0]));
+      const dir = norm(add(add(axis,mul(right,spread*hand)),[0,down+tilt*hand,0]));
       const edge = norm(cross(dir,add(face,mul(right,hand*.84))));
       quad(root,edge,w*.66,h*.68,dir,lerp(startFlex,endFlex,f));
     }
@@ -2102,13 +2108,18 @@ function elmGroups(clumps, count) {
 function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const far = lod==='far' || lod==='distant';
   const size = c.r*scale*(far ? .94 + rnd()*.12 : .95 + rnd()*.56);
-  const axis = norm(add(c.dir,mul(randUnit(rnd),.55)));
-  const side = far ? norm(cross(axis,add(outward,mul(randUnit(rnd),1.6))))
+  // At distance the buds represent an entire arch. A tuft can hang
+  // beneath its branch even where the average twig runs horizontally.
+  const lean = randUnit(rnd);
+  const axis = far ? norm([c.dir[0]*.74+lean[0]*.42,
+    (c.dir[1]<0 ? -1 : 1)*(.21+.52*Math.abs(lean[1])), c.dir[2]*.74+lean[2]*.42])
+    : norm(add(c.dir,mul(lean,.55)));
+  const side = far ? norm(cross(axis,add(outward,mul(randUnit(rnd),.84))))
     : norm(cross(axis,randUnit(rnd)));
   if (buf.sprays) {
     let fork;
     for (const sign of [-1,1]) {
-      const d = norm(add(axis,mul(side,sign*.78)));
+      const d = norm(add(add(axis,mul(side,sign*.78)),[0,sign*.32,0]));
       fork = card(buf,c.at,d,size,sun,colour,outward,flex,rnd,null,c.seat ?? c.at,fork);
     }
     return;
@@ -2116,14 +2127,15 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const tile = far || (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
   const [u,v,lo,hi] = LEAF_CROP[tile];
   const h = size*(far ? 1 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
-  const w = h*(far ? .84 + rnd()*.24 : .80 + rnd()*.38);
+  const w = h*(far ? .89 + rnd()*.20 : .80 + rnd()*.38);
   const across = norm(cross(side,axis));
   // Spread a longer turn over the near spray's two sections. At mid,
   // forcing that turn through a single diagonal gave a hard fan edge.
-  const twist = (rnd()<.5 ? -1 : 1)*(far ? .32 + rnd()*.22
+  const twist = (rnd()<.5 ? -1 : 1)*(far ? .24 + rnd()*.19
     : lod==='mid' ? .38 + rnd()*.35 : .75 + rnd()*.51);
   const layers = lod==='near' ? 2 : 1;
-  const origin = far ? sub(c.at,mul(axis,h*.47)) : c.at;
+  const origin = far ? sub(c.at,mul(axis,h*.45)) : c.at;
+  const facing = dot(cross(side,axis),outward)<0 ? -1 : 1;
   for (let i=0;i<=layers;i++) {
     const t = i/layers;
     const angle = twist*t;
@@ -2134,10 +2146,13 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
       for (let j=0;j<3;j++) at[j]+=bow*across[j];
     }
     at[1] -= h*t*t*(c.hang ? .18 : .08);
-    const n = norm(add(outward,mul(cross(edge,axis),.43)));
+    const face = cross(edge,axis);
+    const n = norm(add(mul(outward,facing),mul(face,.43)));
     const k = buf.count;
     for (const a of [u,v]) {
       const pos = add(at,mul(edge,(a-.5)*w));
+      // Opposite edges leave the centre at different elevations.
+      pos[1] += (a-.5)*w*twist*(far ? .29 : .39)*(t-.34);
       buf.vert(pos,n,colour,atlasUV(LEAF_GRID,tile,a,lerp(lo,hi,t)),flex+t*.14);
     }
     if (i) { buf.tri(k-2,k-1,k); buf.tri(k,k-1,k+1); }
@@ -2244,10 +2259,44 @@ function releaseCrown(sk, arch, seed, joints) {
     const joint = joints?.get(p);
     return joint ? attachment(null,joint.parent,joint.k,joint.f) : grow(p);
   };
+  // T-4341. Each fork inherits the height of its socket. Then its own
+  // weight and reach carry it higher or lower than the neighbouring arm.
+  // Use a separate seed so moving the wood never changes the bud ranks.
+  const elevations = mulberry32(seed ^ 0x434167);
+  const slope = sk.elm ? .38 : arch.leaf==='elm' ? .32 : .21;
+  const crownFloor = Math.max(1.8,baseY*.56);
   // Skeletons are in parent-first order, so every socket already knows
   // the new position of the two nodes it sits between.
   for (const b of sk.branches) {
-    b.pts = b.pts.map((p,i) => i ? grow(p) : anchor(p));
+    const root = anchor(b.pts[0]);
+    const inherited = root[1] - b.pts[0][1];
+    const limb = sk.elm && b.order===1 && b.socket;
+    const lateral = b.order>=2 && joints?.has(b.pts[0]);
+    let pitch = 0, arching = 0;
+    if (limb || lateral) {
+      const tip = b.pts.at(-1);
+      const run = Math.hypot(tip[0]-b.pts[0][0], tip[2]-b.pts[0][2]);
+      const reach = Math.min(R*.69,run);
+      const swing = .41+.59*elevations();
+      pitch = reach * (limb ? .23 : slope) * swing * (elevations()<.5 ? -1 : 1);
+      // Retain the willow’s droop and the poplar’s upright habit.
+      // A steep shoot can still bend without reversing its direction.
+      const rise = tip[1] - b.pts[0][1];
+      if (!sk.elm && pitch*rise<0 && Math.abs(rise)>.2) {
+        pitch = Math.sign(pitch)*Math.min(Math.abs(pitch),.35*Math.abs(rise));
+      }
+      arching = reach * (.035 + .085*elevations());
+    }
+    b.pts = b.pts.map((p,i) => {
+      if (!i) return root;
+      const q = grow(p);
+      const t = i/(b.pts.length-1);
+      const dy = inherited + t*pitch + 4*t*(1-t)*arching;
+      // Ease into the crown envelope instead of shearing its top flat.
+      const room = Math.max(0,dy>0 ? H-p[1] : p[1]-crownFloor);
+      if (room>0) q[1] += dy*room/(room+Math.abs(dy));
+      return q;
+    });
     // A few shaded terminal twigs die back on older trees. Use their
     // actual sockets to lose just the distal buds, consistently all year.
     if (joints && b.order===3 && maturity>.32 && arch.leaf!=='needle' && arch.leaf!=='scale') {
@@ -2262,7 +2311,15 @@ function releaseCrown(sk, arch, seed, joints) {
     const exposure = Math.max(-1, Math.min(1, (c.at[0]*x + c.at[2]*z) / R));
     c.r *= 1 + gain * exposure * .63;
     c.at = anchor(c.at);
-    if (c.seat) c.seat = grow(c.seat);
+    if (joint) {
+      const pts = joint.parent.pts;
+      c.dir = norm(sub(pts[joint.k+1],pts[joint.k]));
+    }
+    if (c.seat) {
+      const seat = anchor(c.seat);
+      c.at[1] += seat[1]-c.seat[1];
+      c.seat = seat;
+    }
   }
   // Keep the crown's shading and winter fringe centred over the new fan.
   const centre = grow([off[0], sk.centreY, off[2]]);
@@ -2573,7 +2630,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const limit = Math.max(1,samples.length-Math.ceil(Math.max(0,extraWoodTris)/2));
     const groups = elmGroups(sk.clumps,limit);
     const open = new Set(clumps);
-    const size = sk.R*(far ? .60 : .93);
+    const size = sk.R*(far ? .56 : .78);
     for (let i=0;i<groups.length;i++) {
       const bud = samples[i] ?? sk.clumps[0];
       if (!open.has(bud)) continue;
