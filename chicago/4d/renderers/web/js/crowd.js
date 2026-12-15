@@ -61,11 +61,15 @@ import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M
 export const MID = Object.freeze({ full: Object.freeze([28, 110]), balanced: Object.freeze([28, 90]), light: Object.freeze([28, 70]) });
 /** Far tier's far edge (cards), metres. */
 export const FAR = Object.freeze({ full: 600, balanced: 450, light: 320 });
-/** How many of each are drawn at most; the nearest first. */
+/**
+ * Source limits stay fixed. A trial with 160 mid slots and view priority on
+ * Lake Street still sent walkers as close as 33 m to cards. Full can now keep
+ * 208 shared bodies and overlap another 16 while they change places.
+ */
 export const CAPS = Object.freeze({
-  full: Object.freeze({ mid: 160, far: 1400 }),
-  balanced: Object.freeze({ mid: 110, far: 900 }),
-  light: Object.freeze({ mid: 60, far: 500 }),
+  full: Object.freeze({ mid: 224, overlap: 16, far: 1400, total: 1560 }),
+  balanced: Object.freeze({ mid: 110, overlap: 0, far: 900, total: 1010 }),
+  light: Object.freeze({ mid: 60, overlap: 0, far: 500, total: 560 }),
 });
 /**
  * Seconds a person takes to dissolve in or out (`FADE_S`) and to cross from the middle body
@@ -105,7 +109,10 @@ export const CARD_SLOTS = 4;
 /** Frames of the walk clip in the animation texture (the idle is one more). */
 export const WALK_FRAMES = 8;
 /** The clustering cell a shared body is merged on, metres, by detail. */
-export const CLUSTER_M = Object.freeze({ full: 0.07, balanced: 0.08, light: 0.1 });
+// On a full Lake Street, all 160 shared bodies together took ~194k of 5.3M triangles.
+// Spend more of that frame on their silhouettes (also the source of the baked cards).
+// A 7 cm cell could merge most of a face or a lower arm. Light keeps its original mesh.
+export const CLUSTER_M = Object.freeze({ full: 0.045, balanced: 0.065, light: 0.1 });
 /** An inner layer's point this near an outer layer's kept point is merged into it (m). */
 export const MERGE_M = 0.035;
 /** Each layer stands this much further out than the one under it (m, along its normal), so
@@ -467,7 +474,13 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   // A point of an inner layer (the body under a coat, a shirt under a waistcoat) within a cell
   // of a point an outer layer already keeps is merged INTO that outer point, so the inner
   // layer's triangles fold away under the outer and never show through it at a cell's edge.
-  const cells = new Map();
+  // A coarse cell can weld a nose or chin to hair or a hat. Subdivide just
+  // the head, starting at the neck of this particular rig in its idle pose.
+  // Keep separate grids so unlike cell coordinates can never collide.
+  const headCell = cell === CLUSTER_M.full ? 0.012 : cell === CLUSTER_M.balanced ? 0.022 : 0;
+  const head = headCell ? root.getObjectByName('head') : null;
+  const neckY = head?.isBone ? head.getWorldPosition(v).y - 0.055 : Infinity;
+  const bodyCells = new Map(), headCells = new Map();
   const reps = [];          // [{ entry, index }]
   const repPos = [];        // x, y, z of each kept point
   const repOf = meshes.map(({ mesh }) => new Int32Array(mesh.geometry.attributes.position.count).fill(-1));
@@ -480,8 +493,11 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
     const n = entry.mesh.geometry.attributes.position.count;
     for (let i = 0; i < n; i++) {
       placeOf(entry, i, v);
-      const cx = Math.floor(v.x / cell), cy = Math.floor(v.y / cell), cz = Math.floor(v.z / cell);
-      let best = -1, bestD = MERGE_M * MERGE_M;
+      const fine = v.y >= neckY;
+      const cells = fine ? headCells : bodyCells, size = fine ? headCell : cell;
+      const cx = Math.floor(v.x / size), cy = Math.floor(v.y / size), cz = Math.floor(v.z / size);
+      const merge = fine ? headCell * 0.6 : MERGE_M;
+      let best = -1, bestD = merge * merge;
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
         const r = cells.get(cellKey(cx + dx, cy + dy, cz + dz));
         if (r === undefined || reps[r].entry.priority >= entry.priority) continue;
@@ -800,17 +816,21 @@ gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(crowdWorld, 1.0);');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vCrowdFade; varying float vCrowdShade;\n${DITHER_GLSL}
-${mask ? 'uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
+${mask ? 'uniform vec2 uGrid; uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
       // T-3553: a person's own colours over the dress's picture, slot by slot (a delta from the
       // body's colour, by the mask's weight, so the picture's edges and mips stay its own).
       .replace('#include <map_fragment>', mask ? `#include <map_fragment>
 { vec4 mk = texture2D(uMask, vMapUv); diffuseColor.rgb = max(diffuseColor.rgb + mk.r * vC0 + mk.g * vC1 + mk.b * vC2 + mk.a * vC3, vec3(0.0)); }` : '#include <map_fragment>')
-      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      // Under eight pixels high, mip filtering averages even the torso with
+      // transparent space. Ease the cutout threshold for those tiny silhouettes.
+      .replace('#include <alphatest_fragment>', `${mask ? `
+float crowdFootprint = fwidth(vMapUv.y) * uGrid.y;
+if (diffuseColor.a < mix(alphaTest, 0.24, smoothstep(0.125, 0.33, crowdFootprint))) discard;` : '#include <alphatest_fragment>'}
 if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v2-${yaws}${mask ? '-dress' : ''}|figure-light-v1`;
+  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -882,6 +902,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const w = p.walker;
     if (!w) return;
     p.walker = null;
+    if (walkers.shown(w)) p.reveal = null;
     // T-4185: one standing is drawn here again where they stand (the figure never moved).
     if (w.standing) { p.snap = true; walkers.give(w); return; }
     if (!w.gone && w.actor && !w.actor.disposed && p.route) {
@@ -1185,16 +1206,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (!p) { p = make(); people.set(key, p); }
       return p;
     };
+    const cap = (CAPS[tier] ?? CAPS.full).total;
     let outdoors = [];
-    try { outdoors = days?.outdoors?.(v, far, (CAPS[tier] ?? CAPS.full).far + (CAPS[tier] ?? CAPS.full).mid) ?? []; } catch (err) { problems.push(`crowd: ${err?.message ?? err}`); }
+    try { outdoors = days?.outdoors?.(v, far, cap) ?? []; } catch (err) { problems.push(`crowd: ${err?.message ?? err}`); }
     let extra = [];
     for (const src of sources) {
-      try { extra = extra.concat(src.outdoors?.(v, far, (CAPS[tier] ?? CAPS.full).far + (CAPS[tier] ?? CAPS.full).mid) ?? []); } catch (err) { problems.push(`crowd: ${err?.message ?? err}`); }
+      try { extra = extra.concat(src.outdoors?.(v, far, cap) ?? []); } catch (err) { problems.push(`crowd: ${err?.message ?? err}`); }
     }
     if (extra.length) {
-      const limit = (CAPS[tier] ?? CAPS.full).far + (CAPS[tier] ?? CAPS.full).mid;
       const all = outdoors.concat(extra).sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
-      if (all.length > limit) all.length = limit;
+      if (all.length > cap) all.length = cap;
       outdoors = all.filter((o) => !o.path);
       extra = all.filter((o) => o.path);
       // T-3553: the source's clock jumped (a fire time set, not one running): a cut for its walkers.
@@ -1230,7 +1251,6 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     stats.outdoors = outdoors.length + extra.length;
     // T-3553: how far the listing reaches: the far edge, or nearer where the cap cut it short, so
     // one crossing that edge as the visitor walks comes and goes there, never by a door.
-    const cap = (CAPS[tier] ?? CAPS.full).far + (CAPS[tier] ?? CAPS.full).mid;
     const reach = outdoors.length >= cap ? Math.min(far, outdoors[outdoors.length - 1]?.d ?? far) : far;
     stats.paths = extra.length;
     // A household out at its door together shares one point (their day's `front`): stood in a
@@ -1573,7 +1593,42 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), w3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const eye = new THREE.Vector3(), sortEye = new THREE.Vector3();
-  const order = [];
+  const order = [], ranked = [];
+  const forward = new THREE.Vector3();
+  const frustum = new THREE.Frustum(), bounds = new THREE.Sphere(new THREE.Vector3(), 2);
+  function inView(p) {
+    bounds.center.set(p.e, p.yd + 1, -p.n);
+    return frustum.intersectsSphere(bounds);
+  }
+  // Give people ahead the best models when the street fills. Keep a margin around the
+  // view for turns, full priority within arm's reach, and distance order for sound, assets
+  // and far cards. Looking straight down (or a camera without a bearing) is radial.
+  let viewEdge = 0, directional = false;
+  function rank(e, n, d) {
+    if (!directional || d <= 6) return d;
+    const dot = ((e - eye.x) * forward.x - (n + eye.z) * forward.z) / d;
+    return d + (d - 6) * Math.min(1, Math.max(0, (viewEdge - dot) * 2));
+  }
+
+  // Distance hysteresis (tt) and a shortage of shared bodies are separate. A body
+  // being retired keeps its slot through the dissolve. A newcomer stays on its card
+  // until a slot is free. Within a few metres of a tie keep the current occupant.
+  function allotBodies({ mid, overlap }, still) {
+    let free = mid;
+    for (const p of order) {
+      if (!still && p.slot && p.t < 1 && p.v > 0) free--;
+      else p.slot = false;
+      p.card = 1;
+    }
+    for (let i = 0; i < Math.min(mid - overlap, ranked.length); i++) {
+      const p = ranked[i];
+      if (!p.slot && free <= 0) continue;
+      if (!p.slot) free--;
+      p.slot = true;
+      p.card = 0;
+    }
+    for (const p of order) if (!p.slot) p.t = 1;
+  }
   // Route walkers live outside humans.actors. Include the near ones even when
   // the detail budget leaves them drawn by the crowd instead of a whole figure.
   const spacing = [];
@@ -1651,7 +1706,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // Bodies are clustered per detail: made again at the new one's cell.
       for (const b of bodies.values()) dropBody(b);
       bodies.clear();
-      for (const p of people.values()) p.body = null;
+      for (const p of people.values()) { p.body = null; p.slot = false; }
       disposeAtlas();
       // T-3816: the loads' caps are the tier's.
       for (const l of loads.values()) { group.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); l.mesh.dispose?.(); }
@@ -1753,7 +1808,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // SORT_MOVE_M); the fades themselves run every frame, in time.
       if (still || clock - sortAt > SORT_S || Math.abs(eye.x - sortEye.x) + Math.abs(eye.z - sortEye.z) > SORT_MOVE_M) {
         sortAt = clock; sortEye.copy(eye);
-        order.length = 0;
+        order.length = 0; ranked.length = 0;
+        forward.set(0, 0, 0);
+        camera.getWorldDirection?.(forward);
+        forward.y = 0;
+        directional = forward.lengthSq() > 0.1 && !visitor?.flying;
+        forward.normalize();
+        const halfFov = Math.atan(Math.tan((camera.fov ?? 60) * Math.PI / 360) * (camera.aspect ?? 1));
+        viewEdge = Math.cos(halfFov + 0.2);
         const keeping = humans?.crowdKept != null && typeof humans.keeps === 'function';
         for (const p of people.values()) {
           let waiting = false;
@@ -1769,7 +1831,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
               : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p);
-            else if (walkers.shown(w)) { p.d = dw; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+            else if (walkers.shown(w)) { p.d = dw; p.rank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
           if (p.built) {
@@ -1788,7 +1850,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
           }
           const d = Math.hypot(p.e - eye.x, p.n + eye.z);
-          p.d = d;
+          p.d = d; p.rank = rank(p.e, p.n, d);
           // T-3553: one a jaunt holds out of the scene (humans.keeps), inside the near edge.
           // T-3816: one of a crowd source's (nobody's whole figure) is drawn only past the near edge.
           // T-3553: one already drawn walking in at their door is not taken out of sight for it.
@@ -1803,12 +1865,14 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.snap) { p.snap = false; p.v = goal.v; p.t = goal.t; }
           // T-3553: the figure just let go (out of its range) is the same person, in place: the
           // card is there at once, not dissolved in after a gap.
-          if (p.byFigure) { p.byFigure = false; p.v = goal.v; p.t = goal.t; }
+          if (p.byFigure) { p.byFigure = false; p.reveal = null; p.v = goal.v; p.t = goal.t; }
           // Someone new to the layer is already where they belong: no cross-fade from the middle.
           if (p.v == null) { p.v = 0; p.t = goal.t; }
           p.tv = goal.v; p.tt = goal.t;
           if (p.tv > 0 || p.v > 0) order.push(p);
+          if (p.tv > 0 && !p.tt) ranked.push(p);
         }
+        if (still || walkers) ranked.sort((a, b) => a.rank - b.rank);
         order.sort((a, b) => a.d - b.d);
         nearestOf.clear();
         for (const p of order) if (p.tv > 0 && !nearestOf.has(p.assetId)) nearestOf.set(p.assetId, p.d);
@@ -1825,46 +1889,53 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // walking on along their stretch (crowd-walkers.js), nearest first, within its cap.
         if (walkers && !still) {
           let asked = 0;
-          for (const p of order) {
-            if (p.d >= m0 || asked >= HAND_PER_SORT) break;
-            if (!p.route || !p.farOnly || p.walker || p.gone || p.yPath != null || p.tv <= 0 || !((p.loopFade ?? 0) >= 1)
-              || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
-            if (visitor?.flying && !(Number.isFinite(p.y) && Math.hypot(p.d, eye.y - p.y) < FLY_HAND_M)) continue;
-            if (!(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
-            // At the cap, the furthest figure is given back for one WALKER_SWAP_M nearer, so the
-            // nearest are the whole ones; else this one waits (the next sort asks again).
+          const returned = [];
+          // A spectator at our elbow has the same claim as someone walking by.
+          for (const p of ranked) {
+            if (asked >= HAND_PER_SORT) break;
+            if (p.d >= m0 || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            let y = p.y;
+            if (p.route) {
+              if (p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
+            } else {
+              if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
+              if (!Number.isFinite(y)) y = heightAt(p.e, p.n);
+              if (!Number.isFinite(y)) continue;
+            }
+            if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
             if (walkers.count >= walkers.cap) {
               let far = null;
-              for (const q of people.values()) if (q.walker && (!far || q.d > far.d)) far = q;
-              if (!far || !(far.d > p.d + WALKER_SWAP_M)) break;
+              for (const q of people.values()) if (q.walker && (!far || q.rank > far.rank)) far = q;
+              if (!far || !(far.rank > p.rank + WALKER_SWAP_M)) break;
+              const drawn = walkers.shown(far.walker), visibility = far.v;
               giveBack(far);
+              // A drawn walker was skipped above. Put them back in THIS frame's
+              // list or they disappear for a whole SORT_S after a swap.
+              far.snap = false;
+              if (drawn) {
+                far.tv = far.v = 1; far.tt = far.t = 0;
+                returned.push(far);
+              } else far.v = visibility;
             }
             asked++;
-            const w = walkers.take(p);
+            const w = p.route ? walkers.take(p) : walkers.stand(p, y);
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
-              p.walker = w; stats.walkers = (stats.walkers ?? 0) + 1;
+              p.walker = w;
+              if (p.route) stats.walkers = (stats.walkers ?? 0) + 1;
+              else stats.standers = (stats.standers ?? 0) + 1;
             } else p.refused = clock;
           }
-          // T-4185: and a source's standing people there (the ball grounds', the refugees', the
-          // depots'), at their place and still, stand there as whole figures, nearest first.
-          for (const p of order) {
-            if (p.d >= m0 || asked >= HAND_PER_SORT) break;
-            if (p.route || !p.farOnly || p.built || p.walker || p.gone || p.going || p.fading || p.lead || p.to || p.tv <= 0 || !(p.v >= 1)
-              || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
-            const y = Number.isFinite(p.y) ? p.y : heightAt(p.e, p.n);
-            if (!Number.isFinite(y) || (visitor?.flying && !(Math.hypot(p.d, eye.y - y) < FLY_HAND_M))) continue;
-            if (walkers.count >= walkers.cap) {
-              let far = null;
-              for (const q of people.values()) if (q.walker && (!far || q.d > far.d)) far = q;
-              if (!far || !(far.d > p.d + WALKER_SWAP_M)) break;
-              giveBack(far);
-            }
-            asked++;
-            const w = walkers.stand(p, y);
-            if (w) { p.walker = w; stats.standers = (stats.standers ?? 0) + 1; } else p.refused = clock;
+          if (returned.length) {
+            order.push(...returned); ranked.push(...returned);
+            order.sort((a, b) => a.d - b.d);
           }
         }
+        if (!still) {
+          for (const p of ranked) p.priority = p.rank - (p.slot ? HYST_M : 0);
+          ranked.sort((a, b) => a.priority - b.priority);
+        }
+        allotBodies(caps, still);
         if (days?.materialize && !still) {
           let asked = 0;
           for (const p of order) {
@@ -1892,6 +1963,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       // of metres off) and the middle tier alone is written. The town's own crowd is never so many.
       const half = order.length >= HALF_RATE_FROM && (++frameNo & 1) === 1 && lastFar > 0;
       if (!half) for (const l of loads.values()) l.mesh.count = 0;
+      // Keep simulating, loading and cross-fading in every direction. Only skip
+      // the expensive instance write/draw outside this frame's view, with room
+      // for stride and headwear. XR renders from two different eyes.
+      const cull = camera.isPerspectiveCamera && !camera.isArrayCamera && !renderer?.xr?.isPresenting;
+      if (cull) frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+        camera.coordinateSystem, camera.reversedDepth);
       let nMid = 0, nFar = half ? lastFar : 0;
       const haveAtlas = ensureAtlas();
       let baked = 0, bakeMs = 0, groundMs = 0, waiting = 0;
@@ -1899,7 +1976,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const step = Math.max(0, dt || 0);
       drawNo++;
       for (const p of order) {
-        if (half && p.route && p.t >= 1 && p.tt >= 1 && p.v === p.tv && !p.handing) { p.lag = (p.lag ?? 0) + step; continue; }
+        if (half && p.route && p.t >= 1 && p.card >= 1 && p.v === p.tv && !p.handing && !p.walker && p.reveal == null) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.walker) {
           // T-3553: their figure is made and walking, its body not yet stood: drawn here on it.
           const a = p.walker.actor;
@@ -1941,20 +2018,48 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // The fades, in time: in or out over FADE_S, the middle to the card over CROSS_S.
         // T-4178: a held frame drawn for a harness (setHeld) has them where they are going.
-        if (still) { p.v = p.tv; p.t = p.tt; }
+        if (still) { p.v = p.tv; p.t = p.card; }
         p.v = p.tv > p.v ? Math.min(p.tv, p.v + step / FADE_S) : Math.max(p.tv, p.v - step / FADE_S);
-        p.t = p.tt > p.t ? Math.min(p.tt, p.t + step / CROSS_S) : Math.max(p.tt, p.t - step / CROSS_S);
+        // Do not dissolve a body into an unbaked card. On a half-rate card frame
+        // keep both halves of the transition at the previous frame's weights.
+        if (!still && !half) {
+          const cross = (step + (p.crossLag ?? 0)) / CROSS_S;
+          p.crossLag = 0;
+          if (p.card < p.t) p.t = Math.max(0, p.t - cross);
+          else if (p.card > p.t && (!renderer || (p.body?.baked && cardsReady()))) p.t = Math.min(1, p.t + cross);
+        } else if (half && p.card !== p.t) p.crossLag = step;
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
         if (p.wm <= 0 && p.wf <= 0) continue;
         const b = p.body ?? bodyFor(p.assetId);
-        if (b.status !== 'ready') { if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; } p.body = b.status === 'loading' ? null : b; continue; }
+        if (b.status !== 'ready') {
+          if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
+          if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; }
+          p.body = b.status === 'loading' ? null : b;
+          continue;
+        }
         p.body = b;
         // At most one dress's pictures baked a frame (24 small draws).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
           b.baked = bake(p.assetId, b.body); baked++;
           bakeMs += performance.now() - k0;
+        }
+        // Logical visibility also drives routes and hand-offs. If loading took longer
+        // than its fade, start the visual fade when the GPU can actually draw them.
+        if (renderer && !still && p.wf > 0 && !(b.baked && cardsReady())) {
+          if (p.wm === 0) {
+            p.reveal = 0; p.wf = 0;
+            if (!half && nFar < caps.far) { waiting++; waitingWhy.cards++; }
+            continue;
+          }
+          p.wm += p.wf; p.wf = 0;
+        }
+        if (p.reveal != null) {
+          p.reveal = still ? 1 : Math.min(1, p.reveal + step / FADE_S);
+          const gain = Math.min(1, p.reveal / p.v);
+          p.wm *= gain; p.wf *= gain;
+          if (p.reveal >= 1) p.reveal = null;
         }
         // Height on the ground: read again only once they have moved a little (a card's
         // further: GROUND_CARD_M is under a pixel of it at the middle tier's far edge).
@@ -1998,7 +2103,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
         let wf = p.wf;
         if (p.wm > 0 && !(nMid < caps.mid && b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
-        else if (p.wm > 0) {
+        else if (p.wm > 0 && (!cull || inView(p))) {
           const i = b.mesh.count++;
           w3.set(p.e, p.yd, -p.n);
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
