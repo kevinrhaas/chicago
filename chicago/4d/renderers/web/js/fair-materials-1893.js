@@ -4,6 +4,65 @@
 // blocks on every surface. Official Views 13, 23, 26 and 36 show the base,
 // deep reveals, horizontal rustication, sash and bandstand panels.
 import * as THREE from 'three';
+import { pigmentKey, pigments } from './fair-pigments.js';
+
+// The custom elevations build the skylights, metalwork and joinery from
+// solid faces, outside the sash atlas. Use the builders' own swatches so
+// that white staff, deep recesses and matte painted trim remain distinct.
+const crystal=pigments([0x9db4ac,0xadc2ba,0x92ada6,0xb3c7c1]); // Horticulture
+const panes=pigments([
+  0x98aaa8,0x9fb7be,0x9ca9ab,0x67787c,0xa7b5b1,0x668088,0x6d8183,0x69767c,
+  0x788f90,0x7d9b9b,0x3c413e,0x3d4548,0x83999e,0xa7ccd1,0x93afb8,0x839eaa,
+]);
+const wood=pigments([
+  0x774b35,0x523125,0xb18a64, // Ho-o-den cedar, beams and oak
+  0x583c2b,0x382920,0x865c3a,0x603826,0x654437,0x77503c, // German and Austrian timber
+  0x8d5a41,0x7e4f2c,0x533729,0x72382c,0x695746,0x977654,0x584733,
+]);
+const metal=pigments([
+  0x906e41,0x827361,0x997444,0x88693e,0x796747,0xaf844b,0xa37541,0x7c623d,
+  0x826b4f,0x634132,0x514334,0xc29349,0xad6b24,0x65746c,0x73493f,0x47675f,
+  0x566469,0x565959,0x4b665f,0x668476,0x5a615d,0x6d7067,0xb2b5a9,0x343c3c,
+  0xe9b341,0xffdf81,0xdfad55,0xd8b162,0xd3a34d,0xac7936,
+]);
+
+// A single lookup per untextured triangle, with one byte per vertex.
+const finishes=new Map();
+for (const [colors,kind] of [[panes,1],[metal,2],[wood,3],[crystal,5]]) {
+  for (const swatch of colors) finishes.set(swatch,kind);
+}
+function hallFinishes(geometry) {
+  const {position,color,uv}=geometry.attributes;
+  const faces=new Uint8Array(position.count);
+  const p=position.array, rgb=color.array;
+  for (let i=0;i<faces.length;i+=3) {
+    if (uv.array[2*i]<.875) continue;
+    const j=3*i;
+    const paint=pigmentKey(rgb[j],rgb[j+1],rgb[j+2]);
+    let kind=finishes.get(paint);
+    if (!kind) continue;
+    if (kind===3) {
+      const dx=Math.max(p[j],p[j+3],p[j+6])-Math.min(p[j],p[j+3],p[j+6]);
+      const dy=Math.max(p[j+1],p[j+4],p[j+7])-Math.min(p[j+1],p[j+4],p[j+7]);
+      const dz=Math.max(p[j+2],p[j+5],p[j+8])-Math.min(p[j+2],p[j+5],p[j+8]);
+      kind=dy*dy>dx*dx+dz*dz ? 4 : 3;
+    } else if (kind===5) {
+      // horticulture-1893.js uses strip(a,b,c,d) for both the narrow
+      // dome chords and long gallery roofs. Pack each corner alongside
+      // the kind to keep the secondary bars on the actual taper.
+      if (i+5<faces.length && p[j]===p[j+9] && p[j+1]===p[j+10] && p[j+2]===p[j+11]) {
+        const length=Math.hypot(p[j+3]-p[j],p[j+5]-p[j+2]);
+        kind=length>20 ? 6 : 5;
+        faces.set([kind,kind+8,kind+24,kind,kind+24,kind+16],i);
+        i+=3;
+        continue;
+      }
+      kind=1; // Unpaired face, retain plain glass.
+    }
+    faces[i]=faces[i+1]=faces[i+2]=kind;
+  }
+  geometry.setAttribute('aFairObject',new THREE.BufferAttribute(faces,1));
+}
 
 // A seamless linear-data tile. R is the trowelled finish, GB the two
 // slopes of the cast surface, A the grain of the booth and bench boards.
@@ -93,6 +152,13 @@ const project=/* glsl */`
     glass=1.0-step(.4375,uv.x);
     wood=step(.4375,uv.x)*(1.0-step(.875,uv.x));
     pale*=step(.875,uv.x);
+    kind=mod(aFairObject,8.);
+    if(kind>.5) {
+      pale=0.;
+      if(kind<1.5 || kind>4.5) glass=1.;
+      else if(kind<2.5) gold=1.;
+      else wood=1.;
+    }
     p.xz-=vec2(4500.,11500.);
   #elif defined(FAIR_ADMIN)
     // The Administration builder uses uniform swatches per face.
@@ -118,6 +184,15 @@ const project=/* glsl */`
     p.xz-=vec2(4500.,11500.);
   #endif
   vec2 st=abs(normal.y)>.74?p.xz:vec2(dot(p.xz,vec2(normal.z,-normal.x)),p.y);
+  #ifdef FAIR_HALL
+    // Align the grain with tall posts and the secondary lights with
+    // each of the 21 gallery bays or 24 main dome chords (plate 43).
+    if(kind>4.5) {
+      float corner=floor(aFairObject/8.);
+      st=vec2(mod(corner,2.),floor(corner/2.));
+      st.x*=kind>5.5 ? 21.*6. : 6.;
+    } else if(kind>3.5) st=st.yx;
+  #endif
   #ifdef FAIR_STONE
     if(kind>1.5) st=uv-vec2(0.,1000.);
     else if(kind>.5) st=vec2(uv.x*4.398,position.y);
@@ -270,7 +345,7 @@ if(vFairFace.w>=0.) {
     // openingAtlas() even on the arched tops and partial openings.
     vec2 atlas=vMapUv*256.;
     vec2 footprint=fwidth(atlas);
-    bool door=wood>.0;
+    bool door=wood>.0 && vFairFace.w<.5;
     vec2 pitch=vec2(door?56.:112./3.,40.);
     if(door) atlas.x-=112.;
     vec2 grid=(atlas-vec2(0.,1.))/pitch;
@@ -330,7 +405,23 @@ if(vFairFace.w>=0.) {
       float bars=1.-smoothstep(-blur*.55,blur*.55,margin);
       float relief=1.-smoothstep(.0,5.,margin);
       vec3 sash=diffuseColor.rgb*(.81+.43*bars);
-      glass*=1.-mix(smoothstep(.56,.72,sampledDiffuseColor.r),bars,visibility);
+      if(vFairFace.w>.5) {
+        // The white strip has no painted bars. Preserve the framing
+        // modelled in the hall builders. Plate 43 also shows fine
+        // divisions and bands of reflected light on the crystal roof.
+        pane=vec2(0.);
+        bars=0.;
+        relief=0.;
+        if(vFairFace.w>4.5) {
+          pane=floor(st);
+          float bar=fairGroove(fairRepeat(st.x,1.),.027,px.x);
+          float lap=fairGroove(fairRepeat(st.y,1.),.021,px.y);
+          bars=max(bar,lap);
+          sash=vec3(.11,.16,.14);
+        }
+      } else {
+        glass*=1.-mix(smoothstep(.56,.72,sampledDiffuseColor.r),bars,visibility);
+      }
     #elif defined(FAIR_FURNITURE)
       // All seven faces on each 10.5 m stand have the same three
       // windows. The strips are .273 of a face apart at .978 radius.
@@ -368,6 +459,17 @@ if(vFairFace.w>=0.) {
       light*=(1.-smoothstep(.12,.40,oblique))*visibility;
       tint+=vec3(.86,.86,.80)*light*(.83+.5*sheet);
       tint*=1.-.85*reveal*visibility;
+    #endif
+    #ifdef FAIR_HALL
+      // Keep the colour and lightness of the custom roof glass.
+      if(vFairFace.w>.5) {
+        tint=diffuseColor.rgb*(.63+.38*field+.49*gleam+.23*sheet)
+          +paleSky*vec3(.11,.105,.09);
+        if(vFairFace.w>4.5) {
+          float glint=1.-smoothstep(.02,.21,abs(angle-.48));
+          tint+=glint*vec3(.21,.20,.17);
+        }
+      }
     #endif
     diffuseColor.rgb=mix(diffuseColor.rgb,tint,glass*.86);
     fairBump=mix(fairBump,vec2(castField.r*.029,castField.r*.04+sheet*.036),glass);
@@ -410,6 +512,11 @@ if(vFairFace.w>=0.) {
   vec3 side=normalize(cross(up,normal));
   normal=normalize(normal+fairBump.x*side+fairBump.y*cross(normal,side));
   roughnessFactor=mix(roughnessFactor,.14,fairGloss);
+  #if defined(FAIR_HALL) && !defined(CHI_ROUGH_LIGHT_3748)
+    // A partial metallic response retains the colour of aged bronze
+    // and painted iron even under an overcast environment.
+    metalnessFactor=mix(metalnessFactor,.31,vFairFinish.w);
+  #endif
 }
 `;
 
@@ -420,13 +527,13 @@ function coat(material,mode,tile) {
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(this,shader,renderer);
     shader.uniforms.uFairFinish={value:tile};
-    shader.vertexShader=define+varyings+(mode==='FAIR_FURNITURE'?'attribute float aFairObject;\n':'')
+    shader.vertexShader=define+varyings+(mode==='FAIR_FURNITURE' || mode==='FAIR_HALL'?'attribute float aFairObject;\n':'')
       +shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     shader.fragmentShader=define+varyings+library+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+bump);
   };
-  material.customProgramCacheKey=()=>key+'|fair-finish-1893:'+mode;
+  material.customProgramCacheKey=()=>key+'|fair-finish-1893-2:'+mode;
   material.needsUpdate=true;
 }
 
@@ -443,7 +550,10 @@ export function finishFairSurfaces(meshes,confidence) {
     let mode;
     if(name==='context:fair:administration-building-1893') mode='FAIR_ADMIN';
     else if(name==='context:fair:peristyle-1893') mode='FAIR_STONE';
-    else if(name.startsWith('context:fair:district:')) mode='FAIR_HALL';
+    else if(name.startsWith('context:fair:district:')) {
+      hallFinishes(mesh.geometry);
+      mode='FAIR_HALL';
+    }
     else if(name.startsWith('context:fair:furnishing:')) {
       const kind=furniture.get(name.split(':').pop());
       if(!kind) continue;

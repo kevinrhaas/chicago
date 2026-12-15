@@ -344,6 +344,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   let bodiesNear = typeof bodies === 'function' ? bodies : null;
   let contextFootprints = null;
   let contextFloor = null;
+  let onTeleport = null;
   /**
    * T-3887: ground UNDER the ground — the 1871 river tunnels' covered ways and the Lake
    * Tunnel, below the street and the lake. A plan point there has two floors (the street and
@@ -660,6 +661,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     setContextFloor(fn) { contextFloor = typeof fn === 'function' ? fn : null; },
     /** T-3887: ground under the ground (see `subsurface` above); null removes it. */
     setSubsurface(provider) { subsurface = provider && typeof provider.floorAt === 'function' ? provider : null; },
+    /** T-4232: prepare position-dependent layers before the first draw at a new stop. */
+    setOnTeleport(fn) { onTeleport = typeof fn === 'function' ? fn : null; },
     setBodies(fn) { bodiesNear = typeof fn === 'function' ? fn : null; },
     get position() { return world.clone(); },
     get enu() { return { e: state.e, n: state.n, y: state.eyeY }; },
@@ -674,6 +677,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     teleport({ local_e = state.e, local_n = state.n, yaw_deg = null,
                altitude_m = null, pitch_deg = null } = {}) {
       turn = null;
+      // A guided turn also calls teleport every frame, without moving the eye.
+      const oldE = state.e, oldN = state.n, oldY = state.eyeY;
       state.e = local_e;
       state.n = local_n;
       if (yaw_deg !== null) state.yaw = bearingToYaw(yaw_deg);
@@ -702,6 +707,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         state.altitude = 0;
       }
       this.apply();
+      if (oldE !== state.e || oldN !== state.n || oldY !== state.eyeY) onTeleport?.(camera);
     },
 
     /** Stand `distance` metres from a world point, looking at it. */

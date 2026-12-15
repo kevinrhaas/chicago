@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 3835, ts: '2026-12-15T07:47:42.059Z', date: 'Dec 15, 2026, 1:47 AM CT', title: 'Clearer people on crowded streets', kind: 'improvement',
+    items: [
+      'Crowds keep more detail in the direction you’re looking. People stay visible as you turn and change focus.',
+      'Full and Balanced show clearer faces. Full keeps more people in 3D on busy streets.',
+      'Distant people fade in once their models are ready.',
+    ] },
+  { v: 3834, ts: '2026-12-15T07:33:10.391Z', date: 'Dec 15, 2026, 1:33 AM CT', title: 'A closer look at Chicago’s two world’s fairs', kind: 'improvement',
+    items: [
+      'See the 1893 Anthropology Building from a nearby terrace.',
+      'Look for recessed windows and framed doorways at both fairs.',
+      'Paved walks meet the ground along their edges.',
+      'The ground and trees follow jumps between distant exhibits.',
+      'See the July 1893 flag with 44 stars.',
+    ] },
+  { v: 3833, ts: '2026-12-15T06:31:10.494Z', date: 'Dec 15, 2026, 12:31 AM CT', title: 'Fire scorches the grass around Fort Dearborn', kind: 'fix',
+    items: [
+      'From above in 1812, watch grass brown beside burning walls and char in uneven streaks where the stockade falls outward.',
+    ] },
+  { v: 3832, ts: '2026-12-15T06:22:00.431Z', date: 'Dec 15, 2026, 12:22 AM CT', title: 'Compare the Burlington engines and cross the lagoon in 1933', kind: 'feature',
+    items: [
+      'Use From this spot at the railway display to compare two Newberry photographs. Climb the steps beside the smaller engine.',
+      'Look up at the two tiers of Sky Ride windows, cross the timber bridges and follow Adler’s twelve gilded zodiac reliefs in Full mode.',
+    ] },
   { v: 3831, ts: '2026-12-15T05:51:18.054Z', date: 'Dec 14, 2026, 11:51 PM CT', title: 'See what survives the winter', kind: 'feature',
     items: [
       'Walk around a street elm in 1871 or 1904. Its limbs fork at different heights and its leaves turn along smaller branches.',

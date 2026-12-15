@@ -5,6 +5,7 @@
  * texture array and two bytes per vertex keep the picking and draw ranges intact.
  */
 import * as THREE from 'three';
+import { pigmentKey, pigments } from './fair-pigments.js';
 import {fairLight,fountainPhase,illuminations} from './fair-lighting-1933.js';
 
 const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
@@ -262,18 +263,6 @@ async function scannedFinish(original) {
   return finishMap(new Uint8Array(output.buffer),size);
 }
 
-// The facade modules give their windows, metalwork and scenery distinct
-// pigments. Match those values in the same working colour space as the mesh.
-// This keeps blue enamel lettering and dark door recesses out of the glass.
-function key(r,g,b) {
-  return Math.round(r*1023)*1048576+Math.round(g*1023)*1024+Math.round(b*1023);
-}
-function pigments(list) {
-  return new Set(list.map(hex=>{
-    const {r,g,b}=new THREE.Color(hex);
-    return key(r,g,b);
-  }));
-}
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
   0x617c83,0x45616b,0x53626a,0x45606a,0x46606a,0x52717b,0x315264,
@@ -286,7 +275,14 @@ const wilsonPoles=pigments([0xa58456,0xcaa365,0xb48953,0xc69b63,0x98754c]);
 const stack=pigments([0x9e896e,0xbda88c,0xcbb9a4]);
 const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d]);
 const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
-  0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59]);
+  0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59,
+  0x4c5657,0xc6c6bf,0xb48046,0x373e40,0xd2a65a,0x764432,0xd2d5ce,0x959f9d,0xa8a99a,0xd9c59d]);
+const planks=pigments([0xba966b,0xb59065]); // Dance Ship
+// Painted Owens-Illinois glass bricks scatter reflections. Keep their
+// mortar and clear doorway glazing separate. Role 15 preserves their
+// unlit night surface without taking a new texture layer or attribute.
+const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
+const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
   'maya_temple','soldier_field','sample_residence_b']);
@@ -392,7 +388,7 @@ function assign(geometry,records) {
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
     for (let i=first;i<end*3;i+=3) {
       const k=i*3, r=rgb[k], g=rgb[k+1], b=rgb[k+2];
-      const paint=key(r,g,b);
+      const paint=pigmentKey(r,g,b);
       const up=normal.array[k+1];
       const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
       const atlas=uv && uv.array[i*2]<.88;
@@ -403,6 +399,8 @@ function assign(geometry,records) {
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
+      else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
+      else if (id==='dance_ship_1933' && planks.has(paint)) layer=WOOD;
       else if (id==='travel_rail_exhibit_1933') {
         if (railBed.has(paint)) layer=ROCK;
         else if (ties.has(paint)) layer=WOOD;
@@ -450,9 +448,17 @@ attribute vec2 aFairFinish;
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
+#ifdef USE_MAP
+  varying vec2 vFairOpening;
+#endif
 const float fairMetres[${metres.length}]=float[${metres.length}](${metres.map(n=>n.toFixed(3))});
 `;
 const project=/* glsl */`
+  #ifdef USE_MAP
+    // Time and Fortune and the Carter poster enlarge the shared atlas.
+    // Work in original openingAtlas pixels before its repeat transform.
+    vFairOpening=uv*256.;
+  #endif
   vec3 fairN=normal;
   vec3 fairT=abs(fairN.y)>.98 || dot(fairN,fairN)<.5 ? vec3(1.,0.,0.) : normalize(vec3(fairN.z,0.,-fairN.x));
   float fairRole=floor(aFairFinish.x/16.);
@@ -482,6 +488,9 @@ uniform float uFairLight;
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
+#ifdef USE_MAP
+  varying vec2 vFairOpening;
+#endif
 `;
 const finish=/* glsl */`
   // Break up the repeated plaster grain across broad walls and pale steps.
@@ -517,11 +526,53 @@ const finish=/* glsl */`
     vec3 fairFace=normalize(vNormal);
   #endif
   vec3 fairReflection=reflect(-fairEye,fairFace);
-  float fairSky=smoothstep(-.07,.23,dot(fairReflection,viewMatrix[1].xyz)+.22*fairWash);
+  float fairAngle=dot(fairReflection,viewMatrix[1].xyz)+.22*fairWash;
+  float fairSky=smoothstep(-.07,.23,fairAngle);
   float fairGrazing=1.-abs(dot(fairEye,fairFace));
   vec3 fairGlint=mix(vec3(.64,.67,.68),vec3(2.06,2.35,2.64),fairSky);
-  fairGlint+=.66*fairGrazing*fairGrazing;
+  // A low bright horizon in the tall ribbon windows. The return
+  // moves with the eye and diffuses in the painted glass bricks.
+  float fairHaze=1.-smoothstep(.015,.16,abs(fairAngle-.12));
+  fairGlint+=.66*fairGrazing*fairGrazing+fairHaze*(1.-uFairLight)*vec3(.55,.48,.34);
+  float fairBrick=1.-step(.5,abs(vFairT.w-${DIFFUSE_GLASS}.));
+  fairGlass*=1.-.74*fairBrick;
+  fairTexel.a+=.19*fairBrick;
+  float fairMetal=1.-step(.5,abs(vFairUv.z-${METAL}.));
   float fairBase=1.-smoothstep(0.,.84,vFairUv.w);
+  #ifdef USE_MAP
+    vec2 fairPixel=fwidth(vFairOpening);
+    if(vFairOpening.x<224.) {
+      // Four columns of glazing per window, two over the lower door
+      // panels. Model the shadow behind the metal bars and the return
+      // at the jamb without covering the original painted atlas.
+      bool door=vFairOpening.x>=112.;
+      vec2 at=vFairOpening-vec2(door?112.:0.,0.);
+      vec2 pitch=vec2(door?56.:28.,64.);
+      vec2 grid=(at-vec2(0.,1.))/pitch;
+      vec2 cell=(fract(grid+.5)-.5)*pitch;
+      float pixel=max(.7,max(fairPixel.x,fairPixel.y));
+      float nearView=1.-smoothstep(4.,17.,pixel);
+      if(door && at.y<62.) {
+        // Raised lower rail and the cut bevel of each recessed panel.
+        vec2 d=vec2(22.,22.)-abs(vec2(mod(at.x,56.)-28.,at.y-33.));
+        float edge=min(d.x,d.y);
+        float bevel=1.-smoothstep(1.,2.6+pixel,abs(edge));
+        float lit=step(d.y,d.x)*step(at.y,33.);
+        diffuseColor.rgb*=1.+nearView*bevel*(lit*.71-.27);
+        fairTexel.a=mix(fairTexel.a,.56,nearView);
+      } else {
+        vec2 border=min(at-vec2(4.,door?62.:5.),vec2(108.,250.)-at);
+        vec2 light=min(abs(cell)-vec2(1.5,1.),border);
+        float margin=min(light.x,light.y);
+        float pane=smoothstep(-.52*pixel,.52*pixel,margin);
+        float shade=1.-smoothstep(0.,4.,margin);
+        float roll=fract(dot(floor(grid),vec2(.417,.673)))-.5;
+        fairGlint*=1.+nearView*(roll*.26-.48*shade*pane);
+        fairGlass=mix(door?.65:1.,pane,nearView);
+        fairTexel.a=mix(.55,.22+.049*roll*nearView,fairGlass);
+      }
+    }
+  #endif
   if (abs(vFairUv.z-${MURAL}.)<.5) {
     // Treat the cover pigments as opaque scenic paint in linear light.
     // A warm ground lifts the shadows. Blend subtle value steps in the
@@ -559,11 +610,18 @@ const finish=/* glsl */`
     fairGlass*=1.-.75*smoothstep(.32,.46,vColor.g);
   #endif
   diffuseColor.rgb*=mix(vec3(1.),fairGlint,fairGlass);
+  // Narrow metal returns catch a cool highlight above the horizon.
+  // Modulate reflected daylight, keeping the night scene unlit here.
+  diffuseColor.rgb*=1.+fairMetal*(1.-uFairLight)*(vec3(.17,.21,.24)*fairSky+.16*fairGrazing-.105);
+
 `;
 const surface=/* glsl */`
   vec2 fairSlope=fairTexel.gb*2.-1.;
   normal=normalize(normal+vFairT.xyz*fairSlope.x+cross(normal,vFairT.xyz)*fairSlope.y);
-  roughnessFactor=fairTexel.a;
+  roughnessFactor=mix(fairTexel.a,fairTexel.a*.71,fairMetal);
+  #ifndef CHI_ROUGH_LIGHT_3748
+    metalnessFactor=mix(metalnessFactor,.25,fairMetal);
+  #endif
 `;
 
 let shared=null, users=0;

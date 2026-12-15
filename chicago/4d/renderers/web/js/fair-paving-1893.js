@@ -36,8 +36,10 @@ export function finish1893(finish,light,material) {
     const edge=stone?Math.max(0,1-(dist+.017*grain+.009*sand)/(light?.066:.041)):0;
     const dirt=stone?Math.max(0,1-dist/.131)*(.6+cloud):0;
     const hue=stone?tint[slab]*15+cloud*10:dust*17;
-    const value=207+dust*32+cloud*28+grain*26+fleck+
-      (stone?shades[slab]*42+sand*29-edge*129-dirt*26:sand*77);
+    // The narrow seam is integrated in the shader. Keep this atlas wash
+    // shallow so a distant court reads pale, as in Official Views 26 / 28.
+    const value=211+dust*30+cloud*24+grain*26+fleck+
+      (stone?shades[slab]*36+sand*29-edge*69-dirt*19:sand*77);
     data[4*k]=value+hue;
     data[4*k+1]=value;
     data[4*k+2]=value-hue*1.6;
@@ -65,6 +67,9 @@ export function finish1893(finish,light,material) {
   material.map=texture(data);
   material.normalMap=texture(normal);
   material.normalScale.setScalar(light?.56:.78);
+  // Swept patches on hard paving catch a little more light than loose
+  // aggregate. Tie sheen to the existing dust field, not a repeating decal.
+  material.roughness=stone?.86:.98;
   material.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
@@ -72,6 +77,9 @@ export function finish1893(finish,light,material) {
       float dust = texture2D(map, mat2(.27, .13, -.13, .27)*vMapUv).a - .5;
       float grit = texture2D(map, mat2(4.3,-3.1,3.1,4.3)*vMapUv).a - .5;
       diffuseColor.rgb *= 1.035 + dust*vec3(.41,.47,.54) + grit*.54;
+    `).replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      roughnessFactor = clamp(roughnessFactor + .26*dust + .08*grit, .68, 1.);
     `);
   };
 }

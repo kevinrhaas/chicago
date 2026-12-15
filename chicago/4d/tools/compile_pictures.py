@@ -627,6 +627,14 @@ def add_exposition(doc, images, sources):
                 "bearing": round(math.degrees(math.atan2(forward[0], forward[1])) % 360, 4),
                 "pitch": round(math.degrees(math.atan2(forward[2], math.hypot(*forward[:2]))), 4),
             }
+            if key == "anthropology":
+                # Goodyear 2160 fits inside the French Colonies mass. Stand
+                # 2.6 m away on its mapped entrance terrace. Never alter the
+                # survey camera, its crop direction or the traced footprint.
+                picture["spot"].update(u=round(5404.0 - u, 4), v=round(-12394.8 - v, 4))
+                picture["exhibit_caption"] += (
+                    " · Nearby view from the terrace. The fitted camera falls "
+                    "inside the reconstructed French Colonies exhibit.")
         else:
             picture["view_note"] = GALLERY_1893[key]
         doc["by_structure"].setdefault(sid, []).append(picture)

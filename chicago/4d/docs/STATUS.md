@@ -1,3 +1,42 @@
+## Crowd detail on busy streets (15 December 2026)
+
+The crowd assigns detail by distance and camera direction. A pedestrian who
+gives up a detailed slot rejoins the shared group that frame. Fades wait for
+the replacement image to be ready. Full and Balanced use smaller cells for
+heads than for clothing. The renderer skips offscreen shared meshes while
+their animation and movement continue. The population limits are unchanged.
+
+Tested in Chromium at all three detail levels with the crowd lineup. The two
+Full models in the close view went from 2,497 to 5,976 triangles combined.
+On Lake Street in 1871 (377.9, -122.6, 15 July at 9:15 am), Full listed 1,560
+people. At 1280 × 800, mean frame intervals over 120 frames east and west were
+48.2 and 52.8 ms before, 48.4 and 52.1 ms after. These are single local samples.
+The crowd's estimated memory rose from 6.0 to 9.0 MB. The west view peaked
+at 5.82 million triangles (5.79 before), above the 5.615 million budget for
+1871 in both runs. No release ceiling changed.
+
+The crowd test exercises a late model load, half-rate distant images, a turn
+with 620 people and a swap between two full stands. Related street, fire,
+ball grounds, lighting, spacing, jaunt and render budget tests passed.
+On the published Lake Street build, desktop Full peaked at 5.05 million
+triangles and emulated mobile Balanced at 2.86 million. No crowd loads were
+pending in either direction. The separate 1835 mobile inspector smoke hit a
+pointer lock error on both this branch and unchanged dev. Local macOS asset
+checks also fail on unchanged dev. Physical mobile and headset tests have
+not run. The Linux PR checks report separately.
+
+## The ground around the burning fort (14 December 2026)
+
+In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
+grass blades. Sections that fall outward leave tapering patches of char and a few
+fallen timbers. The grass between those patches survives. Leaving the stop restores
+the ground. The pattern is a visual reconstruction (L-1812-fort-grass).
+
+The fort test checks local spread, the outward fall, unburned gaps, replay from
+the later stop and cleanup. The jaunt stage tests cover both tellings. Checked the
+overhead view in Chromium at full and light detail. The full release checks have
+not run for this change.
+
 ## Plant calendar and shelter (14 December 2026)
 
 The woodland edge in 1835, the Indiana Avenue rose in 1904 and the fair plantings are close views of L-plant-calendar. Branching, foliage and the preceding weather are reconstructions. Growth uses the automatic weather history even when the current hour has a manual override. Crown orientation estimates gaps in the horizontal plane and keeps assigned bearings. The filtered light at the roots approximates the colour beneath a canopy. The shadow map still supplies direct shade.
@@ -9,6 +48,12 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Windows, walks and photo views at both fairs (14 December 2026)
+
+The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 113 links to 86 distinct plates and records unresolved foreground conflicts.
+
+Windows sit inside the walls and paving returns to grade. The new [street details](RESEARCH/worlds-fairs/WALKING-DETAIL.md) are visual estimates. A jump now refreshes nearby ground, water, foliage and shadows before the first draw. Checks cover 26 spawn and anchor positions across the two fairgrounds and 1893 downtown. [July 1 checks](RESEARCH/worlds-fairs/JULY-FIRST.md) preserve the intact Cold Storage Building and flag uncertainties about which exhibits were open.
 
 ## Inspecting plant form and motion (14 December 2026)
 

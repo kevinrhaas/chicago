@@ -138,12 +138,12 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       beam(u+.72*w*s,y+h*.46,u+w*s,y+h*.69,z-w,.38*w,edge);
     }
   }
-  function flag(x,z,y,h,striped) {
+  function flag(x,z,y,h,striped,stars=false) {
     const w=h*.46;
     if(light)panel(x-.105,x+.105,z,y,y+h,bronze);
     else ring(x,z,y,y+h,.095,.071,4,bronze);
     roofFlag(vertex,xy(x,z),xy(x-w,z),datum+y+h-.24,w*.58,light,striped
-      ? {colors:['#aa5042',edge],bands:7,canton:'#466274',split:.43}
+      ? {colors:['#aa5042',edge],bands:13,canton:'#466274',split:.43,stars}
       : {colors:['#8b7456',edge,'#8b7456']});
   }
 
@@ -273,7 +273,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       }
       if(main) {
         group(u,low+.18,2.13,5.13);
-        flag(u,2.6,low+1.41,6.95,true);
+        flag(u,2.6,low+1.41,6.95,true,true);
       }
     }
     // The four fluted shafts frame three entrance doors, the middle one
