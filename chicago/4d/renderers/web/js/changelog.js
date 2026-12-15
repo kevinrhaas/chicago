@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3819, ts: '2026-12-15T02:10:11.504Z', date: 'Dec 14, 2026, 8:10 PM CT', title: 'Follow Chicago’s trees and gardens through the year', kind: 'feature',
+    items: [
+      'Pick a viewing date in Settings to see changing leaves, garden flowers and ground cover.',
+      'Find the same two cottonwoods behind the Kinzie house in 1812 and 1835.',
+      'Look closely for folded leaves, pollen, weathered bark and raindrops.',
+    ] },
   { v: 3818, ts: '2026-12-14T23:49:12.187Z', date: 'Dec 14, 2026, 5:49 PM CT', title: 'From Cairo Street to the Water Gate in 1893', kind: 'feature',
     items: [
       'Follow the bands of glass above Manufactures, the gilded ribs of Administration and the deep arch at Electricity.',
