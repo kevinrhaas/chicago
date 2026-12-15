@@ -16,8 +16,9 @@ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function frame(pts,i,vertex) {
   const a=pts[i],b=pts[(i+1)%4],c=pts[(i+2)%4],d=pts[(i+3)%4];
   const w=length(a,b),depth=(length(a,d)+length(b,c))/2;
+  const plan=(x,z)=>mix(mix(a,b,x/w),mix(d,c,x/w),z/depth);
   function point([x,y,z],tint,u,v) {
-    vertex(mix(mix(a,b,x/w),mix(d,c,x/w),z/depth),y,tint,u,v);
+    vertex(plan(x,z),y,tint,u,v);
   }
   function face(tint,p,q,r,s) {
     point(p,tint);point(q,tint);point(r,tint);
@@ -61,7 +62,7 @@ function frame(pts,i,vertex) {
     panel(x-.052,x+.052,y-.1,y+r*.72,z-.04,iron);
     panel(x-r*.54,x,y-.055,y+.055,z-.04,iron);
   }
-  return {w,depth,face,panel,box,arch,dial};
+  return {w,depth,face,panel,box,arch,dial,plan};
 }
 
 function signBand({w,face,panel},text,y,z) {
@@ -124,6 +125,38 @@ function stoop({box},x,r,b,light) {
   box(x-r-.13,x+r+.13,2.9,3.11,-.88,0,wood);
 }
 
+// Atlas section 14 shows mirrored projecting bays on 6 and 4 Sixteenth.
+// The angle is drawn in plan. The storey divisions and sash are inferred.
+function bayPlan(record,w) {
+  const fraction=record.id==='south_1893_sixteenth_6'?1/3:record.id==='south_1893_sixteenth_4'?2/3:0;
+  if(!fraction)return null;
+  const c=w*fraction;
+  return [[c-1.96,0],[c-.98,-1.3],[c+.98,-1.3],[c+1.96,0]];
+}
+
+function projectingBay({face,panel},record,base,tint,light,points) {
+  const h=record.height_m,step=h/record.stories;
+  face(slate,...points.map(([x,z])=>[x,h,z]));
+  for(let j=0;j<points.length-1;j++) {
+    const [l,z]=points[j],[r,t]=points[j+1];
+    function strip(color,low,high,inset,offset) {
+      const at=(x,y)=>[l+x*(r-l),y,z+x*(t-z)-offset];
+      face(color,at(inset,low),at(1-inset,low),at(1-inset,high),at(inset,high));
+    }
+    strip(tint,base,h,0,0);
+    strip(trim,h-.34,h,0,.05);
+    for(let i=0;i<record.stories;i++) {
+      const low=i*step+.94,high=i*step+2.98;
+      if(z===t)panel(l+.16,r-.16,low,high,z-.04,'#95a2a1',0);
+      else {
+        strip(iron,low,high,.13,.03);
+        if(!light)strip(trim,low+.9,low+.99,.13,.06);
+      }
+      if(!light)strip(trim,low-.13,low,.04,.09);
+    }
+  }
+}
+
 function streetWall(f,record,isFront,light,tint,base,variant) {
   const {w,panel,box,face,arch}=f;
   const {stories,kind,height_m:h,sign}=record;
@@ -131,7 +164,10 @@ function streetWall(f,record,isFront,light,tint,base,variant) {
   const store=!house&&!school;
   const kimball=record.id==='south_1893_kimball'&&isFront;
   const count=kimball?5:Math.max(3,Math.round(w/(house?2.64:school?2.77:kind==='industry'?4.6:3.17)));
-  const span=w/count,door=house?variant%2?0:count-1:Math.floor(count/2);
+  const projection=bayPlan(record,w);
+  const doorLeft=projection?record.id.endsWith('_4'):variant%2;
+  const span=w/count,door=house?doorLeft?0:count-1:Math.floor(count/2);
+  if(projection)projectingBay(f,record,base,tint,light,projection);
   const sill=house?.64:.09;
   const first=Math.min(h-.18,h/stories*(house?1.04:1.18));
   const step=(h-first)/Math.max(stories-1,1);
@@ -147,6 +183,7 @@ function streetWall(f,record,isFront,light,tint,base,variant) {
   for(let j=0;j<count;j++) {
     const x=(j+.5)*span;
     const entry=j===door&&isFront;
+    if(projection&&!entry)continue;
     const endBay=kimball&&(j===0||j===count-1);
     const houseBay=house&&!entry&&j===(door===0?count-2:1)&&variant!==0;
     const hotelBay=hotel&&(j===1||j===count-2)&&count>=5;
@@ -317,6 +354,29 @@ function libbyWall({w,box,arch},base) {
   arch(w/2,Math.min(1.84,w*.156),.08,4.75,-1.02,iron);
 }
 
+// Private alley north of Sixteenth. Keep a carriage opening in each bay
+// and use the recorded storey count to decide whether it has a loft.
+function alleyFront({w,panel,box},record,light) {
+  const count=Math.max(1,Math.round(w/6.9));
+  for(let i=0;i<count;i++) {
+    const c=w*(i+.5)/count;
+    box(c-1.8,c+1.8,3.05,3.27,-.28,0,trim);
+    panel(c-1.64,c+1.64,0,3.05,-.04,wood);
+    for(const sign of [-1,1]) {
+      const x=c+sign*1.7;
+      box(x-.08,x+.08,0,3.05,-.17,0,trim);
+      if(record.stories===2) {
+        const u=c+sign*1.23;
+        panel(u-.46,u+.46,4.53,6.55,-.075,'#a19077',0);
+      }
+      if(!light)for(const y of [.34,2.63])
+        panel(x-.87*sign-.42,x-.87*sign+.42,y,y+.10,-.09,iron);
+    }
+    if(!light)for(let j=-4;j<=4;j++)
+      panel(c+j*.32-.016,c+j*.32+.016,0,3.05,-.067,'#392d24');
+  }
+}
+
 function draw(record,base,light,vertex) {
   const {pts,faces,id,kind,style,height_m:h}=record;
   const key=id.slice('south_1893_'.length);
@@ -328,7 +388,7 @@ function draw(record,base,light,vertex) {
     manual_training:brick[0],kimball:brick[2],bordeaux:brick[1],martinette:'#663b2d',
     stamford:'#d1af89',imperial:'#b98a6b',grace_episcopal:stone[3],st_marys:stone[1],
     wabash_methodist:brick[0],libby_prison:brick[2],
-  }[key]??(style==='stone'?stone:brick)[variant];
+  }[key]??(style==='frame'?'#d3ba95':(style==='stone'?stone:brick)[variant]);
   const wall=drum?4:h;
   let top=h;
   for(let i=0;i<4;i++) {
@@ -339,7 +399,8 @@ function draw(record,base,light,vertex) {
       const spire=churchWall(f,record,i===primary,base,tint);
       if(spire)top=Math.max(top,spire);
     } else if(faces.includes(i)) {
-      if(drum||key==='brown_exhibit') {
+      if(kind==='coach')alleyFront(f,record,light);
+      else if(drum||key==='brown_exhibit') {
         const u=Math.min(w*.14,2.1),y=drum?2.89:5.35;
         panel(w/2-u,w/2+u,.08,y,-.14,wood,2);
         if(record.sign&&i===primary)signBand(f,record.sign,y+.16,-.17);
@@ -354,6 +415,18 @@ function draw(record,base,light,vertex) {
         libbyWall(f,base);
         if(record.sign)signBand(f,record.sign,4.8,-1.07);
       } else streetWall(f,record,i===primary,light,tint,base,variant);
+    } else if(key==='sixteenth_warehouse') {
+      const count=Math.round(w/3.45),pitch=w/count,step=h/record.stories;
+      box(.04,w-.04,h-.34,h,-.22,0,terra);
+      for(let j=0;j<count;j++) {
+        const x=(j+.5)*pitch;
+        if(!light&&j)box(x-pitch/2-.15,x-pitch/2+.15,base,h-.34,-.13,0,brick[2]);
+        for(let k=0;k<record.stories;k++) {
+          const y=k*step;
+          panel(x-.83,x+.83,y+.87,y+step-.58,-.055,'#8d8c85',0);
+          if(!light)box(x-.96,x+.96,y+.73,y+.87,-.21,0,stone[3]);
+        }
+      }
     } else if(!light&&i===(primary+2)%4&&!drum) {
       for(let x=2;x<w-1;x+=4.8)for(let y=1;y<h-2;y+=3.65)
         panel(x-.55,x+.55,y,y+1.52,-.044,'#887765',0);
@@ -364,7 +437,7 @@ function draw(record,base,light,vertex) {
     face(slate,[0,4,0],[w,4,0],[w,4,d],[0,4,d]);
     panorama(front,h,light);
   } else {
-    const profile=key==='manual_training'?'hip':key==='veterans'?'mansard':style;
+    const profile=key==='manual_training'?'hip':key==='veterans'?'mansard':style==='frame'?'gable':style;
     top=Math.max(top,roof(front,h,profile,tint,church));
     if(key==='kimball')top=Math.max(top,carriageClock(front,frame(pts,(primary+1)%4,vertex),h));
   }
@@ -372,5 +445,15 @@ function draw(record,base,light,vertex) {
 }
 
 export function createSouthFronts(fronts,ground,confidence,detail) {
-  return createFrontTiles(fronts,ground,confidence,detail,'south',draw);
+  const result=createFrontTiles(fronts,ground,confidence,detail,'south',draw);
+  // Include the ground-floor projections in the walk boundary. Preserve
+  // the four registered corners in the original source record for picking.
+  for(const footprint of result.footprints) {
+    const pts=footprint.pts;
+    const bay=bayPlan(footprint,length(pts[0],pts[1]));
+    if(!bay)continue;
+    const {plan}=frame(pts,0);
+    footprint.pts=[pts[0],...bay.map(([x,z])=>plan(x,z)),...pts.slice(1)];
+  }
+  return result;
 }
