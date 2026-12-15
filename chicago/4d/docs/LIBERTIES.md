@@ -50607,3 +50607,11 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **What is reconstructed:** Where the project has no dated observations, its weather model draws from modern Chicago climate normals. Three-hour samples give visual estimates of accumulated warmth, frost, recent rain and snow. Moisture, dormancy, flower shape, individual twigs, wind response and filtered light are illustrative. The fourteen days exclude the selected day. Manual weather affects that instant only. The approximate southern sky opening uses nearby stems and available roof edges. Neither this choice nor a change of season revises species, historical planting dates or locations.
 **How to resolve:** Check individual plants and the care of beds against dated photographs, planting lists and weather observations. Keep reconstructed viewing dates separate from the scene date.
 **Recorded:** 2026-12-14.
+
+### L-1812-fort-grass — Scorched grass around Fort Dearborn
+
+**Decision:** In the burning of the fort on 16 August 1812, grass near burning wood turns brown and black. Some sections of the stockade and walls appear to fall outward, leaving longer patches of scorched grass.
+**What is reconstructed:** The accounts cited in L-1812-burning-of-the-fort describe the fire. They give no outline of the burned ground. The direction of each fall, the extent of the marks, the timing and the surviving grass between them are conjectural.
+**How to resolve:** A contemporary description or plan of the ruins showing the extent of the fire could constrain these marks.
+**Review:** `renderers/web/js/fort-fire.js`.
+**Recorded:** 2026-12-14.

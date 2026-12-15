@@ -297,5 +297,54 @@ console.log('blood and wounds on the real figures: PASS');
   s = fire.snapshot();
   assert(s.clock === 0 && s.burns.find((x) => x.id === 'house').lit < -60 && s.burns.find((x) => x.id === 'shed').lit !== null, 'a fire seen from the next stop is well on when the visitor comes');
   fire.dispose();
+
+  // Grass beside a long wall chars locally before the fall. Afterwards a few
+  // patches should reach well beyond it, leaving green gaps and an open parade.
+  const fence = new THREE.BatchedMesh(1, 100, 100, new THREE.MeshStandardMaterial());
+  const wall = new THREE.BoxGeometry(32, 4, 32); wall.translate(0, 2, 0);
+  fence.addInstance(fence.addGeometry(wall));
+  fence.userData.batchIndex = ['pickets_outer'];
+  const turf = new THREE.MeshStandardMaterial(), blades = new THREE.MeshLambertMaterial({ vertexColors: true });
+  turf.userData.groundTex = {};
+  const layer = (mat) => ({ group: new THREE.Mesh(wall, mat) });
+  const terrain = layer(turf), flora = layer(blades);
+  const prior = turf.onBeforeCompile, key = blades.customProgramCacheKey();
+  const burn = F.createFortFire({ parent: scene, buildings: { batches: [fence] }, surfaces: () => ({ terrain, flora }) });
+  const spec = { burns: ['pickets_outer'] };
+  const uniforms = (mat) => {
+    const shader = { uniforms: {}, fragmentShader: '#include <color_fragment>' };
+    mat.onBeforeCompile(shader);
+    return shader.uniforms;
+  };
+  burn.start(spec);
+  const { uScorch, uScorchBox } = uniforms(turf);
+  assert.equal(uniforms(blades).uScorch.value, uScorch.value, 'blades and ground share a burn pattern');
+  const { data: mask, width, height: rows } = uScorch.value.image, box = uScorchBox.value;
+  const sample = (x, z) => mask[Math.floor((z - box.y) * box.w * rows) * width + Math.floor((x - box.x) * box.z * width)];
+  assert(!mask.some(Boolean), 'no scorch before ignition');
+  burn.ignite('pickets_outer', new THREE.Vector3(0, 0, -16));
+  burn.update(18, cam);
+  assert(sample(0, -16) > 0 && sample(0, 16) === 0, 'the opposite wall is still green');
+  burn.update(50, cam);
+  const before = mask.slice();
+  assert.equal(burn.snapshot().burns[0].down, 0);
+  burn.update(60, cam);
+  assert(mask.every((v, i) => v >= before[i]), 'scorch persists as the flames die');
+  const heapTimbers = scene.getObjectByName('fort-fire:heap:pickets_outer').children.find(o => o.isInstancedMesh);
+  heapTimbers.computeBoundingBox();
+  const edge = heapTimbers.boundingBox;
+  assert(Math.max(edge.max.x, edge.max.z, -edge.min.x, -edge.min.z) > 18.5, 'some pickets lie outward on the grass');
+  const fringe = Array.from({ length: 60 }, (_, i) => sample(i / 2 - 15, -19.5));
+  assert(fringe.some(v => v > 100) && fringe.includes(0), 'irregular outward spread past the wall');
+  assert.equal(sample(0, 0), 0, 'the middle of the parade stays clear');
+  assert.equal(sample(0, -24), 0, 'distant grass stays clear');
+  let released = false;
+  uScorch.value.addEventListener('dispose', () => { released = true; });
+  burn.clear();
+  assert(released, 'the fire releases its grass texture');
+  assert(turf.onBeforeCompile === prior && blades.customProgramCacheKey() === key, 'ground and blades restored');
+  burn.start({ ...spec, lit: spec.burns, start_s: 120 });
+  assert.deepEqual(uniforms(turf).uScorch.value.image.data, mask, 'starting in the aftermath gives the same burned ground');
+  burn.dispose();
 }
 console.log('the burning of the fort: PASS');

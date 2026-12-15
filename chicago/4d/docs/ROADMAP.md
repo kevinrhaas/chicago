@@ -1,3 +1,9 @@
+## Fort Dearborn's fire reaches the grass (14 December 2026)
+
+The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
+it falls. The later view from Ouilmette's uses the same effect. The extent of the
+burn is conjectural, as recorded in L-1812-fort-grass.
+
 ## Street doors in Nearby (14 December 2026)
 
 Nearby offers Open door and Close door on the first page, next to the matching business. Named visits and story-specific knocks remain available.
