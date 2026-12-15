@@ -7843,7 +7843,7 @@ function vert(g, x, y, z, nx, ny, nz, r, gg, b, dx, dz, sx = 0, sy = 0, sz = 0) 
 }
 
 /** Tapered twig, with its root and tip attached to the shrub scaffold. */
-function branchlet(g, from, to, width, dx, dz) {
+function branchlet(g, from, to, width, dx, dz, anchor) {
   const row = [];
   const tangent = to.map((v, i) => v - from[i]);
   const normal = new THREE.Vector3(-dx * tangent[1],
@@ -7852,7 +7852,7 @@ function branchlet(g, from, to, width, dx, dz) {
     for (const side of [-1, 1]) {
       const v = vert(g, point[0] - dz * width * scale * side, point[1],
         point[2] + dx * width * scale * side, normal.x, normal.y, normal.z,
-        0.48, 0.48, 0.48, dx, dz);
+        0.48, 0.48, 0.48, point === from ? anchor[0] : dx, point === from ? anchor[1] : dz);
       botany(g, v, 0, 0, -1);
       row.push(v);
     }
@@ -8593,24 +8593,24 @@ function shrubGeometry(grain = SHRUB_GRAIN, name = 'flora-shrub', reach = 1, seg
   // by preference. `SHRUB_GRAIN` in `shrub-grain.js` carries the answer and the
   // reasoning; the shading is all that is left here.
   for (const [sprayIndex, p] of sprays.entries()) {
-    if (segments > 1) {
-      // Attach every sampled shoot to its nearest main stem. The old spray
-      // envelope contained disconnected green plates; removing those plates
-      // must reveal actual woody structure, not leaves suspended in space.
-      const rootH = p.top * 0.62;
-      let closest = stems[0], distance = Infinity;
-      for (const stem of stems) {
-        const t = Math.min(1, rootH / stem.top);
-        const d = Math.hypot(stem.dx * stem.lean * t - p.dx * p.lean,
-          stem.dz * stem.lean * t - p.dz * p.lean);
-        if (d < distance) { distance = d; closest = stem; }
-      }
-      const t = Math.min(1, rootH / closest.top);
-      const from = [closest.dx * closest.lean * t, rootH,
-        closest.dz * closest.lean * t];
-      const to = [p.dx * p.lean, p.top, p.dz * p.lean];
-      branchlet(g, fit(from), fit(to), 0.0042 * reach, p.dx, p.dz);
+    // Connect each shoot to a leader. The two-triangle light and far
+    // supports have no separate branchlets. In the leafless months their
+    // lower edge becomes the attachment itself. Match the arch interpolated
+    // along the straight leader, including on its shorter stems.
+    const rootH = p.top * .62;
+    let closest = stems[0], distance = Infinity;
+    for (const stem of stems) {
+      const t = Math.min(1, rootH / stem.top);
+      const d = Math.hypot(stem.dx * stem.lean * t - p.dx * p.lean,
+        stem.dz * stem.lean * t - p.dz * p.lean);
+      if (d < distance) { distance = d; closest = stem; }
     }
+    const join = Math.min(1, rootH / closest.top);
+    const from = fit([closest.dx * closest.lean * join, closest.top * join,
+      closest.dz * closest.lean * join]);
+    const to = fit([p.dx * p.lean, p.top, p.dz * p.lean]);
+    const anchor = [closest.dx / join, closest.dz / join];
+    if (segments > 1) branchlet(g, from, to, .0042 * reach, p.dx, p.dz, anchor);
     const k0 = shade(0.24 + p.top * 0.30);
     const k1 = shade(Math.min(1, 0.58 + p.top * 0.40));
     const [p0, p1, p2, p3] = p.corners.map(fit);
@@ -8628,14 +8628,30 @@ function shrubGeometry(grain = SHRUB_GRAIN, name = 'flora-shrub', reach = 1, seg
       for (let side = 0; side < 2; side++) {
         const start = side ? p1 : p0, end = side ? p3 : p2;
         const x = start[0] + (end[0] - start[0]) * t;
-        const y = start[1] + (end[1] - start[1]) * t + bulge;
+        const middle = start[1] + (end[1] - start[1]) * t + bulge;
+        // Opposite sides roll about the shoot. Keep the tip below the
+        // recorded crown, with no roll at the woody attachment.
+        const roll = .029 * Math.sin(sprayIndex*2.39996) * t;
+        const y = middle + (side ? 1 : -1)*roll;
         const z = start[2] + (end[2] - start[2]) * t;
         const slope = bend * Math.PI * Math.cos(t * Math.PI);
         const n = new THREE.Vector3(-p.dx * (p.rise + slope), p.len,
           -p.dz * (p.rise + slope)).normalize();
-        const v = vert(g, x, y, z, n.x, n.y, n.z,
-          k * 0.98, k, k * 0.96, p.dx, p.dz);
+        // For a spray only, aSide.xyz holds a second position in the same
+        // frame: the twig inside its leaves. A slightly kinked taper keeps
+        // the crown legible when bare, without a second winter draw.
+        const base = segments === 1 && j === 0;
+        const r = (side ? 1 : -1) * (.0036 - .0024*t) * reach;
+        const twigX = base ? from[0] : to[0] + p.dx*p.len*t*reach;
+        const twigZ = base ? from[2] : to[2] + p.dz*p.len*t*reach;
+        const tilt = roll / p.half;
+        const v = vert(g, x, Math.min(1,y), z, n.x+p.dz*tilt, n.y, n.z-p.dx*tilt,
+          k * 0.98, k, k * 0.96, base ? anchor[0] : p.dx, base ? anchor[1] : p.dz,
+          twigX - p.dz*r, base ? from[1] : middle - .56*bulge, twigZ + p.dx*r);
         botany(g, v, side, t, 2);
+        // A shoot cohort in the unused fraction of kind 2. Both edges and
+        // all levels of detail must agree, even when the base changes axis.
+        g.side[4*v+3] += sprayIndex / 256;
         row.push(v);
       }
       if (previous && sprayIndex % sprayStride === 0) g.idx.push(previous[0], row[0], previous[1],
@@ -8729,7 +8745,7 @@ attribute vec4 aDir;        // xy blade azimuth, zw local botanical UV
 attribute float aChiFamily; // atlas row selected from the species id
 varying vec3 vChiBotany;
 varying float vChiFamily;
-attribute vec4 aSide;       // xyz offset in metres, w botanical surface kind
+attribute vec4 aSide;       // xyz offset in metres or dormant twig, w surface kind
 attribute vec4 aFlora;      // height, spread, arch, yaw
 attribute vec4 aChiRing;    // fade ring: outer, band, inner, innerBand
 uniform float uChiTime;
@@ -8809,6 +8825,47 @@ float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
   vChiFamily = aChiFamily;
   vec3 chiInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
 ${WILD_PETAL_VERTEX}
+  // Reconstructed understory calendar. Stagger emergence and leaf fall by
+  // plant and shoot. Use the same cohort at every distance and on rebuild.
+  float chiRest = 1.-smoothstep(72.,136.,uChiPlantDay)
+    + smoothstep(244.,321.,uChiPlantDay);
+  bool chiShoot = aSide.w >= 2. && aSide.w < 2.5;
+  if (chiShoot) vChiBotany.z = 2.;
+  if (chiShoot && aChiFamily != 5.) {
+    // Juniper is evergreen. Other shrubs retain attached woody shoots.
+    float cohort = fract(.382*aFlora.w + .618034*(aSide.w-2.)*256.);
+    float cover = 1.-smoothstep(.06+.67*cohort,.30+.67*cohort,chiRest);
+    transformed = mix(aSide.xyz,transformed,cover);
+    #ifdef USE_COLOR
+      vColor.rgb *= mix(vec3(.83,.8,.76),vec3(1.17,1.2,1.24),cohort);
+    #endif
+    if (cover < .055) {
+      vChiBotany.z = -1.;
+      #ifdef USE_COLOR
+        vColor.rgb = vec3(.78);
+      #endif
+    }
+  } else if (aSide.w == 1.) {
+    // The dry scape remains under the head. Fold and lose the soft leaves.
+    float cohort = fract(.47*aFlora.w + dot(aDir.xy,vec2(.92,1.63)));
+    float blade = 1.-smoothstep(.08+.42*cohort,.40+.46*cohort,chiRest);
+    transformed.xz *= blade;
+    transformed.y *= .74+.26*blade;
+    if (blade < .02) transformed = vec3(0.);
+  } else if (aSide.w > 4.5) {
+    // Spent seed heads weather down on their own axes. Their attachment and
+    // the peduncle below remain at the original stem station.
+    float husk = vWildStage.y * (.27+.45*chiRest);
+    transformed.xz *= 1.-husk*(.68+.21*sin(aFlora.w));
+  }
+  #ifdef USE_COLOR
+    if (aSide.w < -1.5) vColor.rgb *= mix(vec3(1.),vec3(1.59,.72,1.12),chiRest);
+    if (aSide.w == 0. || (aSide.w >= 3. && aSide.w < 4.5)) {
+      // Retain the species' tonal variation beneath the straw.
+      float dryLight = dot(vColor.rgb,vec3(.23,.65,.12));
+      vColor.rgb = mix(vColor.rgb,dryLight*vec3(1.62,1.13,.71),chiRest*.89);
+    }
+  #endif
   float chiT = clamp(transformed.y, 0.0, 1.0);
   // The ring ramp, measured from where the camera IS this frame. It used to be
   // baked into the height on the CPU, where it could only change when the
@@ -8854,7 +8911,7 @@ ${WILD_PETAL_VERTEX}
   // Scale: height from the record, spread from the archetype's own proportions.
   transformed.y *= aFlora.x;
   transformed.xz *= aFlora.y;
-  transformed += aSide.xyz;
+  if (!chiShoot) transformed += aSide.xyz;
   if (aSide.w > 3.05 && aSide.w < 3.5) {
     // The tallest leaves and seed-bearing stems retain the recorded stature.
     // Neighbours compete for light below it. Broad fans occupy the openings,
@@ -8864,6 +8921,7 @@ ${WILD_PETAL_VERTEX}
     float verge = fract(aChiFamily)*4.;
     float f = floor((aSide.w-3.125)*16.+.5);
     float low = 1.-mod(f,2.);
+    float weave = fract(vChiDither+dot(aDir.xy,vec2(.71,.84)));
     float stand = clamp(.24 + .27*sin(dot(chiInst.xz,vec2(1.29,-.62))
       + sin(dot(chiInst.xz,vec2(.86,2.12)))) + .42*vChiDither
       + .22*smoothstep(.18,1.2,aFlora.x),0.,1.);
@@ -8884,13 +8942,19 @@ ${WILD_PETAL_VERTEX}
       float lift = dot(aDir.xy,vec2(cos(aFlora.w),sin(aFlora.w)));
       transformed.y *= min(1.09,.69+.39*stand+.11*wet)
         * (1.+low*(.17+.42*lift));
-      transformed.xz *= 1.-.12*low*lift;
+      // Crossing fans share the root but seldom share a bearing at the
+      // tip. A low leaf turns outward across an opening beside a taller one.
+      transformed.xz *= 1.-.12*low*lift + low*.21*(weave-.5);
+      transformed.xz += vec2(-aDir.y,aDir.x)*(weave-.5)*aDir.w*aDir.w
+        * (.23*low+.06)*(1.-.62*verge);
+      transformed.y *= 1.+low*(aDir.z-.5)*(.52*weave-.28);
       // A sedge fountain stands up at its crown and falls away at its skirt.
       if (family == 2.) transformed.xz *= mix(.75,1.17,low);
       if (low > .5 && family == 3. && (f == 2. || stand < .38)) {
         // Decaying leaves and a broken fork, stationary under the sedge.
-        transformed.y = .046*chiT;
-        transformed.xz = position.xz*(.23+.24*stand);
+        float free = 1.-smoothstep(weave*.87,weave*.87+.38,uBladeSnow);
+        transformed.y = .046*chiT*free;
+        transformed.xz = position.xz*(.23+.24*stand)*free;
         objectNormal = vec3(0.,1.,0.);
         chiPlantWind = 0.;
         vChiFamily = 6.;
@@ -8904,6 +8968,19 @@ ${WILD_PETAL_VERTEX}
     }
     // A flattened rim in the existing clump. No root on a travelled surface.
     transformed.y *= 1.-.66*verge;
+    // The basal skirt mats against the soil ahead of the taller culms.
+    // Clover and knotweed die back to the crown. Litter already lies flat.
+    if (vChiFamily != 6.) {
+      transformed.y *= 1.-chiRest*(family < 0. ? .91 : .24+.54*low);
+      transformed.xz *= 1.-chiRest*(family < 0. ? .73 : .21*low);
+      if (low > .5) {
+        // Snow buries the outer basal leaves first. Keep visible tips on
+        // some crowns without stretching a flat fan across a white patch.
+        transformed *= 1.-smoothstep(weave,weave+.58,uBladeSnow);
+      }
+    }
+    // The buried fraction is also shielded from wind and passing feet.
+    chiT = min(chiT,max(0.,transformed.y)/max(aFlora.x,.001));
   }
   // ...and nothing scales it by the ramp. See \`vChiFade\` above: a plant is
   // drawn at its own height or it is not drawn.
@@ -8926,6 +9003,9 @@ ${WILD_PETAL_VERTEX}
   // Wind, in world space, after the plant has been turned: a travelling wave
   // across the field plus a slow gust, both fixed at the base and free at the
   // tip. This is the "wind-combed" reading the sources give the wet prairie.
+  // The factor 1/join in the woody anchor above also applies to the
+  // wind shear so the twig cannot pull away from a moving leader.
+  if (aSide.w == -1. || chiShoot) chiPlantWind *= max(1.,length(aDir.xy));
   transformed.xz += uChiWind
     * (chiPlantWind * chiT * chiT * aFlora.x);
   `}
@@ -8988,7 +9068,7 @@ uniform vec3 uChiSunCol;
 uniform vec3 uChiSky;
 uniform sampler2D uChiFoliage, uChiSward;
 varying vec2 vWildStage;
-uniform float uChiSpring, uBladeFlowers;
+uniform float uChiSpring, uBladeFlowers, uBladeSnow;
 uniform vec4 uBladeWeather;
 varying vec3 vChiBotany;
 varying float vChiFamily;
@@ -9085,10 +9165,12 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float litter = stem.g * (1.-.56*vChiBotany.y);
   float exposed = smoothstep(.04,.72,vChiBotany.y);
   chiLeafSurface = (.40+stem.r) * (.77+.24*exposed)
-    * mix(vec3(1.),vec3(2.1,1.16,.69),litter);
+    * mix(vec3(1.),vec3(1.43,1.06,.81),litter);
   if (vChiFamily < -.5) chiLeafSurface *= vec3(.77,.84,.86);
   else if (vChiFamily > 6.5) chiLeafSurface *= vec3(.91,.89,.75);
-  else if (vChiFamily > 5.5) chiLeafSurface = vec3(2.48,.53,.29)*(.44+stem.r);
+  else if (vChiFamily > 5.5) chiLeafSurface = vec3(1.28,.88,.68)*(.4+stem.r);
+  // A wet, occluded root line anchors each clump to the ground.
+  chiLeafSurface *= mix(.68-.16*uBladeWeather.x,1.,smoothstep(.01,.25,vChiBotany.y));
 } else if (vChiBotany.z > 2.5 && vChiBotany.z < 3.05) {
   // Longitudinal ridges at leaf scale, faded when smaller than a pixel.
   float chiRidges = sin(vChiBotany.x * 94.248);
@@ -9229,6 +9311,11 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
   outgoingLight = outgoingLight * chiLeafSurface
     + chiExtra * step(-0.5, vChiBotany.z) * mix(1.0, 0.68, chiBroad)
       * (1.0 - 0.88 * step(4.5, vChiBotany.z)) * chiLeafSurface;
+  // Cuticle and backlight must lose chlorophyll along with the blade.
+  if (vChiBotany.z >= 3. && vChiBotany.z < 4.5) {
+    float straw = dot(outgoingLight,vec3(.23,.65,.12));
+    outgoingLight = mix(outgoingLight,straw*vec3(1.43,.95,.54),uBladeSnow*.89);
+  }
 }
 #include <opaque_fragment>
 `);
@@ -9256,7 +9343,7 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
       shader.vertexShader = gpuNear.glsl + v;
     };
   }
-  mat.customProgramCacheKey = () => `flora-botanical-6-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
+  mat.customProgramCacheKey = () => `flora-botanical-7-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
   mat.needsUpdate = true;
   return mat;
 }

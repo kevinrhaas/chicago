@@ -127,15 +127,20 @@ export function swardAtlas() {
     // The final tile is low, spreading regrowth between taller blades.
     const basal = i === 7;
     for (let j = 0; j < (basal ? 64 : 35); j++) {
-      const x = basal ? .04 + .92*rand() : .24 + .52 * rand(), target = .06 + .88 * rand();
-      const lean = (target-x) * (basal ? .39 : .84);
+      // Low tillers share a handful of offset crowns. Vary the bearing
+      // inside each group so their overlapping tips separate in silhouette.
+      const crown = (j % 9 + .5)/9;
+      const x = basal ? crown + .064*(rand()-.5) : .24 + .52*rand();
+      const target = .06 + .88*rand();
+      const lean = (target-x)*(basal ? .32 : .84)
+        + (basal ? .105*Math.sin(crown*19.) : 0.);
       const old = j < (basal ? 15 : 6);
       const length = (old ? .23 : .48) + rand() * (old ? .24 : .5);
       const fall = old ? .44 : (basal ? .17 : .6) * Math.abs(lean);
       const half = (.005 + .012 * rand()) * (basal ? .59 : .86);
       const light = Math.round(87 + 117 * rand());
       const roll = Math.floor(rand() * 255);
-      const bend = (rand() - .5) * .21;
+      const bend = (rand() - .5) * (basal ? .43 : .21);
       const point = (t, side) => [
         x + lean * t * t + bend * t * (1-t) + side * half * (1 - t*t),
         1 - length * (t + t*(1-t)*.74 - fall*t*t),

@@ -50,7 +50,7 @@ function gardenMaterial(confidence,light) {
     shader.vertexShader='varying float vLeaf;\n'+shader.vertexShader
       .replace('#include <color_vertex>',THREE.ShaderChunk.color_vertex.replace(
         'vColor.rgb *= instanceColor.rgb;',
-        'vColor.rgb *= mix(vec3(1.),instanceColor.rgb,garden.x);')+'\nvLeaf=garden.y;');
+        'vColor.rgb *= mix(vec3(1.),instanceColor.rgb,garden.x);')+'\nvLeaf=min(1.,garden.y);');
     shader.fragmentShader='varying float vLeaf;\n'+shader.fragmentShader;
     fairPlantSeason(shader);
   };
@@ -75,13 +75,16 @@ function geometry(root = .08) {
       folds.get(p).push(xyz.length/3);
     }
     xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
-    garden.push(bloom,thin);
+    // A six-value point supplies the flower plane and surface kind.
+    // The same UVs sample the fine grain of the existing texture.
+    garden.push(bloom,p[5]??thin);
     // Carry the blade coordinates of folded leaves in the same slots.
     if (p.length===5) garden.push(p[3]-2,p[4]);
     else petalOffset(garden,p,corolla,advance);
     const part = flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
     fairPlant.push(part, Math.min(1, Math.abs(p[1]-root)/(1-root)));
-    if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
+    if(p.length===6) uv.push(.25+.121*p[3],.5+.21*p[4]);
+    else if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
     else uv.push(.25+.255*(p[0]+.53*p[2]),.1+.71*p[1]+.14*p[2]);
   }
   function tri(a,b,c,tint,shade=1,bloom=0,thin=0) {
@@ -209,7 +212,7 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
     const side=t+s*Math.PI/2, shade=s>0?1.08:.87;
     // A generous corner lets the fragment outline round the shoulders
     // of the four-triangle leaves between flowers.
-    const edge=[...radial(mid,side,width*1.27,-width*.32),s*1.27,.48];
+    const edge=[...radial(mid,side,width*1.82,-width*.35),s*1.82,.48];
     g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,1);
     g.tri(mid,edge,tip,tint,shade,0,1);
   }
@@ -235,14 +238,16 @@ function bloom(g,p,r,t,tilt,form,light) {
     const turn=t+.36*Math.sin(p[1]*31);
     const throat=[],lip=[],rim=[], segments=15;
     const rise=.44+.44*(1-open);
+    const tube=(a,len,y)=>[...pt(a,len,y),len*Math.cos(a-turn),len*Math.sin(a-turn),3];
+    const base=[...p,0,0,3];
     for(let i=0;i<segments;i++) {
       const a=turn+tau*i/segments;
-      throat.push(pt(a,.185,.21));
-      lip.push(pt(a,.455+.022*Math.cos(5*a),rise));
+      throat.push(tube(a,.185,.21));
+      lip.push(tube(a,.455+.022*Math.cos(5*a),rise));
       for(let j=0;j<2;j++) {
         const u=a+j*Math.PI/segments;
         const fold=Math.cos(5*(u-turn)), bend=Math.sin(2*u+t);
-        rim.push(pt(u,.893+.097*fold+.043*bend,
+        rim.push(tube(u,.964+.083*fold+.022*bend,
           rise+.063-.087*fold+.07*bend+.043*Math.cos(11*u)+.9*(1-open)));
       }
     }
@@ -250,16 +255,19 @@ function bloom(g,p,r,t,tilt,form,light) {
       const j=(i+1)%segments, a=throat[i], b=throat[j], l=lip[i], m=lip[j];
       const c=rim[2*i], d=rim[2*i+1], e=rim[2*j];
       const vein=i%3===0?.76:1.05;
-      g.tri(p,a,b,'#ffca72',[.28,.54,.54],.84,1);
+      g.tri(base,a,b,'#ffca72',[.28,.54,.54],.84,1);
       g.quad(a,l,m,b,'#ffeabd',[.54,.91*vein,.94,.54],.94,1);
       g.tri(l,c,d,'#fff6da',[.91*vein,1.13*vein,1.25],.99,1);
       g.tri(l,d,m,'#fff7d8',[.91*vein,1.25,.94],.98,1);
       g.tri(m,d,e,'#ffffed',[.94,1.25,1.21],.97,1);
       if(i%3===0) {
         const u=turn+tau*i/segments;
-        const filament=pt(u+.14,.104,.42+.045*Math.sin(i*3));
+        const h=.45+.043*Math.sin(i*3);
+        const filament=pt(u+.14,.128,h);
         g.tri(pt(u,.14,.2),pt(u+.39,.16,.17),filament,'#ffe899',1.3,0,1);
-        g.tri(filament,pt(u-.31,.157,.48),pt(u+.58,.148,.49),'#ffb011',[1.48,.83,1.62],0,1);
+        // A single triangular support encloses the rounded pollen sacs.
+        const anther=(x,y)=>[...pt(u+.14+.39*x,.128+.017*y,h+.048*y),x,y,4];
+        g.tri(anther(-1.8,-1),anther(1.8,-1),anther(0,2),'#ffb011',[1.2,.94,1.56],0,1);
         // Narrow green sepals clasp the tube just above the stem.
         g.tri(pt(u-.46,.064,-.04),pt(u+.46,.064,-.04),pt(u,.31,.367),stem,1.32,0,1);
       }
@@ -279,17 +287,22 @@ function bloom(g,p,r,t,tilt,form,light) {
     const curl=(rose ? .41+.68*f : peony ? .56+.19*Math.sin(5*a) : .38+.22*f)
       + .89*(1-open)+.061*Math.sin(17*a+t*5);
     const w=rose ? .74 : peony ? .86 : double ? .325 : .79;
-    const l=pt(a-w,end*.83,curl*.8), m=pt(a,end,curl), u=pt(a+w,end*.83,curl*.8);
-    const heart=pt(a,end*.46,curl*.59+.06);
+    // A petal has a narrow foot and a wider, curled lip. UVs stay local
+    // to the petal so each whorl can overlap its neighbours naturally.
+    const plane=(x,y)=>{
+      const bend=.115*x*x+.034*Math.sin(a*14)*x*y;
+      return [...pt(a+w*x*.8,end*y,curl*y+bend),x,y,2];
+    };
+    const base=plane(0,0), heart=plane(0,.49);
+    const l=plane(-1.25,.57), m=plane(0,1.08), u=plane(1.25,.57);
     const shade=1.18-.65*f+.07*Math.cos(a);
-    g.tri(p,l,heart,'#fff6de',[.34,shade,.84*shade],1,1);
-    g.tri(p,heart,u,'#fff0d5',[.34,.84*shade,shade],1,1);
+    g.tri(base,l,heart,'#fff6de',[.34,shade,.84*shade],1,1);
+    g.tri(base,heart,u,'#fff0d5',[.34,.84*shade,shade],1,1);
     if(light) {
       g.tri(heart,l,m,'#fff9ec',shade,1,1);
       g.tri(heart,m,u,'#fff9ec',shade,1,1);
     } else {
-      const ll=pt(a-w*.58,end*.984,curl+.07);
-      const rr=pt(a+w*.58,end*.984,curl+.07);
+      const ll=plane(-1.02,1.08), rr=plane(1.02,1.08);
       const rim=peony ? .77 : rose ? .941 : .924;
       g.tri(heart,l,ll,'#fff4ea',shade,rim,1);
       g.tri(heart,ll,m,'#fffdeb',[.84*shade,shade,1.24*shade],.98,1);

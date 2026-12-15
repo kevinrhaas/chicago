@@ -142,10 +142,11 @@ export function liveCrowns() {
 
 export class TreeInstances {
   constructor({ level = 'full', shadowM = null, variants = null, name = 'timber', levels = null, cull = false,
-    fadeS = null, castFar = false, cullPerM = null, footprints = [], groundAt = null, confidence = null } = {}) {
+    fadeS = null, castFar = false, cullPerM = null, footprints = [], groundAt = null, waterAt = null, confidence = null } = {}) {
     this.name = name;
     this.footprints = footprints;
     this.groundAt = groundAt;
+    this.waterAt = waterAt;
     this.confidence = confidence;
     this.castFar = castFar;
     this.level = LEVELS[level] ? level : 'full';
@@ -216,7 +217,7 @@ export class TreeInstances {
       for (const m of [woodMat, leafMat, woodDepth, leafDepth, woodDistance, leafDistance]) if (m) patchFade(m);
     }
     const t0 = performance.now();
-    orientCrowns(this.stems, this.footprints);
+    orientCrowns(this.stems, this.footprints, this.waterAt);
     let paused = 0;
 
     // 1. Grow each archetype's variants at its own median height, and mesh each
