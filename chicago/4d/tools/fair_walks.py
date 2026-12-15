@@ -1,7 +1,7 @@
 """Lay the exhibition promenades over the dry, level parts of each fair."""
 from base64 import b64encode
 from shapely import constrained_delaunay_triangles, set_precision, get_parts
-from math import acos, atan2, ceil, cos, dist, floor, pi, sin, tan
+from math import acos, atan2, ceil, cos, dist, floor, fsum, pi, sin, tan
 from shapely.affinity import rotate
 from shapely.geometry import LineString, Polygon, box, shape
 from shapely.ops import unary_union
@@ -18,7 +18,9 @@ def round_bends(line, width, radius):
         # Mountain describe circles. Filleting the chords cuts inside the
         # measured ring, into the south cheek of the Shedd staircase.
         ring = line[:-1]
-        x, y = (sum(values)/len(ring) for values in zip(*ring))
+        # Python 3.12 changed float summation. Stable centres keep the same
+        # curb clipping and triangle order when built on 3.11 or 3.12.
+        x, y = (fsum(values)/len(ring) for values in zip(*ring))
         radii = [dist((x, y), point) for point in ring]
         r = max(radii)
         if r-min(radii) <= .12 and r > width/2:
