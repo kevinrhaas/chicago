@@ -715,8 +715,8 @@
           -10434.11
         ],
         [
-          4519.0,
-          -10440.75
+          4517.74,
+          -10439.94
         ]
       ]
     },
@@ -818,6 +818,14 @@
         [
           4323.88,
           -10495.26
+        ],
+        [
+          4329.91,
+          -10492.24
+        ],
+        [
+          4331.6,
+          -10489.53
         ]
       ]
     },
@@ -878,12 +886,24 @@
           -10600.38
         ],
         [
-          4264.15,
-          -10593.15
+          4244.39,
+          -10577.48
         ],
         [
-          4264.1,
-          -10583.11
+          4244.54,
+          -10573.22
+        ],
+        [
+          4245.14,
+          -10570.67
+        ],
+        [
+          4246.54,
+          -10569.09
+        ],
+        [
+          4249.11,
+          -10568.44
         ]
       ]
     },
@@ -893,12 +913,12 @@
       "width_m": 4,
       "line": [
         [
-          4460.72,
-          -10598.89
+          4461.06,
+          -10598.9
         ],
         [
-          4460.63,
-          -10579.4
+          4460.94,
+          -10581.12
         ]
       ]
     },
@@ -908,12 +928,12 @@
       "width_m": 4,
       "line": [
         [
-          4528.62,
-          -10598.43
+          4530.75,
+          -10598.42
         ],
         [
-          4528.54,
-          -10580.71
+          4530.66,
+          -10585.8
         ]
       ]
     },
@@ -929,6 +949,10 @@
         [
           4614.62,
           -10515.72
+        ],
+        [
+          4627.8,
+          -10503.97
         ],
         [
           4640.15,
@@ -966,15 +990,15 @@
     {
       "name": "Massachusetts steps",
       "kind": "path",
-      "width_m": 4,
+      "width_m": 3.6,
       "line": [
         [
-          4600.68,
-          -10597.94
+          4604.02,
+          -10597.91
         ],
         [
-          4600.56,
-          -10570.76
+          4603.85,
+          -10572.22
         ]
       ]
     },
@@ -1288,8 +1312,8 @@
           -10663.26
         ],
         [
-          4279.34,
-          -10663.35
+          4280.36,
+          -10663.33
         ]
       ]
     },
@@ -2328,8 +2352,12 @@
       "width_m": 6,
       "line": [
         [
-          4253.97,
-          -10856.71
+          4254.59,
+          -10862.32
+        ],
+        [
+          4262.25,
+          -10862.26
         ],
         [
           4275.41,
@@ -2343,8 +2371,12 @@
       "width_m": 4,
       "line": [
         [
-          4365.51,
-          -10755.51
+          4362.55,
+          -10759.38
+        ],
+        [
+          4368.61,
+          -10761.52
         ],
         [
           4387.57,
@@ -2463,8 +2495,12 @@
           -10897.87
         ],
         [
-          4300.47,
-          -10865.26
+          4300.48,
+          -10869.48
+        ],
+        [
+          4301.81,
+          -10865.71
         ]
       ]
     },
@@ -8664,8 +8700,8 @@
           -10599.54
         ],
         [
-          4366.56,
-          -10587.13
+          4366.85,
+          -10588.14
         ]
       ]
     },
@@ -8679,8 +8715,12 @@
           -10599.32
         ],
         [
-          4398.14,
-          -10588.1
+          4411.56,
+          -10589.03
+        ],
+        [
+          4406.75,
+          -10583.9
         ]
       ]
     },
@@ -8709,8 +8749,12 @@
           -10548.39
         ],
         [
-          4337.75,
-          -10535.34
+          4337.1,
+          -10543.18
+        ],
+        [
+          4340.02,
+          -10538.42
         ]
       ]
     },
@@ -8720,27 +8764,31 @@
       "width_m": 3,
       "line": [
         [
-          4279.99,
-          -10537.51
+          4276.62,
+          -10534.27
         ],
         [
-          4283.54,
-          -10531.58
+          4280.27,
+          -10528.95
         ]
       ]
     },
     {
       "name": "Texas walk",
       "kind": "path",
-      "width_m": 4,
+      "width_m": 3.6,
       "line": [
         [
-          4373.82,
-          -10474.24
+          4392.25,
+          -10470.04
         ],
         [
-          4373.73,
-          -10454.75
+          4390.23,
+          -10467.61
+        ],
+        [
+          4382.17,
+          -10456.91
         ]
       ]
     },
@@ -8754,8 +8802,12 @@
           -10469.37
         ],
         [
-          4394.71,
-          -10484.73
+          4398.83,
+          -10478.48
+        ],
+        [
+          4398.87,
+          -10482.81
         ]
       ]
     },
@@ -8769,8 +8821,12 @@
           -10466.06
         ],
         [
-          4446.51,
-          -10480.83
+          4439.22,
+          -10480.0
+        ],
+        [
+          4442.81,
+          -10483.83
         ]
       ]
     },
@@ -8784,8 +8840,8 @@
           -10544.04
         ],
         [
-          4447.96,
-          -10539.9
+          4446.53,
+          -10540.83
         ]
       ]
     },
@@ -8799,23 +8855,27 @@
           -10468.82
         ],
         [
-          4561.35,
-          -10455.82
+          4562.95,
+          -10460.96
+        ],
+        [
+          4563.27,
+          -10456.97
         ]
       ]
     },
     {
       "name": "Maine entrance",
       "kind": "path",
-      "width_m": 3,
+      "width_m": 4.75,
       "line": [
         [
-          4657.86,
-          -10597.54
+          4668.8,
+          -10597.47
         ],
         [
-          4658.39,
-          -10583.95
+          4663.95,
+          -10585.77
         ]
       ]
     },
@@ -8825,12 +8885,12 @@
       "width_m": 4,
       "line": [
         [
-          4534.76,
-          -10505.04
+          4533.89,
+          -10513.32
         ],
         [
-          4534.82,
-          -10517.45
+          4533.9,
+          -10514.45
         ]
       ]
     },
@@ -8840,27 +8900,27 @@
       "width_m": 4,
       "line": [
         [
-          4591.99,
+          4594.99,
           -10515.88
         ],
         [
-          4592.01,
-          -10522.37
+          4594.99,
+          -10522.35
         ]
       ]
     },
     {
       "name": "New Hampshire approach",
       "kind": "path",
-      "width_m": 3,
+      "width_m": 3.2,
       "line": [
         [
-          4630.19,
-          -10534.52
+          4636.41,
+          -10528.28
         ],
         [
-          4633.78,
-          -10539.22
+          4640.07,
+          -10533.3
         ]
       ]
     },
@@ -9567,8 +9627,12 @@
           -10531.81
         ],
         [
-          4400.27,
-          -10531.96
+          4403.09,
+          -10534.02
+        ],
+        [
+          4399.09,
+          -10534.03
         ]
       ]
     },
@@ -10529,6 +10593,485 @@
           -11028
         ]
       ]
+    },
+    {
+      "name": "Utah Eagle Gate",
+      "kind": "path",
+      "width_m": 3.4,
+      "line": [
+        [
+          4458.41,
+          -10465.73
+        ],
+        [
+          4458.28,
+          -10447.73
+        ]
+      ]
+    },
+    {
+      "name": "Nebraska east steps",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          4298.71,
+          -10568.14
+        ],
+        [
+          4283.74,
+          -10568.21
+        ]
+      ]
+    },
+    {
+      "name": "California north entrance",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4228.68,
+          -10793.67
+        ],
+        [
+          4228.63,
+          -10786.4
+        ]
+      ]
+    },
+    {
+      "name": "California west entrance",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4208.12,
+          -10857.62
+        ],
+        [
+          4195.02,
+          -10857.68
+        ]
+      ]
+    },
+    {
+      "name": "Indiana north gallery",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4313.28,
+          -10833.98
+        ],
+        [
+          4314.62,
+          -10830.21
+        ]
+      ]
+    },
+    {
+      "name": "Indiana west portal",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4300.54,
+          -10847.37
+        ],
+        [
+          4296.78,
+          -10846.01
+        ],
+        [
+          4281.83,
+          -10843.51
+        ]
+      ]
+    },
+    {
+      "name": "Indiana east portal",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4314.55,
+          -10852.32
+        ],
+        [
+          4318.31,
+          -10853.68
+        ]
+      ]
+    },
+    {
+      "name": "Connecticut portico",
+      "kind": "path",
+      "width_m": 5.8,
+      "line": [
+        [
+          4637.27,
+          -10527.42
+        ],
+        [
+          4635.04,
+          -10525.2
+        ]
+      ]
+    },
+    {
+      "name": "Idaho chalet entrance",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4522.61,
+          -10467.58
+        ],
+        [
+          4523.73,
+          -10455.82
+        ]
+      ]
+    },
+    {
+      "name": "Washington east doorway",
+      "kind": "path",
+      "width_m": 5,
+      "line": [
+        [
+          4293,
+          -10681.31
+        ],
+        [
+          4280.92,
+          -10681.65
+        ]
+      ]
+    },
+    {
+      "name": "Territorial east gallery",
+      "kind": "path",
+      "width_m": 3.5,
+      "line": [
+        [
+          4464.4,
+          -10506.79
+        ],
+        [
+          4464.53,
+          -10525.31
+        ],
+        [
+          4458.86,
+          -10525.36
+        ]
+      ]
+    },
+    {
+      "name": "Colorado south staircase",
+      "kind": "path",
+      "width_m": 2.7,
+      "line": [
+        [
+          4256.83,
+          -10752.72
+        ],
+        [
+          4256.89,
+          -10771.95
+        ],
+        [
+          4254.56,
+          -10771.95
+        ]
+      ]
+    },
+    {
+      "name": "Colorado north staircase",
+      "kind": "path",
+      "width_m": 2.7,
+      "line": [
+        [
+          4256.83,
+          -10752.72
+        ],
+        [
+          4256.76,
+          -10735.31
+        ],
+        [
+          4254.41,
+          -10735.31
+        ]
+      ]
+    },
+    {
+      "name": "Iowa west arcade",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          4635.75,
+          -10488.33
+        ],
+        [
+          4639.38,
+          -10480.67
+        ]
+      ]
+    },
+    {
+      "name": "Kansas side stairs",
+      "kind": "path",
+      "width_m": 2.6,
+      "line": [
+        [
+          4297.7,
+          -10494.45
+        ],
+        [
+          4300.7,
+          -10491.93
+        ]
+      ]
+    },
+    {
+      "name": "Louisiana north gallery",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4371,
+          -10555.24
+        ],
+        [
+          4366.4,
+          -10565.54
+        ],
+        [
+          4366.48,
+          -10572.6
+        ]
+      ]
+    },
+    {
+      "name": "Maryland steps",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          4535.42,
+          -10513.31
+        ],
+        [
+          4535.37,
+          -10506.87
+        ]
+      ]
+    },
+    {
+      "name": "Maryland east porch",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4572.84,
+          -10496.56
+        ],
+        [
+          4556.21,
+          -10496.63
+        ]
+      ]
+    },
+    {
+      "name": "Maryland west porch",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4506.53,
+          -10513.51
+        ],
+        [
+          4506.43,
+          -10500.81
+        ],
+        [
+          4506.71,
+          -10499.02
+        ],
+        [
+          4507.53,
+          -10497.79
+        ],
+        [
+          4508.75,
+          -10497.11
+        ],
+        [
+          4510.44,
+          -10496.92
+        ],
+        [
+          4514.43,
+          -10496.91
+        ]
+      ]
+    },
+    {
+      "name": "Michigan tower",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4290.6,
+          -10740.92
+        ],
+        [
+          4304.65,
+          -10740.86
+        ]
+      ]
+    },
+    {
+      "name": "Minnesota portico",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4336.57,
+          -10599.75
+        ],
+        [
+          4336.5,
+          -10589.54
+        ]
+      ]
+    },
+    {
+      "name": "Montana elk",
+      "kind": "path",
+      "width_m": 3.4,
+      "line": [
+        [
+          4487.57,
+          -10465.89
+        ],
+        [
+          4487.5,
+          -10454.27
+        ]
+      ]
+    },
+    {
+      "name": "New Hampshire lake entrance",
+      "kind": "path",
+      "width_m": 3.8,
+      "line": [
+        [
+          4663.27,
+          -10528
+        ],
+        [
+          4655.54,
+          -10533.72
+        ]
+      ]
+    },
+    {
+      "name": "New Jersey steps",
+      "kind": "path",
+      "width_m": 3.5,
+      "line": [
+        [
+          4616.53,
+          -10514.42
+        ],
+        [
+          4609.08,
+          -10505.57
+        ]
+      ]
+    },
+    {
+      "name": "Rhode Island south portico",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4576.04,
+          -10541.33
+        ],
+        [
+          4595.07,
+          -10541.22
+        ],
+        [
+          4595.06,
+          -10538.9
+        ]
+      ]
+    },
+    {
+      "name": "Rhode Island west approach",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4576.14,
+          -10530.72
+        ],
+        [
+          4590.26,
+          -10530.66
+        ]
+      ]
+    },
+    {
+      "name": "South Dakota portico",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4277.4,
+          -10627.33
+        ],
+        [
+          4288.03,
+          -10627.28
+        ]
+      ]
+    },
+    {
+      "name": "Wisconsin east entrance",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4332.53,
+          -10800.24
+        ],
+        [
+          4345.61,
+          -10804.36
+        ]
+      ]
+    },
+    {
+      "name": "Wisconsin west entrance",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4316.65,
+          -10795.24
+        ],
+        [
+          4312.85,
+          -10794.01
+        ]
+      ]
     }
   ],
   "notes": [
@@ -10540,6 +11083,12 @@
     "The North Pond promenade passes between the Fine Arts portico and the water. Its paving follows the sloping banks there and along the two shore approaches. The reconstruction leaves at least 2.5 m to the water edge.",
     "The Union News map marks a broad strip between the pavilion lots C and R and the lake, with a short crosswalk at the end of Germany. Plate 72 shows open ground between opposing benches. A shoulder of compacted material connects the tree line to the existing lakeshore walk. Its finish, the bench aprons, the tapered ends and the exact approaches to the German arches and both Spanish entrances are reconstructions.",
     "At the other foreign pavilions the existing paths and new stair positions bound the reconstructed door connections. The two arms inside the French court follow the curve of the colonnade. The west steps of Costa Rica face the sloping bank of North Pond. The shore path turns south and leaves at least 1.45 m between its trace and the modeled water. Its width and the position of its junction are estimates.",
-    "The gallery terrace, state walks, paired Horticulture courts and Polish Café approach end on the paving clear of the building faces. The New South Wales walk rounds the southwest corner and joins the steps from the avenue. These clearances and links to the island paths are inferred."
+    "The gallery terrace, state walks, paired Horticulture courts and Polish Café approach end on the paving clear of the building faces. The New South Wales walk rounds the southwest corner and joins the steps from the avenue. These clearances and links to the island paths are inferred.",
+    "The walks at New York and Pennsylvania meet the south steps. The Nebraska clubhouse has separate steps on the pond and avenue sides. Texas faces the bend in the avenue. The Utah approach passes through the Eagle Gate. Walk widths, exact bends and gate location are inferred.",
+    "The short paths at the California, Indiana, Missouri, Virginia and Florida buildings follow the reconstructed entrance axes. Their widths and connections to the avenues are estimates.",
+    "The east entrances of Washington and Colorado follow Cameron’s description. Short walks connect the reconstructed stair landings and porches of Colorado, Connecticut, Idaho, Washington and the Territorial Building to the nearest paths. Their precise alignments and widths are inferred.",
+    "Short paths lead to the photographed fronts of Arkansas, Delaware, Iowa, Kansas, Kentucky, Louisiana and Maine. Their widths and bends are inferred. At Iowa and Louisiana the ground meets the doors at grade.",
+    "Short walks lead to the three Maryland porches, two New Hampshire stairs and the entrances of Massachusetts, Michigan, Minnesota, Montana and New Jersey. The side stair at New Hampshire and the reconstructed walkway alignments are approximate.",
+    "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates."
   ]
 }
