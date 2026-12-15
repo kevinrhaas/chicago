@@ -1555,10 +1555,10 @@ function signatureDistance(a, b) {
 /** Diagnostic bracket around the SAME capture, not another rendered frame.
  * Read before the baseline and after restoration; counters can identify a changed
  * scene, but a changed bracket alone does not attribute a pixel residual. */
-async function captureWithRestoreState(page, grid, when) {
+async function captureWithRestoreState(page, grid, when, settleMs = 60_000) {
   // T-3630: the pair's baseline holds the people out of frame (holdPairPeople).
   if (when === 'before') await holdPairPeople(page);
-  return page.evaluate(async ({ grid, when }) => {
+  return page.evaluate(async ({ grid, when, settleMs }) => {
     const a = window.__chicago4d;
     // SPDX-License-Identifier: GPL-3.0-or-later
     function sceneCaptureReady(state){
@@ -1639,14 +1639,14 @@ async function captureWithRestoreState(page, grid, when) {
       })();
       try {
         settleReceipt = await Promise.race([polling,new Promise((_,reject)=>{
-          timeout=setTimeout(()=>reject(Error('capture scene did not settle within 60s: '+JSON.stringify(last))),60000);
+          timeout=setTimeout(()=>reject(Error('capture scene did not settle within '+(settleMs / 1000)+'s: '+JSON.stringify(last))),settleMs);
         })]);
       } finally {cancelled = true;clearTimeout(timeout);}
     }
     const before = when === 'before' ? fingerprint() : null;
     const image = await a.capture(grid);
     return { image, state: when === 'before' ? before : fingerprint(), settle: settleReceipt };
-  }, { grid, when });
+  }, { grid, when, settleMs });
 }
 
 /** T-3630. THE PEOPLE ARE HELD OUT OF A HELD PAIR, NOT WAITED ON — the T-3613 rule.
@@ -1697,6 +1697,40 @@ async function settledBaseline(page, grid, what) {
   } catch (err) {
     console.log(`        ${what}: baseline taken unsettled — ${String(err?.message ?? err).slice(0, 4000)}`);
     return page.evaluate((g) => window.__chicago4d.capture(g), grid);
+  }
+}
+
+/** T-2035, T-4285. Thin rails and the grass behind them can cancel in the
+ * default 12×12 cells. Use the same finer grid for both views and require the
+ * original frame back so a change elsewhere in the scene can't pass the test.
+ * On the same phone frames the alley delta went from 0.271 to 0.407. */
+async function checkFenceVisibility(page, name, settleMs) {
+  const grid = 96;
+  await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+  try {
+    const before = await captureWithRestoreState(page, grid, 'before', settleMs);
+    const hidden = await page.evaluate(async (size) => {
+      const { group } = window.__chicago4d.enclosures;
+      const visible = group.visible;
+      group.visible = false;
+      try {
+        return await window.__chicago4d.capture(size);
+      } finally {
+        group.visible = visible;
+      }
+    }, grid);
+    const after = await captureWithRestoreState(page, grid, 'after');
+    const delta = signatureDistance(before.image, hidden);
+    const restored = signatureDistance(before.image, after.image);
+    check(name,
+      delta.worst >= 6 && delta.mean >= 0.3
+        && restored.worst <= 1 && restored.mean <= 0.02,
+      `${grid}x${grid} cell delta mean ${delta.mean?.toFixed(3)}, worst ${delta.worst} `
+      + `(need mean>=0.3, worst>=6); restored mean ${restored.mean?.toFixed(3)}, `
+      + `worst ${restored.worst}; restore states ${JSON.stringify({ before: before.state, after: after.state })}`);
+  } finally {
+    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    await letGoPairPeople(page);
   }
 }
 
@@ -3391,28 +3425,7 @@ for (const [label, viewport, touch] of [
     await page.evaluate(() => window.__chicago4d.goToTarget(
       { kind: 'intersection', local_e: -127.7, local_n: -292 }));
     await page.waitForTimeout(350);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    // T-2035: retain thin rails in the image measurement. At 12 x 12, dark
-    // rails and the now-continuous grass behind them cancel inside a cell:
-    // the unchanged phone view measures 0.271, although the fence is visible.
-    // 96 x 96 measures 0.319 from the SAME view. Finer cells reduce that
-    // cancellation; camera, scene, mean>=0.3 and worst>=6 remain unchanged.
-    // The restored frame is also checked, so unrelated movement cannot pass.
-    const { image: yardWith, state: yardStateBefore } = await captureWithRestoreState(page, 96, 'before');
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = false; });
-    const yardWithout = await page.evaluate(() => window.__chicago4d.capture(96));
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = true; });
-    const { image: yardRestored, state: yardStateAfter } = await captureWithRestoreState(page, 96, 'after');
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
-    const dYard = signatureDistance(yardWith, yardWithout);
-    const dYardRestored = signatureDistance(yardWith, yardRestored);
-    check(`${label}: the yard fence reaches the screen from inside the yard`,
-      dYard.worst >= 6 && dYard.mean >= 0.3
-        && dYardRestored.worst <= 1 && dYardRestored.mean <= 0.02,
-      `96x96 cell delta mean ${dYard.mean?.toFixed(3)}, worst ${dYard.worst} `
-      + `(need mean>=0.3, worst>=6); restored mean ${dYardRestored.mean?.toFixed(3)}, `
-      + `worst ${dYardRestored.worst}; restore states ${JSON.stringify({ before: yardStateBefore, after: yardStateAfter })}`);
+    await checkFenceVisibility(page, `${label}: the yard fence reaches the screen from inside the yard`);
 
     // --- the town pound is a fence, not a box (T-0051) -----------------------
     //
@@ -3664,16 +3677,9 @@ for (const [label, viewport, touch] of [
       window.__chicago4d.walker.teleport({ local_e: 370, local_n: -323.3, yaw_deg: 90 });
     });
     await page.waitForTimeout(350);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    const lotWith = await page.evaluate(() => window.__chicago4d.capture());
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = false; });
-    const lotWithout = await page.evaluate(() => window.__chicago4d.capture());
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = true; });
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    const dLot = signatureDistance(lotWith, lotWithout);
-    check(`${label}: the lot fences reach the screen from the alley they face`,
-      dLot.worst >= 6 && dLot.mean >= 0.3,
-      `cell delta mean ${dLot.mean?.toFixed(2)}, worst ${dLot.worst} (need worst>=6)`);
+    // On software GL the desktop can spend over a minute loading the alley
+    // and drawing four unchanged frames. Keep the same 120-frame limit.
+    await checkFenceVisibility(page, `${label}: the lot fences reach the screen from the alley they face`, 180_000);
 
     // --- the Sauganash's yard fence and its trees (T-0091) -------------------
     //
