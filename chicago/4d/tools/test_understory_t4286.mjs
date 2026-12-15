@@ -13,6 +13,7 @@ const THREE=await import('three');
 const { plantGround }=await import('../renderers/web/js/plant-ground.js');
 const { applySeasonLook, seasonUniforms }=await import('../renderers/web/js/season.js');
 const { YARD_PLANTS }=await import('../renderers/web/js/front-yards.js');
+const { releaseAfterUpload }=await import('../renderers/web/js/upload-release.js');
 const slope=(e,n)=>.071*e+.027*n;
 const stem={ x:4,z:2,y:slope(4,-2),h:12,pick:.612,kind:{spec:{speciesId:'ulmus_americana',conf:.35}} };
 const point=(attr,i)=>new THREE.Vector3().fromBufferAttribute(attr,i);
@@ -30,6 +31,14 @@ for(const [level,budget] of [['full',38],['balanced',36]]) {
   assert.equal(cover.triangles,budget);
   const {geometry,material}=group.children[0];
   const {position,uv,petals,_confidence}=geometry.attributes;
+  // A phone releases static street-tree buffers once the GPU has them.
+  // Walk to the next stem after the first upload, as the 1904 walk does.
+  group.name='street-trees';
+  releaseAfterUpload(group,{[group.name]:[]});
+  for (const attr of [...Object.values(geometry.attributes),geometry.index]) attr.onUploadCallback();
+  place(cover,{...stem,x:stem.x+1});
+  assert.equal(position.getX(16),stem.x+1);
+  place(cover,stem);
   const first=position.array.slice();
   const faces=geometry.index.array.slice(0,geometry.drawRange.count);
   assert(faces.every(i=>Math.abs(_confidence.getX(i)-.35)<1e-6));

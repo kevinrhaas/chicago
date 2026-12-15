@@ -56,10 +56,13 @@ export function plantGround(group, groundAt, confidence, level, name) {
   }
   geometry.setIndex(indices);
   const perPlant = indices.length/LIMIT;
-  geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(stride*LIMIT*3),3));
+  // The phone upload pass uses position.usage to identify static meshes.
+  // Each change of nearby stems rewrites these channels and reads the UVs.
+  for (const [key, width] of [['position',3],['petals',4],['_confidence',1]]) {
+    geometry.setAttribute(key,new THREE.BufferAttribute(new Float32Array(stride*LIMIT*width),width)
+      .setUsage(THREE.DynamicDrawUsage));
+  }
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(local,2));
-  geometry.setAttribute('petals',new THREE.Float32BufferAttribute(new Float32Array(stride*LIMIT*4),4));
-  geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(stride*LIMIT),1));
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,polygonOffset:true,
     polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   material.onBeforeCompile=shader=>{
