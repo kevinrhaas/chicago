@@ -6,7 +6,7 @@ The model homes through the South Entrance comprise 33 exterior groups in 85 par
 
 The April 1933 Sanborn plan (`sanborn_1933_century_progress`, images 4 and 5) supplies the outlines. Use the full 6,342 by 7,605 scans with the origin at upper left. The existing `data/traces/century_progress_1933/registration.json` translates them by (19026, 37) and (25368, 63) pixels respectively, then applies its affine transform at 0.15238639 metres per pixel. In polygons crossing the join, negative x on image 5 continues onto image 4 at (x + 6342, y + 26). The transport wing splits directly on the join. Curves use sampled circles or simplified chords.
 
-The 1.49 m landmark RMS describes the controls at the north end of the fair. The approach plotted at 31st Street falls 45.36 m from the extrapolated modern inland centerline. A bend in the approach could account for some displacement. Preserve relative placement within the plan and allow for uncertainty in southern street connections.
+The 1.49 m landmark RMS describes the controls at the north end of the fair. The approach plotted at 31st Street falls 45.36 m from the extrapolated modern inland centerline. The [comparison with the Lake Survey](SOUTH-ACCESS.md) favors a registration error over a large bend. The fair plan and the approach retain separate controls.
 
 ## Evidence for the exteriors
 
@@ -24,7 +24,7 @@ The fair's [Official Guide, Book of the Fair](https://archive.org/details/offici
 
 Several labels on the insurance plan describe lots or open attractions. The Pueblo, Ernest Thompson Seton and American Legion parcels, bus station, Pal-Waukee Airport, Goodyear, All Africa, National Poultry Council and Days of ’49 need stronger building evidence. The scan ends near the South Entrance. The approach to Oakwood extends beyond its coverage.
 
-The guide’s foldout (scan leaf 8) identifies further exhibits. Check Whiting and Nash Motors (90), Casino de Alex (106) and Advertising Cinema (107) against a later engineering plan first. Farther south, check the poultry exhibit (93), Days of ’49 (94), Great Beyond (96), Ukrainian Pavilion (97) and Mexican Village (100). In a trial affine fit, leaving out one common point at a time produced differences of roughly 5–15 m near the transport group and 22–122 m toward the gate. That uncertainty can exceed the width of individual buildings. These symbols remain leads for research.
+The guide’s foldout (scan leaf 8) identifies further exhibits. The [Whiting–Nash tower](NASH.md) (90) follows the plan on guide p. 221. Check Casino de Alex (106) and Advertising Cinema (107) against a later engineering plan first. Farther south, check the poultry exhibit (93), Days of ’49 (94), Great Beyond (96), Ukrainian Pavilion (97) and Mexican Village (100). In a trial affine fit, leaving out one common point at a time produced differences of roughly 5–15 m near the transport group and 22–122 m toward the gate. That uncertainty can exceed the width of individual buildings. These symbols remain leads for research.
 
 ## Checks
 
@@ -38,7 +38,7 @@ South grounds, April 1933 Sanborn images 4 and 5. Leif Eriksen Drive, the bus st
 
 The fair plan gives fronts, circles, stages, tracks, fences, lots and gardens. Curved terraces, forecourts, crossings, widths and secondary garden paths are reconstructions. Open space around the model homes, Chrysler demonstration field, transport displays and pageant stage is retained.
 
-The 31st Street walk ends at the fair gate. No elevated viaduct, railway platform or independent pedestrian connection to Oakwood is implied.
+The [elevated approaches and Oakwood crossing](SOUTH-ACCESS.md) extend beyond the earlier gate walk. Their grades are reconstructed.
 
 ## Period views and planting
 
