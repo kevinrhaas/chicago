@@ -1,3 +1,15 @@
+## The ground around the burning fort (14 December 2026)
+
+In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
+grass blades. Sections that fall outward leave tapering patches of char and a few
+fallen timbers. The grass between those patches survives. Leaving the stop restores
+the ground. The pattern is a visual reconstruction (L-1812-fort-grass).
+
+The fort test checks local spread, the outward fall, unburned gaps, replay from
+the later stop and cleanup. The jaunt stage tests cover both tellings. Checked the
+overhead view in Chromium at full and light detail. The full release checks have
+not run for this change.
+
 ## Plant calendar and shelter (14 December 2026)
 
 The woodland edge in 1835, the Indiana Avenue rose in 1904 and the fair plantings are close views of L-plant-calendar. Branching, foliage and the preceding weather are reconstructions. Growth uses the automatic weather history even when the current hour has a manual override. Crown orientation estimates gaps in the horizontal plane and keeps assigned bearings. The filtered light at the roots approximates the colour beneath a canopy. The shadow map still supplies direct shade.

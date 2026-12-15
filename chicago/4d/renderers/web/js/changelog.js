@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3833, ts: '2026-12-15T06:31:10.494Z', date: 'Dec 15, 2026, 12:31 AM CT', title: 'Fire scorches the grass around Fort Dearborn', kind: 'fix',
+    items: [
+      'From above in 1812, watch grass brown beside burning walls and char in uneven streaks where the stockade falls outward.',
+    ] },
   { v: 3832, ts: '2026-12-15T06:22:00.431Z', date: 'Dec 15, 2026, 12:22 AM CT', title: 'Compare the Burlington engines and cross the lagoon in 1933', kind: 'feature',
     items: [
       'Use From this spot at the railway display to compare two Newberry photographs. Climb the steps beside the smaller engine.',

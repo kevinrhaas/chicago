@@ -1,3 +1,9 @@
+## Fort Dearborn's fire reaches the grass (14 December 2026)
+
+The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
+it falls. The later view from Ouilmette's uses the same effect. The extent of the
+burn is conjectural, as recorded in L-1812-fort-grass.
+
 ## Evidence for the two July fairs (14 December 2026)
 
 Separate a survey projection from a place a visitor can stand. For both fairs the [comparison and site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) records what's visible from each view, including foreground conflicts. At Anthropology, retaining the fitted position in the survey while moving the visitor to the adjacent terrace preserves both kinds of information.

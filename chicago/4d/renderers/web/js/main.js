@@ -9395,6 +9395,7 @@ async function boot() {
               // The burning of the fort (2026-11-16): its buildings' fire, smoke and fall, and the
               // fort's gates thrown open while it burns (they are given back shut).
               fire: { create: () => createFortFire({ parent: scene3d, buildings: () => buildings,
+                surfaces: () => ({ terrain, flora }),
                 groundAt: (x, z) => terrain.surfaceHeight(x, -z),
                 extras: (id) => [scene3d.getObjectByName(`fort-gates:${id}`),
                   // T-3553: a building's hung doors (house-doors.js) burn and fall with it.
