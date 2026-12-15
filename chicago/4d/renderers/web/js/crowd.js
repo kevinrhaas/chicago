@@ -21,7 +21,7 @@
  *   middle   people out of doors and not built, MID[tier] metres off: each dress (asset) is ONE
  *            shared body, its LOD3 figure merged and clustered (CLUSTER_M), drawn as one
  *            InstancedMesh, animated on the GPU from a vertex-animation texture baked from the
- *            asset's own walk clip (WALK_FRAMES frames) and its idle. Per person: place,
+ *            asset's walk with the near gait (WALK_FRAMES frames) and its idle. Per person: place,
  *            heading, height, skin (their looks' complexion), hair (their looks' colour) and a
  *            small shade of the cloth, so a street is not one man repeated.
  *   far      beyond MID's far edge to FAR[tier]: a card, a quad turned to the eye, its picture
@@ -54,6 +54,7 @@ import { COMPLEXION_TINT, dressInSeason } from './human-looks.js';
 import { wornDress } from './human-wear.js';
 import { HAIR_COLOURS } from './human-hair-styles.js';
 import { createHumanGait } from './human-gait.js';
+import { createHumanSkirt } from './human-skirt.js';
 import { figureLightShader } from './figure-light-shader.js';
 import { createCrowdWalkers, BACK_M as WALKER_BACK_M, END_KEEP_M as WALKER_END_M, SWAP_M as WALKER_SWAP_M } from './crowd-walkers.js';
 
@@ -150,7 +151,7 @@ export const MERGE_M = 0.035;
 /** Each layer stands this much further out than the one under it (m, along its normal), so
  *  a body or shirt merged coarsely never shows through the coat over it at a distance. */
 export const LAYER_LIFT_M = 0.004;
-/** Walking pace of a far person, m/s; their clip is played to it at STRIDE_M a cycle. */
+/** Default walking pace and fallback stride for clips with no contract rig or distance. */
 export const PACE_M_S = 1.25;
 export const STRIDE_M = 1.45;
 /**
@@ -474,7 +475,8 @@ export function dressSlots(body, record, { season = 'summer', skin = DEFAULT_SKI
  * a person's own looks tint.
  * `run` (T-3816) adds RUN_FRAMES frames of a run after the idle (`runFrames`, `runStride` m a
  * cycle), where the body is on the contract skeleton the gait layer drives; else none.
- * Returns { geometry, vat: DataTexture, reps, height, walkSeconds, runFrames, runStride } or null.
+ * walkStride is the distance in metres baked into a cycle at unit scale.
+ * Returns { geometry, vat: DataTexture, reps, height, walkSeconds, walkStride, runFrames, runStride } or null.
  */
 export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map(), run = false } = {}) {
   if (!gltf?.scene) return null;
@@ -566,13 +568,16 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
     }
   });
   const count = reps.length;
-  // T-3816: the run is the gait layer's, on this body's own bones; none where it cannot bind.
-  let gait = null;
-  if (run && walk) {
-    const skirt = meshes.some(({ mesh, material }) => /skirt|dress|gown/i.test(`${material.name} ${mesh.name}`));
-    try { gait = createHumanGait({ id: 'crowd-run', scene: root, profile: { sex: skirt ? 'female' : 'male', age: 32, skirt } }); } catch { gait = null; }
-    if (!gait?.bound) gait = null;
-  }
+  const skirt = meshes.some(({ mesh, material }) => /skirt|dress|gown/i.test(`${material.name} ${mesh.name}`));
+  const makeGait = (id, age) => {
+    if (!walk) return null;
+    try {
+      const gait = createHumanGait({ id, scene: root, profile: { sex: skirt ? 'female' : 'male', age, skirt } });
+      return gait?.bound ? gait : null;
+    } catch { return null; } // A non-contract skeleton still draws its own clip.
+  };
+  // T-3816: preserve the independent run bake, including its initial gait state.
+  const gait = run && makeGait('crowd-run', 32);
   const runFrames = gait ? RUN_FRAMES : 0;
   const frames = WALK_FRAMES + 1 + runFrames;
   const vatW = Math.min(count * frames, 2048);
@@ -589,7 +594,51 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
     }
   };
   const walkSeconds = walk?.duration > 0 ? walk.duration : 1;
-  for (let f = 0; f < WALK_FRAMES; f++) { pose(walk ?? idle, (walkSeconds * f) / WALK_FRAMES); writeFrame(f); }
+  const clipSpeed = walk?.userData?.speed_m_s;
+  let walkStride = Number.isFinite(clipSpeed) && clipSpeed > 0 ? clipSpeed * walkSeconds : STRIDE_M;
+  // T-4289: the raw adult walk covers only 0.72 m per cycle. Bake the same
+  // procedural walk and hanging cloth used up close, once on the shared clone.
+  // The rig ages follow test_human_gait.mjs so a toddler gets child proportions.
+  const asset = root.userData.chicago4d_human?.asset_id ?? '';
+  const age = /toddler/.test(asset) ? 3 : /^(child_|potawatomi_(boy|girl)_)/.test(asset) ? 8 : 32;
+  const walking = makeGait('crowd-walk', age);
+  let walkOrigin = 0;
+  if (walking) {
+    const cloth = createHumanSkirt({ scene: root });
+    const advance = (dt, frame = null) => {
+      if (frame !== null) {
+        mixer.stopAllAction();
+        mixer.clipAction(walk).play();
+        mixer.setTime((frame / WALK_FRAMES) * walkSeconds);
+      }
+      walking.apply(dt, { state: 'walking', moved: PACE_M_S * dt });
+      cloth?.apply(dt, { state: 'walking' });
+      if (frame === null) return;
+      root.updateMatrixWorld(true);
+      for (const { mesh } of meshes) if (mesh.isSkinnedMesh) mesh.skeleton.update();
+      writeFrame(frame);
+    };
+    // Warm up the speed filter, then align both foot plants with an entire
+    // lead-in cycle. Use identical distances between samples including the
+    // loop seam. Rounding to 60 Hz would put a sole up to 2 cm out of place.
+    for (let i = 0; i < 24; i++) advance(1 / 15);
+    walkStride = walking.strideNow;
+    const cycle = walkStride / PACE_M_S;
+    const divisions = 4;
+    const lead = (1.01 - walking.phase) % 1; // just past the left heel strike
+    const steps = Math.ceil(lead * WALK_FRAMES * divisions);
+    for (let i = 0; i < steps; i++) advance(lead * cycle / steps);
+    const dt = cycle / (divisions * WALK_FRAMES);
+    for (let i = 0; i < (WALK_FRAMES - 1) * divisions; i++) advance(dt);
+    for (let f = 0; f < WALK_FRAMES; f++) {
+      for (let i = 1; i < divisions; i++) advance(dt);
+      advance(dt, f);
+      if (f === 0) walkOrigin = walking.phase;
+    }
+    cloth?.dispose();
+  } else {
+    for (let f = 0; f < WALK_FRAMES; f++) { pose(walk ?? idle, (walkSeconds * f) / WALK_FRAMES); writeFrame(f); }
+  }
   pose(idle, 0); writeFrame(WALK_FRAMES);
   let runStride = 0;
   if (gait) {
@@ -677,7 +726,7 @@ export function buildCrowdBody(gltf, { cell = CLUSTER_M.full, measured = new Map
   vat.minFilter = vat.magFilter = THREE.NearestFilter;
   vat.generateMipmaps = false;
   vat.needsUpdate = true;
-  return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, vatBytes: data.byteLength, runFrames, runStride,
+  return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, walkStride, walkOrigin, vatBytes: data.byteLength, runFrames, runStride,
     slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
 }
 
@@ -931,7 +980,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       spaceE: source?.spaceE ?? 0, spaceN: source?.spaceN ?? 0 };
   }
   /** T-3553: give walker `p`'s figure back: drawn here again at once, from where it got to. */
-  function giveBack(p) {
+  function giveBack(p, walkedUntil = clock) {
     const w = p.walker;
     if (!w) return;
     p.walker = null;
@@ -941,10 +990,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (!w.gone && w.actor && !w.actor.disposed && p.route) {
       const len = p.cum[p.cum.length - 1];
       p.s = walkers.arrived(w) ? Math.max(0, len - WALKER_END_M) : Math.min(len, walkers.progress(w));
-      p.sAt = clock; p.leg = 0;
+      // During sorting the actor still holds the previous tick's position.
+      // Let placeRoute spend this tick exactly once, even at the rig cap.
+      p.sAt = walkedUntil; p.leg = 0;
       p.e = w.actor.e; p.n = w.actor.n; p.heading = w.actor.heading ?? p.heading;
       const gait = w.actor.gait;
-      if (gait?.bound && Number.isFinite(gait.phase)) p.cycle = gait.phase;
+      if (gait?.bound && Number.isFinite(gait.phase) && gait.mode === 'walk') {
+        // A distant rig can be between pose ticks when it leaves.
+        const pending = (w.actor.animMoved || 0) + (w.actor.animTurned || 0);
+        p.cycle = (gait.phase + pending / gait.strideNow) % 1;
+      }
       if (w.actor.spaceE || w.actor.spaceN) p.spacing = spacingBody(p, w.actor);
       p.snap = true; p.v = null;
     }
@@ -1199,6 +1254,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     b.mesh = mesh;
   }
 
+  // Route extras are anonymous when drawn up close. Use the same stature
+  // on both sides even when a rig arrives before the shared body.
+  function stature(key) {
+    const h = kit?.persons?.[key]?.looks?.height_scale;
+    return Number.isFinite(h) ? Math.min(1.08, Math.max(0.92, h)) : 0.97 + hash01(`h:${key}`) * 0.06;
+  }
+
   /**
    * A person's own tints: skin by their complexion, hair by its colour, a shade of cloth; and
    * (T-3553) their own dress for the season, as the body's slots (`dressSlots`) and as the
@@ -1210,7 +1272,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const looks = kit?.persons?.[key]?.looks ?? null;
     const skin = COMPLEXION_TINT[looks?.complexion?.drawn] ?? DEFAULT_SKIN;
     const hair = HAIR_COLOURS[looks?.hair?.drawn] ?? DEFAULT_HAIR;
-    const scale = Number.isFinite(looks?.height_scale) ? Math.min(1.08, Math.max(0.92, looks.height_scale)) : 0.97 + hash01(`h:${key}`) * 0.06;
+    const scale = stature(key);
     const season = humans?.season ?? 'summer';
     const slots = body ? dressSlots(body, wornDress(kit?.persons?.[dressOf]?.dress ?? null, actor), { season, skin, hair }) : null;
     let card = null;
@@ -1835,6 +1897,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     update(dt, camera, visitor = null) {
       if (disposed) return;
       const t0 = performance.now();
+      const previousClock = clock;
       clock += Math.max(0, dt || 0);
       const showPeople = shown && humans?.shown !== false;
       group.visible = showPeople;
@@ -1893,7 +1956,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             const moved = w.standing && (p.route || p.lead || p.to || p.going || p.gone || p.fading
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
-              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p);
+              : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p, previousClock);
             else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
@@ -1966,7 +2029,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               && !engaged?.(q.walker.actor)) far = q;
             if (!far || (candidate && !(far.viewRank > candidate.viewRank + WALKER_SWAP_M))) return false;
             const drawn = walkers.shown(far.walker), visibility = far.v;
-            giveBack(far);
+            giveBack(far, previousClock);
             far.snap = false;
             // A drawn walker was skipped above. Restore the shared body this frame.
             if (drawn) { far.tv = far.v = 1; far.tt = far.t = 0; returned.push(far); }
@@ -1990,7 +2053,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
             if (walkers.count >= walkers.cap && !releaseWorst(p)) break;
             asked++;
-            const w = p.route ? walkers.take(p) : walkers.stand(p, y);
+            const w = p.route ? walkers.take(p, p.look?.scale ?? stature(p.lookKey ?? p.key)) : walkers.stand(p, y);
             if (w) {
               if (p.spacing) { w.actor.spaceE = p.spacing.spaceE; w.actor.spaceN = p.spacing.spaceN; p.spacing = null; }
               p.walker = w;
@@ -2164,12 +2227,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
         p.hdAt = drawNo;
         const yaw = Math.PI - (p.hd * Math.PI) / 180;
-        // The walk's frame: the stride's phase by the ground covered. T-3816: at the person's own
-        // pace, a longer stride the faster (as the square root of the speed), and a run's frames
-        // and stride past RUN_FROM_M_S where the body has them.
+        // The pose texture has a fixed travel per walk cycle. Scaling the body
+        // scales that travel. A faster walk advances phase faster, without
+        // changing the distance assumed for the same planted foot.
         const pace = p.pace ?? PACE_M_S;
         const running = pace >= RUN_FROM_M_S && b.body.runFrames > 0;
-        const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : STRIDE_M * Math.sqrt(pace / PACE_M_S);
+        const stride = running ? b.body.runStride * p.look.scale * Math.sqrt(pace / RUN_M_S) : b.body.walkStride * p.look.scale;
         p.cycle = ((p.cycle ?? p.phase) + (p.walk ? (pace * (step + (p.lag ?? 0))) / stride : 0)) % 1;
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
@@ -2185,7 +2248,12 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           b.mesh.setMatrixAt(i, m4);
           let fa = WALK_FRAMES, ft = 0;
           if (p.walk && running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
-          else if (p.walk) { const f = p.cycle * WALK_FRAMES; fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f); }
+          else if (p.walk) {
+            // Keep the actual heel-strike phase on the person. Only the
+            // sampled texture starts a little after the left heel strike.
+            const f = ((p.cycle + 1 - b.body.walkOrigin) % 1) * WALK_FRAMES;
+            fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f);
+          }
           b.attrs.a.setXYZW(i, fa, i, ft, p.wm);
           const sk = p.look.skin, hr = p.look.hair;
           b.attrs.skin.setXYZW(i, sk[0], sk[1], sk[2], p.look.cloth);

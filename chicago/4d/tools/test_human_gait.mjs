@@ -75,6 +75,8 @@ for (const phase of [0, 0.24, 0.51, 0.93]) {
   gait.apply(1 / 60, { state: 'walking', moved: 0.02 });
   assert.ok(Math.abs(gait.phase - ((phase + 0.02 / gait.strideNow) % 1)) < 1e-6);
   assert.equal(gait.pace, 1, 'a person already walking does not start from rest');
+  assert.equal(gait.weight, 1, 'draw the gait on the first handoff frame');
+  assert.ok(Math.abs(gait.speedNow - 1.2) < 1e-6, 'keep the incoming speed without easing up from idle');
 }
 
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */

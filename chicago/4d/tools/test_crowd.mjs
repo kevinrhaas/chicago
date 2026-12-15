@@ -815,7 +815,20 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   const nearCrowd = layer.sample(60).filter((p) => p.d < 15 && p.wm + p.wf > 0);
   ok(nearFigs.length > 0 && nearFigs.every((a) => a.body) && nearCrowd.length === 0, `those near are drawn by their figure alone (${nearFigs.length} figures; crowd ${JSON.stringify(nearCrowd)})`);
   // Walk off with them: the visitor stands, they walk on east past BACK_M and are given back.
-  for (let t = 0; t < 30; t += 0.1) { step(); check(); }
+  let returns = 0;
+  for (let t = 0; t < 30; t += 0.1) {
+    const before = made.filter(a => !a.disposed && a.body);
+    step(); check();
+    for (const a of before) if (a.disposed) {
+      const p = layer.sample(60).find(x => x.key === a.id.slice(7));
+      if (!p || p.walker || a.e > 130) continue;
+      // sample rounds to 0.1 m. The released rig stopped at the previous
+      // tick. The crowd should have walked the next 0.14 m on this one.
+      ok(Math.abs(p.e - a.e - .14) <= .051, 'a returned walker covers the release tick');
+      returns++;
+    }
+  }
+  ok(returns > 0, 'observed the first frame back on the shared mesh');
   ok(neither === 0, `no near walker is drawn by neither, at any frame (${neither}: ${worst})`);
   ok(both === 0, `nor by both (${both})`);
   const back = layer.sample(60).filter((p) => p.key.startsWith('w') && p.d > BACK_M + 2 && p.e < 130 && p.fade >= 1);

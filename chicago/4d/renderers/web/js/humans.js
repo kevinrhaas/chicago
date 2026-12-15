@@ -1789,6 +1789,8 @@ export class HumanActor {
     const time = prev?.action ? prev.action.time : this.appearanceClipTime ?? null;
     this.appearanceClipTime = null;
     this.body = next;
+    // The clip on a fresh or unparked walking body has no procedural pose yet.
+    this.needsWalkPose = true;
     this.lod = next.lod;
     this.hair = next.hair ?? null;
     next.hair?.runtime?.takePoseFrom(prev?.hair?.runtime);
@@ -2410,7 +2412,9 @@ export class HumanActor {
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
-    const poseNow = this.distance < (this.animateM ?? ANIMATE_M) && (every === 1 || (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
+    const poseNow = this.distance < (this.animateM ?? ANIMATE_M) &&
+      (every === 1 || (this.needsWalkPose && this.state === 'walking') ||
+        (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
     if (this.distance < (this.animateM ?? ANIMATE_M) && !poseNow) {
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
@@ -2418,6 +2422,7 @@ export class HumanActor {
       this.animMoved = (this.animMoved || 0) + moved;
       this.counters.strided = (this.counters.strided ?? 0) + 1;
     } else if (poseNow) {
+      this.needsWalkPose = false;
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);

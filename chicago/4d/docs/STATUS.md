@@ -51,6 +51,14 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## Walking at different distances (T-4289, 15 December 2026)
+
+Shared walkers now advance their sampled pose by distance and scaled stride.
+At a change of detail, the rig recovers the current foot plant and takes its
+first pose immediately. On return, the shared body walks the current tick.
+The shoe check covers 35 bodies, three scales and three speeds on level ground.
+The checks do not establish a frame budget or cover every slope and outfit.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The crowd assigns detail by distance and camera direction. A pedestrian who

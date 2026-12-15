@@ -187,7 +187,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
      * s, pace, load) a whole figure where they are, walking on along the rest of their stretch.
      * Null when the cap is reached or they cannot be made.
      */
-    take(p) {
+    take(p, heightScale = p.look?.scale) {
       if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId || !p.route) return null;
       const rest = routeRest(p.route, p.cum, p.s);
       if (!rest) return null;
@@ -199,7 +199,8 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
-        actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+        const variationRecord = Number.isFinite(heightScale) ? { looks: { height_scale: heightScale } } : null;
+        actor = humans.createActor(instance, { variationRecord, identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be made (${err?.message ?? err})`); return null; }
       actor.e = rest[0].e; actor.n = rest[0].n; actor.heading = p.heading ?? 0; actor.standY = null;
       actor.crowdShown = true;
