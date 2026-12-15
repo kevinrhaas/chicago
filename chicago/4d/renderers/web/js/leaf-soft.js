@@ -18,6 +18,7 @@
  * No texture, attribute, pass or render target is added; the phone's tier (`lowSpec`) keeps
  * its leaves as they were but for the edge-on trim, which costs two derivatives and a dot.
  */
+import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
 // A blade is packed into the negative half of U. Keep the same silhouette
 // in colour, depth and distance. UV >= 0 continues to use the atlas.
@@ -37,13 +38,28 @@ if (vMapUv.x < -.5) {
   float arc = max(.0, sin(3.14159265*t));
   float teeth = sin(120.*t+st.x*2.)*.035;
   float rim = pow(arc, family<1.5 ? .78 : .58) * (.94+teeth+.2*(.45-t));
-  if (family > 2.5) rim = sqrt(arc)*(.89+.085*cos(7.*atan(t-.43,st.x-.5)))+.015;
+  float theta = atan(t-.43,st.x-.5);
+  if (family>7.5) rim = sqrt(arc)*(.77+.22*cos(5.*theta-1.57))+teeth;
+  else if (family>6.5) rim = pow(arc,.81)*(.93+teeth);
+  else if (family>5.5) rim = sqrt(arc)*(.79+.17*cos(26.*t+st.x*1.2)+.21*(t-.5));
+  else if (family>4.5) rim = min(1.,t*8.)*pow(1.-t,.92)*1.13+teeth;
+  else if (family>3.5) rim += .02*sin(t*240.)+.073*(st.x-.5)*(1.-t);
+  else if (family>2.5) rim = sqrt(arc)*(.89+.085*cos(7.*theta))+.015;
+  // The same small nick remains in the colour and shadow silhouettes.
+  float bite = length((st-vec2(.94,.38)) * vec2(1.,1.22));
+  if (family<3.5 && bite<.043 && t>.35) discard;
   if (x>rim) discard;
   float rib = 1.-smoothstep(.008,.052,x);
-  float veins = 1.-smoothstep(.015,.085,abs(fract(7.*(t-.21*x)+.5)-.5));
+  float y = t-.24*x+.067*x*x;
+  float veins = 1.-smoothstep(.01,.073,abs(fract(7.*y+.5)-.5));
+  float small = 1.-smoothstep(.02,.11,abs(fract(27.*y+3.*x)-.5));
+  float fine = 1.-smoothstep(.01,.05,fwidth(t));
+  veins = (veins+.39*small)*fine;
   float speckle = sin(47.*t+3.*sin(21.*x))*sin(24.*x+6.*t);
   float k = (.58+.25*t+.16*x+.2*rib+.095*veins+.034*speckle)*(st.x<.5 ? .93 : 1.);
   sampledDiffuseColor = vec4(k*.93,k,k*.82,1.);
+  float spot = fine*smoothstep(.86,.99,speckle)*smoothstep(.54,.78,x);
+  sampledDiffuseColor.rgb *= mix(vec3(1.),vec3(.93,.46,.18),spot);
   diffuseColor = bladeBase*sampledDiffuseColor;
 }
 #endif
@@ -67,8 +83,11 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
     if (typeof prior === 'function') prior.call(material, shader, renderer);
     const at = '#include <alphatest_fragment>';
     if (!shader.fragmentShader.includes(at)) return;
-    shader.uniforms.chiCanopySnow = seasonUniforms.uChiSnow;
-    shader.fragmentShader = 'float chiMembrane = 1.0;\nuniform float chiCanopySnow;\n' + shader.fragmentShader.replace(at, /* glsl */`{
+    shader.uniforms.chiCanopySnow = seasonUniforms.uChiBranchSnow;
+    shader.uniforms.canopyRain = WET_UNIFORMS.chiWetP;
+    shader.uniforms.canopyDew = seasonUniforms.uChiDew;
+    shader.uniforms.canopyFrost = seasonUniforms.uChiFrost;
+    shader.fragmentShader = 'uniform vec4 canopyRain; uniform float canopyFrost, canopyDew; float chiMembrane = 1.0;\nuniform float chiCanopySnow;\n' + shader.fragmentShader.replace(at, /* glsl */`{
   // how squarely this card faces the eye: its face normal (screen derivatives) on the view ray
   vec3 chiLsFn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
   float chiLsFace = abs(dot(chiLsFn, normalize(vViewPosition)));
@@ -95,6 +114,19 @@ if (chiCanopySnow > .0) {
   chiMembrane *= 1.-cover;
 }
 roughnessFactor = clamp(.89-.24*chiMembrane,.47,.96);
+#ifdef USE_MAP
+if (canopyRain.x+canopyFrost+canopyDew>.001 && dot(vViewPosition,vViewPosition)<144.) {
+  float sky = clamp((normal*mat3(viewMatrix)).y,.0,1.);
+  vec2 uv = vMapUv * (vMapUv.x<0. ? vec2(11.,17.) : vec2(142.,173.));
+  vec2 jitter = fract(floor(uv)*mat2(.171,.643,.738,.378))-.5;
+  vec2 delta = fract(uv)-.5-.62*jitter;
+  float drop = (1.-smoothstep(.04,.14,length(delta)))*(1.-smoothstep(.15,.7,fwidth(uv.y)));
+  float wet = sky*max(canopyRain.x,canopyDew*drop);
+  roughnessFactor = max(.14,roughnessFactor-wet*(.23+.5*drop));
+  normal = normalize(normal+vec3(delta*wet*drop*4.,0.));
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.71,.79,.83),sky*canopyFrost*(.11+.56*drop));
+}
+#endif
 `);
   };
   if (!lowSpec) material.alphaToCoverage = true;

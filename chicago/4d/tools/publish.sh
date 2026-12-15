@@ -370,6 +370,7 @@ done
 # tree in every year draws untextured, with a recorded problem.
 mkdir -p "$SITE/data/textures/trees"
 # Each with its .ktx2 beside it: a visitor downloads one of the pair (js/ktx2.js).
+cp -f assets/textures/trees/bark_grain.webp "$SITE/data/textures/trees/"
 for map in leaf_atlas bark_basecolor bark_normal; do
   cp -f "assets/textures/trees/$map.webp" "assets/textures/trees/$map.ktx2" "$SITE/data/textures/trees/"
 done

@@ -2167,7 +2167,9 @@ function addPuff(buf, cx, cy, cz, radius, squash, dark, light, shade, flexBase, 
   // T-2473: a caller may cap the sprays a mass carries (the 1904 parkway elm's
   // early-spring crown is a few leafing tufts on bare wood); the 1835 timber sets no cap.
   const sprays = Math.min(buf.sprayCap ?? Infinity,
-    buf.detail === 'light' ? 8 : buf.detail === 'balanced' ? 14 : 20);
+    buf.detail === 'light' ? 6 : buf.detail === 'balanced' ? 14 : 20);
+  // Maintain projected leaf area on Light with six wider sprays per mass.
+  const span = buf.detail === 'light' && sprays === 6 ? Math.sqrt(8 / 6) : 1;
   const phase = rnd() * Math.PI * 2;
   for (let i = 0; i < sprays; i++) {
     const a = phase + i * 2.3999632297;
@@ -2186,8 +2188,8 @@ function addPuff(buf, cx, cy, cz, radius, squash, dark, light, shade, flexBase, 
     const ux = cu * cr - su * st * sr, uy = ct * sr, uz = su * cr + cu * st * sr;
     const vx = -cu * sr - su * st * cr, vy = ct * cr, vz = -su * sr + cu * st * cr;
     const nx = -su * ct, ny = -st, nz = cu * ct;
-    const w = radius * (1.03 + rnd() * 0.34);
-    const h = radius * (1.38 + rnd() * 0.42) * squash;
+    const w = radius * span * (1.03 + rnd() * 0.34);
+    const h = radius * span * (1.38 + rnd() * 0.42) * squash;
     const lit = clamp01(0.15 + shade * 0.47 + up * 0.38);
     const occ = CANOPY_ALBEDO * lerp(CROWN_SHADE_FLOOR, 1, lit);
     const tint = 0.83 + rnd() * 0.29;
@@ -2670,6 +2672,7 @@ function addTree(buf, spec, x, groundY, z, rnd, scale = 1) {
  * @param {boolean} [o.lowSpec]     true on touch/mobile: fewer stems, coarser band
  */
 export async function createTrees({
+  initialDate = null,
   dataBase, terrain, footprints = [], growthBlocked = () => false,
   confidence = null, problems = [], lowSpec = false, detail = 'full',
   pixelsPerRadian = null, streetRecords = [], zoneAt = null, checkpoint = () => null, onProgress = () => {},
@@ -4516,7 +4519,14 @@ export async function createTrees({
       // tree-model.js's ARCH rather than the dooryard's three-puff clump. Its
       // July berries were never drawn on either path (`head` is null).
       const grownSpec = spec.form === 'shrub' ? { ...spec, form: 'edge_shrub' } : spec;
-      plant({ ...grownSpec, h: [h, h] }, pe, gy, pn, rnd);
+      // These two named trees recur in both Kinzie planting records.
+      // Unrelated neighbours and changes in density must not turn them.
+      const kinzie = stem.species === 'populus_deltoides' &&
+        ['kinzie_cottonwood_west','kinzie_cottonwood_east'].includes(stem.id);
+      if (kinzie) {
+        grown.add({ ...grownSpec, h: [h,h], own: stem.id, referenceHeight: 25 },
+          pe, gy, worldZ(pn), 1, { yaw: stem.id.endsWith('west') ? 1.3 : 4.7, variant: 0 });
+      } else plant({ ...grownSpec, h: [h, h] }, pe, gy, pn, rnd);
       noteStation(pe, pn, gy);
       stats.planted++;
       stats.plantedStems.push({ id: stem.id, record: rec.id, e: pe, n: pn,
@@ -4681,7 +4691,8 @@ export async function createTrees({
     });
     disposables.push(grownMats);
     grownMats.setLeafFlutter(level !== 'light');
-    forest = await grown.build({ ...grownMats, checkpoint });
+    forest = await grown.build({ ...grownMats, checkpoint,
+      season: initialDate ? { name: 'summer', date: initialDate } : {} });
     group.add(forest.group);
     stats.drawCalls += forest.stats.drawCalls;
   }
@@ -5127,6 +5138,7 @@ uniform float uBandUp;
   return {
     group,
     trunks,
+    settle() { forest?.settle(); },
     /** The far-timber table, so a test can assert what is on the horizon. */
     farTimber: FAR_TIMBER,
 
@@ -5280,7 +5292,7 @@ uniform float uBandUp;
       wind += (dt || 0);
       uWind.value = wind;
       if (!camera) return;
-      forest?.update(camera.position);
+      forest?.update(camera.position, dt || 0);
       // T-1631. A turn in place moves the haze and moves nothing else, so the
       // band's own re-solve trigger — which is distance walked — would never
       // fire and the band would sit at the colour of a bearing the visitor has

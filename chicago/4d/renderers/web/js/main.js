@@ -198,6 +198,7 @@ import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
+import { viewingDay } from './tree-phenology.js';
 import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
@@ -2154,7 +2155,7 @@ const arrival = createArrival({
   destinationEl: document.getElementById('arrival-destination'),
   announceEl: document.getElementById('arrival-announce'),
   // T-3437: the ARRIVED stamp names the Season's day (a stored winter lands on 15 February).
-  targetDate: () => seasonDate(api.season?.current ?? 'summer', api.scene?.target_date),
+  targetDate: () => api.season?.date ?? seasonDate(api.season?.current ?? 'summer', api.scene?.target_date),
   targetYear: YEAR,
   titleEl: document.getElementById('gate-title'),
   contentOptions: {
@@ -3217,6 +3218,7 @@ async function boot() {
     // T-3223: grown as the parkway elms are, on their leaf and bark atlases, in the Season.
     grownMaterials: streetTrees.materials ?? null, lowSpec: lowMem, checkpoint: bootCheckpoint,
     mode: SEASON_TREE_MODE[seasonPref.season] ?? 'summer',
+    initialDate: seasonDate(seasonPref.season, loaded.scene.target_date),
     // T-3488: the back yards' shrubs, trees, creeper and beds, grown here with the front yards'.
     back: backYards.doc ?? null,
   });
@@ -3492,11 +3494,12 @@ async function boot() {
     catchAt: (e, n) => fireState.engine?.catchMinute?.(e, n) ?? null });
   // T-3377: `own` is the visitor's Season; `held` is a jaunt's, set for the outing and
   // given back by api.season.restore() (a choice made by hand ends the hold).
-  const seasonState = { season: 'summer', date: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
+  let pickedDay = null, plantingReady = Promise.resolve();
+  const seasonState = { season: 'summer', date: loaded.scene.target_date, ownDate: null, treesShown: seasonPref.treesShown, own: seasonPref.season, held: null };
   // T-3863 (the owner, 2026-12-05: "it says i am at before the fire and the date is not right"):
   // Before the fire is the town on the visitor's own Season's day (8 October in the fall,
   // 15 July in summer), so its card names that day, as the chip does, not a fixed 8 October.
-  const beforeRoamDay = () => timeNavMod.dayWords(seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date, LANG);
+  const beforeRoamDay = () => timeNavMod.dayWords((seasonState.ownDate ?? seasonDate(seasonState.own, loaded.scene.target_date)) || loaded.scene.target_date, LANG);
   function paintBeforeRoam() {
     if (String(YEAR) !== '1871') return;
     const sub = document.querySelector('.welcome-actions[data-roams="3"] #home-roam > span');
@@ -3574,6 +3577,8 @@ async function boot() {
     const day = seasonDate(s, date || loaded.scene.target_date) || loaded.scene.target_date;
     seasonState.season = applySeasonLook(s, day);
     seasonState.date = day;
+    const picker = document.getElementById('s-view-day');
+    if (picker && day) picker.value = day.slice(0,10);
     if (timeState.transient) timeState.ownDate = day;
     else world.setSun({ date: day, time: world.resolveTime(timeState.own, day).hhmm });
     paintChipDay(timeState.transient?.date);
@@ -3595,7 +3600,10 @@ async function boot() {
   if (seasonPref.season !== 'summer'
     || seasonDate(seasonPref.season, loaded.scene.target_date) !== loaded.scene.target_date)
     await applySeason(seasonPref.season, null, { checkpoint: bootCheckpoint });
+  else applySeasonLook('summer', seasonState.date);
   api.season = {
+    get date() { return seasonState.date; },
+    get plantingReady() { return plantingReady; },
     get current() { return seasonState.season; },
     /** The visitor's own Season, under any season a jaunt holds. */
     get own() { return seasonState.own; },
@@ -3605,15 +3613,20 @@ async function boot() {
      */
     set: (s, { transient = false, date = null } = {}) => {
       if (transient) seasonState.held = s;
-      else { seasonState.own = s; seasonState.held = null; }
-      return applySeason(s, date);
+      else {
+        seasonState.own = s;
+        seasonState.ownDate = seasonForDate(date) === s ? viewingDay(date, loaded.scene.target_date) : null;
+        seasonState.held = null;
+      }
+      plantingReady = applySeason(s, date);
+      return plantingReady;
     },
     async restore() {
       if (!seasonState.held) return seasonState.season;
       seasonState.held = null;
       const own = SEASONS.includes(seasonState.own) ? seasonState.own : 'summer';
-      if (seasonState.season !== own || seasonState.date !== seasonDate(own, loaded.scene.target_date))
-        await applySeason(own);
+      if (seasonState.season !== own || seasonState.date !== (seasonState.ownDate ?? seasonDate(own, loaded.scene.target_date)))
+        await applySeason(own, seasonState.ownDate);
       gateFrame.invalidate();
       return seasonState.season;
     },
@@ -4331,6 +4344,7 @@ async function boot() {
   });
   scene3d.add(flora.group);
   let trees = await createTrees({
+    initialDate: seasonState.season === 'summer' ? seasonState.date : null,
     checkpoint: bootCheckpoint,
     onProgress: (done, total) => {
       if (done === 0 && treeDone === 0) floraUnits = total;
@@ -4519,6 +4533,7 @@ async function boot() {
           confidence, problems: layerProblems('flora'), detail: level, renderer, placementRender,
         });
         next.trees = await createTrees({
+          initialDate: seasonState.season === 'summer' ? seasonState.date : null,
           checkpoint: switchCheckpoint,
           dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
           growthBlocked: treesBlocked,
@@ -4569,7 +4584,7 @@ async function boot() {
       if (next.buildings || next.contextCity) {
         // New materials must inherit the selected seasonal view too.
         structuresSeasoned = false;
-        void applySeason(seasonState.season);
+        void applySeason(seasonState.season, seasonState.date);
       }
       loaded.registry.get('glessner_house').assetDetail = level;
       const previousFlora = flora;
@@ -4649,7 +4664,7 @@ async function boot() {
       // T-4163: the rebuilt city's arrays go to the GPU and are read back when asked, as at boot.
       if (desktopReadBack) readBackAfterUpload(scene3d);
       structuresSeasoned = false;
-      void applySeason(seasonState.season);
+      void applySeason(seasonState.season, seasonState.date);
     },
     discard: city => city.dispose?.(),
     onError: (error, wanted, retained) => keepDetail('1871 city', error, wanted, retained),
@@ -4720,7 +4735,7 @@ async function boot() {
     applyGroundDetailReach(level);
     // The programs the level now asks for, started before the next frame (program-warm.js
     // `prewarm`): the first switch to Light froze 4.2 s on Bill's PC linking them in a frame.
-    void api.programWarm?.prewarm?.();
+    const tierPrograms = api.programWarm?.prewarm?.();
     // Serialise: a visitor clicking through the options faster than the rebuild
     // would otherwise interleave two plantings into one scene.
     // PLANTED A FEW ROWS AT A TIME, AND SWAPPED WHEN READY (weak PC, 2026-11-24).
@@ -4729,6 +4744,9 @@ async function boot() {
     // Now the new planting is built while the old one still stands and the page
     // keeps drawing, then each layer is swapped in one turn, as boot plants them.
     const run = (detailPending ?? Promise.resolve()).then(async () => {
+      // Keep the outgoing meshes alive while the renderer polls the
+      // programs it just started linking. The scene keeps drawing.
+      await tierPrograms;
       const nextFlora = await createFlora({
         checkpoint: switchCheckpoint,
         dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
@@ -4742,6 +4760,7 @@ async function boot() {
       flora = nextFlora;
 
       const nextTrees = await createTrees({
+        initialDate: seasonState.season === 'summer' ? seasonState.date : null,
         checkpoint: switchCheckpoint,
         dataBase: layerBase('flora'), terrain, footprints: planting, sceneId: loaded.scene.id ?? YEAR,
         growthBlocked: treesBlocked,
@@ -6044,7 +6063,7 @@ async function boot() {
         api.targetTag?.setHold(value);
       } else if (key === 'season') {
         // T-3377: a Season picked by hand is the visitor's own and ends a jaunt's hold.
-        void api.season.set(value).then(() => gateFrame.invalidate());
+        void api.season.set(value, { date: pickedDay }).then(() => gateFrame.invalidate());
       } else if (key === 'timeOfDay') {
         // T-3331. A choice made by hand ends a jaunt's hold on the hour.
         // T-3893: and holds the town clock, if it was running.
@@ -6193,6 +6212,30 @@ async function boot() {
   // T-2864: every year has its own day, so the choice says which one it is.
   const seasonDay = String(loaded.scene.target_date ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (seasonDay) {
+    const picker = document.getElementById('s-view-day');
+    const select = document.getElementById('s-season');
+    if (picker && select) {
+      const row = document.getElementById('row-view-day');
+      row.hidden = false;
+      if (LANG === 'es') row.querySelector('span').textContent = 'Fecha de visita';
+      picker.min = seasonDay[1] + '-01-01';
+      picker.max = seasonDay[1] + '-12-31';
+      picker.value = seasonState.date.slice(0,10);
+      picker.title = LANG === 'es' ? 'Simulación estacional de la vegetación' : 'Seasonal simulation of the landscape';
+      picker.addEventListener('change', () => {
+        const day = viewingDay(picker.value, loaded.scene.target_date);
+        if (!day || timeNavMode() !== 'town') {
+          picker.value = seasonState.date.slice(0,10);
+          return;
+        }
+        // Keep only the season preference between years. The exact day
+        // belongs to this visit and survives temporary tour dates.
+        pickedDay = day;
+        select.value = seasonForDate(day);
+        try { select.dispatchEvent(new Event('change', { bubbles: true })); }
+        finally { pickedDay = null; }
+      });
+    }
     const day = new Date(Date.UTC(+seasonDay[1], +seasonDay[2] - 1, +seasonDay[3]))
       .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     document.getElementById('s-season')?.setAttribute('title', `A viewing choice: the scene is dated ${day}`);
@@ -8663,7 +8706,7 @@ async function boot() {
     },
     season: {
       current: () => seasonState.season,
-      day: (sn) => timeNavMod.shortDay(seasonDate(sn, loaded.scene.target_date), LANG),
+      day: (sn) => timeNavMod.shortDay(sn === seasonState.season ? seasonState.date : seasonDate(sn, loaded.scene.target_date), LANG),
       locked: () => timeNavMode() !== 'town',
       set(sn) {
         // Through Settings' own control, so the stored choice and Settings agree.
@@ -8685,7 +8728,7 @@ async function boot() {
         if (id === 'fire') return { when: timeNavMod.whenWords(FIRE_ROAM_FROM, LANG), place: t('timenav.placeBarn') };
         if (id === 'after') return { when: timeNavMod.whenWords(afterRoam.clock ? fireMapIsoOf(afterRoam.clock.start) : AFTER_ROAM_START, LANG), place: t('timenav.placeCourt') };
         // T-3863: the visitor's own Season's day and own hour, where Before the fire lands.
-        const ownDay = seasonDate(seasonState.own, loaded.scene.target_date) || loaded.scene.target_date;
+        const ownDay = (seasonState.ownDate ?? seasonDate(seasonState.own, loaded.scene.target_date)) || loaded.scene.target_date;
         const ownHour = world.resolveTime(timeState.own, ownDay).hhmm;
         return { when: timeNavMod.whenWords(`${ownDay}T${timeNavMode() === 'town' ? timeNavMod.hhmm(town.minute()) : ownHour}`, LANG), place: t('timenav.placeHere') };
       },
@@ -9438,7 +9481,7 @@ async function boot() {
   api.welcome = createWelcome({ gate, scene: loaded.scene, destinations, isTouch: coarse,
     starts: roamStart,
     // T-3437: Home's stamp names the Season's day, as the year chip does.
-    sceneDate: () => seasonDate(api.season?.current ?? 'summer', loaded.scene.target_date),
+    sceneDate: () => api.season?.date ?? seasonDate(api.season?.current ?? 'summer', loaded.scene.target_date),
     // T-3436: Go to's Photos read the cards' pictures file the first time Go to shows.
     photos: () => ensurePictures(),
     // T-2632: each Go to row's distance and bearing, from where the visitor stands.
