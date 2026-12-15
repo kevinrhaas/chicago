@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3824, ts: '2026-12-15T04:22:20.886Z', date: 'Dec 14, 2026, 10:22 PM CT', title: 'Follow the grain up a street elm', kind: 'feature',
+    items: [
+      'Look up from the sidewalk in 1871 or 1904. The bark now follows the trunk into the fork, even when the leaves fall.',
+      'Look down by the Kinzie house for the ridges and shaded hollows where cottonwood roots meet the ground.',
+    ] },
   { v: 3823, ts: '2026-12-15T03:51:49.266Z', date: 'Dec 14, 2026, 9:51 PM CT', title: 'Follow a gust through the prairie and the gardens', kind: 'feature',
     items: [
       'Brush past grass and garden plants to see them bend and rise. Nearby people and passing teams move the stems too.',
