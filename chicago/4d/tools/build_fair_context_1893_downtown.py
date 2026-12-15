@@ -11,6 +11,9 @@ from shapely.geometry import LineString, Polygon, box, shape
 from shapely.ops import unary_union
 
 from central_elevators_1893 import central_elevators
+from south_streets_1893 import south_nodes, south_streets, SOUTH_SOURCES
+from south_station_1893 import south_station
+from south_fronts_1893 import south_fronts
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
@@ -97,7 +100,9 @@ def compile_context(streets, mask, heightfield, massing):
 
     if len(streets['features']) != 21 or len(map_names) != 14:
         raise ValueError('A documented route was lost or a street name changed')
-    for batch in prairie_streets(streets):
+    extension = prairie_streets(streets)
+    extension.extend(south_streets(streets, list(batches.values()) + extension))
+    for batch in extension:
         batches[batch['id']] = batch
         for x, y, e, n, key, name in batch['rows']:
             line = LineString([(x,y), (e,n)])
@@ -113,6 +118,9 @@ def compile_context(streets, mask, heightfield, massing):
     sources = ['rm_1892_chicago_ne', 'greeley_carlson_1891_92_volume_1',
                'rand_mcnally_1893_downtown_views', *PRAIRIE_SOURCES]
     terminal = congress_terminal(land_box, water, road_bands)
+    central = south_station(land_box, water, road_bands)
+    sources.extend(central['source_ids'])
+    sources.extend(SOUTH_SOURCES)
     transit = compile_transit(streets, land_box, water)
     sources.extend(s for site in transit for s in site["source_ids"])
     elevators = central_elevators(land_box, water, road_bands, transit)
@@ -120,6 +128,8 @@ def compile_context(streets, mask, heightfield, massing):
     sources.extend(terminal["source_ids"])
     fronts = compile_fronts(streets, land_box, water, road_bands)
     sources.extend(source for front in fronts for source in front['source_ids'])
+    southern = south_fronts(south_nodes(batches.values()), land_box, water, road_bands, fronts, terminal)
+    sources.extend(source for site in southern for source in site['source_ids'])
     sources.extend(source for house in houses for source in house['source_ids'])
     return {
         'id': SCENE, 'kind': 'fair_neighborhood', 'date': '1893-07-01', 'terrain_epoch': EPOCH,
@@ -130,8 +140,10 @@ def compile_context(streets, mask, heightfield, massing):
         'prairie_houses': houses,
         'prairie_walks': prairie_walks(),
         'downtown_fronts': fronts,
+        'south_fronts': southern,
+        'south_station': central,
         'liberty': 'L-1893-downtown-street-bands', 'alignment_confidence': 'inferred',
-        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress, continuing to Prairie Avenue and 22nd Street. The widths and surface colours are reconstructed.',
+        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress, continuing past Central Station and the southern blocks to Prairie Avenue and 22nd Street. The widths and surface colours are reconstructed.',
         'fields': ['e0', 'n0', 'e1', 'n1', 'route_id', 'name'],
         'batches': list(batches.values()),
         'buildings': [],

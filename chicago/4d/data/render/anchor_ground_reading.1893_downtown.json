@@ -80,10 +80,36 @@
       "deck_m": null,
       "margin_m": 280,
       "inside_a_roof": null
+    },
+    {
+      "id": "central_station_approach",
+      "local_e": 1224,
+      "local_n": -1974,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 104,
+      "inside_a_roof": null
+    },
+    {
+      "id": "wabash_eldridge",
+      "local_e": 985.7,
+      "local_n": -1772,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.222,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 336,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 5,
+    "anchors": 7,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

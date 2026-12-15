@@ -12,6 +12,8 @@ python3 tools/test_period_models.py
 python3 tools/test_prairie_loans.py
 node tools/test_prairie_loans.mjs --stairs
 python3 tools/test_prairie_streets_1893.py
+python3 tools/test_south_streets_1893.py
+python3 tools/test_south_fronts_1893.py
 for test in tools/test_*_1893.mjs tools/test_fair_districts.mjs; do
   printf '\n%s\n' "$test"
   node "$test"

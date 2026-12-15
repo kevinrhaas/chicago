@@ -23,7 +23,9 @@ def main():
     earlier = defaultdict(list)
     contexts = {year: read(f'context/{year}.json') for year in ('1871', '1904')}
     segments = list(compare_streets(context, contexts))
-    assert len(segments) == 96
+    south = [b for b in context['batches'] if b['id'].startswith('south_')]
+    assert sum(len(b['rows']) for b in south) == 41
+    assert len(segments) == 96 + 41
     prairie = [s['start_middle_end_offsets_m'] for s in segments if s['name'] == 'Prairie Avenue']
     assert len(prairie) == 4
     for offsets in prairie:
