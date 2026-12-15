@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [National pavilions and promenade](1893/NATIONAL-PAVILIONS.md) (T-4224, T-4225, T-4226)**
+
+Start at **Go to → Photos → Germany Pavilion**. Look west through the trees, then walk to Spain and try both flights up to the doors. Check Haiti’s porch and the Indian Pavilion’s arches from the avenue. Follow the lakefront north to Ceylon. Across the pond, try both sides of Costa Rica, especially the lower steps on the bank. See the study for source photographs, estimated camera positions and details still needing evidence.
+
 **1893 · [Germany Pavilion by the lagoon](1893/GERMANY.md) (T-4223)**
 
 Choose Germany Pavilion in the north group, near Spain. Look up past the three arches to the louvered tower, standing figures and open lantern. Walk up each stair and back down. Circle the pavilion for the patterned tiles, projecting windows and timbered gable. For a comparison with plate 72, look west from east 4926.34 m, north −10839.90 m. The spacing of the two bays and the hidden walls still need study. The German Village on the Midway has a separate model.
@@ -34,7 +38,7 @@ Start near the south bandstand, face Administration and try changing the wind in
 
 **1893 · [Exhibit pictures, lettering and visitor notes](1893/EXHIBIT-PHOTOS.md) (T-4209)**
 
-Choose **Go to → Photos** for ten standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two façades. The second camera looks through an adjacent lot in the model, so only the first offers **From this spot**. Check the original drawing at the Stock Pavilion and the new lettering at Java Village. Each of the 207 exhibit records has a sourced description. Work next on the remaining photographs and exterior details. Interiors are deferred.
+Choose **Go to → Photos** for sixteen standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two façades. The second camera looks through an adjacent lot in the model, so only the first offers **From this spot**. Check the original drawing at the Stock Pavilion and the new lettering at Java Village. Each of the 207 exhibit records has a sourced description. Work next on the remaining photographs and exterior details. Interiors are deferred.
 
 **1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
 
