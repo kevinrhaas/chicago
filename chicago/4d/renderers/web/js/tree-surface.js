@@ -303,12 +303,18 @@ if (chiWall > 0.5) {
   // the terminal shoot nods across the wind. Match all shadow passes.
   float chiSize = length(chiWindFrame[1]);
   float twig = smoothstep(.18,.89,chiFlex);
-  float load = .052*branchRain.x + .093*branchSnow + .041*branchDry;
+  // Branch stiffness follows flex from trunk through tips. One snow
+  // field in world metres keeps nearby twigs under a common load.
+  float snowLoad = branchSnow * (.85+.22*sin(chiW.x*1.13+chiW.y*.78)
+                          +.13*sin(chiW.z*1.47-chiW.y*.61));
+  float load = .052*branchRain.x + .105*snowLoad + .041*branchDry;
   transformed.y -= load*twig*chiFlex;
   float forkPhase = dot(chiW, vec3(.37,.26,-.31)) - 1.8*twig;
   float branch = sin(uWind*2.12+forkPhase) - sin(forkPhase);
   float tip = sin(uWind*3.27+forkPhase*1.7) - sin(forkPhase*1.7);
-  float wave = chiGust * twig * (.027*branch + .011*tip) * chiSize;
+  // Water damps the quick tip movement more strongly than large bends.
+  float damp = clamp(.29*branchRain.x+.46*snowLoad,0.,.82);
+  float wave = chiGust * twig * (.027*branch + .011*tip*(1.-damp)) * chiSize;
   vec2 crossWind = vec2(-chiWindDirection.y,chiWindDirection.x);
   transformed += chiWindToLocal(vec3(crossWind.x*wave, -.37*wave, crossWind.y*wave), chiWindFrame);
   vec2 chiDelta = chiWindDirection * (chiS * chiFlex * 0.4939636 * chiSize);
@@ -321,6 +327,15 @@ if (uChiLeafFlutter > 0.5) {
   float chiPhase = chiW.x * 1.7 + chiW.z * 1.3 + chiW.y * 2.3;
   float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
     * 0.019 * chiFlex * chiFlex * (1.0 - chiWall) * chiGust;
+  // Anchor the blade by its petiole. Broad leaves can twist along
+  // their midrib while the branch still carries the entire spray.
+  chiFlutter *= 1.-.44*branchRain.x-.46*branchSnow;
+  if (uv.x < -.5) {
+    float side = (uv.x+2.*floor((-uv.x+1.5)*.5))*2.-1.;
+    float end = smoothstep(.0,.86,uv.y);
+    transformed.y += end*side*chiFlutter*.34;
+    chiFlutter *= end;
+  }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
     * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));
   transformed += chiWindToLocal(vec3(chiLeafDelta.x, 0.0, chiLeafDelta.y), chiWindFrame);

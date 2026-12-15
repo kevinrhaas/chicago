@@ -50574,3 +50574,11 @@ strengths.
 **What is reconstructed:** The fork and direction of each cottonwood, scars, lichen, twigs, leaf damage, dew, frost, snow on limbs, drying, opening dates, seasonal bedding and leaf litter are visual estimates. Dates outside an exposition's run are seasonal previews. A changed day leaves the town, its historical date and its evidence grades in place.
 **How to resolve:** Compare dated views of the same ground with the planting records, meteorological reports and contemporary planting schedules. Revise the timing or form where a source identifies a particular plant.
 **Recorded:** 2026-12-14.
+
+### L-living-landscapes — Form and motion of nearby plants
+
+**Decision:** Carry the shape and bearing of the shore cottonwoods between 1812 and 1835. Render the roots as part of the stem and show folded leaf blades, finer shoots, grass fans, flower parts, and the fall of leaves and water close to a plant.
+**Evidence:** The two shore grove records and the separate 1812 pair on the Eighteenth Street line already match the stems across the two years. The planting files describe the basis for the grove and its uncertainty. The 58 younger stems are back-projections and the two named positions are reconstructed. The planting and zone records continue to supply each year's location, species, height and confidence.
+**What is reconstructed:** The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year.
+**How to resolve:** Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed.
+**Recorded:** 2026-12-14.

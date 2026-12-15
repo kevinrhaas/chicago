@@ -27,7 +27,7 @@ export function patchBlade(material) {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader,renderer) => {
     prior(shader,renderer);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+    shader.fragmentShader = 'float chiVeinHeight = 0.; float chiTissue = 1.;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
 vec4 bladeBase = diffuseColor;
 #include <map_fragment>
 #ifdef USE_MAP
@@ -58,6 +58,12 @@ if (vMapUv.x < -.5) {
   float speckle = sin(47.*t+3.*sin(21.*x))*sin(24.*x+6.*t);
   float k = (.58+.25*t+.16*x+.2*rib+.095*veins+.034*speckle)*(st.x<.5 ? .93 : 1.);
   sampledDiffuseColor = vec4(k*.93,k,k*.82,1.);
+  // Shallow folded lamina. Carry one height through the standard
+  // material so the raised veins actually catch a moving light.
+  chiVeinHeight = .00044*rib + .00012*veins + .00013*speckle + .0019*x*x*arc;
+  chiTissue = (.85+.27*x) * (1.-.36*rib-.17*veins);
+  if (!gl_FrontFacing) sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb,
+    vec3(k*.95,k*1.08,k*.96),.67);
   float spot = fine*smoothstep(.86,.99,speckle)*smoothstep(.54,.78,x);
   sampledDiffuseColor.rgb *= mix(vec3(1.),vec3(.93,.46,.18),spot);
   diffuseColor = bladeBase*sampledDiffuseColor;
@@ -83,6 +89,9 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
     if (typeof prior === 'function') prior.call(material, shader, renderer);
     const at = '#include <alphatest_fragment>';
     if (!shader.fragmentShader.includes(at)) return;
+    // Street-canopy clones can also use this softening on plain atlas
+    // cards. Only the individual-leaf pass supplies a relief height.
+    const relief = !lowSpec && shader.fragmentShader.includes('float chiVeinHeight =');
     shader.uniforms.chiCanopySnow = seasonUniforms.uChiBranchSnow;
     shader.uniforms.canopyRain = WET_UNIFORMS.chiWetP;
     shader.uniforms.canopyDew = seasonUniforms.uChiDew;
@@ -97,7 +106,7 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
   // own shade. The atlas's tile v runs from the twig's foot (0) to the spray's tip (1).
   float chiLsV = vMapUv.x < 0. ? vMapUv.y : fract(vMapUv.y * ${LEAF_ROWS.toFixed(1)});
   float exposed = smoothstep(.04,.88,chiLsV);
-  diffuseColor.rgb *= mix(.57,1.09,exposed);
+  diffuseColor.rgb *= mix(.46,1.11,exposed);
   // Pigment and coverage are already available from the single atlas read.
   // Thinner edges transmit more light. The dark inner twig stays matte.
   float edge = 1.0 - sampledDiffuseColor.a;
@@ -108,8 +117,28 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
 }
 ${at}`).replace('#include <normal_fragment_maps>', `
 #include <normal_fragment_maps>
+${relief ? `
+#ifdef USE_MAP
+  // Screen-space height derivatives in metres. Compute before the
+  // distance branch to keep neighbouring raster samples in lockstep.
+  vec3 tx = dFdx(-vViewPosition), ty = dFdy(-vViewPosition);
+  vec2 chiSlope = vec2(dFdx(chiVeinHeight),dFdy(chiVeinHeight));
+  if (vMapUv.x < -.5) {
+    vec3 s = cross(ty,normal), t = cross(normal,tx);
+    float det = dot(tx,s);
+    float nearBlade = 1.-smoothstep(1.5,6.,length(vViewPosition));
+    vec3 grad = (chiSlope.x*s+chiSlope.y*t)*sign(det)/max(abs(det),1.e-9);
+    normal = normalize(normal - nearBlade * grad / (1.+length(grad)));
+    chiMembrane *= chiTissue;
+  }
+#endif` : ''}
 if (chiCanopySnow > .0) {
-  float cover = smoothstep(.36,.92,(normal*mat3(viewMatrix)).y)*chiCanopySnow;
+  vec3 outward = (normal*mat3(viewMatrix))*(gl_FrontFacing ? 1. : -1.);
+  float cover = smoothstep(.29,.9,outward.y)*chiCanopySnow;
+#ifdef USE_MAP
+  // Snow catches in hollows. Keep the pattern fixed to the blade.
+  cover *= .85 + .15*sin(vMapUv.y*41.+sin(vMapUv.x*53.));
+#endif
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.74,.80,.85),cover);
   chiMembrane *= 1.-cover;
 }
@@ -118,12 +147,21 @@ roughnessFactor = clamp(.89-.24*chiMembrane,.47,.96);
 if (canopyRain.x+canopyFrost+canopyDew>.001 && dot(vViewPosition,vViewPosition)<144.) {
   float sky = clamp((normal*mat3(viewMatrix)).y,.0,1.);
   vec2 uv = vMapUv * (vMapUv.x<0. ? vec2(11.,17.) : vec2(142.,173.));
+
+  // Rain beads take paths toward the tip and join the next bead.
+  // Dry mornings keep the smaller static dew, with no moving film.
+  float flow = canopyRain.x * (1.-.7*sky);
+  float run = fract(canopyRain.z*.5+fract(floor(uv.x)*.719));
+  uv.y -= flow*run*run*2.1;
   vec2 jitter = fract(floor(uv)*mat2(.171,.643,.738,.378))-.5;
   vec2 delta = fract(uv)-.5-.62*jitter;
+  delta.y *= 1.-.47*flow;
   float drop = (1.-smoothstep(.04,.14,length(delta)))*(1.-smoothstep(.15,.7,fwidth(uv.y)));
-  float wet = sky*max(canopyRain.x,canopyDew*drop);
+  float wet = (.28+.72*sky)*max(canopyRain.x,canopyDew*drop);
   roughnessFactor = max(.14,roughnessFactor-wet*(.23+.5*drop));
-  normal = normalize(normal+vec3(delta*wet*drop*4.,0.));
+  vec3 dome = vec3(delta,0.);
+  normal = normalize(normal+(dome-normal*dot(dome,normal))*wet*drop*4.);
+  diffuseColor.rgb *= 1.-.16*wet;
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.71,.79,.83),sky*canopyFrost*(.11+.56*drop));
 }
 #endif

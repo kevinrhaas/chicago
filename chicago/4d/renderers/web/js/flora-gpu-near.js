@@ -237,6 +237,7 @@ uniform highp sampler2D uNearI1;
 uniform highp sampler2D uNearI2;
 uniform highp sampler2D uNearI3;
 uniform int uNearW;
+uniform vec4 uMatRows; // one-based clover and knotweed rows, absent = 0
 void chiNearInstance() {
   ivec2 t = ivec2(gl_InstanceID % uNearW, gl_InstanceID / uNearW);
   vec4 root = texelFetch(uNearI0, t, 0);
@@ -248,6 +249,11 @@ void chiNearInstance() {
     chiNearCol = vec3(0.0);
     chiNearConf = 0.0;
     return;
+  }
+  float row = float(int(root.w) >> 4);
+  if (row > 0.) {
+    if (any(equal(uMatRows.xy, vec2(row)))) aChiFamily = -1.;
+    if (any(equal(uMatRows.zw, vec2(row)))) aChiFamily = -2.;
   }
   instanceMatrix[3] = vec4(root.xyz, 1.0);
   aFlora = texelFetch(uNearI1, t, 0);

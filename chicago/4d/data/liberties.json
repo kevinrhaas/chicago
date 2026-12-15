@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1498,
+  "count": 1499,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97046,6 +97046,38 @@
         {
           "label": "How to resolve",
           "text": "Compare dated views of the same ground with the planting records, meteorological reports and contemporary planting schedules. Revise the timing or form where a source identifies a particular plant."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-14."
+        }
+      ],
+      "work_refs": []
+    },
+    {
+      "id": "L-living-landscapes",
+      "title": "Form and motion of nearby plants",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-14",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Carry the shape and bearing of the shore cottonwoods between 1812 and 1835. Render the roots as part of the stem and show folded leaf blades, finer shoots, grass fans, flower parts, and the fall of leaves and water close to a plant."
+        },
+        {
+          "label": "Evidence",
+          "text": "The two shore grove records and the separate 1812 pair on the Eighteenth Street line already match the stems across the two years. The planting files describe the basis for the grove and its uncertainty. The 58 younger stems are back-projections and the two named positions are reconstructed. The planting and zone records continue to supply each year's location, species, height and confidence."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The shared branch forms, direction, twig density, root spread, light transmission, distribution of fine blades within a clump, individual flower stages and the motion of drips and leaves are visual estimates. The model adds no planting records. Modern botanical photographs inform shape only. They give no evidence that a plant occupied a particular place or survived a particular year."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Revise the growth or location where a dated photograph, planting list or account identifies a specific tree, garden or bed."
         },
         {
           "label": "Recorded",

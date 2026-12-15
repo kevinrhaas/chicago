@@ -21,6 +21,7 @@
  *   blades     2,400 short raised strokes, 3-9 cm long and a texel or two
  *              wide, laid at any bearing but denser on a tussock — a blade
  *              catches the light along its spine and shades the soil beside it
+ *   crowns     125 curled fans, with a shadowed hollow at the root
  *   thatch     260 longer flat strokes, 8-20 cm, lower than the blades: last
  *              year's litter lying between the crowns
  *
@@ -100,6 +101,29 @@ export function grassGrainPixels() {
     if (rnd() > 0.25 + 0.95 * tus[wrap(Math.floor(cy)) * S + wrap(Math.floor(cx))]) continue;
     stroke(cx, cy, rnd() * Math.PI * 2, 5 + rnd() * 10, 0.6 + rnd() * 0.5, 0.22 + 0.16 * rnd());
     placed++;
+  }
+  // Fill the joins between the tall clumps with fine rooted relief. The
+  // existing terrain mask and mirrors of this tile in yards and on banks
+  // preserve paths, wear, and each habitat's own share of exposed soil.
+  // Reconstruct a bent blade as a ridge and shallow channel, sharing a
+  // bearing within a fan. Wrap both so no clipped edge repeats down a street.
+  for (let fan = 0; fan < 125; fan++) {
+    const cx = rnd()*S, cy = rnd()*S, phi = rnd()*Math.PI*2;
+    const strength = .09 + .14*tus[Math.floor(cy)*S + Math.floor(cx)];
+    for (let blade = 0; blade < 7; blade++) {
+      const a = phi + (blade-3)*.51 + rnd()*.32;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const bow = (rnd()-.5)*10;
+      const len = 7 + Math.floor(15*rnd());
+      for (let k = 0; k <= len; k++) {
+        const t = k/len;
+        const x = Math.floor(cx + dx*k - dy*t*t*bow);
+        const y = Math.floor(cy + dy*k + dx*t*t*bow);
+        const lift = strength * Math.sin(Math.PI*t);
+        h[wrap(y)*S+wrap(x)] += lift;
+        h[wrap(y+Math.round(dx))*S+wrap(x-Math.round(dy))] -= lift*.48;
+      }
+    }
   }
   // Normalised between the 0.5th and 99.5th percentiles, not the extremes: where
   // a dozen blades cross, the sum spikes, and a min-max range would spend most of

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Calendar continuity, weather and species checks on production templates.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
@@ -9,7 +10,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`,import.meta.url);
 const { buildTreeTemplate } = await import('../renderers/web/js/tree-model.js');
-const { flowerStage, groundCalendar, viewingDay } = await import('../renderers/web/js/tree-phenology.js');
+const { flowerStage, groundCalendar, viewingDay, shoreCottonwood } = await import('../renderers/web/js/tree-phenology.js');
 const { seasonUniforms, applySeasonLook, plantWeather, seasonForDate } = await import('../renderers/web/js/season.js');
 for(const year of [1812,1835,1871,1893,1904,1933]) {
   const target = year+'-07-01';
@@ -47,7 +48,7 @@ for(const [family,id] of ['ulmus_americana','populus_deltoides','quercus_alba','
   const tree=buildTreeTemplate(spec,713,'near',{fullSprays:true,rootLimit:1.25});
   const uv=tree.leaves.attributes.uv;
   const singles=Array.from({length:uv.count},(_,i)=>uv.getX(i)).filter(u=>u<0);
-  console.log(id,singles.length/4,'terminal blades');
+  console.log(id,singles.length/5,'terminal blades');
   assert(singles.length>0);
   assert(singles.every(u=>Math.floor((-u+1.5)/2)===family+4));
   for(const part of [tree.wood,tree.leaves]) {
@@ -56,4 +57,68 @@ for(const [family,id] of ['ulmus_americana','populus_deltoides','quercus_alba','
     part.dispose();
   }
 }
-console.log('PASS all six calendars, weather, individual flowers and terminal blades');
+
+// Derive every pair from the existing planting records. An unrelated
+// planting of the same species must never acquire a shore identity.
+{
+  const read = id => JSON.parse(readFileSync(
+    new URL('../data/flora/plantings/'+id+'.json', import.meta.url), 'utf8'));
+  const later = read('shore_cottonwood_grove_1835');
+  const seen = new Set();
+  for (const record of [read('shore_cottonwood_grove_1812'),read('massacre_cottonwoods_1812')]) {
+    for (const young of record.stems) {
+      const shape = shoreCottonwood(record.id, young);
+      const adult = later.stems.find(t => t.id===shape.id);
+      assert(adult && !seen.has(shape.id), shape.id);
+      seen.add(shape.id);
+      assert.deepEqual(young.at_local_enu_m,adult.at_local_enu_m);
+      assert(young.height_m < adult.height_m);
+      assert.deepEqual(shape,shoreCottonwood(later.id,adult));
+      assert.equal(shoreCottonwood('other',young),null);
+    }
+  }
+  assert.equal(seen.size,60);
+}
+// A close cottonwood's root collar grows into the trunk. Weld just its UV seam
+// by position and count edge uses. Only the buried hem may have an open edge
+// below the first trunk node, in either season.
+{
+  const spec = { speciesId: 'populus_deltoides', form: 'gallery', h: [25,25], dbh: [.6,1] };
+  const seed = 1335068046;
+  const opts = { fullSprays: true, rootLimit: 1.25 };
+  const tree = buildTreeTemplate(spec, seed, 'near', opts);
+  const { skeleton } = tree;
+  const winter = buildTreeTemplate(spec, seed, 'near', { ...opts, skeleton, leafCover: 0 });
+  const ordinary = buildTreeTemplate(spec, seed, 'near', { skeleton });
+  const bare = buildTreeTemplate(spec, seed, 'near', { skeleton, leafCover: 0 });
+  const p = tree.wood.attributes.position, index = tree.wood.index.array;
+  const xyz = (p,i) => [p.getX(i), p.getY(i), p.getZ(i)];
+  const key = i => xyz(p,i).map(v => Math.round(v*1e5)).join(',');
+  const edges = new Map();
+  let widest = 0;
+  for (let i = 0; i < index.length; i += 3) for (let j = 0; j < 3; j++) {
+    const a = index[i+j], b = index[i+(j+1)%3];
+    if (Math.min(p.getY(a),p.getY(b)) >= 1) continue;
+    assert.deepEqual(xyz(p,a), xyz(winter.wood.attributes.position,a));
+    if (p.getY(a) < .2) widest = Math.max(widest, Math.hypot(p.getX(a), p.getZ(a)));
+    if (Math.max(p.getY(a), p.getY(b)) < .2) continue;
+    const edge = [key(a), key(b)].sort().join(':');
+    edges.set(edge, (edges.get(edge) ?? 0) + 1);
+  }
+  assert(widest > tree.trunkR*2 && widest <= opts.rootLimit + 1e-5);
+  assert(edges.size && [...edges.values()].every(n => n === 2), 'no open root shoulders');
+  const forks = (bare.wood.index.count - ordinary.wood.index.count) / 3;
+  assert(forks > 0 && forks < ordinary.leaves.index.count / 3, 'forks fit the missing foliage');
+  const { uv, position } = tree.leaves.attributes;
+  let arches = 0;
+  for (let i = 4; i < uv.count; i++) {
+    if (uv.getX(i) >= 0 || Math.abs(uv.getX(i)%1 + .5) > 1e-6) continue;
+    const corners = xyz(position,i).map((_,k) =>
+      [1,2,3,4].reduce((a,j) => a + xyz(position,i-j)[k]*.25,0));
+    assert(Math.hypot(...xyz(position,i).map((v,k) => v-corners[k])) > .001);
+    arches++;
+  }
+  assert(arches > 0, 'leaf midribs lift away from their margins');
+  for (const t of [tree,winter,ordinary,bare]) { t.wood.dispose(); t.leaves.dispose(); }
+}
+console.log('PASS six calendars, weather, flowers, blades, root collars, winter twigs and 60 shore identities');

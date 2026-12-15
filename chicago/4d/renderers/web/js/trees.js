@@ -82,6 +82,7 @@ import { EVERGREEN_BELOW_V } from './tree-model.js';
 import { resolveBases } from './scene-loader.js';
 import { RULES, compactPlan, compactGeometry } from './compact-attributes.js';
 import { releaseAfterUpload } from './upload-release.js';
+import { shoreCottonwood } from './tree-phenology.js';
 import { patchDeciduousSprays } from './season.js';
 
 /**
@@ -4523,7 +4524,13 @@ export async function createTrees({
       // Unrelated neighbours and changes in density must not turn them.
       const kinzie = stem.species === 'populus_deltoides' &&
         ['kinzie_cottonwood_west','kinzie_cottonwood_east'].includes(stem.id);
-      if (kinzie) {
+      const shore = shoreCottonwood(rec.id, stem);
+      if (shore) {
+        // A single adult skeleton family across the two zone tables. The
+        // instance scale still comes from this stem's own height above.
+        grown.add({ ...grownSpec, h: [h,h], own: 'shore-cottonwoods', referenceHeight: 24 },
+          pe, gy, worldZ(pn), 1, shore);
+      } else if (kinzie) {
         grown.add({ ...grownSpec, h: [h,h], own: stem.id, referenceHeight: 25 },
           pe, gy, worldZ(pn), 1, { yaw: stem.id.endsWith('west') ? 1.3 : 4.7, variant: 0 });
       } else plant({ ...grownSpec, h: [h, h] }, pe, gy, pn, rnd);
