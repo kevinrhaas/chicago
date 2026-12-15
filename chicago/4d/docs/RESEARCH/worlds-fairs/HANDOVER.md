@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**Both fairs · [Comparing the pictures](PHOTO-CHECKS.md) and [walking the grounds](WALKING-DETAIL.md) (T-4228, T-4230, T-4231, T-4232, T-4233)**
+
+Start with the [65-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Only the Anthropology visitor position changed. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
+
 **1893 · [Germany Pavilion by the lagoon](1893/GERMANY.md) (T-4223)**
 
 Choose Germany Pavilion in the north group, near Spain. Look up past the three arches to the louvered tower, standing figures and open lantern. Walk up each stair and back down. Circle the pavilion for the patterned tiles, projecting windows and timbered gable. For a comparison with plate 72, look west from east 4926.34 m, north −10839.90 m. The spacing of the two bays and the hidden walls still need study. The German Village on the Midway has a separate model.

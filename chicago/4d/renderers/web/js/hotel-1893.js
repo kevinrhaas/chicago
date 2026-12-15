@@ -203,7 +203,7 @@ export function drawHotel(g, light, parts) {
       const start=g.quad(...points.map(p=>p.xyz),tint);
       points.forEach(({wind},i)=>{cloth[start+i]=wind;});
     },[x,z],[x+3.45,z],h-.18,1.72,light,
-      {colors:['#ad503e','#efe5cb'],bands:light?7:13,canton:'#3e5264',split:.5,reverse:false});
+      {colors:['#ad503e','#efe5cb'],bands:13,canton:'#3e5264',split:.5,reverse:false});
   }
   for(const x of [x0+4.16,front.e,x1-4.16]) {
     const t=x-x0, h=x===front.e?18.4:17.68;

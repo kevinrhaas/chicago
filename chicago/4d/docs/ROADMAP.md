@@ -1,3 +1,9 @@
+## Evidence for the two July fairs (14 December 2026)
+
+Separate a survey projection from a place a visitor can stand. For both fairs the [comparison and site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) records what's visible from each view, including foreground conflicts. At Anthropology, retaining the fitted position in the survey while moving the visitor to the adjacent terrace preserves both kinds of information.
+
+The [surface and arrival checks](RESEARCH/worlds-fairs/WALKING-DETAIL.md) keep shared relief independent of the walking footprint and test the first draw after a jump. Verify specific fixtures against a second view before changing an individual building. For opening and operating dates, consult the [July evidence](RESEARCH/worlds-fairs/JULY-FIRST.md).
+
 ## Street doors in Nearby (14 December 2026)
 
 Nearby offers Open door and Close door on the first page, next to the matching business. Named visits and story-specific knocks remain available.
