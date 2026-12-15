@@ -115,6 +115,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     if (!w || w.gone) return;
     street.release(w);
     w.gone = true;
+    w.unpin?.();
     held.delete(w.key);
     try { w.actor?.dispose(); } catch { /* gone already */ }
     w.goods?.removeFromParent();
@@ -240,8 +241,12 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       actor.extraId = extraId(p.key, p.assetId);
       parent?.add?.(actor.root);
       actor.place?.();
+      if (p.task) {
+        actor.setState('working');
+        actor.setTask(p.task);
+      }
       const w = { key: p.key, actor, route: null, cum: null, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0,
-        standing: true, at: { e: p.e, n: p.n } };
+        standing: true, outfitPin:p.outfitPin, at: { e: p.e, n: p.n } };
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
@@ -262,6 +267,8 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         if (w.route && !w.boundBody && w.actor.body) w.actor.gait?.resumeAt(w.actor.phase);
         w.actor.update(dt, eyeAt, dt);
         if (w.boundBody !== w.actor.body) {
+          w.unpin?.();
+          w.unpin = w.outfitPin?.(w.actor.body);
           boundWalker(w.actor);
           w.boundBody = w.actor.body;
         }

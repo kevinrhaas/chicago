@@ -5498,6 +5498,15 @@ async function boot() {
       }
     }
   }
+  if (daysScene === '1893' && draws('context')) {
+    const { createFairPeople } = await import('./fair-people-1893.js');
+    const fairPeople = createFairPeople(sunHour);
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
+      heightAt: figureGround, assetIds: fairPeople.assetIds, problems: layerProblems('context'),
+      engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
+    api.crowd.addSource(fairPeople);
+    scene3d.add(api.crowd.group);
+  }
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.

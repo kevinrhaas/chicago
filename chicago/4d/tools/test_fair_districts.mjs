@@ -255,6 +255,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
     const walker = createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks ?? []});
     walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+    if (sceneId === "1893") {
+      const { checkFairPeople } = await import("./test_fair_people_1893.mjs");
+      await checkFairPeople({walker,terrain,dry,detail});
+    }
     if (sceneId==='1933') {
       for (const site of [city.doc.fair_landmark, city.doc.north_bridge, ...city.doc.lagoon_bridges, ...sites]) {
         const record=city.fairRecord(site.id);
