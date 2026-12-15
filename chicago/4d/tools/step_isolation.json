@@ -2916,6 +2916,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_fair_dates.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_fair_photos.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_far_plank_tops.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6231,6 +6239,22 @@
       "wrote_ignored": []
     },
     "tools/test_facade_board_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_dates.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_openings.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_paving.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_reach.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
