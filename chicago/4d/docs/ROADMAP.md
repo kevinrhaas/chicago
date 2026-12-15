@@ -1,3 +1,9 @@
+## Keeping walkers in motion out of sight (15 December 2026)
+
+The nearest crowd now skips drawing unseen bodies while keeping their steps
+and shadows. The 150-degree view on Lake Street still exceeds the scene
+budget with shadows refreshed, even when the camera draws no walker skins.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body
