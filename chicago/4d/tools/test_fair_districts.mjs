@@ -35,7 +35,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     } finally { globalThis.fetch = original; }
     assert.equal(city.doc.fair_districts.length,3);
     const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
-    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+3+5+2 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
+    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+6+5+2 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
     // The parking tower and reused city exteriors are separate from the
     // traced district buildings. Count them once, including in Light.
     const earlier = city.doc.reused_structure_ids ?? [];
@@ -188,7 +188,17 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.equal(count(':front')>0,height<100);
           const found=city.pickAt({x:0,y:0},eye);
           assert.equal(found?.id,'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100));
-          if (!index) assert.match(found.record.sidecar.name,/6403 Oglesby/);
+          const {name,research_note,placement:{position_sources}}=found.record.sidecar;
+          if (!index) assert.match(name,/6403 Oglesby/);
+          const address=neighborhood.rows[index][9];
+          if (address) {
+            assert.ok(name.includes(address));
+            assert.ok(position_sources.includes('chicago_blue_book_1893'));
+          } else if (index===1) {
+            assert.ok(!name.includes('6405'));
+            assert.match(research_note,/1895 map gives 6405 Oglesby.*July 1893 is uncertain/);
+            assert.ok(!position_sources.includes('chicago_blue_book_1893'));
+          }
         }
       }
       const {checkWestGrounds}=await import('./check_west_grounds_1893.mjs');
@@ -198,10 +208,18 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       eye.position.set(epworth.e,90,-epworth.n);
       eye.updateMatrixWorld();
       assert.equal(city.pickAt({x:0,y:0},eye)?.id,epworth.id);
+      for (const h of [neighborhood.thomas,neighborhood.ingram,neighborhood.worlds_inn]) {
+        assert.ok(ids.has(h.id) && dry(h.e,h.n));
+        eye.position.set(h.e,90,-(h.n+h.d*.41));
+        eye.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},eye)?.id,h.id);
+      }
       const facade=neighborhood.hotel.parts[0];
       eye.position.set(facade.e,90,-facade.n);
       eye.updateMatrixWorld();
       assert.equal(city.pickAt({x:0,y:0},eye)?.id,neighborhood.hotel.id);
+      const {checkHotels}=await import('./check_hotels_1893.mjs');
+      checkHotels(city,footprints,terrain);
       const spray=key=>pieces.find(m=>m.name===prefix+key+':spray');
       assert.equal(spray('north').geometry,spray('south').geometry);
       for (const [sun,time,on] of [[35,'10:30',false],[9,'18:00',false],[-17,'22:00',true],[-20,'04:00',false]]) {
@@ -565,7 +583,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,133,'85 earlier approaches, 46 state stairs, the Indian Bazaar and lecture hall');
+        assert.equal(visits,140,'133 previous approaches, three Grand entrances, two Thomas and two Ingram stairs');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }

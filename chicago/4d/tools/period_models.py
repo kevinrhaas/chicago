@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 from pathlib import Path
 import re
 
@@ -107,6 +108,21 @@ def period_models(scene, records, sources, resolve, build, root: Path):
             raise ValueError(f"{sid}: unlocated exterior")
         placement = {k: source["placement"][k] for k in
                      ("local_e", "local_n", "rotation_deg", "vertical_anchor", "walk_surface_m")}
+        if row.get("face_yard"):
+            # The west stoop of the 1904 draft intersects 2133 Indiana.
+            # Turn about the centre of this rectangle, preserving all four walls.
+            polygon = source["footprint"]["polygon"]
+            if (sid != "house_212_e22nd" or phase["id"] != "draft_1904"
+                    or "north_offset_m" in row or not row.get("placement_note", "").strip()
+                    or polygon != [[0, 0], [9.99, 0], [9.99, 17.89], [0, 17.89]]):
+                raise ValueError(f"{sid}: review the yard entrance")
+            u, v = polygon[2]
+            angle = math.radians(placement["rotation_deg"])
+            c, s = math.cos(angle), math.sin(angle)
+            placement["local_e"] = round(placement["local_e"] + u*c + v*s, 6)
+            placement["local_n"] = round(placement["local_n"] - u*s + v*c, 6)
+            placement["rotation_deg"] = round(placement["rotation_deg"] - 180, 3)
+            placement["position_note"] = row["placement_note"]
         if "north_offset_m" in row:
             placement["local_n"] = round(placement["local_n"] + row["north_offset_m"], 3)
             placement["position_note"] = row["placement_note"]

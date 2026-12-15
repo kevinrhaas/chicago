@@ -7,6 +7,7 @@ from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon, box, shape
 from fair_districts import ROOT, read
 from fair_planting import outline
+from woodlawn_lots_1893 import StreetSurvey, survey_rows
 
 TRACES = ROOT / 'data/traces/fairgrounds/1893'
 # Reuse the earlier city's dimensions, never its positions or residents.
@@ -111,11 +112,14 @@ def compile_neighbors(doc, water, field):
     scene = read(ROOT/'data/scenes/1893.json')
     reserve += [Point(s['local_e'],s['local_n']).buffer(5) for s in [scene['spawn'], *scene['anchors']]]
     hotel = survey['hotel']
-    hotel_walls = [plan(p) for p in hotel['parts']] + [plan(survey['epworth'])]
+    hotel_walls = [plan(p) for p in hotel['parts']] + [plan(survey[k]) for k in ('epworth','thomas','ingram','worlds_inn')]
     for wall in hotel_walls:
         if not land.covers(wall) or any(wall.intersection(p).area > .02 for p in reserve):
             raise ValueError('Check hotel walls against road, fair and water')
     reserve += hotel_walls
+    # Vendome Club at the southwest corner of 62nd and Oglesby, including
+    # its projecting north stair. See vendome-hotel-1893.js.
+    reserve.append(box(3592, -11654, 3645, -11621))
     fixed = STRtree(reserve)
     sidewalks, walls, trees, rows, faces = [], [], [], [], []
     # Bucket accepted rectangles. A corner lot can be offered on two streets.
@@ -130,13 +134,30 @@ def compile_neighbors(doc, water, field):
                        for j in range(int(y//40)-1, int(y//40)+2)
                        for other in occupied.get((i,j), ()))
 
+    # Hold proposed trees until the last lot is known. A tree must never
+    # displace a building, even at the return of a street corner.
+    garden_trees = []
+    def garden(key, point, width, setback, shift):
+        rng = Random(sha256(key.encode()).digest())
+        if setback < 3.5 or width < 5.5 or rng.random() >= .46:
+            return
+        side = (-1 if shift > 0 else 1) if shift else rng.choice((-1, 1))
+        garden_trees.append((*point(half+2.8+setback*rng.uniform(.4,.55), side*.36*width),
+                             round(rng.uniform(5.2,9.8),2)))
+
+    grid = StreetSurvey(streets['rows'])
+    for (route,side),(a,b) in grid.intervals.items():
+        for e,n,u,v,x,y,length,_ in frontage(dict(route=route,side=side,start=a,end=b), streets['rows']):
+            sidewalks.append(Polygon([(e+x*r+u*t, n+y*r+v*t)
+                for r,t in [(half,0),(half,length),(half+2.8,length),(half+2.8,0)]]))
+
     # Sheet 44. Read south from the 64th Street crossing, east from
     # Oglesby's centreline. Keep three addresses for the attached range.
     road = next(r for r in streets['rows'] if r[4]=='oglesby_south' and abs(r[1]+12014.98)<.1)
     dx, dy = road[2]-road[0], road[3]-road[1]
     x, y = dx/hypot(dx,dy), dy/hypot(dx,dy)
     bearing = round(degrees(atan2(dy,-dx))%360,4)
-    faces.append(dict(street='Oglesby Avenue', use='sheet44'))
+    faces.append(dict(street='Oglesby Avenue', use='survey', sheet=44))
     def at(south,east):
         return (round(road[0]+south*x-east*y,3),round(road[1]+south*y+east*x,3))
     sidewalks.append(Polygon([at(6,half),at(78,half),at(78,half+2.8),at(6,half+2.8)]))
@@ -145,11 +166,46 @@ def compile_neighbors(doc, water, field):
         wall = rectangle(a,b,w,d,bearing)
         if not free(wall):
             raise ValueError(f'Check Oglesby address {address}')
-        rows.append([a,b,bearing,kind,i%4,w,d,10.5 if kind=='flat' else 6.5,0,address])
+        variant = 2 if address == 6411 else i%4
+        rows.append([a,b,bearing,kind,variant,w,d,10.5 if kind=='flat' else 6.5,0,
+                     str(address) if kind=='house' else None,3 if kind=='flat' else 2,
+                     'frame-bay' if kind=='house' else 'brick-row-step',str(address)])
         walls.append(wall)
         occupied.setdefault((int(a//40),int(b//40)),[]).append(wall)
-        shift = (-1 if i%2 else 1)*.29*(w-.586) if kind=='flat' else 0
-        sidewalks.append(LineString([at(south-shift,half+2),at(south-shift,east-d/2)]).buffer(.65))
+        shift = (-1 if i%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
+        garden(f'oglesby_south/{address}', lambda r,t: at(south+t,r), w, east-d/2-half-2.8, shift)
+        sidewalks.append(LineString([at(south+shift,half+2),at(south+shift,east-d/2)]).buffer(.65))
+    indices = {}
+    conflicts = []
+    for site in survey_rows():
+        route, number = site['route'], site['number']
+        kind, levels = site['kind'], int(site['stories'])
+        w, d, offset = (float(site[k]) for k in ('width_m','depth_m','offset_m'))
+        bearing, position = grid.site(site)
+        e, n = position(offset)
+        poly = rectangle(e,n,w,d,bearing)
+        setback = offset-d/2-half-2.8
+        if setback < -.01 or not free(poly):
+            others = [str(r[9] or r[:2]) for r,p in zip(rows,walls) if poly.intersects(p)]
+            conflicts.append((route,number, (e,n), round(setback,2),others or 'fixed'))
+            continue
+        index = (route,int(site['sheet']))
+        if index not in indices:
+            indices[index] = len(faces)
+            faces.append(dict(street=grid.names[route],use='survey',sheet=index[1]))
+        variant = int(sha256(f'{route}/{number}'.encode()).hexdigest()[:2],16)%4
+        address = number if site['locator'] else None
+        height = (0,3.65,6.62,9.82,13.4)[levels]
+        rows.append([e,n,bearing,kind,variant,w,d,height,indices[index],address,levels,site['profile'],number])
+        walls.append(poly)
+        occupied.setdefault((int(e//40),int(n//40)),[]).append(poly)
+        shift = (-1 if variant%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
+        garden(f'{route}/{number}',position,w,setback,shift)
+        sidewalks.append(rectangle(*position(half+2.8+setback/2, shift),
+                                   1.22,setback+.1,bearing))
+    if conflicts:
+        raise ValueError(f'Measured lots need review: {conflicts}')
+
     for span in survey['frontages']:
         density = span['density']
         if not 0 < density <= 1 or span['side'] not in ('N','S','E','W'):
@@ -177,6 +233,8 @@ def compile_neighbors(doc, water, field):
                 t += pitch
                 if center+w/2 > length or rng.random() > density/.5:
                     continue
+                if grid.surveyed(span,n+center*v):
+                    continue
                 offset = half+2.8+setback
                 a,b = point(center,offset+d/2)
                 poly = rectangle(a,b,w,d,bearing)
@@ -192,7 +250,7 @@ def compile_neighbors(doc, water, field):
                 if kind=='shop':
                     sidewalks.append(rectangle(*point(center,offset-setback/2),w,setback+.1,bearing))
                 else:
-                    shift = (-1 if variant%2 else 1)*.29*(w-.586) if kind=='flat' else 0
+                    shift = (-1 if variant%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
                     entry = center+shift*(u*y-v*x)
                     sidewalks.append(rectangle(*point(entry,offset-setback/2),1.22,setback+.1,bearing))
                     if setback>2.8 and rng.random()<.54:
@@ -201,10 +259,17 @@ def compile_neighbors(doc, water, field):
                         if free(patch):
                             trees.append(['deciduous',te,tn,round(rng.uniform(5.2,9.8),2),0,None,0,0])
                             occupied.setdefault((int(te//40),int(tn//40)),[]).append(patch)
-    # The measured shop row and hotel sit on their own plans.
+    walks = STRtree(sidewalks)
+    for te,tn,height in garden_trees:
+        patch = Point(te,tn).buffer(1.35)
+        if free(patch) and not walks.query(patch,predicate='intersects').size:
+            trees.append(['deciduous',te,tn,height,0,None,0,0])
+            occupied.setdefault((int(te//40),int(tn//40)),[]).append(patch)
+    # The measured hotels sit on their own plans.
     sidewalks.extend(p.buffer(2.6, join_style='mitre') for p in hotel_walls)
     doc['fair_furnishings'].extend(trees)
     doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel, epworth=survey['epworth'],
-        columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number'],
+        worlds_inn=survey['worlds_inn'], ingram=survey['ingram'], thomas=survey['thomas'],
+        columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number','stories','profile','map_number'],
         faces=faces, rows=rows, trees=len(trees))
     return walls+hotel_walls, sidewalks

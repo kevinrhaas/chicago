@@ -3313,6 +3313,7 @@
         "chicago/4d/data/sidecars/1835/sources/rand_mcnally_pictorial_chicago_1893_ream.json",
         "chicago/4d/data/sidecars/1835/sources/rauch_1873_sewerage_report.json",
         "chicago/4d/data/sidecars/1835/sources/raymond_whitcomb_jackson_park_1893.json",
+        "chicago/4d/data/sidecars/1835/sources/raymond_whitcomb_summer_tours_1893.json",
         "chicago/4d/data/sidecars/1835/sources/rees_rucker_1849.json",
         "chicago/4d/data/sidecars/1835/sources/resident_research_aurora_horr.json",
         "chicago/4d/data/sidecars/1835/sources/resident_research_bennett_stephenson.json",
@@ -3451,6 +3452,7 @@
         "chicago/4d/data/sidecars/1835/sources/tribune_1942_08_30_2021_prairie.json",
         "chicago/4d/data/sidecars/1835/sources/tribune_chicago_fire_1874.json",
         "chicago/4d/data/sidecars/1835/sources/tribune_epworth_hotel_1893.json",
+        "chicago/4d/data/sidecars/1835/sources/tribune_fair_hotels_1893.json",
         "chicago/4d/data/sidecars/1835/sources/tribune_ferris_wheel_1893.json",
         "chicago/4d/data/sidecars/1835/sources/tribune_first_baptist_fire_1874.json",
         "chicago/4d/data/sidecars/1835/sources/tribune_wild_west_1893.json",
@@ -3491,6 +3493,7 @@
         "chicago/4d/data/sidecars/1835/sources/war_department_chicago_harbor_improvement_1870.json",
         "chicago/4d/data/sidecars/1835/sources/war_department_engineer_contracts_1871.json",
         "chicago/4d/data/sidecars/1835/sources/warrenville_ezra_galusha.json",
+        "chicago/4d/data/sidecars/1835/sources/week_at_fair_1893.json",
         "chicago/4d/data/sidecars/1835/sources/wentworth_1881_fort_1850_cut.json",
         "chicago/4d/data/sidecars/1835/sources/wentworth_1881_fort_dearborn.json",
         "chicago/4d/data/sidecars/1835/sources/wentworth_1881_hesler_1855_quarters_cut.json",
@@ -4410,6 +4413,24 @@
       "verify": [
         "python3",
         "tools/derive_doors_scene.py",
+        "--check"
+      ]
+    },
+    {
+      "why": "T-4336 records the extra exterior stairs for the 1893 Prairie Avenue models. The downtown index and model assets identify the meshes. A floor in the rebuilt 1904 door inventory takes precedence.",
+      "command": [
+        "python3",
+        "tools/build_prairie_stairs_1893.py"
+      ],
+      "reads_rebuilt": [
+        "chicago/4d/data/humans/doors_1904.json"
+      ],
+      "resolves": [
+        "chicago/4d/renderers/web/js/prairie-stair-grids-1893.js"
+      ],
+      "verify": [
+        "python3",
+        "tools/build_prairie_stairs_1893.py",
         "--check"
       ]
     },

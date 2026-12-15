@@ -5,6 +5,9 @@ import json
 import unittest
 from pathlib import Path
 
+from shapely.geometry import Polygon, box
+
+from test_prairie_loans import placed
 from period_models import TARGET, VISIT, period_evidence, period_models, review_site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,14 +80,38 @@ class PeriodModelTests(unittest.TestCase):
                 self.assertEqual(source["footprint"]["polygon"], model["footprint"]["polygon"])
                 self.assertEqual("reconstructed", model["footprint"]["confidence"])
                 before, after = source["placement"], model["placement"]
-                for key in ("local_e", "rotation_deg", "vertical_anchor", "walk_surface_m"):
+                for key in ("vertical_anchor", "walk_surface_m"):
                     self.assertEqual(before[key], after[key])
-                self.assertAlmostEqual(before["local_n"] + offsets.get(sid, 0), after["local_n"], places=3)
-                if sid in offsets:
+                if not row.get("face_yard"):
+                    for key in ("local_e", "rotation_deg"):
+                        self.assertEqual(before[key], after[key])
+                    self.assertAlmostEqual(before["local_n"] + offsets.get(sid, 0), after["local_n"], places=3)
+                if sid in offsets or row.get("face_yard"):
                     self.assertEqual(row["placement_note"], after["position_note"])
         names = {m["id"]: m["name"] for m in models}
         self.assertEqual("1936 Prairie Avenue", names["house_1918_prairie"])
         self.assertEqual("2013 Indiana", names["house_2013_indiana"])
+
+    def test_east_22nd_yard_entrance(self):
+        sid = "house_212_e22nd"
+        self.assertEqual([sid], [row["id"] for row in self.rows if row.get("face_yard")])
+        before = load(f"data/sidecars/1904/{sid}.json")["placement"]
+        sites = self.index["context_models"] + [load("data/" + s["sidecar"]) for s in self.index["structures"]]
+        walls = {s["id"]: placed(Polygon(s["footprint"]["polygon"]), s["placement"]) for s in sites}
+        house = next(s for s in sites if s["id"] == sid)
+        after = house["placement"]
+        old = placed(Polygon(house["footprint"]["polygon"]), before)
+        self.assertLess(walls[sid].hausdorff_distance(old), .00001)
+        self.assertAlmostEqual(before["rotation_deg"] - after["rotation_deg"], 180)
+        # Actual tread bounds in GLB metres. The draft west flight enters
+        # the corner building. The east flight clears every other building.
+        stairs = box(9.99, 13.542, 12.39, 15.342)
+        self.assertGreater(placed(stairs, before).intersection(walls["corner_block_2133_indiana"]).area, 2)
+        flight = placed(stairs, after)
+        self.assertGreater(flight.centroid.x, old.bounds[2])
+        for key, wall in walls.items():
+            if key != sid:
+                self.assertTrue(flight.disjoint(wall), key)
 
     def test_model_references(self):
         refs = self.index["model_sources"]

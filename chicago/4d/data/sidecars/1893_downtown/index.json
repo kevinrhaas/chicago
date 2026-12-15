@@ -7183,11 +7183,12 @@
       },
       "archetype": "prairie_draft",
       "placement": {
-        "local_e": 1331.63,
-        "local_n": -3726.79,
-        "rotation_deg": 179.494,
+        "local_e": 1321.798381,
+        "local_n": -3744.767527,
+        "rotation_deg": -0.506,
         "vertical_anchor": "terrain",
-        "walk_surface_m": null
+        "walk_surface_m": null,
+        "position_note": "Neither plan fixes the doorway. The generic west stoop would run into the adjoining 2133 Indiana block. Turn the draft half a revolution on the mapped rectangle to face the open yard to the east."
       },
       "footprint": {
         "polygon": [
@@ -7218,7 +7219,7 @@
         "value": "reconstructed",
         "why": "Period evidence places the frontage. The 1904 exterior estimates its appearance in 1893."
       },
-      "history": "The 1891 atlas shows the frame outbuilding fronting Twenty-second immediately east of the corner block. The later plan suggests a dwelling. Its 1893 use is uncertain.",
+      "history": "The 1891 atlas shows the frame outbuilding fronting Twenty-second immediately east of the corner block. The later plan suggests a dwelling. Its 1893 use is uncertain. The entrance facing the east yard is inferred.",
       "attributes": {},
       "residents": [],
       "citation_ids": [

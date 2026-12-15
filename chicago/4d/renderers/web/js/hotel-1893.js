@@ -5,14 +5,70 @@ import { exteriorStairs } from './fair-stairs-1893.js';
 const verandaDepth=3.68, nosing=3.70;
 const treads=Array.from({length:5},(_,i)=>[i*.286,.18*(i+1)]);
 
-// Two flights under the veranda roof. The central post divides the
-// entrance, so keep a separate approach to each pair of closed doors.
-export function hotelStairs(decks,footprint,datum,front) {
+// The July tour engraving shows three south entrances and the head of the
+// Washington veranda. The middle stair has a post between its doorways.
+const drive=3.5, clearance=4.13, sideSpan=4.38;
+const sideEntrance=service=>service.n+service.d/2-3.27;
+const entrances = front => [1,9,10,18].map(i => {
+  const w=front.w/20;
+  return {i, left:i*w+.24, right:(i+1)*w-.24};
+});
+
+function passage(fp,datum,kind,xy,x0,x1,y0,y1,walls,height=3.58) {
+  const pts=[xy(x0,y0),xy(x1,y0),xy(x1,y1),xy(x0,y1)];
+  const lane=kind==='drive' || kind==='veranda'
+    ? [xy(x0-.48,y0),xy(x1+.48,y0),xy(x1+.48,y1),xy(x0-.48,y1)]
+    : pts;
+  (fp.passages??=[]).push({kind,clear:height,pts,lane,walls,floor:datum,
+    centre:xy((x0+x1)/2,(y0+y1)/2)});
+  return pts;
+}
+
+function flight(decks,fp,datum,xy,left,right) {
+  exteriorStairs(decks,fp,datum,xy,{left,right,end:nosing-.15,treads});
+  // End the cheeks at the top of the stair. Behind them the visitor
+  // can walk from one end of the veranda to the other.
+  const lane=fp.passages.at(-1);
+  lane.walls[0][1]=xy(right,1.44);
+  lane.walls[2][0]=xy(left,1.44);
+}
+
+function landing(decks,fp,datum,xy,x0,x1,y0,y1,holes,cap) {
+  // At the southeast corner the south wall stops where the east
+  // veranda turns north. Extend only the walk lane across joins.
+  const walls=[[xy(x0,y1),xy(cap<0?x1-(y1-y0):x1,y1)]];
+  let start=x0;
+  for(const [a,b] of holes) {
+    walls.push([xy(start,y0),xy(a,y0)]);
+    start=b;
+  }
+  walls.push([xy(start,y0),xy(x1,y0)]);
+  if(cap)walls.push([xy(cap<0?x0:x1,y0),xy(cap<0?x0:x1,y1)]);
+  const pts=passage(fp,datum,'veranda',xy,x0,x1,y0,y1,walls);
+  decks.push({id:fp.id+':veranda:'+decks.length,kind:'landing',pts,y:datum+.90});
+}
+
+export function hotelApproach(decks,fp,datum,i,parts) {
+  const front=parts[0], right=front.e+front.w/2, p=parts[i];
   const base=front.n-front.d/2+verandaDepth-nosing;
-  const xy=(x,z)=>[front.e+x,base+z];
-  const outer=front.w/20-.26;
-  for(const [left,right] of [[-outer,-.24],[.24,outer]]) {
-    exteriorStairs(decks,footprint,datum,xy,{left,right,end:nosing-.15,treads});
+  if(i===0) {
+    const xy=(x,z)=>[right-front.w+x,base+z];
+    const entries=entrances(front);
+    for(const {left,right} of entries) flight(decks,fp,datum,xy,left,right);
+    landing(decks,fp,datum,xy,.17,front.w-1.44,1.44,nosing-.15,entries.map(b=>[b.left,b.right]),-1);
+  }
+  if([0,3,4].includes(i)) {
+    const xy=(t,z)=>[right+nosing-verandaDepth-z,t];
+    const end=p.n+p.d/2, t=sideEntrance(parts[4]);
+    const opening=i===4?[[t-sideSpan/2+.24,t+sideSpan/2-.24]]:[];
+    if(i===4) flight(decks,fp,datum,xy,...opening[0]);
+    landing(decks,fp,datum,xy,i===0?base+1.44:p.n-p.d/2,end,1.44,nosing-.15,opening,i===4?1:0);
+  }
+  if(i===1 || i===2) {
+    const a=p.n+p.d/2-drive, b=p.n+p.d/2;
+    const x=p.e-p.w/2, X=p.e+p.w/2;
+    passage(fp,datum,'drive',(x,n)=>[x,n],x,X,a,b,
+      [[[x-1,a],[X+1,a]],[[x-1,b],[X+1,b]]],clearance);
   }
 }
 
@@ -54,6 +110,7 @@ export function drawHotel(g, light, parts) {
       panel(t,y+.04,w,.088,.09,trim);
     }
     if (!light && show) {
+      for(const sign of [-1,1]) block(t+sign*(w/2+.054),y,.091,h+.18,.116,.18,stone);
       panel(t,y,.076,h,.098,trim);
       block(t,y-h/2-.135,w+.52,.15,.14,.32,trim);
       panel(t,y+h/2+.21,w+.36,.19,.08,stone);
@@ -62,11 +119,22 @@ export function drawHotel(g, light, parts) {
 
   // The plan alternates walls and courts. Keep all fenestration outside
   // the joined volumes and retain the low roof below the service windows.
-  function run(x,z,X,Z,show=false) {
+  function run(x,z,X,Z,show=false,opening=null) {
     const face=wall(x,z,X,Z), {len,panel,block}=face;
-    panel(len/2,7.65,len,15.9,0,buff);
-    panel(len/2,.27,len,1.12,.024,base);
-    panel(len/2,2.77,len,3.93,.018,show?shadow:stone);
+    const h=opening?clearance:-.3;
+    panel(len/2,(h+15.6)/2,len,15.6-h,0,buff);
+    function plinth(t,w) {
+      if(w<=.01)return;
+      panel(t,.27,w,1.12,.024,base);
+      panel(t,2.77,w,3.93,.018,show?shadow:stone);
+      if(opening)panel(t,(h-.3)/2,w,h+.3,0,buff);
+    }
+    if(opening) {
+      const [a,b]=opening;
+      plinth(a/2,a);
+      plinth((len+b)/2,len-b);
+      block((a+b)/2,clearance+.34,b-a,.68,.03,.25,base);
+    } else plinth(len/2,len);
     block(len/2,5.04,len,.39,.08,.4,stone);
     block(len/2,15.24,len,.46,.11,.46,stone);
     block(len/2,15.63,len,.14,.15,.65,trim);
@@ -78,7 +146,8 @@ export function drawHotel(g, light, parts) {
     const count=Math.floor(len/(show?2.96:3.23));
     for(let j=0;j<count;j++) {
       const t=len*(j+.5)/count;
-      for(let k=0;k<4;k++) glazing(face,t,k,show?1.46:1.29,17*j+7*k,show);
+      const hidden=opening && t>opening[0]-1 && t<opening[1]+1;
+      for(let k=hidden?1:0;k<4;k++) glazing(face,t,k,show?1.46:1.29,17*j+7*k,show);
     }
     return face;
   }
@@ -88,8 +157,9 @@ export function drawHotel(g, light, parts) {
     g.quad([a,h,s],[b,h,s],[b,h,r],[a,h,r],felt);
     if (p===engine) box(p.e,2.04,-p.n,p.w-.12,4.68,p.d-.1,'#987461');
   }
-  const facade=run(x0,z0,x1,z0);
-  run(x1,z0,x1,north(east),true);
+  const facade=run(x0,z0,x1,z0,false,[front.w-verandaDepth,front.w]);
+  const sideLen=z0-north(service);
+  const side=run(x1,z0,x1,north(east),true,[0,sideLen]);
   run(x1,north(east),left(east),north(east));
   run(left(east),north(east),left(east),north(laundry));
   run(right(laundry),north(laundry),left(laundry),north(laundry));
@@ -102,10 +172,21 @@ export function drawHotel(g, light, parts) {
   for(const p of [hall,inner,west]) {
     if(p!==hall) {
       run(end,north(front),right(p),north(front));
-      run(right(p),north(front),right(p),north(p));
+      run(right(p),north(front),right(p),north(p),false,[p.d-drive,p.d]);
       run(right(p),north(p),left(p),north(p));
     }
-    run(left(p),north(p),left(p),p===west?z0:north(front));
+    run(left(p),north(p),left(p),p===west?z0:north(front),false,p===hall?null:[0,drive]);
+    if (p!==hall) {
+      // Sheet 9 labels both cross passages DRIVE 1ST. Their upper
+      // storeys continue across the opening between the rear courts.
+      const z=north(p)+drive;
+      box(p.e,2.04,z+.09,p.w,4.6,.18,shadow);
+      box(p.e,clearance+.14,z-drive/2,p.w,.28,drive,base);
+      for(const end of [left(p),right(p)]) {
+        box(end,2.02,z+.1,.42,4.23,.38,stone);
+        box(end,2.02,north(p)+.1,.42,4.23,.38,stone);
+      }
+    }
     end=left(p);
   }
 
@@ -142,20 +223,45 @@ export function drawHotel(g, light, parts) {
   }
 
   // Open south veranda, narrow balusters and the main door under cover.
-  for (const x of [x0+.15,x1-.15]) {
+  for (const x of [x0+.15]) {
     box(x,1.95,z0+1.65,.18,.16,3.3,trim);
     for(let k=1;k<9;k++) box(x,1.37,z0+k*.36,.105,.97,.1,stone);
   }
   const veranda=wall(x0,z0+3.34,x1,z0+3.34);
   const span=front.w/20;
-  for(const s of [-1,1]) {
-    const w=front.w/2-span;
-    const x=front.e+s*(span+w/2);
-    box(x,.26,z0+1.84,w,1.1,3.68,base);
-    box(x,.83,z0+1.84,w,.14,3.68,stone);
+  const entries=entrances(front);
+  function porch(f,length,holes) {
+    let start=0;
+    for(const [a,b] of [...holes,[length,length]]) {
+      const width=a-start;
+      if(width>0) {
+        f.block((a+start)/2,.26,width,1.1,1.84,3.68,base);
+        f.block((a+start)/2,.83,width,.14,1.84,3.68,stone);
+      }
+      if(a===b)break;
+      f.block((a+b)/2,.26,b-a,1.10,1.11,2.22,base);
+      f.block((a+b)/2,.83,b-a,.14,1.11,2.22,stone);
+      for(const [z,h] of treads) {
+        f.block((a+b)/2,h/2-.065,b-a,h+.13,nosing-.20-z,.29,base);
+        f.block((a+b)/2,h-.038,b-a,.076,nosing-.17-z,.34,stone);
+      }
+      start=b;
+    }
   }
-  box(front.e,.26,z0+1.11,2*span,1.1,2.22,base);
-  box(front.e,.83,z0+1.11,2*span,.14,2.22,stone);
+  function portal(f,c,w) {
+    f.block(c,4.9,w+.57,.32,3.30,1,trim);
+    g.tri(f.at(c-w/2,5.01,3.68),f.at(c+w/2,5.01,3.68),f.at(c,5.79,3.68),stone);
+    for(const s of [-1,1]) {
+      const e=f.at(c+s*w/2,5.01,3.76), p=f.at(c,5.88,3.76);
+      g.quad(e,p,f.at(c,5.88,.08),f.at(c+s*w/2,5.01,.08),lead);
+      g.rod(e,p,.105,.105,trim,5,false);
+      f.block(c+s*(w/2-.16),2.75,.23,3.78,3.35,.26,trim);
+      f.block(c+s*(w/2-.16),1.3,.4,1.3,3.35,.43,stone);
+    }
+  }
+  porch(facade,front.w,entries.map(({i})=>[i*span,(i+1)*span]));
+  for (const i of [1,18])portal(facade,(i+.5)*span,span);
+  portal(facade,front.w/2,2*span);
   box(front.e,4.86,z0+1.86,front.w,.31,3.72,lead);
   veranda.block(front.w/2,4.68,front.w,.29,.21,.41,trim);
   for(let j=0;j<=20;j++) {
@@ -174,7 +280,7 @@ export function drawHotel(g, light, parts) {
     }
     if(j===20)break;
     const c=(j+.5)*span;
-    if(j===9 || j===10) {
+    if(entries.some(({i})=>i===j)) {
       facade.panel(c,2.56,3.99,3.52,.08,trim);
       facade.panel(c,2.54,3.66,3.19,.1,dark);
       for(const dt of [-.9,.9]) {
@@ -187,7 +293,7 @@ export function drawHotel(g, light, parts) {
         }
       }
     } else {
-      glazing(facade,c,0,2.67,j+1,true);
+      if(j<19)glazing(facade,c,0,2.67,j+1,true);
       veranda.block(c,1.94,span,.14,0,.18,trim);
       if(!light) {
         veranda.block(c,1.02,span,.12,0,.19,trim);
@@ -196,16 +302,34 @@ export function drawHotel(g, light, parts) {
       } else veranda.panel(c,1.35,span,.88,0,'#af936a');
     }
   }
-  for(const [z,h] of treads) {
-    box(front.e,h/2-.065,z0+nosing-.20-z,2*span,h+.13,.29,base);
-    box(front.e,h-.038,z0+nosing-.17-z,2*span,.076,.34,stone);
+  // The engraved Washington Avenue veranda turns the corner under
+  // the first storey. Carry the walk through to its own pediment.
+  const sw=wall(x1-verandaDepth,z0,x1-verandaDepth,north(service));
+  const sideDoor=z0+sideEntrance(service);
+  porch(sw,sideLen,[[sideDoor-sideSpan/2,sideDoor+sideSpan/2]]);
+  portal(sw,sideDoor,sideSpan);
+  sw.block(sideLen/2,4.87,sideLen,.42,1.84,3.68,lead);
+  sw.block(sideLen/2,4.65,sideLen,.26,3.5,.33,trim);
+  sw.block(sideLen/2,2.25,sideLen,5,-.10,.20,shadow);
+  sw.block(sideLen,2.25,.24,5,1.84,3.68,shadow);
+  sw.block(sideDoor,2.52,3.56,3.31,.06,.11,dark);
+  for(const u of [-1,1]) {
+    sw.panel(sideDoor+u*.85,2.86,1.34,1.94,.13,'#273b43');
+    sw.block(sideDoor+u*.16,2.05,.062,.5,.22,.11,'#d3b054');
   }
+  const bays=10, length=sideDoor-sideSpan/2;
+  for(let i=0;i<bays;i++) {
+    const w=length/bays, c=(i+.5)*w;
+    glazing(sw,c,0,2.46,i+1,true);
+    sw.block(i*w,2.76,.23,3.84,3.34,.27,trim);
+    sw.block(i*w,1.39,.38,1.03,3.34,.39,stone);
+    sw.block(c,1.94,w,.14,3.34,.18,trim);
+    sw.block(i*w,4.48,.52,.19,3.34,.49,stone);
+    if(!light)for(let j=1;j<12;j++)sw.panel(i*w+w*j/12,1.4,.11,.96,3.34,trim);
+  }
+  sw.block(sideLen-.5,2.74,.23,3.85,3.34,.25,trim);
+  sw.block(sideLen-.52,1.94,.97,.15,3.34,.19,trim);
 
-  // The April tour plan and later Sanborn survey disagree on the name.
-  // The entrance carries only a reconstructed building-use sign.
-  veranda.block(front.w/2,4.82,6.5,.67,.49,.17,dark);
-  lettering((tint,...points)=>g.quad(...points.map(p=>veranda.at(...p)),tint),
-    'HOTEL',front.w/2,4.595,.58,3.71,.46,trim,'roman');
   if(!light) for(const u of [-1,1]) {
     const x=front.e+u*span/2;
     box(x,4.44,z0+1.51,.065,.62,.065,dark);
@@ -221,7 +345,7 @@ export function drawHotel(g, light, parts) {
       const start=g.quad(...points.map(p=>p.xyz),tint);
       points.forEach(({wind},i)=>{cloth[start+i]=wind;});
     },[x,z],[x+3.45,z],h-.18,1.72,light,
-      {colors:['#ad503e','#efe5cb'],bands:13,canton:'#3e5264',split:.5,reverse:false});
+      {colors:['#ad503e','#efe5cb'],bands:13,canton:'#3e5264',stars:true,split:.5,reverse:false});
   }
   for(const x of [x0+4.16,front.e,x1-4.16]) {
     const t=x-x0, h=x===front.e?18.4:17.68;
@@ -237,22 +361,32 @@ export function drawHotel(g, light, parts) {
       flag(x+dx,z0-.15,h+5.3);
     }
     if(!light)flag(x,z0-.15,h+5.6);
+    for(let j=-5;j<=5;j++) facade.block(t+j*.62,h+.39,.12,.79,-.24,.18,trim);
+    facade.block(t,h+.77,7.59,.16,-.24,.24,trim);
   }
-  for(const x of [x0+front.w/4,x1-front.w/4]) {
-    facade.block(x-x0,16.26,front.w/2-8.32,1.41,-.24,.47,stone);
-    facade.block(x-x0,16.95,front.w/2-8.32,.17,-.21,.65,trim);
+  // Printed on both south panels and in reverse contrast on Washington.
+  function hotelName(face,t,w,bg,fg) {
+    face.block(t,16.26,w,1.42,.05,.22,bg);
+    lettering((color,...points)=>g.quad(...points.map(p=>face.at(...p)),color),
+      'THE RAYMOND & WHITCOMB GRAND',t,15.88,.187,w-1.13,.86,fg,'block');
   }
+  const width=(front.w-3*8.32)/2;
+  for(const t of [8.32+width/2,front.w-8.32-width/2]) {
+    facade.block(t,16.26,width,1.41,-.24,.47,stone);
+    facade.block(t,16.95,width,.17,-.21,.65,trim);
+    hotelName(facade,t,width-.04,trim,'#44372e');
+  }
+  hotelName(side,(sideLen-2.36)/2,sideLen-2.36,'#43382d',trim);
 
   // The east return terminates in a flag cluster. The repeated cornice
   // brackets and articulated parapets break up the long street elevations.
-  const side=wall(x1,z0,x1,north(east));
-  const t=side.len-4.16;
+  const t=sideLen+1.84;
   side.block(t,16.59,8.32,2.04,-.25,.8,buff);
   side.block(t,17.68,8.6,.25,-.28,1.03,trim);
   for(const dx of [-3.87,0,3.87]) {
     if(light && dx===0)continue;
     side.block(t+dx,16.74,.56,2.45,-.19,.91,stone);
-    flag(x1-.22,north(east)+4.16-dx,22.98);
+    flag(x1-.22,z0-t-dx,22.98);
   }
   if(!light) {
     for(const face of [facade,side]) {

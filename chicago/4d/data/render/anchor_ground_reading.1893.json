@@ -172,14 +172,53 @@
       "deck_m": null,
       "margin_m": 22.5,
       "inside_a_roof": null
+    },
+    {
+      "id": "hotel_grand_59th",
+      "local_e": 3816,
+      "local_n": -11025,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
+    },
+    {
+      "id": "hotel_ingram_60th",
+      "local_e": 3829,
+      "local_n": -11181,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
+    },
+    {
+      "id": "woodlawn_oglesby",
+      "local_e": 3654,
+      "local_n": -12017,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 12,
+    "anchors": 15,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
     "on_a_deck": 0,
-    "southernmost_n": -11990.8
+    "southernmost_n": -12017
   }
 }

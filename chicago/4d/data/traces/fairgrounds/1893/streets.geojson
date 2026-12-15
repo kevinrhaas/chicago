@@ -278,6 +278,34 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "washington_south",
+      "properties": {
+        "id": "washington_south",
+        "name": "Washington Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893",
+          "sanborn_1895_woodlawn_volume16",
+          "tribune_fair_hotels_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3874.4,
+            -11194.93
+          ],
+          [
+            3875.53,
+            -11416.77
+          ]
+        ]
+      }
     }
   ]
 }

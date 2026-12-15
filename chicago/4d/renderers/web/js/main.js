@@ -2968,16 +2968,14 @@ async function boot() {
   const walkRegistry = placedModels
     ? new Map([...loaded.registry].filter(([id]) => placedModels.has(id)))
     : loaded.registry;
+  const footprints = footprintsFrom(walkRegistry);
   if (isPrairie1893) {
-    // Borrow only the measured stoops. No 1904 residents, door leaves or
-    // entrance behavior come with them. The model doors stay closed.
+    // Walk the measured exterior stairs only. All model doors stay closed.
     const rows = [...(doorsFile1904?.structures ?? []), ...(doorsFile1904?.barriers ?? [])];
     if (!rows.length) problems.push('Prairie Avenue stair grids unavailable');
-    doorsFile1904 = { structures: rows
-      .filter(row => row.floor && walkRegistry.has(row.structure))
-      .map(({ structure, floor }) => ({ structure, floor })) };
+    const { prairieFloors } = await import('./prairie-stairs-1893.js');
+    doorsFile1904 = { structures: prairieFloors(rows, walkRegistry, footprints, footprintToWorld) };
   }
-  const footprints = footprintsFrom(walkRegistry);
   prairie?.prairieLandings(footprints, walkRegistry, footprintToWorld);
   // The bridge decks: a walkable surface the heightfield does not carry — the
   // wall you are kept out of and the deck you stand on are the same polygon read

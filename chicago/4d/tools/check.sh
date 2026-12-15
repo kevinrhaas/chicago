@@ -10056,5 +10056,16 @@ step "Visitors can walk between the games and see the food counters (T-4340)" \
 step "The village arcade has open stalls and a closed tower end (T-4340)" \
   node tools/test_village_arcade_1933.mjs
 
+step "Woodlawn addresses and door paths agree with the survey (T-4335)" \
+  python3 tools/test_woodlawn_lots_1893.py
+step "Woodlawn house details fit their plots and stairs at both grades (T-4335)" \
+  node tools/test_neighbor_1893.mjs
+step "Walk the World’s Inn courts and Thomas Hotel stairs (T-4335)" \
+  node tools/test_midway_hotels_1893.mjs
+step "Prairie entrance heights agree with the borrowed exteriors (T-4336)" \
+  python3 tools/build_prairie_stairs_1893.py --check
+step "Climb the Prairie stairs and check the substitute fronts (T-4336)" \
+  node tools/test_prairie_loans.mjs --stairs
+
 check_summary
 exit $CHECK_FAILED

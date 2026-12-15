@@ -12,11 +12,12 @@ The address studies cover [Sixteenth to Eighteenth](PRAIRIE-NORTH.md), [Eighteen
 
 The downtown terrain and street grid continue through this area. Three small corrections of at most seven centimetres keep party walls clear. The row at 213, 215 and 217 East Twentieth moves 1.43 metres south together to clear the sidewalk. Later evidence informs its projecting stoops. The precise July setbacks remain uncertain.
 
-Of the 58 simpler frontages, 52 yield to a loaded model at the same address and six remain. The simpler frontage returns if the detailed asset fails. At 68 model entrances the visitor can follow surveyed or reconstructed steps. The other 69 model records have no individual measured stair grid. All six remaining timber stoops have steps. The map and the visitor share the same collision geometry.
+Of the 58 simpler frontages, 52 yield to a loaded model at the same address and six remain. The simpler frontage returns if the detailed asset fails. The [entrance survey](PRAIRIE-STAIRS.md) supports walks up to 128 model entrances. Nine models still lack enough geometry to measure a stair. All six remaining timber stoops have steps. The map and the visitor share the same collision geometry.
 
 Run the following in the 4D directory after compiling the downtown scene.
 
 ```sh
+python3 tools/build_prairie_stairs_1893.py --check
 python3 tools/test_period_models.py
 python3 tools/test_prairie_loans.py
 node tools/test_prairie_loans.mjs --stairs

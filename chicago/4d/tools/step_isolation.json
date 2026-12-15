@@ -2712,6 +2712,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_prairie_stairs_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_river_front_1871.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7398,6 +7402,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_midway_hotels_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_modern_streets.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7463,6 +7471,10 @@
       "wrote_ignored": []
     },
     "tools/test_navigator.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_neighbor_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7667,6 +7679,10 @@
       "wrote_ignored": []
     },
     "tools/test_prairie_houses_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_prairie_loans.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8283,6 +8299,10 @@
       "wrote_ignored": []
     },
     "tools/test_wooded_island_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_woodlawn_lots_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },

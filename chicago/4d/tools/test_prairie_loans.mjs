@@ -19,6 +19,7 @@ const { loadScene, resolveBases } = await import('../renderers/web/js/scene-load
 const { createConfidenceView } = await import('../renderers/web/js/confidence.js');
 const { createBuildings, assetPhase } = await import('../renderers/web/js/buildings.js');
 const { createContext, placedPrairieModels, prairieLandings } = await import('../renderers/web/js/context.js');
+const { prairieFloors } = await import('../renderers/web/js/prairie-stairs-1893.js');
 const { footprintsFrom, footprintToWorld } = await import('../renderers/web/js/walker.js');
 const sceneId = '1893_downtown';
 const location = new URL('../renderers/web/index.html?walls=flat', import.meta.url);
@@ -59,8 +60,10 @@ export async function loadPrairie() {
     assert.equal(buildings.roll.standing, 137, buildings.roll.missing.join(', '));
     assert.deepEqual(buildings.problems.filter(x => x.includes('GLB is phase')), []);
     const footprints = footprintsFrom(registry);
+    const doors = await read('humans/doors_1904');
+    const stairRows = prairieFloors([...doors.structures,...doors.barriers],registry,footprints,footprintToWorld);
     prairieLandings(footprints,registry,footprintToWorld);
-    return {scene, registry, buildings, terrain, footprints};
+    return {scene, registry, buildings, terrain, footprints, stairRows};
   });
 }
 
@@ -83,9 +86,10 @@ function checkShells(city, houses, expected) {
   assert.deepEqual(meshes.map(m => m.name.slice('prairie-1893:'.length)).sort(),[...expected].sort());
   assert.deepEqual(city.doc.prairie_houses.map(m => m.id).sort(),[...expected].sort());
   assert.equal(city.doc.downtown_fronts.length,445);
-  // The terminal's two buildings, the grain elevators and the Auditorium.
-  const other = 2+city.doc.central_elevators.length+city.doc.background_massing.masses.length;
-  assert.equal(city.census.buildings,445+other+expected.length);
+  assert.equal(city.doc.south_fronts.length,547);
+  // Congress terminal, Central Station, grain elevators and the Auditorium.
+  const other = 2+4+city.doc.central_elevators.length+city.doc.background_massing.masses.length;
+  assert.equal(city.census.buildings,445+547+other+expected.length);
   city.group.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(60,1,.1,80);
   for (const h of houses) {
@@ -173,7 +177,7 @@ async function test() {
   for (const detail of ['full','light']) {
     const city = await makeDistrict(loaded,detail);
     checkShells(city,houses,retained);
-    if (detail==='light' && process.argv.includes('--stairs')) {
+    if (process.argv.includes('--stairs')) {
       const { walkStairs } = await import('./test_prairie_model_stairs.mjs');
       await walkStairs(loaded,city);
     }
@@ -185,6 +189,16 @@ async function test() {
   const alter = (id,patch) => copy.set(id,{...registry.get(id),...patch});
   alter('house_1609_prairie',{gltf:null,loadFailed:'fixture'});
   alter('house_1611_prairie',{gltf:null,sourceReleased:true});
+  // Missing models cannot leave invisible new stair decks or cutaways.
+  // A later shared floor at the same address takes precedence over the supplement.
+  const testRegistry = new Map(registry);
+  testRegistry.delete('house_213_e20th');
+  const trialFootprints = footprintsFrom(testRegistry);
+  const trial = prairieFloors([{structure:'house_1619_indiana', floor:{fixture:true}}],
+    testRegistry, trialFootprints, footprintToWorld);
+  assert.ok(!trial.some(r => r.structure==='house_213_e20th'));
+  assert.deepEqual(trial.filter(r => r.structure==='house_1619_indiana'),
+    [{structure:'house_1619_indiana',floor:{fixture:true}}]);
   const fallback = await makeDistrict({...loaded,registry:copy},'light',new Set(['house_1608_prairie']));
   checkShells(fallback,houses,[...retained,'house_1609_prairie','prairie_1893_address_1608']);
   fallback.dispose();
