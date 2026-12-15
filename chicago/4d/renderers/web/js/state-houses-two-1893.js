@@ -76,16 +76,80 @@ function entrance(f,r,y,h,depth,steps) {
   f.steps(2*r,y,steps);
 }
 
+// Common glazed door atlas. At arm's length the lock plates and the
+// projecting handles should catch different light from the door itself.
+function pulls(f,y,light) {
+  if(light) return;
+  for(const s of sides) {
+    const x=.191*s;
+    f.panel(x-.04,x+.04,-.125,y+.86,y+1.22,iron);
+    f.ledge(x-.021,x+.021,-.184,y+.923,y+1.16,bronze,-.125);
+  }
+}
+
 // California. Arcades with crossed grilles beneath the low tile skirts.
 // The belfries flank a low scrolled mission front. The great dome behind
 // them sits on a square lantern, distinct from the nave clerestory.
 function california(...args) {
-  const {pts,parts,base,frame,loft,light,walls,flag,finial}=pavilionShop(...args);
+  const {pts,parts,base,frame,loft,light,walls,flag,finial,vertex,datum}=pavilionShop(...args);
   const stucco='#eeddb8', tile='#a84d32', ochre='#cf7857';
   walls(pts,base,9.94,stucco,tile);
   const nave=parts[1].pts;
   walls(nave,9.8,14,stucco);
   loft(nave,[1.02,13.86],[1.02,14.13,bronze],[.88,15.24,tile]);
+  // Shepp p. 351. Three deep openings below the name. The outer
+  // grilles belong to the long wings and stop at the belfries.
+  function arcade(f,r) {
+    const {panel,face,ledge}=f;
+    const front=-.29, sill=.32, spring=3.4, top=9.94;
+    const count=light?8:14;
+    let left=-r;
+    for(const x of [-6.63,0,6.63]) {
+      const radius=x===0?2.68:2.67;
+      const l=x-radius, u=x+radius;
+      panel(left,l,front,base,top,stucco);
+      left=u;
+      // The dark back of the bay stays on the solid wall. Separate
+      // the shaded soffit from the sunlit faces of the two piers.
+      // Blend the occlusion across the closed back of the opening.
+      // Light from the paving reaches farther in below the spring.
+      const shadow='#232827', bounce='#564c3e', mid=[x,spring,-.014];
+      const put=([u,y,z],color)=>vertex(f.xy(u,z),datum+y,color);
+      const at=(i,z)=>[x+radius*Math.cos(pi*i/count),spring+radius*Math.sin(pi*i/count),z];
+      const a=[l,sill,-.014],b=[u,sill,-.014];
+      put(a,bounce);put(b,bounce);put(mid,iron);
+      put(b,bounce);put(at(0,-.014),shadow);put(mid,iron);
+      put(mid,iron);put(at(count,-.014),shadow);put(a,bounce);
+      for(let j=0;j<count;j++) {
+        const p=at(j,front),q=at(j+1,front);
+        face(stucco,q,p,[p[0],top,front],[q[0],top,front]);
+        face(shade,p,q,at(j+1,-.014),at(j,-.014));
+        put(mid,iron);put(at(j,-.014),shadow);put(at(j+1,-.014),shadow);
+      }
+      face(shade,[l,sill,front],[l,sill,-.014],[l,spring,-.014],[l,spring,front]);
+      face('#c4b297',[u,sill,-.014],[u,sill,front],[u,spring,front],[u,spring,-.014]);
+      if(!x) {
+        for(const s of sides) f.pane(s*1.21,2.29,sill,spring,'door',-.025);
+        f.steps(2*radius,sill,2);
+        pulls(f,sill,light);
+      } else {
+        // Low barrier at the shaded side opening. Keep the central
+        // stair unobstructed and the flanking bays closed at grade.
+        ledge(l,u,front,base,sill,cream);
+        for(const dx of row(light?3:5,4.8))
+          panel(x+dx-.044,x+dx+.044,-.12,sill,1.36,'#94775c');
+        ledge(l,u,-.16,1.27,1.39,'#755033');
+      }
+    }
+    panel(left,r,front,base,top,stucco);
+    face(cream,[-r,top,front],[r,top,front],[r,top,0],[-r,top,0]);
+    for(const s of sides) {
+      const a=s>0?front:0,b=s>0?0:front;
+      face(shade,[s*r,base,a],[s*r,base,b],[s*r,top,b],[s*r,top,a]);
+      roundel(f,s*4.21,9.18,.73,front-.04);
+    }
+    f.relief('CALIFORNIA',0,spring,front-.06,9.03,.85,4.57);
+  }
   function grille(f,x,r,y,h) {
     f.panel(x-r,x+r,-.03,y,h,glass);
     f.arch(x,h,r,glass,-.03);
@@ -165,6 +229,14 @@ function california(...args) {
     lettering(f.face,'CALIFORNIA',0,13.09,-.33,12,1.2,iron);
     for(const x of [-10,-5,5,10]) grille(f,x,1.74,1.41,5.83);
     entrance(f,2.16,.32,4.73,.53,2);
+    pulls(f,.32,light);
+    // Radial timber bars across the end fanlight, in the door frame.
+    f.ledge(-2.16,2.16,-.18,4.6,4.78,'#76573f');
+    for(const s of sides) {
+      const dx=1.78*s;
+      diagonal(f,0,4.77,dx,1.23,-.096,'#76573f',.066);
+      f.panel(dx*.45-.045,dx*.45+.045,-.104,4.77,6.74,'#76573f');
+    }
   }
   for(const i of [3,9]) {
     const f=frame(i),{xy,w,face}=f;
@@ -187,8 +259,6 @@ function california(...args) {
       const x=s*(r+3.99);
       loft(oval(xy,x,3.88,3.4,3.4,12),[1,17.5],[.83,18.85,tile],[.33,19.91,tile],[0,20.1,bronze]);
       flag(xy(x,3.88),20,3.28,[s<0?'#963c2d':ivory]);
-      grille(f,s*6.63,2.67,.27,3.4);
-      roundel(f,s*4.21,9.18,.82,-.13);
       for(const u of [5.48,8.42]) if(!light) palm(f,s*u,6.2,10,5.8,8);
     }
     const profile=[[-r,10],[-7.7,10.37],[-5.91,11.24],[-3.92,13.66],[-2.6,14.7],[0,15.3]];
@@ -201,8 +271,7 @@ function california(...args) {
       face(ivory,[a,b-.27,-.13],[c,d-.27,-.13],[c,d,-.13],[a,b,-.13]);
     }
     for(const s of sides) for(const [x,y] of [[.68*s,12],[0,12+.69*s]]) roundel(f,x,y,.75,-.12);
-    entrance(f,2.68,.32,3.4,.48,2);
-    f.relief('CALIFORNIA',0,3.4,-.13,9.03,.85,4.57);
+    arcade(f,r);
   }
   const c=frame(6), {xy}=c;
   const z=65.6, lantern=box(xy,-12,12,z-12,z+12);
@@ -355,6 +424,44 @@ function indiana(...args) {
     }
     return p;
   };
+  // The east portal in Shepp p. 381 has a flat door head below a pale
+  // tympanum. Two orders of the pointed arch step out from its face.
+  function portal(f) {
+    const {face,ledge,panel}=f;
+    const spring=2.62;
+    f.steps(1.96,.45,3);
+    panel(-.98,.98,-.012,.45,spring,iron);
+    pulls(f,.45,light);
+    for(const s of sides) f.pane(.457*s,.868,.45,spring,'door',-.017);
+    const bands=[[.98,-.05,pale],[.98,-.19,shade],[1.043,-.225,pale],
+      [1.103,-.15,ashlar],[1.18,-.25,pale],[1.25,-.02,shade]];
+    const count=light?3:6;
+    for(const s of sides) {
+      const point=([r,z],j)=>[s*r*(2*Math.cos(j*pi/(3*count))-1),
+        spring+2*r*Math.sin(j*pi/(3*count)),z];
+      for(let j=0;j<count;j++) {
+        const a=s>0?j:j+1, b=s>0?j+1:j;
+        face(pale,[0,spring,-.05],point(bands[0],a),point(bands[0],b));
+        for(let k=1;k<bands.length;k++) {
+          const inner=bands[k-1],outer=bands[k];
+          face(outer[2],point(inner,a),point(outer,a),point(outer,b),point(inner,b));
+        }
+      }
+      ledge(1.21*s-.23,1.21*s+.23,-.19,.17,spring,ashlar);
+      ledge(1.21*s-.28,1.21*s+.28,-.28,spring-.12,spring,pale);
+      ledge(1.21*s-.23,1.21*s+.23,-.27,.04,.54,pale);
+      // Pointed caps beyond the stair cheeks, outside the tread widths.
+      const x=1.29*s;
+      const post=box(f.xy,x-.143,x+.143,-1.66,-1.38);
+      walls(post,base,1.07,ashlar);
+      loft(post,[1.18,1.07],[1.18,1.15,pale],[0,1.43,pale]);
+      ledge(x-.11,x+.11,-1.39,.08,.65,ashlar,-.19);
+      if(!light) {
+        ledge(x-.14,x+.14,-1.39,.65,.73,pale,-.19);
+        f.rosette(s*1.4,3.56,.23,-.048);
+      }
+    }
+  }
   function lancet(t,x,y,r,z,c) {
     const q=(sign,i,k)=>{
       const b=pi*i/12;
@@ -478,10 +585,8 @@ function indiana(...args) {
     const v=frame(0,loop);
     // The survey edge marks the front of the arcade. Keep the flight's
     // landing flush with the outer face of the projecting entrance tower.
-    entrance(v,.98,.45,2.62,.13,3);
-    lancet(v,0,2.62,1.04,-.25,pale);
+    portal(v);
     for(const s of sides) {
-      v.pier(1.32*s,.14,.06,3.02);
       roundel(v,1.3*s,4.34,.32,-.07,8,pale);
       v.panel(s*1.65-.063,s*1.65+.063,-.05,3.01,5.11,cream);
     }

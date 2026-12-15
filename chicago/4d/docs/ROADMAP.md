@@ -1,9 +1,3 @@
-## Walking at different distances (T-4289, 15 December 2026)
-
-Use the clustered shoe and moving handoff checks for changes to shared
-walks. Review turns, carried items, stairs and transitions to distant cards
-under T-4318 before treating all crowd handoffs as verified.
-
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body
@@ -16,6 +10,12 @@ Light keeps its previous geometry and population limits.
 The nearest crowd now skips drawing unseen bodies while keeping their steps
 and shadows. The 150-degree view on Lake Street still exceeds the scene
 budget with shadows refreshed, even when the camera draws no walker skins.
+
+## Walking at different distances (T-4289, 15 December 2026)
+
+Use the clustered shoe and moving handoff checks for changes to shared
+walks. Review turns, carried items, stairs and transitions to distant cards
+under T-4318 before treating all crowd handoffs as verified.
 
 ## More 3D pedestrians on fast frames (15 December 2026)
 
@@ -30,6 +30,10 @@ to repeat the walk across devices.
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Looking in from the fair walks (15 December 2026)
+
+The [entrance survey](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) ties each corrected position to paving or a landing and a wall. Compare further photographs before opening a doorway. In the [1933 home group](RESEARCH/worlds-fairs/1933/MODEL-HOMES.md), the Sloane and Cypress identifications need corroboration. Floor plans and interior photographs could refine the depth, furnishings and arrangement of the displays.
 
 ## Walking the two fair waterfronts (15 December 2026)
 

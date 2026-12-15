@@ -43,7 +43,15 @@ void chiLeafDirect(const in IncidentLight light, const in vec3 position,
     * (gl_FrontFacing ? .94 : 1.12);`}
   // light.color has already received the light's attenuation and shadow test.
   // The record's leaf colour still controls the hue; wood is masked out.
-  reflectedLight.directDiffuse += material.diffuseColor * vec3(1.03, 1.0, 0.58)
+  // The thinner tissue between veins has a shorter optical path.
+  // Warm that part of the transmitted beam only. An occluding branch
+  // removes it with the incident light and no sky or night glow remains.
+  vec3 chiBeam = vec3(1.03, 1.0, 0.58);
+  ${lowSpec ? '' : `
+  float chiThin = smoothstep(.62,1.36,${mask});
+  chiBeam *= mix(vec3(.83,.92,1.05),vec3(1.31,1.16,.81),chiThin*chiLobe);
+  `}
+  reflectedLight.directDiffuse += material.diffuseColor * chiBeam
     * light.color * (RECIPROCAL_PI * chiBack * chiTransmit * (${mask}));
 }
 #undef RE_Direct
@@ -69,7 +77,7 @@ ${lowSpec ? '' : `
   float chiPeak = max(.025,max(chiPigment.r,max(chiPigment.g,chiPigment.b)));
   float chiSun = dot(reflectedLight.directDiffuse,vec3(.28,.62,.10));
   float chiInterior = (1.-smoothstep(.025,.46,chiSun/chiPeak))*(1.-.6*chiSkyView);
-  vec3 chiFiltered = mix(vec3(1.),.51+.61*chiPigment/chiPeak,chiInterior);
+  vec3 chiFiltered = mix(vec3(1.),vec3(.45,.53,.62)+.55*chiPigment/chiPeak,chiInterior);
   reflectedLight.indirectDiffuse *= mix(vec3(1.),chiBounce*chiFiltered*(.68+.34*chiSkyView),chiBladeWeight);
   // Smoothly darken the undersides occluded from the sky. A distant
   // sun-facing rim blends with the same haze already used by the town.

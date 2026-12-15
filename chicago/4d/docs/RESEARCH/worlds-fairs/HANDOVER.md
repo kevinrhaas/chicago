@@ -24,6 +24,10 @@ On the Midway, follow the passages into the [two Irish compounds](1893/IRISH-MID
 
 Still open for research and modeling are individual railway exhibition fixtures, other Midway concessions and their booth lines, the remaining hotels, and the boundaries of the western exhibits. Treat the background homes as context. Keep their footprints separate from a proved address or building history.
 
+## At the fair entrances
+
+Check [the pavilion and home views](ENTRANCE-VIEWS.md) after changes to a display or door. See the [1893 endpoint register](1893/ENTRANCE-WALKS.md) before changing a wall or a step, and [the 1933 home group](1933/MODEL-HOMES.md) for the location and identification of the houses.
+
 ## Jackson Park water and walking routes
 
 Compare [ten waterfront views](WATERFRONT.md) at walking height and check the [1893 route survey](1893/WATERFRONT-WALKS.md) before editing a bridge landing or the Casino terrace.

@@ -600,6 +600,14 @@ step "Seasonal dates and evergreen atlas tiles retain the four scene years' cont
   node tools/test_vegetation_seasons.mjs
 step "All six planting calendars, weather effects and close tree leaf families" \
   node tools/test_botanical_detail.mjs
+step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
+  node tools/test_tree_forms_t4286.mjs
+step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
+  node tools/test_flower_forms_t4286.mjs
+step "Dated litter, damp shade and folded ground debris (T-4286)" \
+  node tools/test_understory_t4286.mjs
+step "Nearby plant visitors, seed drift and release on season change (T-4286)" \
+  node tools/test_plant_visitors_t4286.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \

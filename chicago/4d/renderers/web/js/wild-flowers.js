@@ -16,7 +16,11 @@ export const WILD_PETAL_VERTEX = /* glsl */`
       // The cone and stalk share their original attachment point.
       float tip = smoothstep(.34,.46,length(aDir.zw));
       transformed.xz *= 1.-.55*(1.-opened)-.31*spent*tip;
-      transformed.y += tip*(.40*(1.-opened)-.24*spent);
+      // Opposite rays of a head reflex at different rates. The base
+      // and cone stay put, with no animation driven by camera position.
+      float roll = sin(6.283185*cohort);
+      float flank = dot(aDir.zw,vec2(roll,cos(6.283185*cohort)));
+      transformed.y += tip*(.40*(1.-opened)-.24*spent + (.08+.16*spent)*flank);
     }
     #ifdef USE_COLOR
       vColor.rgb = mix(vColor.rgb,vec3(.16,.22,.044),.81*(1.-opened));
@@ -37,6 +41,7 @@ if (vChiBotany.z > 8.5) {
   float lobe=floor(fract(angle*.15915494)*9.);
   float shed=smoothstep(.24+.18*sin(lobe*4.2),.96,vWildStage.y);
   float edge=.462-.041*ray-.022*smoothstep(.78,1.,-ray)+.008*sin(37.*angle);
+  edge -= (.016+.021*vWildStage.y)*(.5+.5*sin(5.*angle+ray));
   if (r > mix(edge,.303,shed)) discard;
   float fold = .94-.085*ray+.056*cos(angle*45.)*resolved;
   // Offset successive rings of disc florets. Subpixel grains converge
@@ -47,6 +52,12 @@ if (vChiBotany.z > 8.5) {
   float fertile=vWildStage.x*(1.-vWildStage.y);
   vec3 seed = mix(vec3(.52,.35,.26),mix(vec3(.85,.66,.48),vec3(1.28,1.17,.77),fertile),
     mix(.38,pollen,resolved));
-  chiLeafSurface *= mix(seed,vec3(fold+.13*tip),smoothstep(.26,.35,r));
+  // The central disc opens from the outside in. A warm outer ring
+  // bears pollen while the younger florets are still tightly packed.
+  float front=1.-smoothstep(.0,.071,abs(r-(.31-.25*fertile)));
+  seed*=1.+resolved*(.31*front*fertile-.37*vWildStage.y*(1.-pollen));
+  float stripe=(1.-smoothstep(.06,.29,abs(sin(angle*4.5+.5*3.141593))));
+  float guide=.18*resolved*stripe*(1.-smoothstep(.32,.445,r));
+  chiLeafSurface *= mix(seed,vec3(fold+.13*tip-guide),smoothstep(.26,.35,r));
 }
 `;

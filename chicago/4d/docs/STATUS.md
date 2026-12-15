@@ -1,10 +1,22 @@
-## Walking at different distances (T-4289, 15 December 2026)
+## Planting detail and seasonal movement (15 December 2026)
 
-Shared walkers now advance their sampled pose by distance and scaled stride.
-At a change of detail, the rig recovers the current foot plant and takes its
-first pose immediately. On return, the shared body walks the current tick.
-The shoe check covers 35 bodies, three scales and three speeds on level ground.
-The checks do not establish a frame budget or cover every slope and outfit.
+T-4286 keeps the planting records and dates. On Full detail the close broadleaf
+shoots fork in wood and carry individual blades. More distant sprays still
+use textures. The flower and ground changes use existing planting batches.
+Folded debris requires a ground sampler and Full or Balanced detail. Nearby
+visits and drift use at most one extra draw, hidden with reconstructed detail
+and reduced motion. See L-plant-visits for the limits of the evidence.
+
+For matching views run `SPECIMENS=1 MONTHS=1,4,7,10 WEATHER=none OUT=/tmp/specimens node tools/review_botanical_calendar.cjs`.
+Repeat with `VIEWPORT=mobile TIERS=light` and a different directory.
+Set `BASELINE` to the old output directory on a second run for a camera,
+weather and triangle comparison. Inspect pairs by eye for visual defects.
+For a look up through individual crowns, use `CANOPY=1` in place of
+`SPECIMENS=1`. Use `MONTHS=7,10,7,10` and year 1871 to exercise seasonal
+shader replacement. Review a year's twelve dates by omitting MONTHS.
+Use `FRAMES=0 OUT=/tmp/specimens node tools/review_flora_references.cjs`
+to add the historical camera pairs to a completed specimen set. None of
+these comparisons certifies a historical match or measures a physical phone.
 
 ## Elm crowns down the street (15 December 2026)
 
@@ -17,6 +29,14 @@ and the fine structure of the branches belong to closer views.
 Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
+
+## Walking at different distances (T-4289, 15 December 2026)
+
+Shared walkers now advance their sampled pose by distance and scaled stride.
+At a change of detail, the rig recovers the current foot plant and takes its
+first pose immediately. On return, the shared body walks the current tick.
+The shoe check covers 35 bodies, three scales and three speeds on level ground.
+The checks do not establish a frame budget or cover every slope and outfit.
 
 ## Crowd detail on busy streets (15 December 2026)
 
@@ -105,6 +125,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Fair entrances and exhibition houses (15 December 2026)
+
+All 467 [1893 fair paths](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) pass both ways in Full and Light. The 57 former endpoint misses now have 13 stair landings and 44 paved standing spots. Five pavilion entrances have new relief. [Visitor views](RESEARCH/worlds-fairs/ENTRANCE-VIEWS.md) also cover the eleven 1933 guide houses and four related displays. Rooms behind the windows are partial reconstructions. The houses remain closed to entry.
 
 ## Waterfronts at both fairs (15 December 2026)
 

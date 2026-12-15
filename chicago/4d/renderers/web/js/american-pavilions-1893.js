@@ -19,13 +19,96 @@ function oval([e,n],a,b,count) {
   });
 }
 
+// The wall ends at the reveal. Leave the registered stair and collision
+// boundary at the outer plane. All five doorways have a closed back and
+// a threshold rising from the same level as the last tread.
+function entranceWall({w,face,panel,ledge},low,top,finish,light,entry) {
+  const {landing,spring,doors,depth,trim,arched}=entry;
+  // Existing fair-materials-1893 swatches opt into the district glass,
+  // wood grain and metal finishes without an extra object or material.
+  const shadow='#382920', darkGlass='#3d4548', timber='#654437', handle='#c29349';
+  const half=w/2;
+  panel(-half,half,0,low,landing,finish);
+  let left=-half;
+  for(const [x,r] of doors) {
+    const a=x-r,b=x+r;
+    panel(left,a,0,landing,top,finish);
+    left=b;
+    face(stone,[a,landing,0],[b,landing,0],[b,landing,depth],[a,landing,depth]);
+    for(const u of [a,b]) {
+      const [near,far]=u===a?[0,depth]:[depth,0];
+      face(shade,[u,landing,near],[u,landing,far],[u,spring,far],[u,spring,near]);
+      const edge=u===a?a-.09:b;
+      ledge(edge,edge+.09,-.096,landing,spring,trim);
+      if(!light) panel(edge+.028,edge+.064,-.104,landing,spring,handle);
+    }
+    if(arched) {
+      // Round heads in plates 74 and 78. Keep the dark fanlight behind
+      // the soffit, with the archivolt carried on the outside of the wall.
+      const n=light?8:16;
+      const pt=(i,z,d=r)=>[x+d*Math.cos(pi*i/n),spring+d*Math.sin(pi*i/n),z];
+      for(let j=0;j<n;j++) {
+        const p=pt(j,0),q=pt(j+1,0);
+        face(finish,p,[p[0],top,0],[q[0],top,0],q);
+        face(shade,q,pt(j+1,depth),pt(j,depth),p);
+        face(darkGlass,[x,spring,depth],pt(j,depth),pt(j+1,depth));
+        const outer=r+.09;
+        face(trim,p,pt(j,-.096),pt(j+1,-.096),q);
+        face(trim,pt(j,-.096),pt(j,-.096,outer),pt(j+1,-.096,outer),pt(j+1,-.096));
+        face(shade,pt(j,0,outer),pt(j+1,0,outer),pt(j+1,-.096,outer),pt(j,-.096,outer));
+        if(!light && j>0 && j%2===0) {
+          const edge=pt(j,depth-.024);
+          face(timber,[x,spring,depth-.024],edge,
+            [edge[0]-.044*Math.sin(pi*j/n),edge[1]+.044*Math.cos(pi*j/n),edge[2]]);
+        }
+      }
+    } else {
+      panel(a,b,0,spring,top,finish);
+      face(shade,[a,spring,0],[a,spring,depth],[b,spring,depth],[b,spring,0]);
+      ledge(a-.09,b+.09,-.096,spring,spring+.11,white);
+    }
+
+    // The upper panels are much taller than the door rail. Plate 76 has
+    // four on the middle opening and two above each flanking pair.
+    const rail=landing+2.17, fields=arched?Math.round(2*r/.74):(x===0?4:2);
+    const inset=depth-.037;
+    panel(a,b,depth,landing,spring,shadow);
+    for(const t of row(fields,2*r)) {
+      const d=r/fields-.05;
+      panel(x+t-d,x+t+d,inset,rail+.09,spring-.09,arched?darkGlass:timber);
+      if(!light && !arched) {
+        panel(x+t-d+.04,x+t+d-.04,inset-.012,rail+.13,spring-.13,'#523125');
+      }
+    }
+    ledge(a,b,depth-.082,rail-.038,rail+.052,timber,depth);
+    if(arched) ledge(a,b,depth-.07,spring-.04,spring+.04,trim,depth);
+    const leaves=2*Math.ceil(r/1.4);
+    for(const [index,t] of row(leaves,2*r).entries()) {
+      const d=r/leaves;
+      panel(x+t-d+.012,x+t+d-.012,inset,landing+.018,rail-.048,shadow);
+      for(const [lo,hi,c] of [[.12,.63,timber],[.74,2.04,darkGlass]]) {
+        panel(x+t-d+.085,x+t+d-.085,inset-.018,landing+lo,landing+hi,c);
+      }
+      if(!light) {
+        ledge(x+t-d+.058,x+t+d-.058,inset-.04,landing+.66,landing+.72,timber,inset);
+        const u=x+t+(index%2?-1:1)*(d-.13);
+        ledge(u-.022,u+.022,depth-.122,landing+.95,landing+1.23,handle,inset-.018);
+      }
+    }
+  }
+  panel(left,half,0,landing,top,finish);
+}
+
 // All the models share the district atlas, wind attributes and pick range.
 // Work in metres above the site's datum. Survey edges run counterclockwise.
 function shop({parts},datum,bottom,{light,vertex,strip,slab,peak,stair}) {
   const base=bottom-datum, pts=parts[0].pts;
   const floor=(points,y,c)=>slab(points,datum+y,c);
-  function walls(loop,y,h,c,roof) {
-    loop.forEach((p,i)=>strip(p,loop[(i+1)%loop.length],datum+y,datum+h,c));
+  function walls(loop,y,h,c,roof,entry) {
+    loop.forEach((p,i)=>{
+      if(i===entry?.edge) entranceWall(frame(i,loop),y,h,c,light,entry);
+      else strip(p,loop[(i+1)%loop.length],datum+y,datum+h,c);
+    });
     if(roof) slab(loop,datum+h,roof);
   }
   // Sections are [scale of polygon about its own centre, level, finish].
@@ -301,7 +384,10 @@ function drawColombia(...args) {
 function drawVenezuela(...args) {
   const {pts,light,base,walls,loft,frame,flag,finial}=shop(...args);
   const green='#426341';
-  walls(pts,base,6.42,'#ece8de',zinc);
+  walls(pts,base,6.42,'#ece8de',zinc,{
+    edge:4, landing:.99, spring:5.11, depth:.41, trim:white,
+    doors:[[-4.18,.84],[0,1.26],[4.18,.84]]
+  });
   const central=[pts[4],pts[5],pts[10],pts[11]];
   walls(central,6.42,9.84,cream,iron);
   const dome=middle(central);
@@ -356,7 +442,7 @@ function drawVenezuela(...args) {
     }
   }
   for(let i=0;i<4;i++) {
-    const {w,cornice,arch,pier,pane,panel,relief,steps,face}=frame(i,central);
+    const {w,cornice,arch,pier,panel,relief,steps,face,ledge,rosette}=frame(i,central);
     cornice(8.77,.17,stone);
     cornice(9.58,.26);
     if(i) {
@@ -367,18 +453,29 @@ function drawVenezuela(...args) {
     for(const x of [-6.04,-2.3,2.3,6.04]) {
       pier(x,.41,1.01,8.73);
       panel(x-.36,x+.36,-.29,7.81,8.47,green);
-      if(!light) for(const dx of [-.23,0,.23])
-        face(brass,[x,7.82,-.31],[x+dx+.08,8.48,-.31],[x+dx-.08,8.48,-.31]);
+      if(!light) {
+        for(const dx of [-.23,0,.23])
+          face(brass,[x,7.82,-.31],[x+dx+.08,8.48,-.31],[x+dx-.08,8.48,-.31]);
+        // The four front piers in plate 76 carry pendants of leaves
+        // below the cartouches. Keep their relief against the pier.
+        ledge(x-.44,x+.44,-.34,7.69,7.78,white,-.25);
+        rosette(x,6.83,.32,-.29);
+        for(let j=0;j<8;j++) {
+          const y=6.51-j*.215,d=.36-.03*j;
+          face(j%2?green:iron,[x,y-.3,-.33],[x+d,y,-.28],
+            [x,y-.08,-.35],[x-d,y,-.28]);
+        }
+      }
     }
     for(const x of [-4.18,0,4.18]) {
       const r=x?1.36:1.78;
-      pane(x,x?1.68:2.52,.99,5.11,'door');
       arch(x,6.31,r,shade);
       arch(x,6.31,r-.14,white,-.12);
       const num=light?10:22;
       for(let k=0;k<num;k++) {
         const p=(i,r)=>[x+r*Math.cos(2*pi*i/num),6.56+r*Math.sin(2*pi*i/num),-.18];
         face(k%2?green:iron,p(k,.69),p(k,.83),p(k+1,.83),p(k+1,.69));
+        if(x!==0 && !light) face(green,p(k,.83),p(k+.7,.94),p(k+1,.83));
       }
       if(x===0) {
         relief('VENEZUELA',0,6.31,-.174,3.32,.32,1.12);
@@ -402,7 +499,10 @@ function drawGuatemala(...args) {
   const half=33*.3048/2, angle=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]);
   const u=half*Math.cos(angle),v=half*Math.sin(angle);
   const court=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+a*u-b*v,z+a*v+b*u]);
-  walls(pts,base,10.63,plaster);
+  walls(pts,base,10.63,plaster,null,{
+    edge:1, landing:1.12, spring:4.76, depth:.62, trim:stone,
+    doors:[[0,2.13]], arched:true
+  });
   // Two gallery levels around the patio. The Directory gives 24 ft for
   // the lower storey. Recess depth and bay spacing are reconstructed.
   const back=court.map(([e,n])=>[x+(e-x)*(1+1.8/half),z+(n-z)*(1+1.8/half)]);
@@ -440,8 +540,19 @@ function drawGuatemala(...args) {
     }
     if(i===1) {
       steps(5.3,1.12,7);
-      pane(0,4.27,1.12,4.76,'door');
-      arch(0,4.76,2.13,wood);
+      // The second view shows the square surround projecting around
+      // the round head and the field of the inscription.
+      for(const s of signs) {
+        const x=s*2.72;
+        ledge(x-.17,x+.17,-.18,1.12,7.05,stone);
+        ledge(x-.25,x+.25,-.26,1.12,1.55,cap);
+        ledge(x-.25,x+.25,-.26,4.59,4.76,cap);
+        if(!light) {
+          panel(x-.069,x+.069,-.194,1.61,4.53,green);
+          rosette(s*2.28,6.48,.32,-.07);
+          rosette(x,5.57,.14,-.19);
+        }
+      }
       ledge(-3.21,3.21,-.29,7.04,8.16,stone);
       relief('GUATEMALA',0,7.36,-.32,4.41,.48);
       ledge(-3.89,3.89,-.37,8.59,8.88,white);
@@ -519,9 +630,13 @@ function brazilFlag(vertex,[x,z],y,light) {
 function drawBrazil(...args) {
   const {pts,parts,base,light,walls,loft,frame,flag,finial,vertex,datum}=shop(...args);
   const centre=middle(parts[1].pts);
-  walls(pts,base,12.75,'#eee6d6',shade);
+  const westRadius=(frame(1).w-1.98)*.202;
+  walls(pts,base,12.75,'#eee6d6',shade,{
+    edge:1, landing:1.53, spring:4.74, depth:.46, trim:white,
+    doors:[[0,westRadius]], arched:true
+  });
   for(let i=0;i<pts.length;i++) {
-    const {w,xy,panel,pier,pane,arch,cornice,pediment,steps,rosette}=frame(i);
+    const {w,xy,panel,pier,pane,cornice,pediment,steps,rosette,ledge}=frame(i);
     const front=[1,8,13,20].includes(i);
     const bay=front?(w-1.98):w-.59;
     cornice(1.31,.22,stone);
@@ -533,12 +648,30 @@ function drawBrazil(...args) {
       rosette(0,13.81,.65,-.34);
       const r=bay*.202;
       for(const y of [1.53,7.48]) {
-        const door=i===1&&y<2;
-        pane(0,2*r,y, y+3.21,door?'door':'arch');
-        if(door) arch(0,y+3.21,r,wood);
+        if(i!==1||y>2) pane(0,2*r,y,y+3.21);
         for(const sign of signs) {
-          pane(sign*.366*bay,.222*bay,y,y+3.21);
-          pier(sign*.229*bay,.093,y,y+3.19);
+          const sideLight=sign*.366*bay;
+          pane(sideLight,.222*bay,y,y+3.21);
+          // Plate 74 shows a short rail across the bottom of each
+          // side light. Its return stays behind the stair's clear edge.
+          if(i===1 && y<2) {
+            ledge(sideLight-.63,sideLight+.63,-.22,y+.57,y+.68,white);
+            for(const offset of row(5,1.24)) {
+              const x=sideLight+offset;
+              if(light) panel(x-.049,x+.049,-.15,y,y+.57,stone);
+              else loft(oval(xy(x,-.146),.069,.069,4),
+                [1.3,y],[1.3,y+.11,stone],[.62,y+.18,white],
+                [1.17,y+.33,white],[.7,y+.5,stone],[1.14,y+.57,white]);
+            }
+          }
+          const shaft=sign*.229*bay;
+          if(i===1 && !light) {
+            // The colonnettes between the three lights in plate 74
+            // carry distinct plinths, shafts and spreading capitals.
+            const column=oval(xy(shaft,-.127),.097,.097,8);
+            loft(column,[1.47,y],[1.47,y+.2,stone],[1,y+.27,white],
+              [.91,y+2.92,white],[1.42,y+3.07,stone],[1.42,y+3.21,white]);
+          } else pier(shaft,.093,y,y+3.19);
         }
       }
       for(const sign of signs) {
