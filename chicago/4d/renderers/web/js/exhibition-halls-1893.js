@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Only the 1893 district requests these elevations. Keep their faces in the
 // existing ground tiles so that picking and shadows use the same geometry.
+import { irishMidway } from './irish-midway-1893.js';
+import { bazaarsMidway } from './bazaars-midway-1893.js';
+import { showsMidway } from './shows-midway-1893.js';
+import { turkishMidway } from './turkish-midway-1893.js';
+import { villageMidway } from './village-midway-1893.js';
+import { stateHousesOne } from './state-houses-one-1893.js';
+import { stateHousesTwo } from './state-houses-two-1893.js';
+import { stateHousesThree } from './state-houses-three-1893.js';
+import { stateHousesFour } from './state-houses-four-1893.js';
+import { stateHousesFive } from './state-houses-five-1893.js';
+import { stateHousesSix } from './state-houses-six-1893.js';
 import { drawManufactures } from './manufactures-1893.js';
 import { drawElectricity } from './electricity-1893.js';
 import { drawAgriculture } from './agriculture-1893.js';
@@ -33,9 +44,6 @@ import { drawAnthropology } from './anthropology-1893.js';
 import { drawStock } from './stock-1893.js';
 import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
-import { stateFacades } from './state-pavilions-1893.js';
-import { stateHalls } from './state-halls-1893.js';
-import { stateClubhouses } from './state-clubhouses-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -51,6 +59,17 @@ export const halls = new Map([
   ['womans_building', drawWoman],
   ['illinois_building', drawIllinois],
   ['us_government', drawGovernment],
+  ...stateHousesOne,
+  ...stateHousesTwo,
+  ...stateHousesThree,
+  ...stateHousesFour,
+  ...stateHousesFive,
+  ...stateHousesSix,
+  ...irishMidway,
+  ...bazaarsMidway,
+  ...showsMidway,
+  ...turkishMidway,
+  ...villageMidway,
   ['life_saving', drawLifeStation],
   ['lighthouse', drawLighthouse],
   ['foreign_japan', drawJapan],
@@ -72,8 +91,5 @@ export const halls = new Map([
   ['anthropology', drawAnthropology],
   ['stock_pavilion', drawStock],
   ...yardFacades,
-  ...stateFacades,
-  ...stateHalls,
-  ...stateClubhouses,
   ['cold_storage_house', drawColdStorage],
 ]);

@@ -5,7 +5,8 @@ import { sculpture } from './basin-mesh.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
 import { drawHotel, hotelStairs } from './hotel-1893.js';
 import { epworthHotel } from './epworth-1893.js';
-import { gibbsShops } from './gibbs-shops-1893.js';
+import { vendomeHotel } from './vendome-hotel-1893.js';
+import { shopFronts } from './gibbs-shops-1893.js';
 import { addWestGrounds } from './west-grounds-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -56,10 +57,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     if(group.walk) neighborStairs(decks,footprint,matrix,group.walk,depth/2);
     footprints.push(footprint);
   }
-  plan.rows.forEach(row=>insert(row));
-  const gibbs=gibbsShops(shops,ground,material,light);
-  pieces.push(...gibbs.pieces);
-  footprints.push(...gibbs.footprints);
+  plan.rows.forEach(insert);
+  const updateVendome=vendomeHotel(doc,ground,confidence,light,pieces,footprints,decks);
+  const updateShops=shopFronts(shops,ground,material,light,pieces,footprints,decks);
 
   // Repartition only on movement. Each pick follows the current instance order.
   const batches=[];
@@ -105,6 +105,8 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     const eye=camera.position;
     if (last.distanceToSquared(eye)<16) return;
     last.copy(eye);
+    updateShops(eye);
+    updateVendome(eye);
     const limit=(light?175:330)**2;
     for (const {front,far,rows} of batches) {
       front.mesh.count=far.mesh.count=0;

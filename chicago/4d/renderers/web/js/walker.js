@@ -461,6 +461,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     return deckGrid.get(deckKey(Math.floor(e / DECK_CELL_M), Math.floor(n / DECK_CELL_M))) ?? NO_DECKS;
   }
 
+  // An elevated station can stand over another public walk. Match its
+  // floor and guards to the visitor's current level. Near a stair foot,
+  // where the space beneath cannot clear the visitor, retain both.
+  function overhead(deck,e,n) {
+    if (!deck?.allowUnder) return false;
+    const reference = state.flying ? state.eyeY-WALK.eyeHeight : state.groundY;
+    return deckHeightAt(deck,e,n) > reference+WALK.eyeHeight+.5;
+  }
   function surfaceAt(e, n) {
     if (subsurface) {
       const y = subsurface.floorAt(e, n, state.groundY);
@@ -475,7 +483,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (Number.isFinite(y)) deckY=y;
     }
     for (const d of decksNear(e, n)) {
-      if (!inside(e, n, d.pts)) continue;
+      if (!inside(e, n, d.pts) || overhead(d,e,n)) continue;
       const y = deckHeightAt(d, e, n);
       if (typeof y === 'number' && (deckY === null || y > deckY)) deckY = y;
     }
@@ -564,7 +572,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     const candidates = contextFootprints ? footprints.concat(contextFootprints(e, n)) : footprints;
     for (const fp of candidates) {
       // T-3319: a parade is ground; an enclosure is its walls, not its plan.
-      if (fp.ground) continue;
+      // Low railway posts may share their plan with a separate high
+      // platform. Keep the post solid to visitors on the ground.
+      if (fp.ground || (fp.clearAbove && state.groundY > fp.top) || overhead(fp.guardDeck,e,n)) continue;
       if (fp.walls) { ({ e, n } = keepOffWalls(fp.walls, e, n)); continue; }
       const lane = laneAt(fp, e, n);
       if (lane) { ({ e, n } = keepInLane(lane, e, n)); continue; }
@@ -594,7 +604,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     const rise = surfaceAt(to.e, to.n) - here;
     if (rise > WALK.stepUp) return false;
     if (guardedSteps && rise < -WALK.stepUp) {
-      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts)) return false;
+      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
     }
     return true;
   }
@@ -611,7 +621,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     // strides at the rear walls too, beyond the stair landing.
     let barriers = enclosures();
     if (guardedSteps && contextFootprints && (stairs || length >= WALK.radius)) {
-      const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls);
+      const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls && !overhead(fp.guardDeck,e,n));
       if (walls.length) barriers = barriers.concat(walls);
     }
     if (stairs && length > .10) {

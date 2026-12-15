@@ -278,7 +278,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       pickable.set(mesh,owner);
       out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
     }
-    out.census.buildings += out.doc.neighborhood.rows.length + 2 + background.masses.length + neighbors.west;
+    out.census.buildings += out.doc.neighborhood.rows.length + 3 + background.masses.length + 2 + neighbors.west;
   } else {
     footprints.push(...addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {
@@ -420,6 +420,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   const crossings = historic
     ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
   if (crossings) {
+    (await import("./woodlawn-viaduct-1893.js")).addWoodlawnViaduct(crossings,ground,confidence,detail);
     for (const { piece, pick } of crossings.pieces) {
       out.group.add(piece);
       meshes.push(piece);

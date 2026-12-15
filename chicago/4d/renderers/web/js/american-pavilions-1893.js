@@ -633,6 +633,7 @@ function drawNicaragua(...args) {
   }
 }
 
+export { shop as pavilionShop };
 export const americanPavilions = new Map([
   ['foreign_brazil',drawBrazil],
   ['foreign_guatemala',drawGuatemala],

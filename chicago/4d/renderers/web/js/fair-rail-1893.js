@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { vanderbilt } from './vanderbilt-1893.js';
 import { terminalSheds } from './terminal-sheds-1893.js';
-import { buildIntramural } from './intramural-1893.js';
+import { intramural } from './intramural-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -492,13 +492,11 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     meshes.push(mesh);
     return mesh;
   }
-  if (doc.intramural) {
-    const route=buildIntramural(doc, {path,pt,span,roadbed,footprint,ground,light});
-    const line=add(route.geometry,'intramural');
-    line.castShadow=!light;
-    line.userData.railway=route.measures;
-  }
+  const electric=doc.intramural && intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints});
   const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
+  for (const fp of footprints) {
+    if (/^rail:(umbrella-post|stop-block|intramural-post):/.test(fp.id)) fp.clearAbove=true;
+  }
   const platforms=add(sheds.geometry,'terminal-sheds');
   platforms.castShadow=!light;
   platforms.userData.sheds=sheds.measures;
@@ -596,5 +594,5 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     confidence?.patch(material);
     add(skin.geometry(),kind,material);
   }
-  return {meshes,footprints,decks};
+  return {meshes,footprints,decks,electric};
 }

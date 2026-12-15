@@ -24,25 +24,36 @@ and has a separate model.
   Their individual exposure dates are unknown. Flags, events and temporary
   decorations in the views cannot establish their presence on July 1.
 
+The six elevation studies below link additional views from Shepp, Jarvis
+and other photographers to individual entrances. They compare measurements
+from Cameron with the directory and the shape of each site.
+
+* [New York, Pennsylvania, Texas, Nebraska and Utah](STATE-HOUSES-ONE.md)
+* [California, Florida, Indiana, Missouri and Virginia](STATE-HOUSES-TWO.md)
+* [Colorado, Connecticut, Idaho, Washington and the territories](state-houses-three-1893.md)
+* [Arkansas, Delaware, Iowa, Kansas, Kentucky, Louisiana and Maine](state-houses-four-1893.md)
+* [Massachusetts, Maryland, Michigan, Minnesota, Montana, New Hampshire and New Jersey](STATE-HOUSES-FIVE.md)
+* [The Dakotas, Ohio, Rhode Island, Vermont, West Virginia and Wisconsin](STATE-HOUSES-SIX.md)
+
 ## Main comparisons
 
 | Pavilion | Photograph | Decision |
 | --- | --- | --- |
-| New York | Official Views 64, Werner 241 | Use the directory's 160 ft façade and 57 ft cornice. The 50 ft end exedras bring the overall length close to Flinn's 200 ft. Fourteen steps lead up to the large arch. The attic frieze, striped awnings, urns, clerestory and twin belvederes follow plate 64. The busts and lions still need sculpture studies. |
+| New York | Official Views 64, Werner 241 | The directory gives a 160 ft façade and 57 ft cornice. The main wall is shortened between the mapped exedras, retaining the cornice height. The 50 ft end exedras bring the overall length close to Flinn's 200 ft. Fourteen steps lead up to the large arch. The attic frieze, striped awnings, urns, clerestory and twin belvederes follow plate 64. The busts and lions still need sculpture studies. |
 | Pennsylvania | Official Views 65, Werner 243 | Pressed brick, veranda, projected pediment, lamps, corner roofs, clock and belfry. Flinn gives 165 ft overall. The hands represent the scene time of 10:30. The mapped block is shorter than Handy's 110 × 166 ft description. Veranda depth and upper tower stages are interpreted. |
-| Texas | [Werner 255](https://archive.org/details/aas8217.0001.001.umich.edu/page/255/mode/1up) | The photograph shows a compact hall with a recessed upper arcade, low side colonnades, paired round openings and one square corner lantern. A 250 ft (76.2 m) hall from Flinn cannot fit the roughly 26 × 28 m mark. Use the directory's 56 ft square assembly room as the central span, fit the lower vestibules to the plot and use Flinn's 70 ft height. Total exterior length remains uncertain. |
+| Texas | [Werner 255](https://archive.org/details/aas8217.0001.001.umich.edu/page/255/mode/1up) | The photograph shows a compact hall with a recessed upper arcade, low side colonnades, paired round openings and one square corner lantern. A 250 ft (76.2 m) hall from Flinn cannot fit the roughly 26 × 28 m mark. The directory's 56 ft square assembly room would fit within the mapped plot. Use Flinn's 70 ft height. A second lantern follows his engraving. Total exterior length remains uncertain. |
 | Utah | [Werner 251](https://archive.org/details/aas8217.0001.001.umich.edu/page/251/mode/1up) | Use the bowed Ionic porch, arch and oculus pairs, rear stair bay and Eagle Gate. Handy gives 46 × 82 ft and Flinn 48 × 84 ft. The frontage follows the narrower map. The gate is brought close to the steps to keep the street clear. |
 | Nebraska | Werner 249 | Both sources give 60 × 100 ft. Flinn says the building was surrounded by porticos. The directory specifies two six-column fronts on the east and west, each with 25 ft columns and a 5 ft seal. These match the two mapped projections. The seals are relief discs. |
 | Virginia | Werner 245 | The Mount Vernon replica has a two-storey front colonnade, rail, dormers, shutters and a 50 ft cupola. Keep both mapped dependencies. The connecting galleries and the full 14 ft porch depth remain unresolved. |
 | California | [Werner 233](https://archive.org/details/aas8217.0001.001.umich.edu/page/233/mode/1up) | Use 435 × 144 ft, 50 ft eaves and a 65 ft raised roof. The photograph shows a shallow dome, six belfry positions and arched openings. Use Flinn's 80 ft dome elevation. The higher figure in Werner's caption would produce a steeper silhouette. |
-| Indiana | Werner 247 | A high Gothic entrance spire, smaller turrets, pointed glazing and a gallery surround the grey hall. The photograph locates the dominant tower. The directory and Werner support 150 ft. Red comes from Flinn. The end towers and shorter mapped axis are estimates. |
+| Indiana | Werner 247 | A high Gothic entrance spire, smaller turrets, pointed glazing and a gallery surround the grey hall. The photograph locates the dominant tower. The directory and Werner support 150 ft over the east entrance, while Cameron gives 120 ft. Red comes from Flinn. The end towers and shorter mapped axis are estimates. |
 | Missouri | [Werner 249](https://archive.org/details/aas8217.0001.001.umich.edu/page/249/mode/1up) | The truncated southeast corner faces both streets. Use the directory's brownstone entrance, 70 ft central dome and two 48 ft cupolas. Werner shows a low square pavilion at the end. The previously modelled 140 ft tower from Flinn lacks photographic support here. |
 | Florida | Werner 243 | The 137 ft square Fort Marion replica corresponds closely to the four bastions of the map. Model sloped plaster and coquina walls, parapets, corner lookouts and a planted court. The larger 155 ft garden and moat site needs a separate trace. |
 | Connecticut | Werner 241 | White exterior, sash glazing, portico with pediment, balcony, side round windows, five dormers and a rear curved piazza. The 72 × 73 ft overall dimension does not fit the diagonal map symbol. |
 | Idaho | [Werner 253](https://archive.org/details/aas8217.0001.001.umich.edu/page/253/mode/1up) | Flinn calls the building Colonial. The photograph and the directory agree on a Swiss-style three-storey cedar log house with a stone entrance, overhanging roof and balconies. The map controls the outside envelope. |
 | Washington | Werner 253 | The directory gives a 118 × 72 ft hall with two 118 × 40 ft wings. Flinn's 220 × 140 ft overall dimensions are closer to the entire map outline. The fir-log courses, cedar roofs, four stair towers and striped masonry arch on the east follow the directory. Trees obscure much of the photograph. |
 | Colorado | Werner 251 | Use the 125 × 45 ft main dimensions, 26 ft cornice, twin 98 ft towers, red tile and triple east entrance. Flinn names a mining company as a supplier. The white finish follows Werner. The exact mineral facing and the location of the grain decoration remain uncertain. |
-| Joint Territorial | Werner 255 | The directory gives a 90 ft frontage and 28 ft height, much closer to the cruciform plot than the 120 ft square in Flinn. Use the Doric colonnade, balustrade and roof planting. The plant species are illustrative. |
+| Joint Territorial | Werner 255 | The directory gives a 90 ft frontage and 28 ft height, much closer to the cruciform plot than the 120 ft square in Flinn. The reconstructed roof reaches 8.14 m below the flags. Use the colonnade, balustrade and roof planting. The plant species are illustrative. |
 
 ## Other elevation readings
 
@@ -75,13 +86,14 @@ and has a separate model.
 The secondary elevations are interpretations of small oblique views. Window
 schedules on unseen walls, exact finishes, the placement of some rear wings
 and most heights remain estimates. Sculptural emblems and foliage are
-simplified. The rooms are enclosed. The original collision polygons still
-generalize porches and corners, so mouldings and outside steps may extend
-past their boundaries. A walk through every side entrance is unverified.
+simplified. The rooms are enclosed. The registered ground outlines remain
+in place. The stair lanes and porch walls guide the walker to the visible
+doors. Roof levels in the plan exclude flagstaffs and can omit ornaments,
+chimneys and parapets.
 
-Run `node tools/test_state_pavilions_1893.mjs` to check the 36 records and
-their photographic sources in both detail tiers, including roof heights,
-individual picking, rays at the towers and visible treads under the walking
-surfaces. Run `node tools/test_fair_districts.mjs` for the actual walker at
-New York, Pennsylvania, Texas, Utah and both Nebraska doors. The collector
-uses the same ground tiles and material atlas as the adjoining halls.
+Run `node tools/test_state_pavilions_1893.mjs` to check all 36 records,
+photographic sources, both detail tiers, tower elevations and the visible
+treads beneath the walking surfaces. The tests in the six studies above
+check approaches on the 1893 terrain. Run `node tools/test_fair_districts.mjs`
+to walk all 46 state stair flights in the complete district. The houses
+share the ground tiles and material atlas of the adjoining halls.

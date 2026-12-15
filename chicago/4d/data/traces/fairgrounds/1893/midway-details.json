@@ -13,7 +13,7 @@
     {
       "title": "The Midway, From Ferris Wheel, Looking East, Official Views, plate 98",
       "url": "https://commons.wikimedia.org/wiki/File:The_Midway,_From_Ferris_Wheel,_Looking_East_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_98.jpg",
-      "reading": "The near crossing has broad grass margins with paved breaks, one prominent rounded tree crown north of the avenue and a passage underneath the viaduct. A larger mass of trees lies beyond the crossing, behind the northern buildings."
+      "reading": "The near crossing has broad grass margins with paved breaks, one prominent rounded tree crown north of the avenue and a passage underneath the viaduct. A larger mass of trees lies beyond the crossing, behind the northern buildings. The west face of the Woodlawn Avenue viaduct has three openings, white horizontal trim and a high board fence. The two service windows advertise photographs and catalogues."
     },
     {
       "title": "Ferris wheel by Moorish Palace, cropped historical photograph",
@@ -28,7 +28,7 @@
     {
       "title": "Ferris Wheel, Chicago, ground-level photograph reproduced by Chicagology",
       "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg",
-      "reading": "A segmented arch frames the entrance between the sloping legs. The view also shows a high single lamp on a decorative lyre support, a striped canopy and small flags. Painted signs run along the fence."
+      "reading": "The segmented arch stands between the sloping legs. FERRIS WHEEL is legible on the temporary screen. A dark board beside the striped awning reads CLOSETS, AND, WASH ROOMS. A tall single lamp with a lyre support stands beyond it."
     },
     {
       "title": "The Ferris Wheel, hand-colored photograph reproduced by Chicagology",
@@ -123,13 +123,14 @@
     "Mature trees concentrate in the northern Midway plots, with smaller trees and a few nursery groups at the west entrance. Tree and shrub species, exact outlines and planting density are estimates. No plants obscure the open central axis.",
     "The 60th Street booths inform both sides of the east railway approach. The Stock Pavilion and Libbey planting groups are lower-confidence readings of period drawings. South of the exhibition fronts the stock aisles, railway works and service yards remain largely open. The southern lamp spacing is extrapolated from the Anthropology photograph.",
     "The low post and wire borders use short rope segments. The paired peaks at Cottage Grove and low hipped booths at the east end follow references 11 and 12. Their exact positions are estimates. The generic booths at 67th Street are inferred from the 60th Street gate.",
-    "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances."
+    "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances.",
+    "The boarding courts use the six platform positions on each side reported by the Chicago Tribune on June 18. The surrounding booths and flagpoles move clear of these stair runs. Their placements, heights, colours, and a second arched canopy are inferred."
   ],
   "sites": [
     {
       "kind": "kiosk",
-      "e": 3215.71,
-      "n": -11098.96,
+      "e": 3222.99,
+      "n": -11100.326,
       "height": 3.65,
       "yaw": 90,
       "ref": 4,
@@ -137,8 +138,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 3215.81,
-      "n": -11121.41,
+      "e": 3178.84,
+      "n": -11115.326,
       "height": 3.65,
       "yaw": 90,
       "ref": 4,
@@ -146,8 +147,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 3188.31,
-      "n": -11099.74,
+      "e": 3181.76,
+      "n": -11100.616,
       "height": 3.65,
       "yaw": 270,
       "ref": 4,
@@ -155,8 +156,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 3188.41,
-      "n": -11122.19,
+      "e": 3181.69,
+      "n": -11121.176,
       "height": 3.65,
       "yaw": 270,
       "ref": 4,
@@ -200,44 +201,44 @@
     },
     {
       "kind": "flag",
-      "e": 3188.88,
-      "n": -11092.64,
-      "height": 6.7,
+      "e": 3189.47,
+      "n": -11092.066,
+      "height": 11.9,
       "yaw": 0,
       "ref": 6,
       "color": "#ac4439"
     },
     {
       "kind": "flag",
-      "e": 3215.68,
-      "n": -11092.46,
-      "height": 6.7,
+      "e": 3215.25,
+      "n": -11092.066,
+      "height": 13.1,
       "yaw": 0,
       "ref": 6,
       "color": "#405475"
     },
     {
       "kind": "flag",
-      "e": 3189.04,
-      "n": -11128.68,
-      "height": 6.7,
+      "e": 3189.47,
+      "n": -11129.666,
+      "height": 12.4,
       "yaw": 180,
       "ref": 6,
       "color": "#ac4439"
     },
     {
       "kind": "flag",
-      "e": 3215.84,
-      "n": -11128.5,
-      "height": 6.7,
+      "e": 3215.25,
+      "n": -11129.666,
+      "height": 11.7,
       "yaw": 180,
       "ref": 6,
       "color": "#405475"
     },
     {
       "kind": "awning",
-      "e": 3210.9,
-      "n": -11089.54,
+      "e": 3208.51,
+      "n": -11089.546,
       "height": 3.5,
       "yaw": 0,
       "ref": 5,
@@ -245,8 +246,8 @@
     },
     {
       "kind": "kiosk",
-      "e": 3193.22,
-      "n": -11131.61,
+      "e": 3196.19,
+      "n": -11131.806,
       "height": 3.85,
       "yaw": 180,
       "ref": 6,
@@ -527,7 +528,7 @@
       "kind": "flag",
       "e": 3353.42,
       "n": -11128.15,
-      "height": 8.8,
+      "height": 13.4,
       "yaw": 0,
       "ref": 3,
       "color": "#993729"
@@ -2500,8 +2501,8 @@
     },
     {
       "kind": "awning",
-      "e": 3800.53,
-      "n": -11086.68,
+      "e": 3809.37,
+      "n": -11086.62,
       "height": 3.0,
       "yaw": 180,
       "ref": 1,

@@ -1,22 +1,25 @@
 {
   "id": "habs_il1062_columbian_store_buildings",
   "type": "photograph",
-  "citation": "Historic American Buildings Survey, Columbian Exposition Store Buildings, East Fifty-seventh Boulevard and Stony Island Avenue, Chicago, Cook County, Illinois. HABS IL-1062. Library of Congress.",
-  "author": "Historic American Buildings Survey",
-  "date": "Photograph date undetermined in the catalog",
+  "citation": "Cervin Robinson for the Historic American Buildings Survey, 'Exterior-Shop Fronts', Columbian Exposition Store Buildings, East Fifty-seventh Boulevard and Stony Island Avenue, Chicago, Cook County, Illinois, 30 July 1963. HABS IL-1062, photograph 1. Library of Congress, Prints and Photographs Division.",
+  "author": "Cervin Robinson (HABS)",
+  "date": "1963-07-30",
+  "describes_date": "1963-07-30",
   "repository": "Library of Congress, Prints and Photographs Division",
-  "url": "https://www.loc.gov/item/il0095/",
-  "archived_url": "https://www.loc.gov/resource/hhh.il0095.photos/",
-  "locator": "HABS IL-1062 catalog and exterior photograph.",
+  "url": "https://www.loc.gov/pictures/item/il0095.photos.061344p/",
+  "archived_url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/il/il0000/il0095/photos/061344pr.jpg",
+  "locator": "HABS IL-1062, photograph 1, digital ID hhh.il0095/photos.061344p. The nearest bays show the shopfronts and the ornament above the cornice.",
   "tier": 1,
-  "rights_status": "public_domain",
-  "rights_note": "HABS records no known restrictions for photographs made by the US government.",
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress records no known restrictions on photographs made by the US government. The image is used only for comparison.",
   "asset_use": "cross_check",
   "verified": true,
   "what_it_supplies": [
-    "Identification of the surviving one-storey shop ranges as structures associated with the 1893 exposition."
+    "Identification of the surviving one-storey shop ranges as structures associated with the 1893 exposition.",
+    "The 1963 arrangement of display windows, recessed entries, fascia boards, balusters and pierced triangular ornaments."
   ],
   "what_it_does_not_supply": [
-    "A July 1893 facade view, individual shop tenants, signage or exact heights."
+    "A July 1893 facade view, individual shop tenants, signage, colours or exact heights.",
+    "Proof that every shop retained its original details in 1963."
   ]
 }

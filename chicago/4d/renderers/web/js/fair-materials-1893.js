@@ -146,6 +146,12 @@ const project=/* glsl */`
       wood=step(.09,color.r);
       pale=0.0;
     }
+  #elif defined(FAIR_SHOPS)
+    // Single sheets of plate glass, tagged independently of the sky gradient.
+    glass=aFairObject;
+    pale=0.;
+    gold=float(color.r>.79 && color.g>.57 && color.b<.29);
+    wood=(1.-glass)*(1.-gold);
   #elif defined(FAIR_HALL)
     // The opening atlas assigns the first 112 texels to glass, the
     // next 112 to door panels and the final white strip to solid faces.
@@ -160,6 +166,13 @@ const project=/* glsl */`
       else wood=1.;
     }
     p.xz-=vec2(4500.,11500.);
+  #elif defined(FAIR_RIDE)
+    // Local metres on the rotating batches keep the grain attached as
+    // the cars move. The viaduct alone uses Chicago coordinates.
+    if(p.x>1000.) p.xz-=vec2(3371.,11109.);
+    glass=1.-step(.003,length(color-vec3(.0382,.0630,.0931)));
+    wood=float(color.r>.074 && color.r>color.g*1.27 && color.g>color.b*1.33);
+    gold=1.-step(.007,length(color-vec3(.4678,.2582,.0612)));
   #elif defined(FAIR_ADMIN)
     // The Administration builder uses uniform swatches per face.
     // Match its three gray window panes and the deeply recessed entry.
@@ -241,7 +254,14 @@ if(vFairFace.w>=0.) {
   float tone=castField.r*.40+tool.r*.25;
   float shade=1.;
   fairBump=.105*castField.gb+.17*vec2(-tool.b,tool.g);
-  #ifdef FAIR_FURNITURE
+  #ifdef FAIR_RIDE
+    // Wear at the foot of the lining and a fine horizontal joint on
+    // the pale painted panels. Keep these off tread tops and glazing.
+    float seam=fairRepeat(h,.263);
+    float joint=fairGroove(seam,.006,px.y);
+    shade-=.22*joint*staff+.09*wood*(1.-smoothstep(.0,.61,abs(h)));
+    fairBump.y+=sign(seam)*staff*.124*joint;
+  #elif defined(FAIR_FURNITURE)
     float kind=vFairFace.w;
     float foot=1.-smoothstep(.0,.16,h);
     shade-=foot*.26;
@@ -279,6 +299,11 @@ if(vFairFace.w>=0.) {
       }
       shade-=.25*(1.-smoothstep(.0,.043,abs(h-.25)));
     }
+  #elif defined(FAIR_SHOPS)
+    // A raking shadow beneath the projecting sign and rain-darkened sills.
+    shade-=.18*(1.-smoothstep(.0,.18,h));
+    shade-=.31*(1.-smoothstep(.0,.26,abs(h-3.20)));
+    shade-=.14*(1.-smoothstep(.0,.09,abs(h-.34)));
   #else
     #ifdef FAIR_ADMIN
       // The four pavilions have a 2.8 m plinth. The 0.86 m courses
@@ -427,6 +452,8 @@ if(vFairFace.w>=0.) {
       // windows. The strips are .273 of a face apart at .978 radius.
       float pitch=.273*.978*.3781*10.5;
       vec2 pane=vec2(floor(st.x/pitch+.5),0.);
+    #elif defined(FAIR_RIDE)
+      vec2 pane=vec2(floor(st.x/1.622+.5),step(-.63,h));
     #else
       vec2 pane=vec2(0.);
     #endif
@@ -527,7 +554,8 @@ function coat(material,mode,tile) {
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(this,shader,renderer);
     shader.uniforms.uFairFinish={value:tile};
-    shader.vertexShader=define+varyings+(mode==='FAIR_FURNITURE' || mode==='FAIR_HALL'?'attribute float aFairObject;\n':'')
+    const tagged=mode==='FAIR_FURNITURE'||mode==='FAIR_SHOPS'||mode==='FAIR_HALL';
+    shader.vertexShader=define+varyings+(tagged?'attribute float aFairObject;\n':'')
       +shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     shader.fragmentShader=define+varyings+library+shader.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>'+surfaces)
@@ -550,11 +578,16 @@ export function finishFairSurfaces(meshes,confidence) {
     let mode;
     if(name==='context:fair:administration-building-1893') mode='FAIR_ADMIN';
     else if(name==='context:fair:peristyle-1893' || name.startsWith('context:fair:crossing:stone:')) mode='FAIR_STONE';
+    else if(name.startsWith('context:fair:ferris-') || name==='context:fair:woodlawn-viaduct-1893') mode='FAIR_RIDE';
     else if(name.startsWith('context:fair:district:')) {
       hallFinishes(mesh.geometry);
       mode='FAIR_HALL';
     }
-    else if(name.startsWith('context:fair:furnishing:')) {
+    else if(name==='context:fair:shops_57th_1893') {
+      mesh.material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.85});
+      confidence?.patch(mesh.material);
+      mode='FAIR_SHOPS';
+    } else if(name.startsWith('context:fair:furnishing:')) {
       const kind=furniture.get(name.split(':').pop());
       if(!kind) continue;
       if(!goods) {

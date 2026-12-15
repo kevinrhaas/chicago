@@ -1,0 +1,21 @@
+# The Dahomey exhibition on the Midway
+
+The 1893 attraction charged a quarter to watch performances and craft demonstrations by people from West Africa during France’s war against Dahomey. The signs advertised the concession in colonial terms. The model shows the Chicago enclosure. The fair’s racial stereotypes and its claims about the participants’ lives are unreliable.
+
+## The gate
+
+- [C. D. Arnold and H. D. Higinbotham, Official Views, plate 110, 1893](https://commons.wikimedia.org/wiki/File:Dahomey_Village--On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_110.jpg) shows two elevated wooden platforms, cross rails, narrow posts, layered roofs, a reed fence with tied timbers, two gridded ticket windows, a low rail, a scalloped parasol over a stand and a shaped sign between tall poles. [Rijksmuseum RP-F-2001-7-897-110](https://commons.wikimedia.org/wiki/Special:Redirect/page/85386374) is another scan of that plate.
+- The flag and street lamp obscure some lettering. The three lines approximate “Dahomey Village”, “Benin-French-Colony” and “West-Africa-Coast”. This is a reading of the advertising. The tricolor, sign paint, board thickness and textiles are inferred. One flag responds to the scene wind. No figures, illustrated posters or people appear. The separate street lamps retain their existing locations.
+- [Flinn, Official Guide, p. 24](https://archive.org/details/officialguidetow00flin/page/24/mode/1up) places the entrance between Lapland and Old Vienna on the south side of the street and confirms the 25-cent fee. The [Official Guide to Midway Plaisance, p. 30](https://archive.org/details/officialguidetom00flin/page/30/mode/1up), revised August 10, 1893, calls it number 30 in its own sequence. The guide postdates the July scene.
+
+## Inside the perimeter
+
+[Union News, 1893, no. 5 at G-4](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News_(cropped_to_the_Midway_Plaisance).jpg) gives a 150 by 195 ft concession, about 45.7 by 59.4 m. The smaller 38.12 by 18.90 m building envelope in the scene retains one pick target. The low admission rails leave a central opening leading into the yard. Wall segments around individual structures define the walking limits. The towers rise to 4.90 m, the sign frame to 6 m and the masts to 9.37 m. These dimensions are estimates.
+
+[William E. Cameron, 1893, pp. 679–680](https://archive.org/details/worldsfairbeingp00will/page/679/mode/1up) describes the wooden front and two platforms. [Trumbull White and William Igleheart, 1893, p. 583](https://archive.org/details/worldscolumbiane02whit/page/583/mode/1up) describes three houses including a museum, huts in two groups and four open cooking sheds. The compressed arrangement, six small huts, precise forms and finishes are inferred. The [detailed Midway map](https://commons.wikimedia.org/wiki/File:Midway_Plaisance_Map_(detailed).jpg) suggests a low range on the southern edge but gives no reliable interior plan. Samoa is already represented within [the South Sea exhibit](MIDWAY-ENTRANCES.md#java-village-and-south-sea-exhibits) at `midway_24`. No separate Samoan lot was established.
+
+## Plate check
+
+From `chicago/4d`, run `node tools/test_village_midway_1893.mjs`. The test matches 32 vertices of the tablets, tower roofs and rails, booth windows and price board against the [1,280 by 1,009 scan](https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Dahomey_Village--On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_110.jpg/1280px-Dahomey_Village--On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_110.jpg), SHA-256 `178ebb91ee0dde50a6e3343d35d9ea83f75130dfcd36230b8b3a870e73df46fe`. The camera and proportions were adjusted against these same points. Residuals of 8.24 px RMS and 15.82 px maximum describe the fit of this frontage only.
+
+For a comparable view, stand at E 2904.32, N −11112.07, 1.68 m above the building datum. Face 190.01°, look up 5.28° and use a 24.64° vertical field of view. The comparison includes 0.875° image rotation. Both levels keep the same controls, boundaries and wind seams. The isolated test checks 12,354 triangles in Full and 3,444 in Light for collapsed faces after conversion to single precision.

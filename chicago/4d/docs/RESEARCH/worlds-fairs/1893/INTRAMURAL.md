@@ -9,27 +9,21 @@ The electric railway ran from a loop across the North Inlet, around the state bu
 - [Barrett, *Electricity at the Columbian Exposition*](https://archive.org/details/electricityatco00barrgoog), pp. 291–298, records completion in April, trains on opening day, and the actual loops. The contemporary [Official Directory](https://archive.org/details/officialdirector00worl), pp. 204 and 495, describes the platforms over the terminal tracks and the station in the Agricultural Colonnade.
 - [Higinbotham’s report](https://archive.org/details/reportofpresiden00worluoft), p. 311, corroborates a 3.11-mile double track with eleven stations and fifteen four-car trains. Barrett's operating report gives 19 minutes end to end and 42 minutes for the round trip with layovers. Flinn's shorter estimate is unsuitable for a full circuit.
 
-Barrett describes standard gauge with 12 feet between track centres, generally 25 feet between yellow-pine bents, 15-inch steel stringers, eight-foot pine ties and a third rail inside each track. The model uses these intervals and shares the open tie texture with the steam elevated. The repeat spacing of the ties and the rail-head section come from that renderer. The 13-foot spacing reported on some tight curves remains unresolved.
+Barrett describes standard gauge with 12 feet between track centres, generally 25 feet between yellow-pine bents, 15-inch steel stringers, eight-foot pine ties and a third rail inside each track. The model approximates these intervals and shares the open tie texture with the steam elevated. The repeat spacing of the ties and the rail-head section come from that renderer. The 13-foot spacing reported on some tight curves remains unresolved.
 
 ## Reconstruction and limits
 
-The rendered main line and both single-track returns give about 9.93 km of running track, within 1% of the reported 6.22 miles. The plan controls guide the curves. The side clearances and exact radii remain estimates. The route preserves the narrow gap by East India and circles the Indian School. The track gains extra height over the reconstructed 56th Street and Annex roofs. The exact grades and headroom differ from Barrett's mean 26 feet on the high section.
+The rail mesh, station chainages and **Intramural Railway** transport overlay all come from a single set of registered controls. Double track follows a shared centerline with a separate single-track return at either end. Rounded curves trim the plan corners. A circuit measures 9,871.5 m, about 1.4% shorter than the reported 6.22 miles. Side clearances, curve radii and grades remain estimates. The elevated rises above the reconstructed Transportation Annex roof and the terminal tracks. Its higher sections differ from Barrett's mean 26 feet. Posts avoid walking axes, the station approaches and other railway tracks. Some stand on paving beside the travel line.
 
-Eight sites have pairs of covered platforms. Their labels identify places in the model and make no claim to reproduce station boards.
+The [eleven station pairs](intramural-stations.md) follow the railway circular and Higinbotham’s final count. They supersede an earlier reading of eight sites. The earlier 56th Street and Annex marks on the plan can also indicate entrances or transfer facilities. The model follows the circular for passenger stops and uses the plan for alignment. The date of the French Bakery opening remains uncertain. Its sign reads “INTRAMURAL”. The Administration stop uses a covered passage across the Perron and an inferred upper footbridge to connect the two platforms. Visitors can walk all 21 ground entrances. The guard rails keep visitors off the running tracks.
 
-| Site | Evidence |
-| --- | --- |
-| North Inlet | Inlet crossing on the plan and Barrett’s description of access from the two shores |
-| Virginia and Iowa | Station marking at the bend on the eastern state avenue |
-| 56th Street | Widened mark at the north gate, shared with the Public Comfort parcel. Its use as a stop is inferred. |
-| 59th Street | Station marking west of the Woman’s Building |
-| Transportation Annex | Connection with Jackson Park on the steam elevated, as shown in the [station photograph](https://www.chicago-l.org/stations/jackson_park.html) |
-| Terminal Station | Directory description of the upper connection across the perron |
-| Agricultural Colonnade | Directory description and the station marking beside the Stock Pavilion |
-| Forestry | Station marking between Forestry and Anthropology |
-
-The other three sites still need confirmation. The platforms, gated external stairs where clear of mapped walks, roof forms and colours are estimates. Four stationary sets represent the documented four 47-foot cars per train, with a motor car at the head. Individual positions, finishes, benches and running gear are illustrative. The train positions do not assert a particular July 1 timetable. The exhibit has no boarding or ride simulation.
+Four standing [four-car trains](TRAIN.md) share one detailed geometry in each detail tier. The model places them on straight, level sections with opposing running directions. Positions, finishes and fittings are illustrative. No exact July 1 timetable is implied. The model has no boarding or scheduled ride service.
 
 ## Checks
 
-Run `node tools/test_north_walk_1893.mjs` in `chicago/4d`. Both detail levels check the running distance, average support spacing, station floors and shelters, car roofs and clearance of posts and stairs from mapped footpaths. The test also walks the original north route under the elevated. `node tools/test_court_walk_1893.mjs` checks the southern approach and the island crossings.
+Run the following from the 4D root in both detail tiers.
+
+- `node tools/test_intramural_1893.mjs` checks the loop joins, mileage and wheel placement of all four trains.
+- `node tools/test_intramural_stations_1893.mjs` checks the stairs, guards, covered terminal crossing, Midway underpass and a terminal shed post beneath the elevated walk.
+- `node tools/test_north_walk_1893.mjs` checks all eleven platform pairs, canopies, train roofs, average bent spacing, transport map and clearances under elevated structures.
+- `node tools/test_court_walk_1893.mjs` checks the southern approach and island crossings.

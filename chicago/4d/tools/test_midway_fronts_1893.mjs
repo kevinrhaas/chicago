@@ -6,6 +6,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
 import { midwayFronts } from '../renderers/web/js/midway-fronts-1893.js';
+import { irishMidway } from '../renderers/web/js/irish-midway-1893.js';
+import { showsMidway } from '../renderers/web/js/shows-midway-1893.js';
+import { turkishMidway } from '../renderers/web/js/turkish-midway-1893.js';
+import { villageMidway } from '../renderers/web/js/village-midway-1893.js';
+import { bazaarsMidway } from '../renderers/web/js/bazaars-midway-1893.js';
 import { midwayGate } from '../renderers/web/js/midway-booths-1893.js';
 
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
@@ -19,8 +24,12 @@ const {furnishFair}=await import('../renderers/web/js/fair-furnishings.js');
 const read=async name=>JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1893/'+name+'.json',import.meta.url)));
 const {buildings}=await read('midway');
 const {sites}=await read('midway-details');
-const ids=midwayFronts.map(([id])=>id);
-assert.equal(new Set(ids).size,8);
+const {halls}=await import('../renderers/web/js/exhibition-halls-1893.js');
+const entries=[...midwayFronts,...irishMidway,...villageMidway,...showsMidway,...turkishMidway,...bazaarsMidway];
+assert.equal(entries.length,13);
+assert.equal(new Set(entries.map(([id])=>id)).size,13);
+for(const [id,draw] of entries) assert.equal(halls.get(id),draw);
+const ids=[5,11,16,20,26,30,34,37].map(n=>'midway_'+n);
 const rows=sites.filter(s=>s.kind==='kiosk' && midwayGate(s.e,s.n)).map(s=>{
   assert.equal(s.ref,midwayGate(s.e,s.n)==='cottage'?11:12);
   return [s.kind,s.e,s.n,s.height,s.yaw,s.color,0,0];
@@ -28,10 +37,10 @@ const rows=sites.filter(s=>s.kind==='kiosk' && midwayGate(s.e,s.n)).map(s=>{
 assert.equal(rows.length,14);
 
 // Registered quadrilaterals run counterclockwise in east, north.
-function contains(pts,x,z) {
+function contains(pts,x,z,margin=.003) {
   return pts.every(([e,n],j)=>{
     const [u,v]=pts[(j+1)%pts.length];
-    return (u-e)*(z-n)-(v-n)*(x-e)>=-.003*Math.hypot(u-e,v-n);
+    return (u-e)*(z-n)-(v-n)*(x-e)>=-margin*Math.hypot(u-e,v-n);
   });
 }
 const full=new Map();
@@ -54,7 +63,9 @@ for(const detail of ['full','light']) {
     for(let i=0;i<position.count;i++) {
       if(aFairCloth?.getW(i)) continue;
       const x=position.getX(i),n=-position.getZ(i),y=position.getY(i);
-      const index=site.parts.findIndex(part=>contains(part.pts,x,n));
+      // A stone apron bridges the walk compiler’s clearance at both Irish gates.
+      const apron=(id==='midway_34'||id==='midway_37')&&y>.08&&y<.13;
+      const index=site.parts.findIndex(part=>contains(part.pts,x,n,apron ? .67 : .003));
       assert.ok(index>=0,id+' outside its lot at '+[x,n]);
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,id+' degenerate face');
       heights[index]=Math.max(heights[index],y);

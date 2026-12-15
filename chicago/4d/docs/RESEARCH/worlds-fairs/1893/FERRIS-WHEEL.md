@@ -1,0 +1,40 @@
+# The Ferris Wheel, its platforms and the Woodlawn crossing
+
+## Finding the two views
+
+The first stop on the fair jaunt remains on the Midway, east of the wheel. **Full Ferris Wheel** in Go to uses the existing aerial view from the south. It stands 68 m above ground at east 3,198 m and north −11,209 m, bearing 2.5°, looking down 14°. This is a composed viewpoint for seeing the entire mechanism. The original ground station for comparing the canopy is at east 3,198.02 m and north −11,139.84 m, bearing 8°.
+
+Walk north from the south branch of the Midway to see the exit flights. Follow the other branch to the price boards and admission gates. The visitor can climb all twelve flights and return. The landing gates stay shut. The moving cars and underground engine have no accessible interior.
+
+## What fixes the wheel
+
+The [Union News sheet and its registration](terrain/README.md) locate the site. The axle remains at east 3,202.36 m and north −11,110.866 m. The two street branches and the site stop stay in place. The boarding court joins their existing paving. Four small stands and two awnings move clear of the steps. The taller flagstaffs keep the open street edge.
+
+The [June 18 Tribune account](https://chicagology.com/columbiaexpo/fair007/) gives a 250-foot diameter, two 140-foot supports, a 45-foot axle, paired crowns 40 feet apart radially and 36 enclosed cars. The express dimensions of the Tribune give a consistent fit to the two crown assemblies. Contemporary guides give different tower heights. The model retains the Tribune measurements used by the original wheel builder.
+
+* Under “How to Get on Board” the account places six railed platforms on each side. Visitors boarded at the north doors and left at the south doors. It gives fifty cents for two turns.
+* At a stop the six lowest hangers lie 5°, 15° and 25° either side of bottom centre. Each platform is set from the corresponding hanger. For angle θ, lateral distance is 125 sin θ feet and sill elevation is 140 − 125 cos θ − 9 feet. That gives paired levels near 1.97, 3.13 and 5.40 m above grade. Each station landing and every actual tread have matching walking surfaces. Widths, mid-landings, ticket windows, barriers, the chain enclosure and the mirror treatment of the opposite shelter are inferred.
+* The report describes a buried engine beneath the eastern half and paired nine-foot sprockets sixteen feet apart. The visible housing, louvers and connecting chain covers are reconstructed. The two pairs of sprockets turn against the rim. The cars translate around their axles while staying vertical. Rods, hatches, mullions and roof details use the ground and coloured views.
+* The Tribune anticipated twenty minutes per revolution. [Higinbotham’s 1898 report, pp. 88–89](https://archive.org/details/reportofpresiden00worluoft/page/88/mode/1up) records about 25 minutes for both turns. As explained in [the Midway notes](MIDWAY.md#the-wheel-and-its-two-approaches), the model follows that duration and the two-circuit pattern described in Chicagology’s introduction. The first turn takes fifteen minutes with six twenty-second stops, then the second runs continuously for ten minutes. The split, direction and four-second speed transitions are estimates. The wheel and sprockets pause together after dark, during animation holds and when reduced motion is enabled.
+
+The [street photograph](https://chicagology.com/wp-content/themes/revolution-20/columbian2/ferriswheelgroundview.jpg) shows the radiating metal arch ribs, glazed cars, striped awning, the words **FERRIS WHEEL** on a temporary screen and the dark three-line **CLOSETS / AND / WASH ROOMS** board. The model moves the wheel lettering above the open entrances and places the board over a reconstructed service stand. The [hand-coloured view](https://chicagology.com/wp-content/themes/revolution-20/columbian/picturesquechicagoferriswheel.jpg) guides the warm car trim, double bearing flags and muted green canopy. The price board uses the reported admission. Sign positions, colour, type and relief are interpretations.
+
+## Beneath Woodlawn Avenue
+
+[Rand McNally’s Handy Guide, p. 198](https://archive.org/details/randmcnallycosha00chic/page/198/mode/2up) describes passing under Woodlawn Avenue between the Turkish Village and Moorish Palace. The Union News plan labels the north–south strip “VIADUCT”. The existing alignment reads back to pixels (1675, 1330), (1678, 1496) and (1683, 1647) in the registered 5,949 × 4,338 image. The model straightens the trace and meets the inner edges of 59th and 60th Streets.
+
+[Official Views, plate 98](https://www.gutenberg.org/files/22847/22847-h/images/098.jpg) looks east from the wheel. Enlarge the crossing in the lower centre. Three clear bays sit beneath a pale fascia and dark board fence. At left the booth reads **OFFICIAL MIDWAY PLAISANCE PHOTOGRAPHS** with **PHOTOGRAPHS** repeated below. At right the readable words are **OFFICIAL**, **CATALOGUES** and **EXPOSITION**. The smaller intervening text remains unresolved. The higher road has a reconstructed 7.92 m width, 5.88 m crest and 4.41 m nominal clearance. The ramps, retaining walls, posted fence, shop dimensions, boards and colours are estimates.
+
+A pedestrian entering from the avenue passes under the middle span. A visitor arriving up either ramp stays on the upper roadway. Only that middle span uses the walker’s two-level deck handling. Its guards apply on top. The ramp sides remain closed at grade.
+
+## Verification
+
+From the 4D directory run the following commands on the integrated scene.
+
+```sh
+python3 tools/build_fair_context_1893.py --check
+node tools/test_ferris_wheel_1893.mjs
+node tools/test_fair_districts.mjs
+```
+
+The wheel check covers both detail levels. It samples each six-car stop, moving cabin clearances and the opening of the second circuit. It walks the twelve stair flights, the two promenade branches, three underpasses and upper street. It checks the aerial camera at desktop and narrow portrait aspect ratios.

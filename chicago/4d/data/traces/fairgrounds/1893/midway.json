@@ -724,7 +724,7 @@
     {
       "id": "midway_42",
       "label": "Indian Bazaar",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "A stereograph shows the recessed porch and striped window shades at the Indian Bazaar. The minaret visible beyond belonged to the neighboring concession. The porch steps are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -749,7 +749,7 @@
               -11085.6
             ]
           ],
-          "height_m": 6,
+          "height_m": 9.46,
           "style": "pavilion",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -1009,7 +1009,7 @@
     {
       "id": "midway_39",
       "label": "Persian concession",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. The depth of the vestibule and the colors are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1034,7 +1034,7 @@
               -11077.319
             ]
           ],
-          "height_m": 11,
+          "height_m": 22.38,
           "style": "dome",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -1062,7 +1062,7 @@
     {
       "id": "midway_38",
       "label": "Zoopraxiscope lecture hall",
-      "note": "Visitors could attend lectures on animal motion. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Eadweard Muybridge illustrated animal locomotion here. A view from the Ferris Wheel shows a recessed portico and a flat roof. The colors, entrance steps and side walls are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1087,7 +1087,7 @@
               -11077.637
             ]
           ],
-          "height_m": 9,
+          "height_m": 14.92,
           "style": "gable",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -1723,7 +1723,7 @@
     {
       "id": "midway_25",
       "label": "Japanese Bazaar",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The Japanese Bazaar sold goods along both sides of its court. Look through the timber gateway toward the rear shops. The gate follows period photographs. The depth of the sales stalls is estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -1748,7 +1748,7 @@
               -11043.465
             ]
           ],
-          "height_m": 9,
+          "height_m": 11.82,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -1776,7 +1776,7 @@
     {
       "id": "midway_37",
       "label": "Irish Village",
-      "note": "Mrs. Hart’s Irish Village featured a model of Donegal Castle. The round towers, sign above the arch and low workshop follow the photograph in Official Views, plate 95. The courtyard is inferred.",
+      "note": "Round towers flanked the Drogheda gateway. A garden and cottages stood between this entrance and a building modeled on Donegal Castle. The arrangement behind the gate is approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -1803,7 +1803,7 @@
               -11040.287
             ]
           ],
-          "height_m": 6.91,
+          "height_m": 15.24,
           "style": "hall",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -1845,7 +1845,7 @@
               -11073.55
             ]
           ],
-          "height_m": 15.21,
+          "height_m": 18.28,
           "style": "tower",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -2195,7 +2195,7 @@
     {
       "id": "midway_5",
       "label": "Dahomey Village exhibit",
-      "note": "The entrance to the Dahomey exhibit had a high fence, paired thatched shelters and small ticket booths. Official Views, plate 110 shows the approach. The yard behind it is inferred.",
+      "note": "Timber platforms flanked the Dahomey ticket booths. The concession charged a quarter to see performances and craft demonstrations by people from West Africa during France’s war with Dahomey. The yard behind the photographed gate is compressed here.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -2222,7 +2222,7 @@
               -11136.698
             ]
           ],
-          "height_m": 8.58,
+          "height_m": 9.37,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -2845,7 +2845,7 @@
     {
       "id": "midway_20",
       "label": "Turkish Village",
-      "note": "The guide describes free access to the bazaar and no public entry into the mosque. The dome, minaret and shop details draw on Official Views, plates 98, 102 and 104. The arrangement of shops is inferred.",
+      "note": "The guide describes free access to the bazaar and no public entry into the mosque. Three passages lead past a mosque and shops with striped awnings. A fair photograph shows the projecting upper bay and street entrance. The layout beyond them is a reconstruction.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -2871,7 +2871,7 @@
               -11130.752
             ]
           ],
-          "height_m": 8.41,
+          "height_m": 10.01,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2913,7 +2913,7 @@
               -11153.198
             ]
           ],
-          "height_m": 8.41,
+          "height_m": 15.11,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2955,7 +2955,7 @@
               -11128.621
             ]
           ],
-          "height_m": 19.79,
+          "height_m": 21.69,
           "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2997,7 +2997,7 @@
               -11129.766
             ]
           ],
-          "height_m": 15.14,
+          "height_m": 12.87,
           "style": "dome",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -3025,7 +3025,7 @@
     {
       "id": "midway_22",
       "label": "Panorama of the Bernese Alps",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The panorama put a view of the Bernese Alps inside a circular building. Look for the lantern above the roof, visible behind the Turkish Village in a photograph. The entrance below is inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide"
@@ -3098,7 +3098,7 @@
               -11154.764
             ]
           ],
-          "height_m": 17,
+          "height_m": 25.68,
           "style": "rotunda",
           "wall": "#e2d7c8",
           "roof": "#4b7182",
@@ -3227,7 +3227,7 @@
     {
       "id": "midway_26",
       "label": "Hagenbeck’s Animal Show",
-      "note": "Hagenbeck’s arena offered a museum, menagerie and circus. The corner towers, striped entrance awning and low arena roof follow Official Views, plate 94. The rear walls and colors are estimates.",
+      "note": "Hagenbeck’s arena offered a museum, menagerie and circus. Three pairs of windows framed each side of Hagenbeck’s striped awning. A ventilated lantern crowned the arena roof. Its position, paint and rear walls are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3254,7 +3254,7 @@
               -11125.749
             ]
           ],
-          "height_m": 18.84,
+          "height_m": 23.23,
           "style": "hall",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -3388,7 +3388,7 @@
     {
       "id": "midway_34",
       "label": "Irish Industries",
-      "note": "The Irish Industries Association built a replica of Blarney Castle here. The square keep, arched gate and awning over a shop follow Official Views, plate 93. Their positions inside the lot are estimates.",
+      "note": "A pointed gateway modeled on Cashel led to workshops, a cloister and a copy of Blarney Castle. The route around the court is reconstructed from descriptions and photographs.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3415,7 +3415,7 @@
               -11146.004
             ]
           ],
-          "height_m": 17.81,
+          "height_m": 23.25,
           "style": "tower",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -3457,7 +3457,7 @@
               -11140.088
             ]
           ],
-          "height_m": 5.74,
+          "height_m": 18.74,
           "style": "gable",
           "wall": "#eee0c9",
           "roof": "#708183",

@@ -16,32 +16,39 @@ export function checkIntramural(city,field,detail) {
     assert.deepEqual(routes[i].pts[0],survey.main.at(t));
     assert.deepEqual(routes[i].pts.at(-1),survey.main.at(t));
   }
-  assert.equal(stops.length,8);
+  assert.equal(stops.length,11);
+  assert.deepEqual(stops.map(s=>s.site),survey.stations.map(s=>s.site));
   assert.equal(trains.length,4);
   assert.ok(Math.abs(length-6.22*1609.344)<150,'round trip within 1.5% of Barrett');
   assert.ok(Math.abs((length-double)/bents-25*.3048)<.3,'support spacing');
   assert.ok(line.geometry.attributes.position.array.every(Number.isFinite));
   const vertical=new THREE.Vector3(0,-1,0);
-  line.updateMatrixWorld();
-  function levels([e,h,z]) {
+  const stations=city.group.getObjectByName(line.name+'-stations');
+  const stock=trains.map((_,i)=>city.group.getObjectByName(line.name+'-train'+(i?'-'+i:'')));
+  for(const mesh of [line,stations,...stock]){
+    mesh.updateMatrixWorld();
+    assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+  }
+  function levels([e,h,z],mesh) {
     return new THREE.Raycaster(new THREE.Vector3(e,h+6,z),vertical)
-      .intersectObject(line).map(hit=>hit.point.y-h);
+      .intersectObject(mesh).map(hit=>hit.point.y-h);
   }
   // Probe actual station decks and canopies. The four trains each have
   // four separate raised roofs above their sequence of seats.
   for(const {site,point} of stops) {
-    const hits=levels(point);
+    const hits=levels(point,stations);
     assert.ok(hits.some(d=>Math.abs(d)<.065),site+' deck');
     assert.ok(hits.some(d=>d>2.8&&d<3.7),site+' shelter');
   }
-  for(const train of trains) {
+  for(const [j,train] of trains.entries()) {
     assert.equal(train.length,4);
-    for(const point of train)assert.ok(levels(point).some(d=>d>.1&&d<.31),'car roof');
+    for(const point of train)assert.ok(levels(point,stock[j]).some(d=>d>.1&&d<.31),'car roof');
   }
   const {footprints}=city.routeFeatures({e0:4100,e1:5700,n0:-12600,n1:-10300});
-  const rail=footprints.filter(f=>f.id.startsWith('rail:intramural-'));
+  const rail=footprints.filter(f=>f.id.startsWith('rail:intramural-post:') ||
+    f.id.startsWith('intramural:') && f.id.endsWith(':stairs'));
   const stairs=rail.filter(f=>f.id.includes('stair'));
-  assert.ok(stairs.length>=4);
+  assert.equal(stairs.length,21);
   assert.ok(rail.length>1000);
   // Every marked approach needs a clear capsule-width passage. Check
   // against the entire centreline segment, even between survey vertices.
@@ -60,7 +67,15 @@ export function checkIntramural(city,field,detail) {
       for(const [x,y,dx,dy] of cull) {
         const w=Math.max(0,Math.min(1,((u-x)*dx+(v-y)*dy)/(dx*dx+dy*dy)));
         const d2=(x+dx*w-u)**2+(y+dy*w-v)**2;
-        assert.ok(d2>(stair?1.42:.85)**2,'walk blocked by '+f.id);
+        if(stair && d2<=1.42**2) {
+          // The walking surface and both rails allow passage under the
+          // high end. The lower, grounded approach must stay clear.
+          const deck=f.guardDeck, E=x+dx*w,N=y+dy*w;
+          assert.ok(deck?.allowUnder && deck.heightAt(E,N)-field.sample(E,N)>2.18,
+            'low stair over walk '+f.id+' at '+[E,N]);
+        } else {
+          assert.ok(d2>.85**2,'walk blocked by '+f.id);
+        }
       }
     }
   }

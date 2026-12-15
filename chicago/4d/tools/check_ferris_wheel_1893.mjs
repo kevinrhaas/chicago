@@ -45,7 +45,7 @@ export function checkWheel(city, scene, terrain) {
       }
   }
 
-  const decks=city.decks.filter(d=>d.id.startsWith('ferris:') && d.id.endsWith(':platform'));
+  const decks=city.decks.filter(d=>d.id.startsWith('ferris_wheel:platform:') && !d.id.includes(':tread:'));
   assert.equal(decks.length,12);
   const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
   // The six lowest cabin floors align with six north and six south
@@ -54,20 +54,21 @@ export function checkWheel(city, scene, terrain) {
   for(const car of low) for(const sign of [-1,1]) {
     const e=frame.position.x+car.x, n=-frame.position.z;
     const toward=sign<0 ? 180 : 0;
-    const deck=decks.find(d=>Math.abs((d.pts[0][0]+d.pts[1][0])/2-e)<.01 && (n-d.pts[0][1])*sign>0);
-    assert.ok(deck && Math.abs(deck.y-(cars.position.y+car.y+min.y))<.002);
-    walker.teleport({local_e:e,local_n:n-sign*17,yaw_deg:toward});
+    const deck=decks.find(d=>d.pts[0][0]<e && e<d.pts[1][0] && (n-d.pts[0][1])*sign>0);
+    // The underframe runners extend below the nine-foot cabin floor.
+    assert.ok(deck && Math.abs(deck.y-(cars.position.y+car.y-9*.3048))<.002);
+    walker.teleport({local_e:e,local_n:n-sign*22.5,yaw_deg:toward});
     const s=walker.state;
     const walk=forward=>{
       move.forward=forward;
-      for(let i=0;i<90;i++) {
+      for(let i=0;i<116;i++) {
         const y=s.groundY;
         walker.update(.04,move);
         assert.ok(!s.flying && Math.abs(s.groundY-y)<.25,'unreachable step at '+deck.id);
       }
     };
     walk(1);
-    assert.ok(Math.abs(s.groundY-deck.y)<.01 && Math.abs(s.n-n)>5 && Math.abs(s.n-n)<6.8,deck.id+' gate');
+    assert.ok(Math.abs(s.groundY-deck.y)<.01 && Math.abs(s.n-n)>5 && Math.abs(s.n-n)<6.8,deck.id+' gate at '+[s.e,s.n,s.groundY,deck.y,Math.abs(s.n-n)]);
     walk(-1);
     assert.ok(Math.abs(s.n-n)>16 && Math.abs(s.groundY-terrain.walkHeight(e,s.n))<.01,deck.id+' return');
   }
