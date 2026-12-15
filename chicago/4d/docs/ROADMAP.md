@@ -5,6 +5,12 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Reading the town in X-RAY (15 December 2026)
+
+In X-RAY, check that the buildings set to ghost remain visible through the
+first draw. In a touch view, try the bottom building tag with the walking
+tip open. Both controls should respond independently.
+
 ## Keeping walkers in motion out of sight (15 December 2026)
 
 The nearest crowd now skips drawing unseen bodies while keeping their steps

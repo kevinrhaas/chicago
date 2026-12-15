@@ -581,6 +581,8 @@ export function createConfidenceView({
     ditherGhost.add(m);
     m.defines = { ...(m.defines || {}), CHICAGO_GHOST_DITHER: '' };
     m.needsUpdate = true;
+    // Identify just this one change to the draw scheduler (program-warm.js).
+    m.ghostDitherVersion = m.version;
   }
   const ghostable = (m) => !!m && patched.has(m) && !ditherGhost.has(m) && !(m.transmission > 0) && m.visible !== false;
   const allDither = (m) => (Array.isArray(m)

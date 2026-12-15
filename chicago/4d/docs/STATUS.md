@@ -18,6 +18,14 @@ Use `FRAMES=0 OUT=/tmp/specimens node tools/review_flora_references.cjs`
 to add the historical camera pairs to a completed specimen set. None of
 these comparisons certifies a historical match or measures a physical phone.
 
+## X-RAY and building tags (15 December 2026)
+
+The X-RAY pass now draws its temporary ghost materials while they are still
+on the building. A deferred draw would find the ordinary materials restored.
+The bottom building tag and the first-use walking tip share a column.
+Published browser checks exercise both controls together, aim above street
+traffic, and wait for road marker shaders before measuring the road surface.
+
 ## Elm crowns down the street (15 December 2026)
 
 Mature vase elms keep their fork and a few smaller branches when the viewer
