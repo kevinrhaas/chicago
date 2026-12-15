@@ -9804,8 +9804,9 @@ async function boot() {
   const peopleDirectory = (() => {
     const url = new URL(`sidecars/${loaded.scene.id ?? YEAR}/people.json`, bases.dataBase);
     // Downtown reuses four model assets without importing their 1904 residents.
-    const contextOnly = !draws('residents') && !draws('humans') &&
-      (loaded.scene.id === '1893_downtown' || loaded.scene.structure_ids?.length === 0);
+    const contextOnly = (loaded.scene.id === '1893_downtown' ||
+      (Array.isArray(loaded.scene.structure_ids) && loaded.scene.structure_ids.length === 0))
+      && !draws('residents') && !draws('humans');
     let known = people ? true : false, asked = !!people || contextOnly, loading = null;
     return {
       get known() { return known; },
