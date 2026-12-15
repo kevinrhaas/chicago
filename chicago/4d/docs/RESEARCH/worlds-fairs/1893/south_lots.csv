@@ -1,0 +1,212 @@
+route,side,cross,along_m,offset_m,width_m,depth_m,kind,stories,number,sheet,locator,note,profile
+madison_south,E,62nd_st_west,156.9,22.2,6.9,24.4,flat,4,6113,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,149.8,22.2,6.9,24.4,flat,4,6115,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,142.7,22.2,6.9,24.4,flat,4,6117,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,135.6,22.2,6.9,24.4,flat,4,6119,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,128.5,22.2,6.9,24.4,flat,4,6121,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,121.4,22.2,6.9,24.4,flat,4,6123,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,E,62nd_st_west,-39.7,23.5,9.7,14.9,house,2,6209,31,"Blue Book p. 785, OCR line 146128",Frame dwelling.,frame
+madison_south,W,62nd_st_west,158.1,28.8,8.0,18.2,house,2,6110,31,"Blue Book p. 785, OCR line 146133",Frame dwelling with projection.,frame-bay
+madison_south,W,62nd_st_west,147.5,28.6,8.5,18.5,house,2,6114,31,,Frame dwelling with projection.,frame-bay
+madison_south,W,62nd_st_west,136.6,28.8,7.7,18.0,house,2,6116,31,"Blue Book p. 785, OCR line 146137",Frame dwelling.,frame
+madison_south,W,62nd_st_west,128.4,26.8,7.5,19.8,house,2,6120,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,120.8,26.8,7.5,19.8,house,2,6122,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,113.1,26.8,7.5,19.8,house,2,6126,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,105.5,26.8,7.5,19.8,house,2,6128,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,97.9,26.8,7.5,19.8,house,2,6130,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,90.2,26.8,7.5,19.8,house,2,6132,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,82.6,26.8,7.5,19.8,house,2,6136,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,74.9,26.8,7.5,19.8,house,2,6138,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,35.2,21.5,11.0,17.7,house,2,6156,31,"Blue Book p. 785, OCR line 146140",Frame dwelling with projection.,frame-bay
+madison_south,W,62nd_st_west,-87.3,29.6,7.7,26.4,flat,3,6230,31,,Detached masonry.,brick
+madison_south,W,62nd_st_west,-117.6,22.1,7.5,20.6,flat,4,6238,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,-125.2,22.1,7.5,20.6,flat,4,6240,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,-132.9,22.1,7.5,20.6,flat,4,6244,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,-140.5,22.1,7.5,20.6,flat,4,6246,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+madison_south,W,62nd_st_west,-155.8,27.8,8.0,21.5,house,2,6248,31,,Frame dwelling.,frame
+oglesby_south,E,61st_st_west,92.5,24.7,9.0,16.1,house,2,6033,21,"Blue Book p. 785, OCR line 146229",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,80.0,24.1,8.8,14.1,house,2,6037,21,"Blue Book p. 785, OCR line 146233",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,67.8,24.3,9.2,14.4,house,2,6041,21,"Blue Book p. 785, OCR line 146234",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,54.4,24.1,9.5,14.1,house,2,6045,21,"Blue Book p. 785, OCR line 146236",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,42.3,24.7,9.2,16.4,house,2,6049,21,"Blue Book p. 785, OCR line 146238",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,29.6,23.7,8.7,14.9,house,2,6053,21,"Blue Book p. 785, OCR line 146239",Frame dwelling with projection.,frame-bay
+oglesby_south,E,61st_st_west,16.9,23.4,9.2,14.9,house,2,6059,21,"Blue Book p. 785, OCR line 146240",Frame dwelling with projection.,frame-bay
+oglesby_south,E,62nd_st_west,157.0,26.8,11.8,20.5,house,2,6109,31,,Frame dwelling with projection.,frame-bay
+oglesby_south,E,62nd_st_west,139.9,22.2,15.4,28.0,flat,4,6115-19,31,,Shared envelope for multiple numbers.,brick
+oglesby_south,E,62nd_st_west,128.9,20.0,5.5,21.6,house,2,6121,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,123.2,20.0,5.5,21.6,house,2,6123,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,117.6,20.0,5.5,21.6,house,2,6125,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,111.9,20.0,5.5,21.6,house,2,6127,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,106.2,20.0,5.5,21.6,house,2,6129,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,100.5,20.0,5.5,21.6,house,2,6131,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,94.9,20.0,5.5,21.6,house,2,6133,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,89.2,20.0,5.5,21.6,house,2,6135,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,80.5,26.3,8.4,15.6,house,2,6137,31,"Blue Book p. 785, OCR line 146241",Frame dwelling with projection.,frame-bay
+oglesby_south,E,62nd_st_west,63.3,20.4,15.2,22.5,flat,3,6143-45,31,,Shared envelope for multiple numbers.,brick
+oglesby_south,E,62nd_st_west,-102.3,19.4,7.5,22.5,flat,4,6235,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-110.0,19.4,7.5,22.5,flat,4,6237,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-117.6,19.4,7.5,22.5,flat,4,6239,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-125.3,19.4,7.5,22.5,flat,4,6241,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-133.0,19.4,7.5,22.5,flat,4,6243,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-140.6,19.4,7.5,22.5,flat,4,6245,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-148.3,19.4,7.5,22.5,flat,4,6247,31,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,62nd_st_west,-155.9,19.4,7.5,22.5,flat,4,6249,31,"Blue Book p. 785, OCR line 146243",Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,E,63rd_st,-54.7,27.0,10.0,15.6,house,2,6315,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,E,63rd_st,-71.5,34.7,9.7,25.6,house,2,6321,44,"Blue Book p. 786, OCR line 146253",Frame dwelling with projection.,frame-bay
+oglesby_south,E,63rd_st,-120.5,29.3,10.0,16.7,house,2,6337,44,,Frame dwelling.,frame
+oglesby_south,E,63rd_st,-137.7,30.9,11.1,17.9,house,2,6341,44,"Blue Book p. 786, OCR line 146257",Frame dwelling with projection.,frame-bay
+oglesby_south,E,64th_st_west,-81.7,28.2,10.3,19.8,house,2,6421,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,E,64th_st_west,-128.0,32.7,11.8,19.8,house,2,6437,44,"Blue Book p. 786, OCR line 146264",Frame dwelling with projection.,frame-bay
+oglesby_south,E,64th_st_west,-185.8,31.8,9.8,18.0,house,2,6457,44,"Blue Book p. 786, OCR line 146266",Atlas reads 6357. Read as 6457 by block sequence and 1893 register.,frame
+oglesby_south,E,66th_st_west,184.5,26.7,8.7,17.0,house,2,6501,58,"Blue Book p. 786, OCR line 146273",Shifted 1.6 m south for registration at 65th.,frame-bay
+oglesby_south,E,66th_st_west,170.7,26.4,9.0,17.0,house,2,6505,58,"Blue Book p. 786, OCR line 146274",Frame dwelling with projection.,frame-bay
+oglesby_south,E,66th_st_west,135.6,27.0,7.7,16.9,house,2,6519,58,"Blue Book p. 786, OCR line 146275",Frame dwelling with projection.,frame-bay
+oglesby_south,E,66th_st_west,124.0,27.4,8.7,22.1,house,2,6521,58,"Blue Book p. 786, OCR line 146277",Frame dwelling.,frame
+oglesby_south,E,66th_st_west,113.9,25.2,8.8,13.9,house,2,6525,58,,Frame dwelling.,frame
+oglesby_south,E,66th_st_west,98.8,23.7,8.2,15.9,house,2,6529,58,"Blue Book p. 786, OCR line 146279",Frame dwelling with projection.,frame-bay
+oglesby_south,E,66th_st_west,54.0,27.0,7.0,23.9,house,2,6545,58,,Attached fronts.,brick-row
+oglesby_south,E,66th_st_west,46.1,27.0,7.7,23.9,house,2,6547,58,,Attached fronts.,brick-row
+oglesby_south,W,61st_st_west,98.0,30.6,7.5,24.1,flat,3,6032,21,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,W,61st_st_west,90.3,30.6,7.5,24.1,flat,3,6034,21,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,W,61st_st_west,82.7,30.6,7.5,24.1,flat,3,6036,21,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,W,61st_st_west,75.1,30.6,7.5,24.1,flat,3,6038,21,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+oglesby_south,W,61st_st_west,52.6,28.9,6.6,21.1,house,2,6046,21,"Blue Book p. 786, OCR line 146282",Two masonry houses with narrow separation.,brick
+oglesby_south,W,61st_st_west,44.4,28.9,5.6,21.1,house,2,6048,21,,Two masonry houses with narrow separation.,brick
+oglesby_south,W,62nd_st_west,159.5,28.4,7.0,14.3,house,2,6110,30,"Blue Book p. 786, OCR line 146287",Frame dwelling.,frame
+oglesby_south,W,62nd_st_west,121.4,31.0,6.9,22.9,flat,3,6122,30,,Detached masonry.,brick
+oglesby_south,W,62nd_st_west,113.4,29.3,6.9,19.5,house,2,6126,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,105.6,29.3,7.7,19.5,house,2,6128,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,84.4,31.0,4.6,21.3,house,2,6134,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,79.2,31.0,4.8,21.3,house,2,6136,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,74.0,31.0,4.8,21.3,house,2,6138,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,67.4,31.1,7.5,22.1,flat,3,6142,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,59.4,31.1,7.4,22.1,flat,3,6144,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,51.2,27.7,7.0,16.1,house,2,6146,30,"Blue Book p. 786, OCR line 146288",Frame dwelling.,frame
+oglesby_south,W,62nd_st_west,33.9,28.6,12.5,19.5,house,2,6150,30,"Blue Book p. 786, OCR line 146296",Frame dwelling with projection.,frame-bay
+oglesby_south,W,62nd_st_west,20.9,31.2,7.7,21.5,flat,3,6156,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,13.1,31.2,7.2,21.5,flat,3,6158,30,,Attached fronts.,brick-row
+oglesby_south,W,62nd_st_west,-42.0,27.8,5.9,16.9,house,2,6212,30,"Blue Book p. 786, OCR line 146297",Frame dwelling with projection.,frame-bay
+oglesby_south,W,62nd_st_west,-49.2,29.1,6.7,20.2,house,2,6214,30,"Blue Book p. 786, OCR line 146298",Frame dwelling.,frame
+oglesby_south,W,62nd_st_west,-59.0,24.9,7.5,16.1,house,2,6216,30,,Frame dwelling.,frame
+oglesby_south,W,62nd_st_west,-73.7,29.0,7.7,19.3,house,2,6220,30,"Blue Book p. 786, OCR line 146299",Frame dwelling with projection.,frame-bay
+oglesby_south,W,62nd_st_west,-88.4,28.8,8.4,18.0,house,2,6224,30,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,62nd_st_west,-107.7,20.7,15.4,22.8,flat,3,6230-32,30,,Shared envelope for multiple numbers.,brick
+oglesby_south,W,62nd_st_west,-120.0,29.0,7.2,15.4,house,2,6234,30,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,62nd_st_west,-138.6,21.4,15.4,22.1,flat,3,6240-42,30,,Shared envelope for multiple numbers.,brick
+oglesby_south,W,63rd_st,-71.8,30.7,10.2,15.9,house,2,6320,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,63rd_st,-104.6,31.5,11.3,17.7,house,2,6334,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,63rd_st,-119.6,30.6,10.2,15.9,house,2,6336,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,63rd_st,-134.0,30.8,8.7,15.7,house,2,6340,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,63rd_st,-152.0,30.8,10.3,11.5,house,2,6344,44,"Blue Book p. 786, OCR line 146304",Frame dwelling.,frame
+oglesby_south,W,63rd_st,-169.3,35.3,9.2,24.1,house,3,6352,44,,Detached masonry.,brick
+oglesby_south,W,63rd_st,-179.8,31.4,8.8,17.2,house,2,6356,44,"Blue Book p. 786, OCR line 146308",Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-19.5,31.2,11.9,18.4,house,2,6400,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-34.7,31.2,8.3,18.8,house,2,6404,44,"Blue Book p. 786, OCR line 146309",Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-48.3,31.4,9.1,19.0,house,2,6410,44,"Blue Book p. 786, OCR line 146310",Frame dwelling.,frame
+oglesby_south,W,64th_st_west,-62.7,32.0,8.2,20.4,house,2,6416,44,"Blue Book p. 786, OCR line 146313",Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-78.2,30.4,9.1,15.9,house,2,6420,44,"Blue Book p. 786, OCR line 146314",Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-94.9,32.1,8.5,19.1,house,2,6424,44,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-124.7,30.5,10.3,17.0,house,2,6436,44,"Blue Book p. 786, OCR line 146315",Frame dwelling with projection.,frame-bay
+oglesby_south,W,64th_st_west,-158.2,34.5,11.4,22.5,house,2,6438,44,"Blue Book p. 786, OCR line 146318",Frame dwelling.,frame
+oglesby_south,W,64th_st_west,-185.3,33.2,9.0,20.4,cottage,1,6456,44,"Blue Book p. 786, OCR line 146319",Half-storey roof inferred.,frame
+oglesby_south,W,66th_st_west,181.2,30.6,8.7,16.1,house,2,6502,58,"Blue Book p. 786, OCR line 146321",Frame dwelling.,frame
+oglesby_south,W,66th_st_west,170.4,32.1,9.5,19.7,cottage,1,6506,58,"Blue Book p. 786, OCR line 146322",Half-storey roof inferred.,frame
+oglesby_south,W,66th_st_west,152.9,28.5,14.4,15.1,house,2,6510,58,"Blue Book p. 786, OCR line 146323",Angled projection within rectangular envelope.,frame-bay
+oglesby_south,W,66th_st_west,141.0,28.9,8.7,15.9,house,2,6516,58,,Frame dwelling with projection.,frame-bay
+oglesby_south,W,66th_st_west,108.7,28.0,7.0,15.1,house,2,6526,58,,Frame dwelling.,frame
+oglesby_south,W,66th_st_west,92.1,29.3,8.8,16.2,house,2,6530,58,"Blue Book p. 786, OCR line 146324",Frame dwelling.,frame
+oglesby_south,W,66th_st_west,75.7,29.5,10.8,18.0,house,2,6534,58,"Blue Book p. 786, OCR line 146325",Frame dwelling with projection.,frame-bay
+sheridan_south,E,62nd_st_west,142.8,32.4,10.0,19.3,house,2,6119,30,,Frame dwelling.,frame
+sheridan_south,E,62nd_st_west,126.8,32.4,11.3,19.0,house,2,6123,30,,Frame dwelling with projection.,frame-bay
+sheridan_south,E,62nd_st_west,112.7,31.0,8.2,16.1,house,2,6127,30,,Frame dwelling with projection.,frame-bay
+sheridan_south,E,62nd_st_west,97.5,29.6,7.2,14.9,house,2,6131,30,"Blue Book p. 786, OCR line 146340",Frame dwelling.,frame
+sheridan_south,E,62nd_st_west,48.2,34.7,15.4,26.5,flat,3,6147-49,30,,Shared envelope for multiple numbers.,brick
+sheridan_south,E,62nd_st_west,-43.2,28.3,7.4,12.9,house,2,6211,30,"Blue Book p. 786, OCR line 146342",Frame dwelling.,frame
+sheridan_south,E,62nd_st_west,-61.0,33.2,15.4,23.4,flat,3,6217-19,30,,Shared envelope for multiple numbers.,brick
+sheridan_south,E,62nd_st_west,-88.7,31.7,5.9,22.8,house,2,6227,30,,Attached fronts.,brick-row
+sheridan_south,E,62nd_st_west,-95.0,31.7,5.7,22.8,house,2,6229,30,,Attached fronts.,brick-row
+sheridan_south,E,62nd_st_west,-103.4,29.0,7.2,14.4,house,2,6231,30,,Frame dwelling.,frame
+sheridan_south,E,62nd_st_west,-118.1,30.2,7.0,14.6,house,2,6237,30,,Frame dwelling.,frame
+sheridan_south,E,62nd_st_west,-126.6,34.5,7.7,22.5,flat,3,6239,30,,Detached masonry.,brick
+sheridan_south,E,62nd_st_west,-135.4,33.3,8.7,21.6,house,2,6241,30,"Blue Book p. 786, OCR line 146344",Later repair use omitted. Residential address in 1893.,frame
+sheridan_south,E,63rd_st,-70.1,29.7,7.5,14.1,house,2,6319,44,"Blue Book p. 786, OCR line 146348",Paired frame dwellings.,frame-row
+sheridan_south,E,63rd_st,-77.8,29.7,7.0,14.1,house,2,6321,44,,Paired frame dwellings.,frame-row
+sheridan_south,E,63rd_st,-101.1,29.1,7.9,15.6,house,2,6331,44,"Blue Book p. 786, OCR line 146352",Frame dwelling.,frame
+sheridan_south,E,63rd_st,-118.3,30.2,9.2,15.6,house,2,6335,44,"Blue Book p. 786, OCR line 146353",Frame dwelling.,frame
+sheridan_south,E,63rd_st,-133.4,28.2,9.5,15.4,house,2,6341,44,,Frame dwelling.,frame
+sheridan_south,E,63rd_st,-151.3,25.1,14.1,21.6,flat,3,6345,44,,Detached masonry.,brick
+sheridan_south,E,64th_st_west,-32.2,31.3,9.5,18.1,house,2,6407,44,"Blue Book p. 786, OCR line 146354",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-47.5,31.7,9.9,19.1,house,2,6413,44,"Blue Book p. 786, OCR line 146358",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-63.0,30.3,9.7,17.7,house,2,6417,44,"Blue Book p. 786, OCR line 146359",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-79.6,29.9,7.3,16.5,house,2,6423,44,,Frame dwelling.,frame
+sheridan_south,E,64th_st_west,-95.6,31.1,9.2,19.3,house,2,6427,44,"Blue Book p. 786, OCR line 146361",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-109.4,29.7,10.3,16.3,house,2,6431,44,,Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-124.0,28.6,10.2,14.0,house,2,6435,44,,Frame dwelling.,frame
+sheridan_south,E,64th_st_west,-139.1,29.0,9.4,16.3,house,2,6441,44,"Blue Book p. 786, OCR line 146362",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-153.9,28.7,7.7,14.7,house,2,6445,44,"Blue Book p. 786, OCR line 146365",Frame dwelling with projection.,frame-bay
+sheridan_south,E,64th_st_west,-171.7,29.5,10.5,16.4,house,2,6451,44,"Blue Book p. 786, OCR line 146366",Frame dwelling with projection.,frame-bay
+sheridan_south,E,66th_st_west,170.1,33.8,9.2,14.1,house,2,6507,58,,Frame dwelling with projection.,frame-bay
+sheridan_south,E,66th_st_west,138.8,33.0,9.2,15.6,house,2,6519,58,"Blue Book p. 786, OCR line 146367",Frame dwelling with projection.,frame-bay
+sheridan_south,E,66th_st_west,123.8,36.5,6.1,21.3,house,2,6521,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,117.2,36.5,6.6,21.3,house,2,6523,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,93.0,37.1,6.7,20.5,flat,3,6531,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,86.2,37.1,6.2,20.5,flat,3,6533,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,77.3,35.0,7.5,18.5,house,2,6537,58,"Blue Book p. 786, OCR line 146370",Frame dwelling with projection.,frame-bay
+sheridan_south,E,66th_st_west,62.4,36.5,5.7,21.3,house,2,6541,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,55.9,36.5,6.2,21.3,house,2,6543,58,,Attached fronts.,brick-row
+sheridan_south,E,66th_st_west,21.8,36.1,15.4,22.5,flat,2,6553,58,,Masonry dwelling with attic and curved porch.,brick-attic
+sheridan_south,W,61st_st_west,146.9,31.4,5.3,20.5,house,2,6014,21,"Blue Book p. 786, OCR line 146377",Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,61st_st_west,141.4,31.4,5.3,20.5,house,2,6016,21,"Blue Book p. 786, OCR line 146378",Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,61st_st_west,136.0,31.4,5.3,20.5,house,2,6018,21,"Blue Book p. 786, OCR line 146382",Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,61st_st_west,112.8,32.4,6.3,23.8,house,3,6028,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,106.3,32.4,6.3,23.8,house,3,6030,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,49.2,27.5,12.9,16.1,house,2,6046,21,"Blue Book p. 786, OCR line 146386",Frame dwelling with projection.,frame-bay
+sheridan_south,W,61st_st_west,36.1,31.2,6.2,22.8,house,3,6052,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,29.7,31.2,6.2,22.8,house,3,6054,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,23.1,29.7,4.9,18.8,house,3,6056,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,18.0,29.7,4.9,18.8,house,3,6058,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,61st_st_west,13.0,29.7,4.9,18.8,house,3,6060,21,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,62nd_st_west,142.5,29.4,9.0,15.2,house,2,6116,30,"Blue Book p. 786, OCR line 146390",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,128.1,29.3,7.7,15.2,house,2,6120,30,"Blue Book p. 787, OCR line 146399",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,111.4,29.0,10.7,14.7,house,2,6126,30,"Blue Book p. 787, OCR line 146400",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,97.3,32.0,7.7,16.7,house,2,6130,30,,Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,84.6,29.3,8.5,16.1,house,2,6134,30,"Blue Book p. 787, OCR line 146402",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,68.7,29.9,8.4,15.9,house,2,6140,30,"Blue Book p. 787, OCR line 146403",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,54.2,31.6,8.5,20.6,house,2,6144,30,"Blue Book p. 787, OCR line 146404",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,44.3,33.9,7.7,28.2,flat,3,6148,30,,Detached masonry.,brick
+sheridan_south,W,62nd_st_west,32.4,31.8,14.6,20.3,house,2,6154,30,"Blue Book p. 787, OCR line 146409",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-16.6,29.3,10.7,18.2,house,2,6200,30,"Blue Book p. 787, OCR line 146410",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-30.2,29.5,8.0,17.4,house,2,6204,30,"Blue Book p. 787, OCR line 146416",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-44.2,28.3,10.7,16.4,house,2,6210,30,"Blue Book p. 787, OCR line 146417",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-73.6,29.4,8.8,15.9,house,2,6220,30,"Blue Book p. 787, OCR line 146420",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-88.9,29.6,9.7,17.5,house,2,6224,30,"Blue Book p. 787, OCR line 146421",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-104.4,29.8,9.2,14.7,house,2,6230,30,"Blue Book p. 787, OCR line 146425",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-120.1,30.1,8.8,15.6,house,2,6234,30,"Blue Book p. 787, OCR line 146427",Frame dwelling with projection.,frame-bay
+sheridan_south,W,62nd_st_west,-157.0,31.1,11.1,19.0,house,2,6244,30,"Blue Book p. 787, OCR line 146428",Frame dwelling with projection.,frame-bay
+sheridan_south,W,63rd_st,-74.2,24.1,9.8,14.1,house,2,6322,43,,Frame dwelling.,frame
+sheridan_south,W,63rd_st,-88.7,24.8,6.9,15.6,house,2,6324,43,"Blue Book p. 787, OCR line 146429",Frame dwelling.,frame
+sheridan_south,W,63rd_st,-106.4,24.9,9.0,13.1,cottage,1,6330,43,,Single storey on 1895 sheet.,frame
+sheridan_south,W,63rd_st,-119.8,27.7,6.9,15.1,cottage,1,6334,43,,Half-storey roof inferred.,frame
+sheridan_south,W,63rd_st,-133.4,29.2,4.8,21.0,house,2,6338,43,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,63rd_st,-138.4,29.2,4.8,21.0,house,2,6340,43,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,63rd_st,-143.4,29.2,4.8,21.0,house,2,6342,43,,Attached fronts divided evenly. Numbers follow atlas sequence.,brick-row
+sheridan_south,W,64th_st_west,-47.3,32.1,8.7,14.4,house,2,6412,43,"Blue Book p. 787, OCR line 146430",Frame dwelling.,frame
+sheridan_south,W,64th_st_west,-61.9,34.8,7.9,19.8,cottage,1,6416,43,"Blue Book p. 787, OCR line 146433",Half-storey roof inferred.,frame
+sheridan_south,W,64th_st_west,-78.5,33.6,7.9,17.0,house,2,6420,43,"Blue Book p. 787, OCR line 146436",Frame dwelling with projection.,frame-bay
+sheridan_south,W,64th_st_west,-93.9,33.3,7.9,16.9,house,2,6426,43,"Blue Book p. 787, OCR line 146437",Frame dwelling.,frame
+sheridan_south,W,64th_st_west,-108.2,31.8,8.7,13.4,house,2,6430,43,,Frame dwelling with projection.,frame-bay
+sheridan_south,W,64th_st_west,-122.6,31.7,7.2,27.0,flat,3,6434,43,,Attached fronts.,brick-row
+sheridan_south,W,64th_st_west,-130.4,31.7,7.9,27.0,flat,3,6436,43,,Attached fronts.,brick-row
+sheridan_south,W,64th_st_west,-150.8,30.0,6.6,24.3,flat,3,6444,43,,Attached fronts.,brick-row
+sheridan_south,W,64th_st_west,-157.7,30.0,6.7,24.3,flat,3,6446,43,,Attached fronts.,brick-row
+sheridan_south,W,66th_st_west,157.7,32.9,7.7,14.9,house,2,6510,57,"Blue Book p. 787, OCR line 146440",Angled projection within rectangular envelope.,frame
+sheridan_south,W,66th_st_west,146.1,36.7,5.6,21.6,house,3,6514,57,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,66th_st_west,140.4,36.7,5.6,21.6,house,3,6516,57,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,66th_st_west,134.6,36.7,5.6,21.6,house,3,6518,57,,"Three-storey masonry dwellings, lower at rear.",brick-row
+sheridan_south,W,66th_st_west,126.7,33.3,8.5,16.9,house,2,6520,57,"Blue Book p. 787, OCR line 146441",Frame dwelling.,frame
+sheridan_south,W,66th_st_west,97.4,34.4,7.0,18.4,house,2,6530,57,,Frame dwelling.,frame
+sheridan_south,W,66th_st_west,82.0,36.1,7.7,20.8,flat,3,6536,57,,Attached fronts.,brick-row
+sheridan_south,W,66th_st_west,74.2,36.1,7.4,20.8,flat,3,6538,57,,Attached fronts.,brick-row
+sheridan_south,W,66th_st_west,64.8,33.8,10.0,16.4,house,2,6542,57,"Blue Book p. 787, OCR line 146448",Frame dwelling.,frame
+sheridan_south,W,66th_st_west,50.9,32.9,8.4,14.9,house,2,6546,57,,Frame dwelling with projection.,frame-bay
+sheridan_south,W,66th_st_west,31.9,35.6,8.7,20.5,house,2,6550,57,"Blue Book p. 787, OCR line 146453",Frame dwelling with projection.,frame-bay

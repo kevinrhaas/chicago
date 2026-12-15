@@ -1,4 +1,4 @@
-// Generic dwellings and corner stores outside Jackson Park. Adapted from
+// Measured and representative dwellings and corner stores outside Jackson Park. Adapted from
 // data/context/1871/kit-recipe.json, city-fronts.js and the 1904 context
 // profiles. All finishes and individual street fronts are reconstructed.
 // Footprints include stairs, bays, eaves and awnings. Local +Z faces the walk.
@@ -53,6 +53,13 @@ function sash(wall,x,y,w,h,style,detail,seed) {
     if (!wood) panel(a-.1,top,w+.2,.186,.064,trim);
     return;
   }
+  // Return both jambs in front of the glass, letting the frame mask the
+  // pane at an oblique angle. Use the same solid sill as the Prairie houses.
+  for (const u of [a-.064,a+w]) {
+    panel(u,y,.064,h,.107,trim);
+    const v=u<a?u+.064:u;
+    g.quad(p(v,y,.022),p(v,y,.107),p(v,top,.107),p(v,top,.022),SHADE);
+  }
   // Meeting rail, sash bars, occasional half-drawn roller shade.
   panel(x-.021,y,.042,h,.075,trim);
   if (seed%3!==0) panel(a+.018,top-h*.12*(seed%3),w-.036,h*.12*(seed%3),.057,'#928978');
@@ -86,7 +93,11 @@ function entry(wall,x,floor,h,style,detail) {
       panel(x+i,floor+.109,.41,.59,.071,SHADE);
       panel(x+i+.041,floor+.152,.33,.51,.094,paint);
     }
-    panel(x+.423,floor+.75,.079,.114,.106,'#c19d5c');
+    // Divided transom and the brass backplate, shank and grip.
+    panel(x-.027,floor+h-.319,.054,.23,.098,paint);
+    panel(x+.421,floor+.701,.082,.202,.106,'#96734b');
+    const {g,p}=wall;
+    g.rod(p(x+.46,floor+.812,.049),p(x+.46,floor+.812,.158),.026,.046,'#c19d5c',5);
   }
 }
 
@@ -108,7 +119,8 @@ function houseRoof(g,light,style,front,rear,left,right,h,type,variant) {
   const hip=type==='house' && (variant===1 || variant===3);
   const steep=type==='cottage' && (variant===0 || variant===2);
   const rise=width*(hip?2.6/9:steep?3.9/7.2:type==='house'?2.8/7.5:2.6/7.2);
-  const reach=x+.243, peak=h+rise, foot=h-rise*.243/x;
+  const overhang=style.attached ? 0 : .243;
+  const reach=x+overhang, peak=h+rise, foot=h-rise*overhang/x;
   const hipRun=hip?Math.min(reach,(z1-z0)*.405):0;
   const a=[0,peak,z1-hipRun], b=[0,peak,z0+hipRun];
   for (const sign of BOTH) {
@@ -127,6 +139,21 @@ function houseRoof(g,light,style,front,rear,left,right,h,type,variant) {
         else g.quad(v,u,q,p,SHADE);
       }
     }
+  }
+  if (hip && variant===1 && !far) {
+    // A low, gabled dormer. Its back meets the sloping roof beneath it.
+    const z=z1-hipRun*.18, y=foot+(peak-foot)*.18;
+    const height=(peak-foot)*.46, run=hipRun*.46;
+    const dormer=face(g,[-.746,z],[.746,z]);
+    dormer.panel(0,y,1.492,height,0,wall);
+    g.tri([-.746,y+height,z],[.746,y+height,z],[0,y+height+.43,z],trim);
+    for (const sign of BOTH) {
+      const edge=sign*.746;
+      g.tri([edge,y,z],[edge,y+height,z],[edge,y+height,z-run],wall);
+      g.quad([0,y+height+.43,z+.09],[edge,y+height,z+.09],
+        [edge,y+height,z-run],[0,y+height+.43,z-run-hipRun*.43/(peak-foot)],roof);
+    }
+    sash(dormer,.746,y+.096,.804,height-.36,style,light?0:1,variant);
   }
   if (hip) {
     g.tri([-reach,foot,z1],[reach,foot,z1],a,roof);
@@ -153,6 +180,12 @@ function houseRoof(g,light,style,front,rear,left,right,h,type,variant) {
       }
       if (!light) {
         gable.course(0,h-.109,width,.109,.151,trim);
+        if (s===1 && style.wood) {
+          for (let dy=.155;dy<rise-.25;dy+=.2) {
+            const run=x*(1-(dy+.045)/rise);
+            gable.panel(x-run,h+dy,2*run,.012,.012,'#958a75');
+          }
+        }
         if (s===1 && variant===2) {
           // A pierced timber truss tucked beneath the front bargeboards.
           const base=peak-.811;
@@ -199,6 +232,16 @@ function stoop(g,light,x,z,width,depth,floor,style,porch) {
     return walk;
   }
   const y=floor+2.5;
+  if (style.pediment) {
+    // A shallow pediment over the actual entrance, below the upper sills.
+    const at=z+depth+.196, low=y+.151, high=low+.515;
+    g.tri([x-1.117,low,at],[x+1.117,low,at],[x,high,at],trim);
+    if (!light) g.tri([x-.781,low+.071,at+.009],[x+.781,low+.071,at+.009],[x,high-.093,at+.009],paint);
+    for (const d of BOTH) {
+      const e=x+d*1.117;
+      g.quad([x,high+.01,at+.046],[e,low+.01,at+.046],[e,low+.01,z],[x,high+.01,z],style.roof);
+    }
+  }
   g.box([x,y+.079,z+depth*.5+.091],[width+.36,.158,depth+.182],style.roof);
   g.box([x,y-.039,z+depth+.067],[width+.259,.155,.138],trim);
   const rail=face(g,[x-half,z+depth],[x+half,z+depth]);
@@ -374,23 +417,121 @@ function store(g,front,h,style,light,variant) {
   for (const x of [0,length-.111]) course(x,.115,.111,h-.261,.107,style.trim,true);
 }
 
-export function drawNeighbor(g,light,type,w,d,h,variant=0) {
+// Sheet 44 at Oglesby shows square and canted projections on the flanks.
+// The offsets below index the projected window in the four-bay side wall.
+// Front remains local +Z. On a west-facing lot, local -X is north.
+function flankBay(g,wall,side,style,floor,band,floors,variant,light) {
+  const square=variant===0 || variant===3;
+  const length=wall.length;
+  const at=variant===0 ? .32 : variant===1 && side<0 ? .59 : .47;
+  const x=length*(side>0?at:1-at), reach=.78;
+  const half=length*(square ? .19 : .121);
+  const cut=square?0:.518;
+  const plan=[[x-half,0],[x-half+cut,reach],[x+half-cut,reach],[x+half,0]]
+    .map(([u,d])=>{const [a,,b]=wall.p(u,0,d); return [a,b];});
+  const top=floor+band*floors-.37;
+  cap(g,plan,top,style.roof);
+  for (let i=0;i<3;i++) {
+    const pane=face(g,plan[i],plan[i+1]), w=pane.length;
+    pane.panel(0,-.65,w,floor+.65,0,BASE);
+    pane.panel(0,floor,w,top-floor,0,style.wall);
+    pane.course(0,top-.115,w,.115,.089,style.trim);
+    for (let j=0;j<floors;j++) {
+      const y=floor+band*j;
+      const count=i===1 && square?2:1;
+      for (let k=0;k<count;k++) {
+        sash(pane,(k+.5)*w/count,y+.687,Math.min(1.09,w/count-.268),
+          Math.min(1.821,band-1.41),style,light?0:1,k+j+variant);
+      }
+      if (!light) pane.panel(0,y+.076,w,.085,.049,style.trim);
+    }
+  }
+  return {x,half};
+}
+
+// On the attached lots there is no break for a side yard. Carry a common
+// party wall up to the roof change, then down the lower service wing.
+function rowShell(g,light,style,half,front,rear,h,backHeight) {
+  const split=rear+(front-rear)*.51;
+  const capRoof=(z0,z1,y)=>cap(g,[[-half,z1],[half,z1],[half,z0],[-half,z0]],y,style.roof);
+  capRoof(split,front,h);
+  capRoof(rear,split,backHeight);
+  const step=face(g,[half,split],[-half,split]);
+  step.panel(0,backHeight,2*half,h-backHeight,0,style.wall);
+  if (light!=='far') {
+    step.course(0,h-.156,2*half,.156,.104,style.trim);
+    for (const u of [.32,.68]) sash(step,2*half*u,backHeight+.63,1.01,1.61,style,light?0:1,1);
+  }
+  for (const d of BOTH) {
+    const x=d*half;
+    for (const [near,far,top] of [[front,split,h],[split,rear,backHeight]]) {
+      const side=d>0 ? face(g,[x,near],[x,far]) : face(g,[x,far],[x,near]);
+      const w=side.length;
+      if (light) {
+        side.panel(0,-.65,w,top+.65,0,style.wall);
+        continue;
+      }
+      // Lay a dressed foundation and header courses on the exposed end
+      // walls. Keep the relief within the six millimetres to the lot line.
+      side.panel(0,-.65,w,1.67,0,BASE);
+      side.panel(0,1.02,w,top-1.02,0,style.wall);
+      for (const y of [.33,.67,1]) side.panel(0,y,w,.021,.004,SHADE);
+      for (let i=0;i<3;i++) {
+        for (let u=i%2 ? .45 : .9;u<w-.1;u+=.9) side.panel(u,i*.334,.017,.33,.003,SHADE);
+      }
+      for (let y=1.66;y<top-.25;y+=.637) side.panel(0,y,w,.024,.004,BASE);
+      side.panel(0,top-.129,w,.129,.005,style.trim);
+    }
+  }
+}
+
+// An attic mark fixes the presence of a roof storey but does not describe
+// its elevation. Use the paired dormers and inward rake of the 1871 mansard.
+function atticRoof(g,light,style,plan,half,h) {
+  const edge=style.attached ? 0 : 1.3;
+  const rise=3;
+  const upper=plan.map(([x,z])=>[x-Math.sign(x)*edge,z-Math.sign(z)*1.3]);
+  cap(g,upper,h+rise,style.roof);
+  const eaves=plan.map(([x,z])=>[x,h,z]);
+  const ridge=upper.map(([x,z])=>[x,h+rise,z]);
+  for (let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    g.quad(eaves[i],eaves[j],ridge[j],ridge[i],style.attached && i%2 ? style.wall : style.roof);
+  }
+  if (light==='far') return;
+  const z=plan[0][1]-.12;
+  for (const x of [-half*.5,half*.5]) {
+    g.box([x,h+1.167,z-.402],[1.172,1.531,.804],style.wall);
+    g.box([x,h+1.968,z-.418],[1.321,.117,1.002],style.trim);
+    const front=face(g,[x-.586,z],[x+.586,z]);
+    sash(front,.586,h+.532,.824,1.076,style,light?0:1,1);
+  }
+}
+
+export function drawNeighbor(g,light,type,w,d,h,variant=0,profile='') {
   const v=variant%4;
   const shop=type==='shop', flat=type==='flat', stall=type==='store', hotel=type==='hotel';
   const cottage=type==='cottage', dwelling=cottage || type==='house';
-  const wood=stall || (dwelling && v!==3);
+  const projected=dwelling && profile==='frame-bay';
+  const attic=profile==='brick-attic' || profile==='brick-row-attic';
+  const attached=profile==='frame-row' || profile==='brick-row' ||
+    profile==='brick-row-step' || profile==='brick-row-attic';
+  const wood=stall || (dwelling && (projected || profile==='frame' || profile==='frame-row' || (!profile && v!==3)));
   const porch=dwelling && wood;
+  const pitched=dwelling && !attic && profile!=='brick-row';
   const style={
-    wood, wall:wood?FRAME[v]:BRICK[v], paint:PAINT[v], trim:TRIM[v], roof:SLATE[v],
+    wood, attached, pediment:wood && (v===0 || v===2),
+    wall:wood?FRAME[v]:BRICK[v], paint:PAINT[v], trim:TRIM[v], roof:SLATE[v],
   };
-  const floors=(stall || cottage) ? 1 : dwelling ? 2 : h>=12 ? 4 : h>=9 ? 3 : 2;
+  const floors=(stall || cottage) ? 1 : h>=12 ? 4 : h>=9 ? 3 : 2;
   const floor=(stall || shop) ? .136 : flat ? 1.02 : cottage && wood ? .34 : .51;
   const direction=v%2===0?1:-1;
   const landing=porch?1.9:1.1;
   const stairs=landing+(Math.round(floor/.17)-1)*.30;
   const front=d/2-(shop ? 1.187 : stall ? .18 : stairs+.094);
   const rear=-d/2+(stall ? .083 : .297);
-  const half=w/2-(stall ? .087 : .293), width=2*half;
+  // Keep every projection, including its trim, inside the measured lot.
+  const half=w/2-(stall ? .087 : projected ? .937 : attached ? .006 : .293), width=2*half;
   const cut=shop?1.443:0;
   const a=[-half,front], b=[half,front], c=[half,rear], e=[-half,rear];
   const plan=!shop?[a,b,c,e]:direction>0?
@@ -401,16 +542,27 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
   const side=shop?(direction>0?2:3):-1;
   const ground=shop?Math.min(4.12,h-(floors-1)*3.08):floor;
   const band=shop?(h-ground)/(floors-1):(h-floor)/floors;
-  if (!dwelling) cap(g,plan,h,style.roof);
+  const stepped=flat && profile==='brick-row-step' && floors>=3;
+  const rearH=stepped ? h-band : h;
+  const chimneyX=width*(attic ? .252 : .311);
+  const chimneyZ=stepped ? front-1.619 : rear+1.619;
+  const chimneyBase=attic ? h+3 : h;
+  if (attic) atticRoof(g,light,style,plan,half,h);
+  else if (stepped) rowShell(g,light,style,half,front,rear,h,rearH);
+  else if (!pitched) cap(g,plan,h,style.roof);
   if (light==='far') {
     // Keep the same roofline and chimney centres. Individual dark openings
     // avoid a continuous glass strip across a distant row of houses.
-    if (dwelling) houseRoof(g,light,style,front,rear,-half,half,h,type,v);
-    else if (!stall) chimney(g,width*.311,rear+1.619,h-.077,h+1.122,light);
+    if (pitched) houseRoof(g,light,style,front,rear,-half,half,h,type,v);
+    else if (!stall) chimney(g,chimneyX,chimneyZ,chimneyBase-.18,chimneyBase+1.122,light);
     for (let i=0;i<faces.length;i++) {
       const {length,panel}=faces[i];
-      panel(0,-.65,length,h+.65,0,style.wall);
-      if (!dwelling) panel(0,h-.312,length,.311,.028,style.trim);
+      const sideWall=attached && (i===1 || i===3);
+      if (stepped && sideWall) continue;
+      const top=stepped && i===2 ? rearH : h;
+      panel(0,-.65,length,top+.65,0,style.wall);
+      if (sideWall) continue;
+      if (!pitched) panel(0,top-.312,length,.311,.028,style.trim);
       if (i===corner || i===(shop && direction>0?3:2)) continue;
       if ((shop || stall) && i===0) panel(.187,.427,length-.374,2.285,.059,GLASS[0]);
       for (let j=shop || stall?1:0;j<floors;j++) {
@@ -428,9 +580,13 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
   for (let i=0;i<faces.length;i++) {
     const wall=faces[i], {length,panel}=wall;
     const back=i===(shop && direction>0?3:2);
+    const sideWall=attached && (i===1 || i===3);
+    if (stepped && sideWall) continue;
+    const top=back ? rearH : h;
     panel(0,-.65,length,floor+.65,0,BASE);
-    panel(0,floor,length,h-floor,0,style.wall);
-    if (!dwelling && !stall) cornice(g,wall,h,style,light,i===0 || i===corner);
+    panel(0,floor,length,top-floor,0,style.wall);
+    if (sideWall) continue;
+    if (!pitched && !stall) cornice(g,wall,top,style,light,i===0 || i===corner);
     if (i===0) continue;
     if (i===corner) {
       entry(wall,length*.5,floor,2.56,style,!light);
@@ -445,11 +601,15 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
     const shopEnd=i===side && direction<0;
     if (shopLength) shopfront(g,wall,shopEnd?length-shopLength:0,shopLength,ground,style,light,v,true);
     const bays=back ? 3 : stall ? 2 : dwelling ? 4 : 5;
-    for (let j=0;j<floors;j++) {
+    const sideBay=projected && !back && (v===1 || (v===0 ? i===3 : i===1))
+      ? flankBay(g,wall,i===1?1:-1,style,floor,band,floors,v,light) : null;
+    const levels=stepped && back ? floors-1 : floors;
+    for (let j=0;j<levels;j++) {
       const base=shop && j>0?ground+(j-1)*band:floor+j*band;
       const bh=shop && j===0?ground-floor:band;
       for (let k=0;k<bays;k++) {
         const x=(k+.5)*length/bays;
+        if (sideBay && Math.abs(x-sideBay.x)<sideBay.half+.69) continue;
         if (!j && shopLength && (shopEnd?length-x:x)<shopLength+.742) continue;
         if (!j && back && k===1) {
           entry(wall,x,.098,2.336,style,false);
@@ -458,6 +618,22 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
         }
         const wh=Math.min(1.867,bh-1.381);
         sash(wall,x,base+.743,.931,wh,style,light || (back && floors===4) ? 0 : 1,k+j+i+v);
+      }
+    }
+    if (!light && (dwelling || flat)) {
+      // Corner leader down to the base, and a header strip at each floor.
+      const x=back ? .26 : length-.214;
+      wall.course(x-.044,.098,.088,top-.32,.081,IRON,true);
+      for (let k=1;k<levels;k++) {
+        wall.course(.079,floor+k*band-.08,length-.158,.08,.04,style.trim);
+      }
+      if (back) {
+        wall.course(length/2-.815,2.553,1.63,.106,.26,style.roof,true);
+        for (const u of [.218,.782]) {
+          const x=length*u;
+          panel(x-.347,.063,.694,.231,.027,SHADE);
+          for (const j of [-1,0,1]) panel(x+j*.155-.018,.063,.036,.232,.052,IRON);
+        }
       }
     }
     if (wood && !light) {
@@ -470,17 +646,17 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
     store(g,head,h,style,light,v);
     return;
   }
-  if (dwelling) {
+  if (pitched) {
     houseRoof(g,light,style,front,rear,-half,half,h,type,v);
     for (const u of [0,width-.131]) head.panel(u,floor,.131,h-floor,.048,style.trim);
     if (wood && !light) for (let y=floor+.149;y<h-.17;y+=.171) {
       head.panel(.134,y,width-.268,.015,.011,'#958a75');
     }
   } else {
-    chimney(g,width*.311,rear+1.619,h-.077,h+1.122,light);
-    if (!light) {
-      g.box([-.177*width,h+.363,rear+2.451],[1.678,.727,2.831],style.wall);
-      g.box([-.177*width,h+.768,rear+2.451],[1.849,.128,3.013],style.roof);
+    chimney(g,chimneyX,chimneyZ,chimneyBase-.18,chimneyBase+1.122,light);
+    if (!light && !attic) {
+      g.box([-.177*width,rearH+.363,rear+2.451],[1.678,.727,2.831],style.wall);
+      g.box([-.177*width,rearH+.768,rear+2.451],[1.849,.128,3.013],style.roof);
     }
   }
   if (shop) {
@@ -523,7 +699,8 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
     return walk;
   }
   if (flat) {
-    const x=direction*width*.29;
+    // Keep the centre of the stair fixed when the party walls extend.
+    const x=direction*(w-.586)*.29;
     bay(g,light,-direction*.183*width,front,.51*width,floor,h,floors,style);
     entry(head,x+half,floor,2.347,style,!light);
     const walk=stoop(g,light,x,front,1.923,landing,floor,style,false);
@@ -532,7 +709,7 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0) {
     }
     return walk;
   }
-  const porchWidth=porch?Math.min(width*.62,5.2):1.857;
+  const porchWidth=projected && v<2 ? width : porch ? Math.min(width*.62,5.2) : 1.857;
   const walk=stoop(g,light,0,front,porchWidth,landing,floor,style,porch);
   entry(head,half,floor,Math.min(2.279,band-.389),style,!light);
   for (let j=0;j<floors;j++) for (let k=0;k<3;k++) {

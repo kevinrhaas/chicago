@@ -14,7 +14,7 @@ Next compare the dome’s apparent width from Wooded Island against plate 33 and
 
 The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Follow the [southern streets](1893/downtown/SOUTH-FRONTS.md) past St Mary’s and [Central Station](1893/downtown/SOUTH-STATION.md). Continue to Prairie Avenue to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
 
-Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The next walking pass should measure entrances at the 69 models without stair grids.
+Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The [stair measurements](1893/PRAIRIE-STAIRS.md) cover 128 model entrances and identify the nine that need further evidence.
 
 ## From Woodlawn to the north state grounds
 
@@ -22,7 +22,7 @@ Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street 
 
 On the Midway, follow the passages into the [two Irish compounds](1893/IRISH-MIDWAY.md), the [bazaars](1893/MIDWAY-BAZAARS.md) and the [Turkish Village](1893/TURKISH-MIDWAY.md). The freestanding awning at the Japanese gate now stands by its east stalls. Its exact position is inferred. The [Dahomey exhibit](1893/MIDWAY-DAHOMEY.md) keeps a compressed yard. Compare the silhouettes of [Hagenbeck’s arena and Muybridge’s hall](1893/SHOWS-MIDWAY.md). Their entrances are separate from the earlier Ferris Wheel study. Seven new routes and two stair approaches run in both detail levels in the district checks.
 
-Still open for research and modeling are individual railway exhibition fixtures, other Midway concessions and their booth lines, the remaining hotels, and the boundaries of the western exhibits. Treat the background homes as context. Keep their footprints separate from a proved address or building history.
+Still open for research and modeling are individual railway exhibition fixtures, other Midway concessions and their booth lines, the Manitoba and the disputed Park Gate site, and the boundaries of the western exhibits. Treat the background homes as context. Keep their footprints separate from a proved address or building history.
 
 ## At the fair entrances
 
@@ -105,7 +105,7 @@ Begin with the paired towers of Machinery Hall. Look back across the basin at th
 
 **1893 · Beyond the Midway (T-4200)**
 
-The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) adds 703 buildings, the 59th Street hotel and 218 trees. The 13 existing storefront bays now have individually drawn fronts. Follow 63rd Street beneath the Illinois Central and the South Side Elevated or look behind Terminal Station for its fan of 35 tracks. The passenger cars at the Vanderbilt exhibit are stationary period stand-ins.
+The [Hyde Park and Woodlawn survey](1893/NEIGHBORHOOD.md) covers 828 street buildings, [six hotels](1893/HOTEL-SURVEY.md) and 259 trees. Of the 359 mapped residential sites, 165 have numbers corroborated by the 1893 directory. The 13 existing storefront bays now have individually drawn fronts. Follow 63rd Street beneath the Illinois Central and the South Side Elevated or look behind Terminal Station for its fan of 35 tracks. The passenger cars at the Vanderbilt exhibit are stationary period stand-ins.
 
 **1933 · Hall of Science (T-4111)** · [PR #2918](https://github.com/kevinrhaas/chicago/pull/2918)
 

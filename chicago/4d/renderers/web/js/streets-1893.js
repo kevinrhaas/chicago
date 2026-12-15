@@ -3,7 +3,10 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
-import { drawHotel, hotelStairs } from './hotel-1893.js';
+import { drawHotel, hotelApproach } from './hotel-1893.js';
+import { ingramHotel } from './ingram-hotel-1893.js';
+import { worldsInn } from './worlds-inn-1893.js';
+import { thomasHotel } from './thomas-hotel-1893.js';
 import { epworthHotel } from './epworth-1893.js';
 import { vendomeHotel } from './vendome-hotel-1893.js';
 import { shopFronts } from './gibbs-shops-1893.js';
@@ -25,25 +28,30 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   const p=new THREE.Vector3(), scale=new THREE.Vector3();
 
   function insert(row) {
-    const [e,n,angle,kind,variant,w,d,h,face,address]=row;
+    const [e,n,angle,kind,variant,w,d,h,face,address,stories,profile='',mapNumber]=row;
     const [width,depth,label]=forms[kind];
-    const levels=h>=12?4:h>=9?3:h>=5?2:1;
+    const levels=stories ?? (h>=12?4:h>=9?3:h>=5?2:1);
     const nominal=[0,3.65,7,10.5,13.4][levels];
-    const key=[kind,variant,levels].join(':');
+    const key=[kind,variant,levels,profile].join(':');
     const pts=corners(e,n,w,d,angle);
     const y=ground(e,n);
-    const place=address ? address+' Oglesby Avenue' : plan.faces[face]?.street;
+    const {street,sheet}=plan.faces[face];
+    const place=address ? address+' '+street : street;
+    const sources=sheet ? ['raymond_whitcomb_jackson_park_1893','sanborn_1895_woodlawn_volume16'] : plan.source_ids;
+    if (sheet && address) sources.push('chicago_blue_book_1893');
     const record={
       id:'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),
-      label:label+' · '+place, source_ids:plan.source_ids, confidence:'reconstructed',
-      note:address
-        ? 'The 1895 insurance plan supplies the approximate footprint on this block. The street number predates Chicago’s renumbering. The appearance in July 1893 is reconstructed.'
+      label:label+' · '+place, source_ids:sources, confidence:'reconstructed',
+      note:sheet
+        ? (address ? 'This address appears in the 1893 Chicago Blue Book. '
+          : 'The 1895 map gives '+mapNumber+' '+street+'. Its presence in July 1893 is uncertain. ')
+          +'The footprint and storeys follow the later Sanborn plan, sheet '+sheet+'. The exterior and setbacks are estimates.'
         : 'Period records guide the character of this block on '+place+'. The individual lot, height and finish are estimates.',
     };
     if (!groups.has(key)) {
       const shape=sculpture(), distant=sculpture();
-      const walk=drawNeighbor(shape,light,kind,width,depth,nominal,variant);
-      drawNeighbor(distant,'far',kind,width,depth,nominal,variant);
+      const walk=drawNeighbor(shape,light,kind,width,depth,nominal,variant,profile);
+      drawNeighbor(distant,'far',kind,width,depth,nominal,variant,profile);
       const geo=shape.geometry();
       geo.computeBoundingBox();
       groups.set(key,{geo,shell:distant.geometry(),walk,rows:[]});
@@ -79,9 +87,14 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     far.mesh.count=0;
     batches.push({front,far,rows});
   }
-  const epworth=epworthHotel(plan.epworth,ground,material,light,corners);
-  pieces.push(epworth.piece);
-  footprints.push(epworth.footprint);
+  for (const [build,site] of [
+    [epworthHotel,plan.epworth],[ingramHotel,plan.ingram],
+    [thomasHotel,plan.thomas],[worldsInn,plan.worlds_inn],
+  ]) {
+    const {piece,footprint}=build(site,ground,material,light,corners,decks);
+    pieces.push(piece);
+    footprints.push(footprint);
+  }
   const {hotel}=plan;
   const g=sculpture();
   const cloth=drawHotel(g,light,hotel.parts);
@@ -96,7 +109,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   hotel.parts.forEach(({e,n,w,d,bearing_deg},i)=>{
     footprints.push({id:hotel.id+':'+i,pts:corners(e,n,w,d,bearing_deg),
       top:building.position.y+building.geometry.boundingBox.max.y});
-    if(i===0) hotelStairs(decks,footprints.at(-1),building.position.y,hotel.parts[0]);
+    hotelApproach(decks,footprints.at(-1),building.position.y,i,hotel.parts);
   });
 
   const west=addWestGrounds(pieces,footprints,ground,material,light);

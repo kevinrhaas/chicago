@@ -5,11 +5,59 @@
     "sanborn_1895_woodlawn_volume16",
     "flinn_1893_official_guide"
   ],
+  "worlds_inn": {
+    "id": "worlds_inn_1893",
+    "label": "World’s Inn",
+    "confidence": "reconstructed",
+    "note": "A contemporary advertisement and the Tribune describe a 300 ft front on 60th Street and eight wings extending 240 ft. The frontage depth of 40 ft, precise position and architectural finish are estimates.",
+    "source_ids": [
+      "tribune_fair_hotels_1893",
+      "week_at_fair_1893"
+    ],
+    "e": 3723.5,
+    "n": -11248.5,
+    "w": 91.44,
+    "d": 85.344,
+    "bearing_deg": 0
+  },
+  "thomas": {
+    "id": "hotel_thomas_1893",
+    "label": "Hotel Thomas No. 1",
+    "confidence": "reconstructed",
+    "note": "The Tribune describes a four-storey 100 by 150 ft hotel on Madison at 60th, and gives rates in May 1893. The insurance map shows Thomas Flats here in 1895. The form and street bays draw on that later plan. The July finish is estimated.",
+    "source_ids": [
+      "tribune_fair_hotels_1893",
+      "sanborn_1895_woodlawn_volume16",
+      "flinn_1893_official_guide"
+    ],
+    "e": 3805.55,
+    "n": -11228.086,
+    "w": 30.48,
+    "d": 45.72,
+    "bearing_deg": 0
+  },
+  "ingram": {
+    "id": "hotel_ingram_1893",
+    "label": "Hotel Ingram",
+    "confidence": "reconstructed",
+    "note": "The Tribune gives six storeys in brick and 106 by 156 ft. The 1895 insurance plan identifies the southwest corner of 60th and Washington, in conflict with the northwest corner in the March 1893 report. The location follows the plan. Details of the exterior are reconstructed.",
+    "source_ids": [
+      "tribune_fair_hotels_1893",
+      "sanborn_1895_woodlawn_volume16",
+      "flinn_1893_official_guide",
+      "week_at_fair_1893"
+    ],
+    "e": 3851.2,
+    "n": -11229,
+    "w": 32.3088,
+    "d": 47.5488,
+    "bearing_deg": 0
+  },
   "epworth": {
     "id": "hotel_epworth_1893",
     "label": "Hotel Epworth · 59th and Monroe",
     "confidence": "conjectural",
-    "note": "The May 6 Tribune reports the hotel in operation here. Flinn gives four storeys and a 280 by 178 foot exterior in staff. The northeast corner is conjectural. The long street elevation and roof forms follow a promotional view. The back, windows and sign are reconstructed.",
+    "note": "The May 6 Tribune reports the hotel in operation here. Flinn gives four storeys and a 280 by 178 foot exterior in staff. The northeast corner is conjectural. The long street elevation and roof forms follow a promotional view. The back, window details, flag lettering and colors are reconstructed.",
     "source_ids": ["flinn_1893_official_guide", "tribune_epworth_hotel_1893", "raymond_whitcomb_jackson_park_1893"],
     "e": 3699,
     "n": -10969,
@@ -18,7 +66,7 @@
     "bearing_deg": 0
   },
   "hotel": {
-    "label": "59th Street hotel block",
+    "label": "Raymond & Whitcomb Grand",
     "route": "59th_st",
     "side": "N",
     "source_px": [
@@ -75,62 +123,62 @@
     ],
     "floors": 4,
     "material": "buff brick",
-    "note": "Raymond & Whitcomb Grand on the April 1 plan. March 16 Tribune describes a proposed 300-foot frontage in buff brick and a pending injunction. The 1895 Sanborn sheet labels a four-story brick hotel on an L-shaped plan here as Hotel Del Prado. Use a generic July name with inferred height. Recessed service courts and bays simplified.",
+    "note": "The summer 1893 tour booklet names the Grand and gives a 300 ft frontage, 250 ft on Washington and 100 ft on Madison. The April plan and booklet show its veranda, bays and signs. The 1895 insurance plan labels a corresponding footprint Hotel Del Prado. The exact July finish and operation remain uncertain.",
     "parts": [
       {
-        "e": 3834.9,
-        "n": -10986.919,
-        "w": 89.8,
-        "d": 16.561,
+        "e": 3834.08,
+        "n": -10986.818,
+        "w": 91.44,
+        "d": 16.764,
         "bearing_deg": 0
       },
       {
-        "e": 3796.318,
-        "n": -10971.769,
-        "w": 12.636,
-        "d": 13.74,
+        "e": 3794.7608,
+        "n": -10971.578,
+        "w": 12.8016,
+        "d": 13.716,
         "bearing_deg": 0
       },
       {
-        "e": 3822.816,
-        "n": -10971.769,
-        "w": 11.654,
-        "d": 13.74,
+        "e": 3820.9736,
+        "n": -10971.578,
+        "w": 12.192,
+        "d": 13.716,
         "bearing_deg": 0
       },
       {
-        "e": 3860.172,
-        "n": -10971.769,
-        "w": 39.257,
-        "d": 13.74,
+        "e": 3860.2928,
+        "n": -10971.578,
+        "w": 39.0144,
+        "d": 13.716,
         "bearing_deg": 0
       },
       {
-        "e": 3857.902,
-        "n": -10954.41,
-        "w": 43.796,
-        "d": 20.978,
+        "e": 3857.5496,
+        "n": -10954.9664,
+        "w": 44.5008,
+        "d": 19.5072,
         "bearing_deg": 0
       },
       {
-        "e": 3872.93,
-        "n": -10931.101,
-        "w": 13.74,
-        "d": 25.64,
+        "e": 3872.942,
+        "n": -10932.1064,
+        "w": 13.716,
+        "d": 26.2128,
         "bearing_deg": 0
       },
       {
-        "e": 3851.032,
-        "n": -10927.359,
-        "w": 30.056,
-        "d": 13.004,
+        "e": 3850.6916,
+        "n": -10927.0772,
+        "w": 30.7848,
+        "d": 12.4968,
         "bearing_deg": 0
       },
       {
-        "e": 3842.077,
-        "n": -10938.891,
-        "w": 12.145,
-        "d": 10.06,
+        "e": 3841.3952,
+        "n": -10940.6408,
+        "w": 12.192,
+        "d": 9.144,
         "bearing_deg": 0
       }
     ],
@@ -139,10 +187,12 @@
     "readings": [
       "R",
       "T",
-      "S9"
+      "S9",
+      "Summer tours, plates 8 and 13"
     ],
     "source_ids": [
-      "chicago_blue_book_1893",
+      "raymond_whitcomb_summer_tours_1893",
+      "week_at_fair_1893",
       "raymond_whitcomb_jackson_park_1893",
       "sanborn_1895_woodlawn_volume16",
       "flinn_1893_official_guide"

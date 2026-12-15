@@ -278,7 +278,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       pickable.set(mesh,owner);
       out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
     }
-    out.census.buildings += out.doc.neighborhood.rows.length + 3 + background.masses.length + 2 + neighbors.west;
+    out.census.buildings += out.doc.neighborhood.rows.length + 6 + background.masses.length + 2 + neighbors.west;
   } else {
     footprints.push(...await addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {

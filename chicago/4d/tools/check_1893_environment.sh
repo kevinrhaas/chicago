@@ -8,6 +8,8 @@ python3 tools/build_fair_context_1893_downtown.py --check
 python3 tools/test_structure_timeline.py
 python3 tools/test_structure_registry.py
 python3 tools/test_context_reuse_1893.py
+python3 tools/test_woodlawn_lots_1893.py
+python3 tools/build_prairie_stairs_1893.py --check
 python3 tools/test_period_models.py
 python3 tools/test_prairie_loans.py
 node tools/test_prairie_loans.mjs --stairs

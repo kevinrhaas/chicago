@@ -118,6 +118,33 @@
       "local_e": 4182.0,
       "local_n": -10602.0,
       "yaw_deg": 236
+    },
+    {
+      "id": "hotel_grand_59th",
+      "label": "Raymond & Whitcomb Grand on 59th Street",
+      "short": "59th Street hotels",
+      "local_e": 3816,
+      "local_n": -11025,
+      "yaw_deg": 27,
+      "pitch_deg": 12
+    },
+    {
+      "id": "hotel_ingram_60th",
+      "label": "Thomas and Ingram hotels on 60th Street",
+      "short": "60th Street hotels",
+      "local_e": 3829,
+      "local_n": -11181,
+      "yaw_deg": 158,
+      "pitch_deg": 15
+    },
+    {
+      "id": "woodlawn_oglesby",
+      "label": "Oglesby Avenue at 64th Street in Woodlawn",
+      "short": "Oglesby Avenue",
+      "local_e": 3654,
+      "local_n": -12017,
+      "yaw_deg": 137,
+      "pitch_deg": 6
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

@@ -7,6 +7,13 @@
     "not_a_writer": "gated with --check and declares no write mode; recorded so the audit stops reporting it"
   },
   "tools": {
+    "build_prairie_stairs_1893.py": {
+      "placement": "manifest",
+      "write_mode": "(bare)",
+      "measured": "2026-12-15",
+      "finding": "Reproduces all 60 grids. A bare run rewrote prairie-stair-grids-1893.js with the same SHA-256 (781061f76826a24ca85931c7a968830568508334fc46e4054df25a11fd565cf6) and left the working tree unchanged against the index.",
+      "placed": "Follows derive_doors_scene.py because existing 1904 floors exclude a model from this supplement."
+    },
     "human_charles_coat.py": {
       "placement": "manifest",
       "write_mode": "(bare)",
