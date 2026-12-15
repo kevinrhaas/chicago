@@ -1,3 +1,23 @@
+## Planting detail and seasonal movement (15 December 2026)
+
+T-4286 keeps the planting records and dates. On Full detail the close broadleaf
+shoots fork in wood and carry individual blades. More distant sprays still
+use textures. The flower and ground changes use existing planting batches.
+Folded debris requires a ground sampler and Full or Balanced detail. Nearby
+visits and drift use at most one extra draw, hidden with reconstructed detail
+and reduced motion. See L-plant-visits for the limits of the evidence.
+
+For matching views run `SPECIMENS=1 MONTHS=1,4,7,10 WEATHER=none OUT=/tmp/specimens node tools/review_botanical_calendar.cjs`.
+Repeat with `VIEWPORT=mobile TIERS=light` and a different directory.
+Set `BASELINE` to the old output directory on a second run for a camera,
+weather and triangle comparison. Inspect pairs by eye for visual defects.
+For a look up through individual crowns, use `CANOPY=1` in place of
+`SPECIMENS=1`. Use `MONTHS=7,10,7,10` and year 1871 to exercise seasonal
+shader replacement. Review a year's twelve dates by omitting MONTHS.
+Use `FRAMES=0 OUT=/tmp/specimens node tools/review_flora_references.cjs`
+to add the historical camera pairs to a completed specimen set. None of
+these comparisons certifies a historical match or measures a physical phone.
+
 ## Elm crowns down the street (15 December 2026)
 
 Mature vase elms keep their fork and a few smaller branches when the viewer

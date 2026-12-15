@@ -34,6 +34,12 @@ const GIVE_UP_MS = 4000;
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
 
+// T-4286. A season change can retire a shared program between polls.
+// Three clears .program on destroy, but the isReady closure retains
+// the deleted WebGL handle. A retired program leaves the queue just
+// like a missing one. It cannot authorize a new draw.
+const retired = p => !p || ('program' in p && p.program === undefined);
+
 /** A detail change can dispose materials while Three's async compiler is polling. */
 export function installDisposalSafeCompilation(renderer) {
   const waitForPoll = () => new Promise(resolve => setTimeout(resolve, 10));
@@ -43,7 +49,7 @@ export function installDisposalSafeCompilation(renderer) {
     while (materials.size) {
       for (const material of materials) {
         const program = this.properties.get(material).currentProgram;
-        if (!program || program.isReady()) materials.delete(material);
+        if (retired(program) || program.isReady()) materials.delete(material);
       }
       if (materials.size) await waitForPoll();
     }
@@ -80,7 +86,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
   const settle = () => {
     for (const m of pending) {
       const program = properties.get(m).currentProgram;
-      if (!program || program.isReady()) pending.delete(m);
+      if (retired(program) || program.isReady()) pending.delete(m);
     }
   };
   const below = async (n) => {
@@ -113,7 +119,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
     try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
     for (const m of materials) {
       const program = properties.get(m).currentProgram;
-      if (program && !program.isReady()) pending.add(m);
+      if (!retired(program) && !program.isReady()) pending.add(m);
     }
     const p = pause?.(); if (p) await p;
   }
@@ -147,7 +153,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     while (pending.size) {
       for (const m of pending) {
         const program = properties.get(m).currentProgram;
-        if (!program || program.isReady()) pending.delete(m);
+        if (retired(program) || program.isReady()) pending.delete(m);
       }
       if (pending.size) await new Promise((r) => setTimeout(r, 10));
     }
@@ -175,7 +181,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const ready = (material) => {
     const mp = properties.get(material);
     const program = mp.currentProgram;
-    if (!program || !program.isReady()) return false;
+    if (retired(program) || !program.isReady()) return false;
     if (mp.__version !== undefined && mp.__version !== material.version
       && builtFor.get(material) !== material.version
       && (versionHolds.get(material) ?? 0) < VOLATILE_HOLDS) return false;
@@ -298,7 +304,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const check = shadowCheckFor(object, material);
     if (check.ready) return false;
     if (check.program) {
-      if (check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
+      if (retired(check.program) || check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
         settle(check);
         counters.shadowWarmed = (counters.shadowWarmed ?? 0) + 1;
         return false;
