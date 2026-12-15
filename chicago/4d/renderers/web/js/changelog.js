@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3868, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Walk to Prairie Avenue in 1893', kind: 'feature',
+    items: [
+      'Continue south from downtown to see houses along Prairie, Indiana and Calumet.',
+      'Climb the measured front steps and compare period views at 29 properties.',
+    ] },
+  { v: 3867, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Trace buildings across years', kind: 'feature',
+    items: [
+      'Inspect the evidence behind an earlier exterior on Prairie Avenue. A later model can show the building without moving later residents into 1893.',
+    ] },
+  { v: 3866, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Look up at the Auditorium Building', kind: 'feature',
+    items: [
+      'See the triple doors on Congress, the arches along Michigan Avenue and the windows of the tower.',
+    ] },
   { v: 3865, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Turn the corner at 57th and Stony Island', kind: 'feature',
     items: [
       'Walk past nine shop fronts on 57th Street and four on the return. Look into the recessed entrances from the boardwalk.',
