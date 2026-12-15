@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3881, ts: '2026-12-15T20:07:13.266Z', date: 'Dec 15, 2026, 2:07 PM CT', title: 'Look inside the shops on both Midways', kind: 'improvement',
+    items: [
+      'In 1893, follow the striped awnings in Cairo, browse the bazaar displays and visit the Irish village gates.',
+      'In 1933, look across the Paris café counters, peer through a ticket window or walk between rows of games.',
+    ] },
   { v: 3880, ts: '2026-12-15T19:51:21.751Z', date: 'Dec 15, 2026, 1:51 PM CT', title: 'Window shopping and sidewalk conversations in 1871', kind: 'improvement',
     items: [
       'Watch passersby glance into shops, slow down for a closer look or stop to chat before continuing on their way.',
