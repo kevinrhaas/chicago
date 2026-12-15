@@ -261,7 +261,13 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         vertex(l,h,roof); vertex(right,newH,roof); vertex(left,newH,roof);
         const endColor = inset ? roof : wall;
         const endFan = (s,t,lo,hi,mid) => {
-          vertex(s,lo,endColor); vertex(t,hi,endColor); vertex(mid,y,endColor);
+          // The 1893 end must traverse its shared roof edge opposite
+          // the slope so the front face points out. Keep the 1933 order.
+          if (modern) {
+            vertex(s,lo,endColor); vertex(t,hi,endColor); vertex(mid,y,endColor);
+          } else {
+            vertex(t,hi,endColor); vertex(s,lo,endColor); vertex(mid,y,endColor);
+          }
         };
         endFan(r,right,h,newH,blend(b,c,.5));
         endFan(left,l,newH,h,blend(a,d,.5));

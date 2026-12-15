@@ -642,17 +642,18 @@ def add_exposition(doc, images, sources):
         raise ValueError("Every registered 1893 plate needs a unique viewpoint decision")
 
 
-def add_fair_pictures(out):
+def add_fair_pictures(out, scene):
     """Scene positions for fair exteriors that have no individual house placement."""
-    doc = out["1933"]
-    context = load_json(ROOT / "data/context/1933.json")
-    names = {item["id"]: item["label"] for district in context["fair_districts"] for item in district["buildings"]}
+    doc = out[scene]
+    context = load_json(ROOT / f"data/context/{scene}.json")
+    sites_by_id = {item["id"]: item for district in context["fair_districts"] for item in district["buildings"]}
+    names = {key: item["label"] for key, item in sites_by_id.items()}
     names[context["fair_landmark"]["id"]] = context["fair_landmark"]["label"]
-    base = "https://kevinrhaas.github.io/chicago-images/fair-1933/files/"
+    base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
     seen = {entry["id"] for rows in doc["by_structure"].values() for entry in rows}
-    for row in load_json(ROOT / "data/traces/fairgrounds/1933/photos.json"):
+    for row in load_json(ROOT / f"data/traces/fairgrounds/{scene}/photos.json"):
         key, sites = row["id"], row["sites"]
         if (key in seen or not re.fullmatch(r"[a-z0-9-]+", key) or not sites
                 or len(set(sites)) != len(sites) or not set(sites) <= names.keys()):
@@ -676,7 +677,23 @@ def add_fair_pictures(out):
                      held={"f": base + key + ".jpg", "t": base + key + "-thumb.jpg"})
         for sid in sites:
             doc["names"][sid] = names[sid]
-            doc["by_structure"].setdefault(sid, []).append(entry)
+            picture = entry
+            if scene == "1893":
+                # From this spot uses the same first surveyed vertex as the
+                # 1893 fitted views. A shared plate has one walking destination,
+                # on the first (central) exhibit, and stays visible on the others.
+                picture = dict(entry)
+                spot = picture.pop("spot", None)
+                if spot and sid == sites[0]:
+                    u, v = sites_by_id[sid]["parts"][0]["pts"][0]
+                    picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h")}
+                    picture["spot"].update(u=round(spot["u"] - u, 4), v=round(spot["v"] - v, 4))
+                    picture["view_note"] = "Estimated position at walking height."
+                elif spot:
+                    picture["view_note"] = f"Open {names[sites[0]]} to stand near the camera position."
+                else:
+                    picture["view_note"] = row["view_note"]
+            doc["by_structure"].setdefault(sid, []).append(picture)
 
 
 def main():
@@ -689,7 +706,8 @@ def main():
     inputs = read_tree()
     out = add_place_names(derive(*inputs), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
     add_exposition(out["1893"], inputs[0], inputs[2])
-    add_fair_pictures(out)
+    for scene in ("1893", "1933"):
+        add_fair_pictures(out, scene)
     if not IMAGES.exists():
         print(f"   note: {IMAGES.relative_to(ROOT.parent)} is absent — 1904 has only its cited sources")
     if a.check:
