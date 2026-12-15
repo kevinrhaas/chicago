@@ -16,10 +16,14 @@ const list = (key, def) => (process.env[key] || def).split(',');
 const mobile = process.env.VIEWPORT === 'mobile';
 const viewport = mobile ? {width:390,height:780} : {width:990,height:660};
 // ELMS=street or ELMS=side frames the same two street trees across
-// the seasons. Use a separate OUT for each profile.
+// the seasons. ELMS=avenue backs away along the street at 1904
+// or over the shore at 1871. Use a separate OUT for each profile.
 const elms = process.env.ELMS;
-if (elms) assert(['street','side'].includes(elms) && process.env.SPECIMENS!=='1');
-const poses = elms ? {
+if (elms) assert(['street','side','avenue'].includes(elms) && process.env.SPECIMENS!=='1');
+const poses = elms==='avenue' ? {
+  1871:[1153,-814,4.2,1103.28,-797.27,9.3],
+  1904:[1265,-3369,3.5,1274.01,-3316.99,9.5],
+} : elms ? {
   1871:[...(elms==='street' ? [1106,-817] : [1120,-805]),1.6,1103.28,-797.27,9.3],
   1904:[...(elms==='street' ? [1261,-3325] : [1265,-3303]),1.6,1274.01,-3316.99,8.8],
 } : {
@@ -48,7 +52,7 @@ const server = http.createServer((req,res) => {
   } catch { res.writeHead(404).end(); }
 });
 
-async function capture({pose, distance, tier, weather, hour, date}) {
+async function capture({alongStreet,pose, distance, tier, weather, hour, date}) {
   const a = window.__chicago4d;
   const change = (id,value) => {
     const el = document.getElementById(id);
@@ -74,7 +78,7 @@ async function capture({pose, distance, tier, weather, hour, date}) {
     a.weather.wetness.set({...w,rain:weather==='rain'?w.intensity:0,snap:true});
   }
   const [e,n,h,x,y,k]=pose;
-  const u=x+(e-x)*distance, v=y+(n-y)*distance;
+  const u=alongStreet ? e : x+(e-x)*distance, v=y+(n-y)*distance;
   a.walker.teleport({local_e:u,local_n:v,altitude_m:h,yaw_deg:Math.atan2(x-u,y-v)*180/Math.PI,
     pitch_deg:Math.atan2(k-h,Math.hypot(x-u,y-v))*180/Math.PI});
   await delay(850);
@@ -157,7 +161,7 @@ async function review(browser, year) {
                 assert.equal(previous.date,date);
                 continue;
               }
-              const {jpg,...data}=await page.evaluate(capture,{date,tier,hour,weather,distance,pose:poses[year]});
+              const {jpg,...data}=await page.evaluate(capture,{alongStreet:elms==='avenue' && +year===1904,date,tier,hour,weather,distance,pose:poses[year]});
               assert.equal(data.date,date);
               if(weather!=='auto') assert.equal(data.weather,weather);
               assert.ok(jpg.length>16000);

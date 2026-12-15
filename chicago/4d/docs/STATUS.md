@@ -1,3 +1,15 @@
+## Elm crowns down the street (15 December 2026)
+
+Mature vase elms keep their fork and a few smaller branches when the viewer
+steps back. At the two farthest levels, groups of shoots follow the distribution
+and direction of the tree's summer twigs. The same buds open and drop on
+seasonal dates. These groups still use textured geometry. Individual leaves
+and the fine structure of the branches belong to closer views.
+
+Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
+Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
+touch viewport. Compare the gaps between arms as the trees recede.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The crowd assigns detail by distance and camera direction. A pedestrian who
