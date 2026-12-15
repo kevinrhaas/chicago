@@ -42,6 +42,32 @@ const { MID, FAR, HYST_M, tierTargets, tierWeights, buildCrowdBody, WALK_FRAMES,
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
+// Feed measured frame windows independently of the speed of the test runner.
+const budget = { triangles: 5615000, drawCalls: 7800 };
+function windowOf(target, { dt = 0.02, native = true, ultra = false, triangles = 4000000, calls = 3000 } = {}) {
+  for (let i = 0; i < Math.round(1 / dt); i++) target(dt, triangles, calls, budget, native, ultra);
+}
+{
+  const h = crowd.crowdHeadroom();
+  windowOf(h.observe);
+  ok(h.level === 0, 'one good second cannot raise detail');
+  windowOf(h.observe);
+  ok(h.level === 1, 'two good seconds earn one step');
+  for (let i = 0; i < 10; i++) windowOf(h.observe);
+  ok(h.level === 2, 'Full tops out at two steps');
+  for (let i = 0; i < 6; i++) windowOf(h.observe, { ultra: true });
+  ok(h.level === 4, 'Ultra earns two more steps on a fast machine');
+  h.observe(10, 0, 0, budget, false, false);
+  ok(h.level === 4, 'a sleeping tab is not a slow machine');
+  for (const options of [{ dt: 0.05 }, { native: false }, { triangles: 5500000 }, { calls: 7700 }]) {
+    const was = h.level;
+    windowOf(h.observe, { ...options, ultra: true });
+    ok(h.level === was - 1, 'slow frames, reduced resolution and either budget can shed detail');
+  }
+  for (let i = 0; i < 3; i++) windowOf(h.observe, { triangles: budget.triangles - 100000 });
+  ok(h.level === 0, 'leave a reserve for a shadow pass');
+}
+
 // ── tiers: no gap, no double, held across each boundary ────────────────────────────────────
 for (const tier of ['full', 'balanced', 'light']) {
   const [m0, m1] = MID[tier], f1 = FAR[tier];
@@ -286,12 +312,31 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
     step();
     const ps = samples(), c = layer.census();
     blended ||= ps.some(p => p.wm > 0 && p.wf > 0);
+    if (i === 2) ok(ps.filter(p => p.n < 0 && p.wm > 0).length === 180,
+      'the turn starts bringing the whole street into 3D within 150 ms');
     ok(ps.length === spots.length && ps.every(p => Math.abs(p.wm + p.wf - 1) < 0.02), 'a turn keeps everyone whole');
     ok(ps.filter(p => p.wm > 0).length <= 224 && c.mid === ps.filter(p => p.n < 0 && p.wm > 0).length && c.far <= 1400, 'bodies and cards stay within budget throughout the hand-off');
   }
   ok(blended && samples().filter(p => p.n < 0 && p.wm === 1).length === 180, 'the new view takes over smoothly');
   ok(crowd.CAPS.full.total === 1560 && crowd.CAPS.light.mid === 60 && crowd.CLUSTER_M.light === 0.1,
     'Full has the same population and Light keeps its original geometry budget');
+  const meshes = layer.group.children.filter(o => o.name === 'crowd_mid');
+  for (let i = 0; i < 8; i++) { windowOf(layer.observeFrame, { ultra: true }); step(); }
+  for (let i = 0; i < 22; i++) step();
+  ok(layer.census().detailStep === 4 && samples().filter(p => p.wm === 1).length === 336,
+    'Ultra keeps 128 more people in 3D, ready for the next turn');
+  for (let i = 0; i < 4; i++) { windowOf(layer.observeFrame, { dt: 0.05 }); step(); }
+  for (let i = 0; i < 28; i++) {
+    step();
+    ok(samples().every(p => Math.abs(p.wm + p.wf - 1) < 0.02), 'dropping back to Full does not drop people');
+  }
+  ok(layer.census().detailStep === 0 && samples().filter(p => p.wm === 1).length === 208
+    && meshes.length && meshes.every(m => m.parent === layer.group), 'same warm meshes throughout');
+  for (const tier of ['balanced', 'light']) {
+    layer.setTier(tier); step();
+    for (let i = 0; i < 4; i++) windowOf(layer.observeFrame, { ultra: true });
+    ok(layer.census().detailStep === 0, tier + ' never requests extra slots');
+  }
   layer.dispose();
 }
 
@@ -764,6 +809,21 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   ok(live.every((a) => a.identity.kind === 'extra' && /^extra:(m|f)c?:ball:\d+$/.test(a.extraId ?? '')), 'each someone of the crowd to greet, nobody named');
   ok(live.every((a) => a.standY === 1.5 && a.instance.animation.clip === 'idle' && a.instance.behaviour.state === 'standing'), 'stood on the ground the crowd gave them (a stand\'s row), at rest');
   ok(live.every((a) => { const o = stand.find((x) => `stander:${x.person}` === a.id); return o && Math.hypot(a.e - o.at.e, a.n - o.at.n) < 1e-6 && a.heading === 180; }), 'where they stand, facing as they face');
+  // A busy street behind the stand. A fast machine can afford closer rigs,
+  // which return to the shared tier one at a time under pressure.
+  stand.push(...Array.from({ length: 260 }, (_, i) => ({ person: 'distant' + i, asset_id: 'dress_0', far: true,
+    at: { e: i % 20, n: 80 + Math.floor(i / 20), heading_deg: 0 } })));
+  for (let i = 0; i < 32; i++) step();
+  for (let i = 0; i < 4; i++) { windowOf(layer.observeFrame); step(); }
+  for (let i = 0; i < 18; i++) { step(); check(); }
+  ok(layer.census().walkersNow === CAP.full + 4, 'extra nearby slots fill on a busy street');
+  for (let i = 0; i < 2; i++) windowOf(layer.observeFrame, { native: false });
+  for (let i = 0; i < 26; i++) {
+    const count = layer.census().walkersNow;
+    step(); check();
+    ok(layer.census().walkersNow >= count - 1, 'retire at most one extra at a time');
+  }
+  ok(layer.census().walkersNow === CAP.full, 'return to the original rig cap');
   // The visitor walks off west: past BACK_M every figure is given back, drawn by the crowd where they stand.
   for (let t = 0; t < 12; t += 0.1) { camera.position.x -= 0.5; step(); check(); }
   ok(neither === 0 && both === 0, `none drawn by neither or by both at any frame (${neither}, ${both})`);
@@ -776,13 +836,19 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   made.length = 0;
   const rows = Array.from({ length: 48 }, (_, i) => ({ person: `row${i}`, asset_id: 'dress', far: true,
     at: { e: i % 12 - 6, n: (i < 24 ? 1 : -1) * (19 + Math.floor((i % 24) / 12)), heading_deg: 0 } }));
-  const turn = crowd.createCrowd({ humans, days, tier: 'full', heightAt: () => 0 });
+  let talking;
+  const turn = crowd.createCrowd({ humans, days, tier: 'full', heightAt: () => 0, engaged: actor => actor === talking });
   turn.addSource({ outdoors: () => rows });
   const view = new THREE.PerspectiveCamera(60, 1.6);
   for (let i = 0; i < 80; i++) turn.update(0.1, view);
   ok(made.filter(a => !a.disposed && a.n > 0).length === CAP.full, 'the facing stand has the detailed figures');
+  talking = made.find(a => !a.disposed);
   view.rotation.y = Math.PI;
   for (let i = 0; i < 80; i++) {
+    if (i === 64) {
+      ok(!talking.disposed && made.filter(a => !a.disposed && a.n < 0).length === CAP.full - 1, 'a turn preserves the person in the open menu');
+      talking = null;
+    }
     turn.update(0.1, view);
     const figures = made.filter(a => !a.disposed && a.body).map(a => a.id.slice('stander:'.length));
     const shared = turn.sample(50).filter(p => p.wm + p.wf > 0.99).map(p => p.key);

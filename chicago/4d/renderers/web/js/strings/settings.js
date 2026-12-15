@@ -26,7 +26,7 @@ export default register('settings', {
   'graphics.sharpen.note': 'When frame pacing draws fewer pixels to keep moving smooth, sharpen the picture to win back its edges.',
   // T-4174: Ultra (ultra.js), offered on computers only, never picked by Auto.
   'graphics.ultra': 'Ultra — Full, plus lifelike light (strong computers)',
-  'graphics.ultra.note': 'Full detail, plus shade in corners, boats and banks mirrored in the water, and crisper sun shadows. For a strong graphics card.',
+  'graphics.ultra.note': 'Full detail with softer shade, water reflections and crisper sun shadows. More people stay in 3D when your computer has room for them.',
   'graphics.now.ultra': 'Ultra light: shade in corners, reflections on water, crisper sun shadows.',
   'graphics.now.adaptive': 'Drawing now: {detail} detail at {sharp} sharpness, eased off only if moving gets slow, antialiasing {aa}.',
   'graphics.now.easing': 'Drawing now: {detail} detail at {cut} of {sharp} sharpness while you move{paced}, antialiasing {aa}.',

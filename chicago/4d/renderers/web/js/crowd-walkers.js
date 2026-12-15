@@ -21,7 +21,7 @@
  * none. Nobody is named: they open no card. T-4185: a source's standing people near the visitor
  * are made whole figures standing where they are (`stand`), on the same terms.
  *
- * What it costs: CAP[tier] whole figures at most, nearest first, as human-days.js's `crowdNear`
+ * What it costs: CAP[tier] whole figures plus any Full headroom, nearest first, as human-days.js's `crowdNear`
  * is for the carded town's people; a phone keeps the fewest, never none. Only the walkers of a
  * crowd source are made so (the 1871 fire night and the days after); no other year has any.
  */
@@ -96,10 +96,11 @@ function boundWalker(actor) {
  * @param {object} o.humans        the people layer (createActor)
  * @param {object} o.parent        the group the figures are drawn in
  * @param {string} [o.scene]       the scene id the dresses are of
+ * @param {() => number} [o.extra]  additional rig slots allowed by measured headroom
  * @param {() => string} [o.tier]  the scene detail now
  * @param {(e: number, n: number) => number} [o.groundAt]  a dragged trunk's ground
  */
-export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', groundAt = null, problems = null } = {}) {
+export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', extra = () => 0, groundAt = null, problems = null } = {}) {
   const held = new Map();          // crowd key -> walker
   let props = null, propsAsked = false;
   const wantProps = () => {
@@ -173,7 +174,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
 
   const api = {
     /** How many may be whole figures now. */
-    get cap() { return CAP[tier()] ?? CAP.light; },
+    get cap() { return (CAP[tier()] ?? CAP.light) + extra(); },
     get count() { return held.size; },
     addToSpacing(list) { for (const w of held.values()) if (!w.gone) list.push(w.actor); },
     /** The walker of crowd key `key`, if one is a figure now. */
@@ -191,7 +192,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
         appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}) },
         placement: { local_e: rest[0].e, local_n: rest[0].n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
-        behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
+        behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: p.cycle ?? p.phase ?? 0 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
@@ -253,6 +254,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       for (const w of held.values()) {
         if (w.actor.disposed) { give(w); continue; }
         w.since += dt;
+        if (w.route && !w.boundBody && w.actor.body) w.actor.gait?.resumeAt(w.actor.phase);
         w.actor.update(dt, eyeAt, dt);
         if (w.boundBody !== w.actor.body) {
           boundWalker(w.actor);

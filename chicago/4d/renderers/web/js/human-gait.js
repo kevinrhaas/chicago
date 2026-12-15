@@ -381,7 +381,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
 
   // ---- state that survives a LOD swap ----
   let mode = 'idle';          // idle | walk | close
-  let phase = 0.78, weight = 0, walked = 0;
+  let phase = 0.78, weight = 0, walked = 0, resume = null;
   let pelvisY = null, pelvisYV = 0, closeT = 0;
   // T-3520: where the body stood last frame (world), to tell the ground the walk covered from
   // a nudge (people kept apart, kept out of a wall) that moved the root as well.
@@ -646,6 +646,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     bind,
     /** 0..1: 0 = the left heel strikes, 0.5 = the right. */
     get phase() { return phase; },
+    // A crowd walker already in stride can arrive on either foot. Consume
+    // this only on entry, never when changing clothes or restarting later.
+    resumeAt(value) { if (mode === 'idle' && Number.isFinite(value)) resume = mod1(value); },
     /** How much of the pose the gait writes now, 0..1. */
     get weight() { return weight; },
     get speed() { return P.speed; },
@@ -746,7 +749,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       if (!walking) vNow *= Math.exp(-dt / 0.2);
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
-      if (walking && mode !== 'walk') { mode = 'walk'; phase = 0.78; walked = 0; fresh = true; shuffling = false; }
+      if (walking && mode !== 'walk') {
+        mode = 'walk'; phase = resume ?? 0.78; walked = resume == null ? 0 : P.stride;
+        resume = null; fresh = true; shuffling = false;
+      }
       else if (!walking && mode === 'walk') beginClose();
       if (mode === 'idle') { weight = 0; run = 0; flight = null; settle(); return; }
       regime(Math.max(vNow, run > 0 ? RUN.minM_s : 0), run);
