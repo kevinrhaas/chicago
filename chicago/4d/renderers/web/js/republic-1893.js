@@ -38,14 +38,16 @@ export function drawRepublic(g, light) {
 
   // Square pier with a flared foot, recessed shaft, cornice and metal step.
   const courses=[
-    [1424,200,'#9b886e'],[1408,200,'#bfaf95'],[1405,200,'#ddcdb1'],[1365,200,'#fbedd7'],
-    [1363,196,'#bfa686'],[1363,178,'#e4d0b1'],[1338,178,'#fae8c9'],
-    [1334,174,'#f7e6c8'],[1329,166,'#f2dfc1'],[1321,161,'#eedcc1'],
-    [1308,158,'#f1e0c7'],[1123,141,'#ad9876'],[1119,145,'#ebdaba'],
-    [1114,145,'#bfa681'],[1111,142,'#f4dfbd'],[1086,142,'#bca47f'],
-    [1083,148,'#e7cc9a'],[1080,148,'#a99277'],[1080,152,'#eddebe'],
-    [1077,152,'#d8c4a6'],[1074,159,'#b59870'],
-    [1069,165,'#f2e1bf'],[1055,165,'#aa885c'],[1054,171,'#ebd9b9'],
+    [1424,200,'#92816c'],[1411,200,'#b1a18b'],[1409,200,'#ede0c8'],[1365,200,'#fbedd7'],
+    [1363,196,'#ad9879'],[1362,178,'#e4d0b1'],[1338,178,'#a89370'],
+    [1336,177,'#f7e6c8'],[1331,170,'#f2dfc1'],[1325,166,'#eedcc1'],
+    [1318,163,'#e8d8bd'],[1307,161,'#f1e0c7'],[1123,141,'#ad9876'],
+    [1121,144,'#ebdaba'],[1117,144,'#bfa681'],[1115,146,'#f4dfbd'],
+    [1112,146,'#bca47f'],[1110,143,'#f4dfbd'],[1086,143,'#bca47f'],
+    [1083,148,'#e7cc9a'],[1080,148,'#a99277'],[1079,156,'#aa9675'],
+    [1079,152,'#90785b'],
+    [1075,152,'#eddebe'],[1075,160,'#b59870'],[1073,160,'#f2e1bf'],
+    [1070,165,'#eadac2'],[1055,165,'#aa885c'],[1054,171,'#ebd9b9'],
     [1048,171,'#fff1d7'],[1046,168,'#ae712c'],[1046,148,'#90622e'],
     [1020,148,'#c28b3c'],[1018,144,'#895427'],[1017,140,'#c48938'],
     [1004,140,'#ecc064']
@@ -60,14 +62,19 @@ export function drawRepublic(g, light) {
   }
   quad(...square(1004,140),'#c58a32');
   if (!light) {
-    // Jackson's frontal view has a fine broken shadow below the projecting
-    // cornice. Keep the broad tapered faces beneath it plain.
+    // Jackson's photograph resolves a pitch of about 7.4 pixels over
+    // 576 pixels. Three exposed faces per dentil under the projecting lip.
+    const pitch=290/78;
     for (let j=0;j<4;j++) {
       const a=j*pi/2;
-      for (let i=-14;i<=14;i++) {
-        const u=i*10.7;
-        g.box(point([218+u*cos(a)+159*sin(a),1072,159*cos(a)-u*sin(a)]),
-          [6.5*m,5*m,8*m],'#efdbb6',a);
+      const p=(u,v,r)=>[218+u*cos(a)+r*sin(a),v,r*cos(a)-u*sin(a)];
+      for (let i=0;i<78;i++) {
+        const l=(i-38.8)*pitch, r=l+.6*pitch;
+        const ll=p(l,1079,156),lr=p(r,1079,156);
+        const ul=p(l,1075,156),ur=p(r,1075,156);
+        quad(ll,lr,ur,ul,'#efdbb6');
+        quad(p(l,1079,152),ll,ul,p(l,1075,152),'#cbb48e');
+        quad(lr,p(r,1079,152),p(r,1075,152),ur,'#cbb48e');
       }
     }
   }
@@ -81,7 +88,7 @@ export function drawRepublic(g, light) {
     [912,221,0,70,51],[963,219,0,76,57],[991,217,0,85,62],
     [1005,218,0,94,68]
   ];
-  loft(dress,light?44:80,gilding,([x,v,z],a)=>{
+  loft(dress,light?40:80,gilding,([x,v,z],a)=>{
     const u=(v-448)/557;
     const fold=cos((light?14:22)*a+u+1.3*sin(6*u+2*a));
     const ripple=fold*(2+u*3);
@@ -90,33 +97,42 @@ export function drawRepublic(g, light) {
   });
   loft([[478,218,0,49,39],[497,217,0,50,43],[534,215,2,54,46],
     [560,216,4,57,49],[577,216,5,61,51],[588,213,4,63,49],
-    [594,216,3,58,42],[590,218,0,55,35]],light?32:66,gold,([x,v,z],a)=>{
+    [594,216,3,58,42],[590,218,0,55,35]],light?28:66,gold,([x,v,z],a)=>{
     const u=(v-478)/116;
     const k=(3+2*u)*cos((light?11:18)*a+sin(5*u+3*a));
     return [x+k*sin(a),v+u*(16*cos(2*a+.72)+6*cos(5*a)),z+k*cos(a)];
   });
-  // The back hangs from two pins. The horizontal folds sink deepest
-  // between the shoulders, then straighten out well above the hem.
-  const rows=[387,399,409,418,432,444,462,479,505,531,562,594,639,695,766,893,974,1005];
+  // Plate 17. The folds fan out from the clasps. The seven strongest
+  // ridges and the last shallow tuck merge into a broad vertical fall.
+  // Each course gives its centre height, its height at the side and depth.
+  const mantle=[
+    [401,391,31],[414,396,51],[423,401,66],[436,404,54],
+    [448,407,74],[462,411,58],[477,416,78],[495,422,57],
+    [519,431,82],[542,442,61],[568,456,84],[592,478,61],
+    [618,507,82],[636,542,64],[651,577,77],[667,614,65],
+    [682,651,72],[712,710,65],[792,785,66],[920,920,68],
+    [969,969,71],[992,991,78],[1005,1005,76]
+  ];
   let prev;
-  const across=light?20:44;
-  for(const [i,v] of rows.entries()){
+  const across=light?20:40;
+  for(const [i,[mid,side,depth]] of mantle.entries()){
     const row=[];
-    const t=(v-390)/615;
+    const t=(side-391)/614;
     for(let j=0;j<=across;j++){
-      const a=-2.44+4.88*j/across;
-      const gather=Math.exp(-((a*a)/.45));
-      const ripple=4*sin(7*a+t)+2*sin(13*a-2*t);
-      const r=70+26*t+8*t*t+ripple-17*gather*(1-t);
-      const depth=61+9*t+ripple+(i%2?11:-3)*gather*(1-t);
-      // Tuck the first course under the collar and the shoulder clasps.
-      const drop=(30+96*sin(pi*t))*gather+11*(1-cos(a));
-      const tuck=i===0?.41:i===1?.84:1;
-      row.push([218+r*tuck*sin(a),v+drop*(1-t),-depth*tuck*cos(a)]);
+      const a=3.6*(j/across-.5);
+      const gather=Math.max(0,1-(a/.89)**2);
+      const w=gather*gather;
+      const ripple=(5*sin(7*a+t)+3*sin(13*a-2*t))*(1-w);
+      const r=74+13*t+24*t**12+ripple;
+      const d=61+7*t+ripple+(depth-61-7*t)*w;
+      const v=side+(mid-side)*w+sin(5*a)*w*(mid-side)*.073;
+      const tuck=i===0?.55:i===1?.84:1;
+      const flare=4*sin(9*a-3*t)*Math.max(0,1-2*t)*(1-w);
+      row.push([218+(r+flare)*tuck*sin(a),v,-(d+flare)*tuck*cos(a)]);
     }
     if(prev) for(let j=0;j<across;j++){
-      const fold=Math.abs(j-across/2) < across/8 && i<12;
-      quad(prev[j],prev[j+1],row[j+1],row[j],fold && i%2 ? gilding : gold);
+      const ridge=Math.abs(j+.5-across/2)<across*.19 && i<17 && i%2===0;
+      quad(prev[j],prev[j+1],row[j+1],row[j],ridge ? gilding : gold);
     }
     prev=row;
   }
@@ -124,41 +140,72 @@ export function drawRepublic(g, light) {
   // are deliberately asymmetrical, as in the view from the peristyle.
   for(const side of [-1,1]){
     const x=d=>218+side*d;
+    const drop=side<0 ? 96 : 0;
+    // Broad outer robe pools at the foot on either side of the narrow
+    // pleats. The diagonal return falls much lower on the globe side.
     loft([[412,x(59),8,15,19],[491,x(60),10,19,41],[550,x(64),9,24,49],
       [602,x(66),7,24,55],[647,x(65),1,24,56],[690,x(63),-2,23,58],
-      [809,x(66),-5,24,59],[932,x(71),-6,22,63],[974,x(77),-4,26,68],
-      [994,x(82),1,29,68],[1005,x(81),2,32,70]],light?14:28,gold,([u,v,z],a)=>{
+      [809,x(66),-5,24,59],[932,x(71),-6,22,63],[960,x(73),-2,25,65],
+      [982,x(76),0,29,68],[995,x(78),2,31,69],[1005,x(76),2,30,68]],light?12:24,gold,([u,v,z],a)=>{
         const t=(v-412)/593;
-        const d=5*cos(a*4+3*t+side)+2*sin(7*a+5*t);
-        return [u+side*5*sin(t*8)+sin(a)*d,v,z+cos(a)*d];
+        const d=6*cos(a*4+3*t+side)+3*sin(7*a+5*t)+t**9*6*sin(a+v*.065);
+        return [u+side*5*sin(t*8)+sin(a)*d,v,z+cos(a)*(d+8*t**15)];
       });
-    // The deep returns and rolled hems around the upper arms.
-    loft([[386,x(103),53,9,13],[392,x(98),49,20,26],[406,x(92),33,35,51],
-      [429,x(92),26,46,67],[458,x(92),18,50,72],[499,x(93),12,48,69],
-      [534,x(94),12,43,63],[551,x(96),9,35,52],[566,x(90),8,20,33],
-      [573,x(84),6,8,12]],light?18:36,gilding,([u,v,z],a)=>{
-        const t=(v-386)/187;
-        const d=9*cos(6*a+t+.37*side)+5*sin(10*a-t);
-        return [u+d*sin(a),v+(5+9*t)*sin(a+.5)-side*7*t,z+(side<0?8:0)+d*cos(a)];
-      });
-    loft([[399,x(66),36,8,9],[417,x(63),48,13,10],[467,x(63),58,16,14],
-      [521,x(67),64,21,16],[550,x(68),66,29,16],[558,x(65),58,26,11],
-      [565,x(65),37,18,8]],light?12:24,gilding,([u,v,z],a)=>{
-        const t=(v-399)/166;
-        return [u+side*6*t,v+17*t*sin(a+side*2),z+7*cos(4*a+1.8*t)];
-      });
-    const edge=[[101,398,78],[108,416,86],[111,453,87],[110,506,81],[116,529,77],[113,540,71]];
-    for(let i=1;i<edge.length;i++){
-      const [a,b,c]=edge[i-1], [u,v,w]=edge[i];
-      rod([x(a),b,c],[x(u),v,w],3,3,glint,6);
+    // Folded edge over the vertical drapery, with a dark underside.
+    const layers=[
+      [439,43,63,63],[531,48,82,78],[568,36,91,81],
+      [584+drop*.46,38,88,72],[605+drop,33,90,66],[610+drop,36,86,57]
+    ];
+    // Turn each edge of the cut fabric back into the supporting mass.
+    function drape(rows,lip) {
+      const n=light?6:14;
+      let last;
+      for(const [v,l,r,z] of rows) {
+        const next=[];
+        const t=lip ? (v-393)/164 : Math.min(1,(v-439)/(166+drop));
+        for(let i=0;i<=n;i++) {
+          const u=i/n;
+          const h=lip ? v+t*(16-37*u+4*sin(9*u)) : v-(28*u+6*sin(4*u))*t;
+          const depth=lip ? z-17*(1-u)**2+8*cos(4*pi*u+.68*t) : z+7*cos(10*u+1)-18*u*u;
+          next.push([x(l+(r-l)*u),h,depth]);
+        }
+        next.unshift([x(l+12),next[0][1],z*.47]);
+        next.push([x(r-14),next.at(-1)[1],z*.34]);
+        if(last)for(let i=1;i<next.length;i++){
+          const lining=i===1 || i===n+2 || v===rows.at(-1)[0];
+          const tint=lining ? ochre : !lip ? gold : i===n+1 ? glint : gilding;
+          quad(last[i-1],next[i-1],next[i],last[i],tint);
+        }
+        last=next;
+      }
     }
+    drape(layers,false);
+    // The raised upper arms pull the sleeve into a high rolled lip.
+    // A second, angular lip doubles back from the cuff below the elbow.
+    loft([[386,x(103),49,10,14],[392,x(101),46,19,28],[407,x(95),32,34,53],
+      [429,x(96),26,42,67],[458,x(96),18,49,72],[477,x(94),16,47,71],
+      [499,x(94),12,47,69],
+      [523,x(93),11,44,71],[536,x(92),12,44,74],
+      [545,x(91),10,42,62],[552,x(86),6,31,48],
+      [570,x(77),6,21,25]],light?14:36,gold,([u,v,z],a)=>{
+        const t=(v-386)/184;
+        const d=7*cos(5*a+t+.37*side)+4*sin(9*a+2*t)+3*cos(a*12+t*4);
+        const puff=.55*sin(pi*t)*cos(4*pi*t+2*a);
+        return [u+(d+6*puff)*sin(a),v+(5+8*t)*sin(a+.5)-side*5*t,
+          z+(side<0?8:0)+(d+9*puff)*cos(a)];
+      });
+    const cuff=[
+      [393,61,110,42],[414,58,118,81],[470,53,113,94],
+      [515,45,115,87],[543,37,116,85],[555,32,93,85],[557,35,87,68]
+    ];
+    drape(cuff,true);
     oval([x(67),409,8],[23,17,51],gold,0,10,6);
     oval([x(58),404,33],[9,11,9],glint,0,7,5);
     oval([x(84),392,50],[14,8,17],gilding,0,8,4);
     oval([x(100),389,55],[12,8,20],gold,0,8,4);
   }
 
-  // Cast-in trim at the shoulder pins and the broad folds on the back.
+  // Cast-in trim at the shoulder pins.
   for(const s of [-1,1]) {
     const x=d=>218+s*d;
     const inner=[x(63),404,40], pin=[x(59),402,40];
@@ -168,16 +215,6 @@ export function drawRepublic(g, light) {
       oval([x(59),402,45],[4.5,4.5,3],glint,0,7,4);
       oval([x(54),409,-39],[9,8,6],gilding,0,8,5);
     }
-    for(const [j,v] of [463,503,551,602].entries()){
-      const count=light?4:8;
-      let previous;
-      for(let k=0;k<=count;k++){
-        const t=k/count;
-        const p=[x((47-4*j)*t),v-(v-411-20*j)*t*t,-72+28*t*t];
-        if(k)rod(previous,p,4*(1-.65*(t-1/count)),4*(1-.65*t),gilding,6);
-        previous=p;
-      }
-    }
   }
 
   // Shoulders and upraised arms. The elbow on the globe side comes farther
@@ -186,31 +223,40 @@ export function drawRepublic(g, light) {
     [405,216,1,35,32],[419,216,2,63,38],[436,218,2,60,37]],light?12:24,ivory);
   for(const s of [-1,1]) {
     const x=d=>218+s*d;
-    const reach=s<0?111:72;
+    // In Jackson's view the shaft passes in front of the left elbow.
+    const reach=s<0?111:55;
     const h=s<0?393:399;
     rod([x(60),427,8],[x(100),405,39],22,22,ivory,14);
     rod([x(100),405,39],[x(124),h,reach],22,17,ivory,14);
     oval([x(124),h,reach],[17.1,17.4,17.4],ivory);
     const elbow=[h,x(124),reach,17.3,17];
-    const wrist=s<0?[304,103,117,12,12]:[296,353,78,12,12];
-    loft([[wrist[0]-16,wrist[1],wrist[2],10,10],wrist,[323,x(122),reach+4,13.5,14],
-      [351,x(125),reach+2,16,17],[374,x(126),reach,18,19],elbow],light?10:18,ivory);
+    const wrist=s<0?[304,101,117,12,12]:[296,355,78,12,12];
+    loft([[wrist[0]-16,wrist[1],wrist[2],10,10],wrist,[323,x(s<0?120:139),reach+(s<0?4:11),13.5,14],
+      [351,x(s<0?124:138),reach+(s<0?2:4),16,17],[374,x(s<0?126:134),reach,18,19],elbow],light?10:18,ivory);
     oval([wrist[1],wrist[0]-3,wrist[2]],[12,14,12],ivory,0,8,4);
   }
-  oval([109,288,118],[14,30,15],ivory,-.3);
+  loft([[265,108,117,10,11],[273,107,117,16,15],[283,105,118,16,16],
+    [291,103,118,14,14],[300,101,117,12,12]],light?7:12,ivory);
   for(let i=0;i<4;i++) {
-    const tip=[115+5*i,247-i*2,129-i*7];
-    rod([110+i*3,285,130-i*8],tip,4.4,3.6,pale,7);
+    // The open spaces under the ball separate the curled fingertips.
+    const tip=[117+4*i,248-i*2,127-i*7];
+    const bend=[109+4*i,269-i*2,127-i*7];
+    rod([104+i*3,284,129-i*8],bend,4.6,4.1,ivory,6);
+    rod(bend,tip,4.2,3.6,pale,6);
+    if(!light)oval(bend,[4.2,4.3,4.2],ivory,0,6,3);
     oval(tip,[3.6,4.4,3.6],ivory,0,6,4);
   }
-  rod([99,285,117],[100,247,122],6,4.6,ivory);
-  oval([351,274,76],[15,29,16],ivory,.19);
+  rod([96,282,117],[97,263,120],6,5.4,ivory);
+  rod([97,263,120],[101,247,122],5.45,4.4,ivory);
+  oval([97,263,120],[5.6,5.4,5.4],ivory,0,6,3);
+  oval([351,274,76],[15,29,16],ivory,.28);
   for(let i=0;i<4;i++) {
     const h=255+i*8.3;
-    rod([352,h,85],[337,h+1,88],5.1,4.2,pale);
+    rod([352,h+6,85],[337,h+1,88],5.1,4.2,pale);
     oval([337,h+1,87],[5.4,4.7,5.4],ivory,0,7,4);
   }
   rod([357,265,85],[349,245,84],6.7,4.8,pale);
+  oval([349,245,84],[4.9,5,5.6],ivory,0,7,3);
   rod([349,245,84],[340,237,78],4.9,4,pale);
 
   // Cuirass. Model the central eagle in relief above the arched girdle.
@@ -230,17 +276,28 @@ export function drawRepublic(g, light) {
       rod(p,q,2.5,1.8,glint,5);
       rod(q,r,1.8,.5,glint,5);
     }
-    // Chased scales on either side of the central medallion.
-    if(!light)for(let j=0;j<4;j++)for(let i=0;i<9;i++) {
-      const a=.21+i*.118+(j%2)*.055;
-      const v=450+6*j+7*sin(a);
-      const z=3+(55-.41*(v-455))*cos(a)+6*sin(4*a)**2*cos(a);
-      oval([x((61-.26*(v-455))*sin(a)),v,z],[3.5,4,2.4],gilding,0,5,3);
+    // Overlapping shields follow the curved breastplate. The highlight
+    // at the centre of each scale falls on the rounded lower edge.
+    if(!light)for(let j=0;j<4;j++)for(let i=0;i<11;i++) {
+      const a=.17+i*.094+(j%2)*.047;
+      const v=448+6*j+6*sin(a);
+      const p=(u,t,d)=>{
+        const b=a+u, h=v+t;
+        const z=3+(55-.41*(h-455))*cos(b)+6*sin(4*b)**2*cos(b);
+        return [x((61-.26*(h-455))*sin(b)),h,z+d];
+      };
+      const ridge=p(0,5,3.8), point=p(0,9,2.2);
+      const left=p(-.048,0,1), right=p(.048,0,1);
+      const l=p(-.043,6,2), r=p(.043,6,2);
+      tri(left,l,ridge,gilding);tri(l,point,ridge,glint);
+      tri(right,ridge,r,gold);tri(r,ridge,point,gilding);
+      tri(left,ridge,right,gold);
     }
     rod([217,478,53],[x(29),487,46],3,2.8,gilding);
     rod([x(29),487,46],[x(51),497,13],2.8,2.7,gold);
   }
-  oval([217,452,61],[10,12,5],glint);
+  loft([[442,217,60,7,3],[446,217,61,10,5],[455,217,62,9,5],
+    [461,217,62,6,4],[465,217,61,1,1]],light?8:14,glint);
   rod([217,446,59],[215,433,53],5,3,gilding);
   oval([214,433,54],[5,4.3,5],glint);
   tri([215,431,59],[208,434,59],[214,435,59],ochre);
@@ -255,32 +312,40 @@ export function drawRepublic(g, light) {
     ([x,v,z],a)=>[x,v+(v>40?4*sin(a):0),z+cos(4*a)*1.8]);
   oval([321,24,91],[8,10,8],gold,.56);
   rod([314,65,81],[319,85,81],7,3,gold,6);
-  const ribbon=[[334,76,78],[334,121,84],[340,157,85],[351,182,79],[344,211,69],[337,233,72]];
+  // The ribbon is wider in plate 17. Let one twist open next to the pole.
+  const ribbon=[[334,76,78,4],[331,121,83,6],[335,157,85,7],
+    [346,182,79,7],[346,198,77,4],[339,224,78,2],[337,233,72,6]];
   for(let i=1;i<ribbon.length;i++){
+    const edge=([x,v,z,w],s)=>[x+s*w*.61,v,z+s*(5+5*sin(v*.04))];
     const p=ribbon[i-1],q=ribbon[i];
-    quad(p,q,[q[0]+6,q[1]-1,q[2]+7],[p[0]+6,p[1]-1,p[2]+7],i%2?gilding:gold);
+    quad(edge(p,-1),edge(q,-1),edge(q,1),edge(p,1),i%2?gilding:gold);
   }
 
-  // Globe, talons, eagle in the steep wing-up pose. Individual primaries
-  // fan away from the wrist, with a lower course of shorter coverts.
+  // Globe, talons and eagle in the steep wing-up pose.
   oval([114,227,116],[27,27,27],gold,0,light?15:22,light?10:13);
   for(const s of [-1,1]) {
     rod([119+s*4,184,115],[116+s*8,201,116],3.5,3,ochre,6);
     rod([116+s*8,201,116],[115+s*12,204,123],3,1,gilding,6);
     const x=d=>119+s*d;
-    const shoulder=[x(7),172,118];
-    const wrist=[x(23),139,115];
-    tri(shoulder,[x(14),179,108],[x(34),131,99],gold);
-    tri(shoulder,[x(34),131,99],wrist,gilding);
-    rod(shoulder,wrist,6,6,gold,9);
-    for(let i=0;i<8;i++){
-      const p=[x(18+i*.9),152+i*.38,119-3*i];
-      const q=[x(45-.8*i),103+i*4,117-4*i];
-      rod(p,q,4.5,1.1,i%2?gold:gilding,6);
-      if(!light)rod([x(11),166,122-2*i],[x(28+i),127+i*4,121-3*i],4,1.5,gilding,6);
+    const high=s<0?105:111;
+    // The tip on the viewer's left rises higher. The primaries overlap.
+    loft([[high,x(s<0?38:43),109,1,2],[high+4,x(s<0?37:41),108,4,6],
+      [high+13,x(s<0?33:35),108,6,10],
+      [133,x(27),109,7,15],[148,x(21),109,8,15],
+      [162,x(15),112,9,13],[177,x(8),114,7,8],[182,x(7),114,2,5]],
+      light?7:12,gilding,([u,v,z],a)=>[u,v-2*sin(a)*s,z]);
+    if(!light)for(let i=0;i<6;i++){
+      const q=[x((s<0?39:43)-i*1.35),high+3+i*3,114-i*3];
+      rod([x(21+i*.25),146+i*1.1,122-3*i],q,2.85,.74,i%2?gold:gilding,5);
     }
   }
   oval([119,171,115],[10,19,12],gilding,.1,10,6);
+  if(!light)for(const s of [-1,1]) {
+    oval([120+5*s,152,126],[1.2,1.1,1.2],recess,0,5,3);
+    // The feet bridge the narrow gap below the body.
+    for(let i=-1;i<=1;i++)
+      rod([116+s*8,200,116],[116+s*(10+3*i),205,127-i],1.1,.55,gold,5);
+  }
   oval([120,153,122],[6.8,8.3,8.5],glint);
   rod([120,153,127],[126,156,135],4,1,ochre);
   rod([118,181,111],[124,197,94],5,7,ochre);

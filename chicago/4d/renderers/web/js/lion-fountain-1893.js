@@ -14,42 +14,92 @@ function frame(a) {
   return (x,y,z) => [c*x+s*z, y, c*z-s*x];
 }
 
-// A crouched hindquarter and a high chest, with forepaws hanging over the
-// edge of the top course. The head turns slightly toward one shoulder.
+// Sweep a taper along a curved lock. Every lock descends, with the same
+// lateral axis throughout so the short sections meet at their seams.
+function lock(g,at,root,bend,tip,radius,tint) {
+  let row;
+  const dx=tip[0]-root[0], dy=tip[1]-root[1], dz=tip[2]-root[2];
+  const length=Math.hypot(dx,dy,dz), planar=Math.hypot(dx,dy);
+  const slices=[.55,1,.92,.56,.04];
+  for (let i=0;i<slices.length;i++) {
+    const t=i/(slices.length-1), r=slices[i]*radius;
+    const [x,y,z]=root.map((v,k)=>v*(1-t)**2+2*bend[k]*t*(1-t)+tip[k]*t*t);
+    const next=[];
+    for (let j=0;j<5;j++) {
+      const u=r*cos(2*PI*j/5)/planar, v=r*sin(2*PI*j/5)/length;
+      next.push(at(x-u*dy-dx*dz*v/planar,y+u*dx-dy*dz*v/planar,z+v*planar));
+    }
+    if (row) for (let j=0;j<5;j++) {
+      const k=(j+1)%5;
+      g.quad(row[j],row[k],next[k],next[j],tint);
+    }
+    row=next;
+  }
+}
+
+// From the Colonnade the mane falls in sweeps from the temples, overlaps
+// the shoulders and parts above two bent forelegs. Taper each carved lock
+// along its own curve rather than piling spherical tufts over the head.
 function lion(g,light,a) {
   const at=frame(a);
   const mass=(x,y,z,w,h,d,tint,pitch=0)=>
-    g.oval(at(x,y,z),[w,h,d],tint,light?6:10,light?4:6,[pitch,a,0,'YXZ']);
+    g.oval(at(x,y,z),[w,h,d],tint,light?6:9,light?3:5,[pitch,a,0,'YXZ']);
   const link=(p,q,r,t,tint)=>g.rod(at(...p),at(...q),r,t,tint,light?5:7,false);
-  mass(0,2.15,3.45,.39,.42,.94,FUR);
-  mass(0,2.12,2.85,.4,.38,.46,FUR);
-  mass(0,2.48,4.03,.47,.69,.5,MANE,.14);
-  mass(0,2.98,4.12,.44,.46,.42,MANE);
-  mass(.06,2.99,4.34,.32,.34,.29,FUR);
-  mass(.10,2.83,4.56,.21,.14,.2,CHISEL);
-  mass(.10,2.72,4.52,.18,.105,.18,FUR);
-  mass(.11,2.94,4.69,.105,.066,.07,SHADE);
+  // Smoothly taper from the rump to the heavy chest.
+  mass(0,2.15,3.44,.39,.40,.91,FUR);
+  mass(0,2.1,2.86,.4,.36,.45,FUR);
+  mass(0,2.43,4.00,.43,.64,.53,MANE,.19);
+  mass(0,2.93,4.10,.43,.45,.42,MANE);
+  // Low forehead, sloping nasal ridge, muzzle pads and a separate chin.
+  mass(.025,2.96,4.36,.29,.31,.30,FUR,.18);
+  mass(.04,2.93,4.57,.129,.128,.22,CHISEL,.43);
+  mass(.04,2.72,4.60,.164,.104,.178,CHISEL);
+  mass(.04,2.795,4.69,.158,.038,.089,SHADE);
+  const nose=(x,y,z)=>at(.04+x,2.89+y,4.79+z);
+  g.tri(nose(-.108,.037,-.016),nose(.108,.037,-.016),nose(0,-.053,0),SHADE);
   for (const s of signs) {
-    mass(.31*s,2.07,2.95,.19,.32,.36,FUR);
-    mass(.34*s,1.92,3.22,.14,.12,.33,FUR);
-    const elbow=[.30*s,2.09,3.89], wrist=[.22*s,1.89,4.72];
-    link(elbow,wrist,.165,.098,FUR);
-    mass(.22*s,1.81,4.75,.126,.132,.15,CHISEL,.58);
-    mass(.34*s,3.28,4.20,.093,.13,.12,MANE);
-    if (light) continue;
-    mass(.06+.15*s,3.01,4.57,.052,.032,.043,SHADE);
-    link([.08+.085*s,3.055,4.57],[.06+.23*s,3.095,4.50],.04,.052,CHISEL);
-    for (const dx of [-.071,0,.071]) mass(.22*s+dx,1.76,4.84,.052,.085,.071,FUR);
-    mass(.1+.09*s,2.84,4.68,.091,.068,.064,FUR);
-    for (let i=0;i<4;i++) {
-      mass(s*(.16+.11*sin(i)),2.60-i*.126,4.41-i*.046,.133,.133,.12,i%2?MANE:FUR,.65);
+    g.tri(nose(.108*s,.037,-.016),nose(.09*s,.055,-.106),nose(0,-.053,0),MANE);
+    mass(.04+.09*s,2.845,4.651,.108,.077,.118,FUR);
+    mass(.31*s,2.07,2.95,.19,.34,.36,FUR);
+    mass(.34*s,1.91,3.22,.14,.12,.33,FUR);
+    const elbow=[.33*s,1.99,3.89], wrist=[.205*s,1.91,4.61];
+    mass(.318*s,2.17,3.99,.186,.294,.245,FUR);
+    link(elbow,wrist,.145,.101,FUR);
+    link(wrist,[.193*s,1.749,4.79],.102,.105,FUR);
+    mass(.193*s,1.747,4.785,.129,.123,.135,CHISEL,.62);
+    mass(.307*s,3.187,4.131,.092,.111,.094,FUR);
+    mass(.027+.13*s,3.075,4.574,.111,.043,.05,FUR,.26);
+    if (light) {
+      // Keep the socket and brow distinct even on the small silhouette.
+      const x=.027+.146*s;
+      g.quad(at(x-.05,3.012,4.598),at(x,2.99,4.606),
+        at(x+.05,3.012,4.598),at(x,3.043,4.606),SHADE);
+      continue;
     }
-    // Splayed locks run down the cheek and over the shoulder.
-    for (let i=0;i<6;i++) {
-      const v=i*.16;
-      mass(s*(.31+.1*sin(PI*v)),3.10-.78*v,4.27-.22*v,.125,.25,.19,
-        i%2?MANE:FUR,.48);
-      link([.20*s,2.94-v,4.44],[.33*s,2.70-v*.77,4.36],.105,.024,FUR);
+    mass(.028+.148*s,3.015,4.579,.056,.022,.024,SHADE);
+    link([.027+.092*s,2.94,4.595],[.023+.205*s,3.004,4.502],.058,.071,FUR);
+    for (const dx of [-.069,0,.069]) mass(.193*s+dx,1.68,4.854,.048,.083,.067,FUR);
+
+    // Layer the crest, whisker pads, side locks and chest without an
+    // exposed seam between the shoulder and mane.
+    lock(g,at,[0,3.26,4.28],[s*.236,3.444,4.26],[s*.391,3.04,4.24],.108,FUR);
+    for (let i=0;i<7;i++) {
+      const v=i/6, y=3.18-.88*v+.032*sin(i*2.7+s);
+      const start=[s*(.17+.13*sin(PI*v)),y+.075,4.18-.21*v];
+      const mid=[s*(.515+.076*sin(PI*v)),y-.077,4.53-.42*v];
+      const end=[s*(.111+.042*sin(i*5)),y-.352-.041*v,4.445-.15*v];
+      lock(g,at,start,mid,end,.114,i%2?FUR:'#98826d');
+    }
+    for (let i=0;i<4;i++) {
+      const v=i/3;
+      const start=[(.11+.19*v)*s,3.27-.25*v,4.06];
+      const bend=[(.45+.137*v)*s,3.08-.531*v,3.79-.074*v];
+      lock(g,at,start,bend,[.176*s,2.49-.33*v,3.694-.157*v],.123,FUR);
+    }
+    for (let i=0;i<4;i++) {
+      const y=2.69-.145*i, z=4.55-.031*i;
+      lock(g,at,[.204*s,y,4.31-.06*i],[.12*s,y-.139,z+.09],
+        [.023*s,y-.348,z-.112],.086,i%2?FUR:MANE);
     }
   }
 }
@@ -57,18 +107,82 @@ function lion(g,light,a) {
 function eagle(g,light,a) {
   const at=frame(a);
   const body=(x,y,z,w,h,d,tint,pitch=0)=>
-    g.oval(at(x,y,z),[w,h,d],tint,light?6:9,light?4:6,[pitch,a,0,'YXZ']);
-  body(0,5.81,1.48,.26,.26,.26,STONE);
-  body(0,6.27,1.47,.175,.33,.2,LIP,.45);
-  body(0,6.52,1.67,.118,.12,.135,STONE);
-  g.rod(at(0,6.54,1.75),at(0,6.45,1.9),.069,.006,DARK,5,false);
+    g.oval(at(x,y,z),[w,h,d],tint,light?6:9,light?3:5,[pitch,a,0,'YXZ']);
+  body(0,5.85,1.51,.305,.305,.305,STONE);
+  body(0,6.39,1.51,.171,.35,.195,LIP,.30);
+  body(0,6.68,1.66,.105,.117,.127,STONE);
+  g.rod(at(0,6.68,1.75),at(0,6.58,1.91),.06,.006,DARK,5,false);
   for (const s of signs) {
-    const shoulder=at(s*.12,6.43,1.6), bend=at(s*.35,6.51,1.43);
-    const tip=at(s*.63,6.10,1.04), root=at(s*.09,6.1,1.38);
+    const shoulder=at(s*.12,6.53,1.6), bend=at(s*.376,6.76,1.44);
+    const tip=at(s*.635,6.13,1.07), root=at(s*.09,6.17,1.38);
     g.quad(shoulder,bend,tip,root,STONE);
-    if (!light) for (let i=0;i<4;i++) {
-      g.rod(at(s*(.135+i*.062),6.42,1.50-.024*i),at(s*(.30+i*.103),5.99+i*.035,1.04),
-        .06,.024,i%2?CUT:LIP,4,false);
+    if (light) continue;
+    g.rod(at(s*.064,6.21,1.59),at(s*.102,6.11,1.66),.044,.028,CUT,5,false);
+    // Raised shoulders with a fan of longer primaries falling behind.
+    g.rod(shoulder,bend,.085,.04,LIP,6,false);
+    for (let i=0;i<5;i++) {
+      const t=i/4;
+      g.rod(at(s*(.135+t*.24),6.49+.227*t,1.546-.095*t),
+        at(s*(.21+.429*t),6.07+.087*t,1.30-.217*t),.074,.029,i%2?STONE:LIP,5);
+    }
+  }
+}
+
+// Swags beneath the tablet and between the eagles. Both levels have
+// clustered leaves around a narrower supporting strand in Jackson's view.
+function swag(g,light,at,from,to,sag) {
+  const n=light?4:10;
+  let last;
+  for (let j=0;j<=n;j++) {
+    const t=j/n, u=4*t*(1-t);
+    const [x,y,z]=from.map((v,i)=>v+(to[i]-v)*t);
+    const v=y-sag*u, w=z+.44*sag*u, knot=at(x,v,w);
+    if (j) g.rod(last,knot,.059,.059,STONE,light?4:5,false);
+    last=knot;
+    if (light || !j || j===n) continue;
+    const dir=j%2?1:-1;
+    g.oval(at(x,v,w+.053),[.116,.112,.094],j%2?CUT:STONE,5,3);
+    g.oval(at(x+.041*dir,v-.035,w+.114),[.056,.076,.06],LIP,4,3);
+  }
+}
+
+// Turn the diagonal buttress through a deep S. Parallel rolls follow the
+// outer edge and each volute has a continuous spiral on both exposed ends.
+function bolster(g,light,a) {
+  const p=frame(a), w=.411;
+  const lower=[2.79,2.568,.491], upper=[4.36,2.31,.22];
+  const edge=[[2.79,3.059],[2.99,3.032],[3.18,2.946],[3.41,2.746],
+    [3.66,2.516],[3.87,2.396],[4.04,2.36],[4.21,2.41]];
+  g.box(p(0,2.05,2.13),[1.18,.52,1.40],STONE,a);
+  g.box(p(0,2.245,2.13),[1.24,.085,1.47],LIP,a);
+  g.box(p(0,2.534,2.01),[.815,.53,.82],STONE,a);
+  for (let j=1;j<edge.length;j++) {
+    const [y,z]=edge[j-1], [h,d]=edge[j];
+    g.quad(p(-w,y,z),p(w,y,z),p(w,h,d),p(-w,h,d),STONE);
+    for (const s of signs) {
+      g.quad(p(w*s,y,z),p(w*s,y,1.68),p(w*s,h,1.68),p(w*s,h,d),STONE);
+      if (light) continue;
+      for (const x of [.135,.368]) {
+        g.rod(p(x*s,y,z),p(x*s,h,d),.036,.036,LIP,5,false);
+      }
+      g.rod(p(w*s,y,z-.128),p(w*s,h,d-.128),.031,.031,LIP,5,false);
+    }
+  }
+  for (const [y,z,r] of [lower,upper]) {
+    const width=w+.027;
+    g.rod(p(-width,y,z),p(width,y,z),r,r,STONE,light?9:18);
+    if (light) continue;
+    for (const s of signs) {
+      for (const x of [.135,.368]) {
+        g.rod(p((x-.024)*s,y,z),p((x+.024)*s,y,z),r+.024,r+.024,LIP,14);
+      }
+      let last;
+      for (let j=0;j<=32;j++) {
+        const theta=j*.418, radius=r*(.923-.027*j);
+        const end=p(s*width,y+radius*sin(theta),z+radius*cos(theta));
+        if (j) g.rod(last,end,r*.053,r*.053,CUT,4,false);
+        last=end;
+      }
     }
   }
 }
@@ -108,14 +222,21 @@ function podium(g,light) {
       g.box(corner(0,.6725+.205*j,end/2),[1.30,.205,end],CUT,yaw+PI/4);
     }
     lion(g,light,yaw+PI/4);
-    // Low circular trough and posts, repeated between each pair of lions.
+    // Curving lip, six short capped guards and a single dark rail.
     const p=face(0,0,4.37), n=light?12:24;
-    g.lathe(p,[[.56,1.36],[.74,1.36],[.74,1.25],[.66,1.25]],CUT,n);
-    g.lathe(p,[[.66,1.25],[.66,0]],'#587775',n);
-    for (let i=-2;i<=2;i++) {
-      const angle=i*.64;
-      g.lathe(face(1.48*sin(angle),0,4.37+1.48*cos(angle)),
-        [[.57,.108],[.93,.108],[.99,.13],[1.06,0]],LIP,light?5:8);
+    const lip=light ? [[.56,1.36],[.76,1.36],[.76,1.25],[.63,1.19]]
+      : [[.56,1.36],[.7,1.36],[.744,1.388],[.76,1.344],[.76,1.25],[.63,1.19]];
+    g.lathe(p,lip,CUT,n);
+    g.lathe(p,[[.63,1.19],[.63,0]],'#3a5655',n);
+    let previous;
+    for (let i=0;i<6;i++) {
+      const angle=(i-2.5)*.54;
+      const x=1.48*sin(angle), z=4.37+1.48*cos(angle);
+      g.lathe(face(x,0,z),[[.57,.102],[.944,.102],[.987,.119],[1.036,.085],
+        [1.055,0]],LIP,light?5:8);
+      const guard=face(x,.91,z);
+      if (previous) g.rod(previous,guard,.021,.021,SHADE,light?4:6,false);
+      previous=guard;
     }
   }
 }
@@ -124,36 +245,37 @@ export function drawLionFountain(g,light) {
   podium(g,light);
   for (const [lo,hi,w,tint] of [
     [1.77,2.07,3.53,CUT],[2.07,2.21,3.37,LIP],[2.21,4.91,3.1,STONE],
-    [4.91,5.03,3.26,CUT],[5.03,5.21,3.58,LIP],[5.21,5.39,3.39,CUT],[5.39,5.63,3.14,STONE]
+    [4.91,5.03,3.26,CUT],[5.03,5.13,3.58,LIP]
   ]) g.box([0,(lo+hi)/2,0],[w,hi-lo,w],tint);
   const tip=60*.3048;
+  // The return under the eagles sweeps down into the projecting
+  // cornice. Its ledges cast a narrow dark line above the tablet.
+  const cap=[[5.13,1.79],[5.19,1.73],[5.25,1.831],[5.30,1.831],
+    [5.39,1.693],[5.58,1.516],[5.63,1.516]];
   for (let i=0;i<4;i++) {
-    const a=i*PI/2, p=frame(a), corner=frame(a+PI/4);
+    const a=i*PI/2, p=frame(a);
+    for (let j=1;j<cap.length;j++) {
+      const [lo,r]=cap[j-1], [hi,t]=cap[j];
+      g.quad(p(-r,lo,r),p(r,lo,r),p(t,hi,t),p(-t,hi,t),j===2?CUT:STONE);
+    }
+    g.quad(p(-1.516,5.63,1.516),p(1.516,5.63,1.516),p(.86,5.63,.86),p(-.86,5.63,.86),LIP);
     // Taper the shaft to a short pyramid below the round finial.
     g.quad(p(-.86,5.63,.86),p(.86,5.63,.86),p(.47,17.17,.47),p(-.47,17.17,.47),STONE);
     g.tri(p(-.47,17.17,.47),p(.47,17.17,.47),[0,17.45,0],LIP);
     eagle(g,light,a+PI/4);
     // Recessed inscription panel. The surviving views distinguish the frame.
-    g.box(p(0,3.57,1.58),[1.93,2.38,.09],DARK,a);
-    g.box(p(0,3.57,1.64),[1.82,2.27,.05],LIP,a);
-    g.box(p(0,3.57,1.68),[1.67,2.12,.04],STONE,a);
-    // Scrolls carry the upper cornice on the diagonal.
-    g.box(corner(0,2.25,2.15),[1.08,.9,1.45],STONE,a+PI/4);
-    g.box(corner(0,3.54,1.82),[.84,1.94,.78],STONE,a+PI/4);
-    const scroll=[[2.72,2.49,.50],[2.89,2.63,.42],[3.25,2.58,.38],
-      [3.63,2.26,.31],[4.12,2.10,.20],[4.31,2.26,.24]];
-    for (let j=1;j<scroll.length;j++) {
-      const [y,z,r]=scroll[j-1], [h,d,w]=scroll[j];
-      g.rod(corner(0,y,z),corner(0,h,d),r,w,STONE,light?6:10,false);
-      if (!light) g.oval(corner(0,h,d),[w,w,w],STONE,8,4);
+    g.box(p(0,3.57,1.578),[1.93,2.38,.075],DARK,a);
+    g.box(p(0,3.57,1.64),[1.884,2.334,.075],STONE,a);
+    for (const s of signs) {
+      g.box(p(s*.867,3.57,1.68),[.054,2.18,.058],LIP,a);
+      g.box(p(0,3.57+s*1.117,1.68),[1.788,.054,.058],LIP,a);
     }
-    for (const [y,z,r] of [scroll[0],scroll.at(-1)]) {
-      g.rod(corner(-.49,y,z),corner(.49,y,z),r,r,LIP,light?8:14);
-      if (!light) for (const s of signs) for (const step of [1,2,3]) {
-        const x=.485+.022*(step-1), radius=r*(1-.24*step);
-        g.rod(corner(s*x,y,z),corner(s*(x+.027),y,z),radius,radius,step%2?CUT:STONE,12);
-      }
+    bolster(g,light,a+PI/4);
+    for (const s of signs) {
+      // From the central knot to the exposed eye of each lower scroll.
+      swag(g,light,p,[0,2.43,1.691],[s*1.49,2.79,2.125],.55);
     }
+    swag(g,light,p,[-1.05,5.89,1.292],[1.05,5.89,1.292],.229);
     if (light) continue;
     // Jackson looks north from the Colonnade. Only the facing tablet is
     // legible. Preserve the historical wording and the split words.
@@ -163,12 +285,7 @@ export function drawLionFountain(g,light) {
         'CHRISTOPHER COLUMBUS','THE NATIONS OF THE WORLD','UNITE ON THIS SPOT TO',
         'COMPARE IN FRIENDLY EMU','LATION THEIR ACHIEVEMENTS','IN ART SCIENCE MANUFAC',
         'TURES AND AGRICULTURE'];
-      lines.forEach((text,j)=>lettering(face,text,0,4.32-.175*j,1.708,1.55,.126,DARK));
-    }
-    // Suspended garlands on the ledge under the shaft.
-    for (let j=0;j<=14;j++) {
-      const u=(j-7)/7;
-      g.oval(p(u,5.59+.28*u*u,1.11+.51*(1-u*u)),[.11,.11,.11],j%2?LIP:CUT,5,3);
+      lines.forEach((text,j)=>lettering(face,text,0,4.32-.175*j,1.686,j===0?1.45:1.616,.126,DARK));
     }
   }
   g.lathe([0,0,0],[[17.35,.09],[17.52,.19],[17.59,.10],[tip,0]],DARK,10);

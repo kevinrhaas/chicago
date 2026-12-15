@@ -1,0 +1,18 @@
+{
+  "id": "engineering_news_manufactures_1892",
+  "type": "article",
+  "citation": "“World’s Columbian Exposition. Manufactures and Liberal Arts Building.” Engineering News 28, no. 36 (September 1, 1892), p. 194 and inset.",
+  "author": "Engineering News",
+  "date": "1892-09-01",
+  "describes_date": "1892-09-01",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/sim_enr_1892-09-01_28_36/page/n1/mode/1up",
+  "locator": "p. 194, paragraph beginning “There are 18 main arched trusses” and the inset on leaves n12 and n13",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "American periodical published in 1892.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": ["The floor to ridge measurement of 236 ft 6 in, the 152 by 21 ft clerestory section, the 380 ft overall arch span and the spacing of the 18 main arch trusses"],
+  "what_it_does_not_supply": ["A July 1893 as-built height survey or a georeferenced footprint", "The colors or exact appearance of the roof glazing"]
+}

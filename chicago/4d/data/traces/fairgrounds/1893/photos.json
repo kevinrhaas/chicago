@@ -1,5 +1,139 @@
 [
   {
+    "id": "jackson-1893-republic",
+    "sites": [
+      "grand_basin_republic"
+    ],
+    "kind": "PHOTO",
+    "title": "The Republic and the Peristyle",
+    "caption": "Look past the raised staff toward the arch. Jackson caught the eagle on the globe against the sky. The view from the north bank is an approximation.",
+    "years": [
+      1893
+    ],
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Statue_of_the_Republic,_William_Henry_Jackson,_1893_%28cropped%29.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Statue_of_the_Republic%2C_William_Henry_Jackson%2C_1893_%28cropped%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Statue_of_the_Republic%2C_William_Henry_Jackson%2C_1893_%28cropped%29.jpg",
+    "credit": "William Henry Jackson, 1893. Wikimedia Commons.",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. William Henry Jackson died in 1942.",
+    "original_sha256": "74221d3dc225bd68d11be1d29ec1c60ad7b446c718edc6b3f8ce61478ad79c89",
+    "display_sha256": "a3987b37ca4be84188aa996439a8fcf8afb775630ea0b6b56f832aba582f6c39",
+    "thumb_sha256": "b05c2c18e398d604b3bdf0c72c85406e1b3127a1efa2c0c302013b9c6cebec5b",
+    "spot": {
+      "frame": "scene",
+      "u": 4922.45,
+      "v": -11873.91,
+      "bearing": 84.16,
+      "pitch": 3.6,
+      "h": 1.65,
+      "fov": 11
+    }
+  },
+  {
+    "id": "official-views-1893-17",
+    "sites": [
+      "grand_basin_republic"
+    ],
+    "kind": "PHOTO",
+    "title": "Looking west from the Peristyle",
+    "caption": "The folds of the mantle spread across the back of the statue. Beyond her left arm, the dome of Administration marks the far end of the Court.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 17 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_17",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/017.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/017.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "a851a4365a469d288f8ff97fac2f14d1dbc789f2025a065267e470a19dd7e68d",
+    "display_sha256": "8579a76686f16456d36b2ef9acbbaf9508d9ee92adc7c3f7959cc09df20f99ad",
+    "thumb_sha256": "805d3afe70a40b126a48f6586a5e5c81569ca670b4c08c5a144995344a5505d7",
+    "view_note": "The camera was high above the Peristyle walk."
+  },
+  {
+    "id": "jackson-1893-columbian-fountain",
+    "sites": [
+      "grand_basin_columbia"
+    ],
+    "kind": "PHOTO",
+    "title": "The Columbian Fountain from the south",
+    "caption": "On the right, Fame blows a trumpet over the prow. Follow the oars back along the barge to Time at the stern. The walking position is estimated.",
+    "years": [
+      1893
+    ],
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:MacMonnies%27_Fountain,_From_The_South,_William_Henry_Jackson,_1893.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/MacMonnies%27_Fountain%2C_From_The_South%2C_William_Henry_Jackson%2C_1893.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/6/6c/MacMonnies%27_Fountain%2C_From_The_South%2C_William_Henry_Jackson%2C_1893.jpg",
+    "credit": "William Henry Jackson, 1893. Wikimedia Commons.",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. William Henry Jackson died in 1942.",
+    "original_sha256": "8bfb130aea0bb862dff8d39c94b388af709e676d83f687dfa1616a58a6abb0d6",
+    "display_sha256": "8a655bda6278fbf5e8bed252754748c07eb32fab7751c513b16af1d3365aa28b",
+    "thumb_sha256": "6b0abb84dc24383bcd082a1cec167a536fe7bfc2e9dac2bf1b90d63d581edce7",
+    "spot": {
+      "frame": "scene",
+      "u": 4842.58,
+      "v": -12032.98,
+      "bearing": 351.02,
+      "pitch": 7,
+      "h": 1.65,
+      "fov": 37
+    }
+  },
+  {
+    "id": "official-views-1893-24",
+    "sites": [
+      "grand_basin_columbia"
+    ],
+    "kind": "PHOTO",
+    "title": "The fountain at the head of the Basin",
+    "caption": "Water spills down the broad steps into the Basin. On the opposite side, visitors lean over a low balustrade.",
+    "years": [
+      1893
+    ],
+    "credit": "C. D. Arnold and H. D. Higinbotham, Official Views of the World’s Columbian Exposition, plate 24 (1893). Project Gutenberg.",
+    "catalog_url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_24",
+    "image_url": "https://www.gutenberg.org/files/22847/22847-h/images/024.jpg",
+    "fetched_from": "https://www.gutenberg.org/files/22847/22847-h/images/024.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. US copyright has expired. Project Gutenberg ebook 22847, https://www.gutenberg.org/ebooks/22847",
+    "original_sha256": "481a953d6afe064806960e45b34c971976bd9baee6d8bf27c22990230e482326",
+    "display_sha256": "366a187edf55da0ddf3a623ce6df47bde1138d320bd40232c4aa246d7dcd8eb5",
+    "thumb_sha256": "6cdccc0d1ea551b98238a4895ea7d208f01fbafd89c00a93d44ff90ada4388a7",
+    "view_note": "The photographer looked down on the fountain from above the promenade."
+  },
+  {
+    "id": "jackson-1893-lion-fountain",
+    "sites": [
+      "grand_basin_lion_fountain"
+    ],
+    "kind": "PHOTO",
+    "title": "Looking north from the Colonnade",
+    "caption": "Look for the reclining lions below the obelisk and the eagles above their heads. This nearby walk is lower than Jackson’s camera.",
+    "years": [
+      1893
+    ],
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/71/View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/7/71/View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg",
+    "credit": "William Henry Jackson, 1893. Wikimedia Commons.",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1893. William Henry Jackson died in 1942.",
+    "original_sha256": "095f49baa1cd4b5ccf3a526c56e00be076db0c9638a4990f1da0f7a118a97e4d",
+    "display_sha256": "72756a1ae631e2197223e21c29f4a8bc0cf6ea10bb1d7caa61e1a162afbf0060",
+    "thumb_sha256": "8b75a746a1804d30924e9b14c10e16bd38395d7cdac69428a594ddd3ed62a0e0",
+    "spot": {
+      "frame": "scene",
+      "u": 4991.75,
+      "v": -12231.85,
+      "bearing": 349.34,
+      "pitch": 13,
+      "h": 1.65,
+      "fov": 33
+    }
+  },
+  {
     "id": "official-views-1893-23",
     "sites": [
       "administration_building_1893"
