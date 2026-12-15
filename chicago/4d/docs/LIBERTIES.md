@@ -50481,8 +50481,9 @@ strengths.
 **Decision:** Show the mapped state, territorial and national sites, principal halls, Midway concessions and southern exhibits as exterior reconstructions. Split the Midway walk around the wheel and its boarding platform.
 **Evidence:** Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See docs/RESEARCH/worlds-fairs/1893 and data/traces/fairgrounds/1893.
 **What is reconstructed:** Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates.
+Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See [the pavilion studies](RESEARCH/worlds-fairs/1893/NATIONAL-PAVILIONS.md) for the limits of the façade and camera reconstructions.
 **How to resolve:** Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites.
-**Ticket:** T-4189.
+**Ticket:** T-4189, T-4224, T-4225, T-4226.
 **Recorded:** 2026-12-13.
 
 ### L-1933-exhibition-districts — The lagoon, northern entrance and southern fairgrounds
