@@ -668,18 +668,32 @@ async function places1904(ground) {
 // site, independent of the photographs or the camera matches it may have.
 async function places1933(ground) {
   const ctx = await readJson('data/context/1933.json');
-  const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: d.label })));
+  // The south batch also carries off-site city buildings. Give them
+  // their own district labels in the menu, away from the model homes.
+  const district = {
+    western_bank_note_1933: 'Indiana Avenue and Cullerton Street',
+    indiana_service_1933: 'Indiana Avenue', indiana_lofts_1933: 'Indiana Avenue and 18th Street',
+    e18th_flats_1933: 'East 18th Street', mercy_hospital_1933: 'Prairie Avenue at 26th Street',
+    soldiers_home_1933: 'East 35th Street', calumet_factory_1933: 'Calumet Avenue at 21st Street',
+    cullerton_block_1933: 'Prairie Avenue and Cullerton Street',
+  };
+  const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: district[b.id] ?? d.label })));
   // The adopted houses have a single ground plan. Edge 1 is the +X
   // frontage in adopt-1933.js, including the stable behind Field's house.
   const streets = ctx.batches.find(b => b.id === 'streets');
   for (const house of ctx.reused_structures) {
-    const stable = house.id === 'marshall_field_house_1905_prairie_coach_house';
-    const avenue = house.id.endsWith('_calumet') ? 'Calumet Avenue' :
-      house.id.endsWith('_indiana') ? 'Indiana Avenue' : 'Prairie Avenue';
+    const stable = house.id.endsWith('_coach_house');
+    const parent = house.id.replace(/_coach_house$/, '');
+    const avenue = parent.endsWith('_calumet') ? 'Calumet Avenue' :
+      parent.endsWith('_indiana') ? 'Indiana Avenue' : 'Prairie Avenue';
     const center = centroid(house.pts.slice(1, 3));
     // Stand just beyond the opposite edge of the carriageway. The stable
     // opens into the yard and needs a closer view from inside the lot.
-    const back = stable ? 10 : streets.width_m / 2 + 1 + Math.min(...streets.rows
+    // Two garage rows face each other across the six-metre service lane.
+    // Behind Hanford the house also confines the view into its yard.
+    const lane = ['house_2011_prairie_coach_house', 'mayer_house_2009_prairie_coach_house',
+      'hanford_house_2008_calumet_coach_house'].includes(house.id);
+    const back = lane ? 4.6 : stable ? 10 : streets.width_m / 2 + 1 + Math.min(...streets.rows
       .filter(r => r[5].endsWith(avenue))
       .map(([e, n, x, y]) => dist(center, closestOnSeg(center, [e, n], [x, y]))));
     if (!Number.isFinite(back)) throw new Error(house.id + ': missing street frontage');
@@ -753,7 +767,8 @@ async function places1933(ground) {
   // Gates, show fronts and the ride entrance have short fronts. Prefer
   // their actual part and edge over the larger side or backstage walls.
   // At Illinois Host House use the gap between the Greyhound lane fences.
-  const entry = { illinois_host_house: [0, 8],
+  const entry = { western_bank_note_1933: [0, 1], indiana_service_1933: [0, 0],
+    indiana_lofts_1933: [0, 0], e18th_flats_1933: [1, 3], illinois_host_house: [0, 8],
     oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
     midway_show_fronts: [1, 3], flying_turns_entrance: [0, 3], lindy_loop_1933: [1, 0] };
   // Aim at the Sky Ride loading deck and the low stage. The dinosaurs

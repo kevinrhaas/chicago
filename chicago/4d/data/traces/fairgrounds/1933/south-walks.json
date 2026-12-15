@@ -394,7 +394,8 @@
           -4879.459
         ]
       ],
-      "width_m": 7
+      "width_m": 7,
+      "bend_radius_m": 11
     },
     {
       "name": "Garden walk to the sample residence",
@@ -472,7 +473,8 @@
           -4796.599
         ]
       ],
-      "width_m": 4.5
+      "width_m": 4.5,
+      "bend_radius_m": 9
     },
     {
       "name": "Home Planning Hall rear terrace",
@@ -943,7 +945,8 @@
           -5310.691
         ]
       ],
-      "width_m": 4
+      "width_m": 4,
+      "bend_radius_m": 8
     },
     {
       "name": "Maya Temple to bus station",
@@ -970,7 +973,8 @@
           -5176.5
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "bend_radius_m": 11
     },
     {
       "name": "Bus station return loop",
@@ -1244,7 +1248,8 @@
           -5450.537
         ]
       ],
-      "width_m": 7
+      "width_m": 7,
+      "bend_radius_m": 12
     },
     {
       "name": "Airfield kiosk apron",
@@ -1550,7 +1555,8 @@
           -5551.426
         ]
       ],
-      "width_m": 5.5
+      "width_m": 5.5,
+      "bend_radius_m": 10
     },
     {
       "name": "Air Show Building entrance apron",
@@ -2066,7 +2072,8 @@
           -5548.59
         ]
       ],
-      "width_m": 8
+      "width_m": 8,
+      "bend_radius_m": 14
     },
     {
       "name": "Travel and Transport north garden approach",
@@ -2125,7 +2132,8 @@
           -5655.53
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "bend_radius_m": 12
     },
     {
       "name": "Travel and Transport gallery door walk",
@@ -2210,7 +2218,8 @@
           -5997.707
         ]
       ],
-      "width_m": 5.5
+      "width_m": 5.5,
+      "bend_radius_m": 10
     },
     {
       "name": "North side of track displays",
@@ -2264,7 +2273,8 @@
           -5835.117
         ]
       ],
-      "width_m": 6
+      "width_m": 6,
+      "bend_radius_m": 10
     },
     {
       "name": "Travel and Transport gallery north steps",
@@ -2522,7 +2532,8 @@
           -5902.824
         ]
       ],
-      "width_m": 4.5
+      "width_m": 4.5,
+      "bend_radius_m": 10
     },
     {
       "name": "Southern concession court",
@@ -2639,7 +2650,8 @@
           -5993.802
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "bend_radius_m": 10
     },
     {
       "name": "Transformer service path",
@@ -2962,6 +2974,7 @@
     "The 31st Street walk ends at the fair gate. No elevated viaduct, railway platform or independent pedestrian connection to Oakwood is implied.",
     "The 1933 Official Guide photograph on page 52 shows a straight approach to the rotunda. Its width and connection to the gallery walk are inferred along the photograph axis.",
     "At the lane and the loop, pedestrian paths pass outside the stopped auto-liners and the loading rails. The 1933 guide establishes the service, but the parked vehicle positions and individual bends in the footways are inferred.",
-    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii."
+    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
+    "On images 4 and 5 the reconstructed paths to the exhibition houses, Maya Temple, motor exhibits and track displays use inferred curves between fixed endpoints. The exhibition terraces, viewing steps and Pageant audience aisles retain their surveyed corners."
   ]
 }

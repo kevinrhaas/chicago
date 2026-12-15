@@ -31,6 +31,7 @@ function shell(row,base,confidence,light,decks){
     q(...high,col);
   }
   const width=Y-y,depth=X-x,coach=row.pts.length>4;
+  const carriage=row.id.endsWith('_coach_house');
   if(coach){
     const ring=h=>row.pts.map(([e,n])=>[e,base+h,-n]),a=ring(0),b=ring(H);
     for(let i=0;i<a.length;i++)q(a[i],a[(i+1)%a.length],b[(i+1)%a.length],b[i],face);
@@ -60,7 +61,8 @@ function shell(row,base,confidence,light,decks){
       }
     }
   }
-  const door=flight?(flight[0]+flight[1])/2:(y+Y)/2;
+  const axis=row.walk?(row.walk[1]+row.walk[2])/2:null;
+  const door=flight?(flight[0]+flight[1])/2:(axis??(y+Y)/2);
   const sill=flight?.[5]??floor,storey=(H-floor)/levels;
   const xs=(bays??[]).filter(v=>v>y+.48&&v<Y-.48);
   for(let v=y+1.44;v<Y-.88;v+=2.85){
@@ -85,7 +87,7 @@ function shell(row,base,confidence,light,decks){
   }
   for(let i=0;i<levels;i++){
     const h=floor+i*storey;
-    for(const v of xs)if(i||Math.abs(v-door)>1.27)window(X,v,h,1,true);
+    for(const v of xs)if(i||Math.abs(v-door)>(carriage?2.28:1.27))window(X,v,h,1,true);
     if(!coach)for(let u=x+1.88;u<X-1;u+=3.62){
       window(y,u,h,-1,false);window(Y,u,h,1,false);
     }
@@ -93,9 +95,25 @@ function shell(row,base,confidence,light,decks){
   if(floor>1.24&&!coach)for(const v of xs){
     if(Math.abs(v-door)>1.39)box(X+.07,v-.42,X+.115,v+.42,.29,.88,0x293842);
   }
-  const a=door-.74,b=door+.74;
+  // Keep the wide vehicle opening legible while the earlier model loads.
+  const half=carriage?1.55:.74;
+  const a=door-half,b=door+half;
+  // The south entrance at Sears–Meeker sits alongside the main block.
+  if(door<y)box(X-1.4,a-.1,X,y+.04,-.04,sill+2.95,face);
   box(X,a,X+.1,b,sill,sill+2.66,0x493224);
   box(X+.1,a+.07,X+.16,b-.07,sill+2.08,sill+2.58,0x213841);
+  if(carriage){
+    box(X+.155,door-.042,X+.19,door+.042,sill,sill+2.64,shade);
+    for(const k of [-1,1]){
+      const center=door+k*half*.5;
+      if(!light)for(let i=-2;i<=2;i++){
+        const v=center+i*.26;
+        box(X+.097,v-.014,X+.117,v+.014,sill+.14,sill+2.05,0x2c251e);
+        box(X+.16,v-.018,X+.186,v+.018,sill+2.08,sill+2.58,shade);
+      }
+      box(X+.1,center-.71,X+.139,center+.71,sill+.15,sill+.27,shade);
+    }
+  }
   for(const v of [a,b])box(X,v-.1,X+.26,v+.1,sill,sill+2.71,pale);
   box(X,a-.2,X+.36,b+.2,sill+2.71,sill+2.95,pale);
   if(flight){
@@ -116,6 +134,26 @@ function shell(row,base,confidence,light,decks){
     for(let j=1;j<count;j++){
       if(turn)tread(j,X+turn,first-j*run,X+landing,first-(j-1)*run);
       else tread(j,X+landing+(j-1)*run,first,X+landing+j*run,last);
+    }
+  }
+  // The detailed model carries its own private walk. Its proxy ends on
+  // the same stone edge so detail changes never remove the path.
+  if(row.walk){
+    const [u,low,high,h]=row.walk;
+    const stone=0xbab1a1,turn=flight?.[6];
+    if(turn){
+      const toe=flight[0]-(flight[4]-1)*flight[3];
+      box(X+turn,low,X+flight[2],toe,-.02,h,stone);
+      box(X+flight[2],low,u,high,-.02,h,stone);
+    }else{
+      const toe=flight?X+flight[2]+(flight[4]-1)*flight[3]:X;
+      if(Math.abs(axis-door)>.1){
+        // The garden gate is offset at Jones and Coleman–Ames.
+        const half=(high-low)/2,mid=(toe+u)/2;
+        box(toe,door-half,mid-half,door+half,-.02,h,stone);
+        box(mid-half,Math.min(low,door-half),mid+half,Math.max(high,door+half),-.02,h,stone);
+        box(mid+half,low,u,high,-.02,h,stone);
+      }else box(toe,low,u,high,-.02,h,stone);
     }
   }
   const g=new T.BufferGeometry(),m=new T.MeshStandardMaterial({vertexColors:true,roughness:.87});

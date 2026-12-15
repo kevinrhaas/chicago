@@ -111,7 +111,8 @@ def buildings():
                      "are estimates.",
                      parts=[factory_part([[1340.53, -3482.84], [1340.73, -3520.36],
                                           [1394.84, -3519.79], [1394.5, -3482.3]], 100, "#af805f")])
-    return [home, mercy, factory, cullerton]
+    from indiana_1933 import indiana_buildings
+    return [home, mercy, factory, cullerton, *indiana_buildings()]
 
 
 def install(context):

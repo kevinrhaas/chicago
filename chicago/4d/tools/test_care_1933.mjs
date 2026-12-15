@@ -21,8 +21,11 @@ const records=['soldiers_home_1933','mercy_hospital_1933','calumet_factory_1933'
   .map(id=>sites.find(r=>r.id===id));
 assert.deepEqual(records.map(r=>r.parts.length),[6,22,3,1]);
 for(const tier of ['light','full']) {
-  const {pieces,footprints,decks}=await createFairDistricts([{year:'1933',buildings:records}],terrain.sample,null,tier);
-  assert.deepEqual(footprints.map(f=>f.pts),records.flatMap(r=>r.parts.map(p=>p.pts)));
+  const indiana=['western_bank_note_1933','indiana_service_1933','indiana_lofts_1933','e18th_flats_1933']
+    .map(id=>sites.find(r=>r.id===id));
+  const buildings=records.concat(indiana);
+  const {pieces,footprints,decks}=await createFairDistricts([{year:'1933',buildings}],terrain.sample,null,tier);
+  assert.deepEqual(footprints.map(f=>f.pts),buildings.flatMap(r=>r.parts.map(p=>p.pts)));
   const meshes=pieces.map(p=>p.piece);
   function roofAt([x,n],record) {
     const ray=new THREE.Raycaster(new THREE.Vector3(x,200,-n),new THREE.Vector3(0,-1,0));
@@ -30,6 +33,19 @@ for(const tier of ['light','full']) {
     assert(hit,record.id);
     assert.equal(pieces.find(p=>p.piece===hit.object).pick(hit.faceIndex).id,record.id);
     return hit.point.y;
+  }
+  // Ranges A to D of the works, a motor garage, the corner and its
+  // extension and the three narrow flats, from the consecutive plans.
+  const heights=[[20.12,4.88,12.19,14.63],[15.85],[12.19,14.94],[11.58,11.58,11.58]];
+  for (const [i,r] of indiana.entries()) {
+    const y=Math.max(...r.parts.flatMap(p=>p.pts.map(([e,n])=>terrain.sample(e,n))));
+    assert.deepEqual(r.parts.map(p=>p.height_m),heights[i]);
+    for (const [j,part] of r.parts.entries()) {
+      const mid=part.pts.reduce(([e,n],[x,z])=>[e+x/4,n+z/4],[0,0]);
+      const roof=roofAt(mid,r)-y;
+      assert(roof>=part.height_m-.01 && roof<=part.height_m+1.1,r.id+' roof '+j);
+      if(!i&&j===1)assert(roof>5.7,'press room roof lights');
+    }
   }
   for(const [i,r] of records.entries()) {
     const pts=r.parts[0].pts;

@@ -7,6 +7,9 @@
 | [App views](AUDIT-VIEWS.md) | Compare the curved approaches, lakefront exhibits and Prairie Avenue |
 | [Walking audit](ROUTE-AUDIT.md) | Trace all 59 reported walks and compare the old and new General Exhibits routes |
 | [Dated building register](STRUCTURES.md) | Which 1871 and 1904 buildings can be used again in July 1933 |
+| [South Side views](SOUTH-SIDE.md) | Indiana Avenue, the engraving works and the walks to Prairie Avenue entrances |
+| [Windows and shop fronts](SOUTH-WALLS.md) | Brick, stone and glass on estimated neighborhood blocks |
+| [Prairie and Calumet verges](PARKWAYS.md) | Tree and grass placement and pedestrian clearances |
 | [Prairie Avenue](PRAIRIE.md) | Houses, service wings, garden walls and parking |
 | [Downtown](MIDCITY.md) | Seventy-nine sites beyond the north edge of the terrain |
 | [Southern approaches](SOUTH-ACCESS.md) | Registration at 31st Street, the railway and Oakwood |

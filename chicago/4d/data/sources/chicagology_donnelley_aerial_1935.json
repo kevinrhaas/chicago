@@ -1,0 +1,22 @@
+{
+  "id": "chicagology_donnelley_aerial_1935",
+  "type": "photograph",
+  "citation": "Chicagology, Prairie Avenue. Aerial view looking northwest over the R. R. Donnelley plant, dated 1935 by the website.",
+  "author": "Unidentified photographer",
+  "date": "1935",
+  "describes_date": "1935",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/",
+  "locator": "The oblique aerial, streets and lots beyond the plant near East 21st.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Late photographic comparison only. No image, texture or tracing used.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Reference checked in kevinrhaas/chicago-images, prairie-1904/files/st-chicagology-1935-aerial-donnelley-northwest.jpg, against the Prairie library catalogue.",
+  "what_it_supplies": [
+    "Isolated crowns around empty lots and behind buildings among the surviving houses and printing plants. The curbs lack the continuous canopy of early Prairie views."
+  ],
+  "what_it_does_not_supply": [
+    "A July 1933 census of street plantings, exact trunk locations, heights or species."
+  ]
+}
