@@ -1,5 +1,5 @@
 /** Home and Industrial Arts, 1933. Exterior readings and limits are in
- * docs/RESEARCH/worlds-fairs/1933/MODEL-HOMES.md. All four exteriors use the
+ * docs/RESEARCH/worlds-fairs/1933/MODEL-HOMES.md. The exteriors use the
  * district tile's original picks, datum, roof heights and mapped plan. */
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
@@ -69,6 +69,7 @@ function florida(record,datum,bottom,api) {
   // The top of the double-height window is set back into the tall
   // wall. Cut both storeys and the intervening roof to the same jambs.
   const front=frame(p[4],p[5]);
+  shrubs(api,front,datum);
   const left=3.22, right=7.56, sill=.24, head=cap-.98, inset=.29;
   const lowFace=(f,i)=>{
     const {w,panel,ledge,xy}=f;
@@ -96,7 +97,9 @@ function florida(record,datum,bottom,api) {
         deep.ledge(x-.067,x+.067,sill,head,j%3 ? cream : metal,.21,stone);
         if (!light && j%3) deep.panel(x-.028,x+.028,sill,head,white,.22);
       }
+      // Project a thin drip lip clear of the recessed three-light bay.
       ledge(left-.06,right+.06,.16,sill,cream,.093,stone);
+      ledge(left-.09,right+.09,head,head+.085,cream,.182,stone);
       glazing(f,w-5.04,w-.8,.92,2.26,4,light);
       ledge(w-5.12,w-.72,2.26,2.39,cream,.45,stone);
     } else panel(0,w,bottom-datum,h,wall);
@@ -231,15 +234,19 @@ function glassBlock(record,datum,bottom,api) {
     panel(0,w,y1-.078,y1,sill,.018);
     const band=y1-Math.min(1.32,(y1-y0)*.45);
     panel(.02,w-.02,band,y1-.08,upper,.02);
-    const pitch=light ? 1.28 : .29;
+    // Retain the glass courses across each wall, even when the
+    // hairline joints are grouped for the more distant view.
+    const pitch=light ? .87 : .29;
     const n=Math.max(1,Math.round(w/pitch));
     for (let j=0;j<n;j++) {
       const x=j*w/n;
       panel(x,x+(light ? .045 : .017),y0,y1-.08,sill,.032);
       if (!light && j%4===0) panel(x+.02,x+.047,y0,y1-.08,'#b8d5cd',.033);
     }
-    if (!light) for (let y=y0+.146;y<y1-.09;y+=.146) {
-      panel(0,w,y,y+.012,sill,.037);
+    const course=light ? .438 : .146;
+    for(let y=y0+course;y<y1-.09;y+=course) {
+      panel(0,w,y,y+(light ? .026 : .012),sill,.037);
+      if(!light && y>band)panel(0,w,y+.012,y+.023,'#e3e4c6',.039);
     }
   }
   // The outer ring descends towards the water. Omit its buried walls.
@@ -451,7 +458,8 @@ function johnsManville(record,datum,bottom,api) {
     return face.xy(face.w*(u-i),d);
   }};
   const label='JOHNS-MANVILLE', size=1.15;
-  signWriter(datum,api)(arc,label,-label.length*size*.535,h-1.83,size,red);
+  signWriter(datum,api)(arc,label,-8.55,h-1.83,size,red,
+    {width:17.1,gap:.207,depth:.164});
   for (const side of [-1,1]) {
     const start=side<0 ? -4 : 0;
     const f=frame(arc.xy(start,1.04),arc.xy(start+4,1.04));
@@ -501,6 +509,188 @@ function johnsManville(record,datum,bottom,api) {
   }
 }
 
+// Home Planning Group, guide pages 67–72 and 225–226. Edge numbers use
+// the registered rings in the traces. Heights above the first roof and
+// the roof rooms are estimates. See MODEL-HOMES.md for the seam.
+const houses={
+  // entrance edge, lower eaves, number of complete storeys
+  sample_residence_a:[3,3.77,1],
+  sample_residence_b:[5,3.29,1],
+  sample_residence_c:[4,3.39,1],
+  sample_residence_d:[4,3.02,1],
+  home_planning_residence:[16,3.962,1],
+  common_brick_house:[4,9.42,3],
+  armco_ferro_house:[0,6.26,2],
+  general_houses:[0,3.53,1],
+  design_for_living:[0,6.12,2],
+  stransteel_house:[0,3.18,1],
+};
+
+// Small shrubs beneath the windows leave the entrance and walk clear.
+function shrubs(api,face,datum) {
+  const [u,v]=face.xy(0),[a,b]=face.xy(1);
+  for(const t of [.13,.87]) {
+    const [e,n]=face.xy(face.w*t,.39);
+    api.topiary?.push(['topiary',e,n,t<.5 ? .81 : .63,Math.atan2(v-b,a-u)*180/Math.PI,
+      '#365729',.27,.3,datum+.04]);
+  }
+}
+
+function residence(record,datum,bottom,api) {
+  const {id}=record,{pts:p,height_m:h,roof,wall}=record.parts[0];
+  const [entry,low,levels]=houses[id];
+  const {light,vertex,slab}=api,frame=facadeFrame(datum,api);
+  const mason=id==='sample_residence_a',stoneHouse=id==='sample_residence_b';
+  const lumber=id==='sample_residence_c',log=id==='sample_residence_d';
+  const brick=id==='common_brick_house',enamel=id==='armco_ferro_house';
+  const terrace=id==='stransteel_house',moore=id==='design_for_living';
+  const faces=p.map((a,i)=>{
+    const b=p[(i+1)%p.length];
+    return id==='home_planning_residence'?frame(a,b):frame(b,a);
+  });
+  const edge=log?'#664931':enamel?'#69393a':metal;
+  const front=faces[entry];
+  for(const [i,f] of faces.entries()) {
+    const {panel,ledge,w}=f;
+    panel(0,w,bottom-datum,low,log?'#835636':wall);
+    // Horizontal courses in the Cypress lodge, vertical panel joints on
+    // the enamel house, staggered brick joints hinted at below the sill.
+    if(log) for(let y=.12;y<low;y+=.236) {
+      if(i===entry && y<2.4) {
+        ledge(-.065,w/2-.9,y,y+.15,'#a57952',.067,edge);
+        ledge(w/2+.9,w+.065,y,y+.15,'#a57952',.067,edge);
+      } else ledge(-.065,w+.065,y,y+.15,'#a57952',.067,edge);
+    }
+    if(enamel && !light) for(let j=1;j<w;j++)
+      panel(j,j+.018,.12,low-.2,'#c4b9a5',.01);
+    if(brick && !light) for(let k=1;k<low/.095;k++) {
+      const y=k*.095;
+      panel(0,w,y,y+.009,'#dec29b',.011);
+      if(y<.75)for(let x=k%2*.125;x<w-.02;x+=.25)
+        panel(x,x+.009,y-.086,y,'#dec29b',.011);
+    }
+    ledge(0,w,.01,.17,edge,.101);
+    ledge(-.07,w+.07,low-.175,low,edge,.176,roof);
+    if(w<1.78)continue;
+    const main=i===entry;
+    if(mason && (main || i===2))panel(.04,w-.04,.36,2.67,shadow,.011);
+    for(let j=0;j<levels;j++) {
+      const y=low*j/levels,door=main && !j;
+      if(door) {
+        pairedDoors(f,w/2-.8,w/2+.8,.045,2.39,light);
+        if(!brick)ledge(w/2-1.04,w/2+1.04,2.43,2.55,wall,moore?1.54:.72,edge);
+      }
+      const spans=door ? [[.18,w/2-1.05],[w/2+1.05,w-.18]] : [[.23,w-.23]];
+      for(const [a,b] of spans) {
+        const n=Math.max(1,Math.round((b-a)/(enamel||stoneHouse||terrace?2.96:4.3)));
+        if(b-a<.93)continue;
+        for(let k=0;k<n;k++) {
+          const pitch=(b-a)/n,x=a+pitch*(k+.5);
+          const narrow=enamel || terrace || stoneHouse || id==='home_planning_residence';
+          const width=pitch*(mason||moore||brick ? .92 : narrow ? .452 : .62);
+          const sill=y+(mason ? .46 : .81);
+          glazing(f,x-width/2,x+width/2,sill,y+(mason?2.63:2.38),
+            Math.max(1,Math.round(width/.84)),light,log ? .092 : .04);
+          ledge(x-width/2-.055,x+width/2+.055,sill-.083,sill,cream,.146,stone);
+        }
+      }
+      // Rebori's paired balconies have deep solid aprons. The upper
+      // corners carry short horizontal bars in the Kaufmann & Fabry view.
+      if(brick && main && j) {
+        ledge(-.26,w+.26,y-.2,y,cream,1.26,stone);
+        const bay=frame(f.xy(-.25,1.19),f.xy(w+.25,1.19));
+        bay.ledge(0,bay.w,y,y+.79,wall,.081,cream);
+        for(const x of [0,w-.08]) {
+          const end=frame(f.xy(x,.02),f.xy(x,1.26));
+          end.ledge(0,1.24,y,y+.76,wall,.11);
+          for(const rise of [.82,1.04])end.ledge(0,1.24,y+rise,y+rise+.05,cream,.055);
+        }
+      }
+    }
+  }
+  shrubs(api,front,datum);
+  // On the Design for Living plate the upper corner reaches out over
+  // the shaded porch. The All Steel house has a thin flat entrance roof.
+  if(moore || id==='general_houses') {
+    const l=front.w*(moore ? .33 : .42),r=front.w*(moore ? .97 : .735);
+    const z=moore?1.55:1.24,top=moore?3.1:2.79;
+    front.ledge(l,r,top-.19,top,wall,z,stone);
+    const end=frame(front.xy(l,z-.12),front.xy(r,z-.12));
+    for(const x of [.13,end.w-.13]) end.ledge(x-.064,x+.064,.03,top-.17,white,.11);
+    if(moore) {
+      end.ledge(0,end.w,top,top+.63,wall,.12);
+      for(let j=0;j<=5;j++)end.ledge(j*end.w/5,j*end.w/5+.043,top+.63,top+1,metal,.044);
+      end.ledge(0,end.w,top+.965,top+1.02,white,.067);
+    }
+  }
+
+  // A pitched roof sets Grunsfeld's house apart from its flat-roofed
+  // neighbors. The lodge has exposed gable framing and a shaded porch.
+  if(lumber||log) {
+    const run=log?front:faces[0];
+    const {w,xy}=run;
+    const [x,y]=xy(0),[a,b]=xy(0,-1);
+    const depth=Math.max(...p.map(([u,v])=>(u-x)*(a-x)+(v-y)*(b-y)));
+    const v=(u,t,z,tint)=>vertex(xy(u,-t),datum+z,tint);
+    for(const s of [-1,1]) {
+      const e=s<0?-.28:depth+.28,r=depth/2;
+      const pts=[[-.31,e,low],[w+.31,e,low],[w+.31,r,h],[-.31,r,h]];
+      if(s>0)pts.reverse();
+      for(const k of [0,1,2,0,2,3])v(...pts[k],roof);
+      for(const k of [0,2,1,0,3,2])v(...pts[k],edge);
+      const u=s<0?0:w;
+      const ends=[0,depth/2,depth];
+      if(s>0)ends.reverse();
+      for(const t of ends)v(u,t,t===depth/2?h:low,wall);
+    }
+    slab(p,datum+low,edge);
+    if(log) {
+      const m=w/2;
+      front.ledge(m-2.6,m+2.6,2.62,2.79,edge,1.56);
+      const porch=frame(xy(m-2.51,1.36),xy(m+2.51,1.36));
+      for(const x of [.15,4.87])porch.ledge(x-.107,x+.107,0,2.66,'#a57952',.2);
+      const gable=(u,t,z,tint)=>vertex(xy(m+u,t),datum+z,tint);
+      for(const z of [2.81,3.32])porch.ledge(z<3?0:1.12,z<3?5.02:3.9,z,z+.094,edge,.21);
+      porch.ledge(2.45,2.57,2.78,4.05,edge,.22);
+      for(const s of [-1,1]) {
+        const peak=[[s*2.72,1.62,2.78],[s*2.72,-1.48,2.78],[0,-1.48,4.15],[0,1.62,4.15]];
+        if(s<0)peak.reverse();
+        for(const k of [0,1,2,0,2,3])gable(...peak[k],roof);
+        for(const k of [0,2,1,0,3,2])gable(...peak[k],edge);
+        const fascia=[[s*2.72,1.63,2.65],[0,1.63,4.03],[0,1.63,4.15],[s*2.72,1.63,2.78]];
+        if(s>0)fascia.reverse();
+        for(const k of [0,1,2,0,2,3])gable(...fascia[k],edge);
+      }
+    }
+    return;
+  }
+  slab(p,datum+low,roof);
+  // Set back the roof rooms. A quarter of Rostone's deck was glass.
+  if(stoneHouse||mason||terrace) {
+    const f=stoneHouse?faces[1]:front;
+    const [a,b,z,d]=stoneHouse?[4.2,10.9,1.35,7.6]:mason?[6,12.2,3.4,7.75]:[1.2,6.36,2.12,6.82];
+    const room=[f.xy(a,-z),f.xy(b,-z),f.xy(b,-d),f.xy(a,-d)];
+    sides(frame,room,g=>{
+      g.panel(0,g.w,low,h,wall);
+      const margin=stoneHouse ? .16 : .23*g.w;
+      glazing(g,margin,g.w-margin,low+(stoneHouse ? .32 : .71),h-.31,
+        Math.max(2,Math.round((g.w-2*margin)/.94)),light);
+      g.ledge(-.1,g.w+.1,h-.17,h,edge,.22,roof);
+    });
+    slab(room,datum+h,roof);
+  }
+  if(stoneHouse||mason||terrace||brick||moore||enamel)for(const f of faces) {
+    if(terrace || mason) f.ledge(0,f.w,low,low+.57,wall,.072);
+    for(const t of [.61,.93])f.ledge(0,f.w,low+t,low+t+.047,cream,.052);
+    const n=Math.ceil(f.w/2.05);
+    for(let j=0;j<n;j++) {
+      const x=j*f.w/n;
+      f.ledge(x,x+.045,low,low+.967,metal,.048);
+    }
+  }
+}
+
+export const residenceIds=Object.keys(houses);
 const homes={
   florida_tropical_house: florida,
   owens_illinois_glass: glassBlock,
@@ -509,5 +699,5 @@ const homes={
 };
 
 export function drawModelHome(record,datum,bottom,api) {
-  homes[record.id](record,datum,bottom,api);
+  (homes[record.id] ?? residence)(record,datum,bottom,api);
 }
