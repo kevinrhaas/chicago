@@ -9,7 +9,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const {chromium}=createRequire(import.meta.url)('playwright');
-const exports=['plantMaterial','tuftGeometry','forbGeometry','cardGeometry','spikeGeometry','spireGeometry',
+const exports=['plantMaterial','shrubGeometry','tuftGeometry','forbGeometry','cardGeometry','spikeGeometry','spireGeometry',
   'panicleGeometry','rayGeometry','pompomGeometry','domeGeometry','corymbGeometry','compoundGeometry'];
 const server=http.createServer((req,res)=>{
   const pathname=req.url.split('?')[0];
@@ -85,6 +85,20 @@ try {
       for(const season of ['spring','summer','fall','winter']){applySeasonLook(season);const a=read(o);counts[season]=a.lit;}
       surfaces.push({name,counts});o.geometry.dispose();o.material.dispose();source.dispose();
     }
+    // All three shrub tiers share the same material. Only deciduous shrubs
+    // shed their sprays. An evergreen must retain its January silhouette.
+    const shrubs=[];
+    for (const detail of [1,2,3]) for (const family of [0,5]) {
+      const source=flora.shrubGeometry(undefined,'shrub-test',1,detail),o=mesh(source);
+      o.geometry.attributes.aChiFamily.setX(0,family);
+      const counts={};
+      for (const [season,month] of [['winter','01'],['spring','04'],['summer','07'],['fall','10']]) {
+        applySeasonLook(season,'1835-'+month+'-15');
+        counts[season]=read(o).lit;
+      }
+      shrubs.push({detail,family,...counts});
+      o.geometry.dispose();o.material.dispose();source.dispose();
+    }
     const heads=[];
     camera.position.set(4,3,6);camera.lookAt(0,2,0);
     for(const name of ['spike','spire','panicle','ray','pompom','dome','corymb','compound']) {
@@ -94,11 +108,19 @@ try {
     }
     const runnable=renderer.info.programs.every(p=>p.diagnostics?.runnable!==false);
     for(const t of fetchTextures)t.dispose();atlas.dispose();target.dispose();renderer.dispose();applySeasonLook('summer');
-    return {parity,surfaces,heads,runnable};
+    return {parity,surfaces,shrubs,heads,runnable};
   });
   assert(result.runnable&&!errors.length,errors.join('\n'));
   for(const r of result.parity)assert(r.cpuLit>30&&r.gpuLit>30&&r.delta<.1,JSON.stringify(r));
   for(const r of result.surfaces)assert(Object.values(r.counts).every(n=>n>0),JSON.stringify(r));
+  for(const r of result.shrubs) {
+    assert(r.summer>0 && r.winter>0,JSON.stringify(r));
+    if (r.family===5) assert(r.winter>=.95*r.summer,JSON.stringify(r));
+    else {
+      assert(r.winter<.25*r.summer,JSON.stringify(r));
+      for (const n of [r.spring,r.fall]) assert(n>r.winter && n<r.summer,JSON.stringify(r));
+    }
+  }
   for(const r of result.heads)assert(r.counts.summer>0&&r.counts.spring===0&&r.counts.winter>0,JSON.stringify(r));
-  console.log('PASS real flora GLSL: CPU/fetched wind parity, folded broad leaves, camera-facing cards and seasonal flower withholding',JSON.stringify(result));
+  console.log('PASS real flora GLSL: CPU/fetched wind parity, folded broad leaves, camera-facing cards, deciduous dormancy, evergreen retention and seasonal flower withholding',JSON.stringify(result));
 } finally {await browser.close();server.close();}

@@ -62,7 +62,7 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
     inputs = key;
     const prevAt = minutesAt(world.sunDate, world.sunTime);
     current = decideWeather({ date: world.sunDate, hhmm: world.sunTime, jaunt: held(), settings: s });
-    plantWeather(current,world.sunTime);
+    plantWeather(current,world.sunTime,world.sunDate);
     if (current.key !== appliedKey) {
       appliedKey = current.key;
       const w = current;

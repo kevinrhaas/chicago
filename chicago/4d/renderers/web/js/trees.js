@@ -3279,6 +3279,7 @@ export async function createTrees({
   // different wood. `lowSpec` is the device guess; an explicit choice outranks it.
   const level = lowSpec && detail === 'full' ? 'light' : detail;
   const grown = new TreeInstances({ level, cull: true, footprints, confidence,
+    waterAt: (e,n) => terrain.isWater?.(e,n),
     groundAt: (e,n) => terrain.surfaceHeight(e,n) });
   /**
    * The stem budget, scaled to the ground the loop now sweeps (ROADMAP K45(b2)).

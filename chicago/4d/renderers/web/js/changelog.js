@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3831, ts: '2026-12-15T05:51:18.054Z', date: 'Dec 14, 2026, 11:51 PM CT', title: 'See what survives the winter', kind: 'feature',
+    items: [
+      'Walk around a street elm in 1871 or 1904. Its limbs fork at different heights and its leaves turn along smaller branches.',
+      'Compare the bare shrubs and seed heads of January with the leafy edge of the 1835 woods in July.',
+      'Look for arching rose canes on Indiana Avenue and folded petals in the gardens of both fairs.',
+      'Watch wet branches bend behind a gust. Recent warmth, frost and rain also affect how plants open and wilt.',
+    ] },
   { v: 3830, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Follow the promenade past Germany and Spain', kind: 'feature',
     items: [
       'Take the broader lakeside walk under the trees, passing benches and tall lamps. Paved paths lead to the pavilion steps.',

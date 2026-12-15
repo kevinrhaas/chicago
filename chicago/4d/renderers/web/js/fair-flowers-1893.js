@@ -41,7 +41,7 @@ export function fairFlowers(kind,tint,light,close) {
     p.push(v[0],v[1],v[2]);
     c.push(rgb[0]*k,rgb[1]*k,rgb[2]*k);
     target.tags.push(part);
-    target.uv.push(v[3]??0,v[4]??(corolla?-4:-1));
+    target.uv.push(v[3]??0,v[4]??-1);
     petalOffset(target.uv,v,corolla,0,W,H,D);
   }
   function tri(a,b,d,col,i=1,j=i,k=i) {
@@ -156,9 +156,9 @@ export function fairFlowers(kind,tint,light,close) {
     const roll=.11*sin(a*11+31*p[1]);
     const rim=(j,f)=>{
       const t=turn*j/n;
-      const l=soft?.925-.058*cos(t*(detail?9:5))+.026*sin(t*4+a):j%2?1:.791;
+      const l=soft?1.046+.046*sin(t*4+a):j%2?1:.791;
       const q=v(.31+f*.77*l*cos(t),.91*l*f*sin(t),
-        .29*f-.29*f*f*(1+cos(t))+.066*f+.101*sin(3*t)*f+roll*sin(t)*f);
+        .29*f-.29*f*f*(1+cos(t))+.066*f+.101*sin(3*t)*f+roll*sin(t)*f+.036*sin(7*t+a)*f*f);
       // Radial leaf coordinates, separate from rectangular sprig UVs.
       if (close && !light) q.push(f*cos(t),3+f*sin(t));
       return q;
@@ -184,46 +184,51 @@ export function fairFlowers(kind,tint,light,close) {
   function bloom(center,a,r,tilt,col,detail) {
     corolla=center;
     const sx=cos(tilt),sy=sin(tilt), t0=rand()*turn;
-    function v(t,w,h) {
-      const pos=at(center,a,r*(w*cos(t)*sx+h*sy),r*(h*sx-w*cos(t)*sy),r*w*sin(t));
-      // Unfold the five lobes into the flower plane for the throat veins
-      // and notched margin. The circlet of stamens shares the same centre.
-      pos.push(w*cos(t-t0),-4+w*sin(t-t0));
-      return pos;
+    function v(t,w,h,side=0) {
+      const x=w*cos(t)-side*sin(t), z=w*sin(t)+side*cos(t);
+      return at(center,a,r*(x*sx+h*sy),r*(h*sx-x*sy),r*z);
     }
     // Slightly cupped and newly opened florets among mature umbels.
     const openness = close ? .64+.36*Math.sin(t0*2.5)**2 : 1;
     r *= openness;
     const n=5;
     for (let i=0;i<n;i++) {
-      const t=t0+i*turn/n, rise=.214+rand()*.271+(1-openness)*1.28;
-      const u=v(t-.64,.496,.158), w=v(t+.64,.553,.171);
-      const b=v(t-.42,.886,rise),d=v(t+.43,.83,rise+.03);
+      const t=t0+i*turn/n, rise=.226+rand()*.16+(1-openness)*1.27;
       if (!close) {
         tri(center,v(t-.7,.873,.25),v(t+.7,.84,.235),col,.33,1.23,1.09);
-      } else if (detail) {
-        // An uneven pair of broad upper petals and three lower petals
-        // around the throat. The central rim curls back on older florets.
-        const span=i<2?1.084:.939;
-        const tip=v(t,span,rise+.012-.087*openness);
-        const l=v(t-.26,span*.969,rise+.063);
-        const q=v(t+.23,span*.977,rise+.052);
-        const cup=v(t,.59,rise*.59);
-        tri(center,u,cup,col,.25,.69,.54);
-        tri(center,cup,w,col,.25,.54,.69);
-        tri(u,b,cup,col,.69,1.12,.54);
-        tri(w,cup,d,col,.69,.54,1.12);
-        if(bed) {
-          tri(b,tip,cup,col,1.12,1.28,.54);
-          tri(cup,tip,d,col,.54,1.28,1.12);
-        } else {
-          quad(cup,b,l,tip,col,.54,1.12,1.26,1.31);
-          quad(cup,tip,q,d,col,.54,1.31,1.24,1.12);
+        continue;
+      }
+      // The two upper petals extend past the three lower ones. A cupped
+      // surface rolls over near its rim. The outer vertices deliberately
+      // extend past the rounded margin cut by the shared depth/colour shader.
+      const span=(i<2?1.073:.965)+.047*sin(13*t);
+      const width=(i<2?.453:.399)+.034*cos(8*t);
+      function blade(x,y) {
+        const curl=Math.max(0,y-.67);
+        const h=rise*y+.119*x*x+.079*x*y*sin(4*t)-1.25*curl*curl;
+        const pos=v(t,span*y,h,width*x+.053*y*y*cos(5*t));
+        pos.push(x,y-5);
+        return pos;
+      }
+      const base=blade(0,0);
+      if (detail) {
+        const l=blade(-1.08,.49), m=blade(0,.49), q=blade(1.08,.49);
+        tri(base,l,m,col,.43,.93,.84);
+        tri(base,m,q,col,.43,.84,.95);
+        const b=blade(-1.07,bed?1.08:.83), d=blade(1.07,bed?1.08:.83);
+        const tip=blade(0,1.08);
+        tri(l,b,m,col,.93,1.13,.84);
+        tri(b,tip,m,col,1.13,1.27,.84);
+        tri(q,m,d,col,.95,.84,1.14);
+        tri(m,tip,d,col,.84,1.27,1.14);
+        if(!bed) {
+          tri(b,blade(-.84,1.07),tip,col,1.13,1.24,1.27);
+          tri(tip,blade(.84,1.07),d,col,1.27,1.23,1.14);
         }
       } else {
-        const tip=v(t,1.031,rise+.079);
-        tri(center,v(t-.521,.795,rise),tip,col,.22,1.18,1.39);
-        tri(center,tip,v(t+.537,.78,rise+.03),col,.22,1.39,.98);
+        const tip=blade(0,1.12);
+        tri(base,blade(-1.91,.61),tip,col,.36,1.07,1.38);
+        tri(base,tip,blade(1.91,.61),col,.36,1.38,1.09);
       }
     }
     if (!close) { corolla=null; return; }
@@ -232,14 +237,22 @@ export function fairFlowers(kind,tint,light,close) {
     const count=detail?5:3;
     for(let i=0;i<count;i++) {
       const t=t0+i*turn/count;
-      tri(v(0,0,.253),v(t,.204,.091),v(t+turn/count,.204,.091),0xffbf37,1.53,.83,.41);
-      if(detail&&!bed) {
-        const filament=v(t+.22,.164,.367+.051*sin(i*5));
-        tri(v(t,.142,.16),v(t+.45,.146,.16),filament,0xffdd71,.63,.81,1.56);
-        tri(filament,v(t-.1,.17,.43),v(t+.58,.17,.45),0xffad14,1.41,.85,1.62);
+      if (detail&&!bed) {
+        // A fine, splayed filament carries a two-lobed amber anther.
+        // Two triangles per anther replace the old solid yellow centre.
+        const h=.33+.065*sin(i*5+t0), w=.159+.026*sin(2*t);
+        tri(v(t,.056,.012,-.024),v(t,.056,.012,.024),v(t,w,h),0xffdeb3,.75,.93,1.43);
+        const end=(x,y)=>{
+          const pos=v(t,w+.034*y,h+.044*y,.068*x);
+          pos.push(x,y-9);
+          return pos;
+        };
+        quad(end(-1,-1),end(1,-1),end(1,1),end(-1,1),0xffb123,.84,.95,1.53,1.46);
+      } else {
+        tri(v(0,0,.213),v(t,.173,.064),v(t+turn/count,.173,.064),0xffbf37,1.53,.83,.41);
       }
     }
-    if(detail) tri(v(0,.045,.21),v(PI,.045,.21),v(t0,.044,.48),0xfff5b8,.82,.71,1.47);
+    if(detail) tri(v(0,.031,.014),v(PI,.031,.014),v(t0,.035,.431),0xfff5b8,.82,.71,1.47);
     corolla=null;
   }
   function bouquet() {
