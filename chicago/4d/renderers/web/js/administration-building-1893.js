@@ -20,7 +20,6 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   const parapet = dimensions.lower_stage;
   const terrace = parapet + dimensions.upper_stage;
   const spring = terrace + dimensions.drum_height;
-  const radius = dimensions.dome_diameter / 2;
   const crown = dimensions.total_height;
 
   // Index planar faces together. Single-sided relief strips replace solid
@@ -510,35 +509,44 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
   // north elevation (plate 33). Three sprays, six festoons and three
   // roundels share one face of the octagon on plates 23, 25 and 33.
   const fields = 3, pitch = 2/fields;
+  const cs = Math.cos(quarter/4), sn = Math.sin(quarter/4);
+  // A diameter across opposite faces fits both photographed outlines
+  // better than a span across corners. course() takes the corner radius.
+  const radius = dimensions.dome_diameter/(2*cs);
+  const drum = radius + .32;
   turn(0);
-  const drum = radius + 1.4;
   course(0, 0, terrace, drum, spring, drum, plaster);
-  course(0, 0, spring - 1, drum + .4, spring - .35, drum + .8, cornice);
-  course(0, 0, spring - .35, drum + .8, spring + .1, drum + .8, trim, 8, true);
-  course(0, 0, spring, radius, spring + 2.1, radius, 0x725131);
-  course(0, 0, spring + .08, radius + .12, spring + .51, radius + .12, gilt);
-  course(0, 0, spring + 1.94, radius + .3, spring + 2.28, radius + .36, highlight, 8, true);
+  course(0, 0, spring - 1, drum, spring - .35, drum + .54, cornice);
+  course(0, 0, spring - .35, drum + .54, spring + .1, drum + .54, trim, 8, true);
+  // The panel sill stands roughly 3½ m over the drum lip on both
+  // plates. The festoons occupy the upper part of the dark frieze.
+  const bottom = spring + 3.63, rise = crown - 2.02 - bottom;
+  course(0, 0, spring, radius, bottom, radius, 0x725131);
+  course(0, 0, spring + .08, radius + .12, spring + 1.04, radius + .12, gilt);
+  course(0, 0, bottom - .27, radius, bottom + .06, radius + .36, highlight, 8, true);
+  // Fractional height and radius estimated from the sky outlines
+  // on plates 23 and 33, including the convex neck above the rail.
+  const railStart = .756, railEnd = .798, neckRadius = .3;
   const profile = [
-    [0, 1], [.16, .984], [.36, .934], [.55, .844], [.69, .737], [.771, .652],
-    [.812, .602], [.954, .282], [1, .253],
-  ].filter((_, i) => !light || ![1, 3, 5].includes(i));
-  const bottom = spring + 2.22, rise = crown - 2.02 - bottom;
+    [0, 1], [.16, .974], [.36, .906], [.55, .809], [.69, .712],
+    [railStart, .656], [railEnd, .612], [.89, .48], [.958, .372], [1, neckRadius],
+  ].filter((_, i) => !light || ![1, 3, 5, 7].includes(i));
   // Mitre the octagon's corner ribs at the panel seams. Let the mouldings
   // stand proud and catch the light independently of the gold fields.
-  const cs = Math.cos(quarter/4), sn = Math.sin(quarter/4);
+  const collar = radius*neckRadius;
   for (let side = 0; side < 8; side++) {
     turn(side*quarter/2);
     function shell([t, r], u, delta = 0) {
       const arris = Math.abs(u) === 1 ? delta*sn/cs : 0;
       return [u*(sn*r*radius + arris), bottom + t*rise, cs*r*radius + delta];
     }
-    function ribbon(i, left, right, delta, color, end = delta, a = profile[i - 1]) {
-      const b = profile[i];
+    function ribbon(i, left, right, delta, color, end = delta) {
+      const a = profile[i - 1], b = profile[i];
       facet(color, shell(a, left, delta), shell(a, right, end), shell(b, right, end), shell(b, left, delta));
     }
     for (let i = 1; i < profile.length; i++) {
       ribbon(i, -1, 1, 0, i === profile.length - 1 ? highlight : gilt);
-      const neck = profile[i][0] > .813;
+      const neck = profile[i][0] > railEnd;
       for (let j = 0; j <= fields; j++) {
         const seam = j === 0 || j === fields;
         if (neck && !seam) continue;
@@ -547,12 +555,6 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
         ribbon(i, l, r, .26, highlight);
         if (j < fields) ribbon(i, r, r + .037, .26, bronze, 0);
         if (!light && j > 0) ribbon(i, l - .037, l, 0, gilt, .26);
-      }
-      if (profile[i][0] === .812) {
-        // Keep the rail the same height when Light skips a profile ring.
-        const [a, r] = profile[i - 1];
-        const start = [.771, .602 + (r - .602)*.041/(.812 - a)];
-        ribbon(i, -1, 1, .28, highlight, .28, start);
       }
     }
     // Raised bottom border and the shadow beneath the upper rail.
@@ -566,15 +568,24 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       facet(color, relief(a, -1, d), relief(a, 1, d), relief(b, 1, d), relief(b, -1, d));
     }
     border(.004, .039, .09, highlight);
-    border(.75, .771, .1, bronze);
+    border(railStart - .021, railStart, .1, bronze);
+    border(railStart, railEnd, .28, highlight);
     if (!light) {
       border(.039, .045, .08, bronze);
-      border(.82, .846, .08, bronze);
+      // A second frame lies inside the short trapezoid above the rail.
+      // Run its edges along the same profile breaks as the neck.
+      border(railEnd, railEnd + .022, .08, bronze);
+      border(.958, .977, .11, highlight);
+      for (let i = 1; i < profile.length; i++) {
+        if (profile[i - 1][0] < railEnd) continue;
+        ribbon(i, -.84, -.78, .09, highlight);
+        ribbon(i, .78, .84, .09, bronze);
+      }
       // Bands of alternating light and shade along the studded ribs.
       for (let j = 0; j < fields; j++) {
         const u = j === 0 ? -.976 : j*pitch - 1;
         for (let i = 0; i < 17; i++) {
-          const t = .047 + .044*i;
+          const t = .047 + .043*i;
           const p = (v, a) => relief(t + a, u + v, .304);
           facet(0xb47728, p(-.019, 0), p(.019, 0), p(.019, .019), p(-.019, .019));
           facet(0xffedbe, p(-.019, .019), p(.019, .019), p(0, .031));
@@ -612,61 +623,70 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       const leaf = (t, v, d = .18) => relief(t, u + v, d);
       // A suspended shield under a narrow spray. The scallops on the
       // casting are too small to trace securely on the photograph.
-      const levels = light ? [.4, .51, .61] : [.4, .46, .52, .58, .64];
+      const levels = light ? [.39, .47, .54] : [.39, .435, .48, .525];
       for (const t of levels) {
-        const w = .146 - (t - .4)*.26;
+        const w = .132 - (t - .39)*.32;
         for (const k of [-1, 1]) {
-          const a = leaf(t - .044, 0, .29), b = leaf(t - .023, k*w*.8, .13);
-          const d = leaf(t + .033, k*w, .08), e = leaf(t + .008, k*.011, .39);
+          const a = leaf(t - .03, 0, .29), b = leaf(t - .017, k*w*.8, .13);
+          const d = leaf(t + .025, k*w, .08), e = leaf(t + .005, k*.011, .39);
           if (k === 1) facet(highlight, a, b, d, e);
           else facet(cornice, a, e, d, b);
         }
       }
       if (!light) {
-        for (const [a, b] of [[.265, .36], [.36, .55], [.55, .665]]) {
+        for (const [a, b] of [[.25, .36], [.36, .55]]) {
           facet(bronze, leaf(a, -.013), leaf(a, .013), leaf(b, .013), leaf(b, -.013));
         }
-        const p = j => leaf(.364 + .044*Math.sin(j*quarter/2), .116*Math.cos(j*quarter/2), .3);
+        const p = j => leaf(.342 + .041*Math.sin(j*quarter/2), .116*Math.cos(j*quarter/2), .3);
         for (let i = 0; i < 8; i++) {
-          facet(i < 4 ? highlight : 0xbc873d, p(i), p(i + 1), leaf(.364, 0, .68));
+          facet(i < 4 ? highlight : 0xbc873d, p(i), p(i + 1), leaf(.342, 0, .68));
         }
-        facet(highlight, leaf(.269, 0, .3), leaf(.298, .071), leaf(.328, 0, .29), leaf(.298, -.071));
+        facet(highlight, leaf(.25, 0, .3), leaf(.276, .071), leaf(.302, 0, .29), leaf(.276, -.071));
       }
       // Plate 23 resolves two festoons under each field, with a pendant
       // under the rib. Their highlights stand out on a much darker band.
       const steps = light ? 3 : 5;
-      const swag = (q, h, d) => [sn*radius*(u + pitch/2*(q/steps - 1)),
-        spring + 1.89 - .78*Math.abs(Math.sin(q*Math.PI/steps)) + h, cs*radius + d];
+      const swag = (q, h, d) => {
+        const t = u + pitch/2*(q/steps - 1);
+        const edge = Math.abs(t) > .999 ? d*sn/cs : 0;
+        return [(sn*radius + edge)*t, bottom - .28 - 1.32*Math.abs(Math.sin(q*Math.PI/steps)) + h, cs*radius + d];
+      };
       for (let i = 0; i < 2*steps; i++) {
         if (!light) facet(gilt, swag(i, -.19, .18), swag(i + 1, -.19, .18),
           swag(i + 1, .035, .36), swag(i, .035, .36));
         facet(highlight, swag(i, .035, .36), swag(i + 1, .035, .36),
           swag(i + 1, .24, .19), swag(i, .24, .19));
       }
-      const foot = (u + pitch/2)*sn*radius;
-      panel(foot, spring + 1, cs*radius + .21, .34, 1.89, gilt);
+      // Fold the last pendant around the arris instead of leaving its
+      // outer edge suspended beyond the octagon in the oblique view.
+      const corner = j === fields - 1;
+      if (corner) turn((side + .5)*quarter/2);
+      const foot = corner ? 0 : (u + pitch/2)*sn*radius;
+      const wall = corner ? radius : cs*radius;
+      panel(foot, spring + 1.79, wall + .21, .4, 3.3, gilt);
       if (!light) {
-        const tip = [foot, spring + .28, cs*radius + .67];
-        const l = [foot - .34, spring + .73, cs*radius + .23];
-        const r = [foot + .34, spring + .73, cs*radius + .23];
-        const top = [foot, spring + 1.17, cs*radius + .23];
+        const tip = [foot, spring + .22, wall + .67];
+        const l = [foot - .34, spring + 1.07, wall + .23];
+        const r = [foot + .34, spring + 1.07, wall + .23];
+        const top = [foot, spring + 1.65, wall + .23];
         facet(highlight, tip, r, top);
         facet(gilt, tip, top, l);
       }
+      if (corner) turn(side*quarter/2);
     }
     // Finial silhouettes on the crown.
-    const tip = crown - 1.25;
-    course(0, 4.85, tip, .36, tip + .75, .58, bronze, 5);
-    course(0, 4.85, tip + .75, .58, crown, .094, highlight, 5, true);
+    const tip = crown - 1.25, lip = cs*(collar + .3);
+    course(0, lip, tip, .36, tip + .75, .58, bronze, 5);
+    course(0, lip, tip + .75, .58, crown, .094, highlight, 5, true);
     for (const k of [-1, 1]) {
-      const a = [k*.45, tip, 4.92], b = [k*1.33, tip + .81, 5.21], d = [k*1.34, tip + .16, 5.16];
+      const a = [k*.45, tip, lip], b = [k*1.72, tip + .81, lip + .25], d = [k*1.74, tip + .16, lip + .2];
       facet(gilt, a, b, d);
       facet(highlight, d, b, a);
     }
   }
   turn(0);
-  course(0, 0, crown - 2.03, 4.7, crown - 1.57, 5.11, highlight);
-  course(0, 0, crown - 1.57, 5.11, crown - 1.24, 5.19, bronze, 8, true);
+  course(0, 0, crown - 2.03, collar, crown - 1.57, collar + .4, highlight);
+  course(0, 0, crown - 1.57, collar + .4, crown - 1.24, collar + .48, bronze, 8, true);
 
   const geometry = new THREE.BufferGeometry();
   geometry.setIndex(indices);

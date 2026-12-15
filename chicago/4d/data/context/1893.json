@@ -1607,7 +1607,7 @@
         {
           "id": "manufactures_liberal_arts",
           "label": "Manufactures and Liberal Arts Building",
-          "note": "Four triumphal entrances opened into this immense exhibition hall. Its central roof rose nearly 246 feet. The truss span and wall heights come from the official guide. The roof framing is simplified.",
+          "note": "Four triumphal entrances opened into this immense exhibition hall. Engineering News reported 236 feet 6 inches from the floor to the roof ridge. Its section and two photographs guide this reconstruction. The fair guide gives a higher figure.",
           "parts": [
             {
               "pts": [
@@ -1652,7 +1652,7 @@
                   -11356.875
                 ]
               ],
-              "height_m": 74.859,
+              "height_m": 72.085,
               "base_m": 19.717,
               "style": "glass",
               "wall": "#d9ceb4",
@@ -1861,7 +1861,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "engineering_news_manufactures_1892"
           ],
           "confidence": "reconstructed"
         },

@@ -978,11 +978,25 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const {createDestinations}=await import('../renderers/web/js/destinations.js');
       const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,
         index:{intersections:[]},exhibitRecord:id=>city.exhibitRecord(id)});
-      assert.equal(menu.addPhotos(doc),20);
+      assert.equal(menu.addPhotos(doc),23);
       assert.equal(menu.byId("photo","official-views-1893-72").of,"foreign_germany");
       const dome = menu.byId("photo","official-views-1893-23");
       assert.equal(dome.of,city.doc.fair_landmark.id);
       assert.ok(Math.hypot(dome.e-4922.06,dome.n+11872.99)<.01, 'Administration north bank view');
+      // A centre-based record should take the visitor to the registered bank,
+      // including after a model change. Check against the absolute survey points.
+      const survey = JSON.parse(await readFile(new URL('traces/fairgrounds/1893/photos.json', dataBase)));
+      const basinViews = survey.filter(row => row.sites[0].startsWith('grand_basin_'));
+      assert.equal(basinViews.length,5);
+      for (const row of basinViews) {
+        const stop = menu.byId('photo',row.id);
+        if (!row.spot) {
+          assert.ok(!stop, row.id+' is above the public walk');
+          continue;
+        }
+        assert.equal(stop.of,row.sites[0]);
+        assert.ok(Math.hypot(stop.e-row.spot.u,stop.n-row.spot.v)<.01,row.id+' bank position');
+      }
       const uniquePlates=new Set(),uniqueStands=new Set();
       const comparisons=[];
       const idle={forward:0,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
@@ -1024,7 +1038,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         }
       }
       assert.deepEqual(comparisons.sort((a,b)=>a-b),[6,10,22,29]);
-      assert.deepEqual([count,uniquePlates.size,stands],[37,34,20]);
+      assert.deepEqual([count,uniquePlates.size,stands],[42,39,23]);
       console.log('1893', detail, all.length, 'exhibit notes,', uniquePlates.size, 'pictures,', stands, 'standing views');
     }
     if (detail==='full') full=city.census.triangles;
