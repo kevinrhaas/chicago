@@ -2,6 +2,7 @@
  * for the silhouettes. Flinn pp. 81–82 for the season's flowering plants.
  * The cultivars, stone profiles and colors are interpretive. */
 import * as THREE from 'three';
+import { smoothFlowerFolds } from './fair-plant-season.js';
 
 const { cos, sin, PI }=Math;
 const turn=PI*2;
@@ -15,6 +16,7 @@ export const planted=new Set(['urn','planter','flowerbed','hedge','shrub']);
 // are tinted independently, leaving the foliage between them green.
 export function fairFlowers(kind,tint,light,close) {
   const body={p:[],c:[],tags:[],uv:[]}, petals={p:[],c:[],tags:[],uv:[]}, palette=new Map();
+  const bodyFolds=new Map(), petalFolds=new Map();
   let target=body, stoneVertices=0, part=1;
   // A single season tag covers a whole head, down to its pollen.
   // Keep a third of the clumps flowering in the autumn viewing mode.
@@ -31,6 +33,11 @@ export function fairFlowers(kind,tint,light,close) {
   }
   function point(v,rgb,k) {
     const {p,c}=target;
+    if(close && !light && part && (v.length===5 || part>1)) {
+      const folds=target===body?bodyFolds:petalFolds;
+      if(!folds.has(v)) folds.set(v,[]);
+      folds.get(v).push(p.length/3);
+    }
     p.push(v[0],v[1],v[2]);
     c.push(rgb[0]*k,rgb[1]*k,rgb[2]*k);
     target.tags.push(part);
@@ -143,32 +150,32 @@ export function fairFlowers(kind,tint,light,close) {
   // A palmate, shallowly scalloped leaf. The darker band follows its ribs.
   function leaf(p,a,r,lift,col,detail,shade=1) {
     const v=(t,s,h)=>at(p,a,r*t,r*(lift*t+h),s*r);
-    const n=detail?18:close?10:6;
+    const soft=close&&!light;
+    const n=detail?27:soft?15:close?10:6;
+    const roll=.11*sin(a*11+31*p[1]);
     const rim=(j,f)=>{
       const t=turn*j/n;
-      const l=j%2?1:(detail?.838:.791);
+      const l=soft?.925-.058*cos(t*(detail?9:5))+.026*sin(t*4+a):j%2?1:.791;
       const q=v(.31+f*.77*l*cos(t),.91*l*f*sin(t),
-        .29*f-.29*f*f*(1+cos(t))+.092*(j%2)*f+.147*sin(3*t)*f);
+        .29*f-.29*f*f*(1+cos(t))+.066*f+.101*sin(3*t)*f+roll*sin(t)*f);
       // Radial leaf coordinates, separate from rectangular sprig UVs.
       if (close && !light) q.push(f*cos(t),3+f*sin(t));
       return q;
     };
     const mid=v(.28,0,0);
     if (close && !light) mid.push(0,3);
+    // Reuse rim points so veins and lobes curve smoothly. The radial
+    // coordinates in the material trace the raised ribs onto the blade.
+    const border=Array.from({length:n},(_,i)=>rim(i,1));
+    const inner=detail&&Array.from({length:n},(_,i)=>rim(i,.58));
     for(let i=0;i<n;i++) {
-      const b=rim(i,1),d=rim((i+1)%n,1);
+      const j=(i+1)%n, b=border[i],d=border[j];
       if(detail) {
-        const u=rim(i,.58), w=rim((i+1)%n,.58);
-        const dark=i%2?.47:.26;
-        tri(mid,u,w,col,1.15*shade,dark*shade,.62*shade);
-        quad(u,b,d,w,col,dark*shade,.96*shade,shade*1.19,.62*shade);
-        if(i%2) {
-          const rib=add(mid,[0,.0012,0]);
-          const tip=add(b,[0,.0012,0]);
-          const side=at(rib,a+turn*i/n,.0016,0,.0026);
-          tri(rib,tip,side,0x97af58,.73,.38,.69);
-        }
-      } else tri(mid,b,d,col,.46*shade,.94*shade,1.03*shade);
+        const u=inner[i], w=inner[j];
+        const dark=(i%3?.74:.61)*shade, next=(j%3?.74:.61)*shade;
+        tri(mid,u,w,col,.88*shade,dark,next);
+        quad(u,b,d,w,col,dark,shade*1.11,shade*1.11,next);
+      } else tri(mid,b,d,col,.58*shade,shade,shade);
     }
   }
   // Petals spread over an inclined receptacle. Some heads face the path,
@@ -189,16 +196,23 @@ export function fairFlowers(kind,tint,light,close) {
       if (!close) {
         tri(center,v(t-.7,.873,.25),v(t+.7,.84,.235),col,.33,1.23,1.09);
       } else if (detail) {
-        const tip=v(t,1.026,rise+.052);
-        tri(center,u,w,col,.28,.62,.71);
-        tri(u,tip,w,col,.62,1.39,.71);
-        if (bed) {
-          tri(u,b,tip,col,.62,1.15,1.28);
-          tri(w,tip,d,col,.71,1.29,1.18);
+        // An uneven pair of broad upper petals and three lower petals
+        // around the throat. The central rim curls back on older florets.
+        const span=i<2?1.084:.939;
+        const tip=v(t,span,rise+.012-.087*openness);
+        const l=v(t-.26,span*.969,rise+.063);
+        const q=v(t+.23,span*.977,rise+.052);
+        const cup=v(t,.59,rise*.59);
+        tri(center,u,cup,col,.25,.69,.54);
+        tri(center,cup,w,col,.25,.54,.69);
+        tri(u,b,cup,col,.69,1.12,.54);
+        tri(w,cup,d,col,.69,.54,1.12);
+        if(bed) {
+          tri(b,tip,cup,col,1.12,1.28,.54);
+          tri(cup,tip,d,col,.54,1.28,1.12);
         } else {
-          const left=v(t-.51,.715,rise-.02),right=v(t+.537,.678,rise);
-          quad(u,left,b,tip,col,.62,.89,1.22,1.37);
-          quad(w,tip,d,right,col,.71,1.39,1.21,.91);
+          quad(cup,b,l,tip,col,.54,1.12,1.26,1.31);
+          quad(cup,tip,q,d,col,.54,1.31,1.24,1.12);
         }
       } else {
         const tip=v(t,1.031,rise+.079);
@@ -213,6 +227,8 @@ export function fairFlowers(kind,tint,light,close) {
     for(let i=0;i<count;i++) {
       const t=t0+i*turn/count;
       tri(v(0,0,.253),v(t,.204,.091),v(t+turn/count,.204,.091),0xffbf37,1.53,.83,.41);
+      if(detail&&!bed) tri(v(t,.142,.16),v(t+.45,.146,.16),v(t,.164,.367+.051*sin(i*5)),
+        0xffdd71,.63,.81,1.56);
     }
   }
   function bouquet() {
@@ -375,7 +391,15 @@ export function fairFlowers(kind,tint,light,close) {
         const t=(i+rand())/n;
         const p=t<.7?[(t/.7-.5)*W,.163+rand()*.103,edge*1.092]:[edge*2.806,.165+rand()*.082,(t-.85)*D*3.13];
         const a=(t<.7?PI/2:0)+(edge===1?0:PI)+rand()-.5;
-        leaf(p,a,.125+rand()*.074,-.3-rand()*.419,pick(greens),false,.82);
+        const size=.125+rand()*.074, lift=-.3-rand()*.419, tone=pick(greens);
+        // A low fringe grows out of the bedding at different angles.
+        // Leave gaps of soil between it and the turf.
+        leaf(p,a,size,lift,tone,false,.82);
+        if(!light) {
+          const low=at(p,a,.097,.127-p[1]+.024*sin(i*3));
+          stem(p,low,.0025);
+          leaf(low,a+.94*sin(i*2),size*.72,-.33,tone,false,.78);
+        }
       }
     }
   }
@@ -441,6 +465,7 @@ export function fairFlowers(kind,tint,light,close) {
     g.computeVertexNormals();
     // Round the turned fillets without averaging into recessed flutes.
     const normals=g.getAttribute('normal');
+    smoothFlowerFolds(normals,p===body.p?bodyFolds:petalFolds);
     for (let i=0;i<stoneVertices;i++) {
       const x=p[3*i], z=p[3*i+2], u=normals.getX(i),v=normals.getZ(i);
       const r=Math.hypot(x,z), k=(x*u+z*v)/(r*r);

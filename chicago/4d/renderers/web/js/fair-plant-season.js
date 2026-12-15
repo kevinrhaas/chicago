@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
 import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
@@ -90,4 +91,28 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       normal=normalize(outward+sky*.64);
     }
   `);
+}
+
+// Smooth only faces sharing a folded blade or petal vertex. The pots,
+// stamens and adjoining plants retain distinct normals.
+export function smoothFlowerFolds(normal, folds) {
+  const sum=new Vector3(), face=new Vector3(), axis=new Vector3();
+  for (const group of folds.values()) {
+    if (group.length<2) continue;
+    // Mirrored halves can have opposite winding. Keep the face sign
+    // for double-sided lighting while averaging into a common frame.
+    axis.fromBufferAttribute(normal,group[0]);
+    sum.set(0,0,0);
+    for(const i of group) {
+      face.fromBufferAttribute(normal,i);
+      sum.addScaledVector(face,face.dot(axis)<0 ? -1 : 1);
+    }
+    sum.normalize();
+    for(const i of group) {
+      face.fromBufferAttribute(normal,i);
+      face.addScaledVector(sum,face.dot(sum)<0 ? -2.4 : 2.4).normalize();
+      normal.setXYZ(i,face.x,face.y,face.z);
+    }
+  }
+  folds.clear();
 }

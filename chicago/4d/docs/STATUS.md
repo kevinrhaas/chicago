@@ -1,3 +1,9 @@
+## Lakeshore trees, prairie and garden flowers (14 December 2026)
+
+The sixty shore cottonwoods shared by the 1812 and 1835 plantings now keep their branching pattern and orientation as they grow. The younger grove is a reconstruction. No locations or planting records changed. At close range, roots flow into the trunk, bare twigs fork, grass blades fan out, and leaves and flowers show folds under changing light. Watch the ground beneath a tree in rain or during leaf fall.
+
+Local review covered 27 paired views, a full monthly cycle for each of the six eras, and 42 variations in weather, time, distance or detail. The paired views used the same cameras and dates at Full detail. None added draw calls. The two fair scenes remain development views.
+
 ## Viewing dates and plant detail in six eras (14 December 2026)
 
 Choose a viewing date under The town to follow growth within the selected year. The two Kinzie cottonwoods retain their distinctive forks from 1812 to 1835. Close views show bark grain, root flares, individual leaf margins, fine prairie shoots and flowers at different stages. Weather affects the surfaces and posture of plants. The fair beds go dormant in winter. See L-botanical-calendar for the limits of the reconstruction.

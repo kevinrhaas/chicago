@@ -4,13 +4,20 @@
 export function blossom(shape, centre, axis, radius, rank, vertex, triangle, twoSided = false, spent = 0) {
   const tau = Math.PI * 2;
   const [x, y, z] = axis;
-  const d = Math.hypot(y, z) || 1;
-  const u = [d, -x * y / d, -x * z / d], v = [0, -z / d, y / d];
+  const d = Math.hypot(y, z);
+  // Horizontal flowers can face due east or west on a trailing spray.
+  const u = d ? [d, -x*y/d, -x*z/d] : [0,1,0];
+  const v = d ? [0, -z/d, y/d] : [0,0,-x];
   const rose = shape === 'cup', head = shape === 'head';
-  const open = .19 + .81*Math.sqrt(rank);
-  const put = (a, b, h, light, pollen = false) => {
+  // Rose shoots do not all carry the same flush on one day. Use the
+  // plant-local centre so adjacent heads can be at different stages
+  // even while the seasonal opening envelope is at its maximum.
+  const phase = rose ? Math.sin(centre[0]*52 + centre[1]*29 + centre[2]*63) : 0;
+  const delay = rose ? Math.max(0,phase)**8*(1-spent) : 0;
+  const open = .19 + .81*Math.sqrt(rank)*(1-.91*delay);
+  const put = (a, b, h, light, pollen = false, na = .75*a, nb = .75*b) => {
     const p = centre.map((c,i) => c + radius * (u[i] * a + v[i] * b + axis[i] * h));
-    const n = axis.map((k,i) => k + (.75 * a * u[i] + .75 * b * v[i]));
+    const n = axis.map((k,i) => k + (na*u[i] + nb*v[i]));
     const length = Math.hypot(...n);
     return vertex(p, n.map(k => k / length), light, pollen);
   };
@@ -20,40 +27,75 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
   }
   // Rose petals spiral inward. An umbel is a set of separate five-petalled
   // flowers. The florets of a hydrangea sit on an uneven dome.
-  const count = rose ? 1 : head ? 10 : shape === 'single' ? 1 : 3;
+  const count = rose ? 1 : head ? 11 : shape === 'single' ? 1 : 3;
   for (let j=0; j<count; j++) {
     const bearing = j * 2.399963 + rank * tau;
     const spread = count === 1 ? 0 : .77 * Math.sqrt(j / count);
     const a = spread * Math.cos(bearing), b = spread * Math.sin(bearing);
     const h = count === 1 ? 0 : .34 - spread * spread * .61 + .06 * Math.cos(j * 5);
-    const width = count === 1 ? 1 : head ? .405 : .55;
+    const width = count === 1 ? 1 : head ? .36+.065*Math.sin(j*3+rank) : .55;
     const petals = rose ? 13 : head ? 4 : 5;
     const base = put(a,b,h,rose ? .34 : .68);
+    // Connect each floret to its own umbel. A narrow pedicel never shares
+    // a vertex with the face of the flower, keeping the pigments separate.
+    if (count>1 && twoSided) {
+      const c=Math.cos(bearing), s=Math.sin(bearing);
+      face(put(-.034*s,.034*c,0,.62,'sepal'),put(.034*s,-.034*c,0,.62,'sepal'),
+        put(a,b,h,.79,'sepal'));
+    }
     for (let i=0; i<petals; i++) {
       const angle = bearing + i * (rose ? 2.399963 : tau / petals);
       const ca = Math.cos(angle), sa = Math.sin(angle);
-      const layer = rose ? 1 - .87*i / petals : 1;
+      const layer = rose ? 1 - .86*(i / petals)**1.22 : 1;
       const r = width * (.95 + .08 * Math.sin(17*i + j)) * layer * (rose ? open : .68 + .32*open);
-      const rise = width * (rose ? .33 + .71*(1-open) + .42*(1-layer) : .19 + .14*Math.sin(3*i+j));
-      const point = (t, side, curl, gain) => put(a + r*(t*ca-side*sa), b + r*(t*sa+side*ca),
-        h + rise*t + width*(curl-spent*.47*t*t) - .64*r*t*(a*ca+b*sa), gain * (.65 + .35*layer));
-      const left = point(.67,-.51,.16,.88);
-      const tip = point(1,0,rose ? -.028 : .06,1.24);
-      const right = point(.73,.48,.12,1.09);
-      face(base,left,tip);
-      face(base,tip,right);
-      if (rose || shape === 'single') {
-        const lip = point(.91,.35,.085,1.32);
-        face(tip,lip,right);
-        if (rose) face(left,point(.93,-.31,.07,1.16),tip);
+      const rise = width * (rose ? .38 + .48*(1-open) + .38*(1-layer) + .065*Math.sin(i*7+phase) : .19 + .14*Math.sin(3*i+j));
+      // The blade turns inward with depth and its rim folds back.
+      // Different normals on the two flanks preserve the concave section
+      // even on a side-lit rose. Damaged older edges sag independently.
+      const twist = Math.sin(angle*3.1 + 2*j);
+      const stretch=spent*(.36+.24*Math.sin(i*3+j));
+      const point = (t, side, curl, gain) => {
+        const sweep = side*(rose ? 1.26 : 1) + .087*twist*t*t;
+        if(rose) t += (1-open)*t*(1.55-2.04*t);
+        const along = .73*t-.66*rise/width;
+        return put(a + r*(t*ca-sweep*sa), b + r*(t*sa+sweep*ca),
+          h + rise*t + width*(curl-stretch*t*t+.07*twist*side) - .64*r*t*(a*ca+b*sa),
+          gain*(.65+.35*layer),false, a+along*ca+side*sa, b+along*sa-side*ca);
+      };
+      const left = point(.58,-.48,.14,.87);
+      const tip = point(1,0,rose ? -.032 : .055,1.17);
+      const right = point(.63,.49,.14,1.05);
+      if (rose) {
+        const mid=point(.58,0,.028,.79);
+        const lipL=point(.88,-.39,.09,1.16), lipR=point(.89,.38,.07,1.22);
+        face(base,left,mid); face(base,mid,right);
+        face(left,lipL,mid); face(mid,lipR,right);
+        if(i<6) {
+          // A rolled rim divided at a shallow central notch.
+          const l=point(1.01,-.18,.014,1.22), q=point(1.012,.2,.01,1.25);
+          face(mid,lipL,l); face(mid,l,tip); face(mid,tip,q); face(mid,q,lipR);
+        } else {
+          face(mid,lipL,tip); face(mid,tip,lipR);
+        }
+      } else {
+        face(base,left,tip);
+        face(base,tip,right);
+        face(tip,point(.91,.34,.085,1.22),right);
+        face(left,point(.9,-.34,.083,1.16),tip);
       }
     }
     // Narrow, upward sepals enclose buds. Anthers sit above open cups.
     if (rose && twoSided) for (let j=0;j<5;j++) {
       const t = bearing + tau*j/5, c=Math.cos(t), s=Math.sin(t);
       const sepal = (w,z,l) => put(l*c-w*s,l*s+w*c,z,.62,'sepal');
-      face(sepal(-.14,-.08,.04),sepal(.14,-.08,.04),sepal(0,.82-open,.26+.41*open));
-      if (open>.67 && spent<.8) {
+      const left=sepal(-.14,.04,.22), right=sepal(.14,.04,.22);
+      face(sepal(0,-.12,0),right,left);
+      face(left,right,sepal(0,.99-open,.23+.37*open));
+      if (spent>=.8) {
+        // A drying central receptacle remains as the petals lose their lift.
+        const edge=(dt)=>put(.19*Math.cos(t+dt),.19*Math.sin(t+dt),.21,.61);
+        face(edge(0),edge(tau/5),put(0,0,.39,.89));
+      } else if (open>.67) {
         const stalk = (w,l,h) => put(l*c-w*s,l*s+w*c,h,1,true);
         face(stalk(-.025,.02,.1),stalk(.025,.02,.1),stalk(0,.21,.49));
         face(stalk(-.042,.21,.48),stalk(.042,.21,.48),stalk(0,.23,.57));

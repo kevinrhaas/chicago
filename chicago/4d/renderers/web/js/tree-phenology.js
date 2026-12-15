@@ -130,3 +130,23 @@ export function viewingDay(date, target) {
   const day = new Date(date+'T00:00:00Z');
   return Number.isFinite(day.getTime()) && day.toISOString().startsWith(date) ? date : null;
 }
+
+// The 1812 planting is the explicit back-projection of the 1835 grove
+// (generate_shore_grove_1812.py). The two on the Eighteenth Street line
+// have a separate record. Positions, evidence and height remain per scene.
+// Share templates within the stand, never allocate one mesh per tree.
+export function shoreCottonwood(record, stem) {
+  if (stem.species !== 'populus_deltoides') return null;
+  let id;
+  if (record === 'shore_cottonwood_grove_1812') id = stem.id.replace(/^grove1812_/, 'grove_');
+  else if (record === 'shore_cottonwood_grove_1835') id = stem.id;
+  else if (record === 'massacre_cottonwoods_1812') {
+    if (stem.id === 'massacre_cottonwood_north') id = 'grove_eighteenth_street_tree';
+    if (stem.id === 'massacre_cottonwood_south') id = 'grove_eighteenth_street_fellow';
+  }
+  if (!id) return null;
+  let hash = 2166136261;
+  for (const c of id) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+  const turn = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0;
+  return { id, yaw: turn * (Math.PI * 2 / 4294967296), variant: hash & 1 };
+}

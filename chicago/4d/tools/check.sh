@@ -9965,5 +9965,10 @@ step "1868-9 Sanborn sheet registration rederives from its dated readings (T-406
 selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
   python3 tools/register_sanborn_1868_9.py --self-test
 
+step "Close garden and fair flowers keep their shape through bud and bloom" \
+  node tools/test_living_flowers.mjs
+step "Prairie fans and prostrate mats stay rooted in their recorded communities" \
+  node tools/test_living_ground.mjs
+
 check_summary
 exit $CHECK_FAILED

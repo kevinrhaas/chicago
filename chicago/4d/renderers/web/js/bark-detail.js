@@ -49,7 +49,10 @@ export function patchBark(material, grain) {
         colour = mix(colour,vec3(.17,.185,.12),.32*lichen);
         colour = mix(colour,vec3(.045,.072,.017),moss*.59);
         colour *= (1.-.32*wet)*(1.-.22*base);
-        colour = mix(colour,vec3(.72,.78,.83),barkSnow*up);
+        // The first powder sits on ridges and the upper sides of limbs.
+        // Fissures and the shelter of the bole remain visible underneath.
+        float crust = smoothstep(.15,.83,ridge+up*.47-.16*wet);
+        colour = mix(colour,vec3(.72,.78,.83),barkSnow*up*(.41+.59*crust));
         diffuseColor.rgb = mix(diffuseColor.rgb,colour,nearWood*(.32+.68*age));
         roughnessFactor = clamp(roughnessFactor-nearWood*(.36*wet+.13*ridge),.36,1.);
       }
