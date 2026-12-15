@@ -8,7 +8,7 @@ These close views show the reconstructed models in controlled daylight. The orig
 | --- | --- |
 | ![Flag study at rest](details/calm.png) | ![Same cloth responding to the wind](details/windy.png) |
 
-There are 98 flags and banners beside the walks and 63 on buildings. Cloth at the pole stays fixed. A gust travels up the avenue with the same changing wind used for the vegetation. The framework supports the sloping staff on the Avenue of Flags. The national flags carry 48 stars, with the earlier 15-star, 15-stripe design at the replica Fort Dearborn. The wind on an individual visit is a simulation. Reduced motion holds the flags in place.
+There are 98 flags and banners beside the walks and 67 at the buildings and rides. Cloth at the pole stays fixed. A gust travels up the avenue with the same changing wind used for the vegetation. The framework supports the sloping staff on the Avenue of Flags. U.S. flags carry 48 stars, with the earlier 15-star, 15-stripe design at the replica Fort Dearborn. Two tricolours bearing the Savoy shield flank the entrance to the [Italian Pavilion](INTERNATIONAL.md#italy). The wind on an individual visit is a simulation. Reduced motion holds the flags in place.
 
 ## Street-level paving
 
@@ -18,6 +18,10 @@ There are 98 flags and banners beside the walks and 63 on buildings. Cloth at th
 | ![Road before](details/road-before.jpg) | ![Road with roughness, aggregate and wear](details/road-after.jpg) |
 
 See the [paving records](PHOTOS.md#street-level-paving) for the distinction between the documented courts and estimated joints. The 1933 walk uses the project’s existing materials for aggregate, asphalt and cement. Wall finishes combine painted panels, plaster, stone, timber, rock, roofing, glazing, metal, shingles and scenic paint. [Poly Haven’s White Stucco](https://polyhaven.com/a/white_stucco) supplies the plaster grain and slope. Boards, stone, shingles, metal and aggregate reuse the [photographed material library](../../../../tools/photo_1871_textures.py). These are modern CC0 samples. The color, use of each sample, weathering and texture scales on the fair structures are reconstructions.
+
+At the [ride stands](STALLS.md#between-the-bus-station-and-the-rides), a paved apron now connects the east walk by Flying Turns to the promenade. [Newberry 417520](https://kevinrhaas.github.io/chicago-images/fair-1933/files/nby-417520.jpg) shows people crossing the open ground between the rides on Sanborn sheet 3. The paving edges and finish are estimates. The [steps at Lindy Loop and the incline at Bozo](RIDES.md#lindy-loop-and-bozo) both lead to a platform rail. The walk behind Flying Turns curves around the wooden chute. Heydey, The Barrels and the crowd are still missing.
+
+At walking height, plaster grain now varies across long walls. The renderer shifts the sampling position on the existing stucco scan and holds panel joints in place. It uses the same number of texture samples.
 
 ### The lagoon terrace
 
@@ -52,6 +56,8 @@ Potted plants appear beside the steps in the [Belgian Village photograph, p. 125
 All 186 shrub positions and 82 hedge runs retain the centre and nominal height. The hedges follow the orientation and planting width from the published 1933 furnishing rows. Leaf shape and colour, the clipping profile and the undergrowth are garden interpretations. The data has no separate lawn rows. Grass tufts are confined to the foot of the plantings.
 
 A rounded, shaded mass and a dark soil edge keep their outline at a distance. The surface repeats leaf detail in metres, so the longest hedges, up to 64.8 m, use the same scale of foliage as the shortest. Nearer the ground, mixed green sprays emerge in loose crowns on shrubs and in clipped bands along hedges. New tips and darker, cooler undersides share the city's two-sided leaf lighting. The leaf patterns are generated in memory and need no image download.
+
+On the clipped borders near Sears and the Italian Pavilion, 66 leaf-covered faces fill gaps where the plain core showed through. Each replaces a spray of the same triangle count. Bent midribs, paired veins and alternating tips break up the outlines without extra draws.
 
 In Full, detailed shoots appear within 32 m. In Light, the radius is 17 m and fewer sprays are drawn. The core remains to 175 m in Full or 115 m in Light, plus a half-width allowance. Both tiers use at most four instanced draws for the ground planting, plus the shared contact shades. Shadow casting is confined to the Full core.
 

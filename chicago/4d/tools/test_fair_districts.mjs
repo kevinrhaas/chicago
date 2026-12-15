@@ -480,7 +480,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         return shoots.filter(m=>m.count>0).map(m=>m.name.split(':').at(-2)).sort();
       };
       assert.deepEqual(near(2340,-3438),['topiary']);
-      assert.deepEqual(near(1938,-2523),['hedge','shrub']);
+      // The planted border and roof tubs at Sears share the topiary draw.
+      assert.deepEqual(near(1938,-2523),['hedge','shrub','topiary']);
     }
     walker.teleport(scene.spawn);
     city.update(.016,camera);
@@ -559,7 +560,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         midway_washrooms: 1,
         lincoln_drive_booths: 5,
         midway_funhouse: 1,
-        flying_turns_entrance: 1,
+        flying_turns_entrance: 2,
+        lindy_loop_1933: 8,
+        bozo_1933: 2,
         lincoln_group_cabins: 3,
         midway_show_fronts: 3,
         carters_mystery_show: 1,
@@ -594,6 +597,24 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         for (const index of [0,Math.floor(faces/2),faces-1]) assert.equal(pick(index).id,id);
         geometry.computeBoundingBox();
         const height=geometry.boundingBox.max.y;
+        if (id==='midway_show_fronts') {
+          // Only the applied letters stand this far out from Wilson's
+          // pole screen above the awning. Check each run in both tiers.
+          const [a,,,b]=building.parts[1].pts;
+          const along=new THREE.Vector2(b[0]-a[0],b[1]-a[1]).normalize();
+          const runs=[[1.7,4.13,4.9],[4.2,6.2,4.9],[6.3,10.65,4.9],[1.9,4.2,3.92],[7.8,10.1,3.92]];
+          const hits=runs.map(()=>0);
+          for (let j=0;j<position.count;j++) {
+            const x=position.getX(j)-a[0], n=-position.getZ(j)-a[1], y=position.getY(j);
+            const offset=x*along.y-n*along.x;
+            if (offset<.29 || offset>.33) continue;
+            const u=x*along.x+n*along.y;
+            runs.forEach(([lo,hi,base],k)=>{
+              if (u>=lo && u<=hi && y>base && y<base+.82) hits[k]++;
+            });
+          }
+          assert.ok(hits.every(n=>n>30),'missing Snake Show lettering '+hits);
+        }
         if (id==='carters_mystery_show') assert.ok(Math.abs(height-9.77)<.01);
         if (id==='time_fortune_1933') {
           // Each of the four painted panels has two triangles, with its own
@@ -603,7 +624,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           const boxes=[];
           let vertices=0;
           for (let j=0;j<position.count;j++) {
-            if (finish.getX(j)!==9) continue;
+            if ((finish.getX(j)&15)!==9) continue;
+            assert.equal(finish.getX(j)>>4,4,'separate cover light');
             if (vertices++%6===0) boxes.push(new THREE.Box2());
             const u=uv.getX(j)*repeat.x, v=uv.getY(j)*repeat.y;
             assert.ok(u*image.width>397 && u<1 && v>0 && v<1);
@@ -615,6 +637,26 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
             const size=box.getSize(new THREE.Vector2());
             assert.ok(size.x>.25 && size.y>.45);
             assert.ok(boxes.slice(0,i).every(other=>!box.intersectsBox(other)));
+          }
+        }
+        if (id==='flying_turns_entrance') {
+          // Down through the trough at the three middle crossings of
+          // Sanborn image 3. Both levels should still select the same ride.
+          const [,,c,corner]=building.parts[0].pts;
+          const dx=c[0]-corner[0], dn=c[1]-corner[1], w=Math.hypot(dx,dn);
+          const finish=geometry.getAttribute('aFairFinish');
+          const track=building.parts[1];
+          assert.equal(track.height_m,12.192);
+          for (const [x,z,upper] of [[12.4,18.55,7],[12.4,29.6,6.62],[12.2,42.45,6.18]]) {
+            const from=new THREE.Vector3(corner[0]+(dx*x-dn*z)/w,15,-corner[1]-(dn*x+dx*z)/w);
+            const ray=new THREE.Raycaster(from,new THREE.Vector3(0,-1,0));
+            const hits=ray.intersectObject(piece);
+            for (const [lo,hi] of [[upper-.15,upper+.15],[3.05,3.55]]) {
+              const hit=hits.find(h=>h.point.y>lo && h.point.y<hi);
+              assert.ok(hit,'missing Flying Turns trough at '+z);
+              assert.equal(pick(hit.faceIndex).id,id);
+              assert.equal(finish.getX(hit.face.a)&15,3,'wood trough');
+            }
           }
         }
         if (id==='gate_23rd_1933') assert.ok(height>30);

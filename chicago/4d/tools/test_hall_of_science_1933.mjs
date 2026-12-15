@@ -309,10 +309,10 @@ for (const detail of ['full', 'light']) {
     assert.ok(dry(e,n),step.id);
     const tread=ray.intersectObjects(door,false)[0];
     assert.ok(tread && Math.abs(tread.point.y-step.y)<.01,step.id);
-    assert.equal(walker.surfaceAt(e,n),step.y);
+    assert.equal(walker.surfaceAt(e,n),step.y,step.id);
   }
-  // All five bays under each pediment are open from the top landing.
-  // Sprint at the bronze doors and at the six stone column bases, checking
+  // The door bays under each pediment are open from the top landing.
+  // Sprint at the bronze doors and at every stone column base, checking
   // the stop against a forward ray just above the visible portico floor.
   const porches=city.decks.filter(d=>/^(field_museum_natural_history|john_g_shedd_aquarium):.*:portico$/.test(d.id));
   assert.equal(porches.length,3);
@@ -321,10 +321,14 @@ for (const detail of ['full', 'light']) {
     const depth=Math.hypot(d[0]-a[0],d[1]-a[1]);
     const de=(d[0]-a[0])/depth, dn=(d[1]-a[1])/depth;
     const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    for (let j=-5;j<=5;j++) {
+    const field=porch.id.startsWith('field_museum');
+    const limit=field ? 3 : 5;
+    // Field's four shafts span the open middle 65% of its front.
+    const pitch=field ? width*.141/.65 : width/6.35;
+    for (let j=-limit;j<=limit;j++) {
       const column=j%2!==0, label=porch.id+' bay '+j;
       // In the door bays, aim at the bronze leaf beside the narrow mullion.
-      const u=.5+j/(2*6.35)+(column ? 0 : .2/width);
+      const u=.5+(j*pitch/2+(column ? 0 : .2))/width;
       const e=a[0]+u*(b[0]-a[0])-.8*de, n=a[1]+u*(b[1]-a[1])-.8*dn;
       walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(de,dn)*180/Math.PI});
       const ray=new THREE.Raycaster(new THREE.Vector3(e,porch.y+.1,-n),new THREE.Vector3(de,0,-dn),0,4);

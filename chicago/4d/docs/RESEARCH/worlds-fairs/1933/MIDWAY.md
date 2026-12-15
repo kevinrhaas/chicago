@@ -8,9 +8,52 @@ The camera distance, the 8.94 m scenic front, the 9.77 m crown and relief depths
 
 See also the [Dance Ship](DANCE-SHIP.md), the [village court](VILLAGE.md) and the [Lincoln Group](LINCOLN.md) along the drive.
 
+## The show fronts at street level
+
+![Ripley’s, Clif Wilson’s Snake Show, the stork and Carter’s entrance in the morning](details/midway-morning.jpg)
+
+![The same row after sunset, with light on the globe lamps, letter faces and posters](details/midway-night.jpg)
+
+These are captures of the 1933 walk with the controls hidden. The camera is at E 2238 m, N −4480.5 m, facing 214.3° and pitched up 7.25°. A 34.1° vertical field of view fits the row into a wide frame. The [period picture](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg) was taken farther back. The crowds in that picture are absent from the walk. [Look from the photographer’s position](details/walk-midway.jpg) at the usual walking height. [Compare the original with the model](PHOTOS.md#the-midway) at the estimated camera height.
+
+Read from the high BELIEVE IT OR NOT board at the left to the projecting Egyptian head at the right. The row records how showmen advertised magic, curiosities and human differences. The words on the stork arch are the operator’s claim. We have no evidence here establishing the story behind the claim.
+
+The photograph shows a folded ticket canopy, a painted stork carrying a bundle, globe lamps on the Odditorium piers and a projecting booth at Carter’s. The model uses separate raised letters, painted shapes and three-dimensional figures. The headdress stripes, eyes and cheekbones follow the photograph, with estimated depth. The Carter portraits are modern AI illustrations. The fine print beside the stork remains unresolved. The guide does not establish the colors or the placement of lights at night.
+
+## Clif Wilson’s Snake Show
+
+Use **Go to → Places** and search for **Snake Show**. The camera faces the pole screen between Ripley’s and the stork. To see the four fronts together, open **Inspect → Photos** and choose **From this spot** on *The Midway*.
+
+![Wilson’s pole screen and lettering at walking height](details/wilson.jpg)
+
+[The Billboard, June 3, 1933, p. 61](https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n60/mode/1up) lists Carter’s Temple of Mystery, Lew Dufour’s Two-Headed Baby, Clif Wilson’s Snake Show and Ripley’s in the order seen from right to left. Farther down the third column the reporter describes Wilson’s “picturesque jungle front” and names Carey Jones, billed as Snakeoid. [Page 38](https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n37/mode/1up) describes the monster reptiles. [The Official Guide, p. 188](https://archive.org/details/officialguideboo00centu/page/n199/mode/1up) puts Clif Wilson of Tampa on the Midway. The separate attraction called *Life* in the guide appears several entries away in the newspaper.
+
+The [R H D Co. card, Newberry 417212](https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417212) reproduces the same exposure as the [street photograph](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg). The card carries a 1933 imprint. Compare the following positions on the 934 × 557 street photograph, measured from the left edge.
+
+| Lettering in the walk | Horizontal span in pixels | Reading |
+| --- | --- | --- |
+| GIANT | 199–229 | Probable. The first letters are in shadow. |
+| 30 FT | 231–258 | Tentative. The first character has an open left side, the second a rounded counter. Two narrower upright forms follow. The space fits four letters or digits at the surrounding pitch. |
+| MONSTERS | 260–323 | The clearest word, including the final S. |
+| ALIVE | 202–229 and 284–314 | Two shorter groups above the awning. LIVE is clearer than the initial A. |
+
+The signs have raised, pale faces and dark sides. Their depth, colors and the swept design on the awning are estimates. A boa did appear in the show. [The Billboard of July 15, p. 35](https://archive.org/details/sim_billboard_1933-07-15_45_28/page/n34/mode/1up) identifies Bertha, an eight-foot boa. BOA fits the subject but leaves the two narrow strokes unexplained. [The July 8 issue, p. 41](https://archive.org/details/sim_billboard_1933-07-08_45_27/page/n40/mode/1up) reports a newly arrived 24-foot snake. Neither report establishes the wording or confirms a 30-foot animal.
+
+## Approaching from the north
+
+[Newberry 417520](https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520) shows the pole screen from farther up the drive. Look over the kiosk at the right. The pale lettering on the dark band reads TEMPLE OF MYSTERY, with a small OF. The lettering runs along the north return of Carter’s front. Its modeled length of 5.48 m is an estimate from this view. The [comparison](PHOTOS.md#looking-south-toward-carters) uses an eye 1.75 m above ground at E 2212.08 m, N −4397.66 m, facing 167.79°, pitched down 3.08°, with a 22.54° vertical field of view.
+
+## Ripley’s sign and Dufour’s arch
+
+Ripley’s high sign flares above its baseline. A small OR fits between the taller BELIEVE IT and NOT. Look for the rounded caps, narrow pale stripes, globes and short horizontal bands on the piers. The model interprets two groups of pale rectangular openings under the left pier and near the middle of the entrance as projecting ticket windows. Spectators hide much of the lower front.
+
+At Dufour’s the letters curve over a painted stork carrying a closed parcel. The lower sign turns back at the right. SEE THIS is visible on the right poster. The short lines beneath it and the marks on the left poster are too indistinct to transcribe. The model preserves those groups of marks without supplying words. The advertised claim is the operator’s. Surface colors, fine brushwork, exact letterforms, the projection of the windows and the depths of all the signs are estimates.
+
+In the 934 × 557 reference, compare the skyline above the Ripley sign across x 68–171 and the stork arch across x 350–522. At the fitted camera the median vertical errors are about three pixels and one pixel respectively. The comparison covers those outlines only. The people obscure much of the lower row.
+
 ## From the Odditorium to Carter’s
 
-The same [Midway photograph](https://chicagology.com/centuryprogress/1933fair13/) shows three frontages next to Carter’s. From right to left the picture shows an arched signboard with a painted stork, a screen of uneven poles and the high sign over Ripley’s Odditorium. The [guide, p. 218](https://archive.org/details/officialguideboo00centu/page/n231/mode/1up) lists the attraction on the arched sign and Ripley’s with the Temple of Mystery. The game and show listings also name International Oddities as the operator of Ripley’s. The wording on the arc records the way the concession advertised itself. The model represents only the signs, ticket stands and closed exteriors. The middle operator, the small lettering and most of the posters are unresolved.
+The same [Midway photograph](https://chicagology.com/centuryprogress/1933fair13/) shows three frontages next to Carter’s. From right to left the picture shows an arched signboard with a painted stork, a screen of uneven poles and the high sign over Ripley’s Odditorium. The [guide, p. 218](https://archive.org/details/officialguideboo00centu/page/n231/mode/1up) lists the attraction on the arched sign and Ripley’s with the Temple of Mystery. The game and show listings also name International Oddities as the operator of Ripley’s. The wording on the arc records the way the concession advertised itself. The model represents only the signs, ticket stands and closed exteriors. The smaller lettering and most of the posters remain unresolved.
 
 The area between Carter and the Fort Dearborn pageant at x 4480–4854 on Sanborn image 3 contains unfilled outlines marked “Proposed.” The three walls face the drive along a continuation of Carter’s building line. Their widths of 9.5, 11.3 and 16.3 m follow the perspective of the photograph. The rear walls at 9, 12.5 and 25 m are provisional limits for the walking map. No surveyed footprint, surviving section or final tenant plan has been found for these shows here.
 

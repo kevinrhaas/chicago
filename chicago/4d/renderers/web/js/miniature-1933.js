@@ -248,15 +248,31 @@ export function drawMiniature(record,datum,bottom,api) {
   // The southward Midway view suggests a gabled tower nearest the lake
   // and a lantern over a hipped roof on the drive. The sheet gives heights.
   function tower(p,h,lake) {
-    const c=center(p), wall=h*(lake ? .717 : .596), rim=inset(p,c,1.055).reverse();
+    const c=center(p), wall=h*(lake ? .717 : .596);
+    if(!lake) {
+      // The plan includes the foot of the tower. COP1184 shows a narrower
+      // upper stage behind the gate. The lantern stays at the mapped 48 ft.
+      const stage=inset(p,c,.66);
+      band([...p].reverse(),3.85,4.14,copper,[...stage].reverse());
+      band([...stage].reverse(),4.14,wall,ash);
+      p=stage;
+    }
+    const rim=inset(p,c,1.055).reverse();
     band(rim,wall-.2,wall,wood);
     slab(rim,at(wall),dark);
     for(let i=0;i<4;i++) {
       const f=edge(p,i), {w,panel}=f;
-      const n=lake ? 3 : 2;
+      if(!lake) {
+        for (const u of [w*.26,w*.74]) sash(f,u,w*.41,wall-1.12,.69,shade);
+        panel(0,w,wall-2.13,wall-2.03,wood,.09);
+        panel(w/2-.18,w/2+.18,wall-3.96,wall-2.73,shade,.032);
+        if(i===2||i===3) legend(f,'MIDGET VILLAGE',w/2,wall-1.83,w-.24,.44,.055);
+        continue;
+      }
+      const n=3;
       for(let k=0;k<n;k++) {
         const x=(k+.5)*w/n;
-        sash(f,x,lake ? .71 : 2.57,wall-1.33,.82,shade);
+        sash(f,x,.71,wall-1.33,.82,shade);
         if(k%2===1) panel(x-.19,x+.19,wall-3.51,wall-2.55,pane,.053);
       }
       panel(0,w,wall-1.66,wall-1.51,copper,.062);
@@ -306,59 +322,155 @@ export function drawMiniature(record,datum,bottom,api) {
     panel(x-2.7,x+2.7,y+1.84,y+1.99,wood,.188);
   }
 
-  // The card shows a round portal in a pale masonry screen with capped
-  // turrets. Keep it on the drive side of the traced building.
+  // Card COP1184, Newberry 416634. The historical lettering appears only on
+  // the photographed elevations. The place name in the guide UI stays neutral.
+  const title=signWriter(datum,{vertex,light});
+  function legend(f,label,x,y,w,h,depth) {
+    const scale=w/((label.length*1.14-.24)*h);
+    const face={xy:(u,d)=>f.xy(x-w/2+u*scale,d)};
+    title(face,label,0,y,h,dark,{depth,advance:1.14,radius:.075});
+  }
+
   function portal(f) {
-    const {xy,panel,ledge,w}=f, x=w*.565, stone='#d4b994';
-    ledge(0,w,0,3.46,stone,.018);
-    frame(xy(w),xy(0)).ledge(0,w,2.16,3.57,stone,.36);
-    if (!light) {
-      for(let i=0;i<9;i++) {
-        const v=.334*(i+1);
-        panel(0,w,v,v+.015,'#b09270',.03);
-        for(let u=i%2 ? .37 : .8;u<w-.04;u+=.861)
-          panel(u,u+.015,v-.318,v,'#be9e77',.029);
+    const {xy,panel,ledge,w}=f, x=14.07, pale='#dac8a9', stone='#bda786';
+    const gate=3.54, spring=1.58, half=1.22, crown=2.92;
+    const merlons=(a,b,y,n)=>{
+      const pitch=(b-a)/n;
+      for(let i=0;i<n;i++) {
+        const u=a+(i+.5)*pitch, h=pitch*.29;
+        if(light) panel(u-h,u+h,y,y+.25,pale,.15);
+        else {
+          ledge(u-h,u+h,y,y+.22,stone,.12);
+          ledge(u-h-.026,u+h+.026,y+.22,y+.27,ash,.16);
+        }
       }
+    };
+    function ashlar(a,b,top) {
+      ledge(a,b,0,top,stone,.026);
+      if(!light) {
+        const tints=['#b49d86','#cbbb9f','#d0c0a6','#baa586','#c3b393'];
+        for(let i=0;i<Math.floor(top/.27);i++) {
+          let u=a,j=0;
+          while(u+.08<b) {
+            const v=Math.min(b,u+(j===0&&i%2 ? .38 : .71)+.09*Math.sin(j+i*5));
+            panel(u+.009,v-.009,i*.27,i*.27+.256,tints[Math.floor(Math.abs(Math.sin(i*15.41+j*42.9+a))*271)%5],.033+.004*((j*5+i*3)%4));
+            u=v; j++;
+          }
+        }
+      }
+      ledge(a,b,top-.17,top-.05,wood,.1);
+      ledge(a,b,top-.08,top,ash,.17);
+      merlons(a,b,top,Math.round((b-a)/.58));
     }
-    ledge(0,w,3.38,3.57,ash,.17);
-    for (let i=0;i<29;i++) {
-      const a=i*w/29;
-      if(light) panel(a,a+.49,3.57,3.82,stone,.11);
-      else ledge(a,a+.49,3.57,3.82,stone,.11);
+    frame(xy(w),xy(0)).ledge(0,w,2.13,3.35,stone,.35);
+    ashlar(0,x-gate,3.36);
+    ashlar(x-gate,x+gate,4.29);
+    ashlar(x+gate,w,3.36);
+
+    // Pointed opening and radiating voussoirs. Each side is a separate arc.
+    panel(x-1.36,x+1.36,0,spring,wood,.077);
+    panel(x-half,x+half,0,spring,shade,.081);
+    for(const side of [-1,1]) {
+      const radius=((crown-spring)**2+half**2)/(2*half);
+      const sweep=Math.acos((radius-half)/radius);
+      const arc=(r,t,c,d)=>point(xy(x+side*(half-radius+r*Math.cos(t)),d),spring+r*Math.sin(t),c);
+      for(let j=0;j<9;j++) {
+        const a=(side>0?j:j+1)*sweep/9, b=a+side*sweep/9;
+        point(xy(x,.081),spring,shade);
+        arc(radius,a,shade,.081); arc(radius,b,shade,.081);
+        const c=j%2 ? pale : stone;
+        arc(radius,a,c,.126); arc(radius+.139,a,c,.126); arc(radius+.139,b,c,.126);
+        arc(radius,a,c,.126); arc(radius+.139,b,c,.126); arc(radius,b,c,.126);
+      }
+      const mid=x+side*(half+.07);
+      ledge(mid-.07,mid+.07,0,spring,pale,.123);
     }
-    panel(x-1.72,x+1.72,0,1.57,dark,.077);
-    panel(x-1.49,x+1.49,0,1.57,shade,.081);
-    const arc=(r,t,c,d)=>point(xy(x+Math.cos(t)*r,d),1.57+r*Math.sin(t),c);
-    for(let i=0;i<14;i++) {
-      const a=Math.PI*i/14,b=Math.PI*(i+1)/14;
-      arc(0,0,shade,.081); arc(1.49,a,shade,.081); arc(1.49,b,shade,.081);
-      const c=i%2 ? wood : '#63483a';
-      arc(1.49,a,c,.077); arc(1.72,a,c,.077); arc(1.72,b,c,.077);
-      arc(1.49,a,c,.077); arc(1.72,b,c,.077); arc(1.49,b,c,.077);
+    const plank=(u,r,y,h)=>ledge(u-r,u+r,y,y+h,wood,.136);
+    plank(x,2.46,3.14,.06);
+    ledge(x-2.43,x+2.43,3.2,3.985,pale,.135);
+    legend(f,'THE MIDGET VILLAGE',x,3.54,4.49,.315,.191);
+    ledge(x-1.52,x+1.52,3.258,3.283,wood,.142);
+    // The smaller line is not legible in either card.
+    plank(x,2.46,3.985,.08);
+    for(const u of [3.84,4.82,w-4.82,w-3.84]) {
+      sash(f,u,.50,1.93,.78,shade);
+      ledge(u-.30,u+.30,1.82,1.97,wood,.20);
     }
-    if(!light) for(let i=-6;i<7;i++) {
-      const u=x+i*.22;
-      panel(u-.019,u+.019,0,1.57+Math.sqrt(1.49**2-(i*.22)**2),wood,.106);
+    // The smaller stepped entrance on the left sits beneath the parapet.
+    const door=7.27;
+    panel(door-.85,door+.85,0,2.02,dark,.102);
+    for(const side of [-1,1]) {
+      const a=door+side*.39;
+      panel(a-.36,a+.36,.07,1.93,wood,.115);
+      panel(a-.28,a+.28,.79,1.82,shade,.119);
+      if(!light) {
+        plank(door+side*.095,.022,.81,.26);
+        ledge(a-.19,a+.19,.19,.64,dark,.128);
+        ledge(a-.02,a+.02,.79,1.82,wood,.13);
+      }
+      plank(door+side*.88,.044,0,2.10);
+      plank(door+side*.55,.36,2.02,.082);
+      plank(door+side*.24,.043,2.10,.42);
     }
-    for(const u of [1.48,x-4.78,x+4.78,w-1.21]) {
-      const c=xy(u,-.32);
-      const ring=Array.from({length:8},(_,i)=>xy(u+1.01*Math.cos(i*Math.PI/4),-.32-1.01*Math.sin(i*Math.PI/4)));
-      band(ring,0,4.52,ash);
-      const lip=inset(ring,c,1.09);
-      band(lip,4.42,4.58,wood);
-      peak(lip,at(4.58),c,at(6.06),copper);
-      panel(u-.22,u+.22,3.84,4.29,shade,.71);
+    plank(door,.28,2.52,.085);
+
+    function turret(u,end) {
+      const sections=light?8:16;
+      const disk=(r,n=sections)=>Array.from({length:n},(_,i)=>{
+        const a=i*Math.PI*2/n;
+        return xy(u+r*Math.cos(a),-.07-r*Math.sin(a));
+      });
+      const shoulder=end?4.38:5.51, foot=end ? .74 : 1.02;
+      const sill=disk(foot,8), shaft=disk(foot*.74);
+      band(disk(foot*.70,8),0,1.78,stone);
+      band(disk(foot*.70,8),1.78,2.08,pale,sill);
+      band(sill,2.08,4.03,pale);
+      // Individual stone courses turn the exposed facets, stopping at the wall.
+      if(!light) for(let i=4;i<8;i++) {
+        const g=frame(sill[i],sill[(i+1)%8]);
+        for(let j=0;j<7;j++) {
+          const a=2.09+j*.272, split=(j+i)%2===0?g.w*.48:g.w;
+          g.panel(.009,split-.009,a,a+.255,(i+j*7)%3===1?stone:'#c5b08e',.006);
+          if(split<g.w) g.panel(split+.009,g.w-.009,a,a+.255,'#baa78f',.006);
+        }
+      }
+      band(sill,4.03,4.12,wood);
+      band(sill,4.12,4.32,copper,disk(foot*.74,8));
+      slab(sill,at(4.12),copper);
+      band(shaft,4.32,shoulder,ash);
+      panel(u-.14,u+.14,3.55,3.79,shade,foot-.042);
+      if(!end) {
+        for(const side of [-1,0,1]) {
+          const a=(side+1.5)*Math.PI/4, b=a+Math.PI/4;
+          const edge=t=>xy(u+foot*.74*Math.cos(t),-.07+foot*.74*Math.sin(t));
+          const win=frame(edge(b),edge(a));
+          win.panel(win.w*.28,win.w*.72,5.03,5.37,shade,.071);
+        }
+        panel(u-.15,u+.15,.54,1.49,shade,foot*.7-.022);
+      }
+      // Flared eaves, tapering domes and knobs seen against the sky.
+      const profile=end ? [[.95,0],[.34,.96],[.42,1.12],[.39,1.30],[.12,1.65],[.08,1.94]]
+        : [[1.02,0],[.85,.14],[.71,.36],[.66,.85],[.49,1.12],[.11,1.42],[.17,1.52],[.12,1.68],[.07,1.82]];
+      let last=disk(profile[0][0]);
+      band(disk(foot*.74),shoulder-.12,shoulder,wood,last);
+      slab(last,at(shoulder),wood);
+      for(let i=1;i<profile.length;i++) {
+        const [r,y]=profile[i], next=disk(r);
+        band(last,shoulder+profile[i-1][1],shoulder+y,i===1||r<.15?wood:copper,next);
+        last=next;
+      }
+      slab(last,at(shoulder+profile.at(-1)[1]),wood);
     }
-    for(const u of [4.45,6.37,x-3.01,x+3.01,w-3.57]) {
-      sash(f,u,.62,1.64,.97,shade);
-    }
+    turret(1.55,true);
+    turret(x-gate,false);
+    turret(x+gate,false);
   }
 
   for (const [i,{pts,height_m:h}] of record.parts.entries()) {
     const y=[2.53,h*.717,3.76,3.27,2.04,2.16,h*.596][i];
     for(let j=0;j<pts.length;j++) {
       const f=edge(pts,j), {w,panel}=f;
-      strip(pts[(j+1)%pts.length],pts[j],bottom,at(y),render[i%5]);
+      strip(pts[(j+1)%pts.length],pts[j],bottom,at(i===6?3.85:y),render[i%5]);
       if(i===1 || i===6 || (i===2 && j===2) || (i===3 && j===2)) continue;
       if((i===0 && [3,5,6].includes(j)) || (i===4 && j===2) || (i===5 && [3,4].includes(j))) continue;
       const n=Math.round(w/3.85);

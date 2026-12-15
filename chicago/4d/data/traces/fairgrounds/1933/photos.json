@@ -20,12 +20,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 2474,
-      "v": -2290,
-      "bearing": 83,
-      "pitch": 4.4,
+      "u": 2405.03,
+      "v": -2314.82,
+      "bearing": 77.57,
+      "pitch": 2.67,
       "h": 1.65,
-      "fov": 18.8
+      "fov": 10.88
     },
     "display_sha256": "5c830aecdd4eb1b6f27a8125aa08d6c93fbd7bfa67ae01f41e76c966b6eebaad",
     "thumb_sha256": "b543a2c3e0c35c3d0f0f3efcbb1af79e1356e7039d5af2ea32a8dc1ce5d91e58"
@@ -51,12 +51,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 1803,
-      "v": -2449,
-      "bearing": 339,
-      "pitch": 3.8,
+      "u": 1870.34,
+      "v": -2445.92,
+      "bearing": 315.58,
+      "pitch": 2.5,
       "h": 1.65,
-      "fov": 27.5
+      "fov": 17.5
     },
     "display_sha256": "9feacb97fb7b2b067dcd8d2b82eb0546462a8fc9a12671c1381a5dae89dbe9a7",
     "thumb_sha256": "25e6695c54039d0f94ba355697515865acd5c6ce493cd2ff0bc4280b4dbc5668"
@@ -82,12 +82,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 1845,
-      "v": -2275,
-      "bearing": 39,
-      "pitch": 2.0,
+      "u": 1860.57,
+      "v": -2279.17,
+      "bearing": 32.93,
+      "pitch": 4.24,
       "h": 1.65,
-      "fov": 14.3
+      "fov": 13.65
     },
     "display_sha256": "e1fa15d85d111c4a2eb1f432230ef80de5b30b83d3b5682b8f403f854b6422ac",
     "thumb_sha256": "974c6e9cdb00ff244aee4ce62b2b1c9c10036a2ac21feb8bb11a9aa1b4ed5246"
@@ -145,12 +145,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 1957,
-      "v": -2616,
-      "bearing": 337.4,
-      "pitch": 11,
+      "u": 1949,
+      "v": -2601,
+      "bearing": 339.7,
+      "pitch": 9.7,
       "h": 1.65,
-      "fov": 31
+      "fov": 37.7
     },
     "display_sha256": "ba168b17166c77f528f50530cd67fb31c9a1881825eb510abc9216d00872da07",
     "thumb_sha256": "a68b4b542e8c4b319a1730336fb2ca028556760265d6ae4fd197db4c0d08c740"
@@ -230,12 +230,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 2336,
-      "v": -4791.55,
+      "u": 2339,
+      "v": -4790.96,
       "bearing": 258.45,
-      "pitch": 10.2,
-      "h": 1.8,
-      "fov": 34
+      "pitch": 10.49,
+      "h": 1.65,
+      "fov": 31
     },
     "display_sha256": "15fc7a3db8206554170640bebf3c3e4bcb3a59f34cca3a087c502044392da697",
     "thumb_sha256": "581ba92c5fb6879a987b8b7a87deab34043190548aa5d2f7e21a4ec10d78c953"
@@ -408,12 +408,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 1991,
-      "v": -2751,
-      "bearing": 131.5,
-      "pitch": 9.4,
+      "u": 1984.87,
+      "v": -2709,
+      "bearing": 153.23,
+      "pitch": 6.24,
       "h": 1.65,
-      "fov": 37
+      "fov": 17.65
     },
     "display_sha256": "888a4c322fdbc75a47de2bd9128c9d93a6e04734d6fc9858ee3a69fd48726202",
     "thumb_sha256": "e3b949d0b8107b2528a1ccff010c5402d77e8f13847dab17564a3f5efaec0016"
@@ -424,7 +424,7 @@
       "swedish_pavilion"
     ],
     "kind": "PHOTO",
-    "caption": "Look west across the forecourt. A narrow strip of windows runs beneath the widely spaced letters spelling SWEDEN.",
+    "caption": "Look northwest across the forecourt. A narrow strip of windows runs beneath the widely spaced letters spelling SWEDEN.",
     "title": "Swedish Pavilion",
     "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
     "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n102/mode/1up",
@@ -439,12 +439,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 1938,
-      "v": -2746,
-      "bearing": 292,
-      "pitch": 9.5,
+      "u": 1947.62,
+      "v": -2765.95,
+      "bearing": 313.42,
+      "pitch": 2.41,
       "h": 1.65,
-      "fov": 43
+      "fov": 23
     },
     "display_sha256": "b96276842fe6f183c7ecc2a46dfaa53720a361d356b6767800f974c1bb4bb7b3",
     "thumb_sha256": "01e083d2e6f4544a61866d10e3bd7e2f3baad3bc144b8a3ef642391607d814db"
@@ -598,12 +598,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 2288,
-      "v": -4509,
-      "bearing": 138,
-      "pitch": 13,
-      "h": 1.9,
-      "fov": 62
+      "u": 2284.4,
+      "v": -4533.8,
+      "bearing": 41,
+      "pitch": 13.5,
+      "h": 2.05,
+      "fov": 60
     },
     "display_sha256": "07e687c0de500822024c90aa0c06888e82620e27967fd9e84dd369565dea5b43",
     "thumb_sha256": "9c8c702cf2f1b0ab3c96de4ff7992053f8b7606e48f7b8c09c694f54522740bf"
@@ -630,11 +630,11 @@
     "spot": {
       "frame": "scene",
       "u": 2303,
-      "v": -4587,
-      "bearing": 193.4,
-      "pitch": 2,
-      "h": 1.68,
-      "fov": 21
+      "v": -4588,
+      "bearing": 191,
+      "pitch": 1,
+      "h": 1.84,
+      "fov": 23
     },
     "display_sha256": "73da946990e73da0773b44421b372cec0a0dbb029f21c34a9371c34a3b01448f",
     "thumb_sha256": "c1e6969aa8b88a10195dcbd4b1f718ccbd352c7d83e7ead8bcf8d36169f84216"
@@ -660,12 +660,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 2338.5,
-      "v": -4807,
-      "bearing": 113,
-      "pitch": 3.5,
-      "h": 1.8,
-      "fov": 30
+      "u": 2321,
+      "v": -4803.13,
+      "bearing": 104.14,
+      "pitch": 0.18,
+      "h": 1.65,
+      "fov": 18.2
     },
     "display_sha256": "45fd7648e33b37617f73b7267bd412e463a5bca7508303e12a24e916e74f97b4",
     "thumb_sha256": "883515aa15915d0d317f3d783ce6e6182431859c8bacc97e8af4e3532bffa7f1"
@@ -691,12 +691,12 @@
     ],
     "spot": {
       "frame": "scene",
-      "u": 2438,
-      "v": -5396,
-      "bearing": 64,
-      "pitch": 17,
+      "u": 2492,
+      "v": -5422.9,
+      "bearing": 35.4,
+      "pitch": 20.7,
       "h": 1.65,
-      "fov": 42
+      "fov": 44.7
     },
     "display_sha256": "06140ab1dc288e6e937231aaf52782f3ef470ebbf8b6bd46cc6881d239b63dc5",
     "thumb_sha256": "425e02fcb05c613c69b895e7ff697887d376cccab3fa46c9513342c22d9a0b1e"
@@ -1024,7 +1024,7 @@
       "midway_show_fronts"
     ],
     "kind": "PHOTO",
-    "caption": "Carter’s Temple of Mystery and its neighbors on the Midway.",
+    "caption": "Carter’s Temple of Mystery, the stork marquee, Clif Wilson’s Snake Show and Ripley’s Odditorium.",
     "title": "The Midway",
     "credit": "Photographer unidentified, via Chicagology, A Century of Progress.",
     "catalog_url": "https://chicagology.com/centuryprogress/1933fair13/",
@@ -1050,10 +1050,13 @@
     "id": "midwaysouth",
     "sites": [
       "flying_turns_entrance",
-      "midway_miniature_village"
+      "midway_miniature_village",
+      "lindy_loop_1933",
+      "bozo_1933",
+      "dance_ship_1933"
     ],
     "kind": "PHOTO",
-    "caption": "Flying Turns and the miniature village seen from above the Midway.",
+    "caption": "Lindy Loop stands between three pairs of striped piers. Behind it, look for the Bozo sign. Across the drive the wooden chute of Flying Turns rises toward the lake. The two posts with crossed braces at the far right belong to the Dance Ship.",
     "title": "The Midway, looking south",
     "credit": "Photographer unidentified, via Chicagology, A Century of Progress.",
     "catalog_url": "https://chicagology.com/centuryprogress/1933fair13/",
@@ -1319,5 +1322,105 @@
     },
     "display_sha256": "95b2c3f605baceaf398157121646d5743216be4dfb838bf94b65d533384e0efb",
     "thumb_sha256": "955dd68c4cf533a6c8045678210707aca8f60e333ca1df0ae576fc5137d4d536"
+  },
+  {
+    "id": "nby-417520",
+    "sites": [
+      "carters_mystery_show",
+      "midway_show_fronts",
+      "ride_booths",
+      "midway_miniature_village",
+      "dance_ship_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Above the booth on the right, the side of Carter’s theater reads TEMPLE OF MYSTERY. Beyond the stork stand the poles of Clif Wilson’s Snake Show. At far left, look for the crossed braces of the Dance Ship above the village wall.",
+    "title": "Midway Looking South, Chicago World’s Fair",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1832, NBY 417520. Photographer unidentified.",
+    "catalog_url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Midway_Looking_South%2C_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Midway_Looking_South%2C_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "rights": "public domain",
+    "rights_basis": "Wikimedia Commons identifies this postcard as public domain in the US through non-renewal. https://commons.wikimedia.org/wiki/File:Midway_Looking_South,_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "date_note": "The card shows the fair. The date of exposure is unknown.",
+    "spot": {
+      "frame": "scene",
+      "u": 2212.08,
+      "v": -4397.66,
+      "bearing": 167.79,
+      "pitch": -3.08,
+      "h": 1.75,
+      "fov": 22.54
+    },
+    "display_sha256": "688c171aced8870e2ba8fa73cc7b99386cba2dc39b960d9865c0c3c1cdfae38f",
+    "thumb_sha256": "e25ef7fb3c39de29260d220d5040add3ca05728d14bc5d295e3b5ad2b73633b5"
+  },
+  {
+    "id": "nby-416634",
+    "sites": [
+      "midway_miniature_village"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Look for the lantern tower behind the gate, the two domed turrets and the stepped doorway on the left. The historical signs use a term for people with dwarfism that is now offensive.",
+    "title": "The miniature village entrance on the Midway",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1184, NBY 416634. Postcard 7074-3. Photographer unidentified.",
+    "catalog_url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416634",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Midget_Village_%28NBY_416634%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/3/38/Midget_Village_%28NBY_416634%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "Wikimedia Commons identifies this postcard as public domain in the US through non-renewal. https://commons.wikimedia.org/wiki/Special:PermanentLink/1107265578",
+    "date_note": "The front names the 1933 fair. The exposure date is unknown.",
+    "spot": {
+      "frame": "scene",
+      "u": 2203.1,
+      "v": -4424.15,
+      "bearing": 111.48,
+      "pitch": 3.52,
+      "h": 1.68,
+      "fov": 22.91
+    },
+    "display_sha256": "64a897f8ffbe0d98f951f51906e9aca632708f96c63370c400f7b096d043ba6e",
+    "thumb_sha256": "2d3fbb6f663c2aea56e36dd8f92cbf976d724faf8805627b4801634e49028703"
+  },
+  {
+    "id": "shedd-nara-23939593",
+    "sites": [
+      "john_g_shedd_aquarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look down over the west steps toward the lake. Three long skylights flank each side of the rotunda. The steel ribs meet beneath the trident. This view was taken from an aircraft.",
+    "title": "Shedd Aquarium from the air, September 29, 1933",
+    "credit": "War Department, U.S. National Archives, NAID 23939593. Via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "rights": "public domain",
+    "rights_basis": "United States federal government work. National Archives 23939593. https://catalog.archives.gov/id/23939593",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "5c3afa8d1ea97a0c359cab701ede2fd1459da2bcbb3dbf40ecb68a9c2d1c0547",
+    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5"
+  },
+  {
+    "id": "adler-construction-1930",
+    "sites": [
+      "adler_planetarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "The copper dome and the letters over the two entrance bays are already in place. Workers and scaffolding show the scale of the western stair before the building opened.",
+    "title": "Adler Planetarium under construction, January 1930",
+    "credit": "Times World Wide Photos, Midweek Pictorial, January 11, 1930. Via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Adler_Planetarium_-_January_1930.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Adler_Planetarium_-_January_1930.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Adler_Planetarium_-_January_1930.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1930. The 95-year US term has expired. https://archive.org/details/sim_midweek-pictorial_1930-01-11_30_21/page/n29/mode/2up",
+    "years": [
+      1930,
+      1930
+    ],
+    "display_sha256": "37add6be5605c9c8760203e75d92a0bc2fde9969dd93b2cf83e75404fc74ed49",
+    "thumb_sha256": "873279bcf60bf24fc205fe977af7c582963f2c37734d02a0c0fcf6fe2ffc4d15"
   }
 ]

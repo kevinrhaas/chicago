@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3827, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Walk the 1933 Midway from Lindy Loop to Bozo', kind: 'feature',
+    items: [
+      'Climb the steps at Lindy Loop or take the ramp to Bozo. Across the drive, follow the wooden chute of Flying Turns.',
+      'Compare the miniature village gate with a 1933 postcard. Look above it for the Dance Ship’s crossed braces.',
+      'Find Clif Wilson’s Snake Show beside Ripley’s and look up at the raised letters on its wall of poles.',
+    ] },
+  { v: 3826, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Visit the 1933 fair after sunset', kind: 'feature',
+    items: [
+      'See the colored glass at Time and Fortune, the Hall of Science ribs and the Havoline thermometer light up as the sky darkens.',
+      'Visit Firestone for the illuminated sign, six domes of spray and central jet. Reduced motion holds the water and colors still.',
+    ] },
+  { v: 3825, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Find the 1933 guide views around the fair', kind: 'feature',
+    items: [
+      'Try From this spot at the museums, pavilions and model homes. Look for Shedd’s glass skylight and Adler’s bronze doors.',
+      'See the centered showroom names at General Motors, a steadier Sears tower and clear platforms beside the trains.',
+    ] },
   { v: 3824, ts: '2026-12-15T04:22:20.886Z', date: 'Dec 14, 2026, 10:22 PM CT', title: 'Follow the grain up a street elm', kind: 'feature',
     items: [
       'Look up from the sidewalk in 1871 or 1904. The bark now follows the trunk into the fork, even when the leaves fall.',

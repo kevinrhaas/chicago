@@ -1,5 +1,6 @@
 /** T-4199. See EXHIBIT-HALLS.md for the April plans, photographs, colour
  * plates and limits. These surfaces belong to the original district batch. */
+import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 
 const ivory='#fff4d8', gold='#edaf3d', silver='#d4d6d2', ash='#a59f92';
@@ -32,23 +33,69 @@ function doors({panel},x,w,low,high,light) {
   }
 }
 
-// General Exhibits. The view along the street (Guide p. 99) puts the
+// General Exhibits. See GENERAL-EXHIBITS.md. The view along the street (Guide p. 99) puts the
 // fluting at the left of each tall blade. From the south (p. 97) it is
 // at the right. Both faces meet the narrow dark eastern return.
-function tower(part,datum,bottom,api,frame) {
+function tower(part,datum,bottom,api,frame,number) {
   const {pts,height_m:h}=part;
   const {light,strip,vertex}=api;
   const front=frame(pts[2],pts[1]);
   const {xy,w,panel,ledge}=front;
+  const ink='#212537';
   const terrace=3.91, soffit=5.56;
-  shell(api,pts.slice().reverse(),bottom,datum+terrace,dark,part.roof);
-  for (let i=0;i<5;i++) {
-    const x=(i+.5)*w/5;
-    doors(front,x,w/5-.2,.08,3.46,light);
-    panel(x-w/10,x-w/10+.14,0,terrace,silver,.12);
+  // The survey gives the base of the terrace as short chords. Ease the
+  // balcony edge between their ends. The wall at grade stays on the map.
+  const skirt=3.59;
+  shell(api,pts.slice().reverse(),bottom,datum+skirt,dark,part.roof);
+  const start=w*.514, stop=w*.962;
+  const bays=3;
+  panel(0,w,.08,.25,ink,.025);
+  for(let i=0;i<bays;i++) {
+    const half=(stop-start)/(2*bays), x=start+(2*i+1)*half;
+    panel(x-half,x+half,.07,2.91,marine,.016);
+    for (const side of [-1,1]) {
+      const c=x+side*half*.5;
+      const l=c-half*.465, r=c+half*.465;
+      panel(l,r,.09,2.21,side<0?'#364c56':'#435966',.04);
+      panel(l,r,2.29,2.88,'#638698',.04);
+      if (!light) {
+        ledge(l,r,.11,.255,silver,.066);
+        ledge(l,r,.95,1,silver,.076);
+        ledge(l,r,2.21,2.27,silver,.079);
+        const u=x+side*.16;
+        ledge(u-.023,u+.023,.84,1.24,gold,.108);
+      }
+    }
+    ledge(x-half-.045,x-half+.045,0,2.94,ivory,.12,silver);
   }
-  ledge(-.1,w+.1,3.46,3.62,marine,.47);
-  if (!light) panel(0,w,3.59,3.62,gold,.49);
+  ledge(stop-.045,stop+.045,0,2.94,ivory,.12,silver);
+  const endOfRail=w*.377;
+  const parapet=[xy(endOfRail),xy(w),xy(w,-.36),xy(endOfRail,-.36)];
+  shell(api,parapet,datum+terrace,datum+5.21,dark,ink);
+  panel(endOfRail,w,5.19,5.24,silver,.019);
+  panel(0,w,2.91,skirt,ink,.02);
+  ledge(0,w,2.91,3.04,marine,.17);
+  panel(0,w,3.004,3.04,gold,.184);
+  // Twin uprights run into the soffit beside the numbered doorway.
+  for(const x of [endOfRail+.26,endOfRail+.77]) {
+    ledge(x-.204,x+.204,1.24,soffit,ivory,.159,silver);
+    if(!light) {
+      for(const y of [1.81,2.48,3.91,4.58,5.25]) ledge(x-.21,x+.21,y,y+.029,ash,.17);
+      ledge(x-.022,x+.022,1.24,2.91,silver,.178);
+      ledge(x-.022,x+.022,3.62,soffit,silver,.178);
+    }
+  }
+  // The title and the hall numerals come from the American Asphalt Paint Co.
+  // perspective. The guide close-up crops the doors out of the frame.
+  const label='GENERAL EXHIBITS '+number;
+  const glyphs={
+    X:[[[.06,.98],[.84,.02]],[[.84,.98],[.06,.02]]],
+    3:[[[.1,.79],[.18,.91],[.36,.96],[.59,.95],[.75,.86],[.8,.74],
+      [.74,.61],[.61,.53],[.34,.5],[.57,.5],[.72,.44],[.82,.3],
+      [.78,.17],[.64,.06],[.42,.03],[.23,.066],[.09,.19]]]
+  };
+  signWriter(datum,api)(front,label,endOfRail+1.16,3.12,.389,gold,
+    {glyphs,advance:1.018,radius:.054,depth:.086});
 
   // Local axes point east toward the drive and north along the terrace.
   // The blade and stepped upper walls sit inside the original end bay.
@@ -59,11 +106,10 @@ function tower(part,datum,bottom,api,frame) {
     return plan;
   }
   const blade=stage(-6.57,0,0,2.07,h,'#eee4c8');
-  const ink='#212537';
   const east=frame(blade[1],blade[2]);
   east.panel(0,east.w,terrace,h,'#27303d',.012);
   const bay=2.85;
-  // Dark channels behind the pale projecting chromium ribs. The guide
+  // Dark channels behind the pale projecting ribs. The guide
   // shows about 22 courses clear of the canopy on the south side.
   for (const north of [false,true]) {
     const side=north ? frame(blade[2],blade[3]) : frame(blade[0],blade[1]);
@@ -75,116 +121,208 @@ function tower(part,datum,bottom,api,frame) {
     const pitch=(h-soffit)/24;
     for (let i=0;i<24;i++) {
       const top=h-i*pitch;
-      if (light) side.panel(x,x+bay,top-.19,top,silver,.105);
-      else {
-        // Two bevels give the fluted edge a bright lip and a deep shadow.
-        const lo=datum+top-.2;
-        const p=out=>side.xy(x,out), q=out=>side.xy(x+bay,out);
-        strip(p(.052),q(.052),lo,lo+.052,'#81969e',q(.16),p(.16));
-        strip(p(.16),q(.16),lo+.052,lo+.17,silver);
-        strip(p(.16),q(.16),lo+.17,lo+.2,silver,q(.052),p(.052));
-        // Close the projecting ends when looking along the rib.
-        for (const end of [p,q]) {
-          const points=[[.052,0],[.16,.052],[.16,.17],[.052,.2]];
-          for (const k of end===p ? [0,1,2,0,2,3] : [0,2,1,0,3,2]) {
-            vertex(end(points[k][0]),lo+points[k][1],silver);
-          }
-        }
+      // Roll the light edge down into the deep shadow behind it.
+      // The close view along the east return catches the rounded ends.
+      const n=light?3:7;
+      const center=datum+top-.122;
+      const end=(u,j)=>{
+        const angle=Math.PI*(j/n-.5);
+        return [side.xy(u,.053+.152*Math.cos(angle)),center+.109*Math.sin(angle)];
+      };
+      for(let j=0;j<n;j++) {
+        const [a,lo]=end(x,j),[b]=end(x+bay,j);
+        const [d,hi]=end(x,j+1),[c]=end(x+bay,j+1);
+        const finish=j===0?'#81969e':j===Math.floor(n/2)?'#f9f7ed':silver;
+        strip(a,b,lo,hi,finish,c,d);
+        const pin=u=>vertex(side.xy(u,.053),center,'#81969e');
+        pin(x);vertex(a,lo,silver);vertex(d,hi,silver);
+        pin(x+bay);vertex(c,hi,silver);vertex(b,lo,silver);
       }
     }
   }
 
   // Small light shoulder with a dark cheek below the south fin.
-  const cheek=stage(-6.68,-5.46,-1.45,0,8.58,'#bcd1c9');
-  frame(cheek[1],cheek[2]).panel(0,1.45,terrace,8.58,'#27303d',.024);
-  frame(cheek[0],cheek[1]).panel(0,1.22,8.51,8.58,ink,.026);
+  const cheek=stage(-8.45,-5.53,-1.42,0,8.58,'#bcd1c9');
+  frame(cheek[1],cheek[2]).panel(0,1.42,terrace,8.58,'#27303d',.024);
+  frame(cheek[0],cheek[1]).ledge(0,2.92,8.51,8.58,silver,.043);
   const shoulder=stage(-7.07,-.92,3.64,4.28,h-2.07,marine);
   frame(shoulder[1],shoulder[2]).panel(0,.64,terrace,h-2.07,gold,.015);
-  const radius=4, segments=light ? 5 : 12;
+  const radius=4, segments=light ? 6 : 14;
   const curve=[];
   for (let i=0;i<=segments;i++) {
     const t=Math.PI*.5*i/segments;
     curve.push(xy(w-radius+radius*Math.sin(t),-.5-radius*(1-Math.cos(t))));
   }
-  const drum=[...curve,xy(w,-9.1),xy(w-radius,-9.1)];
+  stage(-7.28,-.94,4.28,8.45,8.23,'#4e7480');
+  const drum=[xy(6.55,-.5),...curve,xy(w,-9.1),xy(6.55,-9.1)];
   shell(api,drum,datum+terrace,datum+h-3.45,'#77acae',part.roof);
+  const screen=frame(drum[0],drum[1]);
+  screen.ledge(0,screen.w,h-3.58,h-3.45,marine,.072);
+  for(let i=0;i<5;i++) {
+    const x=i*screen.w/5;
+    screen.ledge(x,x+.042,terrace,h-3.58,marine,.046);
+  }
   for (let i=0;i<segments;i++) {
     const edge=frame(curve[i],curve[i+1]);
     if (light || i%2===0) edge.panel(0,.05,terrace,h-3.45,'#376376',.035);
     edge.panel(0,edge.w,h-3.58,h-3.45,marine,.024);
   }
 
-  // The thin projecting roof is separate from the dark balustrade
-  // below it. A continuous pale rim turns along its exposed edges.
-  const canopy=[at(-7.34,-.28),at(-2.75,-.28),at(3.20,-1.64),
-    at(3.20,8.2),at(-7.34,8.2)];
+  // Thin slab projecting over the shadowed entrance.
+  const canopy=[at(-7.5,1.27),at(-2.77,-.08),at(3.2,-1.55),at(3.2,13.4),at(-7.5,13.4)];
   shell(api,canopy,datum+soffit,datum+5.97,ivory,silver);
-  faces(canopy,frame,({w,panel})=>panel(0,w,5.73,5.76,'#586577',.02));
+  faces(canopy,frame,({w,panel,ledge})=>{
+    panel(0,w,5.666,5.693,'#464856',.012);
+    ledge(0,w,5.86,5.95,silver,.072,'#81969e');
+    if(!light) ledge(0,w,soffit,soffit+.038,silver,.035);
+  });
   const under=p=>vertex(p,datum+soffit,marine);
-  for (const i of [0,4,1,1,4,3,1,3,2]) under(canopy[i]);
-  for (const y of [2.8,3.21]) {
-    const post=[at(.31,y),at(.82,y),at(.82,y+.3),at(.31,y+.3)];
-    shell(api,post,datum+terrace,datum+soffit,ivory,ivory);
+  for(let i=0;i<canopy.length-2;i++) {
+    under(canopy[i]);under(canopy.at(-1));under(canopy[i+1]);
+  }
+
+  // At the clipped end the bright fascia sweeps down behind the top
+  // rail. Keep the deck level. Model the visible return and its narrow
+  // dark reveal separately so the rolled edge is readable from below.
+  const profile=[[-6.62,-1.85,4.63],[-6.54,-1.84,4.79],
+    [-6.32,-1.82,4.93],[-5.98,-1.76,5.06],[-5.48,-1.57,5.21],
+    [-4.82,-.97,5.47],[-4.05,-.52,5.72],[-2.77,-.14,5.97]];
+  function rim([x,y,h],drop,offset,paint) {
+    vertex(at(x,y+offset),datum+h-drop,paint);
+  }
+  const bands=[[0,.042,ivory],[.042,.11,'#81969e'],[.11,.279,ivory],
+    [.279,.308,ink],[.308,.41,ivory]];
+  // The inner wall drops into shade beneath the return.
+  for(let i=1;i<profile.length;i++) {
+    const a=profile[i-1],b=profile[i];
+    const back=([x,y])=>at(x,y+.045);
+    vertex(back(a),datum+terrace,ink);vertex(back(b),datum+terrace,ink);rim(b,.41,.045,ink);
+    vertex(back(a),datum+terrace,ink);rim(b,.41,.045,ink);rim(a,.41,.045,ink);
+    for(const [high,low,col] of bands) {
+      rim(a,low,0,col);rim(b,low,0,col);rim(b,high,0,col);
+      rim(a,low,0,col);rim(b,high,0,col);rim(a,high,0,col);
+    }
+    for(const [p,d] of [[a,0],[a,1.24],[b,1.24],[a,0],[b,1.24],[b,0]]) rim(p,.41,d,marine);
+    if(i===1) {
+      for(const [z,d] of [[.41,0],[0,0],[0,1.24],[.41,0],[0,1.24],[.41,1.24]]) rim(a,z,d,silver);
+    }
+    for(const [p,d] of [[a,0],[b,0],[b,1.24],[a,0],[b,1.24],[a,1.24]]) rim(p,0,d,silver);
   }
 
   // Recessed wall behind the terrace rail and beneath the projecting slab.
   strip(at(-6.68,-.16),at(-2.77,-.16),datum+terrace,datum+soffit,dark);
   strip(at(-2.77,-.16),at(-.11,-.80),datum+terrace,datum+soffit,dark);
   strip(at(-.11,-.80),at(.61,.99),datum+terrace,datum+soffit,dark);
-  strip(at(.61,.99),at(.61,2.91),datum+terrace,datum+soffit,dark);
+  strip(at(.61,.99),at(.61,7.42),datum+terrace,datum+soffit,ink);
 
-  // The guide close-up shows three continuous rails with hook-shaped
-  // ends on round wall mounts. Turn them around the clipped south end.
-  const rails=[5.02,4.64,4.26];
-  const mount=(face,x)=>{
-    const {xy,panel}=face;
-    panel(x-.028,x+.028,terrace-.07,rails[0],silver,.054);
-    const rack=.34;
-    const loop=frame(xy(x+.027,0),xy(x+.027,.39));
-    // The posts turn over the bars, then drop to the wall.
-    for (const z of [4.64,4.26]) {
-      const bends=light ? 3 : 7;
-      for (let j=0;j<bends;j++) {
-        const a=j*Math.PI/bends, b=(j+1)*Math.PI/bends;
-        const point=(angle,r)=>xy(x+.027,.19+r*Math.cos(angle));
-        const corner=(angle,r)=>vertex(point(angle,r),datum+z+r*Math.sin(angle),silver);
-        for (const side of [1,-1]) {
-          const u=side>0?a:b, v=side>0?b:a;
-          corner(u,.123); corner(u,.179); corner(v,.179);
-          corner(u,.123); corner(v,.179); corner(v,.123);
-        }
+  // Sweep three round rails over the same perimeter as the coping.
+  // Each section is a ring in a vertical plane normal to the path.
+  // The first bay of the balcony extends beyond the low wall. Its
+  // cantilever is estimated from the hook visible on the left of p. 97.
+  const edge=[pts[6],at(-7.01,-3.21),pts[4],pts[3],pts[2],pts[1]];
+  const knot=(i,t)=>{
+    const a=edge[i], b=edge[i+1], p=edge[i-1]||a, q=edge[i+2]||b;
+    return a.map((x,k)=>{
+      const u=(b[k]-p[k])*.5;
+      const v=i===3 ? (q[k]-b[k])*.21 : (q[k]-x)*.5;
+      // The last tangent follows the straight eastern frontage.
+      return x+(b[k]-x)*t*t*(3-2*t)+t*(1-t)*(u*(1-t)-t*v);
+    });
+  };
+  const supports=[[0,.5],[1,.677,true],[2,.26],[2,.93,true],[3,.76]];
+  const outline=[],wall=[];
+  const steps=light?3:6;
+  for(let i=0;i<4;i++) {
+    // Keep the wall directly behind each mounting plate in both tiers.
+    const stations=Array.from({length:steps},(_,k)=>k/steps);
+    for(const [span,t] of supports) if(span===i && !stations.includes(t)) stations.push(t);
+    for(const t of stations.sort((a,b)=>a-b)) {
+      outline.push(knot(i,t));
+      wall.push(pts[6-i].map((x,k)=>x+t*(pts[5-i][k]-x)));
+    }
+  }
+  wall.push(pts[2]);
+  outline.push(pts[2],pts[1],pts[0]);
+  api.slab(outline,datum+terrace,part.roof);
+  for(let j=0;j<outline.length;j++) {
+    const k=(j+1)%outline.length;
+    const curved=j<wall.length-1;
+    strip(outline[j],outline[k],datum+(curved?2.14:skirt),datum+terrace,dark);
+    if(curved) strip(wall[j],wall[k],datum+1.93,datum+2.14,ink,outline[k],outline[j]);
+  }
+
+  const levels=[4.997,4.558,4.119];
+  // Radius, material and round section are estimates. Orient the
+  // mitres with the two neighbouring segments to avoid open joints.
+  const sides=light?4:8;
+  const ring=(fn,n=sides)=>Array.from({length:n},(_,j)=>fn(j*2*Math.PI/n));
+  function sweep(path,colour) {
+    for(let k=1;k<path.length;k++) {
+      const a=path[k-1],b=path[k];
+      for(let j=0;j<a.length;j++) {
+        const i=(j+1)%a.length;
+        for(const [p,y] of [a[j],a[i],b[i],a[j],b[i],b[j]]) vertex(p,datum+y,colour);
       }
     }
-    panel(x,x+.054,2.5,4.64,silver,rack);
-    loop.panel(.317,.367,2.5,4.64,silver,.027);
-    frame(xy(x+.027,.39),xy(x+.027,0)).panel(.023,.073,2.5,4.64,silver,.027);
-    face.ledge(x-.03,x+.08,3.37,3.50,silver,rack+.01);
-    face.ledge(x-.01,x+.064,2.47,2.55,silver,rack);
-    const hub=xy(x+.027,rack+.01);
-    const rim=t=>vertex(xy(x+.027+.136*Math.cos(t),rack+.01),
-      datum+2.51+.136*Math.sin(t),silver);
-    for (let j=0;j<10;j++) {
-      vertex(hub,datum+2.51,silver);
-      rim(j*Math.PI/5);
-      rim((j+1)*Math.PI/5);
-    }
-  };
-  for (let i=2;i<=5;i++) {
-    const face=frame(pts[i+1],pts[i]);
-    for (const z of rails) {
-      if (light) face.panel(0,face.w,z-.043,z+.043,'#374452',.034);
-      else face.ledge(0,face.w,z-.043,z+.043,'#374452',.066,'#414e58');
-    }
-    const pin=face.w*(i===3 ? .22 : .5);
-    face.panel(pin-.027,pin+.027,terrace,rails[0],silver,.011);
-    if (i===3) mount(face,face.w*.94);
-    if (i===4) mount(face,face.w*.48);
   }
-  // Slender standard above the railing.
+  const arc=[...outline.slice(0,-2),xy(endOfRail)];
+  for(const z of levels) {
+    sweep(arc.map((point,i)=>{
+      const f=frame(arc[i-1]||point,arc[i+1]||point);
+      const centre=f.xy(0);
+      return ring(angle=>{
+        const p=f.xy(0,.049*Math.cos(angle));
+        return [point.map((c,j)=>c+p[j]-centre[j]),z-.049*Math.sin(angle)];
+      });
+    }),'#394554');
+  }
+
+  // A single return curls over the middle rail and descends to the
+  // projecting boss. A second short tie reaches the balcony edge.
+  function mount(face,x) {
+    const {xy}=face;
+    const centre=2.409, stand=.269;
+    const sections=[];
+    const section=(out,y,angle)=>sections.push(ring(a=>[
+      xy(x+.033*Math.cos(a),out-.033*Math.sin(a)*Math.cos(angle)),
+      y+.033*Math.sin(a)*Math.sin(angle)]));
+    section(stand,centre,0);
+    const n=light?4:10;
+    for(let i=0;i<=n;i++) {
+      const a=i*Math.PI/n;
+      section(.1+.169*Math.cos(a),4.554+.169*Math.sin(a),a);
+    }
+    section(-.069,terrace-.036,Math.PI);
+    sweep(sections,silver);
+    face.ledge(x-.032,x+.032,3.35,3.44,silver,stand);
+    // A stepped washer around the anchor, with a darker shank and cap.
+    const disc=(distance,r)=>ring(a=>[xy(x+r*Math.cos(a),distance),centre+r*Math.sin(a)],light?8:14);
+    sweep([disc(0,.153),disc(.036,.153),disc(.063,.092),disc(.07,.046),
+      disc(stand+.021,.046)],silver);
+    const end=disc(stand+.021,.046);
+    for(let j=0;j<end.length;j++) {
+      vertex(xy(x,stand+.04),datum+centre,'#81969e');
+      for(const [p,y] of [end[j],end[(j+1)%end.length]]) vertex(p,datum+y,silver);
+    }
+  }
+  for(const [i,t,bracket] of supports) {
+    const m=knot(i,t),p=knot(i,t-.008),q=knot(i,t+.008);
+    const f=frame(p,q), x=Math.hypot(m[0]-p[0],m[1]-p[1]);
+    const tint=bracket?silver:'#81969e';
+    f.ledge(x-.027,x+.027,terrace-.01,levels[0]+.029,tint,.058);
+    if(bracket) mount(f,x);
+  }
+  // Terminate at the solid parapet over the entrance.
+  for(let i=0;i<=3;i++) {
+    const x=endOfRail*i/3;
+    ledge(x-.032,x+.032,terrace,levels[0]+.029,silver,.067);
+    if(i===1||i===2) mount(front,x);
+  }
+  // The standard continues out of frame in the print. Its full height and flag are unresolved.
   const pole=[];
   for (let i=0;i<8;i++) {
     const a=i*Math.PI/4;
-    pole.push(at(-2.91+.081*Math.cos(a),-2.74+.081*Math.sin(a)));
+    pole.push(at(-3.11+.081*Math.cos(a),-2.977+.081*Math.sin(a)));
   }
   shell(api,pole,datum+terrace,datum+h,silver,silver);
 }
@@ -198,11 +336,11 @@ function general(record,datum,bottom,api,frame) {
     const {pts,height_m:h}=part;
     const role=i<2 || i===end ? -1 : (i-2)%5;
     if (role===3) {
-      tower(part,datum,bottom,api,frame);
+      tower(part,datum,bottom,api,frame,1+(i-5)/5);
       continue;
     }
     const wall=i===end ? ivory : role===0 ? '#eacca3' :
-      role===1 ? '#bc4e34' : role===2 ? '#84b5b9' : '#62646a';
+      role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : '#62646a';
     api.slab(pts,datum+h,part.roof);
     faces(pts,frame,(face,j)=>{
       const {w,panel,ledge,xy}=face;
@@ -216,7 +354,7 @@ function general(record,datum,bottom,api,frame) {
         // The southern sides in the Kaufmann & Fabry panorama have
         // regular upright seams, dark bases and unbroken roof lines.
         panel(0,w,0,3.6,dark,.07);
-        panel(0,w,h-.33,h,marine,.06);
+        panel(0,w,h-.115,h,marine,.06);
         for (let k=1;k<7;k++) {
           const x=w*k/7;
           if (light) panel(x-.09,x+.09,3.6,h,marine,.09);
@@ -232,15 +370,29 @@ function general(record,datum,bottom,api,frame) {
         const bays=Math.max(1,Math.round(w/4.9));
         for (let k=0;k<bays;k++) {
           const x=w*(k+.5)/bays;
-          if (k===Math.floor(bays/2)) doors(face,x,2.64,0,3.17,light);
-          else panel(x-1.78,x+1.78,.48,3.03,'#54646b',.08);
-          if (!light) {
-            for (const offset of [-.25,.25]) {
-              const rail=x+offset*w/bays;
-              panel(rail-.038,rail+.038,h-.32,h,ivory,.12);
-              panel(rail-.036,rail+.036,.48,3.03,'#9eafa8',.11);
+          const half=w/(2*bays)-.16;
+          const entry=k===Math.floor(bays/2);
+          if(entry) doors(face,x,Math.min(2.64,half*1.9),0,3.17,light);
+          else {
+            // The coloured street perspective shows broad, low display
+            // windows with slender vertical divisions and a high transom.
+            panel(x-half,x+half,.43,3.14,dark,.045);
+            const start=x-half+.06, pitch=(2*half-.12)/4;
+            for(let j=0;j<4;j++) {
+              const l=start+j*pitch;
+              panel(l,l+pitch-.026,.51,2.5,(j+k)%3?'#435966':'#54646b',.065);
+              if(!light)panel(l,l+pitch-.026,2.57,3.06,'#638698',.065);
+              if(!light&&j)ledge(l-.04,l,.48,3.11,silver,.123);
             }
-            panel(x-1.78,x+1.78,2.45,2.51,silver,.111);
+            ledge(x-half,x+half,.36,.48,silver,.185);
+            ledge(x-half,x+half,2.5,2.56,silver,.123);
+          }
+          if(!light) {
+            panel(x-half,x+half,h-.85,h-.43,'#39474b',.101);
+            for(const off of [-.5,0,.5]) {
+              const rail=x+off*half;
+              panel(rail-.038,rail+.038,h-.88,h-.4,gold,.12);
+            }
           }
         }
       } else if (role===1 && w>10) {
@@ -300,91 +452,114 @@ function banner(face,x,h,tint,datum,api) {
 
 function stateBay(face,x,width,h,k,datum,api) {
   const {panel,ledge,xy}=face;
-  const tint=colours[k%colours.length];
-  const half=Math.min(width*.38,1.81);
-  panel(x-half,x+half,4.04,h-.45,tint,.076);
+  const tint=colours[k%colours.length], half=Math.min(width*.385,3.15);
+  const base=6.35;
+  ledge(x-half,x+half,base,h-.42,tint,.11,'#866540');
   for (const side of [-1,1]) {
     const axis=x+side*half;
-    panel(axis-.065,axis+.065,4,h-.39,gold,.118);
+    panel(axis-.065,axis+.065,base,h-.42,gold,.14);
     if (!api.light) {
       const border=x+side*(half+.12);
-      ledge(border-.065,border+.065,1.72,h-.31,'#f9d893',.18,'#ac885e');
+      ledge(border-.065,border+.065,1.72,h-.31,'#f9d893',.21,'#ac885e');
     }
   }
   if (k%5===3 || k%5===0) {
     for (const side of [-1,1]) {
-      const axis=x+side*half*.54;
-      panel(axis-.2,axis+.2,4.04,h-.45,ivory,.119);
+      const axis=x+side*half*.64;
+      panel(axis-.18,axis+.18,base,h-.45,ivory,.15);
     }
   }
-  // Gold shield outline and a smaller inset in a contrasting metal.
-  const shield=(z,w,y,t)=>{
-    const shape=[[x-w,y+.54],[x+w,y+.54],[x+w*.84,y-.22],[x,y-.86],[x-w*.84,y-.22]];
-    for (let i=1;i<4;i++) {
-      for (const j of [0,i,i+1]) api.vertex(xy(shape[j][0],z),datum+shape[j][1],t);
+  // Molded shield with a rim and sides. Keep the centre blank.
+  const shape=[[-1,.76],[1,.76],[.94,-.18],[.65,-.68],[0,-1.16],[-.65,-.68],[-.94,-.18]];
+  const ring=(z,r)=>shape.map(([u,v])=>[xy(x+u*r,z),datum+h-3.44+r*v]);
+  let prev=ring(.12,1.43);
+  for (const [z,r,col] of [[.28,1.43,'#b07930'],[.36,1.31,gold],[.36,1.09,gold],[.29,1,'#cd7921']]) {
+    const edge=ring(z,r);
+    for (let i=0;i<edge.length;i++) {
+      const j=(i+1)%edge.length;
+      for (const p of [prev[i],edge[i],edge[j],prev[i],edge[j],prev[j]]) api.vertex(...p,col);
     }
-  };
-  shield(.15,.76,h-1.77,gold);
-  if (!api.light) {
-    shield(.17,.57,h-1.71,'#ce7a1e');
-    shield(.19,.44,h-1.67,'#f3c657');
+    prev=edge;
   }
-  doors(face,x,2.44,1.72,3.97,api.light);
+  for (let i=1;i<prev.length-1;i++) {
+    for (const j of [0,i+1,i]) api.vertex(...prev[j],'#f3c657');
+  }
+  doors(face,x,2.44,1.72,5.62,api.light);
   panel(x-1.85,x+1.85,0,1.21,dark,.05);
+  ledge(x-1.49,x+1.49,5.62,5.91,silver,.41,ash);
   if (!api.light) {
-    ledge(x-1.43,x-1.26,1.72,4.02,ivory,.29,ash);
-    ledge(x+1.26,x+1.43,1.72,4.02,ivory,.29,ash);
+    ledge(x-1.43,x-1.26,1.72,5.62,ivory,.29,ash);
+    ledge(x+1.26,x+1.43,1.72,5.62,ivory,.29,ash);
     panel(x-.07,x+.07,0,1.25,ivory,.09);
+    panel(x-1.22,x+1.22,4.51,4.62,silver,.11);
+    ledge(x-half,x+half,base-.19,base,gold,.29,'#b07930');
   }
   banner(face,x,h,tint,datum,api);
 }
 
 function triumphalArch(face,x,r,datum,api) {
-  const {xy,panel}=face;
-  const spring=3.85;
+  const {xy,panel,ledge}=face;
+  const spring=10.62;
   panel(x-r,x+r,1.72,spring,dark,.093);
-  const steps=api.light ? 10 : 22;
-  const arc=(i,radius)=>{
-    const angle=i*Math.PI/steps;
-    return [xy(x+radius*Math.cos(angle),.092),datum+spring+radius*Math.sin(angle)];
+  const steps=api.light ? 12 : 28;
+  const arc=(i,radius,d)=>{
+    const a=i*Math.PI/steps;
+    return [xy(x+radius*Math.cos(a),d),datum+spring+radius*Math.sin(a)];
   };
   for (let i=0;i<steps;i++) {
-    const a=arc(i,r),b=arc(i+1,r),c=arc(i+1,r+.24),d=arc(i,r+.24);
-    api.vertex(xy(x,.092),datum+spring,dark);
+    const a=arc(i,r,.093),b=arc(i+1,r,.093),c=arc(i+1,r,.43),d=arc(i,r,.43);
+    const e=arc(i+1,r+.36,.43),f=arc(i,r+.36,.43);
+    api.vertex(xy(x,.093),datum+spring,dark);
     api.vertex(...a,dark);
     api.vertex(...b,dark);
-    for (const p of [a,b,c,a,c,d]) api.vertex(...p,gold);
+    for (const p of [a,b,c,a,c,d]) api.vertex(...p,ash);
+    for (const p of [d,f,e,d,e,c]) api.vertex(...p,gold);
   }
   for (const side of [-1,1]) {
-    const jamb=x+side*(r+.12);
-    panel(jamb-.12,jamb+.12,1.72,spring,gold,.10);
+    const jamb=x+side*(r+.18);
+    ledge(jamb-.18,jamb+.18,1.72,spring,gold,.43,ash);
     panel(x+side*1.31-.06,x+side*1.31+.06,1.72,spring,silver,.115);
   }
+  panel(x-r,x+r,5.28,5.46,silver,.12);
 }
 
 function states(record,datum,bottom,api,frame) {
-  // Each pair is the wall number from the April drawing and the number
-  // of standard bays. The two long faces also frame a giant arch.
+  // The 28-foot roof and 65-foot court elevation come from different
+  // sources. See FEDERAL.md and the dimension schedule on guide p. 210.
   const walls=[{9:8},{0:2,7:4},{9:7,10:2},{10:7}];
+  const h=65*.3048;
   let k=0;
   for (const [i,part] of record.parts.entries()) {
-    const {pts,height_m:h}=part;
-    shell(api,pts,bottom,datum+h,ivory,part.roof);
+    const {pts,height_m:roof}=part;
+    api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
-      const {w,panel,ledge}=face;
+      const {xy,w,panel,ledge}=face;
+      // Both south rings run clockwise. Face their walls outward too.
+      api.strip(xy(0),xy(w),bottom,datum+roof,ivory);
       if ((i===0 && j===10) || (i===1 && j===6)) return; // Sanborn seam
       if ((i===0 && j===7) || (i===3 && j===8)) return; // Federal Building joins
       const count=walls[i][j];
+      const end=(i===1 && j===1) || (i===2 && j===0);
+      if (count || end) {
+        // Turn the raised band back along the end walls. Keep the gap
+        // at the apex on guide p. 210 and in the April plan open.
+        frame(xy(0,-.81),xy(w,-.81)).ledge(0,w,roof,h,ivory,.81,ash);
+        api.strip(xy(w,-.81),xy(0,-.81),datum+roof,datum+h,'#dfd4ba');
+        ledge(0,w,h-.38,h,gold,.32,'#b07930');
+      }
       panel(0,w,0,.28,ash,.025);
       if (!count) {
-        panel(0,w,h-.26,h,ash,.037);
+        panel(0,w,roof-.26,roof,ash,.037);
         if (w>25) {
           doors(face,w/2,3.2,0,3.3,api.light);
           ledge(w/2-2.45,w/2+2.45,3.3,3.53,ivory,1.12,ash);
         }
         return;
       }
-      ledge(0,w,h-.29,h,gold,.32,'#b07930');
+      for (let u=1.17;u<w-.35;u+=w/count) {
+        api.strip(xy(u,-.81),xy(u,-3.1),datum+roof,datum+h-.52,ash,
+          xy(u,-1.1),xy(u,-.81));
+      }
       ledge(0,w,1.26,1.72,ivory,.7,ash);
       panel(0,w,1.22,1.29,ash,.71);
       const opening=i===0 || i===3;
@@ -393,13 +568,13 @@ function states(record,datum,bottom,api,frame) {
       for (let n=0;n<count;n++) {
         if (opening && n===Math.floor(count/2)) {
           const span=1.45*pitch;
-          triumphalArch(face,start+span/2,3.31,datum,api);
+          triumphalArch(face,start+span/2,Math.min(4.62,span*.41),datum,api);
           start+=span;
         }
         stateBay(face,start+pitch/2,pitch,h,k++,datum,api);
         if (!api.light) {
           const p=start+.11;
-          ledge(p,p+.2,1.72,h-.28,'#ffe199',.18,ash);
+          ledge(p,p+.2,1.72,h-.4,'#ffe199',.18,ash);
           panel(start,start+pitch,1.71,1.81,'#fff8dd',.705);
         }
         start+=pitch;

@@ -89,6 +89,19 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     assert(Math.hypot(e - t.e, n - t.n) > 1.2 && Math.abs((t.yaw_deg - yaw + 540) % 360 - 180) < 1 && Number.isFinite(t.pitch_deg),
       site.id + ' faces its site from a distance');
   }
+  const [wilson] = d.search('Snake Show', { kind: 'structure' });
+  assert.equal(wilson.id, 'midway_show_fronts');
+  assert.equal(d.search('Ripley', { kind: 'structure' })[0].id, wilson.id);
+  const screen = sites.find(s => s.id === wilson.id).parts[1].pts;
+  const center = screen[0].map((x, i) => (x + screen[3][i]) / 2);
+  assert(Math.hypot(center[0] - wilson.of[0], center[1] - wilson.of[1]) < .02,
+    'the visitor faces Wilson’s poles between the two shows');
+  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3]]) {
+    const poly = sites.find(s => s.id === id).parts[part].pts;
+    const target = d.byId('place',id).of;
+    const midpoint = poly[edge].map((v,i) => (v+poly[(edge+1)%poly.length][i])/2);
+    assert(Math.hypot(midpoint[0]-target[0],midpoint[1]-target[1])<.02,id+' faces the visitor entrance');
+  }
   const sid = 'carters_mystery_show';
   const t = d.byId('place', sid);
   const photo = { id: 'fair-shot', kind: 'PHOTO', creator: 'Photographer', years: [1933, 1933],

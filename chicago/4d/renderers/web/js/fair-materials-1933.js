@@ -5,9 +5,10 @@
  * texture array and two bytes per vertex keep the picking and draw ranges intact.
  */
 import * as THREE from 'three';
+import {fairLight,fountainPhase,illuminations} from './fair-lighting-1933.js';
 
-const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9;
-const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68];
+const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
+const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68,4.25];
 const px=128, count=px*px;
 const mix=(a,b,t)=>a+t*(b-a);
 const smooth=t=>t*t*(3-2*t);
@@ -132,6 +133,15 @@ function makeTexture() {
     return [1+.18*stroke+.045*coarse[i],stroke*.65,.91+.055*bristles];
   });
 
+  // Adler’s polished rainbow granite. The veins sweep across the
+  // blocks, with finer crystalline flecks and much less relief than stone.
+  paint(GRANITE,.047,(i,x,y)=>{
+    const phase=2*Math.PI*(x+3*y)/px+3.1*cloud[i]+.86*coarse[i];
+    const vein=Math.pow(.5+.5*Math.cos(phase),9);
+    const grain=.66*chip[i]+.34*fine[i]+.23*medium[i];
+    return [1.034-.21*vein+.21*grain+.14*cloud[i],.18*grain,.43+.09*grain];
+  });
+
   return finishMap(data,px);
 }
 
@@ -183,7 +193,7 @@ async function scannedFinish(base) {
     // layer of surfaces_strip (negative for stucco), contrast, relief, undercoat
     [-1,4.7,.44,1.1],[-1,3.1,.24,1.35],[1,.54,.18,.48],[3,.80,.17,.58],
     [7,.49,.23,.78],[8,.48,.14,.84],[-1,.86,.018,.88],[6,.18,.036,1.1],
-    [4,.73,.18,.42],[-1,.96,.11,1]
+    [4,.73,.18,.42],[-1,.96,.11,1],[1,.36,.045,1]
   ];
   // Interpolate the undercoat in canvas space before folding in the
   // scan. Treat packed values as opaque, so roughness stays independent.
@@ -246,9 +256,12 @@ const panes=pigments([
   0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8, // Time and Fortune reading room
   0x54646b,0x5a7884,0x416277,0x638699,0x52616a,0x738e9c,
 ]);
+const turnsWood=pigments([0xbfa589,0xd6bd99,0xf2dfbc,0xfff0d3,0x97755c,0x795037,0x704930,0x573b30]);
+const wilsonPoles=pigments([0xa58456,0xcaa365,0xb48953,0xc69b63,0x98754c]);
 const stack=pigments([0x9e896e,0xbda88c,0xcbb9a4]);
 const clay=pigments([0x684434,0x86563d,0xa06c4b,0xb78664,0x95674d]);
-const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197]);
+const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
+  0x453a31,0xa38462,0x89674b,0x9a7353,0x89705a,0xb7924e,0xc89c4e,0xbf9952,0xebbb59]);
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
   'maya_temple','soldier_field']);
@@ -258,13 +271,73 @@ const plaster=new Set(['florida_tropical_house','streets_paris','oriental_villag
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
   'midway_miniature_village','heidelberg_1933','sinclair_exhibit']);
 
+// Use the existing paint assignments so the lamp covers, illuminated
+// letters and translucent inserts light independently of the structure.
+const midwayBulb=pigments([0xfaedcf]);
+const villageStone=pigments([0xb49d86,0xcbbb9f,0xd0c0a6,0xbaa586,0xc3b393,0xbda786,0xc5b08e,0xbaa78f]);
+// Assign the track bed, ties and painted ironwork separately. The
+// pale platform and stair treads keep the fine aggregate finish.
+const railBed=pigments([0x746f62]), ties=pigments([0x655442]);
+const platform=pigments([0xa49781,0xbdb5a6,0xd7d0b9,0xbcb8ab]);
+const bridgeIron=pigments([0x20232b]);
+const lampGlass=pigments([0xf7edd2,0xfaedcf]);
+const readingRoom=pigments([0xa3cdd0,0xd5ded0,0xf9e1a9,0xc1d7ca,0xefe8c8]);
+const hallRibs=pigments([0xfff8ec,0x356185,0x719197]);
+const spray=pigments([0xc8ece7,0xd6f2ef,0xe3fffa]);
+const grass=pigments([0x697442]);
+const scale=pigments([0xaf4034,0x605243]);
+const neonNumbers=pigments([0x253439]);
+const letter=pigments([0xfff1cb]),board=pigments([0xe7d5b2]);
+const gmNeon=pigments([0x43494a,0x292628]);
+const ripleySign=pigments([0xfff2d6]);
+const posters=pigments([0xfff9ea]);
+const towers=new Set(['general_motors','hall_of_religion','electrical_court',
+  'electrical_radio','federal_building','states_building','sears_roebuck','illinois_host_house']);
+const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
+  'firestone_1933','havoline_thermometer','general_exhibits','adler_planetarium',
+  'field_museum_natural_history','john_g_shedd_aquarium','chinese_lama_temple',
+  'administration_1933','italian_pavilion','swedish_pavilion','foods_agriculture',
+  'dairy_exhibit','carters_mystery_show','midway_show_fronts','streets_paris',
+  'horticultural_1933','travel_and_transport','chrysler_motors']);
+function lighting(id,paint,layer,up,low,lit) {
+  if((id==='bozo_1933'||id==='lindy_loop_1933'||id==='dance_ship_1933') && midwayBulb.has(paint))return 7;
+  if(id==='standard'||id==='globe')return lampGlass.has(paint)?7:0;
+  if(id==='time_fortune_1933'){
+    if(readingRoom.has(paint))return 3;
+    if(layer===MURAL||low>7.32)return 4;
+    if(low>=4.95)return 0;
+  }
+  if(id==='havoline_thermometer' && low>=5.9){
+    if(scale.has(paint))return 6;
+    if(neonNumbers.has(paint))return 11;
+  }
+  if(id==='firestone_1933'){
+    if(spray.has(paint))return 8;
+    if(letter.has(paint))return 13;
+    if(board.has(paint))return 14;
+  }
+  if(id==='midway_show_fronts'||id==='carters_mystery_show'){
+    if(lampGlass.has(paint))return 7;
+    if(id==='midway_show_fronts' && low>10.9 && ripleySign.has(paint))return 11;
+    if(id==='carters_mystery_show' && posters.has(paint))return 4;
+  }
+  if(id==='general_motors' && low>=14.46-.01 && gmNeon.has(paint))return 11;
+  if(id==='sky_ride_1933')return layer===GLASS?9:low>55?12:0;
+  if(Math.abs(up)>.65)return 0;
+  if(layer===GLASS)return 9;
+  if(!lit)return 0;
+  if(id==='hall_of_science_1933' && hallRibs.has(paint))return 5;
+  if(towers.has(id) && low>5)return 10;
+  return 2;
+}
+
 function assign(geometry,records) {
   const {position,color,normal,uv}=geometry.attributes;
   const rgb=color.array, p=position.array;
   const finish=new Uint8Array(position.count*2);
   let first=0;
   for (const {record,datum,end} of records) {
-    const id=record.id;
+    const id=record.id, lit=floodlit.has(id);
     const wall=timber.has(id) ? WOOD : masonry.has(id) ? STONE :
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
     for (let i=first;i<end*3;i+=3) {
@@ -280,24 +353,35 @@ function assign(geometry,records) {
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint)) layer=GLASS;
-      else if (metal.has(paint)) layer=METAL;
+      else if (id==='travel_rail_exhibit_1933') {
+        if (railBed.has(paint)) layer=ROCK;
+        else if (ties.has(paint)) layer=WOOD;
+        else if (platform.has(paint)) layer=PLASTER;
+        else layer=METAL;
+      }
+      else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
+      else if (id==='adler_planetarium') layer=GRANITE;
+      else if (id==='midway_miniature_village' && villageStone.has(paint)) layer=STONE;
+      else if (id==='midway_show_fronts' && wilsonPoles.has(paint)) layer=WOOD+16;
       else if (id==='sinclair_exhibit' && clay.has(paint)) layer=ROCK;
-      else if (wall===WOOD) {
+      else if (id==='fort_dearborn_1933' && grass.has(paint)) layer=PLASTER;
+      else if (wall===WOOD || (id==='flying_turns_entrance' && turnsWood.has(paint))) {
         if (stack.has(paint)) layer=STONE;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
-        else if (up>.52 && up<.99 && low>1.9) layer=SHINGLE;
+        else if (wall===WOOD && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
         else {
           // A tall board or porch post takes grain along the post. The
           // flag rotates the tangent frame, including the two normal slopes.
           const h=Math.max(p[k+1],p[k+4],p[k+7])-Math.min(p[k+1],p[k+4],p[k+7]);
           const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
           const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
-          if (h*h>2*(dx*dx+dz*dz)) layer=WOOD+16;
+          layer=h*h>2*(dx*dx+dz*dz) ? WOOD+16 : WOOD;
         }
       }
       else if (wall!==METAL && wall!==STONE && up>.62 && low>2.1) layer=ROOF;
       else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
       else if (wall===PANEL && r>.44 && g>r*.78 && b>r*.56) layer=PLASTER;
+      if(layer<16)layer+=16*lighting(id,paint,layer,up,low,lit);
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
@@ -310,14 +394,20 @@ function assign(geometry,records) {
 
 const vertex=/* glsl */`
 attribute vec2 aFairFinish;
+uniform float uFountain;
 varying vec4 vFairUv;
-varying vec3 vFairT;
+varying vec4 vFairT;
 const float fairMetres[${metres.length}]=float[${metres.length}](${metres.map(n=>n.toFixed(3))});
 `;
 const project=/* glsl */`
   vec3 fairN=normal;
   vec3 fairT=abs(fairN.y)>.98 || dot(fairN,fairN)<.5 ? vec3(1.,0.,0.) : normalize(vec3(fairN.z,0.,-fairN.x));
-  if (aFairFinish.x>=16.) fairT=cross(fairN,fairT);
+  float fairRole=floor(aFairFinish.x/16.);
+  if (fairRole==8.) {
+    // Anchor each dome at pool level. Preserve the 20-foot maximum.
+    transformed.y-=max(aFairFinish.y*.25-.25,0.)*.086*(1.-cos(5.*uFountain));
+  }
+  if (fairRole==1.) fairT=cross(fairN,fairT);
   vec3 fairB=cross(fairN,fairT);
   vec3 fairPos=position;
   #ifdef USE_INSTANCING
@@ -330,16 +420,40 @@ const project=/* glsl */`
   #ifdef USE_INSTANCING
     fairT=normalize(mat3(instanceMatrix)*fairT);
   #endif
-  vFairT=normalMatrix*fairT;
+  vFairT=vec4(normalMatrix*fairT,fairRole);
 `;
 const fragment=/* glsl */`
 precision highp sampler2DArray;
 uniform sampler2DArray uFairSurfaces;
+uniform float uFairLight;
+uniform float uFountain;
 varying vec4 vFairUv;
-varying vec3 vFairT;
+varying vec4 vFairT;
 `;
 const finish=/* glsl */`
-  vec4 fairTexel=texture(uFairSurfaces,vFairUv.xyz);
+  // Break up the repeated plaster grain across broad walls and pale steps.
+  // Two oblique, eased triangle waves shift the scan continuously in
+  // surface metres. A single coordinate keeps colour, slope and gloss in
+  // register. Neither the camera nor the size of the triangles enters it.
+  vec2 fairDetail=vFairUv.xy;
+  if (abs(vFairUv.z-${GRANITE}.)<.5) {
+    vec2 vein=fract(mat2(.27,-.19,.11,.38)*fairDetail);
+    vec2 curl=2.*abs(2.*vein-1.)-1.;
+    fairDetail+=vec2(.24,.19)*curl*(1.5-.5*curl*curl);
+  } else if (vFairUv.z<${PANEL}.5) {
+    vec2 phase=fract(mat2(.237,-.14,.153,.289)*fairDetail);
+    vec2 wave=2.*abs(2.*phase-1.)-1.;
+    wave*=1.5-.5*wave*wave;
+    vec2 reach=vec2(.148,.124);
+    if (vFairUv.z>${PLASTER}.5) {
+      // Two sheets across and one high. Lock each axis independently
+      // near its joints so the panel seams remain straight and continuous.
+      vec2 gap=.5-abs(fract(fairDetail*vec2(2.,1.))-.5);
+      reach=vec2(.04,.062)*smoothstep(vec2(.045,.023),vec2(.455,.445),gap);
+    }
+    fairDetail+=reach*wave;
+  }
+  vec4 fairTexel=texture(uFairSurfaces,vec3(fairDetail,vFairUv.z));
   // A second, slower change of tone spreads across several panels.
   float fairWash=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.29,.13),0.)).r-.5;
   float fairGlass=1.-step(.5,abs(vFairUv.z-${GLASS}.));
@@ -370,6 +484,11 @@ const finish=/* glsl */`
   float fairBloom=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.124,.08)+.32,0.)).r-.5;
   float fairGrime=clamp(fairBase*(.28+fairWash*.7),0.,.48);
   float fairWeather=vFairUv.z>8.5 ? .23 : 1.;
+  if (abs(vFairUv.z-${GRANITE}.)<.5) {
+    // Cooler, dark green streaks in the rose granite.
+    float vein=1.-smoothstep(.35,.49,fairTexel.r);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.93,.87),vein);
+  }
   vec3 fairCast=vec3(1.12,1.,.72)*fairWash+vec3(.39,.63,.85)*fairBloom;
   diffuseColor.rgb*=2.*fairTexel.r*(1.+fairWeather*fairCast-vec3(.87,1.,1.18)*fairGrime);
   #ifdef USE_COLOR
@@ -380,7 +499,7 @@ const finish=/* glsl */`
 `;
 const surface=/* glsl */`
   vec2 fairSlope=fairTexel.gb*2.-1.;
-  normal=normalize(normal+vFairT*fairSlope.x+cross(normal,vFairT)*fairSlope.y);
+  normal=normalize(normal+vFairT.xyz*fairSlope.x+cross(normal,vFairT.xyz)*fairSlope.y);
   roughnessFactor=fairTexel.a;
 `;
 
@@ -410,15 +529,18 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-1';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-4';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;
+    shader.uniforms.uFairLight=fairLight;
+    shader.uniforms.uFountain=fountainPhase;
     shader.vertexShader=vertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     // Finish before colour and confidence tint. Keep the original window and
     // door atlas, depth pass, discard paths and ghost alpha untouched.
     shader.fragmentShader=fragment+shader.fragmentShader
       .replace('#include <color_fragment>',finish+'#include <color_fragment>')
+      .replace('#include <emissivemap_fragment>',illuminations)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+surface);
   };
 }

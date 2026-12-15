@@ -24,6 +24,28 @@ function atlas(light) {
     ctx.fillStyle=colors[j%8];
     ctx.fillRect(0,Math.floor(w*(1.5+j/40)),w,Math.ceil(w/40)+1);
   }
+  // The Pageant uses only horizontal bands. Share that row with Italy
+  // without adding another texture or changing the US flags above it.
+  const cloth=paintFlag('fair_plain_1933',{width:w,seed:1936});
+  ctx.save();
+  ctx.translate(w/2,1.5*w);
+  ctx.scale(w/2,w/2);
+  ctx.drawImage(cloth,0,0,1,1);
+  ctx.globalCompositeOperation='multiply';
+  ctx.fillStyle='#198458';ctx.fillRect(0,0,.335,1);
+  ctx.fillStyle='#c62d34';ctx.fillRect(.665,0,.335,1);
+  ctx.globalCompositeOperation='source-over';
+  // Period tricolour with the Savoy arms. The print shows a device
+  // on the pale central panel, too small to distinguish any crown.
+  ctx.beginPath();
+  ctx.moveTo(.336,.246);ctx.lineTo(.664,.246);ctx.lineTo(.664,.54);
+  ctx.quadraticCurveTo(.664,.706,.5,.776);
+  ctx.quadraticCurveTo(.336,.706,.336,.54);ctx.closePath();
+  ctx.fillStyle='#bc2331';ctx.fill();ctx.clip();
+  ctx.fillStyle='#f5f1de';
+  ctx.fillRect(.47,.24,.06,.55);ctx.fillRect(.33,.4,.34,.09);
+  ctx.strokeStyle='#20487f';ctx.lineWidth=.034;ctx.stroke();
+  ctx.restore();
   const map=paintedOnce(new THREE.CanvasTexture(cv));
   map.colorSpace=THREE.SRGBColorSpace;
   return map;
@@ -121,7 +143,8 @@ export function createFairFlags(confidence,detail) {
     const hanging=tip<0;
     cell.reach=Math.max(cell.reach,length,-tip);
     const nu=light?9:17;
-    const nv=sheet>=3?14:hanging?(light?5:10):(light?3:6);
+    const italy=sheet===7, bands=sheet>=3&&!italy;
+    const nv=bands?14:hanging?(light?5:10):(light?3:6);
     const cloth=new THREE.Color(sheet?'#ffffff':tint);
     const trim=hem && new THREE.Color(hem);
     const bound=rail ? [rail[0]-a[0],a[1]-rail[1]] : [0,0];
@@ -131,8 +154,8 @@ export function createFairFlags(confidence,detail) {
       cell.staff.push(...axis);
       cell.cut.push(u,v,length,tip);
       cell.rail.push(...bound);
-      const row=sheet>=3?3+(.5+2*(sheet-3)+13*v)/20:sheet+.012+.976*v;
-      cell.uv.push(u,1-row*.25);
+      const row=bands?3+(.5+2*(sheet-3)+13*v)/20:(italy?3:sheet)+.012+.976*v;
+      cell.uv.push(bands?u*.48:italy ? .51+.49*u : u,1-row*.25);
       const color=trim && i===nu?trim:cloth;
       cell.color.push(color.r,color.g,color.b);
       if(i && j) {

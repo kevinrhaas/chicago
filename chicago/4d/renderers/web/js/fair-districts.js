@@ -23,6 +23,7 @@ import { drawInternational } from './international-pavilions-1933.js';
 
 import { drawStalls } from './stalls-1933.js';
 import { drawRides } from './rides-1933.js';
+import { drawMidwayRide } from './midway-rides-1933.js';
 import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
 import { drawCarter } from './carter-1933.js';
@@ -41,6 +42,8 @@ const facades = new Map([
   ['lincoln_drive_booths', drawStalls],
   ['midway_funhouse', drawRides],
   ['flying_turns_entrance', drawRides],
+  ['bozo_1933', drawMidwayRide],
+  ['lindy_loop_1933', drawMidwayRide],
   ['lincoln_group_cabins', drawLincolnCabins],
   ['midway_show_fronts', drawShows],
   ['carters_mystery_show', drawCarter],

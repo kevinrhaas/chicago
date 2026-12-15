@@ -56,13 +56,21 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
     # Keep the paving off the sloping apron and out of the water sampler.
     land = domain.buffer(-.1).difference(wet.buffer(bank + field['cell_m'], quad_segs=4))
     walls = [Polygon(p['pts']) for p in context['fair_landmark']['footprints']]
+    # Parked trains block paving, but generating perimeter walks around
+    # coaches lays brick edging under the platforms and across the rails.
+    rail_exhibit = []
     for district in context['fair_districts']:
         for building in district['buildings']:
-            walls.extend(Polygon(p['pts']) for p in building['parts'] if not p.get('base_m'))
+            train = year == '1933' and building['id'] == 'travel_rail_exhibit_1933'
+            if train:
+                # The two open canopies also have solid platform decks.
+                rail_exhibit.extend(Polygon(p['pts']) for p in building['parts'])
+            else:
+                walls.extend(Polygon(p['pts']) for p in building['parts'] if not p.get('base_m'))
     for m in context.get('background_massing', {}).get('masses', []):
         e, n, w, d = m['e'], m['n'], m['w']/2, m['d']/2
         walls.append(rotate(box(e-w, n-d, e+w, n+d), -m['bearing_deg']))
-    buildings = unary_union([*walls, *neighborhood])
+    buildings = unary_union([*walls, *rail_exhibit, *neighborhood])
     drives = unary_union([LineString([r[:2], r[2:4]]).buffer(b['width_m']/2, cap_style='flat')
                           for b in context['batches'] if b['id'] != 'midway' for r in b['rows']])
     open_ground = land.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
