@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3870, ts: '2026-12-15T14:02:04.533Z', date: 'Dec 15, 2026, 8:02 AM CT', title: 'Busy streets take less work to draw', kind: 'improvement',
+    items: [
+      'People behind you keep walking and casting shadows. Skipping their unseen detail leaves more room for the crowd ahead.',
+    ] },
   { v: 3869, ts: '2026-12-15T13:27:46.483Z', date: 'Dec 15, 2026, 7:27 AM CT', title: 'Elm branches stay visible farther down the street', kind: 'improvement',
     items: [
       'Look down Indiana Avenue in 1904. As you step back, gaps between the leafy branches keep each elm’s familiar shape.',
