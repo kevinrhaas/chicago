@@ -58,7 +58,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const a = xy(l, 0), b = xy(r, 0), c = xy(r, reach), d = xy(l, reach);
       for (const p of [a, b, c, a, c, d]) vertex(p, y, shade);
     }
-    return { length, block, panel, canopy };
+    return { length, block, panel, canopy, xy };
   }
 
   // The corner mast, trays and deep eaves follow the views on pp. 21, 27,
@@ -303,16 +303,41 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
   function northBay(segment, deck, top) {
     const angle = (segment + .5) * Math.PI / 16;
     const tip = radial(angle, 6.25);
-    const { block, panel } = facade([tip[0] - Math.sin(angle), tip[1] + Math.cos(angle)],
+    const { block, panel, xy } = facade([tip[0] - Math.sin(angle), tip[1] + Math.cos(angle)],
       [tip[0] + Math.sin(angle), tip[1] - Math.cos(angle)]);
-    block(0, 1.91, 0, 5.94, deck, top, bright);
+    // The shoulders fall behind the narrow vertical faces. UIC 50 and
+    // 1133 show two blades across each reveal, above a deep dark recess.
+    const half = .955, back = 5.94, head = deck + 52 * .3048;
+    const crest = d => top - 1.46 * (d / back) ** 1.56;
+    const count = light ? 2 : 5;
+    for (let i = 0; i < count; i++) {
+      const near = back * i / count, far = back * (i + 1) / count;
+      const a = [xy(-half, -near), crest(near)], b = [xy(half, -near), crest(near)];
+      const c = [xy(half, -far), crest(far)], d = [xy(-half, -far), crest(far)];
+      for (const p of [a,b,c,a,c,d]) vertex(...p, ivory);
+      for (const [l,r] of [[d,a],[b,c]]) {
+        vertex(l[0], deck, bright); vertex(r[0], deck, bright); vertex(...r, bright);
+        vertex(l[0], deck, bright); vertex(...r, bright); vertex(...l, bright);
+      }
+    }
+    panel(0, 2 * half, 0, deck, top, bright);
+    facade(xy(half, -back), xy(-half, -back)).panel(0, 2 * half, 0, deck, crest(back), bright);
     for (const sign of [-1, 1]) {
       panel(sign * .52, .21, .036, deck + .1, top, dark);
       if (!light) block(sign * .37, .094, .115, .127, deck, top, ivory);
     }
+    const upper = head - 1.28, lower = head - 2.53;
+    for (const y of [upper, lower]) {
+      block(0, 2.21, -.52, 3.12, y, y + .12, shade);
+      if (!light) block(0, 2.24, -.52, 3.12, y + .12, y + .18, silver);
+    }
+    if (!light) {
+      // NBY 416377 suggests a narrow vertical at the ends of the bars.
+      for (const sign of [-1, 1]) block(sign * 1.04, .085, -.53, .08, lower + .18, upper, dark);
+    }
     if (segment === 29) return;
     const bay = facade(radial(angle + Math.PI / 16, 2.8), radial(angle, 2.8));
-    const w = bay.length, lintel = deck + 2.84, head = deck + 52 * .3048;
+    const w = bay.length, lintel = deck + 2.84;
     bay.block(0, w + .06, 0, 2.67, deck, head, 0x224878);
     bay.panel(0, w, .027, deck, lintel, glass);
     bay.panel(0, w, .046, deck + 2.17, deck + 2.27, silver);
@@ -330,6 +355,8 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     if (!light) {
       for (let i = -5; i <= 5; i++) bay.panel(i * .46, .08, .08, head - .59, head, dark);
       for (let j = -1; j <= 1; j++) bay.panel(j * 1.42, .032, .05, deck + 4.6, head - .67, blue);
+      for (let y = deck + 6.73; y < head - .67; y += 2.21) bay.panel(0, w, .044, y, y + .031, dark);
+      bay.canopy(0, w, .33, deck + 4.57, .085, silver);
     }
   }
 
@@ -441,27 +468,81 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     }
   }
 
-  // Window groups and pairs of doors below the terrace in UIC 1131
-  // and NBY 416377. Their exact divisions and extent are approximate.
-  function lowerEntrance({ length, panel, block }, deck, index) {
+  // UIC 1131 and NBY 416377 show window groups, then two, six and
+  // two doors. Read the four chords in order from the outside in.
+  // The far side hidden in the postcard repeats the same arrangement.
+  function lowerEntrance({ length, panel, block, canopy }, deck, index, direction) {
     const foot = deck - spec.terrace_height_m;
-    const frame = 0x64442a, doors = index > 2, units = doors ? 5 : 4;
-    const bay = (length - .82) / units;
-    panel(0, length - .74, .064, foot, foot + 2.88, doors ? frame : dark);
-    block(0, length, .43, .49, foot + 2.89, foot + 3.08, ivory);
+    const timber = 0x64442a, trim = 0x453a31;
+    const pier = .52, left = -length / 2, right = -left;
+    canopy(0, length, .43, foot + 2.89, .19, ivory);
     panel(0, length, .46, foot + 2.87, foot + 2.93, dark);
-    for (let i = 0; i < units; i++) {
-      const x = (i + .5 - units / 2) * bay;
-      panel(x, bay - (doors ? .23 : .12), .081, foot + (doors ? .51 : .19), foot + 2.77, glass);
+    function post(x) {
+      block(direction * x, pier, .31, .34, foot, foot + 2.89, cream);
+      if (!light) panel(direction * x, pier - .11, .322, foot + .06, foot + 2.82, ivory);
+    }
+    function windows(a, b, upper, lower) {
+      const x = direction * (a + b) / 2, span = b - a;
+      panel(x, span, .064, foot, foot + 2.88, dark);
+      function panes(n, low, high, tint) {
+        const pitch = span / n;
+        for (let i = 0; i < n; i++) {
+          const mid = direction * (a + (i + .5) * pitch);
+          panel(mid, pitch - .108, .085, foot + low, foot + high, tint);
+          if (!light && i > 0) block(direction * (a + i * pitch), .082, .132, .084,
+            foot + low, foot + high, dark);
+        }
+      }
+      panes(lower, .19, 1.42, glass);
+      panes(upper, 1.53, 2.71, sky);
       if (!light) {
-        panel(x, bay - (doors ? .24 : .13), .092, foot + 1.62, foot + 2.68, sky);
-        panel(x, bay - .08, .115, foot + 1.21, foot + 1.34, doors ? frame : dark);
-        if (!doors) panel(x, .076, .106, foot + .19, foot + 1.21, dark);
-        if (doors) panel(x + (i % 2 ? -.34 : .34), .065, .132, foot + .91, foot + 1.29, silver);
+        block(x, span, .15, .095, foot + 1.42, foot + 1.53, dark);
+        block(x, span, .18, .14, foot + .065, foot + .19, stone);
       }
     }
-    if (!light) {
-      for (const side of [-1, 1]) block(side * (length / 2 - .23), .39, .29, .32, foot, foot + 2.89, cream);
+    if (index === 1) {
+      post(left + pier / 2);
+      post(0);
+      windows(left + pier, -pier / 2, 2, 2);
+      windows(pier / 2, right, 2, 4);
+      return;
+    }
+    if (index === 2) {
+      post(left + pier / 2);
+      post(right - pier / 2);
+      windows(left + pier, right - pier, 3, 4);
+      return;
+    }
+    // The central six leaves cross the bend. Offset the second group
+    // by one leaf so the two handles still meet there as a pair.
+    function doors(a, b, count, parity = 0) {
+      const pitch = (b - a) / count, pane = pitch - .31;
+      panel(direction * (a + b) / 2, b - a, .064, foot, foot + 2.88, timber);
+      for (let i = 0; i < count; i++) {
+        const x = direction * (a + (i + .5) * pitch);
+        panel(x, pane, .085, foot + .52, foot + 1.16, glass);
+        panel(x, pane, .085, foot + 1.41, foot + 2.56, glass);
+        panel(x, pitch - .04, .096, foot + 1.22, foot + 1.32, silver);
+        if (!light) {
+          panel(x, pitch - .065, .09, foot + .025, foot + .16, trim);
+          panel(x, pitch - .03, .087, foot + 2.66, foot + 2.81, shade);
+          const side = (i + parity) % 2 ? -1 : 1;
+          block(x + direction * side * (pitch - .21) / 2,
+            .049, .19, .13, foot + .98, foot + 1.54, silver);
+          for (const sign of [-1, 1]) panel(x + sign * (pane / 2 + .023),
+            .046, .116, foot + .46, foot + 2.61, trim);
+        }
+      }
+    }
+    const split = length * (index === 3 ? -.095 : .065);
+    post(split);
+    if (index === 3) {
+      doors(left, split - pier / 2, 2);
+      doors(split + pier / 2, right, 3);
+    } else {
+      post(right - pier / 2);
+      doors(left, split - pier / 2, 3, 1);
+      doors(split + pier / 2, right - pier, 2);
     }
   }
 
@@ -482,17 +563,17 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const face = facade(a, b);
       const { block, length, panel } = face;
       const index = Math.min(segment, 15 - segment);
-      if (index >= 1 && index <= 4) lowerEntrance(face, deck, index);
+      if (index >= 1 && index <= 4) lowerEntrance(face, deck, index, segment < 6 ? 1 : -1);
       for (const rise of [.6, 1.6, 2.6, 3.6]) {
         panel(0, length, .03, deck - rise, deck - rise + .18, sky);
       }
-      for (const rise of [.31, .54, .77, 1]) {
-        block(0, length, -.08, .12, deck + rise, deck + rise + .06, silver);
-      }
-      const posts = light ? 3 : 5;
-      for (let i = 0; i < posts; i++) {
-        block(length * ((i + .5) / posts - .5), .083, -.09, .11, deck, deck + 1.03, steel);
-      }
+      // The solid parapet in UIC 1131 and NBY 416377 steps down to
+      // the middle of the curve. The stair rails are separate above.
+      const parapet = deck + [1.09, 1.09, .86, .86, .62, .62][index];
+      block(0, length + .025, 0, .27, deck, parapet, ivory);
+      block(0, length + .044, .04, .35, parapet, parapet + .095, dark);
+      panel(0, length, .035, deck - .01, deck + .12, sky);
+      panel(0, length, .033, base, base + .23, shade);
     }
   }
 

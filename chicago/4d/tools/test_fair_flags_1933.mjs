@@ -18,7 +18,7 @@ const {advanceGust,syncGustUniform,setTownWind}=await import('../renderers/web/j
 const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.meta.url)));
 const rows=doc.fair_furnishings.filter(([k])=>['flag','banner','avenue_flag','us_flag'].includes(k));
 const sites=doc.fair_districts.flatMap(d=>d.buildings).filter(b=>
-  ['fort_dearborn_1933','states_building','flying_turns_entrance','pageant_grandstand','heidelberg_1933',
+  ['bozo_1933','italian_pavilion','dairy_exhibit','fort_dearborn_1933','states_building','flying_turns_entrance','pageant_grandstand','heidelberg_1933',
    'streets_paris','foods_agriculture','oriental_village_1933','midway_games','ride_booths','lincoln_drive_booths','midway_washrooms'].includes(b.id));
 const ground=()=>4;
 for(const tier of ['full','light']) {
@@ -41,15 +41,22 @@ for(const tier of ['full','light']) {
   visit(e,-n);
   assert.equal(instances(),near);
   assert.equal(meshes.filter(m=>m.visible).length,shown);
-  let heads=0,anchors=0;
+  let heads=0,anchors=0,italian=0;
   for(const mesh of meshes) {
-    const {position,staff,cut}=mesh.geometry.attributes;
+    const {position,staff,cut,uv}=mesh.geometry.attributes;
     assert(position.array.every(Number.isFinite));
     let head;
     for(let i=0;i<cut.count;i++) {
       if(cut.getX(i)!==0)continue;
       const v=cut.getY(i);
-      if(v===0){heads++;head=i;}
+      if(v===0) {
+        heads++;
+        head=i;
+        if(uv.getX(i)>.5 && uv.getY(i)<.25) {
+          assert(Math.abs(cut.getZ(i)-3.35)<.001);
+          italian++;
+        }
+      }
       for(let j=0;j<3;j++) {
         const predicted=position.getComponent(head,j)+v*staff.getComponent(head,j);
         assert(Math.abs(position.getComponent(i,j)-predicted)<.0006,'straight fixed edge');
@@ -59,7 +66,8 @@ for(const tier of ['full','light']) {
       anchors++;
     }
   }
-  assert(heads>=rows.length+40 && anchors>heads*2);
+  assert.equal(italian,2,'the Italian entrance has two free-flying ensigns');
+  assert(heads>=rows.length+42 && anchors>heads*2);
   const shader={uniforms:{},vertexShader:'#include <beginnormal_vertex>\n#include <begin_vertex>'};
   meshes[0].material.onBeforeCompile(shader);
   const {uFairPhase,uGustClock,uTownWind}=shader.uniforms;

@@ -84,11 +84,9 @@ The straight walk in the foreground of page 52 now joins the gallery path to the
 
 ## General Motors showroom lettering
 
-The [guide photograph, printed p. 51](https://archive.org/details/officialguideboo00centu/page/n58/mode/1up) shows three distinct alphabets. The roof initials have a broad G and an M with splayed legs. The two lines of heavy entrance capitals span almost equal widths. The showroom has thinner letters, with noticeably wider spacing in BUICK than FRIGIDAIRE. The reconstruction uses separate outlines, measured horizontal intervals and open counters. The guide gives the tower a height of 177 feet, one foot more than the April map. The model uses the guide’s figure at the roof and puts the initials above it.
+The [General Motors study](GM.md) compares the guide’s south approach with the night advertisement from the opposite end of the showroom. The latter shows a second entrance beyond WINTON ENGINES and TRUCKS. The model uses the guide’s 177-foot tower, three different alphabets for the roof, entrance and storefronts, and the April plan’s eight-foot glass sidelights over the assembly line.
 
-The [Official View Book, PDF p. 39](https://archive.org/details/officialviewbook00cent/page/n38/mode/1up) shows the rounded front and two more signs to the left. OLDSMOBILE agrees with the partial word in the guide photograph. The reading CHEVROLET one bay farther along is less certain. The view suggests a second entrance at the opposite end, which remains unresolved. The model places the photographed entrance over the southwest showroom bay so its sign faces the same approach as BUICK and FRIGIDAIRE. Its placement, the return faces of the lettering, the sign rails and the five upright supports are estimates. The frontage height, lobby and foreground still differ from the photograph.
-
-Compare looking northeast from E 2438, N −5396 at an eye height of 1.65 m, yaw 64°, pitch 17° and vertical field of view 42° in a 1.64:1 frame. For a close look at the entrance sign use the same position, yaw 85°, pitch 8° and vertical field of view 18°.
+The daylight comparison looks northeast from E 2492, N −5422.9 m at an eye height of 1.65 m, bearing 35.4°, pitch 20.7° and vertical field of view 44.7° in a 1.64 to 1 frame. The study lists the remaining differences and the measurements behind this camera placement.
 
 ## Home and Industrial Arts
 

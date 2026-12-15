@@ -734,12 +734,14 @@ async function places1933(ground) {
     midway_games: 250, ride_booths: 250, wigwam_1933: 135, rutledge_tavern_1933: 70,
     lincoln_group_cabins: 70, flying_turns_entrance: 155, pageant_stage: 70,
   };
-  // Two modelled gates and the stage apron have short fronts. Prefer
+  // Gates, show fronts and the ride entrance have short fronts. Prefer
   // their actual part and edge over the larger side or backstage walls.
-  const entry = { oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6] };
+  const entry = { oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
+    midway_show_fronts: [1, 3], flying_turns_entrance: [0, 3], lindy_loop_1933: [1, 0] };
   // Aim at the Sky Ride loading deck and the low stage. The dinosaurs
   // in the Sinclair garden also sit below their building's roofline.
-  const aim = { sky_ride_1933: 3, pageant_stage: -4, sinclair_exhibit: 4, havoline_thermometer: 20 };
+  const aim = { sky_ride_1933: 3, pageant_stage: -4, sinclair_exhibit: 4, havoline_thermometer: 20,
+    lindy_loop_1933: 8, bozo_1933: 10 };
   // Try the long faces of the principal buildings first. Aim at a point
   // on a real wall, since a group's centroid can fall in the lake.
   const area = poly => Math.abs(poly.reduce((s, [x, y], i) => {

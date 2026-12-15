@@ -16,29 +16,40 @@ function leafSheet() {
   for(let i=0;i<pixels.length;i+=4) {
     pixels[i]=pixels[i+1]=138; pixels[i+2]=104;
   }
-  function blade(slot,x,y,length,w,angle,value) {
+  // A bent midrib, paired veins and two differently lit faces keep the
+  // clipped sprays legible at eye level. Wrap the interior pattern at its
+  // edges so that adjacent panels don't end in a cut line.
+  function blade(slot,x,y,length,w,angle,value,bend=0) {
     const c=cos(angle),s=sin(angle), dx=(slot%2)*128, dy=(slot>>1)*128;
-    for(let t=0;t<length;t+=.65) {
-      const f=t/length, r=w*sin(f*Math.PI)**.74;
-      for(let j=-r;j<r;j+=.65) {
-        const u=Math.round(x+j*c+t*s),v=Math.round(y+t*c-j*s);
-        if(u<1||u>126||v<1||v>126) continue;
-        const k=((v+dy)*256+u+dx)*4;
-        const a=value*(.77+.22*f)*(Math.abs(j)<.46?1.18:j>0?.76:1);
-        pixels[k]=a; pixels[k+1]=a*.99; pixels[k+2]=a*.81; pixels[k+3]=255;
+    for(let t=0;t<length;t+=.62) {
+      const f=t/length, arch=sin(f*Math.PI), r=w*arch**.76;
+      const shift=bend*arch;
+      for(let j=-r;j<r;j+=.62) {
+        const u=Math.round(x+(j+shift)*c+t*s),v=Math.round(y+t*c-(j+shift)*s);
+        if(slot&&(u<1||u>126||v<1||v>126)) continue;
+        const k=(((v&127)+dy)*256+(u&127)+dx)*4;
+        const d=Math.abs(j)/r, vein=(f-.19*d+.044*d*d)*5;
+        const rib=Math.abs(j)<.64-.3*f ? .25 :
+          Math.abs(vein-Math.round(vein))<.062 ? .14*(1-d) : 0;
+        const a=value*(.78+.22*f)*((j>0?.79:1)-.11*d*d+rib);
+        pixels[k]=a*(.91+.12*f); pixels[k+1]=a; pixels[k+2]=a*(.88-.2*f); pixels[k+3]=255;
       }
     }
   }
   for(let i=0;i<128*128;i++) pixels.set([83,88,63,255],((i>>7)*256+i%128)*4);
-  for(let i=0;i<310;i++) blade(0,136*rand()-4,136*rand()-4,12+rand()*14,4+rand()*4,rand()*TAU,135+105*rand());
+  for(let i=0;i<310;i++) blade(0,128*rand(),128*rand(),12+rand()*14,4+rand()*4,rand()*TAU,135+105*rand());
   for(let t=1;t<=3;t++) {
-    const lean=(t-2)*.14;
-    blade(t,64,3,109,2.1,lean,146);
-    for(let i=0;i<11;i++) {
-      const y=9+i*7.7, angle=i===10?lean:lean+(i%2?-1:1)*(.64+rand()*.75);
-      const size=(31+rand()*20)*(1-.24*y/100);
-      blade(t,64+y*sin(lean),y,size,size*(.2+rand()*.1),angle,163+rand()*88);
+    const lean=(t-2)*.15;
+    blade(t,64,3,105,2,lean,146);
+    // Paired, alternate and spreading tips on the three masked tiles.
+    for(let i=0;i<12;i++) {
+      const y=8+(t===1?Math.floor(i/2)*15:i*7.1);
+      const angle=lean+(i%2?-1:1)*(.58+rand()*.57+(t===3?.25:0));
+      const length=(34+rand()*18)*(1-.29*y/100);
+      blade(t,64+y*sin(lean),3+y*cos(lean),length,length*(.18+rand()*.106),
+        angle,173+rand()*82,(rand()-.5)*6);
     }
+    blade(t,64+88*sin(lean),3+88*cos(lean),33,7,lean,249);
   }
   function texture(data,n) {
     const map=new T.DataTexture(data,n,n);
@@ -58,11 +69,11 @@ function plant(shrub,shoots,light,column) {
   // Dark wood and shaded undersides lead to warmer, sunlit new tips.
   function panel(a,b,c,d,k,m,tile=0,tone=0) {
     const start=P.length/3;
-    const soil=tone===-1;
+    const soil=tone===-1, flip=tile&&tone<.35;
     const r=soil?.29:.147+.084*tone,g=soil?.19:.316+.073*tone,blue=soil?.095:.085-.022*tone;
     for(const [p,f,u,v] of [[a,k,0,0],[b,k,1,0],[c,m,1,1],[d,m,0,1]]) {
       P.push(...p); C.push(r*f,g*f,blue*f);
-      U.push((tile%2+.02+.96*u)/2,((tile>>1)+.02+.96*v)/2);
+      U.push((tile%2+.02+.96*(flip?1-u:u))/2,((tile>>1)+.02+.96*v)/2);
     }
     I.push(start,start+1,start+2,start,start+2,start+3);
   }
@@ -99,15 +110,39 @@ function plant(shrub,shoots,light,column) {
       const dx=sin(a),dz=cos(a),h=sin(elev),l=cos(elev),twist=(rand()-.5)*2;
       const point=(t,w)=>[
         x+size*(t*l*dx+w*(cos(twist)*dz-sin(twist)*h*dx)),
-        y+size*(t*h+w*sin(twist)*l)*(column?.31:1),
+        y+size*(t*h+w*sin(twist)*l)*(column?.345:1),
         z+size*(t*l*dz-w*(cos(twist)*dx+sin(twist)*h*dz))
       ];
       const f=(.47+1.23*y)*(.76+rand()*.62);
       panel(point(-.54,-.5),point(-.54,.5),point(.46,.5),point(.46,-.5),
         f*.39,f*1.35,1+Math.floor(rand()*3),tone);
     }
+    // In the guide views of Sears and the Italian Pavilion, the border
+    // reads as a continuous dark mass. Cover the plain faces between the
+    // outer shoots with the dense leaf tile. Each quad replaces one spray.
+    const profile=[[0,.69,.20],[.19,.93,.38],[.44,1,.49],[.66,1,.68],
+      [.84,.93,.87],[.98,.62,1.08]];
+    if(column) {
+      const sectors=12;
+      let last;
+      for(const [y,r,k] of profile) {
+        const pts=Array.from({length:sectors},(_,i)=>{
+          const a=TAU*i/sectors, radius=r*(1+.035*sin(a*5+y));
+          return [radius*sin(a),y,radius*cos(a)];
+        });
+        if(last) for(let i=0;i<sectors;i++) {
+          const j=(i+1)%sectors;
+          panel(last.pts[i],last.pts[j],pts[j],pts[i],last.k,k);
+        }
+        last={pts,k};
+      }
+      for(let i=0;i<sectors;i+=2) {
+        const p=last.pts;
+        panel(p[i],p[i+1],p[(i+2)%sectors],[0,1,0],last.k,1.18);
+      }
+    }
     // A loose golden-angle spiral fills the crown up to its centre.
-    const sprays=column?(light?530:1100):light?126:shrub?423:283;
+    const sprays=column ? (light?530:1100)-I.length/6 : light?126:shrub?423:283;
     for(let i=0;i<sprays;i++) {
       const a=shrub||column?i*2.39996+.21*rand():rand()*TAU;
       const y=shrub?.12+.855*(i+rand())/sprays:.13+.76*rand();
@@ -115,9 +150,14 @@ function plant(shrub,shoots,light,column) {
       if(column) {
         // The Horticultural Building clips its tall screens to a shoulder
         // inside the grille. Continue the sprays across their level tops.
-        const t=i/sprays, cap=t>.938, lift=cap?.993:t/.938;
-        const r=cap?.56*Math.sqrt(rand()):Math.min(.84+.29*lift,1.21-.34*lift,2.56-2*lift);
-        shoot(r*sin(a),lift,r*cos(a),a,cap?1.4:.15+rand(),size*(light?1.56:1.27),tone);
+        const t=i/sprays, cap=t>.915, lift=cap ? .992 : .068+.995*t;
+        let j=1;
+        while(j<profile.length-1&&profile[j][0]<lift) j++;
+        const [y0,r0]=profile[j-1],[y1,r1]=profile[j];
+        const r=cap ? .62*Math.sqrt(rand()) : r0+(r1-r0)*(lift-y0)/(y1-y0)
+          +.035*sin(a*5+lift)+.073*(rand()-.43);
+        const tilt=cap ? .34+.68*rand() : .225+.97*rand()-.62*Math.max(0,1-lift*5);
+        shoot(r*sin(a),lift,r*cos(a),a,tilt,size*(light?1.4:1.16),tone);
       } else if(shrub) {
         const r=(.635+.054*sin(5*a))*Math.sqrt(1-((y-.46)/.54)**2);
         shoot(r*sin(a),y,r*cos(a),a+.72*rand()-.36,.12+.9*y+rand()*.49,size,tone);
@@ -192,7 +232,10 @@ export function createHedges(rows,ground,confidence,detail,topiary=[]) {
       if(kind!==type) continue;
       const rand=sequence(Math.floor(e*71+n*391)),swap=!column&&w<d;
       const width=shrub?h:swap?d:w,depth=shrub?h:swap?w:d;
-      const a=yaw*TAU/360+(swap?TAU/4:0)+(shrub?TAU*rand():0);
+      // Rotate the low clipped borders slightly. The tall screens stay
+      // aligned with their trellises.
+      const turn=shrub ? TAU*rand() : column&&h<1 ? .18*sin(e+n) : 0;
+      const a=yaw*TAU/360+(swap?TAU/4:0)+turn;
       const parts=shoots&&kind==='hedge'?Math.ceil(width/1.15):1;
       const lanes=shoots&&kind==='hedge'?Math.max(1,Math.round(depth/1.26)):1;
       for(let j=0;j<lanes;j++) for(let i=0;i<parts;i++) {

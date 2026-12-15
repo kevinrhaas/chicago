@@ -44,62 +44,99 @@ function doors(face,x,w,h) {
   ledge(x-w/2-.1,x+w/2+.1,h,h+.1,silver,.34,pewter);
 }
 
-// The horse's head and streaming mane within the agricultural relief on
-// p. 74. Only the visible half of the motif can be read from the plate.
+// Guide p. 74. Stations give the two edges of each cut-out in the 430 x
+// 510 detail, with the y axis down. The frame supplies the inferred scale.
+// Bridge successive stations with a face, a back and the two exposed edges.
 function relief(api,datum,face,h) {
-  const {w,panel,ledge,xy}=face, x=w/2;
-  const y=h+2.26;
-  // The colour plate on View Book leaf 65 resolves the D-shaped frame,
-  // its point of attachment above the fascia and the two upright staffs.
-  const steps=api.light?12:24;
-  for (let i=0;i<steps;i++) {
-    const point=(i,r)=>{
-      const angle=Math.PI*(.5+i/steps);
-      api.vertex(xy(x+.34+r*Math.cos(angle),.36),datum+y+r*Math.sin(angle),scarlet);
+  const {w,ledge,xy}=face, x=w/2, y=h+1.15;
+  const u=t=>x+.34+(t-260)*.01, v=t=>y+(230-t)*.01;
+  function band(rows,tint,front,back,edge=pewter) {
+    const quad=(a,b,c,d,color)=>{
+      const add=([p,q,z])=>api.vertex(xy(u(p),z),datum+v(q),color);
+      add(a); add(b); add(c); add(a); add(c); add(d);
     };
-    point(i,2.3); point(i+1,2.3); point(i,2.09);
-    point(i+1,2.3); point(i+1,2.09); point(i,2.09);
-  }
-  for (const high of [y-2.09,y+2.3]) {
-    panel(x+.33,x+2.9,high-.21,high,scarlet,.36);
-  }
-  for (const shift of [1.25,1.96]) {
-    const u=x+shift;
-    ledge(u-.065,u+.065,h,12.45,pewter,.32,dark);
-    pennant(api,datum,xy,u,12.32);
-  }
-  // Swept metal ribbons and head in profile. Coordinates in the plane of
-  // the disc are offsets from its centre.
-  const ribbon=(pts,tint,d)=>{
-    const v=([u,t])=>api.vertex(xy(x+u,d),datum+y+t,tint);
-    for (let i=2;i<pts.length;i+=2) {
-      v(pts[i-2]); v(pts[i]); v(pts[i+1]);
-      v(pts[i-2]); v(pts[i+1]); v(pts[i-1]);
+    // Trim the bends in the broad sweeps. Leave the crest teeth sharp.
+    if (!api.light && rows.length>=5 && rows.length<=8) {
+      const between=(p,q)=>p.map((n,i)=>.74*n+.26*q[i]);
+      rows=rows.flatMap((row,i)=>i && i+1<rows.length
+        ? [between(row,rows[i-1]),between(row,rows[i+1])] : [row]);
     }
+    let last;
+    for (const [a,b,c,d] of rows) {
+      const row=[[a,b,front],[c,d,front],[c,d,back],[a,b,back]];
+      if (!last) quad(...row,edge);
+      else for (let j=0;j<4;j++) {
+        const k=(j+1)%4;
+        quad(last[j],row[j],row[k],last[k],j===0?tint:edge);
+      }
+      last=row;
+    }
+    quad(...last.reverse(),edge);
+  }
+  const arc=(r,s,depth,back,tint)=>{
+    const steps=api.light?12:32;
+    const rows=Array.from({length:steps+1},(_,i)=>{
+      const a=Math.PI*(i/steps-.5), c=Math.cos(a), t=Math.sin(a);
+      return [260-r*c,230+r*t,260-s*c,230+s*t];
+    });
+    band([[511,230-r,511,230-s],...rows,[511,230+r,511,230+s]],
+      tint,depth,back,'#833822');
   };
-  ribbon([[-1.58,-.66],[-1.51,.01],[-.92,-.69],[-1.14,.64],
-    [-.49,-.28],[-.69,1.02],[.16,-.5],[.11,1.32],[.95,-1.5],[.8,1.15],
-    [1.96,-1.32],[1.8,.61]],warm,.43);
-  ribbon([[-1.03,.61],[-1.14,1.3],[-.63,.76],[-.48,1.18]],silver,.45);
-  ribbon([[-1.45,-.62],[-1.34,-.48],[-.81,-.56],[-.87,-.45],
-    [-.16,-.1],[-.34,.04]],ochre,.47);
-  roundel(api,datum,face,x-.9,y+.35,.11,dark,.5);
-  if (!api.light) {
-    for (let i=0;i<3;i++) {
-      const v=.92-.28*i;
-      ribbon([[-.56,v],[-.53,v+.09],[.19,v+.08],[.19,v+.19],
-        [.71,v-.08],[.77,v+.03],[1.48,v-.49],[1.59,v-.41]],pewter,.48);
+  arc(230,209,.39,.12,scarlet);
+  if (!api.light) arc(224,221,.417,.388,warm);
+  for (const shift of [1.25,1.96]) {
+    const t=x+shift;
+    ledge(t-.065,t+.065,y-2.24,12.45,pewter,.32,dark);
+    if (!api.light) {
+      ledge(t-.099,t+.099,y-2.12,y-1.99,silver,.38,pewter);
+      ledge(t-.085,t+.085,12.38,12.51,warm,.34,ochre);
     }
-    for (const shift of [0,.22,.44]) {
-      ribbon([[-2+shift,-1.38],[-1.89+shift,-1.42],[-.89,-.62],[-.8,-.62]],silver,.48);
-    }
+    pennant(api,datum,xy,t,12.32);
   }
-  // The lower sweep rises from the frame towards the neck.
-  ribbon([[-1.09,-1.84],[-1.04,-1.64],[-.45,-1.97],[-.51,-1.78],
-    [.31,-1.26],[.19,-.94],[.89,-.88],[.94,-.58]],milk,.47);
-  ribbon([[.22,-1.8],[.11,-1.51],[.68,-1.42],[.66,-1.22],
-    [1.53,-1.39],[1.52,-1.2]],warm,.44);
-  panel(x-1.08,x+2.7,h+.19,h+.48,milk,.37);
+  band([[100,380,118,368],[166,413,174,396],[229,440,238,420],
+    [296,446,294,432]],silver,.427,.29);
+  band([[258,433,274,435],[258,391,274,390]],milk,.42,.286);
+  // The poll is to the left. The muzzle dips to the right below three
+  // open sweeps and a serrated crest, with a separate curved piece below.
+  band([[159,230,168,215],[168,262,182,239],[190,300,212,279],
+    [219,322,230,282],[252,334,268,281],[284,328,291,291],
+    [310,314,307,308]],silver,.45,.31);
+  band([[167,225,175,194],[180,245,196,190],[203,260,225,205],
+    [229,270,236,245],[250,276,263,259],[262,273,268,266]],warm,.56,.417);
+  band([[173,211,169,199],[181,206,185,175],[191,202,193,194]],milk,.59,.52);
+  band([[181,216,196,192],[221,203,220,175],[254,202,256,172],
+    [285,209,294,181],[310,227,323,195],[346,221,354,208]],silver,.471,.306);
+  band([[267,279,274,251],[287,286,294,227],[291,265,320,214],
+    [310,256,354,212],[351,252,355,240]],warm,.49,.3);
+  band([[115,373,123,361],[159,385,168,371],[263,396,262,379],
+    [355,399,355,384]],milk,.46,.27);
+  band([[122,364,141,376],[207,293,215,309]],silver,.483,.36);
+  band([[211,378,233,381],[231,343,249,362],[254,335,274,354],
+    [281,337,307,366],[323,361,344,347]],silver,.421,.292);
+  if (api.light) return;
+  for (let i=0;i<3;i++) {
+    const r=10*i;
+    band([[143+r,371,151+r,372],[208+r*.4,302+i*5,211+r*.4,307+i*5]],
+      warm,.506,.411);
+    const t=i*12;
+    band([[218,218+t,224,209+t],[253,212+t,257,204+t],
+      [275,217+t,280,210+t],[296-6*i,229+t,306-6*i,221+t]],milk,.44,.341);
+  }
+  band([[190,206,197,184],[219,189,216,168],[250,182,249,155],
+    [294,182,295,153],[328,197,334,169],[354,212,356,185]],pewter,.394,.298);
+  for (let i=0;i<6;i++) {
+    const a=189+25*i,b=186-29*Math.sin(i*.52);
+    band([[a,b+11,a+10,b-12],[a+18,b+10,a+29,b-15],[a+29,b+15,a+34,b+8]],
+      silver,.424,.314);
+  }
+  band([[192,244,195,240],[218,260,217,253],[241,270,241,267]],ochre,.574,.556);
+  band([[222,309,227,296],[251,317,253,306],[290,315,291,311]],pewter,.481,.449);
+  // Raised cheek, small eye and nostril against the longer muzzle.
+  roundel(api,datum,face,u(210),v(231),.236,silver,.569);
+  roundel(api,datum,face,u(210),v(231),.209,warm,.576);
+  band([[172,212,177,203],[187,217,190,213],[192,223,196,220]],silver,.589,.551);
+  roundel(api,datum,face,u(190),v(225),.022,pewter,.59);
+  band([[248,267,251,262],[257,268,258,264],[261,272,263,271]],pewter,.58,.554);
 }
 
 function pennant({strip,flags},datum,xy,x,top,row=false) {
@@ -130,20 +167,43 @@ function agriculture({parts},datum,bottom,api) {
       for (let j=0;j<bays;j++) {
         const x=j*w/bays;
         panel(x+.16,x+w/bays-.16,.31,2.14,glazing,.075);
+        if (i<30) {
+          const post=frame(face.xy(x,.58),face.xy(x+.13,.58));
+          post.ledge(0,.13,0,2.23,pewter,.16,dark);
+          if (!api.light) {
+            post.ledge(-.023,.153,.04,.16,silver,.181,pewter);
+            post.ledge(-.04,.17,2.11,2.23,silver,.203,pewter);
+          }
+        }
         if (!api.light) {
           panel(x+.08,x+.18,.09,2.34,silver,.11);
+          const center=x+w/bays/2;
+          panel(center-.024,center+.024,.31,1.69,pewter,.104);
           panel(x+.11,x+w/bays-.09,1.67,1.77,pewter,.095);
         }
       }
-      ledge(0,w,2.23,h,i<30?scarlet:warm,.42,silver);
+      ledge(0,w,2.23,h,i<30?scarlet:warm,i<30 ? .85 : .42,silver);
+      if (i<30) {
+        ledge(0,w,2.23,2.31,ochre,.91,pewter);
+        if (!api.light) {
+          panel(0,w,2.38,2.416,warm,.866);
+          for (let x=.23;x<w;x+=2.68) panel(x,x+.017,2.41,h,'#9e3625',.868);
+        }
+      }
     } else if (!api.light) {
       for (const y of [1.06,2.05,3.04]) panel(0,w,y,y+.04,pewter,.028);
       for (let x=.25;x<w;x+=3.8) panel(x,x+.04,.02,h,pewter,.03);
     }
+    if (i>=7 && i<12 && !api.light) {
+      for (let x=.82;x<w-.52;x+=1.92) {
+        panel(x-.37,x+.37,3.17,3.48,dark,.05);
+        ledge(x-.42,x+.42,3.12,3.17,silver,.114,pewter);
+      }
+    }
     if (i>13 && i<30 && !gallery) panel(0,w,2.23,h,scarlet,.045);
     if ([7,11,18,22,24].includes(i)) doors(face,w/2,Math.min(4,w*.55),2.21);
     if (i===18 || i===22) relief(api,datum,face,h);
-    panel(0,w,h-.1,h,i>=13&&i<30?scarlet:milk,gallery ? .47 : .095);
+    panel(0,w,h-.1,h,i>=13&&i<30?scarlet:milk,gallery ? (i<30 ? .87 : .47) : .095);
     if (!api.light && i>=11 && i<=29) {
       panel(0,w,h+.5,h+.565,scarlet,.05);
       for (let x=.1;x<w;x+=2.3) panel(x,x+.05,h,h+.52,pewter,.05);
@@ -190,8 +250,12 @@ function agriculture({parts},datum,bottom,api) {
       return;
     }
     if (i!==1) return;
+    if (!api.light) {
+      for (let x=42.3;x<w;x+=3.24) panel(x,x+.041,h,top-.85,'#19475f',.045);
+      for (let y=h+.83;y<top-.85;y+=.88) panel(42,w,y,y+.035,'#19475f',.042);
+    }
     // Curved return over the north entry, terminating in a quarter arch.
-    const span=42, steps=api.light?5:12;
+    const span=42, steps=api.light?6:18;
     const edge=(j)=>{
       const angle=j*Math.PI/2/steps;
       return [7.65*Math.sin(angle),top-.85-(top-.85-h)*(1-Math.cos(angle))];
@@ -200,21 +264,31 @@ function agriculture({parts},datum,bottom,api) {
       const [d0,y0]=edge(j),[d1,y1]=edge(j+1);
       // Curve the six-metre north return back onto the corner of the
       // surveyed plinth, avoiding a floating square overhang at the entry.
-      const bends=api.light?4:8;
+      const bends=api.light?4:12;
       const point=(k,d)=>{
         const a=k*Math.PI/2/bends;
         return face.xy(6*(1-Math.cos(a)),d*Math.sin(a));
       };
       for (let k=0;k<bends;k++) {
-        api.strip(point(k,d1),point(k+1,d1),datum+y1,datum+y0,silver,
+        api.strip(point(k,d1),point(k+1,d1),datum+y1,datum+y0,k%2?silver:milk,
           point(k+1,d0),point(k,d0));
       }
       api.strip(face.xy(6,d1),face.xy(span,d1),datum+y1,datum+y0,silver,
         face.xy(span,d0),face.xy(6,d0));
       if (!api.light) for (let k=2;k<11;k++) {
         const x=k*3.88;
-        api.strip(face.xy(x,d1+.018),face.xy(x+.06,d1+.018),datum+y1+.025,
-          datum+y0+.025,pewter,face.xy(x+.06,d0+.018),face.xy(x,d0+.018));
+        const a=face.xy(x,d1+.052),b=face.xy(x+.104,d1+.052);
+        const c=face.xy(x,d0+.052),d=face.xy(x+.104,d0+.052);
+        api.strip(a,b,datum+y1+.05,datum+y0+.05,warm,d,c);
+        // The two sides of a standing seam have sloping edges. All four
+        // vertices take different heights along the arch.
+        const side=(left,right)=>{
+          for (const v of [left[0],right[0],right[1],left[0],right[1],left[1]]) {
+            api.vertex(v[0],datum+v[1],pewter);
+          }
+        };
+        side([[face.xy(x,d1),y1],[face.xy(x,d0),y0]],[[a,y1+.05],[c,y0+.05]]);
+        side([[b,y1+.05],[d,y0+.05]],[[face.xy(x+.104,d1),y1],[face.xy(x+.104,d0),y0]]);
       }
       api.vertex(face.xy(span),datum+h,dark);
       api.vertex(face.xy(span,d0),datum+y0,dark);
@@ -227,7 +301,13 @@ function agriculture({parts},datum,bottom,api) {
       return face.xy(31-2.88*Math.cos(v),8.8+2.88*Math.sin(v));
     });
     shell(api,datum,{pts:[face.xy(28.12),...bow,face.xy(33.88)],
-      height_m:top-.74,wall:saffron,roof:warm},datum+h);
+      height_m:top-.74,wall:saffron,roof:warm},datum+h,(p,q)=>{
+        const f=frame(p,q);
+        f.panel(0,f.w,top-.84,top-.74,warm,.042);
+        if (api.light) return;
+        for (let y=h+.84;y<top-.91;y+=.86) f.panel(0,f.w,y,y+.025,ochre,.022);
+        f.panel(0,.022,h+.05,top-.84,ochre,.026);
+      });
     for (let j=0;j<5;j++) {
       const x=1+j*2.75;
       ledge(x,x+.08,top,top+3.7,pewter,.09);
@@ -243,10 +323,15 @@ function agriculture({parts},datum,bottom,api) {
       const pts=[mix(a,b,u),mix(a,b,v),mix(d,c,v),mix(d,c,u)];
       const top=wing.height_m-j*.76;
       shell(api,datum,{pts,height_m:top,wall:dark,roof:warm},datum+h,(p,q,i)=>{
-        if (i!==1 || j!==2) return;
+        if (i!==1) return;
         const {w,panel,ledge}=frame(p,q);
-        panel(0,w,h+.16,top-.52,glazing,.045);
         ledge(0,w,top-.38,top,warm,1.25,ochre);
+        if (!api.light) {
+          panel(0,w,top-.37,top-.31,scarlet,1.27);
+          for (let x=.26;x<w;x+=2.7) panel(x,x+.028,top-.31,top,silver,1.28);
+        }
+        if (j!==2) return;
+        panel(0,w,h+.16,top-.52,glazing,.045);
         if (!api.light) for (let x=.24;x<w;x+=3.1) {
           panel(x,x+.13,h,top-.38,silver,.09);
         }
@@ -256,9 +341,10 @@ function agriculture({parts},datum,bottom,api) {
 }
 
 // Keep the surveyed chords and round the junctions between them on the
-// upper drum. Only the shell above the main roof uses these points.
-function soften(pts,steps) {
+// upper drum. Preserve the distinct east corner in the p. 76 view.
+function soften(pts,steps,corner=-1) {
   return pts.flatMap((p,i)=>{
+    if (i===corner) return [p];
     const a=mix(p,pts[(i+pts.length-1)%pts.length],.46);
     const b=mix(p,pts[(i+1)%pts.length],.46);
     return Array.from({length:steps+1},(_,j)=>{
@@ -339,6 +425,7 @@ function dairyStair(api,datum,bottom,face) {
     api.strip(pts[0],pts[1],bottom,y,silver);
     if (i===steps-1) api.strip(pts[1],pts[2],bottom,y,silver);
     api.slab(pts,y,pewter);
+    if (!api.light) api.strip(xy(x-.012),xy(x-.012,width),y-.042,y,silver);
     api.decks.push({id:'dairy_exhibit:stair:'+i,kind:'step',pts,y});
   }
   const landing=steps*rise;
@@ -361,39 +448,62 @@ function dairy({parts},datum,bottom,api) {
     const face=frame(a,b), {w,panel,ledge}=face;
     if (i===8 || i===12 || i===13) {
       const x=i===8?w*.48:w*.5;
-      if (i===8) panel(0,w,.05,4.12,dark,.035);
+      if (i===8) panel(0,w,.05,4.95,dark,.035);
       if (i===13) panel(0,w,3.0,3.82,dark,.035);
       ledge(x-.55,x+.55,0,2.22,silver,.075);
       panel(x-.47,x+.47,0,2.15,'#192327',.086);
+      if (!api.light) {
+        ledge(x-.6,x+.6,2.19,2.24,milk,.159,pewter);
+        panel(x-.412,x+.412,.19,2.05,dark,.096);
+        panel(x+.34,x+.393,1,1.36,silver,.11);
+        for (const t of [-.435,.385]) panel(x+t,x+t+.05,.09,2.13,pewter,.117);
+      }
       return;
     }
     if (i===10) {
-      // The three slender posts stop at the deep white balcony fascia.
-      // Above, ten rail sections span the recessed strip of dark glass.
-      panel(0,w,.04,h-.17,dark,.035);
-      ledge(0,w,2.21,4.35,milk,.52,silver);
+      // Free-standing piers below the fascia. The balcony rail sits
+      // clear of the upper windows and wraps round to the stair side.
+      panel(0,w,.04,h-.17,'#172327',.035);
+      ledge(-.05,w+.24,2.21,4.35,milk,.52,silver);
       ledge(w*.66,w,.02,2.24,milk,.49,silver);
       panel(w*.705,w*.765,.02,2.28,dark,.51);
+      const posts=frame(face.xy(0,.26),face.xy(w,.26));
+      const rail=frame(face.xy(0,.457),face.xy(w,.457));
       for (let j=0;j<3;j++) {
         const x=.34+3.41*j;
-        ledge(x,x+.18,0,2.21,milk,.49,silver);
+        posts.ledge(x,x+.18,0,2.21,milk,.19,silver);
+        if (!api.light) {
+          posts.ledge(x-.018,x+.198,.03,.14,pewter,.208,silver);
+          posts.ledge(x-.035,x+.215,2.12,2.21,silver,.221,pewter);
+        }
       }
       for (let j=0;j<=10;j++) {
-        const x=.1+j*(w-.26)/10;
-        ledge(x,x+.06,4.35,4.61,milk,.52,silver);
-        if (!api.light) panel(x,x+.05,4.35,h-.19,'#52605f',.053);
+        const x=.05+j*(w+.09)/10;
+        rail.ledge(x,x+.06,4.35,4.61,milk,.062,silver);
+        if (!api.light && j<10) {
+          panel(x,x+.05,4.35,h-.19,'#52605f',.053);
+          if (x<w*.66) panel(x,x+.05,0,2.21,'#37474a',.055);
+        }
       }
-      ledge(.01,w-.01,4.61,4.68,milk,.54,silver);
-      ledge(-.4,w,5.84,6.02,milk,.96,silver);
+      rail.ledge(0,w+.25,4.61,4.68,milk,.088,silver);
+      ledge(-.4,w+.35,5.84,6.02,milk,.96,silver);
       ledge(-.14,w-.11,6.02,h,milk,.65,pewter);
+      if (!api.light) {
+        ledge(-.46,w+.39,5.924,5.963,silver,1.026,pewter);
+        ledge(-.11,w+.24,2.21,2.28,silver,.54,pewter);
+        ledge(w*.705,w*.765,2.28,2.35,pewter,.64,silver);
+        panel(w*.716,w*.753,.23,2.14,glazing,.532);
+        panel(w*.752,w*.758,.94,1.32,milk,.552);
+      }
       return;
     }
     if (i===11) {
       panel(0,w*.53,4.35,5.86,dark,.032);
       ledge(0,w,5.98,6.06,milk,.35,silver);
       ledge(0,3.41,2.21,4.35,milk,.24,silver);
-      ledge(0,3.41,4.61,4.68,milk,.29,silver);
-      for (let j=0;j<3;j++) ledge(.04+1.63*j,.1+1.63*j,4.35,4.61,milk,.29,silver);
+      const rail=frame(face.xy(0,.179),face.xy(w,.179));
+      rail.ledge(-.47,3.41,4.61,4.68,milk,.088,silver);
+      for (let j=0;j<3;j++) rail.ledge(.04+1.63*j,.1+1.63*j,4.35,4.61,milk,.062,silver);
       dairyStair(api,datum,bottom,face);
       return;
     }
@@ -437,32 +547,43 @@ function dairy({parts},datum,bottom,api) {
       f.panel(0,f.w,.04,8.77,dark,.046);
     }
   });
-  const roof=48*.3048;
-  shell(api,datum,{...drum,pts:soften(drum.pts,api.light?1:3),height_m:roof,wall:milk},datum+h,(a,b)=>{
+  // Guide p. 76 puts the right cornice below the level predicted by
+  // a flat roof at the guide's 48 feet. Carry the roof up to that peak
+  // behind the cornice so the silhouette falls away on both sides.
+  const roof=48*.3048, rim=13.3;
+  const outline=soften(drum.pts,api.light?1:3,6);
+  shell(api,datum,{...drum,pts:outline,height_m:rim,wall:milk},datum+h,(a,b)=>{
     const {w,panel}=frame(a,b);
-    panel(0,w,roof-.085,roof,pewter,.022);
-    if (!api.light && w>1.8) panel(0,.027,h,roof-.085,silver,.016);
+    panel(0,w,rim-.085,rim,pewter,.022);
+    if (!api.light && w>1.8) panel(0,.027,h,rim-.085,silver,.016);
   });
+  const center=outline.reduce(([u,v],[x,y])=>[u+x/outline.length,v+y/outline.length],[0,0]);
+  api.peak(outline,datum+rim,center,datum+roof,drum.roof);
   dairyTower(api,datum,tower,h,frame);
 }
 
-// Stacked saucers and a needle from the Illinois Host House photograph
-// on p. 90. The first ring rests inside the registered 40-foot outline.
+// The lantern has flat decorated panels below two overhanging rounded
+// saucers. Preserve the shaft's twelve surveyed faces and round the rims.
 function crown(api,datum,drum,shaft) {
-  const h=shaft.height_m;
-  const {pts}=shaft;
+  const h=shaft.height_m, {pts}=shaft;
   const center=pts.reduce(([u,v],[x,y])=>[u+x/pts.length,v+y/pts.length],[0,0]);
   const rings=[
     [drum.height_m,1,shaft.wall],[h-5.32,1,silver],[h-5.07,.84,pewter],
-    [h-4.34,.84,milk],[h-4.16,.4,pewter],[h-3.71,.4,silver],
-    [h-3.47,.79,pewter],[h-3.26,.79,milk],[h-3.06,.29,silver],
-    [h-2.53,.29,milk],[h-2.38,.56,pewter],[h-2.22,.56,milk],
-    [h-2.1,.13,pewter],[h,.03,dark],
+    [h-4.41,.84,milk],[h-4.31,.87,silver],[h-4.23,.87,pewter],
+    [h-4.16,.38,milk],[h-3.75,.38,silver],[h-3.56,.42,milk],
+    [h-3.32,.68,pewter],[h-3.21,.68,silver],[h-3.14,.30,milk],
+    [h-3.03,.27,pewter],[h-2.51,.29,milk],[h-2.35,.47,pewter],
+    [h-2.24,.47,milk],[h-2.13,.12,silver],[h-2.04,.025,milk],[h,.008,silver],
   ];
+  const smooth=soften(pts,api.light?1:2);
   let prev=null,level;
   for (const [y,r,tint] of rings) {
-    const row=pts.map(p=>mix(center,p,r));
+    const row=(r<1?smooth:pts).map(p=>mix(center,p,r));
     if (prev) {
+      if (prev.length!==row.length) {
+        api.slab(prev,datum+level,silver);
+        prev=smooth;
+      }
       for (const [i,p] of row.entries()) {
         const k=(i+1)%row.length;
         api.strip(prev[i],prev[k],datum+level,datum+y,tint,row[k],p);
@@ -471,14 +592,32 @@ function crown(api,datum,drum,shaft) {
     prev=row;
     level=y;
   }
-  api.slab(prev,datum+level,dark);
+  api.peak(prev,datum+level,center,datum+level,silver);
   const frame=facadeFrame(datum,api);
+  const sill=drum.height_m+.36, head=h-5.92;
   pts.forEach((p,i)=>{
-    const {w,panel,ledge}=frame(p,pts[(i+1)%pts.length]);
+    const face=frame(p,pts[(i+1)%pts.length]), {w,panel,ledge}=face;
     ledge(0,.12,drum.height_m,h-5.33,milk,.14,silver);
-    panel(.22,w-.1,drum.height_m+.7,h-5.74,pewter,.045);
-    if (!api.light) for (let y=drum.height_m+.86;y<h-5.85;y+=.41) {
-      panel(.22,w-.1,y,y+.12,milk,.072);
+    // Paired relief panels below the circular heads on the lantern.
+    const x=w/2;
+    panel(x-.37,x+.37,sill,head-.35,pewter,.045);
+    roundel(api,datum,face,x,head-.24,.36,silver,.06);
+    if (api.light) return;
+    roundel(api,datum,face,x,head-.24,.31,warm,.085,.25);
+    ledge(x-.038,x+.038,sill,head-.52,milk,.082,silver);
+    for (let j=0;j<3;j++) {
+      const y=sill+.74*j;
+      for (const sign of [-1,1]) {
+        const a=face.xy(x+sign*.022,.092),b=face.xy(x+sign*.36,.092);
+        const v=(p,t)=>api.vertex(p,datum+y+t,silver);
+        if (sign>0) {
+          v(a,.34); v(b,0); v(b,.31);
+          v(b,.31); v(a,.65); v(a,.34);
+        } else {
+          v(b,0); v(a,.34); v(b,.31);
+          v(a,.34); v(a,.65); v(b,.31);
+        }
+      }
     }
   });
 }
@@ -508,18 +647,35 @@ function host({parts},datum,bottom,api) {
       const h=part.height_m;
       const bays=Math.round(w/4.3);
       if (i===3 || i===2) {
-        panel(.03,w-.03,.62,3.36,dark,.05);
+        // The deep portico casts shade across the transoms. Three closely
+        // spaced ribs articulate the outside of each intermediate pier.
+        panel(.03,w-.03,.56,3.36,dark,.05);
         for (let j=0;j<bays;j++) {
-          const x=j*w/bays;
-          ledge(x,x+.46,.05,3.43,milk,.6,silver);
-          panel(x+.6,x+w/bays-.12,.73,3.16,glazing,.085);
+          const x=j*w/bays, right=(j+1)*w/bays;
+          ledge(x,x+.62,.05,3.43,silver,1.06,pewter);
+          panel(x+.66,right-.05,.67,2.84,'#354a53',.085);
           if (!api.light) {
-            panel(x+w/bays*.55,x+w/bays*.55+.06,.65,3.31,silver,.11);
-            panel(x+.47,x+w/bays,2.79,2.86,pewter,.11);
+            for (let k=0;k<3;k++) {
+              const rib=x+.025+k*.195;
+              ledge(rib,rib+.139,.1,3.37,milk,1.15,silver);
+            }
+            for (let k=1;k<4;k++) {
+              const bar=x+.62+(right-x-.62)*k/4;
+              panel(bar,bar+.041,.65,2.91,pewter,.11);
+            }
+            for (let k=0;k<4;k++) {
+              const y=2.84+k*.125;
+              ledge(x+.62,right,y,y+.039,pewter,.24,dark);
+            }
           }
         }
-        ledge(0,w,3.37,3.68,milk,1.28,silver);
-        ledge(0,w,.11,.56,milk,.29,silver);
+        ledge(i===3?-1.28:0,w,3.37,3.73,milk,1.28,silver);
+        ledge(i===3?-1.23:0,w,3.73,3.78,pewter,1.23,silver);
+        ledge(i===3?-1.04:0,w,.11,.56,milk,1.04,silver);
+        ledge(i===3?-1.09:0,w,.56,.64,silver,1.09,pewter);
+        if (!api.light) {
+          for (let x=.23;x<w;x+=.42) panel(x,x+.017,3.37,3.73,silver,1.29);
+        }
       }
       panel(0,w,h-.12,h,pewter,.03);
       if (!api.light) {
@@ -539,25 +695,53 @@ function host({parts},datum,bottom,api) {
     }
     ledge(0,.31,3.69,h+1.1,milk,.35,silver);
     ledge(w-.31,w,3.69,h+1.1,milk,.35,silver);
-    if (i===4 || i===5 || i===0) {
-      // Paired stepped fins flank the lighter lantern.
-      for (let j=0;j<6;j++) {
-        const x=.21+j*.19, y=h+.18+j*.4;
-        ledge(x,x+.19,h,y,silver,.12,pewter);
-        panel(x,x+.19,y-.12,y,pewter,.14);
+    const signed=i===4 || i===5 || i===0;
+    if (signed) {
+      // Stepped fins silhouette against the lantern on either side.
+      for (const sign of [-1,1]) {
+        const start=sign===1 ? .31 : w-.31;
+        ledge(start-.09,start+.09,h,h+2.02,silver,.22,pewter);
+        for (let j=0;j<7;j++) {
+          const y=h+.13+j*.26, end=start+sign*(.64-j*.082);
+          ledge(Math.min(start,end),Math.max(start,end),y,y+.066,pewter,.126,dark);
+        }
       }
     }
+    // Narrow sidelights flank a broad central pane. Leave the middle of
+    // the round plaque blank as the Guide cannot resolve an inscription.
     ledge(u-1.26,u+1.26,4.08,h-1.46,milk,.23,silver);
-    panel(u-1.06,u+1.06,4.31,h-1.69,dark,.25);
-    panel(u-.07,u+.07,4.31,h-1.69,pewter,.28);
-    for (const y of [6.31,8.44]) panel(u-1.06,u+1.06,y,y+.12,silver,.29);
-    roundel(api,datum,face,u,h-.74,.62,pewter,.23);
-    roundel(api,datum,face,u,h-.74,.51,warm,.26);
+    panel(u-1.06,u+1.06,4.31,h-1.69,'#172329',.25);
+    for (const dx of [-.69,.69]) ledge(u+dx-.04,u+dx+.04,4.31,h-1.69,silver,.294,pewter);
+    for (const y of [6.31,8.44]) ledge(u-1.06,u+1.06,y,y+.088,silver,.308,pewter);
+    ledge(u-1.31,u+1.31,4.06,4.18,silver,.43,pewter);
+    const cy=h-.74;
+    roundel(api,datum,face,u,cy,.655,pewter,.18);
+    roundel(api,datum,face,u,cy,.553,warm,.254);
+    if (!api.light) {
+      const ring=(i,r,d)=>{
+        const a=i*Math.PI/16;
+        return [face.xy(u+Math.cos(a)*r,d),datum+cy+Math.sin(a)*r];
+      };
+      for (let j=0;j<32;j++) {
+        for (const [r0,d0,r1,d1,tint] of [[.655,.18,.601,.289,silver],[.601,.289,.542,.254,pewter]]) {
+          const a=ring(j,r0,d0),b=ring(j+1,r0,d0),c=ring(j+1,r1,d1),d=ring(j,r1,d1);
+          for (const p of [a,b,c,a,c,d]) api.vertex(...p,tint);
+        }
+      }
+      roundel(api,datum,face,u,cy,.49,silver,.259,.461);
+    }
     ledge(0,w,h-.08,h,silver,.19);
-    if (i===4 || i===5 || i===0) {
-      const size=Math.min(.74,(w-.54)/8.56);
-      const letters={xy:(x,out)=>face.xy(x,out+.16)};
-      word(letters,'ILLINOIS',u-4.22*size,h,size);
+    if (signed) {
+      // Space narrow I's separately and seat the letters on a common rail.
+      const size=Math.min(.58,(w-2.01)/6.8);
+      const letters={xy:(x,out)=>face.xy(x,out+.055)};
+      const label='ILLINOIS', advances=[.43,.96,.96,.43,1.12,1.19,.43,1.01];
+      let left=u-size*advances.reduce((a,b)=>a+b,0)/2;
+      ledge(left-.14,w-left+.14,h,h+.066,dark,.24,pewter);
+      for (const [j,width] of advances.entries()) {
+        word(letters,label[j],left+size*(width*.5-.45),h+.072,size,dark,{radius:.077,depth:.119});
+        left+=size*width;
+      }
     }
   });
   crown(api,datum,drum,shaft);

@@ -1,19 +1,22 @@
 import { ShapeUtils, Vector2 } from 'three';
 
-// Guide p. 51 (PDF 59). These are outlines specific to this photograph.
-// Each pair below gives a letter's left and right edges in the scan, measured
-// from a crop starting at (98, 1972) on a 2059 x 3136 page. Rectifying each
-// line separately retains Buick's generous spacing and the close-set I's in
-// Frigidaire. The two bays left of Buick also appear in View Book PDF 39.
-const spans = {
-  GM:         [252,295, 299,350],
-  GENERAL:    [910,940, 944,967, 972,998, 1002,1026, 1029,1053, 1054,1078, 1080,1103],
-  MOTORS:     [912,948, 952,984, 987,1012, 1014,1043, 1046,1073, 1076,1098],
-  BUICK:      [155,177, 184,205, 227,233, 253,277, 304,326],
-  FRIGIDAIRE: [431,447, 449,473, 479,485, 494,520, 528,533, 541,567, 571,598, 606,611, 618,641, 644,661],
-  // Only part of OLDSMOBILE survives the left crop. These spacings are estimates.
-  OLDSMOBILE: [0,25, 28,44, 47,70, 73,92, 95,124, 127,152, 155,175, 179,184, 188,205, 208,225],
-  CHEVROLET:  [0,25, 31,53, 59,77, 81,106, 111,133, 138,164, 170,187, 193,211, 215,237]
+// Guide p. 51, View Book p. 39 and the night advertisement in the
+// alternate guide. First number is the run width, then individual letter
+// widths in the same units. Zero marks a word space. Lay these widths out
+// on the building plane so that perspective is applied only by the camera.
+const widths = {
+  GM: [98,43,51],
+  GENERAL: [193,30,23,26,24,24,24,23],
+  MOTORS: [186,36,32,25,29,27,22],
+  BUICK: [171,22,21,6,24,22],
+  FRIGIDAIRE: [230,16,24,6,26,5,26,27,5,23,17],
+  OLDSMOBILE: [225,25,16,23,19,29,25,20,5,17,17],
+  CHEVROLET: [237,25,22,18,25,22,26,17,18,22],
+  'WINTON ENGINES': [302,31,6,22,20,24,22,0,17,22,23,6,22,17,19],
+  TRUCKS: [142,19,20,21,22,21,19],
+  CADILLAC: [205,22,22,21,6,17,17,22,22],
+  'LA SALLE': [172,17,22,0,19,22,17,17,17],
+  'BODY BY FISHER': [282,20,24,21,22,0,20,22,0,17,6,19,21,17,20]
 };
 
 // Coordinates are percentages of each letter box, upward from the baseline.
@@ -62,6 +65,9 @@ const windows = {
   S:[[98,92,75,100,38,100,17,94,5,83,4,69,11,59,66,34,74,25,69,17,58,14,37,14,12,22,0,9,26,0,65,0,87,7,99,20,98,33,85,46,33,68,28,76,34,84,50,87,66,86,87,80]],
   T:[[0,100,100,100,100,85,61,85,61,0,39,0,39,85,0,85]],
   U:[[0,100,...arc(50,32,50,32,180,360,12),100,100,77,100,...arc(50,32,27,18,0,-180,10),23,100]],
+  N:[[0,0,0,100,10,100,81,33,81,100,100,100,100,0,90,0,19,67,19,0]],
+  W:[[0,100,16,100,30,39,46,100,54,100,71,39,84,100,100,100,77,0,68,0,50,60,33,0,24,0]],
+  Y:[[0,100,23,100,50,59,77,100,100,100,61,43,61,0,39,0,39,43]],
   V:[[0,100,21,100,50,37,80,100,100,100,54,0,46,0]]
 };
 
@@ -75,23 +81,32 @@ function cutLetter([outline,...holes]) {
   }
   const outer=path(outline,false), inner=holes.map(p=>path(p,true));
   const triangles=ShapeUtils.triangulateShape(outer,inner);
-  return {rings:[outer,...inner],points:[outer,...inner].flat(),triangles};
+  const xs=outer.map(p=>p.x), left=Math.min(...xs);
+  return {rings:[outer,...inner],points:[outer,...inner].flat(),triangles,
+    left, width:Math.max(...xs)-left};
 }
 
 export function motorSigns(datum,{vertex,light}) {
   const cache=new Map();
-  return function label(face,text,y,h,span) {
+  return function label(face,text,y,h,span,colour) {
     const shapes=text==='GM' ? tower : text==='GENERAL'||text==='MOTORS' ? entrance : windows;
-    const limits=spans[text], unit=span/(limits.at(-1)-limits[0]);
-    const start=(face.w-span)/2;
-    const front=shapes===windows ? .18 : .31;
-    const ink=shapes===tower ? '#43494a' : '#292628';
+    const [run,...letters]=widths[text], unit=span/run;
+    // Divide the available air between visible edges, including the
+    // narrow I. Reserve an extra half cap for each word break.
+    const spaces=letters.filter(w=>!w).length;
+    const wordGap=h*.5;
+    const gap=(span-unit*letters.reduce((a,b)=>a+b,0)-spaces*wordGap)/(text.length-spaces-1);
+    let x=(face.w-span)/2;
+    const front=shapes===tower ? .31 : .18;
+    const ink=colour ?? (shapes===tower ? '#43494a' : '#292628');
     for(let i=0;i<text.length;i++) {
+      if (text[i]===' ') { x+=wordGap; continue; }
       const template=shapes[text[i]];
       if (!cache.has(template)) cache.set(template,cutLetter(template));
-      const {points,rings,triangles}=cache.get(template);
-      const x=start+(limits[2*i]-limits[0])*unit, w=(limits[2*i+1]-limits[2*i])*unit;
-      const add=(p,d,tint)=>vertex(face.xy(x+w*p.x/100,d),datum+y+h*p.y/100,tint);
+      const {points,rings,triangles,left,width}=cache.get(template);
+      const origin=x, w=letters[i]*unit;
+      x+=w+gap;
+      const add=(p,d,tint)=>vertex(face.xy(origin+w*(p.x-left)/width,d),datum+y+h*p.y/100,tint);
       for (const tri of triangles) for (const index of tri) add(points[index],front,ink);
       if (shapes!==windows) {
         for (const [a,b,c] of triangles) {

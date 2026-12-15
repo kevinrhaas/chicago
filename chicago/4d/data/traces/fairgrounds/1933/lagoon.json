@@ -11570,7 +11570,7 @@
     {
       "id": "flying_turns_entrance",
       "label": "Flying Turns entrance",
-      "note": "The fair guide compared Flying Turns to a toboggan ride and a roller coaster. The April plan shows a twisting course behind this entrance. A Midway photograph records the long canopy, lettering and pennants. The canopy height is estimated, and the track is still missing.",
+      "note": "The fair guide compared Flying Turns to a toboggan and a roller coaster. The April plan describes iron-banded wood troughs on timber supports, rising to 40 feet. The stacked turns, open bracing and railed ascent follow Midway views. The heights of individual turns and the way they connect behind the shed are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11621,6 +11621,814 @@
           "style": "flat",
           "wall": "#e9c099",
           "roof": "#787c78"
+        },
+        {
+          "sheet": 3,
+          "basis": "Inferred envelope around the dashed troughs and rear shelter on Sanborn image 3. The 40-foot figure is the overall height. The enclosure and individual elevations are estimates.",
+          "pixels": [
+            [
+              3589.37,
+              5956.83
+            ],
+            [
+              3571.22,
+              5734.39
+            ],
+            [
+              3593.37,
+              5712.27
+            ],
+            [
+              3632.27,
+              5708.18
+            ],
+            [
+              3635.49,
+              5679.8
+            ],
+            [
+              3655.14,
+              5672.13
+            ],
+            [
+              3681.59,
+              5672.65
+            ],
+            [
+              3700.89,
+              5693.05
+            ],
+            [
+              3706.44,
+              5733.38
+            ],
+            [
+              3741.4,
+              6066.16
+            ],
+            [
+              3601.22,
+              6080.89
+            ]
+          ],
+          "pts": [
+            [
+              2239.336,
+              -4358.805
+            ],
+            [
+              2271.515,
+              -4347.797
+            ],
+            [
+              2275.611,
+              -4350.241
+            ],
+            [
+              2277.672,
+              -4355.834
+            ],
+            [
+              2281.985,
+              -4355.247
+            ],
+            [
+              2283.853,
+              -4357.863
+            ],
+            [
+              2284.766,
+              -4361.79
+            ],
+            [
+              2282.476,
+              -4365.404
+            ],
+            [
+              2276.726,
+              -4367.734
+            ],
+            [
+              2228.877,
+              -4385.355
+            ],
+            [
+              2221.454,
+              -4365.2
+            ]
+          ],
+          "height_m": 12.192,
+          "style": "flat",
+          "wall": "#d6bd99",
+          "roof": "#91877a"
+        }
+      ]
+    },
+    {
+      "id": "lindy_loop_1933",
+      "label": "Lindy Loop",
+      "note": "The smaller of two circular rides opposite Flying Turns stood inside a low paneled ring. A street photograph shows rows of small lamps along the arches above the cars. The map locates the ring. The entrance, striped pylons, colors and arrangement of the cars are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views",
+        "loc_chicago_midway_1933",
+        "loc_midway_amusement_1933",
+        "billboard_midway_june_1933"
+      ],
+      "parts": [
+        {
+          "sheet": 3,
+          "pixels": [
+            [
+              3437.14,
+              6353.94
+            ],
+            [
+              3433.16,
+              6337.2
+            ],
+            [
+              3434.55,
+              6320.05
+            ],
+            [
+              3441.17,
+              6304.16
+            ],
+            [
+              3452.37,
+              6291.1
+            ],
+            [
+              3467.06,
+              6282.14
+            ],
+            [
+              3483.8,
+              6278.16
+            ],
+            [
+              3500.95,
+              6279.55
+            ],
+            [
+              3516.84,
+              6286.17
+            ],
+            [
+              3529.9,
+              6297.37
+            ],
+            [
+              3538.86,
+              6312.06
+            ],
+            [
+              3542.84,
+              6328.8
+            ],
+            [
+              3541.45,
+              6345.95
+            ],
+            [
+              3534.83,
+              6361.84
+            ],
+            [
+              3523.63,
+              6374.9
+            ],
+            [
+              3508.94,
+              6383.86
+            ],
+            [
+              3492.2,
+              6387.84
+            ],
+            [
+              3475.05,
+              6386.45
+            ],
+            [
+              3459.16,
+              6379.83
+            ],
+            [
+              3446.1,
+              6368.63
+            ]
+          ],
+          "pts": [
+            [
+              2174.978,
+              -4351.184
+            ],
+            [
+              2177.301,
+              -4349.969
+            ],
+            [
+              2179.887,
+              -4349.533
+            ],
+            [
+              2182.482,
+              -4349.916
+            ],
+            [
+              2184.83,
+              -4351.081
+            ],
+            [
+              2186.704,
+              -4352.916
+            ],
+            [
+              2187.918,
+              -4355.24
+            ],
+            [
+              2188.355,
+              -4357.825
+            ],
+            [
+              2187.972,
+              -4360.42
+            ],
+            [
+              2186.806,
+              -4362.768
+            ],
+            [
+              2184.972,
+              -4364.642
+            ],
+            [
+              2182.648,
+              -4365.856
+            ],
+            [
+              2180.063,
+              -4366.293
+            ],
+            [
+              2177.468,
+              -4365.91
+            ],
+            [
+              2175.119,
+              -4364.745
+            ],
+            [
+              2173.246,
+              -4362.91
+            ],
+            [
+              2172.031,
+              -4360.586
+            ],
+            [
+              2171.594,
+              -4358.001
+            ],
+            [
+              2171.978,
+              -4355.406
+            ],
+            [
+              2173.143,
+              -4353.057
+            ]
+          ],
+          "height_m": 3.97,
+          "style": "cylinder",
+          "wall": "#135365",
+          "roof": "#865038"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2175.668,
+              -4347.234
+            ],
+            [
+              2173.665,
+              -4348.283
+            ],
+            [
+              2175.139,
+              -4351.101
+            ],
+            [
+              2177.141,
+              -4350.054
+            ]
+          ],
+          "height_m": 1.26,
+          "style": "flat",
+          "wall": "#135365",
+          "roof": "#9a7353"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2182.817,
+              -4347.9
+            ],
+            [
+              2183.27,
+              -4347.252
+            ],
+            [
+              2182.623,
+              -4346.8
+            ],
+            [
+              2182.17,
+              -4347.446
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#535058",
+          "roof": "#f7e8c8"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2184.958,
+              -4350.2
+            ],
+            [
+              2185.41,
+              -4349.553
+            ],
+            [
+              2184.764,
+              -4349.1
+            ],
+            [
+              2184.31,
+              -4349.746
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#535058",
+          "roof": "#f7e8c8"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2175.4,
+              -4345.605
+            ],
+            [
+              2175.005,
+              -4344.92
+            ],
+            [
+              2174.32,
+              -4345.315
+            ],
+            [
+              2174.716,
+              -4346.0
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#535058",
+          "roof": "#f7e8c8"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2171.32,
+              -4346.464
+            ],
+            [
+              2170.925,
+              -4345.78
+            ],
+            [
+              2170.24,
+              -4346.175
+            ],
+            [
+              2170.635,
+              -4346.859
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#535058",
+          "roof": "#f7e8c8"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2167.27,
+              -4353.992
+            ],
+            [
+              2166.482,
+              -4354.062
+            ],
+            [
+              2166.551,
+              -4354.847
+            ],
+            [
+              2167.338,
+              -4354.778
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#f8e8c5",
+          "roof": "#f7e8c8"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2167.819,
+              -4357.942
+            ],
+            [
+              2167.032,
+              -4358.011
+            ],
+            [
+              2167.101,
+              -4358.798
+            ],
+            [
+              2167.888,
+              -4358.729
+            ]
+          ],
+          "height_m": 10.38,
+          "style": "tower",
+          "wall": "#f8e8c5",
+          "roof": "#f7e8c8"
+        }
+      ]
+    },
+    {
+      "id": "bozo_1933",
+      "label": "Bozo",
+      "note": "The inclined entrance led up to a platform that rose and dipped around this large circular ride. Two American flags flew above the name board. The April plan locates the ring. Its profile, colors, ramp dimensions and the number and shapes of the cars are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "chicagology_midway_views",
+        "loc_chicago_midway_1933",
+        "loc_midway_amusement_1933",
+        "billboard_midway_june_1933"
+      ],
+      "parts": [
+        {
+          "sheet": 3,
+          "pixels": [
+            [
+              3621.58,
+              6333.19
+            ],
+            [
+              3617.44,
+              6318.06
+            ],
+            [
+              3616.0,
+              6302.44
+            ],
+            [
+              3617.29,
+              6286.8
+            ],
+            [
+              3621.28,
+              6271.63
+            ],
+            [
+              3627.84,
+              6257.38
+            ],
+            [
+              3636.77,
+              6244.49
+            ],
+            [
+              3647.81,
+              6233.34
+            ],
+            [
+              3660.62,
+              6224.28
+            ],
+            [
+              3674.81,
+              6217.58
+            ],
+            [
+              3689.94,
+              6213.44
+            ],
+            [
+              3705.56,
+              6212.0
+            ],
+            [
+              3721.2,
+              6213.29
+            ],
+            [
+              3736.37,
+              6217.28
+            ],
+            [
+              3750.62,
+              6223.84
+            ],
+            [
+              3763.51,
+              6232.77
+            ],
+            [
+              3774.66,
+              6243.81
+            ],
+            [
+              3783.72,
+              6256.62
+            ],
+            [
+              3790.42,
+              6270.81
+            ],
+            [
+              3794.56,
+              6285.94
+            ],
+            [
+              3796.0,
+              6301.56
+            ],
+            [
+              3794.71,
+              6317.2
+            ],
+            [
+              3790.72,
+              6332.37
+            ],
+            [
+              3784.16,
+              6346.62
+            ],
+            [
+              3775.23,
+              6359.51
+            ],
+            [
+              3764.19,
+              6370.66
+            ],
+            [
+              3751.38,
+              6379.72
+            ],
+            [
+              3737.19,
+              6386.42
+            ],
+            [
+              3722.06,
+              6390.56
+            ],
+            [
+              3706.44,
+              6392.0
+            ],
+            [
+              3690.8,
+              6390.71
+            ],
+            [
+              3675.63,
+              6386.72
+            ],
+            [
+              3661.38,
+              6380.16
+            ],
+            [
+              3648.49,
+              6371.23
+            ],
+            [
+              3637.34,
+              6360.19
+            ],
+            [
+              3628.28,
+              6347.38
+            ]
+          ],
+          "pts": [
+            [
+              2184.947,
+              -4377.652
+            ],
+            [
+              2187.027,
+              -4376.474
+            ],
+            [
+              2189.281,
+              -4375.677
+            ],
+            [
+              2191.639,
+              -4375.282
+            ],
+            [
+              2194.029,
+              -4375.303
+            ],
+            [
+              2196.38,
+              -4375.739
+            ],
+            [
+              2198.618,
+              -4376.575
+            ],
+            [
+              2200.679,
+              -4377.789
+            ],
+            [
+              2202.496,
+              -4379.342
+            ],
+            [
+              2204.017,
+              -4381.187
+            ],
+            [
+              2205.195,
+              -4383.267
+            ],
+            [
+              2205.993,
+              -4385.521
+            ],
+            [
+              2206.388,
+              -4387.879
+            ],
+            [
+              2206.366,
+              -4390.269
+            ],
+            [
+              2205.931,
+              -4392.62
+            ],
+            [
+              2205.094,
+              -4394.858
+            ],
+            [
+              2203.881,
+              -4396.919
+            ],
+            [
+              2202.327,
+              -4398.736
+            ],
+            [
+              2200.482,
+              -4400.257
+            ],
+            [
+              2198.402,
+              -4401.435
+            ],
+            [
+              2196.149,
+              -4402.233
+            ],
+            [
+              2193.79,
+              -4402.628
+            ],
+            [
+              2191.4,
+              -4402.606
+            ],
+            [
+              2189.049,
+              -4402.171
+            ],
+            [
+              2186.811,
+              -4401.334
+            ],
+            [
+              2184.751,
+              -4400.121
+            ],
+            [
+              2182.933,
+              -4398.568
+            ],
+            [
+              2181.412,
+              -4396.722
+            ],
+            [
+              2180.234,
+              -4394.642
+            ],
+            [
+              2179.437,
+              -4392.389
+            ],
+            [
+              2179.042,
+              -4390.03
+            ],
+            [
+              2179.063,
+              -4387.64
+            ],
+            [
+              2179.499,
+              -4385.289
+            ],
+            [
+              2180.335,
+              -4383.051
+            ],
+            [
+              2181.549,
+              -4380.991
+            ],
+            [
+              2183.102,
+              -4379.173
+            ]
+          ],
+          "height_m": 8.93,
+          "style": "cylinder",
+          "wall": "#ab432e",
+          "roof": "#865038"
+        },
+        {
+          "sheet": 3,
+          "basis": "Estimated from the elevated Midway photograph and street view.",
+          "pts": [
+            [
+              2193.777,
+              -4372.656
+            ],
+            [
+              2192.689,
+              -4370.732
+            ],
+            [
+              2183.863,
+              -4375.726
+            ],
+            [
+              2184.951,
+              -4377.649
+            ]
+          ],
+          "height_m": 2.04,
+          "style": "flat",
+          "wall": "#ab432e",
+          "roof": "#9a7353"
         }
       ]
     },
@@ -11821,11 +12629,12 @@
     {
       "id": "ride_booths",
       "label": "Midway stalls near the rides",
-      "note": "These three stalls served the crowds moving between rides. The April map places one behind The Barrels and two along Leif Eriksen Drive. A street photograph shows striped shelters and open counters in this part of the Midway. The vendors and awning colors are uncertain.",
+      "note": "These stalls served people moving between rides. The April plan places one behind The Barrels and two along Leif Eriksen Drive. A postcard looking south shows a banded corner and a striped awning near Carter’s. The placement on this booth, colors and vendors remain uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "chicagology_midway_views",
-        "century_of_progress_1933_official_guide"
+        "century_of_progress_1933_official_guide",
+        "newberry_midway_1933"
       ],
       "parts": [
         {
@@ -12016,7 +12825,7 @@
     {
       "id": "midway_miniature_village",
       "label": "Miniature village",
-      "note": "A quarter bought admission to a village of small houses, shops, restaurants and theatrical performances. Photographs show the Tavern’s half-timbered front and projecting windows. The April plan gives the heights of the two towers, but the Tavern’s position in the court is uncertain.",
+      "note": "A quarter bought admission to this village of small houses, shops and restaurants. The official guide describes sixty people with dwarfism living here and advertises theatrical performances. The signs preserve an advertising term now considered offensive. A 1933 postcard shows the two rounded turrets and a stepped doorway. The April map gives the tower heights. The Tavern’s place in the court remains uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -12024,7 +12833,9 @@
         "chicagology_midway_views",
         "newberry_miniature_gate",
         "newberry_miniature_skyline",
-        "newberry_miniature_court"
+        "newberry_miniature_court",
+        "newberry_miniature_facade_1933",
+        "newberry_midway_1933"
       ],
       "parts": [
         {
@@ -12397,11 +13208,13 @@
     {
       "id": "dance_ship_1933",
       "label": "The Dance Ship",
-      "note": "The Pirate Ship Company offered a dance ship and two soda fountains. The April map draws the bow toward the Midway and the square stern toward the lake. The guide lists the Dance Ship and Pirate Ship separately, so their relationship is uncertain. The portholes and railings are estimates.",
+      "note": "The Dance Ship offered dining and dancing on two decks. The upper deck was open to the air. In July, The Billboard reported that Texas Guinan and her troupe opened here under the Pirate Ship name. Look above the miniature village in the southward Midway postcard for the crossed braces over the bow. The shape and depth of the bridge are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "chicagology_midway_views"
+        "chicagology_midway_views",
+        "newberry_midway_1933",
+        "billboard_dance_ship_1933"
       ],
       "parts": [
         {
@@ -12468,11 +13281,12 @@
     {
       "id": "carters_mystery_show",
       "label": "Carter’s Mystery Show",
-      "note": "Charles J. Carter presented his magic show on Leif Eriksen Drive. A Midway photograph shows outlined capitals, a striped headdress and portrait posters beside the entrance. The date of the photograph is uncertain. The poster art is a modern AI reconstruction.",
+      "note": "Charles J. Carter presented his magic show on Leif Eriksen Drive. A Midway photograph shows outlined capitals, a striped headdress and portrait posters beside the entrance. A second view looking south shows TEMPLE OF MYSTERY along the side. The exposure dates are uncertain. The poster art is a modern AI reconstruction.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "chicagology_midway_views"
+        "chicagology_midway_views",
+        "newberry_midway_1933"
       ],
       "parts": [
         {
@@ -12522,12 +13336,14 @@
     },
     {
       "id": "midway_show_fronts",
-      "label": "Midway show fronts and Ripley’s Odditorium",
-      "note": "Visitors approaching Carter’s magic show passed Ripley’s Odditorium and two smaller attractions. A street photograph shows the tall Ripley sign, a row of poles and an arched signboard with a stork. The April map marks this area as proposed, so the building depths are estimates.",
+      "label": "Clif Wilson’s Snake Show and Ripley’s Odditorium",
+      "note": "Clif Wilson’s Snake Show stood between Ripley’s and the Two-Headed Baby. On June 3, 1933, The Billboard described Wilson’s “picturesque jungle front” and named Carey Jones, billed as Snakeoid, among the performers. The tall poles appear to read GIANT 30 FT MONSTERS with ALIVE below at both ends. The number and smaller letters are uncertain. The lettering records an advertising claim. The building depths are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "chicagology_midway_views"
+        "chicagology_midway_views",
+        "billboard_midway_june_1933",
+        "newberry_midway_1933"
       ],
       "parts": [
         {
@@ -14402,8 +15218,8 @@
       "reason": "A 35-foot projection on the lagoon side falls across the reconstructed drive edge. The restaurant behind it is included."
     },
     {
-      "label": "Flying Turns, Bozo, Heydey, Lindy Loop and the Barrels",
-      "reason": "The April sheet depicts ride tracks and machinery rather than continuous building roofs. The Flying Turns entry is represented."
+      "label": "Heydey and the Barrels",
+      "reason": "The April sheet shows tracks and machinery. The positions and appearance of these two rides still need study."
     },
     {
       "label": "Additional Midway booths and the Florida Alligator Show",

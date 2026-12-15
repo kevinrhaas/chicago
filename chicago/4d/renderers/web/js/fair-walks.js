@@ -109,7 +109,7 @@ export function fairWalks(doc, ground, confidence, detail) {
 
 // The existing eight-metre tiles carry the joints. Vary wear on a much
 // broader continuous field, independent of the slab grid and district cuts.
-// R = dust, G = swept/scuffed patches, B = displacement of the fine grain.
+// R = dust, G = swept patches, B = grain displacement, A = contact wear.
 function wear1933() {
   const size=128, pixels=new Uint8Array(size*size*4);
   let seed=330723;
@@ -129,7 +129,23 @@ function wear1933() {
     pixels[k]=128+137*cloud(x,y)+110*patch(x,y);
     pixels[k+1]=128+141*sweep(x,y)+91*small(x,y);
     pixels[k+2]=128+244*small(x,y);
-    pixels[k+3]=255;
+    pixels[k+3]=128;
+  }
+  // A broken mixture of pale rubs and darker deposits, across the joins
+  // as well as on the slabs. Wrap over the edges of this 128-pixel tile.
+  for(let i=0;i<620;i++) {
+    const u=(.5+random())*size, v=(.5+random())*size;
+    const a=Math.PI*random(), c=Math.cos(a), s=Math.sin(a);
+    const length=2.35+2.9*random(), width=.85+.74*random(), gain=219*random();
+    const ix=Math.floor(u), iy=Math.floor(v);
+    for(let j=-4;j<=4;j++) for(let k=-4;k<=4;k++) {
+      const x=ix+j, y=iy+k, dx=x-u, dy=y-v;
+      const l=(dx*c+dy*s)/length, t=(dy*c-dx*s)/width+.32*l*l;
+      const f=1-l*l-t*t;
+      if(f<=0) continue;
+      const at=4*((y&(size-1))*size+(x&(size-1)))+3;
+      pixels[at]=Math.max(0,Math.min(255,pixels[at]+gain*f*(1+.66*random())));
+    }
   }
   const wear=new THREE.DataTexture(pixels,size,size);
   wear.wrapS=wear.wrapT=THREE.RepeatWrapping;
@@ -153,17 +169,59 @@ const joints1933=`
   vec2 joint=.0045/fairBond.xy;
   vec2 area=max(vec2(0.),min(joint,dist+.5*foot)-max(-joint,dist-.5*foot))/foot;
   area*=1.-smoothstep(vec2(.23),vec2(.55),foot);
-  diffuseColor.rgb*=1.-.58*max(area.x,area.y);
+  diffuseColor.rgb*=1.-(.58-.45*apron)*max(area.x,area.y);
+`;
+
+// The Midway street photograph and Newberry 417520 show one broad,
+// worn surface across the street and the walk. Keep the estimated changes of
+// finish, but narrow their contrast from Flying Turns past the show fronts.
+// The warm grey and the exact limits are estimates. Coordinates follow
+// the Midway apron and drive on the registered 1933 plan.
+const midwayTint={
+  promenade:'#c7c1b5', court:'#cdc7bb', path:'#c3bcae',
+  edging:'#c7c2b5', leif_eriksen:'#c0baae'
+};
+const midwayWear=`
+  float apron=0., rubbed=0.;
+  if(fairTint.r>0.) {
+    vec2 midway=mat2(.936,-.352,.352,.936)*(fairEN-vec2(2223.,-4477.));
+    vec2 edge=(abs(midway)-vec2(31.,161.))/vec2(18.,35.);
+    apron=1.-smoothstep(0.,1.,max(edge.x,edge.y));
+    // At the Lincoln Group, Newberry 416716 shows a darker strip
+    // along the drive. Fade its edges into the lighter apron.
+    float lane=abs(midway.x-1.5+2.*worn.g);
+    rubbed=.43*worn.a+.10*worn.b
+      -.24*(1.-smoothstep(1.,8.,lane))*(1.-smoothstep(-103.,15.,midway.y));
+    #if defined(USE_BUMPMAP) || defined(USE_NORMALMAP)
+      // Resolve smaller patches in Full. Take derivatives before the
+      // boundary, then skip this lookup everywhere outside the Midway.
+      vec2 scuffUv=(midway+.49*worn.gb)/8.7;
+      vec2 du=dFdx(scuffUv), dv=dFdy(scuffUv);
+      if(apron>0.) {
+        vec4 scuff=textureGrad(fairWear,scuffUv,du,dv)-.5;
+        rubbed+=.39*scuff.a+.17*scuff.g;
+      }
+    #endif
+    vec3 pavement=fairTint;
+    #ifdef USE_MAP
+      pavement*=mix(sampledDiffuseColor.rgb,vec3(.887),.41);
+    #endif
+    diffuseColor.rgb=mix(diffuseColor.rgb,pavement,apron);
+  }
 `;
 
 // Retain the confidence shader and its material cache key. Ground vertices
 // are already in local metres, including along the mapless drive ribbon.
-function detail1933(material,wear,grit,span,strength,bond) {
+function detail1933(material,wear,grit,span,strength,bond,finish) {
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'|1933-paving-1'+(bond?':joint':'');
+  // A uniform keeps the original shader batches. Black disables the
+  // local treatment on the city's streets and sidewalks.
+  const tint=new THREE.Color(midwayTint[finish]??0);
+  material.customProgramCacheKey=()=>key+'|1933-paving-2'+(bond?':joint':'');
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(this,shader,renderer);
     if (bond) shader.uniforms.fairBond={value:new THREE.Vector3(...bond)};
+    shader.uniforms.fairTint={value:tint};
     shader.uniforms.fairWear={value:wear};
     shader.uniforms.fairGrit={value:grit};
     shader.uniforms.fairGrain={value:new THREE.Vector2(1/span,grit?strength:0)};
@@ -174,16 +232,20 @@ uniform sampler2D fairWear;
 uniform sampler2D fairGrit;
 uniform vec2 fairGrain;
 uniform vec3 fairBond;
+uniform vec3 fairTint;
 `+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-  vec3 worn=texture2D(fairWear,fairEN/48.).rgb-.5;
+  vec4 worn=texture2D(fairWear,fairEN/48.)-.5;
+  ${midwayWear}
   vec2 aggregate=(fairEN+.26*worn.gb)*fairGrain.x;
   float grain=texture2D(fairGrit,aggregate).r-.5;
   grain=.79*grain+.48*(texture2D(fairGrit,mat2(1.3,.85,-.85,1.3)*aggregate).r-.5);
-  float dust=.34*worn.r+.20*worn.g;
-  diffuseColor.rgb*=1.+dust*vec3(1.1,1.,.83)+grain*fairGrain.y;
+  float dust=.34*worn.r+.20*worn.g+apron*rubbed;
+  grain*=1.+.33*apron;
+  diffuseColor.rgb*=max(vec3(.08*apron),1.+dust*vec3(1.1,1.,.83)+grain*fairGrain.y);
   ${bond?joints1933:''}
 `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-  roughnessFactor=clamp(roughnessFactor+worn.g*.21+grain*fairGrain.y*.22,.50,1.);
+  roughnessFactor=clamp(roughnessFactor+worn.g*.21+grain*fairGrain.y*.22
+    +apron*rubbed*.44,.50,1.);
 `);
   };
   material.needsUpdate=true;
@@ -215,13 +277,13 @@ export async function finish1933Paving(meshes,detail) {
   ]);
   for(const {name,geometry,material:m} of ground) {
     if (name.startsWith('context:fair:walk:')) {
-      const path=name.endsWith(':path');
+      const finish=name.split(':').at(-1), path=finish==='path';
       m.roughness=path?.97:.87;
       if (!light) {
         m.bumpMap=m.map;
         m.bumpScale=path?.008:.014;
       }
-      detail1933(m,wear,grit,path?1.3:.76,path?1.12:.70,bond1933[name.split(':').at(-1)]);
+      detail1933(m,wear,grit,path?1.3:.76,path?1.12:.70,bond1933[finish],finish);
     } else {
       const walk=name.endsWith('sidewalks');
       if (!light) {
@@ -238,7 +300,7 @@ export async function finish1933Paving(meshes,detail) {
         m.roughnessMap=walk?walkOrm:roadOrm;
       }
       m.roughness=m.roughnessMap?1:walk?.86:.76;
-      detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8);
+      detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8,null,name.split(':').at(-1));
     }
   }
   // These maps belong to one context, shared across all eight materials.

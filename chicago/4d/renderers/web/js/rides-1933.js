@@ -1,4 +1,4 @@
-import { ShapeUtils, Vector2 } from 'three';
+import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three';
 // April Sanborn image 3. For the source of each elevation see RIDES.md.
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
@@ -147,6 +147,7 @@ export function drawRides(record,datum,bottom,api) {
         for(const j of [0,1,2,0,2,3,2,1,0,3,2,0]) vertex(...points[j],red);
       }
     }
+    flyingTrack(api,xy,at,base,block,record.parts[1]?.height_m);
     return;
   }
 
@@ -228,4 +229,240 @@ export function drawRides(record,datum,bottom,api) {
     word(front,letter,x-adjust,4.22,.8,ivory);
     x+=.856-2*adjust;
   }
+}
+
+// x runs south along the entrance. z runs back toward Lake Michigan.
+// Each control gives x, z and the trough bed in metres from grade.
+const course=[
+  [16.5,51,.31],[16.5,56,.31],[14.8,60,.45],[14.4,63,.59],[15.35,65.15,.7],[17.5,66,.78],[19.6,65.17,.88],[20.65,63,1.02],
+  [21,57,.62],[21,48,.61],[21,45,1.13],[21,35,8.02],[21,31,10.15],
+  [21,28,10.49],[20.95,24,10.36],[20.6,20,10.05],
+  [19,14,9.11],[16,10.8,8.42],[12,9.6,7.85],[7.7,10.4,7.28],[5.7,13.3,7.12],
+  [7,16.3,7.19],[12.3,18.6,7.0],[16.6,21.6,7.19],[16.8,25,7.24],[12.4,29.6,6.62],
+  [8.1,33.5,6.51],[7.1,36.4,6.66],[8,39.2,6.54],[12,42.4,6.19],
+  [14.65,44.3,5.98],[15.55,46.6,5.83],[14.5,49.08,5.6],[12,50,5.23],[9.65,49,4.77],[8.76,46.8,4.26],[9.6,44.6,3.8],[12.3,42.5,3.19],
+  [16.7,39.4,3.67],[17.5,35.6,4.16],[16.5,33.1,3.92],[12.3,29.6,3.24],
+  [8.7,26.7,4.19],[7.3,23.6,4.7],[8.4,20.4,4.3],[12.3,18.6,3.32],
+  [16.6,16.3,3.88],[17.1,12,4.33],[15.3,9.1,4.34],[12,8.47,4.24],
+  [8.1,9,4.17],[5,11,3.73],[3.72,15,3.11],[3.62,27,2.42],[4,45,1.33],
+  [4.1,55,1.28],[4.55,59,1.43],[7.6,61,1.49],[11,60,1.44],[11.7,57.6,1.26],
+  [9,51,.82],[8.9,46,.55],[11.7,43.5,.43],[15.6,45.3,.31]
+];
+
+// Sanborn image 3 gives the paths and a 1–40 ft height range. Postcard 18
+// separates the turns in elevation. The vertical profile and the concealed
+// connections at the rear shed are interpolations. See RIDES.md.
+function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
+  const boards='#bfa589', bent='#d6bd99', trim='#f2dfbc', rim='#fff0d3';
+  const stave='#97755c', bed='#795037', heart='#704930', shadow='#573b30', iron='#453a31';
+  const curve=new CatmullRomCurve3(course.map(p=>new Vector3(...p)),true);
+  curve.arcLengthDivisions=800;
+  const bays=96, steps=light ? 2 : 4, count=bays*steps;
+  const path=curve.getSpacedPoints(count).slice(0,count);
+  function quad(a,b,c,d,paint) {
+    for (const [x,z,h] of [a,b,c,a,c,d]) vertex(xy(x,-z),at(h),paint);
+  }
+
+  // A rectangular timber in local (along frontage, back, height) space.
+  function timber(a,b,w,paint) {
+    const [dx,dz,dh]=b.map((v,i)=>v-a[i]);
+    const run=Math.hypot(dx,dz), length=Math.hypot(run,dh);
+    const c=run ? dx/run : 1, s=run ? dz/run : 0;
+    const side=[-s,c,0], up=[-c*dh/length,-s*dh/length,run/length];
+    function end(p) {
+      return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+        p.map((x,i)=>x+w*.5*(side[i]*u+up[i]*v)));
+    }
+    const l=end(a), r=end(b);
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4;
+      quad(l[i],l[j],r[j],r[i],paint);
+    }
+    if (!light) {
+      quad(l[3],l[2],l[1],l[0],paint);
+      quad(...r,paint);
+    }
+  }
+
+  // Sweep a wood trough with a low inside lip and a higher outside wall.
+  // The two long straights have shallower edges than the banked bends.
+  const sections=path.map(({x,y:z,z:h},i)=>{
+    const p=path[(i+count-1)%count], q=path[(i+1)%count];
+    const dx=q.x-p.x, dz=q.y-p.y, run=Math.hypot(dx,dz);
+    const point=(u,v,f=0)=>[x+(f*dx-u*dz)/run,z+(f*dz+u*dx)/run,h+v];
+    // Estimate banking across one bent either side, independent of detail.
+    const a=path[(i+count-steps)%count], b=path[(i+steps)%count];
+    const u=b.x-a.x, v=b.y-a.y;
+    const bend=Math.tanh(44*(u*(b.y+a.y-2*z)-v*(b.x+a.x-2*x))/Math.hypot(u,v)**3);
+    const high=.64+Math.abs(bend)*.59;
+    const l=Math.min(peak-h,high+.37*bend), r=Math.min(peak-h,high-.37*bend);
+    const profile=light ? [
+      [-1.1,l,shadow],[-.58,0,bed],[.58,0,shadow],[1.1,r,rim],
+      [1.24,r,boards],[1.14,.05,heart],[.62,-.2,shadow],
+      [-.62,-.2,heart],[-1.14,.05,boards],[-1.24,l,rim]
+    ] : [
+      [-1.1,l,shadow],[-1.06,l*.49,heart],[-.9,l*.18,bed],[-.64,.035,heart],
+      [-.38,0,bed],[.38,0,heart],[.64,.035,bed],[.9,r*.18,heart],
+      [1.06,r*.49,shadow],[1.1,r,rim],[1.27,r,trim],[1.27,r-.19,boards],
+      [1.18,r*.39,stave],[1.04,.035,heart],[.64,-.2,shadow],
+      [-.64,-.2,heart],[-1.04,.035,stave],[-1.18,l*.39,boards],
+      [-1.27,l-.19,trim],[-1.27,l,rim]
+    ];
+    return {point,x,z,h,l,r,row:profile.map(([u,v])=>point(u,v)),profile};
+  });
+  sections.forEach(({row,profile},i)=>{
+    const next=sections[(i+1)%count].row;
+    for (let j=0;j<row.length;j++) {
+      const k=(j+1)%row.length;
+      quad(row[j],next[j],next[k],row[k],profile[j][2]);
+    }
+  });
+
+  // Fit narrow iron bands between the timber frames, clear of the posts.
+  if (!light) for (let i=steps/2;i<count;i+=steps) {
+    const {l,r,point}=sections[i];
+    for (const side of [-1,1]) {
+      const lip=side>0 ? r : l, band=(w,y,f)=>point(w*side,y,f);
+      for (const [w,y,w1,y1] of [[.65,-.22,1.06,.015],[1.06,.015,1.2,lip*.39],[1.2,lip*.39,1.29,lip-.08]]) {
+        const pts=[band(w,y,-.034),band(w,y,.034),band(w1,y1,.034),band(w1,y1,-.034)];
+        if (side>0) pts.reverse();
+        quad(...pts,iron);
+      }
+    }
+    quad(point(-.65,-.22,-.034),point(.65,-.22,-.034),
+      point(.65,-.22,.034),point(-.65,-.22,.034),iron);
+  }
+
+  // Leave the lower trough free at crossovers. Use continuous stringers
+  // under the high turns to carry the gaps in the timber frames.
+  const frames=sections.filter((_,i)=>i%steps===0);
+  const sides=[-1,1];
+  for (const b of frames) {
+    const {point,h}=b;
+    b.feet=[];
+    let left=-1.28,right=1.28;
+    for (const side of sides) {
+      const lip=side>0 ? b.r : b.l;
+      // Widen the bent where the leg would pierce a lower trough.
+      for (let width=1.16;width<4;width+=.38) {
+        const [x,z]=point(width*side,0);
+        if (x<2 || x>22.6 || z<7.16) break;
+        const low=x>14 && z>44.6 && z<57 ? 3.43 : base;
+        if (h-low<.34) break;
+        if (sections.some(t=>t.h>low && t.h<h-1.6 && (t.x-x)**2+(t.z-z)**2<2.12)) continue;
+        const foot=y=>[x,z,y];
+        b.feet.push({side,foot,low});
+        if (side<0) left=-width-.12;
+        else right=width+.12;
+        timber(foot(low),foot(h-.27),.17,bent);
+        break;
+      }
+      if (!light) timber(point(side*1.30,-.34),point(side*1.30,lip-.05),.145,trim);
+    }
+    timber(point(left,-.28),point(right,-.28),.17,boards);
+  }
+  frames.forEach((a,i)=>{
+    const b=frames[(i+1)%bays];
+    const height=Math.min(a.h,b.h);
+    if (height>.85) for (const side of sides) {
+      timber(a.point(side*.65,-.23),b.point(side*.65,-.23),.15,heart);
+      if (height<6.9 || light) continue;
+      const u=side*1.21;
+      timber(a.point(u,-.3),a.point(u,-.95),.109,bent);
+      timber(a.point(u,-.95),b.point(u,-.95),.113,trim);
+      timber(a.point(u,-.95),b.point(u,-.29),.101,trim);
+    }
+    for (const {side,foot,low} of a.feet) {
+      const other=b.feet.find(f=>f.side===side);
+      if (!other || low!==other.low) continue;
+      // Raise the diagonals when the line between two posts spans a bend.
+      const [x,z]=foot(0), [X,Z]=other.foot(0);
+      const top=height-.42;
+      let sill=low;
+      for (const t of sections) {
+        if (t.h>=height-1.6 || t.h<=low) continue;
+        if ((t.x-(x+X)/2)**2+(t.z-(z+Z)/2)**2<3.7) sill=Math.max(sill,t.h+2.15);
+      }
+      if (top-sill<1.05) continue;
+      const n=Math.ceil((top-sill)/(light ? 5 : 3.15));
+      for (let j=0;j<n;j++) {
+        const y=sill+(top-sill)*j/n, y1=sill+(top-sill)*(j+1)/n;
+        const [p,q]=(i+j)%2 ? [foot,other.foot] : [other.foot,foot];
+        timber(p(y+.1),q(y1),.118,trim);
+        if (j || !light) timber(p(y+.1),q(y+.1),.12,bent);
+      }
+    }
+  });
+
+  // Railed ascent at the south face. Take the rail from the swept section
+  // so its posts follow the foot and crown of the slope.
+  const lift=frames.filter(b=>b.x>20.6 && b.z>19 && b.z<44.7);
+  lift.forEach(({point},i)=>{
+    for (const edge of [-1.31,1.31]) {
+      timber(point(edge,-.28),point(edge,1.66),.095,bent);
+      if (i) for (const y of [.96,1.61])
+        timber(lift[i-1].point(edge,y),point(edge,y),.085,trim);
+    }
+  });
+
+  // A separate low rail descends from the north end of the canopy.
+  // Its dark skirt screens the foot of the return in postcard 18.
+  const spans=17;
+  const rail=(j,y)=>{
+    const t=j/spans;
+    return [1.59+.76*t,7.19+46.3*t,3.29-2.06*t+y];
+  };
+  for (let i=0;i<=spans;i++) {
+    timber(rail(i,-.18),rail(i,1.08),.103,trim);
+    if (!light) {
+      const [x,z,y]=rail(i,0);
+      timber([x,z,base],[x,z,y],.13,boards);
+    }
+    if (i) {
+      const a=rail(i-1,0), b=rail(i,0);
+      quad([a[0],a[1],base],[b[0],b[1],base],b,a,shadow);
+      quad([b[0],b[1],base],[a[0],a[1],base],a,b,heart);
+      if (!light) timber(rail(i-1,-.24),rail(i,-.24),.105,bent);
+      timber(a,b,.22,boards);
+      for (const y of [.54,1.04]) timber(rail(i-1,y),rail(i,y),.075,trim);
+    }
+  }
+
+  // The plan marks a one-storey shelter astride the east end. Keep both
+  // gables open below the tie beams where the trough enters and leaves.
+  const eave=3.52, ridge=3.93;
+  for (const side of [-1,1]) {
+    const x=18.35+side*4.29;
+    block(x-.09,x+.09,-57,side<0 ? -47.8 : -44.76,base,eave-.15,boards);
+    for (let i=side<0 ? 1 : 0;i<=4;i++) {
+      const z=44.76+3.05*i;
+      block(x-.14,x+.14,-z-.11,-z+.11,base,eave,bent);
+    }
+    const edge=18.35+side*4.35;
+    const p=[[18.35,44.48,ridge],[edge,44.48,eave],[edge,57.24,eave],[18.35,57.24,ridge]];
+    if (side<0) p.reverse();
+    quad(...p,'#91877a');
+    quad(...p.reverse(),shadow);
+    timber([edge,44.48,eave],[edge,57.24,eave],.17,trim);
+    for (const z of [44.48,57.24])
+      timber([edge,z,eave],[18.35,z,ridge],.16,trim);
+  }
+  for (const z of [44.52,57.2]) timber([14,z,eave],[22.7,z,eave],.22,bent);
+
+  // Rail the low end and screen the side of the return. The boundary
+  // follows the outside of the machinery, as does its ground footprint.
+  const fence=[[2.35,53.49],[2.45,59.9],[6,62.8],[12.08,62.8],[13.01,67.08],
+    [16,67.94],[19.87,67.44],[22.45,64.08],[22.64,58],[22.64,57]];
+  function screen(a,b) {
+    const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3.1);
+    quad([...a,base],[...b,base],[...b,1.14],[...a,1.14],heart);
+    quad([...b,base],[...a,base],[...a,1.14],[...b,1.14],shadow);
+    timber([...a,1.14],[...b,1.14],.12,bent);
+    if (!light) for (let i=0;i<n;i++) {
+      const post=a.map((v,j)=>v+(b[j]-v)*i/n);
+      timber([...post,base],[...post,1.17],.15,boards);
+    }
+  }
+  for (let i=1;i<fence.length;i++) screen(fence[i-1],fence[i]);
+  screen([22.61,44.75],[22.61,7.13]);
 }

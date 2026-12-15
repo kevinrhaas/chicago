@@ -10,6 +10,10 @@ The [Official Guide, pp. 185–187](https://archive.org/details/officialguideboo
 
 **Ride stands** (`ride_booths`, x 3955–4288, y 6306–6641). One stands behind The Barrels and two face Leif Eriksen Drive. The [southward Midway photograph](https://chicagology.com/centuryprogress/1933fair13/) shows a striped shelter and open counters at lower left, with Lindy Loop and Bozo across the way. Its date is uncertain. It informs the awning and counter details of the booths and games lanes. The picture cannot identify every stand or establish the paint colors.
 
+Look just to the right of Carter’s in [Newberry 417520](https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520). In the 816 × 512 card, the high corner of the banded screen falls near x 703. The corner of the third mapped stand projects near x 699 from the [southward viewpoint](MIDWAY.md#approaching-from-the-north). I placed the tapering screen and striped valance on this stand provisionally. They may have belonged to the show next door. The 7.16 × 3.66 m footprint follows the plan. The 6.16 m peak and 2.35 m clearance under the valance are estimates. The closer striped shelter at the right edge of the card remains unplaced.
+
+![Looking south past the banded stand toward Carter’s in the walk](details/midway-south.jpg)
+
 **Washrooms** (`midway_washrooms`, x 3483–3661, y 6688–6780). The April drawing says “Toilets,” 12 feet, plaster board on wood studding. The stepped end is simplified. The two entrances, clerestory vents, entrance hoods and lettering are estimates.
 
 ## Opposite the Lincoln Group

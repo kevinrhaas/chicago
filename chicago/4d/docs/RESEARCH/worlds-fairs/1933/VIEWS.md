@@ -12,7 +12,7 @@ These renderings follow the fair from the North Entrance to the southern gates. 
 
 ![Along the show fronts · reconstructed exterior](views/midway_show_fronts.jpg)
 
-Compare the sequence from right to left. Carter’s headdress rises above the cornice. A rounded billboard, a screen of poles and Ripley’s high sign follow. The camera uses 15 reference points in the photograph. The estimated widths fit this view. The April drawing marks the adjoining site as proposed, so the rear walls remain provisional.
+Compare the sequence from right to left. Carter’s headdress rises above the cornice. A rounded billboard, Clif Wilson’s Snake Show and Ripley’s high sign follow. The camera uses 15 reference points in the photograph. The estimated widths fit this view. The April drawing marks the adjoining site as proposed, so the rear walls remain provisional.
 
 [Original street photograph](<https://chicagology.com/centuryprogress/1933fair13/>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
@@ -26,7 +26,7 @@ Look for the cave, the two floodlights, the small admission placard and the long
 
 ## On the published walks
 
-The left column shows the desktop setting at 1280 × 800. The right shows the phone setting at 390 × 780. Each row uses the same location and heading. Open a view for the original resolution.
+The two views of Carter’s start on the same patch of pavement at 8:10 a.m. The desktop camera takes in the whole row at 2400 × 1140. The phone camera turns 3.3° right to put the stork and the headdress together. The other rows use the same location and heading at 1280 × 800 and 390 × 780. Open a view for the original resolution.
 
 | Desktop | Phone |
 | --- | --- |
@@ -101,7 +101,7 @@ The back of a fan and two pointed ends rise above a ribbed roof on the card. The
 
 ![Flying Turns · reconstructed exterior](views/flying_turns_entrance.jpg)
 
-At the edge of the photograph, the Flying Turns name appears in a frame above the striped canopy. Slim pennants mark the ends. This plate shows the entrance only. A full reconstruction of the track needs a view of its turns and elevations.
+At the edge of the photograph, the Flying Turns name appears in a frame above the striped canopy. Slim pennants mark the ends. Behind the entrance, the [reconstructed track](RIDES.md#behind-the-entrance) follows the stacked curves visible on [postcard 18](https://www.loc.gov/pictures/item/2025665694/). The individual elevations and the connections at the far end are estimates.
 
 [Library of Congress, LC-USZ62-30120](<https://www.loc.gov/pictures/item/2017658565/>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
@@ -117,7 +117,7 @@ The north and south buildings face each other across an open walk. Both are mark
 
 ![The miniature village · reconstructed exterior](views/midway_miniature_village-entry.jpg)
 
-The gate has battlements, small pointed turrets and a taller lookout behind the entrance. Sanborn records towers of 42 and 48 feet. The card does not establish the full width of the front. The roof colors, other faces and closed gate are interpretations.
+The gate has battlements, twin domed turrets and a taller lookout behind the entrance. Sanborn records towers of 42 and 48 feet. The card does not establish the full width of the front. The roof colors, other faces and closed gate are interpretations.
 
 [Newberry postcard 415868](<https://commons.wikimedia.org/wiki/File:Midget_Village_(NBY_415868).jpg>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 
@@ -133,7 +133,7 @@ Two projecting bays with small panes and window boxes flank a clipped gable. The
 
 ![The Dance Ship · reconstructed exterior](views/dance_ship_1933.jpg)
 
-Read the ship shape in plan. A low bow faces the Midway. The deck steps up beyond it, with two raised sections over the main floor. The drawing gives heights of 14 and 16 feet. Glazing, portholes and trim are estimates. The guide’s Pirate Ship may refer to a different attraction.
+Read the ship shape in plan. A low bow faces the Midway. The deck steps up beyond it, with two raised sections over the main floor. The drawing gives heights of 14 and 16 feet. Glazing, portholes and trim are estimates. [Reports of the Guinan show](DANCE-SHIP.md#the-dance-ship-from-the-north) suggest the Dance Ship and Pirate Ship were two names for this concession.
 
 [April 1933 plan, image 3](<https://www.loc.gov/resource/g4104cm.g017901933/?sp=3>) · [Sanborn image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3)
 

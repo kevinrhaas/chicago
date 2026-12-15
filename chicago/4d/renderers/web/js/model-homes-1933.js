@@ -19,8 +19,8 @@ function glazing(face,x0,x1,y0,y1,bays,light,out=.045) {
   panel(x0,x1,y0,y1,shadow,out);
   for (let i=0;i<bays;i++) {
     const a=x0+i*pitch+.06, b=x0+(i+1)*pitch-.06;
-    panel(a,b,y0+.09,y1-.08,i%2 ? '#43535c' : glass,out+.012);
-    panel(a,b,y1-(y1-y0)*.23,y1-.08,'#7e9497',out+.016);
+    panel(a,b,y0+.09,y1-.08,i%2 ? '#435966' : glass,out+.012);
+    panel(a,b,y1-(y1-y0)*.23,y1-.08,'#738e9c',out+.016);
     if (!light) {
       for (const k of [.27,.53,.77]) {
         const y=y0+(y1-y0)*k;
@@ -28,6 +28,32 @@ function glazing(face,x0,x1,y0,y1,bays,light,out=.045) {
       }
     }
   }
+}
+
+// The shaded glass behind both entrances is in pairs of metal leaves.
+// Recess the glass within the frames and extrude the door pulls.
+function pairedDoors(f,x0,x1,y0,y1,light) {
+  const {panel,ledge}=f;
+  const mid=(x0+x1)/2, t=y1-.34, edge='#292b2e', trim='#675846';
+  panel(x0,x1,y0,y1,'#24232a',.018);
+  for (let j=0;j<2;j++) {
+    const l=j ? mid : x0, r=j ? x1 : mid;
+    panel(l+.058,r-.058,y0+.23,t,j ? '#26405a' : '#364c56',.027);
+    panel(l+.058,r-.058,t+.048,y1-.08,'#39474b',.03);
+    ledge(l,r,y0,y0+.23,trim,.054,edge);
+    if (!light) {
+      panel(l+.064,r-.064,y0+.04,y0+.195,edge,.061);
+      ledge(l,r,y0+.8,y0+.842,trim,.062,edge);
+    }
+    const x=mid+(j ? .105 : -.105);
+    ledge(x-.018,x+.018,y0+.75,y0+1.21,'#d9c59d',.137,trim);
+  }
+  for (const x of [x0,mid,x1]) {
+    ledge(x-.048,x+.048,y0,y1,edge,.097,trim);
+    if (!light) panel(x-.008,x+.008,y0,y1,trim,.105);
+  }
+  ledge(x0,x1,t,t+.048,trim,.07,edge);
+  ledge(x0,x1,y1-.06,y1,edge,.09,trim);
 }
 
 function florida(record,datum,bottom,api) {
@@ -40,27 +66,44 @@ function florida(record,datum,bottom,api) {
   const corner=recess.xy(0,-2.73);
   const rear=frame(corner,p[4]);
   const north=frame(p[1],corner);
+  // The top of the double-height window is set back into the tall
+  // wall. Cut both storeys and the intervening roof to the same jambs.
+  const front=frame(p[4],p[5]);
+  const left=3.22, right=7.56, sill=.24, head=cap-.98, inset=.29;
   const lowFace=(f,i)=>{
-    const {w,panel,ledge}=f;
-    panel(0,w,bottom-datum,h,wall);
-    panel(0,w,.01,.18,stone,.025);
+    const {w,panel,ledge,xy}=f;
+    if (i===4) {
+      panel(0,left,bottom-datum,h,high.wall);
+      panel(right,8.08,bottom-datum,h,high.wall);
+      panel(8.08,w,bottom-datum,h,wall);
+      panel(left,right,bottom-datum,sill,high.wall);
+      strip(xy(left),xy(left,-inset),datum+sill,datum+head,'#b07464');
+      strip(xy(right,-inset),xy(right),datum+sill,datum+head,'#a26b58');
+      const reveal=[xy(left),xy(right),xy(right,-inset),xy(left,-inset)];
+      slab(reveal,datum+sill,stone);
+      for (const j of [0,2,1,0,3,2]) api.vertex(reveal[j],datum+head,shadow);
+      const deep=frame(reveal[3],reveal[2]), pitch=deep.w/3;
+      for (let j=0;j<3;j++) {
+        const l=j*pitch, r=l+pitch;
+        deep.panel(l,r,sill,head,j===1 ? '#364c56' : '#26405a');
+        deep.panel(l,r,head-1.18,head,'#39474b',.012);
+        for (const y of [2.43,head-1.18]) {
+          deep.ledge(l,r,y-.024,y+.024,metal,.058,shadow);
+        }
+      }
+      for (let j=0;j<=3;j++) {
+        const x=j*pitch;
+        deep.ledge(x-.067,x+.067,sill,head,j%3 ? cream : metal,.21,stone);
+        if (!light && j%3) deep.panel(x-.028,x+.028,sill,head,white,.22);
+      }
+      ledge(left-.06,right+.06,.16,sill,cream,.093,stone);
+      glazing(f,w-5.04,w-.8,.92,2.26,4,light);
+      ledge(w-5.12,w-.72,2.26,2.39,cream,.45,stone);
+    } else panel(0,w,bottom-datum,h,wall);
+    panel(0,w,.01,.15,stone,.025);
     if (i===1 || i===5) {
       glazing(f,.15*w,.72*w,.86,2.32,3,light);
       ledge(.15*w-.1,.72*w+.1,.79,.86,cream,.12);
-    }
-    if (i===4) {
-      // A single double-height opening spans the joint between the two
-      // roof levels. The upper trace is slightly inset from the lower one.
-      const a=1.53,b=6.14;
-      glazing(f,a,b,.34,cap-.71,3,light,.18);
-      for (let j=0;j<=3;j++) {
-        const x=a+(b-a)*j/3;
-        ledge(x-.071,x+.071,.29,cap-.63,cream,.29,stone);
-      }
-      ledge(a-.12,b+.12,.19,.34,cream,.35,stone);
-      ledge(a-.12,b+.12,cap-.73,cap-.61,cream,.38,stone);
-      glazing(f,w-5.04,w-.8,.92,2.26,4,light);
-      ledge(w-5.12,w-.72,2.26,2.39,cream,.45,stone);
     }
     if (i===6) glazing(f,1.09,w-.28,.56,2.37,5,light);
     if (i===8) glazing(f,.18,w-.18,.11,2.78,6,light);
@@ -73,8 +116,14 @@ function florida(record,datum,bottom,api) {
       if (!light) f.panel(0,f.w,h-.055,h,cream,.14);
     }
   });
-  rear.panel(0,rear.w,bottom-datum,h,'#965e55');
-  glazing(rear,.26,rear.w-.23,.12,2.58,4,light);
+  rear.panel(0,rear.w,bottom-datum,h,'#694940');
+  pairedDoors(rear,rear.w/2-1.12,rear.w/2+1.12,.095,2.54,light);
+  for (const side of [-1,1]) {
+    const x=rear.w/2+side*2;
+    rear.panel(x-.82,x+.82,.1,2.54,'#26405a',.028);
+    rear.ledge(x-.82,x+.82,2.19,2.24,metal,.061,shadow);
+    for (const d of [-.825,.825]) rear.ledge(x+d-.047,x+d+.047,.1,2.54,metal,.115,shadow);
+  }
   const portico=[p[2],p[3],p[4],corner];
   // Keep the roof on the map, but turn the wall behind the covered
   // entrance back to the glazing. The open edges have a low sill.
@@ -87,33 +136,49 @@ function florida(record,datum,bottom,api) {
   // The district slab helper always makes an upward-facing surface.
   // Reverse the underside triangles to close the recess from street level.
   for (const i of [0,2,1,0,3,2]) api.vertex(portico[i],datum+h-.26,'#886859');
-  for (const x of [rear.w/2-.18,rear.w/2+.18]) {
-    rear.panel(x-.023,x+.023,.94,1.46,cream,.095);
-  }
-  strip(p[3],p[4],datum+h-.26,datum+h,wall);
-  strip(p[2],p[3],datum+h-.26,datum+h,wall);
   strip(corner,p[2],datum+h-.26,datum+h,wall);
-  slab(p,datum+h,low.roof);
+  slab([...p.slice(0,5),front.xy(left),front.xy(left,-inset),front.xy(right,-inset),
+    front.xy(right),...p.slice(5)],datum+h,low.roof);
 
-  // Roof decks over the one-storey wings. The inland edge reads as a low
-  // parapet. Set the handrails on the lake and end faces.
-  for (const i of [0,1,5,6]) {
-    const f=frame(p[i],p[i+1]);
-    f.ledge(0,f.w,h,h+.27,wall,.05);
-    f.panel(0,f.w,h+.84,h+.89,metal,-.04);
-    if (!light) f.panel(0,f.w,h+.56,h+.59,metal,-.04);
-    const n=Math.ceil(f.w/2);
+  // The low fascia turns the corner at the entrance. Keep the cap of
+  // each rail continuous to the next post, including on the landward deck.
+  function rail(f) {
+    const {w,ledge,panel}=f;
+    const n=Math.ceil(w/1.75), steel='#81969e';
+    // Both faces are visible across the deck and through the other rails.
+    const bar=(l,r,y,z,color,out)=>{
+      ledge(l,r,h+y,h+z,color,out);
+      panel(r,l,h+y,h+z,color);
+    };
+    bar(0,w,0,.24,wall,.058);
+    bar(0,w,.24,.278,cream,.076);
+    bar(0,w,.91,.957,steel,.051);
+    for (const y of [.48,.69]) bar(0,w,y,y+.022,metal,.029);
     for (let j=0;j<=n;j++) {
-      const x=j*f.w/n;
-      f.panel(x-.025,x+.025,h+.27,h+.84,metal,-.04);
+      const x=.021+(w-.042)*j/n;
+      bar(x-.021,x+.021,.278,.91,metal,.042);
+      if (!light) bar(x-.037,x+.037,.278,.34,steel,.068);
     }
   }
+  for (const i of [0,1,2,3,5,6]) rail(frame(p[i],p[i+1]));
+  rail(frame(front.xy(8.08),p[5]));
   sides(frame,high.pts,(f,i)=>{
     const {w,panel,ledge}=f;
-    panel(0,w,h,cap,high.wall);
+    if (i===2) {
+      // The registered upper edge and the lower storey differ by millimetres.
+      const offset=(x,y)=>strip(x,y,datum+h,datum+cap,high.wall);
+      offset(high.pts[2],front.xy(left));
+      offset(front.xy(right),high.pts[3]);
+      front.panel(left,right,head,cap,high.wall);
+    } else panel(0,w,h,cap,high.wall);
     ledge(0,w,cap-.12,cap,cream,.1,stone);
     if (i===0) glazing(f,.25,w-.26,h+.32,cap-.59,6,light);
-    if (i===1 || i===3) glazing(f,w*.31,w*.66,h+.08,cap-.89,2,light);
+    if (i===1 || i===3) {
+      const l=w*.28, r=w*.71;
+      glazing(f,l,r,h+.08,cap-.89,2,light);
+      for (const x of [l,(l+r)/2,r]) ledge(x-.04,x+.04,h+.08,cap-.89,metal,.115,shadow);
+      ledge(l-.1,r+.1,cap-.9,cap-.82,cream,.21,stone);
+    }
   });
   slab(high.pts,datum+cap,high.roof);
 
@@ -131,7 +196,11 @@ function florida(record,datum,bottom,api) {
       slab([f.xy(0,y+.015),f.xy(f.w,y+.015),f.xy(f.w,y),f.xy(0,y)],datum+.107,stone);
     }
   }
-  f.ledge(0,f.w,h-.16,h,cream,d,stone);
+  // Carry the roof and guard right to the two surveyed wing corners.
+  slab(floor,datum+h,low.roof);
+  strip(p[7],p[0],datum+h-.16,datum+h,cream);
+  for (const i of [0,2,1,0,3,2]) api.vertex(floor[i],datum+h-.16,stone);
+  rail(frame(p[7],p[0]));
   for (const x of [.19,f.w-.19]) {
     const post=frame(f.xy(x-.08,d-.16),f.xy(x+.08,d-.16));
     post.ledge(0,post.w,.1,h-.16,cream,.16,stone);
@@ -232,7 +301,7 @@ function planningHall(record,datum,bottom,api) {
         return;
       }
       const mid=w/2, opening=w*.157;
-      panel(mid-opening,mid+opening,.4,3.54,'#392c29',.05);
+      panel(mid-opening,mid+opening,.4,3.59,'#201f25',.015);
       // On the landing the two projecting piers sit in front of the
       // door line. Follow their returns without changing the roof outline.
       const entry=[pts[0],pts[1]];
@@ -244,17 +313,25 @@ function planningHall(record,datum,bottom,api) {
       api.walkEdges(part,[...entry,...pts.slice(2),pts[0]]);
       for (const side of [-1,0,1]) {
         const x=mid+side*2.38;
-        glazing(f,x-.94,x+.94,.5,2.92,2,light,.086);
-        if (!light) for (const d of [-.105,.105]) {
-          panel(x+d-.02,x+d+.02,1.2,1.77,stone,.144);
+        pairedDoors(f,x-.954,x+.954,.5,3.02,light);
+        for (const d of [-1.1,1.1]) {
+          ledge(x+d-.107,x+d+.107,.5,3.14,'#342e2a',.22,'#302322');
         }
+        ledge(x-1.2,x+1.2,3.02,3.14,'#382d26',.22,shadow);
       }
-      // Five fins seen edge-on in the photograph. The yellow visible
-      // between them follows the colour illustration in the View Book.
-      panel(mid-opening,mid+opening,3.6,h,'#e8ad4b',.04);
+      // Secondary shoulders and the dark horizontal edge of the pale roof.
+      for (const side of [-1,1]) {
+        const x=mid+side*(opening+1.19);
+        ledge(x-.78,x+.78,.02,h-.02,white,.225,stone);
+        ledge(x-.78,x+.78,h-.11,h,stone,.252,shadow);
+      }
+      // Five fins above the doors. The guide shows a series of bright
+      // faces and deep shadows. The View Book suggests ochre in the slots.
+      panel(mid-opening,mid+opening,3.56,h,'#aa6524',.04);
       for (let n=-2;n<=2;n++) {
-        const x=mid+n*1.18;
-        ledge(x-.23,x+.23,3.55,h,white,1.02,'#bd732b');
+        const x=mid+n*1.12;
+        ledge(x-.3,x+.3,3.56,h,white,1.02,'#aa6d28');
+        if (!light) ledge(x-.265,x+.265,3.59,h-.03,cream,1.043,stone);
       }
       // Slightly bowed marquee, with the lettering following its lip.
       const bow=x=>1.06+.72*(1-((x-mid)/opening)**2);
@@ -264,15 +341,44 @@ function planningHall(record,datum,bottom,api) {
         const x=mid-opening+2*opening*k/steps;
         const x2=mid-opening+2*opening*(k+1)/steps;
         const a=lip.xy(x,0), b=lip.xy(x2,0);
-        strip(a,b,datum+3.14,datum+3.59,white);
+        const enamel='#271f22';
+        strip(a,b,datum+3.14,datum+3.59,enamel);
+        strip(a,b,datum+3.1,datum+3.14,'#805b3c');
         slab([a,b,xy(x2),xy(x)],datum+3.59,stone);
-        if (!k) strip(xy(x),a,datum+3.14,datum+3.59,white);
-        if (k===steps-1) strip(b,xy(x2),datum+3.14,datum+3.59,white);
-        const l=datum+3.14;
-        for (const v of [xy(x),xy(x2),b,xy(x),b,a]) api.vertex(v,l,shadow);
+        if (!k) strip(xy(x),a,datum+3.1,datum+3.59,enamel);
+        if (k===steps-1) strip(b,xy(x2),datum+3.1,datum+3.59,enamel);
+        for (const v of [xy(x),xy(x2),b,xy(x),b,a]) api.vertex(v,datum+3.1,shadow);
       }
-      const label='HOME PLANNING HALL', size=opening*1.82/(label.length*1.07);
-      word(lip,label,mid-.91*opening,3.31,size,'#582f32');
+      // Guide, p. 67. Pale, broad caps read against a dark curved
+      // surround. Vary advance to close the space around the narrow I.
+      const label='HOME PLANNING HALL';
+      const widths=Array.from(label,c=>c===' ' ? .59 : c==='I' ? .47 : 1.16);
+      // Blunt mitres keep the heavy strokes within the dark band.
+      const stems=[[[.095,0],[.095,1]],[[.805,0],[.805,1]]];
+      const glyphs={
+        H:[...stems,[[.095,.5],[.805,.5]]],
+        M:[...stems,[[.08,.92],[.45,.47],[.82,.92]]],
+        N:[...stems,[[.09,.91],[.81,.09]]],
+        A:[[[.025,.052],[.354,.92],[.546,.92],[.875,.052]],[[.2,.29],[.7,.29]]],
+        L:[[[.1,1],[.1,.124],[.81,.124]]],
+        E:[[[.82,.876],[.1,.876],[.1,.124],[.82,.124]],[[.1,.5],[.69,.5]]],
+      };
+      const span=widths.reduce((a,b)=>a+b,0);
+      const size=.363, stretch=opening*1.87/span;
+      let pen=-span/2;
+      for (let j=0;j<label.length;j++) {
+        const x=pen+widths[j]/2;
+        word({xy:(t,d)=>lip.xy(mid+stretch*(x+t/size-.45),d)},label[j],0,3.183,size,white,
+          {depth:.072,radius:.13,glyphs});
+        pen+=widths[j];
+      }
+      // Three pale downlights appear under the fascia.
+      for (const side of [-1,0,1]) {
+        const x=mid+side*2.21, y=bow(x)-.52;
+        const lamp=frame(xy(x-.19,y),xy(x+.19,y));
+        lamp.ledge(0,.38,3.03,3.1,metal,.29);
+        lamp.ledge(.036,.344,2.982,3.03,'#f7edd2',.26);
+      }
       for (let k=0;k<4;k++) {
         const run=2.5-.34*k;
         const half=w*.275, back=k===3 ? 0 : 2.5-.34*(k+1);
@@ -291,6 +397,7 @@ function planningHall(record,datum,bottom,api) {
         const x=w*t;
         const post=frame(xy(x-.052,.13),xy(x+.052,.13));
         post.ledge(0,post.w,0,h+2.35,metal,.105);
+        post.panel(post.w,0,0,h+2.35,metal);
         for (let k=0;k<3;k++) {
           const y=h+1.94+.19*k;
           post.ledge(-.081,post.w+.081,y,y+.068,metal,.17);

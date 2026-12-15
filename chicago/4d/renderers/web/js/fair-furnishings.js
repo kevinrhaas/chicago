@@ -4,6 +4,7 @@ import { flagPanels } from './roof-cloth-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
 import * as THREE from 'three';
+import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
 import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
 import { fairPlantSeason } from './fair-plant-season.js';
@@ -19,7 +20,6 @@ function plantingMaterial() {
   };
   return mat;
 }
-
 
 const PI = Math.PI, TAU = 2*PI;
 const limestone = '#ddd3ba', lightStone = '#f7edd2', brass = '#bb9051';
@@ -519,6 +519,7 @@ function readingPool(confidence) {
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.84});
   mat.customProgramCacheKey=()=>'1933-reading-pool';
   mat.onBeforeCompile=shader=>{
+    shader.uniforms.uFairLight=fairLight;
     const varying='varying vec4 vPool; varying vec3 vPoolSight;\n';
     shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -527,8 +528,9 @@ function readingPool(confidence) {
       float water=abs(position.y-.406)<.001||abs(position.y-.851)<.001 ? abs(normal.y) : 0.;
       vPool=vec4(off,water);
     `);
-    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader='uniform float uFairLight;\n'+varying+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
+      vec3 reflected=vec3(0.);
       if(vPool.w>.99){
         vec3 sight=normalize(vPoolSight);
         float ripple=sin(34.*vPool.x+5.*vPool.z)+.4*sin(54.*vPool.z+9.*vPool.x);
@@ -546,8 +548,10 @@ function readingPool(confidence) {
         vec3 reflection=mix(vec3(.25,.43,.48),glass,windowMask);
         float strength=pow(clamp(1.-abs(sight.y),0.,1.),3.);
         diffuseColor.rgb=mix(diffuseColor.rgb,reflection,.14+.64*strength)+.014*ripple;
+        reflected=glass*windowMask*(.14+.62*strength)*uFairLight;
       }
-    `);
+    `).replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n totalEmissiveRadiance+=reflected;');
   };
   confidence?.patch(mat);
   return mat;
@@ -685,6 +689,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
   let lastE=Infinity,lastN=Infinity;
   function update(dt,camera) {
     if(!camera?.position) return;
+    if(year==='1933')stepFountain(dt);
     for (const garden of gardens) garden.update(dt,camera);
     const e=camera.position.x,n=-camera.position.z;
     if((lastE-e)**2+(lastN-n)**2<36) return;
@@ -706,5 +711,8 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       mesh.instanceMatrix.needsUpdate=true;
     }
   }
-  return {meshes:[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats)],stems,footprints,decks,update};
+  const meshes=[...pieces.map(p=>p.mesh),...gardens.flatMap(g=>g.meshes),contactMarks(rows,ground,seats)];
+  const glow=year==='1933' && fairLampGlow(rows,ground,detail,confidence);
+  if(glow)meshes.push(glow);
+  return {meshes,stems,footprints,decks,update};
 }

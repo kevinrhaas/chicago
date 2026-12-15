@@ -1,0 +1,23 @@
+{
+  "id": "newberry_miniature_facade_1933",
+  "type": "photograph",
+  "citation": "Entrance to the miniature village at Chicago’s 1933 World’s Fair, postcard 7074-3, NBY 416634 (COP1184).",
+  "author": "Photographer unidentified",
+  "date": "Undated, catalogued in the 1930s",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, Curt Teich Postcard Archives Digital Collection",
+  "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416634",
+  "locator": "COP1184, front. The caption names the 1933 fair. The main arch is right of centre, below the tower.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The US non-renewal tag is recorded in the Commons file history. https://commons.wikimedia.org/wiki/Special:PermanentLink/1107265578",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Compared COP1184 to the Commons JPEG, SHA-256 b1944474f91750379b2c896550583d9b205d2c78dd8b4277a5b7dd494a586e08. The historical language in the signs and caption is offensive today.",
+  "what_it_supplies": [
+    "Entrance silhouette, name on two tower faces, stepped side doorway, arch profile, masonry joints and turret caps."
+  ],
+  "what_it_does_not_supply": [
+    "Survey dimensions, paint colours, date of exposure, the text of the small line beneath the gate name or the right end of the wall."
+  ]
+}
