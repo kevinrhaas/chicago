@@ -78,7 +78,7 @@ const districts = {
   '1933': [
     ['hall_of_science_1933',1970.9,-2884,180,10,'north'],
     ['hall_of_science_1933',1998.2,-2899,212,2,'terrace'],
-    ['hall_of_science_1933',2008,-3042,270,17,'court'],
+    ['hall_of_science_1933',2014,-3033,257,13,'court'],
     ['flying_turns_entrance',2213.67,-4381.68,69.8,6],
     ['midway_funhouse',2154.50,-4350.97,257.8,9],
     ['lindy_loop_1933',2169.2,-4341.1,144.4,7.8],
@@ -176,6 +176,7 @@ async function run() {
     executablePath: process.env.PW_EXECUTABLE || process.env.CHROMIUM || undefined,
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']
   });
+  const blocked = [];
   try {
     for (const [year,group] of Object.entries(sites)) {
       const poses = group.filter(([id])=>!filters.length || filters.includes(year) || filters.includes(id));
@@ -206,11 +207,12 @@ async function run() {
         const {png, hits, visible} = await page.evaluate(capture, {pose, save:!!out});
         if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
         console.log(name, hits, 'picked and', visible, 'visible of 9');
-        assert.ok(visible >= 3, 'Insufficient visible samples at ' + name);
+        if (visible < 3) blocked.push(name);
       }
       await page.close();
       assert.deepEqual(errors, []);
     }
+    assert.deepEqual(blocked, [], 'Insufficient visible samples at ' + blocked.join(', '));
   } finally {
     await browser.close();
   }
