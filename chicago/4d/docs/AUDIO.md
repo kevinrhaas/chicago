@@ -268,6 +268,18 @@ Glessner household keeps its own voices). The voicer voices each line once, afte
 in voices.json `street:<voice>` (stock ElevenLabs voices by id), keyed by the words and the
 voice (`streetKey`). Liberty: L-street-talk-3812.
 
+**Stories in 1904 (15 December 2026).** Both story choices use the paragraphs
+visible on the card. Changing reading age restarts the story when its words
+change. A complete set of recordings in one of the teller’s voices takes
+priority. Otherwise an installed English voice can read the whole story
+locally, including a life composed from the household record. The reader
+uses no paid recording service. With no local English voice, the card
+remains readable. This applies only to requested stories in 1904.
+
+Device speech runs outside the spatial audio graph. Each paragraph starts
+at the current Master and Narration levels. Mute, hiding the page, another
+story or closing the card cancels the reading.
+
 **Conversations (2026-11-28).** The owner: *"I want to overhear their conversations ... it should
 use the same distance algorithm for close up far away"*. The unprompted remarks and greetings
 are gone. Two people chatting (`human-days.js` `chats()`: a two-person social standing together)

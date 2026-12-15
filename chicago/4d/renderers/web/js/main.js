@@ -90,7 +90,7 @@ import { createTouchBackend, prefersTouch } from './controls/touch.js';
 import { createGamepadBackend } from './controls/gamepad.js';
 import { controller } from './controls/controller-profile.js';
 import { mountControllerSetup, mountControllerHud } from './controls/controller-ui.js';
-import { createNearbyMenu, nearbyEntrance, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
+import { createNearbyMenu, nearbyRide, nearbyEntrance, renderNearby, rowsSignature, splitTitle } from './nearby-menu.js';
 import { iconSvg } from './menu-icons.js';
 import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
@@ -5466,7 +5466,9 @@ async function boot() {
     // no street lines but tell their stories and answers aloud (build_street_talk.mjs TALES_ONLY).
     if (['1904', '1871', '1812', '1835'].includes(daysScene)) {
       void import('./street-talk.js').then(({ createStreetTalk }) => {
-        api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL('street/', resolveBases().dataBase),
+        // publish.sh copies data/narration/street/ to data/street/ for the hosted walk.
+        const streetPath = bases.dev && !params.has('data') ? 'narration/street/' : 'street/';
+        api.streetTalk = createStreetTalk({ scene: daysScene, base: new URL(streetPath, bases.dataBase),
           humans: api.humans, days: api.days, hour: sunHour, season: () => api.humans?.season ?? null,
           visitor: () => (walker.state.flying ? null : { e: walker.state.e, n: walker.state.n }),
           ear: () => camera.position,
@@ -10088,6 +10090,7 @@ async function boot() {
     // round lists further off (up to NEARBY_LOOK_PERSON_M) answers as far, or the row is Examine alone.
     if (thing?.kind === 'person' && thing.at && interactions.get(thing.id) === thing
       && Math.hypot(thing.at[0] - e, thing.at[1] - n) <= NEARBY_LOOK_PERSON_M) return true;
+    if (thing && thing === nearbyRide(api, interactions)) return true;
     return interactions.inReach(thing, e, n);
   }
   // ---- T-3978: the Nearby menu, on the right, for every input ---------------------------- //
@@ -10096,7 +10099,7 @@ async function boot() {
   // leaves the menu where it was, so the next one is a press away. nearby-menu.js is the menu.
   const nearbyPanel = document.getElementById('nearby-panel');
   /** Actions that take the visitor off to drive or ride: the sticks are wanted for that. */
-  const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'board', 'alight']);
+  const NEARBY_CLOSES = new Set(['get-in', 'climb-up', 'take-reins', 'throttle', 'board', 'alight']);
   /** Around you's kinds, by the layer that answered a look (hitUnderAim's `layer`). */
   const AROUND_KINDS = {
     tree: ['Trees', 'garden'], street: ['Streets and walks', 'street'], furniture: ['Lamps and posts', 'Wayfinding'],
@@ -10397,8 +10400,10 @@ async function boot() {
       if (!places.has(id)) places.set(id, { id, record, things: [], d: Infinity, found: null, ahead: false });
       return places.get(id);
     };
+    const aboard = nearbyRide(api, interactions);
     let transit = null;
     for (const thing of near) {
+      if (thing === aboard) continue;
       const d = dist(thing.at);
       if (thing.kind === 'transit') { transit = thing; continue; }
       if (thing.kind === 'person') { people.set(thing.actor ?? thing.id, { thing, actor: thing.actor ?? null, name: thing.name, d }); continue; }
@@ -10460,6 +10465,13 @@ async function boot() {
     const order = (a, b) => (b.ahead - a.ahead) || (a.d - b.d);
     const where = (x) => (x.ahead ? 'In front of you' : Number.isFinite(x.d) ? distanceWords(x.d) : '');
     const rows = [];
+    // Put the current ride's actions directly on the first page in their usual order.
+    // Picking a person deliberately still opens their page, with Back returning here.
+    if (aboard) for (const row of nearbyActions(aboard)) {
+      const icon = aboard.kind === 'boat' ? 'wharf' : aboard.kind === 'horse' ? 'horse'
+        : aboard.id === 'train:aboard' ? 'train' : 'wagon';
+      rows.push({ ...row, detail: aboard.rideName || aboard.name, icon: row.icon === 'chore' ? icon : row.icon });
+    }
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
     // press away, since it will not wait.
     if (transit) for (const action of interactions.actionsOf(transit)) {
@@ -10624,7 +10636,7 @@ async function boot() {
   function tickNearby() {
     if (!nearbyMenu.active) return;
     const { e, n } = walker.state;
-    if (nearbyOpenedAt && !transitRide.aboard && Math.hypot(e - nearbyOpenedAt[0], n - nearbyOpenedAt[1]) > 12) { nearbyMenu.close(); return; }
+    if (nearbyOpenedAt && !nearbyRide(api, interactions) && Math.hypot(e - nearbyOpenedAt[0], n - nearbyOpenedAt[1]) > 12) { nearbyMenu.close(); return; }
     if (nearbyMenu.reading) {
       // Examine's card put away by its own close, or nothing opened at all: back to the menu.
       if (readerAway()) reader.seen = true;
@@ -10678,7 +10690,7 @@ async function boot() {
       if (gateOpen) return false;
       // T-4033: with a document open the key puts it away; looking at one within reach, it reads it.
       if (readableNow?.open && !nearbyMenu.active) { readableNow.close(); return true; }
-      const aimed = !nearbyMenu.active && !walker.state.flying ? api.readables?.pickAt(null, camera) : null;
+      const aimed = !nearbyMenu.active && !walker.state.flying && !nearbyRide(api, interactions) ? api.readables?.pickAt(null, camera) : null;
       if (aimed && aimed.distance <= READ_AIM_M) { tourInteracted(); void api.readables.open(aimed.readable); return true; }
       if (nearbyMenu.active) { nearbyMenu.close(); return true; }
       // Kevin 2026-12-07: a person picked by a click or a tap opens straight on their own page.
@@ -10898,10 +10910,18 @@ async function boot() {
     const state = { kind: 'ride', verb: t(a.mode === 'reins' ? 'hud.ride.driving' : ride.inCab ? 'hud.ride.inside' : 'hud.ride.aboard'),
       dest: short || a.name, destTitle: a.name, note: notes.join(' · '), stop: t(ride.inCab ? 'hud.ride.getOut' : 'hud.ride.getDown'),
       view: driveViewKey(teamView(ride)) }; // T-4118: on the seat, with the reins or without
-    const key = JSON.stringify(state);
+    const key = JSON.stringify([state, a.id, a.state]);
     // Repainted on a change, and twice a second besides (a Go to's bar may have taken it).
     if (key === ridePainted && (ridePaintAt += elapsed) < .5) return;
     ridePainted = key; ridePaintAt = 0;
+    state.rideActions = ride.barActions(interactions).map(({ id, label }) => ({
+      id, label, press() {
+        if (ride.aboard !== a || ride.reducedMotion()) return;
+        const result = interactions.act(`driver:${a.id}`, id);
+        if (result.ok) { if (nearbyMenu?.active) nearbyMenu.close(); tourInteracted(); }
+        else if (result.why) hud.say(result.why);
+      },
+    }));
     hud.travelBanner(state);
   }
   /** T-3612: the travel bar at the helm of a boat: who she is, the keys, her way, Go ashore. */

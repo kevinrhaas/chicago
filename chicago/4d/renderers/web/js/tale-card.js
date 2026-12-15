@@ -21,11 +21,12 @@ import { foldAndMove } from './card-move.js';
  * @param {(personId: string) => void} [o.find]
  * @param {() => void} [o.another]                      ask the same teller for another story
  * @param {() => void} [o.closed]                       told once the card is put away
- * @param {(personId: string, texts: string[]) => void} [o.said]   the telling's paragraphs as
+ * @param {boolean} [o.readFull]  read the displayed text even for lives without recorded segments
+ * @param {(personId: string, texts: string[], options: object) => void} [o.said]   the telling's paragraphs as
  *        shown, to be said aloud where they are recorded (T-3553, street-talk.js speak)
  */
 export function createTaleCard({ doc = globalThis.document, parent = null, canFind = () => true,
-  find = () => {}, another = () => {}, closed = () => {}, said = () => {} } = {}) {
+  find = () => {}, another = () => {}, closed = () => {}, said = () => {}, readFull = false } = {}) {
   const make = (tag, cls, text) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const card = make('section', 'tale-card');
   card.hidden = true;
@@ -59,6 +60,17 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
   (parent ?? doc.body).append(card);
 
   let showing = null;
+  // The reading table can arrive after the card opens, or the reader can switch tabs.
+  // Observe only the story paragraphs, never the title, manner or controls.
+  let paragraphs = [], previous = [];
+  function readShown() {
+    if (!showing) return;
+    const texts = paragraphs.map(n => n.textContent);
+    if (previous.length === texts.length && texts.every((t, i) => t === previous[i])) return;
+    previous = texts;
+    said(showing.personId, texts, { readFull: true });
+  }
+  const changes = readFull && globalThis.MutationObserver ? new MutationObserver(readShown) : null;
   let opener = null;
   function close() {
     if (card.hidden) return;
@@ -67,6 +79,8 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
     card.hidden = true;
     const was = showing;
     showing = null;
+    changes?.disconnect();
+    paragraphs = []; previous = [];
     closed(was);
     // 2.4.3: focus back to what opened the story, or the scene.
     if (focusHere) giveBack(opener, doc);
@@ -134,10 +148,16 @@ export function createTaleCard({ doc = globalThis.document, parent = null, canFi
       card.scrollTop = 0;
       // 2.4.3: the story's title takes focus, so it is read first and Tab goes on into the card.
       focusHeading(title);
-      // Said aloud as shown: words at another reading age have no recording, and stay unsaid. A
-      // life told from its record says aloud only its recorded segments (`say`, life-story.js):
-      // the facts of each life are text until their voicing is approved.
-      said(personId, Array.isArray(tale.say) ? tale.say : told.map((n) => n.textContent));
+      if (readFull) {
+        changes?.disconnect();
+        paragraphs = told;
+        previous = [];
+        for (const p of told) changes?.observe(p, { characterData: true, childList: true, subtree: true });
+        readShown();
+      } else {
+        // Other scenes voice only the recorded segments of a composed life.
+        said(personId, Array.isArray(tale.say) ? tale.say : told.map(n => n.textContent));
+      }
       return card;
     },
     close,

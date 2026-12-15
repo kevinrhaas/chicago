@@ -50679,3 +50679,10 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Check a dimensioned final section and additional views of the drum, cornice, stern and obelisk. Compare the wet areas with an operating record.
 **Ticket:** T-4332.
 **Recorded:** 2026-12-15.
+
+### L-device-story-reader — An English reader for 1904 stories
+
+Where the displayed words lack a complete recording, an installed English
+voice reads them. Its accent and delivery belong to the device. They convey
+no evidence about how a Chicago resident sounded. The words and their
+existing reconstruction notices are unchanged.
