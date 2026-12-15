@@ -111,6 +111,15 @@ export function drawPageant(record,datum,bottom,api) {
         const row=frame(point(next-.23/rows,0),point(next-.23/rows,1));
         for (let bank=0;bank<4;bank++) {
           const l=row.w*bank/4+.65, m=row.w*(bank+1)/4-.65;
+          // Seat backs are visible in the Keystone-Mast pageant view.
+          // Leave both ends of each bank clear of the public stair.
+          if(tier===0 || !light){
+            box(row,l+.05,m-.05,-.18,-.118,top+.14,top+.32,wood,'#b88754');
+            for(let k=0;k<=4;k++){
+              const x=l+.28+(m-l-.56)*k/4;
+              box(row,x-.036,x+.036,-.18,-.125,top,top+.14,post);
+            }
+          }
           if (light) {
             row.panel(l,m,top-datum-.14,top-datum,wood,.20);
             strip(row.xy(m,-.20),row.xy(l,-.20),top-.14,top,wood);
@@ -240,6 +249,17 @@ export function drawPageant(record,datum,bottom,api) {
         box(f,.76,.80,-.10,-.06,y+1.21,y+1.56,iron);
         box(f,.71,.85,-.13,-.03,y+1.53,y+1.68,dark);
       }
+    }
+    // The guide lists a band alongside the two lecture stands. Leave
+    // the apron open and the water visible above the music desks.
+    for (const sign of [-1,1]) for (let k=0;k<5;k++) {
+      const x=edge.w/2+sign*(3.5+k*1.27);
+      const y=datum+h;
+      const desk=frame(edge.xy(x-.29,2.2),edge.xy(x+.29,2.2));
+      box(desk,.09,.49,-.14,.14,y,y+.05,iron);
+      box(desk,.26,.32,-.026,.026,y+.05,y+.91,iron);
+      box(desk,0,.58,-.034,.034,y+.90,y+1.22,dark);
+      if(!light)box(desk,-.02,.60,-.076,.08,y+.89,y+.927,ochre);
     }
     track();
   }

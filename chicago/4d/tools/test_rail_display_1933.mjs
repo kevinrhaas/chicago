@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /** Model picks and walking heights along the outdoor rail exhibition. */
+import { pavingData } from '../renderers/web/js/paving-data.js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +34,9 @@ for (const [ix,part] of rec.parts.slice(0,2).entries()) {
  const half=Math.hypot(corner[0]-a[0],corner[1]-a[1])/2;
  const inside=new THREE.Box3(new THREE.Vector3(.25,-.1,-half+.1),
                              new THREE.Vector3(l-.25,.1,half-.1));
- for (const {finish,en_cm,triangles} of d.fair_walks) {
-  const coords=en_cm.split(' ').map(Number), indices=triangles.split(' ').map(Number);
+ for (const walk of d.fair_walks) {
+  const {finish}=walk;
+  const {coords,indices}=pavingData(walk);
   const points=[];
   for (let i=0;i<coords.length;i+=2) {
    const e=coords[i]/100-(a[0]+corner[0])/2, n=coords[i+1]/100-(a[1]+corner[1])/2;

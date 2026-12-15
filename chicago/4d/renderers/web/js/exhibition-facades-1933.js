@@ -715,11 +715,82 @@ export function drawAdministration(record,datum,bottom,api) {
   api.slab(front.pts,datum+h,front.roof);
 }
 
+// Guide p. 53 and NBY 417409, 417261, 416764. Three dark spillways
+// below an open fan of supports. The silver underside reflects the jets.
+function silverCanopy(api,c,datum,water) {
+  const {strip,slab,light}=api;
+  const mist='#cbebeb',blue='#87b6be',silver='#d5dcda',nickel='#778690';
+  const pt=([x,y],r,a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];
+  const ring=(center,r,count)=>Array.from({length:count},(_,i)=>pt(center,r,i*Math.PI*2/count));
+  function shell(lo,hi,y,z,tint) {
+    around(lo,(a,b,i)=>strip(a,b,y,z,tint,hi[(i+1)%hi.length],hi[i]));
+  }
+  // Rims and sheets of water receding towards the centre of the pool.
+  let y=water;
+  for (const [r,h] of [[5.2,1.25],[3.85,2.42],[2.43,3.64]]) {
+    const z=datum+h, edge=ring(c,r,light?24:48);
+    shell(edge,edge,y,z,'#365762');
+    slab(edge,z,'#679597');
+    shell(edge,edge,z,z+.07,mist);
+    if (!light) for (let i=0;i<64;i++) {
+      const p=pt(c,r+.025,i*Math.PI/32), q=pt(c,r+.025,i*Math.PI/32+.009);
+      strip(p,q,y,z+.05,i%3?blue:mist);
+    }
+    y=z;
+  }
+  const lid=datum+21.336;
+  for (let i=0;i<8;i++) {
+    const a=i*Math.PI/4;
+    const leg=(r,w)=>ring(pt(c,r,a),w,light?4:8);
+    shell(leg(1.14,.17),leg(2.31,.14),y,lid-2.27,nickel);
+    shell(leg(2.31,.14),leg(3.88,.24),lid-2.27,lid-.35,silver);
+  }
+  const cap=ring(c,6.4,12);
+  shell(cap,cap,lid-.32,lid,silver);
+  slab(cap,lid,'#8e99a2');
+  api.peak(cap.slice().reverse(),lid-.32,c,lid-.52,'#a4b9bd');
+  // Centre boss, flared up into the chromium-plated soffit.
+  let row=ring(c,.16,16);
+  y=lid-4.94;
+  for (const [r,h] of [[.52,3.55],[1.36,2.11],[3.26,.9],[4.82,.36]]) {
+    const next=ring(c,r,16);
+    shell(row,next,y,lid-h,r<1?nickel:silver);
+    row=next; y=lid-h;
+  }
+  const sprays=light?24:48, steps=light?5:9;
+  for (let i=0;i<sprays;i++) {
+    const a=i*2*Math.PI/sprays;
+    const arc=t=>ring(pt(c,6.95-5.16*t,a),.061+.027*Math.sin(t*Math.PI),3);
+    const level=t=>water+3.44*t+(4.91+.51*Math.cos(i*2.16))*4*t*(1-t);
+    for (let j=0;j<steps;j++) {
+      const t=j/steps,u=(j+1)/steps;
+      shell(arc(t),arc(u),level(t),level(u),(j+i)%3?mist:blue);
+    }
+  }
+}
+
 // Water Gate and Radio group. Six tall, flat-topped piers in the view
 // across the lagoon on p. 56. The relief subjects on pp. 53–54 are unresolved.
 export function drawElectrical(record,datum,bottom,api) {
   const frame=facadeFrame(datum,api);
+  // Official Guide pp. 53 and 57. The two pool outlines also stop walkers
+  // and cut the paving. Only the one under the silver canopy has jets.
+  function basin({pts,roof,wall,height_m}) {
+    const c=pts.reduce((s,p)=>s.map((v,j)=>v+p[j]/pts.length),[0,0]);
+    const rim=pts.map(p=>mix(c,p,.94)), lip=datum+height_m, water=lip-.1;
+    api.slab(rim,water,roof);
+    around(pts,(a,b,i)=>{
+      const u=rim[i],v=rim[(i+1)%rim.length];
+      api.strip(a,b,datum,lip,wall);
+      api.strip(v,u,water,lip,ash);
+      api.slab([a,b,v,u],lip,ivory);
+    });
+    if (record.id==='electrical_court') silverCanopy(api,c,datum,water);
+
+  }
   for (const part of record.parts) {
+    if (part.height_m<1) { basin(part); continue; }
+    if (record.id==='electrical_court' && ['cylinder','rotunda'].includes(part.style)) continue;
     if (part.style!=='tower') {
       api.draw(part,datum,bottom);
       continue;
@@ -734,6 +805,59 @@ export function drawElectrical(record,datum,bottom,api) {
     });
     api.slab(part.pts,datum+h,part.wall);
   }
+  if (record.id!=='electrical_court') return;
+  // NBY 416134. Seven bright slots between eight rolled screens,
+  // spanning the middle four facets above the entrance canopy.
+  for(let i=4;i<8;i++){
+    const {pts}=record.parts[i],{w,xy,panel,ledge}=frame(pts[3],pts[2]);
+    const violet='#6c5b76',lit='#fff3c9';
+    panel(.04,w-.04,.05,4.2,'#292431',.146);
+    ledge(0,w,4.2,6.48,'#40344c',1.82);
+    ledge(w*.39,w*.61,.1,4.2,shade,.19);
+    panel(w*.41,w*.59,1,3.84,lit,.20);
+    ledge(w*.40,w*.6,.13,.92,shade,.23);
+    for(const x of [.455,.5,.545])panel(w*x-.047,w*x+.047,.94,3.84,bronze,.224);
+    for(let j=0;j<2;j++){
+      const l=j*w/2,r=l+w/2,a=i===4&&!j?0:l+.81,b=i===7&&j?r:r-.81;
+      panel(l,r,6.48,18.46,lit,.17);
+      ledge(a,b,6.48,18.46,violet,1.16,'#584b66');
+      if(!api.light)for(let k=1;k<7;k++){
+        const u=a+k*(b-a)/7;
+        panel(u-.037,u+.037,14.3,18.46,'#4a4153',1.17);
+      }
+      api.strip(xy(b,0),xy(a,0),datum+record.parts[i].height_m,datum+19.46,violet);
+      for(let k=0;k<6;k++){
+        const t=k*Math.PI/12,u=t+Math.PI/12;
+        const d=Math.cos(t)*1.16,e=Math.cos(u)*1.16;
+        const y=datum+18.46;
+        for(const x of [a,b]){
+          api.vertex(xy(x,0),y,violet);
+          api.vertex(xy(x,x===a?e:d),y+Math.sin(x===a?u:t),violet);
+          api.vertex(xy(x,x===a?d:e),y+Math.sin(x===a?t:u),violet);
+        }
+        api.strip(xy(a,d),xy(b,d),y+Math.sin(t),y+Math.sin(u),violet,xy(b,e),xy(a,e));
+      }
+    }
+  }
+  // Water Gate on sheet 2. Fit the flight to the reconstructed bank.
+  const low=datum-2.24, high=datum+.06;
+  function tread(i,e,w,s,n,y) {
+    const pts=[[e,s],[w,s],[w,n],[e,n]];
+    api.slab(pts,y,ash);
+    around(pts,(a,b,j)=>{
+      if (j!==1 || !i) api.strip(a,b,j===3 && i ? y-(high-low)/15 : -1,y,ivory);
+    });
+    api.decks.push({id:record.id+':gate:'+i,noFall:true,kind:i?'step':'landing',pts,y});
+  }
+  tread(0,2302,2306.4,-3142,-3113,low);
+  for (let i=1;i<=15;i++) {
+    tread(i,2306.4+(i-1)*.55,i===15?2316:2306.4+i*.55,
+      -3128.28,-3123.1,low+(high-low)*i/15);
+  }
+  const f=frame([2315.283,-3117.086],[2317.137,-3153.559]);
+  f.ledge(6.19,11.05,0,3.85,bronze,.12);
+  for (let i=0;i<4;i++) f.panel(6.3+i*1.17,7.38+i*1.17,.4,3.6,'#314657',.13);
+  f.ledge(6,11.24,3.85,4.06,ash,1.1);
 }
 
 // Three graduated faces. The ten-foot figures are compressed horizontally
@@ -768,6 +892,53 @@ export function drawHavoline(record,datum,bottom,api) {
     ledge(0,w,h-.4,h,bronze,.12);
   });
   api.slab(tower.pts,datum+h,bronze);
+}
+
+// A shallow display behind mullions. Individual model assignments are
+// unknown. Show a period sedan in profile, with a long bonnet, running
+// board, spoked wheels and separate curved fenders. All depths are local.
+export function displayCar({xy},vertex,light,datum,x,y,d,paint){
+  const tire='#29282a', trim='#b7c6c7', glass='#597d8b';
+  const put=([u,h],z,color)=>vertex(xy(x+u,d+z),datum+y+h,color);
+  function face(z,color,a,b,c,q){
+    put(a,z,color);put(b,z,color);put(c,z,color);
+    if(q){put(a,z,color);put(c,z,color);put(q,z,color);}
+  }
+  const bar=(l,r,a,b,z,color)=>face(z,color,[l,a],[r,a],[r,b],[l,b]);
+  bar(-2.03,2.09,.32,.54,.002,tire);
+  bar(-1.98,2.08,.46,.91,.005,paint);
+  face(.006,paint,[-2,.91],[2.08,.91],[2.06,1.05],[-1.88,1.13]);
+  face(.008,paint,[-1.88,1.09],[.68,1.09],[.40,1.70],[-1.66,1.70]);
+  bar(-1.66,.41,1.67,1.74,.009,tire);
+  for(const u of [-1.55,-.83,-.18]){
+    const r=u+.55;
+    face(.011,glass,[u,1.18],[r+(u>-.2?.18:0),1.18],[r,1.62],[u,1.62]);
+    if(!light)bar(u,u+.12,1.028,1.056,.017,trim);
+  }
+  bar(-1.08,1.05,.30,.36,.013,trim);
+  bar(2.015,2.09,.57,1.06,.012,trim);
+  bar(-2.15,-1.85,.37,.44,.014,trim);
+  bar(1.84,2.21,.37,.44,.014,trim);
+  if(!light){
+    bar(1.97,2.14,.85,.96,.017,'#f5e6bb');
+    for(let k=0;k<7;k++)bar(.79+.06*k,.813+.06*k,.735,.963,.017,bronze);
+    bar(-1.79,2,1.072,1.092,.019,trim);
+  }
+  for(const u of [-1.49,1.54]){
+    const n=light ? 10 : 20;
+    const rim=(k,r)=>[u+r*Math.cos(k*2*Math.PI/n),.39+r*Math.sin(k*2*Math.PI/n)];
+    for(let i=0;i<n;i++){
+      const disc=(r,z,color)=>face(z,color,[u,.39],rim(i,r),rim(i+1,r));
+      disc(.38,.022,tire);
+      disc(.261,.024,trim);
+      if(!light){
+        disc(.227,.026,paint);
+        face(.028,trim,[u,.39],rim(i,.23),rim(i+.17,.23));
+        disc(.11,.03,trim);
+      }
+      if(i<n/2)face(.032,tire,rim(i,.402),rim(i,.51),rim(i+1,.51),rim(i+1,.402));
+    }
+  }
 }
 
 // Guide pp. 4 (alternate issue), 51 and 223. See GM.md for the relationship
@@ -855,6 +1026,10 @@ export function drawGeneralMotors(record,datum,bottom,api) {
         if (api.light) panel(x-.04,x+.04,.68,6.55,silver,.13);
         else ledge(x-.04,x+.04,.68,6.55,silver,.13,nickel);
       }
+    }
+    if (j>=14 && j<=17) {
+      const colors=['#763f32','#31595b','#484460','#924b37'];
+      for(const u of [.28,.74]) displayCar(face,api.vertex,api.light,datum,w*u,.70,.062,colors[(j+(u>.5?1:0))%4]);
     }
     ledge(0,w,.42,.68,nickel,.19,bronze);
     panel(0,w,4.44,4.54,silver,.14);
@@ -983,9 +1158,71 @@ export function drawGeneralMotors(record,datum,bottom,api) {
       if (i===2) {
         const track=offset(face,j===2 ? -4.2 : -1.52), span=w*(j%2 ? .84 : .54);
         track.ledge((w-span)/2-.1,(w+span)/2+.1,hi,hi+.16,black,.34,bronze);
+        // Rear stanchions and paired horizontal carriers behind the
+        // rooftop initials. Keep the four existing letter faces clear.
+        if (!api.light) {
+          const rear=offset(track,-.14);
+          for(const u of [-.43,-.15,.15,.43]) {
+            const x=w/2+span*u;
+            rear.ledge(x-.058,x+.058,hi,hi+4.26,nickel,.085);
+          }
+          for(const y of [1.05,3.67])rear.ledge((w-span)/2,(w+span)/2,hi+y,hi+y+.11,nickel,.09);
+        }
         label(track,'GM',hi+.16,4.49,span);
       }
     });
     api.slab(pts,datum+hi,tower.roof);
+  }
+}
+
+// Sanborn sheet 4 fixes all three roof outlines. The entrance faces the
+// crossing on the west. Its glazing, lettering and steel bays are estimates.
+export function drawAirShow(record,datum,bottom,api) {
+  const frame=facadeFrame(datum,api), word=signWriter(datum,api);
+  const [hall,high,cap]=record.parts, silverGray='#bfc6ba';
+  for(const part of record.parts){
+    const h=part.height_m, low=part===hall?0:part===high?hall.height_m:cap.base_m;
+    around(part.pts,(a,b,i)=>{
+      const f=frame(a,b), {w,xy,panel,ledge}=f;
+      api.strip(a,b,part===hall?bottom:datum+low,datum+h,part.wall);
+      const n=part===cap?1:Math.round(w/3.95);
+      const m=w/2;
+      for(let k=0;k<n;k++){
+        const l=w*k/n,r=w*(k+1)/n;
+        if(part===hall&&i===2&&Math.abs((l+r)/2-m)<5.8)continue;
+        const sill=part===hall?1.54:low+.36;
+        panel(l+.11,r-.11,sill,h-.53,'#456271',.04);
+        ledge(l,l+.09,low,h,silverGray,.11);
+        if(!api.light){
+          panel(l+.11,r-.11,sill+.45,sill+.50,ash,.07);
+          const x=(l+r)/2;
+          panel(x-.029,x+.029,sill,h-.53,silverGray,.08);
+        }
+      }
+      ledge(0,w,h-.19,h,part.roof,.16);
+      if(part!==hall||i!==2)return;
+      for(let j=-3;j<3;j++){
+        const x=m+1.3*j;
+        ledge(x,x+.104,.02,3.1,silverGray,.18);
+        panel(x+.104,x+1.30,.23,3.05,'#315264',.06);
+        panel(x+.12,x+1.28,2.12,2.19,silverGray,.12);
+        if(!api.light)ledge(x+.25,x+.32,.86,1.31,'#89674b',.21);
+      }
+      for(const side of [-1,1]){
+        const x=m+side*4.38;
+        ledge(x-.45,x+.45,.03,4.18,ivory,.28);
+      }
+      ledge(m-5.2,m+5.2,3.04,3.27,silverGray,1.54,ash);
+      ledge(m-5,m+5,3.27,4.42,'#294451',.24);
+      word(frame(xy(0,.24),xy(w,.24)),'AIR SHOW',m-3.48,3.46,.75,ivory,{width:6.96,gap:.138,depth:.082});
+    });
+    api.slab(part.pts,datum+h,part.roof);
+    if(!api.light&&part===hall){
+      const [a,b,c,d]=part.pts;
+      for(let j=1;j<20;j++){
+        const t=j/20, r=.00062;
+        api.slab([mix(a,b,t-r),mix(a,b,t+r),mix(d,c,t+r),mix(d,c,t-r)],datum+h+.027,silverGray);
+      }
+    }
   }
 }
