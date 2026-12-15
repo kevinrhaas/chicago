@@ -66,6 +66,23 @@ export function sculpture() {
       if (upper) indices.push(j,l+sides,j+sides);
     }
   }
+  // Rings follow the surface, e.g. from the shoulder to the wrist. Share
+  // each vertex across its neighbours so the bend has no faceted seams.
+  function loft(rows,color) {
+    const sides = rows[0].length;
+    for (let j=0; j<rows.length; j++) {
+      const row=rows[j], lo=rows[j-1] ?? row, hi=rows[j+1] ?? row;
+      const start=xyz.length/3;
+      for (let i=0; i<sides; i++) {
+        a.fromArray(row[(i+1)%sides]).sub(v.fromArray(row[(i+sides-1)%sides]));
+        b.fromArray(hi[i]).sub(v.fromArray(lo[i]));
+        n.crossVectors(a,b).normalize();
+        point(...row[i],n,color);
+      }
+      if (j) join(start-sides,sides,true,true);
+    }
+  }
+
   function profile([x,y,z], rows, color, sides, rot) {
     sides = sides ?? 16;
     for (let k=1;k<rows.length;k++) {
@@ -117,6 +134,6 @@ export function sculpture() {
     geo.setIndex(indices);
     return geo;
   }
-  return {tri,quad,box,rod,oval,lathe:profile,geometry,jets,
+  return {tri,quad,box,rod,oval,loft,lathe:profile,geometry,jets,
     jet:(start,end,height,radius,bank)=>jets.push({start,end,height,radius,bank})};
 }

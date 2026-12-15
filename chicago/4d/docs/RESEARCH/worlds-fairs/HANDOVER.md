@@ -8,7 +8,13 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 Choose **Go to → Photos → Administration Building** and compare the gold panels and drum with plate 23. The [five elevations](1893/COURT-ELEVATIONS.md) have tests for their entrances and roof detail in both settings. Walk the north and south sides of Electricity separately. The restaurant faces the lagoon. The long department inscription faces the Court.
 
-Next compare the dome’s apparent width from Wooded Island against plate 33 and verify the Manufactures ridge from another angle. Keep the guide dimensions until the camera and roof measurements can be reconciled.
+[The two roof comparisons](1893/COURT-SECTIONS.md) now use plates 23 and 33 for Administration and plates 1 and 21 for Manufactures. The guide’s dome diameter fits better across the faces. Engineering News gives a lower, pitched ridge over the clerestory. The next useful check is the remaining eave discrepancy in plate 21, about 40 pixels at the study resolution. Check lens and camera elevation before changing the section again.
+
+T-4332 uses the [neutral adult base](1893/COURT-SECTIONS.md#posing-the-eight-rowers) for the faces and arms of the eight fountain rowers. Check the [three paired views](https://github.com/kevinrhaas/chicago-evidence/tree/main/evidence/1893-fair-2026-12-14/basin#reusing-the-human-model-for-the-rowers) before refining their hands. The grip positions must stay on the oars.
+
+For a horse trial, start with the two outer horses above the Peristyle. Check ears against the skyline and hooves against the pedestal before replacing any silhouettes. A static sample of the far horse body has 1,174 triangles before mane, tail and harness. Preserve both creator credits and the CC BY 4.0 license if using its geometry. The sea horses at the fountain would need separate tails. The scene still uses the original horses.
+
+For the Grand Basin, **Go to → Photos** now includes the Republic and both the Columbian and Lion fountains. Inspect the rear of the barge for COLUMBIA. Compare the Republic’s mantle in plate 17 and the lion troughs in Jackson’s Colonnade view. Further work needs a dated operating account for the water displays and close views of the concealed carving.
 
 ## From Congress to Prairie Avenue
 

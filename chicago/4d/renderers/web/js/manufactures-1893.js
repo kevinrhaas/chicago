@@ -672,9 +672,10 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   });
   slab(plan,datum+cap,hall.roof);
 
-  // The nave rises in separate stages. A shallow skirt, a dark band of
-  // clerestory lights, a brighter hip above it, and a much narrower raised
-  // ridge lantern appear in the views from Wooded Island and the Colonnade.
+  // Engineering News, 1 Sept 1892, p. 194 and supplement. The cross
+  // section distinguishes the lower gallery ridge, the arched covering
+  // and a hipped lantern. Centre the described steel span in the mapped
+  // nave rather than carrying it to the edges of the longer plan mark.
   const roof=nave.roof, high=nave.height_m;
   function ring(u,v,part=nave) {
     const [a,b,c,d]=part.pts;
@@ -684,7 +685,13 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   // The band of lights in plates 1, 3 and 5 runs nearly to the
   // corners. Estimate the set-back from the gallery and corner returns.
   const apron=depth=>ring(depth/len(hall.pts[0],hall.pts[1]),depth/len(hall.pts[0],hall.pts[3]),hall);
-  const belt=apron(15.24), lantern=ring(.118,.29);
+  const ft=.3048, court=1275+10/12, span=380, lanternWidth=152;
+  const length=len(nave.pts[0],nave.pts[1]), width=len(nave.pts[0],nave.pts[3]);
+  // In the half-plan the hip walks run on the diagonal. Express each
+  // successive perimeter by its horizontal run inward from the arch foot.
+  const section=run=>ring(.5-(court/2-run)*ft/length,.5-(span/2-run)*ft/width);
+  const runToLantern=(span-lanternWidth)/2, lantern=section(runToLantern);
+  const eave=high-21*ft;
   function rail(a,b,base,top) {
     vertex(a,base,metal); vertex(b,top,metal); vertex(b,top+.101,metal);
     vertex(a,base,metal); vertex(b,top+.101,metal); vertex(a,base+.101,metal);
@@ -694,12 +701,22 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       const k=(i+1)%4;
       strip(lo[i],lo[k],datum+y,datum+h,color,hi[k],hi[i]);
       if (!seams) continue;
-      // Flinn counts 27 trusses. Use that rhythm along each long slope.
-      const n=i%2?6:26;
       const at=(r,t)=>blend(r[i],r[k],t);
-      for (let j=walk?1:0;j<n;j++) {
-        const t=j/n,w=.247/len(hi[i],hi[k]);
-        strip(at(lo,t),at(lo,t+w),datum+y+.091,datum+h+.091,metal,at(hi,t+w),at(hi,t));
+      const lower=len(lo[i],lo[k]), upper=len(hi[i],hi[k]);
+      const seam=(t,u)=>{
+        strip(at(lo,t),at(lo,t+.213/lower),datum+y+.091,datum+h+.091,
+          metal,at(hi,u+.213/upper),at(hi,u));
+      };
+      if (walk && i%2===0) {
+        // Purlins span 50 ft between the eighteen main arches, except
+        // for a 73 ft 6 in central bay. Keep these marks parallel.
+        for (let j=0;j<9;j++) for (const d of sides) {
+          const dx=d*(36.75+50*j)*ft;
+          seam(.5+dx/lower,.5+dx/upper);
+        }
+      } else {
+        const n=i%2?6:26;
+        for (let j=walk?1:0;j<n;j++) seam(j/n,j/n);
       }
       if (walk) {
         // Interpret the dark strips in plates 1 and 21 as railed walks
@@ -728,52 +745,78 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   function lights(pts,start,h,n,ratio) {
     for (let i=0;i<4;i++) {
       const {panel,length,window}=frame(pts[i],pts[(i+1)%4]);
-      const count=i%2?Math.ceil(n*ratio):n;
-      const pitch=length/count, edge=pts===lantern ? .126 : .056;
+      const upper=pts===lantern, count=i%2?Math.ceil(n*ratio):n;
+      const inset=upper ? 1.22 : 0, edge=upper ? .135 : .056;
+      const pitch=(length-2*inset)/count;
+      const bottom=start+(upper ? .412 : .159), top=h-(upper ? .816 : .151);
       panel(0,length,0,start,h,stone);
       for (let j=0;j<count;j++) {
-        const l=(j+edge)*pitch,r=(j+1-edge)*pitch;
-        if (light) panel(l,r,-.043,start+.159,h-.151,dark);
+        const l=inset+(j+edge)*pitch,r=inset+(j+1-edge)*pitch;
+        if (upper || light) panel(l,r,-.043,bottom,top,dark);
         else window(l,r,-.054,start+.142,h-.166,false,'#475458');
+      }
+      if (upper && !light) {
+        // Strong horizontal frame and small repeating blocks immediately
+        // over the louvres in Official Views, plates 1 and 21.
+        panel(0,length,-.07,h-.807,h-.398,metal);
+        for (let j=0;j<count;j++) {
+          const x=inset+(j+.5)*pitch;
+          panel(x-.236,x+.236,-.105,h-.785,h-.396,stone);
+        }
       }
     }
   }
+  const belt=apron(15.24), skirt=apron(20.85);
   hip(belt,belt,nave.base_m,20.56,roof);
-  const skirt=apron(20.85);
   hip(belt,skirt,20.56,24.2,metal);
   lights(skirt,24.2,27.1,152,.43);
-  const toe=ring(.022,.037), glass=ring(.037,.066);
-  hip(skirt,toe,27.1,34.45,roof,!light);
-  // Three horizontal joints across the lower slope in plate 3.
+
+  // The gallery roof has two slopes. Its hidden valley
+  // stops above the continuous gallery slab. Plate 3 shows the joints
+  // in the outer slope and the high band of lights immediately below.
+  const crest=apron(31.1), heel=apron(47.53), peak=115*ft;
+  hip(skirt,crest,27.1,peak,roof,!light);
   if (!light) for (const t of [.24,.49,.74]) {
-    const row=k=>skirt.map((p,i)=>blend(p,toe[i],k));
-    hip(row(t),row(t+.009),27.166+7.35*t,27.166+7.35*(t+.009),metal);
+    const row=k=>skirt.map((p,i)=>blend(p,crest[i],k));
+    const y=k=>27.166+(peak-27.1)*k;
+    hip(row(t),row(t+.012),y(t),y(t+.012),metal);
   }
-  hip(toe,glass,34.45,39.617,'#677b7d',true,true);
-  let last=glass,y=39.617;
-  const sections=light?5:10;
-  for (let i=1;i<=sections;i++) {
-    const t=i/sections;
-    const r=ring(.037+.081*t,.066+.224*t);
-    const h=y+(high-5.89-39.617)*(sin(t*1.16)-sin((i-1)/sections*1.16))/sin(1.16);
-    hip(last,r,y,h,roof,true,true);
-    last=r; y=h;
+  hip(crest,heel,peak,27.1,roof,!light);
+  const spring=(96+8/12)*ft, foot=section(0);
+  hip(heel,foot,27.1,cap+.31,metal);
+  hip(foot,foot,cap+.31,spring,'#687776');
+
+  // Straight lower haunch and curved shoulder of the great roof.
+  // Trace the sectional profile in feet up to the lantern sill.
+  // The darker strip on the slope follows plates 1 and 21.
+  const profile=[[18,115],[39,136],[59,156],[72,169],[85,180],[99,190],[runToLantern,199]];
+  let last=foot, y=spring;
+  for (const [run,level] of profile) {
+    if (light && (run===59 || run===85)) continue;
+    const row=run===runToLantern ? lantern : section(run);
+    hip(last,row,y,level*ft,run===39?'#677b7d':roof,true,true);
+    last=row;
+    y=level*ft;
   }
-  lights(lantern,y,high-1.613,light?78:108,.26);
-  const ridge=ring(.119,.296);
-  hip(lantern,ridge,high-1.613,high-1.164,metal);
+  // About eighteen dark openings across the short face in plate 21.
+  lights(lantern,y,eave-.324,108,1/6);
+  const ridge=section(runToLantern+.55);
+  hip(lantern,ridge,eave-.324,eave,metal);
   if (!light) for (let i=0;i<4;i++) {
     // Dark terminals above the four hip walks in plates 1 and 21.
     const {length,band,post}=frame(lantern[i],lantern[(i+1)%4]);
     band(0,length,-.222,.21,y,y+.296,stone);
-    band(0,length,-.269,.218,high-1.993,high-1.649,stone);
-    post(.512,.544,high-1.968,high-1.043,.309,.661,metal,6);
-    post(.512,.544,high-1.043,high-.262,.661,.101,metal,6);
+    band(0,length,-.269,.218,eave-.704,eave-.36,stone);
+    post(.512,.544,eave-.679,eave+.246,.309,.661,metal,6);
+    post(.512,.544,eave+.246,eave+1.027,.661,.101,metal,6);
   }
-  const [a,b,c,d]=ridge, l=blend(a,d,.5), r=blend(b,c,.5);
-  strip(a,b,datum+high-1.164,datum+high,roof,r,l);
-  strip(c,d,datum+high-1.164,datum+high,roof,l,r);
+  // The longitudinal section turns the pitch down over both ends.
+  const [a,b,c,d]=ridge, inset=len(a,d)/(2*len(a,b));
+  const northEnd=blend(a,d,.5), southEnd=blend(b,c,.5);
+  const l=blend(northEnd,southEnd,inset), r=blend(southEnd,northEnd,inset);
+  strip(a,b,datum+eave,datum+high,roof,r,l);
+  strip(c,d,datum+eave,datum+high,roof,l,r);
   for (const [p,q,t] of [[b,c,r],[d,a,l]]) {
-    vertex(p,datum+high-1.164,roof); vertex(q,datum+high-1.164,roof); vertex(t,datum+high,roof);
+    vertex(p,datum+eave,roof); vertex(q,datum+eave,roof); vertex(t,datum+high,roof);
   }
 }
