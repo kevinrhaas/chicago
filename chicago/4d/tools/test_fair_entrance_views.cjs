@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,6 +37,28 @@ const pavilions = [
   ['foreign_brazil', 4540.48, -10921.18, 89.77, 12],
   ['foreign_guatemala', 4657.07, -10828.18, 179.75, 12]
 ];
+
+// T-4340. Street, court and counter views on the two Midways.
+const midways = {
+  '1893': [
+    ['midway_18', 3296.1, -11042.5, 180, 8],
+    ['midway_25', 3791, -11091, 0, 5],
+    ['midway_42', 3099, -11109, 18, 6],
+    ['midway_20', 3485.2, -11148.85, 180, 7],
+    ['midway_37', 3825.85, -11096, 0, 10],
+  ['midway_26', 3814.39, -11110, 180, 12],
+    ['midway_34', 4119, -11124, 180, 10]
+  ],
+  '1933': [
+    ['streets_paris', 2187.55, -3855.72, 202, 1],
+    ['carters_mystery_show', 2228.19, -4493.18, 249.78, 8],
+    ['midway_show_fronts', 2240.3, -4526.07, 249.78, 9],
+    ['midway_games', 2151.25, -4399.2, 337.8, 0],
+    ['edwards_rancho', 2202.7, -4346.34, 68.8, 0],
+    ['fishers_restaurant', 2282.4, -4385.8, 69.8, 0],
+    ['oriental_village_1933', 2142.48, -4289, 249, 5]
+  ],
+};
 
 async function capture({pose, save}) {
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
@@ -89,10 +111,12 @@ async function capture({pose, save}) {
 
 async function run() {
   const [, , root, ...args] = process.argv;
-  const filters = args.filter(arg => arg !== '--published');
-  const sites = {'1893':pavilions, '1933':homes};
+  const filters = args.filter(arg => arg !== '--published' && arg !== '--midways');
+  const sites = args.includes('--midways') ? midways : {
+    '1893':[...pavilions,...midways['1893']], '1933':[...homes,...midways['1933']]
+  };
   for (const key of filters) {
-    assert.ok(Object.hasOwn(sites,key) || [...pavilions,...homes].some(p=>p[0]===key), 'Unknown site ' + key);
+    assert.ok(Object.hasOwn(sites,key) || Object.values(sites).flat().some(p=>p[0]===key), 'Unknown site ' + key);
   }
   const base = new URL(args.includes('--published') ? 'walk/' : 'renderers/web/', root.replace(/\/?$/, '/'));
   const profile = process.env.SMOKE_VIEWPORT || 'desktop';

@@ -6,12 +6,65 @@ import { signWriter } from './exhibition-signs-1933.js';
 
 const dark='#252329', cream='#fff2d6', blue='#2f4656', red='#9a392e', gold='#e3ae50';
 
+// The street plate shows dark openings with lit side returns. Cut the
+// wall behind each sign, ending the recess at a closed, shaded back.
+// Keep the original building line as the walking limit.
+export function showEntrance(f,datum,bottom,api,top,wall,left,right,head,depth,lining) {
+  const {strip,slab,vertex,light}=api;
+  const {w,xy,panel}=f;
+  strip(xy(0),xy(left),bottom,datum+top,wall);
+  strip(xy(right),xy(w),bottom,datum+top,wall);
+  panel(left,right,head,top,wall,0);
+  const sill=.052;
+  const frontLeft=xy(left),frontRight=xy(right),backLeft=xy(left,-depth),backRight=xy(right,-depth);
+  strip(frontLeft,frontRight,bottom,datum+sill,'#554e45');
+  slab([frontLeft,frontRight,backRight,backLeft],datum+sill,'#736860');
+  for(const q of [backLeft,backRight,frontRight,backLeft,frontRight,frontLeft]) {
+    vertex(q,datum+head,'#36323a');
+  }
+  for(const [a,b,tint] of [[0,.3,lining],[.3,1,'#474042']]) {
+    strip(xy(left,-a*depth),xy(left,-b*depth),datum+sill,datum+head,tint);
+    strip(xy(right,-b*depth),xy(right,-a*depth),datum+sill,datum+head,tint);
+  }
+  panel(left,right,sill,head,'#15141a',-depth);
+  // Subtle changes in the shadow. The photo cannot resolve the joinery.
+  const bays=Math.round((right-left)/.93), pitch=(right-left)/bays;
+  const back=facadeFrame(datum,api)(backLeft,backRight);
+  for(let j=0;j<bays;j++) {
+    const a=j*pitch;
+    back.panel(a+.014,a+pitch-.014,.22,head-.08,j%2?'#22212a':'#25252a',.016);
+    if(!light)back.ledge(a+.01,a+pitch-.01,.081,.21,'#3c3432',.041);
+  }
+}
+
+// Cut the lower light of each front window around a little pass-through.
+// A metal tray sits on the counter just below the opening.
+export function ticketWindow(g,datum,api,lintel,trim) {
+  const {w,xy,panel,ledge}=g, mid=w/2;
+  const a=mid-.112,b=mid+.112,lo=1.049,hi=1.247,d=.014;
+  for(const [l,r] of [[.017,a],[b,w-.017]])panel(l,r,lo,hi,'#364c56',d);
+  panel(.017,w-.017,hi,lintel,'#364c56',d);
+  panel(a,b,lo,hi,'#171820',-.132);
+  api.strip(xy(a,d),xy(a,-.132),datum+lo,datum+hi,'#81969e');
+  api.strip(xy(b,-.132),xy(b,d),datum+lo,datum+hi,'#81969e');
+  api.slab([xy(a,0),xy(b,0),xy(b,-.132),xy(a,-.132)],datum+lo,'#81969e');
+  for(const q of [xy(a,-.132),xy(b,-.132),xy(b,d),xy(a,-.132),xy(b,d),xy(a,d)]) {
+    api.vertex(q,datum+hi,'#465565');
+  }
+  ledge(a-.034,b+.034,hi,hi+.037,trim,.044,blue);
+  for(const x of [a-.017,b+.017])ledge(x-.017,x+.017,lo,hi,trim,.044,blue);
+  if(!api.light) {
+    ledge(a-.05,b+.05,lo-.012,lo+.009,'#d4d6d2',.134,'#81969e');
+    for(const x of [a-.017,b+.017])panel(x-.005,x+.005,lo+.008,hi,'#bfc8c5',.049);
+  }
+}
+
 export function drawShows(record,datum,bottom,api) {
   const {strip,vertex,slab,light}=api;
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   for(const [i,{pts:p,height_m:h,wall,roof}] of record.parts.entries()) {
     const f=frame(p[0],p[3]), {w,xy,panel,ledge}=f, m=w/2;
-    strip(p[0],p[3],bottom,datum+h,wall);
+    const entrance=(...args)=>showEntrance(f,datum,bottom,api,h,wall,...args);
     for(let j=1;j<4;j++) strip(p[j],p[j-1],bottom,datum+h,wall);
     slab(p,datum+h,roof);
     // Keep the traced shell and stop walkers at each projecting booth.
@@ -79,23 +132,14 @@ export function drawShows(record,datum,bottom,api) {
       } else solid(pts);
       for(let j=1;j<pts.length;j++) {
         const g=frame(pts[j-1],pts[j]), b=g.w;
-        g.panel(0,b,.015,cap,i===2?red:blue,0);
-        g.panel(.017,b-.017,1.04,lintel,i===1?'#324856':j===3?'#364c56':'#435966',.014);
+        g.panel(0,b,.015,1.049,i===2?red:blue,0);
+        if(j===3) {
+          ticketWindow(g,datum,api,lintel,'#b7924e');
+          g.ledge(b/2-.028,b/2+.028,1.32,post,gold,.049);
+          g.ledge(.01,b-.01,1.284,1.32,cream,.042);
+        } else g.panel(0,b,1.049,lintel,'#435966',.014);
         g.ledge(-.025,.025,.015,post,cream,.03);
         if(j===5)g.ledge(b-.025,b+.025,.015,post,cream,.03);
-        if(j===3) {
-          g.ledge(b/2-.028,b/2+.028,1.32,post,gold,.049);
-          g.panel(.01,b-.01,1.28,1.32,cream,.042);
-          g.panel(b/2-.11,b/2+.11,1.04,1.24,dark,.06);
-          if(i!==1 && !light) {
-            g.ledge(b/2-.158,b/2+.158,1.034,1.281,'#b7924e',.055);
-            g.ledge(b/2-.182,b/2+.182,1.011,1.06,'#d4d6d2',.173,blue);
-            for (const sign of [-1,1]) {
-              const x=b/2+sign*.127;
-              g.panel(x-.012,x+.012,1.062,1.252,'#d4d6d2',.065);
-            }
-          }
-        }
         if(!light) {
           g.panel(.056,b-.056,.16,.91,gold,.022);
           g.panel(.076,b-.076,.18,.89,i===2?red:blue,.031);
@@ -103,12 +147,14 @@ export function drawShows(record,datum,bottom,api) {
           if(i!==1) {
             g.ledge(0,b,.022,.118,dark,.061);
             g.ledge(0,b,.923,.974,'#b7924e',.098);
-            g.panel(.044,b-.044,1.057,1.073,'#81969e',.021);
+            if(j!==3)g.panel(.044,b-.044,1.057,1.073,'#81969e',.021);
           }
         }
-        g.ledge(0,b,.971,1.04,cream,.123,blue);
+        g.ledge(0,b,.971,1.049,cream,.123,blue);
         g.ledge(0,b,lintel,cap,gold,.071,blue);
       }
+      // Close the reverse of the booth where it now faces the recess.
+      strip(pts[5],pts[0],bottom,datum+cap,blue);
       slab(pts,datum+cap,blue);
       if(small) {
         ledge(x-r-.048,x+r+.048,cap+.09,cap+.148,'#b7924e',out+.652,blue);
@@ -123,6 +169,12 @@ export function drawShows(record,datum,bottom,api) {
         const lat=Math.PI*(j/rows-.5),lon=2*Math.PI*k/n;
         const a=r*Math.cos(lat);
         vertex(xy(x+a*Math.cos(lon),out-a*Math.sin(lon)),datum+y+r*Math.sin(lat),'#faedcf');
+      }
+      // Short stepped socket between the bracket and the opal glass.
+      if(!light) {
+        const bracket=frame(xy(0,out-.159),xy(w,out-.159));
+        bracket.ledge(x-.126,x+.126,y-r-.048,y-r+.017,'#81969e',.298,blue);
+        bracket.ledge(x-.149,x+.149,y-r+.017,y-r+.048,'#bfc8c5',.324,blue);
       }
       for(let j=0;j<rows;j++)for(let k=0;k<n;k++) {
         if(j) {point(j,k);point(j,k+1);point(j+1,k+1);}
@@ -237,7 +289,8 @@ export function drawShows(record,datum,bottom,api) {
           [[421,184],[429,180],[437,181]],[[433,190],[438,190],[444,193]],
           [[399,197],[402,197],[405,195]],[[407,199],[409,198],[411,198]]);
       }
-      panel(2,w-2,.02,3.018,dark,.047);
+      entrance(2.51,6.79,2.26,.79,'#6a5950');
+      panel(2,w-2,2.26,3.018,dark,.047);
       panel(.01,w-.01,3.018,h,cream,.056);
       for(const x of [2.506,6.794]) {
         ledge(x-.211,x+.211,.04,3.061,'#1b2025',.167);
@@ -349,7 +402,8 @@ export function drawShows(record,datum,bottom,api) {
       // Clif Wilson's Snake Show. The uneven canes are the "jungle front"
       // of The Billboard, June 3, 1933, p. 61. See MIDWAY.md for the two
       // prints of the pole lettering and the uncertain reading of 30 FT.
-      panel(.55,w-.55,.04,3.04,dark,.04);
+      entrance(.55,w-.55,2.46,.92,'#805934');
+      panel(.55,w-.55,2.46,3.04,dark,.04);
       const count=light?57:111, pitch=w/count;
       const colors=['#a58456','#caa365','#b48953','#c69b63','#98754c'];
       // Round the exposed side of each pole and close the back and cut
@@ -431,7 +485,10 @@ export function drawShows(record,datum,bottom,api) {
       ledge(5.38,15.46,4.94,9.65,stone,.092);
       ledge(6.72,14.51,9.65,10.29,stone,.092);
       ledge(7.37,14,10.29,10.654,stone,.092);
-      panel(5.4,13.42,.015,4.99,recess,.04);
+      entrance(6.31,12.62,3.48,1.13,slate);
+      panel(5.4,13.42,3.48,4.99,recess,.04);
+      panel(5.4,6.31,.015,3.48,recess,.04);
+      panel(12.62,13.42,.015,3.48,recess,.04);
       for(const side of [-1,1]) {
         // The outer edge of each pier rises higher than the inner slab.
         // The vertical light stripe sits down inside two dark channels.
@@ -508,6 +565,12 @@ export function drawShows(record,datum,bottom,api) {
         const u=6.616+k*.684;
         rail.ledge(u,u+.12,5.048,5.175,dark,.163);
         rail.ledge(u-.075,u+.191,5.17,5.253,blue,.243);
+        // The print resolves the row of dark fittings but no bulbs
+        // in them. Keep the projecting hoods dark, even after sunset.
+        if(!light) {
+          rail.ledge(u-.084,u+.2,5.234,5.269,slate,.269,dark);
+          rail.panel(u-.058,u+.178,5.184,5.224,zinc,.249);
+        }
       }
       // The two narrow supports show through below the deep return
       // of the elevated board. Its rounded crest also has a solid back.

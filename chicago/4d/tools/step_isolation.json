@@ -6026,6 +6026,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_bazaars_midway_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_blackbox.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6055,6 +6059,10 @@
       "wrote_ignored": []
     },
     "tools/test_build_cli_has_no_geometry.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_cairo_detail_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6954,6 +6962,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_irish_midway_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_jaunt_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7378,6 +7390,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_midway_counters_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_midway_fronts_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7499,6 +7515,10 @@
       "wrote_ignored": []
     },
     "tools/test_parade_presence.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_paris_detail_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7839,6 +7859,14 @@
       "wrote_ignored": []
     },
     "tools/test_short_why.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_show_detail_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_shows_midway_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8190,6 +8218,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_turkish_midway_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_ultra.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8227,6 +8259,10 @@
       "wrote_ignored": []
     },
     "tools/test_viewport_accessibility.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_village_arcade_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

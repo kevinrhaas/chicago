@@ -1,6 +1,7 @@
 // Carter's scenic front faces Leif Eriksen Drive. The Midway plate shows
 // the sign rising above the long auditorium. See MIDWAY.md for the limits.
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { showEntrance, ticketWindow } from './show-fronts-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const ivory='#ffedca', ochre='#c88b4b', blue='#253c52', ink='#201f24';
@@ -180,14 +181,14 @@ export function drawCarter(record,datum,bottom,api) {
   strip(a,b,datum+low,datum+roof,ochre);
   slab([p[1],a,b,p[2]],datum+roof,'#665950');
   slab([a,p[0],p[3],b],datum+low,'#736456');
-  strip(p[0],p[3],bottom,datum+8.94,ivory);
+  showEntrance(f,datum,bottom,api,8.94,ivory,mid-3.2,mid+3.2,4.39,1.21,'#a08a71');
   strip(p[3],p[0],datum+low,datum+8.94,'#a27a55');
   ledge(0,w,8.59,8.94,ochre,.26);
   const stripes=light?39:70;
   for(let i=0;i<stripes;i++) panel(i*w/stripes,i*w/stripes+.045,7.48,8.59,green,.04);
   panel(0,w,7.46,7.54,blue,.055);
-  panel(mid-3.35,mid+3.35,0,5.38,ink,.043);
-  panel(mid-3.3,mid+3.3,4.39,5.31,ivory,.07);
+  ledge(mid-3.35,mid+3.35,4.39,5.38,ink,.043);
+  ledge(mid-3.3,mid+3.3,4.39,5.31,ivory,.07,bronze);
   ledge(mid-3.47,mid+3.47,5.99,6.17,blue,.41);
   for(let i=0;i<33;i++) panel(mid-3.3+.2*i,mid-3.24+.2*i,5.33,5.99,ochre,.046);
   // Two rows of the photographed sign with a sawtooth valance.
@@ -214,14 +215,27 @@ export function drawCarter(record,datum,bottom,api) {
   marquee('MYSTERY',mid+1.51,4.53,3.26,.65,stencil,false);
   for(let k=0;k<29;k++) {
     const x=mid-3.35+k*6.7/29;
-    tri([x,4.42],[x+.115,4.17],[x+.23,4.42],k%2?gold:red,.11);
+    const left=[x,4.42],tip=[x+.115,4.17],right=[x+.23,4.42];
+    tri(left,tip,right,k%2?gold:red,.11);
+    if(!light) {
+      tri(left,right,tip,bronze,.026);
+      // Narrow dark returns under the alternating points, seen from
+      // ticket height. The bases tuck into the raised sign fascia.
+      for(const [a,b] of [[left,tip],[tip,right]]) {
+        for(const [[u,v],d] of [[a,.026],[b,.026],[b,.11],[a,.026],[b,.11],[a,.11]]) {
+          vertex(xy(u,d),datum+v,bronze);
+        }
+      }
+    }
   }
-  // The photograph shows a dark boarded opening with a sawtooth frame.
-  // Chamfer the two corners of the ticket bay to turn the glass back
-  // towards it, leaving the route outside the frontage unobstructed.
-  panel(mid+.05,mid+2.45,2.5,4.13,bronze,.065);
-  panel(mid+.16,mid+2.34,2.62,4.02,'#262830',.076);
-  ledge(mid+.048,mid+2.452,2.48,2.586,gold,.162,bronze);
+  // At the fitted camera the dark board starts above the ticket window,
+  // well right of the centre of the marquee. No copy can be made out.
+  const board=frame(xy(0,-.18),xy(w,-.18));
+  const start=mid+.53, end=mid+2.72;
+  board.ledge(start,end,2.46,4.39,bronze,.245,ink);
+  board.panel(end,start,2.46,4.39,ink,0);
+  panel(start+.11,end-.11,2.58,4.26,'#262830',.076);
+  ledge(start-.002,end+.002,2.44,2.546,gold,.162,bronze);
   for(const side of [-1,1]) {
     const post=mid+side*3.206;
     ledge(post-.11,post+.11,0,4.391,ochre,.194,bronze);
@@ -233,45 +247,60 @@ export function drawCarter(record,datum,bottom,api) {
     }
   }
   if(!light) {
-    for(let i=0;i<13;i++) {
-      const x=mid+.062+.184*i;
-      tri([x,2.5],[x+.092,2.297],[x+.184,2.5],gold,.129);
+    for(let i=0;i<12;i++) {
+      const x=start+.009+.181*i;
+      tri([x,2.46],[x+.09,2.257],[x+.181,2.46],gold,.129);
     }
-    for(let i=0;i<8;i++) {
-      const h=2.512+i*.195;
-      tri([mid+.062,h],[mid+.062,h+.195],[mid-.081,h+.097],gold,.127);
+    for(let i=0;i<9;i++) {
+      const h=2.472+i*.195;
+      tri([start+.012,h],[start+.012,h+.195],[start-.131,h+.097],gold,.127);
     }
   }
+  // Keep the chamfered glass bay astride the left edge of the board.
+  const counter=mid+.85;
   const ticket=[[-.86,0],[-.86,.327],[-.536,.676],[.536,.676],[.86,.327],[.86,0]]
-    .map(([x,d])=>xy(mid+x,d));
+    .map(([x,d])=>xy(counter+x,d));
+  strip(ticket.at(-1),ticket[0],bottom,datum+1.998,bronze);
   for(let i=0;i<ticket.length-1;i++) {
-    const {w,ledge,panel}=frame(ticket[i],ticket[i+1]);
+    const g=frame(ticket[i],ticket[i+1]),{w,ledge,panel}=g;
     ledge(0,w,0,.979,ochre,.021,bronze);
     ledge(0,w,.066,.177,bronze,.034,ink);
     ledge(-.016,w+.016,.979,1.049,gold,.074,bronze);
-    ledge(0,w,1.049,2.009,'#30444d',.015,ink);
-    for(const x of [.022,w-.022]) ledge(x-.022,x+.022,1.049,2.036,ivory,.052,bronze);
+    if(i===2)ticketWindow(g,datum,api,1.854,gold);
+    else ledge(0,w,1.049,1.854,'#435966',.015,ink);
+    for(const x of [.022,w-.022]) ledge(x-.022,x+.022,1.049,1.881,ivory,.052,bronze);
     if(i===2) {
-      for(const x of [.34,w-.34]) ledge(x-.03,x+.03,1.049,2.018,ivory,.047,bronze);
-      ledge(.37,w-.37,1.058,1.213,ink,.027);
+      for(const x of [.34,w-.34]) ledge(x-.03,x+.03,1.049,1.863,ivory,.047,bronze);
+      ledge(.37,w-.37,1.284,1.32,ivory,.047,bronze);
     }
     if(!light) {
       panel(.053,w-.053,.235,.882,bronze,.043);
       panel(.084,w-.084,.27,.849,red,.051);
-      panel(.049,w-.049,1.91,1.954,green,.026);
+      panel(.049,w-.049,1.755,1.799,green,.026);
     }
-    ledge(-.019,w+.019,2.009,2.096,ivory,.092,ochre);
-    ledge(-.028,w+.028,2.096,2.153,blue,.116,bronze);
+    ledge(-.019,w+.019,1.854,1.941,ivory,.092,ochre);
+    ledge(-.028,w+.028,1.941,1.998,blue,.116,bronze);
   }
-  slab(ticket,datum+2.153,bronze);
+  slab(ticket,datum+1.998,bronze);
   // A single white globe on the standard beside the booth.
-  const post=mid+2.47;
+  const post=mid+2.96;
+  // The lamp and the angled ticket booth stand proud of the building.
+  // Do not block the stretches of pavement to either side of them.
+  const base=Array.from({length:9},(_,j)=>xy(post+.12*Math.cos(j*Math.PI/4),.478+.12*Math.sin(j*Math.PI/4)));
+  api.walkEdges(record.parts[0],[...p,p[0]],ticket,base);
   relief(post,[[0,.12,.12,.478],[.21,.112,.112,.478],[.32,.059,.059,.478],
-    [3.788,.052,.052,.478],[3.874,.104,.104,.478]],[blue,bronze,ivory,bronze],8);
+    [3.588,.052,.052,.478],[3.674,.104,.104,.478]],[blue,bronze,ivory,bronze],8);
+  // Seat the opal globe in a flared socket. Close the top of the bulb
+  // above the final latitude so it stays solid from an elevated view.
+  if(!light) {
+    relief(post,[[3.584,.061,.061,.478],[3.609,.101,.101,.478],
+      [3.644,.098,.098,.478],[3.685,.145,.145,.478],[3.720,.145,.145,.478]],
+      ['#81969e',bronze,gold,'#bfc8c5'],12);
+  }
   const steps=light?6:10;
   const globe=Array.from({length:steps+1},(_,i)=>{
     const t=2.82*(i/steps-.5),r=.256*Math.cos(t);
-    return [4.092+.256*Math.sin(t),r,r,.478];
+    return [3.892+.256*Math.sin(t),r,r,.478];
   });
   relief(post,globe,globe.map(()=> '#faedcf'),light?8:16);
   for(const dir of [-1,1]) {

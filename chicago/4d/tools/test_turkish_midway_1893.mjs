@@ -12,6 +12,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { turkishMidway }=await import('../renderers/web/js/turkish-midway-1893.js');
+const { createFairDistricts }=await import('../renderers/web/js/fair-districts.js');
 const { createWalker }=await import('../renderers/web/js/walker.js');
 const { furnishFair }=await import('../renderers/web/js/fair-furnishings.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1893.json',import.meta.url),'utf8'));
@@ -25,6 +26,48 @@ function contains(poly,e,n) {
     const [u,v]=poly[(i+1)%poly.length];
     return (u-x)*(n-z)-(v-z)*(e-x)>-.00001;
   });
+}
+// Pick through the counter openings in the actual single-sided draw
+// batch. Check the sight line as well as its obstruction at sill level.
+async function checkShops(site,light) {
+  const layer=await createFairDistricts([{year:'1893',buildings:[site]}],
+    terrain.surfaceHeight,null,light?'light':'full');
+  const [{piece,pick}]=layer.pieces;
+  for(const index of [0,1,3]){
+    const [c,d,a,b]=site.parts[index].pts;
+    const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    function sight(x,h,min,max) {
+      const u=x/width;
+      const line=(p,q)=>new THREE.Vector3(p[0]*(1-u)+q[0]*u,h+1.718,-p[1]*(1-u)-q[1]*u);
+      const origin=line(a,b),dir=line(d,c).sub(origin).normalize();
+      const [hit]=new THREE.Raycaster(origin,dir).intersectObject(piece);
+      assert.ok(hit&&hit.distance>min&&hit.distance<max,
+        'part '+index+' at '+[x,h]+' first surface at '+hit?.distance);
+      assert.equal(pick(hit.faceIndex).id,site.id);
+    }
+    if(index===3) {
+      for(const x of [12.46,15.32,24.67,27.52]){
+        sight(x,1.13,.53,.58);
+        sight(x,1.64,2.1,2.16);
+        sight(x,2.24,.134,.145); // valance point
+        sight(x,2.35,.12,.13);   // batten facing the street
+      }
+      continue;
+    }
+    const n=Math.floor(width/5.43);
+    for(let j=0;j<n;j++){
+      const x=(j+.5)*width/n;
+      sight(x+.48,.91,1.25,1.32);
+      sight(x+.48,1.64,3.94,4.04);
+    }
+    if(index===1) {
+      const x=1.5*width/n;
+      sight(x,2.64,1.64,1.71); // roundel
+      sight(x+.13,3.45,1.79,1.87); // transom glass
+    }
+  }
+  piece.geometry.dispose();
+  piece.material.dispose();
 }
 const summary=new Map();
 let measured;
@@ -43,6 +86,7 @@ for(const light of [false,true]) {
   }
   for(const [id,draw] of selected) {
     const site=sites.find(b=>b.id===id);
+    if(id==='midway_20')await checkShops(site,light);
     let count=0,cloth=0,h=0,flat=0,escapes=0;
     const tri=[],colors=new Set();
     function vertex([x,z],y,color,u,v,wind){

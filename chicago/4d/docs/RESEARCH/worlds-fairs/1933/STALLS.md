@@ -6,7 +6,7 @@ The [April 1933 Sanborn plan, image 3](https://www.loc.gov/resource/g4104cm.g017
 
 **Games buildings** (`midway_games`, x 3620–3860, y 6483–6659). The sheet names the North and South Games Buildings and marks each 11 feet. A dashed row labelled “Booths” separates two lanes. The reconstruction gives the middle row the same height, opens it toward both lanes and repeats counters on the inward faces of the two outer buildings. The rectangular traces simplify a rounded end and a notch beside the Scenic Railway.
 
-The [Official Guide, pp. 185–187](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists a variety of Midway games. Edward A. Hock’s entry on p. 186 includes Hoop-la, Rollaball Alley and Fish Pond. The painted hoops and shelf displays suggest that range of games without assigning a particular tenant to a bay. The word GAMES is inferred.
+The [Official Guide, pp. 185–187](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) lists a variety of Midway games. Edward A. Hock’s entry on p. 186 includes Hoop-la, Rollaball Alley and Fish Pond. The reconstruction distributes those three game types among 24 counter bays facing the two lanes. Look for the hanging hoops and pegs, inclined Rollaball boards, and a shallow tank with colored floats. Hock’s entry establishes that the games were on the Midway. It gives neither addresses nor a description of the equipment. The arrangement, boxed prizes, counter construction, colors and the word GAMES are liberties. No tenant is assigned to an individual bay.
 
 **Ride stands** (`ride_booths`, x 3955–4288, y 6306–6641). One stands behind The Barrels and two face Leif Eriksen Drive. The [southward Midway photograph](https://chicagology.com/centuryprogress/1933fair13/) shows a striped shelter and open counters at lower left, with Lindy Loop and Bozo across the way. Its date is uncertain. It informs the awning and counter details of the booths and games lanes. The picture cannot identify every stand or establish the paint colors.
 
@@ -15,6 +15,12 @@ Look just to the right of Carter’s in [Newberry 417520](https://collections.ca
 ![Looking south past the banded stand toward Carter’s in the walk](details/midway-south.jpg)
 
 **Washrooms** (`midway_washrooms`, x 3483–3661, y 6688–6780). The April drawing says “Toilets,” 12 feet, plaster board on wood studding. The stepped end is simplified. The two entrances, clerestory vents, entrance hoods and lettering are estimates.
+
+## Food counters beside Flying Turns
+
+Compare the building just left of Flying Turns in the [southward photograph](https://chicagology.com/wp-content/themes/revolution-20/century/midwaysouth.jpg), x 0–287, y 226–378 in the 902 × 596 image, with the [two neighboring concessions on Sanborn sheet 3](FLYING-TURNS.md#the-neighboring-concessions). The low pale front, raised section and repeated dark projections under both parapets are visible. The building’s position on the drive and partial upper floor match Edwards’ Rancho. The [Official Guide, p. 185](https://archive.org/details/officialguideboo00centu/page/n196/mode/1up) also identifies E. W. Edwards with an Adobe sandwich and barbecue shop on the Midway. Together they suggest projecting beam ends on a plaster building. That identification is provisional. The model estimates the projection at 33 cm, with roughly 91 cm between beams. The photograph does not resolve the ends on the rear elevation.
+
+[Fisher’s Restaurant](FLYING-TURNS.md#the-neighboring-concessions) retains the clipped lakeside corner and has no trade sign. The [guide, p. 135](https://archive.org/details/officialguideboo00centu/page/n146/mode/1up) distinguishes two Fisher businesses, and the plan lacks a first name. Both shops have open service hatches. Shelves behind the sill carry stacks of plates and drinking glasses. At full detail, trays hold rolls at Edwards’ and cups at Fisher’s. The 43 cm recesses, dishes, food, colors and shade designs are conjectural. The street photograph shows awnings at the near end of the block but does not resolve individual counter fittings. The sources cannot establish what was on display on July 1.
 
 ## Opposite the Lincoln Group
 
@@ -32,8 +38,13 @@ Positions are metres east and north of the model origin. Use a 1.65 m eye above 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Florida Show from the drive | 2269.6 | -4582.5 | 240.9 | 7 | 33.25 |
 | North game lane | 2165 | -4394 | 248 | 3 | 43 |
+| North game counter | 2152.83 | -4398.55 | 337.8 | 0 | 48 |
+| Edwards’ Rancho | 2202.16 | -4344.95 | 68.8 | 0 | 42 |
+| Fisher’s Restaurant | 2281.97 | -4384.64 | 69.8 | 0 | 42 |
 | Stand near Carter’s | 2222.5 | -4468.4 | 251 | 1 | 34 |
 | Washroom frontage | 2142 | -4380 | 253 | 1.8 | 68 |
+
+From the 4d directory, run `node tools/test_midway_counters_1933.mjs` to walk both game lanes and check the counter depths, selection and collision boundaries at both detail levels.
 
 ## Florida Show lettering
 

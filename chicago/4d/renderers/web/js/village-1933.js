@@ -28,8 +28,10 @@ export function drawVillage(record,datum,bottom,api) {
   const quad=(a,b,c,d,tint)=>{
     tri(a,b,c,tint); tri(a,c,d,tint);
   };
-  function solid(p,lo,hi,wall,roof) {
-    edges(p,(a,b)=>strip(a,b,at(lo),at(hi),wall));
+  function solid(p,lo,hi,wall,roof,openEdge=-1) {
+    edges(p,(a,b,j)=>{
+      if(j!==openEdge) strip(a,b,at(lo),at(hi),wall);
+    });
     slab(p,at(hi),roof);
   }
   // Bands of recurving plaster above the cornices and the slender spires.
@@ -48,6 +50,10 @@ export function drawVillage(record,datum,bottom,api) {
       last=ring; y=h;
     }
   }
+  function archPoint(xy,x,r,spring,rise,i,n,offset) {
+    const u=i*2/n-1, v=1-Math.abs(u);
+    return [xy(x+u*r,offset),spring+rise*Math.sqrt(v*(1.55-.55*v))];
+  }
   // The dark openings stop at the surveyed solid. The archivolt is swept
   // separately from the recess to keep both pointed tips sharp.
   function lancet(f,x,r,spring,rise,base,band,offset,stone,fill) {
@@ -58,12 +64,7 @@ export function drawVillage(record,datum,bottom,api) {
       panel(t-band/2,t+band/2,base,spring,stone,offset);
     }
     const n=light?4:10;
-    const point=(i,d)=>{
-      const u=i*2/n-1;
-      const v=1-Math.abs(u);
-      const y=Math.sqrt(v*(1.55-.55*v));
-      return [xy(x+u*(r+d),offset),spring+(rise+d)*y];
-    };
+    const point=(i,d)=>archPoint(xy,x,r+d,spring,rise+d,i,n,offset);
     for(let i=0;i<n;i++) {
       const a=point(i,0), b=point(i+1,0);
       tri([xy(x,offset),spring],b,a,fill);
@@ -204,29 +205,67 @@ export function drawVillage(record,datum,bottom,api) {
       }
     }
   }
-  function gallery(f,h,featured,portals) {
+  // The View Book shows an open arcade. Cut each bay out of the street
+  // wall, with a continuous soffit, reveals and recessed textile display.
+  function stall(f,x,r,step,spring,rise,h,j) {
+    const {panel,xy,ledge}=f;
+    const l=x-r, b=x+r, back=-.92, sill=.87, band=.14;
+    const low=bottom-datum;
+    panel(x-step/2,l-band,low,h,sky);
+    panel(b+band,x+step/2,low,h,sky);
+    panel(l-band,l,low,spring,ochre);
+    panel(b,b+band,low,spring,ochre);
+    panel(l,b,low,sill,timber);
+    panel(l,b,sill,spring+rise,recess,back);
+    strip(xy(l),xy(l,back),at(sill),at(spring),bronze);
+    strip(xy(b,back),xy(b),at(sill),at(spring),bronze);
+    const n=light?4:10;
+    for(let i=0;i<n;i++) {
+      const a=archPoint(xy,x,r,spring,rise,i,n,0);
+      const c=archPoint(xy,x,r,spring,rise,i+1,n,0);
+      const u=archPoint(xy,x,r+band,spring,rise+band,i,n,0);
+      const v=archPoint(xy,x,r+band,spring,rise+band,i+1,n,0);
+      quad(a,c,v,u,ochre);
+      quad(u,v,[v[0],h],[u[0],h],sky);
+      quad(a,archPoint(xy,x,r,spring,rise,i,n,back),
+        archPoint(xy,x,r,spring,rise,i+1,n,back),c,bronze);
+    }
+    ledge(l-.06,b+.06,sill-.11,sill,ochre,.12,bronze);
+    slab([xy(l),xy(b),xy(b,back),xy(l,back)],at(sill),bronze);
+    const cloth=[tile,blue,gold,lime,shade];
+    const count=3+j%2, width=(2*r-.12)/count;
+    const rail=spring-.14;
+    panel(l,b,rail-.055,rail,bronze,-.52);
+    for(let k=0;k<count;k++) {
+      const left=l+.1+k*width, right=left+width-.08;
+      const hem=1+.08*((k+j)%3), out=-.51+.045*(k%2);
+      const tint=cloth[(2*k+j)%cloth.length];
+      panel(left,right,hem,rail,tint,out);
+      if(light) continue;
+      panel(left,right,hem+.065,hem+.12,ochre,out+.012);
+      panel(left,right,hem+.16,hem+.19,lime,out+.012);
+      for(const edge of [left,right-.033]) panel(edge,edge+.033,hem,rail,bronze,out+.016);
+    }
+  }
+  function gallery(f,h,featured,portals,towerEnd=false) {
     const {w,panel,ledge}=f;
     const n=Math.max(1,Math.round(w/(featured?3.35:4.27))), step=w/n;
     const spring=Math.min(2.81,h*.54);
     for(let j=0;j<n;j++) {
       const x=step*(j+.5), r=Math.min(step*.314,1.15);
+      const rise=Math.min(1.38,h*.29);
       if(portals.includes(j)) {
+        panel(x-step/2,x+step/2,bottom-datum,h,sky);
         surround(f,x,step*.49,h);
-        continue;
-      }
-      const colour=[blue,timber,shade,recess][j%4];
-      lancet(f,x,r,spring,Math.min(1.38,h*.29),.2,.14,.067,featured?ochre:bronze,colour);
-      if (!light && featured) {
-        panel(x-r,x+r,spring-.13,spring,bronze,.083);
-        panel(x-.045,x+.045,.24,spring,ochre,.085);
-        ledge(x-r-.1,x+r+.1,.44,.63,lime,.15,bronze);
-        // Suspended textiles and sheltered stalls of the bazaar.
-        const cloth=[tile,blue,gold][j%3];
-        for(let k=0;k<4;k++) {
-          const l=x-r+.1+k*(r-.12)*.5, b=l+(r-.21)*.5;
-          panel(l,b,.66,1.18+.11*((k+j)%4),k%2?cloth:ochre,.11);
-          panel(l,b,.81,.86,lime,.12);
-        }
+      } else if(towerEnd && j===0) {
+        // Part 17 overlaps the southernmost bay. Keep a blind arch
+        // against the tower instead of cutting through its masonry.
+        panel(0,step,bottom-datum,h,sky);
+        lancet(f,x,r,spring,rise,.2,.14,.067,ochre,blue);
+      } else if(featured) {
+        stall(f,x,r,step,spring,rise,h,j);
+      } else {
+        lancet(f,x,r,spring,rise,.2,.14,.067,bronze,[blue,timber,shade,recess][j%4]);
       }
     }
     if (featured && !light) for(let j=1;j<n;j++) {
@@ -267,14 +306,14 @@ export function drawVillage(record,datum,bottom,api) {
     }
     const pitched=pts.length===4 && i!==15;
     const eave=pitched?h-.26*Math.min(h,7):h;
-    solid(pts,bottom-datum,eave,i<3||i===8?lime:sky,pitched?tile:p.roof);
+    const arcade=i===15 ? 0 : i===10 ? 2 : i===11 ? 4 : -1;
+    solid(pts,bottom-datum,eave,i<3||i===8?lime:sky,pitched?tile:p.roof,arcade);
     if(pitched) redRoof(pts,eave,h);
     else if(i===15) redRoof(pts,eave,h+.78);
     else if(i===11 || i===12) redRoof([pts[0],pts[1],pts[4],pts[5]],eave,h+.92);
     edges(pts,(a,b,j)=>{
       const f=frame(a,b), {w,panel,ledge}=f;
-      const front=(i===15 && j===0) || (i===10 && j===2) ||
-        (i===11 && j===4);
+      const front=j===arcade;
       if (w<2 || (i===12 && j===4)) return;
       if (i===12 && j===5) {
         // The end of this run is faced by the entrance tower.
@@ -289,7 +328,7 @@ export function drawVillage(record,datum,bottom,api) {
       if (i>=19 || i===8 || w<3.2) return;
       if (light && !front && (i<3 || i===7 || i>=13)) return;
       const portals=front ? (i===15 ? [1,9,14] : i===10 ? [1,8] : [1]) : [];
-      gallery(f,eave,front,portals);
+      gallery(f,eave,front,portals,front && i===15);
       if(front && (!light || api.flags)) {
         const count=Math.ceil(w/12);
         for(let k=0;k<count;k++) {
