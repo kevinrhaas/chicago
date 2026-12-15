@@ -96,6 +96,7 @@ import { formatDistance } from './units.js';
 import { viewportSize } from './viewport.js';
 import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js'; // T-3627: the session half loads where a headset is offered
 import { createWindowMode, windowAt, toLocal as toLocalLL } from './controls/window.js';
+import { bindFairArrival, isFairScene } from './fair-arrival.js';
 import { createWalker, footprintsFrom, decksFrom, WALK, HEADROOM_MARGIN_M } from './walker.js';
 import { profiledGroundHeight, figureGroundHeight } from './deck-surface.js';
 import { passageGroundFrom } from './passage-ground.js';
@@ -2209,7 +2210,9 @@ api.timeStream = createTimeStream({ boot: bootController, forecast: bootForecast
   el: document.getElementById('arrival-timestream'), sayEl: document.getElementById('arrival-timestream-say'),
   tapeEl: document.getElementById('arrival-tape'), onShow: caption => api.portal?.caption(caption),
   onDeck: deck => api.telemetry?.setDeck(deck), target: CIVIL_YEAR });
-void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
+// The three fair scenes have no caption deck (tools/check_timestream.py).
+// Leave the optional ticker empty without requesting a missing file on each arrival.
+if (!isFairScene(YEAR)) void api.timeStream.load(new URL(`timestream/${YEAR}.json`, resolveBases().dataBase));
 bootController.on('ready', () => { try { sessionStorage.setItem(`c4d.loading.build.${YEAR}`, VERSION); } catch { /* optional */ } });
 bootController.on('ready', () => crashGuard.live());
 bootController.on('ready', () => blackbox.log('ready'));
@@ -6114,6 +6117,10 @@ async function boot() {
     fairWindMps = api.weather.current.windMps;
     api.weather.onChange(w => { fairWindMps = w.windMps; });
   }
+  bindFairArrival(YEAR, { walker, world, renderer, terrain, streetTrees,
+    // Read the current context and wind, including after a detail switch.
+    updateContext: camera => contextCity.update?.(0, camera, fairWindMps),
+  });
   // T-4180: the 1871 coal smoke round the eye (coal-smoke-1871.js), from the soot field T-4179
   // lays (city-weather-1871.js, already loaded by the city): a haze that thickens with distance,
   // a paler sky, a dimmer sun and weaker shadows. None during the fire roam; none in other years.
@@ -10698,7 +10705,8 @@ async function boot() {
     try { if (r?.id) logbook.note(String(loaded.scene.id ?? YEAR).slice(0, 4), 'read', r.id, r.title ?? ''); } catch { /* a convenience */ }
     return card;
   });
-  void import('./readables.js').then((m) => m.createReadables({
+  // The fair exhibits use Inspect. Only the town scenes ship loose documents.
+  if (!isFairScene(YEAR)) void import('./readables.js').then((m) => m.createReadables({
     dataBase: bases.dataBase, sceneId: String(loaded.scene.id ?? YEAR), buildings,
     groundAt: (e, n) => terrain.surfaceHeight(e, n), lowSpec: lowMem,
     read: (r) => { void openReadable(r); }, problems,

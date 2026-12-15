@@ -55,6 +55,7 @@ import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
+import { guardFairProjection, isFairScene } from './fair-arrival.js';
 import { keepDry } from './rain-wet.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
@@ -478,6 +479,7 @@ export async function createTerrain({
   const farSward = farSwardGround();
   // T-4140: the watered ground (parks, squares), filled by the scene (`setWatered`).
   const watered = wateredGround();
+  const fairScene = isFairScene(sceneId);
   const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered });
   let walkOffset = null;
   let passageGround = [];
@@ -490,6 +492,7 @@ export async function createTerrain({
   disposables.push(groundMat, groundMat.userData.groundTex, groundMat.userData.swardTex, turf,
     farSward, watered);
   confidence?.patch(groundMat);
+  if (fairScene) guardFairProjection(groundMat);
 
   let ground = null;
   const groundPath = meta?.glb?.ground;
@@ -687,6 +690,7 @@ export async function createTerrain({
         swardTex: groundMat.userData.swardTex, turf, farSward, watered });
     disposables.push(baseMat);
     confidence?.patch(baseMat);
+    if (fairScene) guardFairProjection(baseMat);
     const baseName = `terrain_base__${epochId ?? 'field'}`;
     if (prebuiltBase) {
       const offered = await prebuiltBase;
@@ -727,6 +731,7 @@ export async function createTerrain({
   const waterMat = waterMaterial();
   disposables.push(waterMat, waterMat.normalMap);
   confidence?.patch(waterMat);
+  if (fairScene) guardFairProjection(waterMat);
 
   let water = null;
   let waterFollow = null;
@@ -1004,6 +1009,10 @@ export async function createTerrain({
       // T-1631: the same per-frame moment, and the cheapest place to land a
       // haze the material was not yet compiled to receive. A colour compare.
       applyHaze();
+      // Three uploads dynamic positions while collecting the render list,
+      // before mesh.onBeforeRender. Put the fine water cells under the new
+      // eye before upload, even on the first frame after a long fair jump.
+      if (fairScene) waterFollow?.move(eye.x - water.position.x, eye.z - water.position.z);
       if (!groundBounds.length) return groundReachM;
       let drawn = 0;
       let held = 0;
@@ -1807,18 +1816,21 @@ export function followEyeWater(mesh) {
   place(Math.min(x1, Math.max(x0, (x0 + x1) / 2)), Math.min(z1, Math.max(z0, (z0 + z1) / 2)));
   mesh.geometry = g;
   src.dispose();
+  const move = (ex, ez) => {
+    const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
+    if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+  };
   const prior = mesh.onBeforeRender;
   mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
     if (camera?.isPerspectiveCamera) {
       // The eye in the mesh's own frame (it is only ever translated).
       const m = this.matrixWorld.elements;
       const ex = camera.matrixWorld.elements[12] - m[12], ez = camera.matrixWorld.elements[14] - m[14];
-      const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
-      if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+      move(ex, ez);
     }
     if (typeof prior === 'function') prior.call(this, renderer, scene, camera, ...rest);
   };
-  return { state };
+  return { state, move };
 }
 
 /**
