@@ -14,6 +14,11 @@ export function drawParis(record,datum,bottom,api) {
   const word=signWriter(datum,api);
   const painted=signWriter(datum,{vertex,light:true});
   const at=y=>datum+y;
+  // Blunt the acute joins on the large cut-out capitals and on the inked N.
+  const glyphs={
+    A:[[[.05,.02],[.41,.918],[.49,.918],[.85,.02]],[[.19,.388],[.71,.388]]],
+    N:[[[.095,0],[.095,.908],[.164,.908],[.74,.092],[.805,.092],[.805,1]]],
+  };
 
   function band(pts,y,high,tint,top=pts) {
     pts.forEach((a,i)=>{
@@ -33,8 +38,11 @@ export function drawParis(record,datum,bottom,api) {
     strip(xy(w),xy(0),at(h),at(6.59),blue);
     for (const x of [0,right]) {
       panel(x,x+left,0,h,blue,.05);
-      painted(face,'MEET ME',x+.42,3.95,.66,paper);
-      painted(face,'IN PARIS',x+1.12,3.16,.66,paper);
+      // The second line begins beneath the second M, on both
+      // shoulders. Use the exposed letter edges to set the spaces.
+      const type={glyphs,gap:.083,radius:.081,depth:.118};
+      word(face,'MEET ME',x+.235,4.055,.724,paper,{...type,width:4.146,space:.38});
+      word(face,'IN PARIS',x+2.93,3.204,.722,paper,{...type,width:left-3.096,space:.244});
       for (let j=0;j<4;j++) {
         const p=x+.52+j*1.61;
         panel(p,p+1.27,.61,2.56,paper,.074);
@@ -43,7 +51,7 @@ export function drawParis(record,datum,bottom,api) {
           panel(p+.18,p+1.03,1.02,2.17,j%2 ? '#d18a54':'#adb7bc',.108);
           panel(p+.18,p+1.03,.77,.85,chalk,.108);
           if (x===right && j===1) {
-            painted(face,'NICOLAS',p+.147,2.34,.133,shadow);
+            painted(face,'NICOLAS',p+.131,2.34,.133,shadow,{width:1.008,gap:.026,depth:.111});
             panel(p+.48,p+.79,1.09,1.78,shadow,.117);
             panel(p+.58,p+.69,1.78,2.08,shadow,.117);
             panel(p+.49,p+.78,1.22,1.54,chalk,.128);
@@ -102,7 +110,7 @@ export function drawParis(record,datum,bottom,api) {
       slab(boat(1.67),at(7.17),paper);
     }
     ledge(mid-4.2,mid+4.2,7.17,7.23,navy,.085);
-    word(face,'PARIS',mid-3.46,7.24,1.31,shadow);
+    word(face,'PARIS',mid-3.45,7.24,1.31,shadow,{glyphs,width:6.9,gap:.236,radius:.092,depth:.222});
     // A short gangway with open handrails. The traced hall remains solid.
     for (const x of [mid-1.39,mid+1.39]) {
       const rail=frame(xy(x,2.55),xy(x));
@@ -151,17 +159,22 @@ export function drawParis(record,datum,bottom,api) {
 
   function awning(face,a,b,tint) {
     const {xy}=face;
-    const n=light ? 7 : 2*Math.floor((b-a)/1.07)+3;
+    const n=light ? 11 : 2*Math.floor((b-a)/.51)+1;
     for (let k=0;k<n;k++) {
       const x=a+k*(b-a)/n, y=a+(k+1)*(b-a)/n;
       const col=k%2 ? chalk:tint;
       const p=xy(x,1.26), q=xy(y,1.26), s=xy(x), t=xy(y);
       strip(p,q,at(2.49),at(2.98),col,t,s);
       strip(q,p,at(2.49),at(2.98),col,s,t);
-      strip(p,q,at(2.29),at(2.49),col);
+      // The dark hem is visible from both sides of the canopy.
+      strip(p,q,at(2.294),at(2.49),col);
+      strip(q,p,at(2.294),at(2.49),col);
       if (!light) {
-        vertex(p,at(2.29),col); vertex(xy((x+y)/2,1.26),at(2.235),col);
-        vertex(q,at(2.29),col);
+        const hem=(u,v)=>[xy(x+(y-x)*u,1.26),at(v)];
+        for(let i=0;i<4;i++){
+          const h=t=>2.294-.048*Math.sin(t*Math.PI/4);
+          for(const v of [hem(.5,2.294),hem(i/4,h(i)),hem((i+1)/4,h(i+1))])vertex(...v,col);
+        }
       }
     }
   }
@@ -192,7 +205,8 @@ export function drawParis(record,datum,bottom,api) {
     }
     if (label) {
       const size=Math.min(.29,(w-.7)/(label.length*1.07));
-      painted(face,label,mid-(label.length*1.07-.18)*size/2,2.68,size,chalk);
+      const width=(label.length*1.07-.18)*size;
+      painted(face,label,mid-width/2,2.68,size,chalk,{width,gap:.167*size,depth:.128});
     } else if (i%4!==1) awning(face,a+.15,b-.15,trim);
 
     if (light) panel(a,b,head,head+.12,chalk,.086);
@@ -230,6 +244,38 @@ export function drawParis(record,datum,bottom,api) {
     panel(mid-.22,mid+.22,h+.1,h+.57*rise,navy,.132);
   }
 
+  // On the inner street a pale Dubonnet sheet occupies the broad
+  // return of a gable. Its exact corner and the ink colors are inferred.
+  function posterWall(f) {
+    const {panel,ledge,xy,w}=f,m=w*.49;
+    const paper='#f2dbad', ink='#2d2330',wine='#813630';
+    ledge(m-1.22,m+1.22,1.31,5.864,slate,.069);
+    panel(m-1.188,m+1.188,1.354,5.82,paper,.084);
+    const patch=(color,z,...pts)=>{
+      for(let i=2;i<pts.length;i++) {
+        const [a,b,c]=[pts[0],pts[i-1],pts[i]];
+        const flip=(b[0]-a[0])*(c[1]-a[1])<(b[1]-a[1])*(c[0]-a[0]);
+        for(const [x,h] of flip?[a,c,b]:[a,b,c])vertex(xy(m+x,z),at(h),color);
+      }
+    };
+    // Seat and legs, bent arm with raised glass, dark coat and hat.
+    panel(m-.17,m+.58,2.744,2.853,ink,.094);
+    for(const x of [-.095,.494])panel(m+x,m+x+.068,2.07,3.64,ink,.095);
+    patch(wine,.098,[-.65,2.07],[-.38,2.97],[.46,3.29],[.46,2.77],[-.29,2.63],[-.42,2.07]);
+    patch(ink,.102,[-.12,3.09],[-.16,4.56],[.54,4.36],[.65,3.06]);
+    patch(wine,.104,[.44,4.38],[.85,4.25],[.85,3.62],[.45,3.73]);
+    patch(ink,.106,[-.04,4.14],[-.76,3.87],[-.72,4.11],[.03,4.48]);
+    patch(ink,.108,[-.76,3.87],[-.82,4.82],[-.7,4.82],[-.53,4.04]);
+    panel(m-.779,m-.751,4.79,5.04,wine,.107);
+    patch(wine,.108,[-.872,5.21],[-.65,5.21],[-.765,4.99]);
+    patch(ink,.108,[-.21,4.97],[.26,5.24],[.37,4.83],[.21,4.36],[-.026,4.39],[-.09,4.71]);
+    patch(ink,.111,[-.33,5.076],[.49,5.104],[.35,5.466],[.02,5.54]);
+    panel(m-.35,m+.51,5.04,5.13,ink,.115);
+    painted(f,'DUBONNET',m-1.07,1.728,.294,ink,{glyphs,width:2.14,gap:.031,depth:.112,radius:.108});
+    // The small copy below the name is indistinct in the print.
+    for(const y of [1.47,1.542])panel(m-.58,m+.58,y,y+.022,wine,.118);
+  }
+
   // Grouped round tables just outside the café windows. Leave the
   // center of each Sanborn dance floor and both ends of each row clear.
   function terrace({xy},x) {
@@ -238,14 +284,23 @@ export function drawParis(record,datum,bottom,api) {
       return xy(x+offset+r*Math.cos(a),out-r*Math.sin(a));
     });
     const iron='#303433', outset=2.05;
-    if (!light) {
+    {
       const ironPost=ring(0,outset,.023,5);
       band(ironPost,.76,2.44,iron);
       const edge=ring(0,outset,.87,12), stripe=ring(0,outset,.72,12), crown=ring(0,outset,.48,12);
-      band(edge,2.01,2.13,paint[1]);
-      band(edge,2.13,2.23,chalk,stripe);
-      band(stripe,2.23,2.36,paint[1],crown);
-      band(crown,2.36,2.45,chalk,ironPost);
+      const apex=ring(0,outset,.035,12);
+      const cover=(a,b,y,t,tint)=>{
+        band(a,y,t,tint,b);
+        band(a.slice().reverse(),y,t,shadow,b.slice().reverse());
+      };
+      cover(edge,edge,2.01,2.13,paint[1]);
+      cover(edge,stripe,2.13,2.23,chalk);
+      cover(stripe,crown,2.23,2.36,paint[1]);
+      cover(crown,apex,2.36,2.45,chalk);
+      if(!light)for(let j=0;j<12;j++) {
+        const p=edge[j],q=edge[(j+1)%12],m=p.map((v,k)=>(v+q[k])*.5);
+        for(const [a,y] of [[p,2.01],[m,1.954],[q,2.01]])vertex(a,at(y),paint[1]);
+      }
       slab(ironPost,at(2.45),iron);
     }
     const top=ring(0,outset,.39,light ? 8:14);
@@ -320,6 +375,7 @@ export function drawParis(record,datum,bottom,api) {
       strip(a,b,bottom,at(eave),fronts[i%6]);
       if (i===3 && j===3) return liner(face,h);
       if (w<3.7 || (i===0 && j===5) || (i===8 && j===2) || (i===2 && j===0)) return;
+      if(i===2 && j===5)return posterWall(face);
       const count=Math.max(1,Math.round(w/6.3));
       const label=labels.get(i+'/'+j);
       for (let k=0;k<count;k++) {
