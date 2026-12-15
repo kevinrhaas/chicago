@@ -6,13 +6,23 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**1893 · [Germany Pavilion by the lagoon](1893/GERMANY.md) (T-4223)**
+
+Choose Germany Pavilion in the north group, near Spain. Look up past the three arches to the louvered tower, standing figures and open lantern. Walk up each stair and back down. Circle the pavilion for the patterned tiles, projecting windows and timbered gable. For a comparison with plate 72, look west from east 4926.34 m, north −10839.90 m. The spacing of the two bays and the hidden walls still need study. The German Village on the Midway has a separate model.
+
+**1893 · [Walk across the Water Gate](1893/WHITE-CITY.md#water-gate-and-basin-crossing) (T-4221)**
+
+At the east end of the Grand Basin, take the ramp from the Music Hall bank toward the Casino. Stop at the crest and face the arch. You can now see the second bridge connecting the two closed doorways above the water. In Full, look for the two inscriptions below the roundels. The lake side has six more panels.
+
+For a repeatable walk, start at local east 5231.26 m, north −11803.79 m, facing 156.73°. Reverse at 336.73°. The new bank readings and projected bridge positions are in the [terrain record](1893/terrain/README.md). Next compare the modeled clearance and the bank elevation with a dimensioned section. Verify the individual groups on the lower piers against oblique photographs before giving them names.
+
 **1893 · [Cairo Street on the Midway](1893/EXHIBIT-PHOTOS.md#inside-the-photograph-on-cairo-street) (T-4219)**
 
 Stand between the obelisks and approach the ticket booth. Look at the notice, the figures behind it and the painted bands above. The photograph and guidebook disagree on prices. The booth repeats the photographed sign. Climb the three steps to the closed door and look above the number 19 for the head and headdress before returning to the lane. Continue toward the minaret and look up through the three tiers of balconies.
 
 **1893 · [Five views of the White City](1893/WHITE-CITY.md) (T-4218)**
 
-At the east end of the Basin, compare the Water Gate with plate 13. Look for the chariot, the dedications and the rows of figures above the columns. Three photographs and the registered plan put the arch opening near 13 m. The channel now passes underneath it on the original Court axis. Also look up at the vaults of Manufactures, the cast reliefs at Electricity, the corner of Terminal Station and the ribs of Administration’s dome. Compare the lower sculptural groups and the arched door to the photograph. The raised crossing and the figures’ individual features still need study. From the bandstand steps, turn to see the light on the glass. At Terminal Station, look above the three arches for the raised roofline and the three lights beneath each peak.
+At the east end of the Basin, compare the Water Gate with plate 13. Look for the chariot, the dedications and the rows of figures above the columns. Three photographs and the registered plan put the arch opening near 13 m. The channel now passes underneath it on the original Court axis. Also look up at the vaults of Manufactures, the cast reliefs at Electricity, the corner of Terminal Station and the ribs of Administration’s dome. Compare the lower sculptural groups and the arched door to the photograph. The figures’ individual features still need study. From the bandstand steps, turn to see the light on the glass. At Terminal Station, look above the three arches for the raised roofline and the three lights beneath each peak.
 
 **1893 · [The elevated station and the exterior stairs](1893/NEIGHBORHOOD.md#walking-the-steps) (T-4214)**
 
