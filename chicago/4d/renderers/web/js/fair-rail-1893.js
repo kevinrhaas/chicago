@@ -2,6 +2,7 @@
 // July 1893. The IC runs on retained fill, the steam elevated on open bents.
 // Underpasses interrupt the solid footprint, not the track above them.
 import * as THREE from 'three';
+import { intramural } from './intramural-1893.js';
 import { sculpture } from './basin-mesh.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -568,6 +569,7 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     }
     if (siding.id==='vanderbilt_display') exhibit(line,lift);
   }
+  const electric=intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints});
   add(g.geometry(),'structure');
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {
     const map=surface(kind,light);
@@ -577,5 +579,5 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     confidence?.patch(material);
     add(skin.geometry(),kind,material);
   }
-  return {meshes,footprints,decks};
+  return {meshes,footprints,decks,electric};
 }
