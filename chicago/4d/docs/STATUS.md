@@ -1,3 +1,15 @@
+## Elm crowns down the street (15 December 2026)
+
+Mature vase elms keep their fork and a few smaller branches when the viewer
+steps back. At the two farthest levels, groups of shoots follow the distribution
+and direction of the tree's summer twigs. The same buds open and drop on
+seasonal dates. These groups still use textured geometry. Individual leaves
+and the fine structure of the branches belong to closer views.
+
+Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
+Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
+touch viewport. Compare the gaps between arms as the trees recede.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The crowd assigns detail by distance and camera direction. A pedestrian who
@@ -24,6 +36,20 @@ pending in either direction. The separate 1835 mobile inspector smoke hit a
 pointer lock error on both this branch and unchanged dev. Local macOS asset
 checks also fail on unchanged dev. Physical mobile and headset tests have
 not run. The Linux PR checks report separately.
+
+## Offscreen walkers on Lake Street (15 December 2026)
+
+The nearest crowd members keep moving while each camera skips skins beyond
+a 2.2 m sphere around the walking pose. The renderer checks shadow cameras
+independently. Each level gets its own bound in the skin's local coordinates.
+
+Compared 30 pairs of renders of the same poses on 1871 Lake Street at 09:15
+in Chromium, Full, 1280 by 800, across four headings. All pairs matched
+pixel for pixel. The main camera submitted an average of 144,209 triangles
+for these skins, down from 506,202. Shadow triangle counts matched. With
+a shadow update on every render, 5 of 30 frames exceeded the scene budget
+of 5,615,000 triangles, down from 19. All five faced 150 degrees. This
+measures drawing work. Frame rate was not sampled.
 
 ## The ground around the burning fort (14 December 2026)
 
