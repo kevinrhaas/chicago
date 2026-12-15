@@ -1,0 +1,25 @@
+# Prairie Avenue on July 1, 1893
+
+Walk south in the downtown scene. The four named houses with dated models are Goodman, Shortall–Gregory, Glessner and Keith. Another 133 exteriors borrow geometry from the 1904 district. They carry evidence for the July reconstruction and a reference to the model used. The later occupants, business uses and camera locations stay in 1904.
+
+## How an address qualifies
+
+Start with [the structure registry](../../../STRUCTURE-REGISTRY.md), [the neighborhood inventory](../../CONTEXT-REUSE-1893.md) and the household reviews in `data/traces/structure_lifetimes.json`. A footprint inherited from another year cannot establish that a building survived. The compiler checks each entry in `data/traces/fairgrounds/1893/prairie-models.json` for an earlier source, a matching exterior, a usable position and conflicts with recorded dates. The Sears–Meeker entrance is part of a 1902 addition, so its 1904 model stays out.
+
+The address studies cover [Sixteenth to Eighteenth](PRAIRIE-NORTH.md), [Eighteenth to Twentieth](PRAIRIE-1800-1999.md) and [Twentieth to Twenty-second](PRAIRIE-2000-2200.md). The model list gives the individual sources and remaining uncertainty, including Indiana, Calumet and the cross streets. The historical photos show particular dates and viewpoints. They do not establish every detail in July.
+
+## Placement and walking checks
+
+The downtown terrain and street grid continue through this area. Three small corrections of at most seven centimetres keep party walls clear. The row at 213, 215 and 217 East Twentieth moves 1.43 metres south together to clear the sidewalk. Later evidence informs its projecting stoops. The precise July setbacks remain uncertain.
+
+Of the 58 simpler frontages, 52 yield to a loaded model at the same address and six remain. The simpler frontage returns if the detailed asset fails. At 68 model entrances the visitor can follow surveyed or reconstructed steps. The other 69 model records have no individual measured stair grid. All six remaining timber stoops have steps. The map and the visitor share the same collision geometry.
+
+Run the following in the 4D directory after compiling the downtown scene.
+
+```sh
+python3 tools/test_period_models.py
+python3 tools/test_prairie_loans.py
+node tools/test_prairie_loans.mjs --stairs
+node tools/test_prairie_walks_1893.mjs
+python3 tools/compile_pictures.py
+```

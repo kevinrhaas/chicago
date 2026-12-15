@@ -1,0 +1,26 @@
+{
+  "id": "rand_mcnally_1893_views_prairie_east_1823_1945",
+  "type": "illustration",
+  "citation": "'Prairie Avenue (Looking North East) (Between 18th & 20th Streets).' Street-front drawing on p. 269 in Rand, McNally & Co.'s Bird's-Eye Views and Guide to Chicago (Chicago, 1893).",
+  "author": "Rand, McNally & Co. (artist unnamed)",
+  "date": "1893",
+  "describes_date": "1892-1893",
+  "repository": "Internet Archive, item randmcnallycosbi00lawr, digitized from the University of Illinois at Chicago Library.",
+  "url": "https://archive.org/details/randmcnallycosbi00lawr/page/269/mode/1up",
+  "locator": "Printed p. 269, the left-hand strip, read with the page turned counterclockwise. The street numbers run 1823, 1827, 1901, 1905, 1919, 1923 and 1945 from left to right.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1893. The illustration is in the public domain. Only the depicted forms are used for comparison.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-14 from https://archive.org/download/randmcnallycosbi00lawr/page/269.jpg, 1820 by 2694 px, sha256 5bdbcaa5e27ebeb2294cdeda6c6c3c34f97e48585eb1d320393fc3e009ca9c00.",
+  "note": "South of the Field grounds, 1919 has a tall round entry arch on the right and a high central gable, partly obscured by trees. The much broader front at 1923 has a high stoop, a low balustrade above the porch, projecting windows and dormers in a mansard. The end house at 1945 has paired windows in a projecting bay, a high entrance, a mansard with cresting and a second bay facing 20th Street. The artist compresses the setbacks and renders some adjoining houses nearly touching.",
+  "what_it_supplies": [
+    "The sequence of numbered east-side houses south to 20th Street",
+    "Visible forms at 1919 before its 1902 enlargement, at 1923 and at 1945 in a guide published for the 1893 fair"
+  ],
+  "what_it_does_not_supply": [
+    "Measurements, paint colors, occupants or a day of observation",
+    "The complete rear wings, service yards or dates of alterations"
+  ]
+}

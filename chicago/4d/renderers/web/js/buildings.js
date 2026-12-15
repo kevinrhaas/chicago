@@ -88,6 +88,12 @@ function packedConfidenceReader(scalar) {
 /** How the confidence view reads this batch's packed channel (T-2574). */
 const PACKED_CONFIDENCE = { read: SCALARS_GLSL.confidence, declare: SCALARS_GLSL.declare };
 
+/** Check the phase baked into the mesh. A reviewed loan has its own
+ * source phase even when the visitor sees an earlier reconstruction. */
+export function assetPhase(sidecar) {
+  return sidecar.model_reuse?.phase ?? sidecar.phase;
+}
+
 /** Walk up until something claims a structure_id. Returns null if nothing does. */
 export function structureIdOf(object) {
   for (let o = object; o; o = o.parent) {
@@ -726,10 +732,10 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       problems.push(`${record.id}: no extras.structure_id anywhere in the GLB — `
         + 'identity fell back to the file it came from');
     }
-    if (node.userData?.phase_id && record.sidecar.phase
-        && node.userData.phase_id !== record.sidecar.phase) {
+    const expectedPhase = assetPhase(record.sidecar);
+    if (node.userData?.phase_id && expectedPhase && node.userData.phase_id !== expectedPhase) {
       problems.push(`${record.id}: GLB is phase '${node.userData.phase_id}' but the sidecar `
-        + `says '${record.sidecar.phase}' — the asset and the record disagree`);
+        + `says '${expectedPhase}' — the asset and the record disagree`);
     }
 
     const meshes = masonry.off ? collectMeshes(node) : masonryMeshes(collectMeshes(node), record.sidecar);

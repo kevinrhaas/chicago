@@ -97,7 +97,7 @@ import { viewportSize } from './viewport.js';
 import { isStandaloneHeadset, vrScale } from './controls/xr-detect.js'; // T-3627: the session half loads where a headset is offered
 import { createWindowMode, windowAt, toLocal as toLocalLL } from './controls/window.js';
 import { bindFairArrival, isFairScene } from './fair-arrival.js';
-import { createWalker, footprintsFrom, decksFrom, WALK, HEADROOM_MARGIN_M } from './walker.js';
+import { createWalker, footprintsFrom, footprintToWorld, decksFrom, WALK, HEADROOM_MARGIN_M } from './walker.js';
 import { profiledGroundHeight, figureGroundHeight } from './deck-surface.js';
 import { passageGroundFrom } from './passage-ground.js';
 import { createFlora } from './flora.js';
@@ -2862,10 +2862,11 @@ async function boot() {
   // T-3554: the doors drawn people open (house-doors.js passages) are hung from the doors
   // file, and their baked leaves must be lifted out of the batches as the houses load.
   let doorsFile1904 = null;
-  if (String(loaded.scene.id ?? YEAR) === '1904') {
+  const isPrairie1893 = loaded.scene.id === '1893_downtown';
+  if (String(loaded.scene.id ?? YEAR) === '1904' || isPrairie1893) {
     doorsFile1904 = await fetch(new URL('humans/doors_1904.json', bases.dataBase), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    registerDoorPlans(doorsFile1904);
+    if (!isPrairie1893) registerDoorPlans(doorsFile1904);
   }
   // T-3553 (the owner, 2026-11-16: "people appear outside doors the doors don't open and close"):
   // 1812's built leaves are passages too (derive_doors_1812.py), swung as people go in and out.
@@ -2959,7 +2960,24 @@ async function boot() {
       + buildings.roll.missing.join(', '));
   }
 
-  const footprints = footprintsFrom(loaded.registry);
+  const prairie = isPrairie1893 ? await LAYER_MODULES.context() : null;
+  const placedModels = prairie?.placedPrairieModels(loaded.registry, buildings.missing);
+  // Failed GLBs leave their fallback house in the district, which
+  // supplies its own collision boundary. Avoid a second invisible wall.
+  const walkRegistry = placedModels
+    ? new Map([...loaded.registry].filter(([id]) => placedModels.has(id)))
+    : loaded.registry;
+  if (isPrairie1893) {
+    // Borrow only the measured stoops. No 1904 residents, door leaves or
+    // entrance behavior come with them. The model doors stay closed.
+    const rows = [...(doorsFile1904?.structures ?? []), ...(doorsFile1904?.barriers ?? [])];
+    if (!rows.length) problems.push('Prairie Avenue stair grids unavailable');
+    doorsFile1904 = { structures: rows
+      .filter(row => row.floor && walkRegistry.has(row.structure))
+      .map(({ structure, floor }) => ({ structure, floor })) };
+  }
+  const footprints = footprintsFrom(walkRegistry);
+  prairie?.prairieLandings(footprints, walkRegistry, footprintToWorld);
   // The bridge decks: a walkable surface the heightfield does not carry — the
   // wall you are kept out of and the deck you stand on are the same polygon read
   // two ways, so both come off the same footprints. T-0001. They are no longer
@@ -2967,10 +2985,10 @@ async function boot() {
   // and their boarding stairs join this same array once their own layers have
   // drawn them and know how high they stood them. The walker holds it BY
   // REFERENCE and reads whatever is in it.
-  const decks = decksFrom(loaded.registry);
+  const decks = decksFrom(walkRegistry);
   // T-2976 — ground a building lays below the field (Glessner's sunk carriage way):
   // the field is cut out over it and the walk steps down onto its paving.
-  const passageGround = passageGroundFrom(loaded.registry);
+  const passageGround = passageGroundFrom(walkRegistry);
   terrain.setPassageGround?.(passageGround);
   // T-1797 — the ground-strip proof, drawn only under `?proof=ground`. Its
   // module is not imported otherwise, so the walk without the flag is untouched.
@@ -3043,7 +3061,7 @@ async function boot() {
   // Built before the parkway elms, which draw its trees as their own (T-2833).
   const buildCityContext = (level, diagnostics) => createContext({
     dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR, terrain, footprints,
-    confidence, problems: diagnostics, detail: level,
+    confidence, problems: diagnostics, detail: level, placedModels,
     // T-4026: on touch, Light keeps the kit's original tile batches at boot
     // and after a Settings switch. Finer culling adds thousands of meshes.
     splitNearTiles: !(coarse && level === 'light'),
@@ -4528,7 +4546,7 @@ async function boot() {
           const contextProblems = [];
           next.contextCity = await createContext({
             dataBase: layerBase('context'), sceneId: loaded.scene.id ?? YEAR,
-            terrain, footprints, confidence, problems: contextProblems, detail: level,
+            terrain, footprints, confidence, problems: contextProblems, detail: level, placedModels,
             trackLaid: Boolean(layerBase('railway')),
           });
           if (contextProblems.length) throw new Error(contextProblems.join('; '));
@@ -4852,9 +4870,6 @@ async function boot() {
   // tab saying the index is offline and records a problem — never the walkthrough down.
   let picturesPromise = null;
   const ensurePictures = () => {
-    // The fair photo register belongs to Jackson Park. The reused downtown
-    // houses do not inherit Prairie's 1904 gallery.
-    if (loaded.scene.id === '1893_downtown') return Promise.resolve(null);
     if (!picturesPromise) {
       const url = new URL(`pictures/${loaded.scene.id ?? YEAR}.json`, bases.dataBase);
       picturesPromise = fetch(url, { cache: 'no-cache' })
@@ -9808,7 +9823,7 @@ async function boot() {
   // T-2618: whether this scene has a people directory, without paying for it at boot.
   const peopleDirectory = (() => {
     const url = new URL(`sidecars/${loaded.scene.id ?? YEAR}/people.json`, bases.dataBase);
-    // Downtown reuses four model assets without importing their 1904 residents.
+    // Downtown reuses model assets without importing their 1904 residents.
     const contextOnly = (loaded.scene.id === '1893_downtown' ||
       (Array.isArray(loaded.scene.structure_ids) && loaded.scene.structure_ids.length === 0))
       && !draws('residents') && !draws('humans');

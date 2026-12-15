@@ -438,6 +438,29 @@ export async function loadScene(year, bases = resolveBases(), {
     entries[at] = { ...entries[at], sidecar: versionState.active.sidecar, version: versionState.active };
   }
 
+  // The compact Prairie Avenue exteriors share the original index's
+  // citations. Append them after version selection so the four dated
+  // houses retain their original packed boot offsets. A rejected record
+  // leaves its fallback frontage available in the district.
+  if (index.context_models?.length) {
+    const seen = new Set(entries.map(row => row.id));
+    for (const model of index.context_models) {
+      if (!model?.id || seen.has(model.id) || model.scene !== scene.id ||
+          model.target_date !== scene.target_date || !model.asset || !model.model_reuse?.phase ||
+          !Array.isArray(model.citation_ids) || !model.citation_ids.length) {
+        problems.push(`Invalid district model ${model?.id ?? '(unnamed)'}`);
+        continue;
+      }
+      const citations = model.citation_ids.map(key => index.model_sources?.[key]);
+      if (citations.some((source,i) => source?.source_id !== model.citation_ids[i])) {
+        problems.push(`Missing district source for ${model.id}`);
+        continue;
+      }
+      seen.add(model.id);
+      entries.push({ id: model.id, model: { ...model, citations } });
+    }
+  }
+
   // T-2315. The published index names the packed boot copies; the source tree's does
   // not, so the dev layout reads each record whole and never asks for a file that is
   // not there. The shared values are one request, made once, before any record.
@@ -551,12 +574,12 @@ export async function loadScene(year, bases = resolveBases(), {
 
   let completed = 0;
   onProgress(0, entries.length);
-  const loadOne = async ({ id, sidecar: sidecarPath, version: chosen = null }, at) => {
-    const sidecarUrl = new URL(sidecarPath ?? `sidecars/${year}/${id}.json`, dataBase);
+  const loadOne = async ({ id, sidecar: sidecarPath, version: chosen = null, model = null }, at) => {
+    const sidecarUrl = model ? indexUrl : new URL(sidecarPath ?? `sidecars/${year}/${id}.json`, dataBase);
     let sidecar;
     try {
       // A structure pointed at a version (`chosen`) reads its version file whole.
-      sidecar = shared && !chosen ? await bootRecord(at, id) : await getJSON(sidecarUrl);
+      sidecar = model ?? (shared && !chosen ? await bootRecord(at, id) : await getJSON(sidecarUrl));
     } catch (err) {
       problems.push(`sidecar ${id}: ${err.message}`);
       return;

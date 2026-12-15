@@ -3,6 +3,11 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 
+// The first platform must fit a standing visitor clear of the closed
+// door. Keep the same tread spacing below it in both detail tiers.
+const landing=.64;
+
+
 function exterior(house, full) {
   const {box,quad,tri,rod,geometry}=sculpture();
   const {depth:d,width:w,base,storeys,roof,rise}=house;
@@ -165,29 +170,34 @@ function exterior(house, full) {
     box([u,top,-w*.37],[.92,.2,1.04],'#af826b');
   }
   const steps=Math.ceil(base/.185);
+  // Keep the original toe at the walk. Very short flights (one or
+  // three risers) have room in the yard for a slightly deeper top.
+  const run=Math.max(steps*.285+.04,landing+(steps-1)*.24);
+  const tread=steps>1 ? (run-landing)/(steps-1) : 0;
+  const nose=i=>landing+i*tread;
+  const level=i=>base*(steps-i)/steps;
   for(let i=0;i<steps;i++) {
-    const height=base*(steps-i)/steps;
-    box([d+.16+i*.285,height/2-.08,-door],[.32,height+.16,1.88],'#aa9984');
+    const height=level(i), start=i ? nose(i-1) : 0;
+    box([d+(start+nose(i))/2,height/2-.08,-door],[nose(i)-start,height+.16,1.88],'#aa9984');
   }
   if(steps>1) for(const v of [door-.88,door+.88]) {
-    const p=[d+.16,base+.85,-v], q=[d+.16+(steps-1)*.285,.85+base/steps,-v];
+    const p=[d+landing-tread/2,base+.85,-v], q=[d+run-tread/2,.85+level(steps-1),-v];
     rod(p,q,.047,.047,shadow,6);
+    rod([d+.16,base+.85,-v],p,.047,.047,shadow,6);
     for(let i=0;i<steps;i++) {
-      const u=d+.16+i*.285;
-      const y=base*(steps-i)/steps;
       const end=!i || i===steps-1;
-      if(full || end) box([u,y+.43,-v],[end ? .12 : .04,.91,end ? .12 : .04],shadow);
+      if(full || end) box([d+nose(i)-tread/2,level(i)+.43,-v],[end ? .12 : .04,.91,end ? .12 : .04],shadow);
     }
   }
-  return {geo:geometry(), door, run:steps*.285+.04, height:Math.max(h+rise+.75,house.gable+.14)};
+  return {geo:geometry(), door, run, steps, tread, level, height:Math.max(h+rise+.75,house.gable+.14)};
 }
 
 export function createPrairieHouses(houses,ground,confidence,detail) {
-  const pieces=[], footprints=[];
+  const pieces=[], footprints=[], decks=[];
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});
   confidence?.patch(material);
   for(const house of houses) {
-    const {geo,door,run,height}=exterior(house,detail!=='light');
+    const {geo,door,run,steps,tread,level,height}=exterior(house,detail!=='light');
     const bottom=Math.min(...house.pts.map(([e,n])=>ground(e,n)));
     const piece=new THREE.Mesh(geo,material);
     piece.name='prairie-1893:'+house.id;
@@ -209,7 +219,18 @@ export function createPrairieHouses(houses,ground,confidence,detail) {
       const point=new THREE.Vector3(house.depth+u,0,-door-v).applyMatrix4(piece.matrix);
       return [point.x,-point.z];
     });
-    footprints.push({id:house.id+':stoop',pts,top:bottom+house.base});
+    // Keep the stoop on the map. The handrails block the sides,
+    // leaving the low end open. Project onto the same measured nosings.
+    const id=house.id+':stoop', y=bottom+house.base;
+    const [a,b,c,d]=pts;
+    const walls=steps>1 ? [{a,b},{a:d,b:c}] : [];
+    footprints.push({id,pts,top:y,walls});
+    const dx=(b[0]-a[0])/run, dn=(b[1]-a[1])/run;
+    decks.push({id,pts,y,kind:'step',noFall:true,heightAt(e,n) {
+      const along=(e-a[0])*dx+(n-a[1])*dn;
+      const step=steps===1 ? 0 : Math.max(0,Math.min(steps-1,Math.ceil((along-landing)/tread)));
+      return bottom+level(step);
+    }});
   }
-  return {pieces,footprints,buildings:houses.length,decks:[]};
+  return {pieces,footprints,buildings:houses.length,decks};
 }

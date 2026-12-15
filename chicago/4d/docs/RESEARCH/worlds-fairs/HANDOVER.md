@@ -4,6 +4,12 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## From Congress to Prairie Avenue
+
+The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Continue south from the commercial streets to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
+
+Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The next walking pass should measure entrances at the 69 models without stair grids.
+
 ## From Woodlawn to the north state grounds
 
 [The Intramural line](1893/INTRAMURAL.md) follows the July railway at fair scale. Its elevational clearances are reconstructed. The 36 state and territorial buildings now have separate exterior studies. Their source notes are grouped by model in the six State Houses files under 1893. The [Ferris Wheel](1893/FERRIS-WHEEL.md) has a new whole-wheel camera and a separate pedestrian approach. Compare [the 57th Street corner](1893/STONY-ISLAND-MASSING.md) and the [Vendome](1893/VENDOME.md) before reusing those profiles in Woodlawn.

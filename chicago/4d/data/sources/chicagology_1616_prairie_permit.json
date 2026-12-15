@@ -1,0 +1,17 @@
+{
+  "id": "chicagology_1616_prairie_permit",
+  "type": "website",
+  "citation": "Chicagology, 1616 S. Prairie, transcribed building permit notice attributed to Chicago Tribune, April 6, 1883, and 1892 Chicago Telephone Directory entry for W. R. Stirling.",
+  "date": "accessed 2026-12-14",
+  "describes_date": "1883–1892",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/1616prairie/",
+  "locator": "Chicago Tribune, April 6, 1883 and Chicago Telephone Directory, 1892 headings.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Cited for factual details only. No image or copied page text is used.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the web page on 2026-12-14. Verification covers the transcription as published. The original permit and newspaper page were not examined.",
+  "what_it_supplies": ["A two-storey 24 by 80 foot dwelling permit for W. G. Hibbard at 1616 Prairie Avenue", "W. R. Stirling listed at that address in 1892"],
+  "what_it_does_not_supply": ["As-built dimensions", "Attic form or appearance in July 1893"]
+}

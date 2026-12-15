@@ -99,7 +99,9 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # the next 4 KB increment. The 120 KB compressed first-open limit still applies.
 # T-4266, T-4267: combine the 1893 and 1933 directory, photographic
 # and cartographic references. Keep the 120 KB compressed first-open cap.
-INDEX_BUDGET = 464_000
+# T-4271: The three added Prairie Avenue references bring the combined
+# index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
+INDEX_BUDGET = 468_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -371,6 +373,13 @@ class Compiler:
                 for key, decision in review['evidence'].items():
                     self.record('structure history', 'decision', key, decision,
                                 'other_scene', 'survival', elsewhere=(s,))
+            # Indexed exterior loans have their own evidence. Their 1904
+            # occupancy and source phase do not establish a July 1893 use.
+            index = read(data / 'sidecars' / s / 'index.json', {})
+            for model in index.get('context_models', []):
+                self.record('context', 'context', f'context/{s}',
+                            dict(source_ids=model['citation_ids']), 'other_scene',
+                            f"context_models[{model['id']}]", grade='reconstructed', elsewhere=(s,))
             if row.get('kind') == 'city_context_1871':
                 kit_path = row.get('kit_definition')
                 if kit_path is None:
