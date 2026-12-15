@@ -440,6 +440,15 @@ export async function createFairDistricts(districts, ground, confidence, detail,
     }
   }
   for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
+  // A detached enclosure (Jehol) can reach beyond the roof polygon.
+  // The route planner indexes nearby walls by bbox for capsule checks.
+  // Keep the traced outline for the map and include the walls in that index.
+  if (modern) for (const fp of footprints) {
+    if (!fp.walls?.length) continue;
+    const pts = fp.pts.concat(fp.walls.flatMap(({a,b}) => [a,b]));
+    const es = pts.map(p => p[0]), ns = pts.map(p => p[1]);
+    fp.bbox = {e0:Math.min(...es), e1:Math.max(...es), n0:Math.min(...ns), n1:Math.max(...ns)};
+  }
   confidence?.patch(material);
   return { pieces, footprints, buildings, decks };
 }

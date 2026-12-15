@@ -73,7 +73,10 @@ for(const tier of ['light','full']){
   }
   const pools=meshes.find(m=>m.name==='context:fair:lamplight');
   const search=fairSearchlights(sites,ground),spray=fairSpray(sites,ground,tier);
-  assert.equal(pools.count,519);
+  assert.equal(pools.count,rows.filter(([kind])=>kind!=='speaker').length);
+  const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
+    n>-2290 && n<-2270 && h<2);
+  assert.equal(lamps.length,24,'paired low lamps at the Adler basins');
   assert.equal(search.count,20);
   assert.equal(new Set(Array.from({length:spray.count},(_,i)=>spray.instanceMatrix.array[i*16+14])).size,7);
   for(const m of [search,pools,spray]){

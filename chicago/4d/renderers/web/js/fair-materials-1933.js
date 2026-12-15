@@ -77,10 +77,9 @@ function makeTexture() {
     const nap=.5*coarse[i]+.5*cloud[i];
     return [1+.17*grit+.12*nap,.54*grit+.15*nap,.89+.055*fine[i]];
   });
-  paint(PANEL,.105,(i,x,y)=>{
-    const joint=Math.max(courses(x,64,.85),courses(y,128,1));
+  paint(PANEL,.105,i=>{
     const tooth=.47*chip[i]+.36*fine[i]+.34*streak[i];
-    return [1-.19*joint+.091*tooth+.052*coarse[i],.21*tooth-joint,.68+.07*fine[i]];
+    return [1+.091*tooth+.052*coarse[i],.21*tooth,.68+.07*fine[i]];
   });
   const beds=Float32Array.from({length:32},random);
   paint(STONE,.2,(i,x,y)=>{
@@ -142,10 +141,25 @@ function makeTexture() {
     return [1.034-.21*vein+.21*grain+.14*cloud[i],.18*grain,.43+.09*grain];
   });
 
-  return finishMap(data,px);
+  return data;
 }
 
 function finishMap(data,size) {
+  // Cut the painted sheet joints at final resolution. Both edges meet
+  // across the repeat. Scale the two opposing lips by texel coverage so
+  // the estimated 10 mm reveal stays narrow on the smaller maps too.
+  const lip=Math.min(1,.005*size/metres[PANEL]);
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++) {
+    const u=x%(size/2);
+    const dx=u===0 ? -1 : u===size/2-1 ? 1 : 0;
+    const dy=y===0 ? -1 : y===size-1 ? 1 : 0;
+    if (!(dx||dy)) continue;
+    const i=4*(PANEL*size*size+y*size+x);
+    data[i]=Math.round(data[i]*(1-.31*lip));
+    data[i+1]=byte(data[i+1]/255+.105*dx*lip);
+    data[i+2]=byte(data[i+2]/255+.105*dy*lip);
+    data[i+3]=byte(data[i+3]/255+.095*lip);
+  }
   const texture=new THREE.DataArrayTexture(data,size,size,metres.length);
   texture.name='Century of Progress finishes';
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
@@ -160,7 +174,7 @@ function finishMap(data,size) {
 // Reuse the CC0 Poly Haven white stucco scan and the photographed materials
 // already shipped for 1871. The construction photographs establish the type
 // of exterior. These present-day samples supply grain, never whole facades.
-async function scannedFinish(base) {
+async function scannedFinish(original) {
   const {resolveBases}=await import('./scene-loader.js');
   const root=resolveBases().assetBase;
   const size=navigator.deviceMemory<=4 ? 256 : 512;
@@ -175,14 +189,20 @@ async function scannedFinish(base) {
     return ctx.getImageData(0,0,size,size).data;
   }
   const plaster='interiors_cc0/masters/lime_plaster/lime_plaster_';
-  const [paint,normal,strip]=await Promise.all([plaster+'basecolor.jpg',plaster+'normal_gl.jpg',
-    'photo_1871_cc0/detail/surfaces_strip.jpg'].map(async path=>{
-      const img=new Image();
-      img.decoding='async';
-      img.src=new URL('textures/'+path,root).href;
-      await img.decode();
-      return img;
-    }));
+  async function scan(path) {
+    const img=new Image();
+    img.decoding='async';
+    img.src=new URL('textures/'+path,root).href;
+    await img.decode();
+    return img;
+  }
+  const [paint,normal,strip,wood]=await Promise.all([
+    scan(plaster+'basecolor.jpg'),scan(plaster+'normal_gl.jpg'),
+    scan('photo_1871_cc0/detail/surfaces_strip.jpg'),
+    // The crossing and cabins have individual boards or logs in the
+    // geometry. Use continuous fibres instead of printing extra joints.
+    scan('interiors_cc0/masters/grained_wood/grained_wood_basecolor.jpg').catch(()=>null)
+  ]);
   const lime=read(paint), slopes=read(normal);
   // All samples are in linear gain around the building's own color.
   // The photographic material replaces the small-scale pattern, leaving
@@ -190,10 +210,12 @@ async function scannedFinish(base) {
   const output=new Uint8ClampedArray(size*size*4*metres.length);
   const grain=new Float32Array(size*size);
   const samples=[
-    // layer of surfaces_strip (negative for stucco), contrast, relief, undercoat
-    [-1,4.7,.44,1.1],[-1,3.1,.24,1.35],[1,.54,.18,.48],[3,.80,.17,.58],
-    [7,.49,.23,.78],[8,.48,.14,.84],[-1,.86,.018,.88],[6,.18,.036,1.1],
-    [4,.73,.18,.42],[-1,.96,.11,1],[1,.36,.045,1]
+    // Strip index or image, contrast, relief, undercoat. The stone and
+    // shingle scans already contain courses. Remove the fallback grid
+    // from both light and relief when those photographs arrive.
+    [lime,4.7,.44,1.1],[lime,3.1,.24,1.35],[1,.54,.21,0],wood ? [read(wood),1.52,.41,.64] : [lime,0,0,1],
+    [7,.49,.23,.78],[8,.48,.14,.84],[lime,.86,.018,.88],[6,.18,.036,1.1],
+    [4,.73,.18,0],[lime,.96,.11,1],[lime,1.12,.055,1]
   ];
   // Interpolate the undercoat in canvas space before folding in the
   // scan. Treat packed values as opaque, so roughness stays independent.
@@ -201,18 +223,20 @@ async function scannedFinish(base) {
   source.width=source.height=px;
   const small=source.getContext('2d');
   const packed=small.createImageData(px,px);
-  const original=base.image.data;
   for (let k=0;k<samples.length;k++) {
-    const [layer,gain,bump,depth]=samples[k], photo=layer<0 ? lime : read(strip,layer);
+    const [layer,gain,bump,depth]=samples[k];
+    const photo=typeof layer==='number' ? read(strip,layer) : layer;
     packed.data.set(original.subarray(k*count*4,(k+1)*count*4));
+    // Resize the roughness as its own signal. Alpha in a canvas would
+    // premultiply the other three channels, so interpolating it there
+    // would also disturb the colour and slope.
     for (let c=3;c<packed.data.length;c+=4) packed.data[c]=255;
     small.putImageData(packed,0,0);
     const under=read(source);
     let total=0;
     for (let i=0;i<grain.length;i++) {
-      // The long axis of the scanned boards runs along V. Our grain follows local U.
-      const j=k===WOOD ? (i%size)*size+Math.floor(i/size) : i;
-      const value=photo[j*4+1];
+      // Dark Wood runs along U. Its red channel carries the clearest grain.
+      const value=photo[i*4+(k===WOOD ? 0 : 1)];
       total+=value;
       grain[i]=value;
     }
@@ -222,14 +246,15 @@ async function scannedFinish(base) {
       const u=x*px/size|0,v=y*px/size|0;
       const a=i*4, b=(k*size*size+i)*4;
       const delta=(grain[i]-grey)*gain;
-      const dx=layer<0 ? slopes[i*4]-128 :
+      const dx=photo===lime ? slopes[i*4]-128 :
         grain[y*size+(x+size-1)%size]-grain[y*size+(x+1)%size];
-      const dy=layer<0 ? 128-slopes[i*4+1] :
+      const dy=photo===lime ? 128-slopes[i*4+1] :
         grain[(i+size*size-size)%grain.length]-grain[(i+size)%grain.length];
       output[b]=Math.max(52,128+(under[a]-128)*depth+delta);
       output[b+1]=128+(under[a+1]-128)*depth+bump*dx;
       output[b+2]=128+(under[a+2]-128)*depth+bump*dy;
-      output[b+3]=original[((k*px+v)*px+u)*4+3]-.34*delta;
+      const rough=depth ? original[((k*px+v)*px+u)*4+3] : 216;
+      output[b+3]=rough-.34*delta;
     }
     // Yield between layers while the visitor continues the walk.
     if (k%2) await new Promise(resolve=>setTimeout(resolve,0));
@@ -265,6 +290,7 @@ const metal=pigments([0x81969e,0xbfc8c5,0xb7c6c7,0xd4d6d2,0xbfc6ba,0x719197,
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
   'maya_temple','soldier_field']);
+const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed']);
 const plaster=new Set(['florida_tropical_house','streets_paris','oriental_village_1933',
@@ -338,7 +364,8 @@ function assign(geometry,records) {
   let first=0;
   for (const {record,datum,end} of records) {
     const id=record.id, lit=floodlit.has(id);
-    const wall=timber.has(id) ? WOOD : masonry.has(id) ? STONE :
+    const bridge=lagoonBridges.has(id);
+    const wall=bridge || timber.has(id) ? WOOD : masonry.has(id) ? STONE :
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
     for (let i=first;i<end*3;i+=3) {
       const k=i*3, r=rgb[k], g=rgb[k+1], b=rgb[k+2];
@@ -368,14 +395,16 @@ function assign(geometry,records) {
       else if (wall===WOOD || (id==='flying_turns_entrance' && turnsWood.has(paint))) {
         if (stack.has(paint)) layer=STONE;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
-        else if (wall===WOOD && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
+        else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
         else {
           // A tall board or porch post takes grain along the post. The
           // flag rotates the tangent frame, including the two normal slopes.
           const h=Math.max(p[k+1],p[k+4],p[k+7])-Math.min(p[k+1],p[k+4],p[k+7]);
           const dx=Math.max(p[k],p[k+3],p[k+6])-Math.min(p[k],p[k+3],p[k+6]);
           const dz=Math.max(p[k+2],p[k+5],p[k+8])-Math.min(p[k+2],p[k+5],p[k+8]);
-          layer=h*h>2*(dx*dx+dz*dz) ? WOOD+16 : WOOD;
+          // Decking runs across the bridge, handrails along it. Follow
+          // the longer axis of each horizontal board through the bend.
+          layer=(bridge && up>.99 ? dz>dx : h*h>2*(dx*dx+dz*dz)) ? WOOD+16 : WOOD;
         }
       }
       else if (wall!==METAL && wall!==STONE && up>.62 && low>2.1) layer=ROOF;
@@ -478,10 +507,20 @@ const finish=/* glsl */`
     tone=mix(tone,paint,.34);
     diffuseColor.rgb=tone*tone*vec3(.90,.87,.83)+vec3(.018,.016,.013);
   }
-  // Sun on a wall reveals variations over a larger area than one tile.
-  // Broad changes of value and tint break up repeated bays. Dirt gathers
-  // along the last metre of wall, heavier in the low points.
-  float fairBloom=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.124,.08)+.32,0.)).r-.5;
+  // Keep the broad wash above. On mineral walls and painted sheets use
+  // the third sample for fine surface tooth, independent of any seams.
+  // A rotated tile roughly a quarter as wide puts detail at walking
+  // distance. The regular mip chain averages it away across the court.
+  float fairHard=1.-step(2.5,vFairUv.z)+step(9.5,vFairUv.z);
+  mat2 fairTurn=mat2(.8,-.6,.6,.8);
+  vec2 fairExtra=mix(vFairUv.xy*vec2(.124,.08)+.32,4.17*fairTurn*vFairUv.xy,fairHard);
+  vec4 fairFine=texture(uFairSurfaces,vec3(fairExtra,0.));
+  float fairBloom=fairFine.r-.5;
+  // Return the fine slopes to the same tangent frame as the first coat.
+  // The polished granite takes less relief than plaster or sawn stone.
+  float fairTooth=fairHard*(.65-.48*step(9.5,vFairUv.z));
+  fairTexel.gb+=fairTooth*((fairFine.gb-.5)*fairTurn);
+  fairTexel.a=clamp(fairTexel.a-.32*fairTooth*fairBloom,.13,1.);
   float fairGrime=clamp(fairBase*(.28+fairWash*.7),0.,.48);
   float fairWeather=vFairUv.z>8.5 ? .23 : 1.;
   if (abs(vFairUv.z-${GRANITE}.)<.5) {
@@ -489,7 +528,7 @@ const finish=/* glsl */`
     float vein=1.-smoothstep(.35,.49,fairTexel.r);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.93,.87),vein);
   }
-  vec3 fairCast=vec3(1.12,1.,.72)*fairWash+vec3(.39,.63,.85)*fairBloom;
+  vec3 fairCast=vec3(1.12,1.,.72)*fairWash+mix(vec3(.39,.63,.85),vec3(1.24),fairHard)*fairBloom;
   diffuseColor.rgb*=2.*fairTexel.r*(1.+fairWeather*fairCast-vec3(.87,1.,1.18)*fairGrime);
   #ifdef USE_COLOR
     // Pale colored glass diffuses the reflection from the sky.
@@ -506,10 +545,13 @@ const surface=/* glsl */`
 let shared=null, users=0;
 function fairMap() {
   if (shared) return shared;
-  shared={value:makeTexture()};
-  if (typeof Image!=='undefined' && typeof document!=='undefined') {
+  const original=makeTexture();
+  const canScan=typeof Image!=='undefined' && typeof document!=='undefined';
+  // The fallback gets its own lips. Leave the scan's undercoat uncut.
+  shared={value:finishMap(canScan ? original.slice() : original,px)};
+  if (canScan) {
     const uniform=shared, base=shared.value;
-    scannedFinish(base).then(texture=>{
+    scannedFinish(original).then(texture=>{
       uniform.value=texture;
       base.dispose();
     }).catch(()=>{}); // The generated finish also works offline.
@@ -529,7 +571,7 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-4';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-5';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;

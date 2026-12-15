@@ -27,7 +27,8 @@ export function fairCanopy(elm, streetSpec, mode, date) {
   });
   return {
     elm:planted(elm,[.34,.48],spreads.elm),
-    deciduous:planted(maple,[.24,.37],spreads.deciduous),
+    // Keep the split leaders of the young maples above the esplanade hedges.
+    deciduous:{...planted(maple,[.24,.37],spreads.deciduous), minRad:{far:.05,distant:.05}},
     poplar:{...poplar, arch:'populus_nigra_italica', speciesId:'populus_nigra_italica',
       common:'Lombardy poplar', form:'columnar', lean:.009},
     conifer:evergreen('thuja_occidentalis',.51,0x213e2c,0x63865d),

@@ -500,6 +500,84 @@ function fieldMuseum(ctx) {
   gable(ctx,south,north,eave,apex,'#89705a');
 }
 
+// NARA 23939593, September 1933. The lower stair opens on a terrace
+// surrounding the galleries. The south projection on the April plan is
+// its basement, with the terrace accessible over the top of it.
+const sheddTerrace = 2.05;
+function aquariumApproach(ctx) {
+  const {record,api,datum,bottom,frame}=ctx;
+  const [body,entry]=record.parts, p=body.pts;
+  // The stair lips and the stepped west corners follow the aerial.
+  // Ease the lake corners inside the reconstructed perimeter walk.
+  const edge=[
+    [1899.7,-2149.2],[1899.7,-2156.9],[1914.6,-2156.9],[1914.6,-2163],
+    [1919,-2163],[1919,-2166.9],[1927.1,-2166.9],[1942,-2180.5],
+    [1942,-2187],[1992.65,-2187],[1992.65,-2179],[2016,-2159],[2016,-2109],
+    [1991,-2084.5],[1945,-2084.5],[1945,-2087.8],[1939.6,-2087.8],
+    [1939.6,-2091.2],[1927.1,-2101.9],[1919,-2101.9],[1919,-2105.8],
+    [1914.6,-2105.8],[1914.6,-2111.9],[1899.7,-2111.9],[1899.7,-2119.6]
+  ];
+  const rise=sheddTerrace, y=datum+rise;
+  // Preserve the mapped outline while opening up the southern platform.
+  api.walkEdges(body,[...p.slice(0,13),...p.slice(15),p[0]],edge);
+  api.slab(edge,y,stone);
+  api.decks.push({id:record.id+':promenade',kind:'terrace',noFall:true,pts:edge,y});
+  const lower=frame(edge.at(-1),edge[0]);
+  steps(ctx,lower,'forecourt',rise,5.85,lower.w,stone,body);
+
+  // Pairs of short, pierced stone screens between the solid piers.
+  // The railing sections remain open against the sky at street level.
+  for (let i=1;i<edge.length;i++) {
+    const a=edge[i-1], b=edge[i], {w,xy}=frame(a,b);
+    api.strip(a,b,bottom,y,'#c7b5a0');
+    const rail=(x,z,l,h,r,s,c,cap=false)=>{
+      const square=(u,v,t)=>[xy(u,t),xy(v,t),xy(v,-t),xy(u,-t)];
+      const top=square(x+s-r,z-s+r,s);
+      course(api,square(x,z,r),top,y+l,y+h,c);
+      if(cap) api.slab(top,y+h,highlight);
+    };
+    rail(0,w,0,.18,.26,.26,joint,true);
+    rail(0,w,.85,1.02,.25,.25,stone,true);
+    const bays=Math.ceil(w/4.4);
+    for (let j=0;j<bays;j++) {
+      const l=w*j/bays, r=w*(j+1)/bays;
+      rail(l-.23,l+.23,.18,1.1,.23,.23,stone,true);
+      const count=Math.max(1,Math.round((r-l-.46)/(api.light ? .55 : .31)));
+      for(let k=0;k<count;k++) {
+        const x=l+.23+(r-l-.46)*(k+.5)/count;
+        if(api.light) rail(x-.107,x+.107,.18,.85,.107,.107,stone);
+        else {
+          rail(x-.104,x+.104,.18,.53,.104,.069,highlight);
+          rail(x-.069,x+.069,.53,.85,.069,.088,stone);
+        }
+      }
+    }
+    if(i===edge.length-1) rail(w-.23,w+.23,.18,1.1,.23,.23,stone,true);
+  }
+
+  // Two handrails divide the upper flight into three lanes.
+  const {xy,w}=frame(entry.pts[1],entry.pts[2]);
+  for (const side of [-1,1]) {
+    const x=w/2+side*5.18;
+    const post=(t,d=0)=>xy(x+d,1.87+8.57*t);
+    const h=t=>y+4.38-3.18*t;
+    api.walkEdges(entry,[post(0),post(1)]);
+    for(let k=0;k<=5;k++) {
+      const t=k/5;
+      const shaft=[post(t,-.036),post(t,.036)].map(([e,n])=>[e+.036,n]);
+      shaft.push(...shaft.slice().reverse().map(([e,n])=>[e-.072,n]));
+      course(api,shaft,shaft,h(t)-1.15,h(t),bronze);
+    }
+    const a=post(0,-.046),b=post(0,.046),c=post(1,.046),d=post(1,-.046);
+    for(const [p,q] of [[a,d],[c,b]]) {
+      const l=p===a?h(0):h(1),r=p===a?h(1):h(0);
+      for(const [pt,z] of [[p,l],[q,r],[q,r+.077],[p,l],[q,r+.077],[p,l+.077]])
+        api.vertex(pt,z,bronze);
+    }
+    api.strip(d,c,h(1)+.077,h(0)+.077,bronze,b,a);
+  }
+}
+
 // The aquarium's southwest view shows four tall slits on the diagonal,
 // three on the projecting bay, and a continuous row of small lower lights.
 function shedd(ctx) {
@@ -507,10 +585,6 @@ function shedd(ctx) {
   const [body,entry,lantern]=record.parts, p=body.pts;
   const landing=3.58, ridge=entry.height_m+landing, eave=ridge-2.58;
   const parapet=body.height_m, h=parapet+1.65, t=entry.pts;
-  // The south tongue is labelled BSMT on the 1933 plan.
-  const basement=p.slice(12,16);
-  course(api,basement,basement,bottom,datum+2.05,'#c7b5a0');
-  api.slab(basement,datum+2.05,stone);
   // NARA 23939593. The basement openings line up with the gallery
   // windows on the four diagonals and the two sides of the entrance.
   // Leave holes in the wall so the glass never competes with the stone.
@@ -618,11 +692,10 @@ function shedd(ctx) {
     }
   };
   const wall=(a,b,count,end)=>{
-    const south=end==='south';
     const f=frame(a,b), {w,panel,ledge,xy}=f;
-    const belt=south ? 3.72 : 2.63;
+    const belt=2.63;
     const lower=count || (w>6 ? Math.round(w/3.3) : 0);
-    const lo=south ? 2.31 : .7;
+    const lo=.7;
     api.strip(a,b,bottom,datum+lo,'#c7bba6');
     windows(f,lower,lo,belt-.36,.57,false);
     panel(0,w,belt-.36,4.13,body.wall,0);
@@ -849,62 +922,307 @@ function adler(ctx) {
   const cap=base.height_m, shoulder=attic.height_m, c=centre(dome.pts);
   const word=signWriter(datum,api);
   const granite=['#b59787','#b49585','#b99989','#b29687'];
-  // Iannelli's bronze zodiac plaques cap the twelve fluted piers.
-  // Only the two beside the western entrance are resolved in our close view.
+  // Iannelli's gilded bronzes, in corner order from the north. The west
+  // doors separate Taurus and Aries. See ADLER.md for the photo sequence.
   function plaque(f,i,y) {
     const {w,ledge,xy}=f;
-    ledge(0,w,y,y+1.12,bronze,.059);
+    const gold='#c89c4e', lit='#ebbb59', shade='#a38462';
+    ledge(0,w,y,y+1.12,'#89674b',.059,bronze);
     if(api.light)return;
-    for(const z of [y,y+1.075])ledge(0,w,z,z+.045,'#a38462',.103,bronze);
-    for(const x of [0,w-.037])ledge(x,x+.037,y+.045,y+1.075,'#89674b',.088,bronze);
-    if(i!==2 && i!==3)return;
-    const bull=i===2;
-    // Low, faceted relief. The bull faces left below a curved horn and
-    // the ram stands on a ledge, facing the approach from the south.
-    const part=(x,h,a,b,tint,depth,tilt=0,base=.061)=>{
-      const n=10, point=(u,v,z)=>[xy(u*w,z),datum+y+v];
-      const edge=k=>{
-        const t=k*2*Math.PI/n;
-        return point(x+a*Math.cos(t),h+b*Math.sin(t)+tilt*Math.cos(t),base);
-      };
-      const m=point(x,h,depth);
-      for(let k=0;k<n;k++)
-        for(const [v,z] of [edge(k),edge(k+1),m])api.vertex(v,z,tint);
+    for(const z of [y,y+1.075])ledge(0,w,z,z+.045,gold,.103,bronze);
+    for(const x of [0,w-.037])ledge(x,x+.037,y+.045,y+1.075,shade,.088,bronze);
+
+    // Coordinates are hundredths of a casting, from its upper left.
+    // Each form tapers into the field. The bright edge of a fold and
+    // its darker return meet along a single ridge.
+    const at=(x,h,d)=>[xy(x*w/100,d),datum+y+1.12-h*.0112];
+    const tri=(a,b,c,tint)=>{
+      for(const [p,z] of [a,b,c])api.vertex(p,z,tint);
     };
-    const gold='#a38462', lit='#bf9952';
-    if(bull) {
-      part(.655,.608,.283,.255,gold,.145,-.078);
-      part(.397,.59,.198,.187,gold,.176,.1);
-      part(.255,.484,.116,.099,gold,.162);
-      part(.30,.729,.045,.118,lit,.153,-.038);
-      part(.512,.900,.252,.048,lit,.168,.098);
-      part(.405,.784,.136,.042,lit,.155,.067);
-      part(.41,.685,.139,.042,lit,.166,.022);
-      part(.309,.584,.021,.024,bronze,.199,0,.157);
-      part(.219,.483,.015,.012,bronze,.194,0,.154);
-      part(.478,.440,.047,.13,lit,.158,-.065);
-      part(.583,.302,.105,.039,gold,.153,-.062);
-      part(.749,.381,.101,.056,lit,.175,.067);
-      part(.786,.247,.056,.104,gold,.158,-.084);
-      part(.87,.145,.062,.028,lit,.171,-.018);
-    } else {
-      for(const x of [.254,.352,.711,.79]){
-        part(x,.333,.032,.177,gold,.139,-.018);
-        part(x+.012,.203,.041,.027,lit,.164);
-      }
-      part(.477,.565,.328,.194,gold,.177,.042);
-      part(.295,.474,.116,.143,gold,.188,.048);
-      part(.726,.653,.139,.163,gold,.182,-.024);
-      part(.828,.77,.092,.095,lit,.186,-.057);
-      part(.76,.828,.113,.114,lit,.221);
-      part(.765,.827,.068,.068,bronze,.224,0,.177);
-      part(.762,.842,.039,.043,gold,.238,0,.21);
-      part(.852,.805,.013,.014,bronze,.201,0,.178);
-      part(.45,.151,.369,.058,gold,.135,.011);
+    function oval(x,h,a,b,angle=0,tint=gold,depth=.137) {
+      const u=Math.cos(angle*Math.PI/180),v=Math.sin(angle*Math.PI/180);
+      const edge=j=>{
+        const r=a*Math.cos(j*Math.PI/5),s=-b*Math.sin(j*Math.PI/5);
+        return at(x+r*u-s*v,h+s*u+r*v,.058);
+      };
+      const m=at(x,h,depth);
+      for(let j=0;j<10;j++)tri(edge(j),edge(j+1),m,tint);
     }
-    const front={xy:(x,d)=>xy(x,d+.062)};
-    word(front,bull?'TAURUS':'ARIES',.068,y+(bull ? .095 : .907),.109,lit,
-      {advance:1.01,radius:.069,depth:.039});
+    function fold(width,...path) {
+      // Bisect each turn so both sides continue around the corner.
+      const normal=(dx,dy)=>[dy/Math.hypot(dx,dy),-dx/Math.hypot(dx,dy)];
+      let previous;
+      for(let j=0;j<path.length;j+=2) {
+        const x=path[j],h=path[j+1];
+        const a=j ? normal(x-path[j-2],h-path[j-1]) : null;
+        const b=j+2<path.length ? normal(path[j+2]-x,path[j+3]-h) : a;
+        const [u,v]=a??b;
+        const r=(u+b[0])*.5,t=(v+b[1])*.5;
+        const k=width*.5/Math.max(.5,Math.hypot(r,t));
+        const l=at(x+k*r,h+k*t,.058), m=at(x,h,.139), n=at(x-k*r,h-k*t,.058);
+        if(previous) {
+          const [p,q,s]=previous;
+          tri(q,m,p,lit);tri(p,m,l,lit);
+          tri(m,q,s,shade);tri(m,s,n,shade);
+        } else tri(l,m,n,shade);
+        if(j+2===path.length)tri(n,m,l,shade);
+        previous=[l,m,n];
+      }
+    }
+    for(const x of [2.6,97.4])for(const h of [2.6,97.4]){
+      const p=at(x,h,.126);
+      for(const sign of [-1,1]) {
+        const l=at(x-2*sign,h+2*sign,.092),r=at(x+2*sign,h+2*sign,.092);
+        tri(l,r,p,lit);
+        tri(r,at(x+2*sign,h-2*sign,.092),p,shade);
+      }
+    }
+    function eye(x,h) {
+      oval(x,h,2.4,1.8,0,bronze,.169);
+    }
+    // Selected larger star bosses visible on each bronze.
+    function stars(...points) {
+      for(let j=0;j<points.length;j+=2) {
+        const x=points[j],h=points[j+1],m=at(x,h,.167);
+        const edge=k=>{
+          const a=(k*2+5)*Math.PI/10, r=k%2 ? 1.3 : 3.65;
+          return at(x+r*Math.cos(a),h-r*Math.sin(a),.058);
+        };
+        for(let k=0;k<10;k++)tri(edge(k),edge(k+1),m,bronze);
+      }
+    }
+    // The original long names use narrow block capitals.
+    function name(text,x,h,width) {
+      const size=.095;
+      const bowl=[[.28,.03],[.06,.23],[.06,.76],[.28,.97],
+        [.62,.97],[.84,.76],[.84,.23],[.62,.03],[.28,.03]];
+      const loop=bowl.slice(0,5).reverse();
+      const glyphs={
+        C:[[[.83,.79],...loop,[.63,.03],[.83,.2]]],
+        G:[[[.82,.79],...loop,[.63,.03],[.83,.2],[.83,.45],[.51,.45]]],
+        O:[bowl],Q:[bowl,[[.48,.33],[.9,-.08]]],
+        S:[[[.8,.81],[.64,.97],[.23,.97],[.07,.8],[.07,.63],
+          [.79,.37],[.79,.19],[.63,.03],[.23,.03],[.07,.19]]],
+        U:[[[.08,1],[.08,.22],[.28,.03],[.62,.03],[.82,.22],[.82,1]]],
+        R:[[[.09,0],[.09,.96],[.65,.96],[.8,.81],[.8,.63],[.65,.48],[.09,.48]],
+          [[.43,.48],[.83,0]]],
+        P:[[[.09,0],[.09,.96],[.65,.96],[.8,.81],[.8,.63],[.65,.48],[.09,.48]]]
+      };
+      const widthOf=c=>c==='I' ? .44 : 1.1;
+      const length=[...text].reduce((sum,c)=>sum+widthOf(c),0);
+      let pos=0;
+      for(const c of text) {
+        const center=pos+widthOf(c)/2;
+        const front={xy:(u,d)=>xy(w*(x+(u/size+center-.45)*width/length)/100,d+.058)};
+        word(front,c,0,y+1.12-h*.0112-size,size,lit,{radius:.103,depth:.096,glyphs});
+        pos+=widthOf(c);
+      }
+    }
+    if(i===0) {
+      name('CANCER',6,78,33);
+      fold(2,12,92,15,90,25,90,28,88);
+      oval(43,40,30,21,-35);
+      for(let j=0;j<3;j++){
+        fold(5,56+j*3,22+j*5,69+j*3,15+j*8,83+j*3,29+j*9);
+        fold(5,22+j*5,55+j*3,14+j*8,67+j*3,33+j*8,78+j*3);
+      }
+      fold(8,54,24,36,13,24,17,42,19);
+      fold(7,25,31,14,43,17,58,22,41);
+      fold(3,22,46,32,33,50,26,57,31);
+      fold(4,21,56,37,54,52,47,59,34);
+      fold(3,29,36,42,41,46,47);
+      fold(3,46,90,63,85,83,84,91,87);
+      stars(26,28,36,18,49,38,60,48);
+    } else if(i===1) {
+      name('GEMINI',7,78,38);
+      for(const h of [88,94])fold(2,19,h,34,h);
+      for(const x of [23,30])fold(2,x,88,x,94);
+      for(const x of [32,65]){
+        oval(x,17,10,11);
+        oval(x,40,13,18,6);
+        oval(x,60,14,22,-8);
+        fold(8,x-5,69,x-4,78);
+        fold(8,x+5,69,x+8,x===32 ? 78 : 92);
+        for(let j=-1;j<2;j++)fold(3,x+10,32+j*6,x-8,50+j*6,x,77);
+      }
+      fold(8,7,46,22,31,48,32,72,26,93,44);
+      fold(5,43,24,48,48,50,92);
+      fold(4,62,12,73,20,77,33);
+      fold(4,31,9,24,13,22,23);
+      eye(35,17);eye(61,17);
+      stars(29,11,65,10,23,42,66,48,72,77);
+    } else if(i===2) {
+      name('TAURUS',6,77,36);
+      oval(25,91,4,4,0,lit);eye(25,91);
+      fold(2,21,87,24,90,28,87);
+      oval(68,37,30,32,-8);
+      oval(43,40,15,22,-39);
+      oval(47,52,10,7,29,lit);
+      fold(7,43,31,39,24,31,23,17,27,10,26);
+      fold(4,47,21,59,12,72,9,81,10);
+      fold(4,48,35,55,45,54,56,49,60);
+      fold(6,36,39,25,46,7,43);
+      fold(9,79,57,51,62,69,85);
+      fold(7,60,56,39,60,50,88);
+      fold(4,84,23,85,45,91,63,87,77);
+      fold(4,7,70,10,57,17,54,24,59,29,57,35,61,41,84);
+      fold(4,9,17,14,20,21,15,26,17,33,12,38,14,46,7);
+      fold(3,41,92,51,87,58,91,71,84,77,90,90,83);
+      stars(38,40,31,48,46,51,67,21,74,17,69,24,42,64,84,64);
+    } else if(i===3) {
+      name('ARIES',8,8,41);
+      fold(2,25,23,21,20,24,18,28,21,31,18,34,20,30,23,28,26,28,21);
+      for(const x of [23,30,69,78]){
+        fold(7,x,56,x-2,72,x,82);
+        oval(x+1,82,4,2,0,lit);
+      }
+      oval(45,45,34,18,-11);
+      oval(25,51,11,13);
+      oval(71,40,13,22,-10);
+      oval(72,21,13,8,-14);
+      oval(80,18,9,10,0,lit,.153);
+      oval(80,18,5,5,0,bronze,.177);
+      oval(81,18,2,2,0,gold,.191);
+      eye(70,18);
+      fold(3,13,44,18,42,24,35,35,32,55,29,64,24);
+      fold(4,38,41,43,50,52,54,64,55);
+      fold(3,66,29,68,42,74,50,79,52);
+      fold(3,9,46,8,55,12,56,16,48);
+      oval(41,86,34,6,5);
+      stars(12,52,30,51,53,31,47,85,63,86);
+    } else if(i===4) {
+      name('PISCES',54,7,36);
+      fold(2,67,18,71,21,67,26);
+      fold(2,78,18,74,21,78,26);
+      fold(2,66,22,79,22);
+      oval(28,30,24,10,-71);
+      oval(68,80,26,10,5);
+      eye(34,15);eye(85,81);
+      fold(3,19,40,30,49,39,37,43,19);
+      fold(3,48,76,61,69,73,68,81,72);
+      fold(3,22,21,29,24,39,19);
+      fold(3,78,74,80,84,84,89);
+      for(const j of [-1,1]){
+        fold(6,23,47,20+j*9,63);
+        fold(6,48,79,32,79+j*8);
+      }
+      fold(4,20,49,10,87,17,92,32,80,44,78);
+      for(let j=0;j<3;j++)fold(3,56,42+j*4,76,56+j*4,92,41+j*4);
+      stars(23,30,21,21,8,88,56,45,92,45,66,76,79,77,90,73);
+    } else if(i===5) {
+      name('AQUARIUS',8,78,40);
+      fold(3,9,92,14,89,19,92,24,89,29,92,34,89,39,92,44,89);
+      oval(63,18,9,12,-26);
+      oval(59,40,23,12,-62);
+      oval(54,65,13,19,-11);
+      fold(10,50,76,54,92);
+      fold(10,62,76,67,92);
+      fold(11,36,32,55,27,74,30,92,37);
+      oval(33,28,11,13,0,lit);
+      oval(32,28,8,8,0,shade,.152);
+      fold(4,55,15,60,9,66,10,75,20);
+      eye(60,18);
+      fold(4,48,54,57,60,63,60);
+      fold(3,47,59,56,67,65,69);
+      fold(3,46,65,55,74,66,78);
+      for(let x=25;x<=33;x+=4)fold(4,x,27,x-1,63,x-8,77);
+      stars(12,62,25,70,31,25,52,24,62,29,65,41,90,34,73,65,55,79);
+    } else if(i===6) {
+      name('CAPRICORNUS',6,8,44);
+      fold(2,23,18,27,22,30,18,34,21,31,23);
+      oval(49,65,30,16);
+      oval(70,48,11,33,-11);
+      oval(79,21,14,7,10,lit);
+      fold(5,73,19,66,10,56,9,50,19,44,32,39,37,31,35,22,30);
+      fold(4,78,26,85,65,84,72);
+      fold(3,62,21,63,44,57,54);
+      eye(80,18);
+      fold(8,69,72,91,76);
+      oval(27,70,12,13,20,lit);
+      fold(5,26,69,19,51,21,32,9,61,20,56);
+      stars(20,45,26,60,40,70,50,31,69,12,80,23);
+    } else if(i===7) {
+      name('SAGITTARIUS',6,6,52);
+      fold(2,59,16,68,8,67,13);
+      fold(2,63,9,66,14);
+      oval(40,64,29,18,14);
+      oval(28,66,13,14);
+      fold(8,28,73,11,86,7,91);
+      fold(5,31,80,44,88,63,90,66,72,63,57);
+      fold(3,17,60,11,64,7,71,6,77);
+      fold(4,15,48,22,39,34,33,58,40);
+      fold(7,63,69,77,86,86,90);
+      oval(62,50,25,10,62);
+      oval(60,30,8,10);
+      eye(61,30);
+      fold(3,52,29,56,24,61,21,66,25);
+      fold(9,54,41,76,56,90,59);
+      for(let j=0;j<3;j++)fold(4,58,39+j*3,34,16+j*4,17,17+j*5);
+      fold(4,70,12,89,58,69,91);
+      fold(2,70,12,59,46,69,91);
+      fold(3,52,43,94,61,89,55);
+      stars(26,58,30,63,24,70,56,51,70,47,90,60,91,81);
+    } else if(i===8) {
+      name('SCORPIUS',43,73,49);
+      fold(2,58,92,58,84,63,88,67,84,71,88,75,84,77,93,80,91);
+      oval(54,40,29,15,-40);
+      for(let j=0;j<4;j++){
+        fold(5,59+j*5,30,47+j*6,18,49+j*8,6);
+        fold(5,57+j*6,42-j*5,71+j*5,56-j*4,94,64-j*6);
+        oval(36-j*3,59+j*8,6,6);
+      }
+      fold(7,40,30,25,43,8,58);
+      fold(6,29,80,18,91,11,86,9,73);
+      fold(6,53,48,43,70,47,91);
+      fold(4,69,18,77,12,85,12,91,18,86,21,80,19);
+      for(let j=0;j<3;j++)fold(3,34+j*7,39-j*6,46+j*7,43-j*6,55+j*7,52-j*6);
+      stars(59,20,74,31,48,38,36,61,30,79,17,90);
+    } else if(i===9) {
+      name('LIBRA',7,78,30);
+      fold(2,10,92,15,92,17,89,21,89,23,92,29,92);
+      fold(6,34,13,86,32);
+      fold(4,10,41,34,13,42,38);
+      fold(4,39,71,86,32,88,73);
+      oval(26,37,18,9,-22);
+      oval(64,69,26,13,-21);
+      fold(4,48,59,60,33,75,9);
+      fold(3,10,41,17,47,28,47,38,43,47,33);
+      fold(3,40,71,49,78,62,79,74,76,85,67,90,56);
+      fold(3,51,64,60,71,72,66,79,57);
+      fold(4,81,57,84,82,78,90,73,89,75,81);
+      stars(10,43,26,31,34,19,56,69,73,60,76,11,88,75);
+    } else if(i===10) {
+      name('VIRGO',8,7,31);
+      fold(2,12,23,12,17,16,20,20,17,24,21,29,17,31,22,26,24);
+      oval(71,25,10,11);
+      oval(62,42,20,12,-13);
+      oval(41,62,39,15,-35);
+      fold(7,73,39,69,61,43,85);
+      fold(7,51,39,42,26,54,15);
+      fold(4,10,88,39,60,55,56);
+      fold(4,52,90,74,72,83,57,87,37);
+      fold(3,7,48,20,32,43,22,57,8);
+      fold(4,60,30,66,19,74,17,81,23,84,34);
+      eye(69,24);
+      fold(3,21,84,41,71,52,66,66,59);
+      stars(10,59,28,32,31,60,46,86,56,52,80,43,87,29);
+    } else {
+      name('LEO',21,7,23);
+      fold(2,27,22,24,19,28,17,32,21,35,24,38,21);
+      oval(49,46,30,12,-16);
+      oval(28,58,11,16,23);
+      oval(69,29,12,19,-17);
+      oval(82,25,12,9,16);
+      fold(8,29,62,15,84,20,92);
+      fold(4,62,15,58,25,63,36,71,42);
+      fold(5,77,14,78,29,85,36,90,35);
+      eye(87,22);
+      fold(4,32,53,40,48,57,47,66,49);
+      fold(7,68,43,86,55,94,66);
+      fold(4,24,55,13,71,7,61,9,54);
+      fold(3,48,75,90,70,71,92,48,75,63,89,90,70);
+      stars(11,60,31,50,65,27,71,38,77,46);
+    }
   }
   // The 1985 landmark inventory shows three concentric twelve-sided
   // shells. Narrow horizontal courses meet a vertical fan at each corner.
@@ -1001,7 +1319,9 @@ export function drawMuseum(record,datum,bottom,api) {
   const ctx={record,datum,bottom,api,frame:facadeFrame(datum,api)};
   switch (record.id) {
     case 'field_museum_natural_history': return fieldMuseum(ctx);
-    case 'john_g_shedd_aquarium': return shedd(ctx);
+    case 'john_g_shedd_aquarium':
+      aquariumApproach(ctx);
+      return shedd({...ctx,datum:datum+sheddTerrace,frame:facadeFrame(datum+sheddTerrace,api)});
     case 'adler_planetarium': return adler(ctx);
     default: throw new Error('Unrecognized 1933 museum '+record.id);
   }

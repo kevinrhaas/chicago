@@ -222,13 +222,8 @@ export function drawRides(record,datum,bottom,api) {
   ledge(1.62,w-1.62,3.68,3.98,red,1.53,metal);
 
   panel(1.77,w-1.77,h-.15,h,gold,.07);
-  // Tighten the two narrow I characters in the guide's display name.
-  let x=mid-5.58;
-  for (const letter of 'LIVING WONDERS') {
-    const adjust=letter==='I' ? .21 : 0;
-    word(front,letter,x-adjust,4.22,.8,ivory);
-    x+=.856-2*adjust;
-  }
+  word(front,'LIVING WONDERS',mid-5.51,4.22,.8,ivory,
+    {width:11.02,gap:.16,space:.72});
 }
 
 // x runs south along the entrance. z runs back toward Lake Michigan.

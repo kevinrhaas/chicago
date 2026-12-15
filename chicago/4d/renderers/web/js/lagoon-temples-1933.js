@@ -38,15 +38,113 @@ function joinery(datum,api) {
   return {frame,wall,post,quad};
 }
 
+// Front enclosure, Newberry NBY 416953. The diagonal on Sanborn 2
+// fixes a plausible frontage. Stop both returns short of the public
+// walks. The photographs do not establish the back of the enclosure.
+function bendixGate(base,datum,api) {
+  const {light,strip,slab,vertex}=api;
+  const {frame,post,wall}=joinery(datum,api);
+  const east=[1880.38,-2958.48], north=[1865.09,-2946.64];
+  const {xy}=frame(east,north);
+  const green='#205643', dark='#18382e', rail='#b53322';
+  // The clear gap straddles the axis of the north-east stair at 13 m.
+  function screen(a,b,count,gate,skipStart=false) {
+    const {xy,w}=frame(a,b);
+    const pitch=w/count;
+    // The top, front and reverse are visible through the open pattern.
+    function bar(l,r,bottom,top,d,tint) {
+      const pts=[xy(l,d),xy(r,d),xy(r,-d),xy(l,-d)];
+      strip(pts[0],pts[1],datum+bottom,datum+top,tint);
+      strip(pts[2],pts[3],datum+bottom,datum+top,tint);
+      slab(pts,datum+top,tint);
+    }
+    api.walkEdges(base,[a,b]);
+    bar(0,w,-.12,.86,.054,dark);
+    bar(0,w,.86,.93,.066,rail);
+    bar(0,w,1.4,1.47,.066,rail);
+    for (let i=0;i<=count;i++) {
+      const x=i*pitch;
+      if (i || !skipStart) {
+        const r=i===gate ? .136:.1, high=i===gate ? 2.02:1.74;
+        const foot=[xy(x-r,r),xy(x+r,r),xy(x+r,-r),xy(x-r,-r)];
+        wall(foot,-.12,high,green,green);
+        if (!light) wall(inset(foot,.21),high,high+.058,green,jade);
+      }
+      if (i===count) continue;
+      // NBY 415335 shows rectangular openwork on a dark lower panel.
+      // The central bar joins reversed pairs of stepped fret ends.
+      const cells=light ? 1:3;
+      for (let k=0;k<cells;k++) {
+        const left=x+.09+(pitch-.18)*k/cells;
+        const right=left+(pitch-.18)/cells, mid=(left+right)/2;
+        const span=(right-left)*.39;
+        bar(mid-span,mid+span,1.143,1.189,.027,rail);
+        if (k) bar(left-.023,left+.023,.93,1.4,.03,rail);
+        for (const y of [1.018,1.268]) {
+          const lo=y<1.1 ? .93:1.189, hi=y<1.1 ? 1.143:1.4;
+          bar(mid-.033,mid+.033,lo,hi,.023,rail);
+          if (light) continue;
+          for (const start of [left,right-span]) bar(start,start+span,y,y+.044,.027,rail);
+        }
+      }
+    }
+  }
+  screen(east,xy(10.35),4,4);
+  screen(xy(15.58),north,2,0);
+  screen(east,[1879.55,-2982.5],9,-1,true);
+  screen(north,[1855.24,-2946.72],4,-1,true);
+
+  // Estimate the little booth from the two adjacent faces and the
+  // flared pyramidal roof. Its use and any lettering are uncertain.
+  const x=8.74, d=1.93, apex=xy(x,d), timber='#96683e', trim='#d2a970';
+  const corners=r=>[xy(x-r,d),xy(x,d+r),xy(x+r,d),xy(x,d-r)];
+  const booth=corners(.95), eaves=corners(1.28);
+  api.walkEdges(base,[...booth,booth[0]]);
+  wall(booth,-.12,2.32,timber);
+  around(booth,(a,b)=>{
+    const {panel,w,ledge}=frame(a,b);
+    panel(.074,w-.074,1.14,2.18,'#39474b',.021);
+    panel(0,w,0,.16,dark,.026);
+    if (light) return;
+    ledge(.035,w-.035,1.075,1.14,trim,.085,timber);
+    panel(.1,w-.1,.27,.94,trim,.018);
+    panel(.15,w-.15,.32,.89,timber,.035);
+    panel(.06,w-.06,2.18,2.26,trim,.04);
+  });
+  wall(eaves,2.32,2.405,green);
+  around(eaves,(a,b)=>{
+    for (const p of [a,b]) vertex(p,datum+2.405,'#d8c1a0');
+    vertex(apex,datum+3,'#d8c1a0');
+    for (const p of [b,a,apex]) vertex(p,datum+2.32,dark);
+  });
+  post(apex,.061,2.94,3.16,'#ebbb59',5);
+}
+
 function bendix(record,datum,bottom,api) {
   const {frame,wall,post,quad}=joinery(datum,api);
   const {light,slab,vertex}=api;
   const [base,upper]=record.parts;
+  bendixGate(base,datum,api);
   // The upper square traces the roof. Leave a continuous walk under
   // its eaves, including behind the posts on the narrowest return.
   const plinth=inset(base.pts,.15), core=inset(upper.pts,.29);
   const h=upper.height_m, floor=4*.3048, beam=floor+16*.3048;
-  const peak=h-1.45, collar=base.height_m;
+  const peak=h-1.82, collar=base.height_m, spring=collar-2.2;
+  // NBY 417363 shows matching frames above the colonnade and on the
+  // clerestory. The coloured views (417252, 415910) disagree on the paint.
+  // Use existing fair finish pigments for the gilding and the glazing.
+  const gold='#ebbb59', glass='#45616b', lacquer='#ce3020', green='#328164';
+  function paintedBeam({panel},l,r,y,rise) {
+    const mid=(l+r)/2, half=(r-l)*.15;
+    panel(l,r,y,y+rise,green,.032);
+    panel(mid-half,mid+half,y+.035,y+rise-.035,blue,.056);
+    if (light) return;
+    panel(mid-half+.04,mid+half-.04,y+.07,y+rise-.07,'#487996',.077);
+    for (const x of [l+.13,r-.13]) {
+      panel(x-.047,x+.047,y,y+rise,gold,.053);
+      panel(x-.068,x+.068,y+.094,y+rise-.094,red,.075);
+    }
+  }
   const stone='#d3bfa0', straw='#df9332';
   wall(plinth,bottom-datum,floor,stone,'#e1cfb2');
   wall(core,floor,collar,red);
@@ -54,117 +152,217 @@ function bendix(record,datum,bottom,api) {
   api.walkEdges(base,[...core,core[0]]);
   api.decks.push({id:record.id+':veranda',kind:'terrace',noFall:true,pts:plinth,y:datum+floor});
   around(plinth,(a,b,side)=>{
-    const {w,xy,panel,ledge}=frame(a,b);
+    const face=frame(a,b), {w,xy,panel,ledge}=face;
     const bay=(w-.72)/7;
     // The painted frieze spans the capitals behind its projecting fascia.
     const c=centre(plinth);
     const p=mix(a,c,.13),q=mix(b,c,.13);
-    wall([a,b,q,p],beam,beam+1.32,jade);
+    wall([a,b,q,p],beam,beam+.87,darkTile);
     quad([b,beam],[a,beam],[p,beam],[q,beam],blue);
+    // Join the beam to the inner wall above the walk. Looking up from
+    // the terrace should reveal a painted soffit, including on the wider
+    // return where the outer plan diverges furthest from the inner one.
+    const under=(u,depth)=>[mix(mix(q,p,u),mix(core[plinth.indexOf(b)],core[plinth.indexOf(a)],u),depth),beam+.25];
+    for (let i=0;i<7;i++) {
+      const l=i/7,r=(i+1)/7;
+      quad(under(l,0),under(r,0),under(r,1),under(l,1),jade);
+      if (!light) {
+        const inset=(u,d)=>[under(u,d)[0],beam+.21];
+        quad(inset(l+.01,.09),inset(r-.01,.09),inset(r-.01,.91),inset(l+.01,.91),blue);
+      }
+    }
     panel(0,w,floor-.14,floor,ivory,.035);
+    if (!light) panel(0,w,floor-.2,floor-.14,'#a28c70',.024);
     for (let i=0;i<7;i++) {
       const x=.36+i*bay, p=xy(x,-.36);
-      post(p,.205,floor,beam+.04,red);
+      post(p,.205,floor,beam+.04,lacquer);
+      paintedBeam(face,x+.11,x+bay-.11,beam+.41,.34);
+      panel(x+.09,x+bay-.09,beam+.025,beam+.31,green,.036);
+      // Sloping shoulders of the two brackets above each opening.
+      if (!light) for (const dir of [1,-1]) {
+        const root=dir>0 ? x:x+bay;
+        const edge=(span,d)=>xy(root+dir*span,d);
+        const lo=-.36-.1*dir,hi=-.36+.1*dir;
+        api.strip(edge(0,hi),edge(.15,hi),datum+beam-.34,datum+beam,red,
+          edge(.5,hi),edge(0,hi));
+        api.strip(edge(.15,lo),edge(0,lo),datum+beam-.34,datum+beam,oxblood,
+          edge(0,lo),edge(.5,lo));
+        quad([edge(.15,hi),beam-.34],[edge(.15,lo),beam-.34],
+          [edge(.5,lo),beam],[edge(.5,hi),beam],oxblood);
+      }
       api.walkEdges(base,[xy(x-.205,-.36),xy(x+.205,-.36)]);
       if (!light) {
         post(p,.28,floor,floor+.18,ivory);
-        post(p,.245,beam-.28,beam-.13,honey);
-        ledge(x-.38,x+.38,beam-.16,beam+.14,red,.12,oxblood);
-        panel(x-.09,x+.09,beam+.32,beam+.96,red,.095);
-        ledge(x-.28,x+.28,beam+.14,beam+.32,blue,.21,honey);
+        ledge(x-.115,x+.115,beam-.035,beam+.76,gold,.097,oxblood);
+        panel(x-.068,x+.068,beam+.15,beam+.58,red,.118);
+        ledge(x-.21,x+.21,beam+.29,beam+.42,blue,.2,honey);
       }
     }
-    panel(0,w,beam+.72,beam+.81,blue,.085);
-    panel(0,w,beam+.31,beam+.39,honey,.09);
+    panel(0,w,beam+.75,beam+.84,red,.049);
     // The illustrated stair returns lie inside the mapped veranda.
     const left=w*.5-1.38, right=w*.5+1.38, run=.165;
     api.walkEdges(base,[a,xy(left),xy(left,7*run)],[xy(right,7*run),xy(right),b]);
     for (let j=0;j<7;j++) {
       const lo=floor*j/7, hi=floor*(j+1)/7, out=(7-j)*run;
       ledge(left,right,lo,hi,stone,out,ivory);
+      if (!light) panel(left,right,hi-.038,hi,ivory,out+.015);
       const pts=[xy(left,out),xy(right,out),xy(right,out-run),xy(left,out-run)];
       api.decks.push({id:record.id+':stair:'+side+':'+j,kind:'step',pts,y:datum+hi});
     }
   });
   around(core,(a,b)=>{
-    const {w,xy,panel}=frame(a,b);
+    const {w,xy,panel,ledge}=frame(a,b);
     const bay=w/7;
     for (let i=0;i<7;i++) {
       const x=bay*i;
       post(xy(x),.14,floor,beam,oxblood,4);
-      const door=i===3;
-      panel(x+.14,x+bay-.14,door ? floor:floor+1.1,beam-.48,door ? oxblood:blue,.025);
-      if (!light) {
-        for (let j=1;j<=5;j++) {
-          const s=x+bay*j/6;
-          panel(s-.028,s+.028,floor+1.06,beam-.46,j===3 ? honey:red,.043);
-          const t=floor+1.15+j*.5;
-          panel(x+.12,x+bay-.12,t,t+.053,j%2 ? red:honey,.048);
-        }
-        if (!door) panel(x+.1,x+bay-.1,floor,floor+1,stone,.02);
+      const door=i===3, sill=floor+1.22, head=beam-.49;
+      const l=x+.13,r=x+bay-.13, mid=(l+r)*.5;
+      if (door) panel(l,r,floor,sill,oxblood,.027);
+      else panel(l,r,floor,sill,stone,.027);
+      panel(l,r,sill,head,glass,.027);
+      if (light) {
+        panel(mid-.04,mid+.04,sill,head,red,.059);
+        continue;
+      }
+      // Tall divided panes and the deep weathering over the pale dado.
+      ledge(l,r,sill-.115,sill,door ? red:ivory,.121,door ? oxblood:stone);
+      for (let j=1;j<=5;j++) {
+        const t=l+(r-l)*j/6, rail=sill+(head-sill)*j/6;
+        panel(t-.023,t+.023,sill,head,j===3 ? red:gold,.057);
+        panel(l,r,rail-.028,rail+.028,j===3 ? gold:blue,.082);
+      }
+      if (door) {
+        ledge(mid-.028,mid+.028,floor,head,red,.138,oxblood);
+        for (const t of [mid-.11,mid+.11]) panel(t-.026,t+.026,floor+.82,floor+1.02,gold,.062);
       }
     }
   });
 
-  // Each roof course flares at the corners. The edge fold hides the open
-  // underside, and the thin hip caps follow the actual curve of the roof.
-  function roof(outline,eave,high,pointed) {
-    const n=light ? 6:18, rows=light ? 3:6;
-    const c=centre(outline);
-    const end=pointed ? 1:.5;
-    around(outline,(a,b)=>{
-      const at=(u,v)=>{
-        const lift=Math.pow(Math.abs(2*u-1),4)*(1-v)**2;
-        const point=mix(mix(a,b,u),c,v*end);
-        return [point,eave+(high-eave)*(.33*v+.67*v*v)+.68*lift];
-      };
-      for (let i=0;i<n;i++) {
-        const u=i/n, v=(i+1)/n;
-        const [l,lh]=at(u,0), [r,rh]=at(v,0);
-        quad([l,lh-.19],[r,rh-.19],[r,rh],[l,lh],gilt);
-        quad([r,rh-.19],[l,lh-.19],[mix(l,c,.34),eave-.58],[mix(r,c,.34),eave-.58],jade);
-        for (let j=0;j<rows;j++) {
-          const t=j/rows, next=(j+1)/rows;
-          const tone=!light && (i===0 || i===n-1) ? gilt : j%2 ? '#efb13e':honey;
-          const p=at(u,t), q=at(v,t);
-          if (pointed && j===rows-1) {
-            vertex(p[0],datum+p[1],tone);
-            vertex(q[0],datum+q[1],tone);
-            vertex(c,datum+high,tone);
-          } else quad(p,q,at(v,next),at(u,next),tone);
-        }
-        if (!light && i%2===0) {
-          const inner=mix(l,c,.165);
-          api.strip(l,inner,datum+lh-.27,datum+lh-.19,blue);
-        }
-      }
-      if (!light) {
-        for (let i=0;i<5;i++) {
-          const [p,y]=at(0,.025+i*.038);
-          post(p,.087,y-.14,y+.14+(4-i)*.037,straw,5);
-        }
-      }
-    });
-    if (!pointed) slab(inset(outline,end),datum+high,straw);
-  }
-  const clerestory=inset(upper.pts,.1);
-  wall(clerestory,beam+.85,collar+.6,jade);
+  const clerestory=inset(upper.pts,.15);
+  wall(clerestory,spring,collar+.39,red);
   around(clerestory,(a,b)=>{
-    const {w,panel,ledge}=frame(a,b);
-    panel(0,w,collar-1.51,collar-.97,red,.035);
-    panel(0,w,collar-.67,collar-.16,red,.035);
-    panel(0,w,collar-.84,collar-.79,honey,.036);
-    for (let i=0;i<=5;i++) {
-      const x=w*i/5;
-      ledge(x-.1,x+.1,collar-1.61,collar+.55,red,.075,oxblood);
+    const face=frame(a,b), {w,panel,ledge}=face;
+    const pitch=w/5;
+    panel(0,w,spring,spring+.17,gold,.04);
+    panel(0,w,spring+1.4,spring+1.5,gold,.06);
+    for (let i=0;i<5;i++) {
+      const x=pitch*i;
+      paintedBeam(face,x,x+pitch,spring+.17,.5);
+      paintedBeam(face,x,x+pitch,spring+1.5,.69);
+      ledge(x,x+.19,spring+.09,collar+.31,green,.14,jade);
+      if (!light) {
+        for (let j=1;j<3;j++) {
+          const t=x+pitch*j/3;
+          panel(t-.041,t+.041,spring+.67,spring+1.4,oxblood,.036);
+        }
+        ledge(x-.02,x+.21,spring+1.19,spring+1.51,jade,.3,gold);
+      }
     }
   });
-  roof(base.pts,beam+1.04,collar,false);
+
+  // Revolve a section of the corner pendant or the ridge finial.
+  function turned(p,y,sides,profile) {
+    let ring,h;
+    for (const [rise,r,tint] of profile) {
+      const rim=Array.from({length:sides},(_,i)=>{
+        const angle=2*Math.PI*(i+.5)/sides;
+        return [p[0]+r*Math.cos(angle),p[1]+r*Math.sin(angle)];
+      });
+      if (ring) for (let i=0;i<sides;i++) {
+        const j=(i+1)%sides;
+        api.strip(ring[i],ring[j],datum+h,datum+y+rise,tint,rim[j],rim[i]);
+      }
+      ring=rim;
+      h=y+rise;
+    }
+    slab(ring,datum+h,gilt);
+  }
+
+  // On the upper deck parallel ribs terminate at the hips (NBY 417363).
+  // On the lower deck join each corner directly to the corresponding
+  // clerestory post, even where the two surveyed outlines are off centre.
+  function roof(outline,eave,high,pointed) {
+    const n=light ? 12:pointed ? 80:72, rows=light ? 3:pointed ? 5:3, c=centre(outline);
+    around(outline,(a,b)=>{
+      const end=p=>pointed ? c:clerestory[outline.indexOf(p)];
+      const left=end(a),right=end(b),mid=mix(a,b,.5);
+      const rise=t=>eave+(high-eave)*t*(.31+.69*t);
+      const hip=t=>rise(t)+.68*(1-t)**(pointed ? 4:2);
+      const limit=u=>pointed ? 2*Math.min(u,1-u):1;
+      function rib(i,t) {
+        const u=i/n, l=mix(a,left,t),r=mix(b,right,t);
+        // At the apex a single rib reaches the crown.
+        const point=pointed ? [a[0]+(b[0]-a[0])*u+(c[0]-mid[0])*t,
+                               a[1]+(b[1]-a[1])*u+(c[1]-mid[1])*t]:mix(l,r,u);
+        const sweep=.68*(2*u-1)**4*(pointed ? 1:(1-t)**2);
+        const roll=!light && i%2 ? .032*Math.min(1,(limit(u)-t)*15):0;
+        return [point,rise(t)+sweep+roll];
+      }
+      for (let i=0;i<n;i++) {
+        const u=i/n, v=(i+1)/n;
+        const [l,lh]=rib(i,0), [r,rh]=rib(i+1,0);
+        quad([l,lh-.16],[r,rh-.16],[r,rh],[l,lh],light || i%2 ? gold:gilt);
+        const t0=limit(u),t1=limit(v);
+        for (let j=0;j<rows;j++) {
+          const t=j/rows, next=(j+1)/rows;
+          if (t>=Math.max(t0,t1)-1e-8) break;
+          const p=rib(i,Math.min(t,t0)),q=rib(i+1,Math.min(t,t1));
+          const s=rib(i,Math.min(next,t0)),r=rib(i+1,Math.min(next,t1));
+          const tone=light || i%2 ? gold:honey;
+          // A clipped course ends with one triangle at the diagonal.
+          if (t<t1-1e-8) for (const [pt,y] of [p,q,r]) vertex(pt,datum+y,tone);
+          if (t<t0-1e-8) for (const [pt,y] of [p,r,s]) vertex(pt,datum+y,tone);
+        }
+        const seat=pointed ? collar+.34:beam+.84;
+        const inside=p=>(pointed ? clerestory:plinth)[outline.indexOf(p)];
+        const k=mix(inside(a),inside(b),u),m=mix(inside(a),inside(b),v);
+        quad([r,rh-.16],[l,lh-.16],[k,seat],[m,seat],light || i%2 ? darkTile:jade);
+      }
+      if (light) return;
+      // Raised gold hip caps, with a line of small ornaments at the
+      // outer ends. The exact forms of the animals remain unresolved.
+      const steps=pointed ? 18:5;
+      for (const p of [a,b]) {
+        const section=t=>{
+          const y=hip(t), h=mix(p,end(p),t);
+          const near=mix(h,mix(p===a ? b:a,p===a ? right:left,t),.014);
+          const pair=[[h,y+.14],[near,y-.099]];
+          return p===a ? pair:pair.reverse();
+        };
+        for (let i=0;i<steps-(pointed ? 1:0);i++) {
+          const [l,r]=section(i/steps),[s,t]=section((i+1)/steps);
+          quad(l,r,t,s,gold);
+        }
+      }
+      const span=Math.hypot(left[0]-a[0],left[1]-a[1]);
+      // Seven small rising silhouettes between the larger end pieces in
+      // NBY 415335. Lean each neck toward the tip of its hip.
+      for (let i=0;i<9;i++) {
+        const t=(.075+.218*i)/span,large=i===8 || i===0;
+        const y=hip(t),r=large ? .102:.056;
+        const p=mix(a,left,t), q=mix(a,left,t-r/span);
+        const lo=y+.045,hi=y+(large ? .49:.319);
+        const pts=[[q[0]-r,q[1]],[q[0],q[1]-r],[q[0]+r,q[1]],[q[0],q[1]+r]];
+        const foot=pts.map(s=>[p[0]+(s[0]-q[0])*.74,p[1]+(s[1]-q[1])*.74]);
+        for (let j=0;j<4;j++) {
+          const k=(j+1)%4;
+          api.strip(foot[j],foot[k],datum+lo,datum+hi,gold,pts[k],pts[j]);
+        }
+        slab(pts,datum+hi,gilt);
+      }
+      const pendant=mix(a,mid,.012);
+      turned(pendant,hip(0),5,[[-.85,.022],[-.66,.038,straw],[-.6,.134,gilt],
+        [-.43,.058,gold],[-.39,.094,straw],[-.34,.03,gold],[-.1,.03,straw]]);
+    });
+  }
+  roof(base.pts,beam+1.04,spring,false);
   roof(upper.pts,collar+.62,peak,true);
   const c=centre(upper.pts);
-  for (const [r,lo,hi] of [[.72,-1.04,.19],[.45,.19,.5],[.32,.5,.85],[.19,.85,1.21],[.09,1.21,1.45]]) {
-    post(c,r,peak+lo,peak+hi,r>.3 ? honey:gilt);
-  }
+  wall(inset(upper.pts,.91),peak-.57,peak+.09,gold,gilt);
+  turned(c,peak,light ? 5:10,[[.08,.54],[.22,.36,gold],[.29,.19,straw],
+    [.48,.32,gold],[.7,.3,gold],[.84,.21,gilt],[.9,.4,straw],[1.01,.36,gilt],
+    [1.07,.16,gold],[1.55,.096,gold],[1.63,.048,straw],[1.71,.084,gilt],[1.82,.022,gold]]);
 }
 
 // Garden elevation of the Japanese Pavilion, Official View Book leaf 17.

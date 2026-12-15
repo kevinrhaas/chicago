@@ -43,6 +43,16 @@ export function lagoonBridge(spec, ground, confidence, detail) {
   const positions = [], colors = [];
   const unit = new THREE.BoxGeometry().toNonIndexed();
   const v = new THREE.Vector3(), color = new THREE.Color();
+  function vertex(x,h,z) {
+    const [east,north]=point(x,z);
+    positions.push(east,y+h,-north);
+    colors.push(color.r,color.g,color.b);
+  }
+  function quad(a,b,c,d,tint) {
+    color.set(tint);
+    vertex(...a); vertex(...b); vertex(...c);
+    vertex(...a); vertex(...c); vertex(...d);
+  }
   function timber(x,h,z,w,t,d,tint,angle=0) {
     // Split long members at bends before converting the box corners.
     const left=x-w/2, right=x+w/2;
@@ -58,14 +68,12 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     for (let i=0;i<pos.count;i++) {
       v.fromBufferAttribute(pos,i);
       const u = x + v.x*w, r = z + v.z*d*a + v.y*t*b;
-      const [east,north]=point(u,r);
-      positions.push(east, y+h+v.y*t*a-v.z*d*b, -north);
-      colors.push(color.r,color.g,color.b);
+      vertex(u,h+v.y*t*a-v.z*d*b,r);
     }
   }
 
   // A solid underside, with longitudinal stringers carried on braced pile bents.
-  timber(span/2,-.19,0,span,.22,half*2,0x76533c);
+  timber(span/2,-.1525,0,span,.295,half*2,0x76533c);
   for (const z of [-1,-.5,0,.5,1]) {
     timber(span/2,-.47,z*(half-.23),span,.34,.32,0x604631);
   }
@@ -78,20 +86,59 @@ export function lagoonBridge(spec, ground, confidence, detail) {
         sign*Math.atan2(2.3,half*2-.9));
     }
   }
-  // Transverse boarding with staggered butt joints and subtle tone changes.
-  // Keep a board (not a joint) on the centre of the span.
-  const count = 2 * Math.ceil(span / (full ? .46 : .92)) + 1;
-  const pitch = span/count, tones = [0xb69a78,0xc1a785,0xbfa181,0xbba07c,0xc5ab8c];
-  for (let i=0;i<count;i++) {
-    const split = full ? ((i*7)%5-2)*.82+.25 : half;
-    const cuts = full ? [-half,split,half] : [-half,half];
-    for (let j=1;j<cuts.length;j++) {
-      const lo=cuts[j-1], hi=cuts[j];
-      timber(x0+(i+.5)*pitch,-.04,(hi+lo)/2,pitch-.009,.08,hi-lo-.008,
-        tones[(i*13+Math.floor(i/7)+j*3)%tones.length]);
+  // Transverse planks meet over the stringers. Close the seams with
+  // shallow V cuts, so there are no deep, flickering slits at a distance.
+  // The underside is already solid. Only the exposed faces need drawing.
+  const tones = [0xb89874,0xc5ad90,0xbfa181,0xb49b7e,0xc1a88a,0xc9b198];
+  function board(a,b,i) {
+    const l=a+.006, r=b-.006;
+    const strip=(x,h,u,k,lo,hi,tint)=>quad([x,h,lo],[x,h,hi],[u,k,hi],[u,k,lo],tint);
+    const tone=(i*13+Math.floor(i/7))%tones.length;
+    strip(a,-.005,l,0,-half,half,0x977857);
+    strip(r,0,b,-.005,-half,half,0x8e7359);
+    if (full) {
+      const joint=(half-.23)*[-.5,0,.5,0][i%4];
+      strip(l,0,r,0,-half,joint-.004,tones[tone]);
+      strip(l,0,r,0,joint-.004,joint+.004,0x785d44);
+      strip(l,0,r,0,joint+.004,half,tones[(tone+2)%tones.length]);
+      // Two small square spike heads astride the butt.
+      for (const side of [-1,1]) {
+        const x=(a+b)/2, z=joint+side*.065;
+        strip(x-.009,.002,x+.009,.002,z-.009,z+.009,0x89705a);
+      }
+    } else strip(l,0,r,0,-half,half,tones[tone]);
+    for (const z of [-half,half]) {
+      const [x,u,v,w]=z<0 ? [a,l,r,b] : [b,r,l,a];
+      quad([x,-.005,z],[u,0,z],[v,0,z],[w,-.005,z],0x917153);
     }
   }
+  // Adjust pitch at each bend so no plank straddles a miter or
+  // leaves a short offcut. Keep one board centred on each reach.
+  let plank=0;
+  for (let k=1;k<at.length;k++) {
+    const start=at[k-1], length=at[k]-start;
+    const count=2*Math.floor(length/(full ? .46 : .92))+1, pitch=length/count;
+    for (let i=0;i<count;i++) board(start+i*pitch,start+(i+1)*pitch,plank++);
+  }
 
+  // A shallow crown on the post cap sheds water. The iron washer
+  // seats against the face of each horizontal plank with a raised head.
+  function crown(x,z) {
+    const corner=(i,r,h)=>[x+[-1,-1,1,1][i]*r,top+h,z+[-1,1,1,-1][i]*r];
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4;
+      quad(corner(i,.12,.03),corner(j,.12,.03),corner(j,.073,.056),corner(i,.073,.056),0xf3ead8);
+    }
+    quad(...[0,1,2,3].map(i=>corner(i,.073,.056)),0xf8f1e1);
+  }
+  function fastening(x,h,z,side) {
+    timber(x,h,z-side*.002,.054,.054,.008,0x453a31);
+    const rim=i=>[x+.019*Math.cos(i*Math.PI/3),h-side*.019*Math.sin(i*Math.PI/3),z-side*.006];
+    color.set(0x89705a);
+    for (let i=0;i<6;i++) {
+      vertex(...rim(i)); vertex(...rim(i+1)); vertex(x,h,z-side*.014);
+    }
+  }
   // The bank path passes across the dry end of the Science Bridge apron.
   const railStart=spec.open_approach_m ?? 0;
   const railLength=span-railStart, railMid=railStart+railLength/2;
@@ -99,16 +146,22 @@ export function lagoonBridge(spec, ground, confidence, detail) {
   for (const side of [-1,1]) {
     const z = side*(half-.16);
     rails.push({id:spec.id+':rail:'+side,pts:ring(z-.15,z+.15,railStart),top:y+top});
-    timber(railMid,.105,z,railLength,.21,.29,0x957654);
-    timber(railMid,top-.06,z,railLength,.12,.22,0xf4edd9);
-    for (const h of [.42,.74]) timber(railMid,h,z,railLength,.105,.09,0xdacfb7);
+    timber(railMid,.022,z,railLength,.044,.277,0x694e3c);
+    timber(railMid,.127,z,railLength,.166,.29,0x957654);
+    // The cap projects over the bolted boards, which run on the
+    // walkway side of the uprights. Keep inside the original rail line.
+    timber(railMid,top-.081,z-side*.045,railLength,.078,.19,0xd7cdb6);
+    timber(railMid,top-.021,z-side*.03,railLength,.042,.24,0xf4edd9);
+    for (const h of [.42,.74]) timber(railMid,h,z-side*.112,railLength,.113,.048,0xe6dec9);
     const posts = Math.ceil(railLength/2.65);
     for (let i=0;i<=posts;i++) {
-      const x = railStart+.1+(railLength-.2)*i/posts;
-      timber(x,top/2,z,.18,top,.18,0xe2d8c2);
+      const x = railStart+.12+(railLength-.24)*i/posts;
+      timber(x,.21+(top-.252)/2,z,.18,top-.252,.18,0xe2d8c2);
       if (full) {
-        timber(x,top+.028,z,.235,.056,.235,0xf4edd9);
-        for (const h of [.42,.74]) timber(x,h,z-side*.096,.044,.044,.014,0x625646);
+        timber(x,.246,z,.205,.072,.205,0xc6b9a2);
+        timber(x,top+.015,z-side*.03,.24,.03,.24,0xe5d9c2);
+        crown(x,z-side*.03);
+        for (const h of [.42,.74]) fastening(x,h,z-side*.136,side);
       }
     }
   }
@@ -136,15 +189,15 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       const a=boundary(i), b=boundary(i+1);
       const width=b-a, x=(a+b)/2;
       const paint=[0x17767b,0xb44030,0xe3a639,0x325273][(i+start)%4];
-      const cream=0xf5eacb, metal=0xa8a99a;
+      const cream=0xf5eacb, metal=0xb7c6c7;
       const part=(dx,h,z,w,t,d,tint)=>timber(x+dx,h,side*(front+z),w,t,d,tint);
       part(0,1.65,1.48,width-.01,3.3,2.92,cream);
       part(0,3.48,1.45,width,.36,3.52,paint);
       part(0,3.7,1.45,width,.09,3.62,cream);
       part(0,2.83,-.27,width,.14,.77,cream);
       part(0,2.7,-.61,width,.17,.08,paint);
-      part(0,1.45,-.025,width-.32,2.38,.09,0x4f7480);
-      part(0,2.41,-.079,width-.32,.41,.02,0x87a1a7);
+      part(0,1.45,-.025,width-.32,2.38,.09,0x52717b);
+      part(0,2.41,-.079,width-.32,.41,.02,0x86adbc);
       part(.53,.38,-.095,width-1.55,.42,.13,paint);
       part(.53,.63,-.15,width-1.5,.08,.24,cream);
       for (const dx of [-width/2+1.26,.45,width/2-.16])

@@ -39,8 +39,9 @@ The map and selection retain the registered footprints. The walker follows the m
 | Adler west | 13 | 1.94 m | 7.68 m |
 | Field Museum south | 19 | 2.74 m | 8.80 m |
 | Field Museum north | 19 | 2.74 m | 8.80 m |
-| Shedd west | 24 | 3.58 m | 10.74 m |
+| Shedd west, forecourt to terrace | 14 | 2.05 m | 7.05 m |
+| Shedd west, terrace to portico | 24 | 3.58 m | 10.74 m |
 
-Shedd has five open bays between six columns. Each Field Museum portico has three bays between four columns. The recessed bronze doors and transom divisions are estimates. The dark spaces between the columns in the guide do not show their exact construction. Adler has two doorways recessed an estimated 0.92 m behind the entrance wall. The stair cheeks, center pier and closed doors stop the walker. Interiors remain out of scope.
+At Shedd the lower flight opens onto a continuous terrace above the basement. Two metal rails divide the upper flight. Shedd has five open bays between six columns. Each Field Museum portico has three bays between four columns. The recessed bronze doors and transom divisions are estimates. The dark spaces between the columns in the guide do not show their exact construction. Adler has two doorways recessed an estimated 0.92 m behind the entrance wall. The stair cheeks, center pier and closed doors stop the walker. Interiors remain out of scope.
 
-From `4d/`, run `node tools/test_museum_campus_1933.mjs` to check the registered outlines, mesh normals, Shedd cornice and finial, rendered and walkable surfaces at all 75 tread centers, and the two Adler door approaches. Run `node tools/test_hall_of_science_1933.mjs` for the approaches in the full scene, including all eleven classical bays. Both tests exercise the Full and Light settings.
+From `4d/`, run `node tools/test_museum_campus_1933.mjs` to check the registered outlines, mesh normals, Shedd cornice and finial, rendered and walkable surfaces at all 89 tread centers, and the two Adler door approaches. Run `node tools/test_hall_of_science_1933.mjs` for the approaches in the full scene, including all eleven classical bays. Both tests exercise the Full and Light settings.

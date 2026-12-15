@@ -41,29 +41,78 @@ const letters = {
   T:[[[.02,.95],[.88,.95]],[[.45,.95],[.45,0]]]
 };
 
+function strokeEdges(path,radius) {
+  const normal = (a,b) => {
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    return [(a[1]-b[1])/length,(b[0]-a[0])/length];
+  };
+  const closed=Math.hypot(path[0][0]-path.at(-1)[0],path[0][1]-path.at(-1)[1])<.001;
+  const joints=path.map((p,i) => {
+    const before=path[i-1] ?? (closed ? path[path.length-2] : null);
+    const after=path[i+1] ?? (closed ? path[1] : null);
+    const u=before ? normal(before,p) : normal(p,after);
+    const v=after ? normal(p,after) : u;
+    const k=radius/Math.max(.26, 1+u[0]*v[0]+u[1]*v[1]);
+    const edge=sign => [p[0] + sign*(u[0]+v[0])*k,
+                        p[1] + sign*(u[1]+v[1])*k];
+    return [edge(-1),edge(1)];
+  });
+  return {closed,joints};
+}
+
+// Fit the outside edges of the metalwork between surveyed or estimated
+// ends. Gaps are in metres. Reuse the outer radius when placing an inlay
+// so that narrow strokes and their wider backing keep a common centre.
+function layout(label,glyphs,{width,gap,space=3*gap},radius) {
+  const bounds=new Map();
+  for(const c of label) {
+    if(c===' ' || bounds.has(c)) continue;
+    let lo=Infinity,hi=-Infinity;
+    for(const path of glyphs[c] ?? letters[c]) {
+      for(const joint of strokeEdges(path,radius).joints) for(const [u] of joint) {
+        lo=Math.min(lo,u);
+        hi=Math.max(hi,u);
+      }
+    }
+    bounds.set(c,{lo,w:hi-lo});
+  }
+  // Keep the fixed air gaps separate from the ink width. A word
+  // break replaces a regular gap. It has no strokes of its own.
+  const positions=[];
+  let ink=0,blank=0;
+  for(let i=0;i<label.length;i++) {
+    if(label[i]===' ') continue;
+    if(positions.length) blank+=label[i-1]===' ' ? space : gap;
+    const {lo,w}=bounds.get(label[i]);
+    positions.push({i,origin:ink-lo,blank});
+    ink+=w;
+  }
+  const scale=(width-blank)/ink;
+  const starts=[];
+  for(const {i,origin,blank} of positions) starts[i]=scale*origin+blank;
+  return {starts,scale};
+}
+
 export function signWriter(datum, {vertex,light}) {
   const at = dy => datum + dy;
   const bronze = '#443b36', enamel = '#253439';
   return function word(face, label, x, y, size, tint=enamel, style={}) {
     const {radius=.057, advance=1.07, glyphs={}, frontOffset=0, inlay=false, depth}=style;
     const {xy} = face;
+    const fitted=style.width && layout(label,glyphs,style,style.outerRadius ?? radius);
     function stroke(path, offset, course) {
-      const normal = (a,b) => {
-        const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-        return [(a[1]-b[1])/length,(b[0]-a[0])/length];
-      };
-      const closed=Math.hypot(path[0][0]-path.at(-1)[0],path[0][1]-path.at(-1)[1])<.001;
-      const joints=path.map((p,i) => {
-        const before=path[i-1] ?? (closed ? path[path.length-2] : null);
-        const after=path[i+1] ?? (closed ? path[1] : null);
-        const u=before ? normal(before,p) : normal(p,after);
-        const v=after ? normal(p,after) : u;
-        const k=radius/Math.max(.26, 1+u[0]*v[0]+u[1]*v[1]);
-        const edge=sign => [x + size*(offset*advance + p[0] + sign*(u[0]+v[0])*k),
-                            at(y + size*(p[1] + sign*(u[1]+v[1])*k))];
-        return [edge(-1),edge(1)];
-      });
-      function point([t,h],d,tint) { vertex(xy(t,d),h,tint); }
+      const {closed,joints}=strokeEdges(path,radius);
+      // Close the dark outline around the open ends of inset strokes.
+      if(style.inset && !closed) {
+        for(const [i,j] of [[0,1],[path.length-1,path.length-2]]) {
+          const u=path[j][0]-path[i][0],v=path[j][1]-path[i][1];
+          const k=Math.min(.45,style.inset/Math.hypot(u,v));
+          for(const p of joints[i]) {p[0]+=k*u;p[1]+=k*v;}
+        }
+      }
+      const start=fitted?.starts[offset] ?? size*offset*advance;
+      const scale=fitted?.scale ?? size;
+      function point([t,h],d,tint) { vertex(xy(x+start+scale*t,d),at(y+size*h),tint); }
       function quad(a,b,c,d,z1,z2,tint) {
         point(a,z1,tint); point(b,z1,tint); point(c,z2,tint);
         point(a,z1,tint); point(c,z2,tint); point(d,z2,tint);

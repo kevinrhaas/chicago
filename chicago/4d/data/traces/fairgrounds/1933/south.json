@@ -5497,12 +5497,13 @@
     {
       "id": "travel_rail_exhibit_1933",
       "label": "Railroad Exhibition",
-      "note": "Visitors could inspect the Royal Scot, Burlington No. 3000 and other trains free of charge. A photograph places these two engines beside the same roofed platform. The 1933 guide’s diagram differs on their order. The two shelters follow the April plan. Train lengths, colors and positions are estimates.",
+      "note": "Visitors could inspect the Royal Scot, Burlington No. 3000 and other trains free of charge. Two Newberry photographs show Burlington No. 35 with “1882” above its nameplate beside the entrance and exit stairs. The guide’s track order differs from the paired engines in the photographs. The two shelters follow the April plan. The position of the shorter track and the paint colors are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
         "newberry_rail_display_2768",
-        "newberry_rail_display_2791"
+        "newberry_rail_display_2791",
+        "newberry_burlington_comparison_417693"
       ],
       "parts": [
         {
@@ -5712,6 +5713,30 @@
           "style": "flat",
           "wall": "#2b3233",
           "roof": "#363e41"
+        },
+        {
+          "pts": [
+            [
+              2522.356,
+              -5836.869
+            ],
+            [
+              2527.156,
+              -5852.931
+            ],
+            [
+              2529.762,
+              -5852.152
+            ],
+            [
+              2524.962,
+              -5836.09
+            ]
+          ],
+          "height_m": 4.63,
+          "style": "flat",
+          "wall": "#2e3737",
+          "roof": "#242822"
         }
       ]
     }

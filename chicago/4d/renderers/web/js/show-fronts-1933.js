@@ -24,8 +24,10 @@ export function drawShows(record,datum,bottom,api) {
       O:[[[.12,.24],[.12,.76],[.18,.89],[.33,.96],[.57,.96],[.72,.89],
         [.78,.76],[.78,.24],[.72,.11],[.57,.04],[.33,.04],[.18,.11],[.12,.24]]],
       I:[[[.45,0],[.45,1]]],
-      B:[[[.12,.04],[.12,.96],[.6,.96],[.78,.86],[.78,.63],[.61,.51],
-        [.12,.51]],[[.61,.51],[.79,.39],[.79,.16],[.62,.04],[.12,.04]]]
+      D:[[[.12,.06],[.12,.94],[.52,.94],[.68,.86],[.78,.68],[.78,.32],
+        [.68,.14],[.52,.06],[.12,.06]]],
+      B:[[[.12,.06],[.12,.94],[.6,.94],[.78,.84],[.78,.63],[.61,.51],
+        [.79,.39],[.79,.16],[.62,.06],[.12,.06]],[[.12,.51],[.61,.51]]]
     };
     const condensed={...narrow,
       A:[[[.044,.01],[.4,.928],[.5,.928],[.856,.01]],[[.208,.382],[.692,.382]]],
@@ -34,18 +36,11 @@ export function drawShows(record,datum,bottom,api) {
       V:[[[.024,1],[.403,.07],[.497,.07],[.876,1]]],
       W:[[[.014,1],[.163,.07],[.226,.07],[.44,.617],[.688,.07],[.748,.07],[.893,1]]]
     };
-    // Individual metal sign letters. Keep the repeated I's thin with
-    // extra breathing room and shorter returns on the small lettering.
+    // Keep the folded canopy and the elevated Ripley panel in their
+    // own planes. Measure the air between the letters on those planes.
     function legend(text,center,y,width,height,tint,depth,face=f,write=word) {
-      const step=c=>c==='I' ? .5 : c===' ' ? .64 : 1;
-      const length=Array.from(text).reduce((sum,c)=>sum+step(c),0);
-      let cursor=-length/2;
-      for(const c of text) {
-        const x=center+(cursor+step(c)/2)*width/length;
-        write({xy:(t,z)=>face.xy(x+(t/height-.45)*width/length*.91,depth+z)},
-          c,0,y,height,tint,{glyphs:condensed,radius:.069,depth:height*.07});
-        cursor+=step(c);
-      }
+      write({xy:(x,z)=>face.xy(x,depth+z)},text,center-width*.48,y,height,tint,
+        {glyphs:condensed,radius:.069,depth:height*.07,width:width*.96,gap:width*.16/text.length});
     }
     function triangle(a,b,c,tint,d) {
       for(const [x,y] of [a,b,c]) vertex(xy(x,d),datum+y,tint);
@@ -394,6 +389,10 @@ export function drawShows(record,datum,bottom,api) {
         M:[[[.06,.015],[.06,.92],[.15,.92],[.45,.43],[.75,.92],[.84,.92],[.84,.015]]],
         N:[[[.09,.015],[.09,.91],[.19,.91],[.71,.09],[.81,.09],[.81,.98]]],
         T:[[[.02,.93],[.88,.93]],[[.45,.93],[.45,.015]]],
+        G:[[[.78,.74],[.78,.84],[.66,.94],[.25,.94],[.11,.83],[.11,.16],
+          [.25,.055],[.66,.055],[.78,.16],[.78,.49],[.47,.49]]],
+        R:[[[.11,.015],[.11,.935],[.64,.935],[.77,.83],[.77,.6],[.64,.5],
+          [.11,.5]],[[.42,.5],[.81,.04]]],
         0:narrow.O,
         3:[[[.11,.84],[.2,.95],[.64,.95],[.78,.85],[.78,.6],[.62,.51],
           [.32,.51]],[[.62,.51],[.78,.42],[.78,.14],[.65,.05],[.19,.05],[.1,.15]]],
@@ -401,15 +400,11 @@ export function drawShows(record,datum,bottom,api) {
           [.22,.51],[.68,.51],[.78,.41],[.78,.14],[.67,.05],[.2,.05],[.11,.14],[.11,.23]]],
       };
       function capitals(label,left,right,y,h) {
-        const width=c=>c==='I' ? .48 : c===' ' ? .25 : 1;
-        const step=(right-left)/[...label].reduce((a,c)=>a+width(c),0);
-        for(const c of label) {
-          const x=left+step*width(c)/2;
-          const face={xy:(t,z)=>xy(x+(t/h-.45)*step*.91,.185+z)};
-          word(face,c,0,y,h,dark,{glyphs:block,depth:.082,radius:.13});
-          word(face,c,0,y+.026,h,'#ffe6ac',{glyphs:block,depth:.115,radius:.076,inlay:true});
-          left+=step*width(c);
-        }
+        const face={xy:(t,z)=>xy(t,.185+z)};
+        const style={glyphs:block,width:right-left,gap:h*.067,outerRadius:.13};
+        word(face,label,left,y,h,dark,{...style,depth:.082,radius:.13});
+        word(face,label,left,y+.026,h,'#ffe6ac',
+          {...style,depth:.115,radius:.076,inlay:true});
       }
       capitals('GIANT',1.77,4.04,4.91,.954);
       capitals('30 FT',4.27,6.10,4.91,.954);
