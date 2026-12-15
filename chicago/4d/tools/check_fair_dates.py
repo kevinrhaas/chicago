@@ -115,7 +115,8 @@ def check_photos():
     # These prints were published in 1934 or catalogued across both seasons.
     # The exposure dates are unknown. Leave them available for comparison.
     photos = {p["id"]: p for p in read("traces/fairgrounds/1933/photos.json")}
-    for key in ("sinclair-official", "tavern-official", "time-fortune-official", "nby-2768", "nby-2791"):
+    for key in ("sinclair-official", "tavern-official", "time-fortune-official", "nby-2768", "nby-2791",
+                "nby-2837", "nby-2851"):
         plate = photos[key]
         if plate.get("years") == [1933, 1933] or "1934" not in plate.get("date_note", ""):
             raise ValueError(f"{key}: retain the uncertain exposure date and 1934 caveat")

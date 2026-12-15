@@ -5,9 +5,9 @@ T-4228 covers the photographs and prints linked to the fair exhibits in Inspect.
 | Fair | Inspect sites | Sites with plates | Sites with multiple plates | Distinct plates | Walking positions |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1893 | 207 | 34 | 2 | 33 | 16 |
-| 1933 | 123 | 44 | 18 | 51 | 34 |
+| 1933 | 123 | 44 | 18 | 53 | 36 |
 
-The 1933 total includes the three lagoon bridges. The 73 site links reuse some originals. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
+The 1933 total includes the three lagoon bridges. The 77 site links reuse some originals. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
 
 ## Run a comparison
 
@@ -30,7 +30,7 @@ Open [Anthropology](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1893
 
 The [check](../../../tools/check_fair_photos.mjs) joins each plate back to its sites and reprojects all 444 survey points. It verifies the recorded residuals at their hundredth-pixel precision. RMS describes how a camera fits its control points. It cannot establish whether the rendered windows or roof are right.
 
-For all 50 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
+For all 52 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
 
 | 1893 source view | Occupied footprint in the survey projection | Visitor treatment |
 | --- | --- | --- |

@@ -12,7 +12,7 @@ Look up at the first fork of the 1871 and 1904 street elms in summer and winter.
 
 ## Windows, walks and photo views at both fairs (14 December 2026)
 
-The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 109 links to 84 distinct plates and records unresolved foreground conflicts.
+The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 113 links to 86 distinct plates and records unresolved foreground conflicts.
 
 Windows sit inside the walls and paving returns to grade. The new [street details](RESEARCH/worlds-fairs/WALKING-DETAIL.md) are visual estimates. A jump now refreshes nearby ground, water, foliage and shadows before the first draw. Checks cover 26 spawn and anchor positions across the two fairgrounds and 1893 downtown. [July 1 checks](RESEARCH/worlds-fairs/JULY-FIRST.md) preserve the intact Cold Storage Building and flag uncertainties about which exhibits were open.
 

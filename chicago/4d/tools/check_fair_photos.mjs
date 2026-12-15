@@ -120,7 +120,7 @@ for (const sceneId of ['1893','1933']) {
     else assert.deepEqual([...row.views].sort(),pics.map(p=>p.id).sort(),id);
   }
   const covered = [...records.values()].filter(r=>r.views.length);
-  const baseline = sceneId==='1893' ? [34,33,16] : [44,51,34];
+  const baseline = sceneId==='1893' ? [34,33,16] : [44,53,36];
   [covered.length,cameras.size,destinations].forEach((n,i)=>assert(n>=baseline[i],sceneId+' lost photo coverage'));
   report[sceneId] = {sites:Object.fromEntries(records),cameras:Object.fromEntries(cameras),additional};
   console.error(sceneId,covered.length+'/'+records.size,'fair sites with pictures,',
