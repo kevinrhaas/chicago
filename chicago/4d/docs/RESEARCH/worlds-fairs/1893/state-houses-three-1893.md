@@ -28,7 +28,7 @@ The single fir mast stands clear of the entrance. Shepp gives conflicting height
 
 ## Walking and rendering checks
 
-Run `node tools/test_state_houses_three_1893.mjs` from `chicago/4d`. The test builds each house from its registered trace at both detail levels on the scene heightfield. It checks pickable roofs, nonzero triangle areas, ten wind attachments and 58 tread surfaces. Eleven walks go out and back, including the turns through Colorado’s terrace openings. The isolated group totals 43,518 triangles in Full and 10,639 in Light. The wider district test covers surrounding buildings and the combined stair count.
+Run `node tools/test_state_houses_three_1893.mjs` from `chicago/4d`. The test builds each house from its registered trace at both detail levels on the scene heightfield. It checks pickable roofs, nonzero triangle areas, ten wind attachments and 58 tread surfaces. Eleven walks go out and back, including the turns through Colorado’s terrace openings. The isolated group totals 43,522 triangles in Full and 10,643 in Light. The wider district test covers surrounding buildings and the combined stair count.
 
 The three flights can also be checked manually. Positions below are local east and north coordinates in metres. Approach Colorado from the crosswalk to Michigan, turn through the low rail opening and walk toward the tower. For Connecticut, walk northwest from New England court.
 

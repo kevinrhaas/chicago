@@ -1,0 +1,17 @@
+{
+  "id": "tribune_1892_congress_terminal",
+  "type": "article",
+  "citation": "Chicago Daily Tribune, Congress Street Terminus, 1892 drawing, and Running on the ‘L’, June 7, 1892, p. 9. Reproduced and excerpted in Chicago ‘L’.org, Congress Terminal.",
+  "date": "1892",
+  "describes_date": "1892",
+  "url": "https://www.chicago-l.org/stations/congress_term.html",
+  "locator": "The first drawing under History (images/SouthElevated/congressTerminal00.jpg) and the opening-day report quoted immediately below it.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Original US newspaper material published in 1892. Only architectural observations are used. The modern article and reproduction are not copied.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read December 15, 2026 in reproduction. The host identifies the drawing as 1892 without specifying the issue. The article is identified separately in its notes.",
+  "what_it_supplies": ["End framing above the alley, side rail, transverse girder and adjacent fronts", "Raised curved canopy", "Broad stair from street to second level, ticket passage and a right turn up to the platform"],
+  "what_it_does_not_supply": ["Dimensions", "Exact July 1893 configuration", "Sign text or colors"]
+}

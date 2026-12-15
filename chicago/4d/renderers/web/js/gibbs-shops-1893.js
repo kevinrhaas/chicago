@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // 57th Street and Stony Island Avenue. The compiled insurance plan fixes the
 // thirteen lots. The surviving woodwork is described in HABS IL-1062, pp. 5–6.
 // +Z faces the street. Z=0 is the glass line and Y=0 is the boardwalk.
@@ -15,6 +16,7 @@ const SKIRT=.3556, INSET=.9144, LIFT=.14, WALK=2.18, HEAD=3.23, PEAK=5.64;
 const BOARDS=['LUNCH','','CANDY','JEWELRY','','MEALS 25¢','PEANUTS','','SOUVENIRS',
   'LUNCH','','CANDY','MEALS 25¢'];
 
+const pixel=15.24/295; // 50-foot bar on Sanborn volume 16, sheet 10.
 const addressAt=i=>i<9?218-i*2:5702+(i-9)*2;
 
 function crest(g,r,paint,light,far) {
@@ -275,12 +277,69 @@ function walk(g,i,r,d,point,id,y,decks,light) {
     for (const u of [0,w]) g.quad(p(u,0,-LIFT),p(u,b,-LIFT),p(u,b),p(u,0),DARK);
   }
   // Turn the corner outside 202, then continue past its east clapboard wall.
-  planks(-r-(i===8?WALK:0),0,2*r+(i===8?WALK:0),WALK,false,':walk');
+  // The plan steps four pixels north at 206. Align the outer plank edges.
+  planks(-r-(i===8?WALK:0),0,2*r+(i===8?WALK:0),WALK+(i<6?4*pixel:0),false,':walk');
   planks(-1.04,-INSET,2.08,INSET,false,':threshold');
   if (i===8) planks(-r,-d,d,WALK,true,':return');
 }
 
+// The long wall of 202 presents four windows to Stony Island. Its
+// street number on sheet 10 does not require a fourteenth shop.
+function cornerWindows(g,r,d,paint,panes,far) {
+  if(!far) g.box([-r-.03,3.16,-d/2],[.092,.527,d],paint);
+  for(let j=0;j<4;j++) {
+    const z=-1.48-2.63*j;
+    if(!far) g.box([-r-.052,1.56,z],[.116,2.47,2.21],TONE[j]);
+    const x=-r-.122;
+    panes.push(g.quad([x,.466,z-.995],[x,.466,z+.995],
+      [x,2.646,z+.995],[x,2.646,z-.995],'#334343','#82979b'));
+    if(!far) {
+      g.box([x-.024,1.56,z],[.046,2.21,.062],paint);
+      g.box([x-.008,.432,z],[.14,.12,2.27],CREAM);
+    }
+  }
+}
+
+// The two detached sheds have independent owners and collision polygons.
+// Use the centre of the untrimmed 218 box to register both yard outlines.
+function yardSheds(shops,y,footprints) {
+  const {e:a,n:b,bearing_deg}=shops.masses[0];
+  const turn=(180-bearing_deg)*Math.PI/180, c=Math.cos(turn),s=Math.sin(turn);
+  return [
+    [[3539,1017],[3800,1017],[3800,1076],[3528,1076]],
+    [[3924,1014],[4037,1014],[4037,1076],[3924,1076]],
+  ].map((pixels,k)=>{
+    const outline=pixels.map(([x,z])=>[(x-3673)*pixel,(z-669)*pixel]);
+    const pts=outline.map(([x,z])=>[a+c*x+s*z,b+s*x-c*z]);
+    const id=shops.id+':shed'+(k+1);
+    const record={...shops,id,label:'Rear shed on 57th Street',
+      note:'The 1895 insurance map shows this shed in the yard behind the 57th Street shops. Its presence during the fair, roof and doors are inferred.'};
+    footprints.push({id,pts,top:y-LIFT+2.79});
+    return {outline,k,turn,a,b,record};
+  });
+}
+
+function shed(g,outline,k,light,far) {
+  const roof=outline.map(([x,z],j)=>[x,(j<2?2.79:2.42)-LIFT,z]);
+  g.quad(...roof.slice().reverse(),ROOF);
+  for(let j=0;j<4;j++) {
+    const [x,,z]=roof[j], [u,,v]=roof[(j+1)%4];
+    g.quad([x,-LIFT-.08,z],[u,-LIFT-.08,v],roof[(j+1)%4],roof[j],TONE[2]);
+  }
+  if(far) return;
+  const [lo]=outline,length=outline[1][0]-lo[0], count=k?1:2;
+  for(let j=0;j<count;j++) {
+    const x=lo[0]+(j+.5)*length/count;
+    g.box([x,1.07-LIFT,lo[1]],[2.24,2.2,.12],DARK);
+    for(const s of BOTH) {
+      g.box([x+s*.54,1.06-LIFT,lo[1]-.06],[1.047,2.09,.056],PAINT[k+1]);
+      if(!light) g.rod([x+s,0,lo[1]-.1],[x,2.01-LIFT,lo[1]-.1],.05,.05,TONE[2],4,false);
+    }
+  }
+}
+
 export function shopFronts(shops,ground,material,light,pieces,footprints,decks) {
+  if(shops.masses.length!==13) throw new Error('Check the two Gibbs ranges against sheet 10');
   const origin=shops.masses[8], y=ground(origin.e,origin.n)+LIFT;
   const layouts=shops.masses.map(({e,n,w,d,bearing_deg},i)=>{
     const side=i>=9, number=addressAt(i);
@@ -293,25 +352,31 @@ export function shopFronts(shops,ground,material,light,pieces,footprints,decks) 
     const r=((side?d:w)-cut)/2;
     const point=(x,z)=>[e+c*(x-cut/2)+s*(z+depth/2),n+s*(x-cut/2)-c*(z+depth/2)];
     const [a,b]=point(0,0);
-    const id=shops.id+':'+(i+1), label=number+(side?' Stony Island Avenue':' East 57th Street');
+    const id=shops.id+':'+(i+1), label=number+(side?' Stony Island Avenue':' 57th Street');
     const record={...shops,id,label,
       note:'One of the single-storey wooden shops built for fair traffic. The 1895 insurance map gives the plan and street number. A 1963 survey recorded the recessed door, paired wood columns and a gable with sawn scrollwork. The colours, displays, signs and plank walk are reconstructed.'};
     footprints.push({id,top:y+PEAK+.028,pts:[point(-r,0),point(-1.04,0),point(-.65,-INSET),
       point(.65,-INSET),point(1.04,0),point(r,0),point(r+skew,-depth),point(-r,-depth)]});
     return {r,depth,turn,skew,point,record,a,b};
   });
+  layouts.push(...yardSheds(shops,y,footprints));
   // One indexed draw with near and far ranges. Both render and raycast
   // use the current range, so the distant wall never hides a recessed door.
   const ranges=[], geos=[];
   let count=0;
   for(const far of [false,true]) {
-    layouts.forEach(({r,depth,turn,skew,point,record,a,b},i)=>{
+    layouts.forEach(({r,depth,turn,skew,point,record,a,b,outline,k},i)=>{
       const g=sculpture(), paint=PAINT[i%4], panes=[];
-      enclosure(g,i,r,depth,skew,paint,light,far);
-      crest(g,r,paint,light,far);
-      if (!far) {
-        frontage(g,i,r,paint,light,panes);
-        walk(g,i,r,depth,point,record.id,y,decks,light);
+      if(outline) {
+        shed(g,outline,k,light,far);
+      } else {
+        enclosure(g,i,r,depth,skew,paint,light,far);
+        crest(g,r,paint,light,far);
+        if(i===8) cornerWindows(g,r,depth,paint,panes,far);
+        if(!far) {
+          frontage(g,i,r,paint,light,panes);
+          walk(g,i,r,depth,point,record.id,y,decks,light);
+        }
       }
       const geo=g.geometry().rotateY(turn).translate(a-origin.e,0,origin.n-b);
       const tags=new Uint8Array(geo.attributes.position.count);

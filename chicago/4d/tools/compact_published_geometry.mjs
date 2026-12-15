@@ -7,10 +7,8 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
-  ['data/street_furniture/1871.signs.json', ['rows']],
-  ['data/transport/driven/loops.json', ['rows']],
-  ['data/context/1871/plan.json', ['map_control', 'streets', 'bridges', 'rivers', 'water_polygons', 'railways', 'districts']],
-  ['data/transport/horse_railways_1871.json', ['services', 'rails', 'sections', 'omnibus', 'hacks']],
+  ['data/context/1871/plan.json', ['map_control', 'streets', 'bridges']],
+  ['data/transport/horse_railways_1871.json', ['services', 'rails']],
   ['data/boats/vessels_1871.json', ['routes', 'vessels']],
   ['data/terrain/epochs/e1830_natural/shoreline.geojson', ['features']],
   ['data/terrain/epochs/e1834_harbor_cut/shoreline.geojson', ['features']],

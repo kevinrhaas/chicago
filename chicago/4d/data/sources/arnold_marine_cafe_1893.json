@@ -1,0 +1,23 @@
+{
+  "id": "arnold_marine_cafe_1893",
+  "type": "book",
+  "citation": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition. Department of Photography, 1893. Café de la Marine and surroundings.",
+  "author": "C. D. Arnold and H. D. Higinbotham",
+  "date": "1893",
+  "repository": "Project Gutenberg, ebook 22847",
+  "url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_52",
+  "locator": "Plate 52, Cafe de la Marine. Cross-check the opposite views in plates 46 and 48 and the gondola and electric launch in plates 52 and 67.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1893. Geometry uses independent observations from the period plates. No photograph is copied.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Tower silhouettes, cross-braced galleries, projecting awnings and entrance canopy",
+    "The adjacent pedestrian bridge, reeds, bank planting and boat profiles"
+  ],
+  "what_it_does_not_supply": [
+    "Dated boat departures or an exact berth position",
+    "Measured eaves, hidden rear walls, paint or dining room plans"
+  ]
+}

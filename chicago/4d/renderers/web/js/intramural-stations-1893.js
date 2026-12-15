@@ -2,22 +2,8 @@
 import { lettering } from './fair-signs-1893.js';
 // The eleven stops of the Intramural. See the station survey in
 // docs/RESEARCH/worlds-fairs/1893/intramural-stations.md.
-// Chainages measure metres from the north throat. The third field gives
-// the end at which to descend. Junction and Administration have side exits.
-const stops = [
-  ['North Loop', 73, 1],
-  ['Mount Vernon', 586, -1],
-  ['57th Street', 1146, -1, 'FIFTY SEVENTH ST.'],
-  ['Midway', 1661, -1],
-  ['62nd Street', 2132, -1, 'SIXTY SECOND ST.'],
-  ['Chicago Junction', 2668, 0],
-  ['Administration', 2784, 0],
-  ['Colonnade', 3624, -1],
-  ['French Bakery', 3840, 1, 'INTRAMURAL'],
-  ['Forestry', 4390, 1],
-  ['South Loop', 4643, -1],
-];
-
+// Chainages measure metres from the north throat. Junction and
+// Administration have side exits. The other stairs descend from one end.
 const wood = ['#b09778','#aa8b6e','#b59c80','#a88c71','#b29a7d'];
 const iron='#433e36', beam='#75553e', post='#977355', cap='#dcb77d';
 const pale='#eed9ad', zinc='#685645', slate='#4a4740', paint='#2c4b46';
@@ -34,7 +20,7 @@ function risers(height) {
 }
 const upperRise=4.55, upperRun=risers(upperRise).at(-1);
 
-export function drawStations(g, light, { at, base, footprints, decks, ground, blocked=()=>false, districtFootprints=[] }) {
+export function drawStations(g, light, { at, base, doc, footprints, decks, ground, blocked=()=>false, districtFootprints=[] }) {
   const {quad,tri}=g;
   const bar=(a,b,size,color=beam)=>g.rod(a,b,size,size,color,size<.077 ? 3 : 4,false);
   const wall=(a,b)=>({a:en(a),b:en(b)});
@@ -380,7 +366,7 @@ export function drawStations(g, light, { at, base, footprints, decks, ground, bl
         bar(pos(t,foot),pos(t,height),.193,post);
         if(!light && Math.abs(t)>5) bar(pos(t,foot),pos(t,foot+.48),.31,slate);
         const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[e+u*.2,n+v*.2]);
-        footprints.push({id:'rail:station:'+label+':'+j+':'+t,pts,top:height});
+        footprints.push({id:'rail:intramural-post:station:'+label+':'+j+':'+t,pts,top:height});
         if(Math.abs(t)<5)continue;
         const b=legs.find(v=>v*t>0 && Math.abs(v)<5);
         if(!b || [.2,.4,.6,.8].some(r=>blocked(en(pos(t+r*(b-t),y)))))continue;
@@ -389,8 +375,8 @@ export function drawStations(g, light, { at, base, footprints, decks, ground, bl
       }
     }
   }
-  for(const [label,s,dir,caption] of stops) {
-    current={label,s,start:s-span/2,end:s+span/2};
+  for(const {site:label,chainage_m:s,stair_side:dir,caption} of doc.intramural.stations) {
+    current={label,s,start:s-span/2,end:s+span/2,site:label,point:frame(s)(mid,at(s).y+1.055)};
     out.push(current);
     for(const side of signs) platform(side,dir,caption??label.toUpperCase());
     if(label==='Administration') overpass(current.start,at(s).y+1.055);

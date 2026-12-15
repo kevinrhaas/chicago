@@ -6,7 +6,7 @@ The Union News outlines locate these reconstructions. The period views resolve t
 
 [Official Views, plate 75](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75) shows paired columns with tall bases, flanking verandas, a raised entrance, a relief pediment and roof flags. See also [Flinn, p. 136](https://archive.org/details/officialguidetow00flin/page/136/mode/1up).
 
-The [1893 pavilion print held by the Library of Congress](https://www.loc.gov/pictures/item/99471617/) gives a frontal view of the glazed drum, dome, armorial flag and inscription. The [high-resolution scan](https://hdl.loc.gov/loc.pnp/pga.03514) resolves the scrolls reading “RÉPUBLIQUE HAÏTIENNE” and the dates 1492, 1893 and 1804. The rendering abbreviates the arms, capitals and flag display. The flags use the scene's moving cloth. The dome rises to about 13 m and the central finial reaches 17.78 m.
+The [1893 pavilion print held by the Library of Congress](https://www.loc.gov/pictures/item/99471617/) gives a frontal view of the glazed drum, dome, armorial flag and inscription. The [high-resolution scan](https://hdl.loc.gov/loc.pnp/pga.03514) resolves the scrolls reading “RÉPUBLIQUE HAÏTIENNE” and the dates 1492, 1893 and 1804. The rendering abbreviates the arms, capitals and flag display. The flags use the scene's moving cloth. The [Official Directory, p. 128](https://archive.org/details/officialdirector00worl/page/128/mode/1up) specifies a gilded dome. The dome rises to about 13 m and the central finial reaches 17.78 m.
 
 ## Indian Pavilion
 

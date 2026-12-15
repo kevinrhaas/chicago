@@ -1,0 +1,176 @@
+{
+  "id": "intramural_1893",
+  "label": "Intramural Railway",
+  "confidence": "reconstructed",
+  "source_ids": [
+    "union_news_jackson_park_1893",
+    "barrett_1894_electricity",
+    "flinn_1893_official_guide",
+    "official_directory_columbian_1893",
+    "higinbotham_1898_fair_report"
+  ],
+  "note": "Electric trains ran from opening day. Union News gives the route and selected station sites. The profiles, station lengths, stairs, finishes and train positions are reconstructed. See INTRAMURAL.md.",
+  "main_px": [
+    [4056, 1365],
+    [4047, 1313],
+    [3995, 1215],
+    [3960, 1134],
+    [3927, 990],
+    [3896, 736],
+    [3890, 616],
+    [3864, 541],
+    [3754, 407],
+    [3735, 364],
+    [3703, 340],
+    [3640, 324],
+    [3305, 304],
+    [3167, 305],
+    [3120, 335],
+    [3096, 353],
+    [3085, 384],
+    [3060, 949],
+    [3057, 1370],
+    [3069, 2296],
+    [3077, 2410],
+    [3084, 2442],
+    [3135, 2493],
+    [3234, 2593],
+    [3271, 2634],
+    [3381, 2910],
+    [3428, 2974],
+    [3484, 3027],
+    [3603, 3302],
+    [3602, 3375],
+    [3560, 3430],
+    [3536, 3473],
+    [3550, 3516],
+    [3630, 3699],
+    [3659, 3721],
+    [3766, 3751],
+    [4053, 3635],
+    [4188, 3578],
+    [4300, 3524],
+    [4428, 3478],
+    [4498, 3460],
+    [4534, 3450],
+    [4580, 3456],
+    [4876, 3693],
+    [5115, 3835],
+    [5175, 3863],
+    [5319, 3863],
+    [5366, 3847],
+    [5396, 3810],
+    [5413, 3762],
+    [5365, 3698],
+    [5295, 3619],
+    [5180, 3483],
+    [5012, 3290],
+    [4989, 3264]
+  ],
+  "north_loop_px": [
+    [4056, 1451],
+    [4056, 1484],
+    [4033, 1513],
+    [4008, 1524],
+    [3980, 1516],
+    [3960, 1496],
+    [3958, 1469],
+    [3965, 1442],
+    [3980, 1429],
+    [4016, 1411],
+    [4041, 1392]
+  ],
+  "south_loop_px": [
+    [4987, 3239],
+    [4986, 3209],
+    [4975, 3186],
+    [4954, 3171],
+    [4931, 3166],
+    [4908, 3174],
+    [4891, 3192],
+    [4884, 3211],
+    [4882, 3231],
+    [4890, 3252],
+    [4906, 3268],
+    [4927, 3276],
+    [4957, 3275],
+    [4977, 3272]
+  ],
+  "stations": [
+    {
+      "site": "North Loop",
+      "at_px": [4013.65, 1250.112],
+      "chainage_m": 73,
+      "stair_side": 1
+    },
+    {
+      "site": "Mount Vernon",
+      "at_px": [3776.009, 433.811],
+      "chainage_m": 586,
+      "stair_side": -1
+    },
+    {
+      "site": "57th Street",
+      "at_px": [3077.568, 551.955],
+      "chainage_m": 1146,
+      "stair_side": -1,
+      "caption": "FIFTY SEVENTH ST."
+    },
+    {
+      "site": "Midway",
+      "at_px": [3057.69, 1423.243],
+      "chainage_m": 1661,
+      "stair_side": -1
+    },
+    {
+      "site": "62nd Street",
+      "at_px": [3068.021, 2220.458],
+      "chainage_m": 2132,
+      "stair_side": -1,
+      "caption": "SIXTY SECOND ST."
+    },
+    {
+      "site": "Chicago Junction",
+      "at_px": [3457.917, 3002.366],
+      "chainage_m": 2668,
+      "stair_side": 0
+    },
+    {
+      "site": "Administration",
+      "at_px": [3548.074, 3175.07],
+      "chainage_m": 2784,
+      "stair_side": 0
+    },
+    {
+      "site": "Colonnade",
+      "at_px": [4415.297, 3482.897],
+      "chainage_m": 3624,
+      "stair_side": -1
+    },
+    {
+      "site": "French Bakery",
+      "at_px": [4732.628, 3578.206],
+      "chainage_m": 3840,
+      "stair_side": 1,
+      "caption": "INTRAMURAL"
+    },
+    {
+      "site": "Forestry",
+      "at_px": [5342.68, 3672.858],
+      "chainage_m": 4390,
+      "stair_side": 1
+    },
+    {
+      "site": "South Loop",
+      "at_px": [5063.612, 3349.292],
+      "chainage_m": 4643,
+      "stair_side": -1
+    }
+  ],
+  "trains_px": [
+    [3062.932, 1827.774],
+    [3803.876, 467.758],
+    [3911.761, 865.137],
+    [5036.985, 3788.648]
+  ]
+}

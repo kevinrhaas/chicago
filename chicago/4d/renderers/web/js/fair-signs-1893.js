@@ -7,7 +7,7 @@
 export function lettering(face,text,x,y,z,width,height,color,style='sans') {
   const roman=style==='roman', block=style==='block', serif=roman||block;
   const thick=block?2.28:roman?2.12:1.82, thin=roman ? .86 : 1.72;
-  const widths={I:serif?5.3:2.6,M:11,W:12,'Æ':13,'1':5,' ':3.72,'.':2,'•':2.3,'-':5};
+  const widths={I:serif?5.3:2.6,M:11,W:12,'Æ':13,'1':5,' ':3.72,'.':2,'•':2.3,'-':5,'’':2.2};
   const size=c=>widths[c]??8.64;
   const gap=serif ? 1.13 : 1.51;
   const scale=width/([...text].reduce((sum,c)=>sum+size(c)+gap,0)-gap);
@@ -160,6 +160,14 @@ export function lettering(face,text,x,y,z,width,height,color,style='sans') {
       case '5':
         bar(0,w,10-thin); stem(0,4.48,10,false);
         arc(m,3.25,m,3.25,-.94,.74); break;
+      case '6':
+        arc(m,3.32,m,3.32,0,2);
+        arc(m,5.67,m,4.33,.15,1); stem(0,3.28,5.76,false); break;
+      case '7':
+        bar(0,w,10-thin); diagonal(1,w-thick,0,10-thin,thick); break;
+      case '8':
+        arc(m,7.42,m-.34,2.58,0,2);
+        arc(m,2.72,m,2.72,0,2); break;
       case '9':
         arc(m,6.68,m,3.32,0,2);
         arc(m,4.33,m,4.33,-.85,0); stem(w-thick,4.24,6.72,false); break;
@@ -168,6 +176,7 @@ export function lettering(face,text,x,y,z,width,height,color,style='sans') {
         arc(3.23,3.03,3.23,3.03,.48,1.73,1.62,1.53);
         diagonal(w-2.1,2.16,0,5.92,2.04); diagonal(4.01,7,1.07,5.48,1.53);
         break;
+      case '’': diagonal(.06,.59,6.94,10,1.5); break;
       case '.': rect(0,2,0,1.9); break;
       case '•': rect(0,2.3,4,6.32); break;
       case '-': bar(0,5,4.43); break;

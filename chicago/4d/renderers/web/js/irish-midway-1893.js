@@ -163,7 +163,7 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     paving(4.03,7.25,-.64,9.71);
     for(let i=0;i<2;i++) {
       const x=i?9.12:2.2;
-      drum(x,2.37,12.33,2.04);
+      drum(x,2.37,12.33,1.93);
       standard(x,2.37,12.32,18.28,2.93,!i);
       const a=i?7.21:.18;
       box(a,a+3.91,4.11,8.87,ground,3.06,lime);
@@ -203,12 +203,12 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       pane(u+1.22,.61,1,1.29,1.18);
       box(u+.33,u+2.1,.18,.65,.91,1.06,oak);
       if(!light)banner(u+1.22,.44,2.39,1.96,.46,'TICKETS');
-      round(x,.78,5.33,7.54,.18,.77,grey,9);
-      round(x,.78,7.54,13.89,.77,.77,ash,9);
-      round(x,.78,13.89,14.5,.78,1.03,grey,9);
-      round(x,.78,14.5,14.88,1.03,1.03,sand,9);
-      round(x,.78,14.88,15.53,1.04,.14,slate,9);
-      standard(x,.78,15.31,18.74,3.14,s<0,s>0);
+      round(x,1.08,5.33,7.54,.18,.77,grey,9);
+      round(x,1.08,7.54,13.89,.77,.77,ash,9);
+      round(x,1.08,13.89,14.5,.78,1.03,grey,9);
+      round(x,1.08,14.5,14.88,1.03,1.03,sand,9);
+      round(x,1.08,14.88,15.53,1.04,.14,slate,9);
+      standard(x,1.08,15.31,18.74,3.14,s<0,s>0);
     }
     arch(8.04,.61,5.71,4.38,3.24,4.07,11.75,grey,true);
     box(.25,15.83,.28,5.86,11.33,11.96,ash);
@@ -407,7 +407,7 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
       cottage(6.23,5.1,1,j%2?sand:chalk);
     }
     for(let j=0;j<5;j++) {
-      turn(.48+j*7.99,26.19);
+      turn(.44+j*7.99,26.19);
       cottage(7.78,4.75,1,j%2?chalk:lime);
     }
     turn();

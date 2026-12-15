@@ -149,7 +149,7 @@ function shop(record,datum,bottom,{light,strip,vertex,stair,walkEdges},i,j,k,w,d
   return {base,stone,turn,xy,wall,face,panel,box,ring,sash,flight,flag,plaque};
 }
 
-// New South Wales. Plate 75 resolves the date and plain Tuscan order.
+// New South Wales. Plate 75 resolves the date and the six plain columns.
 // The shallow faceted dome and the side windows follow Flinn's elevation.
 function drawNSW(record,datum,bottom,batch) {
   const {base,stone,turn,wall,face,panel,box,ring,sash,flight,flag}=shop(
@@ -290,7 +290,8 @@ function drawCanada(record,datum,bottom,batch) {
     turn(m*pi/2,[0,w,0,-w][m],[0,d/2,d,d/2][m]);
     // Widen each corner tread to the diagonal joint with the next flight.
     stair?.((x,z)=>xy(x*(1-Math.min(0,z)/l),z),{left:-l,right:l,end:2.55,treads});
-    const posts=long?[-10,-6.91,-3.92,-2.82,-1,1,2.82,3.92,6.91,10]:[-6.165,-2.055,2.055,6.165];
+    // Official Directory, p. 109. Count shared corner shafts only once.
+    const posts=long?[-10,-6.91,-3.92,-2.82,-1,1,2.82,3.92,6.91,10]:[-6.165,-3.699,-1.233,1.233,3.699,6.165];
     for(let i=0;i<posts.length-1;i++) {
       const x=posts[i],r=light?4:6;
       ring(x,.37,r,light?[[.8,.17],[3.78,.13,ivory],[3.93,.2,sand]]:[[.8,.21],[.94,.21,ivory],[1.03,.15,sand],[3.72,.12,ivory],
@@ -302,7 +303,7 @@ function drawCanada(record,datum,bottom,batch) {
       if(i===0||(!light&&i===2))
         ring(x,.37,4,[[5.21,.026],[8.56,.026,joint],[8.64,0,sand]]);
     }
-    if(long) sash(0,2.55,.8,2.34,2.96,2,wood,true);
+    if(long) sash(0,2.55,.8,2.76,2.96,m===0?3:2,wood,true);
     for(const x of long?[-6.15,-4.27,4.27,6.15]:[-2.36,0,2.36]) {
       sash(x,2.55,1.44,1.18,1.94);
       sash(x,2.55,5.06,1.17,1.89);
@@ -315,7 +316,7 @@ function drawCanada(record,datum,bottom,batch) {
   // The projecting upper bay continues into a two-stage drum. Square
   // panels alternate with pilasters below the circular rooftop railing.
   turn();
-  const z=3.94,n=light?10:14;
+  const z=3.94,n=12;
   ring(0,z,10,[[4.39,2.34],[7.78,2.34,stone],[7.93,2.53,sand],[8.14,2.53,ivory],
     [8.25,2.34,joint],[8.56,2.34,stone],[8.65,2.48,ivory],[8.81,2.48,sand],[8.86,0,stone]]);
   for(const s of [-1,0,1]) {

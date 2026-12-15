@@ -28,6 +28,19 @@ async function delayedBody(code) {
   assert.equal(probe.known, true, 'Completed successful response enables People');
 }
 await delayedBody(source);
+// A shared house mesh must not activate a different year's directory.
+const downtown = JSON.parse(fs.readFileSync(new URL('../data/scenes/1893_downtown.json', import.meta.url)));
+assert(downtown.structure_ids.length > 0, 'Exercise the reuse path with actual models');
+let downtownRequests = 0;
+const fairDirectory = new Function('fetch', 'people', 'loaded', 'YEAR', 'bases', 'draws',
+  source + '\nreturn peopleDirectory;')(
+    () => { downtownRequests++; throw Error('Unexpected 1893 directory request'); },
+    null, { scene: downtown }, downtown.id, { dataBase: 'https://example.invalid/data/' },
+    layer => downtown.layers.includes(layer));
+fairDirectory.ask();
+assert.equal(await fairDirectory.load(), null);
+assert.equal(fairDirectory.known, false);
+assert.equal(downtownRequests, 0, 'No HEAD or GET for downtown Chicago in 1893');
 const unhandled = [], onUnhandled = error => unhandled.push(String(error));
 process.on('unhandledRejection', onUnhandled);
 try {

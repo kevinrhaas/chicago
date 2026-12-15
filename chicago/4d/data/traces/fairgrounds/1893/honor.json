@@ -2665,6 +2665,11 @@
           "roof": "#9caaa6",
           "base_m": 19.5
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -3847,6 +3852,11 @@
           "roof": "#7b806c",
           "base_m": 20.7
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -3939,6 +3949,11 @@
           "roof": "#7b806c",
           "base_m": 20.7
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -4974,6 +4989,11 @@
           "roof": "#b45f38",
           "base_m": 9
         }
+      ],
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ]
     },
     {
@@ -5393,9 +5413,10 @@
     {
       "id": "agriculture_fire_guard",
       "label": "Fire and Guard Station by Agriculture",
-      "note": "Union News shows a compact station beside the inlet. Its gable, color and height are estimates.",
+      "note": "Union News marks the small station on the dry headland east of Agriculture with a lowercase a. The April plan shows the site as number 1. The roof and height are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893"
       ],
       "parts": [
         {
@@ -5445,12 +5466,8 @@
   ],
   "unresolved": [
     {
-      "label": "Statue of the Republic and the fountains",
-      "reason": "The plan places these sculptural groups in the water. They require waterborne plinths and sculptural work."
-    },
-    {
-      "label": "Vanderbilt railroad exhibit and Ore Mining Company",
-      "reason": "The plan labels display areas without definite enclosing walls. The exhibition rail stock and track beds are separate from these building outlines."
+      "label": "Ore Mining Company",
+      "reason": "Union News labels display ground without enclosing walls. Its equipment and exact bounds remain uncertain."
     },
     {
       "label": "Ethnographical exhibit",

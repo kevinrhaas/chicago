@@ -1,0 +1,11 @@
+# Congress Street terminal on July 1, 1893
+
+The Alley Elevated opened June 6, 1892. [Rand McNally’s 1893 guide, printed p. 45](https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=57) places its north end on Congress just east of State, with a five-cent ride into Jackson Park. The July scene keeps the arrival point on Congress Street. Walk east from the waypoint and look south for the entrance.
+
+The [1892 Tribune drawing and opening report](https://www.chicago-l.org/stations/congress_term.html) show the elevated end framing, rounded canopy and adjoining buildings. The reporter describes the climb to the second floor, the ticket window and the right turn to reach the platform. The station history places the track on the west side of the structure and a timber boarding platform on the east. The drawing and report support this arrangement in 1892. Retaining it in July 1893 is an inference.
+
+The [1892 northeast sheet](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html), full-resolution tile 6-10-42, marks the elevated alignment at x 198 between State and Wabash at x 154 and 250 near row 98. Transferring that fraction to the registered Congress corners and allowing 10.5 m to the south curb puts the stub near E 905.25, N −1,246.24. Roughly 110 pixels at 1.4 m per pixel separate Congress and Harrison. After street allowances the modeled structure extends 132 m south toward Harrison. The broader route, junction and train movements lie outside this reconstruction.
+
+The 108 m deck, 6.48 m height, two flights of 19 and 17 risers, supports, storefronts, paint and sign lettering are reconstruction choices. The visible signs give the line, destination and fare in period terms. The date of the extra alighting platform during the fair remains unresolved. The account of stairs in October 1893 does not establish the over-street headhouse on July 1. The scene omits both additions and the 1897 connection over Harrison to the Union Loop.
+
+From `chicago/4d`, run `python3 tools/build_fair_context_1893_downtown.py --check` and `node tools/test_congress_terminal_1893.mjs`. The latter checks the physical treads against the walking surfaces and walks through the entrance to the far end of the platform and back at both detail settings.

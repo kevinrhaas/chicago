@@ -5,17 +5,20 @@
   "source_ids": [
     "union_news_jackson_park_1893",
     "flinn_1893_official_guide",
-    "tribune_ferris_wheel_1893"
+    "tribune_ferris_wheel_1893",
+    "higinbotham_1898_fair_report",
+    "official_views_columbian_1893"
   ],
   "buildings": [
     {
       "id": "ferris_wheel",
       "label": "Ferris Wheel",
-      "note": "The 36 enclosed cars hung from a pair of steel rims. Six sets of boarding steps on the north met the lowest six cars at each stop. Riders came off on the south. The Tribune described two turns for fifty cents. The operating pace and the stair and booth layouts are estimates.",
+      "note": "The Ferris Wheel opened June 21, 1893. Six cars at a time took passengers on the north side and let them off to the south. Fifty cents bought two turns in about 25 minutes. The platforms and stop times are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "raymond_whitcomb_jackson_park_1893",
-        "tribune_ferris_wheel_1893"
+        "tribune_ferris_wheel_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -583,10 +586,11 @@
     {
       "id": "midway_16",
       "label": "Algeria and Tunis",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Flinn describes a dome, towers, ornamental minarets, vendors and a café concert hall at the Algerian exhibit. The court, arcades, heights and colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -608,8 +612,8 @@
               -11032.423
             ]
           ],
-          "height_m": 10,
-          "style": "flat",
+          "height_m": 16.66,
+          "style": "dome",
           "wall": "#e5c390",
           "roof": "#a85c46",
           "pixels": [
@@ -650,8 +654,8 @@
               -11056.644
             ]
           ],
-          "height_m": 7,
-          "style": "flat",
+          "height_m": 19.28,
+          "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
           "pixels": [
@@ -692,7 +696,7 @@
               -11056.244
             ]
           ],
-          "height_m": 12,
+          "height_m": 19.28,
           "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -745,7 +749,7 @@
               -11085.6
             ]
           ],
-          "height_m": 6,
+          "height_m": 9.46,
           "style": "pavilion",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -1030,7 +1034,7 @@
               -11077.319
             ]
           ],
-          "height_m": 11,
+          "height_m": 22.38,
           "style": "dome",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -1083,7 +1087,7 @@
               -11077.637
             ]
           ],
-          "height_m": 9,
+          "height_m": 14.92,
           "style": "gable",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -1744,7 +1748,7 @@
               -11043.465
             ]
           ],
-          "height_m": 9,
+          "height_m": 11.82,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -1775,7 +1779,9 @@
       "note": "Round towers flanked the Drogheda gateway. A garden and cottages stood between this entrance and a building modeled on Donegal Castle. The arrangement behind the gate is approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -1797,7 +1803,7 @@
               -11040.287
             ]
           ],
-          "height_m": 11,
+          "height_m": 15.24,
           "style": "hall",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -1839,7 +1845,7 @@
               -11073.55
             ]
           ],
-          "height_m": 15,
+          "height_m": 18.28,
           "style": "tower",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -1920,10 +1926,12 @@
     {
       "id": "midway_30",
       "label": "International Dress and Costume Company",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Official Views, plate 92 shows the International Dress and Costume Exhibit with four arches, striped awnings and painted lettering. The depth of the entrance gallery and rear hall is inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -1945,7 +1953,7 @@
               -11024.835
             ]
           ],
-          "height_m": 8,
+          "height_m": 12.7,
           "style": "hall",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -2132,10 +2140,12 @@
     {
       "id": "midway_11",
       "label": "Lapland Village exhibit",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Official Views, plate 111 shows an arched sign over the entrance to the Lapland exhibit and painted panels along the front. Building depths and finishes are approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -2157,7 +2167,7 @@
               -11136.755
             ]
           ],
-          "height_m": 6,
+          "height_m": 9.85,
           "style": "gable",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -2188,7 +2198,9 @@
       "note": "Timber platforms flanked the Dahomey ticket booths. The concession charged a quarter to see performances and craft demonstrations by people from West Africa during France’s war with Dahomey. The yard behind the photographed gate is compressed here.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -2210,7 +2222,7 @@
               -11136.698
             ]
           ],
-          "height_m": 6,
+          "height_m": 9.37,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",
@@ -2833,10 +2845,11 @@
     {
       "id": "midway_20",
       "label": "Turkish Village",
-      "note": "Three passages lead past a mosque and shops with striped awnings. A fair photograph shows the projecting upper bay and street entrance. The layout beyond them is a reconstruction.",
+      "note": "The guide describes free access to the bazaar and no public entry into the mosque. Three passages lead past a mosque and shops with striped awnings. A fair photograph shows the projecting upper bay and street entrance. The layout beyond them is a reconstruction.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
@@ -2858,7 +2871,7 @@
               -11130.752
             ]
           ],
-          "height_m": 9,
+          "height_m": 10.01,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2900,7 +2913,7 @@
               -11153.198
             ]
           ],
-          "height_m": 9,
+          "height_m": 15.11,
           "style": "flat",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2942,7 +2955,7 @@
               -11128.621
             ]
           ],
-          "height_m": 19,
+          "height_m": 21.69,
           "style": "tower",
           "wall": "#e5c390",
           "roof": "#a85c46",
@@ -2984,7 +2997,7 @@
               -11129.766
             ]
           ],
-          "height_m": 11,
+          "height_m": 12.87,
           "style": "dome",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -3085,7 +3098,7 @@
               -11154.764
             ]
           ],
-          "height_m": 17,
+          "height_m": 25.68,
           "style": "rotunda",
           "wall": "#e2d7c8",
           "roof": "#4b7182",
@@ -3214,10 +3227,12 @@
     {
       "id": "midway_26",
       "label": "Hagenbeck’s Animal Show",
-      "note": "Three pairs of windows framed each side of Hagenbeck’s striped awning. A ventilated lantern crowned the arena roof. Its position, paint and rear walls are estimated.",
+      "note": "Hagenbeck’s arena offered a museum, menagerie and circus. Three pairs of windows framed each side of Hagenbeck’s striped awning. A ventilated lantern crowned the arena roof. Its position, paint and rear walls are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -3239,8 +3254,8 @@
               -11125.749
             ]
           ],
-          "height_m": 12,
-          "style": "tent",
+          "height_m": 23.23,
+          "style": "hall",
           "wall": "#e5c390",
           "roof": "#a85c46",
           "pixels": [
@@ -3376,7 +3391,9 @@
       "note": "A pointed gateway modeled on Cashel led to workshops, a cloister and a copy of Blarney Castle. The route around the court is reconstructed from descriptions and photographs.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
       ],
       "parts": [
         {
@@ -3398,8 +3415,8 @@
               -11146.004
             ]
           ],
-          "height_m": 10,
-          "style": "gable",
+          "height_m": 23.25,
+          "style": "tower",
           "wall": "#eee0c9",
           "roof": "#708183",
           "pixels": [
@@ -3440,8 +3457,8 @@
               -11140.088
             ]
           ],
-          "height_m": 15,
-          "style": "tower",
+          "height_m": 18.74,
+          "style": "gable",
           "wall": "#eee0c9",
           "roof": "#708183",
           "pixels": [
@@ -9139,15 +9156,15 @@
     },
     {
       "label": "Ice Railway and Sliding Railway",
-      "reason": "These are linear ride and transit structures. Their original alignments need separate track, station and crossing work."
+      "reason": "Higinbotham describes an 875-foot Ice Railway but gives no exact alignment or opening date. The separate Barre Sliding Railway never operated. Its extent on July 1 is unknown."
     },
     {
       "label": "Model Eiffel Tower",
-      "reason": "The map labels the model without confirming its form or precise wall line. The published guide calls it a miniature."
+      "reason": "The twenty-foot model was at one fiftieth scale. Its base and precise position still need confirmation."
     },
     {
       "label": "Ferris Wheel machinery",
-      "reason": "The revolving mechanism, underground engines, individual ticket booths and fenced entrances are omitted."
+      "reason": "The underground engines, link belts and ticket enclosure layout need further evidence."
     },
     {
       "label": "West and east Midway entrance structures",

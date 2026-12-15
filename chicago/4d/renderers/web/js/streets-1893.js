@@ -3,14 +3,16 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
+import { drawHotel, hotelStairs } from './hotel-1893.js';
+import { epworthHotel } from './epworth-1893.js';
 import { vendomeHotel } from './vendome-hotel-1893.js';
 import { shopFronts } from './gibbs-shops-1893.js';
-import { drawHotel, hotelStairs } from './hotel-1893.js';
+import { addWestGrounds } from './west-grounds-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const forms = {
   cottage:[7.2,12.6,'Cottage'], house:[7.5,14.5,'House'], flat:[8.2,17,'Flats'],
-  hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'], store:[5.3,16,'Storefront'],
+  hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'],
 };
 
 export function streetFronts(doc,ground,detail,confidence,corners) {
@@ -77,6 +79,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     far.mesh.count=0;
     batches.push({front,far,rows});
   }
+  const epworth=epworthHotel(plan.epworth,ground,material,light,corners);
+  pieces.push(epworth.piece);
+  footprints.push(epworth.footprint);
   const {hotel}=plan;
   const g=sculpture();
   const cloth=drawHotel(g,light,hotel.parts);
@@ -94,6 +99,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     if(i===0) hotelStairs(decks,footprints.at(-1),building.position.y,hotel.parts[0]);
   });
 
+  const west=addWestGrounds(pieces,footprints,ground,material,light);
   const last=new THREE.Vector3(Infinity,Infinity,Infinity);
   function update(camera) {
     const eye=camera.position;
@@ -116,5 +122,5 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
       }
     }
   }
-  return {pieces,footprints,decks,update};
+  return {pieces,footprints,decks,update,west};
 }

@@ -9,7 +9,7 @@ const record=context.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='midw
 assert.deepEqual(villageMidway.map(([id])=>id),[record.id]);
 assert.equal(record.parts.length,1);
 const [part]=record.parts;
-assert.equal(part.height_m,6);
+assert.equal(part.height_m,9.37);
 const [,se,ne,nw]=part.pts;
 const {cos,sin,hypot}=Math;
 const delta=(a,b)=>a.map((v,i)=>v-b[i]);

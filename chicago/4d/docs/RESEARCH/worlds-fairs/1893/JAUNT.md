@@ -12,7 +12,7 @@ The Union News map uses its original 5949 × 4338 image and the Raymond & Whitco
 | Water Gate site | 5236.98, −11883.27 at 17° | Union News south bank [4805, 2831], looking toward the mapped opening near [4833, 2742]. Drawing 489 and Jackson’s photograph show the Peristyle over the Water Gate. |
 | North Inlet bank | 4938.03, −10930.60 at 165° | Union News north bank [4310, 1215], facing the water gap near [4330, 1290]. The Raymond map labels the north Steamer Pier. Union News labels the Naval Pier south of the inlet. |
 | North Pond and Fine Arts | 4544.81, −10899.62 at 345° | Union News south bank [3650, 1158], facing the Art Galleries near [3567, 843]. The registered Raymond map and the independent Palace portico control support this direction. |
-| 57th Street shops | 4182.00, −10602.00 at 236° | The Stony Island road strip approaches the 57th Street corner. The view faces the 13 low shop volumes to the southwest from the road side of their modeled footprints. |
+| 57th Street shops | 4182.00, −10602.00 at 236° | The Stony Island road strip approaches the 57th Street corner. The view faces the 13 timber storefronts to the southwest from the road side of their modeled footprints. |
 
 The Woodlawn crossing and the Stony Island gate anchor belong to the Midway, about two streets south of the route’s final stop. The elevated approach by the Transportation Annex shows the terminal site used by the Alley Elevated. The Illinois Central ran to other stops. The Rand McNally guide treats them separately on the same page. [Period rail directions, printed p. 45](https://libsysdigi.library.illinois.edu/oca/Books2007-09/randmcnallycosbi00lawr/randmcnallycosbi00lawr.pdf#page=57). [Registered rail and street traces](CONTEXT.md).
 

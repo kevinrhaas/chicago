@@ -2,8 +2,10 @@
 // July 1893. The IC runs on retained fill, the steam elevated on open bents.
 // Underpasses interrupt the solid footprint, not the track above them.
 import * as THREE from 'three';
-import { intramural } from './intramural-1893.js';
 import { sculpture } from './basin-mesh.js';
+import { vanderbilt } from './vanderbilt-1893.js';
+import { terminalSheds } from './terminal-sheds-1893.js';
+import { intramural } from './intramural-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -490,6 +492,14 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     meshes.push(mesh);
     return mesh;
   }
+  const electric=doc.intramural && intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints});
+  const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
+  for (const fp of footprints) {
+    if (/^rail:(umbrella-post|stop-block|intramural-post):/.test(fp.id)) fp.clearAbove=true;
+  }
+  const platforms=add(sheds.geometry,'terminal-sheds');
+  platforms.castShadow=!light;
+  platforms.userData.sheds=sheds.measures;
   // Flinn's Vanderbilt exhibit had passenger trains outside. These three
   // clerestory cars illustrate their scale, not a claim about their identity.
   function exhibit(line,lift) {
@@ -567,9 +577,14 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
       const a=line.stations[j-1],b=line.stations[j];
       roadbed(seat(a),seat(b),0,0,a.s,b.s);
     }
-    if (siding.id==='vanderbilt_display') exhibit(line,lift);
+    if (siding.id==='vanderbilt_display') {
+      exhibit(line,lift);
+      const material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.81});
+      confidence?.patch(material);
+      const display=add(vanderbilt(line,lift,{pt,roadbed,footprint,ground,light}),'vanderbilt',material);
+      display.castShadow=!light;
+    }
   }
-  const electric=intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints});
   add(g.geometry(),'structure');
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {
     const map=surface(kind,light);

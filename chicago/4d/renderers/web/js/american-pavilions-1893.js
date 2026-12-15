@@ -305,8 +305,23 @@ function drawVenezuela(...args) {
   const central=[pts[4],pts[5],pts[10],pts[11]];
   walls(central,6.42,9.84,cream,iron);
   const dome=middle(central);
-  loft(oval(dome,6.5,9.53,light?10:24),[1,9.84],[.89,10.71,zinc],[.64,11.45,zinc],
-    [.31,11.93,zinc],[.08,12.05,iron]);
+  // Plate 76 fixes the shallow silhouette. The Directory (p. 145)
+  // describes iron and glass. The number of glazing bars is inferred.
+  const spring=oval(dome,6.5,9.53,light?10:24);
+  const courses=[[1,9.84],[.89,10.71,glass],[.64,11.45,glass],
+    [.31,11.93,glass],[.08,12.05,iron]];
+  loft(spring,...courses);
+  if(!light) for(let k=0;k<spring.length;k++) {
+    const {face,w}=frame(k,spring);
+    const a=spring[k], b=spring[(k+1)%spring.length];
+    const dx=dome[0]-a[0], dz=dome[1]-a[1], u=(b[0]-a[0])/w, v=(b[1]-a[1])/w;
+    const axis=dx*u+dz*v-w/2, depth=dz*u-dx*v;
+    const rib=([scale,y],side)=>[axis*(1-scale)+side*.036,y+.018,depth*(1-scale)-.019];
+    for(let i=1;i<courses.length;i++) {
+      const lo=courses[i-1], hi=courses[i];
+      face(iron,rib(lo,-1),rib(lo,1),rib(hi,1),rib(hi,-1));
+    }
+  }
   finial(dome,12.05,.36);
   for(const s of signs) {
     const {xy}=frame(s<0?2:6);
@@ -382,9 +397,35 @@ function drawGuatemala(...args) {
   const {pts,base,light,floor,walls,loft,frame,flag,finial}=shop(...args);
   const plaster='#c7a17a',green='#476450',cap='#ac8462';
   const [x,z]=middle(pts);
-  const court=pts.map(([u,v])=>[x+(u-x)*.39,z+(v-z)*.39]);
+  // The Directory (p. 127) gives a square 33 ft cloister. Follow the
+  // bearing of the pond frontage independently of the unequal traced sides.
+  const half=33*.3048/2, angle=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]);
+  const u=half*Math.cos(angle),v=half*Math.sin(angle);
+  const court=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+a*u-b*v,z+a*v+b*u]);
   walls(pts,base,10.63,plaster);
-  walls([...court].reverse(),1.12,10.63,shade);
+  // Two gallery levels around the patio. The Directory gives 24 ft for
+  // the lower storey. Recess depth and bay spacing are reconstructed.
+  const back=court.map(([e,n])=>[x+(e-x)*(1+1.8/half),z+(n-z)*(1+1.8/half)]);
+  const inner=[...court].reverse(), gallery=24*.3048;
+  walls([...back].reverse(),1.12,10.63,shade);
+  walls(inner,gallery-.31,gallery,stone);
+  walls(inner,10.28,10.63,stone);
+  for(let i=0;i<4;i++) {
+    const {xy,panel,face}=frame(i,inner);
+    const a=half, b=a+1.8;
+    floor([xy(-a,0),xy(-b,1.8),xy(b,1.8),xy(a,0)],gallery,cream);
+    for(const h of [gallery-.31,10.28]) {
+      face(shade,[-a,h,0],[-b,h,1.8],[b,h,1.8],[a,h,0]);
+    }
+    panel(-a,a,.11,gallery+.82,gallery+.94,green);
+    for(let k=0;k<4;k++) {
+      const post=oval(xy((k/2-1)*(a+.21),.21),.18,.18,light?4:8);
+      for(const [lo,hi] of [[1.12,gallery-.31],[gallery,10.28]]) {
+        walls(post,lo,hi,stone);
+        if(!light) loft(post,[1,hi-.31],[1.4,hi-.13,cream],[1.4,hi,cap]);
+      }
+    }
+  }
   for(let i=0;i<4;i++) {
     const {w,xy,pane,arch,pier,panel,steps,ledge,relief,rosette}=frame(i);
     const end=w/2-7.7;
@@ -446,7 +487,7 @@ function drawGuatemala(...args) {
     if(i===1) flag(p,16.08,2.88,[red,cream],{canton:blue,bands:13});
   }
   // The garden floor and fountain are visible from overhead.
-  walls(court,base,1.12,shade,'#718050');
+  walls(back,base,1.12,shade,'#718050');
   loft(oval([x,z],3,3,16),[1,1.12],[1,1.79,stone],[.86,1.79,white],[.86,1.65,zinc]);
   loft(oval([x,z],1,1,8),[.53,1.65],[.31,2.7,stone],[1,3.06,white],[1,3.22,stone]);
 }

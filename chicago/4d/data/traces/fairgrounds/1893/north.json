@@ -13,7 +13,9 @@
       "note": "No. 1 on the 1893 Union News plan. Arizona, New Mexico and Oklahoma shared a clubhouse with a roof garden. The photograph in Shepp (p. 427) shows a long, shaded porch. The model bends it around the east side of the cross-shaped plan. Plant varieties and colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -130,7 +132,7 @@
       "note": "No. 2 on the 1893 Union News plan. In Shepp’s photograph (p. 349), the veranda curves around the front under a row of arches. Cameron describes a dome over the rotunda. Its rise behind the parapet and the colors of the facade are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -180,10 +182,12 @@
     {
       "id": "state_california",
       "label": "California Building",
-      "note": "No. 3 on the Union News plan. Shepp’s photograph on page 351 shows arcaded windows, corner belfries and a mission front. Flinn gives 50-foot eaves and an 80-foot dome. The hidden elevations, roof garden and colors are estimates.",
+      "note": "No. 3 on the 1893 Union News plan. A 435 by 144 foot whitewashed Mission building. Werner shows arched side openings and two stages of corner belfries. Flinn places the dome at 80 feet. Its profile, upper garden and side towers are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -740,7 +744,9 @@
       "note": "No. 4 on the 1893 Union News plan. Cameron (p. 500) describes ivory staff, red tile and two 98-foot towers. The photograph in Shepp (p. 363) shows three arches and stair walls. The two flights here run straight to the upper doors. The turns Shepp described are hidden in the view.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -793,7 +799,9 @@
       "note": "No. 5 on the 1893 Union News plan. The photograph in Shepp (p. 365) shows six steps, pairs of porch columns and a balustrade. Cameron describes five dormers and a roof deck. The porch faces New England court here. The depth and the colors of the trim are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -845,7 +853,8 @@
       "label": "Delaware Building",
       "note": "No. 6 on the 1893 Union News plan. Shepp’s photograph (p. 367) shows a series of smaller gables beneath a broad roof. Cameron describes a cottage of Delaware timber. The verandas face the walk toward Maryland here. Their depth and the color of the wood are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1025,7 +1034,10 @@
       "label": "Florida Building",
       "note": "No. 7 on the Union News plan. Florida reproduced Fort Marion at reduced scale. Shepp’s photograph on page 369 shows corner turrets and palms. The gate, courtyard, planting and finishes are approximate.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1206,7 +1218,7 @@
       "note": "No. 8 on the 1893 Union News plan. The two galleries, dormers and wide doors follow Shepp’s photograph (p. 389). Cameron describes a Louisiana plantation house. The narrower rear wing follows the plan. The gallery faces north here and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1288,10 +1300,12 @@
     {
       "id": "state_idaho",
       "label": "Idaho Building",
-      "note": "No. 9 on the 1893 Union News plan. The gabled chalet in Shepp (p. 371) has two galleries, a shield and an arched stone entrance. Cameron describes a roof garden behind the upper hall. The south entrance, shield lettering and timber finish are reconstructed.",
+      "note": "No. 9 on the 1893 Union News plan. Werner, Shepp and the directory agree on a cedar chalet with two galleries and an arched stone entrance, differing from Flinn’s Colonial description. The roof garden, shield and colors are reconstructed.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1341,10 +1355,12 @@
     {
       "id": "state_indiana",
       "label": "Indiana Building",
-      "note": "No. 10 on the Union News plan. Shepp’s photograph on page 381 and the Jarvis stereo view show two square towers, a wraparound arcade and pointed dormers. The tower heights, roof colors and second end entrance are inferred.",
+      "note": "No. 10 on the Union News plan. Shepp and Jarvis show the gallery and Gothic dormers. The principal spire follows the 150 feet given by Werner and the directory. Cameron gives 120 feet. The other roof heights, finishes and rear entrance remain uncertain.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1384,7 +1400,7 @@
               -10836.461
             ]
           ],
-          "height_m": 11,
+          "height_m": 13.46,
           "style": "pavilion",
           "wall": "#c7bfad",
           "roof": "#505b6a"
@@ -1458,7 +1474,7 @@
               -10841.547
             ]
           ],
-          "height_m": 18,
+          "height_m": 25.6,
           "style": "tower",
           "wall": "#b16c55",
           "roof": "#ae5942",
@@ -1533,7 +1549,7 @@
               -10864.054
             ]
           ],
-          "height_m": 18,
+          "height_m": 26.2,
           "style": "tower",
           "wall": "#b16c55",
           "roof": "#ae5942",
@@ -1608,7 +1624,7 @@
               -10854.548
             ]
           ],
-          "height_m": 18,
+          "height_m": 45.72,
           "style": "tower",
           "wall": "#b16c55",
           "roof": "#ae5942",
@@ -1622,7 +1638,8 @@
       "note": "No. 11 on the 1893 Union News plan. Cameron (p. 505) describes an old park shelter converted to a Corn Palace and a new building to the west. The conical roofs, glazed bays and three entrance arches follow Shepp’s photograph (p. 383). The joint between the buildings and the roof heights are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1798,7 +1815,7 @@
       "note": "No. 12 on the 1893 Union News plan. Shepp’s photograph (p. 385) shows the great arch and a small dome over the corner tower. Cameron describes a glazed dome over the hall. Its curve is uncertain. The entrance faces southeast here to fit the plan.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -1931,7 +1948,7 @@
       "note": "No. 13 on the 1893 Union News plan. Shepp’s photograph (p. 387) shows a portico with four tall columns and a rounded side porch. Cameron reports only foundations on opening day. Shepp describes a cream exterior and a dull green entry roof. The date of completion and shape of the rear wing are uncertain.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2032,7 +2049,7 @@
       "note": "No. 15 on the 1893 Union News plan. Cameron (pp. 506–507) describes a granite base, four slate turrets and a central tower rising 86 feet. Shepp’s photograph (p. 391) shows three pointed arches at the entrance. The rail details and colors are approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2117,7 +2134,7 @@
       "note": "No. 16 on Union News. The granite finish recalled John Hancock’s Boston house. A gilded codfish topped the cupola. Cameron records two flights of steps across the raised court and an 85-foot liberty pole. The garden, colors and number of treads are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2202,7 +2219,8 @@
       "note": "No. 17 on Union News. Maryland had three Corinthian entrance porches and a piazza at the back. Shepp’s photograph shows the roof railings and window pediments. The mapped wings are narrower than the published plan. The seal and garlands are simplified.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2297,7 +2315,7 @@
       "note": "No. 18 on Union News. A wraparound veranda ran beneath the lookout tower. The 12-foot porch depth follows Cameron. The roof, dormers and tower inscription follow Shepp’s photograph. The tower height and westward orientation are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2350,7 +2368,8 @@
       "note": "No. 19 on Union News. Minnesota’s south portico lies between projecting bays with round lights above their upper windows. Cameron describes an Italian Renaissance building with a Spanish tile roof. The terrace height and colors are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2528,10 +2547,12 @@
     {
       "id": "state_missouri",
       "label": "Missouri Building",
-      "note": "No. 21 on the Union News plan. Shepp’s photograph on page 401 agrees with the low dome and two cupolas described by Cameron, pages 509–510. This reconstruction uses his 70-foot dome in place of the guide’s 140-foot tower. The roof details and colors are estimates.",
+      "note": "No. 21 on the 1893 Union News plan. The southeast entrance has a 70-foot dome and two smaller cupolas. The directory and Werner support this arrangement. The high tower in Flinn is unconfirmed. The square end pavilion and rear are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2667,7 +2688,9 @@
       "note": "No. 23 on Union News. The staff clubhouse had two columned porticoes, one facing the pond. The height follows the published 45-foot ridge. Cornice and seal details are simplified.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2784,7 +2807,7 @@
       "note": "No. 24 on Union News. A sculpted elk stood above the arched entrance. Panels carried Montana’s motto and the year in Roman numerals. Cameron gives the glass dome a height of 38 feet. The narrower wing windows and simplified elk fit the narrow map outline.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2869,7 +2892,7 @@
       "note": "No. 25 on Union News. The chalet faced the lake drive. Cameron describes the five gables, granite and stained Georgia pine. The position of the side steps, wood color and roof pitch are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2922,7 +2945,8 @@
       "note": "No. 26 on Union News. The clubhouse drew on Washington’s headquarters at Morristown. Shepp’s photograph shows the clipped porch corners and three dormers. The depth of the rear piazza and finish of the small west wing are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -2972,10 +2996,12 @@
     {
       "id": "state_new_york",
       "label": "New York Building",
-      "note": "No. 28 on Union News. Fourteen steps led up to a loggia. A pair of belvederes rose above a roof garden. The height, awning colors and rear windows are estimates.",
+      "note": "No. 28 on the 1893 Union News plan. Fourteen steps lead to the loggia. Official Views 64 shows the planted roof, striped awnings and twin belvederes above the 57-foot cornice recorded in the directory. The upper stages, sculpture and colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
@@ -3247,7 +3273,7 @@
               -10554.272
             ]
           ],
-          "height_m": 27.66,
+          "height_m": 30.6,
           "style": "hall",
           "wall": "#e7e3d8",
           "roof": "#69777e"
@@ -3259,7 +3285,8 @@
       "label": "North Dakota Building",
       "note": "No. 29 on the Union News plan. Shepp’s photograph on page 413 shows a balustraded terrace, two tiers of columns and arched upper windows. The entrance faces the mapped approach. Colors, height and the side bays are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -3311,7 +3338,8 @@
       "label": "Ohio Building",
       "note": "No. 31 on the Union News plan. Cameron describes eight columns at the curved eastern entrance and a court between the rear wings. Shepp’s photograph on page 415 shows the stepped base of the Cornelia monument. Its position and sculpted details are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -3393,10 +3421,12 @@
     {
       "id": "state_pennsylvania",
       "label": "Pennsylvania Building",
-      "note": "No. 33 on Union News. The clock tower above the Pennsylvania entrance recalled Independence Hall. The guide gives a total height of 165 feet. The raised inscriptions, figures and clock faces follow period photographs in simplified form.",
+      "note": "No. 33 on the Union News plan. Official Views 65 and Shepp show white verandas, a pressed brick clubhouse and a clock tower after Independence Hall. Flinn gives 165 feet overall. The entrance figures, clock hands and tower stages are reconstructed.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "official_views_columbian_1893"
       ],
       "parts": [
         {
@@ -3662,7 +3692,8 @@
       "label": "Rhode Island Building",
       "note": "No. 34 on the Union News plan. Cameron places the curved front on the west and four columns at either end. Shepp’s photograph on page 423 shows tall arches and urns. The eastern projection follows the plan. Colors and dimensions are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -3746,7 +3777,8 @@
       "label": "South Dakota Building",
       "note": "No. 36 on the Union News plan. Shepp’s photograph on page 425 shows the round projecting balcony, coursed masonry and arched trim above paired windows. Cameron describes cement imitating stone and a broad east porch. Finishes and roof dimensions are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -3796,10 +3828,12 @@
     {
       "id": "state_texas",
       "label": "Texas Building",
-      "note": "No. 37 on Union News. Photographs show an arched upper gallery and square towers. The map fits the roughly 85-foot square main block. The planned east wing would cross other lots, so its construction remains uncertain.",
+      "note": "No. 37 on the Union News plan. Werner shows one square corner lantern and an upper arcade. The second lantern follows Flinn’s engraving. The 70-foot tower fits the square block. The planned east wing would cross other lots, so its construction remains uncertain.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -3921,10 +3955,12 @@
     {
       "id": "state_utah",
       "label": "Utah Building",
-      "note": "No. 38 on Union News. Visitors walked under a copy of Salt Lake City’s Eagle Gate. The curved portico and oval windows follow a fair photograph. The gate position and roof profile are estimates.",
+      "note": "No. 38 on the 1893 Union News plan. Werner shows a curved portico and Eagle Gate. The directory describes two stories, a skylight and a rear stair bay. The map narrows the frontage. Gate setback, stone finishes and side openings are estimated.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4040,7 +4076,8 @@
       "label": "Vermont Building",
       "note": "No. 39 on the Union News plan. Shepp’s photograph on page 433 shows the low entrance between two tall piers. Cameron describes marble, a fountain, a curved hall and four caryatids. The figures, court dimensions and colors are approximate.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4122,10 +4159,12 @@
     {
       "id": "state_virginia",
       "label": "Virginia Building",
-      "note": "No. 40 on the Union News plan. Shepp’s photograph on page 435 shows the Mount Vernon copy with a two-story portico and shuttered windows. The small buildings follow the two detached marks. The connecting galleries are uncertain and the roof details and colors are inferred.",
+      "note": "No. 40 on the 1893 Union News plan. The Mount Vernon replica has a long two-story portico, two dependencies and a 50-foot cupola. Werner shows the columns and railing. The map compresses the depth of the house and porch. Window spacing and colours are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4323,7 +4362,7 @@
               -10453.445
             ]
           ],
-          "height_m": 14,
+          "height_m": 15.24,
           "style": "tower",
           "wall": "#e7e3d8",
           "roof": "#537167",
@@ -4337,7 +4376,9 @@
       "note": "No. 41 on the 1893 Union News plan. Cameron (p. 522) puts the entrance on the east and gives four 96-foot towers. Shepp (pp. 436–437) shows the timber framing and describes a 217-foot fir mast, though accounts disagree on its height. The wood colors and exact pole position are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4517,7 +4558,8 @@
       "label": "West Virginia Building",
       "note": "No. 42 on the Union News plan. Shepp’s photograph on page 443 shows a central pediment, low verandas and broad steps. The rounded end porch, siding and crest follow the photograph. Placement and colors are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4569,7 +4611,8 @@
       "label": "Wisconsin Building",
       "note": "No. 43 on the Union News plan. Shepp’s photograph on page 445 shows twin turrets, projecting bays and masonry piers. Cameron describes matching east and west fronts, brownstone, red brick and shingles. Roof heights and other details are reconstructed.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "werner_1894_fair_photographs"
       ],
       "parts": [
         {
@@ -4619,10 +4662,12 @@
     {
       "id": "foreign_france",
       "label": "France Pavilion",
-      "note": "Union News keyed this site P. Plate 73 shows the pointed arches and projecting piers of a French pavilion. Flinn describes a pair of pavilions linked by colonnades. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site P. Official Views, plate 73. Paired columns frame arched openings below a relief frieze. Flinn describes a curved rear promenade joining two pavilions. Official Directory, pp. 116–117. The directory describes Corinthian architecture. Plate 73 shows pointed arches between projecting piers. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -4788,10 +4833,12 @@
     {
       "id": "foreign_ceylon",
       "label": "Ceylon Pavilion",
-      "note": "Union News keyed this site O. Plate 79 shows a high roof with deep eaves over a low, railed gallery. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site O. Official Views, plate 79. Layered roofs shade the long gallery and central polygonal bay. Official Directory, p. 111. The octagon and paired wings stand on a four-foot basement. A low railing runs along the shaded gallery. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5022,10 +5069,11 @@
     {
       "id": "foreign_norway",
       "label": "Norway Pavilion",
-      "note": "Union News keyed this site M. The timber pavilion recalled a Norwegian stave church. Look for the carved dragon heads at the roof ends. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site M. Official Directory, p. 136. The directory gives 24 × 40 ft. The model follows the longer 60 × 25 ft house in Picturesque World’s Fair, p. 114, with projecting bays. Dragon heads crown the steep gables. The timber ornament recalls a stave church. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5075,10 +5123,11 @@
     {
       "id": "foreign_costa_rica",
       "label": "Costa Rica Pavilion",
-      "note": "Union News keyed this site I. The guide illustrates a classical entrance. The west steps face the pond. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site I. Official Directory, p. 113. The photograph and description show a west-facing Doric portico, rounded casements and a clerestory. The directory gives 50 ft overall. The west steps face the pond. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5160,9 +5209,11 @@
     {
       "id": "foreign_guatemala",
       "label": "Guatemala Pavilion",
-      "note": "Union News keyed this site J. Plate 78 shows two square towers by the water with a taller lantern behind them. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site J. Official Views, plate 78. Square projecting towers have arched windows and faceted caps. The dark spire beyond may belong to Sweden. Official Directory, p. 127. A 33 ft square court and two tiers of galleries lie between four towers. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5562,10 +5613,12 @@
     {
       "id": "foreign_spain",
       "label": "Spain Pavilion",
-      "note": "Union News keyed this site R. Plate 72 shows the battlements of Valencia’s Silk Exchange beside Germany. The Magic City gives a tower height of 65 feet. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site R. Official Views, plate 72. Spain stands to the left of Germany with pointed openings, a high square end and a repeated parapet. Official Directory, p. 139. The tower and column hall follow the Casa Lonja at Valencia. The Magic City gives the tower height as 65 ft. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5716,9 +5769,10 @@
     {
       "id": "foreign_colombia",
       "label": "Colombia Pavilion",
-      "note": "Union News keyed this site U. The commissioners adapted the classical façade of the Capitol in Bogotá. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site U. Official Directory, p. 113. The directory describes a dome and condor. The two Field Museum photographs show paired curved roofs above the glazed conservatories. The commissioners adapted the classical façade of the Capitol in Bogotá. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -5768,10 +5822,12 @@
     {
       "id": "foreign_east_india",
       "label": "East India Pavilion",
-      "note": "Union News keyed this site T. Plate 81 shows the name INDIA below the scalloped arch. A row of smaller arches runs along each wing. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site T. Official Views, plate 81. The scalloped portal and side arcade follow the photograph. Official Directory, p. 128. Four gateway minarets and matching corner pinnacles appear in the directory. The inscription INDIA sits beneath the arch. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6063,10 +6119,12 @@
     {
       "id": "foreign_great_britain",
       "label": "Great Britain Pavilion",
-      "note": "Union News keyed this site A. Plate 71 shows the patterned gables of Victoria House above a striped ground floor and open entrance arches. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site A. Official Views, plate 71. Victoria House has striped walls, timbered gables, tall stacks, an open porch and an arcaded lantern. Official Directory, pp. 123–124. Brick and terra cotta, upper oak framing and recessed inland porch. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6255,10 +6313,11 @@
     {
       "id": "foreign_canada",
       "label": "Canada Pavilion",
-      "note": "Union News keyed this site S. A photograph by J. F. Jarvis shows a projecting bay above the entrance and the balcony running round the corner. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site S. Official Directory, p. 109. A three-door front tower and circular lookout rise over a veranda on 28 Tuscan columns. J. F. Jarvis photographed the projecting bay above the entrance. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6415,10 +6474,13 @@
     {
       "id": "foreign_sweden",
       "label": "Sweden Pavilion",
-      "note": "Union News keyed this site D. Plate 75 shows the tower rising over the avenue beyond Haiti. A tall lantern crowns the stepped roof. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site D. Official Views, plate 75. The steep stepped roof rises above a glazed bay to an open lantern. Official Directory, pp. 142–143. The cupola rises over a hexagonal hall. The directory gives 150 ft to the flag. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "swedish_norwegian_flag_circular_1899",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6650,10 +6712,12 @@
     {
       "id": "foreign_haiti",
       "label": "Haiti Pavilion",
-      "note": "Union News keyed this site B. Plate 75 places a gabled porch beside New South Wales. The Library of Congress color print shows the inscription above the columns. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site B. Official Views, plate 75. A projecting pediment and porch face the exhibition street. Official Directory, p. 128. The directory specifies gilding on the dome and piazzas on three sides. A color print at the Library of Congress shows the inscription above the columns. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6810,9 +6874,11 @@
     {
       "id": "foreign_new_south_wales",
       "label": "New South Wales Pavilion",
-      "note": "Union News keyed this site L. Plate 75 shows a wide flight of steps below the row of tall columns. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site L. Official Views, plate 75. The nearest façade has a broad classical portico with a dated parapet. Official Directory, pp. 135–136. The directory gives three steps and six Doric columns. The scene uses a fourth riser to meet the raised portico. A 30 ft polygonal dome lights the hall. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -6862,9 +6928,11 @@
     {
       "id": "foreign_brazil",
       "label": "Brazil Pavilion",
-      "note": "Union News keyed this site G. Plate 74 shows the great central dome above the smaller roof towers across North Pond. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site G. Official Views, plate 74. Two stages of arches, paired columns, pediments and open lanterns surround the central dome. Official Directory, p. 107. The white staff roofline is 60 ft high and the dome adds 40 ft. The registered footprint remains smaller than the published site. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -7197,9 +7265,11 @@
     {
       "id": "foreign_turkey",
       "label": "Turkey Pavilion",
-      "note": "Union News keyed this site F. Plate 77 shows the steps and deep eaves behind a row of trees. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site F. Official Views, plate 77. A deep overhanging roof shades the timber porch above a pale plinth. Official Directory, p. 144. The two period views favor a low canopy. Five domes in the directory text are uncertain. Trees frame the entrance steps. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -7249,10 +7319,12 @@
     {
       "id": "foreign_venezuela",
       "label": "Venezuela Pavilion",
-      "note": "Union News keyed this site E. Plate 76 shows wreaths between the tall windows and a shallow dome behind the cornice. Colors, concealed walls and some dimensions are inferred.",
+      "note": "Union News keyed this site E. Official Views, plate 76. The front has arched ornamental panels, relief swags and a low curved roof. Official Directory, pp. 144–145. The directory specifies imitation marble, six doors and an iron and glass dome. Wreaths hang between the tall windows. Colors, concealed walls and some dimensions are inferred.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "official_directory_columbian_1893"
       ],
       "parts": [
         {
@@ -8722,7 +8794,8 @@
       "note": "Flinn describes a 200-foot dome and a raised south wing. The walls use his published heights. Roof forms and colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "raymond_whitcomb_jackson_park_1893"
       ],
       "parts": [
         {
@@ -13880,10 +13953,12 @@
     {
       "id": "life_saving",
       "label": "Life-Saving Station",
-      "note": "Union News mark g. The guide describes two stories with a lookout. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark g. The two boat bays, lookout and launchway follow Official Views, plate 67. The ramp reaches the reconstructed bank. Its length, the boats and the colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "bancroft_1893_lifesaving"
       ],
       "parts": [
         {
@@ -13976,9 +14051,11 @@
     {
       "id": "lighthouse",
       "label": "Lighthouse Exhibit",
-      "note": "Union News mark e. The tower profile is illustrative. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark e. Steel legs surrounded a narrow tower about 100 feet high. The bracing and lantern follow Official Views, plate 67. The frame spacing and colors are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "official_views_columbian_1893",
+        "bancroft_1893_lifesaving"
       ],
       "parts": [
         {
@@ -14124,7 +14201,7 @@
               -11011.353
             ]
           ],
-          "height_m": 17,
+          "height_m": 30.48,
           "style": "tower",
           "wall": "#ede6d3",
           "roof": "#537167",

@@ -23,10 +23,10 @@ At the island fork, turn inland clear of the Fisheries rail before taking the ea
 
 ## Photograph positions
 
-The outdoor exhibits promenade to Anthropology and the Windmills and French Colonies walk already passed in both directions. The [Anthropology camera](EXHIBIT-PHOTOS.md#the-twenty-three-original-views) was a separate problem. Its fitted eye at 5403.65, −12392.21 lies inside French Colonies. The walking view moves 2.6 m to the terrace at 5404.0, −12394.8 and retains the bearing through the center of the scan. The scan and survey stay unchanged.
+The outdoor exhibits promenade to Anthropology and the Windmills and French Colonies walk already passed in both directions. The [Anthropology camera](EXHIBIT-PHOTOS.md#the-twenty-three-original-views) was a separate problem. Its fitted eye at 5403.65, −12392.21 lies inside French Colonies. The walking view moves 6 m along the center sightline. It reaches the building from the public approach without moving the survey camera or changing the scan.
 
-Agriculture, both Cairo photographs and the Field Museum Libbey view remain available in Inspect only. Their fitted positions or lines of sight overlap Manufactures, the Ferris Wheel, the Persian concession and Venice and Murano Glass respectively. The other Libbey photograph retains its walking position.
+Agriculture stays in Inspect because Manufactures blocks the fit. [Compare views](../PHOTO-CHECKS.md) labels the closer positions for Cairo, the Cairo minaret and the Field Museum Libbey view. The shifts of 22, 10 and 29 m respectively clear the Ferris Wheel, the Persian concession and Venice and Murano Glass. The other Libbey photograph retains its walking position.
 
 ## Repeat the checks
 
-After building the 1893 context and pictures, run `node tools/test_fair_approaches_1893.mjs` from `chicago/4d`. The test follows the named traces out and back in Full and Light, climbs the central stair and verifies the return to grade. It checks each offered photo position after an idle frame, when the walker first resolves collisions. On the terrace it also checks which building is under the center of the camera. The test uses the terrain, decks and static obstacles without a moving crowd.
+After building the 1893 context and pictures, run `node tools/test_fair_approaches_1893.mjs` from `chicago/4d`. The test follows the named traces out and back in Full and Light, climbs the central stair and verifies the return to grade. It checks each offered photo position after an idle frame, when the walker first resolves collisions. At Anthropology it also checks which building is under the center of the camera. The test uses the terrain, decks and static obstacles without a moving crowd.

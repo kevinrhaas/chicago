@@ -16,7 +16,7 @@ const THREE = await import('three');
 const { fairRail }=await import('../renderers/web/js/fair-rail-1893.js');
 const { route,loops }=await import('../renderers/web/js/intramural-line-1893.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1893.json',import.meta.url)));
-const main=route(),[north,south]=loops(main);
+const main=route(doc.intramural),[north,south]=loops(main,doc.intramural);
 for(const [s,loop] of [[0,north],[main.length,south]]){
  const p=main.at(s);
  for(const [t,d] of [[0,-1.83],[loop.length,1.83]]){
@@ -32,21 +32,30 @@ for(const detail of ['light','full']){
  const result=fairRail(doc,(e,n)=>field.sample(e,n),detail,null);
  const {lines,stops,bents}=result.electric;
  assert.equal(lines.length,3);
- const train=result.meshes.find(m=>m.name.endsWith('intramural-train'));
- assert.ok(train);
- const panel=main.at(1900);
- const trainPos=train.geometry.getAttribute('position');
- train.updateMatrixWorld();
+ const trains=result.meshes.filter(m=>m.name.includes('intramural-train'));
+ assert.equal(trains.length,4);
+ const centers=[1900,560,310,4060];
  let wheels=0;
- for(let i=0;i<trainPos.count;i++){
-   const v=new THREE.Vector3().fromBufferAttribute(trainPos,i);
-   if(Math.abs(v.y)>.00002||Math.abs(v.x)>.83||Math.abs(v.x)<.67)continue;
-   v.applyMatrix4(train.matrixWorld);
-   const x=(v.x-panel.e)*panel.z-(v.z+panel.n)*panel.x;
-   assert.ok(Math.abs(Math.abs(x-1.83)-.75)<.09);
-   wheels++;
+ for(const [j,train] of trains.entries()){
+   const s=centers[j], side=j%2?-1:1;
+   const trainPos=train.geometry.getAttribute('position');
+   assert.equal(train.geometry,trains[0].geometry);
+   train.updateMatrixWorld();
+   let tires=0;
+   for(let i=0;i<trainPos.count;i++){
+     const v=new THREE.Vector3().fromBufferAttribute(trainPos,i);
+     if(Math.abs(v.y)>.00002||Math.abs(v.x)>.83||Math.abs(v.x)<.67)continue;
+     const panel=main.at(s+side*v.z);
+     v.applyMatrix4(train.matrixWorld);
+     const x=(v.x-panel.e)*panel.z-(v.z+panel.n)*panel.x;
+     assert.ok(Math.abs(Math.abs(x-1.83*side)-.75)<.09);
+     const datum=field.sample(main.at(1900).e,main.at(1900).n);
+     assert.ok(Math.abs(v.y-datum-panel.y)<.01);
+     tires++;
+   }
+   assert.ok(tires>=32);
+   wheels+=tires;
  }
- assert.ok(wheels>=32);
  for(const m of result.meshes)assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
- console.log(detail,mileage.toFixed(1),'m,',bents.length,'bents',stops.length,'platforms',wheels,'wheel vertices');
+ console.log(detail,mileage.toFixed(1),'m,',bents.length,'line bents',stops.length,'station pairs',wheels,'wheel vertices');
 }

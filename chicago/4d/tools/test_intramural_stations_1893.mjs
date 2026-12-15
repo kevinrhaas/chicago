@@ -130,6 +130,22 @@ for (const detail of ['full','light']) {
   const off=t=>p.map((v,i)=>v+(q[i]-v)*t);
   const start=off(-.37);
   visit(field.sample(...start),start,[off(1.37)]);
+  // The same terminal umbrella support sits below the crossing to
+  // Administration. It blocks a visitor on the ground but ends well
+  // beneath the deck used by the successful round trip above.
+  const post=city.footprintsNear(4484.33,-12064.3).find(f=>
+    f.id.startsWith('rail:umbrella-post:') && dist(mid(f.pts[0],f.pts[2]),[4484.33,-12064.3])<.1);
+  assert.ok(post?.clearAbove && post.top<deck('intramural:Administration:perron').y-3);
+  const [e,n]=mid(post.pts[0],post.pts[2]);
+  const lower=createWalker({camera,terrain});
+  lower.setContextFootprints(()=>[post]);
+  const [x,y]=mid(post.pts[0],post.pts[3]);
+  // Approach along the normal. An oblique approach slides around it.
+  const angle=Math.atan2(e-x,n-y);
+  lower.teleport({local_e:e-Math.sin(angle),local_n:n-Math.cos(angle),yaw_deg:angle*180/Math.PI});
+  for(let j=0;j<24;j++)lower.update(.035,move);
+  assert.ok(Math.abs(dist([lower.state.e,lower.state.n],[e,n])-.57)<.01 && lower.state.n<n,
+    'grounded visitor should stop one capsule radius short of support');
   city.dispose();
   console.log('1893 '+detail+' walked '+total.toFixed(1)+' m via 21 entries, terminal footbridge and Midway underpass');
 }

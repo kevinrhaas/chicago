@@ -393,15 +393,15 @@ function newYork(...args) {
   const {pts,facade,plinth,walls,loft,light,hip,walkEdges,parts}=house(args);
   const front=facade(9);
   const {xy,face,column,block,flight}=front;
-  const width=14.02, y=2.17;
+  const width=14.02, y=2.17, cornice=57*.3048;
   const nose=flight(width,14,y,10.55,-.56);
   plinth(y);
   const hall=rect(xy,-21.58,21.58,6.47,28.91);
   const entry=facade(0,hall);
   // Open loggia between the end bays, with recessed oak doors.
   walls([hall[0],xy(-7.04,6.47),xy(-7.04,10.55),xy(7.04,10.55),xy(7.04,6.47),
-    ...hall.slice(1)],y-.034,16.9,ivory,zinc);
-  walls(rect(xy,-7.05,7.05,6.47,10.58),12.68,16.86,ashlar,zinc);
+    ...hall.slice(1)],y-.034,cornice,ivory,zinc);
+  walls(rect(xy,-7.05,7.05,6.47,10.58),12.68,cornice-.04,ashlar,zinc);
   const half=width/2;
   walkEdges(parts[0],[xy(half,10.55),xy(half,nose),xy(half,3.54),
     ...pts.slice(12),...pts.slice(0,8),xy(-half,2.36),xy(-half,nose),
@@ -465,11 +465,11 @@ function newYork(...args) {
   for(let i=0;i<4;i++) {
     const f=facade(i,hall), half=f.w/2;
     const bays=i%2?[-7,-3.5,0,3.5,7]:[-19,-13,-8.7,8.7,13,19];
-    f.course(16.24,.36);
+    f.course(cornice-.36,.36);
     f.cornice(13.58,.22);
-    f.balusters(-half,half,.21,16.92,1.35);
+    f.balusters(-half,half,.21,cornice+.02,1.35);
     for(const x of series(i%2?5:11,f.w-1.07)) {
-      topiary(f,x,.53,16.9,Math.abs(x)>half-2);
+      topiary(f,x,.53,cornice,Math.abs(x)>half-2);
       if(i!==0||Math.abs(x)>7) {
         f.pane(x,1.01,14.19,15.54,'sash');
         if(!light) awning(f,x,1.07,15.4,.73);
@@ -532,30 +532,31 @@ function newYork(...args) {
     }
   }
   const garden=rect(xy,-13.7,13.7,10.2,25.4);
-  walls(garden,16.85,19.41,buff,zinc);
+  walls(garden,cornice-.05,20.71,buff,zinc);
   for(let i=0;i<4;i++) {
     const f=facade(i,garden);
-    awning(f,0,f.w,19.28,1.52);
-    f.balusters(-f.w/2,f.w/2,.17,19.42,1.12);
+    awning(f,0,f.w,20.58,1.52);
+    f.balusters(-f.w/2,f.w/2,.17,20.72,1.12);
     for(const x of series(i%2?3:7,f.w-.79)) {
-      f.block(x,.46,.31,19.41,20.5,ashlar);
-      if(!light) loft(loop(f.xy,x,.46,.34,6),[.54,20.5],[1,20.96,buff],[0,21.74,'#456036']);
+      f.block(x,.46,.31,20.71,21.8,ashlar);
+      if(!light) loft(loop(f.xy,x,.46,.34,6),[.54,21.8],[1,22.26,buff],[0,23.04,'#456036']);
     }
   }
   for(const k of sides) {
-    const center=k*9.31;
-    const tower=rect(xy,center-2.53,center+2.53,14.15,20.24);
-    walls(tower,19.4,26.63,ivory);
+    const center=k*9.83-.302;
+    const tower=rect(xy,center-2.925,center+2.925,14.544,20.844);
+    walls(tower,20.7,28.35,ivory);
     for(let i=0;i<4;i++) {
       const f=facade(i,tower);
-      f.cornice(24.01,.14);
-      f.course(26.33,.35);
-      f.pane(0,1.86,21.28,24.01);
-      f.ledge(-1.32,1.32,-.58,21.01,21.24,ashlar);
-      f.balusters(-1.19,1.19,-.52,21.23,.82);
-      awning(f,0,1.95,24.16,1.88);
+      f.cornice(25.63,.14);
+      f.course(28,.35);
+      f.pane(0,2.46,22.42,25.63);
+      f.ledge(-1.32,1.32,-.58,22.15,22.38,ashlar);
+      f.balusters(-1.19,1.19,-.52,22.37,.82);
+      awning(f,0,2.49,25.78,1.88);
     }
-    hip(tower,26.61,27.66,slate);
+    hip(tower,28.33,29.56,slate);
+    loft(loop(xy,center,17.694,.12),[1,29.53],[.34,30.6,bronze]);
   }
 }
 
@@ -618,6 +619,9 @@ function pennsylvania(...args) {
       const p=rect(xy,k*x-.32,k*x+.32,.22,.86);
       walkEdges(parts[0],[...p,p[0]]);
     }
+    // A globe on each side of the flight, clear of the outermost column.
+    loft(loop(xy,k*5.95,3.52,.14),[1,y],[1.44,1.14,iron],[.68,1.27,bronze],
+      [.68,4.18,iron],[1.31,4.28,bronze],[2.53,4.53,ivory],[1.83,4.92,ivory],[0,5.33,bronze]);
     block(k*11.61,5.23,1.43,6.43,7.38,ashlar);
     for(const a of [-1,0,1]) statue(k*11.61+a,5.21,7.38,a?1.79:3.25);
     block(k*3.42,1.29,.59,7.49,8.08,buff);
@@ -700,8 +704,9 @@ function pennsylvania(...args) {
       c.face(color,p(r,-w),p(r,w),p(d,w),p(d,-w));
     };
     for(let j=0;j<12;j++) bar(j*pi/6,1.44,1.8,-.32,.072,ivory);
-    bar(-.79,-.21,1.43,-.38,.077,gold);
-    bar(-2.1,-.19,1.08,-.41,.1,gold);
+    // The opening scene is set at 10:30 local time.
+    bar(pi,-.21,1.43,-.38,.077,gold);
+    bar(-pi/4,-.19,1.08,-.41,.1,gold);
     for(const k of sides) c.pier(k*3.81,.18,22.56,29.84);
     finial(c.xy(3.93,.16),30.46,.38);
     const d=facade(i,deck);

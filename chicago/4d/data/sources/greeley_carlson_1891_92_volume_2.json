@@ -1,0 +1,22 @@
+{
+  "id": "greeley_carlson_1891_92_volume_2",
+  "type": "map",
+  "citation": "Greeley, Carlson & Company’s Second Atlas of the City of Chicago, volume 2, map section 1.",
+  "author": "Greeley-Carlson Company",
+  "date": "1891–1892",
+  "describes_date": "1891–1892",
+  "repository": "Northwestern University Libraries",
+  "url": "https://dc.library.northwestern.edu/items/1f848884-efaf-4b00-a549-98f9286cb5b9",
+  "locator": "Section 1, block 34. https://iiif.dc.library.northwestern.edu/iiif/3/36ad2ea3-6e1e-4a75-8f5e-50cbd9d52d23/full/2200,/0/default.jpg . Courtesy of Northwestern University Libraries.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "US publication before 1900. Factual readings only. No page image or transcription reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Moseley School occupies the northwest corner of Michigan and Twenty-fourth, mapped with two separate substantial buildings."
+  ],
+  "what_it_does_not_supply": [
+    "Identification of the older block or survey coordinates for 1893."
+  ]
+}

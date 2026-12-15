@@ -1,0 +1,18 @@
+{
+  "id": "glessner_blog_2013_05_kimball_house",
+  "type": "website",
+  "citation": "Glessner House Museum, The Kimball House on Chicago’s Prairie Avenue, The Story of a House, May 27, 2013.",
+  "author": "Glessner House Museum",
+  "date": "2013-05-27",
+  "describes_date": "1890–1892",
+  "url": "https://glessnerhouse.blogspot.com/2013/05/the-kimball-house-on-chicagos-prairie.html",
+  "locator": "Opening description of William W. Kimball’s mansion and its completion after two years of construction.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "A modern museum article cited for chronology. No images or text are reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read on the museum’s blog on December 15, 2026. The Prairie Avenue district marker gives 1890. The museum dates completion to 1892.",
+  "what_it_supplies": ["A completion year for the Kimball house before the exposition"],
+  "what_it_does_not_supply": ["An exact completion day", "Surveyed July 1893 dimensions"]
+}

@@ -5,9 +5,9 @@ import { roofFlag } from './roof-cloth-1893.js';
 
 export const villageMidway = [['midway_5', drawDahomey]];
 
-function drawDahomey(record,datum,bottom,{vertex,light}) {
+function drawDahomey(record,datum,bottom,{vertex,light,walkEdges}) {
   // Face south from the avenue. Right is west. Keep the four mapped
-  // corners and the solid perimeter, including the ticket barrier.
+  // corners and follow the palisade around the ticket opening.
   const [,se,ne,nw]=record.parts[0].pts;
   const {hypot,cos,sin,PI,ceil}=Math, tau=2*PI;
   const width=hypot(ne[0]-nw[0],ne[1]-nw[1]);
@@ -29,13 +29,18 @@ function drawDahomey(record,datum,bottom,{vertex,light}) {
     if(e) { put(d); put(e); put(a); }
   }
   const panel=(l,r,z,b,h,c)=>face(c,[l,b,z],[r,b,z],[r,h,z],[l,h,z]);
+  function walls(l,r,f,g) {
+    walkEdges?.(record.parts[0],[en(l,f),en(r,f),en(r,g),en(l,g),en(l,f)]);
+  }
   function box(l,r,f,g,b,h,c) {
+    if(b===base)walls(l,r,f,g);
     panel(l,r,f,b,h,c); panel(r,l,g,b,h,c);
     face(c,[r,b,f],[r,b,g],[r,h,g],[r,h,f]);
     face(c,[l,b,g],[l,b,f],[l,h,f],[l,h,g]);
     face(c,[l,h,f],[r,h,f],[r,h,g],[l,h,g]);
   }
   function pole(x,z,r,b,h,c,n=light?4:6) {
+    if(b===base && (z>4 || z>2.2&&z<4 || r>.3))walls(x-r,x+r,z-r,z+r);
     const p=(i,y)=>[x+r*sin(tau*i/n),y,z-r*cos(tau*i/n)];
     for(let j=0;j<n;j++) {
       face(c,p(j,b),p(j+1,b),p(j+1,h),p(j,h));
@@ -217,9 +222,16 @@ function drawDahomey(record,datum,bottom,{vertex,light}) {
   box(-.79,1.19,1.982,2.04,2.12,2.72,wash);
   price(.174,2.387,1.966,1.793,.259,ink);
   if(!light) lettering(face,'NO FREE LIST',.2,2.189,1.966,1.018,.105,ink);
-  // Paid enclosure. Keep the low barrier at the existing walk limit.
-  box(-1.66,1.66,.266,.363,.86,.939,bark);
-  for(let i=-5;i<=5;i++) pole(i*.294,.313,.026,base,.88,post,4);
+  // Keep a break in the low rail for admission between the booths.
+  for(const s of [-1,1]) {
+    const a=s<0?-1.66:.74;
+    box(a,a+.92,.266,.363,.86,.939,bark);
+    for(let i=0;i<4;i++)pole(a+i*.294,.313,.026,base,.88,post,4);
+    walls(a,a+.92,.266,.363);
+  }
+  const pave=(w,f,t)=>face('#b9a489',[-w,.042,f],[w,.042,f],[w,.042,t],[-w,.042,t]);
+  pave(1.53,.01,5.9);
+  pave(8.31,5.9,12.5);
   for(const s of [-1,1]) box(s*1.62-.055,s*1.62+.055,.28,2.21,base,2.49,split);
 
   // Pulpit and the turned-up scallops of the street parasol.

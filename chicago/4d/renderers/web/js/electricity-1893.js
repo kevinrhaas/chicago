@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { hallInterior } from './hall-interiors-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 // Van Brunt & Howe. Jackson's southeast view, Official Views 28 and 29
 // and the Official Guide, pp. 66–68 and 72. Heights are from grade.
@@ -620,14 +621,21 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
   function transept(f) {
     const center=l/2, span=length(cross.pts[0],cross.pts[1])/2;
     const u=center-span, v=center+span;
-    f.block(u,v,4.52,9.24,floor,31.17,ivory);
-    f.panel(u+2,v-2,4.25,.28,16.6,shadow);
+    // The central stair bay looks through the transept to the exhibits.
+    f.block(u,v,4.52,9.24,10.7,31.17,ivory);
+    f.panel(u,v,4.52,floor,.8,ivory);
+    for(const [a,b] of [[u,center-1.42],[center+1.42,v]]) {
+      f.block(a,b,4.52,5.03,.8,10.7,ivory);
+      f.panel(Math.max(a,u+2),Math.min(b,v-2),4.25,.28,10.7,shadow);
+    }
+    f.panel(u+2,v-2,4.25,10.7,16.6,shadow);
+    hallInterior('electricity',{vertex,light,xy:(x,z)=>xy(f.at(x,z)),datum},center,.8,4.59,1.42,9.9);
     f.block(u,v,.26,5.12,16,18.54,ivory);
     f.block(u-.28,v+.28,.05,5.12,18,18.74,trim);
     f.panel(u,v,.07,17.19,17.73,relief);
     for(let i=-2;i<=2;i++) {
       const x=center+i*4.12;
-      f.window(x-1.42,x+1.42,4.17,.37,10.7,true);
+      if(i) f.window(x-1.42,x+1.42,4.17,.37,10.7,true);
       f.window(x-1.24,x+1.24,4.14,11.27,15.19);
       f.window(x-1.42,x+1.42,4.19,21.13,27.16);
     }

@@ -451,7 +451,8 @@ function indiana(...args) {
     const t=frame(i), loop=box(t.xy,-2.44,2.44,-.18,4.7);
     loft(loop,[1,base],[1,13.04,ashlar],[1.29,14.3,shade],[1.32,14.64,pale],
       [1.32,15.34,ashlar],[1.35,15.47,pale],[1.11,15.56,shade],
-      [1.11,17.74,ashlar],[1.21,17.94,pale],[0,23.01,red]);
+      [1.11,17.74,ashlar],[1.21,17.94,pale]);
+    if(i===0) loft(loop,[1.21,17.94],[0,23.01,red]);
     for(let k=0;k<4;k++) {
       const u=frame(k,loop);
       if(k!==2) for(const [x,y] of [[-1,7.36],[1,7.36],[0,10.83]]) {
@@ -485,9 +486,40 @@ function indiana(...args) {
       v.panel(s*1.65-.063,s*1.65+.063,-.05,3.01,5.11,cream);
     }
     v.cornice(5.09,.15);
-    finial(t.xy(0,2.26),22.75,.36);
-    flag(t.xy(0,2.26),23.82,1.36,[bronze],{tip:0});
-    if(i===2) banner(flag,t.xy(-6.81,d/2-1.05),13.24,2.51);
+    if(i===0) {
+      finial(t.xy(0,2.26),22.75,.36);
+      flag(t.xy(0,2.26),23.82,1.36,[bronze],{tip:0});
+    } else banner(flag,t.xy(-6.81,d/2-1.05),13.24,2.51);
+  }
+
+  // Keep the 150 ft spire in Werner and the Directory over the east
+  // entrance. The three upper marks locate its axis and the end turrets.
+  const upper=shop.parts.slice(1).map(({pts})=>
+    [0,1].map(i=>pts.reduce((v,p)=>v+p[i],0)/pts.length));
+  for(const [index,[e,n]] of upper.entries()) {
+    const main=index===2, top=shop.parts[index+1].height_m;
+    const z=main?29.26:top*.68, r=main?2.69:1.65;
+    const [e0,n0]=xy(0,0);
+    const at=(x,y)=>{const [u,v]=xy(x,y);return [e+u-e0,n+v-n0];};
+    const tower=box(at,-r,r,-r,r);
+    loft(tower,[1,main?12.56:8.23],[1,z-1.05,roof],[1.1,z-.66,ashlar],
+      [1.12,z-.44,pale],[1.12,z,ashlar]);
+    for(let i=0;i<4;i++) {
+      const t=frame(i,tower);
+      const window=(x,y,w,h)=>{
+        t.panel(x-w,x+w,-.035,y,y+h,iron);
+        lancet(t,x,y+h,w,-.038,iron);
+        t.panel(x-.05,x+.05,-.07,y,y+h+w*1.52,pale);
+      };
+      window(0,z-4.02,main?.89:.48,main?1.23:1.41);
+      if(main)for(const sign of sides)window(1.07*sign,20.82,.57,2.25);
+      for(const x of row(5,r*2))
+        t.ledge(x-.107,x+.107,-.36,z-1.54,z-.62,pale);
+      loft(oval(t.xy,-r,0,main?.44:.27,main?.44:.27,6),
+        [1,z-.49],[1,z+.19,pale],[0,z+(main?3.06:1.54),slate]);
+    }
+    const p=oval(at,0,0,r*1.28,r*1.28,8);
+    loft(p,[1,z],[.046,top-1.1,slate],[.031,top-1.07,bronze],[.031,top,bronze]);
   }
 }
 
@@ -696,13 +728,14 @@ function virginia(...args) {
     }
   }
   // Open lantern beneath the green cap.
-  const cupola=oval(xy,0,z,1.22,1.22,8);
+  // The directory records 50 ft to the top of the lantern.
+  const crown=6.313, cupola=oval(xy,0,crown,1.22,1.22,8);
   loft(cupola,[1,9.51],[1,10.67,paint],[1.12,10.77,trim]);
   for(const [e,n] of cupola)
-    walls(oval((x,z)=>[e+x,n+z],0,0,.08,.08,4),10.74,12.24,trim);
-  loft(cupola,[1.06,12.22],[1.13,12.4,trim],[1.09,12.57,'#537167'],
-    [.76,12.95,'#537167'],[.26,13.16,'#537167'],[0,13.39,bronze]);
-  finial(xy(0,z),13.29,.23);
+    walls(oval((x,z)=>[e+x,n+z],0,0,.08,.08,4),10.74,13.385,trim);
+  loft(cupola,[1.06,13.365],[1.13,13.545,trim],[1.09,13.715,'#537167'],
+    [.76,14.095,'#537167'],[.26,14.305,'#537167'],[0,14.535,bronze]);
+  finial(xy(0,crown),14.435,.23);
   for(const {pts} of parts.slice(1,3)) {
     walls(pts,base,3.56,paint);
     for(const i of [0,2]) {

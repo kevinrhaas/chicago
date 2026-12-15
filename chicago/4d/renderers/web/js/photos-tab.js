@@ -19,6 +19,7 @@
  *     The unabridged archival title is in the viewer.
  *   - its CREDIT.
  *   - "FROM THIS SPOT" for a solved camera or a labelled estimate of a fair viewpoint.
+ *     "Compare views" marks a closer public vantage when an exhibit blocks the fit.
  *     It stands the visitor at the recorded position (`spot`),
  *     facing the way the camera faced, with Show me's glide (show-me.js; a cut with reduced
  *     motion). On foot, at eye height: the camera's own height is not used.
@@ -97,6 +98,11 @@ export function spotOf(p) {
   const s = p?.spot;
   if (!s || ![s.u, s.v, s.bearing].every(Number.isFinite)) return null;
   return { u: s.u, v: s.v, bearing: s.bearing, pitch: Number.isFinite(s.pitch) ? s.pitch : 0 };
+}
+
+/** A comparison stand lies on the same sightline, closer to the exhibit. */
+export function comparisonNote(p) {
+  return p?.spot?.closer_m ? t('photos.compare.note', { metres: p.spot.closer_m }) : '';
 }
 
 /**
@@ -208,10 +214,13 @@ function tile(doc, pics, p, { onSpot }) {
   li.append(open, el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   if (spotOf(p) && onSpot) {
     const estimate = p.spot.frame === 'scene';
-    if (estimate) li.append(el(doc, 'p', 'ph-credit', t('photos.estimate')));
-    const b = el(doc, 'button', 'ph-spot', t('photos.spot'));
+    const note = comparisonNote(p);
+    if (note || estimate) li.append(el(doc, 'p', 'ph-credit', note || t('photos.estimate')));
+    const b = el(doc, 'button', 'ph-spot', note ? t('photos.compare') : t('photos.spot'));
     b.type = 'button';
-    b.setAttribute('aria-label', t(estimate ? 'photos.estimate.label' : 'photos.spot.label', { caption }));
+    b.setAttribute('aria-label', note
+      ? t('photos.compare.label', { metres: p.spot.closer_m, caption })
+      : t(estimate ? 'photos.estimate.label' : 'photos.spot.label', { caption }));
     b.addEventListener('click', () => onSpot(p));
     li.append(b);
   } else if (p.view_note) {
@@ -246,7 +255,7 @@ function hero(doc, pics, p) {
   }
   open.append(img, el(doc, 'span', 'ph-year', year));
   const cap = el(doc, 'figcaption', 'ph-hero-cap');
-  const where = p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here');
+  const where = comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
   cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   const a = el(doc, 'a', 'ph-hero-full', t('photos.full'));
   a.href = full;

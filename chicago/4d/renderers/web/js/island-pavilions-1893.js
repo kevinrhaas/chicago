@@ -181,8 +181,8 @@ function drawHaiti(record,datum,bottom,api) {
   }
   const n=light?10:18;
   ring(0,d/2,n,[[2.31,6.5],[2.31,8.53,wall],[2.46,8.71,pale],
-    [2.31,8.85,rail],[2.31,10.12,dark],[2.49,10.28,pale],[2.33,10.77,roof],
-    [1.94,11.69,roof],[1.19,12.42,roof],[0,13,roof]]);
+    [2.31,8.85,rail],[2.31,10.12,dark],[2.49,10.28,pale],[2.33,10.77,brass],
+    [1.94,11.69,gold],[1.19,12.42,gold],[0,13,gold]]);
   for(let i=0;i<n;i++) {
     const a=i*2*pi/n;
     ring(2.29*Math.sin(a),d/2-2.29*Math.cos(a),4,[[.087,8.7],[.087,10.21,pale]]);

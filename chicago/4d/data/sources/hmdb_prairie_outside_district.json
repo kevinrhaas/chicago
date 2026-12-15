@@ -1,0 +1,22 @@
+{
+  "id": "hmdb_prairie_outside_district",
+  "type": "website",
+  "citation": "‘Outside the District’, Prairie Avenue interpretive marker, Historical Marker Database, marker 308724.",
+  "date": "accessed 2026-09-26",
+  "describes_date": "1888–1894",
+  "url": "https://www.hmdb.org/m.asp?m=308724",
+  "locator": "Entries for 2013 and 2110 S. Prairie Avenue. Prairie Avenue research inventory pa-2013-29 and pa-2110-30.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Dates only. No marker text or photographs reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Reading of 26 September 2026 recorded in chicago/prairie_1904_v1/research/building-research.json under marker_outside.",
+  "note": "The inventory records 1888 for the Rees residence from the marker, with 1887 as an alternative from a nomination lead. Both put it on Prairie before 1893.",
+  "what_it_supplies": [
+    "The marker’s building dates for 2110 and 2013 Prairie."
+  ],
+  "what_it_does_not_supply": [
+    "The form of the building preceding the 1894 house at 2013."
+  ]
+}

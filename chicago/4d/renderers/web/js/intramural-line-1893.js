@@ -1,23 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Union News plan controls in image pixels. Interpolate the turns inside
-// the measured corridor. Elevations are inferred at the Annex crossing.
-export const plan=[[4056,1365],[4047,1313],[3995,1215],[3960,1134],[3927,990],[3896,736],[3890,616],[3864,541],[3754,407],[3735,364],[3703,340],[3640,324],[3305,304],[3167,305],[3120,335],[3096,353],[3085,384],[3060,949],[3057,1370],[3069,2296],[3077,2410],[3084,2442],[3135,2493],[3234,2593],[3271,2634],[3381,2910],[3428,2974],[3484,3027],[3603,3302],[3602,3375],[3560,3430],[3536,3473],[3550,3516],[3630,3699],[3659,3721],[3766,3751],[4053,3635],[4188,3578],[4300,3524],[4428,3478],[4498,3460],[4534,3450],[4580,3456],[4876,3693],[5115,3835],[5175,3863],[5319,3863],[5366,3847],[5396,3810],[5413,3762],[5365,3698],[5295,3619],[5180,3483],[5012,3290],[4989,3264]];
-
-const north=[[4056,1451],[4056,1484],[4033,1513],[4008,1524],[3980,1516],[3960,1496],[3958,1469],[3965,1442],[3980,1429],[4016,1411],[4041,1392]];
-const south=[[4987,3239],[4986,3209],[4975,3186],[4954,3171],[4931,3166],[4908,3174],[4891,3192],[4884,3211],[4882,3231],[4890,3252],[4906,3268],[4927,3276],[4957,3275],[4977,3272]];
-function project([x,y]) {
- return [.59557662*x+.002556435*y+2367.993265388,.004080047*x-.59077024*y-10230.39997982];
+// Use the same registered control points as the transit overlay.
+export function route(survey,base=0) {
+ return alignment(survey.main,base);
 }
-export function route(base=0) {
- return alignment(plan.map(project),base);
-}
-export function loops({at,length}) {
+export function loops({at,length},survey) {
  return [0,length].map(s=>{
   const {e,n,x,z,y}=at(s), side=s===0 ? -1:1;
   // Begin and end on the two track centres and leave a short tangent
   // before diverging. These are continuous balloon loops.
   const throat=(sign,d)=>[e+sign*1.83*z+side*d*x,n+sign*1.83*x-side*d*z];
-  return alignment([throat(-1,0),throat(-1,4),...(s===0?north:south).map(project),
+  return alignment([throat(-1,0),throat(-1,4),...(s===0?survey.north_loop:survey.south_loop),
     throat(1,4),throat(1,0)],y-6.7);
  });
 }

@@ -197,7 +197,7 @@ function drawColorado(...args) {
     loft(tower,[1,17.03],[1.14,17.27,white]);
     loft(lantern,[1.14,21.65],[1.04,21.86,white],[0,27.19,tile]);
     const top=xy(m,1.92);
-    walls(ring(top,.053,4),27.1,29.8704,iron);
+    walls(ring(top,.053,4),27.1,29.8704,iron,iron);
     finial(top,27.2,.23);
     f.panel(m-.55,m+.55,1.92,29.03,29.15,brass);
     f.face(brass,[m+.53,29.35,1.92],[m+1,29.09,1.92],[m+.53,28.83,1.92]);

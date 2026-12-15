@@ -33,6 +33,8 @@ function exclusions(doc,decks,footprints) {
   // Most of the railway was carried along avenues. Placing a timber
   // upright on paving is intentional. Protect the line of travel, even
   // where two approaches cross on a single broad pavement.
+  for(const [x,y,e,n] of [...doc.intramural.walks,[4190.1,-11098.19,4220,-11014]])
+    put([x,y],[e,n],.95);
   for(const row of doc.fair_rail.walk_axes_cm??[]){
     const xy=row.split(' ').map(c=>Number(c)/100);
     for(let i=2;i<xy.length;i+=2)put([xy[i-2],xy[i-1]],[xy[i],xy[i+1]],1.42);
@@ -47,12 +49,13 @@ function exclusions(doc,decks,footprints) {
 }
 
 export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints}) {
-  const main=route(base), g=sculpture(), stations=sculpture();
+  const main=route(doc.intramural,base), g=sculpture(), stations=sculpture();
   const stationClear=exclusions(doc,decks,[...districtFootprints,...footprints]);
   const stops=drawStations(stations,light,{...main,base,footprints,decks,ground,districtFootprints,doc,blocked:stationClear});
   const blocked=exclusions(doc,decks,[...districtFootprints,...footprints]);
   const lines=[], bents=[];
-  for(const [index,line] of [main,...loops(main)].entries()) {
+  const returns=loops(main,doc.intramural);
+  for(const [index,line] of [main,...returns].entries()) {
     const {length,at,segments}=line;
     const wide=index===0, half=wide?3.08:1.46;
     const rails=wide?[-1.83,1.83]:[0];
@@ -70,14 +73,20 @@ export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,
         roadbed(A,B,d,d,a.s,b.s,true);
         for(const sign of signs) {
           const x=d+sign*.77;
-          span(g,A,B,x-.084,x+.084,-.8,-.045,web);
-          if(!light) span(g,A,B,x-.155,x+.155,-.805,-.735,steel);
+          // Barrett's 15-inch stringers above the timber bearing pieces.
+          span(g,A,B,x-.084,x+.084,-.426,-.045,web);
+          span(g,A,B,x-.126,x+.126,-.81,-.426,timber);
+          if(!light) span(g,A,B,x-.155,x+.155,-.45,-.385,steel);
         }
       }
-      for(const sign of signs) {
-        const x=sign*(wide?.565:1.265);
+      // One inside contact rail for each running track. The two
+      // return curves start with opposite tangents at the throats.
+      for(const x of wide ? [-.565,.565] : [index===1? -1.265 : 1.265]) {
         span(g,A,B,x-.048,x+.048,H+.205,H+.33,steel);
-        if(wide&&!light) span(g,A,B,sign*.24-.04,sign*.24+.04,H+.18,H+.31,web);
+        if(!light)for(let s=Math.ceil(a.s/7.62)*7.62;s<b.s;s+=7.62)
+          g.box(off(at(s),x,.04),[.135,.36,.16],steel);
+      }
+      for(const sign of signs) {
         const k=sign*(half-.09);
         span(g,A,B,k-.085,k+.085,-.23,-.01,timber);
       }
@@ -85,7 +94,7 @@ export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,
     // The line passes over the low roofs of Transportation. Represent
     // their hidden framing by roof-level sills rather than columns inside
     // the sheds. Never give the passenger a walk surface on the rails.
-    const count=Math.ceil(length/8.1);
+    const count=Math.round(length/(25*.3048));
     let last=null;
     for(let j=0;j<count;j++){
       const s=(j+.5)*length/count;
@@ -134,7 +143,7 @@ export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,
           g.rod(off(pair,d,-2.48),off(pair,d-sign*1.03,-1.27),.135,.135,cap,4);
           cross(d,top-.1,.365,.15,.365,steel);
         }
-        if(!annex)footprints.push({id:'rail:intramural:'+index+':'+j+':'+sign,
+        if(!annex)footprints.push({id:'rail:intramural-post:'+index+':'+j+':'+sign,
           pts:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[e+u*.21,-z+v*.21]),top});
       }
       if(last&&Math.hypot(pair.e-last.e,pair.n-last.n)>15){
@@ -148,14 +157,29 @@ export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,
       last=pair;
     }
   }
-  add(g.geometry(),'intramural');
-  if(stops.length)add(stations.geometry(),'intramural-stations');
-  // One representative standing consist on a straight, level section.
+  const line=add(g.geometry(),'intramural');
+  line.castShadow=!light;
+  add(stations.geometry(),'intramural-stations').castShadow=!light;
+  // Share one four-car mesh across the four display positions. Keep
+  // each consist on a straight with both trucks on a common grade.
   const train=sculpture();
   drawTrain(train,light);
-  const p=main.at(1900);
-  const mesh=add(train.geometry(),'intramural-train');
-  mesh.rotation.y=Math.atan2(p.x,p.z);
-  mesh.position.set(...off(p,1.83));
+  const stock=train.geometry(), trainPoints=[];
+  for(const [i,[e,n]] of doc.intramural.trains.entries()) {
+    let closest=Infinity,center;
+    for(const seg of main.segments) {
+      const u=Math.max(0,Math.min(seg.d,(e-seg.e)*seg.x-(n-seg.n)*seg.z));
+      const d=Math.hypot(e-seg.e-u*seg.x,n-seg.n+u*seg.z);
+      if(d<closest){closest=d;center=seg.s+u;}
+    }
+    const p=main.at(center),sign=i%2?-1:1;
+    const mesh=add(stock,'intramural-train'+(i?'-'+i:''));
+    mesh.castShadow=!light;
+    mesh.rotation.y=Math.atan2(sign*p.x,sign*p.z);
+    mesh.position.set(...off(p,sign*1.83));
+    trainPoints.push([-1.5,-.5,.5,1.5].map(j=>off(main.at(center+sign*j*47*.3048),sign*1.83,3.6)));
+  }
+  const length=2*main.length+returns[0].length+returns[1].length;
+  line.userData.railway={length,double:main.length,stops,trains:trainPoints,bents:bents.length+7*stops.length};
   return {lines,stops,bents};
 }

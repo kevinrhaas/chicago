@@ -118,11 +118,11 @@
   ],
   "notes": [
     "Lamp and bench groups, flags and stalls follow the photographed sides of the Midway and the open space on the registered Union News plan. The centers, spacing, object counts and dimensions are estimates. The photographs span different dates, crowds and weather during the exposition.",
-    "The two flags and arched passage on the Ferris Wheel use the ground photograph, the colored photograph and Official Views plate 105. Color, proportions, stairs and the mirrored second canopy are reconstructed. The flag cantons are simplified. The model is stationary.",
+    "The two flags and arched passage on the Ferris Wheel use the ground photograph, the colored photograph and Official Views plate 105. Color, proportions, stairs and the mirrored second canopy are reconstructed. The flag cantons are simplified. The wheel follows the reported ride time of about 25 minutes for two turns.",
     "The canopy and booth types abstract several roof profiles. Ground flags suggest the vertical rhythm of flags seen overhead. Modern visitor routes and the original 1893 rail crossings share one scene grade.",
     "Mature trees concentrate in the northern Midway plots, with smaller trees and a few nursery groups at the west entrance. Tree and shrub species, exact outlines and planting density are estimates. No plants obscure the open central axis.",
     "The 60th Street booths inform both sides of the east railway approach. The Stock Pavilion and Libbey planting groups are lower-confidence readings of period drawings. South of the exhibition fronts the stock aisles, railway works and service yards remain largely open. The southern lamp spacing is extrapolated from the Anthropology photograph.",
-    "The low post and wire borders use short rope segments. The paired entrance tents and service gate booths use the generic kiosk shape. Their treatment at 67th Street extrapolates from the photographed 60th Street gate.",
+    "The low post and wire borders use short rope segments. The paired peaks at Cottage Grove and low hipped booths at the east end follow references 11 and 12. Their exact positions are estimates. The generic booths at 67th Street are inferred from the 60th Street gate.",
     "Break the low border at the German, Austrian and Java Village gates to keep the approaches clear. Gaps and post locations are inferred from the photographed entrances.",
     "The boarding courts use the six platform positions on each side reported by the Chicago Tribune on June 18. The surrounding booths and flagpoles move clear of these stair runs. Their placements, heights, colours, and a second arched canopy are inferred."
   ],
@@ -1840,7 +1840,7 @@
     },
     {
       "kind": "lantern",
-      "e": 3825.56,
+      "e": 3831.02,
       "n": -11090.05,
       "height": 6.1,
       "yaw": 180,
@@ -2510,7 +2510,7 @@
     },
     {
       "kind": "awning",
-      "e": 3827.93,
+      "e": 3834.4,
       "n": -11086.49,
       "height": 3.0,
       "yaw": 180,

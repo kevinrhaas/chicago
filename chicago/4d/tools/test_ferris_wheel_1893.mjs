@@ -21,19 +21,20 @@ const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.wa
 const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
 const move = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
 const { ferrisAngle, platformLevels } = await import('../renderers/web/js/ferris-wheel-1893.js');
-const overview=scene.anchors.find(a=>a.id==='ferris_wheel_overlook');
+const overview=scene.anchors.find(a=>a.id==='ferris_wheel_from_above');
+const {checkWheel}=await import('./check_ferris_wheel_1893.mjs');
 const camera=new THREE.PerspectiveCamera(55,16/9,.1,1500);
 const close=(x,y,label,eps=.001)=>assert.ok(Math.abs(x-y)<eps,label+' '+x+' vs '+y);
 
 // Six one-sixth-turn loading pauses followed by a smooth full turn.
 for (let i=0;i<6;i++) {
-  close(ferrisAngle(i*200+10),i*Math.PI/3,'loading');
-  close(ferrisAngle(i*200+20),i*Math.PI/3,'departure');
-  assert.ok(ferrisAngle(i*200+100)>i*Math.PI/3);
+  close(ferrisAngle(i*150+130),(i+1)*Math.PI/3,'loading');
+  close(ferrisAngle(i*150+149),(i+1)*Math.PI/3,'paused');
+  assert.ok(ferrisAngle(i*150+100)>i*Math.PI/3);
 }
-close(ferrisAngle(1200),2*Math.PI,'second circuit');
-close(ferrisAngle(1800),3*Math.PI,'continuous');
-close(ferrisAngle(2400),0,'repeat');
+close(ferrisAngle(900),2*Math.PI,'second circuit');
+close(ferrisAngle(1200),3*Math.PI,'continuous');
+close(ferrisAngle(1500),0,'repeat');
 for (const detail of ['full','light']) {
   let city;
   const originalFetch=globalThis.fetch;
@@ -45,8 +46,8 @@ for (const detail of ['full','light']) {
     city=await createContext({sceneId:'1893',dataBase,terrain,detail});
   } finally { globalThis.fetch=originalFetch; }
   city.group.updateMatrixWorld(true);
-  const part=key=>city.group.getObjectByName('context:fair:ferris-'+key+'-1893');
-  const station=part('wheel'),wheel=part('rim'),cars=part('cars'),drive=part('drive');
+  const part=key=>city.group.getObjectByName('context:fair:ferris-wheel-1893'+key);
+  const station=part(''),wheel=part(':rim'),cars=part(':cars'),drive=part(':drive');
   assert.ok(station.geometry.hasAttribute('aFairCloth'));
   for (const mesh of [station,wheel,cars,drive]) {
     const shader={vertexShader:THREE.ShaderLib.standard.vertexShader,
@@ -56,21 +57,36 @@ for (const detail of ['full','light']) {
   }
   assert.equal(cars.count,36);
   assert.equal(drive.count,4);
+  // The legacy accessibility check advances one full cycle. After two
+  // complete turns the drive pinions retain their fractional revolution.
+  checkWheel(city,scene,terrain);
+  const verifyPinion=total=>{
+    const m=new THREE.Matrix4();
+    drive.getMatrixAt(0,m);
+    close(m.elements[0],Math.cos(total*125/4.5),'pinion x');
+    close(m.elements[1],Math.sin(total*125/4.5),'pinion y');
+  };
+  verifyPinion(4*Math.PI);
   const {x:e,y:base,z:south}=station.position;
   const origin=station.matrixWorld.clone();
   const before=wheel.rotation.z;
-  city.update(.25,camera,3);
-  assert.ok(wheel.rotation.z>before && station.matrixWorld.equals(origin));
+  city.updateRide(.25,40,false);
+  assert.ok(wheel.rotation.z<before && station.matrixWorld.equals(origin));
   const matrix=new THREE.Matrix4();
   const car=i=>{
     cars.getMatrixAt(i,matrix);
     assert.equal(matrix.elements[5],1,'level cabin');
-    return new THREE.Vector3().setFromMatrixPosition(matrix);
+    const v=new THREE.Vector3().setFromMatrixPosition(matrix);
+    v.y+=cars.position.y-base;
+    return v;
   };
   const rim=125*.3048, axle=140*.3048, height=9*.3048;
   // First complete group exchange, then sample all six stopping positions.
   for (let turn=1;turn<=6;turn++) {
-    wheel.userData.advanceWheel(turn===1?156.75:200);
+    city.updateRide(turn===1?129.75:130,40,false);
+    verifyPinion(4*Math.PI+turn*Math.PI/3);
+    city.updateRide(20,40,false);
+    verifyPinion(4*Math.PI+turn*Math.PI/3);
     const lowest=[];
     for (let i=0;i<36;i++) {
       const p=car(i);
@@ -107,7 +123,7 @@ for (const detail of ['full','light']) {
       'fixed steel in car path at '+[x,h]);
   }
   for (let i=0;i<100;i++) {
-    wheel.userData.advanceWheel(.31);
+    city.updateRide(.31,40,false);
     const centers=Array.from({length:36},(_,j)=>car(j));
     for (let j=0;j<36;j++) {
       const p=centers[j], q=centers[(j+1)%36];

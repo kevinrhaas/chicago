@@ -572,7 +572,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     const candidates = contextFootprints ? footprints.concat(contextFootprints(e, n)) : footprints;
     for (const fp of candidates) {
       // T-3319: a parade is ground; an enclosure is its walls, not its plan.
-      if (fp.ground || overhead(fp.guardDeck,e,n)) continue;
+      // Low railway posts may share their plan with a separate high
+      // platform. Keep the post solid to visitors on the ground.
+      if (fp.ground || (fp.clearAbove && state.groundY > fp.top) || overhead(fp.guardDeck,e,n)) continue;
       if (fp.walls) { ({ e, n } = keepOffWalls(fp.walls, e, n)); continue; }
       const lane = laneAt(fp, e, n);
       if (lane) { ({ e, n } = keepInLane(lane, e, n)); continue; }

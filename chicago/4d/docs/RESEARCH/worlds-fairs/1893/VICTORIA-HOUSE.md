@@ -4,7 +4,7 @@ The three exteriors use the site outlines already traced from Union News. Each u
 
 ## What the sources show
 
-**Canada.** [J. F. Jarvis, The Canadian Government Building, 1893](https://www.loc.gov/item/2022654069/) ([stereograph](https://www.loc.gov/resource/stereo.1s46488/)) shows a broad stair, an open colonnade below a balustraded balcony, two windows on each side of a projecting three-window bay and a circular tower. Above the dark windows in the drum are square panels, a railing and a little crown with round openings. [Flinn, Official Guide, page 132](https://archive.org/details/officialguidetow00flin/page/132/mode/1up) shows the return around the corner and describes a dome. The model keeps that dome low behind the upper railing as in the photograph. Spain and Germany appear behind the house in the stereograph, supporting a southeast entrance. The drum sits above the forward bay, a little closer to the plaza than the center of the previous roof proxy. The extent of the stairs on the hidden sides is inferred.
+**Canada.** [J. F. Jarvis, The Canadian Government Building, 1893](https://www.loc.gov/item/2022654069/) ([stereograph](https://www.loc.gov/resource/stereo.1s46488/)) shows a broad stair, an open colonnade below a balustraded balcony, two windows on each side of a projecting three-window bay and a circular tower. Above the dark windows in the drum are square panels, a railing and a little crown with round openings. [Flinn, Official Guide, page 132](https://archive.org/details/officialguidetow00flin/page/132/mode/1up) shows the return around the corner and describes a dome. The model keeps that dome low behind the upper railing as in the photograph. Spain and Germany appear behind the house in the stereograph, supporting a southeast entrance. The drum sits above the forward bay, a little closer to the plaza than the center of the previous roof proxy. The [Official Directory, p. 109](https://archive.org/details/officialdirector00worl/page/109/mode/1up) gives three front doorways, 28 Tuscan columns, and twelve panels on the upper drum. The extent of the stairs on the hidden sides is inferred.
 
 **Great Britain.** [Official Views, plate 71, Victoria House](https://www.gutenberg.org/files/22847/22847-h/images/071.jpg) shows broad bands on the lower story, close timber studs, striped sunshades, three little gables between two large gables and paired chimneys. Above them stands an open lookout with three arches on each side. [Flinn, page 130](https://archive.org/details/officialguidetow00flin/page/130/mode/1up) gives the opposite angle and the pattern over the entrance. The west front opens to a shared porch via the two outer arches. A low screen closes the middle bay. The lookout follows the middle gable, offset from the old square roof proxy.
 
@@ -16,11 +16,11 @@ The plans give location and alignment. The photographs and engravings guide visi
 
 ## Geometry and access checks
 
-The isolated checks used Node 22, the registered buildings and Three.js on level terrain. Each building retained its footprint, one district mesh and a pickable roof. Downward rays checked every tread and the shared British porch. The walker ascended and descended all seven flights, stopping about 0.34 or 0.35 m from the closed wall or door. The same checks passed in Full and Light. The wind data were present and all triangle normals were valid. This test does not cover live weather, local grading, nearby trees or the browser's rendering performance.
+The isolated checks used Node 24, the registered buildings and Three.js on level terrain. Each building retained its footprint, one district mesh and a pickable roof. Downward rays checked every tread and the shared British porch. The walker ascended and descended all seven flights, stopping about 0.34 or 0.35 m from the closed wall or door. The same checks passed in Full and Light. The wind data were present and all triangle normals were valid. This test does not cover live weather, local grading, nearby trees or the browser's rendering performance.
 
 | Building | Full triangles | Light triangles | Exterior flights | Steps per flight |
 | --- | ---: | ---: | ---: | ---: |
-| Canada | 6,894 | 2,830 | 4 | 5 |
+| Canada | 7,042 | 3,034 | 4 | 5 |
 | New South Wales | 3,307 | 1,165 | 1 | 4 |
 | Victoria House | 6,988 | 3,904 | 2 | 4 |
-| Total | 17,189 | 7,899 | 7 | |
+| Total | 17,337 | 8,103 | 7 | |

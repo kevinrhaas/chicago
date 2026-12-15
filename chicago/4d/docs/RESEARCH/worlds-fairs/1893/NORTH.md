@@ -42,7 +42,7 @@ The 1893 Union News plan supplies the street openings, open court shapes, spaces
 
 The centerlines interpolate between those readings. Widths, surface treatment, subdivisions of large courts, short door connections and adjustments around the current water mask are estimates. The 57th Street, Stony Island, Wooded Island, North Pond and North Inlet walks include the scene’s visitor positions.
 
-Bank paving stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. A route to Hunters’ Camp requires two spans, with dry ground between them.
+Bank paving stops at shorelines. The [crossing study](island-crossings.md) joins opposing paths with walkable bridges. The southern route crosses two channels with a stretch of dry ground at Hunters’ Camp between them.
 
 The north district joins the Midway at Stony Island. The walks between Choral Hall and Transportation, and between the Government Building and Manufactures, meet those of the Court of Honor district.
 
@@ -50,7 +50,7 @@ The North Pond promenade passes between the Fine Arts portico and the water. Its
 
 ## Period views and planting
 
-The [placement register](../../../../data/traces/fairgrounds/1893/north-details.json) lists 599 items. Each entry points to its reference by index, starting at zero.
+The [placement register](../../../../data/traces/fairgrounds/1893/north-details.json) lists 716 items. Each entry points to its reference by index, starting at zero.
 
 - [Avenue of State Buildings, Official Views of the World’s Columbian Exposition, plate 63](https://commons.wikimedia.org/wiki/File:Avenue_Of_State_Buildings_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_63.jpg) — Looking along the avenue with the Louisiana sign at left and Fine Arts dome at right. Tall dark single lamps have flared bases and broad caps, in repeated pairs near the walk edges. Tree trunks line clipped lawns. High flagpoles, small urns and pointed canvas booths alternate with open stretches.
 

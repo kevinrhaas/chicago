@@ -15,7 +15,9 @@ function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
   const length=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   const w=length(a,b)/2, D=length(a,d), low=bottom-datum;
   function xy(x,z) {
-    const u=.5+x/(2*w),v=z/D;
+    // Recess the arena facade and its canvas within the registered
+    // lot. Keep the hall on its measured stair and facade coordinates.
+    const u=.5+x/(2*w+(north?1.55:0)),v=north?(z+4.49)/(D+4.97):z/D;
     const mix=i=>(1-v)*((1-u)*a[i]+u*b[i])+v*((1-u)*d[i]+u*c[i]);
     return [mix(0),mix(1)];
   }
@@ -73,7 +75,17 @@ function shop(record,datum,bottom,{light,vertex,strip,slab},north) {
 // Hagenbeck's. A projecting temple portico divides two ranges of three
 // paired openings each. The roof rises again behind the eastern range.
 function arena(record,datum,bottom,args) {
-  const {light,w,D,low,face,panel,box,turn,sash,flag,post}=shop(record,datum,bottom,args,true);
+  const {light,w,D,low,xy,face,panel,box,turn,sash,flag,post}=shop(record,datum,bottom,args,true);
+  const boundary=(l,r,f,t)=>args.walkEdges?.(record.parts[0],
+    [xy(l,f),xy(r,f),xy(r,t),xy(l,t),xy(l,f)]);
+  boundary(-w,w,-.07,D);
+  for(const s of signs){
+    boundary(s*4.05-1.17,s*4.05+1.17,-1.24,0);
+    const x=s*(w-2.3);
+    args.walkEdges?.(record.parts[0],Array.from({length:17},(_,i)=>
+      xy(x+2.7*cos(tau*i/16),2.13+2.7*sin(tau*i/16))));
+  }
+  face('#b9a489',[-2.82,.04,-4.48],[2.82,.04,-4.48],[2.82,.04,0],[-2.82,.04,0]);
   const title=(text,x,y,z,len,h,t=ink,style='block')=>lettering(face,text,x,y,z,len,h,t,style);
   box(wall,-w,w,low,9.22,0,D,roof);
   box(shade,-w-.04,w+.04,low,.59,-.04,D+.04,cream);
@@ -203,8 +215,7 @@ function arena(record,datum,bottom,args) {
     face(dark,p(i,.83,-1.62),p(i+1,.83,-1.62),[0,11.02,-1.62]);
     face(base,p(i+1,.83,-1.62),p(i,.83,-1.62),p(i,1,-1.67),p(i+1,1,-1.67));
   }
-  title('HAGENBECK S ARENA.',0,8.41,-1.53,5.88,.50,ink,'roman');
-  face(ink,[.4,8.73,-1.55],[.486,8.85,-1.55],[.49,8.935,-1.55],[.405,8.935,-1.55]);
+  title('HAGENBECK’S ARENA.',0,8.41,-1.53,5.88,.50,ink,'roman');
   panel(ink,-2.95,2.95,0,7.92,-.036);
   for(let i=-2;i<2;i++)sash(i*1.36+.03,(i+1)*1.36-.03,.04,3.61,-.06,true);
   for(let j=-2;j<2;j++)sash(j*1.4+.05,(j+1)*1.4-.05,5.37,7.78,-.07);

@@ -4,6 +4,7 @@
 // The cars hang vertically from their own pivots, even on the upper arc.
 import * as THREE from 'three';
 import { flagPanels } from './roof-cloth-1893.js';
+import { reducedMotion } from './motion.js';
 import { ferrisStation } from './ferris-station-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
@@ -21,21 +22,26 @@ const trim = 0xf6ddad;
 const glass = 0x374756;
 const side = 15 * foot;
 
-// The Tribune anticipated twenty minutes per turn. Six groups load at
-// 60-degree intervals, then the second circuit is uninterrupted. The
-// twenty-second exchange and five-second speed transitions are estimates.
+// Higinbotham p. 88 gives about 25 minutes for the complete ride.
+// Six loading stops followed by one through turn (Chicagology introduction).
+// The split, dwell and acceleration are estimates. Integrate speed so
+// each stop meets the service platforms without an angular jump.
+const loadingSeconds = 900, throughSeconds = 600;
+function ramp(t, duration) {
+  const ease = 4;
+  if (t <= 0) return 0;
+  if (t >= duration) return 1;
+  if (t < ease) return t*t/(2*ease*(duration-ease));
+  if (t > duration-ease) return 1-ramp(duration-t,duration);
+  return (t-ease/2)/(duration-ease);
+}
+
+const cycle=loadingSeconds+throughSeconds;
 export function ferrisAngle(seconds) {
-  const t = seconds % 2400;
-  const turn = Math.PI*2;
-  function progress(elapsed, duration) {
-    // Integral of a trapezoidal velocity curve, including both stops.
-    const v = Math.max(0, elapsed);
-    if (v < 5) return v*v/(10*(duration-5));
-    if (v > duration-5) return 1-(duration-v)**2/(10*(duration-5));
-    return (v-2.5)/(duration-5);
-  }
-  if (t >= 1200) return turn * (1+progress(t-1200,1200));
-  return turn * (Math.floor(t/200)+progress(t%200-20,180))/6;
+  const t=seconds%cycle;
+  if (t >= loadingSeconds) return 2*Math.PI * (1+ramp(t-loadingSeconds,throughSeconds));
+  const section = loadingSeconds/6;
+  return Math.PI/3 * (Math.floor(t/section)+ramp(t%section,section-20));
 }
 
 // All six stationary car thresholds come from the same dimensions as
@@ -61,7 +67,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   const rgb = new THREE.Color();
   const turn = new THREE.Quaternion();
 
-  // One indexed, vertex-colored batch. Reuse the two primitives even in
+  // Indexed, vertex-colored batches reuse the two primitives even in
   // Full, where the car mullions alone would otherwise need hundreds.
   function stamp(primitive, tint, x, y, z, w, h, d, rotation) {
     const offset = positions.length / 3;
@@ -239,7 +245,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     beam(point(angle,inside,-side),point(angle,inside,side),.21);
     if (!light) beam(point(angle,inside,-side),point(next,inside,side),.14);
   }
-  const wheel=batch('ferris-rim-1893');
+  const wheel=batch('ferris-wheel-1893:rim');
   wheel.geometry.translate(0,-axle,0);
   wheel.position.y+=axle;
 
@@ -276,7 +282,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
       for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
     }
   }
-  const carsMesh=batch('ferris-cars-1893',cars);
+  const carsMesh=batch('ferris-wheel-1893:cars',cars);
 
   // The two visible ends of the drive on each side spin in the opposite
   // direction. The engine itself was sunk beneath the eastern half.
@@ -292,35 +298,44 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     if (!light) beam(onRim(j,radius-.08),onRim(j,radius),.127,dark);
   }
   box(0,0,0,.44,.44,.29,edge);
-  const gears=batch('ferris-drive-1893',4);
+  const gears=batch('ferris-wheel-1893:drive',4);
   unitBox.dispose();
   drum.dispose();
 
   const matrix=new THREE.Matrix4();
-  for (const mesh of [gears,carsMesh]) {
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    // A time-independent conservative sphere avoids clipping moving cars.
-    mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,axle,0),rim+8);
-  }
-  let seconds=43, last;
-  wheel.userData.advanceWheel=dt=>{
-    if (Number.isFinite(dt) && dt>0) seconds=(seconds+dt)%21600;
-    const angle=ferrisAngle(seconds)+Math.floor(seconds/2400)*4*Math.PI;
-    if (last===angle) return;
-    last=angle;
-    wheel.rotation.z=angle;
-    for (let i=0; i<cars; i++) {
-      const phi=(i+.5)*step-angle;
-      carsMesh.setMatrixAt(i,matrix.makeTranslation(rim*Math.sin(phi),axle+rim*Math.cos(phi),0));
+  carsMesh.position.copy(wheel.position);
+  carsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  gears.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // Keep the sphere in the same local frame as the moving instances.
+  carsMesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),rim+6);
+  gears.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,center,0),Math.hypot(gap,side)+radius+.5);
+  function pose(angle, totalAngle) {
+    wheel.rotation.z=-angle;
+    for (let i=0;i<cars;i++) {
+      const phi=(i+.5)*step+angle;
+      carsMesh.setMatrixAt(i,matrix.makeTranslation(rim*Math.sin(phi),rim*Math.cos(phi),0));
     }
     let i=0;
-    matrix.makeRotationZ(-angle*rim/radius);
+    matrix.makeRotationZ(totalAngle*rim/radius);
     for (const x of [-gap,gap]) for (const z of [-side,side]) {
       gears.setMatrixAt(i++,matrix.setPosition(x,center,z));
     }
     gears.instanceMatrix.needsUpdate=carsMesh.instanceMatrix.needsUpdate=true;
+  }
+  pose(0,0);
+  let seconds=0,last=0;
+  station.userData.advanceRide=(dt,elevation=30,paused=false)=>{
+    if (paused || !Number.isFinite(dt) || dt<=0 || elevation<=0 || reducedMotion() ||
+        !station.visible || station.parent?.visible===false) return;
+    // Rim to pinion ratio is 250/9. Retaining the completed circuits
+    // keeps the gears continuous through a loading or cycle boundary.
+    seconds=(seconds+dt)%(9*cycle);
+    const angle=ferrisAngle(seconds);
+    const total=angle+4*Math.PI*Math.floor(seconds/cycle);
+    if (total===last) return;
+    last=total;
+    pose(angle%(2*Math.PI),total);
   };
-  wheel.userData.advanceWheel(0);
   return [station,wheel,carsMesh,gears];
 
   function batch(name,count=1,fixed=false) {

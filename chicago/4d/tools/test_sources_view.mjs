@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {gradeCounts,selectSources,issueGroups,terrainCardId,sceneRows,edgeUse} from '../renderers/web/js/sources.js';
+import { packSourceEdges } from './pack_source_edges.mjs';
+import {unpackSourceEdges,gradeCounts,selectSources,issueGroups,terrainCardId,sceneRows,edgeUse} from '../renderers/web/js/sources.js';
 const e=(claim,confidence,locator=null)=>({entity_type:'structure',entity_id:'a',claim,confidence,locator});
 assert.deepEqual(gradeCounts([e('roof','attested'),e('size','inferred'),e('size','inferred','another issue'),e('size','reconstructed')]),[[1,1,0],[1,0,0]]);
 const rows=JSON.parse(fs.readFileSync(new URL('../data/sidecars/1835/sources/index.json',import.meta.url))).sources;
@@ -12,7 +13,44 @@ assert.ok(selectSources(rows,{...base,query:'Andreas'}).every(r=>/andreas/i.test
 for(const sort of ['claims','entities']){const found=selectSources(rows,{...base,sort});assert.ok(found.every((r,i)=>!i||found[i-1].counts[sort]>=r.counts[sort]));}
 for(const sort of ['date','title']){const found=selectSources(rows,{...base,sort});assert.ok(found.every((r,i)=>!i||(sort==='date'?String(found[i-1].date??'').localeCompare(String(r.date??'')):found[i-1].citation.localeCompare(r.citation))<=0));}
 const known=rows.find(r=>r.source_id==='andreas_1884_v1');assert.equal(known.type,'book');assert.equal(known.tier,3);assert.equal(known.date,'1884');
-for(const row of rows){const file=JSON.parse(fs.readFileSync(new URL(`../data/sidecars/1835/sources/${row.source_id}.json`,import.meta.url)));const counts=gradeCounts(file.edges);assert.deepEqual(row.counts.grades,counts,row.source_id);assert.equal(counts[0].reduce((a,b)=>a+b,0),row.counts.claims);assert.equal(counts[1].reduce((a,b)=>a+b,0),row.counts.entities);}
+let edgeCount = 0, packedCount = 0;
+for (const row of rows) {
+  const file = JSON.parse(fs.readFileSync(new URL(`../data/sidecars/1835/sources/${row.source_id}.json`, import.meta.url)));
+  assert.equal(unpackSourceEdges(file), file, 'plain detail');
+  const packed = packSourceEdges(file);
+  if (packed !== file) packedCount++;
+  const detail = unpackSourceEdges(JSON.parse(JSON.stringify(packed)));
+  assert.deepEqual(detail, file, row.source_id);
+  edgeCount += detail.edges.length;
+  const counts = gradeCounts(detail.edges);
+  assert.deepEqual(row.counts.grades, counts, row.source_id);
+  assert.equal(counts[0].reduce((a,b)=>a+b,0), row.counts.claims);
+  assert.equal(counts[1].reduce((a,b)=>a+b,0), row.counts.entities);
+}
+assert.ok(packedCount);
+console.log(`PASS Sources detail round trip: ${edgeCount} edges, ${packedCount} files packed`);
+
+const source = {source_id:'sample'};
+const edge = {...e('roof','attested'), ...source, use:'scene'};
+const located = {...edge, locator:{page:3}, locator_text:'page 3', scenes:['1904']};
+const fixture = {source, edges:[edge,located,edge,located]};
+const packed = packSourceEdges(fixture);
+assert.equal(packed.edges.headers.length, 2);
+assert.deepEqual(unpackSourceEdges(packed), fixture);
+assert.throws(() => packSourceEdges({...fixture, source:{source_id:'other'}}), /different source/);
+for (const damage of [
+  table => table.headers[0].pop(),
+  table => table.headers[0].push('claim'),
+  table => table.headers[0].push('__proto__'),
+  table => table.rows[0][0] = 99,
+  table => table.rows[0].pop(),
+  table => table.rows[0].push(null),
+  table => table.rows = null,
+]) {
+  const bad = structuredClone(packed);
+  damage(bad.edges);
+  assert.throws(() => unpackSourceEdges(bad), /Invalid source edge/);
+}
 assert.equal(issueGroups([e('a','attested','chicago_democrat_1834_12_03 page 3 column 5'),e('b','inferred',null)])[0][0],'1834-12-03');
 console.log(`PASS Sources view: ${rows.length} sources, every confidence count independently checked, mixed-tier deduplication, filters, sort, issue grouping`);
 

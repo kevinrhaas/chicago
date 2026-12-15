@@ -87,6 +87,10 @@ function kit(record,datum,bottom,api,index,turn) {
   }
   // Retain the survey polygon on the map. The collision boundary follows
   // the two cheeks and either a closed door or a second open mouth.
+  function frontage() {
+    // The outermost counter projects ahead of the row of shops.
+    walkEdges?.(part,[xy(0,1.28),xy(W,1.28),xy(W,D),xy(0,D),xy(0,1.28)]);
+  }
   function gate(l,r,end=D,second=null) {
     const paths=[[[l,end],[l,0],[0,0],[0,D],[l,D]],[[r,end],[r,0],[W,0],[W,D],[r,D]]];
     if(second){
@@ -99,7 +103,7 @@ function kit(record,datum,bottom,api,index,turn) {
   }
   lid(0,W,0,D,.046,buff);
   for(const [p,q] of [[a,b],[b,c],[c,d],[d,a]])api.strip(p,q,bottom,datum+.046,nut);
-  return {W,D,light,face,wall,panel,lid,box,hip,bar,eye,opening,spin,mast,text,gate};
+  return {W,D,light,face,wall,panel,lid,box,hip,bar,eye,opening,spin,mast,text,gate,frontage};
 }
 
 // Underwood & Underwood. The two striped shafts stand on square piers
@@ -405,6 +409,7 @@ function mosque(k) {
 }
 
 function bazaar(k){
+  k.frontage();
   const {W,D,box,hip,panel,wall,opening,mast,light}=k;
   const count=Math.floor(W/5.43);
   for(let j=0;j<count;j++){

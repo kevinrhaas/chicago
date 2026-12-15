@@ -20,7 +20,7 @@ const field = await loadHeightfield(scene.terrain_epoch);
 const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
 const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
 const move = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
-const { spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const { spotTarget, comparisonNote } = await import('../renderers/web/js/photos-tab.js');
 const pictures = JSON.parse(await readFile(new URL('pictures/1893.json', dataBase)));
 const paths = new Map();
 for (const district of ['honor','north','midway']) {
@@ -104,18 +104,28 @@ for (const detail of ['light', 'full']) {
   }
 
   let spots=0;
-  const gallery=new Set(['fair-1893-agriculture','fair-1893-cairo','fair-1893-cairo-minaret',
-    'fair-1893-libbey-field']);
+  const gallery=new Set(['fair-1893-agriculture']);
+  const comparisons=new Map([
+    ['fair-1893-anthropology',6], ['fair-1893-cairo',22],
+    ['fair-1893-cairo-minaret',10], ['fair-1893-libbey-field',29],
+  ]);
   for (const [id,photos] of Object.entries(pictures.by_structure)) {
     const placement=city.exhibitRecord(id).sidecar.placement;
     for (const photo of photos) {
       const pose=spotTarget(photo,placement);
       if (gallery.delete(photo.id)) assert.ok(!pose && photo.view_note,photo.id);
+      if (comparisons.has(photo.id)) {
+        const metres=comparisons.get(photo.id);
+        assert.ok(pose,photo.id);
+        assert.equal(photo.spot.closer_m,metres);
+        assert.equal(comparisonNote(photo),metres+' m closer than the estimated camera position');
+        comparisons.delete(photo.id);
+      }
       if (!pose) continue;
       spots++;
       stand(pose.e,pose.n,photo.id);
       if (id==='anthropology') {
-        assert.match(photo.exhibit_caption,/nearby view from the terrace/i);
+        assert.equal(photo.spot.closer_m,6);
         camera.position.set(s.e,s.groundY+1.65,-s.n);
         camera.rotation.set(pose.pitch*Math.PI/180,-pose.yaw*Math.PI/180,0,'YXZ');
         camera.updateMatrixWorld();
@@ -128,7 +138,8 @@ for (const detail of ['light', 'full']) {
     }
   }
   assert.equal(gallery.size,0);
-  assert.ok(spots>=16);
+  assert.equal(comparisons.size,0);
+  assert.ok(spots>=19);
   city.dispose();
   console.log('1893',detail,routes.length,'walks out and back,',metres.toFixed(1),'m,',spots,'photo stands');
 }
