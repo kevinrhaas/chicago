@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3882, ts: '2026-12-15T20:33:32.790Z', date: 'Dec 15, 2026, 2:33 PM CT', title: 'Look up through the elm branches', kind: 'improvement',
+    items: [
+      'Some limbs now arch above their neighbours while others bend lower. Look up from the sidewalk to see daylight between the branches.',
+    ] },
   { v: 3881, ts: '2026-12-15T20:07:13.266Z', date: 'Dec 15, 2026, 2:07 PM CT', title: 'Look inside the shops on both Midways', kind: 'improvement',
     items: [
       'In 1893, follow the striped awnings in Cairo, browse the bazaar displays and visit the Irish village gates.',
