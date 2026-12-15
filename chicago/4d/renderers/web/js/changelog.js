@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3832, ts: '2026-12-15T06:22:00.431Z', date: 'Dec 15, 2026, 12:22 AM CT', title: 'Compare the Burlington engines and cross the lagoon in 1933', kind: 'feature',
+    items: [
+      'Use From this spot at the railway display to compare two Newberry photographs. Climb the steps beside the smaller engine.',
+      'Look up at the two tiers of Sky Ride windows, cross the timber bridges and follow Adler’s twelve gilded zodiac reliefs in Full mode.',
+    ] },
   { v: 3831, ts: '2026-12-15T05:51:18.054Z', date: 'Dec 14, 2026, 11:51 PM CT', title: 'See what survives the winter', kind: 'feature',
     items: [
       'Walk around a street elm in 1871 or 1904. Its limbs fork at different heights and its leaves turn along smaller branches.',

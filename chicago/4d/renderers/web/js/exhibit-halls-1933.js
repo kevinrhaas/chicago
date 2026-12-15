@@ -95,7 +95,7 @@ function tower(part,datum,bottom,api,frame,number) {
       [.78,.17],[.64,.06],[.42,.03],[.23,.066],[.09,.19]]]
   };
   signWriter(datum,api)(front,label,endOfRail+1.16,3.12,.389,gold,
-    {glyphs,advance:1.018,radius:.054,depth:.086});
+    {glyphs,width:7.06,gap:.069,space:.31,radius:.054,depth:.086});
 
   // Local axes point east toward the drive and north along the terrace.
   // The blade and stepped upper walls sit inside the original end bay.

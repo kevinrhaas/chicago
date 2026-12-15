@@ -1,0 +1,24 @@
+{
+  "id": "newberry_burlington_comparison_417693",
+  "type": "illustration",
+  "citation": "50 Years of Progress in Burlington Locomotives. Century of Progress promotional postcard. Newberry Library, NBY 417693, COP1447.",
+  "author": "Unidentified",
+  "date": "1930s, exact date unknown",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:50_Years_Of_Progress_In_Burlington_Locomotives_(NBY_417693).jpg",
+  "archived_url": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417693",
+  "locator": "Printed comparison table at bottom right, No. 35 column. Description of the two engines at bottom left.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The Commons pre-1931 date claim conflicts with the fair depicted on the card. Only factual dimensions and historical descriptions are used. The image is not reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the comparison table and exhibit caption on the 827 × 533 Commons scan. SHA-256 fc363432505524cfb48c787c4796ab098bc663a642e9f73b188b78b67ea0f168.",
+  "what_it_supplies": [
+    "The card compares Nos. 35 and 3000 side by side at the fair. No. 35 is listed as 55 feet long, with a boiler about 4⅓ feet in diameter and drivers about 5⅓ feet in diameter."
+  ],
+  "what_it_does_not_supply": [
+    "A surveyed track layout, a specific exposure date, colors or step dimensions."
+  ]
+}

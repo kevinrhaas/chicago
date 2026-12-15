@@ -418,10 +418,15 @@ function italy(ctx) {
     light,
     vertex:(p,y,tint)=>api.vertex(p,datum+top-1.98+(y-datum)*1.45,tint),
   });
+  // Flat-topped A and square foot of the L on the aircraft fin.
+  const caps={
+    A:[[[.04,0],[.37,.91],[.53,.91],[.86,0]],[[.15,.343],[.75,.343]]],
+    L:[[[.11,1],[.11,.09],[.81,.09]]],
+    T:[[[.02,.91],[.88,.91]],[[.45,.91],[.45,0]]]
+  };
   for (const f of [frame(b,c),frame(d,a)]) {
-    const letters=[['I',.42],['T',1.26],['A',2.51],['L',3.93],['I',4.99],['A',6.01]];
-    for (const [l,x] of letters) longLetters(f,l,x-.481,0,1.07,ivory,{radius:.09,depth:.14,
-      glyphs:{A:[[[.04,0],[.37,.93],[.53,.93],[.86,0]],[[.15,.343],[.75,.343]]]}});
+    longLetters(f,'ITALIA',.31,0,1.07,ivory,
+      {glyphs:caps,width:f.w-.62,gap:.244,radius:.09,depth:.14});
     f.ledge(0,f.w,top-2.19,top-2.09,shade,.08);
     for (let k=1;k<20;k++) {
       const x=k*f.w/20;
@@ -486,7 +491,8 @@ function italy(ctx) {
     prev=next;
   }
   const nose=frame(xy(-2.29,3.45),xy(2.29,3.45));
-  word(nose,'ITALIA',.67,4.158,.48,dark,{radius:.083,depth:.071});
+  word(nose,'ITALIA',.79,4.158,.48,dark,
+    {glyphs:caps,width:3,gap:.126,radius:.083,depth:.071});
 }
 
 export function drawInternational(record,datum,bottom,api) {

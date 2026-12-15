@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
 import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
 import { blossom } from './blossom.js';
+import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
 
 const plants = new Set(['flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
@@ -32,7 +33,7 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, aspect=1}) {
+function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, aspect=1}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -117,7 +118,11 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
     }
   }
 
-  if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
+  if (esplanade && kind==='standard') {
+    adlerLamp({pole,taper,light});
+  } else if (esplanade && kind==='pool') {
+    adlerBasin({box,quad,light});
+  } else if (['globe','cluster','lantern','standard','speaker'].includes(kind)) {
     const modern=kind==='standard'||kind==='speaker';
     const stem=modern?.012:.015;
     pole(0,0,0,.046,.043,iron,.85);
@@ -608,8 +613,11 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const w=wide.has(kind)?width:kind==='bench'?1:h, d=wide.has(kind)?depth:kind==='bench'?1:h;
     const bed=historic&&kind==='flowerbed';
     const aspect=kind==='flowerbed'?clamp(Math.round(w/d),1,6):1;
-    const key=bed?kind:kind+':'+(tint??'')+':'+aspect;
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, instances:[] });
+    // Only the traced Adler run gets the monthly pools and flared lamps.
+    const esplanade=year==='1933' && e>2320 && e<2499 && n>-2290 && n<-2270 &&
+      (kind==='pool'||kind==='standard');
+    const key=esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect;
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -623,12 +631,13 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const range=flying && banners.has(kind) ? flags.street(kind,e,n,h,angle,floor,tint??'#b14830') : null;
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
     groups.get(key).instances.push({e,n,xform,range,closeM:34+.5*Math.hypot(w,d),petals:bed?new THREE.Color(tint):null,
-      reach:kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
+      reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
     if (historic && kind==='bandstand') {
       bandstandWalk('furnishing:'+i,xform,decks,footprints);
     } else if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
       const halfW=kind==='bandstand'?.51:.5;
-      const halfD=booths.has(kind)?.35:halfW;
+      // The low lamps stand in clipped hedges beside the outer coping.
+      const halfD=esplanade ? halfW+.79/d : booths.has(kind)?.35:halfW;
       const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
         const v=new THREE.Vector3(a*halfW,0,b*halfD).applyMatrix4(xform);
         return [v.x,-v.z];
@@ -637,7 +646,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
   }
-  for(const {kind,tint,aspect,instances} of groups.values()) {
+  for(const {kind,tint,aspect,esplanade,instances} of groups.values()) {
     if (historic && (planted1893.has(kind)||kind==='palm')) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
       for (const near of [false,true]) {
@@ -665,9 +674,10 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // compact planting beyond the bed's far edge plus walking distance.
     const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, aspect});
+      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, aspect});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
-      let surface = year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
+      let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
+        year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
       if (geo.hasAttribute('aFairCloth')) {
         flagMaterial ??= material.clone();
         surface=flagMaterial;

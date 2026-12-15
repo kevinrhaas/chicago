@@ -168,10 +168,9 @@ export function drawCarter(record,datum,bottom,api) {
     Y:[[[.036,.982],[.45,.503],[.864,.982]],[[.45,.503],[.45,0]]]
   };
   function sideWord(label,start,width,height) {
-    const pitch=width/(label.length*1.138-.238);
-    const face={xy:(x,d)=>right.xy(start+x*pitch/height,d+.083)};
-    word(face,label,0,8.355-height/2,height,ivory,
-      {glyphs:sideCaps,advance:1.138,radius:.092,depth:.054});
+    const face={xy:(x,d)=>right.xy(x,d+.083)};
+    word(face,label,start,8.355-height/2,height,ivory,
+      {glyphs:sideCaps,width,gap:height*.081,radius:.092,depth:.054});
   }
   sideWord('TEMPLE',.117,2.166,.583);
   sideWord('OF',2.369,.458,.384);
@@ -199,14 +198,14 @@ export function drawCarter(record,datum,bottom,api) {
       pos+=(s.length+1)*1.07*size;
     }
   }
-  // Independent height and advance accommodate the narrow, tall letters.
+  // Keep the small stencil breaks and the outlined upper row. The
+  // wider break after THE separates the two groups beside the head.
   function marquee(label,center,y,width,height,glyphs,outlined) {
-    const face={xy:(x,d)=>xy(center-width/2+x*width/(label.length-.1),d)};
-    const style={advance:1,glyphs,depth:outlined ? .083 : .093,radius:outlined ? .1 : .115};
-    const scaled={xy:(x,d)=>face.xy(x/height,d)};
-    word(scaled,label,0,y,height,ink,style);
-    if(outlined) word(scaled,label,0,y,height,ivory,
-      {...style,radius:.045,frontOffset:.014,inlay:true});
+    const style={glyphs,width,gap:outlined ? .065 : .051,space:.25,
+      depth:outlined ? .083 : .093,radius:outlined ? .1 : .115};
+    word(f,label,center-width/2,y,height,ink,style);
+    if(outlined) word(f,label,center-width/2,y,height,ivory,
+      {...style,outerRadius:style.radius,radius:.045,frontOffset:.022,inlay:true,inset:.051});
   }
   marquee('CARTER',mid-3.58,6.36,3.35,.79,fascia,true);
   marquee('THE GREAT',mid+3.55,6.36,3.94,.79,fascia,true);

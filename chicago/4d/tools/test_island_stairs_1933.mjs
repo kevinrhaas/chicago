@@ -162,6 +162,30 @@ for(const tier of ['full','light']) for(const [id,flights,count,height,extra] of
   guard(start,outside,dist(start,outside),height);
  }
  if (id==='chinese_lama_temple') {
+  // The gate and booth are outside the traced roof. As in the live
+  // context, supply them through the router's extra footprint index.
+  const {createRouter}=await import(root+'renderers/web/js/route.js');
+  const router=createRouter({terrain,decks,surfaceAt:walker.surfaceAt,
+   extra:()=>({footprints}),cell:1,inflate:.1});
+  const street={e:1873,n:-2945}, court={e:1866.32,n:-2955.96};
+  const route=router.plan(street,court,{mode:'walk'});
+  assert(route && route.length_m<15 && router.clearSegment(street.e,street.n,court.e,court.n),
+   tier+' Jehol gate');
+  assert(!router.clearSegment(1877,-2954.4,1876.29,-2955.31),tier+' Jehol fretwork');
+  assert(!router.clearSegment(1876.4,-2951.4,1874.65,-2951.6),tier+' Jehol booth');
+  // Approach from the street along the stair axis, climb and return.
+  const [l,r,p,q]=stair[0].pts, foot=blend(l,r), rear=blend(p,q);
+  const u=foot.map((v,i)=>(rear[i]-v)/dist(foot,rear));
+  const streetStart=foot.map((v,i)=>v-27*u[i]);
+  for (const sprint of [false,true]) {
+   walker.teleport({local_e:streetStart[0],local_n:streetStart[1],yaw_deg:Math.atan2(...u)*180/Math.PI});
+   const advance=forward=>walker.update(sprint ? .04:.024,{...move,sprint,forward});
+   let steps=0;
+   while (dist(streetStart,here())<28.48 && steps++<600) advance(1);
+   assert(steps<600 && close(state.groundY-datum,height,.035),tier+' Jehol entry');
+   while (dist(streetStart,here())>.27 && steps++<1200) advance(-1);
+   assert(steps<1200,tier+' Jehol exit');
+  }
   const porch=decks.find(d=>d.kind==='terrace').pts;
   const [a,b]=porch, edge=blend(a,b,.22);
   const start=[edge[0]+(b[1]-a[1])/dist(a,b),edge[1]-(b[0]-a[0])/dist(a,b)];

@@ -2266,7 +2266,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   // Coarser levels walk every second (mid) or fourth (far) node of a limb:
   // the same limb, in fewer, longer segments.
   const stride = lod === 'near' ? 1 : lod === 'mid' ? 2 : lod === 'far' ? 4 : 8;
-  let minRad = (coarse ? arch.minRadCoarse?.[lod] : null) ?? arch.minRad?.[lod]
+  let minRad = spec.minRad?.[lod] ?? (coarse ? arch.minRadCoarse?.[lod] : null) ?? arch.minRad?.[lod]
     ?? (lod === 'near' ? 0 : lod === 'mid' ? 0.03 : 0.07);
   // T-3429: a bare elm at the mid ring draws its winter wood whole, as tubes.
   const bareMid = wintry && lod === 'mid';

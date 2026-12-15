@@ -45,6 +45,32 @@ const buildings=require('../data/context/1933.json').fair_districts.flatMap(d=>d
      for(let i=k*n;i<(k+1)*n;i++)for(let c=0;c<3;c++)mean[c]+=data[4*i+c]/n;
      if (mean.some(x=>Math.abs(x-128)>6))throw Error('biased layer '+k+': '+mean);
     }
+    // A faint second set of masonry joints used to run through the
+    // scanned stone at eighth-tile intervals. Measure the opposing
+    // vertical slopes on those lines, excluding the actual tile seam.
+    function average(layer,channel,line,column=false) {
+      let total=0;
+      for(let i=0;i<width;i++) {
+        const sample=column ? i*width+line : line*width+i;
+        total+=data[4*(layer*n+sample)+channel];
+      }
+      return total/width;
+    }
+    const spacing=width/128;
+    for(let y=width/8;y<width;y+=width/8) {
+      if(Math.abs(average(2,2,y-spacing)-average(2,2,y+spacing))>10)
+        throw Error('second masonry joint at '+y);
+    }
+    // The two sloping edges of a panel surround one 1.22 m boundary.
+    for(const x of [0,width/2]) {
+      const left=average(1,1,(x+width-1)%width,true);
+      const right=average(1,1,x,true);
+      if(left<=136||right>=120)throw Error('panel edges at '+x);
+    }
+    // A continuous wood sample has no full-width cracks between boards.
+    for(let y=0;y<width;y++)
+      if(Math.abs(average(3,0,y)-average(3,0,(y+1)%width))>40)
+        throw Error('board seam embedded in the wood grain');
     // Hold the direct light fixed so the only changes in the frame come
     // from the fair lights. Read pixels in both directions across dusk.
     const {createConfidenceView}=await import('/js/confidence.js');

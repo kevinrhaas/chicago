@@ -15,7 +15,7 @@ The dark pyramid above the marble walls was a skylight. Its steel frame carried 
 
 ## Estimating the height
 
-Both camera fits put the outer coping 40 ft above local grade. The aerial gives a west entrance floor about 3.46 m above that grade, close to the reconstructed 3.58 m stair rise. Taking the other two Sanborn numbers from this raised floor places the entrance ridge at 3.58 + 13.716 m and the drum cornice at 3.58 + 18.288 m. This interpretation brings both features close to their heights in the two views. The map does not explicitly identify those reference levels or give separate heights for the skylight and trident.
+The camera fits use the terrace as the local datum and place the outer coping 40 ft above it. The aerial gives a west entrance floor about 3.46 m above the terrace, close to the reconstructed 3.58 m stair rise. Taking the other two Sanborn numbers from this raised floor places the entrance ridge at 3.58 + 13.716 m and the drum cornice at 3.58 + 18.288 m. This interpretation brings both features close to their heights in the two views. The map does not explicitly identify those reference levels or give separate heights for the skylight and trident.
 
 | Feature | 1933 aerial, estimated m | 2015 north view, estimated m | Model, m |
 | --- | ---: | ---: | ---: |
@@ -28,6 +28,14 @@ Both camera fits put the outer coping 40 ft above local grade. The aerial gives 
 | Tip of trident | 33.42 | 33.36 | 33.420 |
 
 The decimal places allow a check of the mesh. The two glass-base estimates differ by 1.36 m. Both depend on the same registered outline and assumed coping height, so their agreement elsewhere cannot establish survey accuracy. Perspective, occlusion, lens distortion and the choice of which lip to measure all affect the readings. The 2015 red light makes the exact tip difficult to locate. The glass color, four horizontal courses and sixteen divisions per face in Full are estimates informed by the photographs.
+
+## The terrace and west forecourt
+
+The September aerial shows two flights separated by a level plaza. The upper flight has two narrow handrails, with a broad clear lane between them. The lower flight reaches the curbside walk between two lampposts. On both sides the parapet turns back in steps above patches of dark foliage. The National Register nomination also describes a terrace around the building. The April plan marks the southern extension as basement. The reconstructed terrace crosses its roof, leaving the outer wall of the main hall behind it.
+
+The table uses terrace level as zero. The model carries the previous 2.05 m basement rise around the building, placing the trident about 35.47 m above the approach. The change preserves the roof proportions. The rise, tread counts, baluster profiles, lamp heads, plants and the outline on the far side are estimates. The July scene borrows the approach from the September photograph. The modern lake wing and planting scheme are excluded.
+
+For a check, take a 2370 × 800 pixel crop of the full aerial at (1030, 1550) and scale it to 1300 pixels wide. Use the aerial camera below, converting crop measurements back to full image pixels first. On the north side the upper and lower lips of the **lower** flight fall near (471, 265) and (468, 316) respectively. Intersecting these sight lines with planes at 0 and −2.05 m gives eastings of about 1901 and 1893 m, both near northing −2120 m. The lamp feet near (485, 345) and (836, 350) place the curb roughly 7 m west of the first tread. The two shoulders are regularized about the west portico axis.
 
 ## Reproducing the measurements
 

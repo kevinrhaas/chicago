@@ -43,6 +43,23 @@ for (const detail of ['full','light']) {
     assert.ok(g.variants<=8 && g.drawCalls<=4);
     assert.ok(trees.stats.triangles>0);
   }
+  // Look east from the first Adler pool. The maples fork below the hedge.
+  // Their distant wood must reach the crown even after pruning fine twigs.
+  camera.position.set(2327,3.65,2281.1);
+  trees.update(.016,camera);trees.settle();trees.update(.016,camera);
+  const wood=trees.group.getObjectByName('street-trees-far-wood');
+  const matrix=new THREE.Matrix4(), box=new THREE.Box3(), variants=new Set();
+  for(let i=0;i<wood.instanceCount;i++){
+    if(!wood.getVisibleAt(i)) continue;
+    wood.getMatrixAt(i,matrix);
+    const [x,,z]=matrix.elements.slice(12,15);
+    if(x<2370 || x>2440 || Math.abs(z-2281)>17) continue;
+    const id=wood.getGeometryIdAt(i);
+    wood.getBoundingBoxAt(id,box).applyMatrix4(matrix);
+    assert.ok(box.max.y>4, `Adler maple at ${x}, ${z} stops ${box.max.y-2} m above grade`);
+    variants.add(id);
+  }
+  assert.ok(variants.size>0,'expected distant maple wood along the pools');
   console.log(detail,stems.length,'grown trees',tubs.count,'tubs',trees.stats.grown.templateTriangles,'template triangles');
   trees.dispose();city.dispose();
 }
