@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""T-4233. Check July 1 fair evidence without treating a map as an opening record."""
+import argparse
+from datetime import date, datetime
+from functools import lru_cache
+import json
+from pathlib import Path
+import re
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+# These particular editions underpin the traced district footprints. A photograph
+# of the 1934 fair can illustrate a comparison but cannot take their place.
+PLANS = {"1893": ("union_news_jackson_park_1893", "1893"),
+         "1933": ("sanborn_1933_century_progress", "April 1933")}
+GUIDES = {"1893": "flinn_1893_official_guide", "1933": "century_of_progress_1933_official_guide"}
+
+
+def read(path):
+    return json.loads((DATA / path).read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def evidence(key):
+    record = read(f"sources/{key}.json")
+    if record["id"] != key or not record.get("verified"):
+        raise ValueError(f"Unverified date evidence: {key}")
+    return record["date"]
+
+
+def later_source(value, target):
+    """Only reject an unambiguously later day, month or year.
+
+    Ranges, undated prints and recollections require a separate reading.
+    """
+    value = value.strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return date.fromisoformat(value) > target
+    if re.fullmatch(r"\d{4}", value):
+        return int(value) > target.year
+    if re.fullmatch(r"[A-Za-z]+ \d{4}", value):
+        try:
+            return datetime.strptime(value, "%B %Y").date() > target
+        except ValueError:
+            pass
+    return False
+
+
+def check_site(year, site, target):
+    key, label = site["id"], site["label"]
+    if PLANS[year][0] not in site["source_ids"]:
+        raise ValueError(f"{key}: review footprint against the {year} plan")
+    for source in site["source_ids"]:
+        when = evidence(source)
+        if later_source(when, target):
+            # Only the documented comparison print can postdate the scene.
+            # check_details also requires the guide and the period covers.
+            if (key, source, when) != ("time_fortune_1933", "kf_time_fortune_1933", "1934"):
+                raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
+    if year == "1933":
+        # Distinguish Ford's new pavilion from the 1933 glass exhibits and cars.
+        for text in (key, label):
+            name = re.sub(r"[^a-z0-9]+", " ", text.lower())
+            if re.search(r"\b1934\b|\bford (?:motor company |exposition )?(?:building|pavilion|rotunda)\b", name):
+                raise ValueError(f"{key}: second-season exhibit in the July 1933 scene")
+    if set(site["source_ids"]) == {PLANS[year][0]} and site["confidence"] != "reconstructed":
+        raise ValueError(f"{key}: plan alone does not confirm construction")
+
+
+def require(site, *sources):
+    missing = set(sources).difference(site["source_ids"])
+    if missing:
+        raise ValueError(f"{site['id']}: missing period evidence {sorted(missing)}")
+
+
+def check_details(year, sites, target):
+    guide = GUIDES[year]
+    if year == "1893":
+        # Scientific American, July 1 (inaugural rides), and the dated fire
+        # photographs linked in JULY-FIRST.md. A publication date alone
+        # cannot establish the start of wheel operation.
+        if target < date(1893, 6, 21):
+            raise ValueError("Ferris Wheel inaugural rides were June 21")
+        if target >= date(1893, 7, 10):
+            raise ValueError("Revisit the intact Cold Storage model after the July 10 fire")
+        # Flinn p. 49 distinguishes the scheduled show from its sheds.
+        require(sites["stock_sheds_1"], guide)
+        if target < date(1893, 8, 21) and "August 21" not in read(
+                "traces/fairgrounds/1893/exhibits.json")["stock_sheds_1"][0]:
+            raise ValueError("Retain the later livestock show date at the July stock yards")
+        cold = sites["cold_storage_house"]
+        require(cold, guide)
+        roofs = [p["height_m"] for p in cold["parts"] if not p.get("base_m") and p["style"] != "tower"]
+        if not roofs or not any(p["style"] == "tower" and
+                                0 < p.get("base_m", 0) <= max(roofs) < p["height_m"]
+                                for p in cold["parts"]):
+            raise ValueError("Cold Storage needs its pre-fire roof and observatory")
+        require(sites["ferris_wheel"], "tribune_ferris_wheel_1893")
+        if date.fromisoformat(evidence("tribune_ferris_wheel_1893")) > target:
+            raise ValueError("Wheel dimensions need the pre-July Tribune account")
+    else:
+        # Book of the Fair, “Special Events”, first paragraph.
+        if target < date(1933, 5, 27):
+            raise ValueError("The fair gates opened on May 27, 1933")
+        require(sites["sky_ride_1933"], guide)
+        require(sites["travel_rail_exhibit_1933"], guide)
+        covers = ("time_fdr_1933", "time_hirohito_1932")
+        require(sites["time_fortune_1933"], guide, *covers, "fortune_covers_1932")
+        if any(date.fromisoformat(evidence(key)) > target for key in covers):
+            raise ValueError("TIME issue postdates the fair scene")
+        if evidence("fortune_covers_1932") != "July and August 1932":
+            raise ValueError("Review the two Fortune sign illustrations")
+
+
+def check_photos():
+    # These prints were published in 1934 or catalogued across both seasons.
+    # The exposure dates are unknown. Leave them available for comparison.
+    photos = {p["id"]: p for p in read("traces/fairgrounds/1933/photos.json")}
+    for key in ("sinclair-official", "tavern-official", "time-fortune-official", "nby-2768", "nby-2791",
+                "nby-2837", "nby-2851"):
+        plate = photos[key]
+        if plate.get("years") == [1933, 1933] or "1934" not in plate.get("date_note", ""):
+            raise ValueError(f"{key}: retain the uncertain exposure date and 1934 caveat")
+
+
+def check(scene_id, show_sites):
+    year = scene_id[:4]
+    target = date(int(year), 7, 1)
+    scene = read(f"scenes/{scene_id}.json")
+    context = read(f"context/{scene_id}.json")
+    if scene["target_date"] != target.isoformat() or context["date"] != target.isoformat():
+        raise ValueError(f"{scene_id}: scene and context must both represent {target}")
+    if scene_id == "1893_downtown":
+        return
+    plan, edition = PLANS[year]
+    if evidence(plan) != edition or evidence(GUIDES[year]) != year:
+        raise ValueError(f"{year}: review changed plan or guide edition")
+    sites = {context["fair_landmark"]["id"]: context["fair_landmark"]}
+    for district in context["fair_districts"]:
+        if str(district["year"]) != year:
+            raise ValueError(f"Wrong fair year for {district['district']}")
+        for site in district["buildings"]:
+            sites[site["id"]] = site
+    for site in sites.values():
+        check_site(year, site, target)
+    check_details(year, sites, target)
+    plan_only = sorted(key for key, site in sites.items() if len(set(site["source_ids"])) == 1)
+    print(f"{target}: {len(sites)} mapped sites including the landmark, "
+          f"{len(plan_only)} citing only the plan. Opening status requires separate evidence.")
+    if show_sites:
+        print("\n".join(plan_only))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list-plan-only", action="store_true", help="Print the sites needing corroboration")
+    args = parser.parse_args()
+    for scene_id in ("1893", "1893_downtown", "1933"):
+        check(scene_id, args.list_plan_only)
+    check_photos()

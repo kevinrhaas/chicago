@@ -55,10 +55,10 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   }
   // A flag extends over the roof and has a front and back in this
   // single-sided batch. Keep the stripes even in the distant silhouette.
-  function flag(x,z,y,h,w) {
+  function flag(x,z,y,h,w,stars=false) {
     post(x,z,.067,y,h,bronze,4);
     roofFlag(vertex,xy(x,z),xy(x+w*.41,z+w),datum+h-.25,w*.64,light,
-      {colors:['#af3c32',trim],bands:light?3:7,canton:'#2a4464'});
+      {colors:['#af3c32',trim],bands:13,canton:'#2a4464',stars});
   }
   // A semicircle with a separate moulding face and a return into the
   // opening. Rotate with the wall by changing the local frame.
@@ -465,7 +465,7 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
     panel(l+.18,r-.18,2.13,1.22,4.53,brass);
     panel(l+.39,r-.39,2.08,1.44,4.29,gilt);
     procession(s*8.24,1.99,s,1.62,false);
-    flag(14.02*s,.45,25,40.7,3.35);
+    flag(14.02*s,.45,25,40.7,3.35,true);
   }
   // Recessed tympanum, fan, lettering and three doorways.
   arch(front,0,spring,3.02,5.43,6.45,6.69,bronze,gold,segments,brass);
@@ -586,7 +586,7 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
     }
   }
 
-  flag(0,mid,lantern.height_m-.22,58.14,3.1);
+  flag(0,mid,lantern.height_m-.22,58.14,3.1,true);
   // Twin domed kiosks beside the portal.
   for(const side of [-1,1]) {
     const x=side*17.92;

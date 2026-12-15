@@ -22,6 +22,12 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Windows, walks and photo views at both fairs (14 December 2026)
+
+The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 113 links to 86 distinct plates and records unresolved foreground conflicts.
+
+Windows sit inside the walls and paving returns to grade. The new [street details](RESEARCH/worlds-fairs/WALKING-DETAIL.md) are visual estimates. A jump now refreshes nearby ground, water, foliage and shadows before the first draw. Checks cover 26 spawn and anchor positions across the two fairgrounds and 1893 downtown. [July 1 checks](RESEARCH/worlds-fairs/JULY-FIRST.md) preserve the intact Cold Storage Building and flag uncertainties about which exhibits were open.
+
 ## Inspecting plant form and motion (14 December 2026)
 
 In the six landscapes, look for differences in the outline of the crown, relief on the bark and light across individual leaves. Weather, flowering and leaf colour follow the viewing date. Grass bends near moving people and teams. The plant forms and their response to weather and traffic are reconstructed.

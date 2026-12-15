@@ -6,6 +6,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## Where to start
 
+**Both fairs · [Comparing the pictures](PHOTO-CHECKS.md) and [walking the grounds](WALKING-DETAIL.md) (T-4228, T-4230, T-4231, T-4232, T-4233)**
+
+Start with the [78-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Only the Anthropology visitor position changed. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
+
 **1893 · [National pavilions and promenade](1893/NATIONAL-PAVILIONS.md) (T-4224, T-4225, T-4226)**
 
 Start at **Go to → Photos → Germany Pavilion**. Look west through the trees, then walk to Spain and try both flights up to the doors. Check Haiti’s porch and the Indian Pavilion’s arches from the avenue. Follow the lakefront north to Ceylon. Across the pond, try both sides of Costa Rica, especially the lower steps on the bank. See the study for source photographs, estimated camera positions and details still needing evidence.

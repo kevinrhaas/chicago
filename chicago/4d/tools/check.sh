@@ -9970,5 +9970,18 @@ step "Close garden and fair flowers keep their shape through bud and bloom" \
 step "Prairie fans and prostrate mats stay rooted in their recorded communities" \
   node tools/test_living_ground.mjs
 
+step "Both fairs retain their credited photographs, measured controls and walkable views (T-4228)" \
+  node tools/check_fair_photos.mjs
+step "Exposition windows and entrances have depth in both detail tiers (T-4230)" \
+  node tools/test_fair_openings.mjs
+step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
+  node tools/test_fair_paving.mjs
+step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
+  python3 tools/check_fair_dates.py
+step "Dated exposition flags use the right stars for the day (T-4233)" \
+  node tools/test_fair_dates.mjs
+step "Fair arrivals update the ground and water before a frame is drawn (T-4232)" \
+  node tools/test_fair_reach.mjs
+
 check_summary
 exit $CHECK_FAILED

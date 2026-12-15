@@ -1,6 +1,7 @@
 /** Fair promenades. The paving is keyed to the world grid, so a court reads
  * continuously across joins between districts. The 1933 layer adds shared close-up grain. */
 import { finish1893 } from './fair-paving-1893.js';
+import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
 
 const palette = {
@@ -77,8 +78,11 @@ export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
   const a = (year === '1893' ? -1 : 2) * Math.PI / 180;
   const c = Math.cos(a)/8, s = Math.sin(a)/8;
-  return doc.fair_walks.map(({ finish, en_cm, triangles }) => {
-    const coords = en_cm.split(' ').map(Number);
+  const layers = doc.fair_walks.map(({finish,en_cm,triangles}) => ({
+    finish, coords:en_cm.split(' ').map(Number), indices:triangles.split(' ').map(Number)
+  }));
+  return layers.map(layer => {
+    const { finish, coords, indices } = layer;
     const positions = [], uv = [], normals = [], flags = [];
     for (let i=0; i<coords.length; i+=2) {
       const e = coords[i]/100, n = coords[i+1]/100;
@@ -88,17 +92,23 @@ export function fairWalks(doc, ground, confidence, detail) {
       flags.push(1);
     }
     const geometry = new THREE.BufferGeometry();
+    if (finish === 'edging') {
+      const colors=closeWalkEdge(layers,{coords,indices,positions,normals,uv,flags});
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+    }
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(flags, 1));
-    geometry.setIndex(triangles.split(' ').map(Number));
+    geometry.setIndex(indices);
     const material = new THREE.MeshStandardMaterial({
-      color:palette[year][finish], roughness:1,
+      color:palette[year][finish], roughness:1, vertexColors:finish==='edging',
       polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2
     });
     if (year === '1893') finish1893(finish, detail === 'light', material);
     else finish1933(finish, detail === 'light', material);
+    const bond=year==='1893' ? bond1893[finish] : bond1933[finish];
+    if (bond) addJoints(material,bond);
     confidence?.patch(material);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
@@ -156,12 +166,27 @@ function wear1933() {
   return wear;
 }
 
-// Width in metres, stagger in courses. Integrate each joint over a pixel
-// so even Light can resolve it close up without crawling in the distance.
-const bond1933={
-  edging:[.5,.25,.5], terrace:[1,1,.5], court:[2,2,0], promenade:[2,2,0]
+// Dimensions in metres, stagger in courses and contrast. Match the tile
+// courses in both atlases, using less contrast over the 1893 relief map.
+// The photographs do not resolve exact dimensions or individual joints.
+const bond1893={
+  edging:[8/12,8/12,.5,.28], terrace:[1,8/12,.5,.28],
+  court:[1,1,.5,.28], promenade:[1,8/12,.5,.28]
 };
-const joints1933=`
+const bond1933={
+  edging:[.5,.25,.5,.58], terrace:[1,1,.5,.58], court:[2,2,0,.58], promenade:[2,2,0,.58]
+};
+
+// Integrate a 9 mm joint over a pixel so even Light can resolve it at
+// visitor height without crawling in the distance. Leave loose paths alone.
+function addJoints(material,bond) {
+  const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'|fair-joints';
+  material.onBeforeCompile=function(shader,renderer) {
+    prior.call(this,shader,renderer);
+    shader.uniforms.fairBond={value:new THREE.Vector4(...bond)};
+    shader.fragmentShader='uniform vec4 fairBond;\n'+shader.fragmentShader.replace(
+      '#include <map_fragment>',`#include <map_fragment>
   vec2 paver=vMapUv*8./fairBond.xy;
   vec2 foot=max(fwidth(paver),vec2(.0001));
   paver.x+=mod(floor(paver.y),2.)*fairBond.z;
@@ -169,7 +194,30 @@ const joints1933=`
   vec2 joint=.0045/fairBond.xy;
   vec2 area=max(vec2(0.),min(joint,dist+.5*foot)-max(-joint,dist-.5*foot))/foot;
   area*=1.-smoothstep(vec2(.23),vec2(.55),foot);
-  diffuseColor.rgb*=1.-(.58-.45*apron)*max(area.x,area.y);
+  float contrast=fairBond.w;
+  #ifdef FAIR_MIDWAY
+    contrast-=.45*apron;
+  #endif
+  diffuseColor.rgb*=1.-contrast*max(area.x,area.y);
+`);
+  };
+}
+
+// Street ribbons run left-right-right / left-right-left in context.js.
+// Carry the cross-street coordinate through every bend. These are faint
+// reconstructed wheel paths on the carriageway, not painted lane lines.
+function roadWear1933(geometry) {
+  const count=geometry.getAttribute('position').count;
+  const across=new Float32Array(count);
+  for (let i=0; i<count; i+=6) across.set([-1,1,1,-1,1,-1],i);
+  geometry.setAttribute('aAcross',new THREE.BufferAttribute(across,1));
+}
+const wheelWear=`
+  float axle=abs(vAcross+.058*worn.b);
+  float track=min(abs(axle-.19),abs(axle-.46));
+  float wornTrack=(1.-smoothstep(.01,.105,track))*(.7+.55*worn.g);
+  float shoulder=smoothstep(.73,1.,axle);
+  diffuseColor.rgb*=1.-.14*wornTrack+shoulder*vec3(.17,.13,.08);
 `;
 
 // The Midway street photograph and Newberry 417520 show one broad,
@@ -212,40 +260,49 @@ const midwayWear=`
 
 // Retain the confidence shader and its material cache key. Ground vertices
 // are already in local metres, including along the mapless drive ribbon.
-function detail1933(material,wear,grit,span,strength,bond,finish) {
+function detail1933(material,wear,grit,span,strength,surface,finish) {
+  const road=surface==='road';
+  // Only the fine grain folds over the curb. Keep fairEN in registered
+  // metres so the Midway tint and contact wear meet the drive correctly.
+  const frame=surface==='paving'?'8.*vMapUv':'fairEN';
   const prior=material.onBeforeCompile,key=material.customProgramCacheKey();
   // A uniform keeps the original shader batches. Black disables the
   // local treatment on the city's streets and sidewalks.
   const tint=new THREE.Color(midwayTint[finish]??0);
-  material.customProgramCacheKey=()=>key+'|1933-paving-2'+(bond?':joint':'');
+  material.customProgramCacheKey=()=>key+'|1933-paving-3:'+surface;
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(this,shader,renderer);
-    if (bond) shader.uniforms.fairBond={value:new THREE.Vector3(...bond)};
     shader.uniforms.fairTint={value:tint};
     shader.uniforms.fairWear={value:wear};
     shader.uniforms.fairGrit={value:grit};
     shader.uniforms.fairGrain={value:new THREE.Vector2(1/span,grit?strength:0)};
+    if (road) {
+      shader.vertexShader='attribute float aAcross; varying float vAcross;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\n  vAcross=aAcross;');
+      shader.fragmentShader='varying float vAcross;\n'+shader.fragmentShader;
+    }
     shader.vertexShader='varying vec2 fairEN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n  fairEN=vec2(position.x,-position.z);');
-    shader.fragmentShader=`varying vec2 fairEN;
+    shader.fragmentShader=`#define FAIR_MIDWAY
+varying vec2 fairEN;
 uniform sampler2D fairWear;
 uniform sampler2D fairGrit;
 uniform vec2 fairGrain;
-uniform vec3 fairBond;
 uniform vec3 fairTint;
 `+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   vec4 worn=texture2D(fairWear,fairEN/48.)-.5;
   ${midwayWear}
-  vec2 aggregate=(fairEN+.26*worn.gb)*fairGrain.x;
+  vec2 aggregate=(${frame}+.26*worn.gb)*fairGrain.x;
   float grain=texture2D(fairGrit,aggregate).r-.5;
   grain=.79*grain+.48*(texture2D(fairGrit,mat2(1.3,.85,-.85,1.3)*aggregate).r-.5);
   float dust=.34*worn.r+.20*worn.g+apron*rubbed;
   grain*=1.+.33*apron;
   diffuseColor.rgb*=max(vec3(.08*apron),1.+dust*vec3(1.1,1.,.83)+grain*fairGrain.y);
-  ${bond?joints1933:''}
+  ${road?wheelWear:''}
 `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
   roughnessFactor=clamp(roughnessFactor+worn.g*.21+grain*fairGrain.y*.22
     +apron*rubbed*.44,.50,1.);
+  ${road?'roughnessFactor-=.085*wornTrack;':''}
 `);
   };
   material.needsUpdate=true;
@@ -283,7 +340,7 @@ export async function finish1933Paving(meshes,detail) {
         m.bumpMap=m.map;
         m.bumpScale=path?.008:.014;
       }
-      detail1933(m,wear,grit,path?1.3:.76,path?1.12:.70,bond1933[finish],finish);
+      detail1933(m,wear,grit,path?1.3:.76,path?1.12:.70,'paving',finish);
     } else {
       const walk=name.endsWith('sidewalks');
       if (!light) {
@@ -300,7 +357,8 @@ export async function finish1933Paving(meshes,detail) {
         m.roughnessMap=walk?walkOrm:roadOrm;
       }
       m.roughness=m.roughnessMap?1:walk?.86:.76;
-      detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8,null,name.split(':').at(-1));
+      if (!walk) roadWear1933(geometry);
+      detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8,walk?'sidewalk':'road',name.split(':').at(-1));
     }
   }
   // These maps belong to one context, shared across all eight materials.

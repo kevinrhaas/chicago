@@ -27,7 +27,7 @@ export function flagPanels(face, pole, fly, top, height, light, options) {
     face(color,a,b,c,d);
     if(reverse) face(color,a,d,c,b);
   }
-  // Street and Libbey standards have 44 pale flecks in six rows. Cut each one
+  // Detailed U.S. standards have 44 pale flecks in six rows. Cut each one
   // directly into the blue field so the join follows the same fabric.
   function field(i,left,right) {
     for(let row=0;row<6;row++) {
