@@ -50688,3 +50688,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare dated street photographs with booth assignments, uniform orders and concession payrolls.
 **Ticket:** T-4347.
 **Recorded:** 2026-12-15.
+
+### L-walk-views-4352 — What catches a passerby's eye
+
+**Decision:** Give a few nearby walkers time to look at the river, read a sign, watch the Wheel, admire a Basin monument or look at a garden. Allow a brief nod between passersby and occasional nods in conversation.
+**Evidence:** The existing walks, rendered signboards, water and plantings bound the views. The Ferris Wheel, Columbian Fountain and Statue of the Republic use their modelled positions in the 1893 fair plan. See the [fair visitor notes](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md).
+**What is reconstructed:** The timing, attention and gestures are imagined. A glance implies no relationship or documented visit. Residents use their existing pauses. A fair visitor may stop on the same promenade for a few seconds.
+**How to resolve:** Prefer a dated account of a particular walk or meeting where one exists.
+**Ticket:** T-4352.
+**Recorded:** 2026-12-15.

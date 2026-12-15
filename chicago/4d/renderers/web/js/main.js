@@ -151,6 +151,7 @@ import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crow
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
+import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
@@ -5312,6 +5313,9 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
+        isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
+        engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
       // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
       // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,

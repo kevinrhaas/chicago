@@ -51,6 +51,14 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Residents on ordinary walks in 1812 and 1835 can look toward the river.
+An 1835 sign or a 1904 garden can catch the eye. Walkers may exchange
+a nod. The original route survives the change to a detailed figure, even
+at its far end. At the 1893 fair, a passing visitor can look up at the
+Ferris Wheel or stop to admire the fountain or the Republic.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s
