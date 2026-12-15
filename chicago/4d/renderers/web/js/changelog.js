@@ -1,4 +1,24 @@
 export const CHANGELOG = [ // newest first
+  { v: 3839, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Reach the Annex stairs and the Anthropology photograph', kind: 'fix',
+    items: [
+      'Follow the public path around the Transportation Annex to the central stairs.',
+      'Try the repaired garden and pavilion approaches. The Anthropology photograph now offers a nearby estimated position outside the French Colonies building.',
+    ] },
+  { v: 3838, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Follow the Great Landing Pier into Lake Michigan', kind: 'feature',
+    items: [
+      'Walk out alongside the returning sidewalk to the passenger landings. The machinery stands still on July 1.',
+      'Look for electric launches, gondolas and the excursion steamer.',
+    ] },
+  { v: 3837, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'See the Marine Café from the bridge', kind: 'feature',
+    items: [
+      'Walk onto the shaded dining terrace past turrets, striped awnings and the trees along the lagoon.',
+      'The revised banks give Music Hall and four other buildings room for their missing wings or corners.',
+    ] },
+  { v: 3836, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Cross the canals and walk to Wooded Island', kind: 'feature',
+    items: [
+      'Take three bridges between the exhibition halls and nine more around the island, Fisheries and the Japanese gardens.',
+      'Walk up the stairs by the lattice bridge and look for the pair of stags.',
+    ] },
   { v: 3835, ts: '2026-12-15T07:47:42.059Z', date: 'Dec 15, 2026, 1:47 AM CT', title: 'Clearer people on crowded streets', kind: 'improvement',
     items: [
       'Crowds keep more detail in the direction you’re looking. People stay visible as you turn and change focus.',

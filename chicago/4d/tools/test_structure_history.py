@@ -7,7 +7,7 @@ from shapely.affinity import rotate
 from shapely.geometry import Point, Polygon, box
 
 from fair_survivals_1933 import earlier_buildings, reserve_geometry
-from structure_history import DATA, evidence_for, read, register, supports_reuse
+from structure_history import DATA, compatible_lifetime, evidence_for, read, register, supports_reuse
 
 
 def test_history():
@@ -23,6 +23,12 @@ def test_history():
     assert rows['chicago_pumping_station_1871']['fire_1871']['fate'] == 'roof_burns'
     direct = 'goodman_house_1612_prairie'
     assert rows[direct]['review']['status'] == 'direct'
+    assert rows[direct]['identity']['construction_years'] == [1869, 1869]
+    assert sum(bool(rows[key]['identity']) for key in reviewed) >= 35
+    assert not compatible_lifetime({'loss_years': [1933, 1934]}, day)
+    assert not compatible_lifetime({'construction_years': [1932, 1933]}, day)
+    assert not compatible_lifetime({'lost_on': '1933-07-01'}, day)
+    assert compatible_lifetime({'lost_on': '1933-07-02', 'loss_years': [1933, 1933]}, day)
     assert '1904' in rows[direct]['source_scenes']
     assert rows[direct]['review'].get('ended') is None
     assert reviewed['roloson_house_2109_prairie']['status'] == 'gone'

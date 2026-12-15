@@ -39,6 +39,35 @@ export function edgeUse(edge, scene = '1835') {
   if (Array.isArray(edge.scenes) && edge.scenes.map(String).includes(String(scene))) return 'scene';
   return edge.use === 'scene' ? 'other_scene' : edge.use;
 }
+/** Source files and small published details have plain edges. For packed
+ * details the first cell selects the row's ordered keys and the enclosing
+ * citation supplies source_id. Decode once before caching the record. */
+export function unpackSourceEdges(doc) {
+  if (Array.isArray(doc.edges)) return doc;
+  const {headers, rows} = doc.edges ?? {};
+  const id = doc.source?.source_id;
+  if (typeof id !== 'string' || !id || !Array.isArray(headers) || !headers.length ||
+      !Array.isArray(rows) || Object.keys(doc.edges).length !== 2) {
+    throw Error('Invalid source edge table');
+  }
+  const required = ['claim','confidence','entity_id','entity_type','locator','source_id','use'];
+  const fields = new Set([...required, 'locator_text', 'scenes']);
+  for (const keys of headers) {
+    if (!Array.isArray(keys) || keys.length !== new Set(keys).size ||
+        keys.some(k => !fields.has(k)) || required.some(k => !keys.includes(k))) {
+      throw Error('Invalid source edge header');
+    }
+  }
+  const edges = rows.map(row => {
+    const keys = Array.isArray(row) && Number.isInteger(row[0]) && headers[row[0]];
+    if (!keys || row.length !== keys.length) throw Error('Invalid source edge row');
+    const edge = {};
+    let i = 1;
+    for (const key of keys) edge[key] = key === 'source_id' ? id : row[i++];
+    return edge;
+  });
+  return {...doc, edges};
+}
 export function gradeCounts(edges) {
   const claims = new Map(), entities = new Map();
   for (const e of edges) {
@@ -156,7 +185,11 @@ export async function mountSources({root, dataBase, scene='1835', onTitle, onBac
     const token=++sequence;state.detail=id;title();scroll.scrollTop=0;
     root.innerHTML='<p role="status">Loading this source’s uses…</p>';
     try {
-      if(!cache.has(id)){const res=await fetcher(new URL(`sidecars/1835/sources/${encodeURIComponent(id)}.json`,dataBase));if(!res.ok)throw Error();cache.set(id,await res.json());}
+      if (!cache.has(id)) {
+        const res = await fetcher(new URL(`sidecars/1835/sources/${encodeURIComponent(id)}.json`, dataBase));
+        if (!res.ok) throw Error();
+        cache.set(id, unpackSourceEdges(await res.json()));
+      }
       if(token!==sequence || signal?.aborted)return false;
       const data=cache.get(id),s=data.source,row=rows.find(r=>r.source_id===id);
       const prose=value=>(Array.isArray(value)?value:[value]).filter(Boolean).map(v=>`<li>${esc(v)}</li>`).join('') || '<li>Unknown.</li>';

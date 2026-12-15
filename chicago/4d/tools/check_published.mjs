@@ -182,6 +182,9 @@ const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
   ? await import('./pack_heightfields.mjs') : null;
 const compactGeometry = existsSync(path.join(HERE, 'compact_published_geometry.mjs'))
   ? await import('./compact_published_geometry.mjs') : null;
+const sourceDir = 'data/sidecars/1835/sources';
+const sourceDetails = existsSync(path.join(REPO, sourceDir))
+  ? await import('../renderers/web/js/sources.js') : null;
 let photoFaceSheetProof;
 const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 let bakedRooms = null;   // T-4077: one fresh bake of the fake rooms, for both files
@@ -333,6 +336,17 @@ const TRANSFORMED = [
         + 'loader knows the packed copies exist without probing for them (T-2315)',
     gate: 'pack_boot_sidecars.mjs --check (check.sh) asserts the shipped index is its source plus exactly '
         + 'that key.' },
+  { re: /^data\/sidecars\/1835\/sources\/(?!index\.json$)[^/]+\.json$/,
+    what: 'tools/pack_source_edges.mjs shares ordered field names and the citation ID across repeated source uses',
+    gate: 'The Sources panel decoder must reproduce every detail, including all edges and their order',
+    verify: rel => {
+      try {
+        const source = JSON.parse(readFileSync(path.join(REPO, rel), 'utf8'));
+        const published = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+        return isDeepStrictEqual(source, sourceDetails.unpackSourceEdges(published))
+          ? null : `${rel}: decoded source detail differs from source`;
+      } catch (error) { return `${rel}: ${error.message}`; }
+    } },
   { re: /^data\/sidecars\/[^/]+\/.+\.json$/,
     what: 'T-3548: remaining sidecars ship without JSON indentation; earlier transforms retain their own stronger checks',
     gate: 'Every parsed field is compared with its source; no field is omitted or rewritten',
@@ -571,6 +585,12 @@ for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hi
 for (const rel of compactGeometry?.COMPACT_GEOMETRY_PATHS ?? []) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror`);
+  }
+}
+
+if (sourceDetails) {
+  for (const rel of ['walk/js/sources.js', ...walk(path.join(REPO, sourceDir), sourceDir)]) {
+    if (!existsSync(path.join(SITE, rel))) problems.push(`${rel} is missing from the published mirror`);
   }
 }
 

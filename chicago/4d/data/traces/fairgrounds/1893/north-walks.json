@@ -1527,8 +1527,8 @@
       "width_m": 6,
       "line": [
         [
-          4397.16,
-          -10638.91
+          4399.16,
+          -10638.9
         ],
         [
           4439.45,
@@ -1563,8 +1563,8 @@
           -10638.41
         ],
         [
-          4600.85,
-          -10638.11
+          4598.85,
+          -10638.12
         ]
       ]
     },
@@ -2053,16 +2053,16 @@
       "width_m": 5,
       "line": [
         [
-          4252.93,
-          -10752.74
+          4254.93,
+          -10752.73
         ],
         [
           4289.26,
           -10752.49
         ],
         [
-          4306.53,
-          -10752.37
+          4305.13,
+          -10752.38
         ]
       ]
     },
@@ -3565,8 +3565,40 @@
           -10903.56
         ],
         [
-          4842.61,
-          -10900.53
+          4834.95,
+          -10905.71
+        ],
+        [
+          4836.13,
+          -10907.69
+        ],
+        [
+          4837.8,
+          -10909.3
+        ],
+        [
+          4842.74,
+          -10913.07
+        ],
+        [
+          4844.74,
+          -10914.3
+        ],
+        [
+          4846.97,
+          -10915.07
+        ],
+        [
+          4849.3,
+          -10915.36
+        ],
+        [
+          4850.36,
+          -10915.38
+        ],
+        [
+          4850.39,
+          -10911.18
         ]
       ]
     },
@@ -4400,16 +4432,8 @@
           -10948.66
         ],
         [
-          4470.69,
-          -10947.36
-        ],
-        [
-          4472.74,
-          -10946.58
-        ],
-        [
-          4481.87,
-          -10944.36
+          4470,
+          -10946.7
         ]
       ]
     },
@@ -4434,44 +4458,40 @@
       "width_m": 5,
       "line": [
         [
-          4455.53,
-          -10913.82
+          4458.09,
+          -10914.44
         ],
         [
-          4465.98,
-          -10916.34
+          4464.45,
+          -10915.97
         ],
         [
-          4468.25,
-          -10917.26
+          4466.21,
+          -10916.85
         ],
         [
-          4470.0,
-          -10918.86
+          4467.64,
+          -10918.2
         ],
         [
-          4471.12,
-          -10921.03
+          4468.66,
+          -10920.23
         ],
         [
-          4473.38,
-          -10927.62
+          4469.08,
+          -10922.47
         ],
         [
-          4474.3,
-          -10930.09
+          4469.34,
+          -10929.2
         ],
         [
-          4475.4,
-          -10932.57
+          4469.67,
+          -10936.59
         ],
         [
-          4476.61,
-          -10934.91
-        ],
-        [
-          4481.87,
-          -10944.36
+          4470,
+          -10946.7
         ]
       ]
     },
@@ -5411,12 +5431,12 @@
       "width_m": 4,
       "line": [
         [
-          4321.87,
-          -11269.8
+          4321.88,
+          -11271.2
         ],
         [
-          4322.23,
-          -11352.51
+          4322.22,
+          -11351.11
         ]
       ]
     },
@@ -5426,12 +5446,12 @@
       "width_m": 4,
       "line": [
         [
-          4322.5,
-          -11415.13
+          4322.51,
+          -11416.53
         ],
         [
-          4322.87,
-          -11499.61
+          4322.86,
+          -11498.21
         ]
       ]
     },
@@ -5759,7 +5779,8 @@
           4517.4,
           -11033.92
         ]
-      ]
+      ],
+      "bank_clearance_m": 2
     },
     {
       "name": "Swedish restaurant",
@@ -6053,7 +6074,8 @@
           4781.69,
           -10999.61
         ]
-      ]
+      ],
+      "bank_clearance_m": 2
     },
     {
       "name": "Fisheries inland walk",
@@ -6148,7 +6170,8 @@
           4585.65,
           -11116.75
         ]
-      ]
+      ],
+      "bank_clearance_m": 2
     },
     {
       "name": "West Fisheries landing",
@@ -6193,7 +6216,8 @@
           4599.95,
           -11116.65
         ]
-      ]
+      ],
+      "bank_clearance_m": 2
     },
     {
       "name": "Fisheries entrance apron",
@@ -7073,8 +7097,8 @@
       "width_m": 4,
       "line": [
         [
-          4485.65,
-          -11129.84
+          4491.015,
+          -11130.986
         ],
         [
           4477.01,
@@ -7124,8 +7148,16 @@
       "width_m": 4,
       "line": [
         [
-          4485.65,
-          -11129.84
+          4491.015,
+          -11130.986
+        ],
+        [
+          4490.95,
+          -11134.45
+        ],
+        [
+          4493.25,
+          -11136.0
         ],
         [
           4496.65,
@@ -7211,7 +7243,8 @@
           4516.05,
           -11273.19
         ]
-      ]
+      ],
+      "bank_clearance_m": 2
     },
     {
       "name": "Ho-o-den galleries",
@@ -9229,8 +9262,8 @@
           -10921.37
         ],
         [
-          4735.59,
-          -10944.98
+          4735.41,
+          -10942.7
         ]
       ]
     },
@@ -10387,16 +10420,126 @@
           -10730.23
         ]
       ]
+    },
+    {
+      "name": "Ho-o-den east stair",
+      "kind": "path",
+      "width_m": 3.5,
+      "line": [
+        [
+          4499.04,
+          -11178.49
+        ],
+        [
+          4491.87,
+          -11178.54
+        ]
+      ]
+    },
+    {
+      "name": "Hunters’ Camp path",
+      "kind": "path",
+      "width_m": 5,
+      "line": [
+        [
+          4561,
+          -11682
+        ],
+        [
+          4562,
+          -11690
+        ]
+      ]
+    },
+    {
+      "name": "Hunters’ Camp cabin",
+      "kind": "path",
+      "width_m": 3.5,
+      "line": [
+        [
+          4561.4,
+          -11685.2
+        ],
+        [
+          4570.37,
+          -11677.54
+        ]
+      ]
+    },
+    {
+      "name": "West Fisheries bridge approach",
+      "kind": "path",
+      "width_m": 5,
+      "bank_clearance_m": 2,
+      "line": [
+        [
+          4607,
+          -11098
+        ],
+        [
+          4609,
+          -11092
+        ],
+        [
+          4612,
+          -11092
+        ]
+      ]
+    },
+    {
+      "name": "Federal landing link",
+      "kind": "path",
+      "width_m": 4.5,
+      "bank_clearance_m": 2,
+      "line": [
+        [
+          4623,
+          -11168
+        ],
+        [
+          4625,
+          -11170
+        ],
+        [
+          4629,
+          -11169
+        ],
+        [
+          4635,
+          -11156
+        ]
+      ]
+    },
+    {
+      "name": "Tea house bridge approach",
+      "kind": "path",
+      "width_m": 4,
+      "bank_clearance_m": 2,
+      "line": [
+        [
+          4517.3,
+          -11020
+        ],
+        [
+          4516,
+          -11025
+        ],
+        [
+          4511,
+          -11028
+        ]
+      ]
     }
   ],
   "notes": [
     "The Union News map places the northern gate at 56th Street. This trace links the 57th, 59th, 60th and 62nd Street approaches to courts and building fronts. The two enclosed Horticulture gardens have their own center walks.",
     "The 1893 Union News plan supplies the street openings, open court shapes, spaces between colored footprints, curved gallery approaches, Wooded Island loops and Rose Garden grid. Use the registered Jackson Park transform and the same 5,949 by 4,338 image as the building outlines.",
     "The centerlines interpolate between those readings. Widths, surface treatment, subdivisions of large courts, short door connections and adjustments around the current water mask are estimates. The 57th Street, Stony Island, Wooded Island, North Pond and North Inlet walks include the scene’s visitor positions.",
-    "The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. They do not provide a crossing. No dry path is assigned to the partly submerged Hunters’ Camp or the island hut.",
+    "The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. Separate bridge decks join the opposing walks. The path between the two Hunters’ Camp landings gives access to the island hut.",
     "The north district joins the Midway at Stony Island. The walks between Choral Hall and Transportation, and between the Government Building and Manufactures, meet those of the Court of Honor district.",
     "The North Pond promenade passes between the Fine Arts portico and the water. Its paving follows the sloping banks there and along the two shore approaches. The reconstruction leaves at least 2.5 m to the water edge.",
     "The Union News map marks a broad strip between the pavilion lots C and R and the lake, with a short crosswalk at the end of Germany. Plate 72 shows open ground between opposing benches. A shoulder of compacted material connects the tree line to the existing lakeshore walk. Its finish, the bench aprons, the tapered ends and the exact approaches to the German arches and both Spanish entrances are reconstructions.",
-    "At the other foreign pavilions the existing paths and new stair positions bound the reconstructed door connections. The two arms inside the French court follow the curve of the colonnade. The west steps of Costa Rica face the sloping bank of North Pond. The shore path turns south and leaves at least 1.45 m between its trace and the modeled water. Its width and the position of its junction are estimates."
+    "At the other foreign pavilions the existing paths and new stair positions bound the reconstructed door connections. The two arms inside the French court follow the curve of the colonnade. The west steps of Costa Rica face the sloping bank of North Pond. The shore path turns south and leaves at least 1.45 m between its trace and the modeled water. Its width and the position of its junction are estimates.",
+    "The gallery terrace, state walks, paired Horticulture courts and Polish Café approach end on the paving clear of the building faces. The New South Wales walk rounds the southwest corner and joins the steps from the avenue. These clearances and links to the island paths are inferred."
   ]
 }

@@ -50,6 +50,8 @@ for (const detail of ['full', 'light']) {
   } finally {
     globalThis.fetch = originalFetch;
   }
+  const { checkIntramural }=await import('./check_intramural_1893.mjs');
+  checkIntramural(city,field,detail);
   // A missing district would make the walk deceptively easy.
   const { footprints } = city.routeFeatures({ e0: 4180, e1: 4950, n0: -11120, n1: -10600 });
   for (const id of ['womans_building', 'palace_fine_arts', 'foreign_sweden', 'inlet_soda']) {

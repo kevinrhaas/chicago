@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Full district walks build an entire city in each renderer tier. Keep this
+# extended, street-level sweep runnable separately from the fast checks.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 tools/build_fair_context_1893.py --check
+python3 tools/build_fair_context_1893_downtown.py --check
+python3 tools/test_structure_timeline.py
+python3 tools/test_prairie_streets_1893.py
+for test in tools/test_*_1893.mjs tools/test_fair_districts.mjs; do
+  printf '\n%s\n' "$test"
+  node "$test"
+done

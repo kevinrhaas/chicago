@@ -549,7 +549,7 @@ export function finishFairSurfaces(meshes,confidence) {
     const name=mesh.name;
     let mode;
     if(name==='context:fair:administration-building-1893') mode='FAIR_ADMIN';
-    else if(name==='context:fair:peristyle-1893') mode='FAIR_STONE';
+    else if(name==='context:fair:peristyle-1893' || name.startsWith('context:fair:crossing:stone:')) mode='FAIR_STONE';
     else if(name.startsWith('context:fair:district:')) {
       hallFinishes(mesh.geometry);
       mode='FAIR_HALL';

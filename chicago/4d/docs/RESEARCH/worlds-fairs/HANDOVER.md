@@ -4,15 +4,32 @@ December 14, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Jackson Park water and walking routes
+
+See the [1893 audit register](1893/AUDIT.md) before moving a bank or fitting another station. The bridge decks and the pier are separate from the terrain. A bare mask query will still find water under a bridge. Use the walker with the site geometry, including at both ends of every flight.
+
 ## Where to start
 
 **Both fairs · [Comparing the pictures](PHOTO-CHECKS.md) and [walking the grounds](WALKING-DETAIL.md) (T-4228, T-4230, T-4231, T-4232, T-4233)**
 
-Start with the [78-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Only the Anthropology visitor position changed. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
+Start with the [78-site review](VISUAL-REVIEW.md). The 1893 comparison has a diagnostic cutaway for the obscured photographs. Anthropology, Cairo, the Cairo minaret and the second Libbey plate disclose the distance from the surveyed camera. Six further walking positions are estimates for the northern pavilions. Additional readings cover [pavilions and the Midway](1893/FURTHER-VIEWS.md) and [three Prairie Avenue houses](1933/PRAIRIE-VIEWS.md). Check the [July 1 evidence](JULY-FIRST.md) before adding exhibits from a plan or a 1934 publication.
 
 **1893 · [National pavilions and promenade](1893/NATIONAL-PAVILIONS.md) (T-4224, T-4225, T-4226)**
 
 Start at **Go to → Photos → Germany Pavilion**. Look west through the trees, then walk to Spain and try both flights up to the doors. Check Haiti’s porch and the Indian Pavilion’s arches from the avenue. Follow the lakefront north to Ceylon. Across the pond, try both sides of Costa Rica, especially the lower steps on the bank. See the study for source photographs, estimated camera positions and details still needing evidence.
+
+**1893 · [Downtown streets and Prairie Avenue](1893/downtown/REUSE.md)**
+
+Use Jump to visit the Congress terminal. Walk State toward the river, compare [directory and atlas readings](1893/downtown/FRONTAGES.md), then try the 1800 and 2100 Prairie stops. The house cards identify estimates. The cross-year survey distinguishes construction dates from sightings and losses.
+
+**1893 · [Island crossings](1893/island-crossings.md) and [the lake pier](1893/LANDING-PIER.md)**
+
+Walk from Sixtieth Street to Wooded Island and Fisheries, then stop at the [Marine Café](1893/MARINE-CAFE.md). Visit the [state buildings](1893/STATE-PAVILIONS.md) and check the [Intramural route](1893/INTRAMURAL.md). At the pier, the returning sidewalk is stationary pending opening-day evidence.
+
+
+**1893 · [What stood on July 1](1893/EXHIBIT-REGISTER.md) (T-4266, T-4264, T-4265)**
+
+Compare the ice plant with the stock sheds, then walk from the lions at the Court to the [exhibition entrances](1893/HALL-INTERIORS.md). Look through the doors before following the paths through the willows on Wooded Island and on to the north inlet. The register separates parcel labels, photographs and evidence of operation for 23 outstanding exhibits.
 
 **1893 · [Germany Pavilion by the lagoon](1893/GERMANY.md) (T-4223)**
 
@@ -42,7 +59,7 @@ Start near the south bandstand, face Administration and try changing the wind in
 
 **1893 · [Exhibit pictures, lettering and visitor notes](1893/EXHIBIT-PHOTOS.md) (T-4209)**
 
-Choose **Go to → Photos** for sixteen standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two façades. The second camera looks through an adjacent lot in the model, so only the first offers **From this spot**. Check the original drawing at the Stock Pavilion and the new lettering at Java Village. Each of the 207 exhibit records has a sourced description. Work next on the remaining photographs and exterior details. Interiors are deferred.
+Choose **Go to → Photos** for nineteen standing views. Try Libbey Glass, then open **Inspect → Photos** to compare the two views. The second looks through Venice and Murano Glass from the fitted camera, so **Compare views** places the visitor 29 m closer. The Egyptian Theatre, Cairo minaret and Anthropology comparisons also give their offsets. Check the original drawing at the Stock Pavilion and the lettering at Java Village.
 
 **1893 · [South of Machinery Hall](1893/SOUTH-ELEVATIONS.md) (T-4207)**
 

@@ -1,0 +1,16 @@
+{
+  "id": "official_directory_columbian_1893",
+  "type": "book",
+  "citation": "Moses P. Handy, ed. Official Directory of the World's Columbian Exposition. Chicago, W. B. Conkey Company, 1893.",
+  "date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/officialdirector00worl",
+  "locator": "Printed pp. 74–78, 84, 89–90, 93–94, 96, 99–101, 103–104 (state and territorial buildings), 107–145 (foreign pavilions), 194 (annexes), 199 (Intramural Railroad), 1117 (livestock schedule), 195–197 for the Model Eiffel Tower, balloon, sliding railway and Cold Storage. Also p. 202, Park Haven Pier. Pp. 204–205, Terminal Station and its 13 umbrella sheds. P. 495, Agricultural Colonnade station. Department of Transportation, p. 782, Vanderbilt System.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Facts and independently drawn details only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Exhibit descriptions, concession charges and architectural details"],
+  "what_it_does_not_supply": ["Daily attendance or precise surveyed wall positions"]
+}

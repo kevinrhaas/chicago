@@ -98,6 +98,17 @@ for (const sceneId of ['1893','1933']) {
       assert(pose,id);
       destinations++;
       info.stand = {...pose,...ground(pose.e,pose.n)};
+      if (spot) {
+        assert.equal(picture.spot.fov,spot.fov,id+' estimated vertical field of view');
+        assert(Math.hypot(pose.e-spot.u,pose.n-spot.v)<.001,id+' estimate moved');
+      }
+      if (info.fit) {
+        const advance=picture.spot.closer_m ?? 0;
+        const yaw=pose.yaw*Math.PI/180;
+        assert(Math.hypot(pose.e-info.fit.e-advance*Math.sin(yaw),
+          pose.n-info.fit.n-advance*Math.cos(yaw))<.001,id+' comparison offset');
+        if (advance) info.stand.closer_m=advance;
+      }
       if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
       const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
       camera.position.set(pose.e,info.stand.grade_m+1.65,-pose.n);
@@ -120,7 +131,7 @@ for (const sceneId of ['1893','1933']) {
     else assert.deepEqual([...row.views].sort(),pics.map(p=>p.id).sort(),id);
   }
   const covered = [...records.values()].filter(r=>r.views.length);
-  const baseline = sceneId==='1893' ? [34,33,16] : [44,53,36];
+  const baseline = sceneId==='1893' ? [34,33,19] : [44,53,36];
   [covered.length,cameras.size,destinations].forEach((n,i)=>assert(n>=baseline[i],sceneId+' lost photo coverage'));
   report[sceneId] = {sites:Object.fromEntries(records),cameras:Object.fromEntries(cameras),additional};
   console.error(sceneId,covered.length+'/'+records.size,'fair sites with pictures,',

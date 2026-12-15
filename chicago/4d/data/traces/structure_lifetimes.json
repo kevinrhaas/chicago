@@ -1,0 +1,857 @@
+{
+  "note": "Year pairs bound one event. A null loss means unknown. The July decision applies to the identified structure at its historic address. See the Prairie inventory in chicago/prairie_1904_v1/research/building-research.json and the individual sources.",
+  "houses": [
+    {
+      "id": "house_1609_prairie",
+      "address": 1609,
+      "construction_years": null,
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "robinson_1886_chicago_plate_10"
+      ],
+      "evidence": "Robinson’s 1886 atlas shows the pair of frame houses on lot 6. A loft occupied the site by 1911.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1611_prairie",
+      "address": 1611,
+      "construction_years": null,
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "robinson_1886_chicago_plate_10"
+      ],
+      "evidence": "Robinson’s 1886 atlas shows the pair of frame houses on lot 6. A loft occupied the site by 1911.",
+      "july_1893": "context"
+    },
+    {
+      "id": "goodman_house_1612_prairie",
+      "address": 1612,
+      "construction_years": [
+        1869,
+        1869
+      ],
+      "standing_by": 1869,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700"
+      ],
+      "evidence": "Joseph Goodman’s house dates to 1869, when the first stretch of Prairie Avenue was taking shape.",
+      "july_1893": "asset",
+      "chronology_note": "The Prairie Avenue district plaque gives demolition only as circa 1960."
+    },
+    {
+      "id": "law_house_1620_prairie",
+      "address": 1620,
+      "construction_years": null,
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "robinson_1886_chicago_plate_10",
+        "land_owner_1874_05_homes_of_chicago_1620_law",
+        "inter_ocean_1887_1620_prairie_olive_green"
+      ],
+      "evidence": "An 1874 view shows the Law house. Robinson mapped it in 1886 and a newspaper described its olive green brick the next year.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1621_prairie",
+      "address": 1621,
+      "construction_years": null,
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "building_budget_1886_06_hamline_farwell_houses"
+      ],
+      "evidence": "Treat & Foltz drew the Hamline and Farwell fronts together around 1886. The Hamline front has a curved bay.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1623_prairie",
+      "address": 1623,
+      "construction_years": null,
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "building_budget_1886_06_hamline_farwell_houses"
+      ],
+      "evidence": "The architect’s drawing from around 1886 shows the projecting oriel of the Farwell house beside the Hamline front.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1625_prairie",
+      "address": 1625,
+      "construction_years": null,
+      "standing_by": 1890,
+      "loss_years": null,
+      "sources": [
+        "inland_architect_1890_01_mcbirney_residence"
+      ],
+      "evidence": "The Inland Architect published the McBirney house with its rough brownstone front in January 1890.",
+      "july_1893": "context"
+    },
+    {
+      "id": "shortall_gregory_house_1638_prairie_front",
+      "address": 1638,
+      "construction_years": [
+        1868,
+        1870
+      ],
+      "standing_by": 1870,
+      "loss_years": [
+        1944,
+        1944
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700",
+        "cchal_1973_prairie_avenue_gold_coast"
+      ],
+      "evidence": "John Shortall’s Gothic frame house stood here by 1870. William Hibbard bought it as a wedding present for his daughter Adelaide in 1880.",
+      "july_1893": "asset",
+      "chronology_note": "The Prairie Avenue district plaque gives 1868 and demolition in 1944. The 1973 city commission report, printed pages 13–14, gives 1870 and reports occupancy through 1947. The recorded loss year follows the plaque and remains disputed."
+    },
+    {
+      "id": "hibbard_house_1701_prairie",
+      "address": 1701,
+      "construction_years": [
+        1869,
+        1869
+      ],
+      "standing_by": 1869,
+      "loss_years": [
+        1932,
+        1932
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700"
+      ],
+      "evidence": "William Hibbard commissioned this 1869 house from William Le Baron Jenney.",
+      "july_1893": "context"
+    },
+    {
+      "id": "kellogg_house_1709_prairie",
+      "address": 1709,
+      "construction_years": null,
+      "standing_by": 1893,
+      "loss_years": null,
+      "sources": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815"
+      ],
+      "evidence": "Rand McNally’s 1893 guide shows this successor to the earlier Kellogg house with its porch, dormers and mansard.",
+      "july_1893": "context",
+      "standing_on": "1893-07-01",
+      "chronology_note": "Inferred from the guide’s 1892–93 street view and the later identification of the same house. No construction year assigned."
+    },
+    {
+      "id": "house_1712_prairie",
+      "address": 1712,
+      "construction_years": null,
+      "standing_by": 1893,
+      "loss_years": null,
+      "sources": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812"
+      ],
+      "evidence": "Rand McNally’s 1893 guide shows the centered stair, three bays, balcony and low hip roof.",
+      "july_1893": "context",
+      "standing_on": "1893-07-01",
+      "chronology_note": "Inferred from the guide’s 1892–93 street view and the later identification of the same house. No construction year assigned."
+    },
+    {
+      "id": "walker_house_1720_prairie",
+      "address": 1720,
+      "construction_years": [
+        1868,
+        1868
+      ],
+      "standing_by": 1868,
+      "loss_years": [
+        1910,
+        1910
+      ],
+      "sources": [
+        "glessner_blog_2022_01_burley_tyrrell",
+        "encyclopedia_chicago_worlds_of_prairie_avenue"
+      ],
+      "evidence": "The Italianate frame house that John Tyrrell commissioned in 1868 had a central gable and a broad porch. Tyrrell sold it in 1878.",
+      "july_1893": "context"
+    },
+    {
+      "id": "dexter_house_1721_prairie",
+      "address": 1721,
+      "construction_years": [
+        1863,
+        1863
+      ],
+      "standing_by": 1863,
+      "loss_years": [
+        1927,
+        1927
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700"
+      ],
+      "evidence": "Wirt Dexter’s residence dated to 1863, thirty years before the exposition.",
+      "july_1893": "context"
+    },
+    {
+      "id": "pullman_house_1729_prairie",
+      "address": 1729,
+      "construction_years": [
+        1870,
+        1876
+      ],
+      "standing_by": 1876,
+      "loss_years": [
+        1922,
+        1922
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700",
+        "rand_mcnally_1893_guide_prairie_avenue_text"
+      ],
+      "evidence": "The 1893 Rand McNally guide describes George Pullman’s brownstone mansion with a mansard roof. The 1892 remodeling added a picture gallery and a palm house.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1736_prairie",
+      "address": 1736,
+      "construction_years": null,
+      "standing_by": 1890,
+      "loss_years": null,
+      "sources": [
+        "glessner_blog_1736_mcbirney_c1890_photo",
+        "rand_mcnally_1893_views_prairie_west_1702_1812"
+      ],
+      "evidence": "A photograph from about 1890 shows the veranda. The house also appears in Rand McNally’s 1893 street view.",
+      "july_1893": "context"
+    },
+    {
+      "id": "glessner_house",
+      "address": 1800,
+      "construction_years": [
+        1887,
+        1887
+      ],
+      "standing_by": 1887,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_heritage_preserved",
+        "glessner_story_of_a_house_1923"
+      ],
+      "evidence": "Henry Hobson Richardson designed the Glessner house around a private courtyard. The family moved in during December 1887.",
+      "july_1893": "asset"
+    },
+    {
+      "id": "kimball_house_1801_prairie",
+      "address": 1801,
+      "construction_years": [
+        1890,
+        1892
+      ],
+      "standing_by": 1892,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_heritage_preserved",
+        "glessner_blog_2013_05_kimball_house"
+      ],
+      "evidence": "The Glessner House Museum dates completion of William Kimball’s mansion to 1892, after two years of construction. Solon S. Beman designed it in the style of a French château.",
+      "july_1893": "context"
+    },
+    {
+      "id": "keith_house_1808_prairie",
+      "address": 1808,
+      "construction_years": [
+        1886,
+        1886
+      ],
+      "standing_by": 1886,
+      "loss_years": [
+        1968,
+        1968
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "evidence": "Cobb & Frost designed Osborn R. Keith’s house beside the Glessner property in 1886.",
+      "july_1893": "asset"
+    },
+    {
+      "id": "coleman_ames_house_1811_prairie",
+      "address": 1811,
+      "construction_years": [
+        1886,
+        1886
+      ],
+      "standing_by": 1886,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_heritage_preserved"
+      ],
+      "evidence": "Rough brown sandstone distinguished the Romanesque house that Cobb & Frost designed for Joseph Coleman in 1886.",
+      "july_1893": "context"
+    },
+    {
+      "id": "wheeler_house_1812_prairie",
+      "address": 1812,
+      "construction_years": [
+        1884,
+        1884
+      ],
+      "standing_by": 1884,
+      "loss_years": [
+        1968,
+        1968
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "evidence": "Burnham & Root drew on Dutch architecture for grain elevator owner George Wheeler’s brick row house, built in 1884.",
+      "july_1893": "context"
+    },
+    {
+      "id": "sears_meeker_house_1815_prairie",
+      "address": 1815,
+      "construction_years": [
+        1882,
+        1882
+      ],
+      "standing_by": 1882,
+      "loss_years": [
+        1967,
+        1967
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "evidence": "Joseph Sears, founder of Kenilworth, commissioned this house from Burnham & Root in 1882.",
+      "july_1893": "context"
+    },
+    {
+      "id": "henderson_house_1816_prairie",
+      "address": 1816,
+      "construction_years": null,
+      "standing_by": 1874,
+      "loss_years": null,
+      "sources": [
+        "land_owner_1874_05_homes_of_chicago_1816_henderson",
+        "rand_mcnally_1893_views_prairie_west_1816_1936"
+      ],
+      "evidence": "The Henderson house appears in an 1874 illustration and again on the 1893 guide’s west side strip.",
+      "july_1893": "context"
+    },
+    {
+      "id": "dent_house_1823_prairie",
+      "address": 1823,
+      "construction_years": [
+        1881,
+        1881
+      ],
+      "standing_by": 1881,
+      "loss_years": [
+        1945,
+        1945
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "evidence": "The Thomas Dent residence was one of several houses Burnham & Root designed along this block in the early 1880s.",
+      "july_1893": "context"
+    },
+    {
+      "id": "marsh_house_1824_prairie",
+      "address": 1824,
+      "construction_years": [
+        1857,
+        1857
+      ],
+      "standing_by": 1857,
+      "loss_years": [
+        1940,
+        1949
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "evidence": "Samuel Pomeroy’s house dates to 1857. It was among the earliest homes on the avenue.",
+      "july_1893": "context"
+    },
+    {
+      "id": "doane_house_1827_prairie",
+      "address": 1827,
+      "construction_years": [
+        1882,
+        1882
+      ],
+      "standing_by": 1882,
+      "loss_years": [
+        1936,
+        1936
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "evidence": "John Doane’s residence, built in 1882, stood on the east side of Prairie Avenue.",
+      "july_1893": "context"
+    },
+    {
+      "id": "house_1828_prairie",
+      "address": 1828,
+      "construction_years": null,
+      "standing_by": 1893,
+      "loss_years": null,
+      "sources": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936"
+      ],
+      "evidence": "Rand McNally’s 1893 guide shows the Shipman house on the west side under a mansard.",
+      "july_1893": "context",
+      "standing_on": "1893-07-01",
+      "chronology_note": "Inferred from the guide’s 1892–93 street view and the later identification of the same house. No construction year assigned."
+    },
+    {
+      "id": "jones_house_1834_prairie",
+      "address": 1834,
+      "construction_years": [
+        1866,
+        1866
+      ],
+      "standing_by": 1886,
+      "loss_years": [
+        1942,
+        1942
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "cchal_1973_prairie_avenue_gold_coast"
+      ],
+      "evidence": "Fernando Jones added a mansard roof in 1886. Its profile appears in Rand McNally’s 1893 view of the west side of Prairie Avenue.",
+      "july_1893": "context",
+      "chronology_note": "The construction date follows the Prairie Avenue district plaque. The 1973 city commission report dates the mansion to shortly after the 1871 fire. Both accounts place it here by 1886."
+    },
+    {
+      "id": "elbridge_keith_house_1900_prairie",
+      "address": 1900,
+      "construction_years": [
+        1870,
+        1870
+      ],
+      "standing_by": 1870,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_heritage_preserved",
+        "rand_mcnally_1893_views_prairie_west_1816_1936"
+      ],
+      "evidence": "The mansard and dormers in Rand McNally’s 1893 drawing distinguish Elbridge Keith’s Second Empire house, built in 1870.",
+      "july_1893": "context"
+    },
+    {
+      "id": "ream_house_1901_prairie",
+      "address": 1901,
+      "construction_years": [
+        1882,
+        1882
+      ],
+      "standing_by": 1882,
+      "loss_years": [
+        1929,
+        1929
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "evidence": "Lavall B. Dixon designed this 1882 house associated with Osborn R. Keith and Norman B. Ream.",
+      "july_1893": "context"
+    },
+    {
+      "id": "marshall_field_house_1905_prairie",
+      "address": 1905,
+      "construction_years": [
+        1871,
+        1873
+      ],
+      "standing_by": 1873,
+      "loss_years": [
+        1955,
+        1955
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "evidence": "Richard Morris Hunt designed the residence built for Marshall Field between 1871 and 1873.",
+      "july_1893": "context"
+    },
+    {
+      "id": "moulton_lowden_house_1912_prairie",
+      "address": 1912,
+      "construction_years": [
+        1882,
+        1882
+      ],
+      "standing_by": 1882,
+      "loss_years": [
+        1939,
+        1939
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "evidence": "Moulton’s château-style house had stood on the west side of Prairie Avenue since 1882.",
+      "july_1893": "context"
+    },
+    {
+      "id": "marshall_field_jr_house_1919_prairie",
+      "address": 1919,
+      "construction_years": [
+        1867,
+        1867
+      ],
+      "standing_by": 1867,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_heritage_preserved"
+      ],
+      "evidence": "Marshall Field Jr. acquired this house in 1890. A major addition in 1902 changed the outline shown on later maps.",
+      "july_1893": "hold"
+    },
+    {
+      "id": "mayer_house_2009_prairie",
+      "address": 2009,
+      "construction_years": [
+        1888,
+        1888
+      ],
+      "standing_by": 1888,
+      "loss_years": [
+        1955,
+        1955
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "evidence": "Burnham & Root designed this French Gothic residence in 1888 for Max A. Mayer. The Prairie Avenue district plaque spells his name Meyer.",
+      "july_1893": "context"
+    },
+    {
+      "id": "reid_house_2013_prairie",
+      "address": 2013,
+      "construction_years": [
+        1894,
+        1894
+      ],
+      "standing_by": 1895,
+      "loss_years": null,
+      "sources": [
+        "nrhp_2003_reid_house_nomination",
+        "inland_architect_1895_02_reid_plate"
+      ],
+      "evidence": "An earlier dwelling stood at this address. The modeled Reid house dates to 1894.",
+      "july_1893": "hold"
+    },
+    {
+      "id": "house_2026_prairie",
+      "address": 2026,
+      "construction_years": null,
+      "standing_by": 1874,
+      "loss_years": null,
+      "sources": [
+        "land_owner_1874_05_homes_of_chicago_2026_wahl"
+      ],
+      "evidence": "The Land Owner shows the Wahl house in 1874 with a mansard and a tower at the north end.",
+      "july_1893": "context"
+    },
+    {
+      "id": "tolman_house_2031_prairie",
+      "address": 2031,
+      "construction_years": [
+        1869,
+        1869
+      ],
+      "standing_by": 1869,
+      "loss_years": null,
+      "sources": [
+        "nrhp_2003_reid_house_nomination"
+      ],
+      "evidence": "This was the northernmost of three limestone townhouses built in 1869 on adjoining 25-foot lots.",
+      "july_1893": "context",
+      "chronology_note": "Reid House nomination, section 8, page 9 (PDF page 13)."
+    },
+    {
+      "id": "otis_house_2033_prairie",
+      "address": 2033,
+      "construction_years": [
+        1869,
+        1869
+      ],
+      "standing_by": 1869,
+      "loss_years": null,
+      "sources": [
+        "nrhp_2003_reid_house_nomination"
+      ],
+      "evidence": "The middle house of the 1869 row shared its neighbors’ narrow lot width and Lemont limestone facing.",
+      "july_1893": "context",
+      "chronology_note": "Reid House nomination, section 8, page 9 (PDF page 13)."
+    },
+    {
+      "id": "stone_house_2035_prairie",
+      "address": 2035,
+      "construction_years": [
+        1869,
+        1869
+      ],
+      "standing_by": 1869,
+      "loss_years": null,
+      "sources": [
+        "nrhp_2003_reid_house_nomination"
+      ],
+      "evidence": "This was the southernmost of three townhouses built in 1869 with fronts of Lemont limestone.",
+      "july_1893": "context",
+      "chronology_note": "Reid House nomination, section 8, page 9 (PDF page 13)."
+    },
+    {
+      "id": "buckingham_house_2036_prairie",
+      "address": 2036,
+      "construction_years": null,
+      "standing_by": 1885,
+      "loss_years": null,
+      "sources": [
+        "chicagology_2000_block_prairie_engraving_1880"
+      ],
+      "evidence": "An engraving from about 1880 shows Buckingham’s corner house at 21st Street.",
+      "july_1893": "context"
+    },
+    {
+      "id": "sherman_house_2100_prairie",
+      "address": 2100,
+      "construction_years": [
+        1874,
+        1874
+      ],
+      "standing_by": 1874,
+      "loss_years": [
+        1936,
+        1936
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "evidence": "John Sherman, manager of the Union Stock Yards, commissioned this 1874 house from Burnham & Root.",
+      "july_1893": "context"
+    },
+    {
+      "id": "mark_kimball_house_2108_prairie",
+      "address": 2108,
+      "construction_years": null,
+      "standing_by": 1888,
+      "loss_years": null,
+      "sources": [
+        "glessner_blog_2014_10_rees_coach_house_relocated"
+      ],
+      "evidence": "The Glessner House Museum places Mark Kimball here when the adjoining property changed hands in 1888.",
+      "july_1893": "context"
+    },
+    {
+      "id": "rees_house_2110_prairie",
+      "address": 2110,
+      "construction_years": [
+        1887,
+        1888
+      ],
+      "standing_by": 1888,
+      "loss_years": null,
+      "sources": [
+        "hmdb_prairie_outside_district",
+        "glessner_blog_2014_10_rees_coach_house_relocated"
+      ],
+      "evidence": "The Rees house stood here by 1888. Its tall gable faced Prairie Avenue before the move in 2014.",
+      "july_1893": "context"
+    },
+    {
+      "id": "armour_house_2115_prairie",
+      "address": 2115,
+      "construction_years": [
+        1871,
+        1871
+      ],
+      "standing_by": 1871,
+      "loss_years": [
+        1937,
+        1937
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "evidence": "This Second Empire house was built for lumberman David Kelley in 1871 and later became the home of the Armour family.",
+      "july_1893": "context"
+    },
+    {
+      "id": "robbins_house_2126_prairie",
+      "address": 2126,
+      "construction_years": [
+        1904,
+        1905
+      ],
+      "standing_by": 1905,
+      "loss_years": [
+        2002,
+        2002
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "evidence": "The Edward Robbins residence dates to 1904 or 1905, more than a decade after the fair.",
+      "july_1893": "hold"
+    },
+    {
+      "id": "tucker_smith_house_2140_prairie",
+      "address": 2140,
+      "construction_years": [
+        1876,
+        1876
+      ],
+      "standing_by": 1876,
+      "loss_years": [
+        1936,
+        1936
+      ],
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "evidence": "John M. Van Osdel designed the Tucker–Smith house in 1876.",
+      "july_1893": "context"
+    }
+  ],
+  "other_structures": [
+    {
+      "id": "central_elevator_b_1871",
+      "construction_years": [
+        1858,
+        1858
+      ],
+      "standing_by": 1858,
+      "standing_until": "1893-07-01",
+      "loss_years": null,
+      "july_1893": "context",
+      "sources": [
+        "andreas_1885_v2",
+        "rand_mcnally_1893_downtown_views",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "evidence": "Andreas records the 1858 build, the 1869 enlargement and survival. Rand McNally p. 158 identifies B in 1893. Its appearance and placement follow the later survey, not the 1871 asset.",
+      "chronology_note": "The July date is inferred from the 1891–92 atlas, plate 6, and the 1893 guide. No demolition date established."
+    },
+    {
+      "id": "michigan_avenue_hotel_1871",
+      "construction_years": [
+        1870,
+        1870
+      ],
+      "standing_by": 1870,
+      "loss_years": [
+        1874,
+        1874
+      ],
+      "lost_on": "1874-07-14",
+      "july_1893": "hold",
+      "sources": [
+        "andreas_1885_v2_buildings",
+        "andreas_1885_v2",
+        "tribune_chicago_fire_1874",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "evidence": "The Michigan Avenue Hotel survived October 1871 but burned on July 14, 1874. The Auditorium Extension later occupied this corner."
+    },
+    {
+      "id": "wabash_avenue_methodist_church_1871",
+      "construction_years": [
+        1857,
+        1857
+      ],
+      "standing_by": 1857,
+      "loss_years": [
+        1874,
+        1874
+      ],
+      "lost_on": "1874-07-14",
+      "july_1893": "hold",
+      "sources": [
+        "jevne_almini_1866_wabash_avenue_methodist_plate",
+        "andreas_1885_v2",
+        "tribune_chicago_fire_1874",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "evidence": "The former church served as the temporary post office when the July 14, 1874 fire destroyed it. The later church occupied a different site."
+    },
+    {
+      "id": "plymouth_congregational_church_1871",
+      "standing_by": 1867,
+      "standing_until": "1893-07-01",
+      "loss_years": null,
+      "july_1893": "hold",
+      "sources": [
+        "jevne_almini_1866_plymouth_congregational_plate",
+        "andreas_1885_v2",
+        "andreas_1886_v3",
+        "moses_kirkland_history_of_chicago_v2",
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "evidence": "The 1867 Plymouth church became St Mary’s. Andreas III pp. 768 and 807 and Moses and Kirkland II p. 311 identify the building. Atlas I plate 11 and Rand McNally p. 252 place it on the southeast corner of Wabash and Eldridge.",
+      "chronology_note": "July survival inferred from the conversion history, atlas and guide. Neither the dedication nor the transfer dates the current exterior. Review changes to the former Plymouth church before rendering."
+    },
+    {
+      "id": "moseley_school_1871",
+      "construction_years": [
+        1856,
+        1856
+      ],
+      "standing_by": 1856,
+      "standing_until": "1893-07-01",
+      "loss_years": null,
+      "july_1893": "hold",
+      "sources": [
+        "andreas_1885_v2",
+        "chicago_board_education_1885",
+        "greeley_carlson_1891_92_volume_2",
+        "chicago_board_education_1892",
+        "chicago_board_education_1894"
+      ],
+      "evidence": "Andreas II identifies the three-storey brick school of 1856. Both buildings on the lot were repainted by the 1885 report. Atlas II plate 1 shows both at Michigan and Twenty-fourth. The 1892 report pp. 124–125 explicitly keeps the original in use.",
+      "chronology_note": "July survival inferred. The 1894 report records floors at Moseley but does not identify the block. Register both buildings and distinguish the earlier one before rendering."
+    },
+    {
+      "id": "first_baptist_church_1871",
+      "standing_by": 1866,
+      "loss_years": [
+        1874,
+        1874
+      ],
+      "lost_on": "1874-07-14",
+      "july_1893": "hold",
+      "sources": [
+        "andreas_1885_v2",
+        "andreas_1886_v3",
+        "tribune_first_baptist_fire_1874"
+      ],
+      "evidence": "The Wabash church survived the 1871 fire but burned on July 14, 1874. Andreas III p. 811 identifies a new site at South Park Avenue and Thirty-first.",
+      "chronology_note": "The newspaper and Andreas differ on the building year. Use the 1866 occupancy date as a sighting."
+    },
+    {
+      "id": "haven_school_1871",
+      "standing_by": 1862,
+      "loss_years": [
+        1884,
+        1884
+      ],
+      "july_1893": "hold",
+      "sources": [
+        "andreas_1885_v2",
+        "chicago_board_education_1885",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_board_education_1894"
+      ],
+      "evidence": "The 1862 Haven building came down after the 1884 school year. The Board’s 1885 report pp. 89–93 and 105 describes the four-storey replacement that opened in September 1885. Atlas I plate 13 shows the later school.",
+      "chronology_note": "The demolition year follows the July 1884 contracts and summer removal. No exact day is documented. Any 1893 model needs the new school."
+    }
+  ]
+}

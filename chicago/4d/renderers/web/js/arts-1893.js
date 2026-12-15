@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { hallInterior } from './hall-interiors-1893.js';
 // Atwood's Palace of Fine Arts. The south portico follows the photograph
 // across the North Pond. For the returns see Official Views, plates 59–60.
 export function drawArts(record, datum, bottom, { light, strip, vertex, slab, stair }) {
@@ -279,18 +280,32 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     disk(x,2.68,.11,.21,trim,8);
     disk(x,2.76,.054,.078,bronze,6);
   }
-  function portico(w,main) {
+  function portico(w,main,court) {
     const x=w/2, half=Math.min(16.15,x-.58), pitch=half*.279;
     const left=x-half,right=x+half,z=1.24;
     const start=x-pitch*2.5,end=x+pitch*2.5;
     // The photograph gives five frieze fields over the Ionic order.
-    panel(0,w,6.84,base,14.06,dusk);
+    // Open the axial door in both the north and south sculpture courts.
+    if(court) {
+      panel(0,x-1.82,6.84,base,14.06,dusk);
+      panel(x+1.82,w,6.84,base,14.06,dusk);
+      panel(x-1.82,x+1.82,6.84,6.62,14.06,dusk);
+      panel(x-1.82,x+1.82,6.84,base,.51,dusk);
+      hallInterior('arts',{vertex,light,xy,datum},x,.51,6.49,1.82,6.11);
+    } else panel(0,w,6.84,base,14.06,dusk);
     reveal(w,3.52,13.57);
     panel(0,w,6.74,8.85,13.55,dark);
     for(const s of [-1,0,1]) {
       const t=x+s*.426*half, r=s?1.33:1.82, h=s?5.55:9.1;
-      panel(t-r-.29,t+r+.29,6.57,.48,h+.35,stone);
-      sash(t-r,t+r,6.49,.51,h,true);
+      if(court&&!s) {
+        panel(t-r-.29,t-r,6.57,.48,h+.35,stone);
+        panel(t+r,t+r+.29,6.57,.48,h+.35,stone);
+        panel(t-r,t+r,6.57,6.62,h+.35,stone);
+        if(!main)sash(t-r,t+r,6.49,6.72,h);
+      } else {
+        panel(t-r-.29,t+r+.29,6.57,.48,h+.35,stone);
+        sash(t-r,t+r,6.49,.51,h,true);
+      }
       if(!s)box(t-r-.48,t+r+.48,6.27,6.7,h,h+.39,trim);
     }
     box(0,start,3.48,7.02,base,13.56,stone);
@@ -426,7 +441,7 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
   for(let j=0;j<pts.length;j++) {
     const w=frame(pts[j],pts[(j+1)%pts.length],.028);
     panel(0,w,0,base,j===17?.11:.48,recess);
-    if([17,39,6,28].includes(j))portico(w,j===17);
+    if([17,39,6,28].includes(j))portico(w,j===17,j===17||j===39);
     else if([13,21,35,43].includes(j))gallery(w,12,j===13||j===21);
     else if([4,8,26,30].includes(j))gallery(w,6,false);
     else if([2,10,11,23,24,32,33,0].includes(j))corner(w);

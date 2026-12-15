@@ -4,11 +4,14 @@ import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
 import { drawHotel, hotelStairs } from './hotel-1893.js';
+import { epworthHotel } from './epworth-1893.js';
+import { gibbsShops } from './gibbs-shops-1893.js';
+import { addWestGrounds } from './west-grounds-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const forms = {
   cottage:[7.2,12.6,'Cottage'], house:[7.5,14.5,'House'], flat:[8.2,17,'Flats'],
-  hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'], store:[5.3,16,'Storefront'],
+  hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'],
 };
 
 export function streetFronts(doc,ground,detail,confidence,corners) {
@@ -20,7 +23,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   const up=new THREE.Vector3(0,1,0), q=new THREE.Quaternion();
   const p=new THREE.Vector3(), scale=new THREE.Vector3();
 
-  function insert(row,source) {
+  function insert(row) {
     const [e,n,angle,kind,variant,w,d,h,face,address]=row;
     const [width,depth,label]=forms[kind];
     const levels=h>=12?4:h>=9?3:h>=5?2:1;
@@ -29,7 +32,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     const pts=corners(e,n,w,d,angle);
     const y=ground(e,n);
     const place=address ? address+' Oglesby Avenue' : plan.faces[face]?.street;
-    const record=source ?? {
+    const record={
       id:'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),
       label:label+' · '+place, source_ids:plan.source_ids, confidence:'reconstructed',
       note:address
@@ -54,12 +57,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     footprints.push(footprint);
   }
   plan.rows.forEach(row=>insert(row));
-  // Keep the 13 registered plans. The four long side lots face Stony Island.
-  shops.masses.forEach(({e,n,w,d,bearing_deg,height_m},i)=>{
-    const side=w>d;
-    const row=[e,n,bearing_deg-(side?90:180),'store',i%4,side?d:w,side?w:d,height_m];
-    insert(row,{...shops,id:shops.id+':'+(i+1)});
-  });
+  const gibbs=gibbsShops(shops,ground,material,light);
+  pieces.push(...gibbs.pieces);
+  footprints.push(...gibbs.footprints);
 
   // Repartition only on movement. Each pick follows the current instance order.
   const batches=[];
@@ -79,6 +79,9 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     far.mesh.count=0;
     batches.push({front,far,rows});
   }
+  const epworth=epworthHotel(plan.epworth,ground,material,light,corners);
+  pieces.push(epworth.piece);
+  footprints.push(epworth.footprint);
   const {hotel}=plan;
   const g=sculpture();
   const cloth=drawHotel(g,light,hotel.parts);
@@ -96,6 +99,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     if(i===0) hotelStairs(decks,footprints.at(-1),building.position.y,hotel.parts[0]);
   });
 
+  const west=addWestGrounds(pieces,footprints,ground,material,light);
   const last=new THREE.Vector3(Infinity,Infinity,Infinity);
   function update(camera) {
     const eye=camera.position;
@@ -116,5 +120,5 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
       }
     }
   }
-  return {pieces,footprints,decks,update};
+  return {pieces,footprints,decks,update,west};
 }

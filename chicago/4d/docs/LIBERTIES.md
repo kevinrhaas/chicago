@@ -49816,12 +49816,12 @@ What is the book's, and what is ours:
 
 ### L-1893-stony-island-store-massing — Storefront background near the 57th Street fair entrance
 
-**Decision:** Represent the scale of the fair-era shop row at the 57th Street gate with low background volumes.
-**What is attested:** Sanborn volume 16 sheet 10 draws one-storey frame bays on the south side of 57th Street and the Stony Island return in 1895. The HABS survey associates the shop ranges with the 1893 fair. Local history documents the earlier construction of the shop rows.
-**What is inferred:** The fair-season shop bodies follow the registered 1895 outlines of the main ranges. The registration uses the printed scale and the fair map's street axis.
-**What is reconstructed:** The volumes use a 3.65 m height, a plain roof and subdued color. Storefront bays are simplified into rectangles, with the westernmost wedge trimmed inside the footprint.
-**Ticket:** T-4041.
-**Review:** Look for the low shop row outside the 57th Street gate and compare its size with the plan. A nearer view would need an opening-season elevation or photograph.
+**Decision:** Fit nine 57th Street shop fronts and four returning along Stony Island to the registered Sanborn survey.
+**What is attested:** Sanborn volume 16 sheet 10 draws one-storey frame shops and two rear sheds in 1895. The HABS photograph shows central recessed entrances, twin display lights and triangular pierced crowns.
+**What is inferred:** The ranges and sheds follow the later plan, including the slanted alley wall at 218 and the square corner at 202. The undated photograph guides the elevation.
+**What is reconstructed:** The 3.65 m fascia, timber walkway, setback details, address paint, wood colors and fretwork profiles. No tenants are identified.
+**Ticket:** T-4041, T-4263.
+**Review:** See [the measured frontage notes](RESEARCH/worlds-fairs/1893/STONY-ISLAND-MASSING.md). A dated 1893 view could resolve the sign and shop finishes.
 **Recorded:** 2026-12-06 (T-4041).
 
 ### L-gardening-at-beds-3553 — A garden's work is done at a bed; the Glessners walk their court
@@ -50520,7 +50520,8 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Evidence:** Raymond & Whitcomb and Union News maps, the 1893 Chicago Blue Book, Flinn's guide, Sanborn volume 16 (1895), the views and engineering reports in the [neighborhood notes](RESEARCH/worlds-fairs/1893/NEIGHBORHOOD.md).
 **What is reconstructed:** Dates of individual walls on the later sheets, most lot lines, heights, materials, vegetation, pavement, bridge members, train types, signals of occupancy and turnout connections. The 1871 and 1904 kits supply compatible forms. No train service or occupants are inferred for a specific hour.
 **How to resolve:** Compare the registered blocks to dated views, permits and railroad track charts. Remove the corresponding frontage interval as each measured structure replaces its stand-in.
-**Ticket:** T-4200.
+**Hotel Epworth:** The guide and May report establish the intersection and dimensions. The northeast corner, rear elevations and signs are conjectural. The 59th Street hotel's service elevations use the 1895 plan. See [the neighborhood evidence](RESEARCH/worlds-fairs/1893/NEIGHBORHOOD.md).
+**Ticket:** T-4200, T-4263.
 **Recorded:** 2026-12-14.
 
 ### L-1893-exhibition-elevations — The twelve hall exteriors

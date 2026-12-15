@@ -920,8 +920,12 @@
       "kind": "path",
       "line": [
         [
-          3687.96,
+          3690.52,
           -11086.271
+        ],
+        [
+          3690.47,
+          -11073.9
         ],
         [
           3687.822,
@@ -1069,6 +1073,14 @@
         [
           3907.6,
           -11192.88
+        ],
+        [
+          3912.7,
+          -11186.9
+        ],
+        [
+          3918.25,
+          -11146.9
         ],
         [
           3917.996,
@@ -1257,6 +1269,10 @@
           -11190.609
         ],
         [
+          4072.1,
+          -11150.2
+        ],
+        [
           4077.109,
           -11138.548
         ],
@@ -1265,7 +1281,7 @@
           -11120.731
         ]
       ],
-      "width_m": 8
+      "width_m": 4
     },
     {
       "name": "Service walk behind Cold Storage",
@@ -3526,11 +3542,19 @@
           -11099
         ],
         [
+          3690.53,
+          -11089.3
+        ],
+        [
+          3690.47,
+          -11073.9
+        ],
+        [
           3693.27,
           -11072
         ]
       ],
-      "width_m": 11.9
+      "width_m": 4
     },
     {
       "name": "Java Village inner court",
@@ -3596,6 +3620,29 @@
         ]
       ],
       "width_m": 5.4
+    },
+    {
+      "name": "Java Village east entrance",
+      "kind": "path",
+      "width_m": 4,
+      "line": [
+        [
+          3693.27,
+          -11099
+        ],
+        [
+          3696,
+          -11089.3
+        ],
+        [
+          3695.94,
+          -11073.9
+        ],
+        [
+          3693.27,
+          -11072
+        ]
+      ]
     }
   ],
   "notes": [
@@ -3604,6 +3651,7 @@
     "The long Midway promenade follows the space between facing concession plots. Estimated thresholds and paved aprons link the visitor route with reconstructed building fronts. The 59th and 60th Street links represent viaduct and subway approaches in plan only. They do not establish crossing grades.",
     "The southern promenade follows the Stock Pavilion through the outdoor exhibits to Anthropology. Narrower links follow stock aisles and work yards. The southwest service strip stays separate from the stock grounds across the railway fan. Access permissions and surfacing of service areas are uncertain.",
     "Widths apart from the two wheel passages, individual entrance and courtyard shapes, and paving materials are visual estimates. The plans do not distinguish all planted, compacted or hard paved areas.",
-    "The gateway approaches follow the openings reconstructed from the entrance views. The interior path lines and widths are estimated. The kiosk, piers and flanking buildings clip the paving."
+    "The gateway approaches follow the openings reconstructed from the entrance views. The interior path lines and widths are estimated. The kiosk, piers and flanking buildings clip the paving.",
+    "The west subway walk passes the open fronts of the four booths on the 60th Street approach. At Java Village the two entrance walks pass to either side of the central box. The west opening also serves the north compound. Distances from the booths and gate posts follow the reconstructed structures. The southern entrance near Irish Industries passes west of a second row of four booths. These bends and widths are inferred from the existing reconstructed obstacles."
   ]
 }

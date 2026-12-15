@@ -20,9 +20,9 @@
     "p. 109"
   ],
   "transportation_annex": [
-    "Pullman filled the center aisle with a replica of the limited express between New York and Chicago. Mail cars and day coaches stood on the next track.",
-    "flinn_1893_official_guide",
-    "p. 114"
+    "Look south of the annex. An arch marked the Vanderbilt rail exhibit, where visitors could compare the DeWitt Clinton with the Empire State Express.",
+    "official_directory_columbian_1893",
+    "p. 782"
   ],
   "machinery_hall": [
     "Three traveling cranes helped move the exhibits into place. Visitors could look down on the machinery from platforms on the cranes.",
@@ -70,9 +70,9 @@
     "key a, south end of terminal platform"
   ],
   "cold_storage_house": [
-    "This plant made ice for the fair’s restaurants and cafés. Visitors could walk on the roof and look out from an observation tower.",
-    "flinn_1893_official_guide",
-    "p. 164"
+    "On July 1 the ice plant still stood. It supplied the fair’s restaurants and cafés. Nine days later, fire broke out high in its central tower.",
+    "official_views_columbian_1893",
+    "Andrews, chapter V, Cold Storage Building"
   ],
   "exposition_barn": [
     "A row of service buildings lined Stony Island Avenue. The map places the barn between the cold storage plant and the paint shop.",
@@ -118,6 +118,11 @@
     "Diners were just steps from the west side of the Mines and Mining Building. The map shows a narrow restaurant opposite its projecting entrance.",
     "union_news_jackson_park_1893",
     "key ii, M-16"
+  ],
+  "agriculture_fire_guard": [
+    "The station occupied a small projection of the bank between the Agriculture Building and the South Inlet.",
+    "union_news_jackson_park_1893",
+    "key a, east of Agriculture"
   ],
   "exposition_music_hall": [
     "The auditorium seated 2,500 people. The guide says the stage could hold a chorus of 3,500.",
@@ -214,6 +219,11 @@
     "barrett_1894_electricity",
     "pp. 70–72"
   ],
+  "grand_basin_lion_fountain": [
+    "From the arch between Machinery Hall and Agriculture, visitors could look past the 60-foot obelisk and see nearly a mile up the lagoon.",
+    "flinn_1893_official_guide",
+    "p. 85"
+  ],
   "administration_building_1893": [
     "The gilded dome rose 250 feet above the Court of Honor. On sunny days, people could spot it miles out on Lake Michigan.",
     "flinn_1893_official_guide",
@@ -225,14 +235,14 @@
     "June 18, How Passengers Are Carried"
   ],
   "midway_3": [
-    "The fair marked out a narrow strip beside the nursery grounds for a version of Capri’s sea cave. The plan gives no view inside.",
+    "The plan sets aside this narrow strip beside the nursery grounds for a version of Capri’s sea cave. It shows no interior.",
     "union_news_jackson_park_1893",
     "Midway 3, F-2"
   ],
   "midway_1": [
-    "The fair placed this exhibit across from the Lapland concession, west of the balloon grounds. The map names no participating Native nations.",
-    "union_news_jackson_park_1893",
-    "Midway 1, F-3"
+    "A balloon ascent nearby cost two dollars. The guide lists a rise of 1,500 feet, though it gives no schedule for July 1.",
+    "flinn_1893_official_guide",
+    "pp. 23–24"
   ],
   "midway_8": [
     "The theater and the temple each had a separate entrance charge of a quarter.",
@@ -465,9 +475,9 @@
     "dz, R-16"
   ],
   "stock_pavilion": [
-    "The livestock program included horses, cattle, pigs and even carrier pigeons. Each show had its own date.",
+    "The fair scheduled its livestock show for August 21. The guide directs visitors looking for the French Bakery to the east side of this pavilion.",
     "flinn_1893_official_guide",
-    "p. 171"
+    "pp. 20, 49"
   ],
   "great_white_horse_inn": [
     "Flinn’s guide suggested this inn as a place to eat near the south end of the fair, just west of the windmills.",
@@ -640,9 +650,9 @@
     "p. 153"
   ],
   "state_kansas": [
-    "Kansas supplied the materials for this cross-shaped building. Club rooms filled the front of both floors.",
-    "flinn_1893_official_guide",
-    "pp. 153, 155"
+    "North of Kansas, the plan marks Public Comfort at the 56th Street entrance. It leaves open whether the bureau shared the gate building.",
+    "union_news_jackson_park_1893",
+    "A-15, 56th Street entrance"
   ],
   "state_kentucky": [
     "Kentucky filled a replica of a Southern mansion with historical objects. Elsewhere at the fair, the state recreated a chamber of Mammoth Cave.",
@@ -1033,5 +1043,20 @@
     "The federal government included an Army Hospital in its outdoor exhibition. The guide gives no details of the wards.",
     "flinn_1893_official_guide",
     "p. 117"
+  ],
+  "agriculture_fire_guard": [
+    "A second fire and guard station stood at the canal bend just east of Agriculture. The map marks it with the same letter as the station beside the railroad terminal.",
+    "union_news_jackson_park_1893",
+    "key a, inlet east of Agriculture"
+  ],
+  "wooded_island_booth": [
+    "A path forked here at the north end of Wooded Island. The map draws a small building beside the bridge approach and gives it no name.",
+    "union_news_jackson_park_1893",
+    "north of the Japanese pavilion, beside the bridge"
+  ],
+  "australian_squatters_hut": [
+    "The bridge from the Rose Garden crossed a smaller island marked Hunters’ Camp. The fair map places the Australian hut on its east side, just off the bridge.",
+    "union_news_jackson_park_1893",
+    "key ez, K-17"
   ]
 }

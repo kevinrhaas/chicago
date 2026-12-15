@@ -1,0 +1,65 @@
+key,label,street,cross,corner,east_west_ft,north_south_ft,height_ft,stories,style,pages,reading
+tremont,Tremont House,Dearborn,Lake,SE,200,200,100,6,pavilions,148,Stone hotel with eight stores and roof pavilions.
+real_estate,Real Estate Board,Dearborn,Randolph,NE,100,70,85,8,stone,148,The 1889 remodelling raised the building to eight stories.
+mccormick_block,McCormick Block,Dearborn,Randolph,SE,120,100,75,6,mansard,148,Stone front and mansard roof above five stores.
+unity,Unity Building,Dearborn,Randolph,SE,150,80,210,16,steel,148–150,The tall office building at 75–81 Dearborn stands partway to Washington. Its offset along the block is inferred.
+portland,Portland Block,Dearborn,Washington,SE,100,75,80,6,brick,150,Brick office building remodelled in 1885.
+tribune,Tribune Building,Dearborn,Madison,SE,120,72,65,5,stone,48,The composing room was on the fifth floor and the presses in the basement.
+stock_exchange,Stock Exchange,Dearborn,Monroe,NE,120,104,100,7,brick,48,The 1882 brick building was remodelled in 1889.
+commercial_bank,Commercial Bank,Dearborn,Monroe,SE,131,90,100,6,stone,46,The bank and vaults occupied the lower floors.
+fair_store,The Fair,Dearborn,Adams,NE,180,200,,9,steel,46,The 1891 steel store stood among several related buildings. Its height is estimated from the nine stories.
+hub,Hub Clothing Company,State,Jackson,NW,100,123,,5,brick,30,The guide records five stories and two passenger lifts. The printed height is unclear.
+bay_state,Bay State Building,State,Randolph,SW,35,106,78,6,stone,148,The 1888 remodelling made offices for doctors and dentists.
+masonic,Masonic Temple,State,Randolph,NE,114,170,304,21,temple,124–128,Granite and yellow pressed brick frame the great entrance arch. The public could ride up to the observatory.
+central_music,Central Music Hall,State,Randolph,SE,150,125,90,6,music,124,The 1879 hall seated 1800 on the floor and two balconies. Twelve stores shared the building.
+field_state,Marshall Field & Co. on State,State,Washington,NE,,260,125,6,pavilions,124–125,Stone pavilions marked the older store. The two Field buildings shared the Washington frontage. Their division is inferred.
+field_wabash,Marshall Field & Co. on Wabash,Wabash,Washington,NW,,108,,9,steel,124–125 and 139,The 1892 steel extension added four retail floors with offices above. Its width and height are inferred.
+columbus,Columbus Memorial Building,State,Washington,SE,90,100,251,14,memorial,126 and 139,The guide describes a bronze base and projecting bays. The proposed illuminated globe is omitted.
+schlesinger,Schlesinger & Mayer,State,Madison,SE,80,200,75,7,stone,48,This stone dry goods store predates the later department store at this corner.
+mentor,Mentor Block,State,Monroe,NE,80,26,85,7,stone,48,A narrow frontage on State turned along Monroe.
+palmer,Palmer House,State,Monroe,SE,300,275,100,9,palmer,46 and 53–55,The main hotel had an elaborate State Street front. Its later connections toward Wabash are simplified.
+leader,Leader Building,State,Adams,NE,120,140,55,4,stone,54,The store had 34 departments behind a stone front.
+owen,Owen Electric Belt Building,State,Adams,SE,142,75,80,4,brick,30,Jewelers and agents had offices above an oyster house.
+leiter,"Siegel, Cooper & Co.",State,Congress,NE,144,402,123,8,leiter,66 and 152,The Leiter store ran from Congress to Van Buren with a Bedford stone exterior over a steel frame.
+hibbard,"Hibbard, Spencer, Bartlett & Co.",Wabash,Lake,NE,160,120,85,5,brick,126,The five stories held a wholesale hardware business.
+fairbank,Fairbank Building,Wabash,Randolph,NE,80,80,70,6,brick,126,Stone trim dressed the brick walls. The interior was remodelled in 1890.
+atlas,Atlas Block,Wabash,Randolph,NW,169,228,75,5,brick,126,Five floors of brick construction faced the avenue.
+laflin,Laflin Building,Wabash,Randolph,SE,200,40,85,5,brick,126,Wholesale chemists and other merchants occupied the 1879 building.
+tobey,Tobey Furniture Company,Wabash,Washington,SE,160,120,75,6,stone,126,Furniture filled the six-story stone-fronted store.
+continental,Continental Hotel,Wabash,Madison,SE,120,100,60,4,stone,56,This building had once housed the Chicago Public Library.
+clifton,Clifton House,Wabash,Monroe,NW,160,80,75,6,mansard,54,The family hotel had six ground-floor stores.
+williams,Williams Building,Wabash,Monroe,SE,180,160,75,5,stone,54,A millinery wholesaler and a music house shared this corner.
+gibbs,Gibbs Building,Wabash,Adams,NW,90,40,85,5,brick,54,Music sellers and wholesale jewelers occupied this building.
+revell,A. H. Revell Building,Wabash,Adams,NE,160,100,75,6,stone,54,Revell modernised this stone front in 1891.
+walker,James H. Walker store,Wabash,Adams,SW,225,80,70,6,stone,30,The store displayed household goods along Adams.
+richardson,Richardson Building,Wabash,Congress,NW,200,80,85,6,brick,66,The carpet company occupied the lower floors with publishers above.
+mccormick_lake,McCormick Building,Michigan,Lake,NW,60,100,75,5,brick,126,A wholesale grocer occupied the brick building.
+dearborn_block,Dearborn Block,Michigan,Randolph,NW,150,160,75,5,brick,126,The grocery business used two freight elevators.
+powers,Powers Building,Michigan,Monroe,NW,172,38,100,7,steel,56,The Metropolitan Business College shared this narrow building with shops.
+brunswick,Hotel Brunswick,Michigan,Adams,NW,100,40,85,6,brick,54,The brick and terra cotta hotel stood opposite the Pullman Building.
+pullman,Pullman Building,Michigan,Adams,SW,169,120,125,10,pullman,30,The office and apartment building had a 162-foot tower on its northwest corner.
+leland,Leland Hotel,Michigan,Jackson,SW,180,160,70,6,mansard,30–32,The former Gardner House had a cafe and five stores.
+richelieu,Richelieu Hotel,Michigan,Jackson,SW,125,125,90,6,brick,32,Brick and terra cotta formed this hotel immediately south of the Leland.
+victoria,Victoria Hotel,Michigan,Van Buren,NW,172,102,80,6,stone,66,A former apartment building was remodelled as a hotel in 1892.
+great_northern,Great Northern Hotel,Dearborn,Jackson,NE,100,165,185,16,steel,24,The 1891 steel hotel had a white marble basement and 500 rooms.
+temple_court,Temple Court Building,Dearborn,Adams,SE,180,100,100,9,stone,22,This 1887 office block with eight stores stood just north of Quincy Street. Offset inferred from section 32.
+spaulding,Spaulding Building,State,Jackson,SE,147,40,,6,stone,24,Silverware manufacturers Spaulding & Co. used the three lower storeys. Height estimated.
+boylston,Boylston Block,Dearborn,Jackson,SE,80,100,75,6,stone,24,The 1875 office block had stone and iron walls. The Blue Book places it at 265–273 Dearborn and the guide spells the name Boyleston.
+adams_express,Adams Express Building,Dearborn,Monroe,SE,130,100,140,10,stone,46,The 1884 building had a granite arch above the entrance. The 1892 telephone directory lists Adams Express at 187 Dearborn.
+union_trust,Union Trust & Savings Bank,Dearborn,Madison,NE,50,75,60,5,stone,48,The bank occupied the corner room of this 1876 building.
+mcclurg,A. C. McClurg Building,Wabash,Madison,NW,150,72,75,6,brick,48,The brick building included an extensive bookstore.
+athletic,Chicago Athletic Association,Michigan,Madison,SW,172,80,165,10,steel,56,The guide describes the repaired steel building at 124–126 Michigan. The precise condition of finishes on July 1 remains unresolved.
+cyclorama,Chicago Fire Cyclorama,Michigan,Madison,SW,180,120,60,2,cyclorama,56,The 1892 cyclorama occupied 127–132 Michigan. The lot and height follow the guide and the circular hall follows the section 9 plan. Only the exterior is modeled.
+kimball,Kimball Hall,Wabash,Jackson,SW,100,150,80,7,stone,66,Recital hall with the W. W. Kimball showrooms and musicians’ offices. The guide gives 243–253 Wabash and the Blue Book gives 243–249.
+chicago_club,Chicago Club,Michigan,Van Buren,SW,90,75,95,4,brick,64–66,The former home of the Art Institute had a brownstone and brick exterior.
+studebaker,Studebaker Building,Michigan,Van Buren,SW,170,107,135,8,stone,64,The 1884 carriage works at 203–206 Michigan had granite and Bedford stone walls. Its offset from the corner is inferred.
+owings,Owings Building,Dearborn,Adams,SE,50,75,,14,brick,22 and 162,The guide gives fourteen storeys and a corner tower on this narrow 1888 Roman brick office building. The height is estimated.
+commercial_hotel,Commercial Hotel,Dearborn,Lake,NW,150,200,65,5,stone,118,Stone hotel of 1872 partly occupying adjoining upper floors. Its rear is shortened at the edge of the district.
+dickey,Dickey Building,Dearborn,Lake,SW,75,200,60,5,stone,148,Former quarters of the Chicago Public Library. The Blue Book lists 34–46 Dearborn.
+inter_ocean,Inter Ocean Building,Dearborn,Madison,NW,100,50,,6,stone,48,The guide describes the newspaper’s steel corner and older stone front. Six floors inferred from section 34. The Blue Book confirms the corner.
+hartford,Hartford Building,Dearborn,Madison,SW,50,92,165,14,steel,48 and 161,The 1892 tower stood on a narrow lot. The Blue Book lists 134–146 Dearborn. This later evidence supersedes the earlier atlas at this corner.
+first_national,First National Bank,Dearborn,Monroe,NW,96,192,100,6,stone,48,This 1880 bank extended to the alley. The Blue Book confirms the northwest corner.
+honore,Honoré Building,Dearborn,Adams,NW,100,185,65,6,stone,46,The Marquette Hotel occupied this ornate former Post Office after its second rebuilding.
+monadnock,Monadnock Block,Dearborn,Jackson,SW,70,420,180,16,monadnock,24 and 163,The 1893 guide describes the full block. The atlas shows the northern half and the Blue Book confirms the Jackson corner. The southern shell is inferred and its exact completion state on July 1 is unresolved.
+auditorium_extension,Auditorium Extension,Michigan,Congress,SW,173,178,152,11,stone,64,The 1892 steel and stone hotel was connected to the Auditorium by a tunnel under Congress Street. The exterior only is shown.
+auditorium_wing,Auditorium Extension south wing,Michigan,Congress,SW,,60,,4,stone,64,The guide records a four-storey addition south of the hotel. Depth and height are estimated.

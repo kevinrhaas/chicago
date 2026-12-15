@@ -278,7 +278,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       pickable.set(mesh,owner);
       out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
     }
-    out.census.buildings += out.doc.neighborhood.rows.length + 1 + background.masses.length;
+    out.census.buildings += out.doc.neighborhood.rows.length + 2 + background.masses.length + neighbors.west;
   } else {
     footprints.push(...addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {
@@ -289,6 +289,31 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
           note:'A 1911 Sanborn outline from sheet '+m.sheet+' lies on built ground in the 1926 survey. The building’s survival in 1933, its height and its facade are uncertain.',
           source_ids:['sanborn_1911_chicago_v3_sheet_'+m.sheet, 'usgs_jackson_park_quadrangle_1929']};
       });
+    }
+  }
+  if (out.doc.prairie_houses || out.doc.downtown_fronts) {
+    const { createPrairieHouses } = await import('./prairie-houses-1893.js');
+    const { createDowntownFronts } = await import('./downtown-fronts-1893.js');
+    const { createCentralElevators } = await import('./central-elevators-1893.js');
+    const { createDowntownTransit } = await import('./downtown-transit-1893.js');
+    const { createCongressTerminal } = await import('./congress-terminal-1893.js');
+    for (const result of [
+      createCentralElevators(out.doc.central_elevators ?? [], ground, confidence, detail),
+      createDowntownTransit(out.doc.downtown_transit, ground, confidence, detail),
+      createCongressTerminal(out.doc.congress_terminal, ground, confidence, detail),
+      createPrairieHouses(out.doc.prairie_houses ?? [], ground, confidence, detail),
+      createDowntownFronts(out.doc.downtown_fronts ?? [], ground, confidence, detail),
+    ]) {
+      for (const {piece, pick} of result.pieces) {
+        out.group.add(piece);
+        meshes.push(piece);
+        pickable.set(piece,pick);
+        const geo = piece.geometry;
+        out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
+      }
+      out.census.buildings += result.buildings;
+      footprints.push(...result.footprints);
+      (out.decks ??= []).push(...result.decks);
     }
   }
   const approachSites=[];
@@ -392,6 +417,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
   const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
+  const crossings = historic
+    ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
+  if (crossings) {
+    for (const { piece, pick } of crossings.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.getAttribute('position').count / 3;
+    }
+    (out.decks ??= []).push(...crossings.decks);
+    footprints.push(...crossings.footprints);
+    streets.push(...crossings.streets);
+  }
   const topiary=[], busSites=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
@@ -409,7 +447,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       meshes.push(piece);
       pickable.set(piece, pick);
       const geo = piece.geometry;
-      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
+      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count * (piece.count ?? 1) / 3;
+      if (piece.userData.advanceRide) out.updateRide = piece.userData.advanceRide;
     }
     if (result.decks.length) (out.decks ??= []).push(...result.decks);
     out.census.buildings += result.buildings;
@@ -453,6 +492,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count/3 * (mesh.count ?? 1);
     }
     footprints.push(...rail.footprints);
+  }
+  let landing;
+  if (historic) {
+    const { createLandingPier } = await import('./landing-pier-1893.js');
+    landing=createLandingPier(detail,confidence);
+    for (const {mesh,site} of landing.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh,site);
+      out.census.triangles+=mesh.geometry.index.count/3;
+    }
+    footprints.push(...landing.footprints);
+    (out.decks ??= []).push(...landing.decks);
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
@@ -502,6 +554,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.update = (dt,camera,windMps) => {
       before?.(dt,camera);
       cloth.update(dt,windMps);
+      landing.update(dt);
     };
     out.disposeFairWind = cloth.dispose;
   }
@@ -520,6 +573,22 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     (out.decks ??= []).push(...lagoon.decks);
     const previous=out.update;
     out.update=(dt,...args)=>{previous?.(dt,...args);lagoon.update(dt);};
+  } else if (historic && out.doc.fair_boats?.length) {
+    const { inlandBoats } = await import('./water-transport-1893.js');
+    const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
+    for (const { mesh, site, glints } of boats.pieces) {
+      out.group.add(mesh, glints.mesh);
+      meshes.push(mesh, glints.mesh);
+      pickable.set(mesh, site);
+      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count) / 3;
+    }
+    (out.decks ??= []).push(...boats.decks);
+    footprints.push(...boats.footprints);
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      for (const { glints } of boats.pieces) glints.update(dt, camera);
+    };
   }
   // A stair can be entered at its foot and left at any level landing.
   // Keep the high sides out of the walker's free downhill rule.
@@ -549,12 +618,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // registry entry. A photo destination and a tap must open the same card.
   const fairSites = new Map(busSites.map(site => [site.id, site]));
   for (const record of southern) fairSites.set(record.id,record);
+  for (const site of crossings?.sites ?? []) fairSites.set(site.id, site);
   if (historic) {
     for (const district of out.doc.fair_districts ?? []) {
       for (const building of district.buildings) fairSites.set(building.id, building);
     }
     if (landmark) fairSites.set(landmark.id, landmark);
     for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
+    for (const site of landing.sites) fairSites.set(site.id,site);
+    for (const site of out.doc.fair_boats ?? []) fairSites.set(site.id, site);
   } else if (landmark?.id === 'hall_of_science_1933') {
     for (const site of [...vessels, landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
@@ -562,6 +634,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
   }
   for (const site of approachSites) fairSites.set(site.id, site);
+  for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
+    ...(out.doc.central_elevators ?? [])])
+    fairSites.set(site.id,site);
+  if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);
   function recordFor(massing) {
     const sidecar = {
       name: massing.label, grade: { value: massing.confidence }, change_note: massing.note,
@@ -569,6 +645,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       research_note: massing.note,
     };
     if (!fairSites.has(massing.id)) return { id: massing.id, sidecar };
+    if (out.doc.terrain_epoch === 'e1893_downtown') {
+      sidecar.placement.local_e = massing.e;
+      sidecar.placement.local_n = massing.n;
+      return {id:massing.id, sidecar};
+    }
     if (historic) {
       // The 1893 camera offsets in compile_pictures.py use the first
       // surveyed vertex, or the landmark's own east/north coordinates.
@@ -660,6 +741,17 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     meshes.push(mesh);
     census.triangles+=geo.getAttribute('position').count/3;
   }
+  for (const route of doc.downtown_transit ?? []) {
+    if (!route.path) continue;
+    const name = route.label;
+    const colour = route.kind === 'cable' ? '#954c36' : '#413931';
+    railLines.push({name, colour, weight: 1, pts: route.path});
+    railKey.set(name, {label: name, colour, dash: null});
+  }
+  if (doc.prairie_walks) {
+    const {addPrairieWalks}=await import('./prairie-walks-1893.js');
+    addPrairieWalks(out,ground,confidence,meshes,detail);
+  }
   for (const group of doc.rail_yards?.groups.slice(1) ?? []) {
     railLines.push({name:'Illinois Central Railroad corridor',colour:'#675a4e',weight:1,pts:group.line});
   }
@@ -668,6 +760,14 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
       railLines.push({ name:'Exposition railways', colour:'#96c5c7', weight:1, pts:line.points });
     }
     railKey.set('Exposition railways',{ label:'Exposition railways', colour:'#96c5c7', dash:null });
+  }
+  if (doc.intramural) {
+    const {label:name,main,north_loop,south_loop}=doc.intramural;
+    const colour='#ad663b', north=main[0], south=main.at(-1);
+    for (const pts of [main,[north,...north_loop,north],[south,...south_loop,south]]) {
+      railLines.push({name, colour, weight:1, pts});
+    }
+    railKey.set(name,{label:name, colour, dash:null});
   }
   if (doc.fair_walks?.length) {
     const { fairWalks } = await import('./fair-walks.js');

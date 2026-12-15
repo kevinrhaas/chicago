@@ -212,8 +212,48 @@ def compile_administration(source, field_notes, water, geometry, context):
     }
 
 
+def compile_intramural(traces, doc):
+    """Read the railway controls in the same frame as the district footprints."""
+    source = read(traces / "intramural.json")
+    notes = read(FIELD_NOTES)
+    east, north = notes["coordinate_frame"]["origin_projected_m"]
+    u, v, o = notes["registration"]["union"]["pixel_to_projected_xy"]
+
+    def project(pair):
+        x, y = pair
+        return [round(x*u[0]+y*v[0]+o[0]-east, 3), round(x*u[1]+y*v[1]+o[1]-north, 3)]
+
+    for key in ("main", "north_loop", "south_loop"):
+        source[key] = [project(p) for p in source.pop(key + "_px")]
+    center = LineString(source["main"])
+    for station in source["stations"]:
+        station["at"] = project(station.pop("at_px"))
+    source["trains"] = [project(p) for p in source.pop("trains_px")]
+    # Two low roofs deliberately carry track. Check the clear corridor
+    # everywhere else, including the single-track return around the school.
+    route = unary_union([center.buffer(3.34), *(
+        LineString(source[key]).buffer(1.6) for key in ("north_loop", "south_loop"))])
+    # Preserve the original centre lines under the elevated. Only send
+    # nearby segments to the support fitter.
+    source["walks"] = []
+    for district in ("north", "honor", "midway"):
+        for feature in read(traces / f"{district}-walks.json")["features"]:
+            points = feature.get("line", [])
+            for a, b in zip(points, points[1:]):
+                if route.distance(LineString([a, b])) < 7:
+                    source["walks"].append(a+b)
+    for district in doc["fair_districts"]:
+        for building in district["buildings"]:
+            if building["id"] in ("north_entrance", "transportation_annex"):
+                continue
+            for part in building["parts"]:
+                if route.intersects(Polygon(part["pts"])):
+                    raise ValueError("Check Intramural clearance at " + building["id"])
+    return source
+
+
 def compile_basin(doc, water, epoch):
-    """Register the projecting terraces and one offshore plinth on the Court axis."""
+    """Register the projecting terraces and offshore monuments in the Court frame."""
     survey = read(ROOT / 'data/traces/fairgrounds/1893/grand-basin.json')
     water = unary_union([shape(feature["geometry"]) for feature in water["features"]])
     west = Polygon(doc['fair_landmark']['footprints'][0]['pts']).centroid
@@ -237,13 +277,13 @@ def compile_basin(doc, water, epoch):
             raise ValueError(f'{key}: control point drifted')
         radius = record['radius_m']
         base = Point(e,n).buffer(radius)
-        if key == 'republic':
+        if record['model'] in ('republic', 'obelisk'):
             if not water.covers(base):
-                raise ValueError('The Republic must stand in open water')
+                raise ValueError(f'{key}: monument must stand in open water')
         elif not (base.intersects(water) and not water.covers(base)):
             raise ValueError(f'{key}: expected a projecting shore terrace')
         site = {k:record[k] for k in ('id','label','model','note','source_ids','radius_m')}
-        site.update(e=e, n=n, bearing=round(bearing + (180 if key=='republic' else 0), 5),
+        site.update(e=e, n=n, bearing=record['yaw'],
                     confidence='reconstructed')
         sites.append(site)
     return dict(water_m=read(epoch / 'heightfield.json')['water_surface_m'], sites=sites)
@@ -282,10 +322,15 @@ def main():
         doc["fair_furnishings"] = compile_planting("1893", doc, water)
         rail = read(traces / "rail-yard.json")
         doc["fair_rail"] = {k:rail[k] for k in ("lines", "platforms", "source_ids", "note")}
+        from fair_boats_1893 import compile_boats
+        doc["fair_boats"] = compile_boats(read(traces / "water-transport.json"), doc, water)
+        doc["intramural"] = compile_intramural(traces, doc)
         from fair_neighbors_1893 import compile_neighbors
         from fair_walks import compile_walks
         walls, paths = compile_neighbors(doc, water, geometry)
         doc["fair_walks"] = compile_walks("1893", doc, water, walls, paths)
+        from fair_island_1893 import island_planting
+        doc["fair_furnishings"].extend(island_planting(doc, water))
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:

@@ -4,6 +4,8 @@ The [register](../../../../tools/structure_history.py) reads the common [buildin
 
 The register spanned 1,391 identities and 1,392 phases at review. A building keeps its original identifier. Each phase retains its own documented range and placement. A map can establish that a building was standing on a date without establishing either its construction date or its demolition date. Unknown dates stay unknown.
 
+The [shared timeline](../../../../tools/structure_timeline.py) and this export join on structure ID. Of the 82 dated reviews, 35 also have [lifetime records](../../../../data/traces/structure_lifetimes.json). The `identity` field preserves their construction ranges, reported losses and sources. A conflicting construction or loss date stops reuse. A sighting in an earlier year alone never justifies bringing that building forward.
+
 ## Using the register
 
 From `chicago/4d`, run the following commands to get one JSON record per line.

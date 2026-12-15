@@ -1,0 +1,32 @@
+# Inland boats on July 1, 1893
+
+The [transport register](../../../../../data/traces/fairgrounds/1893/water-transport.json) adds five electric launches and five gondolas to the interior waterways. Two launches lie at reconstructed passenger landings. Eight craft illustrate trips in the North Pond, East and West Lagoons, North Canal and Grand Basin. The [Landing Pier study](LANDING-PIER.md) supplies the other six inland craft, including the sailing boat opposite Mines, the Japanese boat, two further launches and two gondolas. This gives sixteen craft on the interior waterways. The steamer *Christopher Columbus* serves the lake pier.
+
+## Date and limits of the evidence
+
+* In [Higinbotham, pp. 223–224](https://archive.org/details/reportofpresiden00worluoft/page/223/mode/2up), the executive officers of state commissions describe the existing electric launches and gondolas in a statement signed in late June. This puts both types of service before the July 1 scene date. The report records total ridership and the separation of inland, gondola and lake services on [pp. 313–314](https://archive.org/details/reportofpresiden00worluoft/page/313/mode/2up). The storage-battery boats stayed off Lake Michigan.
+* [Flinn, p. 20](https://archive.org/details/officialguidetow00flin/page/20/mode/2up) describes an hour-long circuit through the lagoons, basin and North Pond. The fare was 50 cents round trip and 25 cents from Fisheries to Agriculture. The same page gives 50 cents for a gondola round trip. [Page 169](https://archive.org/details/officialguidetow00flin/page/169/mode/2up) distinguishes the 40 local boats, 20 express boats and steam launches. The scene samples the service and makes no claim about the number of boats simultaneously in use.
+* [Official Views 52](https://www.gutenberg.org/files/22847/22847-h/images/052.jpg) and [67](https://www.gutenberg.org/files/22847/22847-h/images/067.jpg) guide the narrow raised ends and passenger cover of the gondolas and the long awnings over the launches. The modeled lengths of 10.8 and 14.8 m are estimates for these ten craft. Colours, rail profiles, seats and ropes are interpretations.
+* Individual positions, directions of travel and July 1 departures remain unresolved. The boats represent a moment in time. Ripples and short wakes vary with time near the camera. Reflections use the existing water renderer. There is no animated schedule or simulated boarding.
+
+## Two west-bank landings
+
+At Horticulture, [Flinn, p. 81](https://archive.org/details/officialguidetow00flin/page/81/mode/2up) places the boat landing at the centre of the terrace. The axis aligns with the registered central pavilion. The approach begins just east of the north–south terrace walk and descends to the float by a railed ramp.
+
+At the Woman’s Building, [p. 123](https://archive.org/details/officialguidetow00flin/page/123/mode/2up) describes a landing and stair serving a terrace six feet above the bay. The reconstruction uses the east entrance walk and leaves the West Lagoon quay clear. The terrace rises 1.8288 m above the water. A seven-step flight reaches the timber float. The short landward approach fits the existing terrain. The upper garden, full terrace width and further four-foot climb to the building described by Flinn remain unresolved.
+
+Both slips have reconstructed 3 by 18 m floats, supporting piles, bollards, mooring lines and a painted fare board. The guide establishes the fare and locations at the buildings. These sources do not identify precise berth corners, sign designs or the craft present at either landing on July 1. The Palace of Fine Arts landing requires a separate reconciliation with the monumental stairs.
+
+## Checks
+
+Run from the 4D directory.
+
+```sh
+python3 tools/build_fair_context_1893.py --check
+node tools/test_water_transport_1893.mjs
+node tools/test_fair_crossings_1893.mjs
+```
+
+The compiler checks the hull, wake and float outlines against the water mask, the other registered berths and the basin monuments. The water transport test loads the full scene at both detail settings. It encloses each rendered hull, wake and boarding platform in a circle with 25 cm of extra room for motion. Each of the ten circles must clear every other boat by at least 5 m and stay at least 5 m outside the twelve bridge widths. These conservative checks use the bridge axes from the scene and the world positions of the seven vessels in the pier study.
+
+At each landing the walker starts on dry ground. It descends onto the float and returns along the centre line and two paths offset 62 cm to either side. Downward rays check the walkable surfaces, cabin floors and shelter heights. The test also compares near and distant ripple updates. To test a separately compiled context, pass its filename to the water transport test.

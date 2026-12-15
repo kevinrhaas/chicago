@@ -1,3 +1,4 @@
+import { lettering } from './fair-signs-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { exteriorStairs } from './fair-stairs-1893.js';
 
@@ -179,6 +180,11 @@ export function drawHotel(g, light, parts) {
       for(const dt of [-.9,.9]) {
         facade.panel(c+dt,2.77,1.47,1.85,.134,'#283b41');
         facade.panel(c+dt,1.42,1.52,.59,.15,'#966243');
+        if(!light) {
+          facade.block(c+dt,2.78,.055,1.85,.17,.062,trim);
+          facade.block(c+dt,3.34,1.48,.064,.17,.062,trim);
+          facade.block(c+dt-Math.sign(dt)*.68,1.94,.071,.39,.21,.11,'#cba359');
+        }
       }
     } else {
       glazing(facade,c,0,2.67,j+1,true);
@@ -193,6 +199,18 @@ export function drawHotel(g, light, parts) {
   for(const [z,h] of treads) {
     box(front.e,h/2-.065,z0+nosing-.20-z,2*span,h+.13,.29,base);
     box(front.e,h-.038,z0+nosing-.17-z,2*span,.076,.34,stone);
+  }
+
+  // The April tour plan and later Sanborn survey disagree on the name.
+  // The entrance carries only a reconstructed building-use sign.
+  veranda.block(front.w/2,4.82,6.5,.67,.49,.17,dark);
+  lettering((tint,...points)=>g.quad(...points.map(p=>veranda.at(...p)),tint),
+    'HOTEL',front.w/2,4.595,.58,3.71,.46,trim,'roman');
+  if(!light) for(const u of [-1,1]) {
+    const x=front.e+u*span/2;
+    box(x,4.44,z0+1.51,.065,.62,.065,dark);
+    g.oval([x,4.07,z0+1.51],[.23,.275,.23],'#ebdab6',8,5);
+    box(x,4.32,z0+1.51,.29,.085,.29,dark);
   }
 
   // Raised roof panels, central and corner crowns from the engraved view.
@@ -264,5 +282,20 @@ export function drawHotel(g, light, parts) {
   }
   box(engine.e,10.21,-engine.n,1.58,12.2,1.58,'#935d41');
   box(engine.e,16.25,-engine.n,1.84,.33,1.84,dark);
+  // The one-storey plant marked “2 dynamos” and its brick stack.
+  // Steam vents and double service doors face the interior court.
+  const plant=wall(right(engine),south(engine),right(engine),north(engine));
+  plant.block(plant.len/2,4.25,plant.len,.2,0,.37,lead);
+  for(const t of [plant.len*.26,plant.len*.74]) {
+    plant.block(t,1.43,2.43,2.97,0,.15,dark);
+    for(const u of [-1,1]) {
+      plant.block(t+u*.55,1.36,1.05,2.72,.083,.056,'#695647');
+      plant.panel(t+u*.55,2.09,.84,1.02,.114,'#35424a');
+    }
+    plant.panel(t,3.52,2.45,.68,.013,'#473d37');
+    if(!light) for(let j=0;j<5;j++)plant.block(t,3.25+j*.13,2.45,.045,.05,.11,lead);
+  }
+  for(const y of [5.31,14.94,15.92]) box(engine.e,y,-engine.n,1.75,.19,1.75,'#ad7553');
+  box(engine.e,16.427,-engine.n,1.23,.036,1.23,'#322b27');
   return cloth;
 }

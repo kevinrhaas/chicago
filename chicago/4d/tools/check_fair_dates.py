@@ -90,9 +90,29 @@ def check_site(year, site, target):
         for source in site["source_ids"]:
             when = evidence(source)
             if later_source(when, target):
-                # Only the documented comparison print can postdate the scene.
-                # check_details also requires the guide and the period covers.
-                if (key, source, when) != ("time_fortune_1933", "kf_time_fortune_1933", "1934"):
+                # Publication dates for reviewed comparative evidence. None of
+                # these establishes opening on July 1. Keep the mapped footprint
+                # and require independent period controls for the later details.
+                if year == "1893" and (source, when) == ("werner_1894_fair_photographs", "1894") and key in {
+                    "state_" + state for state in (
+                        "joint_territorial arkansas california colorado connecticut delaware florida louisiana "
+                        "idaho indiana iowa kansas kentucky maine massachusetts maryland michigan minnesota "
+                        "missouri nebraska montana new_hampshire new_jersey north_dakota ohio rhode_island "
+                        "south_dakota texas utah vermont virginia washington west_virginia wisconsin"
+                    ).split()
+                }:
+                    # State pavilion elevations, see STATE-PAVILIONS.md.
+                    if site["confidence"] != "reconstructed":
+                        require(site, GUIDES[year])
+                elif year == "1893" and (key, source, when) == (
+                        "foreign_sweden", "swedish_norwegian_flag_circular_1899", "1899"):
+                    require(site, "official_views_columbian_1893", "official_directory_columbian_1893")
+                elif year == "1893" and (source, when) == ("higinbotham_1898_fair_report", "1898") and key in {
+                    "ferris_wheel", "midway_16", "midway_37", "midway_30", "midway_11",
+                    "midway_5", "midway_26", "midway_34",
+                }:
+                    require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
+                elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
                     raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":
         # Distinguish Ford's new pavilion from the 1933 glass exhibits and cars.

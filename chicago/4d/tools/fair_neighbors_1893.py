@@ -111,7 +111,7 @@ def compile_neighbors(doc, water, field):
     scene = read(ROOT/'data/scenes/1893.json')
     reserve += [Point(s['local_e'],s['local_n']).buffer(5) for s in [scene['spawn'], *scene['anchors']]]
     hotel = survey['hotel']
-    hotel_walls = [plan(p) for p in hotel['parts']]
+    hotel_walls = [plan(p) for p in hotel['parts']] + [plan(survey['epworth'])]
     for wall in hotel_walls:
         if not land.covers(wall) or any(wall.intersection(p).area > .02 for p in reserve):
             raise ValueError('Check hotel walls against road, fair and water')
@@ -204,7 +204,7 @@ def compile_neighbors(doc, water, field):
     # The measured shop row and hotel sit on their own plans.
     sidewalks.extend(p.buffer(2.6, join_style='mitre') for p in hotel_walls)
     doc['fair_furnishings'].extend(trees)
-    doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel,
+    doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel, epworth=survey['epworth'],
         columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number'],
         faces=faces, rows=rows, trees=len(trees))
     return walls+hotel_walls, sidewalks

@@ -1,0 +1,16 @@
+{
+  "id": "mcarthur_1899_great_lakes",
+  "type": "book",
+  "citation": "History of the Great Lakes. Volume II. Chicago, J. H. Beers & Co., 1899.",
+  "date": "1899",
+  "repository": "University of Toronto via Internet Archive",
+  "url": "https://archive.org/details/historyofgreatla02mansuoft/page/991/mode/1up",
+  "locator": "Captain J. McArthur, pp. 990–991. His transition from the Thomas Wilson to the Christopher Columbus.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1899. Historical dates only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["May 1893 departure with the new passenger whaleback and service at the Chicago fair"],
+  "what_it_does_not_supply": ["The exact berth or occupancy of the vessel on July 1"]
+}

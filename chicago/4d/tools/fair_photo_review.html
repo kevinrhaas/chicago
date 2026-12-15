@@ -110,9 +110,6 @@ async function start(){
   const scene=await read('scenes/'+sceneId);
   const library=await read('pictures/'+sceneId);
   const controls=sceneId==='1893' ? await read('traces/fairgrounds/1893/sightlines') : {};
-  // The 1893 card uses offsets from a surveyed vertex. The original
-  // scene-coordinate estimate also records the field of view.
-  const estimates = new Map((await read('traces/fairgrounds/'+sceneId+'/photos')).map(p=>[p.id,p.spot]));
   const assetBase=new URL('../assets/',location.href);
   const terrain=await createTerrain({dataBase,assetBase,epochId:scene.terrain_epoch,sceneId});
   const city=await createContext({sceneId,dataBase,terrain,detail:'full'});
@@ -176,11 +173,11 @@ async function start(){
         $('pose').textContent='Survey projection · '+fit.measured.length+' controls · '+(Math.hypot(...fit.residual_px)/Math.sqrt(fit.residual_px.length)).toFixed(2)+' px RMS';
         if($('cut').checked) $('pose').textContent+=' · First '+camera.near.toFixed(1)+' m clipped for analysis';
       } else if(stand) {
-        const fov=estimates.get(p.id)?.fov ?? p.spot.fov;
-        camera=new THREE.PerspectiveCamera(walk ? 65 : fov,w/h,.1,7000);
+        camera=new THREE.PerspectiveCamera(walk ? 65 : p.spot.fov,w/h,.1,7000);
         camera.position.set(stand.e,terrain.surfaceHeight(stand.e,stand.n)+(walk ? 1.65 : p.spot.h),-stand.n);
         camera.rotation.set(stand.pitch*Math.PI/180,-stand.yaw*Math.PI/180,0,'YXZ');
-        $('pose').textContent=walk ? 'Walking position · 65° field of view' : 'Estimated '+sceneId+' view · '+fov+'° vertical field of view';
+        $('pose').textContent=walk ? 'Walking position · 65° field of view' : 'Estimated '+sceneId+' view · '+p.spot.fov+'° vertical field of view';
+        if(walk && p.spot.closer_m) $('pose').textContent+=' · '+p.spot.closer_m+' m closer than the survey camera';
       } else {
         camera=new THREE.PerspectiveCamera(45,w/h,.1,7000);
         const angle=-$('side').selectedIndex*Math.PI/2;

@@ -1,8 +1,16 @@
-# Storefront background at the 57th Street fair entrance
+# Gibbs storefronts at the 57th Street fair entrance
 
 The first off-grounds parcel uses the onetime shop group at the southwest corner of 57th Street and Stony Island Avenue. Nine frame shop bays front 57th Street and four return along Stony Island, in the pre-1909 numbering. The 1895 Sanborn sheet shows this group at one storey. Historic American Buildings Survey IL-1062 identifies the surviving shop ranges as buildings connected to the 1893 exposition. The 57th Street Art Colony research traces the original one-storey rows to Frederick C. Gibbs's 1891 construction for fair visitors. [Sanborn 1895, volume 16, sheet 10](https://www.loc.gov/resource/g4104cm.g01790189516/?sp=10) · [HABS survey IL-1062](https://www.loc.gov/item/il0095/) · [DePaul research, printed pp. 80–81](https://core.ac.uk/download/pdf/232976495.pdf#page=89).
 
-The source boxes represent the main body of each bay. The model simplifies the westernmost bay's slanted side, keeps two setbacks on the Stony Island return, and omits little rear sheds. The muted frame color, plain roof and 3.65 m height are reconstruction choices. The renderer groups the bays into one background batch using the Prairie Avenue context's box geometry.
+## Reading the two ranges
+
+The [HABS photograph IL-1062, negative 061344p](https://tile.loc.gov/storage-services/service/pnp/habshaer/il/il0000/il0095/photos/061344pr.jpg) shows broad paired lights flanking recessed doors, tall wooden posts, low window panels, horizontal fascias and pierced triangular crowns between short spindle rails. The model repeats those features along both ranges. The photograph is undated. Its tree cover and later streetscape cannot establish July conditions. Each fascia carries just the period number in reconstructed paint. No shop name or merchandise has been established. The 3.65 m fascia, depth of each recess, scrollwork, muted finishes, window reflections and timber walk are estimates.
+
+The plan comes from [sheet 10, northeast detail](https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790189516:01790_16_1895-0010/3400,250,1300,1050/full/0/default.jpg). The renderer uses the registered boxes in [stony-island-massing.json](terrain/stony-island-massing.json), with the following refinements read directly on the 5520 × 8325 sheet. The numbers use the sheet's upper left origin.
+
+- At 218 the west wall runs from (3624,488) to (3566,850), following the alley.
+- The street line steps north by four pixels at 206. The corner at 202 is square. Its long wall faces Stony Island where 5700 is printed. It remains part of 202. The four separate east-facing bays start at 5702.
+- The rear walls of 5702, 5704 and 5706 return at different depths. The two detached sheds lie along the southern boundary at x 3528–3800, y 1017–1076 and x 3924–4037, y 1014–1076. The earlier presence of the 1895 sheds is uncertain. They are distinct solids in the map, walk and pick layers.
 
 The registration ties the 57th Street corner to the existing Stony Island route, reads the sheet's 50 ft scale bar, and follows the direction of the avenue. Extending the fit to the Midway gives 8.08 m of scale closure against the established fair context. This is an approximate neighborhood registration. The source read retains the original raster coordinates and file checksum. [Raymond & Whitcomb map corrected April 1, 1893](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html).
 

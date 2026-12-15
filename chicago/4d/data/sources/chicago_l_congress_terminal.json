@@ -1,0 +1,17 @@
+{
+  "id": "chicago_l_congress_terminal",
+  "type": "website",
+  "citation": "Chicago ‘L’.org, Stations, Congress Terminal.",
+  "date": "accessed 2026-12-15",
+  "describes_date": "1892–1956",
+  "url": "https://www.chicago-l.org/stations/congress_term.html",
+  "locator": "History, opening description and paragraphs on the Columbian Exposition and over-street station house.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Modern historical account used for chronology and layout in words only. The later photographs and track plan are excluded.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read December 15, 2026. The site places the west platform during the fair but gives no opening day. Its cited reference to the later stairs is from October 10, 1893.",
+  "what_it_supplies": ["June 6, 1892 opening", "Single terminal track west of the boarding platform, on Victoria Avenue south of Congress", "Station entrance in an adjoining building to the east"],
+  "what_it_does_not_supply": ["Proof of the west platform or over-street station house on July 1, 1893"]
+}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { hallInterior } from './hall-interiors-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 // George B. Post's Manufactures and Liberal Arts Building. Official Views
 // plates 1–3, 5, 21 and 56, and Flinn, Official Guide (1893), pp. 91–93.
@@ -194,7 +195,11 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     const y=h-r, head=h+1.12;
     const l=x-r,t=x+r;
     arch(x,r,y,r,head,z,back,light?6:side?8:12,!light && !side,side);
-    panel(l,t,back,low,h+.039,side?recess:dark);
+    if (!side && !corner) {
+      panel(l,t,back,low,.024,dark);
+      panel(l,t,back,5.31,h+.039,dark);
+      hallInterior('manufactures',{vertex,light,xy:f.xy,datum},x,.024,back,r,5.286);
+    } else panel(l,t,back,low,h+.039,side?recess:dark);
     graded([l,low,z],[l,low,back],[l,y,back],[l,y,z],stone,shadow);
     graded([t,low,back],[t,low,z],[t,y,z],[t,y,back],shadow,stone);
     face(stone,[l,.024,z],[t,.024,z],[t,.024,back],[l,.024,back]);
@@ -244,7 +249,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       const n=corner?2:3;
       for (let i=0;i<n;i++) {
         const a=l+2*r*i/n, b=l+2*r*(i+1)/n;
-        window(a+.162,b-.162,back-.124,.18,5.31,true,'#947658');
+        if (corner) window(a+.162,b-.162,back-.124,.18,5.31,true,'#947658');
         // Plates 2 and 5 show a second tier of round arches under
         // the painted half-moon at the rear of the entrance vault.
         const radius=(b-a)*.5-.19, base=y-radius-1, m=light?4:6;

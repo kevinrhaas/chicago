@@ -10,6 +10,13 @@ from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Polygon, box, shape
 from shapely.ops import unary_union
 
+from central_elevators_1893 import central_elevators
+from congress_terminal_1893 import congress_terminal
+from downtown_transit_1893 import compile_transit
+from downtown_fronts_1893 import compile_fronts
+from prairie_houses_1893 import compile_prairie
+from prairie_streets_1893 import prairie_streets, prairie_walks, PRAIRIE_SOURCES
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENE = '1893_downtown'
@@ -90,19 +97,48 @@ def compile_context(streets, mask, heightfield, massing):
 
     if len(streets['features']) != 21 or len(map_names) != 14:
         raise ValueError('A documented route was lost or a street name changed')
+    for batch in prairie_streets(streets):
+        batches[batch['id']] = batch
+        for x, y, e, n, key, name in batch['rows']:
+            line = LineString([(x,y), (e,n)])
+            strip = line.buffer(batch['width_m']/2, cap_style=2)
+            if not land_box.covers(strip) or strip.intersects(water):
+                raise ValueError(f'{key} lies outside the dry ground')
+            minimum_clearance = min(minimum_clearance, strip.distance(water))
+            strips.append(strip)
+            strip_length += line.length
+            map_names.add(name)
     road_bands = unary_union(strips)
+    houses = compile_prairie(land_box, water, road_bands)
+    sources = ['rm_1892_chicago_ne', 'greeley_carlson_1891_92_volume_1',
+               'rand_mcnally_1893_downtown_views', *PRAIRIE_SOURCES]
+    terminal = congress_terminal(land_box, water, road_bands)
+    transit = compile_transit(streets, land_box, water)
+    sources.extend(s for site in transit for s in site["source_ids"])
+    elevators = central_elevators(land_box, water, road_bands, transit)
+    sources.extend(s for site in elevators for s in site["source_ids"])
+    sources.extend(terminal["source_ids"])
+    fronts = compile_fronts(streets, land_box, water, road_bands)
+    sources.extend(source for front in fronts for source in front['source_ids'])
+    sources.extend(source for house in houses for source in house['source_ids'])
     return {
         'id': SCENE, 'kind': 'fair_neighborhood', 'date': '1893-07-01', 'terrain_epoch': EPOCH,
-        'source_ids': ['rm_1892_chicago_ne', 'greeley_carlson_1891_92_volume_1'],
+        'source_ids': list(dict.fromkeys(sources)),
+        'central_elevators': elevators,
+        'congress_terminal': terminal,
+        'downtown_transit': transit,
+        'prairie_houses': houses,
+        'prairie_walks': prairie_walks(),
+        'downtown_fronts': fronts,
         'liberty': 'L-1893-downtown-street-bands', 'alignment_confidence': 'inferred',
-        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress. The widths and surface colours are reconstructed.',
+        'note': 'Period centerlines from Dearborn to Michigan and South Water to Congress, continuing to Prairie Avenue and 22nd Street. The widths and surface colours are reconstructed.',
         'fields': ['e0', 'n0', 'e1', 'n1', 'route_id', 'name'],
         'batches': list(batches.values()),
         'buildings': [],
         'background_massing': compile_massing(massing, land_box, water, road_bands),
         'area': {'bounds_local_en_m': [round(value, 2) for value in road_bands.bounds],
                  'terrain_bounds_local_en_m': [e0, n0, e1, n1]},
-        'counts': {'routes': len(streets['features']), 'street_names': len(map_names),
+        'counts': {'routes': len({row[4] for batch in batches.values() for row in batch['rows']}), 'street_names': len(map_names),
                    'segments': sum(len(batch['rows']) for batch in batches.values()),
                    'strip_length_m': round(strip_length, 2), 'minimum_clearance_to_water_m': round(minimum_clearance, 2)},
     }

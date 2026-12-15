@@ -2,7 +2,7 @@
   "scene": "1893_downtown",
   "target_date": "1893-07-01",
   "epoch": "e1893_downtown",
-  "scope": "Downtown from Congress to the Main Stem and lakefront, including the Illinois Central docks and Lake Park.",
+  "scope": "The Main Stem, Congress Street and Prairie Avenue beyond 22nd Street, including Lake Park and the Illinois Central rail waterfront.",
   "standard": "River and dock positions are approximate. Dry land elevations, bank slopes and the wet bed are reconstructed.",
   "context": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "label": "The modelled box",
-      "text": "The grid covers the downtown river, lakefront and Congress approach. Its outer apron supplies horizon scenery."
+      "text": "The downtown river and lakefront field continues south to include the Prairie Avenue walks. Its outer apron supplies horizon scenery."
     }
   ],
   "claims": [
@@ -34,7 +34,7 @@
       "citations": [
         {
           "source_id": "greeley_carlson_1891_92_volume_1",
-          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10, 32 and 34.",
           "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
           "archived_url": "",
           "tier": 1,
@@ -42,7 +42,8 @@
           "what_it_supplies": [
             "Independent street names and mapped rights-of-way",
             "Corner street-grade marks",
-            "Detailed riverbank and rail dock layout"
+            "Detailed riverbank and rail dock layout",
+            "Numbered lots, building names, alleys and storey markings"
           ],
           "what_it_does_not_supply": [
             "A measured fair-day traveled road width",
@@ -84,7 +85,7 @@
         }
       ],
       "notes": [
-        "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles."
+        "The bank and rail embankment use the registered maps. Atlas plates 6 and 7 supply dock and slip shapes. An eight metre transition joins dry ground and the wet profiles. The Rand McNally 1892 northeast sheet supplies the Illinois Central shop and rail edge south of Congress, adjusted at the 16th, 18th and 22nd Street crossings of Prairie Avenue."
       ]
     },
     {
@@ -135,7 +136,7 @@
     {
       "id": "graded_ground",
       "group": "the graded lots",
-      "label": "South Water to Congress",
+      "label": "South Water to Congress and the Prairie Avenue approach",
       "confidence": "reconstructed",
       "confidence_key": "confidence",
       "fields": [],
@@ -175,7 +176,7 @@
         },
         {
           "source_id": "greeley_carlson_1891_92_volume_1",
-          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10, 32 and 34.",
           "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
           "archived_url": "",
           "tier": 1,
@@ -183,7 +184,8 @@
           "what_it_supplies": [
             "Independent street names and mapped rights-of-way",
             "Corner street-grade marks",
-            "Detailed riverbank and rail dock layout"
+            "Detailed riverbank and rail dock layout",
+            "Numbered lots, building names, alleys and storey markings"
           ],
           "what_it_does_not_supply": [
             "A measured fair-day traveled road width",
@@ -193,7 +195,7 @@
         }
       ],
       "notes": [
-        "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass."
+        "Fourteen atlas grades of fourteen or fifteen feet in Chicago City Datum constrain this interpolated surface. The dry fill and piers borrow the nearby street grades for this first pass. South of Congress the same interpolation extrapolates the street grades. No surveyed Prairie heights are claimed."
       ]
     },
     {
@@ -210,7 +212,7 @@
       "citations": [
         {
           "source_id": "greeley_carlson_1891_92_volume_1",
-          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10 and 34.",
+          "citation": "Greeley–Carlson Second Atlas of the City of Chicago, volume 1, 1891–1892, including downtown map sections 5–7, 9–10, 32 and 34.",
           "url": "https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f",
           "archived_url": "",
           "tier": 1,
@@ -218,7 +220,8 @@
           "what_it_supplies": [
             "Independent street names and mapped rights-of-way",
             "Corner street-grade marks",
-            "Detailed riverbank and rail dock layout"
+            "Detailed riverbank and rail dock layout",
+            "Numbered lots, building names, alleys and storey markings"
           ],
           "what_it_does_not_supply": [
             "A measured fair-day traveled road width",

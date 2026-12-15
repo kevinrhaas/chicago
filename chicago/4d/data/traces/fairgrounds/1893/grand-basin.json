@@ -132,6 +132,28 @@
       "label": "South Electric Fountain",
       "radius_m": 15.5,
       "note": "Luther Stieringer’s pipework lay in a sixty-foot bed. Choose Night to see one arrangement of ruby, blue and yellow jets described by Barrett. The shows were intermittent. The terrace and operating times are estimates."
+    },
+    "lion_fountain": {
+      "union_px": [
+        4380,
+        3359
+      ],
+      "along_m": 188.4,
+      "right_m": 245.2,
+      "e": 4985.167,
+      "n": -12196.89,
+      "yaw": 337.33157,
+      "union_residual_m": 0.054,
+      "id": "grand_basin_lion_fountain",
+      "model": "obelisk",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
+      ],
+      "label": "Lion Fountain and Obelisk",
+      "radius_m": 7.3,
+      "note": "Four reclining lions guard the obelisk at the south end of the canal. Look above them for the eagles on globes. The carving, colors and steps are reconstructed from photographs. The guide does not give a July 1 spray schedule."
     }
   }
 }

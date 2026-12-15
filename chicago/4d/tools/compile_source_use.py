@@ -97,10 +97,9 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4175 (2026-12-14): the mill and relief-office sources together with the
 # new fair photographs take 437 436 raw bytes. Keep every citation and allow
 # the next 4 KB increment. The 120 KB compressed first-open limit still applies.
-# T-4267 (2026-12-15): the South Side plans, directories and survival
-# decisions bring the index to 455 110 raw bytes. Allocate the next 4 KB
-# increment. The compressed first-open limit remains 120 KB.
-INDEX_BUDGET = 456_000
+# T-4266, T-4267: combine the 1893 and 1933 directory, photographic
+# and cartographic references. Keep the 120 KB compressed first-open cap.
+INDEX_BUDGET = 464_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

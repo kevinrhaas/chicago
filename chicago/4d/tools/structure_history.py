@@ -9,6 +9,8 @@ from datetime import date
 import json
 from pathlib import Path
 
+from structure_timeline import reviewed_structures
+
 DATA = Path(__file__).resolve().parents[1] / 'data'
 
 
@@ -25,9 +27,21 @@ def fire_history(data=DATA):
             for key, outcome in named.items()}
 
 
+def compatible_lifetime(identity, target):
+    """An earlier sighting cannot override a recorded loss or uncertain build year."""
+    if not identity:
+        return True
+    if identity.get('construction_years') and identity['construction_years'][1] >= target.year:
+        return False
+    if identity.get('lost_on'):
+        return target.isoformat() < identity['lost_on']
+    return not identity.get('loss_years') or target.year < identity['loss_years'][0]
+
+
 def evidence_index(data=DATA):
     """Index the separate dated reviews without collapsing their date precision."""
     result = {}
+    identities = reviewed_structures()
     fire = fire_history(data)
     for path in sorted((data/'traces/structure_history').glob('*.json')):
         doc = read(path)
@@ -45,6 +59,8 @@ def evidence_index(data=DATA):
                     raise ValueError(f'Unknown source {source} at {key}')
             if item['status'] == 'direct' and not supports_reuse(item, target):
                 raise ValueError(f'Insufficient date evidence for {key}')
+            if item['status'] == 'direct' and not compatible_lifetime(identities.get(key), target):
+                raise ValueError(f'Check shared construction or loss evidence at {key}')
             if item['status'] == 'direct' and target > date(1871, 10, 10):
                 # Keep a damaged 1871 phase out of straight re-use. A documented
                 # rebuilding needs its own later phase or an altered-site model.
@@ -73,6 +89,7 @@ def supports_reuse(item, target):
 def register(target, data=DATA):
     """One row per structure with separate phase dates, construction and recorded loss."""
     reviews = evidence_index(data)
+    identities = reviewed_structures()
     fire = fire_history(data)
     decisions = reviews.get(target, {})
     # The ordinary resolver owns scene selection. Enumerate its products,
@@ -96,7 +113,7 @@ def register(target, data=DATA):
             })
         yield {'id': key, 'name': record['name'], 'built': record.get('built'),
                'phases': phases, 'source_scenes': sorted(appearances.get(key, [])),
-               'fire_1871': fire.get(key),
+               'fire_1871': fire.get(key), 'identity': identities.get(key),
                'history': {day.isoformat(): records[key] for day, records in reviews.items()
                            if key in records}, 'review': review}
 

@@ -1,0 +1,23 @@
+{
+  "id": "goodspeed_university_1916",
+  "type": "book",
+  "citation": "Thomas Wakefield Goodspeed, A History of the University of Chicago, The First Quarter-Century. Chicago, University of Chicago Press, June 1916.",
+  "author": "Thomas Wakefield Goodspeed",
+  "date": "1916",
+  "describes_date": "1891–1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/historyofunivers00good/page/222/mode/2up",
+  "locator": "Printed pages 223–224 and 227–230, plus plate opposite page 222, Cobb Lecture Hall and the First Dormitories. See also page 248.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US publication in 1916. Only original geometry and factual observations are used.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Founding account, location and dimensions of the lecture hall, length and storey counts of the adjoining dormitories, entrance architecture in a retrospective plate.",
+    "Separate building dates, including temporary facilities, planting and board walks at opening."
+  ],
+  "what_it_does_not_supply": [
+    "Individual dormitory widths or parcel corners. The winter plate does not establish July vegetation or a specific day for the photograph."
+  ]
+}

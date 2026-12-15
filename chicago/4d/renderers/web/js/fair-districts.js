@@ -455,9 +455,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     topOf(pts,eave,high,roof,wall,kind);
   }
   return {
-    add(record, datum, bottom, stair) {
+    add(record, datum, bottom, stair, ground) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair});
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground});
       else for (const part of record.parts) draw(part,datum,bottom);
       ranges.push({ end: vertices.length / 9, record, datum });
     },
@@ -547,7 +547,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
         if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth));
-        chunks.get(key).add(record, datum, bottom, stair);
+        chunks.get(key).add(record, datum, bottom, stair, ground);
       }
       buildings++;
     }
