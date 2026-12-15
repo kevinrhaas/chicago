@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3873, ts: '2026-12-15T15:39:39.819Z', date: 'Dec 15, 2026, 9:39 AM CT', title: 'Look up from the Court of Honor', kind: 'improvement',
+    items: [
+      'Compare the Administration Building’s gilded dome with its 1893 photograph from the north bank.',
+      'Look for Electricity’s awning, Agriculture’s globe ribs, the eagles on Manufactures and the three arches beneath each corner gallery at Machinery Hall.',
+      'Light detail keeps its matte surfaces visible when materials share a lighting effect.',
+    ] },
+  { v: 3872, ts: '2026-12-15T15:39:39.819Z', date: 'Dec 15, 2026, 9:39 AM CT', title: 'Walk from downtown to Central Station in 1893', kind: 'feature',
+    items: [
+      'Follow State, Wabash or Michigan past shops, hotels and houses between Congress and Sixteenth.',
+      'Jump to St Mary’s to see the former Plymouth church at Eldridge Court.',
+      'Explore Illinois Central’s carriage arch, glazed train shed and three stairways to the balcony.',
+    ] },
   { v: 3871, ts: '2026-12-15T14:59:07.041Z', date: 'Dec 15, 2026, 8:59 AM CT', title: 'A closer look at Chicago’s fair waterfronts', kind: 'improvement',
     items: [
       'Look for the 1893 pier seats, the lamps on the canal bridges and launches reflected in both lagoons.',
