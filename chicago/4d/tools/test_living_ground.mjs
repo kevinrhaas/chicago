@@ -14,10 +14,10 @@ register('data:text/javascript,' + encodeURIComponent(`
   export async function load(url,ctx,next) {
     const result = await next(url,ctx);
     if (url !== '${new URL('js/flora.js',web).href}') return result;
-    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid};'};
+    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid,shrubGeometry};'};
   }
 `),import.meta.url);
-const { tuftGeometry, placeGraminoid } = await import('../renderers/web/js/flora.js');
+const { tuftGeometry, placeGraminoid, shrubGeometry } = await import('../renderers/web/js/flora.js');
 const { matFamily, swardFamily } = await import('../renderers/web/js/flora-sward.js');
 
 for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6]]) {
@@ -38,6 +38,40 @@ for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6
     }
   }
   assert.equal(roots,fans*2);
+  g.dispose();
+}
+
+// The dormant position is stored in the three otherwise unused spray
+// offsets. Check the real leader intersection after the quadratic arch,
+// including the light tier where each shoot supplies its own branchlet.
+for (const [steps, triangles] of [[1,136],[2,392],[3,520]]) {
+  const g = shrubGeometry(undefined,'winter-shrub',1,steps);
+  assert.equal(g.index.count/3,triangles);
+  const { position, aDir, aSide } = g.attributes;
+  assert(aSide.array.every(Number.isFinite));
+  function centre(i, source) {
+    const y = source.getY(i);
+    return [(source.getX(i)+source.getX(i+1))/2 + .09*y*y*aDir.getX(i), y,
+      (source.getZ(i)+source.getZ(i+1))/2 + .09*y*y*aDir.getY(i)];
+  }
+  const tips = [2,6,10,14].map(i=>centre(i,position));
+  let i = 16;
+  for (let spray=0; spray<64; spray++) {
+    const [x,y,z] = centre(i,steps===1 ? aSide : position);
+    assert(tips.some(([tx,ty,tz])=>y<=ty+1e-6 && Math.hypot(x-tx*y/ty,z-tz*y/ty)<1e-6),
+      'Winter shoot must start on its leader');
+    if (steps>1) {
+      const tip = centre(i+2,position);
+      const leaf = centre(i+4,aSide);
+      assert(tip.every((v,k)=>Math.abs(v-leaf[k])<1e-6));
+      i+=4;
+    }
+    for (let j=0;j<(steps+1)*2;j++,i++) {
+      assert.equal(aSide.getW(i),2+spray/256);
+      assert(aSide.getY(i)>0 && aSide.getY(i)<=1);
+    }
+  }
+  assert.equal(i,position.count);
   g.dispose();
 }
 

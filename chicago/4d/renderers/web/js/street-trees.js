@@ -585,6 +585,7 @@ export async function createStreetTrees({
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
           const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees', footprints, confidence,
+            waterAt: (e,n) => terrain.isWater?.(e,n),
             // Fair furnishings already draw contact marks, including the raised cypress tubs.
             groundAt: fair ? null : (e,n) => terrain.surfaceHeight(e,n)+(levelAt?.(e,n)??0),
             variants: (count) => Math.max(1, Math.min(variants, fair ? (count < 30 ? 1 : 2) : 3, count)), levels: LV, fadeS: FADE_S,

@@ -249,3 +249,172 @@ for (const woodK of [.7, 1]) {
   for (const tree of [summer,winter]) { tree.wood.dispose(); tree.leaves.dispose(); }
 }
 console.log('PASS continuous elm forks and bark in leaf and in winter');
+
+// Rebuild the preceding weather independently of visit order. A dry
+// fortnight before the fire must not borrow rain from a future date.
+{
+  const { recentGrowth } = await import('../renderers/web/js/tree-phenology.js');
+  const dry = recentGrowth('1871-10-08');
+  assert.equal(dry.soil,0);
+  assert(recentGrowth('1871-10-11').soil > .3);
+  assert.equal(recentGrowth(null),null);
+  const hot = { tempF:89, windMps:3, wet:0 };
+  function visit(date) {
+    applySeasonLook(seasonForDate(date),date);
+    plantWeather(hot,'14:00',date);
+    const g = recentGrowth(date);
+    assert(g.soil>=0 && g.soil<=1 && g.snow>=0 && g.snow<=1);
+    assert(g.frost>=0 && g.frost<=1 && Math.abs(g.heat)<=1);
+    return [g,seasonUniforms.uChiWilt.value,seasonUniforms.uChiBranchSnow.value];
+  }
+  const july=visit('1904-07-15');
+  const stress=visit('1871-09-30');
+  assert(stress[1]>july[1]);
+  for(const year of [1812,1835,1871,1893,1904,1933])
+    for(const m of ['01','04','07','10']) visit(year+'-'+m+'-15');
+  assert.deepEqual(visit('1904-07-15'),july);
+  assert.deepEqual(recentGrowth('1871-10-08'),dry);
+}
+{
+  const { orientCrowns } = await import('../renderers/web/js/crown-exposure.js');
+  const stem = {x:0,z:0,h:10,pick:.5,kind:{spec:{}}};
+  const flank = x => ({...stem,x,fixedYaw:true});
+  orientCrowns([stem,flank(-3),flank(3)]);
+  assert(Math.sin(stem.exposure.angle)>.9,'opposing obstructions leave a southern gap');
+  orientCrowns([stem],[],(e,n)=>n>3.5);
+  assert(Math.sin(stem.exposure.angle)<-.9,'open water to the north');
+  orientCrowns([stem]);
+  assert.equal(stem.exposure,null,'no stale bias when obstacles are removed');
+}
+console.log('PASS reversible fortnight, dry spell, canopy competition and water edges');
+
+// Follow secondary forks after bending the crown toward open sky.
+// Compare the summer leaf attachments with the same canes in winter.
+{
+  const {YARD_PLANTS}=await import('../renderers/web/js/front-yards.js');
+  const {Vector3}=await import('three');
+  const at = p => new Vector3().fromArray(p);
+  function gap(p,parents) {
+    const v = at(p);
+    let best = Infinity;
+    for (const {pts} of parents) for (let i=1;i<pts.length;i++) {
+      const a=at(pts[i-1]), span=at(pts[i]).sub(a);
+      const t=Math.max(0,Math.min(1,v.clone().sub(a).dot(span)/span.lengthSq()));
+      best=Math.min(best,v.distanceTo(a.addScaledVector(span,t)));
+    }
+    return best;
+  }
+  const retire = t => { t.wood.dispose(); t.leaves.dispose(); };
+  for (const key of ['rose','hydrangea','spiraea']) {
+    const spec = {...YARD_PLANTS[key], bloom:null};
+    const opts = {leafCover:0,fullSprays:true,rootLimit:.39};
+    for (let seed=0;seed<8;seed++) {
+      const bare=buildTreeTemplate(spec,seed,'near',opts);
+      const {branches}=bare.skeleton, main=branches.filter(b=>b.order===0);
+      assert(main.length>=6);
+      assert(bare.wood.index.count/3<=114*main.length);
+      for (const b of main) {
+        assert.equal(b.pts[0][1],0);
+        assert.equal(b.pts[1][1],.2);
+        assert(gap(b.pts[4],[{pts:[b.pts[1],b.pts.at(-1)]}])>.01,'visible cane curvature');
+      }
+      for (const b of branches) {
+        if (b.order) assert(gap(b.pts[0],main)<1e-8,'fork seated on its parent cane');
+        assert.equal(b.rad.at(-1),0,'a tapered terminal bud');
+      }
+      const mid=buildTreeTemplate(spec,seed,'mid',{skeleton:bare.skeleton,leafCover:0});
+      assert(mid.wood.index.count/3<=bare.clumps+6);
+      for(const t of [bare,mid]) {
+        assert(t.wood.attributes.position.array.every(Number.isFinite));
+        assert(t.wood.index.array.every(v=>v<t.wood.attributes.position.count));
+      }
+      // In Full each leaf fan contains four boundary corners plus a lifted
+      // midrib. Both opposite blades leave the same node on the curved shoot.
+      if (key!=='spiraea' && seed===0) {
+        const summer=buildTreeTemplate(spec,seed,'near',{...opts,leafCover:1});
+        assert.deepEqual(summer.skeleton.branches,branches);
+        const p=summer.leaves.attributes.position, w=summer.wood.attributes.position;
+        const root=i=>new Vector3().fromBufferAttribute(p,i).lerp(new Vector3().fromBufferAttribute(p,i+1),.5);
+        const center=i=>[0,1,2].reduce((v,j)=>v.add(new Vector3().fromBufferAttribute(w,i+j)),new Vector3()).divideScalar(3);
+        const first=bare.wood.attributes.position.count;
+        assert(p.count>0 && p.count%15===0);
+        for(let i=0;i<p.count;i+=15) {
+          const j=first+i/15*16;
+          assert(root(i).distanceTo(root(i+5))<1e-6);
+          assert(root(i).distanceTo(center(j+4))<1e-6,'paired leaves attached to shoot');
+          assert(root(i+10).distanceTo(center(j+12))<1e-6,'tip leaf attached to shoot');
+        }
+        retire(summer);
+      }
+      retire(bare); retire(mid);
+    }
+  }
+  for (const speciesId of ['quercus_macrocarpa','populus_deltoides','ulmus_americana_vase']) {
+    const spec={speciesId,arch:speciesId,h:[18,18],dbh:[.45,.45],form:'gallery'};
+    const t=buildTreeTemplate(spec,792,'near');
+    const {branches}=t.skeleton;
+    for (let i=0;i<branches.length;i++) if(branches[i].order>=2) {
+      assert(gap(branches[i].pts[0],branches.slice(0,i))<1e-7, speciesId+' fork on light-bent parent');
+    }
+    retire(t);
+  }
+  console.log('PASS continuous shrub canes, winter budgets, paired leaf attachment and light-bent forks');
+  for (let seed=0;seed<12;seed++) {
+    const opts={fullSprays:true,rootLimit:.39,season:{name:'summer',date:'1904-07-15'}};
+    const rose=buildTreeTemplate(YARD_PLANTS.rose,seed,'near',opts);
+    const plain=buildTreeTemplate({...YARD_PLANTS.rose,bloom:null},seed,'near',opts);
+    const {position:p,aFlex:f}=rose.wood.attributes;
+    const first=plain.wood.attributes.position.count;
+    const centre=i=>[0,1,2].reduce((v,j)=>v.add(new Vector3().fromBufferAttribute(p,i+j)),new Vector3()).divideScalar(3);
+    assert(gap(centre(first).toArray(),rose.skeleton.branches)<1e-6);
+    assert(centre(first+12).distanceTo(new Vector3().fromBufferAttribute(p,first+16))<1e-6);
+    assert.equal(f.getX(first+12), f.getX(first+16));
+    retire(rose); retire(plain);
+  }
+  console.log('PASS rose pedicels run from branch to calyx in July');
+}
+
+// A pair of planar fans can look dense head-on. Check the actual mesh
+// edge-on as well, including the levels seen from across the street.
+{
+  const spec = { speciesId:'ulmus_americana', arch:'ulmus_americana_vase',
+    h:[20,20], dbh:[.45,.7], form:'gallery', spreadK:.85, lean:.05 };
+  const THREE = await import('three');
+  const point = (p,i) => new THREE.Vector3().fromBufferAttribute(p,i);
+  for (const seed of [0,1,2,337]) {
+    const near = buildTreeTemplate(spec,seed,'near');
+    const {skeleton} = near;
+    const [trunk] = skeleton.branches;
+    const shoulder = skeleton.branches.find(b=>b.socket?.parent===trunk);
+    assert(shoulder && trunk.pts.at(-1)[1]-shoulder.pts[0][1]>.4);
+    for (const b of skeleton.branches) {
+      if (!b.socket) continue;
+      const {parent,k,f} = b.socket;
+      const at = new THREE.Vector3(...parent.pts[k]).lerp(new THREE.Vector3(...parent.pts[k+1]),f);
+      assert(at.distanceTo(new THREE.Vector3(...b.pts[0]))<1e-6);
+    }
+    for(const [lod,coarse] of [['near',false],['mid',false],['mid',true],['far',false]]) {
+      const tree = lod==='near' ? near : buildTreeTemplate(spec,seed,lod,{skeleton,coarse});
+      const p = tree.leaves.attributes.position;
+      const stride = lod==='near' ? 6 : 4;
+      assert(p.count>0 && p.count%stride===0);
+      let curved = 0;
+      for(let i=0;i<p.count;i+=stride) {
+        const axis = point(p,i+1).sub(point(p,i)).normalize();
+        const end = point(p,i+stride-1).sub(point(p,i+stride-2)).normalize();
+        const run = point(p,i+stride-2).sub(point(p,i)).normalize();
+        if(Math.abs(axis.cross(end).dot(run))>.15) curved++;
+      }
+      assert(curved>.95*p.count/stride,lod+' shoots must have depth');
+      tree.wood.dispose(); tree.leaves.dispose();
+    }
+    const bare = buildTreeTemplate(spec,seed,'mid',{skeleton,leafCover:0});
+    const empty = bare.leaves.attributes.position;
+    assert.equal(empty.count,3);
+    assert(point(empty,0).equals(point(empty,1)) && point(empty,0).equals(point(empty,2)),
+      'the empty leaf batch contains only its placeholder triangle');
+    assert.equal(bare.skeleton.winter.branches[0].leader,trunk.leader);
+    bare.wood.dispose(); bare.leaves.dispose();
+  }
+}
+console.log('PASS staggered elm shoulders, attached limbs, twisted foliage and bare winter wood');

@@ -395,7 +395,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,58,'55 exhibition approaches, the Egyptian Temple and two hotel doors');
+        assert.equal(visits,82,'58 existing approaches plus 24 pavilion stairs');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }
@@ -497,15 +497,39 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       assert.equal(city.pickAt({x:0,y:0},camera)?.id,example.id);
     }
     if (sceneId==='1893') {
-      // Check the thirteen exhibition elevations without a neighbouring roof
+      // Check the exhibition elevations without a neighbouring roof
       // catching the ray. Keep each mapped building in one pickable tile.
       const { createFairDistricts } = await import('../renderers/web/js/fair-districts.js');
       const { halls } = await import('../renderers/web/js/exhibition-halls-1893.js');
+      // Sight both halves of the short ends of a rectangular gable
+      // and a hip. These simple roofs must remain visible from outside
+      // even as the individual pavilions get their own elevations.
+      for (const [style,run] of [['gable',0],['pavilion',.42*20]]) {
+        const pts=[[40,20],[0,20],[0,0],[40,0]];
+        const building={id:style,parts:[{style,pts,height_m:8}]};
+        const ends=await createFairDistricts([{year:sceneId,buildings:[building]}],()=>0,null,detail);
+        const [{pts:[a,b,c,d],top}]=ends.footprints;
+        const rise=2.16, id=style;
+        for (const [p,q,r] of [[a,d,b],[b,c,a]]) {
+          const at=([e,n])=>new THREE.Vector3(e,top-rise*2/3,-n);
+          const inward=at(r).sub(at(p)).normalize();
+          for (const t of [1/3,2/3]) {
+            const from=at(p).lerp(at(q),t).addScaledVector(inward,run/3-1);
+            const [hit]=new THREE.Raycaster(from,inward,0,1.05).intersectObjects(ends.pieces.map(p=>p.piece),false);
+            assert.ok(hit && hit.distance>.95 && hit.face.normal.dot(inward)<0,id+' roof end at '+p+' / '+t);
+          }
+        }
+        for (const {piece} of ends.pieces) {
+          piece.geometry.dispose();
+          piece.material.dispose();
+        }
+      }
       const landmarks = [
         'manufactures_liberal_arts', 'electricity_building', 'agriculture_hall',
         'machinery_hall', 'mines_mining', 'transportation_building',
         'horticulture', 'palace_fine_arts', 'womans_building',
-        'illinois_building', 'us_government', 'foreign_japan', 'foreign_germany',
+        'illinois_building', 'us_government',
+        ...sites.filter(s=>s.id.startsWith('foreign_')).map(s=>s.id),
       ];
       const down = new THREE.Vector3(0,-1,0);
       for (const id of landmarks) {
@@ -527,13 +551,14 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const [hit]=new THREE.Raycaster(origin,down).intersectObject(piece);
         assert.ok(hit && hit.point.y>1,id+' roof');
         assert.equal(pick(hit.faceIndex).id,id);
-        if (id==='foreign_germany') {
-          // Match all 21 tread heights against the rendered geometry.
-          assert.equal(layer.decks.length,21);
+        if (id.startsWith('foreign_')) {
+          // Check actual tread surfaces in both detail levels.
+          if (id==='foreign_germany') assert.equal(layer.decks.length,21);
+          if (!['foreign_nicaragua','foreign_japan'].includes(id)) assert.ok(layer.decks.length,id);
           for (const deck of layer.decks) {
             const e=deck.pts.reduce((s,p)=>s+p[0]/4,0);
             const n=deck.pts.reduce((s,p)=>s+p[1]/4,0);
-            const [surface]=new THREE.Raycaster(new THREE.Vector3(e,3,-n),down).intersectObject(piece);
+            const [surface]=new THREE.Raycaster(new THREE.Vector3(e,deck.y+.5,-n),down).intersectObject(piece);
             assert.ok(surface && Math.abs(surface.point.y-deck.y)<.001,deck.id);
           }
         }
@@ -728,11 +753,13 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const note = doc.exhibits[site.id];
         assert.ok(note.text && note.page && doc.exhibitSources[note.source].url, site.id);
       }
+      const views = new Set();
       let count = 0, stands = 0;
       for (const [id, pictures] of Object.entries(doc.by_structure)) {
         const record = city.exhibitRecord(id);
         for (const picture of pictures) {
           count++;
+          views.add(picture.id);
           assert.ok(picture.held.t && picture.held.f && picture.holder && picture.url);
           const pose = spotTarget(picture, record.sidecar.placement);
           if (!pose) { assert.ok(picture.view_note); continue; }
@@ -749,8 +776,13 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
             city.pickAt({x:0, y},camera)?.id === id), picture.id+' misses its exhibit');
         }
       }
-      assert.deepEqual([count,stands],[23,10]);
-      console.log('1893', detail, all.length, 'exhibit notes,', count, 'pictures,', stands, 'standing views');
+      assert.deepEqual([count,views.size,stands],[36,33,16]);
+      const {createDestinations}=await import('../renderers/web/js/destinations.js');
+      const menu=createDestinations({terrain,scene,registry:new Map(),router:null,people:null,
+        index:{intersections:[]},exhibitRecord:city.exhibitRecord});
+      assert.equal(menu.addPhotos(doc),stands);
+      assert.equal(menu.byId('photo','official-views-1893-72').of,'foreign_germany');
+      console.log('1893', detail, all.length, 'exhibit notes,', views.size, 'pictures,', stands, 'standing views');
     }
     if (detail==='full') full=city.census.triangles;
     else assert.ok(city.census.triangles<full);

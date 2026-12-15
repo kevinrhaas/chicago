@@ -1,7 +1,9 @@
 // A horizontal approximation of sky access. Use the same broad skeleton at
 // every distance and date, orienting its heavier side into the largest gap.
 // Only unconstrained yaw can turn. No change to planting or crown dimensions.
-export function orientCrowns(stems, footprints = []) {
+const rays = Array.from({length:8}, (_,i)=>[Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
+export function orientCrowns(stems, footprints = [], waterAt = null) {
+  const shade = new Float32Array(rays.length);
   const cells = new Map(), size = 16;
   const key = (x,z) => Math.floor(x/size)*65536+Math.floor(z/size);
   function insert(x,z,h) {
@@ -24,7 +26,10 @@ export function orientCrowns(stems, footprints = []) {
   }
   for(const s of stems) {
     if(s.pool || s.fixedYaw || s.h<3 || s.kind.spec.dead || s.kind.spec.form?.startsWith('vine')) continue;
-    let ex=0, ez=0;
+    // Opposing walls used to cancel out, making a narrow opening
+    // indistinguishable from a clear site. Measure the sky by sector.
+    shade.fill(0);
+    let pressure=0;
     for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
       const cell=cells.get(key(s.x+i*size,s.z+j*size));
       if(!cell) continue;
@@ -32,12 +37,36 @@ export function orientCrowns(stems, footprints = []) {
         const dx=s.x-neighbor.x, dz=s.z-neighbor.z;
         const d2=dx*dx+dz*dz;
         if(d2 < .01 || d2 >= size*size) continue;
-        const w=(1-Math.sqrt(d2)/size)*Math.max(0,Math.min(1,neighbor.h/s.h-.26))/(1+d2);
-        ex+=w*dx; ez+=w*dz;
+        const d=Math.sqrt(d2);
+        const w=(1-d/size)*Math.max(0,Math.min(1,neighbor.h/s.h-.26))*d/(1+d2);
+        if (!w) continue;
+        pressure+=w;
+        for (let k=0;k<rays.length;k++) {
+          const [x,z]=rays[k];
+          const toward=Math.max(0,-(x*dx+z*dz)/d);
+          shade[k]+=w*toward*toward;
+        }
       }
     }
-    const bias=Math.min(.93, Math.hypot(ex,ez)*9);
-    if(bias>0) s.exposure={angle:Math.atan2(ez,ex),bias};
+    // A riverbank opens a corridor of sky. Sample inside one crown's
+    // reach, on the existing water mask. Positive scene Z is south.
+    const radius=Math.min(7,.4*s.h);
+    let best=-Infinity, angle=0, water=0;
+    for (let k=0;k<rays.length;k++) {
+      const [x,z]=rays[k];
+      const bank=waterAt?.(s.x+x*radius,-s.z-z*radius) ? .085 : 0;
+      water=Math.max(water,bank);
+      const light=.032*z+bank-.96*shade[k];
+      // Prefer a gap opposite the obstruction to two equally bright
+      // shoulders. Keep the precise azimuth within a sector variable.
+      const score=light+.27*shade[(k+4)%8];
+      if(score>best) {
+        best=score;
+        angle=k*Math.PI/4+((s.pick??.5)-.5)*.47;
+      }
+    }
+    const bias=Math.min(.93,(pressure+water)*6);
+    s.exposure=bias>0 ? {angle,bias} : null;
   }
 }
 

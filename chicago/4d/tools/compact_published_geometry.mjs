@@ -7,6 +7,11 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
+  ['data/terrain/epochs/e1830_natural/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1834_harbor_cut/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1871_postfire/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1893_jackson_park/water_mask.geojson', ['features']],
+  ['data/terrain/epochs/e1893_downtown/water_mask.geojson', ['features']],
   ['data/frontage/town_street_edge.json', ['walks', 'fences', 'posts', 'fittings']],
   ['data/front_yards/1904.json', ['lots']],
   ['data/railway/1904.json', ['tracks', 'right_of_way', 'lake_edge', 'edge']],

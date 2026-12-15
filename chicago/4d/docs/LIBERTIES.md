@@ -50481,8 +50481,9 @@ strengths.
 **Decision:** Show the mapped state, territorial and national sites, principal halls, Midway concessions and southern exhibits as exterior reconstructions. Split the Midway walk around the wheel and its boarding platform.
 **Evidence:** Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See docs/RESEARCH/worlds-fairs/1893 and data/traces/fairgrounds/1893.
 **What is reconstructed:** Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates.
+Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See [the pavilion studies](RESEARCH/worlds-fairs/1893/NATIONAL-PAVILIONS.md) for the limits of the façade and camera reconstructions.
 **How to resolve:** Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites.
-**Ticket:** T-4189.
+**Ticket:** T-4189, T-4224, T-4225, T-4226.
 **Recorded:** 2026-12-13.
 
 ### L-1933-exhibition-districts — The lagoon, northern entrance and southern fairgrounds
@@ -50597,6 +50598,14 @@ strengths.
 **Evidence:** The existing tree records and species models determine the planting and the branching habit.
 **What is reconstructed:** The selected leading stem, bark grain, individual root profiles and local shading are visual estimates. The planting records and the space allowed for each root stay unchanged.
 **How to resolve:** Revise an individual fork or root profile where a dated close view establishes its shape.
+**Recorded:** 2026-12-14.
+
+### L-plant-calendar — Recent weather, shelter and winter growth
+
+**Decision:** Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water.
+**Evidence:** The existing planting records, terrain mask, season curves and weather model determine the sites and available inputs. The dated weather overrides, including those covering the 1871 drought and fire, take precedence in the weather model.
+**What is reconstructed:** Where the project has no dated observations, its weather model draws from modern Chicago climate normals. Three-hour samples give visual estimates of accumulated warmth, frost, recent rain and snow. Moisture, dormancy, flower shape, individual twigs, wind response and filtered light are illustrative. The fourteen days exclude the selected day. Manual weather affects that instant only. The approximate southern sky opening uses nearby stems and available roof edges. Neither this choice nor a change of season revises species, historical planting dates or locations.
+**How to resolve:** Check individual plants and the care of beds against dated photographs, planting lists and weather observations. Keep reconstructed viewing dates separate from the scene date.
 **Recorded:** 2026-12-14.
 
 ### L-1812-fort-grass — Scorched grass around Fort Dearborn

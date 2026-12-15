@@ -32,15 +32,21 @@ if (vChiBotany.z > 8.5) {
   float resolved = 1.-smoothstep(.018,.083,fwidth(r));
   float ray = cos(angle*9.);
   float tip = smoothstep(.32,.46,r);
-  // Rounded shoulders, a shallow notch and fine radial pleats.
-  if (r > .476-.036*ray-.015*smoothstep(.89,1.,-ray)-.16*vWildStage.y) discard;
+  // The nine rays dry and detach in succession around the disc.
+  // A ray and both its edges use the same maturity threshold.
+  float lobe=floor(fract(angle*.15915494)*9.);
+  float shed=smoothstep(.24+.18*sin(lobe*4.2),.96,vWildStage.y);
+  float edge=.462-.041*ray-.022*smoothstep(.78,1.,-ray)+.008*sin(37.*angle);
+  if (r > mix(edge,.303,shed)) discard;
   float fold = .94-.085*ray+.056*cos(angle*45.)*resolved;
   // Offset successive rings of disc florets. Subpixel grains converge
   // to ochre instead of producing a glittering moiré.
   float ring = floor(r*17.);
   vec2 cell = fract(vec2(r*17., angle*(3.*ring+3.)*.159155 + .382*ring))-.5;
   float pollen = 1.-smoothstep(.17,.40,length(cell));
-  vec3 seed = mix(vec3(.52,.35,.26),vec3(1.28,1.17,.77),mix(.38,pollen,resolved));
+  float fertile=vWildStage.x*(1.-vWildStage.y);
+  vec3 seed = mix(vec3(.52,.35,.26),mix(vec3(.85,.66,.48),vec3(1.28,1.17,.77),fertile),
+    mix(.38,pollen,resolved));
   chiLeafSurface *= mix(seed,vec3(fold+.13*tip),smoothstep(.26,.35,r));
 }
 `;

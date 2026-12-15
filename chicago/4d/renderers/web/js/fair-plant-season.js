@@ -23,13 +23,14 @@ export function petalOffset(out, p, centre, advance=0, width=1, height=1, depth=
 // Both expositions use the town clock and keep the vessel immobile.
 export function fairPlantSeason(shader, { blades = false, hedge = false, shadow = false } = {}) {
   Object.assign(shader.uniforms,{uGustClock,uTownWind, fairDay:seasonUniforms.uChiPlantDay, fairFresh:seasonUniforms.uChiSpringView,
+    fairHeat:seasonUniforms.uChiWilt, fairDew:seasonUniforms.uChiDew,
     fairFall:seasonUniforms.uChiLitter, fairRain:WET_UNIFORMS.chiWetP,
     fairBeds:seasonUniforms.uChiBeds, fairBloom:seasonUniforms.uChiBloom, fairWinter:seasonUniforms.uChiBare, fairSnow:seasonUniforms.uChiSnow});
   const tags = hedge ? '' : 'attribute vec2 fairPlant;';
   const outline = blades ? 'attribute vec4 gardenLeaf;' : hedge ? '' : 'attribute vec4 garden;';
   const offset = blades ? 'gardenLeaf.zw' : hedge ? 'vec2(0.)' : 'garden.zw';
   shader.vertexShader = `${tags} ${outline} varying vec2 fairUv; varying vec3 fairPetal;
-    uniform float uGustClock, fairDay, fairFresh, fairFall, fairSnow, fairWinter, fairBloom, fairBeds;
+    uniform float uGustClock, fairDay, fairHeat, fairFresh, fairFall, fairSnow, fairWinter, fairBloom, fairBeds;
     uniform vec4 fairRain;
     varying vec2 fairPart;
     ${GUST_GLSL}
@@ -49,9 +50,15 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
         (fairPart.x>2.5 && (fairFall>.5 || fairBloom<rank*.82)))) {
       transformed = vec3(0.);
     } else if (fairPart.x > .0 && fairSnow < .5) {
+      float headLag=0.;
       vec2 encoded = ${offset};
       if (encoded.x<0.) fairUv = encoded+vec2(2.,0.);
       if (encoded.x>0.) {
+        ${blades||hedge?'':`
+        if (garden.y>1.5) {
+          fairUv=(uv-vec2(.25,.5))/vec2(.121,.21);
+          fairUv.y-=garden.y<2.5 ? 5. : garden.y<3.5 ? 13. : 9.;
+        }`}
         vec3 local = (vec3(mod(encoded,1024.),floor(encoded.x/1024.))-512.)/1024.;
         // Stagger flowering within each cluster as well as between planters.
         // The autumn cohort flowers later. Retain a smaller, dry receptacle.
@@ -64,10 +71,26 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
         float reach = length(local);
         transformed.xz -= local.xz*(.68*bud+.21*wilt+.54*seed);
         transformed.y += reach*(.61*bud-.41*wilt)*(1.-seed)-local.y*.62*seed;
+        // Heat bends open corollas first. Their outer lips wither sooner
+        // than the receptacle. Neither deformation displaces the stem.
+        float lip = 0.;
+        if (fairUv.y < -11.) lip=smoothstep(.48,1.,length(fairUv+vec2(0.,13.)));
+        else if (fairUv.y < -3. && fairUv.y > -7.) lip=smoothstep(.46,.99,fairUv.y+5.);
+        transformed.y -= reach*lip*(.23*fairHeat+.13*wilt)*(1.-bud)*(1.-seed);
         fairPetal = vec3(bud,wilt,smoothstep(.008,.058,reach));
+        fairPetal.y += lip*wilt*(1.-wilt)*.7;
+        // Water-laden open heads trail the shoot by up to a fifth of a
+        // second. Zero at the attachment keeps every filament connected.
+        headLag = (.27+.17*clamp(fairRain.x,0.,1.))*smoothstep(.0,.061,reach)
+          *(1.-.68*bud)*(1.-.61*seed);
+      }
+      // Blade coordinates start at the petiole, including palmate leaves.
+      if (fairUv.y>=0.) {
+        float blade = fairUv.y>1.5 ? length(fairUv-vec2(0.,3.)) : fairUv.y;
+        transformed.y -= .029*fairHeat*blade*blade;
       }
       vec3 gardenP = (instanceMatrix * vec4(position,1.)).xyz;
-      float phase = dot(gardenP.xz,vec2(1.4,.9));
+      float phase = dot(gardenP.xz,vec2(1.4,.9))-headLag;
       transformed.y -= .035*fairRain.x*fairPart.y*fairPart.y;
       float sway = sin(uGustClock*2.199114858+phase) + .32*sin(uGustClock*4.398229715+phase*2.);
       float bend = .03*fairPart.y*fairPart.y*chiTownGust(gardenP)*sway;
@@ -76,12 +99,31 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   `);
   // Use the same margins in daylight, depth and distance passes.
   const margin = `
-    if (fairUv.y < -2.5) {
-      vec2 disc = fairUv + vec2(0.,4.);
-      float a=atan(disc.y,disc.x+.00001);
-      float lobe=.5+.5*cos(5.*a);
-      float edge=.61+.42*sqrt(lobe)-.028*smoothstep(.95,1.,lobe)+.011*sin(17.*a);
-      if (length(disc)>edge) discard;
+    // The packed blade plane is local to a single petal. Cut each
+    // rounded tip separately, even where it overlaps its neighbour.
+    if (fairUv.y < -11.) {
+      vec2 p=fairUv+vec2(0.,13.);
+      float a=atan(p.y,p.x+.00001);
+      float edge=.898+.085*cos(5.*a)+.013*sin(15.*a)+.009*cos(23.*a);
+      if (length(p)>edge) discard;
+    } else if (fairUv.y < -7.) {
+      vec2 p=fairUv+vec2(0.,9.);
+      if (dot(p,p)>.92-.22*(1.-smoothstep(.0,.32,abs(p.x)))) discard;
+    } else if (fairUv.y < -3.) {
+      vec2 p=fairUv+vec2(0.,5.);
+      float t=min(1.,p.y/.59);
+      float width=.94*pow(max(0.,sin(1.570796*t)),1.025);
+      float cap=1.-.052*exp(-23.*p.x*p.x)+.011*cos(14.*p.x)+.009*sin(21.*p.x);
+      float y=max(0.,p.y-.59)/(cap-.59);
+      if (p.x*p.x+y*y>width*width) discard;
+    } else if (fairUv.y>1.5) {
+      vec2 p=fairUv-vec2(0.,3.);
+      float a=atan(p.y,p.x+.00001);
+      // Nine scalloped lobes split at the petiole, with smaller crenations.
+      float wave=cos(9.*a+.28*sin(3.*a));
+      float edge=.878+.048*wave+.012*cos(36.*a)+.015*sin(4.*a);
+      edge-=.35*smoothstep(.90,1.,-cos(a));
+      if (length(p)>edge) discard;
     } else if (fairUv.y>=0. && fairUv.y<=1.5) {
       float t=fairUv.y;
       float outline=.92*pow(max(.0,sin(3.141593*t)),.69)+.031*sin(t*76.);
@@ -94,28 +136,54 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     return;
   }
   shader.fragmentShader = `varying vec2 fairPart; varying vec2 fairUv; varying vec3 fairPetal;
-    uniform float fairFresh, fairFall, fairSnow, fairBloom;
+    uniform float fairFresh, fairFall, fairSnow, fairBloom, fairDew, fairHeat;
     uniform vec4 fairRain;
   `+shader.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     ${margin}
-    if (fairUv.y < -2.5) {
-      vec2 disc = fairUv+vec2(0.,4.);
-      float r=length(disc);
-      float vein = cos(15.*atan(disc.y,disc.x+.00001)+r*1.6);
-      float resolved=1.-smoothstep(.05,.22,fwidth(r));
-      float throat=smoothstep(.22,.33,r)*(1.-smoothstep(.46,.85,r));
-      diffuseColor.rgb *= 1.+.14*smoothstep(.73,.96,r)-throat*(.09+.23*resolved*vein);
+    if (fairUv.y < -11.) {
+      vec2 p=fairUv+vec2(0.,13.);
+      float r=length(p), a=atan(p.y,p.x+.00001);
+      float vein=abs(fract(2.38732*a+.085*sin(5.*a+5.*r))-.5);
+      float grain=1.-smoothstep(.01,.09,vein);
+      float fine=1.-smoothstep(.025,.15,fwidth(r));
+      diffuseColor.rgb*=.91+.18*smoothstep(.42,.92,r)-.23*grain*fine;
+    } else if (fairUv.y < -7.) {
+      vec2 p=fairUv+vec2(0.,9.);
+      float ridge=1.-smoothstep(.0,.18,abs(p.x));
+      diffuseColor.rgb*=1.58-.73*dot(p,p)-.58*ridge;
+    } else if (fairUv.y < -3.) {
+      vec2 p=fairUv+vec2(0.,5.);
+      // Fine forked guides fan out of the throat. Fade them below a pixel.
+      float x=p.x/(.23+p.y);
+      float resolved=1.-smoothstep(.018,.15,fwidth(x));
+      float vein=abs(fract(2.64*x+.54+.09*sin(7.*p.y+5.*x))-.5);
+      float guide=(1.-smoothstep(.016,.081,vein))*(1.-smoothstep(.17,.86,p.y));
+      float rib=.041*cos(19.*x+2.*p.y)+.024*sin(39.*x);
+      float rim=smoothstep(.64,1.,p.y);
+      float shoulder=smoothstep(.48,.94,abs(p.x));
+      diffuseColor.rgb*=1.-.12*shoulder;
+      diffuseColor.rgb*=mix(vec3(.93,.57,.64),vec3(1.04,1.03,1.),smoothstep(.0,.56,p.y));
+      diffuseColor.rgb*=1.+resolved*(rib-.34*guide)+.1*rim;
     } else if (fairUv.y>1.5) {
       vec2 p = fairUv-vec2(0.,3.);
       float r=length(p), angle=atan(p.y,p.x);
-      float rib=abs(fract(angle*1.4324+.5)-.5);
-      float vein=abs(fract(9.*r+1.8*rib)-.5);
-      float resolution=1.-smoothstep(.04,.21,fwidth(r));
-      float band=1.-smoothstep(.04,.13,abs(r-.68+.045*cos(9.*angle)));
-      float margin=smoothstep(.84,1.,r);
-      float grain=.28*(1.-smoothstep(.0,.075,rib))+.14*(1.-smoothstep(.0,.06,vein));
-      diffuseColor.rgb*=vec3(.84,1.02,.81)*(.86+.18*r-.27*band+resolution*(grain+.18*margin));
+      // Primary veins radiate from the petiole. Shorter oblique veins
+      // branch alternately from each side and fade before the next lobe.
+      float sector=angle*1.4324+.045*sin(3.*angle);
+      float side=fract(sector+.5)-.5;
+      float rib=abs(side)*r;
+      float branch=9.*r-6.2*rib+.22*sin(5.*angle)+.53*step(0.,side);
+      float vein=abs(fract(branch+.052*sin(44.*rib+19.*r))-.5);
+      float resolution=1.-smoothstep(.012,.072,fwidth(r));
+      float band=1.-smoothstep(.025,.125,abs(r-.627-.046*cos(9.*angle+.28*sin(3.*angle))));
+      float primary=1.-smoothstep(.001,.018-.011*r,rib);
+      float secondary=(1.-smoothstep(.0,.078,vein))*(1.-smoothstep(.22,.48,abs(side)));
+      float textureGrain=.042*sin(p.x*83.+3.6*cos(p.y*47.))*cos(61.*p.y+5.*p.x);
+      float tissue=.302*primary+.26*secondary+textureGrain+.17*smoothstep(.78,.92,r);
+      diffuseColor.rgb*=vec3(.88,1.03,.8)*(.91+.16*r-.31*band+resolution*tissue);
+      float dryRim=smoothstep(.72,.94,r+.037*sin(14.*angle)+textureGrain);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(1.32,.83,.52),fairHeat*dryRim);
     } else if (fairUv.y>=0.) {
       float x=abs(fairUv.x), t=fairUv.y;
       float rib=1.-smoothstep(.0,.045,x);
@@ -144,10 +212,34 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       roughnessFactor=clamp(.86-.19*thin-.35*fairRain.x*upward,.24,.95);
       diffuseColor.rgb*=.73+.31*thin+.08*upward;
     }
+    if (fairUv.y < -3. && fairUv.y > -7.) {
+      // Perturb the surface along the petal's local lateral direction,
+      // preserving its orientation through tilt, wind and unfolding.
+      vec2 p=fairUv+vec2(0.,5.);
+      vec2 dx=dFdx(p), dy=dFdy(p);
+      vec3 tangent=dFdy(vViewPosition)*dx.y-dFdx(vViewPosition)*dy.y;
+      tangent*=sign(dx.x*dy.y-dx.y*dy.x)/max(1.e-8,length(tangent));
+      float u=p.x/(.23+p.y);
+      float fold=.073*sin(11.*u+1.7*p.y)+.042*sin(24.*u);
+      normal=normalize(normal+tangent*fold*(1.-smoothstep(.05,.22,fwidth(u))));
+      roughnessFactor=.63-.17*fairRain.x;
+    }
     if (fairUv.y>=.0) {
       vec3 outward=normalize(vNormal)*faceDirection;
       vec3 sky=mat3(viewMatrix)*vec3(0.,1.,0.);
       normal=normalize(outward+sky*.64);
+    }
+    if (fairDew>.001 && (fairUv.y>=0. || fairUv.y < -3.)) {
+      // Minute beads on upward-facing tissue. They only tighten the
+      // specular highlight and vanish as their footprint goes subpixel.
+      vec2 uv=fairUv*16.;
+      vec2 cell=floor(uv);
+      vec2 offset=fract(vec2(.75488,.56984)*dot(cell,vec2(8.73,4.91)));
+      vec2 drop=fract(uv)-.18-.64*offset;
+      float bead=1.-smoothstep(.005,.021,dot(drop,drop));
+      float detail=1.-smoothstep(.09,.42,max(fwidth(uv.x),fwidth(uv.y)));
+      float dew=fairDew*max(0.,(normal*mat3(viewMatrix)).y);
+      roughnessFactor=mix(roughnessFactor,.16,dew*(.24+.76*detail*bead));
     }
   `).replace('#include <opaque_fragment>',`
     #if NUM_DIR_LIGHTS > 0
@@ -155,7 +247,11 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       // and tightly furled buds transmit much less than open petals.
       float membrane=fairPetal.z*(1.-fairPetal.x)*(1.-fairPetal.y);
       float through=max(0.,-dot(normal,directionalLights[0].direction));
-      outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.067,.051,.044)*through*membrane;
+      outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.152,.095,.079)*through*membrane;
+      if (fairUv.y>1.5) {
+        float edge=smoothstep(.36,.93,length(fairUv-vec2(0.,3.)));
+        outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.039,.063,.024)*through*edge;
+      }
     #endif
     #include <opaque_fragment>
   `);
@@ -178,7 +274,7 @@ export function smoothFlowerFolds(normal, folds) {
     sum.normalize();
     for(const i of group) {
       face.fromBufferAttribute(normal,i);
-      face.addScaledVector(sum,face.dot(sum)<0 ? -2.4 : 2.4).normalize();
+      face.addScaledVector(sum,face.dot(sum)<0 ? -10 : 10).normalize();
       normal.setXYZ(i,face.x,face.y,face.z);
     }
   }

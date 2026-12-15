@@ -2232,10 +2232,13 @@ function generateBoard(tickets, parked = null, { write = true } = {}) {
   // Manager's 4D Board reads this file and a reader that has not been taught about
   // parked pull requests must go on working unchanged. Absent when nothing asked for
   // the list, so the file's shape still says whether the question was even put.
+  // Keep the timestamp on a separate line (boardBare), but omit the
+  // indentation copied to the app on every publish. Newlines inside JSON
+  // strings are escaped, so no space belonging to a ticket is removed.
   const json = JSON.stringify({ project: 'chicago-4d',
     generated_ct: at, tickets: strip,
     ...(parked === null ? {} : { parked: { ok: parked.ok, why: parked.why, pulls: parked.rows } }) },
-  null, 2) + '\n';
+  null, 2).replace(/^ +/gm, '') + '\n';
   if (!write) return { md, json };
   settle(BOARD, md);
   const wrote = settle(JSON_OUT, json);

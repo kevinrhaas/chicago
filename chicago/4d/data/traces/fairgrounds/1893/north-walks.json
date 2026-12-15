@@ -9682,6 +9682,711 @@
           -10899.77
         ]
       ]
+    },
+    {
+      "name": "Spain and Germany, lake avenue shoulder",
+      "kind": "path",
+      "polygon": [
+        [
+          4931.33,
+          -10869.77
+        ],
+        [
+          4916.39,
+          -10864.0
+        ],
+        [
+          4897.42,
+          -10869.21
+        ],
+        [
+          4835.11,
+          -10800.03
+        ],
+        [
+          4828.3,
+          -10786.56
+        ],
+        [
+          4833.2,
+          -10763.06
+        ],
+        [
+          4834.88,
+          -10761.96
+        ],
+        [
+          4850.64,
+          -10785.5
+        ],
+        [
+          4856.17,
+          -10792.6
+        ],
+        [
+          4859.24,
+          -10795.81
+        ],
+        [
+          4915.98,
+          -10850.37
+        ],
+        [
+          4933.02,
+          -10868.66
+        ]
+      ]
+    },
+    {
+      "name": "Spain and Germany, shaded seats",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4897.42,
+          -10869.21
+        ],
+        [
+          4899.18,
+          -10868.07
+        ],
+        [
+          4836.86,
+          -10798.88
+        ],
+        [
+          4835.11,
+          -10800.03
+        ]
+      ]
+    },
+    {
+      "name": "Spain and Germany, lamp walk",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4917.76,
+          -10863.1
+        ],
+        [
+          4920.77,
+          -10861.13
+        ],
+        [
+          4855.91,
+          -10797.98
+        ],
+        [
+          4852.98,
+          -10794.69
+        ],
+        [
+          4850.04,
+          -10791.18
+        ],
+        [
+          4843.36,
+          -10781.5
+        ],
+        [
+          4840.35,
+          -10783.47
+        ],
+        [
+          4847.03,
+          -10793.15
+        ],
+        [
+          4849.96,
+          -10796.66
+        ],
+        [
+          4852.9,
+          -10799.94
+        ]
+      ]
+    },
+    {
+      "name": "Germany, oriel end to the avenue",
+      "kind": "promenade",
+      "width_m": 6,
+      "line": [
+        [
+          4844.32,
+          -10829.24
+        ],
+        [
+          4854.37,
+          -10822.68
+        ],
+        [
+          4870.6,
+          -10807.3
+        ]
+      ]
+    },
+    {
+      "name": "Germany, clock tower landings",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4811.2,
+          -10861.02
+        ],
+        [
+          4821.55,
+          -10854.26
+        ],
+        [
+          4824.39,
+          -10858.62
+        ],
+        [
+          4825.89,
+          -10862.65
+        ],
+        [
+          4818.86,
+          -10867.25
+        ],
+        [
+          4815.36,
+          -10867.38
+        ]
+      ]
+    },
+    {
+      "name": "Germany, clock tower to the avenue",
+      "kind": "path",
+      "width_m": 4.6,
+      "line": [
+        [
+          4818.39,
+          -10868.17
+        ],
+        [
+          4820.52,
+          -10864.13
+        ],
+        [
+          4824.55,
+          -10861.14
+        ],
+        [
+          4832.61,
+          -10858.86
+        ],
+        [
+          4842.35,
+          -10855.49
+        ],
+        [
+          4848.48,
+          -10852.08
+        ],
+        [
+          4855.8,
+          -10846.83
+        ],
+        [
+          4864.15,
+          -10841.32
+        ],
+        [
+          4870.01,
+          -10837.49
+        ]
+      ]
+    },
+    {
+      "name": "Spain, tower entrance to the avenue",
+      "kind": "promenade",
+      "width_m": 5.6,
+      "line": [
+        [
+          4875.67,
+          -10863.11
+        ],
+        [
+          4889.57,
+          -10849.16
+        ],
+        [
+          4903.28,
+          -10835.41
+        ]
+      ]
+    },
+    {
+      "name": "Spain, side door toward Germany",
+      "kind": "path",
+      "width_m": 4.4,
+      "line": [
+        [
+          4854.73,
+          -10861.83
+        ],
+        [
+          4846.3,
+          -10853.39
+        ]
+      ]
+    },
+    {
+      "name": "Haiti, south steps to the Inlet",
+      "kind": "path",
+      "width_m": 4.8,
+      "line": [
+        [
+          4805.65,
+          -10907.93
+        ],
+        [
+          4805.35,
+          -10914.61
+        ],
+        [
+          4805.01,
+          -10922.96
+        ]
+      ]
+    },
+    {
+      "name": "East India, portico to North Inlet parade",
+      "kind": "path",
+      "width_m": 4.2,
+      "line": [
+        [
+          4749.19,
+          -10894.32
+        ],
+        [
+          4752.43,
+          -10903.17
+        ],
+        [
+          4757.74,
+          -10913.78
+        ]
+      ]
+    },
+    {
+      "name": "Ceylon, southwest portico",
+      "kind": "path",
+      "width_m": 3.6,
+      "line": [
+        [
+          4749.05,
+          -10699.97
+        ],
+        [
+          4743.59,
+          -10703.68
+        ]
+      ]
+    },
+    {
+      "name": "Great Britain, landing outside the twin bays",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4964.45,
+          -10930.66
+        ],
+        [
+          4975.47,
+          -10930.61
+        ],
+        [
+          4975.56,
+          -10945.47
+        ],
+        [
+          4964.54,
+          -10945.52
+        ]
+      ]
+    },
+    {
+      "name": "New South Wales, full-width landing",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4841.5,
+          -10909.21
+        ],
+        [
+          4859.25,
+          -10909.29
+        ],
+        [
+          4859.23,
+          -10912.67
+        ],
+        [
+          4841.48,
+          -10912.59
+        ]
+      ]
+    },
+    {
+      "name": "New South Wales, avenue entrance",
+      "kind": "promenade",
+      "width_m": 6.2,
+      "line": [
+        [
+          4850.39,
+          -10910.8
+        ],
+        [
+          4850.36,
+          -10915.75
+        ]
+      ]
+    },
+    {
+      "name": "Canada, southeast portico between hedges",
+      "kind": "promenade",
+      "width_m": 5,
+      "line": [
+        [
+          4900.75,
+          -10902.24
+        ],
+        [
+          4906.17,
+          -10905.29
+        ],
+        [
+          4911.02,
+          -10906.06
+        ],
+        [
+          4920.12,
+          -10905.52
+        ]
+      ]
+    },
+    {
+      "name": "Brazil, west steps toward Fine Arts",
+      "kind": "promenade",
+      "width_m": 5.6,
+      "line": [
+        [
+          4555,
+          -10921.12
+        ],
+        [
+          4529.95,
+          -10921.22
+        ]
+      ],
+      "bank_clearance_m": 5.6
+    },
+    {
+      "name": "Guatemala, pond steps",
+      "kind": "path",
+      "width_m": 6.2,
+      "line": [
+        [
+          4657.13,
+          -10842.72
+        ],
+        [
+          4657.1,
+          -10836.16
+        ]
+      ]
+    },
+    {
+      "name": "Costa Rica, west landing",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4676.04,
+          -10805.23
+        ],
+        [
+          4678.99,
+          -10805.22
+        ],
+        [
+          4678.97,
+          -10800.21
+        ],
+        [
+          4676.81,
+          -10800.22
+        ]
+      ],
+      "bank_clearance_m": 1.45
+    },
+    {
+      "name": "Costa Rica, path along the pond",
+      "kind": "path",
+      "width_m": 2.9,
+      "line": [
+        [
+          4676.64,
+          -10802.71
+        ],
+        [
+          4676.26,
+          -10805.3
+        ],
+        [
+          4676.03,
+          -10809.11
+        ],
+        [
+          4676.54,
+          -10813.58
+        ],
+        [
+          4678.68,
+          -10818.59
+        ],
+        [
+          4683.29,
+          -10825.63
+        ]
+      ],
+      "bank_clearance_m": 1.45
+    },
+    {
+      "name": "Colombia, south steps around the corner",
+      "kind": "path",
+      "width_m": 4.1,
+      "line": [
+        [
+          4708.59,
+          -10879.4
+        ],
+        [
+          4706.22,
+          -10884.84
+        ],
+        [
+          4706.47,
+          -10886.02
+        ],
+        [
+          4707.56,
+          -10886.73
+        ],
+        [
+          4711.32,
+          -10887.0
+        ],
+        [
+          4714.39,
+          -10886.56
+        ],
+        [
+          4721.56,
+          -10884.74
+        ]
+      ]
+    },
+    {
+      "name": "Venezuela, landing on the southern avenue",
+      "kind": "terrace",
+      "polygon": [
+        [
+          4639.62,
+          -10937.33
+        ],
+        [
+          4652.78,
+          -10937.28
+        ],
+        [
+          4652.8,
+          -10943.03
+        ],
+        [
+          4648.69,
+          -10947.59
+        ],
+        [
+          4643.87,
+          -10947.62
+        ],
+        [
+          4639.64,
+          -10943.08
+        ]
+      ]
+    },
+    {
+      "name": "France, courtyard from the lake walk",
+      "kind": "path",
+      "width_m": 4.7,
+      "line": [
+        [
+          4732.18,
+          -10626.57
+        ],
+        [
+          4725.18,
+          -10636.31
+        ],
+        [
+          4722.85,
+          -10640.16
+        ],
+        [
+          4721.82,
+          -10643.92
+        ]
+      ]
+    },
+    {
+      "name": "France, connecting the two wings",
+      "kind": "path",
+      "width_m": 4.1,
+      "line": [
+        [
+          4719.46,
+          -10630.67
+        ],
+        [
+          4722.97,
+          -10637.77
+        ],
+        [
+          4723.11,
+          -10640.16
+        ],
+        [
+          4721.82,
+          -10643.92
+        ],
+        [
+          4719.15,
+          -10647.3
+        ],
+        [
+          4717.74,
+          -10649.57
+        ],
+        [
+          4717.99,
+          -10651.51
+        ],
+        [
+          4722.3,
+          -10658.11
+        ]
+      ]
+    },
+    {
+      "name": "France, inside the curved gallery",
+      "kind": "path",
+      "width_m": 3.1,
+      "line": [
+        [
+          4722.27,
+          -10636.27
+        ],
+        [
+          4718.38,
+          -10636.2
+        ],
+        [
+          4715.18,
+          -10637.1
+        ],
+        [
+          4712.15,
+          -10639.24
+        ],
+        [
+          4710.48,
+          -10641.99
+        ],
+        [
+          4710.29,
+          -10645.27
+        ],
+        [
+          4711.29,
+          -10648.09
+        ],
+        [
+          4713.18,
+          -10650.48
+        ],
+        [
+          4716.52,
+          -10651.53
+        ],
+        [
+          4718.65,
+          -10651.53
+        ]
+      ]
+    },
+    {
+      "name": "Sweden, eastern turn to North Inlet parade",
+      "kind": "path",
+      "width_m": 3.9,
+      "line": [
+        [
+          4720.47,
+          -10921.44
+        ],
+        [
+          4723.17,
+          -10920.71
+        ],
+        [
+          4725.19,
+          -10921.24
+        ],
+        [
+          4726.82,
+          -10922.53
+        ],
+        [
+          4727.44,
+          -10924.34
+        ],
+        [
+          4727.81,
+          -10929.54
+        ]
+      ]
+    },
+    {
+      "name": "Norway, return at the stair",
+      "kind": "path",
+      "width_m": 3.7,
+      "line": [
+        [
+          4725.3,
+          -10734.96
+        ],
+        [
+          4721.61,
+          -10738.98
+        ],
+        [
+          4720.05,
+          -10739.26
+        ],
+        [
+          4718.69,
+          -10738.45
+        ],
+        [
+          4718.12,
+          -10737.07
+        ],
+        [
+          4717.61,
+          -10730.23
+        ]
+      ]
     }
   ],
   "notes": [
@@ -9690,6 +10395,8 @@
     "The centerlines interpolate between those readings. Widths, surface treatment, subdivisions of large courts, short door connections and adjustments around the current water mask are estimates. The 57th Street, Stony Island, Wooded Island, North Pond and North Inlet walks include the scene’s visitor positions.",
     "The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. They do not provide a crossing. No dry path is assigned to the partly submerged Hunters’ Camp or the island hut.",
     "The north district joins the Midway at Stony Island. The walks between Choral Hall and Transportation, and between the Government Building and Manufactures, meet those of the Court of Honor district.",
-    "The North Pond promenade passes between the Fine Arts portico and the water. Its paving follows the sloping banks there and along the two shore approaches. The reconstruction leaves at least 2.5 m to the water edge."
+    "The North Pond promenade passes between the Fine Arts portico and the water. Its paving follows the sloping banks there and along the two shore approaches. The reconstruction leaves at least 2.5 m to the water edge.",
+    "The Union News map marks a broad strip between the pavilion lots C and R and the lake, with a short crosswalk at the end of Germany. Plate 72 shows open ground between opposing benches. A shoulder of compacted material connects the tree line to the existing lakeshore walk. Its finish, the bench aprons, the tapered ends and the exact approaches to the German arches and both Spanish entrances are reconstructions.",
+    "At the other foreign pavilions the existing paths and new stair positions bound the reconstructed door connections. The two arms inside the French court follow the curve of the colonnade. The west steps of Costa Rica face the sloping bank of North Pond. The shore path turns south and leaves at least 1.45 m between its trace and the modeled water. Its width and the position of its junction are estimates."
   ]
 }

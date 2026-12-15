@@ -63,24 +63,32 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       const twist = Math.sin(angle*3.1 + 2*j);
       const stretch=dry*(.36+.24*Math.sin(i*3+j));
       const point = (t, side, curl, gain) => {
-        const sweep = side*(rose ? 1.26 : 1) + .087*twist*t*t;
-        if(rose) t += (1-open)*t*(1.55-2.04*t);
+        let sweep = side + .087*twist*t*t;
+        if (rose) {
+          // The outer guard petals roll outward while the tighter inner
+          // whorl cups the style. Keep their tips broad when seen in profile.
+          const inner = 1-layer;
+          sweep += side*(.27+.39*inner)+.13*inner*t*t;
+          curl += (.11*inner-.073*layer*open)*t*t + .033*twist*t;
+          gain *= .92+.09*twist+.11*t-.17*inner;
+          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.63-.79*t);
+        }
         const along = .73*t-.66*rise/width;
         return put(a + r*(t*ca-sweep*sa), b + r*(t*sa+sweep*ca),
           h + rise*t + width*(curl-stretch*t*t+.07*twist*side) - .64*r*t*(a*ca+b*sa),
           gain*(.65+.35*layer),false, a+along*ca+side*sa, b+along*sa-side*ca);
       };
       const left = point(.58,-.48,.14,.87);
-      const tip = point(1,0,rose ? -.032 : .055,1.17);
+      const tip = point(rose?.977:1,0,rose ? -.018 : .055,1.17);
       const right = point(.63,.49,.14,1.05);
       if (rose) {
-        const mid=point(.58,0,.028,.79);
-        const lipL=point(.88,-.39,.09,1.16), lipR=point(.89,.38,.07,1.22);
+        const mid=point(.58,0,.052,.84);
+        const lipL=point(.867,-.37,.082,1.16), lipR=point(.865,.392,.073,1.22);
         face(base,left,mid); face(base,mid,right);
         face(left,lipL,mid); face(mid,lipR,right);
         if(i<6) {
           // A rolled rim divided at a shallow central notch.
-          const l=point(1.01,-.18,.014,1.22), q=point(1.012,.2,.01,1.25);
+          const l=point(.986,-.173,.016,1.22), q=point(.99,.182,.019,1.25);
           face(mid,lipL,l); face(mid,l,tip); face(mid,tip,q); face(mid,q,lipR);
         } else {
           face(mid,lipL,tip); face(mid,tip,lipR);

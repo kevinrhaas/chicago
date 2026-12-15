@@ -54,10 +54,35 @@ for (const blades of [false,true]) {
     const shader={...ShaderLib[lib],uniforms:{}};
     fairPlantSeason(shader,{blades,shadow:lib!=='standard'});
     assert(shader.uniforms.fairDay && shader.uniforms.fairDay===seasonUniforms.uChiPlantDay);
+    assert.equal(shader.uniforms.fairHeat,seasonUniforms.uChiWilt);
+    assert.equal(shader.uniforms.fairDew,seasonUniforms.uChiDew);
+    assert(shader.vertexShader.includes('-headLag;'),'flower inertia reaches shadows');
+    assert(shader.fragmentShader.includes('p.x*p.x+y*y>width*width'),'petal silhouettes reach shadows');
     assert(shader.vertexShader.includes('float bud =') && shader.vertexShader.includes('float seed ='));
     assert(shader.fragmentShader.includes('abs(fairUv.x)>outline'));
     if (lib==='standard') assert(shader.fragmentShader.includes('through*membrane'));
   }
+}
+// The two fairs pack the same surface information into different UV
+// layouts. A triangle must never straddle two atlas regions, especially
+// at shared stem joins and the bases of overlapping petals.
+function surfaces(g) {
+  const {gardenLeaf,garden,position}=g.attributes;
+  const types=new Set();
+  const type=i=>{
+    if(garden) {
+      const marker=garden.getY(i);
+      return marker===4 ? 'anther' : marker===3 ? 'trumpet' : marker===2 ? 'petal' : 'other';
+    }
+    const v=gardenLeaf.getY(i);
+    return v < -7 ? 'anther' : v < -3 ? 'petal' : v>1.5 ? 'palmate' : 'other';
+  };
+  for(let i=0;i<position.count;i+=3) {
+    types.add(type(i));
+    assert.equal(type(i),type(i+1));
+    assert.equal(type(i),type(i+2));
+  }
+  return types;
 }
 function inspect(g) {
   const {position,normal,fairPlant}=g.attributes;
@@ -99,9 +124,16 @@ for(const kind of ['flowerbed','urn','planter']) {
   for(const [light,close] of [[false,false],[true,true],[false,true]]) {
     const {body,petals}=fairFlowers(kind,null,light,close);
     costs.push(inspect(body)+(petals?inspect(petals):0));
+    if (close && !light) {
+      const types=surfaces(body);
+      assert(types.has('palmate'));
+      if (petals) assert(surfaces(petals).has('petal'));
+      else assert(types.has('petal') && types.has('anther'));
+    }
     body.dispose(); petals?.dispose();
   }
   assert(costs[0]<costs[1] && costs[1]<costs[2]);
+  assert(costs[2]<={flowerbed:14946,urn:22279,planter:18732}[kind],'1893 full triangle budget');
   console.log('1893',kind,'far, light, full',costs);
 }
 const costs=[];
@@ -109,6 +141,11 @@ for(const detail of ['light','full']) {
   const {meshes}=createFairFlowers([['planter',0,0,1,0,'#fec700']],()=>0,null,detail);
   const pot=meshes.find(m=>m.name.endsWith(':clay'));
   costs.push(inspect(pot.geometry));
+  if(detail==='full') {
+    const types=surfaces(pot.geometry);
+    assert(types.has('trumpet') && types.has('anther'));
+    assert(costs.at(-1)<=10178,'1933 full planter triangle budget');
+  }
   const colors=pot.geometry.attributes.garden;
   assert(colors.array.includes(1));
   for(const m of meshes) { m.dispose(); m.geometry.dispose(); }
