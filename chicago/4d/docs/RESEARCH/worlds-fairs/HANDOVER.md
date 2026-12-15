@@ -6,7 +6,7 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 ## From Congress to Prairie Avenue
 
-The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Continue south from the commercial streets to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
+The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Follow the [southern streets](1893/downtown/SOUTH-FRONTS.md) past St Mary’s and [Central Station](1893/downtown/SOUTH-STATION.md). Continue to Prairie Avenue to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
 
 Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The next walking pass should measure entrances at the 69 models without stair grids.
 

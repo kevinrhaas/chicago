@@ -306,11 +306,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { createDowntownFronts } = await import('./downtown-fronts-1893.js');
     const { createCentralElevators } = await import('./central-elevators-1893.js');
     const { createDowntownTransit } = await import('./downtown-transit-1893.js');
+    const { createSouthFronts } = await import('./south-fronts-1893.js');
+    const { createSouthStation } = await import('./south-station-1893.js');
+    const { createSouthWalks } = await import('./south-walks-1893.js');
     const { createCongressTerminal } = await import('./congress-terminal-1893.js');
     for (const result of [
       createCentralElevators(out.doc.central_elevators ?? [], ground, confidence, detail),
       createDowntownTransit(out.doc.downtown_transit, ground, confidence, detail),
       createCongressTerminal(out.doc.congress_terminal, ground, confidence, detail),
+      createSouthFronts(out.doc.south_fronts ?? [], ground, confidence, detail),
+      createSouthStation(out.doc.south_station, ground, confidence, detail),
+      createSouthWalks(out.doc, ground, confidence, detail),
       createPrairieHouses(out.doc.prairie_houses ?? [], ground, confidence, detail),
       createDowntownFronts(out.doc.downtown_fronts ?? [], ground, confidence, detail),
     ]) {
@@ -322,6 +328,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
         out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
       }
       out.census.buildings += result.buildings;
+      if (result.treeStems?.length) {
+        const stems = [...(out.treeStems?.() ?? []), ...result.treeStems];
+        out.treeStems = () => stems;
+        out.census.trees = stems.length;
+      }
       footprints.push(...result.footprints);
       (out.decks ??= []).push(...result.decks);
     }
@@ -646,8 +657,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   for (const site of approachSites) fairSites.set(site.id, site);
   for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
-    ...(out.doc.central_elevators ?? [])])
+    ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? [])])
     fairSites.set(site.id,site);
+  if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);
   if (out.doc.congress_terminal) fairSites.set(out.doc.congress_terminal.id,out.doc.congress_terminal);
   function recordFor(massing) {
     const sidecar = {

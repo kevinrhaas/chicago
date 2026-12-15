@@ -31,8 +31,8 @@ The reduced models retain storey heights and roof families. Where evidence ident
 
 ## Streets and background buildings
 
-The optional `--streets` table records all 96 downtown segments. The three distances in metres measure start, midpoint and end against the closest line of the same name in each evidence class. An empty object means that survey supplied no matching name. The 1904 district grid is the source of the Prairie alignment, so a close fit there measures registration consistency. The separate regional grid often stops several blocks away. Neither series alone proves the street existed on the target date.
+The optional `--streets` table records all 137 downtown segments. The three distances in metres measure start, midpoint and end against the closest line of the same name in each evidence class. An empty object means that survey supplied no matching name. The 1904 district grid is the source of the Prairie alignment, so a close fit there measures registration consistency. The separate regional grid often stops several blocks away. Neither series alone proves the street existed on the target date.
 
 The survey counts 58,932 background buildings and 10,032 street segments in 1871 and 6,181 background buildings and 81 street segments in 1904. Background models can inform scale and materials. A coordinate match cannot identify the same structure. The [drive to Prairie](PRAIRIE-STREETS.md) uses 32 new segments on nine streets. The tests compare the older route network with 182 later parcels and separately test the pedestrian walks. The [downtown frontage readings](FRONTAGES.md) separate atlas and directory names from estimates.
 
-For regression checks, run `bash tools/check_1893_environment.sh`. View the result with the **1800 Prairie** and **2100 Prairie** stops in the downtown scene. Use Jump to return to the fairgrounds.
+For regression checks, run `bash tools/check_1893_environment.sh`. For the [southern extension](SOUTH-FRONTS.md), compare the **St Mary’s** and **Central Station** stops. View the Prairie houses with the **1800 Prairie** and **2100 Prairie** stops in the downtown scene. Use Jump to return to the fairgrounds.

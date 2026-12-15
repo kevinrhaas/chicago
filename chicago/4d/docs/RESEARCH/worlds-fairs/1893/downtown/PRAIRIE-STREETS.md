@@ -1,6 +1,6 @@
 # The drive to Prairie Avenue on July 1, 1893
 
-From Congress, follow Michigan Avenue south, turn east at Sixteenth, cross Indiana and turn south onto Prairie Avenue. The route ends at Twenty-second. The added street network totals 5.20 km across nine named streets. The long section of Michigan south of Congress is a connection only. Its intermediate crossroads and street fronts remain unmodeled.
+From Congress, follow Michigan Avenue south, turn east at Sixteenth, cross Indiana and turn south onto Prairie Avenue. The route ends at Twenty-second. The added street network totals 5.20 km across nine named streets. The [intermediate crossroads](SOUTH-STREETS.md) and [street fronts](SOUTH-FRONTS.md) now connect Michigan to State and Wabash.
 
 ## Evidence for the route
 
