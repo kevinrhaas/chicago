@@ -50679,3 +50679,14 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Check a dimensioned final section and additional views of the drum, cornice, stern and obelisk. Compare the wet areas with an operating record.
 **Ticket:** T-4332.
 **Recorded:** 2026-12-15.
+
+### L-1871-crosbys-interior-4086 — Inside Crosby’s Opera House on Washington Street
+
+**Decision:** The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place.
+**What is attested:** Leslie’s November 10, 1866 engraving shows the tiers, proscenium boxes and curtain. Sheahan described the circles and six boxes in March 1866. The Chicago Tribune of September 29, 1871 describes the new curtain, upholstery, gilt, gas lighting and 350 parquet chairs. Carbutt’s stereograph gives the Washington Street front.
+**What is inferred:** The Tribune reports that the architectural lines survived the refit. We keep the earlier arrangement with the later finishes and assume the work was complete by that afternoon.
+**What is reconstructed:** The rooms fit inside the existing rectangular exterior. We compress the house into its four levels, with level seating, side stairs, steps to the stage, a saloon, offices, studios, shops and a gallery. The State Street concert wing lies outside this plan. The seat rows, furniture, shades of paint, ornaments, painted backdrop, six chandeliers over the boxes and lamp strength are estimates. We light the house during a visit for visibility even before the reported evening lighting.
+**How to resolve:** Compare a dimensioned seating plan, sections and a dated view of the refitted auditorium.
+**Ticket:** T-4086.
+**Review:** Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles.
+**Recorded:** 2026-12-15.

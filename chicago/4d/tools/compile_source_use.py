@@ -101,7 +101,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4086: the 1893 court sections and two accounts of Crosby's Opera House
+# bring the complete catalogue to 468,475 raw bytes. Allow the next 4 KB
+# increment. The compressed first-open limit stays at 120 KB.
+INDEX_BUDGET = 472_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

@@ -9871,6 +9871,11 @@ step "The Milky Way picture holds its band, its star clouds and rifts, and no br
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
 
+step "Authored landmark plans agree with their builders (T-4086)" \
+  node tools/build_landmark_interiors_1871.mjs --check
+step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
+  node --test tools/test_interiors_landmark.mjs
+
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked
 # with the Python generator); the anachronism gate keeps undated things out of a room.

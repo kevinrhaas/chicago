@@ -38,6 +38,9 @@ export const FAKE_ROOMS = 'fake-rooms/1';
 export const PROJ_BACK = 0.5;
 /** A room's cell in the atlas, px a side (each kind once). */
 export const CELL_PX = 64;
+/** T-4086: the kinds a street window can stand in front of: a landmark's own rooms (`landmark_only`,
+ *  entered through its authored plan) are never behind a generated building's window. */
+export const streetKinds = (library) => Object.keys(library.kinds).filter((k) => !library.kinds[k].landmark_only);
 /** Kinds across the atlas; it is as many rows as the kinds need. */
 export const ATLAS_COLS = 5;
 /** A painted room's box, metres (the shader stretches it to each window's bay and storey). */
@@ -107,7 +110,7 @@ function standIn(entry) {
  * table: { 'side,floor': [kind index or NO_KIND per bay] }, sampled, windows, agree }] }.
  */
 export function roomTable(kit, library, buildings, { sample = SAMPLE, plan = planFor } = {}) {
-  const kinds = Object.keys(library.kinds);
+  const kinds = streetKinds(library);
   const index = new Map(kinds.map((k, i) => [k, i]));
   const byTemplate = new Map(kit.templates.map((t) => [t.id, t]));
   const rowsOf = new Map();
@@ -351,7 +354,7 @@ export const project = (x, y, z) => { const s = 1 + z * (1 / PROJ_BACK - 1); ret
  * kinds, lamp: { kelvin, rgb } }. RGB is sRGB, A linear (LAMP_RANGE).
  */
 export function paintAtlas(library, lamps, { cell = CELL_PX, cols = ATLAS_COLS, ss = 2 } = {}) {
-  const kinds = Object.keys(library.kinds);
+  const kinds = streetKinds(library);
   const rows = Math.ceil(kinds.length / cols);
   const width = cols * cell, height = rows * cell;
   const rgba = new Uint8Array(width * height * 4);

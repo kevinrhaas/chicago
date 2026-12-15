@@ -19,6 +19,7 @@
 // take breaks at their own doors, and 1904's staff gather now and then.
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { mock } from 'node:test';
 const here = new URL('../', import.meta.url);
 const data = (text) => `data:text/javascript;base64,${Buffer.from(text).toString('base64')}`;
 const js = async (name) => fs.readFile(new URL(`renderers/web/js/${name}`, here), 'utf8');
@@ -196,9 +197,19 @@ function play(hour, seconds = 600, dt = 0.25, { recs: rs = recs, date: dd = date
 }
 
 const report = [];
-const first = play(10, 120);
-const again = play(10, 120);
-assert.deepEqual(again.snap, first.snap, 'the same round on every load');
+// The 12 ms entry budget defers work to the next frame. Replaying the
+// same seed also needs the same frame schedule. Charge each check a
+// quarter millisecond, so the initial crowd still spans multiple updates.
+// All the day-long behaviour checks below run on the real clock.
+let elapsed = 0;
+const clock = mock.method(performance, 'now', () => elapsed += 0.25);
+try {
+  const first = play(10, 120);
+  const again = play(10, 120);
+  assert.deepEqual(again.snap, first.snap, 'the same round on every load');
+} finally {
+  clock.mock.restore();
+}
 for (const hour of [7, 10, 15.5, 19.5]) {
   const { tally, knots, askable, kids } = play(hour);
   let talk = 0, all = 0, worst = 0, worstKey = '', idle = 0, breaks = 0;

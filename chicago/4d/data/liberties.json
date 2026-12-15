@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1510,
+  "count": 1511,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97490,6 +97490,48 @@
       ],
       "work_refs": [
         "T-4332"
+      ]
+    },
+    {
+      "id": "L-1871-crosbys-interior-4086",
+      "title": "Inside Crosby’s Opera House on Washington Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place."
+        },
+        {
+          "label": "What is attested",
+          "text": "Leslie’s November 10, 1866 engraving shows the grades, proscenium boxes and curtain. Sheahan described the circles and six boxes in March 1866. The Chicago Tribune of September 29, 1871 describes the new curtain, upholstery, gilt, gas lighting and 350 parquet chairs. Carbutt’s stereograph gives the Washington Street front."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The Tribune reports that the architectural lines survived the refit. We keep the earlier arrangement with the later finishes and assume the work was complete by that afternoon."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The rooms fit inside the existing rectangular exterior. We compress the house into its four levels, with level seating, side stairs, steps to the stage, a saloon, offices, studios, shops and a gallery. The State Street concert wing lies outside this plan. The seat rows, furniture, shades of paint, ornaments, painted backdrop, six chandeliers over the boxes and lamp strength are estimates. We light the house during a visit for visibility even before the reported evening lighting."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dimensioned seating plan, sections and a dated view of the refitted auditorium."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4086"
       ]
     },
     {

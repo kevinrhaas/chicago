@@ -1,3 +1,10 @@
+## Inside Crosby’s Opera House (15 December 2026)
+
+The first authored 1871 landmark uses the same door, lighting and walking
+code as generated interiors. Compare the tiers, boxes, stage and curtains
+against the 1866 engraving before closing T-4086. The gallery, studios and
+offices still await their separate T-4087 review.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body

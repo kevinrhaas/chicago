@@ -2883,7 +2883,8 @@ async function boot() {
     ? await fetch(new URL('humans/doors_1835.json', bases.dataBase), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
     : null;
-  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain,
+  const landmarkInteriors = YEAR === '1871' && params.get('interiors') !== '0';
+  let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
     preserveMaterials: inspectionLod,
     // T-3012: every tier collects them now, Full too (refreshGlessnerOcclusion says
@@ -3148,7 +3149,7 @@ async function boot() {
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
   // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
   api.interiorEntry = null;
-  if (String(YEAR) === '1871' && new URLSearchParams(location.search).get('interiors') !== '0') {
+  if (landmarkInteriors) {
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
       const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
@@ -3168,7 +3169,26 @@ async function boot() {
         sphere: streetThrough.worldSphere,
         residency: () => api.textureResidency,
       };
+      // T-4086: the landmarks a visitor walks into (interiors/landmarks/1871.json): each placed where
+      // buildings.js stands it (its sidecar's placement and footprint, the height it was set at)
+      const landmarkRows = [];
+      try {
+        const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
+        const [res, { landmarkRecord }] = await Promise.all([
+          fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }),
+          import(new URL('../interiors/lib/landmark.mjs', bases.dataBase).href),
+        ]);
+        if (!res.ok) throw Error(`${res.status} ${res.url}`);
+        const reg = await res.json();
+        for (const L of reg.landmarks) {
+          const rec = loaded.registry.get(L.id), m = buildings.matrixOf?.(L.id);
+          if (!rec?.sidecar || !m) continue;
+          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m });
+          if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
+        }
+      } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
+        landmarks: landmarkRows, shellCut: buildings.setShellCut,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
@@ -4528,7 +4548,7 @@ async function boot() {
           await rereadReleased(next, record.id);
           // Reapply the requested glass when swapping the full/light asset.
           // T-2183 defaults both to dark; an explicit comparison stays selected.
-          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain,
+          next.buildings = await createBuildings({ registry: next.registry, confidence, terrain, landmarkInteriors,
             shadowCasters, colourTwins: level !== 'full', farColourTier,
             checkpoint: switchCheckpoint, preserveMaterials: true, lowSpec: lowMem,
             collectViewBackings: true,
