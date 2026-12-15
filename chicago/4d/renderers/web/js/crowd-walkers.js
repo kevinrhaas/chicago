@@ -33,6 +33,7 @@
  * integrated GPU) twelve, a phone six, the nearest (SWAP_M); the rest are the crowd's bodies.
  */
 
+import * as THREE from 'three';
 import { extraId } from './stand-ins.js';
 export const CAP = Object.freeze({ full: 24, balanced: 12, light: 6 });
 /** At the cap, the furthest figure is given back for a walker this much nearer (m). */
@@ -71,6 +72,23 @@ export function routeRest(route, cum, s) {
   const out = [{ e: a[0] + (b[0] - a[0]) * k, n: a[1] + (b[1] - a[1]) * k }];
   for (let j = i; j < route.length; j++) out.push({ e: route[j][0], n: route[j][1] });
   return out.length >= 2 ? out : null;
+}
+
+// The rest pose cannot bound moving limbs. Give each cloned skin the same generous
+// walking envelope in actor metres, converted once per level to mesh coordinates
+// (some assets are quantised). Three tests it independently for the eye and each
+// shadow camera. Keep the actor walking and carrying goods even behind the eye.
+function boundWalker(actor) {
+  const { root, body } = actor;
+  if (!body?.meshes?.length) return;
+  root.updateWorldMatrix(true, true);
+  const local = new THREE.Matrix4();
+  for (const mesh of body.meshes) {
+    if (!mesh.isSkinnedMesh || mesh.frustumCulled) continue;
+    local.copy(mesh.matrixWorld).invert().multiply(root.matrixWorld);
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2).applyMatrix4(local);
+    mesh.frustumCulled = true;
+  }
 }
 
 /**
@@ -236,6 +254,10 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
         if (w.actor.disposed) { give(w); continue; }
         w.since += dt;
         w.actor.update(dt, eyeAt, dt);
+        if (w.boundBody !== w.actor.body) {
+          boundWalker(w.actor);
+          w.boundBody = w.actor.body;
+        }
         goodsFrame(w);
       }
     },

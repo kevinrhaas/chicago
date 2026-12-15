@@ -97194,7 +97194,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water."
+          "text": "Draw the retained structure of shrubs, canes, flowers and low vegetation through the year. Space the street elm’s major forks along its trunk and turn leaf sprays with their supporting twigs. Estimate growth from the preceding fourteen completed days. Let freely oriented crowns favour gaps between trees, buildings and the edge of open water. At a distance the mature vase elm retains its main fork and groups the summer shoots by position and direction. Each group uses a representative bud for seasonal leaf cover."
         },
         {
           "label": "Evidence",
@@ -97213,7 +97213,9 @@
           "text": "2026-12-14."
         }
       ],
-      "work_refs": []
+      "work_refs": [
+        "T-4278"
+      ]
     },
     {
       "id": "L-1812-fort-grass",

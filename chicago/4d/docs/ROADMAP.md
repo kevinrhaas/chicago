@@ -5,6 +5,12 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Keeping walkers in motion out of sight (15 December 2026)
+
+The nearest crowd now skips drawing unseen bodies while keeping their steps
+and shadows. The 150-degree view on Lake Street still exceeds the scene
+budget with shadows refreshed, even when the camera draws no walker skins.
+
 ## Fort Dearborn's fire reaches the grass (14 December 2026)
 
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
