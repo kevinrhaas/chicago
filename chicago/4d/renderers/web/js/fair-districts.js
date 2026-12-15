@@ -117,7 +117,7 @@ const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const area = pts => THREE.ShapeUtils.area(pts.map(([x, y]) => new V(x, y)));
 
 // Distinct palettes for the White City and the polychrome 1933 exhibition.
-const cream = '#eee5cf', glass = '#456271', limestone = '#c6bca5', gold = '#b38442';
+const cream = '#eee5cf', limestone = '#c6bca5', gold = '#b38442';
 const lowRoof = '#727a74', oxidized = '#557772', red = '#b6452c';
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
@@ -283,55 +283,158 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     const eave = high - (pitched ? height * rise : 0);
     const sill = Math.max(0.1, (eave-base) * .10);
     const band = Math.min(.8, (eave-base) * .09);
+    const foot = part.base_m ? base : bottom;
+    const classical = !modern && ['pavilion','hall','tower','glass'].includes(kind);
+    const modernBands = modern && kind !== 'tower' && kind !== 'pavilion';
+    const accent = modern ? (part.accent ?? (kind==='artdeco' ? red : roof)) : limestone;
+    const frame = modern ? '#81969e' : '#fff5de';
+    const trim = modern ? '#bfc8c5' : limestone;
     for (let j=0; j<pts.length; j++) {
       const a=pts[j], b=pts[(j+1)%pts.length], len=distance(a,b);
-      strip(a,b,part.base_m ? base : bottom,eave,wall);
-      if (len < 2 || eave - base < 2.3 || kind === 'tent') continue;
+      if (len < 3.5 || eave - base < 2.3 || kind === 'tent') {
+        strip(a,b,foot,eave,wall);
+        continue;
+      }
+      // x follows the counterclockwise wall. Negative d goes into the
+      // room. Cut the wall around the sash so even a grazing view sees
+      // the returns, and a shadow can reach the glass behind the opening.
       const xy = (x, d) => [a[0] + ((b[0]-a[0])*x + (b[1]-a[1])*d)/len,
                              a[1] + ((b[1]-a[1])*x - (b[0]-a[0])*d)/len];
-      const panel = (x0,x1,y0,y1,tint,d=.045) => strip(xy(x0,d),xy(x1,d),y0,y1,tint);
-      const classical = !modern && ['pavilion','hall','tower','glass'].includes(kind);
-      const accent = modern ? (part.accent ?? (kind==='artdeco' ? red : roof)) : limestone;
-      panel(0,len,eave-band,eave,accent,.08);
-      if (!light) panel(0,len,base,base+sill,modern ? lowRoof : limestone);
-      if (len < 3.5) continue;
+      const panel = (x0,x1,y0,y1,tint,d=0) => strip(xy(x0,d),xy(x1,d),y0,y1,tint);
+      const ledge = (l,r,y,front,back,tint) =>
+        strip(xy(l,front),xy(r,front),y,y,tint,xy(r,back),xy(l,back));
+      const rib = (l,r,lo,hi,back,front,tint) => {
+        strip(xy(l,back),xy(l,front),lo,hi,tint);
+        panel(l,r,lo,hi,tint,front);
+        strip(xy(r,front),xy(r,back),lo,hi,tint);
+      };
+      const plinth = (l,r) => {
+        const stone = modern ? lowRoof : limestone;
+        rib(l,r,base,base+sill,0,.045,stone);
+        ledge(l,r,base+sill,.045,0,stone);
+      };
       const bays = Math.min(light ? 9 : 32, Math.max(1, Math.round(len/(kind==='hall' ? 6 : 4.5))));
       const bay = len/bays;
+      const cornice = eave - band;
       const windowTop = eave - 1.55 * band;
       const windowBase = base + Math.max(sill,(eave-base)*.22);
       const entry = Math.floor(bays / 2);
       const door = !part.base_m && len > 6 && kind !== 'tower';
-      const modernBands = modern && kind !== 'tower' && kind !== 'pavilion';
-      if (modernBands && light) {
-        panel(.35,len-.35,windowTop-(eave-base)*.32,windowTop,glass);
-        if (door) panel(len*.44,len*.56,base,windowTop, '#263e4b',.09);
-        continue;
+      if (light) panel(0,len,cornice,eave,accent);
+      else {
+        rib(0,len,cornice,eave,0,.08,accent);
+        ledge(0,len,eave,.08,0,accent);
+        ledge(0,len,cornice,0,.08,trim);
       }
+      let pier = 0;
       for (let i=0; i<bays; i++) {
         const open = door && i===entry;
         const x = (i+.5)*bay, w=bay*(modernBands ? .445 : open ? .37 : .295);
-        const y = open ? base : windowBase;
-        const upper = classical && !light ? windowTop - Math.min(w,(windowTop-y)*.26) : windowTop;
-        const tint = open ? '#574b38' : (modern ? '#638698' : '#789198');
-        const left=xy(x-w,.065), right=xy(x+w,.065);
-        const u0=(open?113:1)/256, u1=u0+109/256;
-        const v=(upper-y)/(windowTop-y);
-        vertex(left,y,tint,u0,0); vertex(right,y,tint,u1,0); vertex(right,upper,tint,u1,v);
-        vertex(left,y,tint,u0,0); vertex(right,upper,tint,u1,v); vertex(left,upper,tint,u0,v);
-        if (classical && !light) {
-          const fan = angle => vertex(xy(x+w*Math.cos(angle),.065),
-            upper+(windowTop-upper)*Math.sin(angle),tint,
-            u0+(u1-u0)*(.5+.5*Math.cos(angle)),v+(1-v)*Math.sin(angle));
-          for (let k=0; k<6; k++) {
-            const theta=k*Math.PI/6, next=(k+1)*Math.PI/6;
-            vertex(xy(x,.065),upper,tint,(u0+u1)/2,v);
-            fan(theta); fan(next);
-          }
-          panel(i*bay,i*bay+Math.min(.45,.09*bay),base+sill,eave-band,'#fff5de',.12);
+        const l=x-w, r=x+w;
+        const y = open ? base+.035 : windowBase; // Keep the threshold clear of the terrain.
+        const arch = classical && !light;
+        const allowance = open ? Math.max(0,windowTop-base-2.1) : w;
+        const rise = arch ? Math.min(w,(windowTop-y)*.26,allowance) : 0;
+        const upper = windowTop-rise;
+        // Relief and joinery are estimates for the shared styles. The
+        // building-specific elevations keep their own measured profiles.
+        const back = open ? -.27 : modern ? -.12 : -.2;
+        const left=xy(l,back), right=xy(r,back);
+        panel(pier,l,foot,cornice,wall);
+        panel(l,r,foot,y,wall);
+        pier=r;
+        strip(xy(l,0),left,y,upper,wall);
+        strip(right,xy(r,0),y,upper,wall);
+        const nose = light || open ? 0 : modern ? .055 : .105;
+        ledge(l,r,y,nose,back,trim);
+        if (nose) {
+          const low=y-(modern ? .045 : .105);
+          strip(xy(l,0),xy(r,0),low,y,trim,xy(r,nose),xy(l,nose));
+          vertex(xy(l,0),low,trim); vertex(xy(l,nose),y,trim); vertex(xy(l,0),y,trim);
+          vertex(xy(r,0),low,trim); vertex(xy(r,0),y,trim); vertex(xy(r,nose),y,trim);
         }
-        if (!light && kind==='artdeco' && i>0) panel(i*bay-.09,i*bay+.09,base+sill,eave,accent,.10);
-        if (!light && open) panel(x-w,x+w,upper-.16,upper,modern ? accent : gold,.11);
+
+        // Preserve the original door and glass atlas slots. A tall opening
+        // gets a separate transom instead of stretching the door hardware.
+        const leaf = open && upper-base>2.85 ? base+2.45 : upper;
+        const transom = leaf < upper;
+        const pane = modern ? '#638698' : '#789198';
+        const fill = (left,right,lo,hi,isDoor,v) => {
+          const tint=isDoor ? (modern ? '#344e58' : '#574b38') : pane;
+          const u0=(isDoor?113:1)/256, u1=u0+109/256;
+          vertex(left,lo,tint,u0,0); vertex(right,lo,tint,u1,0); vertex(right,hi,tint,u1,v);
+          vertex(left,lo,tint,u0,0); vertex(right,hi,tint,u1,v); vertex(left,hi,tint,u0,v);
+        };
+        const v=(upper-(transom ? leaf : y))/(windowTop-(transom ? leaf : y));
+        const sidelights=open && !light && w>1.4;
+        if (sidelights) {
+          const a=xy(x-1.1,back), b=xy(x+1.1,back);
+          fill(left,a,y,leaf,false,1);
+          fill(a,b,y,leaf,true,1);
+          fill(b,right,y,leaf,false,1);
+          for (const post of [x-1.1,x+1.1]) rib(post-.05,post+.05,y,leaf,back,back+.04,frame);
+        } else fill(left,right,y,leaf,open,open ? 1 : v);
+        if (transom) fill(left,right,leaf,upper,false,v);
+        if (rise) {
+          // Each segment closes three surfaces along the same curve:
+          // fanlight, soffit, and the wall between arch and cornice.
+          const center=xy(x,back);
+          const steps=8;
+          const fan = angle => {
+            const c=Math.cos(angle), s=Math.sin(angle);
+            const u=x+w*c, h=upper+(windowTop-upper)*s;
+            return {outer:xy(u,0), inner:xy(u,back), h, u:(1+54.5*(1+c))/256};
+          };
+          let p=fan(0);
+          const spring = open && !transom ? 0 : v;
+          const glass = p => vertex(p.inner,p.h,pane,p.u,spring+(1-spring)*(p.h-upper)/rise);
+          for (let k=1; k<=steps; k++) {
+            const q=fan(k*Math.PI/steps);
+            vertex(center,upper,pane,55.5/256,spring);
+            glass(p); glass(q);
+            vertex(p.outer,p.h,wall); vertex(q.outer,q.h,wall); vertex(q.inner,q.h,wall);
+            vertex(p.outer,p.h,wall); vertex(q.inner,q.h,wall); vertex(p.inner,p.h,wall);
+            vertex(q.outer,q.h,wall); vertex(p.outer,p.h,wall);
+            vertex(xy(k<=steps/2 ? r : l,0),cornice,wall);
+            p=q;
+          }
+          vertex(xy(x,0),windowTop,wall); vertex(xy(r,0),cornice,wall); vertex(xy(l,0),cornice,wall);
+        } else {
+          panel(l,r,upper,cornice,wall);
+          ledge(l,r,upper,back,0,wall);
+        }
+        if (light) continue;
+        if (open) {
+          const metal = modern ? trim : gold;
+          panel(l,r,leaf-.115,leaf,metal,back+.05);
+          rib(x-.035,x+.035,y,leaf-.115,back,back+.035,frame);
+          if (transom) {
+            panel(l,r,upper-.075,upper,frame,back+.045);
+            panel(x-.025,x+.025,leaf,upper-.075,frame,back+.035);
+          }
+          for (const hand of [x-.13,x+.13]) {
+            const lo=y+(modern ? .87 : .96), hi=y+(modern ? 1.28 : 1.11);
+            rib(hand-.022,hand+.022,lo,hi,back,back+.085,metal);
+            ledge(hand-.022,hand+.022,hi,back+.085,back,metal);
+            ledge(hand-.022,hand+.022,lo,back,back+.085,metal);
+          }
+          // Stop the base course at the jambs, leaving the threshold free.
+          plinth(0,l); plinth(r,len);
+        } else {
+          // Raised bars line up with the three- and four-light atlas.
+          const bars=modern ? [x] : [x-w/3,x+w/3];
+          for (const m of bars) {
+            // A peaked profile catches the side light on a thin glazing bar.
+            strip(xy(m-.035,back),xy(m,back+.035),y,upper,frame);
+            strip(xy(m,back+.035),xy(m+.035,back),y,upper,frame);
+          }
+          panel(l,r,upper-.075,upper,frame,back+.045);
+        }
+        if (classical) rib(i*bay,i*bay+Math.min(.45,.09*bay),base+sill,cornice,0,.12,frame);
+        if (kind==='artdeco' && i>0) rib(i*bay-.09,i*bay+.09,base+sill,eave,0,.10,accent);
       }
+      panel(pier,len,foot,cornice,wall);
+      if (!door && !light) plinth(0,len);
     }
     topOf(pts,eave,high,roof,wall,kind);
   }
