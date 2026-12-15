@@ -71,6 +71,29 @@ for(const tier of ['full','light']) {
   const shader={uniforms:{},vertexShader:'#include <beginnormal_vertex>\n#include <begin_vertex>'};
   meshes[0].material.onBeforeCompile(shader);
   const {uFairPhase,uGustClock,uTownWind}=shader.uniforms;
+  const poles=rows.filter(r=>r[0]==='avenue_flag');
+  assert.equal(poles.length,54);
+  const staffRows=furnishings.footprints.filter(f=>f.id.startsWith('furnishing:'));
+  assert.equal(staffRows.length,2*poles.length,'pole feet and triangular supports');
+  for(let k=0;k<poles.length;k+=2) {
+    const [,e,n,h,yaw]=poles[k], [,w,m,h2,yaw2]=poles[k+1];
+    const projected=(x,height,angle)=>x+.38*height*Math.sin(angle*Math.PI/180);
+    assert(e>w && h===h2 && Math.abs(n-m)<1);
+    assert(projected(e,h,yaw)-projected(w,h2,yaw2)>2.8,'paired staffs leave central opening');
+    const middle=(e+w)*.5;
+    for(const foot of staffRows.slice(2*k,2*k+4)) {
+      assert(foot.pts.every(([x])=>Math.abs(x-middle)>5),'clear central avenue');
+    }
+  }
+  const cloth=meshes[0];
+  assert(meshes.every(m=>m.castShadow===(tier==='full')));
+  if(tier==='full') {
+    const depth={uniforms:{},vertexShader:'#include <begin_vertex>'};
+    cloth.customDepthMaterial.onBeforeCompile(depth);
+    for(const key of ['uTownWind','uFairPhase','uGustClock'])
+      assert.equal(shader.uniforms[key],depth.uniforms[key]);
+    assert(depth.vertexShader.includes('transformed+=flutter'));
+  }
   const tick=()=>{advanceGust(.04);syncGustUniform();flags.update(.04);};
   setMotionChoice('full');setTownWind({mps:0,fromDeg:270});tick();
   const calm=uFairPhase.value;

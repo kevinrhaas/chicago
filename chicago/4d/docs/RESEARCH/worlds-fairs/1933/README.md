@@ -4,8 +4,21 @@
 
 | Study | What to compare |
 | --- | --- |
+| [App views](AUDIT-VIEWS.md) | Compare the curved approaches, lakefront exhibits and Prairie Avenue |
+| [Walking audit](ROUTE-AUDIT.md) | Trace all 59 reported walks and compare the old and new General Exhibits routes |
+| [Dated building register](STRUCTURES.md) | Which 1871 and 1904 buildings can be used again in July 1933 |
+| [Prairie Avenue](PRAIRIE.md) | Houses, service wings, garden walls and parking |
+| [Downtown](MIDCITY.md) | Seventy-nine sites beyond the north edge of the terrain |
+| [Southern approaches](SOUTH-ACCESS.md) | Registration at 31st Street, the railway and Oakwood |
+| [Shuttle boats](WATER-TRANSPORT.md) | Five landings, Water Gate and the Byrd ship |
+| [Greyhound](GREYHOUND.md) | Loading positions and auto-liners |
+| [Exhibit review](EXHIBIT-REVIEW.md) | Evidence and gaps for 32 possible additions |
+| [Flying Turns](FLYING-TURNS.md) | Banked trough, timber cribbing and loading track |
+| [Shopfronts](SHOP-FRONTS.md) | Admission prices, signs and awnings |
+| [Transport district](TRANSPORT.md) | Travel and Transport, Chrysler, GM and the [Nash tower](NASH.md) |
+| [Exhibition gardens](GARDENS.md) | Poolside shade, jets, seating, hedges and vines |
 | [Sanborn, April 1933, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) | Both sides of the lagoon, the Hall of Science and the 23rd Street entrance |
-| [Photographs and reconstructions](PHOTOS.md) | 34 estimated ground positions, plus aerial views, cards and prints |
+| [Photographs and reconstructions](PHOTOS.md) | 36 estimated ground positions, plus aerial views, cards and prints |
 | [After sunset](NIGHT.md) | Illuminated signs, towers, the colored glass and the Singing Color Fountain |
 | [Museum campus](MUSEUM-CAMPUS.md) | Shedd Aquarium, Field Museum and Adler Planetarium |
 | [Italy and Sweden](INTERNATIONAL.md) | Entrance steps, prow, portico and lettering |

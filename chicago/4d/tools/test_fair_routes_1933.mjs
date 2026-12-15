@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+
+const dataBase = new URL('../data/', import.meta.url);
+const scene = JSON.parse(await readFile(new URL('scenes/1933.json', dataBase), 'utf8'));
+// The audit numbered every feature in 9cf15bd080, including courts. Match by name
+// so a later insertion cannot accidentally turn a failed walk into a different test.
+const audit = JSON.parse(await readFile(new URL('fair_routes_1933.json',import.meta.url)));
+const paths = [];
+for (const area of ['burnham','lagoon','south']) {
+  const src = new URL('traces/fairgrounds/1933/'+area+'-walks.json',dataBase);
+  for (const f of JSON.parse(await readFile(src)).features) if (f.line) paths.push(f);
+}
+assert.equal(Object.keys(audit).length,59);
+const auditIds = new Map(Object.entries(audit).map(([id,name])=>[name,id]));
+assert.equal(auditIds.size,59);
+for(const [name,id] of auditIds) {
+  assert.equal(paths.filter(f=>f.name===name).length,1,'Expected one walk for '+id+' '+name);
+}
+assert.ok(paths.length>=294);
+// Also follow the baked tangent arcs, since they diverge from the trace at bends.
+const curves=JSON.parse(execFileSync('python3',['-c',`
+import json,sys
+from fair_walks import round_bends
+print(json.dumps([dict(name=f['name']+' (curved)',line=round_bends(f['line'], f['width_m'], f['bend_radius_m']))
+                  for f in json.load(sys.stdin) if 'bend_radius_m' in f]))
+`],{cwd:new URL('.',import.meta.url),input:JSON.stringify(paths),encoding:'utf8'}));
+assert.ok(curves.length>=59);
+const field = await loadHeightfield(scene.terrain_epoch);
+const dry = (e,n) => field.contains(e,n) && field.sample(e,n)>field.meta.water_surface_m;
+const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n)=>!dry(e,n)};
+const {bearingToYaw}=await import('../renderers/web/js/terrain.js');
+const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
+
+for(const detail of ['full','light']){
+  const original=globalThis.fetch;
+  let city;
+  try{
+    globalThis.fetch=async url=>new Response(await readFile(url));
+    city=await createContext({sceneId:'1933',dataBase,terrain,detail});
+  }finally{globalThis.fetch=original;}
+  const camera=new THREE.PerspectiveCamera();
+  const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const {state}=walker;
+  function walk(line){
+    assert.ok(line.length>=2 && line.every(p=>p.every(Number.isFinite)));
+    assert.ok(dry(...line[0]));
+    walker.teleport({local_e:line[0][0],local_n:line[0][1]});
+    for(const [e,n] of line){
+      const distance=()=>Math.hypot(e-state.e,n-state.n);
+      while(distance()>.19){
+        const before=distance();
+        state.yaw=bearingToYaw(Math.atan2(e-state.e,n-state.n)*180/Math.PI);
+        walker.update(.05,move);
+        if(!dry(state.e,state.n)||distance()>before-.005) return [state.e,state.n].map(x=>x.toFixed(1)).join(',');
+      }
+    }
+    return null;
+  }
+  const failed=[];
+  for (const {line,name} of [...paths,...curves]){
+    const id=auditIds.get(name);
+    const forward=walk(line),reverse=walk([...line].reverse());
+    if(!forward&&!reverse) continue;
+    failed.push({id,name,forward,reverse});
+  }
+  assert.deepEqual(failed,[],detail+' routes blocked in the combined 1933 scene');
+  console.log(detail,'verified',paths.length,'routes plus',curves.length,'curved centerlines including all 59 reported walks in both directions');
+  city.dispose();
+}

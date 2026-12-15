@@ -5,3 +5,5 @@ The July Chicago Harbor chart shows Oakwood Boulevard, the former 39th Street, b
 The chart's labelled Cottage Grove alignment and the centre of Oakwood replace the earlier archive readings. The Cottage Grove archive line had followed a neighbouring corridor. The new chart routes supply Oakwood west of the railway, the portion of Cottage Grove within the scene and the lakeside approach. The charted Oakwood viaduct stays in the evidence with its grade unresolved. The two short crossing structures over the charted inlet also stand outside the modeled routes.
 
 The 28 added dry strips use the existing reconstructed street width of 10.5 m. Road verification tested their full polygons and sampled 4,365 points across the repeatable heightfield. The lowest sampled road clearance above the lake is 3 m. The smallest distance from a strip edge to water is 30.65 m.
+
+See [the two southern crossings](worlds-fairs/1933/SOUTH-ACCESS.md) for the 31st Street and Oakwood registration review.

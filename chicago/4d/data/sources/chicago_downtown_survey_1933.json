@@ -1,0 +1,22 @@
+{
+  "id": "chicago_downtown_survey_1933",
+  "type": "dataset",
+  "citation": "City of Chicago Data Portal. Building Footprints, syp8-uezg. Chicago Historic Resources Survey, Red and Orange Buildings, 2u8t-236p. Individual Landmarks, uct4-hrvh. Downtown subset checked December 15, 2026.",
+  "date": "2026",
+  "author": "City of Chicago",
+  "repository": "City of Chicago Data Portal",
+  "url": "https://data.cityofchicago.org/resource/2u8t-236p.json",
+  "locator": "Documentation in MIDCITY.md records footprint building IDs, Historic Resources Survey object IDs and overlapping landmarks. City data portals https://data.cityofchicago.org/resource/syp8-uezg.json and https://data.cityofchicago.org/resource/uct4-hrvh.json",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "City of Chicago Open Data Portal. Derived measurements and catalog identifiers only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Matched the survey to building footprints on bldg_id and checked individual landmark records by location. Compared the roof grouping against the 1933 Koss panorama.",
+  "what_it_supplies": [
+    "Historic building identities, construction decades and reference locations of surviving downtown buildings."
+  ],
+  "what_it_does_not_supply": [
+    "Measured 1933 street facades, roof heights or the dates of all subsequent changes."
+  ]
+}

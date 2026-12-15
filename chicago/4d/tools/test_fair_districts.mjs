@@ -36,7 +36,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     assert.equal(city.doc.fair_districts.length,3);
     const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
     const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+2+5 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
-    assert.equal(city.census.buildings,count);
+    // The parking tower and reused city exteriors are separate from the
+    // traced district buildings. Count them once, including in Light.
+    const earlier = city.doc.reused_structure_ids ?? [];
+    const nash = sceneId === '1933' ? 1 : 0;
+    assert.equal(city.census.buildings,count+earlier.length+nash);
     assert.ok(sites.length >= (sceneId==='1893'?200:110));
     const custom = sites.filter(b=>b.custom);
     assert.ok(custom.length >= (sceneId==='1893'?2:4));
@@ -44,6 +48,8 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     assert.deepEqual(city.mapFootprints(),footprints.map(f=>f.pts));
     const ids = new Set(footprints.map(f=>f.id));
     assert.equal(ids.size,footprints.length);
+    if (nash) assert.ok(ids.has('whiting_nash_1933'));
+    for (const id of earlier) assert.ok(ids.has('prairie_'+id),id);
     for (const b of sites) {
       for (const [i,p] of b.parts.entries()) {
         if (!p.base_m) assert.ok(ids.has(b.id+':'+(i+1)));
@@ -577,7 +583,9 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     assert.equal(city.pickAt({x:0,y:.1},camera)?.id,city.doc.fair_landmark.id);
     assert.ok(details.length>5);
     assert.ok(city.treeStems().length>0);
-    assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length);
+    const raised = sceneId==='1933' ? 22 : 0;
+    assert.equal(city.census.raisedPlantings ?? 0,raised);
+    assert.equal(city.treeStems().length+all,city.doc.fair_furnishings.length+raised);
     city.update(.016,camera);
     assert.ok(instances()>0 && instances()<all);
     for (const mesh of details) assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));

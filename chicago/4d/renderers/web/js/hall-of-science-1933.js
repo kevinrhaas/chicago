@@ -76,7 +76,15 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     // The finial and three small canopies rise from that same corner.
     const corner = 3.72;
     layer(corner, corner, 4.82, .20, .808, ivory);
-    layer(0, 0, 7.8, .706, .768, dark);
+    // The light shows through the outside of the belfry on p.21.
+    layer(0, 0, 5.2, .711, .759, dark);
+    if (!light) {
+      // Panel seams wrap the broad blade at the northeast corner.
+      for(let k=1;k<24;k++) {
+        const z=.23+.021*k;
+        layer(corner,corner,4.85,z,z+.0009,stone);
+      }
+    }
     for (let i = 0; i < 4; i++) {
       const { block, length, panel, canopy } = facade(pts[(i + 1) % 4], pts[i]);
       const w = length * .5;
@@ -95,14 +103,15 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       panel((left + right) / 2, right - left + .85, .04, foot, shoulder, steel);
       for (let j = 0; j <= count; j++) {
         const x = left + (right - left) * j / count;
-        block(x, .5, .62, .69, foot, shoulder, ivory);
-        if (!light) panel(x, .39, .65, foot + .4, shoulder - .12, bright);
+        block(x, .5, .74, .81, foot, shoulder, ivory);
+        if (!light) panel(x, .39, .759, foot + .4, shoulder - .12, bright);
         if (j < count) {
           panel(x + .53, .25, .06, foot, shoulder, shade);
           if (!light) block(x + .48, .055, .21, .18, foot, shoulder, silver);
         }
         // Narrow mullions expose a dark, recessed belfry below the cap.
-        block(x, .125, -.04, .18, shoulder, eave, steel);
+        block(x, .155, -.04, .22, shoulder, eave, steel);
+        if(!light && j<count) panel(x+.24,.044,-.06,shoulder,eave,silver);
       }
       if (!light) {
         for (let j = 0; j < 14; j++) {
@@ -139,8 +148,12 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       panel(x - 1.13, .16, .35, low, high, red);
       panel(x + 1.14, .10, .35, low, high, bright);
       for (let j = 0; j < rows; j++) {
-        const line = (offset, width, bottom, top) => panel(x + offset, width, .37,
-          low + (j + bottom) * step, low + (j + top) * step, red);
+        const line = (offset, width, bottom, top) => {
+          const y=low+(j+bottom)*step, z=low+(j+top)*step;
+          // Long ribs project beyond the short branches and cast shadows.
+          if(!light && (offset===-.52 || offset===.18)) block(x+offset,width,.475,.16,y,z,red);
+          else panel(x+offset,width,.37,y,z,red);
+        };
         line(-.52, .16, .08, .92);
         line(-.09, .71, .08, .16);
         line(.18, .16, .16, .94);
@@ -158,7 +171,10 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
 
   // A recessed ribbon of dark glass under a thin, projecting lintel.
   function entrance(face, x, width, base, accent) {
-    const { panel, canopy } = face;
+    const { panel, canopy, block } = face;
+    // The metal-framed glass stays back in the shadow of the lintel.
+    if(!light && width>8) for(const side of [-1,1])
+      block(x+side*(width/2+.17),.24,.64,.67,base,base+3.04,ivory);
     panel(x, width + .4, .153, base - .12, base + 3.05, dark);
     panel(x, width, .173, base + .24, base + 2.89, glass);
     panel(x, width, .20, base + 2.24, base + 2.36, steel);
@@ -170,6 +186,8 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       panel(post, .098, .22, base - .08, base + 2.97, silver);
       if (!light && k !== leaves) {
         const middle = post + width / leaves / 2;
+        panel(middle,width/leaves-.12,.18,base+.25,base+.59,dark);
+        panel(middle,width/leaves-.12,.183,base+1.76,base+2.23,0x516c7b);
         panel(middle, width / leaves - .12, .204, base + 2.39, base + 2.87, sky);
         panel(middle, width / leaves - .12, .21, base + .97, base + 1.06, steel);
         panel(post + .18, .061, .22, base + .76, base + 1.38, silver);
@@ -338,12 +356,19 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     if (segment === 29) return;
     const bay = facade(radial(angle + Math.PI / 16, 2.8), radial(angle, 2.8));
     const w = bay.length, lintel = deck + 2.84;
-    bay.block(0, w + .06, 0, 2.67, deck, head, 0x224878);
+    bay.block(0, w + .06, 0, 2.67, deck, head, 0x1f4270);
+    // Narrow vertical jambs and a recessed glazing line in the blue bays.
+    for(const side of [-1,1]) {
+      bay.block(side*(w*.5-.13),.24,.43,.5,deck,head-.67,0x162f51);
+      if(!light) bay.panel(side*(w*.5-.21),.055,.444,deck,head-.67,blue);
+    }
     bay.panel(0, w, .027, deck, lintel, glass);
     bay.panel(0, w, .046, deck + 2.17, deck + 2.27, silver);
     for (let j = -2; j <= 2; j++) {
       bay.panel(j, .068, .054, deck, lintel, silver);
       if (!light && j < 2) {
+        bay.panel(j+.5,.92,.048,deck+.18,deck+.62,dark);
+        bay.panel(j+.5,.92,.052,deck+1.53,deck+2.16,0x516c7b);
         bay.panel(j + .5, .92, .057, deck + .91, deck + .98, steel);
         bay.panel(j + .5, .92, .055, deck + 2.3, lintel - .043, sky);
       }
@@ -408,6 +433,11 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       block(sign * 2.58 + j * .91, .084, .48, .095, deck + 3.96, deck + 6.3, shade);
     }
     panel(0, 3.95, .07, deck, deck + 2.91, glass);
+    if(!light) {
+      for(const side of [-1,1]) block(side*2.035,.12,.56,.6,deck,deck+2.91,ivory);
+      panel(0,3.95,.082,deck+2.23,deck+2.82,sky);
+      block(0,3.96,.155,.16,deck+2.16,deck+2.23,silver);
+    }
     for (let j = -1; j <= 1; j++) panel(j, .09, .094, deck, deck + 2.91, silver);
   }
 
@@ -524,6 +554,8 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
         panel(x, pane, .085, foot + 1.41, foot + 2.56, glass);
         panel(x, pitch - .04, .096, foot + 1.22, foot + 1.32, silver);
         if (!light) {
+          panel(x,pane,.097,foot+2.14,foot+2.56,0x6b8591);
+          panel(x,pane,.098,foot+.52,foot+.77,dark);
           panel(x, pitch - .065, .09, foot + .025, foot + .16, trim);
           panel(x, pitch - .03, .087, foot + 2.66, foot + 2.81, shade);
           const side = (i + parity) % 2 ? -1 : 1;

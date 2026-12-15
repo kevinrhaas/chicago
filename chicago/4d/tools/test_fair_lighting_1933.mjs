@@ -17,16 +17,17 @@ const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.m
 const {gradeAt,publishDaylight}=await import('../renderers/web/js/time-of-day.js');
 const {windowGlowFor}=await import('../renderers/web/js/night-lights.js');
 const {createHallOfScience}=await import('../renderers/web/js/hall-of-science-1933.js');
-const {fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain}=
+const {nightSurfaces,fairSearchlights,fairSpray,fairLight,fountainPhase,stepFountain}=
   await import('../renderers/web/js/fair-lighting-1933.js');
 const {applyFairFinish}=await import('../renderers/web/js/fair-materials-1933.js');
 const ground=()=>4;
 const rows=doc.fair_furnishings.filter(([k])=>['standard','globe','speaker'].includes(k));
 const required={
+  electrical_court:[4,10,15], electrical_radio:[10], gate_23rd_1933:[2,9,10], north_entrance_booths:[2,9,10],
   time_fortune_1933:[3,4], firestone_1933:[8,13,14], sky_ride_1933:[12],
   bozo_1933:[7], lindy_loop_1933:[7], dance_ship_1933:[],
   midway_show_fronts:[7,11], carters_mystery_show:[4,7],
-  general_motors:[9,10,11], havoline_thermometer:[6,11], hall_of_religion:[10],
+  general_motors:[9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
 };
 const sites=doc.fair_districts.flatMap(d=>d.buildings).filter(b=>b.id in required);
 const relight=el=>publishDaylight({grade:gradeAt(el)});
@@ -37,7 +38,28 @@ assert.equal(fairSpray([],ground,'light'),null);
 for(const tier of ['light','full']){
   relight(60);
   const pack=await createFairDistricts([{year:'1933',buildings:sites}],ground,null,tier,createFairFlags(null,tier));
-  const seen=new Map();
+  const seen=new Map(),court=new Set();
+  const {MeshStandardMaterial,Vector3}=await import('three');
+  const path=new MeshStandardMaterial(),water=new MeshStandardMaterial();
+  const terrain=await readFile(new URL('../renderers/web/js/terrain.js',import.meta.url),'utf8');
+  const bank={uniforms:{uHideLevel:{value:new Vector3()}}};
+  water.onBeforeCompile=s=>{s.fragmentShader=terrain.slice(terrain.indexOf('float chiUltraW = 1.0;'))};
+  for(let i=0;i<2;i++)nightSurfaces([{name:'context:fair:walk:path',material:path}],water,sites,ground,bank);
+  const paving={uniforms:{},fragmentShader:'#include <emissivemap_fragment>'};
+  path.onBeforeCompile(paving);
+  assert.equal(paving.uniforms.uFountain,fountainPhase);
+  assert.equal(paving.uniforms.uFairLight,fairLight);
+  assert.equal(paving.fragmentShader.split('totalEmissiveRadiance+=').length,2);
+  const lagoon={uniforms:{}};
+  water.onBeforeCompile(lagoon);
+  assert.equal(lagoon.uniforms.uFairHidden,bank.uniforms.uHideLevel);
+  assert.equal(lagoon.uniforms.uFairLight,fairLight);
+  const spans=lagoon.uniforms.uFairSpan.value;
+  assert.equal(spans.length,6);
+  assert.ok(spans.every(s=>s.w>s.z&&s.z>4&&s.y>2850&&s.y<3800));
+  assert.ok(spans.some(s=>Math.abs(s.w-4-19.81)<.001));
+  assert.equal(lagoon.fragmentShader.split('outgoingLight+=sum*uFairLight').length,2);
+  path.dispose();water.dispose();
   function inspect(mesh,idAt){
     const attr=mesh.geometry.getAttribute('aFairFinish');
     assert.ok(attr,mesh.name);
@@ -49,6 +71,13 @@ for(const tier of ['light','full']){
       assert.ok((byte&15)<10);
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
+      if(id==='hall_of_religion'&&attr.getY(i)>=80)assert.equal(byte>>4,0,'pinnacle stays dark');
+      if((byte>>4)===15){
+        assert.equal(id,'electrical_court');
+        const p=mesh.geometry.attributes.position;
+        const h=Math.max(...[0,1,2].map(k=>p.getY(i+k)))-4;
+        court.add(p.getX(i)<2320?'stairs':h<.3?'water':h<10?'jets':'canopy');
+      }
     }
     const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <emissivemap_fragment>'};
     mesh.material.onBeforeCompile(shader);
@@ -57,6 +86,8 @@ for(const tier of ['light','full']){
     assert.match(shader.fragmentShader,/totalEmissiveRadiance/);
   }
   for(const {piece,pick} of pack.pieces)inspect(piece,i=>pick(i).id);
+  assert.deepEqual(court,new Set(['stairs','water','jets','canopy']));
+  assert.ok(!seen.get('electrical_radio').has(15),'radio pool has no lit jets');
   for(const [id,roles] of Object.entries(required))for(const role of roles)
     assert.ok(seen.get(id).has(role),id+' missing '+role+' in '+[...seen.get(id)]);
   if(tier==='full')assert.ok(seen.get('dance_ship_1933').has(7),'pendants under the Dance Ship canopy');
@@ -77,7 +108,9 @@ for(const tier of ['light','full']){
   const lamps=rows.filter(([kind,e,n,h])=>kind==='standard' && e>2320 && e<2499 &&
     n>-2290 && n<-2270 && h<2);
   assert.equal(lamps.length,24,'paired low lamps at the Adler basins');
-  assert.equal(search.count,20);
+  assert.equal(search.count,28);
+  assert.equal(Array.from({length:search.count},(_,i)=>search.instanceMatrix.array[16*i+13])
+    .filter(y=>y===4+13.5).length,6,'rays below the dark Religion pinnacle');
   assert.equal(new Set(Array.from({length:spray.count},(_,i)=>spray.instanceMatrix.array[i*16+14])).size,7);
   for(const m of [search,pools,spray]){
     assert.ok(m.instanceMatrix.array.every(Number.isFinite));

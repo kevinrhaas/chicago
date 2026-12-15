@@ -2002,7 +2002,8 @@
         "role": "street",
         "describes": "1926",
         "sources": [
-          "usgs_jackson_park_quadrangle_1929"
+          "usgs_jackson_park_quadrangle_1929",
+          "sanborn_1912_chicago_v4_sheet_83"
         ],
         "checked_in_1933": [
           "us_lake_survey_chicago_harbor_july_1933"
@@ -2028,8 +2029,12 @@
             -6173.8
           ],
           [
-            2379.3,
-            -6161.8
+            2242.5,
+            -6165.8
+          ],
+          [
+            2459.3,
+            -6179.8
           ]
         ]
       }
@@ -3671,6 +3676,215 @@
           [
             1255.3,
             -3209.1
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_14_16",
+      "properties": {
+        "id": "michigan_14_16",
+        "name": "South Michigan Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07-01",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929",
+          "mitchell_1870_chicago_map"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 35,
+          "connection": "1871 Michigan Avenue bends, 1904 and USGS junctions"
+        },
+        "survey_picks_px": [
+          [
+            88.7,
+            208
+          ],
+          [
+            88.8,
+            240
+          ],
+          [
+            89.4,
+            262
+          ],
+          [
+            89.7,
+            287
+          ],
+          [
+            89.8,
+            300
+          ],
+          [
+            89.4,
+            315
+          ],
+          [
+            89.7,
+            323
+          ]
+        ],
+        "survey_cross_track_offset_m": [
+          5.2,
+          4.58,
+          1.66,
+          0.06,
+          0.0,
+          2.13,
+          0.54
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1139.3,
+            -2409.8
+          ],
+          [
+            1139.3,
+            -2541.8
+          ],
+          [
+            1137.99,
+            -2760.0
+          ],
+          [
+            1139.09,
+            -2884.3
+          ],
+          [
+            1136.3489933419141,
+            -2930.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "michigan_20_21",
+      "properties": {
+        "id": "michigan_20_21",
+        "name": "South Michigan Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07-01",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929",
+          "sanborn_1911_chicago_v3_sheet_20"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 35,
+          "connection": "1904 to Cermak grid"
+        },
+        "survey_picks_px": [
+          [
+            90.7,
+            479
+          ],
+          [
+            90.8,
+            488
+          ],
+          [
+            90.9,
+            493
+          ]
+        ],
+        "survey_cross_track_offset_m": [
+          4.56,
+          4.45,
+          4.21
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1146.3938043253722,
+            -3500.0
+          ],
+          [
+            1147.3,
+            -3613.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_cermak_east",
+      "properties": {
+        "id": "south_side_cermak_east",
+        "name": "Cermak Road (East 22nd Street)",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07-01",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "usgs_jackson_park_quadrangle_1929",
+          "sanborn_1911_chicago_v3_sheet_35"
+        ],
+        "checked_in_1933": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 61,
+          "connection": "City street west of the railway"
+        },
+        "survey_picks_px": [
+          [
+            176,
+            534
+          ],
+          [
+            197,
+            534
+          ],
+          [
+            208,
+            534
+          ],
+          [
+            219,
+            534
+          ]
+        ],
+        "survey_cross_track_offset_m": [
+          3.75,
+          1.33,
+          0.55,
+          0.24
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1475.3,
+            -3757.8
+          ],
+          [
+            1552.4,
+            -3755.4
+          ],
+          [
+            1675.7,
+            -3753.2
           ]
         ]
       }

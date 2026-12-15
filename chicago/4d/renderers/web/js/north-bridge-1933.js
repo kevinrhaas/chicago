@@ -86,6 +86,30 @@ export function lagoonBridge(spec, ground, confidence, detail) {
         sign*Math.atan2(2.3,half*2-.9));
     }
   }
+  // The Keystone view from the Court of Honor shows close open work
+  // below the longitudinal edge girder. Split the diagonals at miters.
+  for (const sign of [-1,1]) {
+    timber(span/2,-.457,sign*(half-.052),span,.33,.102,0xb89874);
+    const bay=(at.at(-2)-at[1])/spec.bays;
+    for(let i=0;i<spec.bays;i++){
+      const a=at[1]+i*bay,b=a+bay,z=sign*(half-.45);
+      if (spec.id==='science_bridge_1933') timber(a+bay/2,-3.6,z,.31,5.4,.31,0x604631);
+      if(!full)continue;
+      for(const dir of [-1,1]){
+        const p=z+dir*.257, h=x=>-2.12+dir*2.38*((x-a)/bay-.5);
+        let x=a;
+        for(const u of [...at.filter(t=>t>a+.001&&t<b-.001),b]){
+          const lo=h(x)-.112, hi=h(u)-.112;
+          for (const r of [-.06,.06]){
+            const q=[[x,lo,p+r],[u,hi,p+r],[u,hi+.224,p+r],[x,lo+.224,p+r]];
+            quad(...(r<0 ? q.reverse() : q),0x927253);
+          }
+          quad([x,lo+.224,p-.06],[x,lo+.224,p+.06],[u,hi+.224,p+.06],[u,hi+.224,p-.06],0x856246);
+          x=u;
+        }
+      }
+    }
+  }
   // Transverse planks meet over the stringers. Close the seams with
   // shallow V cuts, so there are no deep, flickering slits at a distance.
   // The underside is already solid. Only the exposed faces need drawing.
@@ -119,6 +143,15 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     const start=at[k-1], length=at[k]-start;
     const count=2*Math.floor(length/(full ? .46 : .92))+1, pitch=length/count;
     for (let i=0;i<count;i++) board(start+i*pitch,start+(i+1)*pitch,plank++);
+  }
+
+  // Metal wear strip on the last plank, protecting the
+  // short step from paving to boards.
+  for(const end of [0,span]){
+    const dir=end?-1:1;
+    timber(end+dir*.082,-.025,0,.164,.065,half*2,0x81969e);
+    if(full)for(let i=-Math.floor(half);i<=Math.floor(half);i++)
+      timber(end+dir*.08,.01,i,.027,.008,.027,0x453a31);
   }
 
   // A shallow crown on the post cap sheds water. The iron washer
@@ -156,6 +189,21 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     const posts = Math.ceil(railLength/2.65);
     for (let i=0;i<=posts;i++) {
       const x = railStart+.12+(railLength-.24)*i/posts;
+      // Clustered lights appear on open reaches of the 23rd Street
+      // bridge postcard. Keep the standards over rail posts, clear of shops.
+      if(i%8===3 && !(spec.shop_runs??[]).some(([s,a,b])=>s===side && x>a-1&&x<b+1)){
+        const iron=0x453a31;
+        if(full)timber(x,top+.12,z,.19,.24,.19,iron);
+        timber(x,top+1.08,z,.09,2.14,.09,0x81969e);
+        timber(x,top+2.12,z,.91,.07,.1,iron);
+        for(const dx of [-.37,0,.37]){
+          const h=top+(!full||dx?2.18:2.33);
+          if(full)timber(x+dx,(h+top+2.12)/2,z,.075,h-top-2.12,.075,iron);
+          if(full)timber(x+dx,h,z,.27,.06,.27,iron);
+          timber(x+dx,h+(full?.145:.10),z,.21,full?.23:.32,.21,0xfaedcf);
+          if(full)timber(x+dx,h+.28,z,.29,.04,.29,0x81969e);
+        }
+      }
       timber(x,.21+(top-.252)/2,z,.18,top-.252,.18,0xe2d8c2);
       if (full) {
         timber(x,.246,z,.205,.072,.205,0xc6b9a2);
@@ -188,7 +236,7 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     for (let i=0;i<count;i++) {
       const a=boundary(i), b=boundary(i+1);
       const width=b-a, x=(a+b)/2;
-      const paint=[0x17767b,0xb44030,0xe3a639,0x325273][(i+start)%4];
+      const paint=[0x17767b,0xb44030,0xe3a639,0x325273][start%4];
       const cream=0xf5eacb, metal=0xb7c6c7;
       const part=(dx,h,z,w,t,d,tint)=>timber(x+dx,h,side*(front+z),w,t,d,tint);
       part(0,1.65,1.48,width-.01,3.3,2.92,cream);
@@ -196,6 +244,29 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       part(0,3.7,1.45,width,.09,3.62,cream);
       part(0,2.83,-.27,width,.14,.77,cream);
       part(0,2.7,-.61,width,.17,.08,paint);
+      // Stepped fascia and shadow under the eaves, after the 1933
+      // Keystone approach. Use one continuous color per run.
+      part(0,3.13,-.023,width-.02,.39,.10,paint);
+      part(0,2.91,-.395,width-.01,.044,.60,metal);
+      if (!i||i===count-1) {
+        const sign=!i?-1:1;
+        part(sign*(width/2-.84),3.96,1.46,1.66,.43,3.5,paint);
+        part(sign*(width/2-.84),4.2,1.46,1.72,.06,3.58,cream);
+      }
+      if(full){
+        const x0=-width/2+.62;
+        part(x0,.14,-.07,1.19,.24,.15,metal);
+        part(x0,1.43,-.083,.99,1.41,.022,0x456271);
+        part(x0,1.47,-.104,.044,1.50,.05,metal);
+        part(x0+.39,1.04,-.154,.038,.34,.089,0xbf9952);
+        for(const h of [.91,1.17])part(x0+.39,h,-.108,.062,.047,.1,0x89674b);
+        part(.56,1.42,-.123,width-1.68,.037,.17,metal);
+        for(let k=0;k<5;k++){
+          const u=-.68+k*.61;
+          part(u,1.55,-.115,.24,.22,.10,k%2?paint:cream);
+          part(u,1.68,-.115,.26,.04,.117,metal);
+        }
+      }
       part(0,1.45,-.025,width-.32,2.38,.09,0x52717b);
       part(0,2.41,-.079,width-.32,.41,.02,0x86adbc);
       part(.53,.38,-.095,width-1.55,.42,.13,paint);

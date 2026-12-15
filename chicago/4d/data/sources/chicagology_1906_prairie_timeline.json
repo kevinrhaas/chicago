@@ -1,0 +1,21 @@
+{
+  "id": "chicagology_1906_prairie_timeline",
+  "type": "website",
+  "citation": "Chicagology, 1906 S. Prairie Avenue.",
+  "date": "undated",
+  "describes_date": "19th and 20th centuries",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/1906prairie/",
+  "locator": "Life Span and Esther Club paragraph after the 1898 Tribune article.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "1870 construction and 1942 demolition after 22 years as the Esther Club."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

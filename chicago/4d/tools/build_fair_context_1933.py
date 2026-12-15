@@ -417,6 +417,8 @@ def main():
         readings["features"].extend(fair_mainland_1933.streets(inputs["usgs_raster"], registration))
         adoption = read(TRACE / "prairie_reuse_inputs.json")
         readings["features"].extend(prairie_features(adoption, inputs["usgs_raster"], registration))
+        from fair_connections_1933 import mainland_links
+        readings["features"].extend(mainland_links(readings["features"], inputs["usgs_raster"], registration))
     water = read(args.epoch / "water_mask.geojson")
     if args.oakwood.is_file() and any(OAKWOOD_CHART in item["properties"]["sources"]
                                      for item in water["features"]):

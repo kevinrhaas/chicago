@@ -39,9 +39,12 @@ export const GRASS_GRAIN_M = 1.6;
 /**
  * RGBA bytes for one tile, row-major, `GRASS_GRAIN_PX` square. Deterministic.
  *
+ * @param {object} [options]
+ * @param {boolean} [options.surface] Include the surface markings.
+ * @param {boolean} [options.shortLawn] Freshly planted 1933 exhibition turf.
  * @returns {Uint8ClampedArray} length `GRASS_GRAIN_PX ** 2 * 4`
  */
-export function grassGrainPixels({ surface = false } = {}) {
+export function grassGrainPixels({ surface = false, shortLawn = false } = {}) {
   const S = GRASS_GRAIN_PX;
   let seed = 20891835;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -58,7 +61,7 @@ export function grassGrainPixels({ surface = false } = {}) {
            + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
     };
   };
-  const tussock = octave(12);   // ~13 cm
+  const tussock = octave(shortLawn ? 19 : 12);   // ~13 cm prairie, ~8 cm turf
   const leaf = octave(40);      // ~4 cm
   const h = new Float32Array(S * S);
   const tus = new Float32Array(S * S);
@@ -67,7 +70,7 @@ export function grassGrainPixels({ surface = false } = {}) {
     for (let x = 0; x < S; x++) {
       const t = tussock(x, y);
       tus[y * S + x] = t;
-      h[y * S + x] = 0.34 * t + 0.20 * leaf(x, y) + 0.10 * rnd();
+      h[y * S + x] = (shortLawn ? 0.19 : 0.34) * t + 0.20 * leaf(x, y) + 0.10 * rnd();
     }
   }
   const wrap = (v) => ((v % S) + S) % S;
@@ -94,17 +97,20 @@ export function grassGrainPixels({ surface = false } = {}) {
       }
     }
   };
+  // Lohr, Fair Management pp. 85–86. Newly laid turf on prepared
+  // topsoil has little old thatch. Shorter strokes keep a fine grain in
+  // low sunlight. Blades and crown spacing are estimates.
   // Thatch first, so the blades lie over it.
-  for (let k = 0; k < 260; k++) {
+  for (let k = 0; k < (shortLawn ? 42 : 260); k++) {
     stroke(rnd() * S, rnd() * S, rnd() * Math.PI * 2, 13 + rnd() * 20, 0.9 + rnd() * 0.6,
       0.10 + 0.08 * rnd(), true);
   }
   let placed = 0;
-  for (let tries = 0; placed < 2400 && tries < 20000; tries++) {
+  for (let tries = 0; placed < (shortLawn ? 3550 : 2400) && tries < 20000; tries++) {
     const cx = rnd() * S, cy = rnd() * S;
     // Denser on a crown: a blade is kept with the tussock's own height.
     if (rnd() > 0.25 + 0.95 * tus[wrap(Math.floor(cy)) * S + wrap(Math.floor(cx))]) continue;
-    stroke(cx, cy, rnd() * Math.PI * 2, 5 + rnd() * 10, 0.6 + rnd() * 0.5, 0.22 + 0.16 * rnd());
+    stroke(cx, cy, rnd() * Math.PI * 2, shortLawn ? 3 + rnd() * 5 : 5 + rnd() * 10, 0.6 + rnd() * 0.5, 0.22 + 0.16 * rnd());
     placed++;
   }
   // Fill the joins between the tall clumps with fine rooted relief. The
@@ -112,14 +118,14 @@ export function grassGrainPixels({ surface = false } = {}) {
   // preserve paths, wear, and each habitat's own share of exposed soil.
   // Reconstruct a bent blade as a ridge and shallow channel, sharing a
   // bearing within a fan. Wrap both so no clipped edge repeats down a street.
-  for (let fan = 0; fan < 125; fan++) {
+  for (let fan = 0; fan < (shortLawn ? 270 : 125); fan++) {
     const cx = rnd()*S, cy = rnd()*S, phi = rnd()*Math.PI*2;
     const strength = .09 + .14*tus[Math.floor(cy)*S + Math.floor(cx)];
     for (let blade = 0; blade < 7; blade++) {
       const a = phi + (blade-3)*.51 + rnd()*.32;
       const dx = Math.cos(a), dy = Math.sin(a);
       const bow = (rnd()-.5)*10;
-      const len = 7 + Math.floor(15*rnd());
+      const len = shortLawn ? 3 + Math.floor(6*rnd()) : 7 + Math.floor(15*rnd());
       for (let k = 0; k <= len; k++) {
         const t = k/len;
         const x = Math.floor(cx + dx*k - dy*t*t*bow);
@@ -144,7 +150,7 @@ export function grassGrainPixels({ surface = false } = {}) {
   // edge (the texture is flipped on upload), so north is DEcreasing y. A blade's
   // flank leans about 30° at the strongest — softer than the grit's clods,
   // because a sward is a mat and not a scatter of stones.
-  const K = 5;
+  const K = shortLawn ? 4.2 : 5;
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const nx = -(H(x + 1, y) - H(x - 1, y)) * 0.5 * K;

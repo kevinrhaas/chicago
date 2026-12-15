@@ -97,6 +97,7 @@ export function terrazzoWater(confidence) {
         vec3 sight=normalize(vAdlerEye);
         float wave=.012*sin(17.*bay.x+7.*bay.y+3.*uFountain)
                   +.006*sin(31.*bay.y-9.*bay.x+5.*uFountain);
+        wave*=1.-smoothstep(.06,.18,aa);
         vec2 p=bay+vec2(wave,-wave);
         vec3 stone=vec3(.42,.46,.43);
         vec3 black=vec3(.073,.086,.088);
@@ -123,7 +124,12 @@ export function terrazzoWater(confidence) {
         float lamp=floor(offset/13.75+.5);
         float span=offset-lamp*13.75;
         float visible=step(0.,lamp+vAdler.z)*step(lamp+vAdler.z,11.);
-        float post=adlerBand(span,.155,.09+aa)*adlerBand(height-.84,.34,.13)*visible;
+        // Flared lamp glass and the wider underside of the conical shade,
+        // scaled to the modeled 1.53 m standard above the shallow basin.
+        float flare=smoothstep(.55,1.10,height);
+        float glass=adlerBand(span,.093+.092*flare,.05+aa)*adlerBand(height-.835,.27,.075);
+        float shade=adlerBand(span,.343,.065+aa)*adlerBand(height-1.12,.027,.045+aa);
+        float post=visible*max(glass,shade);
         float edge=1.-smoothstep(.32,.52,height);
         vec3 reflected=mix(vec3(.27,.42,.51),vec3(.07,.115,.063),edge);
         diffuseColor.rgb=mix(water,reflected,.12+.72*grazing)+wave+.16*post;

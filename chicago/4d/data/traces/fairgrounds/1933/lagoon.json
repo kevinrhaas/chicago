@@ -1664,7 +1664,7 @@
     {
       "id": "general_exhibits",
       "label": "General Exhibits Building",
-      "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. A period photograph guides the ribbed walls and canopies, while the ramps remain incomplete.",
+      "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. A period photograph guides the ribbed walls and canopies, while the ramps remain incomplete.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -1683,6 +1683,14 @@
             [
               1865,
               6228
+            ],
+            [
+              2079.2,
+              6270.96
+            ],
+            [
+              2140,
+              6256
             ],
             [
               3650,
@@ -1721,6 +1729,14 @@
             [
               1898.648,
               -3177.081
+            ],
+            [
+              1900.321,
+              -3210.33
+            ],
+            [
+              1904.807,
+              -3218.751
             ],
             [
               1912.586,
@@ -7025,6 +7041,62 @@
           "style": "tower",
           "wall": "#558177",
           "roof": "#787c78"
+        },
+        {
+          "pts": [
+            [
+              2373.27,
+              -3043.4
+            ],
+            [
+              2372.49,
+              -3040.5
+            ],
+            [
+              2370.37,
+              -3038.38
+            ],
+            [
+              2367.47,
+              -3037.6
+            ],
+            [
+              2364.57,
+              -3038.38
+            ],
+            [
+              2362.45,
+              -3040.5
+            ],
+            [
+              2361.67,
+              -3043.4
+            ],
+            [
+              2362.45,
+              -3046.3
+            ],
+            [
+              2364.57,
+              -3048.42
+            ],
+            [
+              2367.47,
+              -3049.2
+            ],
+            [
+              2370.37,
+              -3048.42
+            ],
+            [
+              2372.49,
+              -3046.3
+            ]
+          ],
+          "height_m": 0.3,
+          "style": "flat",
+          "wall": "#d3d1bc",
+          "roof": "#4d878d"
         }
       ]
     },
@@ -7963,6 +8035,62 @@
           "wall": "#a7b6be",
           "roof": "#d0d5d6",
           "base_m": 17.678
+        },
+        {
+          "pts": [
+            [
+              2371.45,
+              -3181.09
+            ],
+            [
+              2370.31,
+              -3176.84
+            ],
+            [
+              2367.2,
+              -3173.73
+            ],
+            [
+              2362.95,
+              -3172.59
+            ],
+            [
+              2358.7,
+              -3173.73
+            ],
+            [
+              2355.58,
+              -3176.84
+            ],
+            [
+              2354.45,
+              -3181.09
+            ],
+            [
+              2355.58,
+              -3185.34
+            ],
+            [
+              2358.7,
+              -3188.46
+            ],
+            [
+              2362.95,
+              -3189.59
+            ],
+            [
+              2367.2,
+              -3188.46
+            ],
+            [
+              2370.31,
+              -3185.34
+            ]
+          ],
+          "height_m": 0.3,
+          "style": "flat",
+          "wall": "#d3d1bc",
+          "roof": "#4d878d"
         }
       ]
     },
@@ -14507,8 +14635,8 @@
     },
     {
       "id": "sample_residence_a",
-      "label": "Sample residence by the Lincoln Group",
-      "note": "The first model home south of the Lincoln Group demonstrated how Masonite could insulate a house against heat, cold and sound. The fair guide identifies it as the Masonite House. The April map notes Masonite on wood framing. The entrance and roof shape are simplified.",
+      "label": "Masonite House",
+      "note": "The first model home south of the Lincoln Group used Masonite for insulation. Large banks of windows lit the living room and a den opened to a roof deck. The depth of the terrace and position of the den are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide"
@@ -14569,7 +14697,7 @@
     },
     {
       "id": "sample_residence_b",
-      "label": "Sample residence, lagoon row",
+      "label": "Rostone House",
       "note": "Architect Walter Scholer’s Rostone House showed how steel framing and artificial stone could be used for a home. The guide puts it second in this lakeside row, and the April map specifies Rostone walls on steel studs. The shape of the upper story and the finish are approximate.",
       "source_ids": [
         "sanborn_1933_century_progress",
@@ -14655,7 +14783,7 @@
     },
     {
       "id": "sample_residence_c",
-      "label": "Sample residence near the map fold",
+      "label": "Lumber Industries House",
       "note": "The guide places the Lumber Industries House here, between the Rostone House and a brick model home. Architect Ernest Grunsfeld designed it to show different uses of wood. A fold crosses the building on the April map, so the shape of the projecting wings remains uncertain.",
       "source_ids": [
         "sanborn_1933_century_progress",
@@ -14740,8 +14868,219 @@
       ]
     },
     {
+      "id": "common_brick_house",
+      "label": "Common Brick Manufacturers’ House",
+      "note": "Andrew Rebori stacked two balconies above the entrance to this three-story brick house. The guide shows a roof garden. The plan runs off the sheet, so the faceted outline and position are estimated.",
+      "parts": [
+        {
+          "pts": [
+            [
+              2348.391,
+              -4757.604
+            ],
+            [
+              2349.626,
+              -4762.478
+            ],
+            [
+              2347.641,
+              -4765.811
+            ],
+            [
+              2343.8,
+              -4766.784
+            ],
+            [
+              2340.69,
+              -4765.057
+            ],
+            [
+              2339.417,
+              -4760.035
+            ],
+            [
+              2341.292,
+              -4756.887
+            ],
+            [
+              2345.28,
+              -4755.877
+            ]
+          ],
+          "height_m": 9.42,
+          "style": "flat",
+          "wall": "#c79571",
+          "roof": "#837768"
+        }
+      ]
+    },
+    {
+      "id": "design_for_living",
+      "label": "Design for Living",
+      "note": "This model house paired a broad porch with a long roof terrace. The plan fold crosses the house. The name follows its location on the guide map and the west wing is estimated.",
+      "parts": [
+        {
+          "pts": [
+            [
+              2299.315,
+              -4748.189
+            ],
+            [
+              2301.486,
+              -4756.757
+            ],
+            [
+              2296.464,
+              -4758.029
+            ],
+            [
+              2297.063,
+              -4760.393
+            ],
+            [
+              2291.007,
+              -4761.928
+            ],
+            [
+              2288.236,
+              -4750.997
+            ]
+          ],
+          "height_m": 6.12,
+          "style": "flat",
+          "wall": "#f5e7cc",
+          "roof": "#837768"
+        }
+      ]
+    },
+    {
+      "id": "armco_ferro_house",
+      "label": "Armco-Ferro Enamel House",
+      "note": "Robert Smith, Jr. designed this two-story house with enamel panels fixed to boxlike wall units. The guide puts it beside Home Planning Hall. Its outline and location near the map seam are estimates.",
+      "parts": [
+        {
+          "pts": [
+            [
+              2303.063,
+              -4764.217
+            ],
+            [
+              2305.084,
+              -4772.194
+            ],
+            [
+              2294.449,
+              -4774.889
+            ],
+            [
+              2292.427,
+              -4766.913
+            ]
+          ],
+          "height_m": 6.26,
+          "style": "flat",
+          "wall": "#f0e5ce",
+          "roof": "#837768"
+        }
+      ]
+    },
+    {
+      "id": "general_houses",
+      "label": "General Houses, Inc., House",
+      "note": "Howard T. Fisher designed this low prefabricated house. Workers assembled steel wall panels on site. The April map shows a proposed outline near the fold. The guide locates the house behind Design for Living.",
+      "parts": [
+        {
+          "pts": [
+            [
+              2270.886,
+              -4745.804
+            ],
+            [
+              2275.48,
+              -4760.832
+            ],
+            [
+              2264.734,
+              -4763.712
+            ],
+            [
+              2264.135,
+              -4761.349
+            ],
+            [
+              2262.067,
+              -4761.873
+            ],
+            [
+              2260.532,
+              -4755.817
+            ],
+            [
+              2267.771,
+              -4753.982
+            ],
+            [
+              2266.947,
+              -4750.732
+            ],
+            [
+              2269.311,
+              -4750.133
+            ],
+            [
+              2268.375,
+              -4746.441
+            ]
+          ],
+          "height_m": 3.53,
+          "style": "flat",
+          "wall": "#f5e8d1",
+          "roof": "#837768"
+        }
+      ]
+    },
+    {
+      "id": "stransteel_house",
+      "label": "Good Housekeeping–Stransteel House",
+      "note": "Above the steel-framed house a recreation room opened onto a broad terrace. Its placement follows the guide map. The building crosses the edge of the plan, so the wings and dimensions are estimates.",
+      "parts": [
+        {
+          "pts": [
+            [
+              2277.061,
+              -4769.549
+            ],
+            [
+              2279.344,
+              -4778.56
+            ],
+            [
+              2271.81,
+              -4780.469
+            ],
+            [
+              2271.212,
+              -4778.106
+            ],
+            [
+              2266.78,
+              -4779.229
+            ],
+            [
+              2265.095,
+              -4772.581
+            ]
+          ],
+          "height_m": 6.14,
+          "style": "flat",
+          "wall": "#eee8ce",
+          "roof": "#837768"
+        }
+      ]
+    },
+    {
       "id": "sample_residence_d",
-      "label": "Sample residence near Johns-Manville",
+      "label": "Southern Cypress Manufacturers’ Lodge (probable)",
       "note": "Cypress dealers built a demonstration house to show the many uses of their wood. The fair guide places their lodge beside the Johns-Manville exhibit, near this small building. The April map calls it a sample residence, so the identification and roof shape remain tentative.",
       "source_ids": [
         "sanborn_1933_century_progress",

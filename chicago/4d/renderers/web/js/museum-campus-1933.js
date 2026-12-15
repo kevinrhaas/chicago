@@ -79,7 +79,15 @@ function steps(ctx, face, name, height, run, width, tint, part) {
     api.strip(a,b,y-.031,y,tint);
     api.strip(b,c,bottom,y,tint);
     api.strip(d,a,bottom,y,tint);
-    api.slab([a,b,c,d],y,tint);
+    if (record.id==='adler_planetarium' && !api.light) {
+      // Slab ends cut across each tread. Keep the same bearing surface
+      // through the narrow joints, without laying lines over the stone.
+      for(let i=0;i<7;i++){
+        const segment=(u,v,color)=>api.slab([mix(a,b,u),mix(a,b,v),mix(d,c,v),mix(d,c,u)],y,color);
+        if(i)segment(i/7-.0018,i/7,joint);
+        segment(i/7,(i+1)/7-(i===6 ? 0 : .0018),i%2?tint:'#b59787');
+      }
+    } else api.slab([a,b,c,d],y,tint);
     api.decks.push({id:record.id+':'+name+':'+k,kind:'step',pts:[a,b,c,d],y});
   }
   // Six stepped blocks on each side of the Adler approach. Broader cheeks
@@ -1305,9 +1313,15 @@ function adler(ctx) {
       // the adjacent sheets to prevent distant stripes flickering.
       const seam=api.light ? 0 : Math.min(.155,.029/Math.hypot(
         upper[j][0]-upper[i][0],upper[j][1]-upper[i][1]));
-      const a=mix(edge[i],edge[j],seam), b=mix(upper[i],upper[j],seam);
-      if(seam)api.strip(edge[i],a,datum+lip,datum+next,bronze,b,upper[i]);
-      api.strip(a,edge[j],datum+lip,datum+next,'#a38462',upper[j],b);
+      const sheet=(u,v,tint)=>api.strip(mix(edge[i],edge[j],u),mix(edge[i],edge[j],v),
+        datum+lip,datum+next,tint,mix(upper[i],upper[j],v),mix(upper[i],upper[j],u));
+      // Offset the vertical joints on alternate courses without rotating
+      // the shared circumference. This keeps the folds watertight.
+      const offset=seam && k%2 ? .5 : 0;
+      const copper=j=>(j*7+3*k)%11===0 ? '#9a7353' : '#a38462';
+      if(offset)sheet(0,offset,copper((i+count-1)%count));
+      if(seam)sheet(offset,offset+seam,bronze);
+      sheet(offset+seam,1,copper(i));
     }
     row=upper;y=next;
   }

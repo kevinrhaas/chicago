@@ -72,8 +72,10 @@ vec3 fairCloth(vec2 st,float pressure,float phase) {
     float drop=mix(cut.z,-cut.w,v);
     vec2 side=normalize(vec2(staff.z,-staff.x));
     float across=dot(side,downwind);
-    float fold=sin(11.*v-.4*phase+3.*u);
-    vec2 drift=.23*lift*u*downwind
+    float fold=sin(7.*v-.4*phase+4.*u);
+    // The long strips on the Avenue corkscrew as the gust reaches the foot.
+    if(drop>5.) fold+=.42*sin(11.*u-.3*phase+2.*v);
+    vec2 drift=(drop>5.?.15:.23)*lift*u*downwind
       +side*fade*((.019+.056*lift)*fold+.025*wave*across*lift);
     float fall=u*(1.-.046*lift)+.012*fade*wave*lift;
     return fixedEdge+drop*vec3(drift.x,-fall,drift.y);
@@ -97,23 +99,36 @@ function materialFor(light,confidence,clock,phase) {
   const mat=new THREE.MeshStandardMaterial({map,vertexColors:true,side:THREE.DoubleSide,
     roughness:.94,alphaTest:.38});
   mat.addEventListener('dispose',()=>map?.dispose());
-  mat.onBeforeCompile=shader=>{
+  const moving=`
+    vec3 head=position-staff*cut.y;
+    float pressure=chiTownGust(head);
+    float phase=uFairPhase+dot(head.xz,vec2(.714,-.479));
+    phase+=.66*sin(.2*uFairPhase+dot(head.xz,vec2(.19,.27)));
+    vec3 flutter=fairCloth(cut.xy,pressure,phase);
+  `;
+  const attach=(shader,shadow=false)=>{
     Object.assign(shader.uniforms,{uTownWind,uGustClock:clock,uFairPhase:phase});
-    shader.vertexShader=wind+shader.vertexShader
-      .replace('#include <beginnormal_vertex>',`
-        vec3 head=position-staff*cut.y;
-        float pressure=chiTownGust(head);
-        float phase=uFairPhase+dot(head.xz,vec2(.714,-.479));
-        vec3 flutter=fairCloth(cut.xy,pressure,phase);
-        vec3 du=fairCloth(cut.xy+vec2(.006,0.),pressure,phase)-flutter;
-        vec3 dv=fairCloth(cut.xy+vec2(0.,.006),pressure,phase)-flutter;
-        vec3 objectNormal=normalize(cross(du,dv));
-      `)
-      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=flutter;');
+    let src=wind+shader.vertexShader;
+    if (!shadow) src=src.replace('#include <beginnormal_vertex>',moving+`
+      vec3 du=fairCloth(cut.xy+vec2(.006,0.),pressure,phase)-flutter;
+      vec3 dv=fairCloth(cut.xy+vec2(0.,.006),pressure,phase)-flutter;
+      vec3 objectNormal=normalize(cross(du,dv));
+    `);
+    shader.vertexShader=src.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n'+(shadow?moving:'')+'transformed+=flutter;');
   };
+  mat.onBeforeCompile=shader=>attach(shader);
+  let depth;
+  if(!light) {
+    depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,
+      side:THREE.DoubleSide,map,alphaTest:.38});
+    depth.onBeforeCompile=shader=>attach(shader,true);
+    depth.customProgramCacheKey=()=> 'fair-flags-shadow-1933';
+    mat.addEventListener('dispose',()=>depth.dispose());
+  }
   mat.customProgramCacheKey=()=> 'fair-flags-1933';
   confidence?.patch(mat);
-  return mat;
+  return {mat,depth};
 }
 
 // Make the attachment points follow the same instance transform as the staff.
@@ -122,8 +137,9 @@ function streetFlag(flags,kind,e,n,h,angle,y,tint) {
   const xy=(x,z)=>[e+h*(c*x-s*z),n-h*(s*x+c*z)];
   const top=t=>y+h*t;
   if(kind==='avenue_flag') {
-    return flags.hang(xy(0,-.38*.635),top(.635),xy(0,-.38*.987),top(.987),
-      .32*h,.424*h,tint,'#e8b83b');
+    // Guide p.17. Long streamers occupy the upper fifth of the pole.
+    return flags.hang(xy(0,-.38*.756),top(.756),xy(0,-.38*.937),top(.937),
+      .57*h,.75*h,tint,'#e8b83b');
   } else if(kind==='banner') {
     return flags.hang(xy(.012,0),top(.971),xy(.152,0),top(.971),
       .523*h,.523*h,tint,'#faedcf');
@@ -174,7 +190,7 @@ export function createFairFlags(confidence,detail) {
   function finish() {
     const meshes=[];
     if(!cells.size) return meshes;
-    const mat=materialFor(light,confidence,clock,phase);
+    const {mat,depth}=materialFor(light,confidence,clock,phase);
     for(const [key,cell] of cells) {
       const g=new THREE.BufferGeometry();
       for(const [name,size] of Object.entries({position:3,staff:3,cut:4,rail:2,color:3,uv:2})) {
@@ -186,6 +202,10 @@ export function createFairFlags(confidence,detail) {
       g.boundingSphere.radius+=cell.reach*1.25;
       const mesh=new THREE.Mesh(g,mat);
       mesh.name='context:fair:flags:1933:'+key;
+      if(!light) {
+        mesh.castShadow=true;
+        mesh.customDepthMaterial=depth;
+      }
       meshes.push(mesh);
       batches.push({mesh,range:cell.range});
     }

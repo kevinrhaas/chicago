@@ -1,0 +1,21 @@
+{
+  "id": "chicagology_2033_prairie_timeline",
+  "type": "website",
+  "citation": "Chicagology, 2033 S. Prairie Avenue.",
+  "date": "undated",
+  "describes_date": "19th and 20th centuries",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/2033prairie/",
+  "locator": "Chicago Tribune, February 12, 1934, Otis obituary.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The 1934 obituary places Lucius J. Otis at 2033 for 62 years."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

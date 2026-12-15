@@ -45,7 +45,8 @@
           1885.1,
           -2423.89
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "Field Museum west approach",
@@ -115,7 +116,8 @@
           1873.47,
           -2415.84
         ]
-      ]
+      ],
+      "bend_radius_m": 16
     },
     {
       "name": "Field Museum east return",
@@ -155,11 +157,11 @@
         ],
         [
           1677.37,
-          -2222.02
+          -2212.3
         ],
         [
           1744.77,
-          -2218.15
+          -2211.4
         ],
         [
           1744.91,
@@ -179,11 +181,11 @@
         ],
         [
           1749.44,
-          -2359.39
+          -2368.08
         ],
         [
           1694.56,
-          -2361.19
+          -2369.5
         ],
         [
           1694.42,
@@ -346,7 +348,8 @@
           1534.77,
           -2404.36
         ]
-      ]
+      ],
+      "bend_radius_m": 11.0
     },
     {
       "name": "Inner Drive stadium walk",
@@ -385,7 +388,8 @@
           1699.58,
           -2912.02
         ]
-      ]
+      ],
+      "bend_radius_m": 15.0
     },
     {
       "name": "Museum west grounds",
@@ -458,8 +462,8 @@
           -2319.68
         ],
         [
-          1914.38,
-          -2309.89
+          1915,
+          -2303.5
         ],
         [
           1901.42,
@@ -477,7 +481,8 @@
           1885.02,
           -2421.71
         ]
-      ]
+      ],
+      "bend_radius_m": 22
     },
     {
       "name": "Roosevelt terminal link",
@@ -770,7 +775,8 @@
           1837.27,
           -2445.45
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "Stadium transit connection",
@@ -919,24 +925,24 @@
           -2175.9
         ],
         [
-          1905.3,
-          -2166.9
+          1896,
+          -2169
         ],
         [
-          1899.3,
-          -2154.1
+          1889.5,
+          -2158
         ],
         [
-          1897.03,
-          -2139.87
+          1889,
+          -2135
         ],
         [
-          1897.62,
-          -2127.3
+          1889.5,
+          -2110
         ],
         [
-          1899.54,
-          -2115.24
+          1899,
+          -2103
         ],
         [
           1906.86,
@@ -1022,7 +1028,8 @@
           1985.09,
           -2198.12
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "Shedd Aquarium forecourt",
@@ -1187,7 +1194,8 @@
           1989.49,
           -2211.15
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "North Entrance approach",
@@ -1210,7 +1218,8 @@
           1953.72,
           -2258.58
         ]
-      ]
+      ],
+      "bend_radius_m": 26
     },
     {
       "name": "Aquarium entrance steps",
@@ -1233,8 +1242,8 @@
       "width_m": 6,
       "line": [
         [
-          1957.69,
-          -2194.22
+          1957.3,
+          -2198.6
         ],
         [
           1956.1,
@@ -1275,7 +1284,8 @@
           2055.03,
           -2284.31
         ]
-      ]
+      ],
+      "bend_radius_m": 12
     },
     {
       "name": "North Entrance court",
@@ -1366,7 +1376,11 @@
         ],
         [
           2022.96,
-          -2286.15
+          -2283.1
+        ],
+        [
+          2043,
+          -2283.1
         ],
         [
           2087.48,
@@ -1512,7 +1526,8 @@
           1970.57,
           -2821.34
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "Administration side walk",
@@ -1941,8 +1956,12 @@
           -2279.62
         ],
         [
-          2351.88,
-          -2281.39
+          2330,
+          -2275.5
+        ],
+        [
+          2494.8,
+          -2273.26
         ],
         [
           2509.33,
@@ -2091,7 +2110,8 @@
           2584.76,
           -2337.45
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "Adler lower terrace",
@@ -2127,24 +2147,24 @@
           -2295.32
         ],
         [
-          2546.06,
-          -2290.82
+          2543,
+          -2293
         ],
         [
-          2544.34,
-          -2285.91
+          2538,
+          -2287
         ],
         [
-          2543.51,
-          -2280.78
+          2538,
+          -2280
         ],
         [
-          2543.76,
-          -2275.53
+          2538,
+          -2273
         ],
         [
-          2545.0,
-          -2270.5
+          2543,
+          -2268
         ],
         [
           2547.27,
@@ -2230,7 +2250,8 @@
           2576.56,
           -2305.1
         ]
-      ]
+      ],
+      "bend_radius_m": 100
     },
     {
       "name": "Adler approach court",
@@ -2470,7 +2491,8 @@
           2333.09,
           -2688.6
         ]
-      ]
+      ],
+      "bend_radius_m": 18
     },
     {
       "name": "Agriculture north lawn walk",
@@ -2637,7 +2659,8 @@
           2500.65,
           -2617.83
         ]
-      ]
+      ],
+      "bend_radius_m": 16
     },
     {
       "name": "Dressing rooms approach",
@@ -2705,6 +2728,9 @@
     "The April 1933 Sanborn plan, image 1, locates the North Entrance, Leif Eriksen Drive, rapid transit lane, Fourteenth Street, museum and planetarium circles, esplanade, two bridge landings, island lagoon walk and four paths through the lawns opposite Foods and Agriculture. The linework uses the existing local registration.",
     "Estimated widths represent the open space for visitors. The museum and stadium terraces, secondary links, pavilion courts and shore walks are reconstructed from the mapped frontages and banks. Paving limits and finishes are interpretive. The circulation layer also covers vehicle routes shared with pedestrians.",
     "The two North Bridge landings stop at their respective banks. A separate elevated deck connects the paved landings. The stadium pitch, the central lawns and most of the bathing beach stay unpaved.",
-    "NARA 23939593, September 29, 1933, shows a broad lower stair and lawn reaching the stepped returns of the Shedd terrace. The reconstructed inner walk curves out to meet the forecourt at street level. The outer circle and public approaches retain their April registration."
+    "NARA 23939593, September 29, 1933, shows a broad lower stair and lawn reaching the stepped returns of the Shedd terrace. The reconstructed inner walk curves out to meet the forecourt at street level. The outer circle and public approaches retain their April registration.",
+    "The Field Museum perimeter walk bends around the foot of each projecting stair. Newberry 2993 and the Official Guide, p. 43, show the portico. The clearance beyond the lowest tread is estimated.",
+    "Museum approaches follow the outer sides of steps, the north walk at the Adler pools and the loading points at North Entrance. The separate paved apron retains the south walk. See the 1933 Official Guide pp. 43–44 and 143–144. Clearances and the locations of stopped vehicles are estimates.",
+    "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii."
   ]
 }
