@@ -1,5 +1,5 @@
 /** The fair's Illinois Central and inland yards. Steel heads sit above a
- * repeating sleeper and ballast surface. No rolling stock or 1904 shoreline. */
+ * repeating sleeper and ballast surface. See approaches-1933.js for trains. */
 import * as THREE from 'three';
 
 function bedTexture(spec) {
@@ -68,7 +68,7 @@ function easedTrack(line,detail) {
 function suburbanWire(sections,pitch,ground,light) {
   const vertices=[];
   const runs=[
-    [238,1230],                    // 12th to 18th
+    [238,1230], [1304,1420],       // 12th to 18th and the station platforms
     [2790,3230],[3330,3430],       // 26th Street fan to 31st
     [3595,3755],[4070,5130],[5380,5460], // south of 31st, clear of Oakwood
   ];
