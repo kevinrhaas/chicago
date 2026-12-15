@@ -4,6 +4,10 @@ December 14, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Jackson Park water and walking routes
+
+See the [1893 audit register](1893/AUDIT.md) before moving a bank or fitting another station. The bridge decks and the pier are separate from the terrain. A bare mask query will still find water under a bridge. Use the walker with the site geometry, including at both ends of every flight.
+
 ## Where to start
 
 **Both fairs · [Comparing the pictures](PHOTO-CHECKS.md) and [walking the grounds](WALKING-DETAIL.md) (T-4228, T-4230, T-4231, T-4232, T-4233)**

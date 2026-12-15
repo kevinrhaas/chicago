@@ -22,8 +22,8 @@
           -11782.293
         ],
         [
-          4577.008,
-          -11734.182
+          4581,
+          -11742
         ],
         [
           4712.557,
@@ -144,8 +144,8 @@
       "width_m": 16,
       "line": [
         [
-          4577.008,
-          -11734.182
+          4581,
+          -11742
         ],
         [
           4616.741,
@@ -369,28 +369,32 @@
           -11808.142
         ],
         [
-          4228.908,
-          -11808.643
+          4217.773,
+          -11988.319
         ],
         [
-          4279.614,
-          -11827.201
+          4217.83,
+          -12001.316
         ],
         [
-          4306.545,
-          -11857.147
+          4247.023,
+          -12003.479
         ],
         [
-          4356.849,
-          -11920.607
+          4315.41,
+          -11978.788
         ],
         [
-          4375.412,
-          -11943.521
+          4383.9,
+          -11974.25
         ],
         [
-          4385.652,
-          -11970.036
+          4394.293,
+          -11967.919
+        ],
+        [
+          4388.716,
+          -11960.856
         ]
       ]
     },
@@ -412,8 +416,12 @@
           -11978.788
         ],
         [
-          4385.652,
-          -11970.036
+          4383.9,
+          -11974.25
+        ],
+        [
+          4394.293,
+          -11967.919
         ],
         [
           4424.888,
@@ -2038,12 +2046,12 @@
       "width_m": 10,
       "line": [
         [
-          4577.008,
-          -11734.182
+          4581,
+          -11742
         ],
         [
-          4575.804,
-          -11731.237
+          4582.2,
+          -11745
         ]
       ]
     },
@@ -2151,12 +2159,59 @@
           -12067.961
         ]
       ]
+    },
+    {
+      "name": "Electricity north canal apron",
+      "kind": "terrace",
+      "width_m": 12.2,
+      "line": [
+        [
+          4694.879,
+          -11693.884
+        ],
+        [
+          4709.727,
+          -11687.761
+        ],
+        [
+          4712.252,
+          -11686.114
+        ]
+      ]
+    },
+    {
+      "name": "Transportation Annex trackside walk",
+      "kind": "path",
+      "width_m": 5.5,
+      "line": [
+        [
+          4215.803,
+          -11808.142
+        ],
+        [
+          4228.908,
+          -11808.643
+        ],
+        [
+          4279.614,
+          -11827.201
+        ],
+        [
+          4306.545,
+          -11857.147
+        ],
+        [
+          4355.745,
+          -11919.214
+        ]
+      ]
     }
   ],
   "notes": [
     "The 1893 Union News plan (5949 × 4338, Jackson Park registration) guides the promenade axes, paired walks on each bank of the Grand Basin, the lakeside lawns and the open space between the Terminal, Administration, Electricity and Machinery buildings.",
     "Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The walk atop the Peristyle is omitted.",
-    "Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. No bridge over a canal, the inner inlet or the Water Gate is assumed.",
-    "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade."
+    "Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. The three canal bridges and ramps are separate walking surfaces. The north crossing shifts south at Electricity to meet level ground.",
+    "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.",
+    "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface."
   ]
 }
