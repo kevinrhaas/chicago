@@ -1,4 +1,18 @@
 export const CHANGELOG = [ // newest first
+  { v: 3885, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'Walk Woodlawn and the hotels along the Midway', kind: 'feature',
+    items: [
+      'Explore 359 mapped homes and three more hotels near the fair. Inspect shows which house numbers appear in the 1893 directory.',
+      'Climb 60 more stairways in the Prairie Avenue district.',
+    ] },
+  { v: 3884, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'Footsteps across the street', kind: 'improvement',
+    items: [
+      'Walk alongside a crowd and watch the feet. Shoes hold the ground more closely, and walkers keep moving as you approach or step away.',
+    ] },
+  { v: 3883, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'X-RAY shows the missing outlines again', kind: 'fix',
+    items: [
+      'Buildings set to ghost in X-RAY appear on the first pass.',
+      'The walking tip leaves room to tap a building name at the bottom of the screen.',
+    ] },
   { v: 3882, ts: '2026-12-15T20:33:32.790Z', date: 'Dec 15, 2026, 2:33 PM CT', title: 'Look up through the elm branches', kind: 'improvement',
     items: [
       'Some limbs now arch above their neighbours while others bend lower. Look up from the sidewalk to see daylight between the branches.',
