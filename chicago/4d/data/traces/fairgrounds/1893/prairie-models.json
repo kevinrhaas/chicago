@@ -1333,7 +1333,9 @@
     {
       "id": "house_212_e22nd",
       "address": "212 East 22nd",
-      "note": "The 1891 atlas shows the frame outbuilding fronting Twenty-second immediately east of the corner block. The later plan suggests a dwelling. Its 1893 use is uncertain.",
+      "note": "The 1891 atlas shows the frame outbuilding fronting Twenty-second immediately east of the corner block. The later plan suggests a dwelling. Its 1893 use is uncertain. The entrance facing the east yard is inferred.",
+      "face_yard": true,
+      "placement_note": "Neither plan fixes the doorway. The generic west stoop would run into the adjoining 2133 Indiana block. Turn the draft half a revolution on the mapped rectangle to face the open yard to the east.",
       "source_ids": [
         "carlson_greeley_1891_prairie_environs",
         "sanborn_1911_chicago_v3_sheet_35"
