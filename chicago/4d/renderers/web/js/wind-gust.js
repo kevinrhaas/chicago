@@ -34,6 +34,8 @@ export const WIND_SCENE = Object.freeze([GUST.dir[0], 0, -GUST.dir[1]]);
 // GUST.dir is a wind from about 235 degrees (west-south-west of south-west).
 export const TOWN_WIND = Object.freeze({ baseMps: 5, minSway: 0.15, maxSway: 2.2,
   fromDeg: (Math.atan2(GUST.dir[0], GUST.dir[1]) * 180 / Math.PI + 180) % 360 });
+// One brief, local bough deflection in metres. xyz is the landing site.
+export const uBranchVisit = { value: { x:0, y:0, z:0, w:0, isVector4:true } };
 export const uTownWind = { value: { x: WIND_SCENE[0], y: WIND_SCENE[2], z: 1, w: 1, isVector4: true } };
 /** The scene direction (x, z) the wind blows toward, shared with flora's uChiWind. */
 export const townWindScene = { x: WIND_SCENE[0], y: WIND_SCENE[2], isVector2: true };

@@ -1797,6 +1797,8 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
     for (const ring of [A, B]) {
       const flex = flexOf(ring.p);
       const sides = ring.count;
+      const bleached = b.dieback ? clamp01(((ring===A ? i : i+1)/(n-1)-.4)/.6) : 0;
+      const bark = bleached ? tint.map((v,j)=>lerp(v,[.56,.48,.36][j],bleached*.67)) : tint;
       for (let s = 0; s <= sides; s++) {
         // Slow spiral in large stems. Use the ring's own coordinate so
         // adjoining segments share every vertex, even at the seam.
@@ -1813,7 +1815,7 @@ function tube(buf, b, sides, barkTile, tint, flexOf, closeWood = false, flare = 
         // Darker low on the bole and on the underside of a limb.
         const rootShade = closeWood && b.order===0 ? .62 + .38*clamp01(p[1]/1.35) : 1;
         const ao = (.72 + .28 * clamp01((p[1]+1.5)/6)*(.80+.20*(nrm[1]*.5+.5)))*rootShade;
-        buf.vert(p, nrm, mul(tint, ao), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
+        buf.vert(p, nrm, mul(bark, ao), atlasUV(BARK_GRID, barkTile, s / sides, ring.v), flex);
       }
     }
     if (b.pointTip && i === n - 2 && B.r === 0) {
@@ -1940,7 +1942,7 @@ function lamina(buf, family, root, axis, across, outward, height, turn, pitch, c
  *  carries it. Its normal is bent toward the crown's outside, so a crown shades
  *  as a volume (lit cap, darker interior) while each card keeps its own cut-out
  *  silhouette. */
-function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = null, seat = at) {
+function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = null, seat = at, fork = null) {
   // The card's plane holds the twig and a sideways axis turned at random; or,
   // given `facing`, the plane is turned square to it (the twig laid into it),
   // so a big card is seen flat from that side rather than as a streak.
@@ -1960,36 +1962,50 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   const [u0, u1, v0, v1] = LEAF_CROP[tile] ?? FULL_TILE;
   const cardN = norm(cross(side, t));
   const n = norm(add(mul(outward, 0.78), mul(cardN, 0.22 * (rnd() < 0.5 ? 1 : -1))));
-  const quad = (root, across, width, height, along = t) => {
+  // T-4286. Give each broadleaf spray its own handedness, including
+  // the mid crowns previously drawn on flat outward-facing rectangles.
+  // Hold the base of the masked spray and its wind weight on the wood.
+  const broad = buf.broad;
+  const roll = broad ? (flip ? -1 : 1)*(.36+.22*Math.sin(5*at[0]+8*at[2])) : 0;
+  const quad = (root, across, width, height, along = t, anchor = flex) => {
     const base = buf.count;
     const faceN = buf.sprays
       ? norm(add(mul(outward, 0.78), mul(norm(cross(across, along)), 0.22))) : n;
     // Twist the tip in opposite directions on either side. Retain four
     // corners and a real crease along the diagonal on every close spray.
     const bladeN = norm(cross(across, along));
-    const curl = buf.sprays ? .19 : buf.elm ? .68 : 0;
+    const curl = broad ? roll : buf.sprays ? .19 : buf.elm ? .68 : 0;
+    const sag = broad ? (broad==='willow' ? .32 : .095) : curl*.55;
     for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
       const cu = flip ? 0.5 - tu : tu - 0.5;
-      const cv = tv - 0.15;
+      const cv = tv - (broad ? v0 : .15);
       const p = add(root, add(mul(across, cu * width), mul(along, cv * height)));
       const lift = curl * cu * cv;
       const cornerN = norm(add(faceN, add(mul(across, cu * .36 - curl * cv),
         mul(along, (tv - .5) * .28 - curl * cu))));
-      p[1] -= height * curl * cv * cv * .55;
+      p[1] -= height * sag * cv * cv;
       buf.vert(add(p, mul(bladeN, width * lift)), cornerN, colour,
-        atlasUV(LEAF_GRID, tile, tu, tv), flex + tv * 0.18);
+        atlasUV(LEAF_GRID, tile, tu, tv), anchor + (broad ? cv : tv) * .18);
     }
-    buf.tri(base, base + 1, base + 2);
-    buf.tri(base, base + 2, base + 3);
+    // Mirroring a spray must not reverse the lit side of the leaf.
+    if (broad && flip) {
+      buf.tri(base, base + 2, base + 1);
+      buf.tri(base, base + 3, base + 2);
+    } else {
+      buf.tri(base, base + 1, base + 2);
+      buf.tri(base, base + 2, base + 3);
+    }
   };
   if (!buf.sprays) { quad(at, side, w, h); return; }
-  // Full's close crown carries smaller sprays at three depths and turns.
-  // One fine round shoot carries their roots along its length, rather than
-  // duplicating a separate tube for each spray. The parent RNG
-  // stream is unchanged, so this does not move any other clump or LOD.
-  const k = 0.62;
+  // Full's close crown carries smaller sprays at successive nodes.
+  // One tapered shoot carries their roots along its length. Its random
+  // stream is local to this clump and independent of the viewing date.
   const shoot = add(mul(t, h * 0.48), add(mul(side, w * 0.18), mul(cardN, w * 0.14)));
   const tip = add(at, shoot);
+  // A lateral leaves partway up the first shoot, with the same motion
+  // as the supporting stem at that point. Shell buds may be offset from
+  // the wood so the first shoot starts at the skeleton's actual seat.
+  if (fork) seat = fork.at;
   // The card centre may be jittered into a gap. Its stalk begins on
   // actual wood and spans that gap. Close rose and hydrangea shoots bow
   // at the opposite pair of leaflets and taper to the terminal blade.
@@ -2001,10 +2017,36 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   const radius = rose ? Math.min(.0025, size*.012) : Math.min(.008, size*.006);
   const twig = { pts: paired ? [seat,elbow,tip] : [seat,tip],
     rad: paired ? [radius,radius*.74,rose ? radius*.54 : 0] : [radius,0], pointTip:!rose };
-  const startFlex = buf.sprays.flexOf(seat);
+  const startFlex = fork?.flex ?? buf.sprays.flexOf(seat);
   const endFlex = flex+.027;
   tube(buf.sprays.wood, twig, 3, buf.sprays.barkTile, buf.sprays.tint,
     p => p===seat ? startFlex : p===elbow ? lerp(startFlex,endFlex,.54) : endFlex);
+  if (broad && buf.sprays.blade >= 4) {
+    // One woody fork per bud, four lateral sprays and a scale blade at
+    // the end of its smaller shoot. The same twelve leaf triangles carry
+    // both the clustered foliage and the arch of the individual blade.
+    const axis = norm(sub(tip,seat));
+    const face = norm(cross(axis,side));
+    const right = cross(face,axis);
+    const maple = broad==='maple';
+    const down = broad==='willow' ? -.44 : .08;
+    const spread = broad==='willow' ? .38 : broad==='elm' ? .70 : .86;
+    for (const hand of [-1,1]) {
+      // Opposite leaves on a maple. Stagger the others along the shoot.
+      const f = maple ? .54 : hand < 0 ? .21 : .69;
+      const root = add(seat,mul(sub(tip,seat),f));
+      const dir = norm(add(add(axis,mul(right,spread*hand)),[0,down,0]));
+      const edge = norm(cross(dir,add(face,mul(right,hand*.84))));
+      quad(root,edge,w*.66,h*.68,dir,lerp(startFlex,endFlex,f));
+    }
+    if (fork) {
+      lamina(buf,buf.sprays.blade,tip,axis,right,outward,h,roll,down,colour,endFlex);
+    } else {
+      const f = .37+.55*roll;
+      return {at:add(seat,mul(sub(tip,seat),f)),flex:lerp(startFlex,endFlex,f)};
+    }
+    return;
+  }
   const nodes = paired ? [[.54,-.8,-.17],[.54,.8,.09],[1,-.04,.13]]
     : [[.12,-.55,-.38],[.55,.48,.32],[1,-.24,-.16]];
   for (const [along, turn, pitch] of nodes) {
@@ -2015,7 +2057,7 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     // the mass of the canopy. Reserve the arched fan for these terminals.
     const blade = buf.sprays.blade;
     if (!blade || (blade >= 4 && (along !== 1 || !flip || Math.sin(87*at[0]+19*at[2])<.68))) {
-      quad(root, across, w * k, h * k, norm(add(t, mul(cardN, pitch))));
+      quad(root, across, w * .62, h * .62, norm(add(t, mul(cardN, pitch))));
       continue;
     }
     lamina(buf, blade, root, t, across, outward, h, turn, pitch, colour, anchorFlex);
@@ -2064,9 +2106,10 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const side = far ? norm(cross(axis,add(outward,mul(randUnit(rnd),1.6))))
     : norm(cross(axis,randUnit(rnd)));
   if (buf.sprays) {
+    let fork;
     for (const sign of [-1,1]) {
       const d = norm(add(axis,mul(side,sign*.78)));
-      card(buf,c.at,d,size,sun,colour,outward,flex,rnd);
+      fork = card(buf,c.at,d,size,sun,colour,outward,flex,rnd,null,c.seat ?? c.at,fork);
     }
     return;
   }
@@ -2075,7 +2118,10 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const h = size*(far ? 1 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
   const w = h*(far ? .84 + rnd()*.24 : .80 + rnd()*.38);
   const across = norm(cross(side,axis));
-  const twist = (rnd()<.5 ? -1 : 1)*(far ? .32 + rnd()*.22 : .75 + rnd()*.65);
+  // Spread a longer turn over the near spray's two sections. At mid,
+  // forcing that turn through a single diagonal gave a hard fan edge.
+  const twist = (rnd()<.5 ? -1 : 1)*(far ? .32 + rnd()*.22
+    : lod==='mid' ? .38 + rnd()*.35 : .75 + rnd()*.51);
   const layers = lod==='near' ? 2 : 1;
   const origin = far ? sub(c.at,mul(axis,h*.47)) : c.at;
   for (let i=0;i<=layers;i++) {
@@ -2083,6 +2129,10 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
     const angle = twist*t;
     const edge = add(mul(side,Math.cos(angle)),mul(across,Math.sin(angle)));
     const at = add(origin,mul(axis,h*t));
+    if (!far) {
+      const bow = h*t*t*twist*.18;
+      for (let j=0;j<3;j++) at[j]+=bow*across[j];
+    }
     at[1] -= h*t*t*(c.hang ? .18 : .08);
     const n = norm(add(outward,mul(cross(edge,axis),.43)));
     const k = buf.count;
@@ -2196,8 +2246,19 @@ function releaseCrown(sk, arch, seed, joints) {
   };
   // Skeletons are in parent-first order, so every socket already knows
   // the new position of the two nodes it sits between.
-  for (const b of sk.branches) b.pts = b.pts.map((p,i) => i ? grow(p) : anchor(p));
+  for (const b of sk.branches) {
+    b.pts = b.pts.map((p,i) => i ? grow(p) : anchor(p));
+    // A few shaded terminal twigs die back on older trees. Use their
+    // actual sockets to lose just the distal buds, consistently all year.
+    if (joints && b.order===3 && maturity>.32 && arch.leaf!=='needle' && arch.leaf!=='scale') {
+      const tip = b.pts.at(-1);
+      const shade = clamp01(.5 - (tip[0]*x + tip[2]*z)/(2*R));
+      if (rnd() < .095*maturity*shade) b.dieback = true;
+    }
+  }
   for (const c of sk.clumps) {
+    const joint = joints?.get(c.at);
+    if (joint?.parent.dieback && joint.k+joint.f > (joint.parent.pts.length-1)*.48) c.spent = true;
     const exposure = Math.max(-1, Math.min(1, (c.at[0]*x + c.at[2]*z) / R));
     c.r *= 1 + gain * exposure * .63;
     c.at = anchor(c.at);
@@ -2226,19 +2287,25 @@ function branchSocket(buf, b, seed, pruned, tile, tint, flexOf) {
   const axis = norm([Math.cos(a), .14 + .28*rnd(), Math.sin(a)]);
   const u = norm(cross(axis, [0,1,0])), v = cross(axis, u);
   const hollow = !pruned && r > .16 && rnd() < .64;
-  const length = pruned ? 1.32 : hollow ? 1.39 : 1.51 + rnd()*.32;
+  // The collar rolls over the cut unevenly as the tree thickens.
+  // An old cut has a taller rim and a smaller patch of exposed wood.
+  const heal = pruned ? clamp01((r-.055)*2.4 + rnd()*.50) : 0;
+  const length = pruned ? 1.45-.26*heal : hollow ? 1.39 : 1.51 + rnd()*.32;
   const base = buf.count;
   const burr = Array.from({ length: 5 }, () => pruned ? 0 : (rnd() - .5)*(hollow ? .16 : .52));
-  const width = hollow ? .41 : .36;
+  const width = (hollow ? .41 : .36)*(.85+.29*rnd());
+  const oval = .08+.20*rnd();
   for (let ring = 0; ring < 3; ++ring) {
     for (let side = 0; side <= 5; ++side) {
       const i = side % 5, az = i * Math.PI * .4;
       const spoke = add(mul(u, Math.cos(az)), mul(v, Math.sin(az)));
-      const radius = width * [1.41, .79, .57][ring];
-      const depth = ring === 0 ? .61 : length + burr[i] - (ring === 2 && hollow ? .07 : 0);
-      const at = add(p, add(mul(axis, depth*r), mul(spoke, radius*r)));
+      const radius = width * [1.41, .79, .57-.32*heal][ring];
+      const lip = ring===1 ? heal*(.05+.035*Math.sin(az)) : 0;
+      const depth = ring === 0 ? .61 : length + burr[i] + lip - (ring === 2 && hollow ? .07 : 0);
+      const form = add(spoke,mul(v,oval*Math.sin(az)));
+      const at = add(p, add(mul(axis, depth*r), mul(form, radius*r)));
       const normal = norm(add(mul(spoke, [1, .71, hollow ? -.76 : 0][ring]), mul(axis, [.35, .82, 1][ring])));
-      const colour = mul(tint, [.78, 1.13, hollow ? .48 : 2.1][ring]);
+      const colour = mul(tint, [.78, 1.13, hollow ? .48 : 2.1-.93*heal][ring]);
       const uv = atlasUV(BARK_GRID, tile, .35+.3*side/5, [.08, .29, .32][ring]);
       buf.vert(at, normal, colour, uv, flexOf(at));
     }
@@ -2275,6 +2342,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const wood = new Buf();
   const leaves = new Buf();
   leaves.elm = sk.elm || (spec.arch ?? spec.speciesId ?? '').startsWith('ulmus_');
+  leaves.broad = sk.H>4 && !spec.dead && !arch.core && !spec.evergreen
+    && (lod==='near' || lod==='mid') && arch.leaf!=='scale' && arch.leaf!=='needle'
+    ? arch.leaf : null;
   const sides = arch.cane && lod === 'near' ? [3, 3, 3, 0]
     : arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
   const barkTile = BARK_TILES[arch.bark] ?? 0;
@@ -2457,7 +2527,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const leafSeeds = new Map();
   const clumps = sk.clumps.filter((c, i) => {
     leafSeeds.set(c, (seed ^ Math.imul(i + 1, 0x45d9f3b)) >>> 0);
-    return buds() < leafCover;
+    return buds() < leafCover && !c.spent;
   });
   const elmShare = !sk.elm ? {near:1,mid:.50} : coarse ? ELM_SHARE_COARSE : ELM_SHARE;
   if (!clumps.length) {
@@ -2576,9 +2646,15 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         const facing = norm(add(outward, mul(randUnit(lrnd), 0.35)));
         card(leaves, c.at, c.dir, c.r * 2.2 * leafScale * ks, clumpTile, colour, outward, flex, lrnd, facing);
       } else {
+        // Look up under a mature oak. Its largest clusters become
+        // separate sprays as they unfold. Use summer size to select
+        // the mask so a bud keeps the same pattern through leaf-out.
+        const openOak = leaves.sprays?.blade===6 && c.r>.9;
+        let fork;
         for (let i = 0; i < 2; i++) {
           const jit = mul(randUnit(lrnd), leaves.sprays?.blade <= 3 ? 0 : c.r * 0.55 * ks);
-          card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * leafScale * ks, i === 0 ? clumpTile : sunTile, colour, outward, flex, lrnd, null, c.seat ?? c.at);
+          fork = card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * leafScale * ks,
+            i === 0 && !openOak ? clumpTile : sunTile, colour, outward, flex, lrnd, null, c.seat ?? c.at, fork);
         }
       }
     }
@@ -2611,6 +2687,8 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   // come out the record's and not a green-grey.
   // A native zone's inflorescence is its July record. The yard's separately
   // chosen spring/fall heads and hips have no such restriction (front-yards.js).
+  // Pollinators can land on open flowers at these template-local points.
+  const flowerTips = [];
   const bloom = inViewingSeason(spec.bloom, season) ? spec.bloom : null;
   if (bloom && Array.isArray(bloom.rgb) && (lod === 'near' || lod === 'mid') && clumps.length) {
     const brnd = mulberry32(seed ^ 0x2784b);
@@ -2642,9 +2720,10 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // Spend the close head's sphere budget on folded petals. The small
       // autumn rose hips remain fruit. A separate seed keeps other heads
       // and the branch skeleton fixed when this plant changes detail.
-      if (lod === 'near' && !(bloom.shape === 'cup' && bloom.size_m[1] <= .03)) {
-        const age = mulberry32(leafSeeds.get(c) ^ 0x582a)();
-        const stage = flowerStage(bloom.shape, season?.date, age);
+      const hip = bloom.shape === 'cup' && bloom.size_m[1] <= .03;
+      const stage = hip ? null : flowerStage(bloom.shape, season?.date, mulberry32(leafSeeds.get(c) ^ 0x582a)());
+      if (stage && stage.open>.45 && stage.spent<.5 && flowerTips.length<6) flowerTips.push(top);
+      if (lod === 'near' && stage) {
         const rank = bloom.shape === 'head' ? .18+.82*stage.open : stage.open;
         const petal = fc.map((v,i)=>lerp(v,[.58,.34,.13][i],.69*stage.spent));
         const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, .5, .5);
@@ -2689,6 +2768,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     crownR: sk.R,
     trunkR: sk.dbh / 2,
     clumps: sk.clumps.length,
+    flowerTips,
     skeleton: sk,
   };
 }

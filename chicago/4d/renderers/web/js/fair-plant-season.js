@@ -29,7 +29,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   const tags = hedge ? '' : 'attribute vec2 fairPlant;';
   const outline = blades ? 'attribute vec4 gardenLeaf;' : hedge ? '' : 'attribute vec4 garden;';
   const offset = blades ? 'gardenLeaf.zw' : hedge ? 'vec2(0.)' : 'garden.zw';
-  shader.vertexShader = `${tags} ${outline} varying vec2 fairUv; varying vec3 fairPetal;
+  shader.vertexShader = `${tags} ${outline} varying vec2 fairUv; varying vec4 fairPetal;
     uniform float uGustClock, fairDay, fairHeat, fairFresh, fairFall, fairSnow, fairWinter, fairBloom, fairBeds;
     uniform vec4 fairRain;
     varying vec2 fairPart;
@@ -38,10 +38,14 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   `+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     fairPart = ${hedge ? 'vec2(1.,.4*clamp(position.y,0.,1.))' : 'fairPlant'};
-    fairPetal = vec3(0.);
+    fairPetal = vec4(0.);
     fairUv = ${blades ? 'gardenLeaf.xy' : 'vec2(0.,-1.)'};
     bool bedding = ${blades ? 'fairUv.x>2.' : hedge ? 'false' : 'fairPart.x>.5'};
     if (fairUv.x>2.) fairUv.x-=4.;
+    // T-4286. Upper geranium petals occupy a second four-unit band
+    // within the tender bedding. Clear both flags before contouring.
+    float upper = fairUv.x>2. ? 1. : 0.;
+    fairUv.x-=4.*upper;
     // Collapse whole flowers (including centres) in both colour and shadow passes.
     float rank = fract(dot(instanceMatrix[3].xz, vec2(.581,.793)));
     if (bedding && fairBeds<.1+.76*rank) {
@@ -77,7 +81,11 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
         if (fairUv.y < -11.) lip=smoothstep(.48,1.,length(fairUv+vec2(0.,13.)));
         else if (fairUv.y < -3. && fairUv.y > -7.) lip=smoothstep(.46,.99,fairUv.y+5.);
         transformed.y -= reach*lip*(.23*fairHeat+.13*wilt)*(1.-bud)*(1.-seed);
-        fairPetal = vec3(bud,wilt,smoothstep(.008,.058,reach));
+        // Once tissue has browned, the next unit measures seed set.
+        // Leave the ovary in place as the free edge tears inward.
+        // In a trumpet the spare component carries flower variation
+        // instead of the flag for a geranium's upper petals.
+        fairPetal = vec4(bud,wilt+seed,smoothstep(.008,.058,reach),fairUv.y < -11. ? cohort : upper);
         fairPetal.y += lip*wilt*(1.-wilt)*.7;
         // Water-laden open heads trail the shoot by up to a fifth of a
         // second. Zero at the attachment keeps every filament connected.
@@ -101,14 +109,17 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   const margin = `
     // The packed blade plane is local to a single petal. Cut each
     // rounded tip separately, even where it overlaps its neighbour.
+    float shedding=max(.0,fairPetal.y-1.);
     if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float a=atan(p.y,p.x+.00001);
       float edge=.898+.085*cos(5.*a)+.013*sin(15.*a)+.009*cos(23.*a);
+      float split=.91+.09*sin(a*7.);
+      edge=mix(edge,.14,smoothstep(.0,split,shedding));
       if (length(p)>edge) discard;
     } else if (fairUv.y < -7.) {
       vec2 p=fairUv+vec2(0.,9.);
-      if (dot(p,p)>.92-.22*(1.-smoothstep(.0,.32,abs(p.x)))) discard;
+      if (shedding>.1 || dot(p,p)>.92-.22*(1.-smoothstep(.0,.32,abs(p.x)))) discard;
     } else if (fairUv.y < -3.) {
       vec2 p=fairUv+vec2(0.,5.);
       float t=min(1.,p.y/.59);
@@ -116,6 +127,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float cap=1.-.052*exp(-23.*p.x*p.x)+.011*cos(14.*p.x)+.009*sin(21.*p.x);
       float y=max(0.,p.y-.59)/(cap-.59);
       if (p.x*p.x+y*y>width*width) discard;
+      if (shedding>.0 && p.y>mix(1.06,.0,shedding)+.09*sin(17.*p.x)*shedding) discard;
     } else if (fairUv.y>1.5) {
       vec2 p=fairUv-vec2(0.,3.);
       float a=atan(p.y,p.x+.00001);
@@ -131,11 +143,11 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     }
   `;
   if (shadow) {
-    shader.fragmentShader = 'varying vec2 fairUv;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader = 'varying vec2 fairUv; varying vec4 fairPetal;\n'+shader.fragmentShader.replace(
       '#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n'+margin);
     return;
   }
-  shader.fragmentShader = `varying vec2 fairPart; varying vec2 fairUv; varying vec3 fairPetal;
+  shader.fragmentShader = `varying vec2 fairPart; varying vec2 fairUv; varying vec4 fairPetal;
     uniform float fairFresh, fairFall, fairSnow, fairBloom, fairDew, fairHeat;
     uniform vec4 fairRain;
   `+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -144,10 +156,17 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float r=length(p), a=atan(p.y,p.x+.00001);
-      float vein=abs(fract(2.38732*a+.085*sin(5.*a+5.*r))-.5);
-      float grain=1.-smoothstep(.01,.09,vein);
+      // Five main veins fork at the lip of the petunia trumpet. Keep
+      // the mouth dark between them as it recedes below a pixel.
+      float side=fract(.795775*a+.5)-.5;
+      float branch=.035+.27*smoothstep(.29,.92,r);
+      float vein=min(abs(side),abs(abs(side)-branch)+.012);
+      float grain=1.-smoothstep(.006,.053,vein);
       float fine=1.-smoothstep(.025,.15,fwidth(r));
-      diffuseColor.rgb*=.91+.18*smoothstep(.42,.92,r)-.23*grain*fine;
+      float rim=smoothstep(.73,.98,r-.075*cos(5.*a));
+      diffuseColor.rgb*=mix(vec3(.83,.67,.9),vec3(1.05,1.11,.94),fairPetal.w);
+      diffuseColor.rgb*=.72+.38*smoothstep(.31,.94,r)-.31*grain*fine+.16*rim;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.129,.044),rim*fairHeat*.27);
     } else if (fairUv.y < -7.) {
       vec2 p=fairUv+vec2(0.,9.);
       float ridge=1.-smoothstep(.0,.18,abs(p.x));
@@ -165,6 +184,13 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       diffuseColor.rgb*=1.-.12*shoulder;
       diffuseColor.rgb*=mix(vec3(.93,.57,.64),vec3(1.04,1.03,1.),smoothstep(.0,.56,p.y));
       diffuseColor.rgb*=1.+resolved*(rib-.34*guide)+.1*rim;
+      if (fairPetal.w>.5) {
+        // Only the two larger petals carry the dark basal blotch.
+        float spot=1.-smoothstep(.3,.63,length(vec2(.72*x,p.y-.29)));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.28,.46),spot);
+      }
+      float worn=smoothstep(.71,.97,p.y+.062*sin(9.*p.x));
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.92,.63,.42),worn*min(1.,fairPetal.y));
     } else if (fairUv.y>1.5) {
       vec2 p = fairUv-vec2(0.,3.);
       float r=length(p), angle=atan(p.y,p.x);
@@ -199,7 +225,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       if (fairPart.x>1.5) {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.204,.042),fairPetal.x*.64);
         vec3 dry=vec3(.38,.22,.092)*(.54+dot(diffuseColor.rgb,vec3(.3,.59,.11)));
-        diffuseColor.rgb=mix(diffuseColor.rgb,dry,max(.54*(1.-fairBloom),.93*fairPetal.y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,dry,max(.54*(1.-fairBloom),.93*min(1.,fairPetal.y)));
       }
       float exposure = smoothstep(.2,.88,(vNormal*mat3(viewMatrix)).y);
       diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.77,.81,.85),fairSnow*exposure);
@@ -245,7 +271,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     #if NUM_DIR_LIGHTS > 0
       // The petal margins transmit warm light from the back. Dry tissue
       // and tightly furled buds transmit much less than open petals.
-      float membrane=fairPetal.z*(1.-fairPetal.x)*(1.-fairPetal.y);
+      float membrane=fairPetal.z*(1.-fairPetal.x)*max(.0,1.-fairPetal.y);
       float through=max(0.,-dot(normal,directionalLights[0].direction));
       outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.152,.095,.079)*through*membrane;
       if (fairUv.y>1.5) {

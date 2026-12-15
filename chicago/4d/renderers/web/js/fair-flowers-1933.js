@@ -230,7 +230,8 @@ function bloom(g,p,r,t,tilt,form,light) {
   // Vary each flower without consuming the bed's random stream.
   const open = light ? 1 : .58+.42*Math.abs(Math.sin(p[0]*71+p[2]*67+t*3));
   r *= open;
-  const count=double?(light?10:rose?18:peony?16:23):5;
+  const spike = form==='trumpet';
+  const count=double?(light?10:rose?18:peony?16:23):spike?6:5;
   const axis=[Math.cos(t)*Math.sin(tilt),Math.cos(tilt),Math.sin(t)*Math.sin(tilt)];
   const across=[-Math.sin(t),0,Math.cos(t)];
   const forward=[axis[1]*Math.cos(t),-Math.sin(tilt),axis[1]*Math.sin(t)];
@@ -242,24 +243,41 @@ function bloom(g,p,r,t,tilt,form,light) {
     const throat=[],lip=[],rim=[], segments=15;
     const rise=.44+.44*(1-open);
     const tube=(a,len,y)=>[...pt(a,len,y),len*Math.cos(a-turn),len*Math.sin(a-turn),3];
-    const base=[...p,0,0,3];
+    // Ten segments round the throat join fifteen round the lip. The
+    // saved triangles close the ovary inside the tube, still visible
+    // when the papery lobes fall away from a spent flower.
+    const apex=pt(turn,0,.294);
+    for(let i=0;i<10;i++) throat.push(tube(turn+tau*i/10,.171,.206));
     for(let i=0;i<segments;i++) {
       const a=turn+tau*i/segments;
-      throat.push(tube(a,.185,.21));
-      lip.push(tube(a,.455+.022*Math.cos(5*a),rise));
+      lip.push(tube(a,.455+.025*Math.cos(5*a),rise));
       for(let j=0;j<2;j++) {
         const u=a+j*Math.PI/segments;
         const fold=Math.cos(5*(u-turn)), bend=Math.sin(2*u+t);
-        rim.push(tube(u,.964+.083*fold+.022*bend,
-          rise+.063-.087*fold+.07*bend+.043*Math.cos(11*u)+.9*(1-open)));
+        rim.push(tube(u,.972+.075*fold+.027*bend,
+          rise+.051-.147*fold+.093*bend+.047*Math.cos(11*u)+.9*(1-open)));
       }
     }
+    for(let i=0;i<10;i++) {
+      // Separate the ovary's plain tissue from the petal UVs.
+      const a=throat[i].slice(0,3), b=throat[(i+1)%10].slice(0,3);
+      g.tri(p,a,b,greens[1],[.68,.87,.87],0,1);
+      g.tri(a,apex,b,'#945e43',[.39,.89,.49],.56,1);
+    }
+    for(let i=0;i<5;i++) {
+      const a=throat[2*i], b=throat[2*i+1], c=throat[(2*i+2)%10];
+      const l=lip[3*i], m=lip[3*i+1], n=lip[3*i+2], o=lip[(3*i+3)%segments];
+      const wall=(x,y,z,k)=>g.tri(x,y,z,'#ffeabd',k,.94,1);
+      wall(a,l,m,[.41,.68,.99]);
+      wall(a,m,b,[.41,.99,.58]);
+      wall(b,m,n,[.58,.99,.99]);
+      wall(b,n,c,[.58,.99,.41]);
+      wall(c,n,o,[.41,.99,.68]);
+    }
     for(let i=0;i<segments;i++) {
-      const j=(i+1)%segments, a=throat[i], b=throat[j], l=lip[i], m=lip[j];
+      const j=(i+1)%segments, l=lip[i], m=lip[j];
       const c=rim[2*i], d=rim[2*i+1], e=rim[2*j];
       const vein=i%3===0?.76:1.05;
-      g.tri(base,a,b,'#ffca72',[.28,.54,.54],.84,1);
-      g.quad(a,l,m,b,'#ffeabd',[.54,.91*vein,.94,.54],.94,1);
       g.tri(l,c,d,'#fff6da',[.91*vein,1.13*vein,1.25],.99,1);
       g.tri(l,d,m,'#fff7d8',[.91*vein,1.25,.94],.98,1);
       g.tri(m,d,e,'#ffffed',[.94,1.25,1.21],.97,1);
@@ -267,7 +285,7 @@ function bloom(g,p,r,t,tilt,form,light) {
         const u=turn+tau*i/segments;
         const h=.45+.043*Math.sin(i*3);
         const filament=pt(u+.14,.128,h);
-        g.tri(pt(u,.14,.2),pt(u+.39,.16,.17),filament,'#ffe899',1.3,0,1);
+        g.tri(pt(u,.115,.226),pt(u+.39,.114,.226),filament,'#ffe899',1.3,0,1);
         // A single triangular support encloses the rounded pollen sacs.
         const anther=(x,y)=>[...pt(u+.14+.39*x,.128+.017*y,h+.048*y),x,y,4];
         g.tri(anther(-1.8,-1),anther(1.8,-1),anther(0,2),'#ffb011',[1.2,.94,1.56],0,1);
@@ -285,16 +303,22 @@ function bloom(g,p,r,t,tilt,form,light) {
     return;
   }
   for(let i=0;i<count;i++) {
-    const f=double?i/count:0, a=double?2.39996*i:i*tau/5;
-    const end=1-f*.78;
+    const f=double?i/count:0, a=double?2.39996*i:i*tau/count;
+    const end=1-f*.78+(spike?.127*Math.cos(a):0);
     const curl=(rose ? .41+.68*f : peony ? .56+.19*Math.sin(5*a) : .38+.22*f)
       + .89*(1-open)+.061*Math.sin(17*a+t*5);
-    const w=rose ? .74 : peony ? .86 : double ? .325 : .79;
+    const w=rose ? .74 : peony ? .86 : double ? .325 : spike ? .71 : .79;
     // A petal has a narrow foot and a wider, curled lip. UVs stay local
     // to the petal so each whorl can overlap its neighbours naturally.
     const plane=(x,y)=>{
-      const bend=.115*x*x+.034*Math.sin(a*14)*x*y;
-      return [...pt(a+w*x*.8,end*y,curl*y+bend),x,y,2];
+      const lip=Math.max(0,y-.58);
+      const bend=.115*x*x+.071*Math.sin(a*14+t)*x*y
+        -lip*lip*open*(1-f)*(.84+.25*Math.cos(4*a+t));
+      // A hood above the gladiolus throat, recurved lower tepals
+      // below it. Inner rose petals turn around one another.
+      const lean=rose ? .58*f*y*y : .062*y*Math.sin(a*7+t);
+      const hood=spike ? (.28-.23*Math.cos(a))*y : 0;
+      return [...pt(a+w*x*.8+lean,end*y,curl*y+bend+hood),x,y,2];
     };
     const base=plane(0,0), heart=plane(0,.49);
     const l=plane(-1.25,.57), m=plane(0,1.08), u=plane(1.25,.57);
@@ -304,6 +328,20 @@ function bloom(g,p,r,t,tilt,form,light) {
     if(light) {
       g.tri(heart,l,m,'#fff9ec',shade,1,1);
       g.tri(heart,m,u,'#fff9ec',shade,1,1);
+    } else if (spike) {
+      // Alternate the overlap at the lip. The sixth tepal comes from
+      // one saved triangle per blade.
+      if (i%2) {
+        const ll=plane(-1.02,1.08);
+        g.tri(heart,l,ll,'#fff4ea',shade,1,1);
+        g.tri(heart,ll,m,'#fffdeb',shade,1,1);
+        g.tri(heart,m,u,'#fff9eb',shade,1,1);
+      } else {
+        const rr=plane(1.02,1.08);
+        g.tri(heart,l,m,'#fff4ea',shade,1,1);
+        g.tri(heart,m,rr,'#fffdeb',shade,1,1);
+        g.tri(heart,rr,u,'#fff9eb',shade,1,1);
+      }
     } else {
       const ll=plane(-1.02,1.08), rr=plane(1.02,1.08);
       const rim=peony ? .77 : rose ? .941 : .924;
@@ -313,7 +351,14 @@ function bloom(g,p,r,t,tilt,form,light) {
       g.tri(heart,rr,u,'#fff1e4',shade,.99,1);
     }
   }
-  if(!rose) for(let i=0;i<6;i++) {
+  if(spike) {
+    // Three arched filaments beneath the upper hood.
+    for(let i=0;i<(light?1:3);i++) {
+      const a=Math.PI+(i-(light?0:1))*.63, joint=pt(a,.139,.38);
+      g.tri(p,pt(a+.34,.107,.33),joint,'#fff1c9',1.23,0,1);
+      g.tri(joint,pt(a-.17,.29,.54),pt(a+.13,.27,.58),'#ffb531',1.46,0,1);
+    }
+  } else if(!rose) for(let i=0;i<6;i++) {
     const a=i*tau/6, b=(i+1)*tau/6;
     g.tri(pt(a,.226,.165),pt(b,.226,.165),pt(0,0,.298),'#ffcf58',1.12,0,1);
   }
