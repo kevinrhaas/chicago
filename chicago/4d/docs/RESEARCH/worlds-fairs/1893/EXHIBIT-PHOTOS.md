@@ -10,7 +10,7 @@ Two corrections to the south boundary follow Union News keys 1m (S-26) and 1h (S
 
 The [image-store change](https://github.com/kevinrhaas/chicago-images/pull/17) preserves credited display copies and thumbnails outside the scene. Scans can differ in cropping from the complete archive page. [Camera controls](../../../../data/traces/fairgrounds/1893/sightlines.json) and the [image library](../../../../../prairie_1904_v1/research/images/stream-fair-1893-references.json) identify the exact working scans by digest. No picture is generated from the model.
 
-The ten standing views use the fitted east and north coordinates and the ray through the center of the scan, accounting for off-center crops. The visitor stays at walking height. Camera elevation, roll, lens, frame edges and screen aspect can differ from the historical photograph. A fitted viewpoint is an estimate. The twelve other photographs remain available on their exhibits when the camera is elevated, over water or obstructed. The Stock Pavilion is an architectural drawing.
+Nine standing views use the fitted east and north coordinates. For Goodyear’s Anthropology view 2160 the fit (5403.65, −12392.21) lies inside the reconstructed French Colonies building. Walkers stand 2.6 m away on its entrance terrace (5404.0, −12394.8). This is a nearby comparison position. The registration and building outline remain separate evidence. All ten views use the ray through the center of the scan, accounting for off-center crops. The visitor stays at walking height. Camera elevation, roll, lens, frame edges and screen aspect can differ from the historical photograph. A fitted viewpoint is an estimate. The twelve other photographs remain available on their exhibits when the camera is elevated, over water or obstructed. The Stock Pavilion is an architectural drawing.
 
 | Exhibit and original | Credit | Access |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The ten standing views use the fitted east and north coordinates and the ray thr
 | [Libbey Cut Glass Works Building](<https://www.flickr.com/photos/field_museum_library/3572762887/>) | Unidentified photographer, circa 1893 | The fitted view overlaps another exhibit. |
 | [Stock Pavilion Building](<https://commons.wikimedia.org/wiki/File:Stock_Pavilion_Building_(3572762331).jpg>) | Unidentified artist, circa 1893 | This is an architectural drawing. It has no camera position. |
 | [Dairy Building](<https://commons.wikimedia.org/wiki/File:World_Columbian_Exposition_1893_Views_by_CD_Arnold_0058.jpg>) | Charles Dudley Arnold, 1893 | From this spot |
-| [Anthropological Building, General View](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg>) | William Henry Goodyear, 1893 | From this spot |
+| [Anthropological Building, General View](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg>) | William Henry Goodyear, 1893 | From the nearby terrace |
 
 ## Verification
 

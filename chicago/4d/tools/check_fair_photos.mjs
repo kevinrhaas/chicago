@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+// T-4228. Run after compile_pictures.py. --json writes the complete site and camera inventory.
+const { spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const { inside } = await import('../renderers/web/js/show-me.js');
+const dataBase = new URL('../data/', import.meta.url);
+const read = async name => JSON.parse(await readFile(new URL(name + '.json', dataBase)));
+const report = {};
+const issues = [];
+
+// The 1893 survey records an off-axis crop, three ENU basis vectors, and
+// control errors rounded to hundredths of an original scan pixel.
+function residuals(view) {
+  const {origin_en:[e0,n0], principal_px:[cx,cy]} = view;
+  return view.measured.map(([e,n,z,x,y],i) => {
+    const ray = [(e-e0)*view.scale,(n-n0)*view.scale,z*view.scale].map((v,j)=>v-view.eye[j]);
+    const [u,v,d] = view.basis_right_up_forward.map(([a,b,c])=>a*ray[0]+b*ray[1]+c*ray[2]);
+    assert(d>0,view.structure_id);
+    const error = Math.hypot(cx+u*view.focal_px/d-x,cy-v*view.focal_px/d-y);
+    assert(Math.abs(error-view.residual_px[i])<=.00501,view.structure_id+' control '+i);
+    return error;
+  });
+}
+
+for (const sceneId of ['1893','1933']) {
+  const scene = await read('scenes/' + sceneId);
+  const field = await loadHeightfield(scene.terrain_epoch);
+  const dry = (e,n) => field.contains(e,n) && field.sample(e,n) > field.meta.water_surface_m;
+  const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e,n) => !dry(e,n) };
+  const original = globalThis.fetch;
+  let city;
+  try {
+    globalThis.fetch = async url => {
+      assert.equal(url.href, new URL('context/'+sceneId+'.json',dataBase).href);
+      return new Response(await readFile(url),{headers:{'content-type':'application/json'}});
+    };
+    city = await createContext({sceneId, dataBase, terrain, detail:'full'});
+  } finally { globalThis.fetch = original; }
+  city.group.updateMatrixWorld(true);
+  const pictures = await read('pictures/'+sceneId);
+  const sites = [...city.doc.fair_districts.flatMap(d => d.buildings), city.doc.fair_landmark,
+    ...(city.doc.fair_basin?.sites ?? []), ...(city.doc.lagoon_bridges ?? [])];
+  if (city.doc.north_bridge) sites.push(city.doc.north_bridge);
+  const records = new Map(sites.map(s => [s.id, {label:s.label, views:[]}]));
+  const cameras = new Map();
+  const controls = sceneId === '1893' ? await read('traces/fairgrounds/1893/sightlines') : {};
+  const links = sceneId === '1893'
+    ? Object.entries(controls).map(([key,c]) => ({id:'fair-1893-'+key.replaceAll('_','-'),sites:[c.structure_id],control:c}))
+    : await read('traces/fairgrounds/1933/photos');
+  const ground = (e,n) => ({
+    e,n, dry:dry(e,n), grade_m:field.sample(e,n),
+    occupied:city.footprintsNear(e,n).filter(f=>!f.ground && !f.walls && inside([e,n],f.pts)).map(f=>f.id)
+  });
+  let destinations = 0;
+  for (const {id,sites:subjects,control,spot} of links) {
+    const info = {subjects};
+    assert(!cameras.has(id),id);
+    cameras.set(id,info);
+    if (control) {
+      const [x,y,h] = control.eye.map(v=>v/control.scale);
+      const rms = Math.hypot(...residuals(control))/Math.sqrt(control.measured.length);
+      assert.equal(control.measured.length,control.residual_px.length);
+      assert(Number.isFinite(rms),id);
+      info.fit = {...ground(control.origin_en[0]+x,control.origin_en[1]+y),
+        h, control_count:control.measured.length, rms_px:rms};
+    }
+    for (const sid of subjects) {
+      const record = city.fairRecord(sid);
+      assert(record && records.has(sid),sid);
+      const picture = pictures.by_structure[sid]?.find(p=>p.id===id);
+      assert(picture?.held?.f && picture.held.t && picture.url && picture.holder,id);
+      records.get(sid).views.push(id);
+      info.source = picture.url;
+      info.kind = picture.kind;
+      const pose = spotTarget(picture, record.sidecar.placement);
+      if (!picture.spot) {
+        assert(!spot,id);
+        continue;
+      }
+      // Some cards link a neighbouring subject's photograph. E.g. the
+      // Travel and Transport card includes the view of the two trains.
+      // Check the named primary subject once per unique camera.
+      if (sid !== subjects[0]) continue;
+      assert(pose,id);
+      destinations++;
+      info.stand = {...pose,...ground(pose.e,pose.n)};
+      if (!info.stand.dry || info.stand.occupied.length) issues.push([id,info.stand]);
+      const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
+      camera.position.set(pose.e,info.stand.grade_m+1.65,-pose.n);
+      camera.rotation.set(pose.pitch*Math.PI/180,-pose.yaw*Math.PI/180,0,'YXZ');
+      camera.updateMatrixWorld();
+      const hits = new Set();
+      const seen = [0,.25,-.25,.6,-.6,.9,-.9].some(x =>
+        [0,.1,.25,-.25,.55,-.55,.85].some(y => {
+          const hit = city.pickAt({x,y},camera)?.id;
+          if (hit) hits.add(hit);
+          return hit===sid;
+        }));
+      if (!seen) issues.push([id,sid,[...hits]]);
+    }
+  }
+  const additional = {};
+  for (const [id,pics] of Object.entries(pictures.by_structure)) {
+    const row = records.get(id);
+    if (!row) additional[id] = pics.map(p=>p.id);
+    else assert.deepEqual([...row.views].sort(),pics.map(p=>p.id).sort(),id);
+  }
+  const covered = [...records.values()].filter(r=>r.views.length);
+  const baseline = sceneId==='1893' ? [21,23,10] : [44,51,34];
+  [covered.length,cameras.size,destinations].forEach((n,i)=>assert(n>=baseline[i],sceneId+' lost photo coverage'));
+  report[sceneId] = {sites:Object.fromEntries(records),cameras:Object.fromEntries(cameras),additional};
+  console.error(sceneId,covered.length+'/'+records.size,'fair sites with pictures,',
+    covered.filter(r=>r.views.length>1).length,'with multiple views,', cameras.size,'originals,',destinations,'standing views');
+}
+if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
+assert.deepEqual(issues,[]);
