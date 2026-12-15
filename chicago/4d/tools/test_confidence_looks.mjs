@@ -276,6 +276,78 @@ check('with Reconstructed ghosted: the opaque pass leaves out what is only Recon
   assert.equal(r.seen[3].materials[ghost.drawn.filter((o) => o.isMesh).indexOf(t.recon)], twin);
 });
 
+// T-4339. The compiler queues a mesh and reads its material after renderGhost
+// has put back the original. Record what actually draws and what gets compiled.
+{
+  const { warmBeforeDraw } = await import('../renderers/web/js/program-warm.js');
+  const v = C.createConfidenceView(), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
+  const original = v.patch(new THREE.MeshBasicMaterial());
+  const mesh = new THREE.Mesh(graded(1), original);
+  scene.add(mesh);
+  const drawn = [], compiled = [], versions = new WeakMap();
+  const r = {
+    autoClear: true, shadowMap: {}, info: { autoReset: true, render: { calls: 0 } },
+    extensions: { has: (name) => name === 'KHR_parallel_shader_compile' },
+    properties: { get: (m) => versions.has(m)
+      ? { currentProgram: { isReady: () => true }, __version: versions.get(m) } : {} },
+    async compileAsync(root) {
+      root.traverse((o) => { compiled.push(o.material); versions.set(o.material, o.material.version); });
+    },
+    renderBufferDirect(camera, world, geometry, material) {
+      drawn.push(material); versions.set(material, material.version); this.info.render.calls++;
+    },
+    render(world, camera) {
+      if (this.info.autoReset) this.info.render.calls = 0;
+      if (mesh.visible && mesh.layers.test(camera.layers)) {
+        this.renderBufferDirect(camera, world, mesh.geometry, mesh.material, mesh);
+      }
+    },
+  };
+  const warm = warmBeforeDraw(r, { scene, camera: cam });
+  v.render(r, scene, cam);
+  const cold = drawn.length;
+  await new Promise((resolve) => setImmediate(resolve));
+  v.render(r, scene, cam);
+  v.set(true);
+  v.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
+  const first = v.render(r, scene, cam);
+  const restored = mesh.material;
+  await new Promise((resolve) => setImmediate(resolve));
+  check('parallel compilation defers the ordinary draw and draws the ghost twin on its first pass', () => {
+    assert.ok(warm.active);
+    assert.equal(cold, 0);
+    assert.equal(drawn[0], original);
+    assert.equal(first, 1, 'the first X-RAY pass drew no ghost');
+    assert.ok('CHICAGO_GHOST_PASS' in drawn[1].defines);
+    assert.equal(restored, original);
+    assert.deepEqual(compiled, [original], 'the restored material was queued again');
+    assert.equal(v.render(r, scene, cam), 1);
+    assert.equal(warm.counters.gaveUp, 0);
+  });
+
+  // T-4339. A fence already on screen must stay in the opaque pass when
+  // X-RAY first marks its material to dither. Restore before any queued work.
+  v.resetGrades();
+  mesh.name = 'enclosures';
+  v.setGhostAsDither([mesh.name]);
+  v.render(r, scene, cam);
+  const before = drawn.length;
+  v.setGrade('reconstructed', { mode: 'ghost', opacity: 0.25 });
+  v.render(r, scene, cam);
+  const during = drawn.length;
+  v.resetGrades();
+  v.render(r, scene, cam);
+  check('a visible fence draws on the first X-RAY frame and the immediate return to BY GRADE', () => {
+    assert.equal(during, before + 1, 'the first dithered draw was deferred');
+    assert.equal(drawn[before], original);
+    assert.equal(drawn.length, during + 1);
+    assert.equal(drawn[during], original);
+    original.needsUpdate = true;
+    v.render(r, scene, cam);
+    assert.equal(drawn.length, during + 1, 'later unrelated changes still warm asynchronously');
+  });
+}
+
 check('an instance something else had hidden stays hidden through both passes', () => {
   const v = C.createConfidenceView();
   const t = town(v);

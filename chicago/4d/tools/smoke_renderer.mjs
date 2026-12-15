@@ -999,7 +999,7 @@ async function roadContrast(page, station) {
   }, station);
 
   const shotR = await stillShot(page);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const a = window.__chicago4d;
     a.__roadMarkers = [];
     a.streets.group.traverse((o) => {
@@ -1016,6 +1016,11 @@ async function roadContrast(page, station) {
       marker.polygonOffsetUnits = -32;
       o.material = marker;
     });
+    // The first draw of a new material can be deferred while its shader
+    // links (program-warm.js). The still camera then holds a markerless
+    // frame, even though the next pass with the very same markers draws.
+    // Link the test materials against the town's lights before that draw.
+    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
     a.step();
   });
   const shotM = await stillShot(page);
@@ -1045,7 +1050,7 @@ async function roadContrast(page, station) {
   // DIAGNOSTIC PASS — the road painted at FULL opacity. A near band that still
   // scores flat here is not an alpha fault: it is the ribbon and the ground
   // sharing a lightness.
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const a = window.__chicago4d;
     a.streets.group.visible = true;
     a.__roadOpaque = [];
@@ -1063,6 +1068,8 @@ async function roadContrast(page, station) {
       o.material.depthWrite = true;
       o.material.needsUpdate = true;
     });
+    // The change to opaque selects another shader variant.
+    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
     a.step();
   });
   const shotOP = await stillShot(page);
@@ -7279,8 +7286,13 @@ for (const [label, viewport, touch] of [
     // held to: stand on Lake Street where a traveller coming up to the hotel
     // stands, hold the clock so the grass cannot supply the difference, and ask
     // for worst >= 6 and mean >= 0.3.
+    // Hold the same eye and pitch. Due south clips the crossing on a phone.
+    // In sauganash_frontage.json the crossing meets the deck at E 102.62,
+    // N -120.57. Its west edge (E 102.01) bears 213.4° from this stand and
+    // the east post's outer cap (E 108.65, N -119.67) bears 166.1°. Centre
+    // between them on both screens and verify the framing on the actual lens.
     await page.evaluate(() => window.__chicago4d.walker.teleport(
-      { local_e: 107.0, local_n: -113.0, yaw_deg: 180, pitch_deg: -6 }));
+      { local_e: 107.0, local_n: -113.0, yaw_deg: 190, pitch_deg: -6 }));
     await page.waitForTimeout(350);
     await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
     const saugWith = await page.evaluate(() => window.__chicago4d.capture());
@@ -7333,6 +7345,19 @@ for (const [label, viewport, touch] of [
     // same held state — the clock is held, so nothing else moves).
     const drawnFrame = () => page.evaluate(() => window.__chicago4d.capture(1));
     await drawnFrame();
+    const saugFramed = await page.evaluate(() => {
+      const { camera, terrain, frontage } = window.__chicago4d;
+      const record = frontage.records.find(r => r.id === 'sauganash_frontage');
+      const crossing = record?.walks.find(w => w.kind === 'board_crossing');
+      if (!crossing || record.posts.length !== 2) return false;
+      const onScreen = ([e, n], width, rise) => [-1, 1].every(side => {
+        const y = terrain.surfaceHeight(e, n);
+        const p = camera.position.clone().set(e + side * width / 2, y + rise, -n).project(camera);
+        return Number.isFinite(y) && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && Math.abs(p.z) < 1;
+      });
+      return onScreen(crossing.centreline_local_enu_m[0], crossing.width_m, crossing.rise_m)
+        && record.posts.every(p => onScreen(p.at_local_enu_m, p.cap_square_m, p.post_height_m));
+    });
     const saugRgbWith = await colourCells();
     await page.evaluate(() => { window.__chicago4d.frontage.group.visible = false; });
     await drawnFrame();
@@ -7348,10 +7373,10 @@ for (const [label, viewport, touch] of [
       worst: Math.max(0, ...rgbDiffs),
     };
     check(`${label}: the Sauganash's walks and posts reach the screen from Lake Street`,
-      dSaugRgb.worst >= 6 && dSaugRgb.mean >= 0.3,
+      saugFramed && dSaugRgb.worst >= 6 && dSaugRgb.mean >= 0.3,
       `colour cell delta mean ${dSaugRgb.mean.toFixed(2)}, worst ${dSaugRgb.worst} `
       + `(need worst>=6, mean>=0.3); luminance alone ${dSaug.mean?.toFixed(2)}, `
-      + `worst ${dSaug.worst}`);
+      + `worst ${dSaug.worst}; crossing mouth and both post caps in frame: ${saugFramed}`, true);
 
     // A walk is the thing a visitor is standing ON when they reach this corner,
     // so aiming at it has to open the hotel. Asked of the LAYER for the same
@@ -10634,32 +10659,37 @@ for (const [label, viewport, touch] of [
     // walking, the bridge deck, the budgets, life size, scene detail and the
     // chrome. The rest of T-0060's stage 2.
     //
-    // The one thing this cut inherits is a POSE. Everything above it framed the
-    // Sauganash to open its card, and the first check below picks whatever is
-    // down the crosshair and requires it to be that building. So the frame is
-    // re-taken here rather than assumed: in an unfiltered run it is the pose the
-    // camera is already in, and in a part-4 run it is the difference between
-    // measuring the Sauganash and measuring the prairie.
+    // Set the same Lake Street pose whether this part runs alone or follows
+    // the card checks. A resident in the foreground can be a valid target.
     if (stageOn(4)) {
     inStageWork = true;
     // The welcome deliberately disables every movement backend. Exercise
     // walking after entry, exactly as a visitor does, not behind the menu.
     await enterTown();
-    await page.evaluate(() => window.__chicago4d.frame('sauganash_hotel', 26));
-
-    // --- a raycast pick down the crosshair, not just by id ----------------
+    // T-4339: teleport changes the camera pose. Draw it before using the
+    // previous frame's screen-space labels or camera matrix to test a click.
     const rayPick = await page.evaluate(() => {
-      const hit = window.__chicago4d.pick();
-      return hit ? hit.id : null;
+      const a = window.__chicago4d;
+      // Aim at the upper facade, above the people who can legitimately
+      // receive a click at street level. Keep both pick paths active.
+      const target = a.framing('sauganash_hotel', { card: false });
+      // Use the Lake Street stand that faces the front walk in stage 2.
+      a.walker.teleport({ local_e: 107, local_n: -113, yaw_deg: 190, pitch_deg: 0 });
+      const { x, y, z } = target.aim;
+      a.walker.faceToward({ x, y: y + 0.16 * target.height, z }, { seconds: 0 });
+      a.step();
+      const building = a.buildings.pickAt(null, a.camera);
+      const hit = a.pick();
+      return { building: building?.id, selected: hit?.id, person: hit?.personId ?? hit?.actor?.id };
     });
     check(`${label}: raycast down the crosshair resolves a structure_id`,
-      rayPick === 'sauganash_hotel', `got ${rayPick}`);
+      rayPick.building === 'sauganash_hotel' && rayPick.selected === 'sauganash_hotel', JSON.stringify(rayPick));
 
     await page.evaluate(() => window.__chicago4d.popup.close());
 
-    // T-2627 (§10): the reticle resting on the Sauganash (26 m) shows the target tag — its
-    // name and distance — after the 400 ms dwell, with the quick column's Inspect key; a
-    // tap on the tag opens it. Polled on a clock: the probe answers from the render loop.
+    // T-2627 (§10): the reticle resting on the Sauganash from Lake Street shows
+    // its name and distance after the 400 ms dwell. A tap on the tag opens
+    // Inspect. The probe answers from the render loop.
     // T-2736: the tag now holds 3 s and fades, and on a runner where a frame takes seconds a
     // poll can miss the whole showing (dev, 2026-10-18: "shown":false with the Sauganash
     // current), or begin after it. So the tag is re-armed, and its own un-hiding is recorded
@@ -10759,12 +10789,29 @@ for (const [label, viewport, touch] of [
         for (const place of ['right', 'centre', 'bottom']) {
           pick('s-look-tag-place', place);
           await showAgain();
+          // The first-use tip stays until a user gesture or its deadline.
+          // Exercise both controls together even when software draws slowly.
+          if (place === 'bottom') {
+            api.roamTip.forget();
+            api.roamTip.show({ touch: api.controlBackend === 'touch' });
+          }
           const t = box(tag);
           const map = box(document.getElementById('overview-map'));
           const street = document.getElementById('street-readout');
           const quick = [...document.querySelectorAll('#quick-column > button')].filter((b) => !b.hidden).map(box);
           const at = tag.hidden ? null : document.elementFromPoint((t.l + t.r) / 2, (t.t + t.b) / 2);
-          out[place] = { shown: !tag.hidden, box: t, place: tag.dataset.place, parent: tag.parentElement?.id ?? null,
+          if (place === 'bottom') {
+            const tip = document.getElementById('roam-tip');
+            const r = box(tip);
+            const over = document.elementFromPoint((r.l + r.r) / 2, (r.t + r.b) / 2);
+            out.tipClear = !tip.hidden && !overlap(t, r) && tip.contains(over);
+            // The first pointerdown outside the tip hides it before pointerup.
+            // The tag has to stay under the pointer for that click to reach it.
+            api.roamTip.hide();
+            const after = box(tag);
+            out.tagStable = after.t === t.t && after.l === t.l && after.b === t.b && after.r === t.r;
+          }
+          out[place] = { hit: at?.id || at?.className || at?.tagName, shown: !tag.hidden, box: t, place: tag.dataset.place, parent: tag.parentElement?.id ?? null,
             inside: !!t && t.l >= 0 && t.t >= 0 && t.r <= W && t.b <= H, onTop: !!at && (at === tag || tag.contains(at)),
             clearOfMap: !overlap(t, map), clearOfQuick: quick.every((q) => !overlap(t, q)),
             underStreet: street.hidden || (box(street).b <= t.t + 1 && Math.abs(box(street).r - t.r) <= 1),
@@ -10793,7 +10840,7 @@ for (const [label, viewport, touch] of [
         places.defaults.place === 'right' && places.defaults.hold === 'fade'
         && okPlace(places.right) && places.right.parent === 'instrument-below' && places.right.clearOfMap && places.right.clearOfQuick && places.right.underStreet
         && okPlace(places.centre) && places.centre.place === 'centre' && places.centre.box.t > places.H * 0.45 && places.centre.box.t < places.H * 0.62
-        && okPlace(places.bottom) && places.bottom.parent === 'hud-bottom' && places.bottom.box.t > places.centre.box.b,
+        && places.tipClear && places.tagStable && okPlace(places.bottom) && places.bottom.parent === 'hud-bottom' && places.bottom.box.t > places.centre.box.b,
         JSON.stringify(places));
       check(`${label}: the look-at tag can be always shown, and fades after a few seconds by default (T-2942)`,
         places.always?.shown && places.always.stored === 'always' && places.fades === true && places.back, JSON.stringify({ always: places.always, fades: places.fades, fadeAfterMs: places.fadeAfterMs, back: places.back }));
@@ -11015,6 +11062,7 @@ for (const [label, viewport, touch] of [
     // <<< T-2641
 
     // --- walking ----------------------------------------------------------
+    await page.bringToFront(); // KeyW requests pointer lock on the active page.
     const before = await page.evaluate(() => ({ ...window.__chicago4d.player }));
     // Software rasterisation runs this scene at a handful of frames a second,
     // so give the walk a wall-clock window that survives it.
@@ -11720,7 +11768,20 @@ for (const [label, viewport, touch] of [
             // Compare the same scene state across all three forced draws.
             a.setAnimationHold(true);
             try {
+              // T-4339: holding the clock does not finish shader links. A draw
+              // skipped on entry can appear between the on/off/restore reads.
+              // Give the renderer a frame to link any deferred programs, then
+              // take all three readings synchronously, with no skipped draws.
+              const warm = a.programWarm.counters;
+              const deferred = () => warm.deferredDraws + (warm.shadowHeld ?? 0);
+              let before = deferred();
               a.step();
+              for (let i = 0; deferred() !== before; i++) {
+                if (i >= 120) throw Error('far merge: shader draws still deferred after 120 frames');
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                before = deferred();
+                a.step();
+              }
               const on = a.stats();
               row.mergeClusters = a.farMerge.clusters;
               row.mergeMerged = a.farMerge.merged;
@@ -11730,6 +11791,7 @@ for (const [label, viewport, touch] of [
               a.setFarMerge(true);
               a.step();
               const again = a.stats();
+              if (deferred() !== before) throw Error('far merge: shader draw deferred during comparison');
               row.mergeTris = off.triangles - on.triangles;
               row.mergeCalls = off.drawCalls - on.drawCalls;
               row.mergeResidualTris = again.triangles - on.triangles;
@@ -13290,14 +13352,15 @@ for (const [label, viewport, touch] of [
       + `per texel (want ±${want.reachM} m over ${want.mapSize}² = `
       + `${(want.texelM * 100).toFixed(1)} cm)`);
 
-    // The 48² / >=4 calibration above names lake_market, not the welcome pose.
-    // Retake that declared view so a changed arrival composition cannot hide
-    // the distant casters this counterfactual measures. Current boot: worst 3;
-    // declared lake_market: worst 8, with exact restoration (390x780, C8057b7d6).
+    // Use the declared view of the log wing from the same intersection.
+    // On macOS Chromium at 12:30, lake_market averages the shadow edges
+    // down to a worst cell of 3 on mobile. The adjacent sauganash_wing
+    // view resolves 5 on mobile and 11 on desktop with the same 48² grid.
+    // Both the unchanged-reach control and restoration measured zero.
     const shadowPose = await page.evaluate(() => {
-      const anchor = window.__chicago4d.scene.anchors.find((a) => a.id === 'lake_market');
+      const anchor = window.__chicago4d.scene.anchors.find((a) => a.id === 'sauganash_wing');
       if (!anchor || ![anchor.local_e, anchor.local_n, anchor.yaw_deg].every(Number.isFinite)) {
-        throw new Error('shadow reach calibration requires the declared lake_market anchor');
+        throw new Error('shadow reach calibration requires the declared sauganash_wing anchor');
       }
       return { local_e: anchor.local_e, local_n: anchor.local_n, yaw_deg: anchor.yaw_deg,
         pitch_deg: 0, altitude_m: null };
@@ -22473,12 +22536,12 @@ for (const [label, viewport, touch] of [
     // which lends the Welcome card's own list, and a Jaunt started there pockets the device.
     await p14.evaluate(() => window.__chicago4d.navigator.select('jaunts'));
     await until(() => !!document.getElementById('nav-app-jaunts')?.contains(document.getElementById('welcome-jaunts-content')));
-    await until(() => !!document.querySelector('[data-jaunt="new-in-chicago"] [data-action="start"]'));
-    await tap('[data-jaunt="new-in-chicago"] [data-action="start"]');
+    await until(() => !!document.querySelector('[data-jaunt="new-in-chicago-adults"] [data-action="start"]'));
+    await tap('[data-jaunt="new-in-chicago-adults"] [data-action="start"]');
     await atStop();
     const first = await jaunt();
     check(`${label}: a jaunt started from the menu stands at its first stop, Previous disabled`,
-      first.id === 'new-in-chicago' && first.stopIndex === 0
+      first.id === 'new-in-chicago-adults' && first.stopIndex === 0
       && await p14.locator('#jaunt-panel [data-action="prev"]').isDisabled(), JSON.stringify(first));
 
     // --- the card for this stop, and back to the same stop -------------------------
@@ -22586,12 +22649,12 @@ for (const [label, viewport, touch] of [
       endMs === null ? 'the menu was not showing when the click returned' : `${endMs.toFixed(1)} ms`, true);
 
     // --- a second jaunt, then Explore Myself clears it -----------------------------
-    await until(() => !!document.querySelector('[data-jaunt="taverns-of-chicago"] [data-action="start"]'));
-    await tap('[data-jaunt="taverns-of-chicago"] [data-action="start"]');
+    await until(() => !!document.querySelector('[data-jaunt="taverns-of-chicago-adults"] [data-action="start"]'));
+    await tap('[data-jaunt="taverns-of-chicago-adults"] [data-action="start"]');
     await atStop();
     const another = await jaunt();
     check(`${label}: a second jaunt starts at its own first stop`,
-      another.id === 'taverns-of-chicago' && another.stopIndex === 0, JSON.stringify(another));
+      another.id === 'taverns-of-chicago-adults' && another.stopIndex === 0, JSON.stringify(another));
     await tap('#jaunt-panel [data-action="menu"]');
     await until(() => window.__chicago4d.welcome.state === 'welcome'
       && window.__chicago4d.jaunts.state.phase === 'menu');

@@ -1,0 +1,8 @@
+{
+  "title": "X-RAY shows the missing outlines again",
+  "kind": "fix",
+  "items": [
+    "Buildings set to ghost in X-RAY appear on the first pass.",
+    "The walking tip leaves room to tap a building name at the bottom of the screen."
+  ]
+}

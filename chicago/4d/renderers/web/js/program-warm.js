@@ -183,6 +183,10 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const program = mp.currentProgram;
     if (retired(program) || !program.isReady()) return false;
     if (mp.__version !== undefined && mp.__version !== material.version
+      // Keep the already drawn furniture visible on the first X-RAY switch.
+      // Only a single switch to dither qualifies. Cold programs, other
+      // pending updates and later changes still warm asynchronously.
+      && !(material.version === material.ghostDitherVersion && mp.__version === material.version - 1)
       && builtFor.get(material) !== material.version
       && (versionHolds.get(material) ?? 0) < VOLATILE_HOLDS) return false;
     return true;
@@ -321,7 +325,11 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     if (drawScene === null && object && material && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)
       && holdShadow(material, object)) return undefined;
     if (drawScene === scene && object && material && !drawAnyway.has(material) && owns(object, material)
-      && !ready(material)) {
+      && !ready(material)
+      // X-RAY borrows a ghost twin for this pass only. Like an override it must
+      // draw now. By the time flush() runs, object.material is the ordinary
+      // material again, so queuing it compiles the wrong shader every frame.
+      && material.defines?.CHICAGO_GHOST_PASS === undefined) {
       const now = performance.now();
       const since = waiting.get(material);
       if (since === undefined) waiting.set(material, now);

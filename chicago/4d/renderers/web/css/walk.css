@@ -1688,6 +1688,12 @@ html[data-nearby] .quick-column > .ik-clear { display: none; }
   animation: roam-tip-in .24s ease-out both;
 }
 .roam-tip[hidden] { display: none; }
+/* T-4339: the fixed first-use tip can cover the bottom target tag.
+   Put the tip above the tag so hiding it on pointerdown leaves the tag under
+   the pointer until the click. The column is anchored at its bottom edge. */
+.hud-bottom > .target-tag[data-place="bottom"]:not([hidden]) ~ .roam-tip {
+  position: static; order: -1; transform: none; animation: none;
+}
 @keyframes roam-tip-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 @media (prefers-reduced-motion: reduce) { .roam-tip { animation: none; } }
 /* T-2664: the one-time hints after the tour — a pill under the HUD's top row, above a
