@@ -1831,7 +1831,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
               || Math.hypot(p.e - w.at.e, p.n - w.at.n) > 0.5);
             if (w.standing ? (moved || w.gone || !a || a.disposed || dw > WALKER_BACK_M || !showWalkers)
               : (!p.route || w.gone || !a || a.disposed || dw > WALKER_BACK_M || left < WALKER_END_M || !showWalkers)) giveBack(p);
-            else if (walkers.shown(w)) { p.d = dw; p.rank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
+            else if (walkers.shown(w)) { p.d = dw; p.viewRank = rank(a.e, a.n, dw); p.slot = false; p.tv = 0; p.v = 0; p.wm = 0; p.wf = 0; continue; }
             else waiting = true;
           }
           if (p.built) {
@@ -1850,7 +1850,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             p.e = a.e + (a.spaceE ?? 0); p.n = a.n + (a.spaceN ?? 0);
           }
           const d = Math.hypot(p.e - eye.x, p.n + eye.z);
-          p.d = d; p.rank = rank(p.e, p.n, d);
+          p.d = d; p.viewRank = rank(p.e, p.n, d);
           // T-3553: one a jaunt holds out of the scene (humans.keeps), inside the near edge.
           // T-3816: one of a crowd source's (nobody's whole figure) is drawn only past the near edge.
           // T-3553: one already drawn walking in at their door is not taken out of sight for it.
@@ -1872,7 +1872,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           if (p.tv > 0 || p.v > 0) order.push(p);
           if (p.tv > 0 && !p.tt) ranked.push(p);
         }
-        if (still || walkers) ranked.sort((a, b) => a.rank - b.rank);
+        if (still || walkers) ranked.sort((a, b) => a.viewRank - b.viewRank);
         order.sort((a, b) => a.d - b.d);
         nearestOf.clear();
         for (const p of order) if (p.tv > 0 && !nearestOf.has(p.assetId)) nearestOf.set(p.assetId, p.d);
@@ -1905,8 +1905,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (visitor?.flying && !(Number.isFinite(y) && Math.hypot(p.d, eye.y - y) < FLY_HAND_M)) continue;
             if (walkers.count >= walkers.cap) {
               let far = null;
-              for (const q of people.values()) if (q.walker && (!far || q.rank > far.rank)) far = q;
-              if (!far || !(far.rank > p.rank + WALKER_SWAP_M)) break;
+              for (const q of people.values()) if (q.walker && (!far || q.viewRank > far.viewRank)) far = q;
+              if (!far || !(far.viewRank > p.viewRank + WALKER_SWAP_M)) break;
               const drawn = walkers.shown(far.walker), visibility = far.v;
               giveBack(far);
               // A drawn walker was skipped above. Put them back in THIS frame's
@@ -1932,7 +1932,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           }
         }
         if (!still) {
-          for (const p of ranked) p.priority = p.rank - (p.slot ? HYST_M : 0);
+          for (const p of ranked) p.priority = p.viewRank - (p.slot ? HYST_M : 0);
           ranked.sort((a, b) => a.priority - b.priority);
         }
         allotBodies(caps, still);

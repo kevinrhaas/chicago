@@ -18,7 +18,12 @@ at 5.82 million triangles (5.79 before), above the 5.615 million budget for
 The crowd test exercises a late model load, half-rate distant images, a turn
 with 620 people and a swap between two full stands. Related street, fire,
 ball grounds, lighting, spacing, jaunt and render budget tests passed.
-The full release checks and physical mobile and headset tests have not run.
+On the published Lake Street build, desktop Full peaked at 5.05 million
+triangles and emulated mobile Balanced at 2.86 million. No crowd loads were
+pending in either direction. The separate 1835 mobile inspector smoke hit a
+pointer lock error on both this branch and unchanged dev. Local macOS asset
+checks also fail on unchanged dev. Physical mobile and headset tests have
+not run. The Linux PR checks report separately.
 
 ## The ground around the burning fort (14 December 2026)
 
