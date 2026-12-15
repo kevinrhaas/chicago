@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+const dataBase = new URL('../data/', import.meta.url);
+const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
+const field = await loadHeightfield(scene.terrain_epoch);
+const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
+const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
+const move = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
+const { canalCrossings } = await import('../renderers/web/js/fair-crossings-1893.js');
+const { islandCrossings } = await import('../renderers/web/js/island-crossings-1893.js');
+const { deckHeightAt, validateSpanProfile } = await import('../renderers/web/js/deck-surface.js');
+const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
+const down = new THREE.Vector3(0,-1,0);
+const specs = [...canalCrossings, ...islandCrossings];
+
+for (const detail of ['full','light']) {
+  let city;
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async url => {
+      assert.equal(url.href, new URL('context/1893.json', dataBase).href);
+      return new Response(await readFile(url), { headers: { 'content-type': 'application/json' } });
+    };
+    city = await createContext({ sceneId:'1893', dataBase, terrain, detail });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  const walker = createWalker({camera, terrain, decks: city.decks});
+  walker.setContextFootprints((e,n) => city.footprintsNear(e,n));
+  const foot = walker.state;
+  let triangles = 0, distance = 0;
+  for (const spec of specs) {
+    const { id, a, b, style, width, banks:[left,right] } = spec;
+    const length = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    const de = (b[0]-a[0])/length, dn = (b[1]-a[1])/length;
+    const en = (x,z=0) => [a[0]+de*x-dn*z,a[1]+dn*x+de*z];
+    const along = () => (foot.e-a[0])*de + (foot.n-a[1])*dn;
+    const across = () => (foot.n-a[1])*de - (foot.e-a[0])*dn;
+    const yaw = Math.atan2(de,dn)*180/Math.PI;
+    const mid = (left+right)/2;
+    const piece = city.group.getObjectByName('context:fair:crossing:'+style+':'+id);
+    assert.ok(piece && city.fairRecord(id).sidecar.name === spec.label, id+' missing from fair');
+    triangles += piece.geometry.attributes.position.count/3;
+    const deck = city.decks.find(d => d.id===id);
+    validateSpanProfile(deck.profile,deck.y);
+    assert.ok(!dry(...en(mid)), id+' does not cross water');
+    for (const x of [0,length]) {
+      assert.ok(dry(...en(x)), id+' wet threshold');
+      assert.ok(Math.abs(field.sample(...en(x))-deck.y)<.11, id+' lip');
+    }
+    for (const x of [left,right]) {
+      assert.ok(dry(...en(x + (x<mid ? -4 : 4))), id+' bank misses approach');
+      assert.ok(!dry(...en(x + (x<mid ? 4 : -4))), id+' bank misses water');
+    }
+    // Compare collision with the drawn surface at the crest, inclined
+    // approaches, bank lines and every tread on the stag staircase.
+    const samples = [.34,left*.69,left,(left+mid)/2,mid,(mid+right)/2,right,length-.34];
+    if (spec.stairsA) {
+      const {count,run}=spec.stairsA;
+      for (let i=0; i<count; i++) samples.push(run*(i+.5)/count);
+    }
+    for (const x of samples) {
+      const [e,n] = en(x,.08);
+      const origin = new THREE.Vector3(e,14,-n);
+      const hit = new THREE.Raycaster(origin,down).intersectObject(piece)[0];
+      const target = deckHeightAt(deck,e,n);
+      assert.ok(hit && Math.abs(hit.point.y-target)<.004, id+' mesh mismatch at '+x);
+      assert.ok(Math.abs(walker.surfaceAt(e,n)-target)<.005, id+' floor mismatch at '+x);
+    }
+    const place = (x,angle) => {
+      const [local_e,local_n] = en(x);
+      walker.teleport({ local_e,local_n,yaw_deg:angle });
+    };
+    // No teleport at the far end. Exit onto dry ground, turn and return.
+    place(-1,yaw);
+    for (const sign of [1,-1]) {
+      const goal = sign>0 ? length+1 : -1;
+      walker.teleport({yaw_deg:yaw+(sign<0 ? 180 : 0)});
+      let crest = -Infinity;
+      while (sign*(goal-along())>.11) {
+        const x=along(), y=foot.groundY;
+        walker.update(.04,move);
+        const progress = sign*(along()-x);
+        assert.ok(progress>.01 && !foot.flying, id+' blocked at '+x+' heading '+sign);
+        assert.ok(Math.abs(across())<.02, id+' veer at '+x);
+        assert.ok(Math.abs(foot.groundY-y)<.26, id+' abrupt grade change at '+x);
+        distance+=progress;
+        crest=Math.max(crest,foot.groundY);
+      }
+      assert.ok(dry(foot.e,foot.n) && Math.abs(foot.groundY-field.sample(foot.e,foot.n))<.01, id+' incomplete exit');
+      assert.ok(Math.abs(crest-deck.y-spec.rise)<.02, id+' missing crest');
+    }
+    // Walk the lateral steps in both directions. Enter from the bank,
+    // turn at the quay, ascend, reverse and return to the same shore.
+    for (const {end,sides,width:flight,count,apron} of spec.quayStairs ?? []) {
+      const bank=end<0 ? left : right;
+      const center=bank+end*(1.56+flight/2);
+      const exit=bank+end*(apron+1);
+      for (const side of sides) {
+        const floorZ=side*(width/2+count*.425+1.68);
+        const [local_e,local_n]=en(exit,floorZ);
+        walker.teleport({local_e,local_n});
+        assert.ok(dry(local_e,local_n), id+' wet quay exit');
+        for (let j=0; j<count; j++) {
+          const [e,n]=en(center,side*(width/2+(j+.5)*.425));
+          const hit=new THREE.Raycaster(new THREE.Vector3(e,14,-n),down).intersectObject(piece)[0];
+          const floor=walker.surfaceAt(e,n);
+          assert.ok(Math.abs(floor-deck.y-(count-j-1)*.15)<.003 && Math.abs(floor-hit.point.y)<.004,
+            id+' tread '+j+' at '+end+','+side);
+        }
+        for (const [x,z] of [[center,floorZ],[center,side*(width/2-1.3)],[center,floorZ],[exit,floorZ]]) {
+          const [e,n]=en(x,z);
+          walker.teleport({yaw_deg:Math.atan2(e-foot.e,n-foot.n)*180/Math.PI});
+          const gap=()=>Math.hypot(e-foot.e,n-foot.n);
+          while (gap()>.13) {
+            const last=gap(), h=foot.groundY;
+            walker.update(.04,move);
+            assert.ok(last-gap()>.01 && Math.abs(foot.groundY-h)<.25,
+              id+' stair blocked at '+[along(),across()]);
+          }
+        }
+      }
+    }
+    // Both side rails must stop a pedestrian while still on the deck.
+    for (const side of [-1,1]) {
+      place(mid,yaw-side*90);
+      for (let i=0; i<85; i++) walker.update(.05,move);
+      const clearance=width/2-side*across();
+      assert.ok(clearance>.2 && clearance<1.3, id+' side rail '+side+' missed');
+    }
+  }
+  console.log('1893 '+detail+': '+specs.length+' bridge round trips, '+distance.toFixed(1)+' m, '+triangles+' triangles');
+}

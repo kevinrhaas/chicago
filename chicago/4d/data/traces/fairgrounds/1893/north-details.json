@@ -84,6 +84,16 @@
       "title": "Buildings of Spanish and German Governments, Official Views of the World’s Columbian Exposition, plate 72",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/072.jpg",
       "reading": "Spain stands at left. The tree crowns overlap across the lower floors of the German building but leave its gables and clock tower visible. Slatted benches face the broad avenue from the shade. Another bench turns toward them from beside the nearest tall, flared and capped lamp."
+    },
+    {
+      "title": "The Japanese Ho-o-den, Official Views of the World’s Columbian Exposition, plate 55",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/055.jpg",
+      "reading": "Three slatted benches face the walk by the entrance. A low barrier hangs between posts and narrow dark lamps stand by a clipped border. Spacing, path alignment and the plantings are estimates."
+    },
+    {
+      "title": "Café de la Marine, Official Views of the World’s Columbian Exposition, plate 52",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/052.jpg",
+      "reading": "Dark lamps line the veranda. Round crowns stand beside the walk and low planting edges the water. A gondola passes in front."
     }
   ],
   "notes": [
@@ -93,7 +103,9 @@
     "The island foliage is densest beside the Japanese group and the two long banks. Lower groups and open areas keep views across the lagoon and room by the garden paths. The lamp rows leave the central passages open. These positions do not establish the location of a particular pole, vendor, planting or seat.",
     "The striped flag motif interprets the large U.S. flags in the avenue and Fine Arts views. Those on nearby poles are extrapolated. The short pale railings at Fine Arts and the Woman’s Building use a repeated baluster profile to approximate the distant pale parapets and railings. Their lengths adapt to the reconstructed bank and terrace levels.",
     "The trees at Spain and Germany follow the overlapping crowns and irregular trunk spacing in plate 72. Their heights decrease toward Spain to keep the reconstructed entrance open. Individual trunk positions, species, bench groups and lamp intervals are liberties. The foreground seat and lamp suggest the arrangement on the lake side of the avenue. The grouping continues beyond the photograph toward Canada and north of Germany.",
-    "Several earlier estimates move clear of the reconstructed entrances. Two trees and a flag near Canada now frame the view along the avenue to Spain. One tree beside Brazil and lamps near Sweden and Haiti shift to the sides of the approaches."
+    "Several earlier estimates move clear of the reconstructed entrances. Two trees and a flag near Canada now frame the view along the avenue to Spain. One tree beside Brazil and lamps near Sweden and Haiti shift to the sides of the approaches.",
+    "Lamps and a tree frame the Illinois crossing. Two trees and two shrub groups leave room for the fork from the Fisheries span to the two paths around the Ho-o-den. Their individual positions are estimates.",
+    "The Marine Café faces the crossing from the Woman’s Building. Small crowns, lamps and low bank planting follow the silhouettes in plates 46 and 52. The individual locations, heights and species are estimates. Both stair mouths are open."
   ],
   "sites": [
     {
@@ -2514,8 +2526,8 @@
     },
     {
       "kind": "deciduous",
-      "e": 4530.08,
-      "n": -10954.73,
+      "e": 4527.88,
+      "n": -10944.73,
       "height": 8.6,
       "yaw": 40,
       "ref": 10
@@ -2592,8 +2604,8 @@
     },
     {
       "kind": "lantern",
-      "e": 4471.75,
-      "n": -10946.2,
+      "e": 4466.28,
+      "n": -10941.4,
       "height": 5.7,
       "yaw": 0,
       "ref": 0,
@@ -2601,8 +2613,8 @@
     },
     {
       "kind": "lantern",
-      "e": 4531.34,
-      "n": -10952.29,
+      "e": 4538.34,
+      "n": -10946.49,
       "height": 5.7,
       "yaw": 0,
       "ref": 10,
@@ -3108,16 +3120,16 @@
     },
     {
       "kind": "deciduous",
-      "e": 4489.24,
-      "n": -11134.54,
+      "e": 4490.96,
+      "n": -11138.3,
       "height": 7.3,
       "yaw": 353,
       "ref": 5
     },
     {
       "kind": "deciduous",
-      "e": 4503.05,
-      "n": -11160.44,
+      "e": 4497.25,
+      "n": -11160.64,
       "height": 11.3,
       "yaw": 26,
       "ref": 5
@@ -3172,8 +3184,8 @@
     },
     {
       "kind": "shrub",
-      "e": 4485.95,
-      "n": -11135.14,
+      "e": 4487.38,
+      "n": -11139.48,
       "height": 2.8,
       "yaw": 255,
       "ref": 6
@@ -3196,8 +3208,8 @@
     },
     {
       "kind": "shrub",
-      "e": 4500.6,
-      "n": -11143.92,
+      "e": 4496.75,
+      "n": -11144.72,
       "height": 1.9,
       "yaw": 332,
       "ref": 6
@@ -5820,6 +5832,428 @@
       "yaw": 0,
       "ref": 16,
       "color": "#333c39"
+    },
+    {
+      "kind": "bench",
+      "e": 4502.47,
+      "n": -11187.1,
+      "height": 1.03,
+      "yaw": 277,
+      "ref": 17
+    },
+    {
+      "kind": "bench",
+      "e": 4503.25,
+      "n": -11193.7,
+      "height": 1.03,
+      "yaw": 277,
+      "ref": 17
+    },
+    {
+      "kind": "bench",
+      "e": 4504.32,
+      "n": -11201.5,
+      "height": 1.03,
+      "yaw": 277,
+      "ref": 17
+    },
+    {
+      "kind": "globe",
+      "e": 4495,
+      "n": -11184,
+      "height": 3.47,
+      "yaw": 0,
+      "ref": 17
+    },
+    {
+      "kind": "globe",
+      "e": 4497.8,
+      "n": -11205.4,
+      "height": 3.47,
+      "yaw": 0,
+      "ref": 17
+    },
+    {
+      "kind": "hedge",
+      "e": 4495,
+      "n": -11188.12,
+      "height": 0.72,
+      "yaw": 83,
+      "ref": 17,
+      "width": 6.7,
+      "depth": 1.12
+    },
+    {
+      "kind": "hedge",
+      "e": 4495.95,
+      "n": -11197.32,
+      "height": 0.72,
+      "yaw": 83,
+      "ref": 17,
+      "width": 10.5,
+      "depth": 1.12
+    },
+    {
+      "kind": "hedge",
+      "e": 4494.6,
+      "n": -11165.68,
+      "height": 0.72,
+      "yaw": 78,
+      "ref": 17,
+      "width": 11.8,
+      "depth": 1.12
+    },
+    {
+      "kind": "rope",
+      "e": 4502.82,
+      "n": -11190.4,
+      "height": 0.63,
+      "yaw": 83,
+      "ref": 17,
+      "width": 4,
+      "depth": 0.085
+    },
+    {
+      "kind": "rope",
+      "e": 4503.76,
+      "n": -11197.6,
+      "height": 0.63,
+      "yaw": 83,
+      "ref": 17,
+      "width": 4,
+      "depth": 0.085
+    },
+    {
+      "kind": "lantern",
+      "e": 4516.75,
+      "n": -11022.44,
+      "height": 5.06,
+      "yaw": 0,
+      "color": "#333c39",
+      "ref": 18
+    },
+    {
+      "kind": "lantern",
+      "e": 4521.41,
+      "n": -11033.72,
+      "height": 5.06,
+      "yaw": 0,
+      "color": "#333c39",
+      "ref": 18
+    },
+    {
+      "kind": "lantern",
+      "e": 4529.01,
+      "n": -11039.04,
+      "height": 5.06,
+      "yaw": 0,
+      "color": "#333c39",
+      "ref": 18
+    },
+    {
+      "kind": "lantern",
+      "e": 4542.39,
+      "n": -11033.85,
+      "height": 5.06,
+      "yaw": 0,
+      "color": "#333c39",
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4524.73,
+      "n": -11011.63,
+      "height": 6.1,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4529.59,
+      "n": -11005.32,
+      "height": 7.2,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4546.51,
+      "n": -11033.73,
+      "height": 5.2,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4554.14,
+      "n": -11033.1,
+      "height": 6.5,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4507.97,
+      "n": -11035.75,
+      "height": 3.4,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4512.84,
+      "n": -11039.16,
+      "height": 2.8,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4517.7,
+      "n": -11042.58,
+      "height": 3.1,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4522.57,
+      "n": -11045.99,
+      "height": 3.2,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4527.44,
+      "n": -11049.4,
+      "height": 3.5,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4525.35,
+      "n": -11053.49,
+      "height": 6.5,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4530.51,
+      "n": -11057.87,
+      "height": 5.0,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4537.39,
+      "n": -11062.62,
+      "height": 6.4,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "deciduous",
+      "e": 4532.54,
+      "n": -11065.68,
+      "height": 5.3,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4497.34,
+      "n": -11042.25,
+      "height": 1.46,
+      "yaw": 0,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4497.8,
+      "n": -11043.6,
+      "height": 1.24,
+      "yaw": 47,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4496.94,
+      "n": -11045.5,
+      "height": 0.94,
+      "yaw": 94,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4498.5,
+      "n": -11046.41,
+      "height": 1.04,
+      "yaw": 141,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4499.42,
+      "n": -11047.58,
+      "height": 1.38,
+      "yaw": 188,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4500.69,
+      "n": -11048.6,
+      "height": 1.42,
+      "yaw": 235,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4503.01,
+      "n": -11049.2,
+      "height": 1.09,
+      "yaw": 282,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4503.44,
+      "n": -11050.57,
+      "height": 0.92,
+      "yaw": 329,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4505.6,
+      "n": -11051.23,
+      "height": 1.18,
+      "yaw": 16,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4507.09,
+      "n": -11052.17,
+      "height": 1.45,
+      "yaw": 63,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4507.84,
+      "n": -11053.41,
+      "height": 1.3,
+      "yaw": 110,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4510.36,
+      "n": -11053.92,
+      "height": 0.97,
+      "yaw": 157,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4511.01,
+      "n": -11055.2,
+      "height": 0.99,
+      "yaw": 204,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4512.64,
+      "n": -11056.08,
+      "height": 1.33,
+      "yaw": 251,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4514.7,
+      "n": -11056.78,
+      "height": 1.45,
+      "yaw": 298,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4515.15,
+      "n": -11058.14,
+      "height": 1.16,
+      "yaw": 345,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4517.54,
+      "n": -11058.71,
+      "height": 0.92,
+      "yaw": 32,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4518.67,
+      "n": -11059.8,
+      "height": 1.12,
+      "yaw": 79,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4519.72,
+      "n": -11060.91,
+      "height": 1.43,
+      "yaw": 126,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4522.16,
+      "n": -11061.46,
+      "height": 1.36,
+      "yaw": 173,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4522.63,
+      "n": -11062.81,
+      "height": 1.02,
+      "yaw": 220,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4523.91,
+      "n": -11063.83,
+      "height": 0.95,
+      "yaw": 267,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4524.94,
+      "n": -11064.96,
+      "height": 1.27,
+      "yaw": 314,
+      "ref": 18
+    },
+    {
+      "kind": "shrub",
+      "e": 4524.84,
+      "n": -11066.54,
+      "height": 1.46,
+      "yaw": 1,
+      "ref": 18
     }
   ],
   "views": [
