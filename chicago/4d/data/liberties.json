@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1511,
+  "count": 1512,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96774,6 +96774,48 @@
       ]
     },
     {
+      "id": "L-1871-crosbys-interior-4086",
+      "title": "Inside Crosby’s Opera House on Washington Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place."
+        },
+        {
+          "label": "What is attested",
+          "text": "Leslie’s November 10, 1866 engraving shows the grades, proscenium boxes and curtain. Sheahan described the circles and six boxes in March 1866. The Chicago Tribune of September 29, 1871 describes the new curtain, upholstery, gilt, gas lighting and 350 parquet chairs. Carbutt’s stereograph gives the Washington Street front."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The Tribune reports that the architectural lines survived the refit. We keep the earlier arrangement with the later finishes and assume the work was complete by that afternoon."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The rooms fit inside the existing rectangular exterior. We compress the house into its four levels, with level seating, side stairs, steps to the stage, a saloon, offices, studios, shops and a gallery. The State Street concert wing lies outside this plan. The seat rows, furniture, shades of paint, ornaments, painted backdrop, six chandeliers over the boxes and lamp strength are estimates. We light the house during a visit for visibility even before the reported evening lighting."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare a dimensioned seating plan, sections and a dated view of the refitted auditorium."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4086"
+      ]
+    },
+    {
       "id": "L-1871-interior-cornice-soffit-4075",
       "title": "Cornices, plastered stair soffits and bench tools in the 1871 rooms",
       "section": "per_subject",
@@ -97493,8 +97535,8 @@
       ]
     },
     {
-      "id": "L-1871-crosbys-interior-4086",
-      "title": "Inside Crosby’s Opera House on Washington Street",
+      "id": "L-1893-fair-people",
+      "title": "Visitors and staff on a summer outing",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -97503,27 +97545,19 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place."
+          "text": "Scatter anonymous visitors along the fair walks and place attendants, servers and street cleaners by the entrances, refreshment stands and walks."
         },
         {
-          "label": "What is attested",
-          "text": "Leslie’s November 10, 1866 engraving shows the grades, proscenium boxes and curtain. Sheahan described the circles and six boxes in March 1866. The Chicago Tribune of September 29, 1871 describes the new curtain, upholstery, gilt, gas lighting and 350 parquet chairs. Carbutt’s stereograph gives the Washington Street front."
+          "label": "Evidence",
+          "text": "The visitor and staff notes (the project's notes on fair people) compare Official Views with the Official Directory’s admissions and concession rules, Flinn’s guide and Higinbotham’s report on evening use."
         },
         {
-          "label": "What is inferred",
-          "text": "The Tribune reports that the architectural lines survived the refit. We keep the earlier arrangement with the later finishes and assume the work was complete by that afternoon."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "The rooms fit inside the existing rectangular exterior. We compress the house into its four levels, with level seating, side stairs, steps to the stage, a saloon, offices, studios, shops and a gallery. The State Street concert wing lies outside this plan. The seat rows, furniture, shades of paint, ornaments, painted backdrop, six chandeliers over the boxes and lamp strength are estimates. We light the house during a visit for visibility even before the reported evening lighting."
+          "label": "Limits",
+          "text": "The posts, number discs, staffing hours and individual clothes are conjectural. Reused summer costumes include approximations from 1904. The scene deliberately samples a small part of the public."
         },
         {
           "label": "How to resolve",
-          "text": "Compare a dimensioned seating plan, sections and a dated view of the refitted auditorium."
-        },
-        {
-          "label": "Review",
-          "text": "Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles."
+          "text": "Compare dated street photographs with booth assignments, uniform orders and concession payrolls."
         },
         {
           "label": "Recorded",
@@ -97531,7 +97565,7 @@
         }
       ],
       "work_refs": [
-        "T-4086"
+        "T-4347"
       ]
     },
     {

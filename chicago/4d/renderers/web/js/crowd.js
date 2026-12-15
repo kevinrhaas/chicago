@@ -1463,6 +1463,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
+        p.task = o.task ?? null;
+        p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
         // T-4172 (L9): a haul to and fro is carried one way (from its place to the pile) and walked back empty.
         p.ladenOut = o.laden === 'out';
@@ -2306,7 +2308,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { appearance: { asset_id: p.assetId } } });
+          p.actor ?? { personId: p.key, instance: { appearance: { asset_id: p.assetId, ...(scene === '1893' ? { dress_of:p.dressOf } : {}) } } });
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
