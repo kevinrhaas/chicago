@@ -50688,3 +50688,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare the outline against street photographs from different directions and distances. See also L-elm-height.
 **Ticket:** T-4345.
 **Recorded:** 2026-12-15.
+
+### L-1893-fair-people — Visitors and staff on a summer outing
+
+**Decision:** Scatter anonymous visitors along the fair walks and place attendants, servers and street cleaners by the entrances, refreshment stands and walks.
+**Evidence:** The [visitor and staff notes](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md) compare Official Views with the Official Directory’s admissions and concession rules, Flinn’s guide and Higinbotham’s report on evening use.
+**Limits:** The posts, number discs, staffing hours and individual clothes are conjectural. Reused summer costumes include approximations from 1904. The scene deliberately samples a small part of the public.
+**How to resolve:** Compare dated street photographs with booth assignments, uniform orders and concession payrolls.
+**Ticket:** T-4347.
+**Recorded:** 2026-12-15.

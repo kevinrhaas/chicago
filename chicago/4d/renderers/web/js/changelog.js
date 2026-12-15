@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3888, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A July outing at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk the Midway and the Court of Honor alongside summer visitors and families.',
+      'Look for ticket attendants at the wheel, aprons at the café entrances and street cleaners sweeping the walks.',
+    ] },
+  { v: 3887, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A steadier stride on busy streets', kind: 'improvement',
+    items: [
+      'In Full detail, watch a pedestrian walk away. Their feet keep time with their steps as they rejoin the crowd.',
+      'The first groups of pedestrians load in smaller batches as you enter a street.',
+    ] },
+  { v: 3886, ts: '2026-12-15T22:18:36.020Z', date: 'Dec 15, 2026, 4:18 PM CT', title: 'Look closer at the Grand Basin', kind: 'improvement',
+    items: [
+      'Three new photo stops lead to the Republic, Columbian Fountain and Lion Fountain.',
+      'Inspect the monuments for five historic photographs. Look for the raised lettering on Columbia’s barge.',
+      'Compare the Administration dome and the lower roof of Manufactures with period photographs.',
+    ] },
   { v: 3885, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'Walk Woodlawn and the hotels along the Midway', kind: 'feature',
     items: [
       'Explore 359 mapped homes and three more hotels near the fair. Inspect shows which house numbers appear in the 1893 directory.',
