@@ -9,7 +9,7 @@ import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes on
 import { seasonUniforms } from './season.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { patchLeafLight } from './leaf-light.js';
-import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
+import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
 export const TREE_ALPHA_CUTOFF = 0.38;
 const TILE = 512;
@@ -282,9 +282,19 @@ chiWindMatrix = chiWindMatrix * instanceMatrix;
 #endif
 vec3 chiW = (chiWindMatrix * vec4(transformed, 1.0)).xyz;
 mat3 chiWindFrame = mat3(chiWindMatrix);
-float chiS = sin(uWind * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
-           + sin(uWind * 1.63 + chiW.x * 0.113 - chiW.z * 0.087) * 0.28;
+// Slow bends travel out from the bole. Delay and damp the faster mode
+// more strongly as the outer shoot takes on water or snow. Sample the
+// gust downwind at the earlier phase, without frame-dependent history.
+float chiReach = smoothstep(.05,.83,abs(aFlex));
+float chiMass = clamp(.48*branchRain.x+.82*branchSnow,0.,1.);
+float chiDelay = chiReach*(.19+.27*chiMass);
+float chiS = sin((uWind-chiDelay) * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
+           + sin((uWind-chiDelay) * 1.63 + chiW.x * 0.113 - chiW.z * 0.087)
+             * 0.28 * (1.-.46*chiReach*chiMass);
+vec3 chiRest = chiW;
+chiW.xz += chiWindDirection * (${GUST.speed.toFixed(2)} * chiDelay);
 float chiGust = chiTownGust(chiW);
+chiW = chiRest;
 chiS *= chiGust;
 // T-3383: a wall vine's leaves carry their flex NEGATIVE (buildWallVineTemplate).
 // Its +x is out of the wall it is held flat on, 2-16 cm off the stone, and a
@@ -326,7 +336,11 @@ ${leaves ? `
 // zero at clock zero, and wall vines retain their outward-only deformation.
 if (uChiLeafFlutter > 0.5) {
   float chiPhase = chiW.x * 1.7 + chiW.z * 1.3 + chiW.y * 2.3;
-  float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
+  // The centre vein bends with the stem. Different blades twist about
+  // it at different rates. All vertices share the base flex of the leaf.
+  float bladePhase = uv.x < -.5 ? abs(aFlex)-.13*uv.y : chiFlex;
+  float flutterRate = 4.7 + 1.18*sin(37.*bladePhase);
+  float chiFlutter = (sin(uWind * flutterRate + chiPhase) - sin(chiPhase))
     * 0.019 * chiFlex * chiFlex * (1.0 - chiWall) * chiGust;
   // Anchor the blade by its petiole. Broad leaves can twist along
   // their midrib while the branch still carries the entire spray.
@@ -368,6 +382,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-wilt-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
+  material.customProgramCacheKey = () => `tree-surface-inertia-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

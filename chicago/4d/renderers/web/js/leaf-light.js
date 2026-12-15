@@ -62,7 +62,15 @@ ${lowSpec ? '' : `
   float chiBladeWeight = clamp(${mask},0.,1.);
   float chiSkyView = clamp((normal * mat3(viewMatrix)).y*.5+.5,0.,1.);
   vec3 chiBounce = gl_FrontFacing ? vec3(.96,1.,.98) : vec3(1.07,1.06,1.13);
-  reflectedLight.indirectDiffuse *= mix(vec3(1.),chiBounce*(.68+.34*chiSkyView),chiBladeWeight);
+  // Approximate the second trip through neighbouring leaves. In a
+  // shadowed spray, the ambient light picks up their pigment. Keep the
+  // incident beam and its shadow visibility separate from this sky term.
+  vec3 chiPigment = diffuseColor.rgb;
+  float chiPeak = max(.025,max(chiPigment.r,max(chiPigment.g,chiPigment.b)));
+  float chiSun = dot(reflectedLight.directDiffuse,vec3(.28,.62,.10));
+  float chiInterior = (1.-smoothstep(.025,.46,chiSun/chiPeak))*(1.-.6*chiSkyView);
+  vec3 chiFiltered = mix(vec3(1.),.51+.61*chiPigment/chiPeak,chiInterior);
+  reflectedLight.indirectDiffuse *= mix(vec3(1.),chiBounce*chiFiltered*(.68+.34*chiSkyView),chiBladeWeight);
   // Smoothly darken the undersides occluded from the sky. A distant
   // sun-facing rim blends with the same haze already used by the town.
   #if defined(USE_FOG) && NUM_DIR_LIGHTS > 0

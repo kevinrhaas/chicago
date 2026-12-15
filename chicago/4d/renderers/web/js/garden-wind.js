@@ -84,9 +84,12 @@ vec3 chiGardenLocal(vec2 delta, mat4 frame) {
   ${leaves ? /* glsl */`
   if (uGardenFlutter > 0.5) {
     float tip = floor(aGardenWind * 0.5) / 127.0;
-    float phase = root.x * 1.7 + root.z * 1.3;
+    // Delay each free tip relative to its stem. Drier, drooping
+    // blades have less spring. Period and position still wrap together.
+    float phase = root.x * 1.7 + root.z * 1.3 + .63*position.y
+      - (.54+.43*chiGardenWilt)*tip;
     float flutter = (sin(uGustClock * ${radians[2]} + phase) - sin(phase))
-      * tip * 0.014 * chiTownGust(root);
+      * tip * 0.014 * chiTownGust(root)*(1.-.36*chiGardenWilt);
     delta += vec2(-chiWindDirection.y, chiWindDirection.x) * flutter;
   }
   ` : ''}

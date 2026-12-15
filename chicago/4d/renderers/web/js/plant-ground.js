@@ -2,6 +2,7 @@
 // single draw per forest. Every sample follows the planter's surface, and
 // all of the pattern coordinates are anchored to the plant, never the eye.
 import * as THREE from 'three';
+import { LEAF_SKY } from './time-of-day.js';
 import { uGustClock, uTownWind } from './wind-gust.js';
 import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
@@ -42,6 +43,9 @@ export function plantGround(group, groundAt, confidence, level, name) {
     shader.uniforms.driftRain=WET_UNIFORMS.chiWetP;
     shader.uniforms.driftClock=uGustClock;
     shader.uniforms.driftWind=uTownWind;
+    shader.uniforms.patchSky=LEAF_SKY;
+    shader.uniforms.patchTurn=seasonUniforms.uChiTurn;
+    shader.uniforms.patchBare=seasonUniforms.uChiBare;
     shader.uniforms.groundFall=seasonUniforms.uChiLitter;
     shader.uniforms.groundBloom=seasonUniforms.uChiBloom;
     shader.uniforms.groundSnow=seasonUniforms.uChiSnow;
@@ -91,7 +95,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
           }
         }
       `);
-    shader.fragmentShader='uniform float groundFall,groundSnow; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
+    shader.fragmentShader='uniform vec4 driftRain; uniform float patchSky,patchTurn,patchBare,groundFall,groundSnow; varying vec2 patchUv; varying vec4 petal; varying float reach;\n'+
       shader.fragmentShader.replace('#include <color_fragment>',`
         if (patchUv.x>1.) {
           vec2 q=patchUv-vec2(patchUv.x>4.5 ? 6. : 3.,0.);
@@ -102,7 +106,20 @@ export function plantGround(group, groundAt, confidence, level, name) {
         float r=length(patchUv)*2.;
         if(r>1. || reach<.001) discard;
         float k=1.-smoothstep(.1,1.,r);
-        diffuseColor=vec4(.021,.015,.007,.46*k*k);
+        // Soil between the root ridges traps water. Irregular lobes
+        // keep the contact patch from reading as a circular decal.
+        float turn=atan(patchUv.y,patchUv.x+.00001)+abs(petal.a);
+        float ridge=pow(.5+.5*cos(5.*turn+.83*sin(3.*turn+4.*r)),3.);
+        float foot=1.-smoothstep(.06,.32+.24*ridge,r);
+        float damp=driftRain.x*(1.-.68*ridge);
+        float canopy=petal.a<0.?1.:1.-max(patchBare,groundSnow);
+        // The filtered light here is an estimate of canopy tint. The
+        // shadow map still supplies the actual sun visibility below.
+        vec3 filterLight=mix(vec3(.009,.024,.006),vec3(.052,.023,.004),patchTurn);
+        vec3 soil=mix(vec3(.022,.013,.006),filterLight,canopy*k*.82);
+        float day=clamp(patchSky/.22,.0,1.);
+        diffuseColor=vec4(soil*(.23+.77*day)*(1.-.58*damp),
+          clamp(.31*k*k+.23*foot+.16*damp*k+.10*canopy*k,.0,.83));
         // Density falls off toward the drip line. Alternate colours and
         // rotate each silhouette in its own cell. Negative w is evergreen.
         if (groundSnow<.5) {
@@ -125,7 +142,15 @@ export function plantGround(group, groundAt, confidence, level, name) {
           float fall=petal.r>0.?1.:(petal.a>=.0?groundFall:0.);
           if (rand.x<.14*k && petal.r==0.)
             diffuseColor=mix(diffuseColor,vec4(.072,.034,.014,.78),1.-smoothstep(.62,1.,twig));
-          if(rand.y<.49*k) diffuseColor=mix(diffuseColor,vec4(dye*(.62+.43*rand.y+.31*rib+.27*p.y),.92),cover*fall);
+          if(rand.y<.49*k) diffuseColor=mix(diffuseColor,vec4(dye*(.62+.43*rand.y+.31*rib+.27*p.y)
+            *(.17+.83*day)*(1.-.42*damp),.92),cover*fall);
+          // Flakes of old bark in the hollows. Keep them close to the
+          // trunk and leave blooms and snow alone.
+          if(petal.r==0. && rand.y>.68 && r<.58) {
+            float chip=abs(p.y+.1*p.x)*13.+abs(p.x)*3.7;
+            diffuseColor=mix(diffuseColor,vec4(vec3(.074,.045,.022)*day*(1.-.52*damp),.8),
+              (1.-smoothstep(.68,1.,chip))*k);
+          }
         }
         }
         diffuseColor.a*=reach;

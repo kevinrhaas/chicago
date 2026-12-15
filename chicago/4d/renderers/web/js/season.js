@@ -16,7 +16,7 @@
  */
 
 import * as THREE from 'three';
-import { treeDay, datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
+import { recentGrowth, treeDay, datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -142,12 +142,14 @@ export function applySeasonLook(season, date = null) {
 // A cool calm morning can leave droplets or rime. A snow shower
 // dusts upper branches even before the seasonal ground cover builds up.
 // Keep the town snow and its historic weather records untouched.
-export function plantWeather(weather, hhmm) {
+export function plantWeather(weather, hhmm, date = null) {
+  const g = recentGrowth(date);
   const temperature = weather.tempF ?? 50;
-  const hour = Number(String(hhmm).slice(0,2));
+  const hour = Number(String(hhmm).slice(0,2)) + (Number(String(hhmm).slice(3,5)) || 0)/60;
   const morning = Math.max(0,1-Math.abs(hour-6)/4);
   const calm = Math.max(0,1-weather.windMps/7);
-  const dew = weather.falling ? 0 : morning*calm*(1-seasonUniforms.uChiDry.value);
+  const moisture = g ? .55+.45*g.soil : 1;
+  const dew = weather.falling ? 0 : morning*calm*moisture*(1-seasonUniforms.uChiDry.value);
   const dust = weather.falling && weather.precip === 'snow' ? weather.intensity : 0;
   seasonUniforms.uChiDew.value = temperature>32 ? dew : 0;
   seasonUniforms.uChiFrost.value = temperature<=32 ? Math.max(.18,morning*calm) : 0;
@@ -158,10 +160,15 @@ export function plantWeather(weather, hhmm) {
   const water = Math.max(0,Math.min(1,weather.wet ?? 0));
   const thaw = Math.max(0,Math.min(1,(temperature-32)/12));
   const snow = seasonUniforms.uChiSnow.value;
-  seasonUniforms.uChiWilt.value = sun*warmth*(1-water)*(1-snow);
+  // Rain retained in the soil buffers wilting. Hot, dry days leave a
+  // small afternoon droop even when the current air is cooler.
+  const stress = g ? Math.min(1, warmth*(1-.48*g.soil)
+    + Math.max(0,g.heat)*.4*(1-g.soil) + .24*seasonUniforms.uChiDry.value) : warmth;
+  seasonUniforms.uChiWilt.value = sun*stress*(1-water)*(1-snow);
   seasonUniforms.uChiGlaze.value = Math.min(1, Math.max(0,(36-temperature)*.25))
     * Math.max(water, snow*.36, dust*.28);
-  seasonUniforms.uChiBranchSnow.value = Math.max(snow*(1-thaw*(.54+.46*sun)),dust);
+  seasonUniforms.uChiBranchSnow.value = Math.max(
+    Math.max(snow, g ? g.snow*(.5+.5*g.frost) : 0)*(1-thaw*(.54+.46*sun)), dust);
 }
 
 /** Install the shared uniforms on a shader (inside an onBeforeCompile). */
