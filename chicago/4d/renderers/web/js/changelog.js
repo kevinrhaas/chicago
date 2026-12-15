@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3871, ts: '2026-12-15T14:59:07.041Z', date: 'Dec 15, 2026, 8:59 AM CT', title: 'A closer look at Chicago’s fair waterfronts', kind: 'improvement',
+    items: [
+      'Look for the 1893 pier seats, the lamps on the canal bridges and launches reflected in both lagoons.',
+      'Follow the dry approaches along the canals and past the Casino, then try the bridges and the Swedish steps on the north grounds.',
+    ] },
   { v: 3870, ts: '2026-12-15T14:02:04.533Z', date: 'Dec 15, 2026, 8:02 AM CT', title: 'Busy streets take less work to draw', kind: 'improvement',
     items: [
       'People behind you keep walking and casting shadows. Skipping their unseen detail leaves more room for the crowd ahead.',
