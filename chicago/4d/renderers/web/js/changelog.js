@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 3830, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Follow the promenade past Germany and Spain', kind: 'feature',
+    items: [
+      'Take the broader lakeside walk under the trees, passing benches and tall lamps. Paved paths lead to the pavilion steps.',
+    ] },
+  { v: 3829, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Visit the national pavilions at the 1893 fair', kind: 'feature',
+    items: [
+      'Walk up the steps of Spain’s Silk Exchange, pass Haiti’s columned porch and look for the dragons on Norway’s roof.',
+      'Explore ten more period photographs in Inspect. Six offer an estimated place to stand, including the view of Germany beside Spain.',
+    ] },
+  { v: 3828, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Close the gaps at the ends of 1893 roofs', kind: 'fix',
+    items: [
+      'Look across the lagoon from above. The short ends of gabled and hipped roofs now stay visible as you circle them.',
+    ] },
   { v: 3827, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Walk the 1933 Midway from Lindy Loop to Bozo', kind: 'feature',
     items: [
       'Climb the steps at Lindy Loop or take the ramp to Bozo. Across the drive, follow the wooden chute of Flying Turns.',
