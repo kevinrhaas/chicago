@@ -14,23 +14,11 @@ Use the full 5949 × 4338 Union News image and the UChicago Zoomify level 4 fram
 | La Rábida | 4951, 3033 | 2987, 1766 | 11.3 m |
 | Illinois | 3386, 1181 | 2085, 753 | 2.8 m |
 
-The preliminary survey remains in `source-pixels.json`. The terrain builder splices the later readings from [terrain-pixels.json](terrain/terrain-pixels.json) into that survey. It retains the original Water Gate fit and checks. The 2.5 m grid and 8 m bank transition smooth small changes in the channel edges.
-
-| Restored site | Area of restored outline in previous water | Shortest new horizontal distance to water |
-| --- | --- | --- |
-| Music Hall | 20.80% | 14.72 m |
-| Casino | 0.08% | 16.94 m |
-| Agriculture | 0.32% | 12.12 m |
-| Fire and Guard Station | 100% | 4.75 m |
-| La Rábida | 4.58% | 7.00 m |
-| Illinois | 0.24% | 6.56 m |
-| Peristyle | 0% | 2.50 m |
-
-The area comparison intersects each restored ground polygon with the pre-review mask. Clearance uses the new vector bank before terrain sampling. Agriculture and Illinois also recover their missing wall and roof sections. Two shrubs move inland on the convent bank. The existing Peristyle piers already clear the narrow passage, so the two bridges and landing heights stay in place.
+See the [bank survey](terrain/README.md#harbor-inlet-and-island-banks) for the measured change at each site. Restoring the full Music Hall outline recovers 784.5 m². Of that area, 638.6 m² lay over the previous water mask. The new quay leaves 17.1 m between the wall and water. This is a measurement of the model. The two registrations differ by 12.4 m at the control above.
 
 ## Wooded Island
 
-The point supporting the north bridge approach now follows the Union shoreline around (3546, 1540). The unlettered mark there is too close to the bridge and too poorly identified to assign a building. At the opposite end of the island a separate patch marked Hunters’ Camp lies roughly between (3544, 2527) and (3742, 2466), about 3,400 m² by a coarse fourteen-point reading. Its apparent extent includes the current south bridge midpoint (3666, 2493.5). The two short channel cuts, date of occupation and exact hut position still need independent evidence. This change leaves the existing southern crossing and water there intact.
+The Union shoreline includes a stepped, unlettered building on the north bridge approach. The plan gives no certain function. Two [southern crossings](island-crossings.md) land on the smaller island marked Hunters’ Camp. Union News places the Australian Squatters’ Hut east of the path. The April plan shows a small rectangle west of the path whose identity remains unknown.
 
 ## Checks
 

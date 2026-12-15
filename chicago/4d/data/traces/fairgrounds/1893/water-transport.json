@@ -1,5 +1,5 @@
 {
-  "source_ids": ["flinn_1893_official_guide", "arnold_marine_cafe_1893", "union_news_jackson_park_1893"],
+  "source_ids": ["flinn_1893_official_guide", "official_views_columbian_1893", "higinbotham_1898_fair_report", "union_news_jackson_park_1893"],
   "note": "Flinn describes interior boat trips in 1893. The craft and their positions illustrate the service. No individual departure on July 1 is asserted.",
   "sites": [
     {"id":"horticulture_landing","label":"Horticulture terrace landing","e":4425.2,"n":-11383.43,"heading":0,"kind":"launch","landing":{"head_e":4405.7,"slope_e":4408,"terrace_m":1.62,"steps":false},"reading":"Flinn places a landing at the center of the waterside terrace. The timber float, ramp, fare sign and moored electric boat are reconstructed."},

@@ -1,60 +1,14 @@
-# Great Landing Pier, July 1, 1893
+# Casino Pier and water transportation on July 1, 1893
 
-Choose **Great Landing Pier** in Go to. The approach starts on land beside
-the Casino. The opening in the shore rail leads to the north side of the
-fixed deck. Walk past the steamer, round the far end of the covered sidewalk,
-and return on the other side. The pier and ship have separate inspection cards.
+## Evidence and limits
 
-## Placement and dimensions
+* The [Union News plan](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg) places the landward turn at approximately (5043, 2818) pixels, east of the Casino. The project registration gives (5378.690, −11874.615) m. The lakeward direction follows the long edges toward (5671, 2548). Projection residuals for this source are 7.31 m RMS.
+* Union News prints 250 × 2,500 feet. The [Official Directory, p. 202](https://archive.org/details/officialdirector00worl/page/202/mode/1up) gives 250 × 2,300 feet and confirms loops at both ends. The model uses a 76.2 m width. The distance from the north approach to the outer edge is 700 m, about 2,297 feet. Including the south apron gives 762 m, or 2,500 feet. This reconciles two possible starting points provisionally. The additional short span west of the apron covers the channel in the registered water mask. Higinbotham describes a tunnel between Agriculture and the Casino, used by launches and gondolas. The span preserves the waterway under the approach. Its exact construction remains uncertain.
+* [Official Views, plate 83](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_83) shows the covered loop, benches, central stand, ticket booths, lamps, parallel rows of passenger shelters and their barriers. The lower left sign reads “THIS IS THE MOVING SIDEWALK.” The stand advertises a concert. The inferred pile spacing, colors and number of bays simplify the view. [Flinn, pp. 171–172](https://archive.org/details/officialguidetow00flin/page/171/mode/1up) gives a five-cent fare and speeds of three and six miles an hour.
+* [H. N. Higinbotham, Report of the President, pp. 93 and 313](https://archive.org/details/reportofpresiden00worluoft/page/313/mode/1up) confirms the half-speed outer strip and seated inner strip. He reports that construction delays kept the walk out of service until July. The precise day is unresolved. This reconstruction shows a stationary installation. The visitor can follow the level public planks on either side. The moving machinery and boarding gates are closed.
+* [Scientific American, May 13](https://archive.org/details/sim_scientific-american_1893-05-13_68_19) gives the steamer's 362 × 42 ft dimensions, seven elliptical turrets, 225 × 30 ft saloon, four gangways per side and 257 ft upper promenade. [June 3](https://archive.org/details/sim_scientific-american_1893-06-03_68_22) reports her arrival and first Chicago excursion on May 19. [Plate 82](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_82) anchors the two-tier silhouette, lettering, pilot house, masts, stack and landing shelters. The exact berth, livery and flag details are estimates.
+* [Flinn, pp. 20–21](https://archive.org/details/officialguidetow00flin/page/20/mode/1up) describes lagoon excursions. [Higinbotham, p. 313](https://archive.org/details/reportofpresiden00worluoft/page/313/mode/1up) confirms storage batteries and overnight charging at the South Pond. The May 13 account describes the launches already using the waterways. [Plate 35](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_35) places a Venetian boat with two sails facing Mines. [Plate 43](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_43), [plates 51–52](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_51) and the [Illinois stereograph](https://www.loc.gov/pictures/item/2017651051/) inform the gondolas and striped Japanese boat. Their exact positions on July 1 are unknown. The six lagoon craft illustrate the documented types and rock gently within verified water areas.
 
-The [Union News map](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg)
-locates the inner return beside the Casino. Its centre at pixel (5042, 2819)
-on the 5949 × 4338 image projects to about E 5378.1, N −11875.2 with the
-fairground registration. The model runs parallel to the Casino at bearing
-66.6°, with that centre 63.7 m from the inshore end. This leaves space to
-enter from the promenade at the south end of the Peristyle.
+## Checks
 
-The map labels a 250 × 2,500 ft pier but cuts off the lake end. The
-[Official Directory, p. 202](https://archive.org/details/officialdirector00worl/page/202/mode/1up)
-describes the Park Haven pier as 250 × 2,300 ft, with a return at each end.
-We use its dimensions, 76.20 × 701.04 m, and the map for the inshore location.
-[Official Views, plate 83](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_83)
-shows the near return from the Casino. It guides the shape of the curve,
-the parallel covered runs, the benches, and the placement of the lamps and
-landing shelters along the edges. The loop radii, flare lengths, deck height,
-spacing of piles, planking, lamps and shelters, and colours are estimates.
-
-## Was the sidewalk running?
-
-[Flinn, pp. 166, 171–172](https://archive.org/details/officialguidetow00flin/page/171/mode/2up)
-describes the nickel admission and the 3 and 6 mph platforms. The later
-[Report of the President, pp. 313–314](https://archive.org/details/reportofpresiden00worluoft/page/313/mode/1up)
-records construction delays and says the sidewalk “was not operated until
-July”. It gives a total of 997,785 riders but no opening day. The model
-shows the photographed structure with the slower outer platform and rows of
-seats on the inner one. Its state of completion on July 1 is uncertain.
-There is no ride animation or boarding. Only the fixed deck carries the walker.
-
-## Steamer berth
-
-[Official Views, plate 82](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_82)
-shows the *Christopher Columbus* alongside, the rounded hull, open deck
-edges, enclosed saloons, one funnel, masts and the shore ticket facilities.
-The [Chicago Tribune, December 4, 1892](https://chicagology.com/columbiaexpo/fair080/)
-gives 362 ft overall and a 42 ft beam at launch. The
-[biography of Captain J. McArthur, pp. 990–991](https://archive.org/details/historyofgreatla02mansuoft/page/991/mode/1up)
-dates his departure with the new whaleback to May 1893 and describes its
-exposition service. The [president's report, p. 309](https://archive.org/details/reportofpresiden00worluoft/page/309/mode/1up)
-confirms the fair traffic. An exact July 1 itinerary remains unverified.
-
-One moored vessel illustrates that service. The berth on the north flank,
-trim, superstructure heights, window and lifeboat counts, lettering and
-mooring arrangement are interpretive. No wake is drawn for the berthed ship.
-
-## Walk and geometry checks
-
-Run `node tools/test_landing_pier_1893.mjs` from `4d`. Both detail levels
-exercise the walker over a 1.5 km circuit, probe the planks, return roofs
-and rail collisions, and check the ship dimensions at the waterline.
-Overhead picks verify that the two cards retain their own sources.
-`node tools/test_court_walk_1893.mjs` covers the adjacent Court approach.
+Follow the north approach from beside the Casino or take the south approach beside Agriculture. The test walks both sides to the lake end using the scene heightfield, rendered deck and context collisions. It casts downward rays at regular intervals, checks that all seven boats remain over water and verifies the pier, sidewalk and steamer records. The timber map includes grain, seams and nail heads and releases with its material. Every flag uses the existing fair-wind shader.

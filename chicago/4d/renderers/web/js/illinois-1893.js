@@ -104,7 +104,7 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
     sill(x-w,x+w,z-.18,h);
   }
 
-  // Carry the wall and roof across the restored northeast corner.
+  // The straight north bank clears both east corners of the terrace.
   for(const part of [hall,north,south]) shell(part.pts,base,part===north?terrace-.018:terrace,shade,cream);
   const outline=[[.89,.96],[W-.89,.96],[W-.89,D-.96],[.89,D-.96]];
   const plan=pts=>pts.map(p=>xy(...p));
@@ -131,9 +131,9 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
   }
 
   for (side of [0,2]) {
-    const front=side===0, start=1.6;
+    const front=side===0;
     const stop=front?50.99:W-80;
-    const ranges=[[start,stop],[front?87.16:W-56.12,W-1.6]];
+    const ranges=[[1.6,stop],[front?87.16:W-56.12,W-1.6]];
     for(const [l,r] of ranges){
       const n=Math.round((r-l)/6.45), w=(r-l)/n;
       for(let i=0;i<n;i++){
@@ -181,7 +181,7 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
       face(white,at(j+1,7.95),at(j,7.95),at(j,8.17),at(j+1,8.17));
     }
     // Oculi on the returns are visible in the lagoon views.
-    for (const i of side===1?[0,1,2]:[0,1,2,3,4,5]) {
+    for (let i=0;i<6;i++) {
       const u=i<3?5.83+3*i:D-5.83-3*(i-3);
       const m=light?6:10;
       const oval=(j,r)=>[u+1.12*r*Math.cos(j*2*pi/m),1.87,15.49+.68*r*Math.sin(j*2*pi/m)];
@@ -190,27 +190,12 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
         face(shade,oval(j+1,1),oval(j,1),oval(j,1.26),oval(j+1,1.26));
       }
     }
-    for (const i of side===1?[0,1]:[0,1,2,3,4,5,6,7]) {
+    for (let i=0;i<8;i++) {
       const u=4.11+6.11*i;
       if (Math.abs(u-x)<w)continue;
       arch(u,.26,2.35,terrace+.63,8.21,.56,.32);
     }
   }
-  // Continue the window rhythm across the diagonal land-mask cut.
-  side=0;
-  const cut=t=>xy(W-.78-18.95*t,34.74+14.65*t);
-  for(let j=0;j<4;j++){
-    const u=(j+.16)/4,v=(j+.84)/4;
-    strip(cut(u),cut(v),datum+2.13,datum+8.1,recess);
-    const m=light?5:9;
-    for(let k=0;k<m;k++) {
-      const curve=i=>cut((u+v)/2-(v-u)*Math.cos(i*pi/m)/2);
-      vertex(cut((u+v)/2),datum+8.1,dark);
-      for(const i of [k+1,k])vertex(curve(i),datum+8.1+2.09*Math.sin(i*pi/m),dark);
-    }
-    strip(cut(u-.01),cut(v+.01),datum+7.86,datum+8.10,wall);
-  }
-  strip(cut(0),cut(1),datum+12.3,datum+12.72,white);
   // The three recessed doors and triple windows align with three
   // semicircular openings. The projecting turrets have shallow cupolas.
   side=0;

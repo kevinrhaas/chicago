@@ -130,32 +130,34 @@ def join_southern_shores(union, raymond):
 def build(baseline, supplement, controls, datum, routes):
     require(datum["crs"] == "EPSG:26916", "the working grid is in NAD83 / UTM zone 16N")
     require((baseline["width"], baseline["height"]) == (5949, 4338), "wrong Union News frame")
-    main = baseline["features"]
+    main = baseline["features"].copy()
     extra = supplement["union"]
+    # Re-read only the named stretches on the same Union News sheet.
+    # Keep the original source-pixels survey and registration reproducible.
+    for name, revision in extra["revised_banks"].items():
+        chain = main[name]
+        start, end = chain.index(revision["from"]), chain.index(revision["through"])
+        require(start < end, f"{name}: reversed bank anchors")
+        main[name] = chain[:start] + revision["pixels"] + chain[end + 1:]
     nearby = supplement["raymond"]
     union_local, union_fit = registration(controls, "union", datum)
     raymond_local, raymond_fit = registration(controls, "raymond", datum)
     domain = box(*BOUNDS)
 
-    # Retain the original provisional trace in source-pixels.json. The
-    # replacement quay readings end at identifiable vertices of that trace.
-    made_shore = main["shoreMid"][:main["shoreMid"].index([4681, 2504])] + extra["music_hall_quay"]
-    south_edge = extra["la_rabida"] + main["shoreSouth"][main["shoreSouth"].index([5045, 3127]):]
-    north_pond = main["northPond"][:main["northPond"].index([3565, 1228])] + extra["illinois_pond"]
-    south = join_southern_shores(union_local(south_edge), raymond_local(nearby["south_edge"]))
+    south = join_southern_shores(union_local(main["shoreSouth"]), raymond_local(nearby["south_edge"]))
     north = union_local(extra["north_edge"] + main["shoreNorth"] + extra["north_inlet_edge"]
-                        + made_shore + extra["harbor_edge"])
+                        + main["shoreMid"] + extra["harbor_edge"])
     shoreline = LineString(north + south)
     require(shoreline.is_simple, "shoreline crosses itself")
     sides = split(domain, shoreline)
     require(len(sides.geoms) == 2, "shoreline must cross both model edges exactly once")
     lake = next(side for side in sides.geoms if side.covers(Point(5985, -11500)))
-    tip = extra["japan_point"]
-    rest = main["woodedIsland"][main["woodedIsland"].index([3585, 1569]):]
-    wooded_island = Polygon(union_local(tip + rest))
-    lagoon = Polygon(union_local(main["lagoon"]), [wooded_island.exterior.coords])
+    wooded_island = Polygon(union_local(main["woodedIsland"]))
+    hunters_camp = Polygon(union_local(extra["hunters_camp"]))
+    lagoon = Polygon(union_local(main["lagoon"]),
+                     [wooded_island.exterior.coords, hunters_camp.exterior.coords])
     basins = {
-        "north_pond": Polygon(union_local(north_pond)),
+        "north_pond": Polygon(union_local(main["northPond"])),
         "lagoon": lagoon,
         "grand_basin": Polygon(union_local(main["grandBasin"])),
         "south_pond": Polygon(union_local(main["southPond"])),
@@ -204,7 +206,10 @@ def build(baseline, supplement, controls, datum, routes):
         ],
     }
     dry_names = {"midway_woodlawn_crossing", "wooded_island", "cottage_grove_context", "dry_spawn",
-                 "peristyle_south_paving", "peristyle_music_landing", "peristyle_casino_landing"}
+                 "peristyle_south_paving", "peristyle_music_landing", "peristyle_casino_landing",
+                 "music_hall_north", "casino_east", "convent_headland", "guard_station",
+                 "agriculture_east", "illinois_corner", "island_north_booth", "hunters_camp",
+                 "squatters_hut"}
     samples = {}
     for name, px in (extra["checks"] | {"dry_spawn": extra["dry_spawn"]}).items():
         if name in {"peristyle_water_gate", "peristyle_basin_return"}:

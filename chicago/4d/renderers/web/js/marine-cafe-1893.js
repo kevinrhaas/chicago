@@ -1,178 +1,446 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The Marine Café, Official Views 46, 48 and 52. The bridge is off the
-// short west face. Keep the approach clear on the outside of the trace.
+// Café de la Marine, north bank of the lagoon. Official Views, plates
+// 46 and 52 resolve the tall square roofs behind the round gallery bays.
+// Plate 48 looks back from this terrace along the bridge approach.
 import { roofFlag } from './roof-cloth-1893.js';
-import { cafeFrame, marineLanding } from './marine-landing-1893.js';
 
-const chalk='#f3e6ce', warm='#d6bd91', post='#684732', wood='#966747';
-const shade='#372d29', glass='#394445', roof='#654238', slate='#654c46', gilt='#ca9b51';
-const sides=[-1,1];
-const rect=(x,z,w,d)=>[[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]];
+export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,decks,walkEdges}) {
+  const part=record.parts[0], [,a,b,c]=part.pts;
+  const base=bottom-datum, pi=Math.PI, signs=[-1,1];
+  const plaster=part.wall, tile='#5d6766', dark='#322c26', oak='#63422f', timber='#774932';
+  const gold='#dfb367', bone='#f6e5c5', shadow='#af8a60', brick='#93694a';
+  const slate='#505962', flashing='#4e5248', ivory='#fff2d8', stripe='#99644c';
+  const floor=.48, upper=3.53, eave=5.91, half=10.935, core=6.64, end=27.11;
+  // x crosses the short bridge-facing elevation toward Fisheries.
+  // z runs inland and follows both surveyed long sides of the polygon.
+  let X=0,Z=0,C=1,S=0;
+  function turn(angle=0,x=0,z=0) {
+    X=x; Z=z; C=Math.cos(angle); S=Math.sin(angle);
+  }
+  function xy(x,z) {
+    const u=.5+(X+C*x-S*z)/(2*half), v=(Z+S*x+C*z+11)/(11+end);
+    return [a[0]+u*(b[0]-a[0])+v*(c[0]-b[0]),a[1]+u*(b[1]-a[1])+v*(c[1]-b[1])];
+  }
+  function wall(...pts) { walkEdges?.(part,pts.map(p=>xy(...p))); }
+  function put([x,z,y],tint,u=.94,v=.5) { vertex(xy(x,z),datum+y,tint,u,v); }
+  function face(tint,p,q,r,s) {
+    put(p,tint); put(q,tint); put(r,tint);
+    if(s) { put(p,tint); put(r,tint); put(s,tint); }
+  }
+  function panel(l,r,z,y,h,tint) { strip(xy(l,z),xy(r,z),datum+y,datum+h,tint); }
+  function box(l,r,f,t,y,h,tint,soffit=false) {
+    const pts=[xy(l,f),xy(r,f),xy(r,t),xy(l,t)];
+    for(let i=0;i<4;i++) strip(pts[i],pts[(i+1)%4],datum+y,datum+h,tint);
+    face(tint,[l,f,h],[r,f,h],[r,t,h],[l,t,h]);
+    if(soffit) face(tint,[l,f,y],[l,t,y],[r,t,y],[r,f,y]);
+  }
+  function ring(x,z,n,rows) {
+    for(let i=0;i<n;i++) {
+      const a=i*2*pi/n,c=Math.cos(a),s=Math.sin(a);
+      const point=([h,r],sign)=>{
+        const u=sign*r*Math.tan(pi/n);
+        return [x+s*r+c*u,z-c*r+s*u,h];
+      };
+      for(let j=1;j<rows.length;j++) {
+        const lo=rows[j-1],hi=rows[j];
+        face(hi[2],point(lo,-1),point(lo,1),point(hi,1),hi[1]?point(hi,-1):null);
+      }
+    }
+  }
+  function pane(x,z,y,w,h,n=1,door=false) {
+    const l=x-w/2,r=x+w/2, u=(door?113:1)/256, tint=door?'#9e603b':'#69767a';
+    panel(l-.095,r+.095,z-.024,y-.081,y+h+.1,oak);
+    for(let i=0;i<n;i++) {
+      const p=(j,k)=>put([l+(i+j)*w/n+(j?-.03:.03),z-.051,y+k*h],tint,u+j*109/256,k);
+      p(0,0); p(1,0); p(1,1); p(0,0); p(1,1); p(0,1);
+    }
+    if(!light&&!door) {
+      panel(l,r,z-.076,y+.67*h,y+.67*h+.064,shadow);
+      box(l-.14,r+.14,z-.18,z,y-.16,y-.062,plaster,true);
+    }
+  }
+  // Unequal spans on the back range make a low hipped roof.
+  function hip(l,r,f,t,y,h,run,color) {
+    const x=(l+r)/2;
+    for(const s of signs) {
+      const u=s<0?l:r, v=s<0?r:l, z=s<0?t:f, b=s<0?f:t;
+      const p=[u,z,y],q=[u,b,y],m=[x,z+s*run,h],n=[x,b-s*run,h];
+      face(color,p,q,n,m);
+      face(color,[v,z,y],p,m);
+      panel(v,u,z,y-.17,y,dark);
+      face(oak,[u,z,y-.17],[u,b,y-.17],q,p);
+      if(!light) for(let i=1;i<12;i++) {
+        const section=(at,end)=>[u+(x-u)*at,end?b-s*run*at:z+s*run*at,y+(h-y)*at+.02];
+        const a=i/12,d=a+.011;
+        face(flashing,section(a,false),section(a,true),section(d,true),section(d,false));
+      }
+    }
+  }
+  function finial(x,z,y) {
+    ring(x,z,light?4:6,[[y,.094],[y+.88,.053,flashing],
+      [y+1,.118,gold],[y+1.12,.046,gold],[y+1.42,0,dark]]);
+  }
+  // Slate courses wrap continuously around the changes in pitch.
+  function spire(x,z,n,y,r,h,color) {
+    const rows=[[y,r*.83],[y,r,oak],[y+.13,r*.966,color],
+      [y+.57,r*.865,color],[y+1.31,r*.743,color]];
+    if(!light) {
+      // Break the highlight into subtle uneven courses, with a thin drip
+      // line on every third course. A constant radius would make steps.
+      const colors=n===4?['#585e63','#555b5e','#596167','#555d62']:
+        ['#5d6665','#5b6362','#5f6967','#596364'];
+      const t=h-y-1.31;
+      const radius=d=>r*.743+(.064-r*.743)*d/t;
+      for(let i=1;i*.25<t-.05;i++) {
+        const d=i*.25;
+        rows.push([y+1.31+d,radius(d),colors[i%4]]);
+        if(i%3===0) rows.push([y+1.342+d,radius(d+.032),'#3f4545']);
+      }
+      if(n===4) for(const i of signs) for(const j of signs) {
+        const p=(d,w)=>[x+i*radius(d)+w,z+j*radius(d)-w*i*j,y+1.31+d+.015];
+        face('#756a56',p(0,-.032),p(0,.032),p(t,.032),p(t,-.032));
+        face('#756a56',p(0,.032),p(0,-.032),p(t,-.032),p(t,.032));
+      }
+    }
+    rows.push([h,.064,color],[h+.04,0,flashing]);
+    ring(x,z,n,rows);
+    finial(x,z,h-.05);
+  }
 
-export function drawMarineCafe(record,datum,bottom,kit) {
-  const {light,strip,vertex,slab,decks}=kit;
-  const part=record.parts[0];
-  const W=38.1,D=21.87;
-  const at=cafeFrame(part);
-  const base=bottom-datum;
-  function face(c,p,q,r,s) {
-    const put=([x,y,z])=>vertex(at(x,z),datum+y,c);
-    put(p); put(q); put(r);
-    if (s) {put(r); put(s); put(p);}
-  }
-  function belt(low,high,y,h,tint,cap) {
-    const l=low.map(p=>at(...p)),r=low===high?l:high.map(p=>at(...p));
-    for(let i=0;i<l.length;i++) {
-      const j=(i+1)%l.length;
-      strip(l[i],l[j],datum+y,datum+h,typeof tint==='function'?tint(i):tint,r[j],r[i]);
+  // Both public fronts open onto a single wooden terrace. Keeping its
+  // decking out of the dining room also preserves a closed door there.
+  function deck(l,r,f,t,name) {
+    const sides=[xy(l,f),xy(r,f),xy(r,t),xy(l,t)];
+    for(let j=0;j<4;j++) strip(sides[j],sides[(j+1)%4],bottom,datum+floor,timber);
+    decks?.push({id:record.id+':'+name,pts:sides,y:datum+floor});
+    const n=Math.ceil((t-f)/(light ? .57 : .236));
+    for(let i=0;i<n;i++) {
+      const z=f+i*(t-f)/n, top=f+(i+1)*(t-f)/n-.008;
+      const tint=['#bc905e','#c09a69','#bc9060','#c49765','#c09764'][i%5];
+      face(tint,[l,z,floor],[r,z,floor],[r,top,floor],[l,top,floor]);
+      face('#947451',[l,top,floor],[r,top,floor],[r,top+.008,floor],[l,top+.008,floor]);
     }
-    if (cap) slab(r,datum+h,cap);
   }
-  function box(x,z,w,d,y,h,c,cap=c) {
-    const p=rect(x,z,w/2,d/2);
-    belt(p,p,y,h,c,cap);
+  const entry=1.37;
+  function steps(front) {
+    const treads=[];
+    for(let i=0;i<3;i++) {
+      const z=front+.34*(i-2), y=.16*(i+1);
+      if(i<2) box(-entry,entry,z,z+.34,base,y,i?shadow:plaster);
+      panel(-entry,entry,z-.014,y-.074,y-.008,ivory);
+      treads.push([z,y]);
+    }
+    stair?.(xy,{left:-entry,right:entry,end:-core,treads});
+    for(const s of signs) {
+      const x=s*(entry+.072);
+      box(x-.066,x+.066,front-.71,front,base,.52,shadow);
+      wall([s*entry,front-.71],[s*entry,front]);
+    }
   }
-  // A gallery spans one directed edge of a rectangle or tower. The
-  // outer railing is built through, with diagonal boards at each bay.
-  function gallery(p,q,awning) {
-    const X=q[0]-p[0],Z=q[1]-p[1],len=Math.hypot(X,Z);
-    const pt=(u,y,d=0)=>[p[0]+X*u+Z*d/len,y,p[1]+Z*u-X*d/len];
-    function bar(a,b,y,h,c,d=0) {
-      face(c,pt(a,y,d),pt(b,y,d),pt(b,h,d),pt(a,h,d));
+  deck(-half,half,-11,-core,'west');
+  deck(core,half,-core,core,'south');
+  deck(-half,-core,-core,core,'north');
+  wall([-entry,-11],[-half,-11],[-half,end],[half,end],[half,entry]);
+  wall([entry,-11],[half,-11],[half,-entry]);
+  wall([-core,core],[-core,-core],[core,-core],[core,core]);
+  wall([-half,core],[half,core]);
+  steps(-11);
+  turn(pi/2);
+  steps(-half);
+  turn();
+
+  // Plain service range behind the gallery. Its hidden side and rear
+  // openings are estimates. The chimney rises at left in plate 46.
+  box(-half,half,core,end,base,5.67,plaster);
+  box(-half-.12,half+.12,core,end+.16,5.67,5.92,oak,true);
+  hip(-half-.32,half+.32,core-.28,end+.33,5.92,8.09,6.26,slate);
+  box(-10.72,-9.88,6.92,7.94,5.73,12.04,plaster);
+  box(-10.88,-9.72,6.82,8.05,12.04,12.36,dark,true);
+  // Two modest ventilators and their louver boards on the inland roof
+  // are conjectural, as is the placement of the kitchen delivery door.
+  for(const z of [14.76,19.06]) {
+    box(-1.31,1.31,z-1.52,z+1.52,7.83,8.95,timber);
+    for(const s of signs) for(let i=0;i<(light?2:5);i++) {
+      const y=8.23+i*(light ? .32 : .14);
+      panel(-1.2*s,1.2*s,z-s*1.54,y,y+.065,shadow);
+      strip(xy(1.33*s,z-s*1.42),xy(1.33*s,z+s*1.42),datum+y,datum+y+.065,shadow);
     }
-    function brace(a,b,y,h,w) {
-      const l=pt(a,y),r=pt(b,h),s=pt(b,h+w),t=pt(a,y+w);
-      face(wood,l,r,s,t);
-      if(!light) face(wood,t,s,r,l);
-    }
-    box(p[0],p[1],.16,.16,.22,7.68,post);
-    for(const y of [3.87,7.39]) {
-      bar(0,1,y,y+.26,post);
-      bar(0,1,y+.26,y+.33,warm);
+    hip(-1.55,1.55,z-1.8,z+1.8,8.96,9.75,1.19,tile);
+  }
+  for(let i=1;i<=3;i++) {
+    turn(i*pi/2,[0,half,0,-half][i],[0,(core+end)/2,end,(core+end)/2][i]);
+    const r=i===2?half:(end-core)/2;
+    panel(-r,r,-.023,.27,.65,brick);
+    panel(-r,r,-.023,3.35,3.54,oak);
+    for(let j=0;j<7;j++) {
+      const x=r*(2*j-6)/7;
+      if(i===2&&j===3) {
+        box(x-1.46,x+1.46,-.14,0,base,3.19,oak);
+        pane(x,-.14,0,2.51,2.94,2,true);
+        box(x-1.66,x+1.66,-.44,0,3.13,3.29,shadow,true);
+      } else pane(x,0,1.01,1.6,1.97,2);
+      pane(x,0,3.88,1.6,1.22,2);
       if(!light) {
-        brace(0,.32,y-.66,y,.14);
-        brace(.68,1,y,y-.66,.14);
+        panel(x-.99,x+.99,-.048,3.11,3.23,shadow);
+        panel(x-.99,x+.99,-.048,5.24,5.35,shadow);
+        panel(x-r/7,x-r/7+.12,-.08,.65,5.67,timber);
       }
     }
-    bar(0,1,4.38,4.48,post);
-    bar(0,1,5.17,5.3,post);
-    if (!light) {brace(0,1,4.46,5.08,.11);brace(0,1,5.08,4.46,.11);}
-    if (awning) for (const y of [3.86,7.38]) {
-      const count=light?1:8;
+  }
+
+  // The four square towers share a three-storey central block.
+  turn();
+  box(-core,core,-core,core,base,8.49,brick);
+  box(-core-.12,core+.12,-core-.12,core+.12,8.48,8.66,timber);
+  hip(-5.98,5.98,-6.1,6.1,8.65,11.91,3.07,slate);
+  const tower=4.48;
+  for(const x of signs) for(const z of signs) {
+    const u=x*tower,v=z*tower;
+    ring(u,v,4,[[8.47,2.16],[8.72,2.39,oak],[8.88,2.39,timber],
+      [10.36,2.39,plaster],[10.42,2.43,timber]]);
+    spire(u,v,4,10.42,2.81,18.75,slate);
+    for(const s of signs) {
+      turn(s===1?(x>0?pi/2:-pi/2):(z>0?pi:0),u,v);
+      for(let i=-1;i<=1;i++) {
+        const x=i*1.34;
+        panel(x-.35,x+.35,-2.42,9.69,10.36,oak);
+        panel(x-.269,x+.269,-2.45,9.76,10.33,bone);
+      }
+      if(!light) for(let k=-5;k<=5;k++) {
+        const x=k*.401;
+        box(x-.086,x+.086,-2.34,-2.12,8.12,8.73,oak,true);
+      }
+    }
+    turn();
+  }
+  for(let i=0;i<4;i++) {
+    turn(i*pi/2);
+    const y=-core;
+    for(const u of [-5.63,-3.27,3.27,5.63]) {
+      pane(u,y,1.33,1.32,1.62,2);
+      pane(u,y,4.02,1.32,1.38);
+      pane(u,y,6.91,1.17,1.01,2);
+    }
+    if(i<2) {
+      pane(0,y,floor,2.35,2.54,2,true);
+      box(-1.45,1.45,y-.39,y,3.05,3.19,plaster,true);
+    } else pane(0,y,1.25,2.26,1.79,3);
+    pane(0,y,4.02,2.26,1.38,3);
+    panel(-core,core,y-.023,6.33,6.46,shadow);
+  }
+  turn();
+  // The finials of the rear pair appear behind the nearer pair in the
+  // view from the Woman's Building. Only one flag is visible above them.
+  ring(1.81,4.16,5,[[10,.054],[17.65,.054,oak],[17.76,.115,gold],[17.92,0,gold]]);
+  const [east,north]=xy(1.81,4.16);
+  roofFlag(vertex,[east,north],[east,north+2.66],datum+17.58,1.37,light,
+    {colors:['#ac352c','#fff3dd'],bands:13,canton:'#2f4267',stars:true});
+
+  function strut(x,y,u,h,z,w,col) {
+    const len=Math.hypot(u-x,h-y), c=(h-y)*w/len,s=(x-u)*w/len;
+    const a=[x+c,z,y+s],b=[u+c,z,h+s],q=[u-c,z,h-s],p=[x-c,z,y-s];
+    face(col,a,b,q,p);
+    if(!light) face(col,p,q,b,a);
+  }
+  function rail(l,r,z,y,upperLevel) {
+    function board(l,r,y,h,tint) {
+      panel(l,r,z,y,h,tint); panel(r,l,z,y,h,tint);
+    }
+    board(l,r,y,y+.096,oak);
+    board(l,r,y+.79,y+.9,upperLevel?oak:bone);
+    if(upperLevel) {
+      strut(l,y+.1,r,y+.8,z,.047,timber);
+      strut(l,y+.8,r,y+.1,z-.027,.047,timber);
+    } else {
+      const count=Math.max(1,Math.round((r-l)/(light ? .32 : .167)));
       for(let i=0;i<count;i++) {
-        const u=i/count,v=(i+1)/count,c=i%2?'#d5b88d':chalk;
-        const l=pt(u,y-.97,1.07),r=pt(v,y-.97,1.07),s=pt(v,y),t=pt(u,y);
-        face(c,l,r,s,t);
-        face(warm,t,s,r,l);
-        bar(u,v,y-1.16,y-.97,c,1.07);
+        const x=l+(r-l)*(i+.5)/count;
+        board(x-.034,x+.034,y+.096,y+.79,bone);
       }
     }
   }
-  // Recesses behind the galleries leave space for tabletops. Plate 52
-  // shows the veranda through the open side but no interior seating plan.
-  box(19.05,10.93,36,19.8,base,.29,'#b3a78d',warm);
-  box(19.05,10.93,29,13.1,.29,12.62,'#bd9066');
-  box(19.05,10.93,35.98,19.8,3.94,4.35,wood,warm);
-  belt(rect(19.05,10.93,18.3,10.24),rect(19.05,10.93,12.4,5),7.68,10.92,slate,roof);
-  for(const side of sides) {
-    for(let i=0;i<12;i++) {
-      const x=19.05+side*(i-5.5)*2.4;
-      const z=10.93-side*6.59;
-      for(const y of [.55,4.58,10.68]) {
-        const h=y>10?1.21:2.81;
-        strip(at(x-side*.73,z),at(x+side*.73,z),datum+y,datum+y+h,glass);
-        if(!light) box(x,z,.075,.09,y,y+h,warm);
+  function pier(x,z) {
+    box(x-.076,x+.076,z-.076,z+.076,floor,eave,timber);
+    if(!light) {
+      box(x-.124,x+.124,z-.124,z+.124,floor,floor+.22,shadow);
+      for(const y of [upper,eave]) for(const s of signs)
+        strut(x,y-.8,x+s*.44,y-.21,z,.066,oak);
+    }
+    wall([x-.09,z],[x+.09,z]);
+  }
+  function awning(l,r,z,y,recess=0) {
+    const width=r-l, n=light?3:Math.ceil(width/.093);
+    const front=z-.88;
+    for(let i=0;i<n;i++) {
+      const p=(j,h)=>[l+width*j/n+h*(2*j/n-1)*recess,h?front:z,y-.61*h];
+      const a=p(i,1), b=p(i+1,1), c=p(i+1,0), d=p(i,0);
+      const tint=i%2?stripe:ivory;
+      face(tint,a,b,c,d);
+      if(!light) face(tint,a,[(a[0]+b[0])/2,front,y-.72],b);
+    }
+    face(bone,[l,z,y],[r,z,y],[r+recess,front,y-.61],[l-recess,front,y-.61]);
+  }
+  // Faceted openwork below a pointed, vertically striped drum. The
+  // framing on the underside follows the same radial bays as the shades.
+  function turret(x,z,angle,side) {
+    const n=light?10:16, r=1.89;
+    turn(0,x,z);
+    ring(0,0,n,[[eave-.18,1.87],[eave,1.91,oak],[7.36,1.91,plaster],[7.49,2.03,oak]]);
+    spire(0,0,n,7.49,2.31,13.13,tile);
+    const w=r*Math.tan(pi/n);
+    for(let i=0;i<n;i++) {
+      turn(2*pi*i/n,x,z);
+      const count=light?1:2;
+      for(let k=0;k<count;k++) {
+        const l=w*(2*k/count-1), h=l+2*w/count;
+        panel(l,l+.069,-1.94,eave,7.38,oak);
+        face(timber,[l,-1.94,eave],[(l+h)/2,-1.94,eave],[l,-1.94,eave+.19]);
+        face(timber,[(l+h)/2,-1.94,eave],[h,-1.94,eave],[h,-1.94,eave+.19]);
       }
-      if(!light && i%2===0 && (i<5||i>6)) {
-        for(const y of [.29,4.35]) {
-          const t=z-side*1.72;
-          box(x,t,.14,.14,y,y+.73,wood);
-          box(x,t,1.27,.87,y+.72,y+.8,chalk);
-          for(const d of sides) {
-            box(x+d*.82,t,.42,.46,y,y+.44,wood);
-            box(x+d*.99,t,.095,.46,y+.43,y+.88,post);
-          }
-        }
+    }
+    if(!side) return;
+    const halfAngle=pi/6, span=r*Math.tan(halfAngle/2);
+    const first=side<0?-6:0, last=first+6;
+    for(let j=first;j<last;j++) {
+      turn(angle+halfAngle*(j+.5),x,z);
+      const v=-r;
+      pier(-span,v);
+      if(j===last-1) pier(span,v);
+      rail(-span,span,v,upper,true);
+      panel(-span,span,v,upper-.23,upper,timber);
+      panel(-span,span,v,eave-.17,eave,oak);
+      face(timber,[-span,v,upper],[span,v,upper],[0,0,upper]);
+      face(oak,[span,v,upper-.23],[-span,v,upper-.23],[0,0,upper-.23]);
+      face(oak,[span,v,eave-.17],[-span,v,eave-.17],[0,0,eave-.17]);
+      if(Math.abs(j+.5)<(angle===0?2:1.1)) {
+        awning(-span,span,v-.06,eave-.2,.235);
+        awning(-span,span,v-.06,upper-.19,.235);
       }
     }
-    for(const i of [0,1,2,3,4,5,6]) {
-      const x=19.05+side*14.54, z=10.93+side*(i-3)*1.74;
-      for(const y of [.55,4.58]) strip(at(x,z-side*.65),at(x,z+side*.65),datum+y,datum+y+2.77,glass);
+  }
+  // The gallery on the bridge face is shaded across both levels. Its
+  // longer return toward Fisheries has an open bay above the steps.
+  const bay=4.63, outer=8.99;
+  for(let m=0;m<2;m++) {
+    const angle=m*pi/2, z=m?-half:-11;
+    turn(angle);
+    box(-bay,bay,z,-core,upper-.23,upper,timber,true);
+    box(-bay,bay,z,-core,eave-.17,eave,oak,true);
+    const ridge=-core+.1;
+    face(tile,[-bay,z,eave],[bay,z,eave],[bay,ridge,7.45],[-bay,ridge,7.45]);
+    for(const s of signs) {
+      const left=[s*bay,z,eave], right=[s*bay,ridge,eave], top=[s*bay,ridge,7.45];
+      if(s>0) face(oak,left,right,top); else face(oak,right,left,top);
     }
-    for(let i=0;i<7;i++) {
-      const x=side===1?36.98:1.12;
-      const z=10.93+side*(i-3.5)*2.05;
-      gallery([x,z],[x,z+side*2.05],side<0);
+    if(!light) for(let j=1;j<12;j++) {
+      const z0=z+(ridge-z)*j/12,y=eave+(7.45-eave)*j/12+.017;
+      face(flashing,[-bay,z0,y],[bay,z0,y],[bay,z0+.042,y+.015],[-bay,z0+.042,y+.015]);
     }
-    for(let i=0;i<14;i++) {
-      const x=19.05+side*(i-7)*2.17,z=10.93-side*9.86;
-      if (side<0 || (i!==6 && i!==7)) gallery([x,z],[x+side*2.17,z],side>0||i%3===1);
+    if(!m) {
+      // The tall middle dormer is visible between the turrets in plate 46.
+      const a=[-2.3,z-.04,eave],b=[2.3,z-.04,eave],top=[0,-5.59,12.98];
+      face(tile,a,b,top);
+      face(slate,b,[2.3,-5,8.12],top);
+      face(slate,[-2.3,-5,8.12],a,top);
+      face(slate,[2.3,-5,8.12],[-2.3,-5,8.12],top);
+      finial(0,-5.59,12.93);
+    }
+    const opening=bay-1.9;
+    for(const s of signs) {
+      const l=s<0?-core:entry, r=s<0?-entry:core;
+      rail(l,r,z+.076,floor,false);
+      rail(s*opening,s*bay,z+.067,upper,true);
+      awning(Math.min(s*opening,s*bay),Math.max(s*opening,s*bay),z-.03,eave-.2);
+      awning(Math.min(s*opening,s*bay),Math.max(s*opening,s*bay),z-.03,upper-.19);
+      for(let j=1;j<4;j++) {
+        const x=l+(r-l)*j/4;
+        if(!light) box(x-.042,x+.042,z+.02,z+.13,floor,floor+.98,oak);
+      }
+      pier(entry*s,z+.1);
+      pier(opening*s,z+.1);
+    }
+    for(const [l,r] of [[-opening,-entry],[-entry,0],[0,entry],[entry,opening]]) {
+      rail(l,r,z+.076,upper,true);
+    }
+    if(!m) {
+      awning(-opening,opening,z-.03,eave-.2);
+      awning(-opening,opening,z-.03,upper-.19);
+    }
+    for(const s of signs) {
+      const x=m?outer:s*bay, v=m?s*bay:-outer;
+      turret(x,v,angle,s);
     }
   }
-  // The central entrance has a low striped tent between the
-  // two drums. The pointed canopy remains below the second-floor rail.
-  const mid=19.05;
-  for(const y of [.29,4.35]) {
-    box(mid,4.22,3,.29,y,y+2.91,post);
-    box(mid,4.03,2.72,.12,y,y+2.69,shade);
-    box(mid,3.95,.094,.09,y,y+2.69,gilt);
+  turret(8.94,9.14,pi/2,false);
+  turn();
+  box(-half,-core,-core,core,upper-.23,upper,timber,true);
+  box(-half,-core,-core,core,eave-.19,eave,oak,true);
+  hip(-half-.16,-core,-core,core,eave,7.57,2.29,tile);
+  // The service-side return is square and meets the chimney wall.
+  for(let i=0;i<3;i++) {
+    const x=-half+(half-core)*i/3;
+    rail(x,x+(half-core)/3,-core,upper,true);
+    if(i!==0) pier(x,-core);
   }
-  for(const x of [17.18,20.92]) box(x,.23,.105,.105,.08,2.87,post);
-  for(let i=0;i<18;i++) {
-    const x=17.01+i*.227, u=x+.227;
-    const h=t=>3.75-.51*Math.abs(t-mid);
-    const tent=[[x,h(x),.13],[u,h(u),.13],[u,h(u)+.044,4],[x,h(x)+.044,4]];
-    face(i%2?chalk:warm,...tent);
-    face(warm,...tent.reverse());
-    face(chalk,[x,h(x)-.17,.13],[u,h(u)-.17,.13],[u,h(u),.13],[x,h(x),.13]);
+  // Close the ends of the veranda and join the timber handrails around
+  // the open-air dining tables at the lagoon corners.
+  for(const angle of [0,pi/2,-pi/2]) {
+    turn(angle);
+    const z=angle?-half:-11;
+    for(const s of signs) {
+      if(angle*s>0) continue;
+      const a=s<0?(angle?-11:-half):core,r=s<0?-core:(angle?11:half);
+      for(let j=0;j<3;j++) {
+        const u=a+(r-a)*j/3;
+        box(u-.058,u+.058,z,z+.12,floor,floor+.94,timber);
+        rail(u,u+(r-a)/3,z+.06,floor,false);
+      }
+    }
+    if(angle<0) for(let i=0;i<8;i++) {
+      const x=-core+i*core/4;
+      pier(x,z+.1);
+      rail(x,x+core/4,z+.1,floor,false);
+      rail(x,x+core/4,z+.1,upper,true);
+    }
   }
-  box(mid,.58,3.52,1.16,base,.145,wood,warm);
-  kit.stair(at,{left:17.31,right:20.79,end:3.89,treads:[[0,.145],[1.03,.29]]});
+  turn();
 
-  // Four steep, nearly pyramidal roofs, each projecting over a pale
-  // corbelled stage. A slight kick in the eaves catches the light.
-  for(const x of [10.27,27.83]) for(const z of [6.91,14.95]) {
-    const tip=part.height_m-(z<10?1.58:2.86);
-    box(x,z,8.06,7.32,7.9,11.76,wood);
-    box(x,z,8.68,7.89,11.75,12.08,post);
-    box(x,z,8.57,7.83,12.08,14.14,chalk);
-    const edge=rect(x,z,4.32,3.95);
-    for(let i=0;i<4;i++) {
-      const [u,v]=edge[i], [w,q]=edge[(i+1)%4];
-      const pt=t=>at(u+(w-u)*t,v+(q-v)*t);
-      for(let j=0;j<4;j++) strip(pt(.068+j*.25),pt(.18+j*.25),datum+13,datum+14,glass);
-      if (!light) for(let j=0;j<12;j++) {
-        const t=(j+.5)/12;
-        box(u+(w-u)*t,v+(q-v)*t,.24,.24,11.31,11.87,shade);
+  // Tables, back rails and bentwood seats remain clear of both doors.
+  // Their positions are estimates beneath the photographed sunshades.
+  function setting(x,z,angle,parasol=false) {
+    turn(0,x,z);
+    const n=light?7:12;
+    ring(0,0,n,[[floor,.23],[.56,.23,oak],[.65,.067,timber],[1.09,.067,oak],
+      [1.14,.49,oak],[1.23,.51,bone],[1.23,0,ivory]]);
+    for(const s of signs) {
+      turn(angle+s*pi/2,x,z);
+      ring(0,-.79,light?5:8,[[.89,.214],[.948,.214,oak],[.948,0,timber]]);
+      for(const side of signs) {
+        const u=.158*side;
+        box(u-.021,u+.021,-.993,-.951,floor,1.39,oak);
+        box(u-.021,u+.021,-.673,-.631,floor,.91,oak);
       }
+      box(-.192,.192,-1.015,-.964,1.29,1.39,timber);
+      if(!light) for(let k=-1;k<=1;k++) panel(k*.071-.014,k*.071+.014,-.982,.947,1.31,oak);
+      wall([-.22,-1],[.22,-1],[.22,-.56],[-.22,-.56],[-.22,-1]);
     }
-    const shoulder=rect(x,z,3.91,3.46);
-    belt(rect(x,z,4.77,4.24),shoulder,14.07,14.95,slate);
-    belt(shoulder,rect(x,z,.14,.14),14.95,tip,roof,wood);
-    box(x,z,.086,.086,tip,tip+1.38,gilt);
-    box(x,z,.18,.18,tip+1.13,tip+1.3,gilt);
-  }
-  box(mid,11,9.36,6.21,11.8,14.12,post);
-  belt(rect(mid,11,5.2,3.41),rect(mid,11,.11,.11),14.12,20.08,roof,post);
-  box(mid,11,.1,.1,20,23.76,wood);
-  roofFlag(vertex,at(mid,11),at(mid+2.77,11),datum+23.55,1.44,light,
-    {colors:['#9d3d37',chalk],bands:13,canton:'#293e59',stars:true});
-
-  const n=light?10:20;
-  for (const [x,z] of [[3.24,3.31],[14.22,3.31],[23.88,3.31],[34.86,3.31],[3.24,18.56],[34.86,18.56]]) {
-    const ring=r=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
-    const edge=ring(2.76);
-    for(const [y,h] of [[base,.29],[3.94,4.35],[7.63,7.88]]) belt(edge,edge,y,h,wood,warm);
-    for (let i=0;i<n;i++) {
-      const q=edge[i],p=edge[(i+1)%n];
-      gallery(q,p,z<D/2 && q[1]+p[1]<2*z || x<W/2 && q[0]+p[0]<2*x);
+    turn(0,x,z);
+    wall([-.46,-.29],[0,-.52],[.46,-.29],[.46,.29],[0,.52],[-.46,.29],[-.46,-.29]);
+    if(!parasol) return;
+    ring(0,0,6,[[1.23,.033],[3.68,.033,oak],[3.85,0,gold]]);
+    const panels=light?10:18;
+    for(let i=0;i<panels;i++) {
+      const p=(j,y,r)=>[r*Math.sin(j*2*pi/panels),-r*Math.cos(j*2*pi/panels),y];
+      const a=p(i,2.81,1.76),b=p(i+1,2.81,1.76);
+      face(i%2?ivory:bone,a,b,[0,0,3.58]);
+      face(shadow,b,a,[0,0,3.58]);
+      face(ivory,a,p(i+.5,2.64,1.73),b);
     }
-    belt(edge,edge,7.88,10.03,i=>i%2?post:chalk);
-    belt(ring(3.37),ring(2.87),10,10.63,slate);
-    belt(ring(3.37),edge,10,9.89,post);
-    belt(ring(2.87),ring(.07),10.63,18.21,roof,gilt);
-    box(x,z,.08,.08,18.18,19.58,gilt);
-    box(x,z,.19,.19,19.29,19.47,gilt);
   }
-  marineLanding({at,face,box,datum,decks,light});
+  for(const s of signs) {
+    setting(s*4.53,-8.93,0);
+    setting(8.87,s*4.51,pi/2);
+  }
+  setting(-8.88,-8.91,0,true);
+  setting(8.96,-8.87,pi/2,true);
 }

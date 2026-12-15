@@ -15,7 +15,11 @@ register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c
 }`),import.meta.url);
 const T=await import('three');
 const {createWalker}=await import(new URL('js/walker.js',base));
-const {inlandBoats}=await import(new URL('js/water-transport-1893.js',base));
+const {createContext}=await import(new URL('js/context.js',base));
+const {canalCrossings}=await import(new URL('js/fair-crossings-1893.js',base));
+const {islandCrossings}=await import(new URL('js/island-crossings-1893.js',base));
+const crossings=[...canalCrossings,...islandCrossings];
+const dataBase=new URL('../data/',import.meta.url);
 const input=process.argv[2]??new URL('../data/context/1893.json',import.meta.url);
 const doc=JSON.parse(await readFile(input));
 const field=await loadHeightfield(doc.terrain_epoch);
@@ -28,14 +32,54 @@ assert.equal(sites.filter(s=>s.kind==='gondola').length,5);
 assert.equal(sites.filter(s=>s.landing).length,2);
 const down=new T.Vector3(0,-1,0);
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+// Use the actual world-space bounds, including the whole float and wakes.
+// The enclosing circle overestimates the clearance required at oblique angles.
+function envelope(mesh, ripples) {
+  const box=new T.Box3().setFromObject(mesh,true);
+  if(ripples) box.expandByObject(ripples,true);
+  const center=box.getCenter(new T.Vector3());
+  const size=box.getSize(new T.Vector3());
+  return {name:mesh.name, center:center.setY(0), radius:.5*Math.hypot(size.x,size.z)+.25};
+}
+const en=([e,n])=>new T.Vector3(e,0,-n);
 for(const detail of ['full','light']) {
-  const {pieces,decks,footprints}=inlandBoats(sites,lake,detail);
+  const fetch=globalThis.fetch;
+  let city;
+  try {
+    globalThis.fetch=async url=>{
+      assert.equal(url.href,new URL('context/1893.json',dataBase).href);
+      return Response.json(doc);
+    };
+    city=await createContext({sceneId:'1893',dataBase,terrain,detail});
+  } finally { globalThis.fetch=fetch; }
+  city.group.updateMatrixWorld(true);
   const camera=new T.PerspectiveCamera(70,1,.1,3000);
-  const walker=createWalker({camera,terrain,decks});
-  walker.setContextFootprints(()=>footprints);
-  let triangles=0;
-  for(const {mesh,site,glints} of pieces) {
+  const walker=createWalker({camera,terrain,decks:city.decks});
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const others=city.group.children.filter(m=>/^context:fair:lake:(lagoon_|christopher_columbus)/.test(m.name));
+  assert.equal(others.length,7,'six lagoon boats and the lake steamer');
+  assert.equal(crossings.length,12);
+  const occupied=others.map(m=>envelope(m));
+  let triangles=0,minBridge=Infinity,minBoat=Infinity;
+  for(const site of sites) {
     const {e,n,id,landing}=site;
+    const mesh=city.group.getObjectByName('context:fair:boat:'+id);
+    assert.equal(city.fairRecord(id)?.sidecar.name,site.label,id+' in Inspect');
+    const glints=city.group.getObjectByName(mesh.name+':ripples');
+    const area=envelope(mesh,glints);
+    for(const other of occupied) {
+      const gap=area.center.distanceTo(other.center)-area.radius-other.radius;
+      assert.ok(gap>5,id+' too near '+other.name);
+      minBoat=Math.min(minBoat,gap);
+    }
+    occupied.push(area);
+    for(const bridge of crossings) {
+      const axis=new T.Line3(en(bridge.a),en(bridge.b));
+      const foot=axis.closestPointToPoint(area.center,true,new T.Vector3());
+      const gap=foot.distanceTo(area.center)-area.radius-bridge.width/2;
+      assert.ok(gap>5,id+' too near '+bridge.id);
+      minBridge=Math.min(minBridge,gap);
+    }
     assert.ok(site.source_ids.includes('flinn_1893_official_guide'));
     assert.ok(mesh.geometry.attributes._confidence.array.every(c=>c===1));
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
@@ -44,14 +88,14 @@ for(const detail of ['full','light']) {
     const canopy=site.kind==='launch'?2.77:1.76;
     assert.ok(Math.abs(ray(e,10,n)-lake-canopy)<.01,'passenger shelter '+id);
     assert.ok(Math.abs(ray(e,lake+.7,n)-lake-.16)<.01,'inset floor '+id);
-    const a=glints.mesh.geometry.attributes.position;
+    const a=glints.geometry.attributes.position;
     triangles+=(mesh.geometry.index.count+a.count)/3;
     const original=a.array.slice();
     camera.position.set(0,1,0);
-    glints.update(.25,camera);
+    city.update(.25,camera);
     assert.deepEqual(a.array,original);
     camera.position.set(e,2,-n);
-    glints.update(.5,camera);
+    city.update(.5,camera);
     assert.notDeepEqual(a.array,original);
     for(let i=0;i<a.count;i++) {
       assert.ok(terrain.isWater(a.getX(i),-a.getZ(i)),id+' bank');
@@ -81,5 +125,7 @@ for(const detail of ['full','light']) {
       }
     }
   }
-  console.log('1893 water service',detail,triangles,'triangles, ten hulls and twelve continuous landing walks');
+  console.log('1893 water service',detail,triangles,'triangles, ten hulls and twelve continuous landing walks.',
+    'Minimum clearance (m) to a bridge',minBridge.toFixed(1),'and to another boat',minBoat.toFixed(1));
+  city.dispose();
 }

@@ -13,7 +13,7 @@ The 23 entries below expand the grouped holds in the [Court](../../../../data/tr
 
 | Site | Map and published evidence | July 1 decision |
 |---|---|---|
-| Agriculture fire and guard station | The Union News corners near (4781, 2986) originally fell inside the inlet. The Raymond plan confirms the headland and station key. | The [revised bank](SHORELINES.md) leaves 4.75 m of dry ground. The terminal fire station is separate. |
+| Agriculture fire and guard station | The Union News corners near (4781, 2986) originally fell inside the inlet. The Raymond plan confirms the headland and station key. | The [revised bank](SHORELINES.md) leaves 5.2 m of dry ground. The terminal fire station is separate. |
 | Vanderbilt railroad exhibit | Handy p. 782 places an arch and two rooms along the south edge of the Transportation Annex. Flinn p. 114 describes a station and trains. | The arch and display stock follow the [railway study](INTRAMURAL.md). Track and room limits are approximate. |
 | Ore Mining Company exhibit | The Court survey reads a display label without an enclosing polygon. | Retain an outdoor display candidate. No basis here for a building or operating equipment. |
 | Ethnographical exhibit | Flinn p. 54 independently places the outdoor exhibit on the east and southeast shores of South Pond west of Leather, matching the plan. | Treat as grounds. The sources do not resolve individual structures. |
@@ -23,8 +23,8 @@ The 23 entries below expand the grouped holds in the [Court](../../../../data/tr
 | Site | Map and published evidence | July 1 decision |
 |---|---|---|
 | Siam pavilion | Lot V between Germany and the railway lacks a colored footprint. Flinn p. 97 gives a gold facade, 26 ft square and about 32 ft high, amid descriptions of exhibits within Manufactures. | The described pavilion cannot safely be assigned to the outdoor parcel. Keep both readings separate. |
-| Wooded Island bridge building | The Union News mark near (3546, 1540) lies on the [corrected north point](SHORELINES.md). | The mark is unlettered. Hold its identity and footprint pending a clearer plan. |
-| Australian Squatters’ Hut | The K17 symbol overlaps water at this registration. | Check the island edge and a second view before placing the hut. |
+| Wooded Island bridge building | The Union News mark near (3546, 1540) lies on the [corrected north point](SHORELINES.md). | The stepped outline follows the unlettered mark. Its use, height and roof remain uncertain. |
+| Australian Squatters’ Hut | The [revised banks](terrain/README.md#harbor-inlet-and-island-banks) separate Hunters’ Camp from Wooded Island. Union News places the hut east of the crossing. | Show the mapped hut. Its roof, materials and height are inferred. Leave the unidentified mark to the west open. |
 | Hunters’ Camp | The survey groups this with K17. Flinn pp. 164–165 describes a cabin called Davy Crockett Camp on Wooded Island. | A possible identity. No match to this exact mark yet. |
 | North entrance village | The northwest parcel has a name without constituent roofs. | Preserve the site as an unresolved compound. |
 | Intramural railway stations | Flinn pp. 21, 171 and the official directory describe the elevated service. | The [railway study](INTRAMURAL.md) places eight sites, one inferred. Three remain unplaced. No timetable inferred. |

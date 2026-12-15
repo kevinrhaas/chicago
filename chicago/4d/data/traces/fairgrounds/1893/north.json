@@ -13538,12 +13538,10 @@
     },
     {
       "id": "marine_cafe",
-      "label": "Café de Marine",
-      "note": "Union News mark c. Steep pyramids rise behind striped turrets and shaded galleries in Official Views, plate 52. The rear walls, colors, landing and boat positions are reconstructed.",
+      "label": "Café de la Marine",
+      "note": "Four steep square roofs rose behind round turrets. Striped awnings shaded the dining galleries beside the bridge. The rear wing, colors, seating and dimensions are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893",
-        "flinn_1893_official_guide",
-        "arnold_marine_cafe_1893"
+        "union_news_jackson_park_1893"
       ],
       "parts": [
         {
@@ -13583,7 +13581,7 @@
               -11023.673
             ]
           ],
-          "height_m": 25.5,
+          "height_m": 10,
           "style": "pavilion",
           "wall": "#e7d5b5",
           "roof": "#537167"
@@ -15154,20 +15152,148 @@
           "roof": "#537167"
         }
       ]
+    },
+    {
+      "id": "wooded_island_booth",
+      "label": "Building by the Wooded Island bridge",
+      "note": "The stepped outline follows an unlettered mark on the Union News plan. Its use, height and flat roof are uncertain.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pixels": [
+            [
+              3535,
+              1545
+            ],
+            [
+              3541,
+              1550
+            ],
+            [
+              3560,
+              1536
+            ],
+            [
+              3554,
+              1530
+            ],
+            [
+              3549,
+              1534
+            ],
+            [
+              3544,
+              1530
+            ],
+            [
+              3539,
+              1535
+            ],
+            [
+              3541,
+              1539
+            ]
+          ],
+          "pts": [
+            [
+              4477.306,
+              -11128.717
+            ],
+            [
+              4480.893,
+              -11131.646
+            ],
+            [
+              4492.173,
+              -11123.298
+            ],
+            [
+              4488.584,
+              -11119.778
+            ],
+            [
+              4485.616,
+              -11122.161
+            ],
+            [
+              4482.628,
+              -11119.819
+            ],
+            [
+              4479.663,
+              -11122.793
+            ],
+            [
+              4480.864,
+              -11125.148
+            ]
+          ],
+          "height_m": 4.7,
+          "style": "flat",
+          "wall": "#dec59c",
+          "roof": "#68594c"
+        }
+      ]
+    },
+    {
+      "id": "australian_squatters_hut",
+      "label": "Australian Squatters’ Hut",
+      "note": "Union News locates the hut on a separate island at Hunters’ Camp. Its materials, roof shape and height are inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pixels": [
+            [
+              3692,
+              2483
+            ],
+            [
+              3711,
+              2475
+            ],
+            [
+              3704,
+              2456
+            ],
+            [
+              3685,
+              2465
+            ]
+          ],
+          "pts": [
+            [
+              4573.21,
+              -11682.219
+            ],
+            [
+              4584.505,
+              -11677.415
+            ],
+            [
+              4580.288,
+              -11666.219
+            ],
+            [
+              4568.995,
+              -11671.614
+            ]
+          ],
+          "height_m": 5.6,
+          "style": "gable",
+          "wall": "#966644",
+          "roof": "#816144"
+        }
+      ]
     }
   ],
   "unresolved": [
     {
       "label": "Siam (V)",
       "reason": "Union News labels a parcel between Germany and the railway. It shows no colored footprint there."
-    },
-    {
-      "label": "Small building by the Wooded Island bridge",
-      "reason": "The bank below the north bridge approach is dry. The small unlettered mark beside the bridge has no confirmed identity or footprint independent of the crossing."
-    },
-    {
-      "label": "Australian Squatters’ Hut and Hunters’ Camp",
-      "reason": "The hut symbol at K17 falls within the current water mask. The wet edge needs correction before placing these island structures."
     },
     {
       "label": "Village by the north entrance",

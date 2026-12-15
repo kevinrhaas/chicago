@@ -12,6 +12,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   return next(s,c);
 }`)}`, import.meta.url);
 const {furnishFair} = await import('../renderers/web/js/fair-furnishings.js');
+const {islandCrossings} = await import('../renderers/web/js/island-crossings-1893.js');
 const {Matrix4} = await import('three');
 const read = async path => JSON.parse(await readFile(new URL('../data/'+path, import.meta.url)));
 const doc = await read('context/1893.json');
@@ -27,13 +28,16 @@ for (const [kind,min] of Object.entries({deciduous:90, shrub:180, flowerbed:75, 
   assert.ok(rows.filter(r=>r[0]===kind).length>=min,kind+' layer missing');
 }
 
-// Test the mapped width including the unpaved ends at the bank. A clear
-// planting corridor says nothing about whether a bridge has been built.
+// Protect the mapped widths, unpaved tails and the full spans to the adjoining banks.
 const corridors = walks.features.filter(f=>f.line && f.line.some(p=>inPolygon(p,island)));
 for (const line of planting.approaches) corridors.push({line,width_m:8,name:'landing'});
+for (const {a,b,width,id} of islandCrossings) {
+  if (inPolygon(a,island)||inPolygon(b,island)) corridors.push({line:[a,b],width_m:width,name:id});
+}
 for (const [kind,e,n,h] of rows) {
   assert.ok(field.sample(e,n)>field.meta.water_surface_m,kind+' in lagoon');
-  const radius = kind==='deciduous' ? .75 : kind==='flowerbed' ? 1.05 : h;
+  // Lamp bases have a radius of .043 times the pole height.
+  const radius = kind==='deciduous' ? .75 : kind==='flowerbed' ? 1.05 : kind==='globe' ? .22 : h;
   for (const {line,width_m,name} of corridors) {
     for (let i=1;i<line.length;i++) {
       const [x,z]=line[i-1], dx=line[i][0]-x, dz=line[i][1]-z;

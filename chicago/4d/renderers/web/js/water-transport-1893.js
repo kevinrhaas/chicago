@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Flinn, pp. 20, 81, 123 and 169. The guide's east-facing landings use
-// the same hulls and waterline as the boats beside the Marine Café.
+// Flinn, pp. 20, 81, 123 and 169. The two west-bank landings serve
+// Horticulture and the Woman’s Building. Their launches are tied up.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { lettering } from './fair-signs-1893.js';

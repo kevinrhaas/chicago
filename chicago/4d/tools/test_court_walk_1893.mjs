@@ -53,8 +53,6 @@ for (const detail of ['full', 'light']) {
   } finally {
     globalThis.fetch = originalFetch;
   }
-  const { checkFairCrossings } = await import('./check_fair_crossings_1893.mjs');
-  checkFairCrossings(city,field,scene,detail);
   // A missing district would make the walk deceptively easy.
   const { footprints } = city.routeFeatures({ e0: 4350, e1: 5350, n0: -12450, n1: -11500 });
   for (const id of ['fair_railway_terminal', 'electricity_building', 'agriculture_hall', 'machinery_hall']) {

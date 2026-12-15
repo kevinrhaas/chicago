@@ -367,7 +367,8 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
   portico(12.76,12.76,false);
   portico(depth-12.76,12.76,false);
   wing(25.52,depth-25.52,4,false);
-  // The restored quay places both rear corners on the dry terrace.
+  // The Union News headland carries the full southeast corner.
+  // Repeat the pavilion rhythm on the less documented rear elevations.
   for(const [p,q,count] of [[c,d,7],[d,a,4]]) {
     const w=frame(p,q,0,p===d?1.91:.036);
     cornice(w,false);

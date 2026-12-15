@@ -16,7 +16,7 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 
 | Structure | Pages | What was used |
 | --- | --- | --- |
-| Peristyle, Music Hall and Casino | 41–42, 166 | The pair of matched buildings and 96 columns. The central arch rises 20 feet above the promenade. The guide quotes both 39 and 40 feet for the pedestal. This model uses 39. Page 166 places the 150-foot height at the top of the sculpture above lake level. The model stops below that group. |
+| Peristyle, Music Hall and Casino | 41–42, 166 | The pair of matched buildings and 96 columns. The central arch rises 20 feet above the promenade. The guide quotes both 39 and 40 feet for the pedestal. This model uses 39. Page 166 places the 150-foot height at the top of the sculpture above lake level. The sculptural group includes the quadriga above the arch. |
 | Agriculture and the colonnade | 47–49 | The 130-foot central dome, four 96-foot domes and assembly hall between the two exhibition halls. The map and guide disagree on annex dimensions. |
 | Electricity | 66, 68 | 68½-foot walls, 114-foot nave and transept, four 169-foot towers and subordinate lanterns. |
 | Forestry | 76–77 | Low veranda, bark-clad columns and tanbark roof. The model uses a two-level, timber-colored silhouette. |
@@ -26,19 +26,19 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 | Transportation | 109 | 165-foot cupola and a gold accent at the east entrance. The elevation now includes the concentric gilded arches. |
 | Storage, concessions, terminal and lakeside exhibits | 164–167 | Storage-house observatory, convent location, Leather Building galleries, Krupp Pavilion turrets and terminal layout. Heights, colors and roof pitches are reconstructed. |
 
-The district represents exteriors. Selected elevations include flagpoles and simplified sculptural details. Interiors, the quadriga, exact carved ornament and working machinery are absent. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
+Selected elevations include flagpoles and simplified sculpture. Open doorways reveal [interior exhibits in five halls](HALL-INTERIORS.md). Exact carved ornament and working machinery remain unresolved. Apparent windows and arcade rhythms do not give measured opening locations. The Peristyle uses two ranks of columns, divided between the two banks according to their modeled lengths. Its central arch crosses the channel above eye level. The two landings alone occupy ground.
 
 ## Where the terrain limits the plan
 
-The [quay and pond review](SHORELINES.md) restored the dry Music Hall and Casino aprons, southeast corner of Agriculture, the fire and guard headland, and the eastern convent wall. The Water Gate channel retains its registered opening. At the Transportation Annex the elevated line acts as a surface route in the scene. The model separates two shed outlines along that approach to keep it passable. The bulk of the annex and the primary exhibition hall remain in place.
+The [harbor and inlet survey](terrain/README.md#harbor-inlet-and-island-banks) and [quay and pond review](SHORELINES.md) restore the full Music Hall, Casino and Agriculture rectangles, the stepped convent outline and the fire and guard station immediately east of Agriculture. The inlet remains open beside the station. The Water Gate channel retains its registered opening. At the Transportation Annex the elevated line acts as a surface route in the scene. The model separates two shed outlines along that approach to keep it passable. The bulk of the annex and the primary exhibition hall remain in place.
 
-The terminal approach reaches the west bank north of the terminal and Administration Building. The original dry route follows the end of the canal toward the Water Gate. The [canal bridges](BRIDGES.md) now offer shorter routes. Follow the [corrected shore](SHORELINES.md) past Music Hall and the Casino to the [Great Landing Pier](LANDING-PIER.md). See the [Grand Basin](GRAND-BASIN.md) for the Republic and fountains.
+The terminal approach reaches the west bank north of the terminal and Administration Building. The original dry route follows the end of the canal toward the Water Gate. The [canal bridges](CANAL-CROSSINGS.md) now offer shorter routes. Follow the [corrected shore](SHORELINES.md) past Music Hall and the Casino to the [Great Landing Pier](LANDING-PIER.md). See the [Grand Basin](GRAND-BASIN.md) for the Republic and fountains.
 
 ## Walk check and next survey
 
 From the 4D directory run `node tools/test_court_walk_1893.mjs`. Both detail settings covered 1,469.9 m on the compiled terrain, using the actual nearby building boundaries. The test turns at each bend and checks the ground on every step.
 
-The two registered plans disagree locally. The 42.59 m discrepancy at one point on the made shore opposite Manufactures is specific to that location. The revised quay readings preserve the overall street registration.
+The separately registered Raymond & Whitcomb sheet confirms a paved landing at Music Hall and a projection into the inlet by the fire station. The two registered plans disagree locally. The 42.59 m discrepancy at one point on the made shore opposite Manufactures is specific to that location. The revised quay readings preserve the overall street registration.
 
 ## Pedestrian surfaces
 
@@ -46,9 +46,9 @@ The [walk survey](../../../../data/traces/fairgrounds/1893/honor-walks.json) rec
 
 The 1893 Union News plan (5949 × 4338, Jackson Park registration) guides the promenade axes, paired walks on each bank of the Grand Basin, the lakeside lawns and the open space between the Terminal, Administration, Electricity and Machinery buildings.
 
-Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The walk atop the Peristyle is omitted.
+Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The Peristyle’s outer span carries a walk across the Water Gate.
 
-Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. This route stays on land. The [crossing study](BRIDGES.md) adds the three canal bridges as separate routes.
+Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. The [crossing study](CANAL-CROSSINGS.md) adds the three canal bridges as separate routes. Their decks are modeled separately from the bank paving.
 
 The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.
 

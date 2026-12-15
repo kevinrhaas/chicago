@@ -364,6 +364,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
   const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
+  const crossings = historic
+    ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
+  if (crossings) {
+    for (const { piece, pick } of crossings.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.getAttribute('position').count / 3;
+    }
+    (out.decks ??= []).push(...crossings.decks);
+    footprints.push(...crossings.footprints);
+    streets.push(...crossings.streets);
+  }
   const topiary=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
@@ -381,18 +394,6 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     if (result.decks.length) (out.decks ??= []).push(...result.decks);
     out.census.buildings += result.buildings;
     footprints.push(...result.footprints);
-  }
-  if (out.doc.landing_pier) {
-    const { landingPier } = await import('./landing-pier-1893.js');
-    const pier = landingPier(out.doc.landing_pier, out.doc.fair_basin.water_m, detail, confidence);
-    for (const {mesh,owner} of pier.pieces) {
-      out.group.add(mesh);
-      meshes.push(mesh);
-      pickable.set(mesh,owner);
-      out.census.triangles += mesh.geometry.index.count / 3;
-    }
-    (out.decks ??= []).push(pier.deck);
-    footprints.push(...pier.footprints);
   }
   if (out.doc.fair_basin) {
     const { grandBasin } = await import('./grand-basin-1893.js');
@@ -433,16 +434,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     footprints.push(...rail.footprints);
   }
-  if (out.doc.fair_crossings?.length) {
-    const { fairCrossings } = await import('./fair-crossings-1893.js');
-    for (const {mesh,decks,rails,line} of fairCrossings(out.doc.fair_crossings,ground,confidence,detail)) {
+  let landing;
+  if (historic) {
+    const { createLandingPier } = await import('./landing-pier-1893.js');
+    landing=createLandingPier(detail,confidence);
+    for (const {mesh,site} of landing.pieces) {
       out.group.add(mesh);
       meshes.push(mesh);
-      out.census.triangles += mesh.geometry.index.count/3;
-      (out.decks ??= []).push(...decks);
-      footprints.push(...rails);
-      streets.push(line);
+      pickable.set(mesh,site);
+      out.census.triangles+=mesh.geometry.index.count/3;
     }
+    footprints.push(...landing.footprints);
+    (out.decks ??= []).push(...landing.decks);
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
@@ -487,6 +490,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     out.update = (dt,camera,windMps) => {
       before?.(dt,camera);
       cloth.update(dt,windMps);
+      landing.update(dt);
     };
     out.disposeFairWind = cloth.dispose;
   }
@@ -534,17 +538,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   // The fair buildings are batched by ground tile and have no individual
   // registry entry. A photo destination and a tap must open the same card.
   const fairSites = new Map();
+  for (const site of crossings?.sites ?? []) fairSites.set(site.id, site);
   if (historic) {
     for (const district of out.doc.fair_districts ?? []) {
       for (const building of district.buildings) fairSites.set(building.id, building);
     }
     if (landmark) fairSites.set(landmark.id, landmark);
     for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
+    for (const site of landing.sites) fairSites.set(site.id,site);
     for (const site of out.doc.fair_boats ?? []) fairSites.set(site.id, site);
-    if (out.doc.landing_pier) {
-      const pier = out.doc.landing_pier;
-      for (const site of [pier, pier.vessel]) fairSites.set(site.id, site);
-    }
   } else if (landmark?.id === 'hall_of_science_1933') {
     for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
@@ -691,22 +693,6 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     }
   }
   await addFairMassing(out, ground, confidence, meshes, detail, streets);
-  if (doc.terrain_epoch==='e1893_jackson_park') {
-    const cafe=doc.fair_districts?.flatMap(d=>d.buildings).find(b=>b.id==='marine_cafe');
-    if (cafe && doc.fair_basin) {
-      const {hullRipples}=await import('./marine-landing-1893.js');
-      const part=cafe.parts[0], level=doc.fair_basin.water_m;
-      const {mesh,update}=hullRipples(part,level,detail==='light');
-      group.add(mesh);
-      meshes.push(mesh);
-      census.triangles+=mesh.geometry.attributes.position.count/3;
-      const previous=out.update;
-      out.update=(dt,camera,windMps)=>{
-        previous?.(dt,camera,windMps);
-        update(dt,camera);
-      };
-    }
-  }
   census.meshes = meshes.length;
   census.street_km = Math.round(streetLength / 100) / 10;
   out.streetRows = () => streets;
