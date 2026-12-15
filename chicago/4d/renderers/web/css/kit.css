@@ -55,6 +55,10 @@ html .travel-banner .tb-stop { display: inline-flex; align-items: center; gap: 6
 .travel-banner:has(> .tb-actions:not(:empty)) { flex-wrap: wrap; }
 .tb-actions { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; order: 10; }
 .tb-actions:empty, html .tracker > .travel-banner[data-kind="ride"] .tb-dist:empty { display: none; }
+/* On a phone the ride bar covers the lower Interact rows. The menu already offers the ride actions. */
+@media (max-width: 620px), (max-height: 500px) {
+  html[data-nearby] .travel-banner[data-kind="ride"] { display: none; }
+}
 
 /* ---- the trek banner: the same chassis, brass on its top edge ----------------------------- */
 html .trek-banner { border-radius: var(--kit-radius); box-shadow: var(--shadow), var(--inset-bezel, 0 0 0 0 transparent); padding: 8px 10px 8px 12px; }
