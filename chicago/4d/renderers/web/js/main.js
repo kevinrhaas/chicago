@@ -101,6 +101,7 @@ import { createWalker, footprintsFrom, footprintToWorld, decksFrom, WALK, HEADRO
 import { profiledGroundHeight, figureGroundHeight } from './deck-surface.js';
 import { passageGroundFrom } from './passage-ground.js';
 import { createFlora } from './flora.js';
+import { createPlantVisitors } from './plant-visitors.js';
 import { createTrees } from './trees.js';
 import { grownGroupName, liveCrowns, crownsEpoch } from './tree-instances.js'; // crowns: T-4165 (A4)
 import { createPopup } from './popup.js';
@@ -3906,6 +3907,8 @@ async function boot() {
   // boats, rowboats and canoes, planked and rigged by vessel-model.js; two schooners sail a loop
   // out to the lake and back by day, every vessel is laid up for the winter, a crew is aboard near
   // the visitor. boat-pilot.js lets the visitor take any of them, and any 1812 crossing boat, out.
+  const visitors = createPlantVisitors(scene3d, terrain, (e,n) =>
+    /^z0[12]_/.test(flora.zoneAt(e,n)) && !swardBlocked(e,n));
   const sunHourNow = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
   const vessels = await createVessels({
     dataBase: layerBase('vessels'), sceneId: YEAR, terrain, confidence, problems: layerProblems('vessels'),
@@ -12063,6 +12066,8 @@ async function boot() {
     frontYards.update(dt, camera);
     backYards.update(dt, camera);
     gardens.update(dt, camera);
+    visitors.update(visualDt, camera.position, seasonState.date, sunHourNow(), api.weather?.current,
+      detailLevel, confidence.hidden.reconstructed || gateOpen || document.hidden || transportReducedMotion.matches);
     railway.update(camera);
     flags.update(dt);
     crossings.update(dt, camera);

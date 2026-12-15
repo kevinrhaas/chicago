@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// Inspect the actual geometry and its wind weights after seasonal thinning.
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`,import.meta.url);
+const { Vector3 } = await import('three');
+const { buildTreeTemplate } = await import('../renderers/web/js/tree-model.js');
+const { YARD_PLANTS } = await import('../renderers/web/js/front-yards.js');
+const read = (p,i) => new Vector3().fromBufferAttribute(p,i);
+const centre = (p,i) => read(p,i).add(read(p,i+1)).add(read(p,i+2)).divideScalar(3);
+const retire = t => { t.wood.dispose(); t.leaves.dispose(); };
+
+for (const [speciesId,family] of [['ulmus_americana_vase',4],['populus_deltoides',5],
+  ['quercus_alba',6],['salix_nigra',7],['acer_saccharinum',8]]) {
+  const spec = {speciesId,arch:speciesId,form:'gallery',h:[18,18],dbh:[.56,.56]};
+  const seed = 713;
+  const tree = buildTreeTemplate(spec,seed,'near',{fullSprays:true});
+  const {skeleton} = tree;
+  const live = skeleton.clumps.filter(c=>!c.spent);
+  const w = tree.wood.attributes, l = tree.leaves.attributes;
+  // Two tapered tubes, four textured sprays and one arched scale leaf.
+  assert.equal(tree.leaves.index.count/3,12*live.length);
+  assert.equal(l.position.count,21*live.length);
+  const first = w.position.count - 16*live.length;
+  for (let n=0;n<live.length;n++) {
+    const i = first + n*16, j = n*21;
+    const from = centre(w.position,i), tip = read(w.position,i+4);
+    const joint = centre(w.position,i+8), end = read(w.position,i+12);
+    const f = joint.distanceTo(from)/tip.distanceTo(from);
+    assert(f>.04 && f<.70 && joint.distanceTo(from.lerp(tip,f))<.00001,'lateral rooted in the first shoot');
+    const motion = (1-f)*w.aFlex.getX(i)+f*w.aFlex.getX(i+4);
+    assert(Math.abs(w.aFlex.getX(i+8)-motion)<.00001,'the fork cannot split in the wind');
+    assert(Math.abs(l.aFlex.getX(j+16)-w.aFlex.getX(i+12))<.00001);
+    assert(read(l.position,j+16).lerp(read(l.position,j+17),.5).distanceTo(end)<.00001);
+    assert.equal(l.uv.getX(j+16),-2*family);
+  }
+  // The old mid sprays on non-elms were planar even in the full tier.
+  for (const coarse of [false,true]) {
+    const mid = buildTreeTemplate(spec,seed,'mid',{coarse,skeleton});
+    const p = mid.leaves.attributes.position;
+    let bent = 0;
+    for (let i=0;i<p.count;i+=4) {
+      const axis = read(p,i+1).sub(read(p,i)).normalize();
+      const end = read(p,i+2).sub(read(p,i+3)).normalize();
+      const rise = read(p,i+3).sub(read(p,i)).normalize();
+      if (Math.abs(axis.cross(end).dot(rise))>.04) bent++;
+    }
+    assert(bent>.95*p.count/4, speciesId+' mid shoots must turn in depth');
+    retire(mid);
+  }
+  const old = skeleton.branches.filter(b=>b.dieback);
+  if (family===4) assert(old.length>0 && live.length<skeleton.clumps.length,'weathered shoots have bare ends');
+  assert(old.every(b=>b.order===3),'dieback must be confined to terminal wood');
+  const young = buildTreeTemplate({...spec,dbh:[.14,.14]},seed,'far');
+  assert(!young.skeleton.clumps.some(c=>c.spent));
+  const repeat = buildTreeTemplate(spec,seed,'near',{fullSprays:true,skeleton});
+  assert.deepEqual(repeat.leaves.attributes.position.array,l.position.array);
+  console.log(speciesId,live.length,'forks,',old.length,'weathered twigs');
+  retire(young); retire(repeat); retire(tree);
+}
+const season = {name:'summer',date:'1904-07-15'};
+for (const lod of ['near','mid']) {
+  const rose = buildTreeTemplate(YARD_PLANTS.rose,1,lod,{season});
+  assert(rose.flowerTips.length && rose.flowerTips.length<=6);
+  assert(rose.flowerTips.every(p=>p.length===3 && p.every(Number.isFinite)));
+  const bare = buildTreeTemplate(YARD_PLANTS.rose,1,lod,{season,leafCover:0});
+  assert.deepEqual(bare.flowerTips,[]);
+  const hips = buildTreeTemplate({...YARD_PLANTS.rose,
+    bloom:{...YARD_PLANTS.rose.bloom,size_m:[.018,.026]}},1,lod,{season});
+  assert.deepEqual(hips.flowerTips,[]);
+  retire(rose); retire(bare); retire(hips);
+}
+console.log('PASS broadleaf forks, wind continuity, terminal blades, reduced trees and blossom anchors');
