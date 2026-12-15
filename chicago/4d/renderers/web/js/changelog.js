@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 3834, ts: '2026-12-15T07:33:10.391Z', date: 'Dec 15, 2026, 1:33 AM CT', title: 'A closer look at Chicago’s two world’s fairs', kind: 'improvement',
+    items: [
+      'See the 1893 Anthropology Building from a nearby terrace.',
+      'Look for recessed windows and framed doorways at both fairs.',
+      'Paved walks meet the ground along their edges.',
+      'The ground and trees follow jumps between distant exhibits.',
+      'See the July 1893 flag with 44 stars.',
+    ] },
   { v: 3833, ts: '2026-12-15T06:31:10.494Z', date: 'Dec 15, 2026, 12:31 AM CT', title: 'Fire scorches the grass around Fort Dearborn', kind: 'fix',
     items: [
       'From above in 1812, watch grass brown beside burning walls and char in uneven streaks where the stockade falls outward.',
