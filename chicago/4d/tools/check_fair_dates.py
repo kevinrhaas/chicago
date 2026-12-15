@@ -15,11 +15,20 @@ PLANS = {"1893": ("union_news_jackson_park_1893", "1893"),
 GUIDES = {"1893": "flinn_1893_official_guide", "1933": "century_of_progress_1933_official_guide"}
 
 
-# These four buildings lie outside the exposition plan. Require the reviewed
+# These buildings lie outside the exposition plan. Require the reviewed
 # neighbourhood sheets in pairs. The corrected sheets supply construction
 # annotations, not a licence to backdate all of the 1950 footprints. See
 # STRUCTURES.md for the directory checks and the excluded later additions.
+SHEET_27 = {"sanborn_1911_chicago_v3_sheet_27": "1911", "sanborn_1950_chicago_v3_sheet_27": "1950"}
 OFFSITE_1933 = {
+    "western_bank_note_1933": {
+        **SHEET_27,
+        "loc_chicago_white_pages_1932_m_z": "1932",
+        "loc_chicago_white_pages_1933_09_lyngd_z": "1933-09",
+    },
+    "indiana_service_1933": SHEET_27,
+    "indiana_lofts_1933": SHEET_27,
+    "e18th_flats_1933": SHEET_27,
     "soldiers_home_1933": {
         "sanborn_1912_chicago_v4_sheet_83": "1912",
         "sanborn_1950_chicago_v4_sheet_83": "1950",

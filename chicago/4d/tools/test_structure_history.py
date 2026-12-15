@@ -51,7 +51,10 @@ def test_context():
     assert context['reused_structures'] == rows
     assert [r['id'] for r in rows] == context['reused_structure_ids']
     ids = set(context['reused_structure_ids'])
-    assert len(ids) == len(rows) >= 40
+    assert len(ids) == len(rows) >= 56
+    assert {"house_2120_prairie", "house_2120_prairie_coach_house", "law_house_1620_prairie_coach_house"} <= ids
+    assert ids.isdisjoint({"house_213_e18th", "house_1809_indiana", "house_1921_indiana_coach_house",
+                           "law_house_1620_prairie", "house_2016_calumet", "house_1727_indiana"})
     assert ids.isdisjoint(read(DATA/'scenes/1933.json')['structure_ids'])
     assert ids.isdisjoint({'pullman_house_1729_prairie','wheeler_house_1812_prairie',
                            'roloson_house_2109_prairie','kellogg_house_1923_prairie'})

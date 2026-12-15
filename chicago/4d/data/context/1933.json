@@ -7,6 +7,7 @@
   "liberty": "L-1933-fair-neighborhood-routes",
   "source_ids": [
     "aabn_1876_09_30_sherman_2100_plate",
+    "aic_reed_prairie_1820_1941",
     "cchal_1973_prairie_avenue_gold_coast",
     "century_progress_visitor_guide_june_1933",
     "chicago_downtown_survey_1933",
@@ -26,7 +27,10 @@
     "chicagology_2011_prairie_timeline",
     "chicagology_2018_prairie_timeline",
     "chicagology_2033_prairie_timeline",
+    "chicagology_2115_armour_photo",
+    "chicagology_donnelley_aerial_1935",
     "chicagology_edson_keith_1906_esther_club",
+    "chicagology_field_school_prairie",
     "chicagology_mcbirney_1625_lifespan",
     "chicagology_mercy_hospital",
     "chicagology_plymouth_old_st_marys",
@@ -57,7 +61,9 @@
     "loc_chicago_white_pages_1932_m_z",
     "loc_chicago_white_pages_1933_09_lyngd_z",
     "mitchell_1870_chicago_map",
+    "picturesque_chicago_1892_prairie_avenue",
     "rand_mcnally_century_progress_road_map_1933",
+    "robinson_1886_chicago_plate_10",
     "sanborn_1911_chicago_v3_sheet_20",
     "sanborn_1911_chicago_v3_sheet_27",
     "sanborn_1911_chicago_v3_sheet_28",
@@ -20591,6 +20597,296 @@
               "roof": "#555353"
             }
           ]
+        },
+        {
+          "id": "western_bank_note_1933",
+          "label": "Western Bank Note & Engraving · Indiana and Cullerton",
+          "note": "The engraving works occupied the corner by 1911. A high block on Cullerton sheltered the low press room with wire-glass roof lights. The corrected plan dates the raised middle range to 1905–1920 and the north wing to 1926. The roof lights, colours and street elevations are estimates. Both the 1932 and September 1933 directories list the firm at 118 East Cullerton, CALumet 1712.",
+          "confidence": "reconstructed",
+          "source_ids": [
+            "sanborn_1911_chicago_v3_sheet_27",
+            "sanborn_1950_chicago_v3_sheet_27",
+            "loc_chicago_white_pages_1932_m_z",
+            "loc_chicago_white_pages_1933_09_lyngd_z"
+          ],
+          "parts": [
+            {
+              "pts": [
+                [
+                  1210.9629,
+                  -3447.80807
+                ],
+                [
+                  1211.14,
+                  -3463.90807
+                ],
+                [
+                  1259.24,
+                  -3463.3934
+                ],
+                [
+                  1259.0629,
+                  -3447.2934
+                ]
+              ],
+              "height_m": 20.12,
+              "style": "flat",
+              "wall": "#b28365",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1210.6912,
+                  -3423.10807
+                ],
+                [
+                  1210.9629,
+                  -3447.80807
+                ],
+                [
+                  1259.0629,
+                  -3447.2934
+                ],
+                [
+                  1258.7912,
+                  -3422.5934
+                ]
+              ],
+              "height_m": 4.88,
+              "style": "flat",
+              "wall": "#a6755c",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1210.5053,
+                  -3406.20808
+                ],
+                [
+                  1210.6912,
+                  -3423.10807
+                ],
+                [
+                  1258.7912,
+                  -3422.5934
+                ],
+                [
+                  1258.6053,
+                  -3405.6934
+                ]
+              ],
+              "height_m": 12.19,
+              "style": "flat",
+              "wall": "#a6755c",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1210.3755,
+                  -3394.40807
+                ],
+                [
+                  1210.5053,
+                  -3406.20808
+                ],
+                [
+                  1258.6053,
+                  -3405.6934
+                ],
+                [
+                  1258.4755,
+                  -3393.8934
+                ]
+              ],
+              "height_m": 14.63,
+              "style": "flat",
+              "wall": "#b98970",
+              "roof": "#544f4a"
+            }
+          ]
+        },
+        {
+          "id": "indiana_service_1933",
+          "label": "1917–1921 South Indiana Avenue · motor service building",
+          "note": "A four-storey building of 1930 replaced houses on Indiana Avenue. The corrected plan shows a concrete frame, brick curtain walls, a long wire-glass roof light and an elevated tank. The auto repair use comes from that later plan. The July tenant and window pattern are uncertain.",
+          "confidence": "reconstructed",
+          "source_ids": [
+            "sanborn_1911_chicago_v3_sheet_27",
+            "sanborn_1950_chicago_v3_sheet_27"
+          ],
+          "parts": [
+            {
+              "pts": [
+                [
+                  1288.7992,
+                  -3400.26973
+                ],
+                [
+                  1289.0324,
+                  -3421.46973
+                ],
+                [
+                  1332.8324,
+                  -3421.00107
+                ],
+                [
+                  1332.5992,
+                  -3399.80107
+                ]
+              ],
+              "height_m": 15.85,
+              "style": "flat",
+              "wall": "#a87554",
+              "roof": "#544f4a"
+            }
+          ]
+        },
+        {
+          "id": "indiana_lofts_1933",
+          "label": "1801–1809 South Indiana Avenue · lofts and corner shops",
+          "note": "The shops and lofts replaced the earlier houses in 1927–28. The 1929 wing reaches the alley along the south edge of the site. The plan records a reinforced concrete frame and brick walls. Entrance details, uses in July and colours are uncertain.",
+          "confidence": "reconstructed",
+          "source_ids": [
+            "sanborn_1911_chicago_v3_sheet_27",
+            "sanborn_1950_chicago_v3_sheet_27"
+          ],
+          "parts": [
+            {
+              "pts": [
+                [
+                  1286.79973,
+                  -3218.49973
+                ],
+                [
+                  1287.15393,
+                  -3250.69973
+                ],
+                [
+                  1307.75393,
+                  -3250.47931
+                ],
+                [
+                  1307.39973,
+                  -3218.27931
+                ]
+              ],
+              "height_m": 12.19,
+              "style": "flat",
+              "wall": "#b59472",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1307.68243,
+                  -3243.97931
+                ],
+                [
+                  1307.75393,
+                  -3250.47931
+                ],
+                [
+                  1330.95393,
+                  -3250.23107
+                ],
+                [
+                  1330.88243,
+                  -3243.73107
+                ]
+              ],
+              "height_m": 14.94,
+              "style": "flat",
+              "wall": "#a67a54",
+              "roof": "#544f4a"
+            }
+          ]
+        },
+        {
+          "id": "e18th_flats_1933",
+          "label": "213–217 East 18th Street · flats",
+          "note": "Three brick fronts at the alley appear on the 1911 sheet and again on its later correction. The west building extends farther back. The later sheet shows a shop there. Its conversion date, floor heights and window pattern are unknown.",
+          "confidence": "reconstructed",
+          "source_ids": [
+            "sanborn_1911_chicago_v3_sheet_27",
+            "sanborn_1950_chicago_v3_sheet_27"
+          ],
+          "parts": [
+            {
+              "pts": [
+                [
+                  1310.99973,
+                  -3218.24079
+                ],
+                [
+                  1311.20653,
+                  -3237.04079
+                ],
+                [
+                  1317.65653,
+                  -3236.97177
+                ],
+                [
+                  1317.44973,
+                  -3218.17177
+                ]
+              ],
+              "height_m": 11.58,
+              "style": "flat",
+              "wall": "#a7634e",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1317.44973,
+                  -3218.17177
+                ],
+                [
+                  1317.61033,
+                  -3232.77178
+                ],
+                [
+                  1324.06033,
+                  -3232.70276
+                ],
+                [
+                  1323.89973,
+                  -3218.10276
+                ]
+              ],
+              "height_m": 11.58,
+              "style": "flat",
+              "wall": "#9a5943",
+              "roof": "#544f4a"
+            },
+            {
+              "pts": [
+                [
+                  1323.89973,
+                  -3218.10276
+                ],
+                [
+                  1324.06033,
+                  -3232.70276
+                ],
+                [
+                  1330.76033,
+                  -3232.63107
+                ],
+                [
+                  1330.59973,
+                  -3218.03107
+                ]
+              ],
+              "height_m": 11.58,
+              "style": "flat",
+              "wall": "#a7634e",
+              "roof": "#544f4a"
+            }
+          ]
         }
       ]
     }
@@ -40580,6 +40876,16 @@
     ],
     [
       "elm",
+      1279.2,
+      -3409.9,
+      15.7,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "elm",
       1527.8,
       -3441.1,
       15.7,
@@ -41343,6 +41649,76 @@
       2111.5,
       -5752.7,
       12.1,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1411.67,
+      -3361.62,
+      8.9,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1414.64,
+      -3672.67,
+      11.7,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1378.39,
+      -3599.03,
+      8.6,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1432.78,
+      -3614.96,
+      9.7,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1495.98,
+      -3614.3,
+      7.8,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1532.27,
+      -3549.11,
+      10.3,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1532.03,
+      -3518.67,
+      7.1,
       0,
       null,
       0,
@@ -42188,6 +42564,12 @@
           5.6,
           11.65
         ]
+      ],
+      "walk": [
+        25.95,
+        4.3,
+        6.9,
+        0.06
       ]
     },
     {
@@ -42247,6 +42629,58 @@
           3.6,
           7.9
         ]
+      ],
+      "walk": [
+        15.17,
+        7.7,
+        9.9,
+        0.086
+      ]
+    },
+    {
+      "id": "coleman_ames_house_1811_prairie_coach_house",
+      "label": "1811 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "Narrow garage near the east lot line. The correction identifies automobile use. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/coleman_ames_house_1811_prairie_coach_house__draft_1904.glb",
+      "e": 1457.969,
+      "n": -3242.835,
+      "rotation_deg": 179.444,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1457.969,
+          -3242.835
+        ],
+        [
+          1448.969,
+          -3242.922
+        ],
+        [
+          1449.064,
+          -3252.672
+        ],
+        [
+          1458.064,
+          -3252.585
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        9.0,
+        9.75,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -42306,6 +42740,12 @@
           3.9,
           6.2
         ]
+      ],
+      "walk": [
+        22.3,
+        -0.1,
+        1.4,
+        0.06
       ]
     },
     {
@@ -42362,6 +42802,12 @@
           2.55,
           12.05
         ]
+      ],
+      "walk": [
+        33.87,
+        3.01,
+        4.29,
+        0.112
       ]
     },
     {
@@ -42421,6 +42867,12 @@
           9.2,
           13.9
         ]
+      ],
+      "walk": [
+        31.42,
+        8.45,
+        9.95,
+        0.111
       ]
     },
     {
@@ -42480,6 +42932,58 @@
           8.2,
           10.4
         ]
+      ],
+      "walk": [
+        28.67,
+        4.45,
+        6.95,
+        0.114
+      ]
+    },
+    {
+      "id": "elbridge_keith_house_1900_prairie_coach_house",
+      "label": "1900 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "The garage stands across the rear court. The later dwelling use and adjacent shed are undated. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/elbridge_keith_house_1900_prairie_coach_house__as_standing_1904.glb",
+      "e": 1339.4,
+      "n": -3348.74,
+      "rotation_deg": -0.616,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1339.483,
+          -3356.45
+        ],
+        [
+          1348.632,
+          -3356.351
+        ],
+        [
+          1348.467,
+          -3340.932
+        ],
+        [
+          1339.317,
+          -3341.03
+        ]
+      ],
+      "front": [
+        0.0,
+        -7.71,
+        9.15,
+        7.71,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -42539,6 +43043,12 @@
           9.82,
           12.47
         ]
+      ],
+      "walk": [
+        31.45,
+        6.11,
+        8.11,
+        0.06
       ]
     },
     {
@@ -42598,6 +43108,12 @@
           6.79,
           9.33
         ]
+      ],
+      "walk": [
+        22.0,
+        2.46,
+        3.74,
+        0.06
       ]
     },
     {
@@ -42657,6 +43173,12 @@
           6.65,
           8.7
         ]
+      ],
+      "walk": [
+        22.0,
+        7.46,
+        8.74,
+        0.06
       ]
     },
     {
@@ -42715,6 +43237,58 @@
           5.625,
           8.85
         ]
+      ],
+      "walk": [
+        28.4,
+        4.985,
+        6.265,
+        0.06
+      ]
+    },
+    {
+      "id": "goodman_house_1612_prairie_coach_house",
+      "label": "1612 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "Two-storey brick stable on the alley behind Goodman. The later sheet shows auto repair. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/goodman_house_1612_prairie_coach_house__as_standing_1904.glb",
+      "e": 1333.689,
+      "n": -2989.151,
+      "rotation_deg": -0.578,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1333.766,
+          -2996.767
+        ],
+        [
+          1347.78,
+          -2996.626
+        ],
+        [
+          1347.626,
+          -2981.393
+        ],
+        [
+          1333.612,
+          -2981.535
+        ]
+      ],
+      "front": [
+        0.0,
+        -7.6168,
+        14.015,
+        7.6168,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -42771,6 +43345,58 @@
           5.9,
           8.7
         ]
+      ],
+      "walk": [
+        34.48,
+        7.29,
+        8.89,
+        0.06
+      ]
+    },
+    {
+      "id": "hanford_house_2008_calumet_coach_house",
+      "label": "2008 Calumet Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "Long two-storey garage north of a lower apron. The correction marks a vacancy. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/hanford_house_2008_calumet_coach_house__draft_1904.glb",
+      "e": 1476.575,
+      "n": -3522.772,
+      "rotation_deg": -0.616,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1476.575,
+          -3522.772
+        ],
+        [
+          1485.075,
+          -3522.681
+        ],
+        [
+          1484.881,
+          -3504.682
+        ],
+        [
+          1476.381,
+          -3504.773
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        8.5,
+        18.0,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -42828,6 +43454,58 @@
           2.35,
           7.4
         ]
+      ],
+      "walk": [
+        14.9,
+        1.7,
+        3.0,
+        0.101
+      ]
+    },
+    {
+      "id": "house_1616_prairie_coach_house",
+      "label": "1616 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The two-storey stable adjoins the Goodman building. The battery shop appears on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/house_1616_prairie_coach_house__as_standing_1904.glb",
+      "e": 1333.873,
+      "n": -3002.085,
+      "rotation_deg": -0.579,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1333.923,
+          -3007.023
+        ],
+        [
+          1344.941,
+          -3006.912
+        ],
+        [
+          1344.842,
+          -2997.035
+        ],
+        [
+          1333.823,
+          -2997.147
+        ]
+      ],
+      "front": [
+        0.0,
+        -4.9385,
+        11.019,
+        4.9385,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -42878,6 +43556,12 @@
           3.0,
           5.75
         ]
+      ],
+      "walk": [
+        23.23,
+        4.95,
+        6.55,
+        0.06
       ]
     },
     {
@@ -42934,6 +43618,12 @@
           1.85,
           5.25
         ]
+      ],
+      "walk": [
+        24.61,
+        1.21,
+        2.49,
+        0.06
       ]
     },
     {
@@ -42991,6 +43681,150 @@
           3.2,
           5.9
         ]
+      ],
+      "walk": [
+        21.97,
+        5.26,
+        6.54,
+        0.067
+      ]
+    },
+    {
+      "id": "house_1813_indiana_coach_house",
+      "label": "1813 Indiana Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "Two-storey garage opposite the end of the loft wing. The small north extension is uncertain. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/house_1813_indiana_coach_house__draft_1904.glb",
+      "e": 1330.07,
+      "n": -3252.006,
+      "rotation_deg": 179.395,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1330.07,
+          -3252.006
+        ],
+        [
+          1319.821,
+          -3252.114
+        ],
+        [
+          1319.905,
+          -3260.114
+        ],
+        [
+          1330.154,
+          -3260.006
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        10.25,
+        8.0,
+        0,
+        2,
+        "",
+        null,
+        null
+      ]
+    },
+    {
+      "id": "house_1815_indiana_coach_house",
+      "label": "1815 Indiana Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The rear barn survives as a garage on the corrected sheet. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/house_1815_indiana_coach_house__draft_1904.glb",
+      "e": 1330.917,
+      "n": -3261.013,
+      "rotation_deg": 179.395,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1330.917,
+          -3261.013
+        ],
+        [
+          1319.918,
+          -3261.129
+        ],
+        [
+          1320.005,
+          -3269.379
+        ],
+        [
+          1331.004,
+          -3269.263
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        11.0,
+        8.25,
+        0,
+        2,
+        "",
+        null,
+        null
+      ]
+    },
+    {
+      "id": "house_1829_indiana_coach_house",
+      "label": "1829 Indiana Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The long two-storey rear building predates the later welding and freight use. The model omits a frame annex of uncertain date. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/house_1829_indiana_coach_house__draft_1904.glb",
+      "e": 1330.849,
+      "n": -3299.833,
+      "rotation_deg": 179.389,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1330.849,
+          -3299.833
+        ],
+        [
+          1323.349,
+          -3299.913
+        ],
+        [
+          1323.52,
+          -3315.912
+        ],
+        [
+          1331.02,
+          -3315.832
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        7.5,
+        16.0,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43094,6 +43928,58 @@
           3.45,
           5.6
         ]
+      ],
+      "walk": [
+        26.49,
+        0.45,
+        1.65,
+        0.06
+      ]
+    },
+    {
+      "id": "house_2001_prairie_coach_house",
+      "label": "2001 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The corner garage faces Cullerton. Repair work is marked on the later sheet. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/house_2001_prairie_coach_house__as_standing_1904.glb",
+      "e": 1468.827,
+      "n": -3485.915,
+      "rotation_deg": -0.601,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1452.79,
+          -3489.412
+        ],
+        [
+          1468.862,
+          -3489.244
+        ],
+        [
+          1468.792,
+          -3482.586
+        ],
+        [
+          1452.72,
+          -3482.755
+        ]
+      ],
+      "front": [
+        -16.073,
+        -3.329,
+        0.0,
+        3.329,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43151,6 +44037,58 @@
           0.65,
           3.77
         ]
+      ],
+      "walk": [
+        26.22,
+        0.05,
+        1.25,
+        0.06
+      ]
+    },
+    {
+      "id": "house_2004_calumet_coach_house",
+      "label": "2004 Calumet Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey garage later housed a tire business. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "draft_1904",
+      "asset": "gltf/house_2004_calumet_coach_house__draft_1904.glb",
+      "e": 1476.693,
+      "n": -3503.549,
+      "rotation_deg": -0.611,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1476.693,
+          -3503.549
+        ],
+        [
+          1485.692,
+          -3503.453
+        ],
+        [
+          1485.589,
+          -3493.704
+        ],
+        [
+          1476.589,
+          -3493.8
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        9.0,
+        9.75,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43207,6 +44145,12 @@
           2.7,
           5.96
         ]
+      ],
+      "walk": [
+        26.22,
+        5.36,
+        6.56,
+        0.099
       ]
     },
     {
@@ -43264,6 +44208,58 @@
           1.4,
           4.85
         ]
+      ],
+      "walk": [
+        19.82,
+        0.6,
+        2.2,
+        0.06
+      ]
+    },
+    {
+      "id": "house_2011_prairie_coach_house",
+      "label": "2011 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "This two-storey rear block just south of the Mayer garage shows an upper vacancy on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/house_2011_prairie_coach_house__as_standing_1904.glb",
+      "e": 1469.829,
+      "n": -3516.009,
+      "rotation_deg": -0.617,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1455.232,
+          -3520.086
+        ],
+        [
+          1469.871,
+          -3519.928
+        ],
+        [
+          1469.787,
+          -3512.09
+        ],
+        [
+          1455.148,
+          -3512.247
+        ]
+      ],
+      "front": [
+        -14.64,
+        -3.9195,
+        0.0,
+        3.9195,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43322,6 +44318,12 @@
           2.05,
           4.9
         ]
+      ],
+      "walk": [
+        25.9,
+        4.25,
+        5.55,
+        0.104
       ]
     },
     {
@@ -43381,6 +44383,123 @@
           3.05,
           6.95
         ]
+      ],
+      "walk": [
+        34.12,
+        6.35,
+        7.55,
+        0.117
+      ]
+    },
+    {
+      "id": "house_2120_prairie",
+      "label": "2120 Prairie Avenue — two-storey brick house with an iron-clad north bay",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey brick house, offset bays and narrow rear return appear on both sheets. The tenants changed between surveys. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_mapped_1904",
+      "asset": "gltf/house_2120_prairie__as_mapped_1904.glb",
+      "e": 1373.033,
+      "n": -3684.409,
+      "rotation_deg": -0.685,
+      "height_m": 9.3,
+      "roof_m": 3.41,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1373.033,
+          -3684.409
+        ],
+        [
+          1389.282,
+          -3684.215
+        ],
+        [
+          1389.141,
+          -3672.416
+        ],
+        [
+          1372.892,
+          -3672.61
+        ]
+      ],
+      "front": [
+        0.0,
+        0.0,
+        16.25,
+        11.8,
+        1.7,
+        2,
+        "hip",
+        [
+          5.0,
+          6.8,
+          2.2,
+          0.3,
+          10,
+          1.7
+        ],
+        [
+          1.35,
+          3.3,
+          5.9,
+          8.5,
+          10.45
+        ]
+      ],
+      "walk": [
+        23.35,
+        5.3,
+        6.5,
+        0.06
+      ]
+    },
+    {
+      "id": "house_2120_prairie_coach_house",
+      "label": "2120 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The stone-faced brick range stood behind the house. The later sheet marks shipping. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/house_2120_prairie_coach_house__as_standing_1904.glb",
+      "e": 1341.413,
+      "n": -3679.293,
+      "rotation_deg": -0.685,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#c0af95",
+      "pts": [
+        [
+          1341.504,
+          -3686.897
+        ],
+        [
+          1351.033,
+          -3686.784
+        ],
+        [
+          1350.851,
+          -3671.575
+        ],
+        [
+          1341.322,
+          -3671.689
+        ]
+      ],
+      "front": [
+        0.0,
+        -7.605,
+        9.53,
+        7.605,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43439,6 +44558,12 @@
           5.88,
           8.37
         ]
+      ],
+      "walk": [
+        29.73,
+        11.752,
+        12.953,
+        0.13
       ]
     },
     {
@@ -43498,6 +44623,59 @@
           1.6,
           5.4
         ]
+      ],
+      "walk": [
+        28.2,
+        0.5,
+        2.7,
+        0.081
+      ]
+    },
+    {
+      "id": "law_house_1620_prairie_coach_house",
+      "label": "1620 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The former Law stable remained west of the substation after the main house disappeared. The date of the small corner addition is unknown. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/law_house_1620_prairie_coach_house__as_standing_1904.glb",
+      "e": 1333.907,
+      "n": -3015.175,
+      "rotation_deg": -0.579,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1333.989,
+          -3023.325
+        ],
+        [
+          1341.352,
+          -3023.25
+        ],
+        [
+          1341.187,
+          -3006.951
+        ],
+        [
+          1333.825,
+          -3007.025
+        ]
+      ],
+      "front": [
+        0.0,
+        -8.15,
+        7.363,
+        8.15,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43554,6 +44732,12 @@
         [
           7.15
         ]
+      ],
+      "walk": [
+        21.35,
+        6.51,
+        7.79,
+        0.084
       ]
     },
     {
@@ -43615,6 +44799,12 @@
           10.4,
           13.3
         ]
+      ],
+      "walk": [
+        30.4,
+        7.01,
+        8.29,
+        0.121
       ]
     },
     {
@@ -43727,6 +44917,12 @@
         [
           8.65
         ]
+      ],
+      "walk": [
+        26.38,
+        8.01,
+        9.29,
+        0.06
       ]
     },
     {
@@ -43783,6 +44979,58 @@
           2.98,
           6.18
         ]
+      ],
+      "walk": [
+        33.02,
+        5.38,
+        6.98,
+        0.104
+      ]
+    },
+    {
+      "id": "mayer_house_2009_prairie_coach_house",
+      "label": "2009 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey garage later served an auto repair business. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/mayer_house_2009_prairie_coach_house__as_standing_1904.glb",
+      "e": 1469.787,
+      "n": -3507.423,
+      "rotation_deg": -0.611,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1455.94,
+          -3511.805
+        ],
+        [
+          1469.832,
+          -3511.657
+        ],
+        [
+          1469.742,
+          -3503.189
+        ],
+        [
+          1455.85,
+          -3503.337
+        ]
+      ],
+      "front": [
+        -13.893,
+        -4.234,
+        0.0,
+        4.234,
+        0,
+        2,
+        "",
+        null,
+        null
       ]
     },
     {
@@ -43840,6 +45088,12 @@
         [
           11.4
         ]
+      ],
+      "walk": [
+        28.14,
+        10.76,
+        12.04,
+        0.103
       ]
     },
     {
@@ -43899,6 +45153,12 @@
           1.6,
           4.85
         ]
+      ],
+      "walk": [
+        20.87,
+        0.96,
+        2.24,
+        0.06
       ]
     },
     {
@@ -43956,6 +45216,12 @@
         [
           6.45
         ]
+      ],
+      "walk": [
+        16.95,
+        5.5,
+        7.4,
+        0.06
       ]
     },
     {
@@ -44014,6 +45280,12 @@
           4.0,
           5.8
         ]
+      ],
+      "walk": [
+        25.5,
+        0.66,
+        1.94,
+        0.097
       ]
     },
     {
@@ -44057,6 +45329,60 @@
         9.5,
         0,
         3,
+        "",
+        null,
+        null
+      ]
+    },
+    {
+      "id": "robbins_house_2126_prairie_coach_house",
+      "label": "2126 Prairie Avenue · rear carriage building",
+      "source_ids": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey brick block behind Robbins is marked for storage and shipping on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain. The 1904 model supplies the exterior. Later alterations and finishes are uncertain.",
+      "phase": "as_standing_1904",
+      "asset": "gltf/robbins_house_2126_prairie_coach_house__as_standing_1904.glb",
+      "e": 1342.781,
+      "n": -3695.59,
+      "rotation_deg": -0.685,
+      "height_m": 7.2,
+      "roof_m": 0.0,
+      "color": "#9b6750",
+      "pts": [
+        [
+          1341.729,
+          -3703.747
+        ],
+        [
+          1351.217,
+          -3703.634
+        ],
+        [
+          1351.022,
+          -3687.347
+        ],
+        [
+          1342.684,
+          -3687.447
+        ],
+        [
+          1342.817,
+          -3698.625
+        ],
+        [
+          1341.668,
+          -3698.639
+        ]
+      ],
+      "front": [
+        -1.149,
+        -8.144,
+        8.339,
+        8.144,
+        0,
+        2,
         "",
         null,
         null
@@ -44116,6 +45442,12 @@
           6.75,
           9.7
         ]
+      ],
+      "walk": [
+        21.64,
+        5.65,
+        7.85,
+        0.06
       ]
     },
     {
@@ -44167,6 +45499,12 @@
           -0.7,
           7.7
         ]
+      ],
+      "walk": [
+        26.79,
+        -1.34,
+        -0.06,
+        0.09
       ]
     },
     {
@@ -44225,6 +45563,12 @@
           7.5,
           11.1
         ]
+      ],
+      "walk": [
+        33.55,
+        6.96,
+        8.24,
+        0.06
       ]
     },
     {
@@ -44283,6 +45627,12 @@
           1.2,
           5.13
         ]
+      ],
+      "walk": [
+        23.89,
+        0.56,
+        1.84,
+        0.06
       ]
     },
     {
@@ -44340,6 +45690,12 @@
           8.7,
           17.2
         ]
+      ],
+      "walk": [
+        18.18,
+        5.0,
+        6.6,
+        0.06
       ]
     },
     {
@@ -44392,38 +45748,54 @@
   "reused_structure_ids": [
     "armour_house_2115_prairie",
     "coleman_ames_house_1811_prairie",
+    "coleman_ames_house_1811_prairie_coach_house",
     "dent_house_1823_prairie",
     "doane_house_1827_prairie",
     "edson_keith_house_1906_prairie",
     "elbridge_keith_house_1900_prairie",
+    "elbridge_keith_house_1900_prairie_coach_house",
     "flats_2127_prairie",
     "george_glessner_house_1706_prairie",
     "glessner_lee_house_1700_prairie",
     "goodman_house_1612_prairie",
+    "goodman_house_1612_prairie_coach_house",
     "hanford_house_2008_calumet",
+    "hanford_house_2008_calumet_coach_house",
     "high_house_2021_prairie",
+    "house_1616_prairie_coach_house",
     "house_1625_prairie",
     "house_1634_prairie",
     "house_1708_prairie",
+    "house_1813_indiana_coach_house",
+    "house_1815_indiana_coach_house",
+    "house_1829_indiana_coach_house",
     "house_1839_indiana",
     "house_2001_prairie",
+    "house_2001_prairie_coach_house",
     "house_2003_prairie",
+    "house_2004_calumet_coach_house",
     "house_2005_prairie",
     "house_2011_prairie",
+    "house_2011_prairie_coach_house",
     "house_2017_prairie",
     "house_2018_prairie",
+    "house_2120_prairie",
+    "house_2120_prairie_coach_house",
     "jones_house_1834_prairie",
     "kimball_house_1801_prairie",
+    "law_house_1620_prairie_coach_house",
     "marsh_house_1824_prairie",
     "marshall_field_house_1905_prairie",
     "marshall_field_house_1905_prairie_coach_house",
     "marshall_field_jr_house_1919_prairie",
     "mayer_house_2009_prairie",
+    "mayer_house_2009_prairie_coach_house",
     "moulton_lowden_house_1912_prairie",
     "otis_house_2033_prairie",
     "rees_house_2110_prairie",
     "reid_house_2013_prairie",
     "robbins_house_2126_prairie",
+    "robbins_house_2126_prairie_coach_house",
     "rothschild_house_2112_prairie",
     "sears_meeker_house_1815_prairie",
     "sherman_house_2100_prairie",
@@ -44431,7 +45803,7 @@
     "tucker_smith_house_2140_prairie",
     "wheeler_kohn_house_2018_calumet"
   ],
-  "mainland_tree_count": 78,
+  "mainland_tree_count": 86,
   "background_massing": {
     "id": "south_side_1933",
     "label": "South Side streets",
@@ -44564,28 +45936,6 @@
         "bearing_deg": 89.6,
         "height_m": 7.0,
         "color": "#7d4436",
-        "style": 0,
-        "sheet": "35"
-      },
-      {
-        "e": 1480.4,
-        "n": -3515.9,
-        "w": 9.1,
-        "d": 23.2,
-        "bearing_deg": 179.6,
-        "height_m": 10.5,
-        "color": "#874c3c",
-        "style": 0,
-        "sheet": "35"
-      },
-      {
-        "e": 1480.7,
-        "n": -3498.6,
-        "w": 9.5,
-        "d": 10.8,
-        "bearing_deg": 179.6,
-        "height_m": 10.5,
-        "color": "#9c5b47",
         "style": 0,
         "sheet": "35"
       },
@@ -46168,16 +47518,6 @@
         "style": 0
       },
       {
-        "e": 1327.3,
-        "n": -2983.8,
-        "w": 10.7,
-        "d": 14.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#874c3c",
-        "style": 0
-      },
-      {
         "e": 1223.3,
         "n": -2993.8,
         "w": 10.7,
@@ -46308,13 +47648,13 @@
         "style": 0
       },
       {
-        "e": 1351.3,
-        "n": -3027.8,
-        "w": 26.7,
-        "d": 22.7,
+        "e": 1357.3,
+        "n": -3025.8,
+        "w": 14.7,
+        "d": 18.7,
         "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#9c5b47",
+        "height_m": 7.15,
+        "color": "#b8ae95",
         "style": 1
       },
       {
@@ -46348,6 +47688,16 @@
         "style": 2
       },
       {
+        "e": 1343.3,
+        "n": -3035.8,
+        "w": 10.7,
+        "d": 6.7,
+        "bearing_deg": 0,
+        "height_m": 10.4,
+        "color": "#874c3c",
+        "style": 0
+      },
+      {
         "e": 1179.3,
         "n": -3045.8,
         "w": 10.7,
@@ -46356,6 +47706,16 @@
         "height_m": 7.15,
         "color": "#b8ae95",
         "style": 2
+      },
+      {
+        "e": 1357.3,
+        "n": -3039.8,
+        "w": 14.7,
+        "d": 6.7,
+        "bearing_deg": 0,
+        "height_m": 7.15,
+        "color": "#b8ae95",
+        "style": 0
       },
       {
         "e": 1195.3,
@@ -46798,36 +48158,6 @@
         "style": 1
       },
       {
-        "e": 1297.3,
-        "n": -3223.8,
-        "w": 22.7,
-        "d": 6.7,
-        "bearing_deg": 0,
-        "height_m": 10.4,
-        "color": "#a8674b",
-        "style": 0
-      },
-      {
-        "e": 1319.3,
-        "n": -3227.8,
-        "w": 18.7,
-        "d": 14.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#9c5b47",
-        "style": 0
-      },
-      {
-        "e": 1299.3,
-        "n": -3241.8,
-        "w": 18.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#c4ad86",
-        "style": 1
-      },
-      {
         "e": 1163.3,
         "n": -3249.8,
         "w": 18.7,
@@ -46868,16 +48198,6 @@
         "style": 1
       },
       {
-        "e": 1457.3,
-        "n": -3257.8,
-        "w": 6.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#c4ad86",
-        "style": 1
-      },
-      {
         "e": 1115.3,
         "n": -3257.8,
         "w": 18.7,
@@ -46889,12 +48209,12 @@
       },
       {
         "e": 1299.3,
-        "n": -3265.8,
+        "n": -3263.8,
         "w": 18.7,
-        "d": 18.7,
+        "d": 22.7,
         "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#b8ae95",
+        "height_m": 10.4,
+        "color": "#7d4436",
         "style": 1
       },
       {
@@ -46906,6 +48226,16 @@
         "height_m": 13.65,
         "color": "#9c5b47",
         "style": 2
+      },
+      {
+        "e": 1457.3,
+        "n": -3267.8,
+        "w": 6.7,
+        "d": 14.7,
+        "bearing_deg": 0,
+        "height_m": 13.65,
+        "color": "#a8674b",
+        "style": 0
       },
       {
         "e": 1117.3,
@@ -47199,13 +48529,13 @@
       },
       {
         "e": 1305.3,
-        "n": -3393.8,
+        "n": -3389.8,
         "w": 6.7,
-        "d": 18.7,
+        "d": 10.7,
         "bearing_deg": 0,
         "height_m": 7.15,
         "color": "#7d4436",
-        "style": 1
+        "style": 0
       },
       {
         "e": 1163.3,
@@ -47216,46 +48546,6 @@
         "height_m": 7.15,
         "color": "#7d4436",
         "style": 2
-      },
-      {
-        "e": 1239.3,
-        "n": -3397.8,
-        "w": 18.7,
-        "d": 18.7,
-        "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#7d4436",
-        "style": 1
-      },
-      {
-        "e": 1253.3,
-        "n": -3397.8,
-        "w": 6.7,
-        "d": 18.7,
-        "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#874c3c",
-        "style": 1
-      },
-      {
-        "e": 1223.3,
-        "n": -3405.8,
-        "w": 10.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#c4ad86",
-        "style": 1
-      },
-      {
-        "e": 1291.3,
-        "n": -3405.8,
-        "w": 18.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#a8674b",
-        "style": 1
       },
       {
         "e": 1183.3,
@@ -47276,26 +48566,6 @@
         "height_m": 10.4,
         "color": "#9c5b47",
         "style": 2
-      },
-      {
-        "e": 1313.3,
-        "n": -3407.8,
-        "w": 6.7,
-        "d": 22.7,
-        "bearing_deg": 0,
-        "height_m": 10.4,
-        "color": "#9c5b47",
-        "style": 1
-      },
-      {
-        "e": 1305.3,
-        "n": -3417.8,
-        "w": 6.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#874c3c",
-        "style": 1
       },
       {
         "e": 1349.3,
@@ -47326,16 +48596,6 @@
         "height_m": 7.15,
         "color": "#b8ae95",
         "style": 2
-      },
-      {
-        "e": 1243.3,
-        "n": -3421.8,
-        "w": 26.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#a8674b",
-        "style": 1
       },
       {
         "e": 1363.3,
@@ -47388,33 +48648,23 @@
         "style": 2
       },
       {
-        "e": 1223.3,
-        "n": -3431.8,
-        "w": 10.7,
-        "d": 22.7,
-        "bearing_deg": 0,
-        "height_m": 10.4,
-        "color": "#c4ad86",
-        "style": 1
-      },
-      {
-        "e": 1291.3,
-        "n": -3427.8,
-        "w": 18.7,
-        "d": 14.7,
+        "e": 1295.3,
+        "n": -3429.8,
+        "w": 26.7,
+        "d": 10.7,
         "bearing_deg": 0,
         "height_m": 13.65,
         "color": "#c4ad86",
         "style": 0
       },
       {
-        "e": 1315.3,
-        "n": -3431.8,
-        "w": 10.7,
-        "d": 22.7,
+        "e": 1317.3,
+        "n": -3433.8,
+        "w": 14.7,
+        "d": 18.7,
         "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#7d4436",
+        "height_m": 7.15,
+        "color": "#874c3c",
         "style": 1
       },
       {
@@ -47438,16 +48688,6 @@
         "style": 2
       },
       {
-        "e": 1325.3,
-        "n": -3435.8,
-        "w": 6.7,
-        "d": 14.7,
-        "bearing_deg": 0,
-        "height_m": 10.4,
-        "color": "#c4ad86",
-        "style": 0
-      },
-      {
         "e": 1357.3,
         "n": -3439.8,
         "w": 22.7,
@@ -47468,16 +48708,6 @@
         "style": 1
       },
       {
-        "e": 1305.3,
-        "n": -3445.8,
-        "w": 6.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#c4ad86",
-        "style": 1
-      },
-      {
         "e": 1183.3,
         "n": -3445.8,
         "w": 18.7,
@@ -47488,29 +48718,9 @@
         "style": 2
       },
       {
-        "e": 1239.3,
-        "n": -3445.8,
-        "w": 18.7,
-        "d": 18.7,
-        "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#b8ae95",
-        "style": 1
-      },
-      {
-        "e": 1253.3,
-        "n": -3449.8,
-        "w": 6.7,
-        "d": 26.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#874c3c",
-        "style": 1
-      },
-      {
-        "e": 1293.3,
+        "e": 1297.3,
         "n": -3447.8,
-        "w": 14.7,
+        "w": 22.7,
         "d": 22.7,
         "bearing_deg": 0,
         "height_m": 10.4,
@@ -47536,16 +48746,6 @@
         "height_m": 10.4,
         "color": "#9c5b47",
         "style": 2
-      },
-      {
-        "e": 1221.3,
-        "n": -3453.8,
-        "w": 14.7,
-        "d": 18.7,
-        "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#b8ae95",
-        "style": 1
       },
       {
         "e": 1439.3,
@@ -47598,16 +48798,6 @@
         "style": 2
       },
       {
-        "e": 1239.3,
-        "n": -3459.8,
-        "w": 18.7,
-        "d": 6.7,
-        "bearing_deg": 0,
-        "height_m": 13.65,
-        "color": "#7d4436",
-        "style": 0
-      },
-      {
         "e": 1119.3,
         "n": -3493.8,
         "w": 26.7,
@@ -47616,16 +48806,6 @@
         "height_m": 23.45,
         "color": "#7d4436",
         "style": 3
-      },
-      {
-        "e": 1479.3,
-        "n": -3483.8,
-        "w": 10.7,
-        "d": 6.7,
-        "bearing_deg": 0,
-        "height_m": 10.4,
-        "color": "#9c5b47",
-        "style": 0
       },
       {
         "e": 1223.3,
@@ -48056,16 +49236,6 @@
         "height_m": 19.65,
         "color": "#b8ae95",
         "style": 3
-      },
-      {
-        "e": 1383.3,
-        "n": -3679.8,
-        "w": 26.7,
-        "d": 6.7,
-        "bearing_deg": 0,
-        "height_m": 7.15,
-        "color": "#b8ae95",
-        "style": 0
       },
       {
         "e": 1435.3,

@@ -93,6 +93,15 @@
       "note": "The Coleman–Ames house became publishing offices in 1921. It and the former Kimball residence were acquired together in 1947. Their current connection is undated. The September 1933 directory lists The Midland Press here.",
       "status": "direct"
     },
+    "coleman_ames_house_1811_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "Narrow garage near the east lot line. The correction identifies automobile use. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "dent_house_1823_prairie": {
       "built": 1881,
       "ended": 1945,
@@ -151,6 +160,15 @@
       "note": "The 1880s mansard and rear expansion precede the fair. Harriet Keith sold in 1920. Domestic Engineering acquired the building in 1934. Do not backdate that use, the later shop or cornice reconstruction.",
       "status": "direct"
     },
+    "elbridge_keith_house_1900_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "The garage stands across the rear court. The later dwelling use and adjacent shed are undated. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "flats_2127_prairie": {
       "last_seen": 1950,
       "sources": [
@@ -206,6 +224,15 @@
       "status": "direct",
       "standing_through": 1933
     },
+    "goodman_house_1612_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "Two-storey brick stable on the alley behind Goodman. The later sheet shows auto repair. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "hanford_house_2008_calumet": {
       "built": 1883,
       "ended": 1953,
@@ -213,6 +240,15 @@
         "glessner_blog_2015_03_unearthing_hanford"
       ],
       "note": "The museum describes decades of vacancy before fire damage and demolition in 1953. The fire date is uncertain. Avoid reconstructing residents or assigning fire damage to July 1933.",
+      "status": "direct"
+    },
+    "hanford_house_2008_calumet_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "Long two-storey garage north of a lower apron. The correction marks a vacancy. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
       "status": "direct"
     },
     "hibbard_house_1701_prairie": {
@@ -259,6 +295,15 @@
       "note": "Replaced together with 1609 by a four-storey loft in 1910.",
       "status": "gone"
     },
+    "house_1616_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The two-storey stable adjoins the Goodman building. The battery shop appears on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "house_1625_prairie": {
       "built": 1889,
       "ended": 1937,
@@ -297,6 +342,15 @@
       "note": "The street bay and stepped rear line beside the Glessner townhouses agree on both Sanborn sheets. The corrected sheet shows flats without dating their introduction.",
       "status": "direct"
     },
+    "house_1727_indiana": {
+      "sources": [
+        "abendpost_1905_08_09_building_permits",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The 1905 permit names Taprell Loomis & Co. at 1727–1737. The factory footprint is present by 1911. Its later identification with Eastman Kodak does not date the buildings across the alley.",
+      "status": "gone"
+    },
     "house_1736_prairie": {
       "ended": 1912,
       "sources": [
@@ -304,6 +358,105 @@
       ],
       "note": "Chicagology dates the end of this house to 1912.",
       "status": "gone"
+    },
+    "house_1801_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1803_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1803_indiana_shed": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1805_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1805_indiana_shed": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1807_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1807_indiana_shed": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1809_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1809_indiana_coach_house": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The 1927–28 loft block and its 1929 extension replaced the earlier residential group on the southeast corner of Indiana and 18th.",
+      "status": "gone"
+    },
+    "house_1813_indiana_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "Two-storey garage opposite the end of the loft wing. The small north extension is uncertain. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
+    "house_1815_indiana_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The rear barn survives as a garage on the corrected sheet. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
+    "house_1829_indiana_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The long two-storey rear building predates the later welding and freight use. The model omits a frame annex of uncertain date. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
     },
     "house_1839_indiana": {
       "last_seen": 1950,
@@ -314,12 +467,36 @@
       "note": "The projecting side bay and long narrow brick footprint persist in both Sanborn editions. The corrected map shows rooming use and a revised street frontage. The date of those changes is uncertain.",
       "status": "direct"
     },
+    "house_1917_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "A 1930 four-storey service building occupies this part of the Indiana Avenue block.",
+      "status": "gone"
+    },
     "house_1918_prairie": {
       "ended": 1915,
       "sources": [
         "hmdb_prairie_lost_houses_1800_1900_west"
       ],
       "note": "The Allerton house is identified as 1936 Prairie. It was demolished in 1915 and replaced by the Hump Hairpin factory.",
+      "status": "gone"
+    },
+    "house_1921_indiana": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "A 1930 four-storey service building occupies this part of the Indiana Avenue block.",
+      "status": "gone"
+    },
+    "house_1921_indiana_coach_house": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "A 1930 four-storey service building occupies this part of the Indiana Avenue block.",
       "status": "gone"
     },
     "house_2000_prairie": {
@@ -339,6 +516,15 @@
       "note": "At Cullerton, the same two-and-a-half-storey corner block appears on both Sanborn sheets. The corrected sheet labels it as flats. The date of conversion is uncertain.",
       "status": "direct"
     },
+    "house_2001_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The corner garage faces Cullerton. Repair work is marked on the later sheet. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "house_2003_prairie": {
       "last_seen": 1950,
       "sources": [
@@ -347,6 +533,15 @@
         "tribune_1934_03_25_2003_prairie"
       ],
       "note": "The two Sanborn sheets retain the paired curved bays at 2003 and 2005 and a narrower rear wing at 2003. A March 1934 Tribune article identifies the former Hoyt home in a sale. Its 1933 use is uncertain.",
+      "status": "direct"
+    },
+    "house_2004_calumet_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey garage later housed a tire business. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
       "status": "direct"
     },
     "house_2005_prairie": {
@@ -376,6 +571,23 @@
       "note": "Both Sanborn sheets show the curved front beside 2009 and stepped rear wing. A November 1949 listing offered a 15-room house here. The corrected sheet marks rooming use, which may postdate the fair.",
       "status": "direct"
     },
+    "house_2011_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "This two-storey rear block just south of the Mayer garage shows an upper vacancy on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
+    "house_2016_calumet": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "A wider workshop covers the site on the corrected sheet. The date of this change is unknown.",
+      "status": "review"
+    },
     "house_2017_prairie": {
       "last_seen": 1950,
       "sources": [
@@ -398,6 +610,48 @@
       "status": "direct",
       "last_seen": 1950
     },
+    "house_2032_calumet": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The eight-storey 1920 Calumet Avenue factory replaced this property.",
+      "status": "gone"
+    },
+    "house_2032_calumet_coach_house": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The eight-storey 1920 Calumet Avenue factory replaced this property.",
+      "status": "gone"
+    },
+    "house_2032_calumet_shed": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The eight-storey 1920 Calumet Avenue factory replaced this property.",
+      "status": "gone"
+    },
+    "house_2120_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey brick house, offset bays and narrow rear return appear on both sheets. The tenants changed between surveys.",
+      "status": "direct"
+    },
+    "house_2120_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The stone-faced brick range stood behind the house. The later sheet marks shipping. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "house_2123_prairie": {
       "built": 1880,
       "ended": 1933,
@@ -406,6 +660,14 @@
       ],
       "note": "Chicagology ends the lifespan in 1933. Month and cause unspecified. Standing on July 1 is unresolved.",
       "status": "review"
+    },
+    "house_213_e18th": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The revised three-part masonry row on 18th Street replaces the earlier single frame model.",
+      "status": "proxy"
     },
     "jones_house_1834_prairie": {
       "built": 1866,
@@ -442,6 +704,15 @@
       ],
       "note": "Demolished in 1910. A Commonwealth Edison substation opened here in 1925.",
       "status": "gone"
+    },
+    "law_house_1620_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The former Law stable remained west of the substation after the main house disappeared. The date of the small corner addition is unknown. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
     },
     "mark_kimball_house_2108_prairie": {
       "ended": 1933,
@@ -498,6 +769,15 @@
         "hmdb_prairie_lost_houses_2000_2100"
       ],
       "note": "The marker spells the name Meyer and records demolition in 1955.",
+      "status": "direct"
+    },
+    "mayer_house_2009_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey garage later served an auto repair business. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
       "status": "direct"
     },
     "mercy_hospital_1871": {
@@ -607,6 +887,15 @@
       "note": "The marker records demolition in 2002. The later World Book Company occupancy is undated on the marker.",
       "status": "direct"
     },
+    "robbins_house_2126_prairie_coach_house": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The two-storey brick block behind Robbins is marked for storage and shipping on the correction. The principal alley block appears on both the 1911 and corrected 1950 sheets. Its July use is uncertain.",
+      "status": "direct"
+    },
     "roloson_house_2109_prairie": {
       "ended": 1933,
       "sources": [
@@ -633,6 +922,14 @@
       ],
       "note": "Keep Heun’s remodeled frontage. Publishing houses later used the former Sears–Meeker home. The exact tenant in July remains unconfirmed.",
       "status": "direct"
+    },
+    "sears_meeker_house_1815_prairie_coach_house": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "The 1916 printing works occupied the earlier stable site.",
+      "status": "gone"
     },
     "second_baptist_church_1871": {
       "status": "direct",
@@ -769,6 +1066,14 @@
         "chicagology_1812_wheeler_c1955_photo"
       ],
       "note": "The Dutch gable and street elevation also appear in a photograph dated about 1955. The district marker records demolition in 1968.",
+      "status": "proxy"
+    },
+    "wheeler_house_1812_prairie_coach_house": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_28",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "The garage is already represented in the Keith setting.",
       "status": "proxy"
     },
     "wheeler_kohn_house_2018_calumet": {
