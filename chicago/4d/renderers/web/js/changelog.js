@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3869, ts: '2026-12-15T13:27:46.483Z', date: 'Dec 15, 2026, 7:27 AM CT', title: 'Elm branches stay visible farther down the street', kind: 'improvement',
+    items: [
+      'Look down Indiana Avenue in 1904. As you step back, gaps between the leafy branches keep each elm’s familiar shape.',
+    ] },
   { v: 3868, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Walk to Prairie Avenue in 1893', kind: 'feature',
     items: [
       'Continue south from downtown to see houses along Prairie, Indiana and Calumet.',
