@@ -94,7 +94,13 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     const bay=(at.at(-2)-at[1])/spec.bays;
     for(let i=0;i<spec.bays;i++){
       const a=at[1]+i*bay,b=a+bay,z=sign*(half-.45);
-      if (spec.id==='science_bridge_1933') timber(a+bay/2,-3.6,z,.31,5.4,.35,0x604631);
+      if (spec.id==='science_bridge_1933') {
+        // Leave one bay for the guide's trips through both lagoons.
+        // Retain the main pile bents and the continuous stringers over
+        // the channel. The opening's position is inferred.
+        if(i===Math.floor(spec.bays/2))continue;
+        timber(a+bay/2,-3.6,z,.31,5.4,.35,0x604631);
+      }
       if(!full)continue;
       for(const dir of [-1,1]){
         const p=z+dir*.235, h=x=>-2.12+dir*2.38*((x-a)/bay-.5);

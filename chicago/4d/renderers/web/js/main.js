@@ -4607,6 +4607,16 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        if (previous.fairTransit) {
+          // Switching detail replaces all the vehicles. Return any passenger
+          // to a public landing before dropping the old meshes and decks.
+          const stop = api.transitRide?.landingStop;
+          if (stop) {
+            api.transitRide.leave('travel', { land: false });
+            walker.teleport({local_e:stop.e, local_n:stop.n, platformY:stop.y});
+            hud.say(stop.name);
+          }
+        }
         previous.dispose();
       }
       if (next.buildings || next.contextCity) {
@@ -4994,6 +5004,10 @@ async function boot() {
     maxBackgroundPixels: lowMem && coarse ? 3_000_000 : Infinity,
   });
   if (contextCity?.transitMap) navigation.setTransit(contextCity.transitMap());
+  if (contextCity.fairTransit) {
+    navigation.setTransit(contextCity.fairTransit.map);
+    navigation.setMovers(() => contextCity.fairTransit?.movers() ?? []);
+  }
   // T-2626: the year chip opens the Jump app.
   // T-3893: the chip opens the time navigator (api.timeNav, below); its Other years opens Jump.
   document.getElementById('year-badge')?.addEventListener('click', () => { api.timeNav?.toggle(); });
@@ -5603,10 +5617,13 @@ async function boot() {
   const transitRide = createTransitRide({
     // The steam trains are boarded, ridden and driven by train-ride-1871.js (T-3945) once it is up;
     // this one boards them only until then, and the horse cars and omnibuses always.
-    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway].filter((x) => typeof x?.boardable === 'function'),
+    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit].filter((x) => typeof x?.boardable === 'function'),
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
+    // The walk ends at the lift or ticket gate. Cut across the unmodelled
+    // transfer instead of flying the visitor through the tower or track.
+    transfer: () => renderer.domElement.animate?.([{opacity:0},{opacity:1}], {duration:420,easing:'ease-out'}),
     onBoard: (on, ride) => {
       if (!on) return;
       api.travel?.stop?.('board');
@@ -5992,7 +6009,8 @@ async function boot() {
     directoryRows,
     scene: loaded.scene, index: loaded.index, registry: loaded.registry, people,
     businesses: api.businessIndex, positionOf: structurePosition,
-    standFor: framing, router, terrain, places: gotoPlaces,
+    standFor: framing, router, terrain, places: contextCity.fairTransit
+      ? {places:[...(gotoPlaces?.places ?? []), ...contextCity.fairTransit.places]} : gotoPlaces,
     exhibitRecord: id => contextCity?.exhibitRecord?.(id),
   });
   api.destinations = destinations;
@@ -6155,6 +6173,7 @@ async function boot() {
     api.weather.onChange(w => { fairWindMps = w.windMps; });
   }
   bindFairArrival(YEAR, { walker, world, renderer, terrain, streetTrees,
+    onArrival: () => { if (contextCity.fairTransit) transitRide.leave('travel', { land: false }); },
     // Read the current context and wind, including after a detail switch.
     updateContext: camera => contextCity.update?.(0, camera, fairWindMps),
   });
@@ -8021,6 +8040,14 @@ async function boot() {
         // 1893 cameras whose coordinates are relative to an exhibit.
         if (resolved.picture?.spot?.frame === 'scene' || contextCity?.exhibitRecord?.(resolved.of)) queueMicrotask(open);
         else open();
+      } });
+    }
+    if (resolved.from === 'transit:1933') {
+      return travel.go(resolved, { onArrive: () => {
+        // The street router finds a nearby approach. A platform may lie
+        // above it, with a public street on the level below.
+        if (Number.isFinite(resolved.platformY)) walker.teleport(resolved);
+        hud.say(resolved.label + ' · Interact to board');
       } });
     }
     return travel.go(resolved.structureId
@@ -10849,7 +10876,9 @@ async function boot() {
       if (transitPainted) { transitPainted = ''; if (travel?.state?.phase === 'idle') hud.travelBanner(null); }
       return;
     }
-    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name, note: '', stop: t('hud.transit.getOff'),
+    const stop = transitRide.stopInfo;
+    const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name,
+      note: stop?.note ?? '', stop: stop?.button ?? t('hud.transit.getOff'),
       view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
     const key = JSON.stringify(state);
     if (key === transitPainted) return;
@@ -11956,7 +11985,8 @@ async function boot() {
     const asked = intent.takeInteract();
     if (asked && !gateOpen) travel.stop('input');
     // T-3978: Board follows the nearest moving car (or Get off, aboard).
-    transitRide.aim(walker.state.e, walker.state.n, { onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
+    contextCity.fairTransit?.update(visualDt);
+    transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card

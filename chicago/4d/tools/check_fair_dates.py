@@ -121,6 +121,10 @@ def check_site(year, site, target):
                     "midway_5", "midway_26", "midway_34",
                 }:
                     require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
+                elif (year, key, source, when) == ("1933", "sky_ride_1933", "lohr_fair_management_sky_ride", "1952"):
+                    # Engineering account for the cars and return track only. See SKY-SERVICE.md.
+                    require(site, GUIDES[year])
+                    require(site, "kaufmann_fabry_century_progress_panorama_1933")
                 elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
                     raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":

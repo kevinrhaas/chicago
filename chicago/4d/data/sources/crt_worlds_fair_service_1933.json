@@ -1,0 +1,24 @@
+{
+  "id": "crt_worlds_fair_service_1933",
+  "type": "map",
+  "citation": "Chicago Rapid Transit. New “L” Service Direct to World's Fair Gate! Original panel of the 1933 system map.",
+  "author": "Chicago Rapid Transit Company",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Chicago-L.org, System Maps, Route Maps",
+  "url": "https://www.chicago-l.org/maps/route/maps/1933map1_detail.jpg",
+  "locator": "Original World's Fair panel, free motor coach transfer inset, and system map at https://www.chicago-l.org/maps/route/maps/1933map1_front.jpg.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Used to confirm historical transit facts. The published image and artwork are not reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the original 750 × 506 panel. The catalog distinguishes it from a pasted revision adding State and Van Buren.",
+  "what_it_supplies": [
+    "Chicago Rapid Transit advertised a free transfer in both directions for elevated passengers between Cermak Road and the fair entrance at 23rd Street.",
+    "The return instructions identify the west end of the 23rd Street bridge and the sign FREE BUS for ‘L’ PASSENGERS."
+  ],
+  "what_it_does_not_supply": [
+    "A date for the separate State and Van Buren revision, an exact July 1 timetable, the assigned bus type, a street-by-street route or surveyed terminal positions."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "irm_twin_coach_1932",
+  "type": "website",
+  "citation": "Illinois Railway Museum. St Louis Public Service 3529, Twin Coach Model 40, 1932. Motor bus register and equipment photograph.",
+  "author": "Illinois Railway Museum",
+  "date": "undated",
+  "describes_date": "1932 vehicle in preservation",
+  "repository": "Illinois Railway Museum, Union, Illinois",
+  "url": "https://www.irm.org/player/slps3529/",
+  "locator": "Equipment Information, Ownership History and the image SLPS3529.jpg.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Used as a comparative visual reference and for period equipment facts. The museum photograph is not distributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the vehicle register and inspected the front and side photograph on 2026-12-15.",
+  "what_it_supplies": [
+    "A 1932 example of a common contemporary motor coach with a 31 foot 2 inch body and 40 seats. Two engines beneath the floor allowed a flat front."
+  ],
+  "what_it_does_not_supply": [
+    "Evidence that Chicago Rapid Transit operated this type at the fair. The museum bus was a St Louis vehicle."
+  ]
+}

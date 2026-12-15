@@ -1,0 +1,25 @@
+{
+  "id": "irm_chicago_rapid_transit_1808",
+  "type": "website",
+  "citation": "Illinois Railway Museum. Chicago Rapid Transit 1808. Rapid Transit Cars collection, equipment information and car portrait.",
+  "author": "Illinois Railway Museum",
+  "date": "undated",
+  "describes_date": "1907 equipment in later preservation",
+  "repository": "Illinois Railway Museum, Union, Illinois",
+  "url": "https://www.irm.org/player/crt1808/",
+  "locator": "Equipment Information, Ownership History and photograph CRT1808.jpg",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Museum register used for equipment facts and the photograph as visual reference. No photograph is distributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the equipment register and inspected the linked photograph on 2026-12-15.",
+  "what_it_supplies": [
+    "The museum records a wooden American Car & Foundry car from the Northwestern Elevated, in Chicago Rapid Transit ownership between 1924 and 1947.",
+    "The car was converted from a trailer to an electric motor car in 1913.",
+    "48 seats, length 47 ft 2 in, width 8 ft 8 in, height 12 ft 8 in. The photograph shows a raised roof, multiple framed side windows and open end platforms."
+  ],
+  "what_it_does_not_supply": [
+    "The presence of car 1808 on this line on July 1, 1933, the original finish, station positions, consist length or running times."
+  ]
+}

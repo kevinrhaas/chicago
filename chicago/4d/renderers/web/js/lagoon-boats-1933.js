@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
+import { launchService } from './launch-service-1933.js';
 import { reducedMotion } from './motion.js';
 
 const level=-.589, cream=0xf2e6c5, red=0xb7462b, iron=0x453a31, brass=0xb7924e;
@@ -104,7 +105,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     }
     for(const a of [rows[0],rows.at(-1)])face(pt(a,-1),pt(a,1),pt(a,1,1),pt(a,-1,1),c);
   }
-  function launch(z,c,covered){
+  function launch(z,c,covered,moored=false){
+    // The low striped awnings on the through boats fit beneath Science
+    // Bridge. Give the fixed Water Gate transfer deck standing headroom.
+    const drop=moored ? 0 : .64;
     const length=11.4,width=2.68,height=.6;
     hull(z,length/2,width/2,height,covered?c:cream,oak);
     for(const s of sides){
@@ -117,28 +121,50 @@ export function lagoonBoats(ground,confidence,detail,flags) {
         if(full)box(s*2.45,1.29,z+t*1.06,2.74,.065,.098,wood);
       }
       if(!covered)continue;
-      for(const x of [-3.75,-1.12,1.12,3.75]){
-        spar([x,.57,z+s*1.07],[x,2.74,z+s*1.07],.058,brass,full);
-        spar([x,2.70,z+s*1.3],[x,2.89,z],.06,wood);
+      for(const x of [-3.75,-1.32,1.32,3.75]){
+        spar([x,.57,z+s*1.07],[x,2.74-drop,z+s*1.07],.058,brass,full);
+        spar([x,2.70-drop,z+s*1.3],[x,2.89-drop,z],.06,wood);
       }
       // Estimated canvas awning, with a free edge below the frame.
       for(let i=0;i<11;i++){
+        // Two hoods over the seats leave standing room over the aisle.
+        if(!moored&&i>=4&&i<=6)continue;
         const x=i*.8-4.4, edge=z+s*1.3, cloth=i%2?cream:c;
-        face([x,2.92,z],[x,2.73,edge],[x+.8,2.73,edge],[x+.8,2.92,z],cloth);
+        face([x,2.92-drop,z],[x,2.73-drop,edge],[x+.8,2.73-drop,edge],[x+.8,2.92-drop,z],cloth);
         const hem=[[0,2.59],[.19,2.51],[.4,2.48],[.61,2.51],[.8,2.59]];
         const step=full?1:4;
         for(let j=step;j<hem.length;j+=step){
           const [a,b]=hem[j-step], [u,v]=hem[j];
-          face([x+a,2.73,edge],[x+u,2.73,edge],[x+u,v,edge],[x+a,b,edge],cloth);
+          face([x+a,2.73-drop,edge],[x+u,2.73-drop,edge],[x+u,v-drop,edge],[x+a,b-drop,edge],cloth);
         }
       }
     }
     box(3.75,1.02,z,.74,.81,1.19,wood);
     const screen=covered ? .5 : .27;
-    box(4,1.42+screen/2,z,.06,screen,1.21,0x456271);
+    // Leave the clear portion of the windscreen open. An opaque blue
+    // sheet here hid the view ahead from the low passenger eye.
     box(4,1.42+screen,z,.08,.055,1.23,brass);
+    for(const s of sides){
+      box(4,1.42+screen/2,z+s*.6,.084,screen,.04,brass);
+      face([4,1.42,z+s*.58],[4,1.42,z+s*.48],
+        [4,1.42+screen,z+s*.54],[4,1.42+screen,z+s*.58],0x456271);
+      // Painted sheer line along the flat section of the hull.
+      face([-2.73,.51,z+s*1.306],[2.22,.51,z+s*1.306],
+        [2.22,.557,z+s*1.327],[-2.73,.557,z+s*1.327],covered?cream:c);
+    }
     if(full){
-      for(const s of sides)box(4,1.42+screen/2,z+s*.6,.084,screen,.04,brass);
+      // A small circular dial alongside the wheel, a facing and pointer.
+      const dial=(i,r,x)=>[x,1.22+r*Math.sin(i*Math.PI/6),z+.395+r*Math.cos(i*Math.PI/6)];
+      for(let i=0;i<12;i++){
+        face(dial(i,.114,3.375),dial(i+1,.114,3.375),
+          dial(i+1,.093,3.375),dial(i,.093,3.375),brass);
+        for(const p of [dial(i,.093,3.375),dial(i+1,.093,3.375),dial(i,0,3.375)])put(p,cream);
+      }
+      for(const p of [dial(0,.012,3.372),dial(6,.012,3.372),dial(4,.085,3.372)])put(p,iron);
+      for(const s of sides)for(const t of sides)for(const r of sides){
+        const seam=(x,d)=>[s*2.45+x, .902, z+t*.86+r*.079+d];
+        face(seam(-1.34,0),seam(1.34,0),seam(1.34,.009),seam(-1.34,.009),wood);
+      }
       // Wheel and shaft against the after face of the helm.
       spar([3.16,1.22,z],[3.4,1.22,z],.056,brass);
       const rim=i=>[3.16,1.22+.2*Math.sin(i*Math.PI/6),z+.2*Math.cos(i*Math.PI/6)];
@@ -151,7 +177,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       solid(pipe,x,.39,z+s*1.38,.22,.56,.22,cream);
       spar([x,.65,z+s*1.38],[x,.87,z+s*1.06],.037,iron);
     }
-    return {z,length,width,height,canopy:covered?2.92:0};
+    return {z,length,width,height,canopy:covered?2.92-drop:0};
   }
   function gondola(z){
     hull(z,5.3,.73,.4,dark,wood,'gondola');
@@ -160,11 +186,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       box(s*1.62,.67,z,.52,.26,1.17,red);
       box(s*1.87,.92,z,.1,.66,1.18,dark);
     }
-    // The oar rests in a fork at the quarter, beyond the seats.
-    spar([-3.6,1.05,z-.29],[-1.4,.07,z+2.4],.06,oak);
+    // The oar pivots in this fork at the quarter, beyond the seats.
     spar([-2.81,.39,z+.71],[-2.81,.71,z+.71],.09,wood);
     for(const s of sides)spar([-2.81,.62,z+.71],[-2.81+s*.125,.84,z+.71],.05,wood);
-    spar([-1.64,.18,z+2.11],[-1.4,.07,z+2.4],.12,oak);
+
     // The six teeth of a Venetian ferro project from a common stem.
     for(let i=0;i<6;i++)box(5.45+i*.025,.73+i*.08,z,.26,.036,.052,0x81969e);
     return {z,length:10.6,width:1.46,height:.4,canopy:0};
@@ -239,9 +264,28 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       {...paint,width:2.14,gap:.036,space:.094,glyphs});
   }
 
+  const boats=[];
+  // The wake shortens at low speed and disappears at the float. Scale
+  // about the transom instead of letting it run back under the seats.
+  for(const s of sides){
+    const edge=(i,w)=>[-i*1.55,.042,s*(1.13+i*.32+w)];
+    for(let i=0;i<6;i++)face(edge(i,0),edge(i,.16),edge(i+1,.09),edge(i+1,0),i%2?0x8cb2ad:0xc6d6c7);
+  }
+  const foam=geometry();
+  function vessel(id,name,mesh,hull,gate=false){
+    const car={id,name,
+      word:gate?'gondola':'launch',seated:true,halfWidth:hull.width/2,
+      y:level+hull.height,height:hull.canopy||(gate?1.12:1.72),
+      body:{length:hull.length,y:level+hull.height}};
+    if(gate)return {mesh,car};
+    const wake=new T.Mesh(foam,material);
+    wake.position.x=-5.65;
+    mesh.add(wake);
+    return {mesh,car,wake};
+  }
   for(const [i,[key,name,e,n,deg]] of sites.entries()){
     const gate=key==='gate', id=gate?'lagoon_gate':'lagoon_landing_'+key, a=deg*rad;
-    const {ring,guard,floor}=access(id,e,n,a,0,gate?-.04:-8);
+    const {ring,guard,floor,point}=access(id,e,n,a,0,gate?-.04:-8);
     for(const s of sides){
       for(const z of [6.74,10.1]){
         solid(pipe,7*s,.37,z,.29,2.34,.29,wood);
@@ -249,8 +293,9 @@ export function lagoonBoats(ground,confidence,detail,flags) {
         solid(pipe,5*s,.74,z,.18,.34,.18,iron);
         solid(pipe,5*s,.91,z,.28,.07,.28,iron);
       }
-      box(4.6*s,.72,11.52,.24,.17,.114,brass);
-      spar([5*s,.91,10.1],[4.6*s,.79,11.52],.042,iron);
+      // Coil and cleat stay on the float when a shuttle leaves.
+      box(4.6*s,.72,10.19,.24,.17,.114,brass);
+      spar([5*s,.91,10.1],[4.6*s,.79,10.19],.042,iron);
       box(s*7.03,.68,8.4,.12,.2,3.96,cream);
       guard(s*7.03-.09,s*7.03+.09,6.4,10.4);
       box(7*s,1.39,8.4,.082,.086,3.48,cream);
@@ -260,7 +305,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       solid(pipe,s*7,1.83,6.74,.274,.28,.274,0xf7edd2);
       solid(pipe,s*7,2,6.74,.36,.072,.36,iron);
       guard(s*4.12-2.84,s*4.12+2.84,6.67,6.79);
-      guard(s*2.8-1.8,s*2.8+1.8,10.96,13.4);
+      guard(s*2.8-1.8,s*2.8+1.8,10.4,13.4);
       for(const z of [6.63,10.21])guard(s*7-.22,s*7+.22,z-.28,z+.28);
     }
     boardingBoard(gate);
@@ -273,23 +318,53 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     const count=full?48:24;
     for(let j=0;j<count;j++)box(-7.2+(j+.5)*14.4/count,.53,8.4,14.4/count-.008,.1,4,j%4?oak:0xb08457);
     floor(ring(-7.2,7.2,6.4,10.4),.58);
-    // Cross the short brow between the seats onto the moored launch.
+    // The upper boarding point remains part of the float while a
+    // shuttle is away. A short distance above the boards, the brow
+    // crosses the joint at its root.
     box(0,.64,10.83,1.72,.115,1.1,oak);
     floor(ring(-.86,.86,10.28,11.38),.6975);
     floor(ring(-1,1,11.3,13.42),.6);
     guard(-1,1,13.37,13.49);
-    box(0,.91,13.43,2.15,.6,.084,cream);
-    const hulls=[launch(12.11,[teal,red,0x274c67,0xb66928,teal,red][i],true)];
+    const hulls=[];
     if(gate){
-      hulls.push(gondola(15.2));
-      for(const x of [-3,3]){
-        solid(pipe,x,.55,16.32,.26,2.1,.26,wood);
-        spar([x,.49,15.82],[x,1.12,16.32],.044,iron);
+      // The Water Gate has both motorboats and gondolas. Keep the
+      // walkable launch tied up as the transfer point for the skiff.
+      hulls.push(launch(12.11,red,true,true));
+      box(0,.56,13.88,1.74,.12,1,oak);
+    } else {
+      box(0,.24,11.9,2,.72,3.04,wood);
+      for(const sign of sides){
+        box(sign*.99,.78,11.9,.06,.36,3.04,cream);
+        box(sign*.99,.98,11.9,.09,.05,3.04,brass);
       }
-      place(id,name,'The guide describes motor launches and gondolas at the red pylons. Gondola hire cost $2 per person per hour, with a 50-cent minimum. The craft, sign and berth are estimates.',e,n,a,geometry(),hulls);
-      continue;
     }
-    place(id,name+' boat landing','The 1933 guide lists this shuttle stop at 15 cents per stop. The sign, berth, covered motor launch and boarding float are estimates.',e,n,a,geometry(),hulls);
+    place(id,gate ? name : name+' boat landing',gate ?
+      'The guide describes motor launches and gondolas at the red pylons. The craft, sign and berth are estimates.' :
+      'The 1933 guide lists this shuttle stop at 15 cents per stop. The sign, berth and boarding float are estimates.',
+      e,n,a,geometry(),hulls);
+
+    const [east,north]=point(0,15.22), [footE,footN]=point(0,12.48);
+    const stop={id,name,e:footE,n:footN,y:level+.6};
+    // Guide p. 56 shows the light open type.
+    // The precise mix and the assignment to particular berths are unknown.
+    const open=key==='federal'||key==='enchanted';
+    const hull=gate ? gondola(0) : launch(0,[teal,red,0x274c67,0xb66928,teal][i],!open);
+    const carId='lagoon_shuttle_'+key;
+    const title=gate ? 'Water Gate gondola' :
+      (open?'Open lagoon launch':'Covered lagoon launch');
+    const mesh=place(carId,title,gate ?
+      'Gondola hire cost $2 per person per hour, with a 50-cent minimum. The short circuit illustrates a trip from the red pylons.' :
+      'The official guide lists five shuttle landings at 15 cents per stop. The mix of open and covered boats, their routes and departure times are estimates. The model passes through an inferred opening beneath Science Bridge.',
+      east,north,a,geometry(),[hull]);
+    const boat={key,stop,e:east,n:north,yaw:Math.PI-a,...vessel(carId,title,mesh,hull,gate)};
+    if(gate){
+      spar([-.79,.34,-1],[1.41,-.64,1.69],.06,oak);
+      spar([1.17,-.53,1.4],[1.41,-.64,1.69],.12,oak);
+      boat.oar=new T.Mesh(geometry(),material);
+      boat.oar.position.set(-2.81,.71,.71);
+      mesh.add(boat.oar);
+    }
+    boats.push(boat);
   }
 
   // Guide p. 124. Three masts with bare yards, stays, a raised stern
@@ -371,33 +446,17 @@ export function lagoonBoats(ground,confidence,detail,flags) {
 
   // The small launch in the Electrical Building view (guide p. 56)
   // has exposed seating, light sides and a low twin wake.
-  const cruising=launch(0,teal,false);
-  for(const s of sides)for(let j=0;j<(full?3:2);j++){
-    const bands=full?14:8;
-    const point=(u,edge)=>{
-      const radius=1.23+u*(3.48-.66*j)+.085*Math.sin(19*u+j+s);
-      const width=(.1+.08*Math.sin(27*u+s))*(1-u*.94);
-      return [-3.86-12.14*u,.038+.012*j,s*(radius+edge*width)];
-    };
-    for(let i=0;i<bands;i++){
-      const a=i/bands,b=(i+1)/bands;
-      if(i>bands*.45 && (i+j)%3===0)continue;
-      face(point(a,0),point(a,1),point(b,1),point(b,0),i%3===1||j?0x8cb2ad:0xc6d6c7);
-    }
+  const cruising=launch(0,teal,false), moving=geometry();
+  for(let i=0;i<2;i++){
+    const id='lagoon_launch_'+i, name='Lagoon excursion launch';
+    const mesh=place(id,name,
+      'The guide describes round trips through both lagoons in the afternoon and evening. In the model these launches also call at the five shuttle stops. The timetable is illustrative.',
+      0,0,0,moving,[cruising]);
+    boats.push(vessel(id,name,mesh,cruising));
   }
-  const moving=geometry();
-  const traffic=[[-2580,2181,205,45],[-3350,2196,269,61]].map(([n,e,r,w],i)=>{
-    const mesh=place('lagoon_launch_'+i,'Lagoon motor launch','In 1933 motorboats carried visitors between the island and the mainland. This excursion and its speed are illustrative.',e,n,0,moving,[cruising]);
-    let t=i*3.11;
-    return dt=>{
-      t+=dt*2.7/Math.hypot(w*Math.cos(t),r*Math.sin(t));
-      mesh.position.set(e+w*Math.sin(t),level,-n-r*Math.cos(t));
-      mesh.rotation.y=Math.atan2(-r*Math.sin(t),w*Math.cos(t));
-    };
-  });
   unit.dispose(); pipe.dispose();
   confidence?.patch(material);
-  const update=(dt=0)=>{if(!dt||!reducedMotion())for(const move of traffic)move(dt);};
-  update(0);
-  return {pieces,rails,decks,update};
+  const fairService=launchService(boats);
+  const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
+  return {pieces,rails,decks,update,fairService};
 }

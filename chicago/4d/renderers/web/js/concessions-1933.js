@@ -4,6 +4,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { addIslandRailway } from './island-railway-1933.js';
 
 const cream='#fff0cc', shadow='#342f31', glass='#364c56', red='#b53927';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -373,6 +374,7 @@ function firestone(parts,datum,bottom,api) {
 }
 
 function playground(parts,datum,bottom,api) {
+  addIslandRailway(api);
   const {strip,slab,peak,light}=api, frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const h=p.height_m;

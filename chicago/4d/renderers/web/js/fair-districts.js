@@ -219,7 +219,7 @@ function coverSlots(light) {
   return [[452,8,748,1008],[1216,8,824,1008],[452,1032,748,1008],[1216,1032,824,1008]];
 }
 
-function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth) {
+function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services) {
   const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5, wind) {
@@ -462,7 +462,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
   return {
     add(record, datum, bottom, stair, ground) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground});
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground,
+        addService: (service, meshes) => services.push({service, meshes, record})});
       else for (const part of record.parts) draw(part,datum,bottom);
       ranges.push({ end: vertices.length / 9, record, datum });
     },
@@ -506,7 +507,7 @@ const specialists = {
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {
-  const chunks = new Map(), pieces = [], footprints = [], decks = [];
+  const chunks = new Map(), pieces = [], footprints = [], decks = [], services = [];
   let buildings = 0;
   const modern=districts[0].year==='1933';
   // Some fair exteriors include the stairs and open terrace in the traced
@@ -551,7 +552,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth,services));
         chunks.get(key).add(record, datum, bottom, stair, ground);
       }
       buildings++;
@@ -568,5 +569,6 @@ export async function createFairDistricts(districts, ground, confidence, detail,
     fp.bbox = {e0:Math.min(...es), e1:Math.max(...es), n0:Math.min(...ns), n1:Math.max(...ns)};
   }
   confidence?.patch(material);
-  return { pieces, footprints, buildings, decks };
+  for (const material of new Set(services.flatMap(({meshes})=>meshes.map(m=>m.material)))) confidence?.patch(material);
+  return { pieces, footprints, buildings, decks, services };
 }

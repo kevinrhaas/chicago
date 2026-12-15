@@ -264,6 +264,15 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail, walk) {
 
 async function addFairMassing(out, ground, confidence, meshes, detail, streets, water) {
   const { background_massing: background, fair_landmark: landmark } = out.doc;
+  // Keep moving parts out of static tile batches. The rider and the model
+  // share one transform and one clock, even for a train of instanced cars.
+  const services = new Set();
+  function registerService(service) {
+    if (!service || services.has(service)) return;
+    services.add(service);
+    if (service.decks) (out.decks ??= []).push(...service.decks);
+    if (service.footprints) footprints.push(...service.footprints);
+  }
   const pickable = new Map();
   const footprints = [];
   let neighbors;
@@ -343,10 +352,26 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const rail=out.doc.rail_yards;
     const record={...rail,id:'illinois_central_1933',label:'Illinois Central railroad and yards',confidence:'reconstructed'};
     for (const mesh of railYards(rail,ground,confidence,detail)) {
+      registerService(mesh.fairService);
       out.group.add(mesh);
       meshes.push(mesh);
       pickable.set(mesh,record);
       out.census.triangles+=mesh.geometry.getAttribute('position').count/3;
+    }
+    const { buildElevated1933 } = await import('./elevated-1933.js');
+    const elevated = {
+      id:'south_side_elevated_1933',label:'South Side Elevated',confidence:'reconstructed',
+      note:'The elevated railway carried visitors to the west approaches of the fair. The July harbor chart locates this line. The train spacing, station fittings and turnbacks are estimates.',
+      source_ids:['us_lake_survey_chicago_harbor_july_1933','century_of_progress_1933_official_guide',
+        'irm_chicago_rapid_transit_1808','irm_chicago_rapid_transit_1268','crt_worlds_fair_service_1933'],
+    };
+    approachSites.push(elevated);
+    for (const mesh of buildElevated1933(ground,confidence,detail)) {
+      registerService(mesh.fairService);
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh,elevated);
+      out.census.triangles+=(mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count*(mesh.count ?? 1)/3;
     }
     const {approaches}=await import('./approaches-1933.js');
     const additions=approaches(rail,ground,confidence,detail);
@@ -460,7 +485,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const result = await createFairDistricts(out.doc.fair_districts, ground, confidence, detail, flags, topiary);
     if (fairYear==='1933') {
       const { addFairBuses } = await import('./fair-buses-1933.js');
-      busSites.push(...addFairBuses(result, ground, confidence, detail));
+      busSites.push(...addFairBuses(result, ground, confidence, detail, out.doc));
+      const { addChairService } = await import('./roller-chairs-1933.js');
+      busSites.push(...addChairService(result, ground, confidence, detail));
+      const { addCyclone1933 } = await import('./cyclone-1933.js');
+      busSites.push(...addCyclone1933(result, ground, confidence, detail));
+      const { addCermakTransfer } = await import('./cermak-transfer-1933.js');
+      busSites.push(...addCermakTransfer(result, ground, confidence, detail, out.doc));
+      for (const {service, meshes, record} of result.services) {
+        registerService(service);
+        for (const piece of meshes) result.pieces.push({piece, pick: () => record});
+      }
       const { addNash1933 } = await import('./nash-1933.js');
       southern.push(addNash1933(result, ground, confidence, detail, flags));
     }
@@ -470,6 +505,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       pickable.set(piece, pick);
       const geo = piece.geometry;
       out.census.triangles += (geo.index ?? geo.getAttribute('position')).count * (piece.count ?? 1) / 3;
+      registerService(piece.fairService);
       if (piece.userData.advanceRide) out.updateRide = piece.userData.advanceRide;
     }
     if (result.decks.length) (out.decks ??= []).push(...result.decks);
@@ -588,15 +624,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     smallCraft = lagoon.pieces;
     for (const {mesh,record} of lagoon.pieces) {
       out.group.add(mesh);
-      meshes.push(mesh);
+      meshes.push(mesh,...mesh.children);
+      for (const child of mesh.children) out.census.triangles+=(child.geometry.index ?? child.geometry.attributes.position).count/3;
       vessels.push(record);
       pickable.set(mesh,record);
       out.census.triangles+=mesh.geometry.attributes.position.count/3;
     }
     footprints.push(...lagoon.rails);
     (out.decks ??= []).push(...lagoon.decks);
-    const previous=out.update;
-    out.update=(dt,...args)=>{previous?.(dt,...args);lagoon.update(dt);};
+    registerService(lagoon.fairService);
+    const {fairTransit1933} = await import('./fair-transit-1933.js');
+    out.fairTransit = fairTransit1933([...services]);
   } else if (historic && out.doc.fair_boats?.length) {
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
@@ -638,7 +676,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   const outlines = footprints.map((f) => f.pts);
   const bounds = indexFootprints(footprints);
   const around = (e0, e1, n0, n1) => footprints.filter((_, i) => {
-    const box = bounds[i];
+    const box = footprints[i].moving ? indexFootprints([footprints[i]])[0] : bounds[i];
     return box.e1 >= e0 && box.e0 <= e1 && box.n1 >= n0 && box.n0 <= n1;
   });
   // Walking, route planning and the map all use the plans that were just drawn.

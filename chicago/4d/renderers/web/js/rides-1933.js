@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three';
 // April Sanborn image 3. For the source of each elevation see RIDES.md.
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { turnsService } from './turns-service-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const ivory='#ffedcc', blue='#254458', red='#a63628', gold='#ce9140';
@@ -193,7 +194,11 @@ export function drawRides(record,datum,bottom,api) {
         for(const j of [0,1,2,0,2,3,2,1,0,3,2,0]) vertex(...points[j],red);
       }
     }
-    flyingTrack(api,xy,at,base,block,record.parts[1]?.height_m);
+    const curve=flyingTrack(api,xy,at,base,block,record.parts[1]?.height_m);
+    if(api.addService){
+      const {service,meshes}=turnsService(curve,xy,datum,mid,light);
+      api.addService(service,meshes);
+    }
     return;
   }
 
@@ -488,6 +493,21 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
     }
   });
 
+  // The two clear wheel paths straddle a narrow lift race. The lift is
+  // inferred from the ascent. No drive or link dimensions are known.
+  const race=sections.filter(b=>b.x>20.8 && b.z>28 && b.z<46.7);
+  for(let i=1;i<race.length;i++){
+    const a=race[i-1].point,b=race[i].point;
+    quad(a(-.133,.007),b(-.133,.007),b(.133,.007),a(.133,.007),iron);
+    for(const edge of [-.124,.124])timber(a(edge,.015),b(edge,.015),.023,metal);
+    if(light)continue;
+    const tip=(t,x)=>{
+      const start=a(x,.017),end=b(x,.017);
+      return start.map((v,j)=>v+(end[j]-v)*t);
+    };
+    for(let j=0;j<4;j++)timber(tip(j/4+.095,-.054),tip(j/4+.095,.054),.022,'#807b74');
+  }
+
   // A separate low rail descends from the north end of the canopy.
   // Its dark skirt screens the foot of the return in postcard 18.
   const spans=17;
@@ -596,4 +616,5 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
   }
   for (let i=1;i<fence.length;i++) screen(fence[i-1],fence[i]);
   screen([22.61,44.75],[22.61,7.13]);
+  return curve;
 }
