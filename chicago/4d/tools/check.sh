@@ -934,6 +934,10 @@ step "The town at a distance: every person has one tier at every distance, middl
   node tools/test_crowd.mjs
 step "Walking shoes on the shared crowd bodies hold the ground through a full cycle at three sizes and speeds (T-4289)" \
   node tools/test_crowd_stride.mjs
+step "Walking out and back on Full keeps the last displayed stride within five percent of the next pose (T-4318)" \
+  node tools/test_crowd_crossings.mjs
+step "Shared walks and runs take turns with other builds, cancel cleanly and reproduce the same meshes (T-4325)" \
+  node tools/test_crowd_build_pacing.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \

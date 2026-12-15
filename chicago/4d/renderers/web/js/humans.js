@@ -595,29 +595,55 @@ const PROXY_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
  * until BUILD_SLICE_MS has gone; the figure under way keeps its turn until it is done.
  */
 export const BUILD_SLICE_MS = 6;
-const buildQueue = [];
+const buildQueue = [], sharedQueue = [];
 let buildPumpDue = false;
 function pumpBuilds() {
   buildPumpDue = false;
   if (!buildQueue.length) return;
   // T-3639: a build under way keeps its turn; the rest wait nearest first.
   const going = buildQueue[0].steps ? buildQueue.shift() : null;
-  buildQueue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
-  if (going) buildQueue.unshift(going);
+  takeSteps(buildQueue, BUILD_SLICE_MS, going);
+  if (buildQueue.length) duePump();
+}
+
+// T-4346. A busy street can spend every frame's allowance on nearby rigs.
+// Give the shared bodies their own short tasks between frames. Every completion
+// shares this queue, and a new nearest person can take priority at each yield.
+function pumpShared() {
+  takeSteps(sharedQueue, BUILD_SLICE_MS / 2);
+  if (sharedQueue.length) dueShared();
+}
+let channel;
+function dueShared() {
+  // Default-priority tasks can wait behind an entire town frame for
+  // each 3 ms of work. A visible person is waiting for this result.
+  if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(pumpShared, { priority: 'user-blocking' });
+  else if (globalThis.document && typeof MessageChannel === 'function') {
+    if (!channel) {
+      channel = new MessageChannel();
+      channel.port1.onmessage = pumpShared;
+    }
+    channel.port2.postMessage(null);
+  } else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(pumpShared);
+  else setTimeout(pumpShared, 0);
+}
+
+function takeSteps(queue, budget, going) {
   const t0 = performance.now();
+  queue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
+  if (going) queue.unshift(going);
   do {
-    const job = buildQueue[0];
+    const job = queue[0];
     try {
       if (!job.steps) {
         const out = job.run();
-        if (!isSteps(out)) { buildQueue.shift(); job.resolve(out); continue; }
+        if (!isSteps(out)) { queue.shift(); job.resolve(out); continue; }
         job.steps = out;
       }
       const step = job.steps.next();
-      if (step.done) { buildQueue.shift(); job.resolve(step.value); }
-    } catch (err) { buildQueue.shift(); job.reject(err); }
-  } while (buildQueue.length && performance.now() - t0 < BUILD_SLICE_MS);
-  if (buildQueue.length) duePump();
+      if (step.done) { queue.shift(); job.resolve(step.value); }
+    } catch (err) { queue.shift(); job.reject(err); }
+  } while (queue.length && performance.now() - t0 < budget);
 }
 /** T-3639: a build handed in as its steps (HumanActor.buildSteps), taken a step at a time. */
 const isSteps = (v) => !!v && typeof v.next === 'function' && typeof v[Symbol.iterator] === 'function';
@@ -629,11 +655,16 @@ function duePump() {
   else setTimeout(pumpBuilds, 16);
 }
 /** Run `run()` (one level's build) in this figure's turn; resolves to what it returned. */
-function queueBuild(actor, run) {
-  return new Promise((resolve, reject) => { buildQueue.push({ actor, run, resolve, reject }); duePump(); });
+function queueBuild(actor, run, shared = false) {
+  return new Promise((resolve, reject) => {
+    const queue = shared ? sharedQueue : buildQueue;
+    queue.push({ actor, run, resolve, reject });
+    if (!shared) duePump();
+    else if (queue.length === 1) dueShared();
+  });
 }
 /** T-3572: how many builds wait for their turn (the console and the walk probe read it). */
-export function pendingBuilds() { return buildQueue.length; }
+export function pendingBuilds() { return buildQueue.length + sharedQueue.length; }
 
 /**
  * One figure: an instance record (§ 11) bound to its person, drawn from one asset.
@@ -2412,9 +2443,16 @@ export class HumanActor {
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
+    // T-4318. A moving Full walker can return to the shared mesh at
+    // the next sort. Allow 120 Hz to pose at 60 Hz, avoiding the
+    // alternating skips that a cutoff exactly at 60 Hz would cause.
+    // Keep a margin under 5% of a stride for a changing speed or turn.
+    const routePoseDue = every > 1 && this.routeWalker && this.tier === 'full' && this.state === 'walking' &&
+      (dt + (this.animDt || 0) >= 1 / 75 ||
+        moved + (this.animMoved || 0) + (this.animTurned || 0) >= 0.035 * (this.gait?.strideNow || 1));
     const poseNow = this.distance < (this.animateM ?? ANIMATE_M) &&
       (every === 1 || (this.needsWalkPose && this.state === 'walking') ||
-        (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
+        (this.animTurn = (this.animTurn | 0) + 1) % every === 0 || routePoseDue);
     if (this.distance < (this.animateM ?? ANIMATE_M) && !poseNow) {
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
@@ -2588,6 +2626,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     group,
     events,
     assets: store,
+    scheduleCrowdBody(distance, run) {
+      return queueBuild({ get distance() { return distance(); } }, run, true);
+    },
     on(type, fn) { events.addEventListener(type, (ev) => fn(ev.detail)); return layer; },
     get count() { return actors.size + [...withheld.values()].filter(t => t.externalActor).length; },
     get actors() { return [...actors.values(), ...[...withheld.values()].map(t => t.externalActor).filter(Boolean)]; },

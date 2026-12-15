@@ -8,6 +8,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 Use the [walks and camera checks](SIX-DISTRICTS.md) and [full reference register](FAIR-REFERENCE-REGISTER.md) for T-4350. Select **No linked view** in the comparison tool to find uncovered sites. A view may cover a different date. Verify each July 1 installation separately.
 
+## Fair visitors and workers
+
+Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
+
 ## The Court of Honor at walking height
 
 Choose **Go to → Photos → Administration Building** and compare the gold panels and drum with plate 23. The [five elevations](1893/COURT-ELEVATIONS.md) have tests for their entrances and roof detail in both settings. Walk the north and south sides of Electricity separately. The restaurant faces the lagoon. The long department inscription faces the Court.

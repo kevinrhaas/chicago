@@ -21,7 +21,7 @@ function fnv(str) {
 }
 
 const EXTRA = /^extra:(m|f)(c?):(.+)$/;
-const FEMALE = /woman|girl|lady|wife|mrs|miss|maid/i;
+const FEMALE = /woman|girl|lady|wife|mrs|miss|maid|^glessner_frances_m_1904$|^ryan_kate_1904_cook$|^nelson_christine_1904_errand$/i;
 const CHILD = /(^|_)(boy|girl|toddler|child|teen)(_|$)/i;
 
 /** True for an id made by extraId. */
