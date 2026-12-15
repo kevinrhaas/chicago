@@ -1,0 +1,23 @@
+{
+  "id": "chicago_board_education_1894",
+  "type": "book",
+  "citation": "Chicago Board of Education, Fortieth Annual Report for the year ending June 29, 1894. Chicago, 1894.",
+  "author": "Chicago Board of Education",
+  "date": "1894",
+  "describes_date": "1894",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/annualreport101educgoog",
+  "locator": "Committee on Finance, p. 77 (n83). Schools for the deaf, p. 168 (n176).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "US publication before 1900. Factual readings only. No page image or transcription reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Cement floors at Moseley and cement sidewalks at Haven.",
+    "An elevated train passing the windows of Haven interfered with teaching."
+  ],
+  "what_it_does_not_supply": [
+    "Which of the two Moseley buildings received work or the precise date of the work."
+  ]
+}

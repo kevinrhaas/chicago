@@ -5,6 +5,18 @@
     "sanborn_1895_woodlawn_volume16",
     "flinn_1893_official_guide"
   ],
+  "epworth": {
+    "id": "hotel_epworth_1893",
+    "label": "Hotel Epworth · 59th and Monroe",
+    "confidence": "conjectural",
+    "note": "The May 6 Tribune reports the hotel in operation here. Flinn gives four storeys and a 280 by 178 foot exterior in staff. The northeast corner is conjectural. The long street elevation and roof forms follow a promotional view. The back, windows and sign are reconstructed.",
+    "source_ids": ["flinn_1893_official_guide", "tribune_epworth_hotel_1893", "raymond_whitcomb_jackson_park_1893"],
+    "e": 3699,
+    "n": -10969,
+    "w": 85.344,
+    "d": 54.2544,
+    "bearing_deg": 0
+  },
   "hotel": {
     "label": "59th Street hotel block",
     "route": "59th_st",

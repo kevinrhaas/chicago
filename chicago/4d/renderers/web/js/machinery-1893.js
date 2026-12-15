@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { hallInterior } from './hall-interiors-1893.js';
 // Machinery Hall. See the 1893 research notes and Official Views, plates 22
 // and 25. The two public fronts share a loggia but have different porches.
 export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab, peak}) {
@@ -238,15 +239,23 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     const center=north?11:12;
     const z=center-4.69;
     const width=20.5;
-    block(x-width,x+width,z,z+12,base,26.54,ivory,roof);
+    block(x-width,x+width,z,z+12,9.47,26.54,ivory,roof);
+    for(const [a,b] of [[x-width,x-1.64],[x+1.64,x+width]]) {
+      block(a,b,z,z+.48,base,9.47,ivory);
+      panel(Math.max(a,x-11.7),Math.min(b,x+11.7),z-.05,.28,9.47,dark);
+    }
+    // Leave the recessed aisle open between the two solid tower bases.
+    for(const u of [x-width,x+10])
+      block(u,u+10,z+.48,z+12,base,9.47,ivory);
+    hallInterior('machinery',{vertex,light,xy,datum},x,.51,z,1.64,8.96);
     for (const s of signs) {
       const u=x+s*(width-.27);
       block(u-.37,u+.37,5.16,z+.16,base,16.43,ivory);
     }
-    panel(x-11.7,x+11.7,z-.05,.28,16.02,dark);
+    panel(x-11.7,x+11.7,z-.05,9.47,16.02,dark);
     for (let j=-2;j<=2;j++) {
       const u=x+j*4.36;
-      glass(u-1.64,u+1.64,z-.10,.36,9.47,true,'#8c633d');
+      if(j) glass(u-1.64,u+1.64,z-.10,.36,9.47,true,'#8c633d');
       glass(u-1.58,u+1.58,z-.11,9.62,14.93,false,'#74695b');
     }
     block(x-width-.4,x+width+.4,z-.45,z+12.4,25.37,25.94,stone);
@@ -395,11 +404,15 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     statue(x,W/2,39.42,1.87,true);
   }
 
-  // A solid interior behind the recessed arcades. Keep the two utility
-  // elevations toward the tracks and the boiler plant distinctly plain.
-  // The entrance recesses reach 7.31 m behind the front line. Keep
-  // their doors in front of the core and return the gallery walls.
-  block(7.65,W-5.22,7.65,D-5.22,base,16.39,ivory,metal);
+  // Return the core walls only as far as the two porticoes. The central
+  // viewing aisles extend behind these walls into the otherwise solid hall.
+  const inset=7.65;
+  panel(inset,W/2-20,inset,base,16.39,ivory);
+  panel(W/2+20,W-5.22,inset,base,16.39,ivory);
+  strip(xy(inset,D-5.22),xy(inset,D/2+20),bottom,datum+16.39,ivory);
+  strip(xy(inset,D/2-20),xy(inset,inset),bottom,datum+16.39,ivory);
+  panel(W-5.22,inset,D-5.22,base,16.39,ivory);
+  strip(xy(W-5.22,inset),xy(W-5.22,D-5.22),bottom,datum+16.39,ivory);
   block(5.22,W-5.22,5.22,D-5.22,16.37,18.35,ivory,metal);
   for (side of [1,2]) {
     const width=side===1?D:W, l=side===1?20:0, r=side===1?width:width-20;

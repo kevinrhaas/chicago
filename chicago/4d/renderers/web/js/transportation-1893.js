@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { hallInterior } from './hall-interiors-1893.js';
 import { roofFlag } from './roof-cloth-1893.js';
 // Adler & Sullivan, Transportation Building. Official Views 39 and 41,
 // Flinn's Official Guide pp. 109 and 115. All dimensions in metres.
@@ -78,7 +79,13 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   // cornice above the café parapet. The survey's gable is a massing proxy.
   const aisle=7.82, wallY=hall.height_m, upper=11.98, cornice=29.65;
   const end=half-.82, topEnd=half-2.85;
-  block(-end,end,aisle,depth-1.4,base,wallY-.64,terra);
+  // Keep the front of the nave clear behind all three gates.
+  panel(-end,-5.43,aisle,base,wallY-.64,terra);
+  panel(5.43,end,aisle,base,wallY-.64,terra);
+  panel(-5.43,5.43,aisle,3.24,wallY-.64,terra);
+  panel(end,-end,depth-1.4,base,wallY-.64,terra);
+  strip(xy(-end,depth-1.4),xy(-end,aisle),datum+base,datum+wallY-.64,terra);
+  strip(xy(end,aisle),xy(end,depth-1.4),datum+base,datum+wallY-.64,terra);
   block(-half+.28,half-.28,aisle-.65,depth-.59,wallY-.64,wallY,bronze,hall.roof);
   block(-topEnd,topEnd,upper,depth-upper,wallY-.26,cornice-.5,vermilion);
   block(-topEnd-.46,topEnd+.46,upper-.53,depth-upper+.53,cornice-.5,cornice,bronze,nave.roof);
@@ -518,7 +525,7 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   diamond(0,spring+1.77,6.38,.228,.328,bronze);
   face(bronze,relief(-.17,1.62,6.36),relief(.09,.85,6.36),relief(.16,1.61,6.36));
   face(brass,relief(-.45,1.27,6.35),relief(.19,1.45,6.35),relief(.06,1.62,6.35));
-  panel(-5.43,5.43,7.64,0,spring,ink);
+  hallInterior('transportation',{vertex,light,xy,datum},0,.32,7.67,5.43,2.92);
   for(const x of [-1.78,1.78]) post(x,6.82,.32,.2,3.29,stone,8);
   block(-5.43,5.43,6.36,7.65,3.24,spring,bronze);
   panel(-4.71,4.71,6.28,3.52,4.45,gilt);

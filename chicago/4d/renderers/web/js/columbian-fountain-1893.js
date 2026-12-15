@@ -62,12 +62,16 @@ function basin(g, light) {
       const a = rows[j-1], b = rows[j];
       g.quad(arc(...a,i),arc(...a,i+1),arc(...b,i+1),arc(...b,i), j===3 ? STONE : WHITE);
     }
-    g.quad(arc(22.65,2.4,i),arc(22.65,2.4,i+1),arc(22.65,2.78,i+1),arc(22.65,2.78,i),RECESS);
+    // Plate 24 shows daylight between turned balusters on the promenade.
+    g.quad(arc(22.65,2.4,i),arc(22.65,2.4,i+1),arc(22.65,2.47,i+1),arc(22.65,2.47,i),RECESS);
+    g.quad(arc(22.78,2.71,i),arc(22.78,2.71,i+1),arc(22.78,2.78,i+1),arc(22.78,2.78,i),STONE);
     g.quad(arc(22.78,2.78,i),arc(22.78,2.78,i+1),arc(22.35,2.78,i+1),arc(22.35,2.78,i),WHITE);
     const turns=light ? 2 : 5;
     for (let j=0;j<turns;j++) {
       const t=i+(j+.5)/turns;
-      g.rod(arc(22.7,2.4,t),arc(22.7,2.78,t),.13,.08,STONE,4,false);
+      if (light) g.rod(arc(22.7,2.4,t),arc(22.7,2.78,t),.13,.08,STONE,4,false);
+      else g.lathe(arc(22.61,0,t),[[2.4,.12],[2.46,.12],[2.53,.094],[2.64,.048],
+        [2.72,.091],[2.78,.091]],STONE,5);
     }
     if (i % (n/9) === 0) g.box(arc(22.59,2.63,i),[.53,.52,.54],WHITE,PI*(.5+i/n));
   }
@@ -104,6 +108,12 @@ function columns(g, light) {
     g.box([x,16.45,0],[2.22,.28,2.22],WHITE);
     g.lathe([x,0,0], [[16.59,.9],[16.8,.74],[17.08,.59],[17.08,0]],STONE,10);
     if (!light) {
+      // Plate 24. Highlight the long flutes below the leafy capital.
+      for (let i=0;i<18;i++) {
+        const a=i*PI/9;
+        g.rod([x+.86*sin(a),5.28,.86*cos(a)],[x+.68*sin(a),15.17,.68*cos(a)],
+          .048,.036,WHITE,5,false);
+      }
       for (let i=0;i<10;i++) {
         const a=i*PI/5;
         g.rod([x+.73*sin(a),15.39,.73*cos(a)],[x+1.06*sin(a),16.20,1.06*cos(a)],.11,.18,WHITE,5);

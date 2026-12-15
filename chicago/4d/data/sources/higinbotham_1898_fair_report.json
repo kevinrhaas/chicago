@@ -1,0 +1,17 @@
+{
+  "id": "higinbotham_1898_fair_report",
+  "type": "book",
+  "citation": "Harlow N. Higinbotham. Report of the President to the Board of Directors of the World's Columbian Exposition, Chicago, 1892–1893. Chicago, Rand McNally & Co., 1898.",
+  "author": "Harlow N. Higinbotham",
+  "date": "1898",
+  "repository": "University of Toronto via Internet Archive",
+  "url": "https://archive.org/details/reportofpresiden00worluoft/page/313/mode/1up",
+  "locator": "Printed pp. 88–91 on the Ferris Wheel and final Midway concessions. Printed pp. 139–140, 309, 311, 313–314. Transportation to the grounds and within them.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1898. Operational history only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Date of Illinois Central express service at the fair terminal and the Intramural train formation", "Ferris Wheel ride of about 25 minutes for two turns", "The two Irish concessions and other Midway exhibits, the 875-foot Ice Railway, the failure of the Barre Sliding Railway and the scale of the Eiffel Tower model", "Whaleback steamer serving Jackson Park", "Delayed start of sidewalk service in July", "Gondola and electric launch landing points and lake service restrictions"],
+  "what_it_does_not_supply": ["A July 1 timetable for individual concessions", "The first operating day of the movable sidewalk", "A specific July 1 steamer berth or departure"]
+}

@@ -10,9 +10,15 @@
   "layers": [
     "terrain",
     "water",
-    "context"
+    "context",
+    "street_trees"
   ],
-  "structure_ids": [],
+  "structure_ids": [
+    "goodman_house_1612_prairie",
+    "shortall_gregory_house_1638_prairie_front",
+    "glessner_house",
+    "keith_house_1808_prairie"
+  ],
   "spawn": {
     "local_e": 874.88,
     "local_n": -1235.04,
@@ -42,7 +48,26 @@
       "local_e": 1200,
       "local_n": -700,
       "yaw_deg": 90
+    },
+    {
+      "id": "prairie_1800",
+      "label": "1800 Prairie Avenue",
+      "short": "1800 Prairie",
+      "local_e": 1402.08,
+      "local_n": -3229,
+      "yaw_deg": 270
+    },
+    {
+      "id": "prairie_2100",
+      "label": "2100 Prairie Avenue",
+      "short": "2100 Prairie",
+      "local_e": 1406.03,
+      "local_n": -3629,
+      "yaw_deg": 270
     }
   ],
-  "note": "Terrain and period street context for downtown Chicago from the river to Congress. The Congress waypoint is at street grade."
+  "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie stops face west.",
+  "structure_versions": {
+    "glessner_house": "pre-v4"
+  }
 }

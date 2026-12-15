@@ -40,7 +40,7 @@ for (const [id,stars,stripes] of [['us_flag_48_star',48,13],['us_flag_15_star_15
 const fair=read('context/1893.json');
 for (const light of [false,true]) {
   const points=[], poles=new Map();
-  const cloth=drawHotel({box(){},rod(){},tri(){},
+  const cloth=drawHotel({box(){},rod(){},tri(){},oval(){},
     quad(a,b,c,d){return points.push(a,b,c,d)-4;},
   },light,fair.neighborhood.hotel.parts);
   cloth.forEach(([x,z,reach,span],i)=>{

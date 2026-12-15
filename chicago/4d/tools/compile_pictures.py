@@ -551,15 +551,20 @@ def add_place_names(out, names):
 # Only the reviewed pedestrian cameras below may offer From this spot.
 GALLERY_1893 = {
     "stock": "This is an architectural drawing. It has no camera position.",
+    "agriculture": "The fitted camera falls inside the Manufactures and Liberal Arts Building.",
     **dict.fromkeys(("machinery", "mines", "transportation", "arts", "japan"),
                     "The fitted camera position is over water."),
     **dict.fromkeys(("horticulture", "manufactures", "government"),
                     "The photograph was fitted from an elevated viewpoint."),
-    **dict.fromkeys(("agriculture", "cairo", "cairo_minaret", "libbey_field"),
-                    "The fitted view overlaps another exhibit."),
+}
+# Ground distance toward the subject on the horizontal center ray. These
+# visitor comparisons preserve the survey fit in sightlines.json. See
+# docs/RESEARCH/worlds-fairs/1893/EXHIBIT-PHOTOS.md for the obstructions.
+COMPARISON_M_1893 = {
+    "anthropology": 6, "cairo": 22, "cairo_minaret": 10, "libbey_field": 29,
 }
 WALK_1893 = {"electricity", "woman", "illinois", "chinese", "vienna", "german",
-             "java", "libbey", "dairy", "anthropology"}
+             "java", "libbey", "dairy", *COMPARISON_M_1893}
 
 
 def add_exposition(doc, images, sources):
@@ -579,6 +584,8 @@ def add_exposition(doc, images, sources):
         raise ValueError("1893 exhibit notes must identify every site exactly once")
     titles = {"flinn_1893_official_guide": "Flinn, Official Guide (1893)",
               "union_news_jackson_park_1893": "Union News fair plan (1893)",
+              "official_directory_columbian_1893": "Handy, Official Directory (1893)",
+              "official_views_columbian_1893": "Official Views (1893), with Andrews (1905)",
               "tribune_ferris_wheel_1893": "Chicago Tribune (1893)",
               "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)"}
     doc["exhibitSources"] = {k: {"title": title, "url": sources[k]["url"]} for k, title in titles.items()}
@@ -622,19 +629,17 @@ def add_exposition(doc, images, sources):
             cx, cy = view["principal_px"]
             forward = [a + (r * (w / 2 - cx) + b * (cy - height / 2)) / view["focal_px"]
                        for a, r, b in zip(axis, right, up)]
+            bearing = math.atan2(forward[0], forward[1])
+            closer = COMPARISON_M_1893.get(key, 0)
+            x += closer * math.sin(bearing)
+            y += closer * math.cos(bearing)
             picture["spot"] = {
                 "u": round(e + x - u, 4), "v": round(n + y - v, 4), "h": round(h, 3),
-                "bearing": round(math.degrees(math.atan2(forward[0], forward[1])) % 360, 4),
+                "bearing": round(math.degrees(bearing) % 360, 4),
                 "pitch": round(math.degrees(math.atan2(forward[2], math.hypot(*forward[:2]))), 4),
             }
-            if key == "anthropology":
-                # Goodyear 2160 fits inside the French Colonies mass. Stand
-                # 2.6 m away on its mapped entrance terrace. Never alter the
-                # survey camera, its crop direction or the traced footprint.
-                picture["spot"].update(u=round(5404.0 - u, 4), v=round(-12394.8 - v, 4))
-                picture["exhibit_caption"] += (
-                    " · Nearby view from the terrace. The fitted camera falls "
-                    "inside the reconstructed French Colonies exhibit.")
+            if closer:
+                picture["spot"]["closer_m"] = closer
         else:
             picture["view_note"] = GALLERY_1893[key]
         doc["by_structure"].setdefault(sid, []).append(picture)
@@ -686,7 +691,7 @@ def add_fair_pictures(out, scene):
                 spot = picture.pop("spot", None)
                 if spot and sid == sites[0]:
                     u, v = sites_by_id[sid]["parts"][0]["pts"][0]
-                    picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h")}
+                    picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h", "fov")}
                     picture["spot"].update(u=round(spot["u"] - u, 4), v=round(spot["v"] - v, 4))
                     picture["view_note"] = "Estimated position at walking height."
                 elif spot:

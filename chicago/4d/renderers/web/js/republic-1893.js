@@ -38,12 +38,13 @@ export function drawRepublic(g, light) {
 
   // Square pier with a flared foot, recessed shaft, cornice and metal step.
   const courses=[
-    [1424,200,'#9b886e'],[1408,200,'#ddcdb1'],[1365,200,'#fbedd7'],
+    [1424,200,'#9b886e'],[1408,200,'#bfaf95'],[1405,200,'#ddcdb1'],[1365,200,'#fbedd7'],
     [1363,196,'#bfa686'],[1363,178,'#e4d0b1'],[1338,178,'#fae8c9'],
     [1334,174,'#f7e6c8'],[1329,166,'#f2dfc1'],[1321,161,'#eedcc1'],
     [1308,158,'#f1e0c7'],[1123,141,'#ad9876'],[1119,145,'#ebdaba'],
     [1114,145,'#bfa681'],[1111,142,'#f4dfbd'],[1086,142,'#bca47f'],
-    [1082,148,'#e7cc9a'],[1078,149,'#eddebe'],[1074,159,'#b59870'],
+    [1083,148,'#e7cc9a'],[1080,148,'#a99277'],[1080,152,'#eddebe'],
+    [1077,152,'#d8c4a6'],[1074,159,'#b59870'],
     [1069,165,'#f2e1bf'],[1055,165,'#aa885c'],[1054,171,'#ebd9b9'],
     [1048,171,'#fff1d7'],[1046,168,'#ae712c'],[1046,148,'#90622e'],
     [1020,148,'#c28b3c'],[1018,144,'#895427'],[1017,140,'#c48938'],
@@ -58,6 +59,18 @@ export function drawRepublic(g, light) {
     }
   }
   quad(...square(1004,140),'#c58a32');
+  if (!light) {
+    // Jackson's frontal view has a fine broken shadow below the projecting
+    // cornice. Keep the broad tapered faces beneath it plain.
+    for (let j=0;j<4;j++) {
+      const a=j*pi/2;
+      for (let i=-14;i<=14;i++) {
+        const u=i*10.7;
+        g.box(point([218+u*cos(a)+159*sin(a),1072,159*cos(a)-u*sin(a)]),
+          [6.5*m,5*m,8*m],'#efdbb6',a);
+      }
+    }
+  }
 
   // A finely pleated chiton and the broader outer folds of the mantle.
   // Pull out the central right knee and bunch the hem on the top step.
@@ -330,13 +343,28 @@ export function drawRepublic(g, light) {
     oval([x(30),294,6],[3.8,11,3.3],gilding,s*.31);
     oval([x(24),292,12],[3.3,10,3.3],glint,-s*.21);
   }
-  // Diadem with a raised front band and small lamp bosses.
-  const arc=i=>[213+34*sin(i),296+6*sin(i)**2,2+33*cos(i)];
+  // Diadem in front of the parted hair. Fold each leaf away from the
+  // band so the two ranks read edge-on as well as from the water.
+  const arc=(i,h=0,r=0)=>[213+(35+r)*sin(i),296+6*sin(i)**2+h,2+(35+r)*cos(i)];
   let p=arc(-pi);
   for(let j=1;j<=24;j++){
     const q=arc(pi*(j/12-1));
     rod(p,q,3,3,gilding);
-    if(!light&&j>6&&j<18)oval([q[0],q[1]-1,q[2]+2],[1.5,1.6,1.6],pale,0,6,4);
+    if(j>6&&j<18){
+      const a=pi*(j/12-1);
+      const s=a<0?-1:1;
+      for (const d of [-1,1]) {
+        const root=arc(a,0,1), tip=arc(a+.21*s,d*10,5);
+        const left=arc(a+.03*s,d*6,4), right=arc(a+.18*s,d*4,4);
+        const ridge=arc(a+.105*s,d*5,6.5);
+        quad(root,left,tip,ridge,gilding);
+        quad(root,ridge,tip,right,glint);
+      }
+      if(!light) {
+        rod(arc(a,0,1),arc(a,0,5),2.6,2.2,ochre);
+        oval(arc(a,0,5),[1.8,1.8,1.8],pale,0,7,4);
+      }
+    }
     p=q;
   }
 }

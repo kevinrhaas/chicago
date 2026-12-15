@@ -1,0 +1,23 @@
+{
+  "id": "tribune_chicago_fire_1874",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, July 15 and 16 and August 11, 1874, fire boundary map and reports on the Michigan Avenue Hotel and the new post office. Transcribed by Chicagology.",
+  "author": "Chicago Tribune",
+  "date": "1874",
+  "describes_date": "1874-07-14",
+  "repository": "Chicagology, Pre-Fire Chicago",
+  "url": "https://chicagology.com/prefire/prefire028/",
+  "locator": "July 16, The Michigan Avenue Hotel. Also https://chicagology.com/prefire/prefire219/ for the July 15 boundary map, nos. 19 and 21, and August 11, The New Post-Office.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US reports from 1874. Historical findings only, no reproduction of the transcription or map.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The loss of the Michigan Avenue Hotel in the South Side fire of July 14, 1874.",
+    "The temporary post office in the former Wabash Avenue church and its move after the fire."
+  ],
+  "what_it_does_not_supply": [
+    "A survey of the burned parcels or the occupants in 1893."
+  ]
+}

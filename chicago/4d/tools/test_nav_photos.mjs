@@ -141,6 +141,20 @@ ok('fair photos use the recorded scene position and credit the estimate without 
   assert.deepEqual(arrived, target);
 });
 
+ok('an offset comparison discloses the distance on the tile, action and arrival', () => {
+  const p = { id: 'hall', kind: 'PHOTO', exhibit_caption: 'General view', years: [1893, 1893],
+    holder: 'The archive', held: { t: 'small.jpg', f: 'large.jpg' },
+    spot: { u: -41.6, v: .12, bearing: 84, pitch: 3, closer_m: 6 } };
+  const doc = fakeDoc(), pane = doc.createElement('section');
+  const pics = { image_store: { base_url: 'https://store.test/' }, by_structure: { hall: [p] } };
+  renderPhotos(pane, { doc: pics, id: 'hall', sceneYear: 1893, featured: 'hall', onSpot() {} });
+  assert.match(cls(pane, 'ph-hero-k')[0].textContent, /6 m closer/);
+  assert.match(cls(pane, 'ph-item')[0].textContent, /6 m closer/);
+  const button = cls(pane, 'ph-spot')[0];
+  assert.equal(button.textContent, 'Compare views');
+  assert.match(button.getAttribute('aria-label'), /6 m closer.*General view/);
+});
+
 // ---- the tab drawn ---------------------------------------------------------------------------
 ok('the pane draws 12 tiles with year, caption and credit; All N shows every one; From this spot only on a spot', () => {
   const doc = fakeDoc();

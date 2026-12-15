@@ -1,0 +1,22 @@
+{
+  "id": "tribune_first_baptist_fire_1874",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, July 15, 1874, account of the previous day’s fire, First Baptist Church.",
+  "author": "Chicago Tribune",
+  "date": "1874",
+  "describes_date": "1874-07-14",
+  "repository": "Chicagology, Fire of 1874",
+  "url": "https://chicagology.com/rebuilding/rebuilding028/",
+  "locator": "Tribune report under the heading First Baptist Church.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US publication before 1900. Factual readings only. No page image or transcription reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Loss of the First Baptist Church on Wabash in the fire of July 14."
+  ],
+  "what_it_does_not_supply": [
+    "A consistent construction year or precise lot coordinates."
+  ]
+}

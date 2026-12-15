@@ -1,0 +1,217 @@
+"""T-4262. Fit the 1893 guide's corner readings to the registered streets."""
+import csv
+from math import dist
+from pathlib import Path
+
+from shapely.geometry import Polygon, box
+
+READINGS = Path(__file__).resolve().parents[1] / 'docs/RESEARCH/worlds-fairs/1893/downtown/frontages.csv'
+STREETS = ['Dearborn', 'State', 'Wabash', 'Michigan']
+CROSS = ['South Water', 'Lake', 'Randolph', 'Washington', 'Madison', 'Monroe', 'Adams', 'Jackson',
+         'Van Buren', 'Congress']
+SOURCES = ['rand_mcnally_1893_downtown_views', 'rm_1892_chicago_ne']
+ATLAS = 'greeley_carlson_1891_92_volume_1'
+BLUE_BOOK = 'blue_book_1893_downtown_addresses'
+PHONE = 'chicago_telephone_1892_downtown'
+FT = .3048
+
+
+def _read(name):
+    with READINGS.with_name(name).open(encoding='utf-8') as stream:
+        return list(csv.DictReader(stream))
+
+
+def _lots(row, width, depth):
+    """Guide dimensions in feet. Local x runs east and y south within each block."""
+    key = row['key']
+    w = float(row['east_west_ft'] or 0)*FT
+    d = float(row['north_south_ft'])*FT
+    # Plate 125. The old store and the steel extension meet along Washington.
+    # Their combined 340 ft and the sum of the two Randolph–Washington fronts
+    # cannot both be laid off on this registration. Preserve their junctions.
+    if key == 'field_state':
+        w, d = .61*width, depth*260/385
+    if key == 'field_wabash':
+        w = .39*width
+    if key == 'central_music':
+        d = depth*125/385
+    if key in ('palmer', 'leader'):
+        d *= depth/(415*FT)
+    # Fit the three adjoining hotels along the lake. Keep the Leiter
+    # store's full State frontage between Van Buren and Congress.
+    if key in ('leland', 'richelieu', 'victoria'):
+        d *= depth/(387*FT)
+    if key == 'commercial_hotel':
+        w = min(w, width)
+    if key == 'auditorium_wing':
+        w = 100*FT
+    if key in ('leiter','monadnock'):
+        d = depth
+    x = 0 if 'E' in row['corner'] else width-w
+    y = 0 if 'S' in row['corner'] else depth-d
+    if key == 'richelieu':
+        y = depth*160/387  # immediately south of Leland
+    if key == 'unity':
+        y = (depth-d)/2
+    # Mid-block positions come from sections 9 and 32. The guide gives
+    # building dimensions, the atlas gives the street order and alleys.
+    if key == 'adams_express':
+        y = 90*FT
+        d = min(d, depth-290*FT)
+    if key == 'temple_court':
+        y = .46*depth-d
+    if key == 'boylston':
+        y = .39*depth
+    if key == 'kimball':
+        y = .11*depth
+    if key == 'auditorium_wing':
+        y = 178*FT
+    if key == 'studebaker':
+        y = 83*FT
+    if key == 'cyclorama':
+        y = .28*depth+80*FT
+    if key == 'athletic':
+        y = .28*depth
+    return (x, y, x+w, y+d)
+
+
+def compile_fronts(streets, land_box, water, road_bands):
+    nodes = {f['properties']['street']: f['geometry']['coordinates']
+             for f in streets['features'] if f['properties']['street'] in CROSS}
+    walls = {(-1 if r['west']=='Dearborn west' else STREETS.index(r['west']), CROSS.index(r['north'])): r for r in _read('street_walls.csv')}
+    entries = {row['key']: row for row in _read('directory.csv')}
+    blocks = {k: [] for k in walls}
+    for row in _read('frontages.csv'):
+        col = STREETS.index(row['street']) - int('W' in row['corner'])
+        band = CROSS.index(row['cross']) - int('N' in row['corner'])
+        blocks.setdefault((col, band), []).append(row)
+    out = []
+    for (col, band), records in sorted(blocks.items()):
+        top = nodes[CROSS[band]]
+        if col == -1:
+            # A depth-limited strip along the western boundary. Do not invent
+            # a continuation of the street grid west of the project terrain.
+            ne, se = top[0], nodes[CROSS[band+1]][0]
+            nw, sw = [ne[0]-58,ne[1]], [se[0]-58,se[1]]
+        elif band == CROSS.index('Congress'):
+            # The Auditorium Extension fronts the south edge of Congress.
+            # Extrapolate the Van Buren axes only far enough for its south wing.
+            nw, ne = top[-2:]
+            sw, se = [[2*p-q for p,q in zip(a,b)] for a,b in zip((nw,ne), nodes['Van Buren'][-2:])]
+        else:
+            bottom = nodes[CROSS[band+1]]
+            nw, ne = top[col:col+2]
+            # Congress begins at State while the other bands begin at Dearborn.
+            index = col-(len(top)-len(bottom))
+            sw, se = bottom[index:index+2]
+        left, right = (13 if col == 1 else 11), (13 if col == 0 else 11)
+        full_w = (dist(nw, ne)+dist(sw, se))/2
+        full_d = (dist(nw, sw)+dist(ne, se))/2
+        width, depth = full_w-left-right, full_d-22
+        def local(x, y):
+            u, v = (x+left)/full_w, (y+11)/full_d
+            return [round((1-v)*((1-u)*a+u*b)+v*((1-u)*c+u*d), 3)
+                    for a, b, c, d in zip(nw, ne, sw, se)]
+        parcels = []
+        def add(key, bounds, label, story, height, style, note, pages, named, extra=()):
+            a, b, c, d = bounds
+            if min(a, b, width-c, depth-d) < -1e-5:
+                raise ValueError(f'{key}: outside block')
+            # Leave a narrow seam between adjacent cornices. Corners turn
+            # their window rows on both streets. Blank party walls face in.
+            west, east, north, south = a < .01, c > width-.01, b < .01, d > depth-.01
+            faces = [i for i, on_street in enumerate([south, east, north, west]) if on_street]
+            a, b, c, d = a+.11, b+.11, c-.11, d-.11
+            rect = box(a,b,c,d)
+            for other, lot in parcels:
+                if lot.intersects(rect):
+                    raise ValueError(f'{key} overlaps {other}')
+            parcels.append((key, rect))
+            pts = [local(a,d),local(c,d),local(c,b),local(a,b)]
+            poly = Polygon(pts)
+            if not poly.is_valid or not land_box.covers(poly) or water.intersects(poly) or road_bands.distance(poly)<3:
+                raise ValueError(f'{key}: unsafe frontage')
+            out.append(dict(id='downtown_1893_'+key, label=label, note=note,
+                            confidence='reconstructed' if named else 'conjectural',
+                            source_ids=[*SOURCES, ATLAS, *extra], guide_pages=pages,
+                            e=round(poly.centroid.x,3), n=round(poly.centroid.y,3),
+                            pts=pts, faces=faces, stories=story, height_m=round(height,3), style=style))
+
+        for row in records:
+            floors = int(row['stories'])
+            height = float(row['height_ft'])*FT if row['height_ft'] else 4.5+3.65*(floors-1)
+            extra = []
+            if row['key'] in {'boylston','kimball','dickey','inter_ocean','first_national','hartford','monadnock'}:
+                extra.append(BLUE_BOOK)
+            if row['key'] == 'adams_express':
+                extra.append(PHONE)
+            add(row['key'], _lots(row,width,depth), row['label'], floors, height, row['style'],
+                row['reading']+' The footprint and detailing are approximate.', row['pages'], True, extra)
+
+
+        # Section intervals run north to south (W/E) or west to east (N/S).
+        # Occupied corners take precedence, followed by the avenue frontage.
+        wall = walls.get((col, band))
+        if not wall:
+            continue
+        locator = f"Atlas section {wall['section']}, block {wall['block']}."
+        for edge in 'WENS':
+            vertical = edge in 'WE'
+            side = 22 if vertical else 20
+            span = depth if vertical else width
+            street = STREETS[col+(edge=='E')] if vertical else CROSS[band+(edge=='S')]
+
+            def strip(start, stop):
+                if edge == 'W':
+                    return (0,start,side,stop)
+                if edge == 'E':
+                    return (width-side,start,width,stop)
+                if edge == 'N':
+                    return (start,0,stop,side)
+                return (start,depth-side,stop,depth)
+
+            occupied = []
+            for _, parcel in parcels:
+                if parcel.intersects(box(*strip(0,span))):
+                    x1,y1,x2,y2 = parcel.bounds
+                    occupied.append((y1,y2) if vertical else (x1,x2))
+            gaps = []
+            start = 0
+            for lo,hi in sorted(occupied):
+                if lo > start:
+                    gaps.append((start,lo))
+                start = max(start,hi)
+            gaps.append((start,span))
+            stop = 0
+            for i, bay in enumerate(wall[edge].split()):
+                end, floors, *tenant = bay.split(':')
+                start, stop = stop, span*int(end)/100
+                if not start < stop <= span+.001:
+                    raise ValueError(f'{locator} Bad subdivision {bay}')
+                stories = int(floors)
+                if not stories:
+                    continue
+                # Ignore fragments too narrow for an entrance and two piers.
+                for j,(a,b) in enumerate(gaps):
+                    lo,hi = max(a,start), min(b,stop)
+                    if hi-lo < 4.6:
+                        continue
+                    key = tenant[0] if tenant else f'front_{col}_{band}_{edge.lower()}_{i}_{j}'
+                    style = ('brick','stone','brick','stone','mansard')[(col+band+i+j)%5]
+                    if stories < 4:
+                        style = 'brick'
+                    entry = entries[key] if tenant else {}
+                    sources = []
+                    lines = [locator]
+                    for evidence, source in [('blue_book', BLUE_BOOK), ('telephone', PHONE)]:
+                        if entry.get(evidence):
+                            lines.append(entry[evidence]+'.')
+                            sources.append(source)
+                    lines.append('Street position, height and facade are approximate. July occupancy is uncertain.')
+                    label = entry.get('label',street+' commercial frontage')
+                    add(key, strip(lo,hi), label, stories, stories*3.73+1, style, ' '.join(lines),
+                        entry.get('guide',''), False, sources)
+    used = {r['id'].removeprefix('downtown_1893_') for r in out}
+    if len(used)!=len(out) or entries.keys()-used:
+        raise ValueError(f'Missing or duplicated frontage readings: {entries.keys()-used}')
+    return out

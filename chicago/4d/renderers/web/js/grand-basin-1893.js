@@ -5,8 +5,9 @@ import { sculpture } from './basin-mesh.js';
 import { drawRepublic } from './republic-1893.js';
 import { drawColumbia } from './columbian-fountain-1893.js';
 import { drawElectric } from './electric-fountain-1893.js';
+import { drawLionFountain } from './lion-fountain-1893.js';
 
-const builders = { republic:drawRepublic, columbia:drawColumbia, electric:drawElectric };
+const builders = { republic:drawRepublic, columbia:drawColumbia, electric:drawElectric, obelisk:drawLionFountain };
 
 // A narrow stream with a broken edge and a brighter core. Both projections
 // and all jets use the same small scrolling texture, without moving the mesh.
@@ -62,6 +63,24 @@ function streams(jets,light) {
         colors.push(color.r,color.g,color.b);
       }
       if (j) index.push(i-2,i-1,i, i,i-1,i+1);
+    }
+    // The central fountain's sprays land in still water, unlike the
+    // electric fountains with their exposed slag beds. Break the mirror
+    // at each contact in the existing translucent pass.
+    if (bank===undefined) {
+      const n=light?8:14;
+      const r=Math.min(.72,.18+radius*3.7);
+      for (let j=0;j<=n;j++) {
+        const a=j*2*Math.PI/n, c=Math.cos(a), s=Math.sin(a);
+        const i=points.length/3;
+        for (const f of [.22,1]) {
+          const reach=f*r*(1+.12*Math.sin(5*a+end[0]));
+          points.push(end[0]+reach*s,end[1]+(f===1 ? .016 : .09),end[2]+reach*c);
+          colors.push(color.r,color.g,color.b);
+          uv.push(f,j/n+end[2]);
+        }
+        if (j) index.push(i-2,i-1,i, i,i-1,i+1);
+      }
     }
   }
   const geo=new THREE.BufferGeometry();
