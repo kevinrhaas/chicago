@@ -23,7 +23,9 @@ function gardenMaterial(confidence,light) {
   const size=256, data=new Uint8Array(2*size*size*4), rng=random(1933);
   for(let y=0;y<size;y++) for(let x=0;x<2*size;x++) {
     const i=4*(y*2*size+x);
-    let value=222+32*rng()-(rng()<.052?48:0);
+    let value=220+34*rng()-(rng()<.052?48:0);
+    // Layer fine pores over soft horizontal throwing marks in the clay.
+    if(x<size) value+=7*Math.sin(.98*y+.5*Math.cos(x*.05))+4*Math.sin(y*.32+x*.008);
     if(x>=size) {
       const d=Math.abs(2*x/size-3), f=y/size;
       const rib=(f-.21*d+.058*d*d)*9;
@@ -144,7 +146,8 @@ function vessel(g,urn,near,light) {
     if(prev) for(let i=0;i<n;i++) {
       const j=(i+1)%n;
       const groove=urn?(y===.135||y===.292||y===.538):(y===.115||y===.504);
-      const shade=prev[i][1]>y?.52:groove?.55:y<.1?.77:1;
+      const shade=(prev[i][1]>y?.52:groove?.55:y<.1?.77:1)*
+        (1+.038*Math.cos(3*i*tau/n+y*13)+.029*Math.sin(7*i*tau/n));
       const band=urn?(y===.517||y===.274):(y===.497||y===.134);
       quad(prev[i],ring[i],ring[j],prev[j],band?(urn?'#b89863':'#d28e62'):color,shade);
     }
@@ -445,6 +448,35 @@ function tuft(form,light) {
   return g.finish();
 }
 
+// Ramblers on the outer uprights. Coiled leaders, lateral shoots and
+// drooping tips share the beds' wind, colour and seasonal bloom model.
+function climber(near,light) {
+  const g=geometry(0), rng=random(215);
+  const steps=near&&!light?57:30;
+  let p=[0,0,.14];
+  for(let i=1;i<=steps;i++) {
+    const t=i/steps, a=t*tau*2.9;
+    const tip=[.16*Math.sin(a),t*6,.16*Math.cos(a)];
+    stalk(g,p,tip,.019-.011*t);
+    if(i%2===0) {
+      const side=i%4?1:-1, reach=side*(.15+.36*rng());
+      const end=[tip[0]+reach,tip[1]+.18+.15*rng(),tip[2]+.21];
+      stalk(g,tip,end,.009);
+      const count=near&&!light?7:4;
+      for(let j=0;j<count;j++) {
+        const base=blend(tip,end,j/(count-1));
+        leaf(g,base,a+j*2.4,.13+.10*rng(),.077,.08-.16*rng(),greens[(i+j)%5],false);
+      }
+      if(i%6===0) {
+        if(near) bloom(g,end,.068,a,.55,'rose',light);
+        else simpleHead(g,end,.075);
+      }
+    }
+    p=tip;
+  }
+  return g.finish();
+}
+
 function middlePlant() {
   const g=geometry();
   for(let i=0;i<7;i++) {
@@ -460,6 +492,12 @@ function bedModel(far) {
   const corner=(i,h)=>[[.5,h,-.5],[.5,h,.5],[-.5,h,.5],[-.5,h,-.5]][i%4];
   const h=far ? .39 : .126;
   for(let i=0;i<4;i++) {
+    // A light coping returns at every short end of a planted bed.
+    // Raise it above the paving even when only the soil remains.
+    const lip=(j,y)=>{ const [x,,z]=corner(j,0);return [x*1.019,y,z*1.09]; };
+    g.quad(lip(i,0),lip(i,.214),lip(i+1,.214),lip(i+1,0),'#b8a78e');
+    g.quad(lip(i,.214),corner(i,.214),corner(i+1,.214),lip(i+1,.214),'#eadfc5');
+    if(!far) g.quad(corner(i,.214),corner(i,.1),corner(i+1,.1),corner(i+1,.214),soil);
     const ridge=j=>{
       const [x,,z]=corner(j,h);
       return [x*.984,h,z*.925];
@@ -501,9 +539,10 @@ function transform(e,y,n,angle,w,h,d) {
 // Compact instance buffers on camera moves. A site always has one
 // furnishing instance, including before the first camera update. Only
 // nearby beds emit individual plants, in separate shared batches.
-export function createFairFlowers(rows,ground,confidence,detail) {
+export function createFairFlowers(rows,ground,confidence,detail,raised=[]) {
   const light=detail==='light', sites=[], batches=new Map(), meshes=[];
   const selected=rows.filter(([kind])=>kind==='planter'||kind==='urn'||kind==='flowerbed');
+  for (const row of raised) if(row[0]==='vine'||row[0]==='flowerbed') selected.push(row);
   if(!selected.length) return {meshes,update(){}};
   const material=gardenMaterial(confidence,light);
   const depth = light ? null : new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
@@ -518,18 +557,25 @@ export function createFairFlowers(rows,ground,confidence,detail) {
     b.capacity+=amount;
     return b;
   }
-  for(const [kind,e,n,h,yaw,tint,width,depth] of selected) {
+  for(const [kind,e,n,h,yaw,tint,width,depth,base] of selected) {
+    if(kind==='vine') {
+      sites.push({e,n,reach:h,matrix:transform(e,base,n,yaw*Math.PI/180,1,h/6,1),
+        color:new THREE.Color(tint),far:batch('vine',()=>climber(false,light)),
+        near:batch('vine:rose',()=>climber(true,light))});
+      continue;
+    }
     const bed=kind==='flowerbed', angle=yaw*Math.PI/180;
     // A turn by whole flutes varies the orientation of the flower
     // heads between neighbouring pots without moving their relief.
     const spin=bed ? 0 : Math.round(e*13+n*21)%16*tau/16;
-    const matrix=transform(e,ground(e,n)-.012,n,angle+spin,bed?width:h,h,bed?depth:h);
+    const matrix=transform(e,base??(ground(e,n)-.012),n,angle+spin,bed?width:h,h,bed?depth:h);
     const color=new THREE.Color(tint??'#c94a43');
+    if(!bed) color.multiplyScalar(.96+.115*Math.cos(e*2.052+n*1.491));
     const site={matrix,color,e,n,reach:bed?Math.hypot(width,depth)*.5:h};
     if(bed) {
       site.far=batch('flowerbed',()=>bedModel(true));
       site.near=batch('flowerbed:soil',()=>bedModel(false));
-      const type=planting(e,n);
+      const type=base===undefined?planting(e,n):'annual';
       const nx=Math.max(1,Math.round(width/.51)), nz=Math.max(1,Math.round(depth/.48));
       site.middle=batch('plants:middle',middlePlant,nx*nz);
       site.close=batch('plants:'+type,()=>tuft(type,light),nx*nz);

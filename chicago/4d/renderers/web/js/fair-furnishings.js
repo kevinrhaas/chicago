@@ -33,7 +33,7 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, aspect=1}) {
+function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -129,7 +129,12 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
     pole(0,0,.045,.16,.033,iron,.57);
     pole(0,0,.2,.635,stem,iron,.65);
     if (!light) for(const y of [.044,.183,.207,.76,.81]) pole(0,0,y,.012,y<.19?.033:.021,iron);
-    if (kind==='standard') {
+    if (avenue) {
+      box(0,.77,0,.064,.209,.064,lightStone);
+      const count=light?5:9;
+      for(let j=0;j<count;j++) box(0,.777+.207*j/(count-1),0,.105,.011,.105,iron);
+      for(const x of [-1,1])box(x*.036,.758,0,.008,.237,.071,iron);
+    } else if (kind==='standard') {
       box(0,.812,0,.07,.172,.07,lightStone);
       for(let i=0;i<3;i++) box(0,.85+i*.058,0,.11+i*.035,.025,.11+i*.035,iron,1.16);
     } else if (kind==='speaker') {
@@ -171,9 +176,36 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
     }
     if (kind==='avenue_flag') {
       const width=.38;
-      box(0,0,0,.012,1,.012,limestone,.28,0,-width);
-      box(0,0,-.115,.009,.44,.009,limestone,.75,0,-.052);
-      pole(0,-width,.99,.026,.006,brass,0);
+      if (flying) {
+        // Guide, printed p.17. Open triangles alternate with solid
+        // gussets below a pointed head that meets the leaning staff.
+        const z=-.167;
+        box(0,0,0,.011,1,.011,steel,.28,0,-width);
+        pole(0,-width,.988,.022,.006,brass,0,4);
+        box(0,0,0,.029,.084,.029,limestone,.88);
+        box(0,0,z,.046,.092,.06,limestone);
+        box(0,.088,z,.049,.008,.063,lightStone);
+        for(const side of [-1,1]) {
+          box(0,.096,z+side*.023,.024,.292,.0028,lightStone);
+          const a=side*.012;
+          for(let j=0;j<6;j++) {
+            const y=.096+.048*j;
+            tri([a,y,z-.023],[a,y,z+.023],[a,y+.048,z-.023],j%2?limestone:lightStone);
+            if(!light && side===1)box(0,y,z,.025,.002,.046,steel);
+          }
+          tri([a,.384,z-.023],[a,.384,z+.023],[a,.5,z-.023],limestone);
+        }
+        box(0,.384,z-.023,.024,.116,.003,lightStone);
+        if(!light) {
+          for(const y of [.091,.383,.48,.755,.938])
+            box(0,y,-width*y,.012,.006,.013,brass);
+          for(const y of [.01,.079]) box(0,y,z,.05,.004,.064,steel);
+        }
+      } else {
+        box(0,0,0,.012,1,.012,limestone,.28,0,-width);
+        box(0,0,-.115,.009,.44,.009,limestone,.75,0,-.052);
+        pole(0,-width,.99,.026,.006,brass,0);
+      }
       // The flag hangs from the sloping staff, its gold hem pointing down.
       if (cloth) {
         const cuts=[0,.16,.32,.48,.64,.8,.966,1];
@@ -568,7 +600,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
   const historic=year==='1893';
   const flying=year==='1933' && flags;
   const gardens=plantings ? [
-    plantings.createFairFlowers(rows,ground,confidence,detail),
+    plantings.createFairFlowers(rows,ground,confidence,detail,plantings.topiary),
     plantings.createHedges(rows,ground,confidence,detail,plantings.topiary)
   ] : [];
   const planted=new Set(['shrub','hedge','planter','urn','flowerbed']);
@@ -616,8 +648,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // Only the traced Adler run gets the monthly pools and flared lamps.
     const esplanade=year==='1933' && e>2320 && e<2499 && n>-2290 && n<-2270 &&
       (kind==='pool'||kind==='standard');
-    const key=esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect;
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, instances:[] });
+    const avenue=year==='1933'&&kind==='standard'&&e>1956&&e<1984&&n<-2340&&n>-2850;
+    const key=avenue?'avenue':esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect;
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, avenue, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -632,7 +665,15 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     const xform=mat.compose(pos.set(e,floor,-n),q.setFromAxisAngle(up,-angle),scale.set(w,h,d)).clone();
     groups.get(key).instances.push({e,n,xform,range,closeM:34+.5*Math.hypot(w,d),petals:bed?new THREE.Color(tint):null,
       reach:esplanade ? (light?230:300) : kind.startsWith('lido')?(light?180:255):clamp(h*(light?57:85),light?115:175,light?650:980)});
-    if (historic && kind==='bandstand') {
+    if (flying && kind==='avenue_flag') {
+      for(const [z,w,d] of [[0,.015,.015],[-.167,.025,.032]]) {
+        const pts=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>{
+          const v=new THREE.Vector3(a,0,z+b).applyMatrix4(xform);
+          return [v.x,-v.z];
+        });
+        footprints.push({id:'furnishing:'+i+':'+z,pts,top:y+h*(z?.5:.1)});
+      }
+    } else if (historic && kind==='bandstand') {
       bandstandWalk('furnishing:'+i,xform,decks,footprints);
     } else if (booths.has(kind)||kind==='pool'||kind==='balustrade'||kind==='bandstand'||kind.startsWith('lido')) {
       const halfW=kind==='bandstand'?.51:.5;
@@ -646,7 +687,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,instances} of groups.values()) {
+  for(const {kind,tint,aspect,esplanade,avenue,instances} of groups.values()) {
     if (historic && (planted1893.has(kind)||kind==='palm')) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
       for (const near of [false,true]) {
@@ -674,7 +715,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // compact planting beyond the bed's far edge plus walking distance.
     const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, aspect});
+      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
@@ -686,7 +727,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (booths.has(kind) || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();
