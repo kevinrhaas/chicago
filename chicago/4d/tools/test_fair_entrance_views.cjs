@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
+// SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
+// Omit FAIR_SHOTS to skip writing PNGs. Append a year or building IDs to inspect a subset.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+// T-4333 and T-4334. East, north in metres, then heading and pitch in degrees.
+// The eleven exhibition homes and four adjacent displays in MODEL-HOMES.md.
+// Move in from the comparison cameras to inspect the doors at visitor height.
+const homes = [
+  ['house_of_tomorrow', 2349, -4862.7, 53, 8],
+  ['florida_tropical_house', 2339, -4810, 108, 5],
+  ['home_planning_hall', 2334, -4791.9, 258.45, 10.49],
+  ['owens_illinois_glass', 2324, -4776, 109, 12],
+  ['johns_manville', 2259, -4709, 239, 7],
+  ['sample_residence_a', 2304.08, -4674.94, 73.82, 8],
+  ['sample_residence_b', 2313.05, -4707.53, 75.78, 9.8],
+  ['sample_residence_c', 2325.56, -4737.04, 77.62, 8],
+  ['common_brick_house', 2328.42, -4765.49, 75.78, 14.3],
+  ['design_for_living', 2310.09, -4750.02, 255.78, 8],
+  ['armco_ferro_house', 2313.77, -4765.75, 255.78, 8.4],
+  ['general_houses', 2281.79, -4750.69, 253, .7],
+  ['stransteel_house', 2286.93, -4771.84, 255.78, 9],
+  ['home_planning_residence', 2328.31, -4870.92, 257.9, 1.9],
+  ['sample_residence_d', 2212.59, -4691.94, 73.49, 6.9]
+];
+
+// Stand on the approach axis, looking up from the public walk.
+const pavilions = [
+  ['state_california', 4273.14, -10862.17, 269.53, 12],
+  ['state_indiana', 4286.86, -10842.42, 109.89, 12],
+  ['foreign_venezuela', 4644.5, -10951.89, 359.76, 12],
+  ['foreign_brazil', 4540.48, -10921.18, 89.77, 12],
+  ['foreign_guatemala', 4657.07, -10828.18, 179.75, 12]
+];
+
+async function capture({pose, save}) {
+  const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
+  const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
+  const { WALK } = await import('./js/walker.js');
+  walker.teleport({local_e, local_n, yaw_deg, pitch_deg});
+  walker.update(.05, {forward:0, strafe:0, flying:false, yawDelta:0, pitchDelta:0, clearLook(){}});
+  const {e, n, groundY, flying} = walker.state;
+  if (flying || terrain.isWater(e,n) || Math.hypot(e-local_e, n-local_n) > .01 ||
+      Math.abs(camera.position.y-groundY-WALK.eyeHeight) > .01 ||
+      Math.abs(terrain.surfaceHeight(e,n)-groundY) > .01) throw Error('Invalid camera footing at ' + id);
+
+  renderer.setRenderTarget(null);
+  const gl = renderer.getContext();
+  const { drawingBufferWidth:w, drawingBufferHeight:h } = gl;
+  function draw() {
+    renderer.render(scene3d, camera);
+    const bytes = new Uint8Array(w*h*4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('WebGL error at ' + id);
+    return bytes;
+  }
+  const before = draw();
+  const png = save && renderer.domElement.toDataURL('image/png').split(',')[1];
+
+  // Several buildings share each mesh. Only compare samples that the
+  // actual visitor picker assigns to the requested building.
+  const samples = [];
+  for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
+    const hit = contextCity.pickAt({x,y}, camera);
+    if (hit?.id === id) samples.push(4*(Math.floor((1+y)*h/2)*w + Math.floor((1+x)*w/2)));
+  }
+  const meshes = contextCity.group.children.filter(m => m.visible &&
+    (m.name.startsWith('context:fair:district:') || m.name === 'context:fair:' + id ||
+     m.name === 'context:fair:' + id + ':glazing'));
+  const auto = renderer.shadowMap.autoUpdate;
+  let after;
+  try {
+    renderer.shadowMap.autoUpdate = false;
+    for (const mesh of meshes) mesh.visible = false;
+    after = draw();
+  } finally {
+    for (const mesh of meshes) mesh.visible = true;
+    renderer.shadowMap.autoUpdate = auto;
+  }
+  const changed = samples.filter(i => Math.abs(before[i]-after[i]) +
+    Math.abs(before[i+1]-after[i+1]) + Math.abs(before[i+2]-after[i+2]) > 48);
+  return {png, hits:samples.length, visible:changed.length};
+}
+
+async function run() {
+  const [, , root, ...args] = process.argv;
+  const filters = args.filter(arg => arg !== '--published');
+  const sites = {'1893':pavilions, '1933':homes};
+  for (const key of filters) {
+    assert.ok(Object.hasOwn(sites,key) || [...pavilions,...homes].some(p=>p[0]===key), 'Unknown site ' + key);
+  }
+  const base = new URL(args.includes('--published') ? 'walk/' : 'renderers/web/', root.replace(/\/?$/, '/'));
+  const profile = process.env.SMOKE_VIEWPORT || 'desktop';
+  assert.ok(['mobile', 'desktop'].includes(profile));
+  const mobile = profile === 'mobile';
+  const viewport = mobile ? {width:390, height:780} : {width:1280, height:800};
+  const out = process.env.FAIR_SHOTS;
+  if (out) fs.mkdirSync(out, {recursive:true});
+  const browser = await chromium.launch({
+    executablePath: process.env.PW_EXECUTABLE || process.env.CHROMIUM || undefined,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']
+  });
+  try {
+    for (const [year,group] of Object.entries(sites)) {
+      const poses = group.filter(([id])=>!filters.length || filters.includes(year) || filters.includes(id));
+      if (!poses.length) continue;
+      const page = await browser.newPage({viewport, hasTouch:mobile});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => {
+        if (m.type() === 'error' && /WebGL|shader|THREE\./i.test(m.text())) errors.push(m.text());
+      });
+      page.on('response', r => {
+        if (r.request().method() === 'GET' && r.status() >= 400 && new URL(r.url()).origin === base.origin)
+          errors.push(r.status() + ' ' + r.url());
+      });
+      await page.goto(base + '?year=' + year + '&detail=' + (mobile ? 'light' : 'full'), {waitUntil:'commit'});
+      await page.waitForFunction(() => window.__chicago4d?.ready, null, {timeout:600000, polling:1000});
+      assert.equal(await page.evaluate(() => {
+        window.__chicago4d.setAnimationHold(true);
+        return window.__chicago4d.scene.id;
+      }), year);
+      for (const pose of poses) {
+        const name = year + '-' + profile + '-' + pose[0];
+        const {png, hits, visible} = await page.evaluate(capture, {pose, save:!!out});
+        if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
+        console.log(name, hits, 'picked and', visible, 'visible of 9');
+        assert.ok(visible >= 3, 'Insufficient visible samples at ' + name);
+      }
+      await page.close();
+      assert.deepEqual(errors, []);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(e => {console.error(e); process.exitCode = 1;});

@@ -4,6 +4,10 @@ T-4199 covers four exteriors near Leif Eriksen Drive, between the [lagoon](LAGOO
 
 The April insurance map labels several outlines “From Plans”. The model keeps the registered building outlines and records these exteriors as reconstructions under `L-1933-exhibition-districts`. The [Official View Book](https://archive.org/details/officialviewbook00cent) explains on PDF leaf 11 that the volume includes artists’ drawings and coloured photographs. Its illustrations help identify architectural features and colour contrasts. Exact paint shades and the condition of the buildings on July 1 remain uncertain.
 
+## From the public walk
+
+The [House of Tomorrow](HOUSE-OF-TOMORROW.md) has transparent glazing at the terraces and rooms. [Florida and the three larger exhibits](HOME-PLANNING-DETAIL.md) have visible cutbacks behind the street fronts. See [the other nine homes and Cypress Lodge](GUIDE-HOME-DETAIL.md) for the window and door treatments, and [the visitor views](../ENTRANCE-VIEWS.md) for repeatable checks. Room details are limited to what is visible from outside.
+
 ## The eleven houses in the 1933 guide
 
 The [Official Guide, pp. 67–72](https://archive.org/details/officialguideboo00centu/page/n76/mode/1up) counts eleven exhibit homes, eight of which illustrate new materials and methods. [The plate on p. 72](https://archive.org/details/officialguideboo00centu/page/n81/mode/1up) supplies the exterior views. Read them with [the numbered map and key, pp. 225–226](https://archive.org/details/officialguideboo00centu/page/n238/mode/1up). North is to the left, the lake above the row. This table reconciles the count by separating Cypress Lodge, which the guide describes on p. 71, from the first eleven houses.

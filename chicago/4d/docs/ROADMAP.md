@@ -25,6 +25,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Looking in from the fair walks (15 December 2026)
+
+The [entrance survey](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) ties each corrected position to paving or a landing and a wall. Compare further photographs before opening a doorway. In the [1933 home group](RESEARCH/worlds-fairs/1933/MODEL-HOMES.md), the Sloane and Cypress identifications need corroboration. Floor plans and interior photographs could refine the depth, furnishings and arrangement of the displays.
+
 ## Walking the two fair waterfronts (15 December 2026)
 
 Check the [ten waterfront views](RESEARCH/worlds-fairs/WATERFRONT.md) against further close photographs of bridge fittings, boats, landing stages and the pier. The [1893 walking survey](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) identifies the remaining lines to inspect. Verify the landing and the public passage separately before moving a building or a bank.

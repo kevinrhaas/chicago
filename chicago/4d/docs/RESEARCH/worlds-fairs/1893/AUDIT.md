@@ -14,6 +14,8 @@ July 1, 1893 is the scene date. This register uses the numbers in the owner’s 
 | 9 | [T-4235, Marine Café](MARINE-CAFE.md). Compare plates 46, 48 and 52 from both sides of the bridge. There is an avenue between the building and lagoon. |
 | 15, 21, 29 and the eight flagged paths | [T-4237, route and camera checks](APPROACHES.md). The fitted historical camera and a safe visitor standing place are separate. Java and the 60th Street booths have targeted route checks. The subway and concession circulation still need a broader review. |
 
+The [entrance register](ENTRANCE-WALKS.md) resolves the remaining 57 endpoints from the waterfront survey and links to the photographed entrances at California, Indiana, Brazil, Guatemala and Venezuela.
+
 The [updated walking survey](WATERFRONT-WALKS.md) covers 467 current lines, with a separate result for each direction. [Waterfront views](../WATERFRONT.md) connect the bridge and vessel studies to ten repeatable camera positions.
 
 ## Repeat the checks
