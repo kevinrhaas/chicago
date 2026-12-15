@@ -1,0 +1,16 @@
+{
+  "id": "tribune_1892_christopher_columbus",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, December 4, 1892. Report from West Superior, December 3, on launching the Christopher Columbus.",
+  "date": "1892-12-04",
+  "repository": "Chicagology",
+  "url": "https://chicagology.com/columbiaexpo/fair080/",
+  "locator": "December 4 launch account, paragraph beginning ‘As it lies in the water’.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "1892 newspaper. Measurements only from the reproduced text.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["362 feet overall and 42 feet beam at launch"],
+  "what_it_does_not_supply": ["Finished deck profiles or a daily operating timetable"]
+}

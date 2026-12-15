@@ -1,0 +1,26 @@
+{
+  "date": "1893-07-01",
+  "confidence": "reconstructed",
+  "source_ids": [
+    "union_news_jackson_park_1893",
+    "flinn_1893_official_guide",
+    "olmsted_exposition_landscape_report_1893"
+  ],
+  "note": "The paths and Rose Garden follow Union News. Official Views plate 57 shows a low rush fringe, dense shrubby banks and taller crowns framing the Japanese roofs. Flinn pp. 81–82 identifies the winding walks and July flowering program. Olmsted's August 2 report, pp. 678–679, describes planting and losses around the lagoons as a whole. The July distribution, openings, plant heights, colors and species at a given spot are estimates.",
+  "plate": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_57",
+  "approach_note": "Keep an eight-metre corridor clear at the ends of the island walks facing the opposite banks. These are planting setbacks, not surveyed bridge alignments.",
+  "approaches": [
+    [[4411.59, -11220.74], [4443.16, -11220.52]],
+    [[4411.8, -11543.31], [4438.01, -11543.72]],
+    [[4575.804, -11731.237], [4539.7, -11645.82]],
+    [[4548.68, -11105.78], [4485.65, -11129.84]],
+    [[4614.34, -11551.37], [4645, -11562]]
+  ],
+  "views_note": "Keep the foliage low in front of the Ho-o-den and leave breaks out from the meadow paths and rose beds.",
+  "views": [
+    [[4485, -11181], [4550, -11199]],
+    [[4522, -11409], [4598, -11378]],
+    [[4478, -11342], [4440, -11320]],
+    [[4532, -11595], [4485, -11656]]
+  ]
+}
