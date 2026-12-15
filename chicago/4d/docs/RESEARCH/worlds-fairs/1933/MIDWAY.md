@@ -14,11 +14,21 @@ See also the [Dance Ship](DANCE-SHIP.md), the [village court](VILLAGE.md) and th
 
 ![The same row after sunset, with light on the globe lamps, letter faces and posters](details/midway-night.jpg)
 
-These are captures of the 1933 walk with the controls hidden. The camera is at E 2238 m, N −4480.5 m, facing 214.3° and pitched up 7.25°. A 34.1° vertical field of view fits the row into a wide frame. The [period picture](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg) was taken farther back. The crowds in that picture are absent from the walk. [Look from the photographer’s position](details/walk-midway.jpg) at the usual walking height. [Compare the original with the model](PHOTOS.md#the-midway) at the estimated camera height.
+These captures of the 1933 walk with the controls hidden predate the entrance and counter refinements below. The camera is at E 2238 m, N −4480.5 m, facing 214.3° and pitched up 7.25°. A 34.1° vertical field of view fits the row into a wide frame. The [period picture](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg) was taken farther back. The crowds in that picture are absent from the walk. [Look from the photographer’s position](details/walk-midway.jpg) at the usual walking height. [Compare the original with the model](PHOTOS.md#the-midway) at the estimated camera height.
 
 Read from the high BELIEVE IT OR NOT board at the left to the projecting Egyptian head at the right. The row records how showmen advertised magic, curiosities and human differences. The words on the stork arch are the operator’s claim. We have no evidence here establishing the story behind the claim.
 
 The photograph shows a folded ticket canopy, a painted stork carrying a bundle, globe lamps on the Odditorium piers and a projecting booth at Carter’s. The model uses separate raised letters, painted shapes and three-dimensional figures. The headdress stripes, eyes and cheekbones follow the photograph, with estimated depth. The Carter portraits are modern AI illustrations. The fine print beside the stork remains unresolved. The guide does not establish the colors or the placement of lights at night.
+
+### Entrances and ticket windows
+
+In the [934 × 557 street photograph](https://kevinrhaas.github.io/chicago-images/fair-1933/files/midway.jpg), follow the pale return just inside Carter’s left jamb at x 626–650. The ticket booth sits to the right of the opening’s centre. The left edge of the toothed board above it falls over the glass. The white globe sits between the booth and the right jamb. The [Newberry card 417212](https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417212) has a 1933 imprint and reproduces the same exposure. The June 3 *Billboard* account below places the four operators in this order before July 1. The exposure date is unknown.
+
+Using the [fitted camera](#repeat-the-camera-comparison), the old booth projected roughly 25 pixels too far left. The revised counter centre lies 0.85 m to the right of the wall centre. Compare the bright booth across roughly x 699–751 and the globe at (785, 235). The model keeps the booth just under 2 m high. Its roof still projects about 12 pixels higher than the apparent top in the photograph. The crowd hides its base, so the true height and pavement level remain uncertain.
+
+The four dark entrances now have side returns, overhead surfaces and closed backs. Their depths of 0.79–1.21 m are estimates. The six glazed counters have recessed transaction slots. The opening sizes, trays, dark panel joints, lamp sockets and metal finishes are interpretations of small details. Only the large globes have been treated as lamps here. The row of dark fittings over ODDITORIUM remains unlit. At Carter’s, the walking boundary follows the projecting ticket booth and the base of the lamp. All four auditoria remain closed.
+
+For a close look at the windows, stand at E 2228.19 m, N −4493.18 m for Carter’s or E 2240.30 m, N −4526.07 m for Ripley’s, facing 249.78°. Use a 1.65 m eye height. `node tools/test_show_detail_1933.mjs` walks up to the counters, lamp base and entrances in both detail tiers. It checks glazing, recessed slots, lamp finishes, picking, entrance depths and the projected position of Carter’s booth and globe.
 
 ## Clif Wilson’s Snake Show
 
