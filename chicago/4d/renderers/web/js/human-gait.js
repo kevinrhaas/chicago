@@ -601,6 +601,24 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     return pose;
   }
 
+  // A walker changing representation already crossed the ground behind
+  // this frame. Reconstruct the plant from that heel strike, or begin the
+  // current swing from its toe-off. The raw clip may have both feet together.
+  function joinStride() {
+    for (const s of SIDES) {
+      const f = feet[s], c = mod1(phase - OFFSET[s]);
+      f.lastC = c; f.step = null; f.stance = true;
+      const ankle = landing(s, land).add(rest.pelvis.p)
+        .addScaledVector(fwd, -Math.min(c, ev.stance) * strideNow / unit);
+      plantAt(s, ankle, ev.strikeDeg * DEG, leg[s].side * GAIT.toeOutDeg * DEG);
+      if (c >= ev.stance) {
+        const toe = stancePose(s, ev.stance - 1e-4, poses[s]);
+        beginSwing(s, toe.A, toe.pitch, toe.yaw, ev.stance);
+      }
+    }
+    closing = [];
+  }
+
   function startWalking() {
     // Feet planted where they stand; the left foot in late swing, the right at mid-stance,
     // so the first step is the left's, from beside the right. (Called once the pelvis is
@@ -742,10 +760,15 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       lastAt.copy(nudge); hasLast = true;
       const walking = state === 'walking';
       let fresh = false;
+      const joining = walking && mode === 'idle' && resume != null;
       // T-3553: the speed now, from the ground covered (eased: a frame's jitter is not a pace),
       // and from it whether this is a walk or a run (with a little hysteresis between them).
       const dsNow = Math.max(0, Number.isFinite(moved) ? moved : 0);
-      if (dtRaw > 0) vNow += (Math.min(dsNow / dtRaw, 12) - vNow) * (1 - Math.exp(-dtRaw / 0.15));
+      if (joining) {
+        vNow = dtRaw > 0 ? Math.min(dsNow / dtRaw, 12) : P.speed;
+        weight = 1;
+        run = vNow > RUN.toRun ? 1 : 0;
+      } else if (dtRaw > 0) vNow += (Math.min(dsNow / dtRaw, 12) - vNow) * (1 - Math.exp(-dtRaw / 0.15));
       if (!walking) vNow *= Math.exp(-dt / 0.2);
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
@@ -785,7 +808,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       now.roll = P.pelvisRollDeg * DEG * Math.sin(ph + 2 * Math.PI * 0.07) * w; // left stance: the right side dips
       now.lateral = (P.lateral * (1 + (RUN.lateral - 1) * run) / unit) * Math.sin(ph + 2 * Math.PI * 0.0) * w;  // toward the left foot in its stance
       pelvisPos.copy(rest.pelvis.p).addScaledVector(right, -now.lateral);
-      if (fresh) startWalking();
+      if (joining) joinStride();
+      else if (fresh) startWalking();
 
       // ---- the feet ----
       for (const s of SIDES) {

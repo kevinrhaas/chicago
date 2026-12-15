@@ -1,3 +1,9 @@
+## Walking at different distances (T-4289, 15 December 2026)
+
+Use the clustered shoe and moving handoff checks for changes to shared
+walks. Review turns, carried items, stairs and transitions to distant cards
+under T-4318 before treating all crowd handoffs as verified.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body

@@ -1,3 +1,11 @@
+## Walking at different distances (T-4289, 15 December 2026)
+
+Shared walkers now advance their sampled pose by distance and scaled stride.
+At a change of detail, the rig recovers the current foot plant and takes its
+first pose immediately. On return, the shared body walks the current tick.
+The shoe check covers 35 bodies, three scales and three speeds on level ground.
+The checks do not establish a frame budget or cover every slope and outfit.
+
 ## Elm crowns down the street (15 December 2026)
 
 Mature vase elms keep their fork and a few smaller branches when the viewer
