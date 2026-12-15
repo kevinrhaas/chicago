@@ -1,0 +1,17 @@
+{
+  "source_ids": ["union_news_jackson_park_1893", "official_views_columbian_1893"],
+  "note": "Union News shows the crossings. Each axis joins two mapped approaches. Deck widths, grades, supports, lateral stairs and lamps are reconstructions. See the bridge study in docs/RESEARCH/worlds-fairs/1893.",
+  "links": [
+    {"id":"north_canal", "label":"North Canal bridge", "from":"Electricity north bridge approach", "to":"Manufactures west bridge approach", "width_m":10, "apron_m":7, "style":"arcade"},
+    {"id":"basin_canal", "label":"Electricity and Manufactures bridge", "from":"Electricity basin bridge approach", "to":"Manufactures basin bridge approach", "width_m":12, "apron_m":7, "style":"arcade"},
+    {"id":"south_canal", "label":"Machinery and Agriculture bridge", "from":"Machinery bridge approach", "to":"Agriculture bridge approach", "width_m":10, "apron_m":6.5, "right_m":2, "style":"arcade"},
+    {"id":"island_west", "label":"Wooded Island west bridge", "from":"Sixtieth Street and the island landing", "to":"Wooded Island west landing", "width_m":6, "apron_m":10, "style":"lattice"},
+    {"id":"rose_garden", "label":"Rose Garden bridge", "from":"Sixty-second Street and Rose Garden landing", "to":"Island south landing path", "width_m":7, "apron_m":10, "style":"lattice"},
+    {"id":"island_south", "label":"Wooded Island south bridge", "from":"Hunters’ Camp bridge landing", "to":"Island south landing path", "width_m":5.5, "apron_m":8, "style":"lattice"},
+    {"id":"island_japan", "label":"Wooded Island to Fisheries", "from":"Ho-o-den north path", "to":"West Fisheries landing", "width_m":6, "apron_m":11, "style":"lattice", "stair":{"end":"from","side":1,"range_m":[2,8.4],"run_m":2.4,"steps":9}},
+    {"id":"fish_east", "label":"Fisheries east bridge", "from":"Fisheries center landing", "to":"Fisheries bridge approach", "width_m":5, "apron_m":7, "style":"lattice"},
+    {"id":"fish_south", "label":"Fisheries south bridge", "from":"Fisheries southern landing", "to":"North Lagoon federal landing", "width_m":5, "apron_m":8, "style":"lattice", "stair":{"end":"to","side":-1,"range_m":[3.5,8],"run_m":2.6,"steps":10}},
+    {"id":"marine_cafe", "label":"Marine Café bridge", "from":"Fifty-ninth Street entrance boulevard", "to":"West Fisheries approach", "width_m":6, "apron_m":7, "style":"lattice", "stair":{"end":"from","side":1,"range_m":[0,4.1],"run_m":1.45,"steps":5}},
+    {"id":"illinois_pond", "label":"Illinois and Brazil bridge", "from":"Illinois east walk", "to":"North Pond southern walk", "width_m":7, "apron_m":10, "style":"lattice", "stair":{"end":"from","side":-1,"range_m":[3.8,9],"run_m":3,"steps":10}}
+  ]
+}

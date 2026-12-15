@@ -4,7 +4,32 @@
   "intersections": [],
   "street_standard": "No dated street layer is committed for this scene.",
   "streets": [],
-  "structures": [],
+  "structures": [
+    {
+      "id": "glessner_house",
+      "name": "John J. Glessner House",
+      "sidecar": "sidecars/1893_downtown/glessner_house.json",
+      "asset": "gltf/versions/glessner_house/pre-v4/glessner_house__as_built_1887.glb"
+    },
+    {
+      "id": "goodman_house_1612_prairie",
+      "name": "1612 Prairie Avenue — Joseph Goodman house, Italianate stone front",
+      "sidecar": "sidecars/1893_downtown/goodman_house_1612_prairie.json",
+      "asset": "gltf/goodman_house_1612_prairie__as_built_1869.glb"
+    },
+    {
+      "id": "keith_house_1808_prairie",
+      "name": "Osborn R. Keith house (1808 Prairie Avenue), K01 frontage assembly",
+      "sidecar": "sidecars/1893_downtown/keith_house_1808_prairie.json",
+      "asset": "gltf/keith_house_1808_prairie__as_built_1886.glb"
+    },
+    {
+      "id": "shortall_gregory_house_1638_prairie_front",
+      "name": "Shortall-Gregory house (1638 Prairie Avenue): the K16 timber house",
+      "sidecar": "sidecars/1893_downtown/shortall_gregory_house_1638_prairie_front.json",
+      "asset": "gltf/shortall_gregory_house_1638_prairie_front__as_standing_1904.glb"
+    }
+  ],
   "excluded_by_date": [],
   "excluded_by_scope": [
     "academy_of_design_1871",
@@ -201,10 +226,8 @@
     "george_glessner_house_1706_prairie",
     "german_english_school_van_buren_1871",
     "gillett_stable_1871",
-    "glessner_house",
     "glessner_lee_house_1700_prairie",
     "glessner_lee_house_1700_prairie_coach_house",
-    "goodman_house_1612_prairie",
     "goodman_house_1612_prairie_coach_house",
     "goss_cobb_saddlery",
     "grace_methodist_church_1871",
@@ -467,7 +490,6 @@
     "jones_house_1834_prairie_coach_house",
     "jones_school_1871",
     "kam_synagogue_1871",
-    "keith_house_1808_prairie",
     "kellogg_house_1709_prairie",
     "kellogg_house_1709_prairie_coach_house",
     "kellogg_house_1923_prairie",
@@ -1283,7 +1305,6 @@
     "sherman_house_2100_prairie",
     "sherman_house_2100_prairie_coach_house",
     "shortall_gregory_house_1638_prairie_coach_house",
-    "shortall_gregory_house_1638_prairie_front",
     "skinner_school_1871",
     "slough_log_bridge",
     "smith_flagg_stable_1871",

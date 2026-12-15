@@ -3,6 +3,9 @@
 // Underpasses interrupt the solid footprint, not the track above them.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { vanderbilt } from './vanderbilt-1893.js';
+import { terminalSheds } from './terminal-sheds-1893.js';
+import { buildIntramural } from './intramural-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -489,6 +492,16 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     meshes.push(mesh);
     return mesh;
   }
+  if (doc.intramural) {
+    const route=buildIntramural(doc, {path,pt,span,roadbed,footprint,ground,light});
+    const line=add(route.geometry,'intramural');
+    line.castShadow=!light;
+    line.userData.railway=route.measures;
+  }
+  const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
+  const platforms=add(sheds.geometry,'terminal-sheds');
+  platforms.castShadow=!light;
+  platforms.userData.sheds=sheds.measures;
   // Flinn's Vanderbilt exhibit had passenger trains outside. These three
   // clerestory cars illustrate their scale, not a claim about their identity.
   function exhibit(line,lift) {
@@ -566,7 +579,13 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
       const a=line.stations[j-1],b=line.stations[j];
       roadbed(seat(a),seat(b),0,0,a.s,b.s);
     }
-    if (siding.id==='vanderbilt_display') exhibit(line,lift);
+    if (siding.id==='vanderbilt_display') {
+      exhibit(line,lift);
+      const material=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.81});
+      confidence?.patch(material);
+      const display=add(vanderbilt(line,lift,{pt,roadbed,footprint,ground,light}),'vanderbilt',material);
+      display.castShadow=!light;
+    }
   }
   add(g.geometry(),'structure');
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {

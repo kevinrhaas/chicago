@@ -1,0 +1,22 @@
+{
+  "id": "tribune_wild_west_1893",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, May 8, 1893, Thousands See the Wild West. Transcription alongside the fair-year promotional map and a photograph on Chicagology.",
+  "author": "Chicago Tribune",
+  "date": "1893-05-08",
+  "describes_date": "1893-05-07",
+  "repository": "Chicagology, Columbian Exposition",
+  "url": "https://chicagology.com/columbiaexpo/fair025/",
+  "locator": "Opening paragraph and closing reference to Sixty-third Street. The independently reproduced advertisement, Remember the Location, 62d and 63d Sts., is image 1893wildwestshowmap.jpg.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The newspaper and fair-year promotional map were published in the United States in 1893. Factual site observations only. No photograph or other image is reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Large wooden pavilion and arena used before July. The advertisement places the camp and horseshoe grandstand outside the fair on the block between 62nd and 63rd and between the railroad and Stony Island."
+  ],
+  "what_it_does_not_supply": [
+    "A parcel survey, seating tiers, exact camp layout, the advertisement's issue date or a record of performances on July 1."
+  ]
+}

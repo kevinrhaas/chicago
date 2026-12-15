@@ -1,0 +1,23 @@
+{
+  "id": "werner_1894_fair_photographs",
+  "type": "book",
+  "citation": "Photographs of the World’s Fair. Chicago, The Werner Company, 1894.",
+  "author": "The Werner Company",
+  "date": "1894",
+  "repository": "University of Michigan via Internet Archive",
+  "url": "https://archive.org/details/aas8217.0001.001.umich.edu/page/69/mode/1up",
+  "locator": "Eastern End of Machinery Hall, p. 69. Famous Railroad Types, p. 133. Gateway to Sylvan Scenes, p. 189. California Building, p. 233. State Buildings, pp. 239–255.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1894. Descriptions and proportions only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Vanderbilt triumphal entrance and outdoor railway display, two DeWitt Clinton coaches, New York Central train and canvas canopy",
+    "Exterior photographs of the state and territorial buildings, including the roof gardens, balconies, entrances and tower arrangements",
+    "A southward reading of the 1893 canal, with a reclining lion at each corner of the obelisk base and an eagle above"
+  ],
+  "what_it_does_not_supply": [
+    "Measured dimensions or a July 1 schedule for the fountain"
+  ]
+}

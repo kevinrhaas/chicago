@@ -1,0 +1,40 @@
+{
+  "id": "great_landing_pier_1893",
+  "label": "Great Landing Pier and movable sidewalk",
+  "confidence": "reconstructed",
+  "note": "The pier connected steamers with the fair. The sidewalk carried visitors for a nickel, but construction delays held up service until July. Its first day remains uncertain, so the seats are still. The berth and shelter spacing are estimates.",
+  "source_ids": [
+    "union_news_jackson_park_1893",
+    "official_directory_columbian_1893",
+    "flinn_1893_official_guide",
+    "official_views_columbian_1893",
+    "higinbotham_1898_fair_report"
+  ],
+  "e": 5319.639,
+  "n": -11900.508,
+  "bearing": 66.6,
+  "width_ft": 250,
+  "length_ft": 2300,
+  "deck_above_water_m": 1.65,
+  "landward_loop_m": 63.7,
+  "union_loop_px": [5042, 2819],
+  "sidewalk_service": {
+    "earliest_month": "1893-07",
+    "first_day": null
+  },
+  "vessel": {
+    "id": "christopher_columbus_1893",
+    "label": "Christopher Columbus",
+    "confidence": "reconstructed",
+    "note": "The World’s Fair Steamship Company carried visitors here from downtown Chicago. The 362-foot whaleback entered service in 1893. Her position alongside the pier is illustrative.",
+    "source_ids": [
+      "tribune_1892_christopher_columbus",
+      "mcarthur_1899_great_lakes",
+      "official_views_columbian_1893",
+      "higinbotham_1898_fair_report"
+    ],
+    "length_ft": 362,
+    "beam_ft": 42,
+    "berth_m": 368
+  }
+}

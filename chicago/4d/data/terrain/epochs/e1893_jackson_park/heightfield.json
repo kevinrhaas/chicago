@@ -24,11 +24,11 @@
   "min_m": -2.807,
   "max_m": 1.718,
   "water_surface_m": 0.193,
-  "water_fraction": 0.26171,
+  "water_fraction": 0.26072,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "5e4533d6a15989f90c78ba5d537dc06496fbe03b730373fed1b137a30aab3f46",
+  "inputs_sha256": "adcbcd9e01b9137a8d137fe36e97f2c7d75d4c39d7aff82db0a55740cc3b3c6d",
   "controls": [
     {
       "id": "midway_woodlawn_crossing",

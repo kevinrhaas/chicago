@@ -1,8 +1,8 @@
 # Seeing the 1893 fair through its photographs
 
-Use **Go to → Photos** for the sixteen standing views. Try the Chinese Village entrance. Read the three lines of lettering between the towers, then cross the promenade to Old Vienna. In **Inspect**, the Overview gives a visitor's account and a source. The Photos tab shows the dated view, its credit, a larger copy and, where available, **From this spot**.
+Use **Go to → Photos** for the nineteen standing views. Try the Chinese Village entrance. Read the three lines of lettering between the towers, then cross the promenade to Old Vienna. In **Inspect**, the Overview gives a visitor's account and a source. The Photos tab shows the dated view, its credit, a larger copy and, where available, **From this spot** or **Compare views**.
 
-[207 visitor notes](../../../../data/traces/fairgrounds/1893/exhibits.json) cover the 202 district entries, the Administration Building and the four Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
+[209 visitor notes](../../../../data/traces/fairgrounds/1893/exhibits.json) cover the 203 district entries, the Administration Building and the five Basin landmarks. Each note lists its source ID and page or plan key. Locations in the Union News plan refer to the indexed map. Flinn page numbers use the printed 1893 handbook, including the concessions on pages 20–25. Its descriptions of the exhibits express what the organizers advertised. They cannot establish everything a visitor actually saw on a particular date.
 
 Two corrections to the south boundary follow Union News keys 1m (S-26) and 1h (S-27). The square beside the oil tank vault is the pump house and the adjoining wedge at the track is Engle’s garbage furnace. The dwelling at 1i is farther west beside the silos. The internal plot identifiers stay stable.
 
@@ -14,13 +14,13 @@ Ten [photographs of the pavilions](NATIONAL-PAVILIONS.md) bring the collection t
 
 The [image-store change](https://github.com/kevinrhaas/chicago-images/pull/17) preserves credited display copies and thumbnails outside the scene. Scans can differ in cropping from the complete archive page. [Camera controls](../../../../data/traces/fairgrounds/1893/sightlines.json) and the [image library](../../../../../prairie_1904_v1/research/images/stream-fair-1893-references.json) identify the exact working scans by digest. No picture is generated from the model.
 
-Nine standing views use the fitted east and north coordinates. For Goodyear’s Anthropology view 2160 the fit (5403.65, −12392.21) lies inside the reconstructed French Colonies building. Walkers stand 2.6 m away on its entrance terrace (5404.0, −12394.8). This is a nearby comparison position. The registration and building outline remain separate evidence. All ten views use the ray through the center of the scan, accounting for off-center crops. The visitor stays at walking height. Camera elevation, roll, lens, frame edges and screen aspect can differ from the historical photograph. A fitted viewpoint is an estimate. The twelve other photographs remain available on their exhibits when the camera is elevated, over water or obstructed. The Stock Pavilion is an architectural drawing.
+Nine standing views use the fitted east and north coordinates and the ray through the center of the scan, accounting for off-center crops. The visitor stays at walking height. Camera elevation, roll, lens, frame edges and screen aspect can differ from the historical photograph. A fitted viewpoint is an estimate. Four comparison views move the visitor closer along the same line of sight. The nine remaining photographs are available in the gallery when the camera is elevated, over water or obstructed. The Stock Pavilion is an architectural drawing.
 
 | Exhibit and original | Credit | Access |
 | --- | --- | --- |
 | [Manufactures and Liberal Arts Building](<https://commons.wikimedia.org/wiki/File:Manufactures_And_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_1_%28cropped%29.jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | The photograph was fitted from an elevated viewpoint. |
 | [Electricity Building and Columbian Fountain](<https://commons.wikimedia.org/wiki/File:Electricity_Building_%283572761475%29.jpg>) | William Henry Jackson, 1893 | From this spot |
-| [Agricultural Building, North Front](<https://commons.wikimedia.org/wiki/File:Agricultural_Building,_North_Front,_William_Henry_Jackson,_1893_(cropped).jpg>) | William Henry Jackson, 1893 | The fitted view overlaps another exhibit. |
+| [Agricultural Building, North Front](<https://commons.wikimedia.org/wiki/File:Agricultural_Building,_North_Front,_William_Henry_Jackson,_1893_(cropped).jpg>) | William Henry Jackson, 1893 | Gallery only. The fitted camera is inside Manufactures and Liberal Arts. |
 | [Machinery Hall from the East](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2228.jpg>) | William Henry Goodyear, 1893 | The fitted camera position is over water. |
 | [Mines Building from the North](<https://commons.wikimedia.org/wiki/File:Mines_Building--From_The_North_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_34_(cropped).jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | The fitted camera position is over water. |
 | [The Golden Door, Transportation Building](<https://commons.wikimedia.org/wiki/File:The_Golden_Door,_Transportation_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_41.jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | The fitted camera position is over water. |
@@ -32,19 +32,38 @@ Nine standing views use the fitted east and north coordinates. For Goodyear’s 
 | [United States Government Building and Japanese Ho-o-den](<https://commons.wikimedia.org/wiki/File:United_States_Government_Building_And_Japanese_Ho-O-Den_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_54.jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | The fitted camera position is over water. |
 | [Chinese Theatre and Joss House](<https://commons.wikimedia.org/wiki/File:Chinese_Theatre_and_Joss_House_-_Chicago_World%27s_Fair_1893.jpg>) | Unidentified photographer, 1893, published 1894 | From this spot |
 | [Entrance to Old Vienna on the Midway](<https://commons.wikimedia.org/wiki/File:Entrance_To_Old_Vienna--On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_106.jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | From this spot |
-| [Temple of Luksor, Egyptian Theater](<https://commons.wikimedia.org/wiki/File:%22Temple_of_luksor%22_Egyptian_theater_front_view_1893.jpg>) | Unidentified photographer, 1893 | The fitted view overlaps another exhibit. |
-| [Entrance to Street of Cairo section of the Midway at the World’s Columbian Exposition, Chicago, Illinois](<https://www.loc.gov/pictures/item/2014645371/>) | Weber, 1893 | The fitted view overlaps another exhibit. |
+| [Temple of Luksor, Egyptian Theater](<https://commons.wikimedia.org/wiki/File:%22Temple_of_luksor%22_Egyptian_theater_front_view_1893.jpg>) | Unidentified photographer, 1893 | Compare views, 22 m closer |
+| [Entrance to Street of Cairo section of the Midway at the World’s Columbian Exposition, Chicago, Illinois](<https://www.loc.gov/pictures/item/2014645371/>) | Weber, 1893 | Compare views, 10 m closer |
 | [Entrance to the German Village, on the Midway](<https://commons.wikimedia.org/wiki/File:Entrance_To_The_German_Village,_On_The_Midway_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_99.jpg>) | C. D. Arnold and H. D. Higinbotham, 1893 | From this spot |
 | [Entrance to the Java Village, looking southeast on the Midway Plaisance](<https://commons.wikimedia.org/wiki/File:Entrance_to_the_Java_Village,_looking_southeast_on_the_Midway_Plaisance.jpg>) | Unidentified photographer, 1893 | From this spot |
 | [Libbey Glass Works on the Midway Plaisance](<https://commons.wikimedia.org/wiki/File:Libbey_Glass_Factory_Exhibit_mv2.webp>) | Unidentified photographer, 1893, published 1894 | From this spot |
-| [Libbey Cut Glass Works Building](<https://www.flickr.com/photos/field_museum_library/3572762887/>) | Unidentified photographer, circa 1893 | The fitted view overlaps another exhibit. |
+| [Libbey Cut Glass Works Building](<https://www.flickr.com/photos/field_museum_library/3572762887/>) | Unidentified photographer, circa 1893 | Compare views, 29 m closer |
 | [Stock Pavilion Building](<https://commons.wikimedia.org/wiki/File:Stock_Pavilion_Building_(3572762331).jpg>) | Unidentified artist, circa 1893 | This is an architectural drawing. It has no camera position. |
 | [Dairy Building](<https://commons.wikimedia.org/wiki/File:World_Columbian_Exposition_1893_Views_by_CD_Arnold_0058.jpg>) | Charles Dudley Arnold, 1893 | From this spot |
-| [Anthropological Building, General View](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg>) | William Henry Goodyear, 1893 | From the nearby terrace |
+| [Anthropological Building, General View](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg>) | William Henry Goodyear, 1893 | Compare views, 6 m closer |
+
+## Four comparisons at walking height
+
+The camera fits and the exhibit footprints remain unchanged. The distance on each **Compare views** button measures the horizontal advance toward the subject along the ray through the center of the scan. Each new stand keeps the original bearing and pitch. Changing distance alters perspective, especially at the edge of the frame.
+
+| Plate | Obstruction in the reconstruction | Visitor stand in local east and north metres |
+| --- | --- | --- |
+| Anthropology | The fitted eye at (5403.65, −12392.21) falls 0.95 m inside the south wall of the French Colonies frontage. The first walking frame pushes it 1.29 m and the wall still blocks the view. | (5409.62, −12391.54), just east of the corner on the entrance terrace |
+| Egyptian Theatre | The Ferris Wheel footprint covers the camera station. | (3213.70, −11093.56), across the wheel entrance |
+| Cairo minaret | The Persian concession covers the camera station. | (3268.17, −11077.04), clear of its frontage |
+| Libbey, Field Museum view | The station is south of Venice and Murano Glass. The building obscures Libbey. | (3882.71, −11112.17), on the open promenade |
+
+The Agriculture view would require a much larger move. Its center ray passes through about 330 m of Manufactures and Liberal Arts in plan before reaching the south side. A stand on that promenade has very different framing. The photograph remains in the gallery.
+
+## Checking the eight reported walks
+
+The survey lines for Gallery garden terrace, Colorado and Michigan, New South Wales, Illinois east walk, both Horticulture courts and Polish Café run up to or slightly into the reconstructed walls. The test retains all intermediate bends and stops about 0.8 m clear of each wall. The seven outdoor approaches pass in both directions. This says nothing about entering the buildings.
+
+The Transportation Annex line crosses a concourse railing and ends at a booth. Visitors can instead round the west and south walls in about 361 m and reach the public side of the station. This leaves the direct underpass unresolved. On the Midway approach from 60th Street the tested path passes east of four kiosks, reaching the original destination in about 94 m. These tests check movement on dry ground. They do not imply continuous paving or identify historic route choices.
 
 ## Verification
 
-From `chicago/4d`, run `python3 tools/compile_pictures.py` before `node tools/test_fair_districts.mjs`. The test checks the original credits and files, all note links, the pedestrian's position, dry terrain and a visible face of the correct exhibit at each returned view, on both detail settings. `node tools/test_goto_photos_t3436.mjs` checks that another exhibit's plate and a drawing do not create destinations. The overview and photographs load with the existing card request.
+From `chicago/4d`, run `python3 tools/compile_pictures.py` before `node tools/test_fair_districts.mjs`. The test checks the original credits and files, all note links, the pedestrian's position, dry terrain and a visible face of the correct exhibit at each returned view, on both detail settings. `node tools/test_goto_photos_t3436.mjs` checks that another exhibit's plate and a drawing do not create destinations. The test lets collisions settle after each arrival and walks two metres out and back at the four comparison points. The overview and photographs load with the existing card request.
 
 ## Reading signs from the street
 

@@ -5,7 +5,7 @@
 import { directorySearchTerms } from './directory-businesses-1871.js';
 import { displayName, searchTerms } from './display-name.js';
 import { KINDS, placeKind, structureGrade } from './place-kinds.js';
-import { spotTarget, yearLabel, captionOf, creditOf } from './photos-tab.js';
+import { spotTarget, yearLabel, captionOf, creditOf, comparisonNote } from './photos-tab.js';
 
 export const normal = value => String(value ?? '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const words = value => String(value ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
@@ -306,7 +306,7 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     for (const { p, sid, place, name, spot } of found.values()) {
       const year = yearLabel(p), caption = captionOf(p).replace(/\.$/, '');
       const row = { kind: 'photo', group: 'photos', id: p.id, of: sid, label: `${name} · ${year}`,
-        sub: caption, credit: shortCredit(creditOf(p)), thumb: thumb(p.held.t), picture: p,
+        sub: [comparisonNote(p), caption].filter(Boolean).join(' · '), credit: shortCredit(creditOf(p)), thumb: thumb(p.held.t), picture: p,
         address: place?.address, owner: place?.owner, presence: null,
         e: spot.e, n: spot.n, local_e: spot.e, local_n: spot.n, yaw_deg: spot.yaw, pitch_deg: spot.pitch,
         search: normal([name, place?.label, year, caption, creditOf(p), p.title, 'photo view'].filter(Boolean).join(' ')) };

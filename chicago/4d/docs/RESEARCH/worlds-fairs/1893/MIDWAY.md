@@ -18,7 +18,11 @@ Numbers in the Midway IDs follow the plan key. Many outlines are concession boun
 
 The [April Raymond and Whitcomb plan](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html) also marks the wheel here. The center of the Union News parcel at pixel (1394.5, 1500) sets the axle at (3202.360, −11110.866) metres. The three wheel parts repeat the parcel as pixel evidence. Their ground footprints describe the two tower bases and loading deck.
 
-The [June 18 Chicago Tribune account and July 1 Scientific American illustration](https://chicagology.com/columbiaexpo/fair007/) inform the east–west wheel between north and south towers. The model uses a 250-foot diameter, 140-foot axle height, 30-foot rim separation, 40-foot radial spacing between crowns and 36 upright enclosed cars measuring 27 by 13 by 9 feet. The article’s circumference conflicts with the stated diameter. The diameter determines the geometry. The model is stationary. The platform, colors and structural details are approximations.
+The [June 18 Chicago Tribune account and July 1 Scientific American illustration](https://chicagology.com/columbiaexpo/fair007/) inform the east–west wheel between north and south towers. The model uses a 250-foot diameter, 140-foot axle height, 30-foot rim separation, 40-foot radial spacing between crowns and 36 upright enclosed cars measuring 27 by 13 by 9 feet. The article’s circumference conflicts with the stated diameter. The diameter determines the geometry. The platform widths, railings, signs, colors and structural details are approximations.
+
+The July 1 account records the June 21 inauguration. Six cars line up with six north boarding platforms and six south exit platforms at each loading stop. Flinn p. 23 gives fifty cents for two turns. The June description anticipated twenty minutes per revolution. [Higinbotham’s report, pp. 88–89](https://archive.org/details/reportofpresiden00worluoft/page/88/mode/1up) records about 25 minutes for the whole ride. The reconstruction uses that duration. The preface to the Chicagology transcription describes six loading stops on the first revolution followed by a continuous turn. The earlier operating proposal in the newspaper describes stops every revolution. The animation follows the preface, allowing 15 minutes for loading and 10 minutes for the through turn. The split, 20-second dwell, acceleration, initial position and daylight-only movement are estimates. No July 1 dispatch sheet has been found.
+
+The steps and decks rise to the sill heights of the six lowest cars at rest, 5°, 15° and 25° either side of bottom dead center. The gates remain closed. Visitors can walk to the gates and back, with no transfer into moving cars. The underground machinery, belts, queues and lighting circuits still need evidence. The [aerial view](../../../../data/scenes/1893.json) named `ferris_wheel_from_above` looks north from E3198, N−11209. It is an inspection position above the grounds. The Jaunt retains its street-level stop.
 
 The straight Midway path would pass through Vienna Café and the wheel. The two inferred branches in `fork.json` use the open space around them on the plan. The west junction is pixel (1249, 1495). The east junction is the existing Jaunt stop at (3230, −11104.39) metres. Both original outer endpoints are unchanged. Each 7 m path represents a walkable strip within one of the two 55-foot passages described by the Tribune. The stop faces the boarding area nearly end-on. The wheel’s full profile is visible from north or south. Apply this detail when compiling context, leaving the original `period_context.geojson` intact.
 
@@ -26,17 +30,34 @@ The straight Midway path would pass through Vienna Café and the wheel. The two 
 
 The district lists nine areas for further work. They cover the French Bakery, internal Midway subdivisions, nursery and balloon grounds, the two linear rides, miniature Eiffel Tower, wheel machinery, Midway entrances, southern display auxiliaries and small southern boundary structures.
 
-The generation check uses Shapely to verify dry footprints, scene bounds, distinct records, street clearance and every arrival and Jaunt anchor. The closest water edge is 4.01 m away and the closest anchor is 9.72 m away. A local walker test completed both approaches (148.40 and 166.73 m) on dry ground and stopped at the tower when walking straight west from the Jaunt. The single wheel mesh uses 16,752 triangles in full detail and 8,688 in Light. Both passed bounds and ray intersection checks.
+The generation check uses Shapely to verify dry footprints, scene bounds, distinct records, street clearance and every arrival and Jaunt anchor. The closest water edge is 4.01 m away and the closest anchor is 9.72 m away. A local walker test completed both approaches (148.40 and 166.73 m) on dry ground and stopped at the tower when walking straight west from the Jaunt. The fixed frame, revolving rim and 36 upright instanced cars use three draw calls. [Wheel tests](../../../../tools/check_ferris_wheel_1893.mjs) in both detail tiers cover all twelve stairs, the gates and landings, the aerial frame and center pick, a full two-turn cycle and suspension for reduced motion, pause, darkness and a hidden wheel.
 
 ## Pedestrian surfaces
 
-The [walk survey](../../../../data/traces/fairgrounds/1893/midway-walks.json) records 156 lines and areas in local metres before clipping.
+The [walk survey](../../../../data/traces/fairgrounds/1893/midway-walks.json) records 157 lines and areas in local metres before clipping.
 
 The 1893 Union News plan supplies the open bands between the Midway concessions, the Stock Pavilion oval, the southern exhibition lanes, shed ranges and service plots. Raymond and Whitcomb also show the Midway spine and the eastern crossing. Local positions use the terrain registration, with 7.31 m RMS error for Union News.
 
 The June 18 Chicago Tribune reports a 55-foot passage on either side of the wheel. Both 16.764 m bands follow the existing fork around the wheel and Vienna Café and include the Jaunt position at the east junction.
 
-The long Midway promenade follows the space between facing concession plots. Estimated thresholds and paved aprons link the visitor route with reconstructed building fronts. The 59th and 60th Street links represent viaduct and subway approaches in plan only. They do not establish crossing grades.
+The long Midway promenade follows the space between facing concession plots. Estimated thresholds and paved aprons link the visitor route with reconstructed building fronts. The 59th and 60th Street links represent viaduct and subway approaches in plan only. They do not establish crossing grades. At 60th Street the 4.4 m approach bends east of the four existing booths. The 4 m southern approach by Irish Industries bends west of the second row of four. The north passage and both ends of the promenade remain open. Two 2.65 m paths at Java Village meet the separate openings to either side of the center booth. The [walking checks](../../../../tools/test_fair_districts.mjs) follow each in both directions.
+
+## Concession approaches
+
+[Official Views](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_93) supplies the photographic controls below. Flinn pp. 23–25 locates the concessions in the guide, and Higinbotham pp. 89–91 distinguishes the two Irish exhibits in his final list. The plates establish fair-season appearances. Their exposure dates and exact July 1 operations remain uncertain. The reconstructions retain the registered plots. Ground-level walls and paving allow entry into the courts. The dimensions, unseen elevations, shop and hut layouts, flags without legible markings, materials and colors are estimates.
+
+| Concession | Photographic control | Reconstruction |
+| --- | --- | --- |
+| International Dress and Costume Company, 30 | Plate 92 | Four round arches frame the entrance gallery. The striped awnings, signs and two projecting end bays follow the photographed frontage. The side windows repeat along the return. |
+| Algeria and Tunis, 16 | [Flinn pp. 129–130](https://archive.org/details/officialguidetow00flin/page/130/mode/1up) | The guide describes a dome, towers, ornamental minarets, vendors and a café concert hall. Their arrangement around the court, arch profile and shop divisions are conjectural. |
+| Irish Industries, 34 | Plate 93 | The Blarney Castle sign sits on a square keep with corbels and a side turret. A pointed gateway with a welcome board leads into the court. A projecting shop faces the avenue under striped canvas. |
+| Irish Village, 37 | Plate 95 | Mrs. Hart’s Donegal exhibit has round battlemented towers, an open upper gallery and a low workshop with a roof sign. The lamp and awning stand east of the gate to leave a clear passage. |
+| Hagenbeck’s Animal Show, 26 | Plate 94 | Paired windows, lettering, a triangular pediment, striped entrance awning and open domed corner pavilions front the circular arena roof. The interior is closed. |
+| Turkish Village, 20 | Plates 98, 102 and 104 | The ribs and skylights draw on the eastward view from the wheel. Textiles, valances and counters take details from the bazaar interiors. Their placement along the open court is inferred. Flinn describes public access to the bazaar and excludes entry to the mosque. |
+| Dahomey exhibit, 5 | Plate 110 | A tall reed screen, ticket windows and two cross-braced shelters flank the passage. The roofs behind the entrance suggest the enclosed yard. |
+| Lapland exhibit, 11 | Plate 111 | Curved lettering, brackets, arched windows and painted panels line the gate. The deer motifs simplify the pictured enclosure. The rear roof has gabled louvers. |
+
+At each of the eight sites, tests check the approach and return on foot, line of sight at eye level and ground contact at the destination. The [geometry test](../../../../tools/test_midway_fronts_1893.mjs) checks every fixed vertex against the mapped lot, each top against the corresponding estimated height and both gate types against their clearances. The heights include poles and finials. Decimal precision lets the model and map agree and does not imply a survey. These elevations have no measured camera fit. The existing comparison results in [Midway entrances](MIDWAY-ENTRANCES.md) apply only to the views listed there.
 
 The southern promenade follows the Stock Pavilion through the outdoor exhibits to Anthropology. Narrower links follow stock aisles and work yards. The southwest service strip stays separate from the stock grounds across the railway fan. Access permissions and surfacing of service areas are uncertain.
 
@@ -82,15 +103,15 @@ The [placement register](../../../../data/traces/fairgrounds/1893/midway-details
 
 Lamp and bench groups, flags and stalls follow the photographed sides of the Midway and the open space on the registered Union News plan. The centers, spacing, object counts and dimensions are estimates. The photographs span different dates, crowds and weather during the exposition.
 
-The two flags and arched passage on the Ferris Wheel use the ground photograph, the colored photograph and Official Views plate 105. Color, proportions, stairs and the mirrored second canopy are reconstructed. The flag cantons are simplified. The model is stationary.
+The two flags and arched passage on the Ferris Wheel use the ground photograph, the colored photograph and Official Views plate 105. Color, proportions, stairs and the mirrored second canopy are reconstructed. The flag cantons are simplified.
 
-The canopy and booth types abstract several roof profiles. Ground flags suggest the vertical rhythm of flags seen overhead. Modern visitor routes and the original 1893 rail crossings share one scene grade.
+The other canopy and booth types abstract several roof profiles. Ground flags suggest the vertical rhythm of flags seen overhead. Modern visitor routes and the original 1893 rail crossings share one scene grade.
 
 Mature trees concentrate in the northern Midway plots, with smaller trees and a few nursery groups at the west entrance. Tree and shrub species, exact outlines and planting density are estimates. No plants obscure the open central axis.
 
 The 60th Street booths inform both sides of the east railway approach. The Stock Pavilion and Libbey planting groups are lower-confidence readings of period drawings. South of the exhibition fronts the stock aisles, railway works and service yards remain largely open. The southern lamp spacing is extrapolated from the Anthropology photograph.
 
-The low post and wire borders use short rope segments. The paired entrance tents and service gate booths use the generic kiosk shape. Their treatment at 67th Street extrapolates from the photographed 60th Street gate.
+The low post and wire borders use short rope segments. The two tents near Cottage Grove reproduce the concave peaks, open sides and scalloped canvas hems of the western view. Twelve booths along the eastern approaches use the framed panels, ticket windows and low ventilated roofs in Newberry 8739. The photographs inform the building types. Their positions on the plan and the repetition of the 60th Street design across the railway approaches are estimates. The service booths near 67th Street retain the generic kiosk shape.
 
 ## Moorish Palace exterior
 

@@ -382,6 +382,104 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "illinois_central_prairie_shore",
+      "properties": {
+        "grade": "inferred",
+        "source": "https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-1892-R3-NE.html",
+        "note": "Illinois Central yard and track edge on the 1892 northeast sheet, tied to the Congress trace and Prairie Avenue street crossings. See downtown/registration/prairie."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1321.67,
+            -1317.94
+          ],
+          [
+            1323.87,
+            -1718.58
+          ],
+          [
+            1323.3,
+            -2134.92
+          ],
+          [
+            1367.34,
+            -2139.86
+          ],
+          [
+            1385.15,
+            -2200.69
+          ],
+          [
+            1466.28,
+            -2257.7
+          ],
+          [
+            1669.97,
+            -2262.36
+          ],
+          [
+            1669.82,
+            -2370.06
+          ],
+          [
+            1444.11,
+            -2364.9
+          ],
+          [
+            1515.39,
+            -2577.99
+          ],
+          [
+            1478.2,
+            -2595.52
+          ],
+          [
+            1511.09,
+            -2696.09
+          ],
+          [
+            1559.27,
+            -2691.94
+          ],
+          [
+            1560.63,
+            -2705.11
+          ],
+          [
+            1416.08,
+            -2729.38
+          ],
+          [
+            1439.36,
+            -2813.97
+          ],
+          [
+            1498.47,
+            -2975.04
+          ],
+          [
+            1576.7,
+            -3217.5
+          ],
+          [
+            1661.3,
+            -3515.45
+          ],
+          [
+            1777.57,
+            -3814.12
+          ],
+          [
+            1897.11,
+            -4190.49
+          ]
+        ]
+      }
     }
   ]
 }

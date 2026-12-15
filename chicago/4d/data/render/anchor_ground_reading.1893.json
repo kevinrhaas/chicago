@@ -82,6 +82,20 @@
       "inside_a_roof": null
     },
     {
+      "id": "ferris_wheel_from_above",
+      "local_e": 3198,
+      "local_n": -11209,
+      "aerial": true,
+      "altitude_m": 68,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
+    },
+    {
       "id": "jaunt_ferris_wheel_site",
       "local_e": 3230.5,
       "local_n": -11104.39,
@@ -105,6 +119,19 @@
       "stands_on": null,
       "deck_m": null,
       "margin_m": 27.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "great_landing_pier_approach",
+      "local_e": 5303.871,
+      "local_n": -11876.659,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 20,
       "inside_a_roof": null
     },
     {
@@ -148,7 +175,7 @@
     }
   ],
   "totals": {
-    "anchors": 10,
+    "anchors": 12,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

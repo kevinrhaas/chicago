@@ -1,0 +1,23 @@
+{
+  "id": "chicago_board_education_1892",
+  "type": "book",
+  "citation": "Chicago Board of Education, Thirty-eighth Annual Report for the year ending June 30, 1892. Chicago, 1893.",
+  "author": "Chicago Board of Education",
+  "date": "1893",
+  "describes_date": "1892",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/annualreport47educgoog",
+  "locator": "Committee on Buildings and Grounds, pp. 107 and 124–125 (leaves n132–133 for the earlier schools).",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "US publication before 1900. Factual readings only. No page image or transcription reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The three-storey Moseley building was still in use. The stairways, heating and room arrangements changed.",
+    "The vacant Wabash and Twenty-fourth corner formed part of the original purchase."
+  ],
+  "what_it_does_not_supply": [
+    "A July 1893 inspection of either building."
+  ]
+}

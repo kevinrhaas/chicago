@@ -42,7 +42,7 @@ The 1893 Union News plan supplies the street openings, open court shapes, spaces
 
 The centerlines interpolate between those readings. Widths, surface treatment, subdivisions of large courts, short door connections and adjustments around the current water mask are estimates. The 57th Street, Stony Island, Wooded Island, North Pond and North Inlet walks include the scene’s visitor positions.
 
-The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. They do not provide a crossing. No dry path is assigned to the partly submerged Hunters’ Camp or the island hut.
+The surface treatment stops at shorelines. Paths facing one another across water mark approaches to bridges drawn on the plan. The [crossing study](BRIDGES.md) joins eight pairs of approaches with distinct walkable decks. The southern span runs over the partly submerged site near Hunters’ Camp. The hut remains unplaced.
 
 The north district joins the Midway at Stony Island. The walks between Choral Hall and Transportation, and between the Government Building and Manufactures, meet those of the Court of Honor district.
 

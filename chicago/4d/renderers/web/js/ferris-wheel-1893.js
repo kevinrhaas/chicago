@@ -4,6 +4,8 @@
 // The cars hang vertically from their own pivots, even on the upper arc.
 import * as THREE from 'three';
 import { flagPanels } from './roof-cloth-1893.js';
+import { reducedMotion } from './motion.js';
+import { lettering } from './fair-signs-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const foot = 0.3048;
@@ -20,7 +22,27 @@ const trim = 0xf6ddad;
 const glass = 0x374756;
 const side = 15 * foot;
 
-export function createCustom(building, ground, confidence, detail) {
+// Higinbotham p. 88 gives about 25 minutes for the complete ride.
+// Six loading stops followed by one through turn (Chicagology introduction).
+// The split, dwell and acceleration are estimates. Integrate speed so
+// each stop meets the service platforms without an angular jump.
+const loadingSeconds = 900, throughSeconds = 600;
+function ramp(t, duration) {
+  const ease = 4;
+  if (t <= 0) return 0;
+  if (t >= duration) return 1;
+  if (t < ease) return t*t/(2*ease*(duration-ease));
+  if (t > duration-ease) return 1-ramp(duration-t,duration);
+  return (t-ease/2)/(duration-ease);
+}
+
+function angleAt(t) {
+  if (t >= loadingSeconds) return 2*Math.PI * ramp(t-loadingSeconds,throughSeconds);
+  const section = loadingSeconds/6;
+  return Math.PI/3 * (Math.floor(t/section)+ramp(t%section,section-20));
+}
+
+export function createCustom(building, ground, confidence, detail, access) {
   const light = detail === 'light';
   const feet = building.parts.slice(0, 2).flatMap(part => part.pts);
   const e = feet.reduce((sum, p) => sum + p[0], 0) / feet.length;
@@ -35,8 +57,18 @@ export function createCustom(building, ground, confidence, detail) {
   const rgb = new THREE.Color();
   const turn = new THREE.Quaternion();
 
-  // One indexed, vertex-colored batch. Reuse the two primitives even in
-  // Full, where the car mullions alone would otherwise need hundreds.
+  // Three draws share the two source primitives. The towers stay fixed,
+  // the rim turns and 36 copies of a single cabin hang from their pivots.
+  function takeGeometry() {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
+    geometry.setIndex(indices.slice());
+    positions.length=normals.length=colors.length=indices.length=0;
+    return geometry;
+  }
   function stamp(primitive, tint, x, y, z, w, h, d, rotation) {
     const offset = positions.length / 3;
     const { position, normal } = primitive.attributes;
@@ -105,12 +137,6 @@ export function createCustom(building, ground, confidence, detail) {
       box(x, 0.59, sign * 11.4, 0.2, 1.18, 12, cover);
       box(x, 1.19, sign * 11.4, 0.29, 0.09, 12, trim);
     }
-    const risers = light ? 4 : 8;
-    for (let i = 0; i < risers; i++) {
-      const rise = (i + 1) * 1.42 / risers;
-      const run = 3.2 / risers;
-      box(0, rise / 2, sign * (8.45 - run * (i + 0.5)), 9.9, rise, run, 0x886e50);
-    }
     const arc = i => {
       const t = (i / steps - 0.5) * Math.PI;
       return new THREE.Vector3(5.25 * Math.sin(t), 2.74 + 2.56 * Math.cos(t), 11.4 * sign);
@@ -129,8 +155,74 @@ export function createCustom(building, ground, confidence, detail) {
     }
   }
 
-  // The loading deck and exposed ironwork are reconstructed. The engine
-  // below grade and the entrance queue are outside this exterior model.
+  // The six car pivots at a stop are 5, 15 and 25 degrees to either
+  // side of the low point. Align both sets of timber platforms with
+  // the door sills. Keep the boards and closed gates clear of the cars.
+  function loading(sign) {
+    const north=sign<0;
+    const part=building.parts[north?1:0];
+    const P=(x,z)=>[e+x,n-sign*z];
+    const rail=(x,y,z,h,w,d,color=0x54625f)=>box(x,y,sign*z,w,h,d,color);
+    const panel=0x34544f, timber=0x906948;
+    const text=north?'FERRIS WHEEL   50¢':'EXIT';
+    rail(0,4.04,17.5,.83,6.85,.22,panel);
+    for(const y of [3.61,4.47]) rail(0,y,17.52,.072,6.99,.31,trim);
+    lettering((tint,...points)=>{
+      const k=positions.length/3;
+      rgb.setHex(tint);
+      for(const [x,y,z] of points) {
+        positions.push(sign*x,y,sign*z);
+        colors.push(rgb.r,rgb.g,rgb.b);
+        normals.push(0,0,sign);
+      }
+      indices.push(k,k+1,k+2,k,k+2,k+3);
+    },text,0,3.82,17.625,north?6:1.8,.46,trim,'roman');
+    // The tower's plan also contains the passage. Constrain its solid
+    // sides, admitting walkers through the two central stair mouths.
+    for(const dir of [-1,1]) {
+      access?.walkEdges(part,[P(dir*5.18,5.25),P(dir*5.18,17.44),P(dir*7.62,17.44),
+        P(dir*7.62,5.25),P(dir*5.18,5.25)]);
+      for(let j=0;j<3;j++) {
+        const theta=(j+.5)*step, x=dir*rim*Math.sin(theta);
+        const height=axle-rim*Math.cos(theta)-9*foot;
+        const width=j===2?1.36:1.86, l=x-width/2, r=x+width/2;
+        const count=Math.ceil(height/.18), run=.29;
+        const front=6.8, footZ=front+count*run;
+        const rect=(a,b)=>[P(l,a),P(r,a),P(r,b),P(l,b)];
+        const route=(a,b,y,kind)=>access?.decks.push({
+          id:'ferris:'+sign+':'+dir+':'+j+':'+kind,pts:rect(a,b),y:base+y,noFall:true,kind:'step'
+        });
+        rail(x,height-.115,5.55,.23,width,2.5,timber);
+        route(4.3,front,height,'platform');
+        for(let i=0;i<count;i++) {
+          const a=front+i*run, h=height*(count-i)/count;
+          rail(x,h-.102,a+run/2,.204,width,run,i%2?0xb79266:0xb58b59);
+          route(a,a+run,h,i);
+        }
+        const point=(u,y,z)=>new THREE.Vector3(u,y,sign*z);
+        for(const u of [l+.045,r-.045]) {
+          for(const z of [4.99,front]) rail(u,height/2+.5,z,height+1.01,.104,.104);
+          for(const lift of [.52,1]) {
+            rail(u,height+lift,5.89,.069,.076,1.86);
+            beam(point(u,height+lift,front),point(u,lift,footZ),.071,panel);
+          }
+          beam(point(u,height-.24,front),point(u,-.12,footZ),.165,timber);
+          for(let i=0;i<count;i+=light?5:3) {
+            const v=(i+.5)/count, y=height*(1-v);
+            rail(u,y+.49,front+(i+.5)*run,1.02,.065,.065);
+          }
+        }
+        for(const lift of [.49,.98]) rail(x,height+lift,5.0,.078,width,.088,panel);
+        // Keep the visitor behind the fixed gates even at a loading stop.
+        const outline=[P(l,footZ),P(l,5),P(r,5),P(r,footZ)];
+        if(j===0) access?.walkEdges(part,outline);
+        else access?.footprints.push({id:'ferris:stair:'+sign+':'+dir+':'+j,
+          pts:outline,top:base+height+1,walls:outline.slice(1).map((b,k)=>({a:outline[k],b}))});
+      }
+    }
+  }
+  loading(-1);
+  loading(1);
   box(0, 0.65, 0, 36, 1.46, 10.5, 0x765b47);
   box(0, 1.38, 0, 36, 0.08, 10.5, 0xb99466);
   hub(0, 32 * foot / 12, 45 * foot, dark);
@@ -171,6 +263,12 @@ export function createCustom(building, ground, confidence, detail) {
     box(0, axle, sign * 6.16, 2.44, 1.16, 1.83, dark);
   }
 
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.67});
+  confidence?.patch(material);
+  const frame=new THREE.Mesh(tagFairCloth(takeGeometry(),cloth),material);
+  frame.position.set(e,base,-n);
+  frame.name='context:fair:ferris-wheel-1893';
+
   for (let i = 0; i < cars; i++) {
     const angle = (i + 0.5) * step;
     const next = angle + step;
@@ -188,7 +286,13 @@ export function createCustom(building, ground, confidence, detail) {
     beam(point(angle, inside, -side), point(angle, inside, side), 0.23, iron);
     if (!light) beam(point(angle, inside, -side), point(next, inside, side), 0.18);
 
-    const { x, y } = point(angle, rim, 0);
+  }
+  const spinning=new THREE.Mesh(takeGeometry().translate(0,-axle,0),material);
+  spinning.position.set(e,base+axle,-n);
+  spinning.name=frame.name+':rim';
+
+  function cabin() {
+    const x=0, y=0;
     const w = 13 * foot, d = 27 * foot, h = 9 * foot;
     box(x, y - h + 0.43, 0, w, 0.86, d, ocher);
     box(x, y - 1.09, 0, w - 0.06, 1.57, d - 0.06, glass);
@@ -200,27 +304,45 @@ export function createCustom(building, ground, confidence, detail) {
           box(x + sign * (w / 2 - 0.05), y - 1.09, (j / 5 - 0.5) * (d - 0.12),
             0.13, 1.59, 0.12, trim);
         }
-        box(x, y - 1.09, sign * d / 2, 0.15, 1.57, 0.1, trim);
+        const z=sign*d/2;
+        // Each end has a central door between a pair of sash windows.
+        box(x,y-h/2,z,.92,h-.27,.09,0x795137);
+        box(x,y-.99,z+sign*.06,.68,1.16,.058,glass);
+        for(const q of [-1,1]) box(q*.51,y-h/2,z,.11,h-.26,.13,trim);
+        box(x,y-1.69,z+sign*.069,w,.086,.096,trim);
+        box(.27,y-1.63,z+sign*.11,.14,.052,.078,ocher);
       } else {
         box(x + sign * w / 2, y - 1.09, 0, 0.15, 1.59, 0.19, trim);
       }
     }
   }
 
+  cabin();
   unitBox.dispose();
   drum.dispose();
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(positions.length / 3).fill(1), 1));
-  geometry.setIndex(indices);
-  tagFairCloth(geometry, cloth);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.67 });
-  confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(e, base, -n);
-  mesh.name = 'context:fair:ferris-wheel-1893';
-  mesh.receiveShadow = true;
-  return [mesh];
+  const coaches=new THREE.InstancedMesh(takeGeometry(),material,cars);
+  coaches.name=frame.name+':cars';
+  coaches.position.copy(spinning.position);
+  coaches.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  coaches.boundingSphere=new THREE.Sphere(new THREE.Vector3(),rim+6);
+  const translation=new THREE.Matrix4();
+  function pose(angle) {
+    spinning.rotation.z=-angle;
+    for(let i=0;i<cars;i++) {
+      const t=(i+.5)*step+angle;
+      translation.makeTranslation(rim*Math.sin(t),rim*Math.cos(t),0);
+      coaches.setMatrixAt(i,translation);
+    }
+    coaches.instanceMatrix.needsUpdate=true;
+  }
+  pose(0);
+  let seconds=0;
+  frame.userData.advanceRide=(dt,elevation=30,paused=false)=>{
+    if(paused || !Number.isFinite(dt) || dt<=0 || elevation<=0 || reducedMotion() || !frame.visible || frame.parent?.visible===false) return;
+    seconds=(seconds+dt)%(loadingSeconds+throughSeconds);
+    const theta=angleAt(seconds);
+    if(theta!==-spinning.rotation.z) pose(theta);
+  };
+  for(const mesh of [frame,spinning,coaches]) mesh.receiveShadow=true;
+  return [frame,spinning,coaches];
 }

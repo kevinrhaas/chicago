@@ -4847,6 +4847,9 @@ async function boot() {
   // tab saying the index is offline and records a problem — never the walkthrough down.
   let picturesPromise = null;
   const ensurePictures = () => {
+    // The fair photo register belongs to Jackson Park. The reused downtown
+    // houses do not inherit Prairie's 1904 gallery.
+    if (loaded.scene.id === '1893_downtown') return Promise.resolve(null);
     if (!picturesPromise) {
       const url = new URL(`pictures/${loaded.scene.id ?? YEAR}.json`, bases.dataBase);
       picturesPromise = fetch(url, { cache: 'no-cache' })
@@ -8013,11 +8016,14 @@ async function boot() {
   function spawnAtDestination(target) {
     const resolved = destinations.resolve(target, { card: false });
     if (!resolved) return false;
-    const stand = openStandNear(resolved.standOff.e, resolved.standOff.n);
+    // Home enters directly, bypassing travel.go. Use the same mode as
+    // Go to for aerial viewpoints and keep their measured camera position.
+    const aerial = resolved.kind === 'anchor' && Number.isFinite(resolved.altitude_m);
+    const stand = aerial ? resolved.standOff : openStandNear(resolved.standOff.e, resolved.standOff.n);
     if (!stand) return false;
     api.townTransport?.cancelDriverApproaches();
     travel.stop('spawn'); lastArrival = null; popup.close(); hud.setPanel(false);
-    hud.setFly(false, { announce: false });
+    hud.setFly(aerial, { announce: false });
     const moved = stand.e !== resolved.standOff.e || stand.n !== resolved.standOff.n;
     if (resolved.structureId && !moved) applyFraming(resolved.standOff);
     else {
@@ -8025,7 +8031,8 @@ async function boot() {
       const yaw = moved && resolved.structureId && Number.isFinite(resolved.e) && Number.isFinite(resolved.n)
         ? (Math.atan2(resolved.e - stand.e, resolved.n - stand.n) * 180 / Math.PI + 360) % 360
         : resolved.yaw_deg ?? 0;
-      walker.teleport({ local_e: stand.e, local_n: stand.n, yaw_deg: yaw, pitch_deg: resolved.pitch_deg ?? 0 });
+      walker.teleport({ local_e: stand.e, local_n: stand.n, yaw_deg: yaw, pitch_deg: resolved.pitch_deg ?? 0,
+        altitude_m: aerial ? resolved.altitude_m : null });
     }
     return true;
   }
@@ -8888,10 +8895,11 @@ async function boot() {
         const start = startId ? destinations.byId('anchor', startId) : null;
         if (!(start && spawnAtDestination(start))) {
           travel.stop('spawn'); popup.close();
-          hud.setFly(false, { announce: false });
           // T-4043: a linked arrival carries through the visitor's first Free Roam.
           const linkedArrival = !enteredWorld && !tourEntering && !startId ? requestedAnchor : null;
-          walker.teleport(linkedArrival ?? loaded.scene.spawn ?? spawn);
+          const arrival = linkedArrival ?? loaded.scene.spawn ?? spawn;
+          hud.setFly(Number.isFinite(arrival.altitude_m), { announce: false });
+          walker.teleport(arrival);
         }
       }
     }
@@ -9795,10 +9803,9 @@ async function boot() {
   // T-2618: whether this scene has a people directory, without paying for it at boot.
   const peopleDirectory = (() => {
     const url = new URL(`sidecars/${loaded.scene.id ?? YEAR}/people.json`, bases.dataBase);
-    // A context-only scene explicitly has no researched population yet. Avoid a
-    // speculative HEAD request for a directory its compiler does not produce.
-    const contextOnly = Array.isArray(loaded.scene.structure_ids)
-      && loaded.scene.structure_ids.length === 0 && !draws('residents') && !draws('humans');
+    // Downtown reuses four model assets without importing their 1904 residents.
+    const contextOnly = !draws('residents') && !draws('humans') &&
+      (loaded.scene.id === '1893_downtown' || loaded.scene.structure_ids?.length === 0);
     let known = people ? true : false, asked = !!people || contextOnly, loading = null;
     return {
       get known() { return known; },
@@ -12027,6 +12034,7 @@ async function boot() {
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
+    contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
     streetTrees.update(dt, camera);

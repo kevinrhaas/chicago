@@ -507,6 +507,9 @@ if [ -d data/sidecars ]; then
   # URLs; scene-loader.js reads boot/ and rehydrates. check.sh gates each boot copy back
   # to its record.
   node tools/pack_boot_sidecars.mjs --site "$SITE/data/sidecars"
+  # Share repeated keys and source IDs only inside on-demand source details.
+  # The mirror check decodes every file with the reader used by the walk.
+  node tools/pack_source_edges.mjs
 fi
 
 # Vegetation: the flora manifest plus every zone and palette file it names. The

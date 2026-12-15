@@ -94015,23 +94015,23 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Represent the scale of the fair-era shop row at the 57th Street gate with low background volumes."
+          "text": "Fit nine 57th Street shop fronts and four returning along Stony Island to the registered Sanborn survey."
         },
         {
           "label": "What is attested",
-          "text": "Sanborn volume 16 sheet 10 draws one-storey frame bays on the south side of 57th Street and the Stony Island return in 1895. The HABS survey associates the shop ranges with the 1893 fair. Local history documents the earlier construction of the shop rows."
+          "text": "Sanborn volume 16 sheet 10 draws one-storey frame shops and two rear sheds in 1895. The HABS photograph shows central recessed entrances, twin display lights and triangular pierced crowns."
         },
         {
           "label": "What is inferred",
-          "text": "The fair-season shop bodies follow the registered 1895 outlines of the main ranges. The registration uses the printed scale and the fair map's street axis."
+          "text": "The ranges and sheds follow the later plan, including the slanted alley wall at 218 and the square corner at 202. The undated photograph guides the elevation."
         },
         {
           "label": "What is reconstructed",
-          "text": "The volumes use a 3.65 m height, a plain roof and subdued color. Storefront bays are simplified into rectangles, with the westernmost wedge trimmed inside the footprint."
+          "text": "The 3.65 m fascia, timber walkway, setback details, address paint, wood colors and fretwork profiles. No tenants are identified."
         },
         {
           "label": "Review",
-          "text": "Look for the low shop row outside the 57th Street gate and compare its size with the plan. A nearer view would need an opening-season elevation or photograph."
+          "text": "See the measured frontage notes (the project's notes on stony island massing). A dated 1893 view could resolve the sign and shop finishes."
         },
         {
           "label": "Recorded",
@@ -94039,7 +94039,8 @@
         }
       ],
       "work_refs": [
-        "T-4041"
+        "T-4041",
+        "T-4263"
       ]
     },
     {
@@ -96845,12 +96846,17 @@
           "text": "Compare the registered blocks to dated views, permits and railroad track charts. Remove the corresponding frontage interval as each measured structure replaces its stand-in."
         },
         {
+          "label": "Hotel Epworth",
+          "text": "The guide and May report establish the intersection and dimensions. The northeast corner, rear elevations and signs are conjectural. The 59th Street hotel's service elevations use the 1895 plan. See the neighborhood evidence (the project's notes on neighborhood)."
+        },
+        {
           "label": "Recorded",
           "text": "2026-12-14."
         }
       ],
       "work_refs": [
-        "T-4200"
+        "T-4200",
+        "T-4263"
       ]
     },
     {

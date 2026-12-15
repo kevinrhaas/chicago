@@ -7,28 +7,28 @@
   "scale": 0.01,
   "offset": 0.192,
   "cols": 390,
-  "rows": 412,
+  "rows": 1124,
   "cell_m": 4.0,
   "origin_e": 650.0,
-  "origin_n": -1300.0,
+  "origin_n": -4148.0,
   "box_local_enu_m": {
     "e": [
       650.0,
       2206.0
     ],
     "n": [
-      -1300.0,
+      -4148.0,
       344.0
     ]
   },
   "min_m": -1.808,
   "max_m": 4.322,
   "water_surface_m": 0.192,
-  "water_fraction": 0.48292,
+  "water_fraction": 0.45532,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "95155c491d1dab9942df90f9b70b519997f680a6fc304804e05b4d49afa31f04",
+  "inputs_sha256": "3e578400917461c2ce959503dee6f23a2f54dfdcc1e6a208e6db22ee9786db65",
   "controls": [
     {
       "id": "dearborn_south_bank_land",
@@ -141,10 +141,115 @@
       "local_n": 18,
       "surface": "dry",
       "ground_m": 4.302
+    },
+    {
+      "id": "michigan_south_of_congress",
+      "local_e": 1120,
+      "local_n": -1800,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "off_south_lake_park",
+      "local_e": 1380,
+      "local_n": -1800,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "illinois_central_yard_land",
+      "local_e": 1590,
+      "local_n": -2320,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "south_of_yard_water",
+      "local_e": 1590,
+      "local_n": -2430,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "prairie_16th",
+      "local_e": 1396.51,
+      "local_n": -2949.59,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "off_16th_street_station",
+      "local_e": 1540,
+      "local_n": -2949.59,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "prairie_18th",
+      "local_e": 1401.86,
+      "local_n": -3206.93,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "glessner_front_walk",
+      "local_e": 1392,
+      "local_n": -3230,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "east_prairie_front_walk",
+      "local_e": 1412.5,
+      "local_n": -3250,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "keith_front_walk",
+      "local_e": 1391.5,
+      "local_n": -3350,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "off_18th_street",
+      "local_e": 1620,
+      "local_n": -3206.93,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "prairie_22nd",
+      "local_e": 1407.06,
+      "local_n": -3764.87,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "off_22nd_street_station",
+      "local_e": 1850,
+      "local_n": -3764.87,
+      "surface": "wet",
+      "ground_m": -1.808
+    },
+    {
+      "id": "south_approach",
+      "local_e": 1600,
+      "local_n": -4050,
+      "surface": "dry",
+      "ground_m": 4.232
+    },
+    {
+      "id": "south_lake",
+      "local_e": 1930,
+      "local_n": -4050,
+      "surface": "wet",
+      "ground_m": -1.808
     }
   ],
   "skirt": {
-    "margin_m": 7369.75,
+    "margin_m": 5945.75,
     "position_rung_m": 0.25,
     "terminations": {}
   },

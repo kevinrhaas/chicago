@@ -1,0 +1,16 @@
+{
+  "source_ids": ["flinn_1893_official_guide", "arnold_marine_cafe_1893", "union_news_jackson_park_1893"],
+  "note": "Flinn describes interior boat trips in 1893. The craft and their positions illustrate the service. No individual departure on July 1 is asserted.",
+  "sites": [
+    {"id":"horticulture_landing","label":"Horticulture terrace landing","e":4425.2,"n":-11383.43,"heading":0,"kind":"launch","landing":{"head_e":4405.7,"slope_e":4408,"terrace_m":1.62,"steps":false},"reading":"Flinn places a landing at the center of the waterside terrace. The timber float, ramp, fare sign and moored electric boat are reconstructed."},
+    {"id":"womans_landing","label":"Woman’s Building landing","e":4364.2,"n":-11096.6,"heading":0,"kind":"launch","landing":{"head_e":4338.5,"slope_e":4348,"terrace_m":1.8288,"steps":true},"reading":"Flinn describes a landing and stair up to a terrace six feet above the bay. The modeled flight fits the traced approach. The upper garden and stair to the building are unresolved."},
+    {"id":"north_pond_launch","label":"North Pond electric boat","e":4509,"n":-10815,"heading":89,"kind":"launch"},
+    {"id":"north_pond_gondola","label":"North Pond gondola","e":4426,"n":-10834,"heading":302,"kind":"gondola"},
+    {"id":"west_lagoon_gondola","label":"West Lagoon gondola","e":4429,"n":-11272,"heading":355,"kind":"gondola"},
+    {"id":"east_lagoon_launch","label":"East Lagoon electric boat","e":4631,"n":-11354,"heading":163,"kind":"launch"},
+    {"id":"east_lagoon_gondola","label":"East Lagoon gondola","e":4667,"n":-11507,"heading":337,"kind":"gondola"},
+    {"id":"north_canal_gondola","label":"North Canal gondola","e":4789,"n":-11790,"heading":157,"kind":"gondola"},
+    {"id":"basin_launch","label":"Grand Basin electric boat","e":5037,"n":-11900,"heading":67,"kind":"launch"},
+    {"id":"basin_gondola","label":"Grand Basin gondola","e":4908,"n":-11951,"heading":236,"kind":"gondola"}
+  ]
+}

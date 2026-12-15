@@ -1,0 +1,54 @@
+# What a visitor could see on July 1, 1893
+
+The [Union News plan](../../../../data/sources/union_news_jackson_park_1893.json) locates parcels. A label can refer to open ground. A guidebook price records the offer. A photograph establishes appearance on the day of exposure. None of these alone establishes operation on July 1.
+
+The 23 entries below expand the grouped holds in the [Court](../../../../data/traces/fairgrounds/1893/honor.json), [north](../../../../data/traces/fairgrounds/1893/north.json) and [Midway](../../../../data/traces/fairgrounds/1893/midway.json) surveys. The map column follows those registered readings. Distances and coordinates use project metres unless marked otherwise.
+
+* [Flinn, Official Guide](https://archive.org/details/officialguidetow00flin), printed pages, hand book edition.
+* [Handy, Official Directory](https://archive.org/details/officialdirector00worl), printed pages, including the list of concessions.
+* [Arnold and Higinbotham, Official Views](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm), numbered plates. The electronic edition also includes chapter V of Andrews's 1905 account.
+* [Raymond and Whitcomb, April plan](../../../../data/sources/raymond_whitcomb_jackson_park_1893.json) gives an earlier arrangement for comparison.
+
+## Court and south pond
+
+| Site | Map and published evidence | July 1 decision |
+|---|---|---|
+| Agriculture fire and guard station | The Union News corners near (4781, 2986) originally fell inside the inlet. The Raymond plan confirms the headland and station key. | The [revised bank](SHORELINES.md) leaves 4.75 m of dry ground. The terminal fire station is separate. |
+| Vanderbilt railroad exhibit | Handy p. 782 places an arch and two rooms along the south edge of the Transportation Annex. Flinn p. 114 describes a station and trains. | The arch and display stock follow the [railway study](INTRAMURAL.md). Track and room limits are approximate. |
+| Ore Mining Company exhibit | The Court survey reads a display label without an enclosing polygon. | Retain an outdoor display candidate. No basis here for a building or operating equipment. |
+| Ethnographical exhibit | Flinn p. 54 independently places the outdoor exhibit on the east and southeast shores of South Pond west of Leather, matching the plan. | Treat as grounds. The sources do not resolve individual structures. |
+
+## North Pond and Wooded Island
+
+| Site | Map and published evidence | July 1 decision |
+|---|---|---|
+| Siam pavilion | Lot V between Germany and the railway lacks a colored footprint. Flinn p. 97 gives a gold facade, 26 ft square and about 32 ft high, amid descriptions of exhibits within Manufactures. | The described pavilion cannot safely be assigned to the outdoor parcel. Keep both readings separate. |
+| Wooded Island bridge building | The Union News mark near (3546, 1540) lies on the [corrected north point](SHORELINES.md). | The mark is unlettered. Hold its identity and footprint pending a clearer plan. |
+| Australian Squatters’ Hut | The K17 symbol overlaps water at this registration. | Check the island edge and a second view before placing the hut. |
+| Hunters’ Camp | The survey groups this with K17. Flinn pp. 164–165 describes a cabin called Davy Crockett Camp on Wooded Island. | A possible identity. No match to this exact mark yet. |
+| North entrance village | The northwest parcel has a name without constituent roofs. | Preserve the site as an unresolved compound. |
+| Intramural railway stations | Flinn pp. 21, 171 and the official directory describe the elevated service. | The [railway study](INTRAMURAL.md) places eight sites, one inferred. Three remain unplaced. No timetable inferred. |
+| North inlet floating exhibits | Plates 66–70 show the station, Illinois and Viking. Flinn p. 58 places Viking and the caravels at South Pond. The photographs and guide describe different moments. | Exclude the July 7 caravels and July 12 Viking on July 1. Check [vessel arrival evidence](NORTH-INLET.md) before placing any other ship. |
+| Public Comfort building at 56th Street | The entrance and parcel are on A-15. Flinn p. 163 describes the bureau. | Keep the entrance and explain the ambiguity in Inspect. A second detached building remains unproved. |
+| Rolling Chair Company | A lakefront index entry coexists with distributed rental stations at gates and halls in Flinn p. 21. | Avoid converting each rental point into a company building. The office location remains open. |
+
+## Midway and southern boundary
+
+| Site | Map and published evidence | July 1 decision |
+|---|---|---|
+| French Bakery | Flinn p. 20 places it east of the Stock Pavilion. | Identify the direction at the pavilion. The roof number remains unresolved. |
+| Nursery exhibition | Flinn pp. 23, 80 gives free admission and two acres for the nursery and cranberry marsh at the eastern end. | Distinguish the eastern exhibit from other nursery grounds on the map. No enclosure inferred. |
+| Captive balloon | Handy p. 196 quotes 25 cents at the enclosure. Flinn p. 24 says the fee was waived when he wrote. Both give a two-dollar flight to 1,500 ft. | Retain the shared fare in Inspect. Neither the gate charge nor a flight on July 1 is established. |
+| Ice Railway | Flinn p. 24 lists a ten-cent trip. [Higinbotham p. 90](https://archive.org/details/reportofpresiden00worluoft/page/90/mode/1up) describes 875 ft of track with artificial ice and snow. | Require track geometry and proof of opening before drawing an operating ride. |
+| Sliding Railway | Flinn p. 25 places it along the south side. Handy p. 196 names the Barre Sliding Railway. Both list ten cents. Higinbotham p. 90 confirms the project failed and never operated. | Exclude service. Any physical remains in July need separate evidence. |
+| Model Eiffel Tower | Flinn p. 23 lists a miniature and a quarter admission. Handy p. 195 gives a height of 20 ft. Higinbotham p. 90 records a scale of one fiftieth. | Use 6.096 m as a future height control. The base and day of operation remain unverified. |
+| Ferris Wheel machinery | [June 18 Tribune](../../../../data/sources/tribune_ferris_wheel_1893.json) describes foundations and framing. Plates 91 and 105 show two aspects of the wheel. | Retain the wheel. Exposed framing gives no complete plan of underground equipment or queues. |
+| Midway entrance structures | April and Union News plans differ at the rail crossing. Plate 98 looks along the strip. | The [entrance study](MIDWAY-ENTRANCES.md) reconstructs the booths and keeps the approaches open. Subway interiors and service buildings need further evidence. |
+| Southern exhibition auxiliaries | Survey groups machinery, foreign, windmill and distillery display areas. Stock aisles and service plots contain smaller marks. | Preserve individually traced sheds. Leave accessory roofs, silos and installation tracks open. Flinn p. 49 dates the main livestock show to August 21. |
+| Additional exhibition boundary buildings | Small marks along 67th Street have incomplete outlines and uncertain functions. | Require identification before assigning a waste or service use. |
+
+## Two date checks
+
+**Cold Storage remains intact.** Flinn p. 164 records the ice plant, roof promenade and tower. Andrews dates the destructive fire to July 10. The tower and its four corners belong in the July 1 view. Flinn gives a width of 130 ft and Handy p. 197 gives 150 ft. The mapped footprint controls the scene.
+
+**The Great Landing Pier and its moving sidewalk need separate dates.** Plates 82 and 83 establish the pier, a vessel and the installation. A whaleback alongside the pier does not date the moving sidewalk's first paying trip. Do not derive a July 1 departure or operating cycle from those pictures.

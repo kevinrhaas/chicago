@@ -61,6 +61,17 @@
       "yaw_deg": 78
     },
     {
+      "id": "ferris_wheel_from_above",
+      "label": "Ferris Wheel and the Midway from above",
+      "short": "Full Ferris Wheel",
+      "glyph": "aerial",
+      "local_e": 3198,
+      "local_n": -11209,
+      "yaw_deg": 2.5,
+      "altitude_m": 68,
+      "pitch_deg": -14
+    },
+    {
       "id": "jaunt_ferris_wheel_site",
       "label": "Ferris Wheel site on the Midway",
       "short": "Ferris Wheel site",
@@ -75,6 +86,14 @@
       "local_e": 5236.98,
       "local_n": -11883.27,
       "yaw_deg": 17
+    },
+    {
+      "id": "great_landing_pier_approach",
+      "label": "Great Landing Pier beside the Casino",
+      "short": "Great Landing Pier",
+      "local_e": 5303.871,
+      "local_n": -11876.659,
+      "yaw_deg": 85
     },
     {
       "id": "jaunt_north_inlet_bank",

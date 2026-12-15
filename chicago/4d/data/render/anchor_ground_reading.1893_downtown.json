@@ -9,7 +9,7 @@
       2206
     ],
     "n": [
-      -1300,
+      -4148,
       344
     ]
   },
@@ -26,7 +26,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 68,
+      "margin_m": 228,
       "inside_a_roof": null
     },
     {
@@ -54,14 +54,40 @@
       "deck_m": null,
       "margin_m": 108,
       "inside_a_roof": null
+    },
+    {
+      "id": "prairie_1800",
+      "local_e": 1402.08,
+      "local_n": -3229,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 172,
+      "inside_a_roof": null
+    },
+    {
+      "id": "prairie_2100",
+      "local_e": 1406.03,
+      "local_n": -3629,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 280,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 3,
+    "anchors": 5,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
     "on_a_deck": 0,
-    "southernmost_n": -1235.04
+    "southernmost_n": -3629
   }
 }

@@ -5219,6 +5219,40 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+step "The cross-year inventory separates building histories, sightings and Great Fire outcomes (T-4270)" \
+  python3 tools/test_structure_timeline.py
+step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
+  python3 tools/test_prairie_streets_1893.py
+step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
+  node tools/test_prairie_houses_1893.mjs
+step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
+  node tools/test_prairie_walks_1893.mjs
+step "Commercial fronts match the atlas lots and directory addresses along the downtown walk (T-4262)" \
+  node tools/test_downtown_fronts_1893.mjs
+step "Congress Street terminal stairs meet both platforms (T-4262)" \
+  node tools/test_congress_terminal_1893.mjs
+step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
+  node tools/test_downtown_transit_1893.mjs
+step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
+  node tools/test_central_elevators_1893.mjs
+step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \
+  node tools/test_state_pavilions_1893.mjs
+step "Sixteen national pavilions follow their documented plans and roof heights (T-4225)" \
+  node tools/test_foreign_pavilions_1893.mjs
+
+step "July 1893 shoreline readings keep registered hall and station walls on dry ground (T-4235)" \
+  node tools/test_shoreline_1893.mjs
+step "Eight Midway concessions keep their gates and distinctive fronts in both detail tiers (T-4261)" \
+  node tools/test_midway_fronts_1893.mjs
+step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
+  node tools/test_hall_interiors_1893.mjs
+step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
+  node tools/test_wooded_island_1893.mjs
+step "The north inlet lighthouse and life-saving station meet their shore (T-4265)" \
+  node tools/test_north_inlet_1893.mjs
+step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
+  node tools/test_stock_yards_1893.mjs
+
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check
 

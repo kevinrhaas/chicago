@@ -1,8 +1,10 @@
 /** Period planting and street furniture. Broadleaf trees use the same
  * grown, seasonal crowns and distance levels as the other Chicago years. */
 import { flagPanels } from './roof-cloth-1893.js';
+import { drawMidwayBooth, midwayGate } from './midway-booths-1893.js';
 import { bandstand1893, bandstandWalk } from './bandstand-1893.js';
 import { drawPalm1893 } from './palm-1893.js';
+import { rushes, willows } from './island-planting-1893.js';
 import * as THREE from 'three';
 import {fairLight,fairLampGlow,stepFountain} from './fair-lighting-1933.js';
 import { planted as planted1893, fairFlowers } from './fair-flowers-1893.js';
@@ -10,7 +12,8 @@ import { blossom } from './blossom.js';
 import { adlerBasin, adlerLamp, terrazzoWater } from './esplanade-1933.js';
 import { fairPlantSeason } from './fair-plant-season.js';
 
-const plants = new Set(['flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
+const shoreline = new Set(['willow','rush']);
+const plants = new Set([...shoreline,'flowerbed','urn','planter','hedge','shrub','palm','cypress','conifer']);
 
 // Only the living portion bends. The pots, gravel and ground stay put.
 // Seasonal detail is a viewing reconstruction, shared by both expositions.
@@ -33,7 +36,7 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, aspect=1}) {
+function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, aspect=1, gate}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -227,6 +230,8 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
     }
     for(let i=0;i<4;i++) box(0,.48,-.215+i*.131,1.9,.054,.116,walnut);
     for(let i=0;i<3;i++) box(0,.61+i*.125,.235+i*.02,1.9,.106,.045,walnut);
+  } else if (gate) {
+    drawMidwayBooth(gate,accent,light,{box,pole,taper,tri});
   } else if (booths.has(kind)) {
     const stall=kind==='awning';
     box(0,0,0,.97,.36,.68,stall?walnut:limestone);
@@ -389,6 +394,10 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
       box(.48*i,.77,0,.04,.23,1,lightStone);
       box(0,.77,.48*i,.92,.23,.04,lightStone);
     }
+  } else if (historic && shoreline.has(kind)) {
+    part=1;
+    const draw=kind==='rush'?rushes:willows;
+    draw(light,close,{tri,quad,taper});
   } else if (historic && kind==='palm') {
     drawPalm1893(light,close,{tri,quad,taper,fronds(){part=1; root=.239;}});
   } else if (kind==='palm') {
@@ -500,10 +509,13 @@ function contactMarks(rows, ground, seats) {
   const mat=new THREE.MeshBasicMaterial({color:'#382e25',map,transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   mat.addEventListener('dispose',()=>map.dispose());
+  // Horizontal shadow cards would protrude from the sloping banks.
   const mesh=new THREE.InstancedMesh(geo,mat,rows.length);
+  mesh.count=0;
   mesh.name='context:fair:contact';
   const m=new THREE.Matrix4();
   rows.forEach(([kind,e,n,h,yaw,,width,depth],i)=>{
+    if (shoreline.has(kind)) return;
     const span=treeKinds.has(kind)?clamp(h*.54,1.6,6):booths.has(kind)?h*2:
       banners.has(kind)?.95:kind==='bench'?3.3:kind==='bandstand'?h*1.55:clamp(h*.58,1.55,2.2);
     const w=wide.has(kind)?width*1.45:span;
@@ -511,7 +523,7 @@ function contactMarks(rows, ground, seats) {
     m.makeRotationY(-yaw*PI/180);
     m.scale(new THREE.Vector3(w,1,d));
     m.setPosition(e,seats.has(i)?seats.get(i)+.004:ground(e,n)+.101,-n);
-    mesh.setMatrixAt(i,m);
+    mesh.setMatrixAt(mesh.count++,m);
   });
   mesh.computeBoundingSphere();
   return mesh;
@@ -616,8 +628,9 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // Only the traced Adler run gets the monthly pools and flared lamps.
     const esplanade=year==='1933' && e>2320 && e<2499 && n>-2290 && n<-2270 &&
       (kind==='pool'||kind==='standard');
-    const key=esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect;
-    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, instances:[] });
+    const gate=historic && kind==='kiosk' ? midwayGate(e,n) : null;
+    const key=esplanade ? 'adler:'+kind : bed?kind:kind+':'+(tint??'')+':'+aspect+(gate??'');
+    if (!groups.has(key)) groups.set(key,{ kind, tint, aspect, esplanade, gate, instances:[] });
     let floor=y-.012;
     if (kind==='lido_floor' || kind==='lido_wall') floor=y;
     if (kind==='lido') {
@@ -646,11 +659,12 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
   }
-  for(const {kind,tint,aspect,esplanade,instances} of groups.values()) {
-    if (historic && (planted1893.has(kind)||kind==='palm')) {
+  for(const {kind,tint,aspect,esplanade,gate,instances} of groups.values()) {
+    const fronds=kind==='palm'||shoreline.has(kind);
+    if (historic && (planted1893.has(kind)||fronds)) {
       const threshold=kind==='palm'?(light?32:55):kind==='flowerbed'?(light?13:18):(light?19:26);
       for (const near of [false,true]) {
-        const {body,petals}=kind==='palm'?{body:model(kind,tint,light,{historic,close:near})}:fairFlowers(kind,tint,light,near);
+        const {body,petals}=fronds?{body:model(kind,tint,light,{historic,close:near})}:fairFlowers(kind,tint,light,near);
         const add=(geometry,name,colored)=>{
           const mesh=new THREE.InstancedMesh(geometry,foliage,instances.length);
           mesh.name=name+(near?':near':'');
@@ -674,7 +688,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // compact planting beyond the bed's far edge plus walking distance.
     const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, aspect});
+      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, aspect, gate});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;
