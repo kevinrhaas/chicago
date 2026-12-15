@@ -10,6 +10,7 @@ node tools/test_fair_routes_1893.mjs
 node tools/test_fair_routes_1893.mjs --json > /tmp/fair-1893.jsonl
 node tools/test_fair_crossings_1893.mjs
 node tools/test_island_walk_1893.mjs
+node tools/test_wooded_island_1893.mjs
 node tools/test_pier_detail_1893.mjs
 ```
 
@@ -28,7 +29,7 @@ The register now has 467 lines. The original audit counted 411. Area fills, brid
 | La Rábida inlet bank | The old line cut across about 13 m of inlet. Turn around its head. |
 | Fine Arts viewpoint and Fifty-ninth Street | Go around the Illinois and Marine Café bridge rails. Preserve the shared endpoints at the bridge and Tailors court. |
 | Fisheries lagoon walk, federal inlet approach, North Lagoon promenade and federal landing | Use the ends of the two Fisheries spans. The former landing path crossed both rails on the west span. |
-| Island central loop and south landing path | Both ended beside the rail partway across the north Hunters’ Camp crossing. Join at its foot instead. The [island walk](island-crossings.md) continues across the span. |
+| Island central loop and south landing path | Both ended beside the rail partway across the north Hunters’ Camp crossing. Join at its foot instead. One shrub moves 4.07 m north to clear the full width of the loop. The [island walk](island-crossings.md) continues across the span. |
 | Spanish court and German oriel | Connect the two paths outside the German pavilion’s projecting walls. |
 | Sweden | The former diagonal hit the eighth tread from ground level, a rise of 1.4 m. Approach the west stair head-on and finish on the upper landing. |
 | Western concessions, east wing of Fine Arts, Choral Hall and Swedish restaurant | Clear the hospital wall, stop in front of the two projecting entrances and round the kiosk by the restaurant. |
