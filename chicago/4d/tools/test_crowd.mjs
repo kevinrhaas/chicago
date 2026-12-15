@@ -420,6 +420,63 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
     ok(layer.census().detailStep === 0, tier + ' never requests extra slots');
   }
   layer.dispose();
+
+  // Use the same coat on the second atlas row. A render target allocates
+  // its mip chain on first bind and regenerates it after a flagged draw.
+  for (const tier of ['full', 'light']) {
+    const outer = {}, draws = [], targets = new Set(), problems = [];
+    const clear = new THREE.Color(0x123456);
+    let target = outer, face = 2, mip = 1, alpha = 0.75, released = 0;
+    const recorder = {
+      autoClear: false, getRenderTarget: () => target, getActiveCubeFace: () => face,
+      getActiveMipmapLevel: () => mip, getClearColor: c => c.copy(clear), getClearAlpha: () => alpha,
+      setClearColor(c, a) { clear.set(c); alpha = a; },
+      setRenderTarget(t, f = 0, m = 0) {
+        target = t; face = f; mip = m;
+        if (t === outer || targets.has(t)) return;
+        targets.add(t);
+        ok(t.texture.generateMipmaps, 'each atlas allocates with its mip chain');
+        t.addEventListener('dispose', () => { released++; });
+      },
+      render(s) {
+        const { texture, viewport, scissor, scissorTest } = target;
+        const { uFrame, uMaskPass } = s.children[0].material.userData;
+        ok(scissorTest && scissor.equals(viewport), 'only this atlas cell is cleared');
+        draws.push([texture.name, uMaskPass.value, uFrame.value, ...viewport.toArray(), texture.generateMipmaps]);
+        if (!problems.length && draws.length === 4) throw Error('interrupted mask draw');
+      },
+    };
+    const far = crowd.createCrowd({ renderer: recorder, humans: { actors: [], assets }, tier,
+      assetIds: ['reserved', 'coat'], days: { outdoors: () => [spots[360]] }, problems });
+    const update = () => far.update(0.05, new THREE.PerspectiveCamera(60, 1.6));
+    const restored = () => target === outer && face === 2 && mip === 1 && !recorder.autoClear
+      && clear.getHex() === 0x123456 && alpha === 0.75 && targets.size === 2
+      && [...targets].every(t => t.texture.generateMipmaps && !t.scissorTest
+        && t.viewport.equals(new THREE.Vector4(0, 0, t.width, t.height)) && t.scissor.equals(t.viewport));
+    update();
+    await new Promise(resolve => setImmediate(resolve));
+    update();
+    ok(restored() && problems[0]?.includes('interrupted mask draw') && !far.stats.baked && !far.stats.far,
+      'failed mask pass restores both targets and keeps a partial row off screen');
+    draws.length = 0;
+    update();
+    const expected = [];
+    for (const frame of [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2]) {
+      for (let k = 0; k < 8; k++) {
+        const col = expected.length / 2;
+        for (const mask of [0, 1]) {
+          const [w, h] = crowd.CARD_CELL[tier].map(v => v >> mask);
+          expected.push([mask ? 'crowd_atlas_mask' : 'crowd_atlas', mask, frame, col * w, h, w, h, col === 23]);
+        }
+      }
+    }
+    assert.deepEqual(draws, expected, tier + ' draws all 48 cells, finishing one mip chain per atlas');
+    ok(restored() && far.stats.baked === 1 && far.stats.far === 1, 'the retried row is ready for a distant card');
+    update();
+    ok(draws.length === 48, 'a complete row is reused without regenerating any mip levels');
+    far.dispose();
+    ok(released === 2, 'both atlas targets are disposed exactly once');
+  }
 }
 
 // ── teams ──────────────────────────────────────────────────────────────────────────────────
@@ -449,6 +506,33 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
   for (const r of loops.rows) {
     ok(!!traffic.teamKind(r), `${r.id} has a card kind`);
     ok(!r.horse_model || loops.horse_models[r.horse_model]?.file, `${r.id}'s horse has a file to bake from`);
+  }
+}
+
+// The first draw, even before pictures arrive, must stay off the town
+// target and release both temporary resources. Keep the program itself.
+for (const fail of [false, true]) {
+  const outer = {};
+  let target = outer, face = 2, level = 1, draws = 0, disposed = 0, material;
+  const renderer = {
+    isWebGLRenderer: true,
+    getRenderTarget: () => target, getActiveCubeFace: () => face, getActiveMipmapLevel: () => level,
+    setRenderTarget(t, f = 0, m = 0) { target = t; face = f; level = m; },
+    render(scene) {
+      draws++;
+      material = scene.children[0].material;
+      const texture = material.uniforms.map.value;
+      target.addEventListener('dispose', () => disposed++);
+      texture.addEventListener('dispose', () => disposed++);
+      if (fail) throw new Error('warm-up unavailable');
+    },
+  };
+  for (let i = 0; i < 2; i++) {
+    const layer = crowd.createCrowd({ renderer, humans: { actors: [], shown: true } });
+    ok(target === outer && face === 2 && level === 1, 'sampler restores render target, face and mip');
+    ok(draws === 1 && disposed === 2 && material.uniforms.map.value === null,
+      'sampler warms once per renderer and drops the temporary texel even after failure');
+    layer.dispose();
   }
 }
 

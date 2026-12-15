@@ -12,6 +12,14 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Walking while a street loads (T-4346, 15 December 2026)
+
+Keep the straight crossings and competing arrivals in the gate. Track time
+to first person and the last waiting body alongside the longest build step.
+T-4318 still needs turns, loads, slopes and the far transition. T-4325 still
+needs busy-street frame budgets on each device. Retain the same scene clock,
+population, detail settings and drawing buffer in each comparison.
+
 ## Reading the town in X-RAY (15 December 2026)
 
 In X-RAY, check that the buildings set to ghost remain visible through the

@@ -197,18 +197,20 @@ function play(hour, seconds = 600, dt = 0.25, { recs: rs = recs, date: dd = date
 }
 
 const report = [];
-// The 12 ms entry budget defers work to the next frame. Replaying the
-// same seed also needs the same frame schedule. Charge each check a
-// quarter millisecond, so the initial crowd still spans multiple updates.
-// All the day-long behaviour checks below run on the real clock.
-let elapsed = 0;
-const clock = mock.method(performance, 'now', () => elapsed += 0.25);
-try {
-  const first = play(10, 120);
-  const again = play(10, 120);
+// Day entry checks a wall-clock budget. A cold process can spread entry
+// across different frames than a warm one, changing how many simulated
+// steps each actor has taken. Replay identical timing inputs for each pair.
+// Exercise both immediate entry and a busy street with deferred arrivals.
+function replay(msPerCheck) {
+  let elapsed = 0;
+  const now = mock.method(performance, 'now', () => (elapsed += msPerCheck));
+  try { return play(10, 120); }
+  finally { now.mock.restore(); }
+}
+for (const cost of [0, 1]) {
+  const first = replay(cost);
+  const again = replay(cost);
   assert.deepEqual(again.snap, first.snap, 'the same round on every load');
-} finally {
-  clock.mock.restore();
 }
 for (const hour of [7, 10, 15.5, 19.5]) {
   const { tally, knots, askable, kids } = play(hour);
