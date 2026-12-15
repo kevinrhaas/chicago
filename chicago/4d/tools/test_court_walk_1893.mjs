@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Walk from the South Side Elevated approach around the Terminal Station,
 // between the Administration and Electricity buildings, then along the
-// southern arm of the lagoon to the Water Gate. No bridge is assumed.
+// southern arm of the lagoon to the Water Gate. Then cross the Basin promenade.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
@@ -64,7 +64,7 @@ for (const detail of ['full', 'light']) {
   // Project the rendered gate and the height field onto the same line.
   const gate = city.group.getObjectByName('context:fair:peristyle-1893');
   assert.ok(gate);
-  const point = (along, depth = 0, y = 3.4) => new THREE.Vector3(
+  const point = (along, depth = 0, y = 6) => new THREE.Vector3(
     5267.9085 + .394989252 * along - .918685741 * depth, y,
     11813.07225 + .918685741 * along + .394989252 * depth
   );
@@ -82,6 +82,33 @@ for (const detail of ['full', 'light']) {
     assert.equal(hits(point(along, 12), towardLake) > 0, Math.abs(along) > 6.5, 'jamb at ' + along);
     assert.ok(hits(point(along), up), 'vault or pier over ' + along);
   }
+  // Two distinct spans. The inner bridge meets closed doors. The outer
+  // promenade carries the public path. Test the open water beneath both.
+  const water = field.meta.water_surface_m;
+  for (const u of [-3.75, 0, 3.75]) {
+    assert.equal(hits(point(u, 38, water + 1.45), towardLake), 0, 'blocked channel at ' + u);
+  }
+  for (let depth = -7; depth <= 38; depth++) {
+    const p = point(0, depth);
+    assert.ok(!dry(p.x, -p.z), 'water interrupted at ' + depth);
+  }
+  const landing = point(-23, 30);
+  assert.ok(dry(landing.x, -landing.z), 'dry northern approach');
+  const grade = field.sample(landing.x, -landing.z);
+  const down = up.clone().negate();
+  const paving = (u, depth) => {
+    const hit = new THREE.Raycaster(point(u, depth, grade + 4), down).intersectObject(gate)[0];
+    assert.ok(hit, 'missing paving at ' + [u, depth]);
+    return hit.point.y;
+  };
+  for (const sign of [-1, 1]) {
+    assert.ok(Math.abs(paving(sign * 6.1, 0) - grade - 1.46) < .02, 'inner approach');
+    assert.ok(Math.abs(paving(sign * 5.2, 30) - grade - 1.66) < .01, 'outer springing');
+  }
+  for (const depth of [0, 30]) {
+    assert.ok(Math.abs(paving(0, depth) - grade - 1.92) < .01, 'bridge crown at ' + depth);
+  }
+
   gate.geometry.computeBoundingBox();
   const summit = gate.geometry.boundingBox.max.y - field.meta.water_surface_m;
   assert.ok(Math.abs(summit - 150 * .3048) < .02, 'Quadriga summit above the lake');
@@ -106,6 +133,63 @@ for (const detail of ['full', 'light']) {
     }
   }
   assert.ok(metres > 1450 && metres < 1490);
+
+  // Walk each approach, crossing and descent continuously. Compare the
+  // walker's floor with the actual mesh, independent of the deck profile.
+  assert.equal(footprints.filter(fp => fp.id.startsWith('peristyle_promenade:')).length, 2);
+  assert.equal(city.decks.filter(d => d.id === 'peristyle_promenade').length, 1);
+  const bridge = createWalker({ camera, terrain, decks: city.decks, spawn: start });
+  bridge.setContextFootprints((e, n) => city.footprintsNear(e, n));
+  const foot = bridge.state;
+  const axis = point(1).sub(point(0)).normalize();
+  const origin = point(0, 30);
+  const along = () => (foot.e - origin.x) * axis.x - (foot.n + origin.z) * axis.z;
+  const offset = () => -(foot.e - origin.x) * axis.z - (foot.n + origin.z) * axis.x;
+  const bearing = Math.atan2(axis.x, -axis.z) * 180 / Math.PI;
+  const begin = u => {
+    const p = point(u, 30);
+    bridge.teleport({ local_e: p.x, local_n: -p.z, yaw_deg: bearing });
+  };
+  const cross = goal => {
+    const direction = Math.sign(goal - along());
+    bridge.teleport({ yaw_deg: bearing + (direction < 0 ? 180 : 0) });
+    while (direction * (goal - along()) > .1) {
+      const last = along(), y = foot.groundY;
+      bridge.update(.04, move);
+      assert.ok(!foot.flying && direction * (along() - last) > .01, 'bridge blocked at ' + last);
+      assert.ok(Math.abs(offset()) < .01 && Math.abs(foot.groundY - y) < .04, 'uneven ramp at ' + last);
+    }
+    if (goal) assert.ok(dry(foot.e, foot.n) && Math.abs(foot.groundY - grade) < .01, 'dry landing');
+  };
+  for (const u of [-21, -13, -5.4, -4.9, -2.1, 0, 2.1, 4.9, 5.4, 13, 21]) {
+    const p = point(u, 30);
+    assert.ok(Math.abs(bridge.surfaceAt(p.x, -p.z) - paving(u, 30)) < .005, 'floor at ' + u);
+  }
+  // Check the four bank aprons and the rail at the water’s edge.
+  for (const side of [-1, 1]) {
+    for (const depth of [18, 41]) {
+      const p = point(side * 10, depth);
+      bridge.teleport({ local_e: p.x, local_n: -p.z, yaw_deg: bearing + (side > 0 ? 180 : 0) });
+      assert.ok(Math.abs(bridge.surfaceAt(p.x, -p.z) - paving(side * 10, depth)) < .005);
+      for (let i = 0; i < 42; i++) bridge.update(.05, move);
+      assert.ok(side * along() > 4.4 && side * along() < 5.1, 'quay rail at ' + [side, depth]);
+    }
+  }
+  begin(-23);
+  cross(23);
+  cross(-23);
+  cross(0);
+  bridge.update(.1, { ...move, forward: 0 });
+  assert.ok(Math.abs(foot.groundY - grade - 1.92) < .01 && !dry(foot.e, foot.n), 'stop at crest');
+  cross(-23);
+  for (const u of [-12, 0, 12]) {
+    for (const strafe of [-1, 1]) {
+      begin(u);
+      for (let i = 0; i < 32; i++) bridge.update(.05, { ...move, forward: 0, strafe });
+      assert.ok(strafe * offset() > 3.3 && strafe * offset() < 4.1, 'rail at ' + [u, strafe]);
+    }
+  }
+  console.log(`1893 ${detail}: clear channel, two spans, promenade round trip, crest and rails`);
   city.dispose();
   console.log(`1893 ${detail}: ${metres.toFixed(1)} m dry from the Elevated through the Court to the Water Gate`);
 }

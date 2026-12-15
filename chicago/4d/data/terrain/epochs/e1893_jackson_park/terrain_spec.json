@@ -124,9 +124,33 @@
     },
     {
       "id": "peristyle_water_gate",
+      "local_e": 5254.42,
+      "local_n": -11818.6,
+      "surface": "wet"
+    },
+    {
+      "id": "peristyle_basin_return",
+      "local_e": 5228.25,
+      "local_n": -11828.23,
+      "surface": "wet"
+    },
+    {
+      "id": "peristyle_south_paving",
       "local_e": 5263.54,
       "local_n": -11828.73,
-      "surface": "wet"
+      "surface": "dry"
+    },
+    {
+      "id": "peristyle_music_landing",
+      "local_e": 5232.47,
+      "local_n": -11806.49,
+      "surface": "dry"
+    },
+    {
+      "id": "peristyle_casino_landing",
+      "local_e": 5248.12,
+      "local_n": -11843.02,
+      "surface": "dry"
     },
     {
       "id": "dry_spawn",
