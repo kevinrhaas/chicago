@@ -20,6 +20,8 @@ Still open for research and modeling are individual railway exhibition fixtures,
 
 ## Jackson Park water and walking routes
 
+Compare [ten waterfront views](WATERFRONT.md) at walking height and check the [1893 route survey](1893/WATERFRONT-WALKS.md) before editing a bridge landing or the Casino terrace.
+
 See the [1893 audit register](1893/AUDIT.md) before moving a bank or fitting another station. The bridge decks and the pier are separate from the terrain. A bare mask query will still find water under a bridge. Use the walker with the site geometry, including at both ends of every flight.
 
 ## Where to start

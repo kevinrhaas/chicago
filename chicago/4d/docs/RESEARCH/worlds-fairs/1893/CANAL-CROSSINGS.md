@@ -24,6 +24,12 @@ Consult Arnold and Higinbotham, [Official Views of the World's Columbian Exposit
 
 The model interprets these details in relief, including rounded balusters and lanterns, incised paving, a darker underside, bears at the basin and oxen by Agriculture. Surface treatment represents the light facing visible in the photographs. Structural materials, exact lamp layout, animal poses, the repetition of the dated panel, colours, dimensions and grades are inferences. The north canal takes the court bridge family as an analogy. Its exact ornament and side connections await a closer view. Flight counts, stair widths, quay returns and open crosswalks are adapted to the available terrain. The four transverse flights at the two southern crossings are walkable. The separate longitudinal ramps stay open between banks.
 
+## Reading the bridge at eye level
+
+Stand on the lower walk beside Manufactures. [Plate 5](https://www.gutenberg.org/files/22847/22847-h/images/005.jpg) gives the clearest view of the lamp base. Two small lanterns branch from the lower part of the shaft. Above them a separate globe sits in an open cage below a dark metal crown. A long rectangular field on the pedestal lies between two shorter panels. Immediately below the balusters a row of projecting teeth casts a broken shadow. In Full detail, look under the lip for those teeth and the framed date. The numerals read **1892** from either bank. The date belongs to the pier. The visit remains July 1, 1893.
+
+Look back up the quay steps. [Plate 27](https://www.gutenberg.org/files/22847/22847-h/images/027.jpg) shows a sloping edge beside the flight and two dark rails passing through pale capped posts. Horizontal courses project below the posts at the water. The model carries the coping continuously down to the lower walk. The slope follows the existing treads. The dimensions of the lamps, castings and stonework are visual estimates. Neither photograph establishes the lettering on every pier or the exact appearance of the other two spans.
+
 ## Verification
 
 From the 4D directory run these checks on the regenerated context and the matching heightfield.
@@ -33,4 +39,4 @@ node tools/test_fair_crossings_1893.mjs
 node tools/test_court_walk_1893.mjs
 ```
 
-The first check exercises both detail levels with the real walker, deck profiles and nearby collision boundaries. It traverses every span in both directions, tests the two rails, compares drawn surfaces with walking heights at the slopes and crest, and follows the side stairs down to the quay and back. The second covers the prior dry detour along the south canal and the Water Gate route.
+The first check exercises both detail levels with the real walker, deck profiles and nearby collision boundaries. It traverses every span in both directions, tests the two rails, compares drawn surfaces with walking heights at the slopes and crest, and follows the side stairs down to the quay and back. The first also checks the lamp silhouettes and reads the orientation of the two date faces at the western lamp pier. The second covers the prior dry detour along the south canal and the Water Gate route.

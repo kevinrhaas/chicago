@@ -82,7 +82,8 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     timber(x,-.79,0,.46,.3,half*2,0x856246);
     for (const k of [-1,-.5,0,.5,1]) timber(x,-3.6,k*(half-.45),.35,5.4,.35,0x644c39);
     if (full) for (const sign of [-1,1]) {
-      timber(x+sign*.26,-2.05,0,.14,.2,Math.hypot(half*2-.9,2.3),0x927253,
+      // The two braces bear on opposite faces of each 350 mm pile.
+      timber(x+sign*.245,-2.05,0,.14,.2,Math.hypot(half*2-.9,2.3),0x927253,
         sign*Math.atan2(2.3,half*2-.9));
     }
   }
@@ -93,10 +94,10 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     const bay=(at.at(-2)-at[1])/spec.bays;
     for(let i=0;i<spec.bays;i++){
       const a=at[1]+i*bay,b=a+bay,z=sign*(half-.45);
-      if (spec.id==='science_bridge_1933') timber(a+bay/2,-3.6,z,.31,5.4,.31,0x604631);
+      if (spec.id==='science_bridge_1933') timber(a+bay/2,-3.6,z,.31,5.4,.35,0x604631);
       if(!full)continue;
       for(const dir of [-1,1]){
-        const p=z+dir*.257, h=x=>-2.12+dir*2.38*((x-a)/bay-.5);
+        const p=z+dir*.235, h=x=>-2.12+dir*2.38*((x-a)/bay-.5);
         let x=a;
         for(const u of [...at.filter(t=>t>a+.001&&t<b-.001),b]){
           const lo=h(x)-.112, hi=h(u)-.112;
@@ -105,7 +106,13 @@ export function lagoonBridge(spec, ground, confidence, detail) {
             quad(...(r<0 ? q.reverse() : q),0x927253);
           }
           quad([x,lo+.224,p-.06],[x,lo+.224,p+.06],[u,hi+.224,p+.06],[u,hi+.224,p-.06],0x856246);
+          quad([x,lo,p+.06],[x,lo,p-.06],[u,hi,p-.06],[u,hi,p+.06],0x604631);
           x=u;
+        }
+        // The two adjacent lengths meet end to end over each upright.
+        if (dir===sign) for (const end of [a,b]) {
+          const seat=end+(end===a ? .09 : -.09);
+          timber(seat,h(seat),p+dir*.07,.09,.09,.024,0x453a31);
         }
       }
     }
@@ -145,11 +152,13 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     for (let i=0;i<count;i++) board(start+i*pitch,start+(i+1)*pitch,plank++);
   }
 
-  // Metal wear strip on the last plank, protecting the
-  // short step from paving to boards.
+  // The Science apron runs out over a descending bank. Close off the
+  // openings between the stringers and turn the nosing down to paving.
   for(const end of [0,span]){
     const dir=end?-1:1;
+    timber(end+dir*.09,-.50,0,.17,.43,half*2,0x604631);
     timber(end+dir*.082,-.025,0,.164,.065,half*2,0x81969e);
+    timber(end-dir*.006,-.068,0,.012,.151,half*2,0x89705a);
     if(full)for(let i=-Math.floor(half);i<=Math.floor(half);i++)
       timber(end+dir*.08,.01,i,.027,.008,.027,0x453a31);
   }
@@ -176,6 +185,28 @@ export function lagoonBridge(spec, ground, confidence, detail) {
   const railStart=spec.open_approach_m ?? 0;
   const railLength=span-railStart, railMid=railStart+railLength/2;
   const top = spec.rail_height_m;
+  // The 23rd Street illustration resolves the groups but not the fittings.
+  // Flared opal lights with projecting shades recall the plaza lamps.
+  function standard(x,z) {
+    const iron=0x453a31, steel=0x81969e;
+    timber(x,top+.12,z,.19,.24,.19,iron);
+    timber(x,top+1.155,z,.09,1.85,.09,steel);
+    timber(x,top+2.105,z,.91,.07,.10,iron);
+    if(full) for(const h of [.25,2.05]) timber(x,top+h,z,.146,.055,.146,steel);
+    for (const dx of [-.37,0,.37]) {
+      const base=top+2.14+(dx===0?.148:0);
+      if(dx===0)timber(x,base-.074,z,.09,.148,.09,iron);
+      timber(x+dx,base+.018,z,.17,.036,.17,iron);
+      const low=base+.036, high=base+.27;
+      const rim=(i,h,r)=>[x+dx+[-1,-1,1,1][i]*r,h,z+[-1,1,1,-1][i]*r];
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4;
+        quad(rim(i,low,.08),rim(j,low,.08),rim(j,high,.119),rim(i,high,.119),0xfaedcf);
+      }
+      timber(x+dx,high+.02,z,.304,.04,.304,steel);
+      if(full)timber(x+dx,high+.055,z,.178,.03,.178,iron);
+    }
+  }
   for (const side of [-1,1]) {
     const z = side*(half-.16);
     rails.push({id:spec.id+':rail:'+side,pts:ring(z-.15,z+.15,railStart),top:y+top});
@@ -191,25 +222,19 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       const x = railStart+.12+(railLength-.24)*i/posts;
       // Clustered lights appear on open reaches of the 23rd Street
       // bridge postcard. Keep the standards over rail posts, clear of shops.
-      if(i%8===3 && !(spec.shop_runs??[]).some(([s,a,b])=>s===side && x>a-1&&x<b+1)){
-        const iron=0x453a31;
-        if(full)timber(x,top+.12,z,.19,.24,.19,iron);
-        timber(x,top+1.08,z,.09,2.14,.09,0x81969e);
-        timber(x,top+2.12,z,.91,.07,.1,iron);
-        for(const dx of [-.37,0,.37]){
-          const h=top+(!full||dx?2.18:2.33);
-          if(full)timber(x+dx,(h+top+2.12)/2,z,.075,h-top-2.12,.075,iron);
-          if(full)timber(x+dx,h,z,.27,.06,.27,iron);
-          timber(x+dx,h+(full?.145:.10),z,.21,full?.23:.32,.21,0xfaedcf);
-          if(full)timber(x+dx,h+.28,z,.29,.04,.29,0x81969e);
-        }
-      }
+      if(i%8===3 && !(spec.shop_runs??[]).some(([s,a,b])=>s===side && x>a-1&&x<b+1)) standard(x,z);
       timber(x,.21+(top-.252)/2,z,.18,top-.252,.18,0xe2d8c2);
       if (full) {
-        timber(x,.246,z,.205,.072,.205,0xc6b9a2);
+        if(i>0&&i<posts)timber(x,.246,z,.205,.072,.205,0xc6b9a2);
         timber(x,top+.015,z-side*.03,.24,.03,.24,0xe5d9c2);
         crown(x,z-side*.03);
         for (const h of [.42,.74]) fastening(x,h,z-side*.136,side);
+      }
+      if(i===0||i===posts){
+        // Retain a flush end on the open Science apron, where the path
+        // crosses at right angles. The shoe sits within the rail boundary.
+        timber(x,.312,z,.223,.204,.235,0x81969e);
+        if(full)fastening(x,.312,z-side*.1175,side);
       }
     }
   }
@@ -239,47 +264,70 @@ export function lagoonBridge(spec, ground, confidence, detail) {
       const paint=[0x17767b,0xb44030,0xe3a639,0x325273][start%4];
       const cream=0xf5eacb, metal=0xb7c6c7;
       const part=(dx,h,z,w,t,d,tint)=>timber(x+dx,h,side*(front+z),w,t,d,tint);
-      part(0,1.65,1.48,width-.01,3.3,2.92,cream);
+      // Keep the shop behind its surveyed line. Leave a half-metre-deep
+      // bay between the display backing and the street-side mullions.
+      part(0,1.65,1.75,width-.01,3.3,2.38,cream);
       part(0,3.48,1.45,width,.36,3.52,paint);
       part(0,3.7,1.45,width,.09,3.62,cream);
       part(0,2.83,-.27,width,.14,.77,cream);
       part(0,2.7,-.61,width,.17,.08,paint);
       // Stepped fascia and shadow under the eaves, after the 1933
       // Keystone approach. Use one continuous color per run.
-      part(0,3.13,-.023,width-.02,.39,.10,paint);
+      part(0,3.105,.245,width-.02,.43,.64,paint);
       part(0,2.91,-.395,width-.01,.044,.60,metal);
       if (!i||i===count-1) {
         const sign=!i?-1:1;
         part(sign*(width/2-.84),3.96,1.46,1.66,.43,3.5,paint);
         part(sign*(width/2-.84),4.2,1.46,1.72,.06,3.58,cream);
       }
-      if(full){
-        const x0=-width/2+.62;
-        part(x0,.14,-.07,1.19,.24,.15,metal);
-        part(x0,1.43,-.083,.99,1.41,.022,0x456271);
-        part(x0,1.47,-.104,.044,1.50,.05,metal);
-        part(x0+.39,1.04,-.154,.038,.34,.089,0xbf9952);
-        for(const h of [.91,1.17])part(x0+.39,h,-.108,.062,.047,.1,0x89674b);
-        part(.56,1.42,-.123,width-1.68,.037,.17,metal);
-        for(let k=0;k<5;k++){
-          const u=-.68+k*.61;
-          part(u,1.55,-.115,.24,.22,.10,k%2?paint:cream);
-          part(u,1.68,-.115,.26,.04,.117,metal);
-        }
+      // The reflected sky is on the dark back of the case. Its face
+      // remains open to the eye, so goods sit behind the frame without
+      // a transparent pass or a second draw for each curved frontage.
+      const left=-width/2, door=left+.67, center=.59, caseWidth=width-1.5;
+      const glass=[0x52717b,0x456271,0x3c5461][i%3];
+      part(door,1.11,.404,1.02,2.10,.32,glass);
+      part(door,.036,.263,1.02,.072,.51,metal);
+      part(door,.293,.218,1.02,.442,.060,paint);
+      part(center,1.412,.525,caseWidth,1.50,.08,glass);
+      part(0,2.455,.336,width-.32,.497,.46,0x86adbc);
+      part(center,.311,.31,caseWidth,.622,.52,paint);
+      part(center,.646,.26,caseWidth,.068,.59,cream);
+      for (const dx of [left+.08,left+1.26,-left-.08]) {
+        part(dx,1.43,.284,.16,2.86,.562,cream);
+        part(dx,1.37,-.012,.071,2.74,.042,metal);
       }
-      part(0,1.45,-.025,width-.32,2.38,.09,0x52717b);
-      part(0,2.41,-.079,width-.32,.41,.02,0x86adbc);
-      part(.53,.38,-.095,width-1.55,.42,.13,paint);
-      part(.53,.63,-.15,width-1.5,.08,.24,cream);
-      for (const dx of [-width/2+1.26,.45,width/2-.16])
-        part(dx,1.46,-.10,.078,2.47,.10,metal);
-      part(0,2.19,-.12,width-.25,.065,.095,cream);
+      part(center,1.673,.044,.063,2.00,.087,metal);
+      part(0,2.188,.242,width-.30,.075,.59,cream);
+      part(0,2.69,.266,width-.29,.145,.59,paint);
       if (full) {
-        part(-width/2+.99,1.21,-.16,.042,.41,.06,cream);
-        for (let j=0;j<6;j++) {
-          const h=.21+((i+j*3)%5)*.082;
-          part(-1.03+j*.61,.68+h/2,-.106,.36,h,.07,[cream,paint,0xb28a58][(j+i)%3]);
+        part(door,1.314,.211,.048,1.65,.072,metal);
+        part(door+.39,1.04,.134,.038,.34,.042,0xbf9952);
+        for (const h of [.91,1.17]) part(door+.39,h,.188,.062,.047,.128,0x89674b);
+      }
+      // Official Guide, pp. 123–124: drug store, gifts, candy and men's
+      // furnishings on the concourse. Individual tenants are unknown.
+      const display=(start+i)%4, shelf=i%2 ? 1.38 : 1.49;
+      part(center,shelf,.298,caseWidth,.04,.384,metal);
+      const goods=full ? 6 : 4;
+      for (let j=0;j<goods;j++) {
+        const u=center+caseWidth*((j+.5)/goods-.5);
+        const tint=[0xb44030,0x17767b,0x325273,0xd2a65a,cream][(j+i*2)%5];
+        const h=.215+((i+j*3)%5)*.071;
+        if(full && display===0) {
+          part(u,.68+h/2,.294,.175,h,.174,j%2?0x406852:0x985329);
+          part(u,.68+h+.041,.294,.08,.082,.08,metal);
+          part(u,.68+h*.48,.20,.132,.091,.015,cream);
+        } else if(full && display===1) {
+          for(let k=0;k<3+j%3;k++)
+            part(u,.724+k*.088,.303,.43,.088,.248,k%2?cream:tint);
+        } else {
+          part(u,.68+h/2,.307,caseWidth*.104,h,.255,tint);
+          if(full)part(u,.68+h*.5,.175,.053,h,.018,cream);
         }
+        if(!full||(i+j)%3===0)continue;
+        const rise=.18+((2*i+j)%4)*.051;
+        part(u,shelf+.02+rise/2,.282,.264,rise,.19,j%2?paint:cream);
+        part(u,shelf+.04+rise,.282,.292,.04,.209,metal);
       }
     }
   }

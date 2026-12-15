@@ -4,16 +4,18 @@
 // distances to the two intersections with the lagoon mask, not extra piers.
 // Arnold & Higinbotham, Official Views, plates 44, 46, 48 and 53 show the open
 // lattice ribs, masonry approaches and light rails. Other styles, widths,
-// rises and lamp placement are estimates. See the island crossing notes.
+// rises and lamp placement are estimates. Plates 44, 48 and 53 show
+// rail posts without standards on the three photographed spans. Lamps
+// along the shore are distinct from lamps on the deck.
 export const islandCrossings = [
   { id: 'island_illinois', label: 'Illinois crossing',
-    note: 'The crescent by the Illinois Building met the walk south of North Pond here. The route follows the Union News plan. The open ribs and lamps borrow their form from the photographed crossing farther south.',
+    note: 'The crescent by the Illinois Building met the walk south of North Pond here. The route follows the Union News plan. The open ribs borrow their form from the photographed crossing farther south. The lamps are estimates.',
     a: [4470, -10946.7], b: [4536.11, -10953.44],
     width: 8.4, rise: 1.8, banks: [13.84, 44.24], style: 'iron', lamps: true },
   { id: 'island_marine_cafe', label: 'Café de la Marine bridge',
     note: 'From the Woman’s Building this arch led toward the French café with its steep roofs. Official Views plate 48 shows the crossed lattice ribs, two rails and rough masonry at the ends.',
     a: [4472, -11010], b: [4511, -11028],
-    width: 6, rise: 1.3, banks: [12.6, 30.93], style: 'iron', lamps: true },
+    width: 6, rise: 1.3, banks: [12.6, 30.93], style: 'iron', lamps: false },
   { id: 'island_fisheries', label: 'Wooded Island to Fisheries',
     note: 'The island path forks here. Walk inland between the trees to the Japanese Ho-o-den or cross the lagoon toward the round Fisheries pavilion. The ironwork is inferred from nearby bridges.',
     a: [4491, -11131], b: [4559.98, -11101.57],
@@ -21,7 +23,7 @@ export const islandCrossings = [
   { id: 'island_ho_o_den', label: 'Wooded Island bridge at Sixtieth Street',
     note: 'Two pale, antlered figures flank the steps on the west bank. Official Views plate 44 shows the animals high on their plinths and the open metal lattice under the deck. The stair dimensions are estimates.',
     a: [4398, -11220.82], b: [4456, -11220.44],
-    width: 6, rise: 2.4, banks: [15.85, 43.95], style: 'iron', lamps: true,
+    width: 6, rise: 2.4, banks: [15.85, 43.95], style: 'iron', lamps: false,
     stairsA: { count: 8, rise: 1.2, run: 3.6 }, landing: stags },
   { id: 'island_rose_garden', label: 'Rose Garden crossing',
     note: 'The approach from Sixty-second Street led to the south garden paths. The Horticultural Department included the whole island in its exhibit. The alignment follows the fair plan and the timber construction is inferred.',
@@ -42,7 +44,7 @@ export const islandCrossings = [
   { id: 'island_federal_east', label: 'Fisheries entrance bridge',
     note: 'Look toward the gabled entrance of Fisheries. In Official Views plate 53, visitors are crossing above an open arch of diagonal braces. Its dimensions here are estimates.',
     a: [4670, -11072], b: [4692, -11139],
-    width: 7, rise: 2, banks: [16.11, 57.17], style: 'iron', lamps: true },
+    width: 7, rise: 2, banks: [16.11, 57.17], style: 'iron', lamps: false },
 ];
 
 // Official Views plate 44. The nearer stag turns its head out toward the

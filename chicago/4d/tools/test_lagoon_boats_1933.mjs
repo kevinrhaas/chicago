@@ -26,7 +26,7 @@ for(const tier of ['full','light']){
   assert.equal(landings.length,5);
   assert.equal(new Set(pieces.map(p=>p.mesh.material)).size,1);
   let triangles=0;
-  for(const {mesh} of pieces){
+  for(const {mesh,record,hulls} of pieces){
     mesh.updateMatrixWorld();
     const {position,normal,aFairFinish}=mesh.geometry.attributes;
     assert.equal(position.count,aFairFinish.count);
@@ -34,7 +34,30 @@ for(const tier of ['full','light']){
     for(let i=0;i<normal.count;i+=3)
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,'normal in '+mesh.name);
     triangles+=position.count/3;
+    // Reflection input agrees with the actual boat. Cast from above
+    // to distinguish the enclosed canopy from the low open launch.
+    const moving=record.id.startsWith('lagoon_launch_');
+    const gate=record.id==='lagoon_gate';
+    assert.equal(hulls.length,gate?2:record.id==='lagoon_byrd_1933'?0:1);
+    for(const [i,hull] of hulls.entries()){
+      assert.equal(hull.canopy>0,!moving&&i===0);
+      const above=mesh.localToWorld(new T.Vector3(0,5,hull.z));
+      const top=new T.Raycaster(above,new T.Vector3(0,-1,0),0,5).intersectObject(mesh)[0];
+      assert.ok(top && Math.abs(top.point.y-water-(hull.canopy||hull.height))<.005,record.id+' reflection height');
+    }
+    if(!moving&&hulls.length){
+      // Two lines of painted strokes above the shoreward float rail.
+      let title=0,service=0;
+      for(let i=0;i<position.count;i++){
+        if(position.getZ(i)<6.62||position.getZ(i)>6.665||position.getX(i)>-1.55)continue;
+        const y=position.getY(i);
+        if(y>2.16&&y<2.6)title++;
+        if(y>1.78&&y<2.1)service++;
+      }
+      assert.ok(title>90&&service>90,record.id+' boarding sign');
+    }
   }
+  assert.ok(triangles<=(tier==='light'?21000:34000),tier+' lagoon detail budget');
   const accessible=pieces.filter(p=>!p.record.id.startsWith('lagoon_launch_'));
   assert.equal(accessible.length,7);
   for(const {mesh,record} of accessible){
@@ -51,6 +74,20 @@ for(const tier of ['full','light']){
       const stern=world(-23.25,0),bow=world(23.25,0);
       assert.ok(Math.hypot(stern.x-2102.503,stern.z-3621.082)<.02);
       assert.ok(Math.hypot(bow.x-2124.515,bow.z-3662.036)<.02);
+      // Guide p. 124. The middle two yards are close together on
+      // both forward masts. Count actual spars four metres off axis.
+      for(const mast of [2,11]){
+        const origin=mesh.localToWorld(new T.Vector3(mast,8,4));
+        const hits=new T.Raycaster(origin,new T.Vector3(0,1,0),0,20).intersectObject(mesh);
+        const heights=[];
+        for(const {point,face} of hits){
+          // A sloping stay above the spar may cross the same ray.
+          if(Math.abs(face.normal.z)>.01)continue;
+          if(!heights.length||point.y-heights.at(-1)>.5)heights.push(point.y);
+        }
+        assert.equal(heights.length,4,'Byrd yards at '+mast);
+        assert.ok(heights[2]-heights[1]<1.4,'paired topsail yards');
+      }
     }
     for(const sprint of [true,false]){
       walker.teleport({local_e:eye.x,local_n:-eye.z,yaw_deg});
@@ -68,6 +105,14 @@ for(const tier of ['full','light']){
       const hit=new T.Raycaster(new T.Vector3(p.x,y+.12,p.z),new T.Vector3(0,-1,0),0,.2)
         .intersectObject(mesh)[0];
       assert.ok(hit&&Math.abs(y-hit.point.y)<.005,record.id+' height at '+i);
+      // Collision polygons alone cannot detect a spar through the
+      // boarding aisle or a sign jutting out over a gangway.
+      for(const dx of [-.55,.55]){
+        const foot=world(x+dx,start+.05+i*(end-start-.4)/60);
+        foot.y=y+.15;
+        const blocking=new T.Raycaster(foot,new T.Vector3(0,1,0),0,1.72).intersectObject(mesh)[0];
+        assert.ok(!blocking,record.id+' boarding clearance at '+i);
+      }
     }
   }
   const moving=pieces.filter(p=>p.record.id.startsWith('lagoon_launch_'));
