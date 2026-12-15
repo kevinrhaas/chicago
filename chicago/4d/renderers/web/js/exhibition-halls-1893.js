@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Only the 1893 district requests these elevations. Keep their faces in the
 // existing ground tiles so that picking and shadows use the same geometry.
+import { drawMarineCafe } from './marine-cafe-1893.js';
 import { drawManufactures } from './manufactures-1893.js';
 import { drawElectricity } from './electricity-1893.js';
 import { drawAgriculture } from './agriculture-1893.js';
@@ -43,6 +44,7 @@ export const halls = new Map([
   ['womans_building', drawWoman],
   ['illinois_building', drawIllinois],
   ['us_government', drawGovernment],
+  ['marine_cafe', drawMarineCafe],
   ['foreign_japan', drawJapan],
   ['foreign_germany', drawGermanyPavilion],
   ['foreign_spain', drawSpain],

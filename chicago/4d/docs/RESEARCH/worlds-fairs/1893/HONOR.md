@@ -2,7 +2,7 @@
 
 See the [photographic comparisons](ELEVATIONS.md) for the rebuilt elevations. The dimensions below describe the initial map records.
 
-The 39 exterior records here surround the separately modeled Administration Building. The district includes the two sides of the Grand Basin, the halls west of the North Canal, the terminal tracks’ head houses and service strip, and the lakefront as far south as Forestry. The north and Midway districts continue from there.
+The 40 exterior records here surround the separately modeled Administration Building. The district includes the two sides of the Grand Basin, the halls west of the North Canal, the terminal tracks’ head houses and service strip, and the lakefront as far south as Forestry. The north and Midway districts continue from there.
 
 ## Plan
 
@@ -30,15 +30,15 @@ The district represents exteriors. Selected elevations include flagpoles and sim
 
 ## Where the terrain limits the plan
 
-A 2.25 m dry margin clips the southeast corner of Agriculture, the north side of Music Hall, corners of the Casino and La Rábida and the south bank of the Peristyle. The water mask covers about 21 percent of the mapped Music Hall rectangle before that margin, so refining this harbor edge deserves priority. The fire station immediately east of Agriculture falls entirely in the inlet and remains unresolved. At the Transportation Annex the elevated line acts as a surface route in the scene. The model separates two shed outlines along that approach to keep it passable. The bulk of the annex and the primary exhibition hall remain in place.
+The [harbor and inlet survey](terrain/README.md#harbor-inlet-and-island-banks) restores the full Music Hall, Casino and Agriculture rectangles, the stepped convent outline and a second fire and guard station immediately east of Agriculture. The inlet remains open beside the station. At the Transportation Annex the elevated line acts as a surface route in the scene. The model separates two shed outlines along that approach to keep it passable. The bulk of the annex and the primary exhibition hall remain in place.
 
-The terminal approach reaches the west bank on the north side of the terminal and the Administration Building. A dry walk along the west bank, around the south end of the canal and back up the east bank reaches the Water Gate. Crossing the Grand Basin itself would need a bridge or a boat. Shoreline corrections, waterborne sculpture, the landing pier and the exact outlines of outdoor exhibits remain open in the district inventory.
+The terminal approach reaches the west bank on the north side of the terminal and the Administration Building. A dry walk along the west bank, around the south end of the canal and back up the east bank reaches the Water Gate. Crossing the Grand Basin itself would need a bridge or a boat. The landing pier and exact outlines of outdoor exhibits still need work.
 
 ## Walk check and next survey
 
 From the 4D directory run `node tools/test_court_walk_1893.mjs`. Both detail settings covered 1,469.9 m on the compiled terrain, using the actual nearby building boundaries. The test turns at each bend and checks the ground on every step.
 
-For the next survey, compare the Music Hall landing and the fire station’s headland against the separately registered Raymond & Whitcomb sheet. The existing terrain field notes measure a 42.59 m discrepancy between plan readings at the made shore opposite Manufactures. That value applies to one sampled shore point. A uniform shift of the Court would lose the current street registration. Trace individual quay edges, identify bridge abutments in dated photographs, and rerun the walk before restoring the cut corners or adding the pier.
+The separately registered Raymond & Whitcomb sheet confirms a paved landing at Music Hall and a projection into the inlet by the fire station. The existing terrain field notes measure a 42.59 m discrepancy between plan readings at the made shore opposite Manufactures. That value applies to one sampled shore point. A uniform shift of the Court would lose the current street registration. Check the abutments against dated photographs before adding the pier.
 
 ## Pedestrian surfaces
 
@@ -46,9 +46,9 @@ The [walk survey](../../../../data/traces/fairgrounds/1893/honor-walks.json) rec
 
 The 1893 Union News plan (5949 × 4338, Jackson Park registration) guides the promenade axes, paired walks on each bank of the Grand Basin, the lakeside lawns and the open space between the Terminal, Administration, Electricity and Machinery buildings.
 
-Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The walk atop the Peristyle is omitted.
+Flinn’s Official Guide describes the Court arcades and colonnade (pp. 84–86), the Manufactures lawns and promenades (pp. 91–93) and the meeting of two promenades at Choral Hall (pp. 164–165). Arcade approaches end at the modeled walls. The Peristyle’s outer span carries a walk across the Water Gate.
 
-Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. No bridge over a canal, the inner inlet or the Water Gate is assumed.
+Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. Bridge decks are modeled separately from bank paving.
 
 The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.
 

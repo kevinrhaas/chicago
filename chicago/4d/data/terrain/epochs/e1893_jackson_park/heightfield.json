@@ -24,11 +24,11 @@
   "min_m": -2.807,
   "max_m": 1.718,
   "water_surface_m": 0.193,
-  "water_fraction": 0.26171,
+  "water_fraction": 0.26044,
   "preserve_relief": true,
   "bounded_walk": true,
   "mesh_max_interpolation_error_m": 0.025,
-  "inputs_sha256": "5e4533d6a15989f90c78ba5d537dc06496fbe03b730373fed1b137a30aab3f46",
+  "inputs_sha256": "147ea3b50bcee88e14473755c179fc93e41ab8cfa9e36e26e56d382be7b38b89",
   "controls": [
     {
       "id": "midway_woodlawn_crossing",
@@ -134,6 +134,104 @@
       "local_n": -11843.02,
       "surface": "dry",
       "ground_m": 1.718
+    },
+    {
+      "id": "music_hall_north",
+      "local_e": 5191.53,
+      "local_n": -11703.39,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "casino_east",
+      "local_e": 5323.46,
+      "local_n": -11912.21,
+      "surface": "dry",
+      "ground_m": 1.3822
+    },
+    {
+      "id": "convent_headland",
+      "local_e": 5346.42,
+      "local_n": -11988.27,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "guard_station",
+      "local_e": 5232.62,
+      "local_n": -11977.82,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "agriculture_east",
+      "local_e": 5255.73,
+      "local_n": -12088.73,
+      "surface": "dry",
+      "ground_m": 1.6631
+    },
+    {
+      "id": "illinois_corner",
+      "local_e": 4454.83,
+      "local_n": -10890.19,
+      "surface": "dry",
+      "ground_m": 1.1114
+    },
+    {
+      "id": "island_north_booth",
+      "local_e": 4484.44,
+      "local_n": -11125.12,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "hunters_camp",
+      "local_e": 4535.13,
+      "local_n": -11690.16,
+      "surface": "dry",
+      "ground_m": 1.718
+    },
+    {
+      "id": "squatters_hut",
+      "local_e": 4576.74,
+      "local_n": -11673.33,
+      "surface": "dry",
+      "ground_m": 1.7068
+    },
+    {
+      "id": "inlet_head",
+      "local_e": 5261.84,
+      "local_n": -11987.07,
+      "surface": "wet",
+      "ground_m": -1.9726
+    },
+    {
+      "id": "inlet_narrows",
+      "local_e": 5261.5,
+      "local_n": -12045.56,
+      "surface": "wet",
+      "ground_m": -0.7628
+    },
+    {
+      "id": "inlet_return",
+      "local_e": 5277.8,
+      "local_n": -12095.08,
+      "surface": "wet",
+      "ground_m": -1.1675
+    },
+    {
+      "id": "hunters_north_channel",
+      "local_e": 4531.43,
+      "local_n": -11661.83,
+      "surface": "wet",
+      "ground_m": -1.8236
+    },
+    {
+      "id": "hunters_south_channel",
+      "local_e": 4531.12,
+      "local_n": -11728.0,
+      "surface": "wet",
+      "ground_m": -1.5163
     },
     {
       "id": "dry_spawn",

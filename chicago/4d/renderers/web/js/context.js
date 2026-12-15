@@ -339,6 +339,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
   const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
+  const crossings = historic
+    ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
+  if (crossings) {
+    for (const { piece, pick } of crossings.pieces) {
+      out.group.add(piece);
+      meshes.push(piece);
+      pickable.set(piece, pick);
+      out.census.triangles += piece.geometry.getAttribute('position').count / 3;
+    }
+    (out.decks ??= []).push(...crossings.decks);
+    footprints.push(...crossings.footprints);
+    streets.push(...crossings.streets);
+  }
   const topiary=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
@@ -395,6 +408,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     }
     footprints.push(...rail.footprints);
   }
+  let landing;
+  if (historic) {
+    const { createLandingPier } = await import('./landing-pier-1893.js');
+    landing=createLandingPier(detail,confidence);
+    for (const {mesh,site} of landing.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh,site);
+      out.census.triangles+=mesh.geometry.index.count/3;
+    }
+    footprints.push(...landing.footprints);
+    (out.decks ??= []).push(...landing.decks);
+  }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
     const { furnishFair } = await import('./fair-furnishings.js');
@@ -438,6 +464,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     out.update = (dt,camera,windMps) => {
       before?.(dt,camera);
       cloth.update(dt,windMps);
+      landing.update(dt);
     };
     out.disposeFairWind = cloth.dispose;
   }
@@ -468,12 +495,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   // The fair buildings are batched by ground tile and have no individual
   // registry entry. A photo destination and a tap must open the same card.
   const fairSites = new Map();
+  for (const site of crossings?.sites ?? []) fairSites.set(site.id, site);
   if (historic) {
     for (const district of out.doc.fair_districts ?? []) {
       for (const building of district.buildings) fairSites.set(building.id, building);
     }
     if (landmark) fairSites.set(landmark.id, landmark);
     for (const site of out.doc.fair_basin?.sites ?? []) fairSites.set(site.id, site);
+    for (const site of landing.sites) fairSites.set(site.id,site);
   } else if (landmark?.id === 'hall_of_science_1933') {
     for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {

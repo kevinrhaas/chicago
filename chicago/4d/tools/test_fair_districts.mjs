@@ -233,6 +233,53 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       const [e,n,x,y]=city.doc.batches.find(b=>b.id==='streets').rows.find(
         r=>r[4]==='63rd_st' && r[0]<3853 && r[2]>3853);
       const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+      // Follow both sides of the Landing Pier from dry land to the lake end.
+      // Pier-local z points toward the South Inlet. The journey stays on
+      // the planks even where the underlying heightfield is deep water.
+      {
+        const angle=Math.atan2(.397,.9178),u=Math.cos(angle),v=Math.sin(angle);
+        const at=(x,z)=>[5378.69+x*u+z*v,-11874.615+x*v-z*u];
+        const lake=city.group.children.filter(m=>m.name.startsWith('context:fair:lake:'));
+        for(const id of ['great_landing_pier','moving_sidewalk','christopher_columbus']) {
+          assert.ok(lake.some(m=>m.name.endsWith(':'+id)));
+          assert.ok(city.fairRecord(id)?.sidecar.research_note,id);
+        }
+        const deck=lake.find(m=>m.material.map);
+        const down=new THREE.Vector3(0,-1,0);
+        for(const z of [-30,30]) {
+          const start=z<0?-99:-193.4;
+          const [e,n]=at(start,z),[end]=at(592,z);
+          assert.ok(dry(e,n),'pier does not start on land');
+          walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(u,v)*180/Math.PI});
+          const s=walker.state;
+          let samples=0;
+          for(let k=0;k<6000 && s.e<end;k++) {
+            const prev=s.e;
+            walker.update(.05,move);
+            assert.ok(s.e>prev+.01,'pier blocked at '+s.e+','+s.n);
+            assert.ok(Math.abs(s.n-n-(s.e-e)*v/u)<.15,'pier lateral drift');
+            if(!dry(s.e,s.n) && k%120===0) {
+              const ray=new THREE.Raycaster(new THREE.Vector3(s.e,4,-s.n),down);
+              const [hit]=ray.intersectObject(deck,false);
+              assert.ok(hit && Math.abs(hit.point.y-s.groundY)<.001,'pier height');
+              samples++;
+            }
+          }
+          assert.ok(s.e>=end && samples>15,'incomplete crossing');
+        }
+        const craft=lake.filter(m=>/:(lagoon_|christopher_columbus)/.test(m.name));
+        assert.equal(craft.length,7);
+        for(const m of craft) {
+          const p=m.geometry.getAttribute('position');
+          const v=new THREE.Vector3();
+          for(let k=0;k<p.count;k++) {
+            v.fromBufferAttribute(p,k).applyMatrix4(m.matrixWorld);
+            if(v.y<field.meta.water_surface_m+.17) {
+              assert.ok(field.contains(v.x,-v.z) && !dry(v.x,-v.z),m.name+' aground');
+            }
+          }
+        }
+      }
       walker.teleport({local_e:e,local_n:n,yaw_deg:Math.atan2(x-e,y-n)*180/Math.PI});
       while (walker.state.e<3925) {
         const before=walker.state.e;
@@ -395,7 +442,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           assert.ok(progress()<-.57 && Math.abs(s.groundY-terrain.walkHeight(s.e,s.n))<.002,prefix+' back at grade');
           visits++;
         }
-        assert.equal(visits,82,'58 existing approaches plus 24 pavilion stairs');
+        assert.equal(visits,84,'82 previous approaches plus both Marine Café stairs');
         assert.equal(decks.filter(d=>d.id.startsWith('midway_18:2:stairs:')).length,4,
           'the temple apron and all three steps at the ticket office');
       }
@@ -528,7 +575,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         'manufactures_liberal_arts', 'electricity_building', 'agriculture_hall',
         'machinery_hall', 'mines_mining', 'transportation_building',
         'horticulture', 'palace_fine_arts', 'womans_building',
-        'illinois_building', 'us_government',
+        'illinois_building', 'us_government', 'marine_cafe',
         ...sites.filter(s=>s.id.startsWith('foreign_')).map(s=>s.id),
       ];
       const down = new THREE.Vector3(0,-1,0);
@@ -551,7 +598,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         const [hit]=new THREE.Raycaster(origin,down).intersectObject(piece);
         assert.ok(hit && hit.point.y>1,id+' roof');
         assert.equal(pick(hit.faceIndex).id,id);
-        if (id.startsWith('foreign_')) {
+        if (id.startsWith('foreign_') || id==='marine_cafe') {
           // Check actual tread surfaces in both detail levels.
           if (id==='foreign_germany') assert.equal(layer.decks.length,21);
           if (!['foreign_nicaragua','foreign_japan'].includes(id)) assert.ok(layer.decks.length,id);

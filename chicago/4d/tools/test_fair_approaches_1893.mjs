@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { createWalker } = await import('../renderers/web/js/walker.js');
+const dataBase = new URL('../data/', import.meta.url);
+const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
+const field = await loadHeightfield(scene.terrain_epoch);
+const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
+const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
+const move = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
+const { spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const pictures = JSON.parse(await readFile(new URL('pictures/1893.json', dataBase)));
+const paths = new Map();
+for (const district of ['honor','north','midway']) {
+  const source = new URL('traces/fairgrounds/1893/' + district + '-walks.json', dataBase);
+  for (const f of JSON.parse(await readFile(source)).features) if (f.line) paths.set(f.name,f.line);
+}
+
+const station = 'Transportation Annex Elevated approach';
+const routes = [
+  station, 'Gallery garden terrace', 'Colorado and Michigan', 'New South Wales',
+  'Illinois east walk', 'Illinois crescent', 'Horticulture north court', 'Horticulture south court',
+  'Polish Café approach', 'Annex and track displays', 'Transportation Annex trackside walk',
+  'West subway entrance approach from 60th Street', 'North compound passage',
+  'Java Village twin entrances', 'Java Village east entrance', 'Java Village inner court',
+  'Windmills and French Colonies walk', 'Outdoor exhibits to Anthropology',
+  'Ho-o-den north path', 'Ho-o-den east path', 'Ho-o-den east stair',
+  'Hunters’ Camp path', 'Hunters’ Camp cabin', 'Hunters’ Camp bridge landing',
+];
+const idle = { ...move, forward: 0 };
+
+for (const detail of ['light', 'full']) {
+  const original = globalThis.fetch;
+  let city;
+  try {
+    globalThis.fetch = async url => {
+      assert.equal(url.href,new URL('context/1893.json',dataBase).href);
+      return new Response(await readFile(url),{headers:{'content-type':'application/json'}});
+    };
+    city = await createContext({sceneId:'1893',dataBase,terrain,detail});
+  } finally {
+    globalThis.fetch = original;
+  }
+  const camera = new THREE.PerspectiveCamera(65,1,.1,5000);
+  const walker = createWalker({camera,terrain,spawn:scene.spawn,decks:city.decks});
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const s = walker.state;
+  const dist = (e,n) => Math.hypot(e-s.e,n-s.n);
+
+  // Teleport alone cannot detect a stand inside another exhibit. The
+  // first idle frame resolves collisions even when no key is held.
+  function stand(e,n,label) {
+    assert.ok(dry(e,n),label+' on wet ground');
+    walker.teleport({local_e:e,local_n:n});
+    walker.update(.05,idle);
+    assert.ok(!s.flying && dist(e,n)<.01,label+' displaced from '+[e,n]);
+  }
+
+  // Turn at the bends, never jump to them. Walk back without resetting
+  // between the last bend and the return. Include the station climb.
+  function walk(path,label) {
+    let metres=0;
+    for (const [e,n] of path) {
+      walker.teleport({yaw_deg:Math.atan2(e-s.e,n-s.n)*180/Math.PI});
+      while (dist(e,n)>.16) {
+        const before=dist(e,n), y=s.groundY;
+        walker.update(.05,move);
+        const progress=before-dist(e,n);
+        assert.ok(progress>.02 && !s.flying && dry(s.e,s.n) && Math.abs(s.groundY-y)<=.35,
+          label+' blocked near '+[s.e,s.n]);
+        metres+=progress;
+      }
+    }
+    return metres;
+  }
+  let metres=0;
+  for (const name of routes) {
+    const line=paths.get(name);
+    assert.ok(line?.length>=2,name);
+    stand(...line[0],name);
+    metres+=walk(line.slice(1),name);
+    if (name===station) {
+      const grade=s.groundY;
+      const floor=city.decks.find(d=>d.id==='rail:station-concourse');
+      const target=[0,1].map(i=>floor.pts.reduce((sum,p)=>sum+p[i],0)/floor.pts.length);
+      metres+=walk([target],name);
+      assert.ok(Math.abs(s.groundY-grade-14.54)<.03,'concourse rise');
+      metres+=walk([line.at(-1)],name);
+      assert.ok(Math.abs(s.groundY-grade)<.03,'back at station entrance');
+    }
+    metres+=walk(line.slice(0,-1).reverse(),name);
+  }
+
+  let spots=0;
+  const gallery=new Set(['fair-1893-agriculture','fair-1893-cairo','fair-1893-cairo-minaret',
+    'fair-1893-libbey-field']);
+  for (const [id,photos] of Object.entries(pictures.by_structure)) {
+    const placement=city.exhibitRecord(id).sidecar.placement;
+    for (const photo of photos) {
+      const pose=spotTarget(photo,placement);
+      if (gallery.delete(photo.id)) assert.ok(!pose && photo.view_note,photo.id);
+      if (!pose) continue;
+      spots++;
+      stand(pose.e,pose.n,photo.id);
+      if (id==='anthropology') {
+        assert.match(photo.exhibit_caption,/nearby view from the terrace/i);
+        camera.position.set(s.e,s.groundY+1.65,-s.n);
+        camera.rotation.set(pose.pitch*Math.PI/180,-pose.yaw*Math.PI/180,0,'YXZ');
+        camera.updateMatrixWorld();
+        assert.equal(city.pickAt({x:0,y:0},camera)?.id,id);
+        // Reach the spot from the adjoining promenade on foot as well.
+        const approach=[5403.65,-12400.4];
+        stand(...approach,photo.id);
+        metres+=walk([[pose.e,pose.n],approach],photo.id);
+      }
+    }
+  }
+  assert.equal(gallery.size,0);
+  assert.ok(spots>=16);
+  city.dispose();
+  console.log('1893',detail,routes.length,'walks out and back,',metres.toFixed(1),'m,',spots,'photo stands');
+}

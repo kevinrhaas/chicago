@@ -133,6 +133,104 @@
       ],
       "wet": false
     },
+    "music_hall_north": {
+      "east_north_m": [
+        5191.53,
+        -11703.39
+      ],
+      "wet": false
+    },
+    "casino_east": {
+      "east_north_m": [
+        5323.46,
+        -11912.21
+      ],
+      "wet": false
+    },
+    "convent_headland": {
+      "east_north_m": [
+        5346.42,
+        -11988.27
+      ],
+      "wet": false
+    },
+    "guard_station": {
+      "east_north_m": [
+        5232.62,
+        -11977.82
+      ],
+      "wet": false
+    },
+    "agriculture_east": {
+      "east_north_m": [
+        5255.73,
+        -12088.73
+      ],
+      "wet": false
+    },
+    "illinois_corner": {
+      "east_north_m": [
+        4454.83,
+        -10890.19
+      ],
+      "wet": false
+    },
+    "island_north_booth": {
+      "east_north_m": [
+        4484.44,
+        -11125.12
+      ],
+      "wet": false
+    },
+    "hunters_camp": {
+      "east_north_m": [
+        4535.13,
+        -11690.16
+      ],
+      "wet": false
+    },
+    "squatters_hut": {
+      "east_north_m": [
+        4576.74,
+        -11673.33
+      ],
+      "wet": false
+    },
+    "inlet_head": {
+      "east_north_m": [
+        5261.84,
+        -11987.07
+      ],
+      "wet": true
+    },
+    "inlet_narrows": {
+      "east_north_m": [
+        5261.5,
+        -12045.56
+      ],
+      "wet": true
+    },
+    "inlet_return": {
+      "east_north_m": [
+        5277.8,
+        -12095.08
+      ],
+      "wet": true
+    },
+    "hunters_north_channel": {
+      "east_north_m": [
+        4531.43,
+        -11661.83
+      ],
+      "wet": true
+    },
+    "hunters_south_channel": {
+      "east_north_m": [
+        4531.12,
+        -11728.0
+      ],
+      "wet": true
+    },
     "lake_michigan": {
       "east_north_m": [
         5527.74,
