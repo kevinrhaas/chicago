@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source=await readFile(new URL('./smoke_renderer.mjs',import.meta.url),'utf8');
-const start=source.indexOf('async function captureWithRestoreState(');
+const start=source.indexOf('function signatureDistance(');
 const end=source.indexOf('// The gate is both viewports',start);
 assert.ok(start>=0&&end>start,'exercise the actual capture helper');
 const helper=source.slice(start,end);
@@ -22,7 +22,7 @@ function harness(states,{stalled=false,humans}={}){
   vm.runInContext(helper,context);
   // Playwright's page.evaluate always answers with a promise, whatever the function returns.
   const page={evaluate:async(fn,arg)=>fn(arg)};
-  return{run:when=>context.captureWithRestoreState(page,12,when),get captures(){return captures;},get frames(){return at+1;}};
+  return{api,context,page,run:when=>context.captureWithRestoreState(page,12,when),get captures(){return captures;},get frames(){return at+1;}};
 }
 
 const normal=harness([pending,pending,landed]);
@@ -60,3 +60,39 @@ await held.run('after');
 assert.equal(people.group.visible,false,'the restored frame keeps the hold the baseline took');
 assert.equal(people.heldByPair,live,'a second capture does not stack the hold');
 console.log('PASS actual capture helper: observed pending/landing states, four quiet observations, late-work reset, frame/wall deadlines and unchanged restoration capture; people held out of the baseline, not waited on; no browser/pixel acceptance');
+
+// T-4285: the same comparison serves both fence views. A large difference
+// only counts if the original frame returns when the fence is drawn again.
+async function fencePair({peak = 8, count = 5, residual = 0, fail = false} = {}) {
+  const people = {group: {visible: true}, update: live};
+  const {api, context, page} = harness([landed], {humans: people});
+  const group = {visible: true}, frames = [];
+  api.enclosures = {group};
+  api.setAnimationHold = value => { api.held = value; };
+  api.capture = async grid => {
+    assert.equal(grid, 96);
+    assert.ok(api.held && !people.group.visible);
+    frames.push(group.visible);
+    if (!group.visible && fail) throw Error('hidden capture failed');
+    const cells = Array(100).fill(0);
+    if (!group.visible) cells.fill(peak, 0, count);
+    else if (frames.length === 3) cells[0] = residual;
+    return {cells};
+  };
+  let passed;
+  context.check = (_, ok) => { passed = ok; };
+  try {
+    await context.checkFenceVisibility(page, 'fence');
+    assert.deepEqual(frames, [true, false, true]);
+    return passed;
+  } finally {
+    assert.ok(group.visible && !api.held && people.group.visible && people.update === live);
+  }
+}
+assert.equal(await fencePair(), true);
+assert.equal(await fencePair({peak: 0}), false, 'missing fence');
+assert.equal(await fencePair({count: 3}), false, 'insufficient mean contrast');
+assert.equal(await fencePair({peak: 5, count: 10}), false, 'insufficient peak contrast');
+assert.equal(await fencePair({residual: 8}), false, 'unrelated scene movement');
+await assert.rejects(fencePair({fail: true}), /hidden capture failed/);
+console.log('PASS fence comparison rejects missing rails and scene motion, and restores visibility and animation after capture errors');
