@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 3865, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Turn the corner at 57th and Stony Island', kind: 'feature',
+    items: [
+      'Walk past nine shop fronts on 57th Street and four on the return. Look into the recessed entrances from the boardwalk.',
+      'Find the Vendome Club Hotel and climb its front steps.',
+    ] },
+  { v: 3864, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'See the whole Ferris Wheel from the Midway', kind: 'feature',
+    items: [
+      'Choose the full-wheel view or walk to the boarding platforms to see the gates, machinery and hanging cars.',
+      'Follow the lower walk under the Woodlawn crossing or take the upper route.',
+      'Enter the Irish courtyards and the Japanese Bazaar, walk the Turkish Village and climb the steps of the Indian Bazaar and Muybridge’s lecture hall.',
+    ] },
+  { v: 3863, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Visit the state houses on the north grounds', kind: 'feature',
+    items: [
+      'Look for the Nebraska porches, Indiana towers, Florida fort and Virginia’s Mount Vernon replica.',
+      'Climb the new entrance stairs and inspect the evidence for each building.',
+    ] },
+  { v: 3862, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Follow the Intramural Railway around the fair', kind: 'feature',
+    items: [
+      'Trace the double track and turning loops on the map. Look for the open-sided four-car electric train.',
+      'Take the station stairs and cross the footbridge by the terminal. The train is on display.',
+    ] },
   { v: 3861, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Follow Michigan Avenue and East 22nd Street in 1933', kind: 'feature',
     items: [
       'Three street connections use earlier surveys checked against the later grid, with sidewalks continuing to the next junction.',
