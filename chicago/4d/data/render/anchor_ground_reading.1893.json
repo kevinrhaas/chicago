@@ -95,6 +95,20 @@
       "inside_a_roof": null
     },
     {
+      "id": "ferris_wheel_overlook",
+      "local_e": 3134.36,
+      "local_n": -11209.866,
+      "aerial": true,
+      "altitude_m": 49.9,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
+    },
+    {
       "id": "jaunt_peristyle_water_gate_bank",
       "local_e": 5236.98,
       "local_n": -11883.27,
@@ -148,7 +162,7 @@
     }
   ],
   "totals": {
-    "anchors": 10,
+    "anchors": 11,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

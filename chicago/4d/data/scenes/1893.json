@@ -69,6 +69,16 @@
       "yaw_deg": 270
     },
     {
+      "id": "ferris_wheel_overlook",
+      "label": "Ferris Wheel and Midway from the southwest",
+      "short": "Full Ferris Wheel",
+      "local_e": 3134.36,
+      "local_n": -11209.866,
+      "yaw_deg": 31.9,
+      "pitch_deg": -4.4,
+      "altitude_m": 49.9
+    },
+    {
       "id": "jaunt_peristyle_water_gate_bank",
       "label": "Water Gate site at the Grand Basin",
       "short": "Water Gate site",

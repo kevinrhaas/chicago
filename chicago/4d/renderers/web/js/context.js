@@ -278,7 +278,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       pickable.set(mesh,owner);
       out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
     }
-    out.census.buildings += out.doc.neighborhood.rows.length + 1 + background.masses.length;
+    // The two surveyed hotels each have a single inspection record.
+    out.census.buildings += out.doc.neighborhood.rows.length + 2 + background.masses.length;
   } else {
     footprints.push(...addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {
@@ -342,6 +343,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   const crossings = historic
     ? (await import('./fair-crossings-1893.js')).fairCrossings(ground, confidence, detail) : null;
   if (crossings) {
+    (await import('./woodlawn-viaduct-1893.js')).addWoodlawnViaduct(crossings,ground,confidence,detail);
     for (const { piece, pick } of crossings.pieces) {
       out.group.add(piece);
       meshes.push(piece);
@@ -363,7 +365,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       meshes.push(piece);
       pickable.set(piece, pick);
       const geo = piece.geometry;
-      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3;
+      out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3 * (piece.count ?? 1);
     }
     if (result.decks.length) (out.decks ??= []).push(...result.decks);
     out.census.buildings += result.buildings;
@@ -407,6 +409,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count/3 * (mesh.count ?? 1);
     }
     footprints.push(...rail.footprints);
+    out.intramural=rail.electric;
   }
   let landing;
   if (historic) {
@@ -460,10 +463,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     const { finishFairSurfaces } = await import('./fair-materials-1893.js');
     finishFairSurfaces(meshes,confidence);
     const cloth = wind.installFairWind(meshes);
+    const wheel = meshes.find(mesh=>mesh.userData.advanceWheel)?.userData;
     const before = out.update;
     out.update = (dt,camera,windMps) => {
       before?.(dt,camera);
       cloth.update(dt,windMps);
+      wheel?.advanceWheel(dt);
       landing.update(dt);
     };
     out.disposeFairWind = cloth.dispose;
@@ -621,6 +626,11 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
     }
   }
   await addFairMassing(out, ground, confidence, meshes, detail, streets);
+  if(out.intramural){
+    const name='Intramural Railway', colour='#bd6740';
+    for(const pts of out.intramural.lines)railLines.push({name,colour,weight:1.8,pts});
+    railKey.set(name,{label:name,colour,dash:null});
+  }
   census.meshes = meshes.length;
   census.street_km = Math.round(streetLength / 100) / 10;
   out.streetRows = () => streets;

@@ -4,6 +4,7 @@
 // The cars hang vertically from their own pivots, even on the upper arc.
 import * as THREE from 'three';
 import { flagPanels } from './roof-cloth-1893.js';
+import { ferrisStation } from './ferris-station-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 
 const foot = 0.3048;
@@ -20,7 +21,32 @@ const trim = 0xf6ddad;
 const glass = 0x374756;
 const side = 15 * foot;
 
-export function createCustom(building, ground, confidence, detail) {
+// The Tribune anticipated twenty minutes per turn. Six groups load at
+// 60-degree intervals, then the second circuit is uninterrupted. The
+// twenty-second exchange and five-second speed transitions are estimates.
+export function ferrisAngle(seconds) {
+  const t = seconds % 2400;
+  const turn = Math.PI*2;
+  function progress(elapsed, duration) {
+    // Integral of a trapezoidal velocity curve, including both stops.
+    const v = Math.max(0, elapsed);
+    if (v < 5) return v*v/(10*(duration-5));
+    if (v > duration-5) return 1-(duration-v)**2/(10*(duration-5));
+    return (v-2.5)/(duration-5);
+  }
+  if (t >= 1200) return turn * (1+progress(t-1200,1200));
+  return turn * (Math.floor(t/200)+progress(t%200-20,180))/6;
+}
+
+// All six stationary car thresholds come from the same dimensions as
+// the rotating batch. Boarding is from the north, exit to the south.
+const cabinHeight = 9 * foot;
+export const platformLevels = Array.from({length:3}, (_,i) => {
+  const angle = (i+.5)*step;
+  return { x:rim*Math.sin(angle), floor:axle-rim*Math.cos(angle)-cabinHeight };
+});
+
+export function createCustom(building, ground, confidence, detail, access={}) {
   const light = detail === 'light';
   const feet = building.parts.slice(0, 2).flatMap(part => part.pts);
   const e = feet.reduce((sum, p) => sum + p[0], 0) / feet.length;
@@ -95,25 +121,19 @@ export function createCustom(building, ground, confidence, detail) {
     }, [0,z], [-4.8,z], axle + 4.7, 13*.194, light,
     {colors:[0xa33835, 0xf6edda], bands:13, canton:0x354970});
     const cover = 0x66817a;
-    const steps = light ? 6 : 10;
+    const steps = light ? 8 : 14;
     for (const direction of [-1, 1]) {
       const x = direction * 5.25;
       for (const d of [5.67, 11.2, 16.65]) {
-        box(x, 1.31, sign * d, 0.22, 2.62, 0.22, dark);
+        box(x, 2.06, sign * d, 0.22, 4.12, 0.22, dark);
       }
-      box(x, 2.68, sign * 11.4, 0.34, 0.36, 12, edge);
-      box(x, 0.59, sign * 11.4, 0.2, 1.18, 12, cover);
-      box(x, 1.19, sign * 11.4, 0.29, 0.09, 12, trim);
-    }
-    const risers = light ? 4 : 8;
-    for (let i = 0; i < risers; i++) {
-      const rise = (i + 1) * 1.42 / risers;
-      const run = 3.2 / risers;
-      box(0, rise / 2, sign * (8.45 - run * (i + 0.5)), 9.9, rise, run, 0x886e50);
+      box(x, 4.11, sign * 11.4, 0.34, 0.36, 12, edge);
+      box(x, 1.59, sign * 11.4, 0.2, 3.18, 12, cover);
+      box(x, 3.19, sign * 11.4, 0.29, 0.09, 12, trim);
     }
     const arc = i => {
       const t = (i / steps - 0.5) * Math.PI;
-      return new THREE.Vector3(5.25 * Math.sin(t), 2.74 + 2.56 * Math.cos(t), 11.4 * sign);
+      return new THREE.Vector3(5.25 * Math.sin(t), 4.11 + 1.92 * Math.cos(t), 11.4 * sign);
     };
     for (let i = 0; i < steps; i++) {
       const a = arc(i), b = arc(i + 1);
@@ -129,10 +149,18 @@ export function createCustom(building, ground, confidence, detail) {
     }
   }
 
-  // The loading deck and exposed ironwork are reconstructed. The engine
-  // below grade and the entrance queue are outside this exterior model.
-  box(0, 0.65, 0, 36, 1.46, 10.5, 0x765b47);
-  box(0, 1.38, 0, 36, 0.08, 10.5, 0xb99466);
+  function face(tint,a,b,c,d) {
+    const k=positions.length/3;
+    rgb.setHex(tint);
+    const nz=Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+    for (const p of [a,b,c,d]) {
+      positions.push(...p);
+      normals.push(0,0,nz);
+      colors.push(rgb.r,rgb.g,rgb.b);
+    }
+    indices.push(k,k+1,k+2,k,k+2,k+3);
+  }
+  ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels});
   hub(0, 32 * foot / 12, 45 * foot, dark);
   for (const sign of [-1, 1]) {
     towerTrim(sign);
@@ -171,56 +199,146 @@ export function createCustom(building, ground, confidence, detail) {
     box(0, axle, sign * 6.16, 2.44, 1.16, 1.83, dark);
   }
 
-  for (let i = 0; i < cars; i++) {
-    const angle = (i + 0.5) * step;
-    const next = angle + step;
-    for (const z of [-side, side]) {
-      const outer = point(angle, rim, z);
-      const inner = point(angle, inside, z);
-      beam(outer, point(next, rim, z), 0.56, edge);
-      beam(inner, point(next, inside, z), 0.38, iron);
-      beam(inner, outer, 0.31);
-      beam(inner, point(next, rim, z), 0.2);
-      beam(point(angle, 2.2, z), inner, light ? 0.13 : 0.09, dark);
-      if (!light) beam(point(angle + step, 2.2, z), inner, 0.09, dark);
-    }
-    beam(point(angle, rim, -side), point(angle, rim, side), 0.19, iron);
-    beam(point(angle, inside, -side), point(angle, inside, side), 0.23, iron);
-    if (!light) beam(point(angle, inside, -side), point(next, inside, side), 0.18);
-
-    const { x, y } = point(angle, rim, 0);
-    const w = 13 * foot, d = 27 * foot, h = 9 * foot;
-    box(x, y - h + 0.43, 0, w, 0.86, d, ocher);
-    box(x, y - 1.09, 0, w - 0.06, 1.57, d - 0.06, glass);
-    box(x, y - 0.15, 0, w + 0.12, 0.32, d + 0.14, trim);
-    for (const sign of [-1, 1]) {
-      if (!light) {
-        // Five glazed bays along each long side and a divided end window.
-        for (let j = 0; j <= 5; j++) {
-          box(x + sign * (w / 2 - 0.05), y - 1.09, (j / 5 - 0.5) * (d - 0.12),
-            0.13, 1.59, 0.12, trim);
-        }
-        box(x, y - 1.09, sign * d / 2, 0.15, 1.57, 0.1, trim);
+  // Keep fixed steelwork and the two bearing flags separate from the
+  // rotating wheel. The cars share one geometry and translate without
+  // inheriting the rotation of their supporting rods.
+  const station = batch('ferris-wheel-1893',1,true);
+  for (let i=0; i<cars; i++) {
+    const angle=(i+.5)*step, next=angle+step;
+    for (const z of [-side,side]) {
+      const outer=point(angle,rim,z);
+      const inner=point(angle,inside,z);
+      if (light) {
+        beam(outer,point(next,rim,z),.51,edge);
+        beam(inner,point(next,inside,z),.35,iron);
       } else {
-        box(x + sign * w / 2, y - 1.09, 0, 0.15, 1.59, 0.19, trim);
+        // Open web and twin flanges of the two circular trusses.
+        for (const [radius,depth] of [[rim,.55],[inside,.35]]) {
+          for (const s of [-1,1]) {
+            const r=radius+s*depth/2;
+            beam(point(angle,r,z),point(next,r,z),.128,edge);
+          }
+          const count=radius===rim ? 12 : 8;
+          for (let j=0; j<count; j++) {
+            const d=j%2===0 ? depth/2 : -depth/2;
+            beam(point(angle+step*j/count,radius+d,z),
+              point(angle+step*(j+1)/count,radius-d,z),.069,iron);
+          }
+        }
+      }
+      beam(inner,outer,.25);
+      beam(inner,point(next,rim,z),.17);
+      if (!light) beam(outer,point(next,inside,z),.096,edge);
+      // Paired 2½-inch suspension rods, fanning out at the inner crown.
+      for (const s of [-1,1]) beam(point(angle,2.2,z),point(angle+s*step*.5,inside,z),light?.09:.064,dark);
+      if (!light) {
+        for (const joint of [inner,outer]) box(joint.x,joint.y,z,.54,.55,.31,edge);
       }
     }
+    beam(point(angle,rim,-side),point(angle,rim,side),.19);
+    beam(point(angle,inside,-side),point(angle,inside,side),.21);
+    if (!light) beam(point(angle,inside,-side),point(next,inside,side),.14);
   }
+  const wheel=batch('ferris-rim-1893');
+  wheel.geometry.translate(0,-axle,0);
+  wheel.position.y+=axle;
 
+  // Nine by thirteen by twenty-seven feet. Five broad lights along each
+  // side. Both ends have a centre door, glazed transom and brass pull.
+  const w=13*foot, d=27*foot, h=cabinHeight;
+  const cream=0xf3dfb0, walnut=0x764932;
+  box(0,-h+.41,0,w,.82,d,ocher);
+  box(0,-1.085,0,w-.092,1.71,d-.092,glass);
+  box(0,-.163,0,w+.135,.246,d+.19,0x9a5237);
+  box(0,-.285,0,w+.15,.087,d+.20,cream);
+  box(0,-h+.046,0,w+.125,.108,d+.155,dark);
+  for (const s of [-1,1]) {
+    const end=s*d/2;
+    box(0,-1.875,end,w,.095,.118,cream);
+    box(s*w/2,-1.875,0,.118,.095,d,cream);
+    for (let j=0; j<=5; j++) {
+      const z=(j/5-.5)*(d-.12);
+      box(s*(w/2-.04),-1.097,z,.141,1.61,.115,cream);
+      if (j<5 && !light) {
+        box(s*(w/2+.008),-2.285,z+(d-.12)/10,.033,.447,1.374,walnut);
+        box(s*(w/2+.03),-2.285,z+(d-.12)/10,.027,.38,1.31,0xd6a254);
+      }
+    }
+    box(0,-1.47,end,1.038,2.31,.106,walnut);
+    box(0,-1.095,end+s*.067,.854,1.25,.051,glass);
+    box(0,-2.164,end+s*.067,.854,.609,.051,0xb17c42);
+    for (const t of [-1,1]) box(t*.569,-1.49,end,.109,2.357,.156,cream);
+    if (!light) {
+      box(.373,-1.75,end+s*.125,.044,.341,.055,0xeac275);
+      box(s*(w/2+.012),-.63,0,.076,.053,d,trim);
+      box(0,-.63,end+s*.076,w,.053,.038,trim);
+      for (const t of [-1,1]) box(t*1.21,-1.214,end,.052,1.31,.089,trim);
+      for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
+    }
+  }
+  const carsMesh=batch('ferris-cars-1893',cars);
+
+  // The two visible ends of the drive on each side spin in the opposite
+  // direction. The engine itself was sunk beneath the eastern half.
+  const radius=4.5*foot;
+  const center=2.853;
+  const gap=8*foot;
+  const ringCount=24;
+  const onRim=(j,r)=>new THREE.Vector3(Math.sin(j*2*Math.PI/ringCount)*r,
+    Math.cos(j*2*Math.PI/ringCount)*r,0);
+  for (let j=0; j<ringCount; j++) {
+    beam(onRim(j,radius-.13),onRim(j+1,radius-.13),.155,edge);
+    if (j%3===0) beam(onRim(j,0),onRim(j,radius-.18),.147,iron);
+    if (!light) beam(onRim(j,radius-.08),onRim(j,radius),.127,dark);
+  }
+  box(0,0,0,.44,.44,.29,edge);
+  const gears=batch('ferris-drive-1893',4);
   unitBox.dispose();
   drum.dispose();
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute('_confidence', new THREE.BufferAttribute(new Float32Array(positions.length / 3).fill(1), 1));
-  geometry.setIndex(indices);
-  tagFairCloth(geometry, cloth);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.67 });
-  confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(e, base, -n);
-  mesh.name = 'context:fair:ferris-wheel-1893';
-  mesh.receiveShadow = true;
-  return [mesh];
+
+  const matrix=new THREE.Matrix4();
+  for (const mesh of [gears,carsMesh]) {
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // A time-independent conservative sphere avoids clipping moving cars.
+    mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,axle,0),rim+8);
+  }
+  let seconds=43, last;
+  wheel.userData.advanceWheel=dt=>{
+    if (Number.isFinite(dt) && dt>0) seconds=(seconds+dt)%21600;
+    const angle=ferrisAngle(seconds)+Math.floor(seconds/2400)*4*Math.PI;
+    if (last===angle) return;
+    last=angle;
+    wheel.rotation.z=angle;
+    for (let i=0; i<cars; i++) {
+      const phi=(i+.5)*step-angle;
+      carsMesh.setMatrixAt(i,matrix.makeTranslation(rim*Math.sin(phi),axle+rim*Math.cos(phi),0));
+    }
+    let i=0;
+    matrix.makeRotationZ(-angle*rim/radius);
+    for (const x of [-gap,gap]) for (const z of [-side,side]) {
+      gears.setMatrixAt(i++,matrix.setPosition(x,center,z));
+    }
+    gears.instanceMatrix.needsUpdate=carsMesh.instanceMatrix.needsUpdate=true;
+  };
+  wheel.userData.advanceWheel(0);
+  return [station,wheel,carsMesh,gears];
+
+  function batch(name,count=1,fixed=false) {
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+    geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    geometry.setAttribute('_confidence',new THREE.BufferAttribute(
+      new Float32Array(positions.length/3).fill(1),1));
+    geometry.setIndex(indices);
+    if (fixed) tagFairCloth(geometry,cloth);
+    const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.69});
+    confidence?.patch(material);
+    const mesh=count>1 ? new THREE.InstancedMesh(geometry,material,count) : new THREE.Mesh(geometry,material);
+    mesh.position.set(e,base,-n);
+    mesh.name='context:fair:'+name;
+    mesh.receiveShadow=true;
+    positions.length=colors.length=normals.length=indices.length=0;
+    return mesh;
+  }
 }

@@ -6,7 +6,7 @@
   "date": "1893-06-18",
   "repository": "Chicagology, Columbian Exposition series, Ferris Wheel",
   "url": "https://chicagology.com/columbiaexpo/fair007/",
-  "locator": "June 18 article, site paragraph preceding How the Wheel Is Made, then How the Wheel Is Made, How Passengers Are Carried, Foundations of Concrete and Steel and the paragraph beginning The wheel points east and west. July 1 engraving of the wheel and cars.",
+  "locator": "June 18 article, site paragraph preceding How the Wheel Is Made, then How the Wheel Is Made, How Passengers Are Carried, Foundations of Concrete and Steel and the paragraph beginning The wheel points east and west. July 1 engraving of the wheel and cars. See also Power and Brakes and How to Get on Board.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "The newspaper account and Scientific American engraving were published in the United States in 1893. Only numerical readings and original geometry are used. No reproduction or modern editorial material ships.",
@@ -15,7 +15,10 @@
   "what_it_supplies": [
     "Central placement on the Midway, the wheel extending east and west between towers on the north and south",
     "The 250-foot wheel, 140-foot support towers, inner and outer crowns, axle, hubs, rods and truss framing",
-    "Thirty-six enclosed cars at equal intervals, each 27 by 13 by 9 feet with windows"
+    "Thirty-six enclosed cars at equal intervals, each 27 by 13 by 9 feet with windows",
+    "Six railed loading platforms on each side at differing heights, boarding to the north and exits to the south",
+    "Six-car stops, two revolutions for fifty cents and an anticipated twenty minutes per revolution",
+    "Engine sunk under the eastern half, paired nine-foot sprockets and drive chains"
   ],
   "what_it_does_not_supply": [
     "A surveyed site coordinate or measured paint colors",
