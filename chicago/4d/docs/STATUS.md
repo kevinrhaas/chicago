@@ -75,6 +75,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Fair entrances and exhibition houses (15 December 2026)
+
+All 467 [1893 fair paths](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) pass both ways in Full and Light. The 57 former endpoint misses now have 13 stair landings and 44 paved standing spots. Five pavilion entrances have new relief. [Visitor views](RESEARCH/worlds-fairs/ENTRANCE-VIEWS.md) also cover the eleven 1933 guide houses and four related displays. Rooms behind the windows are partial reconstructions. The houses remain closed to entry.
+
 ## Waterfronts at both fairs (15 December 2026)
 
 The [waterfront inspection](RESEARCH/worlds-fairs/WATERFRONT.md) covers the 1893 pier, canal and island crossings, both fleets, the 1933 lagoon bridges and the small craft reflected in the water. Six [1893 shore walks](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) now pass in both directions in Full and Light. Fifteen additional corrections cover the north grounds and Wooded Island. The Casino walk joins the timber apron by three treads. The date of the first moving sidewalk ride remains uncertain.

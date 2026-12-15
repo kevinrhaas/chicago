@@ -56,6 +56,45 @@ function pairedDoors(f,x0,x1,y0,y1,light) {
   ledge(x0,x1,y1-.06,y1,edge,.09,trim);
 }
 
+// Cut a sightline through a bank of lights without introducing a second,
+// transparent district batch. Reflections stay on the upper lights. The
+// glazed lower openings look into shallow rooms closed on all five sides.
+// Local metres along the reveal start at its left jamb.
+function displayBay(api,datum,face,left,right,low,high,depth,paint) {
+  const frame=facadeFrame(datum,api);
+  const a=face.xy(left), b=face.xy(right);
+  const c=face.xy(right,-depth), d=face.xy(left,-depth);
+  const back=frame(d,c), front=frame(a,b);
+  back.panel(0,back.w,low,high,paint);
+  api.strip(a,d,datum+low,datum+high,'#665954');
+  api.strip(c,b,datum+low,datum+high,'#504b47');
+  api.slab([a,b,c,d],datum+low,'#8d7968');
+  for(const v of [a,c,b,a,d,c]) api.vertex(v,datum+high,shadow);
+  return {front,back};
+}
+
+// The leaf frames, transom and latch line share the outer wall plane.
+// Keeping the middle lights clear gives the displays real parallax.
+function displayDoors(f,low,high,edge,light) {
+  const {w,ledge,panel}=f, mid=w/2;
+  ledge(0,w,low,low+.26,edge,.071,metal);
+  ledge(0,w,high-.36,high-.304,edge,.072,metal);
+  panel(0,w,high-.304,high,'#39474b',.025);
+  ledge(0,w,high-.07,high,edge,.085,metal);
+  for(const x of [.047,mid,w-.047]) {
+    ledge(x-.047,x+.047,low,high,edge,.094,metal);
+    if(!light) panel(x-.009,x+.009,low+.045,high-.06,'#81969e',.101);
+  }
+  for(const side of [-1,1]) {
+    const l=side<0 ? .047 : mid, x=mid+side*.105;
+    const r=side<0 ? mid : w-.047;
+    panel(l,r,high-.57,high-.36,'#364c56',.019);
+    ledge(l,r,low+.8,low+.855,edge,.072,metal);
+    ledge(x-.019,x+.019,low+.75,low+1.21,'#d9c59d',.137,metal);
+    if(!light) panel(l+.062,r-.062,low+.048,low+.197,metal,.079);
+  }
+}
+
 function florida(record,datum,bottom,api) {
   const {light,slab,strip}=api, frame=facadeFrame(datum,api);
   const [low,high]=record.parts, {pts:p,height_m:h,wall}=low;
@@ -71,6 +110,10 @@ function florida(record,datum,bottom,api) {
   const front=frame(p[4],p[5]);
   shrubs(api,front,datum);
   const left=3.22, right=7.56, sill=.24, head=cap-.98, inset=.29;
+  // Guide p. 70 describes this room as two storeys high, overlooked
+  // by a balcony. Return the first roof to the balcony edge so that it
+  // does not cut across the window at the junction between floors.
+  const balcony=2.28, depth=3.43;
   const lowFace=(f,i)=>{
     const {w,panel,ledge,xy}=f;
     if (i===4) {
@@ -83,10 +126,37 @@ function florida(record,datum,bottom,api) {
       const reveal=[xy(left),xy(right),xy(right,-inset),xy(left,-inset)];
       slab(reveal,datum+sill,stone);
       for (const j of [0,2,1,0,3,2]) api.vertex(reveal[j],datum+head,shadow);
-      const deep=frame(reveal[3],reveal[2]), pitch=deep.w/3;
+      const {front:deep,back}=displayBay(api,datum,frame(reveal[3],reveal[2]),
+        0,right-left,sill,head,depth,'#485559');
+      const pitch=deep.w/3;
+      const balustrade=frame(deep.xy(0,-balcony),deep.xy(deep.w,-balcony));
+      // The balcony floor is part of the roof slab below. Box in its
+      // underside, give the handrail a narrow highlight and space posts.
+      back.ledge(0,deep.w,h-.19,h-.002,'#a78f73',depth-balcony,shadow);
+      balustrade.ledge(0,deep.w,h-.023,h+.045,cream,.06,stone);
+      for(const y of [.32,.61,.91]) balustrade.ledge(0,deep.w,h+y,h+y+.041,metal,.048);
+      balustrade.ledge(0,deep.w,h+.951,h+.98,'#bfc8c5',.055);
+      const count=light ? 4 : 8;
+      for(let j=0;j<=count;j++) {
+        const x=.031+j*(deep.w-.062)/count;
+        balustrade.ledge(x-.024,x+.024,h,h+.935,metal,.043);
+      }
+      // The dark sill, light upholstery and framed high lights are
+      // reconstructed furnishings. The guide does not locate them.
+      back.ledge(.69,3.65,sill,sill+.21,'#43352e',1.1);
+      back.ledge(.69,3.65,sill+.21,sill+.44,'#b28d68',1.1,'#735748');
+      back.ledge(.69,3.65,sill+.44,sill+.86,'#8d735b',.49,'#b28d68');
+      for(const x of [.69,3.38]) back.ledge(x,x+.27,sill+.44,sill+.66,'#ac8764',1.1);
+      glazing(back,.36,deep.w-.36,h+.46,head-.27,3,light);
+      for(const x of [.16,deep.w-.16]) {
+        back.ledge(x-.14,x+.14,sill,h-.19,'#5e4e45',.67);
+        if(!light) for(const k of [-.08,.02]) {
+          back.ledge(x+k,x+k+.065,sill,h-.19,'#9c7b5d',.81,'#674c36');
+        }
+      }
       for (let j=0;j<3;j++) {
         const l=j*pitch, r=l+pitch;
-        deep.panel(l,r,sill,head,j===1 ? '#364c56' : '#26405a');
+        deep.panel(l,r,2.43,2.58,j===1 ? '#364c56' : '#26405a');
         deep.panel(l,r,head-1.18,head,'#39474b',.012);
         for (const y of [2.43,head-1.18]) {
           deep.ledge(l,r,y-.024,y+.024,metal,.058,shadow);
@@ -140,7 +210,7 @@ function florida(record,datum,bottom,api) {
   // Reverse the underside triangles to close the recess from street level.
   for (const i of [0,2,1,0,3,2]) api.vertex(portico[i],datum+h-.26,'#886859');
   strip(corner,p[2],datum+h-.26,datum+h,wall);
-  slab([...p.slice(0,5),front.xy(left),front.xy(left,-inset),front.xy(right,-inset),
+  slab([...p.slice(0,5),front.xy(left),front.xy(left,-inset-balcony),front.xy(right,-inset-balcony),
     front.xy(right),...p.slice(5)],datum+h,low.roof);
 
   // The low fascia turns the corner at the entrance. Keep the cap of
@@ -262,7 +332,7 @@ function glassBlock(record,datum,bottom,api) {
   const orange='#e26230', vermilion='#bc3824';
   sides(frame,tower.pts,(f,i)=>{
     const {panel,ledge,w}=f;
-    const y=i===2 ? bottom-datum : h;
+    const y=i===2 ? 2.69 : h;
     panel(0,w,y,top,orange);
     panel(.12,w-.12,y,top-.25,gold,.02);
     panel(0,w,y,y+.19,vermilion,.03);
@@ -272,15 +342,40 @@ function glassBlock(record,datum,bottom,api) {
     if (!light) for (let row=y+.16;row<top-.25;row+=.16) {
       panel(0,w,row,row+.012,'#c87833',.045);
     }
-    for (const x of [.12,w-.47]) ledge(x,x+.35,y,top,vermilion,.16,orange);
+    const baseY=i===2 ? bottom-datum : h;
+    for (const x of [.12,w-.47]) ledge(x,x+.35,baseY,top,vermilion,.16,orange);
     if (i!==2) return;
+    const l=w/2-1.03, r=w/2+1.03;
+    panel(l,r,baseY,.04,stone);
+    for(const [start,end] of [[0,l],[r,w]]) {
+      panel(start,end,baseY,y,orange);
+      panel(start,end,.1,y,gold,.02);
+      if(!light) for(let k=.16;k<y;k+=.16) panel(start,end,k,k+.012,'#c87833',.045);
+    }
     for (const k of [-1,1]) {
       const x=w/2+k*1.44;
       ledge(x-.34,x+.34,0,top-.14,orange,.39,vermilion);
     }
     ledge(w/2-.88,w/2+.88,2.91,top,'#9a3121',.46,vermilion);
     ledge(w/2-.23,w/2+.23,2.91,top,'#474967',.58,'#72342e');
-    glazing(f,w/2-1.03,w/2+1.03,.04,2.69,2,light,.08);
+    // Guide p. 70 identifies the nursery exhibit. A row of flower
+    // pots behind the glass and a short block sample wall suggest it.
+    const {front:door,back:display}=displayBay(api,datum,f,l,r,.04,y,1.52,'#375053');
+    displayDoors(door,.04,y,'#436768',light);
+    display.ledge(.14,1.92,.04,.68,'#426066',.56);
+    display.ledge(.1,1.96,.68,.75,pale,.63);
+    for(let j=0;j<4;j++) {
+      const x=.36+.445*j;
+      display.ledge(x-.129,x+.129,.75,.96,'#985538',.4);
+      display.ledge(x-.148,x+.148,.93,.98,'#bf7650',.43);
+      const top=j%2 ? 1.26 : 1.41;
+      display.ledge(x-.104,x+.104,.98,top,'#3a683b',.32);
+      display.ledge(x-.058,x+.058,top-.09,top+.048,j%2 ? gold : red,.37);
+    }
+    for(let j=0;j<6;j++) {
+      const x=.17+j*.29;
+      display.panel(x,x+.277,1.73,1.87,[cool,pale,gold][j%3],.08);
+    }
     ledge(w/2-1.38,w/2+1.38,2.69,2.91,vermilion,.89,shadow);
     for (let i=0;i<3;i++) panel(w/2-.51,w/2+.51,2.33+i*.1,2.38+i*.1,cream,.15);
   });
@@ -296,9 +391,9 @@ function planningHall(record,datum,bottom,api) {
     const {pts,height_m:h}=part;
     sides(frame,pts,(f,i)=>{
       const {panel,ledge,xy,w}=f;
-      panel(0,w,bottom-datum,h,cream);
       panel(0,w,h-.115,h,'#916b4c',.035);
       if (j!==0 || i!==1) {
+        panel(0,w,bottom-datum,h,cream);
         // The south face belongs to the Gas Industry wing. Keep both
         // galleries plain and place service doors only on their outer walls.
         if ((j===1 && i===3) || (j===0 && i===7)) {
@@ -308,7 +403,38 @@ function planningHall(record,datum,bottom,api) {
         return;
       }
       const mid=w/2, opening=w*.157;
-      panel(mid-opening,mid+opening,.4,3.59,'#201f25',.015);
+      const jamb=3*2.38/2;
+      panel(0,mid-jamb,bottom-datum,h,cream);
+      panel(mid+jamb,w,bottom-datum,h,cream);
+      panel(mid-jamb,mid+jamb,bottom-datum,.5,stone);
+      panel(mid-jamb,mid+jamb,3.02,h,cream);
+      const {back}=displayBay(api,datum,f,mid-jamb,mid+jamb,.5,3.02,2.1,'#353638');
+      // Home equipment and building materials appear in the guide on
+      // p. 67. The arrangement in the vestibule is a reconstruction.
+      for(const side of [-1,0,1]) {
+        const x=jamb+2.38*side;
+        back.ledge(x-.88,x+.88,.5,.72,'#593d33',1.01);
+        back.ledge(x-.9,x+.9,.72,.78,'#ac845e',1.04);
+        if(side===0) {
+          for(let k=-2;k<=2;k++) {
+            const u=x+.28*k;
+            back.ledge(u-.12,u+.12,.78,2.28,k%2 ? '#95775e' : '#7a6655',.36,shadow);
+          }
+        } else {
+          back.ledge(x-.38,x+.38,.78,2.22,'#a1a08b',.83,metal);
+          back.ledge(x-.335,x+.335,.98,2.17,'#c2b895',.86);
+          back.ledge(x-.29,x-.105,1.68,1.733,metal,.926);
+        }
+      }
+      // Low hedges flank the steps in the guide photograph.
+      const [u,v]=xy(0),[r,t]=xy(1), angle=Math.atan2(v-t,r-u)*180/Math.PI;
+      for(const side of [-1,1]) {
+        for(let i=0;i<8;i++) {
+          const x=mid+side*(w*.275+.36+i*.68);
+          const [e,n]=xy(x,.53);
+          api.topiary?.push(['topiary',e,n,.83+.047*(i%3),angle,'#34452d',.39,.32,api.ground(e,n)]);
+        }
+      }
       // On the landing the two projecting piers sit in front of the
       // door line. Follow their returns without changing the roof outline.
       const entry=[pts[0],pts[1]];
@@ -320,7 +446,7 @@ function planningHall(record,datum,bottom,api) {
       api.walkEdges(part,[...entry,...pts.slice(2),pts[0]]);
       for (const side of [-1,0,1]) {
         const x=mid+side*2.38;
-        pairedDoors(f,x-.954,x+.954,.5,3.02,light);
+        displayDoors(frame(xy(x-.997),xy(x+.997)),.5,3.02,'#302b28',light);
         for (const d of [-1.1,1.1]) {
           ledge(x+d-.107,x+d+.107,.5,3.14,'#342e2a',.22,'#302322');
         }
@@ -464,23 +590,42 @@ function johnsManville(record,datum,bottom,api) {
     const start=side<0 ? -4 : 0;
     const f=frame(arc.xy(start,1.04),arc.xy(start+4,1.04));
     const {panel,ledge,w}=f;
-    panel(0,w,bottom-datum,7.94,cream);
+    // Each paired entrance stands in front of the curved drum.
+    // Fit two layers of returns within that available depth.
+    panel(0,.37,bottom-datum,7.94,cream);
+    panel(w-.37,w,bottom-datum,7.94,cream);
+    panel(.37,w-.37,bottom-datum,.02,stone);
+    panel(.37,w-.37,2.55,2.8,cream);
+    panel(.37,w-.37,7.8,7.94,cream);
     ledge(.22,w-.22,2.55,2.75,red,.39,shadow);
-    panel(.33,w-.33,.02,2.56,'#26415d',.05);
-    for (const x of [.26,.515]) {
-      panel(w*x,w*(x+.225),.13,2.46,metal,.067);
-      panel(w*(x+.03),w*(x+.195),.55,2.24,'#899a9e',.082);
-      panel(w*(x+.03),w*(x+.195),1.96,2.24,'#657e85',.093);
+    const blue='#26415d';
+    const {front:doors,back:display}=displayBay(api,datum,f,.37,w-.37,.02,2.55,.64,'#413a33');
+    // Materials exhibited on the ground floor, guide p. 71.
+    display.ledge(.16,display.w-.16,.02,.71,'#7c6959',.38);
+    for(let j=0;j<5;j++) {
+      const x=display.w/2+(j-2)*.49;
+      display.ledge(x-.221,x+.221,.78,1.93,
+        ['#a69f90','#8d6351','#625b56','#726857','#a48872'][j],.15,shadow);
     }
-    if (!light) for (const x of [w/2-.17,w/2+.17]) {
-      panel(x-.024,x+.024,.92,1.59,cream,.12);
+    const jamb=doors.w*.205;
+    for(const [l,r] of [[0,jamb],[doors.w-jamb,doors.w]]) {
+      doors.panel(l,r,.02,2.55,blue,.026);
+      doors.ledge(l+.042,r-.042,.24,2.3,'#294c6b',.051,blue);
     }
-    panel(.37,w-.37,2.8,7.8,'#823b2b',.05);
-    glazing(f,.49,w-.49,2.9,7.69,4,light,.08);
-    for (let i=1;i<=5;i++) panel(.44,w-.44,2.89+i*.8,2.94+i*.8,cream,.14);
-    for (let i=1;i<4;i++) {
-      const x=.49+(w-.98)*i/4;
-      panel(x-.051,x+.051,2.91,7.69,white,.15);
+    displayDoors(frame(doors.xy(jamb),doors.xy(doors.w-jamb)),.02,2.55,blue,light);
+    const {front:grid,back:lights}=displayBay(api,datum,f,.37,w-.37,2.8,7.8,.41,'#482823');
+    // The projecting grille divides the lights in both detail tiers.
+    // Leave the extra horizontal bars off the glazing at the rear.
+    glazing(lights,.12,lights.w-.12,2.9,7.69,4,true,.028);
+    for(const x of [0,grid.w-.08]) grid.ledge(x,x+.08,2.8,7.8,'#823b2b',.104,stone);
+    for(const y of [2.8,7.66]) grid.ledge(0,grid.w,y,y+.14,'#823b2b',.12,stone);
+    for(let j=1;j<=5;j++) {
+      const y=2.89+j*.8;
+      grid.ledge(.07,grid.w-.07,y,y+.055,cream,.083,stone);
+    }
+    for(let j=1;j<4;j++) {
+      const x=.12+(grid.w-.24)*j/4;
+      grid.ledge(x-.051,x+.051,2.91,7.69,white,.15,stone);
     }
     ledge(0,.29,0,7.94,cream,.29,stone);
     ledge(w-.29,w,0,7.94,cream,.29,stone);
@@ -527,13 +672,188 @@ const houses={
 };
 
 // Small shrubs beneath the windows leave the entrance and walk clear.
-function shrubs(api,face,datum) {
+function shrubs(api,face,datum,id) {
   const [u,v]=face.xy(0),[a,b]=face.xy(1);
-  for(const t of [.13,.87]) {
-    const [e,n]=face.xy(face.w*t,.39);
-    api.topiary?.push(['topiary',e,n,t<.5 ? .81 : .63,Math.atan2(v-b,a-u)*180/Math.PI,
-      '#365729',.27,.3,datum+.04]);
+  const yaw=Math.atan2(v-b,a-u)*180/Math.PI;
+  function plant(x,out,h,w) {
+    const [e,n]=face.xy(x,out);
+    api.topiary?.push(['topiary',e,n,h,yaw,'#365729',w,.3,datum+.04]);
   }
+  // Guide p. 72. A pair of borders runs out from the Common Brick
+  // porch. Keep the taller end plants well to either side of the door.
+  if(id==='common_brick_house') {
+    for(const x of [.59,face.w-.59]) {
+      for(let i=0;i<5;i++) plant(x,.42+i*.44,i===4 ? .74 : .39+.06*(i%2),.36);
+    }
+    return;
+  }
+  // Low groups at the wide windows and upright accents on the enamel
+  // house. Vary the outlines without encroaching on the center walk.
+  if(id==='design_for_living'||id==='stransteel_house'||id==='armco_ferro_house') {
+    const tall=id==='armco_ferro_house';
+    for(const side of [0,1]) {
+      for(let i=0;i<(tall?3:5);i++) {
+        const x=.55+i*.48;
+        plant(side?face.w-x:x,.44+.07*((i+side)%2),
+          tall && i===0 ? 1.24 : .32+.09*((i+side)%3),.38);
+      }
+    }
+    return;
+  }
+  for(const t of [.13,.87]) plant(face.w*t,.39,t<.5 ? .81 : .63,.27);
+}
+
+// The front windows in the guide plate (p. 72) run from narrow vertical
+// pairs to a continuous bank around the Masonite dining doors. These
+// settings describe one side of the entrance. Counts and offsets are
+// estimates within the existing map edges, see GUIDE-HOME-DETAIL.md.
+const frontWindows={
+  // groups, fraction glazed per group, panes, rails, sill, trim
+  sample_residence_a:       [1,.974,8,2,.46,cream],
+  sample_residence_b:       [1,.89, 3,1,.63,metal],
+  sample_residence_c:       [1,.82, 2,0,.49,'#805438'],
+  sample_residence_d:       [2,.64, 2,3,.86,'#af845e'],
+  home_planning_residence:  [2,.50, 1,2,.81,'#614b3e'],
+  common_brick_house:       [1,.93, 2,3,.48,'#373b41'],
+  armco_ferro_house:        [1,.71, 3,3,.80,'#414040'],
+  general_houses:           [2,.75, 3,1,.77,metal],
+  design_for_living:        [1,.86, 4,0,.62,metal],
+  stransteel_house:         [2,.56, 1,1,.68,'#574537'],
+};
+
+// Keep an opaque glass return behind each opening. The reveal lets the
+// visitor see past the sash to the curtains and furniture at an angle
+// without blending or adding another material to the district tile.
+function guideFront(f,frame,api,datum,foot,top,id,wall) {
+  const {w,xy,panel,ledge}=f, {light,strip}=api;
+  const [groups,ratio,panes,rails,sill,trim]=frontWindows[id];
+  const lodge=id==='sample_residence_d', lumber=id==='sample_residence_c';
+  const french=id==='sample_residence_a', brick=id==='common_brick_house';
+  const mid=w/2, l=mid-.82, r=mid+.82;
+  const head=french ? 2.63 : 2.39;
+  const jamb=lodge ? '#704a34' : brick ? '#9a694e' : stone;
+
+  // Cut the ground storey into piers, sill bands and heads. Keep the log
+  // courses and mortar joints out of the openings, including the door.
+  function pier(a,b,y0,y1) {
+    if(b<=a || y1<=y0)return;
+    panel(a,b,y0,y1,lodge ? '#835636' : wall);
+    if(lodge)for(let y=.12;y<y1;y+=.236) {
+      if(y+.15>y0)ledge(a,b,Math.max(y,y0),Math.min(y+.15,y1),'#a57952',.067,jamb);
+    }
+    if(brick && !light)for(let y=.095;y+.009<y1;y+=.095)
+      if(y>=y0)panel(a,b,y,y+.009,'#dec29b',.011);
+  }
+  function recess(a,b,y0,y1,back) {
+    strip(xy(a),xy(a,back),datum+y0,datum+y1,jamb);
+    strip(xy(b,back),xy(b),datum+y0,datum+y1,jamb);
+    strip(xy(a),xy(b),datum+y0,datum+y0,stone,xy(b,back),xy(a,back));
+    strip(xy(a,back),xy(b,back),datum+y1,datum+y1,shadow,xy(b),xy(a));
+  }
+  const pitch=(l-.27)/groups;
+  for(const right of [false,true]) {
+    let start=right ? r : 0;
+    for(let k=0;k<groups;k++) {
+      const x=(right ? r+.11 : .16)+pitch*(k+.5);
+      const a=x-ratio*pitch/2,b=x+ratio*pitch/2;
+      pier(start,a,foot,top);
+      pier(a,b,foot,sill);
+      pier(a,b,head,top);
+      start=b;
+      const back=-Math.min(.92,.44+(b-a)*.16);
+      recess(a,b,sill,head,back);
+      panel(a,b,sill,head,glass,back);
+      panel(a,b,head-.29,head,'#738e9c',back+.01);
+      // Small glimpses of the displays described on pp. 68–71. Moore's
+      // study faced the porch. Grunsfeld exhibited interior wood panels.
+      const room=frame(xy(a,back+.04),xy(b,back+.04));
+      if(lumber || lodge) {
+        const count=lodge ? 7 : 4;
+        for(let j=0;j<count;j++)room.panel(j*room.w/count,(j+1)*room.w/count-.014,
+          sill,head-.33,j%2 ? '#805035' : '#945f3f',.01);
+      } else {
+        const fold=Math.min(.21,room.w*.17);
+        for(const edge of [0,room.w-fold]) {
+          room.panel(edge,edge+fold,sill,head,'#a49a86',.075);
+          if(!light)room.panel(edge+fold*.29,edge+fold*.56,sill,head,'#756f67',.11);
+        }
+      }
+      if(id==='design_for_living' && right) {
+        for(let j=0;j<3;j++) {
+          const y=.84+j*.36;
+          room.ledge(.24,room.w-.24,y,y+.044,'#684b36',.21);
+          if(!light)for(let t=0;t<12;t++) {
+            const u=.29+t*.107;
+            room.panel(u,u+.089,y+.044,y+.25+.026*(t%4),
+              ['#8d4d35','#504637','#cab37e'][(t+j)%3],.17);
+          }
+        }
+      } else if(french && right) {
+        // Dining bay opposite the lamp. The chairs stand closer to the
+        // window than the table, so their outline moves against its edge.
+        const cx=room.w*.33;
+        room.ledge(cx-1.04,cx+1.04,.72,.79,'#ac855c',.22);
+        for(const u of [cx-.49,cx+.49]) {
+          for(const side of [-.19,.19])
+            room.panel(u+side-.02,u+side+.02,sill,1.04,'#6b4935',.30);
+          room.ledge(u-.21,u+.21,.93,1.04,'#8b6544',.31);
+        }
+      } else if(k===0 && (right ? id==='general_houses' :
+                 french || id==='armco_ferro_house' || id==='home_planning_residence')) {
+        const cx=room.w*(right ? .61 : .39), d=Math.min(.36,room.w*.33);
+        const y=Math.max(.77,sill+.115);
+        room.ledge(cx-d,cx+d,y-.065,y,'#614539',.24);
+        for(const u of [cx-d+.05,cx+d-.05])
+          room.panel(u-.018,u+.018,sill,y-.065,'#614539',.19);
+        room.panel(cx-.023,cx+.023,y,y+.39,'#bd986a',.132);
+        strip(xy(a+cx-d*.64,back+.18),xy(a+cx+d*.64,back+.18),datum+y+.35,datum+y+.62,
+          '#edce98',xy(a+cx+d*.39,back+.18),xy(a+cx-d*.39,back+.18));
+      }
+      // Window frame and crossing bars sit ahead of the room surface.
+      const sash=frame(xy(a,-.15),xy(b,-.15));
+      for(let j=0;j<=panes;j++) {
+        const u=(b-a)*j/panes;
+        sash.ledge(Math.max(0,u-.024),Math.min(b-a,u+.024),sill,head,trim,.068,shadow);
+      }
+      for(let j=0;j<=rails+1;j++) {
+        const y=sill+j*(head-sill)/(rails+1);
+        sash.panel(0,b-a,Math.max(sill,y-.019),Math.min(head,y+.019),trim,.075);
+      }
+      ledge(a-.045,b+.045,sill-.081,sill,cream,.146,stone);
+    }
+    pier(start,right ? w : l,foot,top);
+  }
+  pier(l,r,foot,.052);
+  pier(l,r,head,top);
+  ledge(0,l,.01,.17,trim,.101);
+  ledge(r,w,.01,.17,trim,.101);
+  ledge(l,r,.01,.052,stone,.21);
+  recess(l,r,.052,head,-.25);
+  const door=frame(xy(l,-.25),xy(r,-.25));
+  const split=french||brick ? .82 : 1.04;
+  const kick=lodge||lumber ? 1.08 : french ? .19 : .34;
+  door.panel(0,door.w,.052,head,trim);
+  for(const [a,b] of [[0,split],[split,door.w]]) {
+    door.panel(a+.06,b-.06,kick,head-.105,'#26405a',.016);
+    if(french||lodge||brick) {
+      const n=french ? 5 : 3;
+      for(let j=1;j<n;j++) {
+        const y=kick+j*(head-.105-kick)/n;
+        door.panel(a,b,y-.018,y+.018,trim,.043);
+      }
+    }
+    if(!light && (lodge||lumber))
+      for(let u=a+.13;u<b-.1;u+=.12)door.panel(u,u+.018,.1,kick-.05,'#54392e',.022);
+  }
+  for(const u of [0,split,door.w])
+    door.ledge(Math.max(u-.047,0),Math.min(u+.047,door.w),.052,head,trim,.079,shadow);
+  const pull=frame(xy(l,-.136),xy(r,-.136));
+  for(const u of french||brick ? [split-.096,split+.096] : [split-.103]) {
+    for(const y of [.86,1.08])door.ledge(u-.019,u+.019,y,y+.04,metal,.114);
+    pull.ledge(u-.019,u+.019,.86,1.12,'#d9c59d',.038,metal);
+  }
+  if(!brick && !lodge && !french && id!=='design_for_living' && id!=='general_houses')
+    ledge(l-.21,r+.21,2.43,2.55,wall,.72,trim);
 }
 
 function residence(record,datum,bottom,api) {
@@ -552,47 +872,39 @@ function residence(record,datum,bottom,api) {
   const front=faces[entry];
   for(const [i,f] of faces.entries()) {
     const {panel,ledge,w}=f;
-    panel(0,w,bottom-datum,low,log?'#835636':wall);
+    const main=i===entry;
+    const base=main ? low/levels : bottom-datum;
+    if(main)guideFront(f,frame,api,datum,bottom-datum,base,id,wall);
+    if(base<low)panel(0,w,base,low,log?'#835636':wall);
     // Horizontal courses in the Cypress lodge, vertical panel joints on
     // the enamel house, staggered brick joints hinted at below the sill.
-    if(log) for(let y=.12;y<low;y+=.236) {
-      if(i===entry && y<2.4) {
-        ledge(-.065,w/2-.9,y,y+.15,'#a57952',.067,edge);
-        ledge(w/2+.9,w+.065,y,y+.15,'#a57952',.067,edge);
-      } else ledge(-.065,w+.065,y,y+.15,'#a57952',.067,edge);
-    }
+    if(log && !main) for(let y=.12;y<low;y+=.236)
+      ledge(-.065,w+.065,y,y+.15,'#a57952',.067,edge);
     if(enamel && !light) for(let j=1;j<w;j++)
-      panel(j,j+.018,.12,low-.2,'#c4b9a5',.01);
+      panel(j,j+.018,Math.max(.12,base),low-.2,'#c4b9a5',.01);
     if(brick && !light) for(let k=1;k<low/.095;k++) {
       const y=k*.095;
+      if(y<base)continue;
       panel(0,w,y,y+.009,'#dec29b',.011);
       if(y<.75)for(let x=k%2*.125;x<w-.02;x+=.25)
         panel(x,x+.009,y-.086,y,'#dec29b',.011);
     }
-    ledge(0,w,.01,.17,edge,.101);
+    if(!main)ledge(0,w,.01,.17,edge,.101);
     ledge(-.07,w+.07,low-.175,low,edge,.176,roof);
     if(w<1.78)continue;
-    const main=i===entry;
-    if(mason && (main || i===2))panel(.04,w-.04,.36,2.67,shadow,.011);
-    for(let j=0;j<levels;j++) {
-      const y=low*j/levels,door=main && !j;
-      if(door) {
-        pairedDoors(f,w/2-.8,w/2+.8,.045,2.39,light);
-        if(!brick)ledge(w/2-1.04,w/2+1.04,2.43,2.55,wall,moore?1.54:.72,edge);
-      }
-      const spans=door ? [[.18,w/2-1.05],[w/2+1.05,w-.18]] : [[.23,w-.23]];
-      for(const [a,b] of spans) {
-        const n=Math.max(1,Math.round((b-a)/(enamel||stoneHouse||terrace?2.96:4.3)));
-        if(b-a<.93)continue;
-        for(let k=0;k<n;k++) {
-          const pitch=(b-a)/n,x=a+pitch*(k+.5);
-          const narrow=enamel || terrace || stoneHouse || id==='home_planning_residence';
-          const width=pitch*(mason||moore||brick ? .92 : narrow ? .452 : .62);
-          const sill=y+(mason ? .46 : .81);
-          glazing(f,x-width/2,x+width/2,sill,y+(mason?2.63:2.38),
-            Math.max(1,Math.round(width/.84)),light,log ? .092 : .04);
-          ledge(x-width/2-.055,x+width/2+.055,sill-.083,sill,cream,.146,stone);
-        }
+    if(mason && i===2)panel(.04,w-.04,.36,2.67,shadow,.011);
+    for(let j=main ? 1 : 0;j<levels;j++) {
+      const y=low*j/levels,a=.23,b=w-.23;
+      const n=Math.max(1,Math.round((b-a)/(enamel||stoneHouse||terrace?2.96:4.3)));
+      if(b-a<.93)continue;
+      for(let k=0;k<n;k++) {
+        const pitch=(b-a)/n,x=a+pitch*(k+.5);
+        const narrow=enamel || terrace || stoneHouse || id==='home_planning_residence';
+        const width=pitch*(mason||moore||brick ? .92 : narrow ? .452 : .62);
+        const sill=y+(mason ? .46 : .81);
+        glazing(f,x-width/2,x+width/2,sill,y+(mason?2.63:2.38),
+          main && enamel ? 2 : Math.max(1,Math.round(width/.84)),light,log ? .092 : .04);
+        ledge(x-width/2-.055,x+width/2+.055,sill-.083,sill,cream,.146,stone);
       }
       // Rebori's paired balconies have deep solid aprons. The upper
       // corners carry short horizontal bars in the Kaufmann & Fabry view.
@@ -608,7 +920,7 @@ function residence(record,datum,bottom,api) {
       }
     }
   }
-  shrubs(api,front,datum);
+  shrubs(api,front,datum,id);
   // On the Design for Living plate the upper corner reaches out over
   // the shaded porch. The All Steel house has a thin flat entrance roof.
   if(moore || id==='general_houses') {

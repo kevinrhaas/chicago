@@ -2,7 +2,7 @@ import { applyFairFinish } from './fair-materials-1933.js';
 /** Southern fair exteriors. All coordinates use the registered Sanborn parts.
  * The guide shows the steel masts over the Travel and Transport drum on
  * printed p. 45 and the House of Tomorrow's terrace and solarium on p. 72.
- * One opaque mesh per building, including glass and suspension lines. */
+ * One opaque mesh per building and one clear curtain wall for Keck. */
 import * as THREE from 'three';
 
 const stone = 0xf2e3c2, cream = 0xffefd3, metal = 0x81969e, trim = 0x425965;
@@ -11,7 +11,7 @@ const glass = 0x315264, sky = 0x597d8b, ochre = 0xd88d46, red = 0xb64534;
 export function createCustom(building, ground, confidence, detail, access) {
   const parts = building.parts;
   const light = detail === 'light';
-  const positions = [], colors = [], color = new THREE.Color();
+  const positions = [], colors = [], panes = [], color = new THREE.Color();
   const base = Math.min(...parts.flatMap(part => part.pts.map(([e, n]) => ground(e, n))));
   const [main] = parts;
   const center = main.pts.reduce(([x, y], [e, n]) =>
@@ -49,6 +49,32 @@ export function createCustom(building, ground, confidence, detail, access) {
   if (building.id === 'house_of_tomorrow') {
     const [, solarium, hangar] = parts;
     const a = hangar.height_m, b = main.height_m, c = solarium.height_m;
+    // T-4334. Official Guide pp. 69–70 and the photograph on p. 72.
+    // Each ring is convex. Draw just its outward facing panes, so even
+    // looking across the solarium only one layer tints the view.
+    function pane(xy, l, r, d, low, high) {
+      const [x,n] = xy(l,d), [u,v] = xy(r,d);
+      const y = base + low, z = base + high;
+      panes.push(x,y,-n, u,y,-v, u,z,-v, x,y,-n, u,z,-v, x,z,-n);
+    }
+    // A ceiling catches the upward sightline from the forecourt.
+    function soffit(pts,y) {
+      for(let j=2;j<pts.length;j++) {
+        for(const p of [pts[0],pts[j],pts[j-1]]) vertex(p,y,0x8c8175);
+      }
+    }
+    function chair(band,x,d,y) {
+      band(x-.26,x+.26,d-.27,.54,y,y+.31,trim);
+      band(x-.36,x+.36,d-.34,.68,y+.31,y+.48,0xaf644b);
+      band(x-.36,x+.36,d-.34,.13,y+.48,y+.86,0x98503c);
+      if(!light) for(const l of [x-.36,x+.27])
+        band(l,l+.09,d-.21,.55,y+.48,y+.63,0x9b5d4e);
+    }
+    function table(band,x,d,y) {
+      band(x-.24,x+.24,d-.22,.44,y,y+.07,trim);
+      band(x-.06,x+.06,d-.06,.12,y+.07,y+.62,metal);
+      band(x-.38,x+.38,d-.3,.6,y+.62,y+.68,stone);
+    }
     prism(hangar.pts, -.6, a, stone, metal);
     sides(hangar.pts, (w, band) => {
       if (w < 3) return;
@@ -56,20 +82,35 @@ export function createCustom(building, ground, confidence, detail, access) {
       if (!light) for (let t = 1; t < w - .4; t += 1) band(t, t + .04, .03, .04, .2, a - .38, metal);
     });
     // The p. 72 view has a dark base pierced by ribbon windows and a deep,
-    // shaded, braced bay. Keep the recess opaque behind the columns.
+    // shaded, braced bay. Retain a dark wall behind the furniture.
     const inset = p => scale(p, .81);
-    const charcoal = 0x25343b, shadow = 0x15242b, sill = 0xa1c9c9;
+    const charcoal = 0x25343b, shadow = 0x15242b;
     prism(main.pts.map(inset), -.5, a, shadow);
     sides(main.pts, (w, band, i, xy) => {
       const p = xy(0, 0), q = xy(w, 0);
       if (i === 11 || i === 0) {
         prism([p, q, inset(q), inset(p)], -.5, .07, metal, metal);
         prism([p, q, inset(q), inset(p)], a - .43, a, charcoal);
+        soffit([p,q,inset(q),inset(p)],a-.43);
         band(-.05, .09, -.24, .34, 0, a, metal);
         if (i === 0) {
           band(w - .14, w, -.2, .23, 0, a, metal);
-          band(w / 2 - .04, w / 2 + .04, -.51, .1, 0, a, stone);
+          // Recessed doors facing the garden path. The jambs, threshold
+          // and transom stay inside the traced bay. No walkable interior.
+          band(.08,w-.13,-.79,.41,.07,.115,metal);
+          band(.14,w-.18,-.65,.08,.115,.31,trim);
+          band(.14,w-.18,-.65,.08,2.21,2.29,metal);
+          for (const x of [.14,w/2-.86,w/2,w/2+.86,w-.18])
+            band(x-.03,x+.03,-.68,.12,.115,a-.43,metal);
+          pane(xy,.14,w-.18,-.627,.31,a-.43);
+          for (const x of [w/2-.11,w/2+.11]) {
+            band(x-.017,x+.017,-.52,.034,.88,1.28,cream);
+            for (const y of [.90,1.24]) band(x-.017,x+.017,-.63,.11,y,y+.03,metal);
+          }
         } else {
+          // Light furniture is visible against the dark braced bay.
+          chair(band,1.06,-.5,.07);
+          table(band,2.05,-.46,.07);
           // The fine cross braces sit against the dark rear of the bay.
           for (const [start, end] of [[.18, a - .49], [a - .49, .18]]) {
             const l = xy(.4, -.91), r = xy(w - .4, -.91);
@@ -77,14 +118,26 @@ export function createCustom(building, ground, confidence, detail, access) {
             vertex(l, start, metal); vertex(r, end + .11, metal); vertex(l, start + .11, metal);
           }
         }
-      } else {
+      } else if (i>=2 && i<=5) {
+        // Behind the hangar wall.
         prism([p, q, inset(q), inset(p)], -.5, a, charcoal);
-        band(.28, w - .28, 0, .045, 1.24, 2.04, sill);
+      } else {
+        const bay=[p,q,inset(q),inset(p)];
+        prism(bay,-.5,1.24,charcoal,metal);
+        prism(bay,2.04,a,charcoal);
+        soffit(bay,2.04);
+        // Turn the dark cladding into the opening. The pale screen
+        // behind the pane reads as the bright strip in the photograph.
+        for (const x of [0,w-.28]) band(x,x+.28,-.48,.48,1.24,2.04,charcoal);
+        band(.24,w-.24,-.44,.04,1.24,2.04,cream);
+        pane(xy,.28,w-.28,-.07,1.24,2.04);
+        band(.25,w-.25,-.15,.18,1.24,1.29,metal);
+        if (!light) band(w/2-.014,w/2+.014,-.09,.044,1.29,2.04,metal);
       }
       if (i === 7) {
         // An exterior flight at the left of the photograph reaches the
         // hangar roof. Tread count and the depth of the return are estimates.
-        const steps = 16, run = 4.32 / steps;
+        const steps = 16, length = 4.32, run = length / steps;
         const deck = (id, pts, y, kind='step') => access?.decks.push({
           id:building.id+':'+id, kind, pts, y:base+y, noFall:true
         });
@@ -108,41 +161,89 @@ export function createCustom(building, ground, confidence, detail, access) {
           const t = side(p)/(side(p)-side(q));
           return p.map((x,i)=>x+t*(q[i]-x));
         }
-        access?.walkEdges(hangar,
-          [xy(5.29,1.63),xy(-6.6,1.63),joint(h[1],h[2],xy(-6.6,1.63),xy(-6.6,-1.45)),
-            h[1],h[0],h[7],h[6],h[5],h[4],h[3],joint(h[2],h[3],xy(-6.6,-1.45),xy(.93,-1.45)),
-            xy(.93,-1.45),xy(.93,.09),xy(5.29,.09)]);
+        const edge=[xy(5.29,1.63),xy(-6.6,1.63),joint(h[1],h[2],xy(-6.6,1.63),xy(-6.6,-1.45)),
+          h[1],h[0],h[7],h[6],h[5],h[4],h[3],joint(h[2],h[3],xy(-6.6,-1.45),xy(.93,-1.45)),
+          xy(.93,-1.45),xy(.93,.09),xy(5.29,.09)];
+        access?.walkEdges(hangar,edge);
+        // Return the two rails to the curtain wall, stopping where the
+        // traced hangar polygon continues underneath the living room.
+        const guard=[xy(.93,1.63),...edge.slice(1,8),joint(h[4],h[5],main.pts[1],main.pts[2])];
+        sides(guard,(length,bar,j)=>{
+          if(j===guard.length-1) return; // open at the house and stair
+          const posts=Math.ceil(length/1.86);
+          for(let k=0;k<posts;k++){
+            const x=length*k/posts;
+            bar(x-.023,x+.023,-.024,.048,a-.035,a+.92,trim);
+          }
+          for(const y of [.46,.91]) bar(0,length,-.022,.044,a+y,a+y+.04,metal);
+        });
+        // The inclined handrail meets the return at the outer stringer.
+        for(let k=0;k<steps;k+=4) {
+          const x=5.25-(k+.5)*run;
+          const top=a*(k+1)/steps;
+          band(x-.025,x+.025,1.58,.05,top-.02,top+.9,trim);
+        }
+        const first=positions.length;
+        band(.93,5.25,1.57,.064,.91,.966,metal);
+        const [tx,tn]=xy(.93,1.60),[bx,bn]=xy(5.25,1.60);
+        for(let k=first;k<positions.length;k+=3) {
+          const along=(positions[k]-bx)*(tx-bx)+(-positions[k+2]-bn)*(tn-bn);
+          positions[k+1]+=along*a/(length*length);
+        }
       }
     });
-    for (const [pts, bottom, top] of [[main.pts, a, b], [solarium.pts, b, c]]) {
-      prism(pts, bottom, top, sky, metal);
-      prism(pts.map(p => scale(p, 1.034)), top - .28, top + .04, charcoal, metal);
-      sides(pts, (w, band, i) => {
-        const shade = bottom === a && (i < 2 || i >= 7);
+    // Bring the interior finish above the overlapping hangar slab.
+    prism(main.pts.map(p=>scale(p,.991)),a,a+.04,trim,0x635247);
+    // The central service mast passes through the living floor and
+    // the solarium. The roof and slab span real openings between posts.
+    prism(main.pts.map(p=>scale(p,.088)),a,c-.28,trim);
+    for (const [pts,bottom,top] of [[main.pts,a,b],[solarium.pts,b,c]]) {
+      const upper=bottom===b, floor=bottom+.04, head=top-.28;
+      const roof=pts.map(p=>scale(p,1.034));
+      prism(roof,head,top+.04,charcoal,metal);
+      soffit(roof,head);
+      sides(pts,(w,band,i,xy)=>{
+        // A white shade fills the central face of the upper room in the
+        // guide. The smaller panes on either side show the open framing.
+        const shade=upper ? i===11 : i<2 || i>=7;
+        const foot=floor+.075;
+        band(0,w,-.12,.14,bottom,foot,trim);
+        band(-.04,.05,-.09,.14,bottom,head,shade ? metal : cream);
+        pane(xy,0,w,-.024,foot,head);
         if (shade) {
-          // Continuous drawn shades across the front, with exposed corners.
-          band(.025, w - .025, .01, .038, bottom, top - .28, cream);
-          // The guide describes roller shades and Venetian blinds. A
-          // narrow bottom bar and shallow slat shadows soften the drawn
-          // shades. Leave the upper solarium transparent in appearance.
-          band(.028,w-.028,.05,.024,bottom+.045,bottom+.099,metal);
-          if(!light)for(let j=1;j<20;j++) {
-            const y=bottom+.115+j*.128;
-            band(.032,w-.032,.048,.009,y,y+.009,0xd8cfb9);
+          // Blinds behind the glass, with a narrow, weighted lower edge.
+          const edge=foot+(upper ? .06 : .03+.024*(i%3));
+          band(.015,w-.015,-.20,.044,edge,head,cream);
+          band(.025,w-.025,-.176,.049,edge,edge+.048,metal);
+          // A slight lip at each fold catches the light without building
+          // a solid box for every slat. Keep a coarser rhythm at Light.
+          for(let j=1;j<20;j+=light ? 2 : 1) {
+            const y=edge+j*.128;
+            const l=xy(.035,-.142),r=xy(w-.035,-.142);
+            const u=xy(.035,-.155),v=xy(w-.035,-.155);
+            vertex(l,y,0xd8cfb9); vertex(r,y,0xd8cfb9); vertex(v,y+.013,0xd8cfb9);
+            vertex(l,y,0xd8cfb9); vertex(v,y+.013,0xd8cfb9); vertex(u,y+.013,0xd8cfb9);
           }
         } else {
-          band(0, w, -.015, .055, bottom, bottom + .38, stone);
-          band(.02, w - .02, 0, .025, bottom + .38, top - .28, i % 2 ? glass : sky);
-          if(bottom===b) {
-            for(const pos of [.25,.75])band(pos*w-.017,pos*w+.017,.03,.035,bottom+.38,top-.28,cream);
-            band(.02,w-.02,.025,.04,top-.74,top-.69,cream);
+          const bays=upper ? 3 : 2;
+          for(let j=1;j<bays;j++) {
+            const x=w*j/bays;
+            band(x-.02,x+.02,-.061,.082,foot,head,metal);
           }
-          if (!light) {
-            band(w / 2 - .024, w / 2 + .024, .02, .04, bottom + .08, top - .27, metal);
-            for (const h of [.9, 1.65]) band(0, w, .02, .04, bottom + h, bottom + h + .045, cream);
-          }
+          for(const y of [bottom+.91,bottom+1.67,head-.42])
+            band(.01,w-.01,-.056,.066,y,y+.036,upper ? cream : metal);
         }
-        band(-.04, .05, -.05, .13, bottom, top - .28, shade ? metal : cream);
+        // Small furniture groups are visible at different depths from
+        // the deck. The guide describes movable wardrobes on this floor.
+        if (!upper && i===4) {
+          chair(band,w/2-.98,-1.35,floor);
+          chair(band,w/2+.98,-1.35,floor);
+          table(band,w/2,-1.10,floor);
+          band(.24,w-.24,-4.36,.59,floor,floor+1.86,0x735344);
+          for (const x of [w*.33,w*.67]) band(x-.015,x+.015,-3.77,.03,floor,floor+1.86,metal);
+        }
+        if (upper && (i===1 || i===7)) chair(band,w/2,-1.11,floor);
+        if (upper && i===10) table(band,w/2,-1.06,floor);
       });
     }
     // The two horizontal rails and open posts sit back from the dark fascia.
@@ -309,5 +410,20 @@ export function createCustom(building, ground, confidence, detail, access) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:fair:' + building.id;
   mesh.castShadow = mesh.receiveShadow = true;
-  return [mesh];
+  if (!panes.length) return [mesh];
+  const glazing = new THREE.BufferGeometry();
+  const rgb = new Float32Array(panes.length);
+  color.setHex(sky);
+  for (let i=0;i<rgb.length;i+=3) color.toArray(rgb,i);
+  glazing.setAttribute('position',new THREE.Float32BufferAttribute(panes,3));
+  glazing.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+  glazing.setAttribute('_confidence',new THREE.BufferAttribute(new Float32Array(panes.length/3).fill(1),1));
+  glazing.computeVertexNormals();
+  const clear = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.22,
+    transparent:true,depthWrite:false,opacity:.27});
+  applyFairFinish(glazing,clear,building.id);
+  confidence?.patch(clear);
+  const wall = new THREE.Mesh(glazing,clear);
+  wall.name = mesh.name+':glazing';
+  return [mesh,wall];
 }
