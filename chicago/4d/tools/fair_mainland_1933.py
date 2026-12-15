@@ -58,10 +58,11 @@ def streets(raster, registration):
     survey = read(TRACE / "south_side.json")
     x0, y0, scale = projection(survey, raster, registration)
     for i, (name, points) in enumerate(survey["streets"]):
+        extra = ["sanborn_1912_chicago_v4_sheet_83"] if name == "East 35th Street" else []
         key = f"south_side_{i+1:02d}"
         yield {"type": "Feature", "id": key, "properties": {
             "id": key, "name": name, "district": "south_side", "role": "street",
-            "describes": "1926", "sources": survey["source_ids"][:1],
+            "describes": "1926", "sources": survey["source_ids"][:1]+extra,
             "checked_in_1933": survey["source_ids"][1:2]},
             "geometry": {"type": "LineString", "coordinates": [
                 [round(x0+x*scale, 2), round(y0-y*scale, 2)] for x, y in points]}}
@@ -141,7 +142,30 @@ def compile_mainland(context, water, raster, registration):
     x0, y0, scale = project
     tracks = railway(context, survey, project)
     context["rail_yards"] = tracks
+    context["source_ids"] = sorted(set(context["source_ids"]) | {
+        "chicago_downtown_survey_1933", "chicagology_plymouth_old_st_marys",
+        "jevne_almini_1866_plymouth_congregational_plate",
+    })
+    import care_1933
+    courts = care_1933.install(context)
     obstacles = reserve(context, water, tracks)
+    # T-4254. Keep the former Pullman parcel open for fair parking.
+    # On three other lots use surviving 1911 house cores and their front
+    # approaches in place of rectangles generated from broad USGS ink.
+    # These are clearance envelopes, not facade or lot measurements.
+    obstacles = unary_union([obstacles, courts, box(1411, -3196, 1493, -3152),
+                             box(1412, -3230, 1441, -3217),
+                             box(1414, -3415, 1441, -3403),
+                             box(1364, -3355, 1394, -3340),
+                             box(1337, -3261, 1393, -3240)])
+    from fair_survivals_1933 import earlier_buildings, reserve_geometry
+    earlier_houses = earlier_buildings(ROOT)
+    context["reused_structures"] = earlier_houses
+    context["reused_structure_ids"] = [h["id"] for h in earlier_houses]
+    context["source_ids"] = sorted(set(context["source_ids"]).union(
+        *(h["source_ids"] for h in earlier_houses)))
+    # Reserve each house including its stoop, wings and rear ranges.
+    obstacles = unary_union([obstacles, *(reserve_geometry(h, ROOT).buffer(5) for h in earlier_houses)])
     protected = prep(obstacles)
     width, height = raster["size_px"]
     ink = np.zeros((height, width), dtype=bool)
@@ -241,6 +265,15 @@ def compile_mainland(context, water, raster, registration):
         trees.append((e,n))
         context["fair_furnishings"].append(["elm",e,n,h,0,None,0,0])
     context["mainland_tree_count"] = len(trees)
+    context["source_ids"] = sorted(set(context["source_ids"]) | {
+        "chicago_tribune_1922_07_06_pullman_wrecked", "glessner_prairie_avenue_in_the_news_1933",
+        "habs_glessner_house_il_1015_drawings", "glessner_story_of_a_house_1923",
+        "inland_architect_1888_02_keith_plate", "levy_1812_prairie_photo",
+        "chicagology_1812_wheeler_c1955_photo", "chicagology_1638_prairie_photo",
+        "hmdb_prairie_lost_houses_1600_1700",
+        "glessner_blog_2014_11_elbridge_keith_house", "habs_kimball_house_il_1077",
+        "taylor_c1895_kimball_residence_1801", "gatlin_programme_1919_field_jr_plate",
+    })
     context["background_massing"] = {
         "id": "south_side_1933", "label": "South Side streets", "confidence": "reconstructed",
         "liberty": "L-1933-fair-neighborhood-routes", "source_ids": survey["source_ids"],

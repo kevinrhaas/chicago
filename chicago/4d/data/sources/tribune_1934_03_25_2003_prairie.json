@@ -1,0 +1,18 @@
+{
+  "id": "tribune_1934_03_25_2003_prairie",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 1934-03-25, 2003 South Prairie Avenue.",
+  "date": "1934-03-25",
+  "describes_date": "1934-03-25",
+  "url": "https://archive.org/details/pub_chicago-daily-tribune",
+  "locator": "Worklog line 326. Mrs Henry T. Hoyt and the old homestead.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Facts only. No newspaper text or images reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Consulted the project reading in chicago/prairie_1904_v1/research/images/worklog-newspapers-south.md. The listing is transcribed there. The original issue was not independently re-read for 1933.",
+  "what_it_supplies": [
+    "The 1934 report identifies the family homestead at 2003."
+  ]
+}

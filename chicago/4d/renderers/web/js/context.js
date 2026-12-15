@@ -262,7 +262,7 @@ async function fairLandmarkMeshes(spec, ground, confidence, detail, walk) {
   throw new Error(`Unknown fair landmark: ${spec.id}`);
 }
 
-async function addFairMassing(out, ground, confidence, meshes, detail, streets) {
+async function addFairMassing(out, ground, confidence, meshes, detail, streets, water) {
   const { background_massing: background, fair_landmark: landmark } = out.doc;
   const pickable = new Map();
   const footprints = [];
@@ -316,6 +316,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       (out.decks ??= []).push(...result.decks);
     }
   }
+  const approachSites=[];
   if (out.doc.rail_yards) {
     const {railYards,prairieSurfaces}=await import('./rail-yards-1933.js');
     const rail=out.doc.rail_yards;
@@ -326,10 +327,47 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       pickable.set(mesh,record);
       out.census.triangles+=mesh.geometry.getAttribute('position').count/3;
     }
+    const {approaches}=await import('./approaches-1933.js');
+    const additions=approaches(rail,ground,confidence,detail);
+    for(const {mesh,record} of additions.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      approachSites.push(record);
+      pickable.set(mesh,record);
+      out.census.triangles+=mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...additions.footprints);
+    (out.decks??=[]).push(...additions.decks);
     await prairieSurfaces(meshes);
     if (out.doc.date.startsWith('1933')) {
       const {finish1933Paving}=await import('./fair-walks.js');
       await finish1933Paving(meshes,detail);
+      const {prairie1933}=await import('./prairie-1933.js');
+      const prairie=await prairie1933(out.doc,ground,confidence,detail);
+      for(const {mesh,record} of prairie.pieces) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        approachSites.push(record);
+        pickable.set(mesh,record);
+        out.census.triangles+=(mesh.geometry.index??mesh.geometry.attributes.position).count*(mesh.isInstancedMesh?mesh.count:1)/3;
+      }
+      footprints.push(...prairie.footprints);
+      (out.decks??=[]).push(...prairie.decks);
+      if (out.doc.reused_structures?.length) {
+        const {adopt1933}=await import('./adopt-1933.js');
+        const houses=adopt1933(out.doc,ground,confidence,detail);
+        for(const {mesh,record} of houses.pieces) {
+          out.group.add(mesh);
+          meshes.push(mesh);
+          approachSites.push(record);
+          pickable.set(mesh,record);
+          out.census.triangles+=mesh.geometry.attributes.position.count/3;
+        }
+        out.census.buildings+=houses.pieces.length;
+        footprints.push(...houses.footprints);
+        out.decks.push(...houses.decks);
+        out.visitPrairie=houses.visit;
+      }
     }
   }
   const landmarkWalk = { decks: [], walls: new Map() };
@@ -362,6 +400,21 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     footprints.push(...rails);
     streets.push(...lines);
   }
+  const southern=[];
+  if (landmark?.id==='hall_of_science_1933') {
+    const {southAccess}=await import('./south-access-1933.js');
+    const access=southAccess(ground,confidence,detail);
+    for(const {mesh,record} of access.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      southern.push(record);
+      pickable.set(mesh,record);
+      out.census.triangles+=mesh.geometry.attributes.position.count/3;
+    }
+    (out.decks ??= []).push(...access.decks);
+    footprints.push(...access.rails);
+    streets.push(...access.streets);
+  }
   const fairYear=landmark?.id==='hall_of_science_1933' ? '1933' : '1893';
   const historic = out.doc.terrain_epoch === 'e1893_jackson_park';
   const crossings = historic
@@ -378,12 +431,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     footprints.push(...crossings.footprints);
     streets.push(...crossings.streets);
   }
-  const topiary=[];
+  const topiary=[], busSites=[];
   const flags=fairYear==='1933' ? (await import('./fair-flags-1933.js')).createFairFlags(confidence,detail) : null;
   if (landmarkWalk.decks.length) (out.decks ??= []).push(...landmarkWalk.decks);
   if (out.doc.fair_districts?.length) {
     const { createFairDistricts } = await import('./fair-districts.js');
     const result = await createFairDistricts(out.doc.fair_districts, ground, confidence, detail, flags, topiary);
+    if (fairYear==='1933') {
+      const { addFairBuses } = await import('./fair-buses-1933.js');
+      busSites.push(...addFairBuses(result, ground, confidence, detail));
+      const { addNash1933 } = await import('./nash-1933.js');
+      southern.push(addNash1933(result, ground, confidence, detail, flags));
+    }
     for (const { piece, pick } of result.pieces) {
       out.group.add(piece);
       meshes.push(piece);
@@ -462,8 +521,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     const furnishings = furnishFair(out.doc.fair_furnishings, ground, confidence, detail,
       fairYear, flags, plantings, wind?.tagFairCloth);
     if (fairYear==='1933') {
-      const {fairSearchlights,fairSpray}=await import('./fair-lighting-1933.js');
+      const {fairSearchlights,fairSpray,nightSurfaces}=await import('./fair-lighting-1933.js');
       const exhibits=(out.doc.fair_districts??[]).flatMap(d=>d.buildings);
+      nightSurfaces(meshes,water,exhibits,ground,confidence);
       for(const effect of [fairSearchlights(exhibits,ground,confidence),fairSpray(exhibits,ground,detail,confidence)]) {
         if(effect) furnishings.meshes.push(effect);
       }
@@ -474,6 +534,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
       out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count * mesh.count / 3;
     }
     out.census.trees = furnishings.stems.length;
+    // Vines and raised beds come from the building plans. The separate
+    // topiary shoots start culled and do not add a planter instance.
+    if (fairYear==='1933') out.census.raisedPlantings =
+      topiary.filter(([kind])=>kind==='vine'||kind==='flowerbed').length;
     out.treeStems = () => furnishings.stems;
     out.update = (dt,camera) => {
       furnishings.update(dt,camera);
@@ -495,7 +559,22 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     };
     out.disposeFairWind = cloth.dispose;
   }
-  if (historic && out.doc.fair_boats?.length) {
+  const vessels=[];
+  if (fairYear==='1933') {
+    const {lagoonBoats}=await import('./lagoon-boats-1933.js');
+    const lagoon=lagoonBoats(ground,confidence,detail,flags);
+    for (const {mesh,record} of lagoon.pieces) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      vessels.push(record);
+      pickable.set(mesh,record);
+      out.census.triangles+=mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...lagoon.rails);
+    (out.decks ??= []).push(...lagoon.decks);
+    const previous=out.update;
+    out.update=(dt,...args)=>{previous?.(dt,...args);lagoon.update(dt);};
+  } else if (historic && out.doc.fair_boats?.length) {
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     for (const { mesh, site, glints } of boats.pieces) {
@@ -538,7 +617,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
   const targets = [...pickable.keys()];
   // The fair buildings are batched by ground tile and have no individual
   // registry entry. A photo destination and a tap must open the same card.
-  const fairSites = new Map();
+  const fairSites = new Map(busSites.map(site => [site.id, site]));
+  for (const record of southern) fairSites.set(record.id,record);
   for (const site of crossings?.sites ?? []) fairSites.set(site.id, site);
   if (historic) {
     for (const district of out.doc.fair_districts ?? []) {
@@ -549,11 +629,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets) 
     for (const site of landing.sites) fairSites.set(site.id,site);
     for (const site of out.doc.fair_boats ?? []) fairSites.set(site.id, site);
   } else if (landmark?.id === 'hall_of_science_1933') {
-    for (const site of [landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
+    for (const site of [...vessels, landmark, out.doc.north_bridge, ...(out.doc.lagoon_bridges ?? []),
       ...(out.doc.fair_districts ?? []).flatMap(d => d.buildings)]) {
       if (site) fairSites.set(site.id, site);
     }
   }
+  for (const site of approachSites) fairSites.set(site.id, site);
   for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
     ...(out.doc.central_elevators ?? [])])
     fairSites.set(site.id,site);
@@ -611,7 +692,11 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   const railKey = new Map();
   const meshes = [];
   let streetLength = 0;
-  for (const batch of doc.batches) {
+  const retain=doc.fair_landmark?.id==='hall_of_science_1933'
+    ? (await import('./south-access-1933.js')).gradeStreet : null;
+  for (const source of doc.batches) {
+    const batch=retain && source.id==='streets' ?
+      {...source,rows:source.rows.filter(row=>retain(row,at))} : source;
     // The railway has its own sleepers. Keep the older route for the map
     // without drawing an opaque marking over the centre tracks.
     if ((batch.map_street || !doc.fair_rail) && !(doc.rail_yards && batch.id === 'illinois_central')) {
@@ -693,8 +778,9 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
       census.triangles += mesh.geometry.index.count / 3;
     }
   }
-  await addFairMassing(out, ground, confidence, meshes, detail, streets);
+  await addFairMassing(out, ground, confidence, meshes, detail, streets, terrain.waterMaterial);
   census.meshes = meshes.length;
+  if(retain)streetLength=streets.reduce((sum,{a,b})=>sum+Math.hypot(a[0]-b[0],a[1]-b[1]),0);
   census.street_km = Math.round(streetLength / 100) / 10;
   out.streetRows = () => streets;
   out.streetLines = () => streets.map(({ a: [e0, n0], b: [e1, n1], name }) => ({ e0, n0, e1, n1, name }));

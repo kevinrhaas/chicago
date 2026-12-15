@@ -1,0 +1,21 @@
+{
+  "id": "second_presbyterian_history_chicago",
+  "type": "website",
+  "citation": "Second Presbyterian Church, Chicago, History of the Church.",
+  "date": "undated",
+  "describes_date": "1917–1940",
+  "url": "https://2ndpresbyterian.org/history/history-of-the-church/",
+  "locator": "Paragraph on the 75th anniversary in 1917 and later account of the 1940 tour program.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The one-storey addition on the north was designed by Howard Van Doren Shaw starting in 1917. The congregation began offering tours in 1940."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

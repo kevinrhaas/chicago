@@ -27,6 +27,7 @@
  *   node tools/build_goto_places.mjs --check    re-derive and compare; refuse a bad stand
  *   … --scene 1871                              one scene
  */
+import { pavingData } from '../renderers/web/js/paving-data.js';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -668,6 +669,22 @@ async function places1904(ground) {
 async function places1933(ground) {
   const ctx = await readJson('data/context/1933.json');
   const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: d.label })));
+  // The adopted houses have a single ground plan. Edge 1 is the +X
+  // frontage in adopt-1933.js, including the stable behind Field's house.
+  const streets = ctx.batches.find(b => b.id === 'streets');
+  for (const house of ctx.reused_structures) {
+    const stable = house.id === 'marshall_field_house_1905_prairie_coach_house';
+    const avenue = house.id.endsWith('_calumet') ? 'Calumet Avenue' :
+      house.id.endsWith('_indiana') ? 'Indiana Avenue' : 'Prairie Avenue';
+    const center = centroid(house.pts.slice(1, 3));
+    // Stand just beyond the opposite edge of the carriageway. The stable
+    // opens into the yard and needs a closer view from inside the lot.
+    const back = stable ? 10 : streets.width_m / 2 + 1 + Math.min(...streets.rows
+      .filter(r => r[5].endsWith(avenue))
+      .map(([e, n, x, y]) => dist(center, closestOnSeg(center, [e, n], [x, y]))));
+    if (!Number.isFinite(back)) throw new Error(house.id + ': missing street frontage');
+    entries.push({ ...house, parts: [house], sub: avenue, glyph: stable ? 'stable' : 'mansion', back, entry: [0, 1] });
+  }
   const science = ctx.fair_landmark;
   entries.push({ ...science, parts: science.footprints, sub: 'Mainland lagoon bank' });
   const bridges = [ctx.north_bridge, ...ctx.lagoon_bridges];
@@ -691,8 +708,7 @@ async function places1933(ground) {
   const paving = obstacleIndex();
   for (const walk of ctx.fair_walks) {
     if (walk.finish === 'edging') continue;
-    const xy = walk.en_cm.split(' ').map(Number);
-    const ix = walk.triangles.split(' ').map(Number);
+    const {coords:xy,indices:ix} = pavingData(walk);
     for (let i = 0; i < ix.length; i += 3) {
       paving.add({ id: 'walk', poly: ix.slice(i, i + 3).map(k => [xy[2 * k] / 100, xy[2 * k + 1] / 100]) });
     }
@@ -736,7 +752,9 @@ async function places1933(ground) {
   };
   // Gates, show fronts and the ride entrance have short fronts. Prefer
   // their actual part and edge over the larger side or backstage walls.
-  const entry = { oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
+  // At Illinois Host House use the gap between the Greyhound lane fences.
+  const entry = { illinois_host_house: [0, 8],
+    oriental_village_1933: [16, 3], midway_miniature_village: [5, 4], pageant_stage: [0, 6],
     midway_show_fronts: [1, 3], flying_turns_entrance: [0, 3], lindy_loop_1933: [1, 0] };
   // Aim at the Sky Ride loading deck and the low stage. The dinosaurs
   // in the Sinclair garden also sit below their building's roofline.
@@ -749,16 +767,16 @@ async function places1933(ground) {
     return s + x * q[1] - y * q[0];
   }, 0));
   for (const site of entries) {
-    const [primary, edge] = entry[site.id] ?? [];
+    const [primary, edge] = site.entry ?? entry[site.id] ?? [];
     const parts = site.parts.filter(p => !p.base_m && !p.walkable).map(part => ({
       poly: shape(part), top: part.height_m, preferred: part === site.parts[primary],
     })).sort((a, b) => b.preferred - a.preferred || area(b.poly) - area(a.poly));
     let best;
     for (const [rank, { poly, top, preferred }] of parts.entries()) {
       if (rank >= 4 && best) break;
-      const back = Math.max(viewBack(poly, centroid(poly)), Math.min(42, 1.35 * top));
+      const back = site.back ?? Math.max(viewBack(poly, centroid(poly)), Math.min(42, 1.35 * top));
       const front = approach[site.id];
-      const place = { id: site.id, label: site.label, sub: site.sub, glyph: 'arch',
+      const place = { id: site.id, label: site.label, sub: site.sub, glyph: site.glyph ?? 'arch',
         own: site.id, poly, top, from: 'fair:' + site.id };
       for (const [i, a] of poly.entries()) {
         const b = poly[(i + 1) % poly.length], len = dist(a, b);
@@ -798,7 +816,7 @@ const INPUTS = {
   1871: ['data/scenes/1871.json', 'data/context/1871.json', 'data/context/1871/plan.json', 'data/context/1871/street_walls.json',
     'data/landmarks/1871.json', 'data/tunnels/1871.json', 'data/boats/vessels_1871.json', 'data/railway/1871.json',
     'data/transport/horse_railways_1871.json', 'renderers/web/js/tunnels-1871-walk.js'],
-  1933: ['data/scenes/1933.json', 'data/context/1933.json'],
+  1933: ['data/scenes/1933.json', 'data/context/1933.json', 'renderers/web/js/paving-data.js'],
   1904: ['data/scenes/1904.json', 'data/context/1904.json', 'data/landmarks/1904.json'],
 };
 

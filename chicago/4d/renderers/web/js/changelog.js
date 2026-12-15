@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3840, ts: '2026-12-15T09:04:40.203Z', date: 'Dec 15, 2026, 3:04 AM CT', title: 'Walk from downtown Chicago to Prairie Avenue in 1893', kind: 'feature',
+    items: [
+      'Explore State Street, climb the Congress terminal stairs and visit the houses along Prairie Avenue.',
+      'Cross the lagoon to Wooded Island and the Marine Café, then follow the pier into Lake Michigan.',
+      'Look inside five exhibition halls and compare state pavilions with period photographs.',
+    ] },
   { v: 3839, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Reach the Annex stairs and the Anthropology photograph', kind: 'fix',
     items: [
       'Follow the public path around the Transportation Annex to the central stairs.',

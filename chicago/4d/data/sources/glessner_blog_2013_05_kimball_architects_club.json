@@ -1,0 +1,24 @@
+{
+  "id": "glessner_blog_2013_05_kimball_architects_club",
+  "type": "website",
+  "citation": "Glessner House Museum. The Kimball House on Chicago’s Prairie Avenue. The Story of a House, May 27, 2013.",
+  "author": "Glessner House Museum",
+  "date": "2013-05-27",
+  "describes_date": "1890–1947",
+  "url": "https://glessnerhouse.blogspot.com/2013/05/the-kimball-house-on-chicagos-prairie.html",
+  "locator": "Opening discussion of design and completion, later paragraph describing occupancy after the death of Mrs. Kimball in 1921.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Chronology and material identification only. No images reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the full article from the Glessner House blog.",
+  "note": "The house was completed in 1892 after two years of construction. The Chicago AIA chapter approached John Glessner in 1924. By 1925 the Architects Club of Chicago operated at 1801 Prairie and remained until 1937. Domestic Engineering bought 1801 and 1811 together in 1947.",
+  "what_it_supplies": [
+    "Gray Bedford stone, slate roof and copper cresting.",
+    "The Architects Club of Chicago occupied the house during the 1933 fair."
+  ],
+  "what_it_does_not_supply": [
+    "Exact 1933 planting, signage or the date of later changes to the coach houses."
+  ]
+}

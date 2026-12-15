@@ -15,6 +15,36 @@ PLANS = {"1893": ("union_news_jackson_park_1893", "1893"),
 GUIDES = {"1893": "flinn_1893_official_guide", "1933": "century_of_progress_1933_official_guide"}
 
 
+# These four buildings lie outside the exposition plan. Require the reviewed
+# neighbourhood sheets in pairs. The corrected sheets supply construction
+# annotations, not a licence to backdate all of the 1950 footprints. See
+# STRUCTURES.md for the directory checks and the excluded later additions.
+OFFSITE_1933 = {
+    "soldiers_home_1933": {
+        "sanborn_1912_chicago_v4_sheet_83": "1912",
+        "sanborn_1950_chicago_v4_sheet_83": "1950",
+        "chicago_landmarks_soldiers_home": None,
+        "chicago_soldiers_home_parcel": None,
+    },
+    "mercy_hospital_1933": {
+        "sanborn_1911_chicago_v3_sheet_87": "1911",
+        "sanborn_1950_chicago_v3_sheet_87": "1950",
+        "chicagology_mercy_hospital": None,
+        "loc_chicago_white_pages_1932_m_z": "1932",
+        "loc_chicago_white_pages_1933_09_lyngd_z": "1933-09",
+    },
+    "calumet_factory_1933": {
+        "sanborn_1911_chicago_v3_sheet_28": "1911",
+        "sanborn_1911_chicago_v3_sheet_35": "1911",
+        "sanborn_1950_chicago_v3_sheet_35": "1950",
+    },
+    "cullerton_block_1933": {
+        "sanborn_1911_chicago_v3_sheet_35": "1911",
+        "sanborn_1950_chicago_v3_sheet_35": "1950",
+    },
+}
+
+
 def read(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
@@ -47,35 +77,43 @@ def later_source(value, target):
 
 def check_site(year, site, target):
     key, label = site["id"], site["label"]
-    if PLANS[year][0] not in site["source_ids"]:
-        raise ValueError(f"{key}: review footprint against the {year} plan")
-    for source in site["source_ids"]:
-        when = evidence(source)
-        if later_source(when, target):
-            # Publication dates for reviewed comparative evidence. None of
-            # these establishes opening on July 1. Keep the mapped footprint
-            # and require independent period controls for the later details.
-            if year == "1893" and (source, when) == ("werner_1894_fair_photographs", "1894") and key in {
-                "state_" + state for state in (
-                    "joint_territorial arkansas california colorado connecticut delaware florida louisiana "
-                    "idaho indiana iowa kansas kentucky maine massachusetts maryland michigan minnesota "
-                    "missouri nebraska montana new_hampshire new_jersey north_dakota ohio rhode_island "
-                    "south_dakota texas utah vermont virginia washington west_virginia wisconsin"
-                ).split()
-            }:
-                # State pavilion elevations, see STATE-PAVILIONS.md.
-                if site["confidence"] != "reconstructed":
-                    require(site, GUIDES[year])
-            elif year == "1893" and (key, source, when) == (
-                    "foreign_sweden", "swedish_norwegian_flag_circular_1899", "1899"):
-                require(site, "official_views_columbian_1893", "official_directory_columbian_1893")
-            elif year == "1893" and (source, when) == ("higinbotham_1898_fair_report", "1898") and key in {
-                "ferris_wheel", "midway_16", "midway_37", "midway_30", "midway_11",
-                "midway_5", "midway_26", "midway_34",
-            }:
-                require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
-            elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
-                raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
+    if year == "1933" and key in OFFSITE_1933:
+        if site["confidence"] != "reconstructed" or set(site["source_ids"]) != set(OFFSITE_1933[key]):
+            raise ValueError(f"{key}: review the neighbourhood reconstruction and its sources")
+        for source, edition in OFFSITE_1933[key].items():
+            record = read(f"sources/{source}.json")
+            if record["id"] != source or not record.get("verified") or record.get("date") != edition:
+                raise ValueError(f"{key}: review changed evidence for {source}")
+    else:
+        if PLANS[year][0] not in site["source_ids"]:
+            raise ValueError(f"{key}: review footprint against the {year} plan")
+        for source in site["source_ids"]:
+            when = evidence(source)
+            if later_source(when, target):
+                # Publication dates for reviewed comparative evidence. None of
+                # these establishes opening on July 1. Keep the mapped footprint
+                # and require independent period controls for the later details.
+                if year == "1893" and (source, when) == ("werner_1894_fair_photographs", "1894") and key in {
+                    "state_" + state for state in (
+                        "joint_territorial arkansas california colorado connecticut delaware florida louisiana "
+                        "idaho indiana iowa kansas kentucky maine massachusetts maryland michigan minnesota "
+                        "missouri nebraska montana new_hampshire new_jersey north_dakota ohio rhode_island "
+                        "south_dakota texas utah vermont virginia washington west_virginia wisconsin"
+                    ).split()
+                }:
+                    # State pavilion elevations, see STATE-PAVILIONS.md.
+                    if site["confidence"] != "reconstructed":
+                        require(site, GUIDES[year])
+                elif year == "1893" and (key, source, when) == (
+                        "foreign_sweden", "swedish_norwegian_flag_circular_1899", "1899"):
+                    require(site, "official_views_columbian_1893", "official_directory_columbian_1893")
+                elif year == "1893" and (source, when) == ("higinbotham_1898_fair_report", "1898") and key in {
+                    "ferris_wheel", "midway_16", "midway_37", "midway_30", "midway_11",
+                    "midway_5", "midway_26", "midway_34",
+                }:
+                    require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
+                elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
+                    raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":
         # Distinguish Ford's new pavilion from the 1933 glass exhibits and cars.
         for text in (key, label):

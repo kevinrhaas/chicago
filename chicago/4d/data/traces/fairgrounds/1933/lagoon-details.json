@@ -109,6 +109,21 @@
       "title": "Official Guide, 1933, p. 104, The Time-Fortune Building",
       "reading": "Below the street window, the night photograph shows a reversed reflection of the diagonally patterned panes between two bright horizontal rims.",
       "url": "https://archive.org/details/officialguideboo00centu/page/n113/mode/1up"
+    },
+    {
+      "title": "Newberry 417261, Circular Court of the Electrical Building",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417261",
+      "reading": "A low clipped border follows the curve of the fountain walk. Fine trunks rise behind it. The gaps, spacing and species are inferred."
+    },
+    {
+      "title": "Newberry 416764, Fountain and Court of Electrical Group",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416764",
+      "reading": "This colored view places seating near the jets. A row of trees stands further back. Bench forms stand in for the chairs."
+    },
+    {
+      "title": "Newberry 416801, Garden of Comfort",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416801",
+      "reading": "Trees shelter the low pale terraces and pots of flowers. Positions along the walk are approximate."
     }
   ],
   "notes": [
@@ -116,7 +131,8 @@
     "Beds and tree clumps follow named gardens and the edges of registered April Sanborn footprints and walks. Plant varieties follow the fair-wide list where possible. Individual locations, sizes, bloom colors, lamp profiles, flags and booth finishes are estimates.",
     "The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown.",
     "The guide on page 104 describes the tables, chairs and Lido parasols. The two terrace levels, furniture counts, stair locations and wall lines are inferred from the lagoon photograph and postcard.",
-    "The street pool at Time and Fortune follows the reflected glass in the guide photograph and the two levels illustrated on COP1381. Its dimensions, hedge heights and the positions of the nearby bench and lamp are inferred."
+    "The street pool at Time and Fortune follows the reflected glass in the guide photograph and the two levels illustrated on COP1381. Its dimensions, hedge heights and the positions of the nearby bench and lamp are inferred.",
+    "Guide pp. 17, 21 and 22. Two short seasonal borders mark the end of the flag rows. Another pair flank the rostrum. The court tree recalls the young tree near the gathering. Positions, sizes, plant varieties, colors and curb profiles are estimates."
   ],
   "sites": [
     {
@@ -204,7 +220,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3005,
-      "height": 1.07,
+      "height": 1.12,
       "yaw": 90,
       "ref": 3,
       "color": "#cb7e33"
@@ -213,7 +229,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3011,
-      "height": 1.07,
+      "height": 0.98,
       "yaw": 90,
       "ref": 3,
       "color": "#cb7e33"
@@ -231,7 +247,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3005,
-      "height": 1.07,
+      "height": 1.08,
       "yaw": 270,
       "ref": 3,
       "color": "#cb7e33"
@@ -240,7 +256,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3011,
-      "height": 1.07,
+      "height": 1.12,
       "yaw": 270,
       "ref": 3,
       "color": "#cb7e33"
@@ -258,7 +274,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3025,
-      "height": 1.07,
+      "height": 1.12,
       "yaw": 90,
       "ref": 3,
       "color": "#bf4c63"
@@ -267,7 +283,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3031,
-      "height": 1.07,
+      "height": 0.98,
       "yaw": 90,
       "ref": 3,
       "color": "#bf4c63"
@@ -285,7 +301,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3025,
-      "height": 1.07,
+      "height": 1.08,
       "yaw": 270,
       "ref": 3,
       "color": "#bf4c63"
@@ -294,7 +310,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3031,
-      "height": 1.07,
+      "height": 1.12,
       "yaw": 270,
       "ref": 3,
       "color": "#bf4c63"
@@ -312,7 +328,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3052,
-      "height": 1.07,
+      "height": 1.02,
       "yaw": 90,
       "ref": 3,
       "color": "#d5ab42"
@@ -321,7 +337,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3058,
-      "height": 1.07,
+      "height": 1.05,
       "yaw": 90,
       "ref": 3,
       "color": "#d5ab42"
@@ -339,7 +355,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3052,
-      "height": 1.07,
+      "height": 0.98,
       "yaw": 270,
       "ref": 3,
       "color": "#d5ab42"
@@ -348,7 +364,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3058,
-      "height": 1.07,
+      "height": 1.02,
       "yaw": 270,
       "ref": 3,
       "color": "#d5ab42"
@@ -366,7 +382,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3072,
-      "height": 1.07,
+      "height": 1.02,
       "yaw": 90,
       "ref": 3,
       "color": "#d75936"
@@ -375,7 +391,7 @@
       "kind": "planter",
       "e": 1989,
       "n": -3078,
-      "height": 1.07,
+      "height": 1.05,
       "yaw": 90,
       "ref": 3,
       "color": "#d75936"
@@ -393,7 +409,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3072,
-      "height": 1.07,
+      "height": 0.98,
       "yaw": 270,
       "ref": 3,
       "color": "#d75936"
@@ -402,7 +418,7 @@
       "kind": "planter",
       "e": 2063,
       "n": -3078,
-      "height": 1.07,
+      "height": 1.02,
       "yaw": 270,
       "ref": 3,
       "color": "#d75936"
@@ -5692,6 +5708,418 @@
       "ref": 17,
       "width": 4.57,
       "depth": 30.48
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1962.5,
+      "n": -2809,
+      "height": 0.82,
+      "yaw": 90,
+      "ref": 3,
+      "color": "#d73526",
+      "width": 8,
+      "depth": 1.2
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1984,
+      "n": -2809,
+      "height": 0.82,
+      "yaw": 90,
+      "ref": 3,
+      "color": "#d73526",
+      "width": 8,
+      "depth": 1.2
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1986,
+      "n": -3033.1,
+      "height": 0.82,
+      "yaw": 0,
+      "ref": 3,
+      "color": "#dc8d2d",
+      "width": 5.2,
+      "depth": 1
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1986,
+      "n": -3049.8,
+      "height": 0.82,
+      "yaw": 0,
+      "ref": 3,
+      "color": "#dc8d2d",
+      "width": 5.2,
+      "depth": 1
+    },
+    {
+      "kind": "deciduous",
+      "e": 2023,
+      "n": -3057,
+      "height": 5.6,
+      "yaw": 37,
+      "ref": 1
+    },
+    {
+      "kind": "hedge",
+      "e": 2376.19,
+      "n": -3185.65,
+      "height": 0.64,
+      "yaw": 109,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2374.13,
+      "n": -3189.52,
+      "height": 0.64,
+      "yaw": 127,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2370.98,
+      "n": -3192.56,
+      "height": 0.64,
+      "yaw": 145,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2367.04,
+      "n": -3194.48,
+      "height": 0.64,
+      "yaw": 163,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2358.16,
+      "n": -3194.25,
+      "height": 0.64,
+      "yaw": 200,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2354.33,
+      "n": -3192.12,
+      "height": 0.64,
+      "yaw": 218,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "bench",
+      "e": 2378.36,
+      "n": -3188.27,
+      "height": 0.91,
+      "yaw": 115,
+      "ref": 23
+    },
+    {
+      "kind": "bench",
+      "e": 2373.18,
+      "n": -3194.67,
+      "height": 0.91,
+      "yaw": 143,
+      "ref": 23
+    },
+    {
+      "kind": "bench",
+      "e": 2355.77,
+      "n": -3196.5,
+      "height": 0.91,
+      "yaw": 205,
+      "ref": 23
+    },
+    {
+      "kind": "planter",
+      "e": 2379.11,
+      "n": -3186.03,
+      "height": 1.02,
+      "yaw": 107,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "planter",
+      "e": 2370.88,
+      "n": -3196.01,
+      "height": 1.02,
+      "yaw": 152,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "planter",
+      "e": 2353.5,
+      "n": -3195.1,
+      "height": 1.02,
+      "yaw": 214,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2381.86,
+      "n": -3189.51,
+      "height": 9.1,
+      "yaw": 114,
+      "ref": 23
+    },
+    {
+      "kind": "poplar",
+      "e": 2375.98,
+      "n": -3197.18,
+      "height": 11.4,
+      "yaw": 141,
+      "ref": 23
+    },
+    {
+      "kind": "elm",
+      "e": 2369.69,
+      "n": -3200.66,
+      "height": 9.799999999999999,
+      "yaw": 161,
+      "ref": 23
+    },
+    {
+      "kind": "poplar",
+      "e": 2353.88,
+      "n": -3199.7,
+      "height": 12.2,
+      "yaw": 206,
+      "ref": 23
+    },
+    {
+      "kind": "hedge",
+      "e": 2376.19,
+      "n": -3176.53,
+      "height": 0.64,
+      "yaw": 71,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2374.13,
+      "n": -3172.66,
+      "height": 0.64,
+      "yaw": 53,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2370.98,
+      "n": -3169.62,
+      "height": 0.64,
+      "yaw": 35,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2367.04,
+      "n": -3167.7,
+      "height": 0.64,
+      "yaw": 17,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2358.16,
+      "n": -3167.93,
+      "height": 0.64,
+      "yaw": -20,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "hedge",
+      "e": 2354.33,
+      "n": -3170.06,
+      "height": 0.64,
+      "yaw": -38,
+      "ref": 22,
+      "width": 4.28,
+      "depth": 0.82
+    },
+    {
+      "kind": "bench",
+      "e": 2378.36,
+      "n": -3173.91,
+      "height": 0.91,
+      "yaw": 65,
+      "ref": 23
+    },
+    {
+      "kind": "bench",
+      "e": 2373.18,
+      "n": -3167.51,
+      "height": 0.91,
+      "yaw": 37,
+      "ref": 23
+    },
+    {
+      "kind": "bench",
+      "e": 2355.77,
+      "n": -3165.68,
+      "height": 0.91,
+      "yaw": -25,
+      "ref": 23
+    },
+    {
+      "kind": "planter",
+      "e": 2379.11,
+      "n": -3176.15,
+      "height": 1.02,
+      "yaw": 73,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "planter",
+      "e": 2370.88,
+      "n": -3166.17,
+      "height": 1.02,
+      "yaw": 28,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "planter",
+      "e": 2353.5,
+      "n": -3167.08,
+      "height": 1.02,
+      "yaw": -34,
+      "ref": 23,
+      "color": "#e58d60"
+    },
+    {
+      "kind": "deciduous",
+      "e": 2381.86,
+      "n": -3172.67,
+      "height": 9.9,
+      "yaw": 66,
+      "ref": 23
+    },
+    {
+      "kind": "poplar",
+      "e": 2375.98,
+      "n": -3165.0,
+      "height": 12.200000000000001,
+      "yaw": 39,
+      "ref": 23
+    },
+    {
+      "kind": "elm",
+      "e": 2369.69,
+      "n": -3161.52,
+      "height": 10.6,
+      "yaw": 19,
+      "ref": 23
+    },
+    {
+      "kind": "poplar",
+      "e": 2353.88,
+      "n": -3162.48,
+      "height": 13.0,
+      "yaw": -26,
+      "ref": 23
+    },
+    {
+      "kind": "urn",
+      "e": 1934,
+      "n": -3551,
+      "height": 1.03,
+      "yaw": 0,
+      "ref": 24,
+      "color": "#eac580"
+    },
+    {
+      "kind": "urn",
+      "e": 1940,
+      "n": -3549,
+      "height": 1.03,
+      "yaw": 0,
+      "ref": 24,
+      "color": "#eac580"
+    },
+    {
+      "kind": "urn",
+      "e": 1939,
+      "n": -3534,
+      "height": 1.03,
+      "yaw": 0,
+      "ref": 24,
+      "color": "#eac580"
+    },
+    {
+      "kind": "urn",
+      "e": 1940,
+      "n": -3542,
+      "height": 1.03,
+      "yaw": 0,
+      "ref": 24,
+      "color": "#eac580"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1942,
+      "n": -3551,
+      "height": 0.49,
+      "yaw": 90,
+      "ref": 24,
+      "width": 4.9,
+      "depth": 1.75,
+      "color": "#de6a6d"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 1943,
+      "n": -3541,
+      "height": 0.49,
+      "yaw": 90,
+      "ref": 24,
+      "width": 4.9,
+      "depth": 1.75,
+      "color": "#de6a6d"
+    },
+    {
+      "kind": "deciduous",
+      "e": 1926,
+      "n": -3551,
+      "height": 10.4,
+      "yaw": 10,
+      "ref": 24
+    },
+    {
+      "kind": "bench",
+      "e": 1943,
+      "n": -3558,
+      "height": 0.91,
+      "yaw": 90,
+      "ref": 24
     }
   ],
   "views": [

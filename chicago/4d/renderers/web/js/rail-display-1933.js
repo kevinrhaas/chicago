@@ -168,6 +168,21 @@ function shelter(part,datum,api,west,adjacent) {
     box(0,l,u-.065,u+.065,h-.07,h+.008,'#90918a');
     box(0,l,u-.08,u+.08,deck-.045,deck+.006,'#d7d0b9');
   }
+  // Longitudinal bearers above the passenger lanes and folded eaves.
+  // The centre lattice stays inside the original collision rectangle.
+  for(const side of [-1,1]){
+    const u=side*(r-.25);
+    box(0,l,u-.065,u+.065,h-.37,h-.21,iron);
+    box(0,l,u-.088,u+.088,h-.405,h-.366,steel);
+    if(!light){
+      const g=side*(r-.49);
+      box(0,l,g-.042,g+.042,h-.215,h-.164,steel);
+      for(let k=0;k<40;k++){
+        const x=1+(l-2)*(k+.5)/40;
+        box(x-.041,x+.041,Math.min(g,0),Math.max(g,0),h-.32,h-.21,'#616c65');
+      }
+    }
+  }
   // Only the two narrow columns and their cross-braces interrupt the
   // platform. File the bents with the adjacent consist's continuous wall
   // loop so the canopy remains open ground on the map.
@@ -180,6 +195,14 @@ function shelter(part,datum,api,west,adjacent) {
     for (const side of [-1,1]) {
       const u=side*.26;
       box(t-.095,t+.095,u-.055,u+.055,deck,h-.4,'#475350');
+      if(!light){
+        box(t-.097,t+.097,u-.057,u+.057,deck,deck+.09,steel);
+        const a=side*.29,b=side*(r-.31);
+        for(const x of [t-.056,t+.056]){
+          quad([x,a,h-1.18],[x,b,h-.41],[x,b,h-.53],[x,a,h-1.30],iron,(x<t)===(side<0));
+        }
+        box(t-.098,t+.098,u-.058,u+.058,h-1.33,h-1.16,steel);
+      }
       if (light && i!==0 && i!==20) continue;
       for (let j=0;j<4;j++) {
         const a=deck+j,b=a+1;

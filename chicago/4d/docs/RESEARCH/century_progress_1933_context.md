@@ -38,3 +38,21 @@ The optional re-extraction uses the GeoPDF warp in `context_inputs.json`. Run `p
 Run `python3 tools/build_fair_context_1933.py` with Shapely 2.2.0 installed. The script projects `data/traces/century_progress_1933/context_inputs.json` with the existing Sanborn registration and the USGS GeoPDF warp parameters. It adds the retained Prairie Avenue street readings and the Oakwood approaches registered from the July chart. It emits the full `period_context.local.geojson` evidence and the dry `data/context/1933.json` runtime packet. Add `--check` to verify both files reproduce from the registered picks and the terrain epoch's water mask. The renderer samples the 1933 epoch's heightfield for each ribbon and marks its appearance as reconstructed.
 
 `prairie_reuse_inputs.json` records the original 1904 row selectors and the checks on the independent USGS sheet. The rebuild reads the earlier geometry directly. Use `--no-prairie-reuse` with separate `--readings` and `--output` paths to reproduce the original T‑4042 approaches in isolation.
+
+### Michigan Avenue and the eastern end of Cermak Road
+
+Three gaps in the mainland network total 834.6 m. The two South Michigan Avenue connections meet the existing section reused from the 1904 street plan. East 22nd Street runs from the eastern end of the existing Cermak Road toward the Illinois Central. The three additions use the same reconstructed 10.5 m street and 1.9 m sidewalks as the adjoining grid.
+
+| Connection | Earlier plan and adjustment | Largest offset from the USGS samples |
+| --- | --- | --- |
+| Michigan, E 1139.3 N −2409.8 to E 1136.35 N −2930 | Michigan Avenue run 600 in `data/context/1871.json` supplies the bend at N −2760 and −2884.3. Both vertices fall within 3 m of measured row 35 in the 1904 context. The median of three USGS center readings shifts both 2.89 m east. The existing junctions keep their positions. | 5.20 m |
+| Michigan, E 1146.39 N −3500 to E 1147.3 N −3613.8 | Connect the end of the reused row 35 section to the Michigan and Cermak district alignment. | 4.56 m |
+| Cermak, E 1475.3 N −3757.8 to E 1675.7 N −3753.2 | Join to and follow measured 1904 row 61. The Indiana to Calumet section also appears in the earlier street grid under `e22nd_indiana_calumet`, which cites Sanborn volume 3 sheet 35. | 3.75 m |
+
+The row numbers in `data/context/1904.json` start at zero. Check the center readings on the [1926 USGS survey published in 1929](https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Jackson%20Park_307882_1929_24000_geo.pdf) using the four-meter warp in `context_inputs.json`. The pixel coordinates in `fair_connections_1933.py` use the entire 728 × 1451 raster, before the 40-row crop used to extract buildings. Offsets describe agreement with those samples. They do not measure historical accuracy.
+
+The [July 1933 Lake Survey chart 752](https://www.historicalcharts.noaa.gov/image.php?filename=LC00752_07_1933_LS) provides an independent check on continuity. See northern Michigan near full-sheet pixels (6035, 8012) and (6041, 8374) on [tile 4_6](https://historicalcharts.noaa.gov/preview/LC00752_07_1933_LS_files/14/4_6.jpeg), southern Michigan near (6050, 8901), then Cermak near (6330, 9026) on [tile 4_7](https://historicalcharts.noaa.gov/preview/LC00752_07_1933_LS_files/14/4_7.jpeg). The chart and USGS registrations differ by about 14 m near Cermak, so the chart confirms the route only. The reconstructed surfaces follow local terrain. Railway grades at 16th Street remain unresolved. Cermak stops before the yards. This change adds no viaduct.
+
+The reconstruction borrows the earlier alignments only. It leaves the 1871 paving, shoreline, building lots and street widths in their original era. State and Wabash lie outside the western terrain limit here. The 1904 filled alignment for 34th Street crosses existing building masses and needs independent evidence before reuse.
+
+For a local check, run `node tools/test_mainland_links_1933.mjs` after rebuilding the context. For each detail tier the test checks seven map segments, casts 246 rays onto roads and sidewalks, and walks all three routes forward and back, along the centers and both sidewalks. Texture decoding is stubbed during these geometry checks.

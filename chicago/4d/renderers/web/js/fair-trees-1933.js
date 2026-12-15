@@ -9,7 +9,7 @@ export const TUB_HEIGHT = .11;
 export function fairStem(kind,e,n,y,h) {
   if (!Object.hasOwn(spreads, kind)) return null;
   const base = kind === 'cypress' ? h * TUB_HEIGHT : 0;
-  return {e, n, y:y+base, h:h-base, crownW:spreads[kind]*h, fairKind:kind};
+  return {e, n, y:y+base, h:h-base, crownW:spreads[kind]*h*(1+.062*Math.cos(e*1.423+n*2.259)), fairKind:kind};
 }
 
 export function fairCanopy(elm, streetSpec, mode, date) {

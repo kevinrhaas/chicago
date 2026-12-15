@@ -58,10 +58,17 @@ for (const detail of ['full', 'light']) {
   assert.deepEqual(routes.footprints.filter(part => part.id.startsWith('hall_of_science_1933:')).map(part => part.pts), parts);
   const districtPlans = city.doc.fair_districts.flatMap(d => d.buildings.flatMap(
     b => b.parts.filter(part => !part.base_m).map(part => part.pts)));
+  const buses=city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints
+    .filter(f=>f.id.startsWith('greyhound_'));
+  assert.equal(buses.length,26);
+  assert.ok(city.fairRecord('greyhound_terminal').fairSite);
   const booths = city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints
     .filter(f=>f.id.startsWith('furnishing:')).map(f=>f.pts);
   const rails = city.routeFeatures({e0:2165,e1:2175,n0:-2295,n1:-2275}).footprints;
   assert.deepEqual(rails.map(f=>f.id), ['north_bridge_1933:rail:-1','north_bridge_1933:rail:1']);
+  const southern=city.routeFeatures({e0:2000,e1:3200,n0:-7000,n1:-5250}).footprints
+    .filter(f=>f.id.startsWith('south_access_'));
+  assert.equal(new Set(southern.map(f=>f.id.split(':')[0])).size,3);
   const barriers=city.routeFeatures({e0:2000,e1:2400,n0:-3900,n1:-2200}).footprints
     .filter(f=>f.id.includes('_bridge_1933:'));
   assert.deepEqual(barriers.map(f=>f.id.split(':')[0]),[
@@ -70,7 +77,22 @@ for (const detail of ['full', 'light']) {
   const inland=city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints
     .filter(f=>f.id.startsWith('south_side_1933:'));
   assert.equal(inland.length,city.doc.background_massing.masses.length);
-  assert.deepEqual(city.mapFootprints(), [...inland.map(f=>f.pts), ...parts, ...barriers.map(f=>f.pts), ...districtPlans, ...booths]);
+  const prairie=city.routeFeatures({e0:1100,e1:1600,n0:-3800,n1:-2900}).footprints
+    .filter(f=>f.id.startsWith('prairie_'));
+  assert.ok(prairie.some(f=>f.id.startsWith('prairie_1729')));
+  assert.ok(city.fairRecord('prairie_1729')?.fairSite);
+  const approaches=city.routeFeatures({e0:1100,e1:1900,n0:-3700,n1:-1960}).footprints
+    .filter(f=>f.id.startsWith('ic_'));
+  assert.ok(approaches.some(f=>f.id.startsWith('ic_coaches_1933')));
+  assert.ok(city.fairRecord('loop_1933')?.fairSite);
+  const landingRails=city.routeFeatures({e0:2000,e1:2450,n0:-3900,n1:-2200}).footprints
+    .filter(f=>f.id.startsWith('lagoon_') && f.id.includes(':rail:'));
+  assert.equal(new Set(landingRails.map(f=>f.id.split(':')[0])).size,7);
+  const nash=city.footprintsNear(2600,-5901).filter(f=>f.id==='whiting_nash_1933');
+  assert.equal(nash.length,1);
+  assert.ok(city.fairRecord('whiting_nash_1933')?.fairSite);
+  assert.deepEqual(city.mapFootprints(), [...inland.map(f=>f.pts), ...approaches.map(f=>f.pts), ...prairie.map(f=>f.pts), ...parts, ...barriers.map(f=>f.pts), ...southern.map(f=>f.pts),
+    ...districtPlans, ...buses.map(f=>f.pts), nash[0].pts, ...booths, ...landingRails.map(f=>f.pts)]);
 
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
   const walker = createWalker({ camera, terrain, decks: city.decks, spawn: scene.spawn });
@@ -163,7 +185,8 @@ for (const detail of ['full', 'light']) {
   }
   const crossing = city.streetRows().find(row => row.name === 'North Bridge');
   assert.ok(crossing && crossing.width_m > 12 && crossing.width_m < 13);
-  const [deck] = city.decks;
+  const deck = city.decks.find(d=>d.id===city.doc.north_bridge.id);
+  assert.ok(deck,'north bridge deck');
   const [a,b] = [crossing.a,crossing.b];
   const paving = city.group.children.filter(m => m.name.startsWith('context:fair:walk:'));
   city.group.updateMatrixWorld(true);
@@ -297,20 +320,30 @@ for (const detail of ['full', 'light']) {
   const ramp=city.decks.filter(d=>d.id.startsWith('sears_roebuck:approach:'));
   assert.equal(ramp.length,21);
   const door=city.group.children.filter(m=>m.name.startsWith('context:fair:district:') ||
-    m.name==='context:fair:house_of_tomorrow');
+    m.name.startsWith('context:fair:prairie') || m.name==='context:fair:keith_house_1808_prairie' ||
+    m.name.startsWith('context:fair:south_access_') || m.name==='context:fair:house_of_tomorrow');
   const treads=city.decks.filter(d=>d.kind==='step');
   for (const id of ['field_museum_natural_history','john_g_shedd_aquarium','adler_planetarium',
     'home_planning_hall','italian_pavilion','swedish_pavilion']) {
     assert.ok(treads.some(step=>step.id.startsWith(id+':')),id+' approach');
   }
+  // These two staircases belong to named structure GLBs, outside city.group.
+  // test_keith_1933 and test_shortall_1933 compare the two meshes directly.
+  const namedTreads = new Set([
+    ...Array.from({length:14},(_,i)=>'keith_house_1808_prairie:'+i),
+    ...Array.from({length:10},(_,i)=>'prairie_shortall:'+(i+3)),
+  ]);
   for (const step of treads) {
     const [e,n]=step.pts.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0]);
     const ray=new THREE.Raycaster(new THREE.Vector3(e,step.y+.05,-n),new THREE.Vector3(0,-1,0));
     assert.ok(dry(e,n),step.id);
-    const tread=ray.intersectObjects(door,false)[0];
-    assert.ok(tread && Math.abs(tread.point.y-step.y)<.01,step.id);
+    if (!namedTreads.delete(step.id)) {
+      const tread=ray.intersectObjects(door,false)[0];
+      assert.ok(tread && Math.abs(tread.point.y-step.y)<.01,step.id);
+    }
     assert.equal(walker.surfaceAt(e,n),step.y,step.id);
   }
+  assert.deepEqual([...namedTreads],[]);
   // The door bays under each pediment are open from the top landing.
   // Sprint at the bronze doors and at every stone column base, checking
   // the stop against a forward ray just above the visible portico floor.

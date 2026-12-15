@@ -7,13 +7,13 @@ import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
 import { drawSears, drawFederal, drawMaya, drawAdministration, drawGeneralMotors,
-  drawHavoline, drawElectrical } from './exhibition-facades-1933.js';
+  drawHavoline, drawElectrical, drawAirShow } from './exhibition-facades-1933.js';
 import { drawChrysler } from './chrysler-motors-1933.js';
 import { drawMuseum } from './museum-campus-1933.js';
 import { drawIslandExhibit } from './island-exhibits-1933.js';
 import { drawTemple } from './lagoon-temples-1933.js';
 import { drawExhibitHall } from './exhibit-halls-1933.js';
-import { drawModelHome } from './model-homes-1933.js';
+import { drawModelHome, residenceIds } from './model-homes-1933.js';
 import { drawConcession } from './concessions-1933.js';
 import { drawHorticulture } from './horticulture-1933.js';
 import { drawPageant } from './pageant-1933.js';
@@ -23,6 +23,7 @@ import { drawInternational } from './international-pavilions-1933.js';
 
 import { drawStalls } from './stalls-1933.js';
 import { drawRides } from './rides-1933.js';
+import { drawMidwayShop } from './midway-shops-1933.js';
 import { drawMidwayRide } from './midway-rides-1933.js';
 import { drawLincolnCabins } from './lincoln-cabins-1933.js';
 import { drawShows } from './show-fronts-1933.js';
@@ -33,15 +34,22 @@ import { drawLincoln } from './lincoln-1933.js';
 import { drawSinclair } from './sinclair-1933.js';
 import { drawMiniature } from './miniature-1933.js';
 import { drawDanceShip } from './dance-ship-1933.js';
+import { drawCareBuildings } from './care-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
+  ['soldiers_home_1933', drawCareBuildings],
+  ['mercy_hospital_1933', drawCareBuildings],
+  ['calumet_factory_1933', drawCareBuildings],
+  ['cullerton_block_1933', drawCareBuildings],
   ['midway_games', drawStalls],
   ['ride_booths', drawStalls],
   ['midway_washrooms', drawStalls],
   ['lincoln_drive_booths', drawStalls],
   ['midway_funhouse', drawRides],
   ['flying_turns_entrance', drawRides],
+  ['edwards_rancho', drawMidwayShop],
+  ['fishers_restaurant', drawMidwayShop],
   ['bozo_1933', drawMidwayRide],
   ['lindy_loop_1933', drawMidwayRide],
   ['lincoln_group_cabins', drawLincolnCabins],
@@ -80,6 +88,7 @@ const facades = new Map([
   ['states_building', drawExhibitHall],
   ['american_radiator', drawExhibitHall],
   ['radiator_booths', drawExhibitHall],
+  ...residenceIds.map(id=>[id,drawModelHome]),
   ['home_planning_hall', drawModelHome],
   ['owens_illinois_glass', drawModelHome],
   ['florida_tropical_house', drawModelHome],
@@ -108,6 +117,7 @@ const facades = new Map([
   ['federal_building', drawFederal],
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
+  ['air_show', drawAirShow],
 ]);
 
 const TILE = 300;

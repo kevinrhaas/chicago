@@ -1,5 +1,5 @@
 import { signWriter } from './exhibition-signs-1933.js';
-import { facadeFrame } from './exhibition-facades-1933.js';
+import { facadeFrame, displayCar } from './exhibition-facades-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * All geometry stays in the district batch and uses its existing atlas. */
@@ -43,12 +43,38 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     draw({...part, wall:porcelain, roof, accent:warm},datum,bottom);
   }
   const terrace=parts[2], deck=terrace.height_m-.86;
-  draw({...terrace, height_m:deck, wall:porcelain, roof, accent:warm},datum,bottom);
+  // The viewing floor doubles as a roof for the cars that have run
+  // the proving ground, Official Guide p. 52. Recess the long display
+  // bays inside the mapped gallery, preserving the entire outside walk.
+  slab(terrace.pts,at(deck),roof);
   for (let i=0; i<terrace.pts.length; i++) {
     const a=terrace.pts[i], b=terrace.pts[(i+1)%terrace.pts.length];
     const {w,ledge,xy}=frame(a,b);
     const h=terrace.height_m;
-    if (i===0 || i===4) ledge(0,w,deck-.16,deck,ivory,.44,aluminum);
+    if(i===0 || i===4){
+      const inset=.86;
+      const inner=frame(xy(0,-inset),xy(w,-inset));
+      const bays=Math.round(w/6.35);
+      strip(a,xy(0,-inset),bottom,at(deck),warm);
+      strip(xy(w,-inset),b,bottom,at(deck),warm);
+      strip(xy(0,-inset),xy(w,-inset),bottom,at(deck),shadow);
+      strip(a,b,at(deck-.16),at(deck),aluminum);
+      strip(a,b,at(deck-.17),at(deck-.17),warm,xy(w,-inset),xy(0,-inset));
+      for(let j=0;j<bays;j++){
+        const l=w*j/bays,r=w*(j+1)/bays;
+        inner.ledge(l,l+.23,0,deck-.16,porcelain,.932,aluminum);
+        inner.ledge(l+.23,r,.03,.225,aluminum,.86);
+        inner.panel(l+.23,r,.225,deck-.23,blue,.075);
+        if(j%3!==1)displayCar(inner,vertex,light,datum,(l+r)/2,.24,.23,
+          ['#493835','#204849','#70422e','#293942'][j%4]);
+        if(!light){
+          inner.panel(l+.22,r,2.07,2.13,aluminum,.74);
+          inner.panel(r-.08,r,.22,deck-.23,ivory,.74);
+          ledge(l+.23,r,deck-.56,deck-.46,aluminum,.072);
+        }
+      }
+      ledge(0,w,deck-.16,deck,ivory,.44,aluminum);
+    } else strip(a,b,bottom,at(deck),porcelain);
     // Each rail is also visible from the open terrace side.
     function rail(x0,x1,lo,hi,tint) {
       strip(xy(x0),xy(x1),at(lo),at(hi),tint);
@@ -81,6 +107,13 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     inside.panel(0,inside.w,.54,3.1,shadow,.035);
     inside.panel(0,inside.w,4.1,h-.42,blue,.035);
     if (!light) inside.ledge(0,inside.w,3.3,3.54,ivory,.29);
+    // The two opposing views of the inner court show cars in the
+    // glazed strip above the passages. Their exact bays are uncertain.
+    if (i===0||i===8) {
+      displayCar(inside,vertex,light,datum,inside.w/2,4.16,.072,'#343739');
+      inside.ledge(0,inside.w,4.07,4.16,aluminum,.18);
+      for(const f of [.17,.42,.67,.92]) inside.panel(inside.w*f-.035,inside.w*f+.035,4.16,6.4,aluminum,.154);
+    }
     const face=frame(a,b);
     const doors=(i%4===0 || i%4===3);
     strip(a,b,bottom,at(h),porcelain);

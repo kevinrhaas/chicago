@@ -39,18 +39,40 @@ export function drawRides(record,datum,bottom,api) {
   }
 
   if (turns) {
-    // The dashed edge faces the drive. Set the dark backing behind the
-    // supports so the long canopy reads as open even in a grazing view.
+    // The shaded through-view between piers is visible in LC-USZ62-30120.
+    // Close the back of the queue with a rail, leaving the trough visible.
     const north=frame(a,d), depth=north.w, rim=h+1.35;
     block(0,w,-depth,0,base,.04,metal);
-    block(1.6,w-1.6,-depth,-2.8,.04,h-.25,dark);
+    const stop=(...paths)=>api.walkEdges(record.parts[0],...paths);
+    const bay=(w-.44)/6;
+    const post=i=>.22+bay*i;
+    const rear=depth-.25;
+    stop([xy(0,0),xy(post(2),0),xy(post(2),-2.69)],
+      [xy(w,0),xy(post(4),0),xy(post(4),-2.69)],
+      [xy(0,0),xy(0,-rear),xy(w,-rear),xy(w,0)],
+      [xy(mid-1.25,-.57),xy(mid+1.25,-.57),xy(mid+1.25,-1.71),
+        xy(mid-1.25,-1.71),xy(mid-1.25,-.57)]);
+    for(let i=0;i<6;i++) {
+      const x=post(i);
+      block(x,x+bay,-rear-.05,-rear+.05,.04,.51,blue);
+      for(const y of [.54,1.03]) block(x,x+bay,-rear-.04,-rear+.04,y,y+.083,gold);
+      for(let j=1;j<=2;j++) {
+        const a=x+j*bay/3;
+        block(a-.043,a+.043,-rear-.04,-rear+.04,.5,1.11,blue);
+      }
+      if(i)block(x-.11,x+.11,-rear-.1,-rear+.1,.04,h-.25,ivory);
+    }
     block(-.58,w+.58,-depth,.86,h-.25,h,ivory,roof,true);
     block(0,w,-depth,0,h,rim,wall,roof);
-    const bay=(w-.44)/6;
+    // Deep transverse ties and a light nosing over the ticket counter.
+    block(-.6,w+.6,.85,.91,h-.24,h-.155,blue);
+    block(-.6,w+.6,.85,.91,h-.11,h-.035,red);
     for (let i=0;i<=6;i++) {
-      const x=.22+bay*i;
-      block(x-.14,x+.14,-.44,-.13,.04,h-.25,ivory);
-      block(x-.16,x+.16,-.47,-.10,.04,.84,blue);
+      const x=post(i);
+      block(x-.133,x+.133,-depth,.7,h-.46,h-.25,blue,blue,true);
+      block(x-.24,x+.24,-.58,.021,h-.59,h-.46,gold);
+      if(i!==3) block(x-.14,x+.14,-.44,-.13,.04,h-.25,ivory);
+      if(i!==3) block(x-.16,x+.16,-.47,-.10,.04,.84,blue);
       if (i<6 && i!==2 && i!==3) {
         block(x+.14,x+bay-.14,-.44,-.13,.04,.81,blue);
         block(x+.14,x+bay-.14,-.48,-.09,.81,.91,ivory);
@@ -58,19 +80,32 @@ export function drawRides(record,datum,bottom,api) {
     }
     // Recessed posts and queue rails, all within the plan.
     for (const x of [.22,w-.22]) {
+      stop([xy(x,-.3),xy(x,-rear)]);
       block(x-.13,x+.13,-depth+.12,-depth+.38,.04,h-.25,ivory);
       block(x-.13,x+.13,-3.68,-3.42,.04,h-.25,ivory);
-      for (const y of [.54,1.04])
+      for (const y of [.54,1.04]) {
         block(x-.04,x+.04,-depth+.38,-3.68,y,y+.075,gold);
+        block(x-.04,x+.04,-3.42,-.44,y,y+.075,gold);
+      }
     }
     for (let i=1;i<=5;i++) {
       const x=.22+bay*i;
       block(x-.09,x+.09,-2.77,-2.58,.04,h-.25,metal);
+      stop([xy(x-.09,-2.68),xy(x+.09,-2.68)]);
       if (i!==2 && i!==4) continue;
       for (const y of [.54,1.04])
         block(x-.04,x+.04,-2.58,-.44,y,y+.08,gold);
     }
     tickets(mid,h-.25,-.68);
+    for(const x of [mid-1.25,mid+1.25]) {
+      block(x-.039,x+.039,-1.71,-.66,1.12,h-.64,glass);
+      block(x-.062,x+.062,-1.72,-.66,h-1.02,h-.95,ivory);
+      block(x-.062,x+.062,-1.42,-1.35,1.09,h-.52,ivory);
+    }
+    // A shallow stepped shade projects over the booth. No further
+    // wording can be read beneath the sign in the street photograph.
+    block(mid-1.36,mid+1.36,-.56,-.27,h-.69,h-.57,blue);
+    block(mid-1.42,mid+1.42,-.56,-.19,h-.57,h-.49,ivory);
     // Three short rules at the north corner and a thin edge below them.
     for (const face of [north,front,frame(c,b)]) {
       if (face!==front) face.panel(0,face.w,h,rim,blue,.02);
@@ -94,11 +129,22 @@ export function drawRides(record,datum,bottom,api) {
     // and T bars project over the adjacent letters. Units are tenths of
     // the initial height, with a separate bearing for each character.
     function flyingTurns(face,x,y,size) {
+      // The outer extents after the shear are 1.344 and 93.5876.
+      const mark=(p,z)=>face.xy(x+(p.x-47.4658)*size,z);
       const stroke=(left,points)=>{
         const path=points.map(([u,v])=>new Vector2(left+u+.16*v,v));
+        if(!light) {
+          const cw=ShapeUtils.isClockWise(path);
+          path.forEach((p,i)=>{
+            const q=path[(i+1)%path.length];
+            const [a,b]=cw ? [p,q] : [q,p];
+            for(const [v,z] of [[a,.116],[b,.116],[b,.058],[a,.116],[b,.058],[a,.058]])
+              vertex(mark(v,z),at(y+v.y*size),dark);
+          });
+        }
         for(const tri of ShapeUtils.triangulateShape(path,[])) for(const k of tri) {
           const p=path[k];
-          vertex(face.xy(x+(p.x-48)*size,.116),at(y+p.y*size),blue);
+          vertex(mark(p,.116),at(y+p.y*size),blue);
         }
       };
       stroke(0,[[0,10],[22,10],[22,8.4],[5.8,8.4],[5.8,5.6],[11,5.6],
@@ -213,9 +259,34 @@ export function drawRides(record,datum,bottom,api) {
     ledge(x-1.22,x+1.22,.47,3.68,gold,.15);
     panel(x-1.09,x+1.09,.61,3.53,red,.19);
     panel(x-.93,x+.93,.82,3.32,ivory,.22);
-    for(let i=0;i<3;i++) {
-      const y=1.12+i*.24;
-      panel(x-.68,x+.68,y,y+.07,red,.25);
+    // Selected lines and the two rates printed in the guide, p. 166.
+    // The display case placement is inferred. The two shows advertised
+    // together had separate headings on the original page.
+    const print=signWriter(datum,{vertex,light:true});
+    const glyphs={5:[[[.8,.95],[.16,.95],[.12,.54],[.59,.54],[.78,.41],
+      [.78,.21],[.64,.06],[.32,.03],[.12,.16]]]};
+    const line=(text,y,width,size,color=dark)=>print(front,text,x-width/2,y,size,color,
+      {width,gap:.142*width/text.length,space:.47*width/text.length,glyphs,depth:.246,radius:.067});
+    for(const u of [-.87,.87])panel(x+u-.009,x+u+.009,.89,3.25,blue,.23);
+    for(const y of [.89,3.24,1.69,2.59])panel(x-.87,x+.87,y,y+.014,blue,.23);
+    line('LIVING',2.985,1.16,.194);
+    line('WONDERS',2.704,1.47,.211);
+    line('GIANTS',2.228,1.34,.226,red);
+    if(!light) {
+      line('FROM THE FOUR',2.032,1.39,.125);
+      line('CORNERS OF THE EARTH',1.841,1.586,.116);
+      line('THE DUKE MILLS CORP',.981,1.53,.095);
+    }
+    line('ADULTS 25 CENTS',1.452,1.374,.112);
+    line('CHILDREN 15 CENTS',1.251,1.543,.112);
+    if(!light) {
+      panel(x-.63,x+.63,1.153,1.166,red,.231);
+      for(const s of [-1,1]) for(const k of [0,1]) {
+        const u=x+s*(.097+k*.037);
+        vertex(xy(u,.235),at(1.107),blue);
+        vertex(xy(u+.042,.235),at(1.158),blue);
+        vertex(xy(u-.042,.235),at(1.158),blue);
+      }
     }
   }
   tickets(mid,3.53,1.1);
@@ -290,17 +361,24 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
     const u=b.x-a.x, v=b.y-a.y;
     const bend=Math.tanh(44*(u*(b.y+a.y-2*z)-v*(b.x+a.x-2*x))/Math.hypot(u,v)**3);
     const high=.64+Math.abs(bend)*.59;
-    const l=Math.min(peak-h,high+.37*bend), r=Math.min(peak-h,high-.37*bend);
+    // Lower the inside lip beside the island platform on both legs.
+    // Keep the mapped bed centre fixed and bank the riding surface
+    // progressively into the outside wall through each reversing curve.
+    const stop=x>15.9 && z>47 && z<56.6 && h<1;
+    const l=stop ? .18 : Math.min(peak-h,high+.37*bend);
+    const r=Math.min(peak-h,high-.37*bend);
+    const bank=stop ? 0 : bend*Math.min(.21,(h-.12)*.58);
+    const rise=(u,y)=>[u,y-bank*u];
     const profile=light ? [
-      [-1.1,l,shadow],[-.58,0,bed],[.58,0,shadow],[1.1,r,rim],
+      [-1.1,l,shadow],[...rise(-.58,0),bed],[...rise(.58,0),shadow],[1.1,r,rim],
       [1.24,r,boards],[1.14,.05,heart],[.62,-.2,shadow],
-      [-.62,-.2,heart],[-1.14,.05,boards],[-1.24,l,rim]
+      [-.62,-.2,heart],[-1.14,stop ? -.055 : .05,boards],[-1.24,l,rim]
     ] : [
-      [-1.1,l,shadow],[-1.06,l*.49,heart],[-.9,l*.18,bed],[-.64,.035,heart],
-      [-.38,0,bed],[.38,0,heart],[.64,.035,bed],[.9,r*.18,heart],
+      [-1.1,l,shadow],[-1.06,l*.49,heart],[-.9,l*.18+.59*bank,bed],[...rise(-.64,.035),heart],
+      [...rise(-.38,0),bed],[...rise(.38,0),heart],[...rise(.64,.035),bed],[.9,r*.18-.59*bank,heart],
       [1.06,r*.49,shadow],[1.1,r,rim],[1.27,r,trim],[1.27,r-.19,boards],
       [1.18,r*.39,stave],[1.04,.035,heart],[.64,-.2,shadow],
-      [-.64,-.2,heart],[-1.04,.035,stave],[-1.18,l*.39,boards],
+      [-.64,-.2,heart],[-1.04,stop ? -.106 : .035,stave],[-1.18,stop ? -.053 : l*.39,boards],
       [-1.27,l-.19,trim],[-1.27,l,rim]
     ];
     return {point,x,z,h,l,r,row:profile.map(([u,v])=>point(u,v)),profile};
@@ -314,17 +392,25 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
   });
 
   // Fit narrow iron bands between the timber frames, clear of the posts.
-  if (!light) for (let i=steps/2;i<count;i+=steps) {
+  for (let i=steps/2;i<count;i+=steps) {
     const {l,r,point}=sections[i];
     for (const side of [-1,1]) {
       const lip=side>0 ? r : l, band=(w,y,f)=>point(w*side,y,f);
+      if(lip<.25) continue;
+      if(light) {
+        const pts=[band(1.16,.05,-.04),band(1.16,.05,.04),
+          band(1.26,lip-.035,.04),band(1.26,lip-.035,-.04)];
+        if(side>0)pts.reverse();
+        quad(...pts,iron);
+        continue;
+      }
       for (const [w,y,w1,y1] of [[.65,-.22,1.06,.015],[1.06,.015,1.2,lip*.39],[1.2,lip*.39,1.29,lip-.08]]) {
         const pts=[band(w,y,-.034),band(w,y,.034),band(w1,y1,.034),band(w1,y1,-.034)];
         if (side>0) pts.reverse();
         quad(...pts,iron);
       }
     }
-    quad(point(-.65,-.22,-.034),point(.65,-.22,-.034),
+    if(!light)quad(point(-.65,-.22,-.034),point(.65,-.22,-.034),
       point(.65,-.22,.034),point(-.65,-.22,.034),iron);
   }
 
@@ -359,7 +445,9 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
   frames.forEach((a,i)=>{
     const b=frames[(i+1)%bays];
     const height=Math.min(a.h,b.h);
-    if (height>.85) for (const side of sides) {
+    // Carry a pair of continuous stringers right through the low
+    // lakeside turnaround, where the crosspieces sit close to grade.
+    for (const side of sides) {
       timber(a.point(side*.65,-.23),b.point(side*.65,-.23),.15,heart);
       if (height<6.9 || light) continue;
       const u=side*1.21;
@@ -417,7 +505,19 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
       const a=rail(i-1,0), b=rail(i,0);
       quad([a[0],a[1],base],[b[0],b[1],base],b,a,shadow);
       quad([b[0],b[1],base],[a[0],a[1],base],a,b,heart);
-      if (!light) timber(rail(i-1,-.24),rail(i,-.24),.105,bent);
+      // Planks of the narrow service walk rest between the outside rail
+      // and the descending return. This is inside the ride enclosure.
+      const edge=p=>[p[0]+.41,p[1],p[2]];
+      quad(a,edge(a),edge(b),b,boards);
+      quad(edge(b),edge(a),a,b,shadow);
+      if (!light) {
+        timber(edge(a),edge(b),.095,heart);
+        timber(rail(i-1,-.24),rail(i,-.24),.105,bent);
+        for(let j=0;j<6;j++) {
+          const p=rail(i-1+j/6,.004);
+          timber(p,edge(p),.017,stave);
+        }
+      }
       timber(a,b,.22,boards);
       for (const y of [.54,1.04]) timber(rail(i-1,y),rail(i,y),.075,trim);
     }
@@ -428,10 +528,22 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
   const eave=3.52, ridge=3.93;
   for (const side of [-1,1]) {
     const x=18.35+side*4.29;
-    block(x-.09,x+.09,-57,side<0 ? -47.8 : -44.76,base,eave-.15,boards);
+    const start=side<0 ? 47.81 : 44.76;
+    block(x-.09,x+.09,-57,-start,base,1.02,boards);
+    block(x-.09,x+.09,-57,-start,2.91,eave-.15,boards);
+    block(x-.13,x+.13,-57,-start,.94,1.08,trim);
+    block(x-.13,x+.13,-57,-start,2.82,2.98,trim);
     for (let i=side<0 ? 1 : 0;i<=4;i++) {
       const z=44.76+3.05*i;
       block(x-.14,x+.14,-z-.11,-z+.11,base,eave,bent);
+      if(i<4) {
+        timber([x,z,2.21],[x,z+.63,2.86],.13,bent);
+        timber([x,z+3.05,2.21],[x,z+2.42,2.86],.13,bent);
+        if(!light)for(let j=1;j<5;j++) {
+          timber([x,z+j*.61,1.01],[x,z+j*.61,1.56],.055,boards);
+        }
+        timber([x,z,1.55],[x,z+3.05,1.55],.074,heart);
+      }
     }
     const edge=18.35+side*4.35;
     const p=[[18.35,44.48,ridge],[edge,44.48,eave],[edge,57.24,eave],[18.35,57.24,ridge]];
@@ -442,7 +554,31 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
     for (const z of [44.48,57.24])
       timber([edge,z,eave],[18.35,z,ridge],.16,trim);
   }
-  for (const z of [44.52,57.2]) timber([14,z,eave],[22.7,z,eave],.22,bent);
+  // Both straight portions clear a common timber loading island.
+  // The covered rectangle is mapped. The gates and platform are inferred.
+  for(let i=0;i<=4;i++) {
+    const z=44.68+i*3.11;
+    timber([14,z,3.34],[22.7,z,3.34],.18,bent);
+    timber([18.35,z,3.34],[18.35,z,ridge],.14,trim);
+    if(!light) for(const side of [-1,1]) {
+      timber([18.35+side*2.5,z,3.34],[18.35,z,3.86],.095,bent);
+      timber([18.35+side*2.5,z,3.34],[18.35+side*2.5,z,3.67],.1,heart);
+    }
+  }
+  timber([18.35,44.47,ridge],[18.35,57.26,ridge],.12,trim);
+  block(17.94,19.54,-56.14,-47.98,base,.69,heart,boards);
+  for(const x of [17.97,19.51]) {
+    block(x-.04,x+.04,-56.15,-47.97,.62,.718,trim);
+    for(const z of [48.1,50.08,53.78,56]) {
+      timber([x,z,.68],[x,z,1.71],.083,trim);
+    }
+    for(const [a,b] of [[48.1,50.08],[53.78,56]]) for(const y of [1.21,1.66])
+      timber([x,a,y],[x,b,y],.07,bent);
+  }
+  if(!light)for(let i=1;i<34;i++) {
+    const z=47.98+i*.24;
+    block(18.02,19.46,-z-.006,-z+.006,.688,.693,stave);
+  }
 
   // Rail the low end and screen the side of the return. The boundary
   // follows the outside of the machinery, as does its ground footprint.

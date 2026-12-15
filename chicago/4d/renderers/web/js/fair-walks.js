@@ -1,5 +1,6 @@
 /** Fair promenades. The paving is keyed to the world grid, so a court reads
  * continuously across joins between districts. The 1933 layer adds shared close-up grain. */
+import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
@@ -78,9 +79,7 @@ export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
   const a = (year === '1893' ? -1 : 2) * Math.PI / 180;
   const c = Math.cos(a)/8, s = Math.sin(a)/8;
-  const layers = doc.fair_walks.map(({finish,en_cm,triangles}) => ({
-    finish, coords:en_cm.split(' ').map(Number), indices:triangles.split(' ').map(Number)
-  }));
+  const layers = doc.fair_walks.map(walk => ({finish:walk.finish, ...pavingData(walk)}));
   return layers.map(layer => {
     const { finish, coords, indices } = layer;
     const positions = [], uv = [], normals = [], flags = [];

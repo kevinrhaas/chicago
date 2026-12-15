@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Verify both fair walk surfaces against the compiled centimetre polygons. */
+import {pavingData} from '../renderers/web/js/paving-data.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
@@ -47,8 +48,8 @@ for (const year of ['1893','1933']) {
     const walks=fairWalks(doc,ground,confidence,detail);
     assert.equal(walks.length,doc.fair_walks.length);
     for (const [index,{geometry,material}] of walks.entries()) {
-      const {finish,en_cm,triangles}=doc.fair_walks[index];
-      const coords=en_cm.split(' ').map(Number), faces=triangles.split(' ').map(Number);
+      const {finish}=doc.fair_walks[index];
+      const {coords,indices:faces}=pavingData(doc.fair_walks[index]);
       const {position,normal,_confidence}=geometry.attributes;
       for (const attr of Object.values(geometry.attributes)) {
         assert.equal(attr.count,position.count);

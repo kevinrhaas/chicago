@@ -122,9 +122,21 @@ export function createCustom(building, ground, confidence, detail, access) {
         if (shade) {
           // Continuous drawn shades across the front, with exposed corners.
           band(.025, w - .025, .01, .038, bottom, top - .28, cream);
+          // The guide describes roller shades and Venetian blinds. A
+          // narrow bottom bar and shallow slat shadows soften the drawn
+          // shades. Leave the upper solarium transparent in appearance.
+          band(.028,w-.028,.05,.024,bottom+.045,bottom+.099,metal);
+          if(!light)for(let j=1;j<20;j++) {
+            const y=bottom+.115+j*.128;
+            band(.032,w-.032,.048,.009,y,y+.009,0xd8cfb9);
+          }
         } else {
           band(0, w, -.015, .055, bottom, bottom + .38, stone);
           band(.02, w - .02, 0, .025, bottom + .38, top - .28, i % 2 ? glass : sky);
+          if(bottom===b) {
+            for(const pos of [.25,.75])band(pos*w-.017,pos*w+.017,.03,.035,bottom+.38,top-.28,cream);
+            band(.02,w-.02,.025,.04,top-.74,top-.69,cream);
+          }
           if (!light) {
             band(w / 2 - .024, w / 2 + .024, .02, .04, bottom + .08, top - .27, metal);
             for (const h of [.9, 1.65]) band(0, w, .02, .04, bottom + h, bottom + h + .045, cream);
@@ -183,15 +195,15 @@ export function createCustom(building, ground, confidence, detail, access) {
       vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, metal);
       vertex(center, h, metal);
     }
-    function cable(p, y, q, z) {
+    function cable(p, y, q, z, radius=.13, tint=trim) {
       const start = new THREE.Vector3(p[0], y, -p[1]), end = new THREE.Vector3(q[0], z, -q[1]);
       const direction = end.clone().sub(start).normalize();
       const u = new THREE.Vector3(-direction.z, 0, direction.x).normalize();
       const v = new THREE.Vector3().crossVectors(direction, u);
       const offsets = [u, v, u.clone().negate(), v.clone().negate()];
       function endpoint(point, i) {
-        const s = point.clone().addScaledVector(offsets[i % 4], .18);
-        vertex([s.x, -s.z], s.y, trim);
+        const s = point.clone().addScaledVector(offsets[i % 4], radius);
+        vertex([s.x, -s.z], s.y, tint);
       }
       for (let i = 0; i < 4; i++) {
         endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
@@ -219,7 +231,33 @@ export function createCustom(building, ground, confidence, detail, access) {
       const entry = i % 9 === 0 && i !== 27;
       band(.5, w - .5, -5, 4.7, h * .12, h * .79, entry ? trim : metal);
       if (entry) {
-        // Radiating ornament and the tall door recess are sketched after p. 45.
+        // Fan of light and individual rods, Keystone-Mast KU views of
+        // the dome. Terminate on the sill beneath the upper lights.
+        const ray=(x,y,z,tint)=>vertex(xy(x,z),y,tint);
+        const bottom=10.1, top=h*.717;
+        for (let k=-5;k<=5;k++) {
+          const a=w/2+k*.106, b=w/2+k*.478;
+          for(const side of [-1,1]){
+            const tint=side<0 ? cream : ochre;
+            const v=side*.176;
+            ray(a,bottom,-.135,tint);
+            ray(side<0 ? b : b+v,top,side<0 ? -.135 : -.254,tint);
+            ray(side<0 ? b+v : b,top,side<0 ? -.254 : -.135,tint);
+          }
+        }
+        band(1.21,w-1.21,1.18,.16,4.07,4.53,ochre);
+        band(1.21,w-1.21,1.33,.06,4.34,4.47,metal);
+        if(!light){
+          for(let k=1;k<12;k++){
+            const x=1.4+k*(w-2.8)/12;
+            band(x-.028,x+.028,-.23,.13,5.52,8.41,metal);
+            band(x-.036,x+.036,-.20,.15,h*.72,h*.775,metal);
+          }
+          for (let k=0;k<6;k++) {
+            const x=w/2+(k-2.5)*.76;
+            band(x-.047,x+.047,.12,1.05,3.94,4.09,trim);
+          }
+        }
         band(1.39, w - 1.39, 0, .08, .08, 5.52, glass);
         band(1.39, w - 1.39, -.09, 1.33, 4.08, 4.49, cream);
         band(1.43, w - 1.43, -.44, .22, 5.49, 8.5, glass);
@@ -228,12 +266,6 @@ export function createCustom(building, ground, confidence, detail, access) {
           band(t - .075, t + .075, .04, .13, .1, 4.14, ochre);
         }
         band(1.43, w - 1.43, -.47, .4, 8.41, 10.1, cream);
-        for (let k = -3; k <= 3; k++) {
-          const t = w / 2 + k * .79;
-          vertex(xy(w / 2, -.25), 10.1, ochre);
-          vertex(xy(t + .23, -.25), h * .717, stone);
-          vertex(xy(t - .23, -.25), h * .717, stone);
-        }
         band(1.43, w - 1.43, -.4, .21, h * .72, h * .775, glass);
       }
       for (const t of [1, w - 1]) {
@@ -242,11 +274,27 @@ export function createCustom(building, ground, confidence, detail, access) {
       }
       const here = mid(drum.pts[i], drum.pts[i + 1]);
       const apex = scale(here, .964);
-      band(w / 2 - .32, w / 2 + .32, -2.05, .7, h * .75, h * 1.16, trim);
+      // The silhouette has open, tapered frames at the twelve saddles.
+      // The top chord meets the suspension lines at one shared node.
+      const base=h*.79, top=h*1.16;
+      for(const side of [-1,1]){
+        const foot=xy(w/2+side*(w/2-.98),-1.76);
+        cable(foot,base,apex,top,.235);
+        if(!light){
+          const knee=mid(foot,apex);
+          cable(knee,(base+top)/2,xy(w/2,-1.76),base,.116,metal);
+          cable(knee,(base+top)/2,scale(here,.964),(base+top)/2,.103);
+        }
+      }
+      band(w/2-.22,w/2+.22,-1.94,.38,base,top,trim);
+      band(w/2-.36,w/2+.36,-2.09,.68,top-.41,top+.14,metal);
       for (const t of [i - 1, i + 2]) {
         cable(apex, h * 1.16, scale(drum.pts[(t + drum.pts.length) % drum.pts.length], .91), h * .88);
       }
-      if (!light) cable(apex, h * 1.16, scale(here, .52), h * .934);
+      for (const t of (light?[.5]:[.1,.5,.9])) {
+        const tie=scale(xy(t*w,0),.52);
+        cable(apex,h*1.16,tie,h*.937,.094);
+      }
     });
   } else throw new Error('Unexpected southern fair building ' + building.id);
   const geometry = new THREE.BufferGeometry();

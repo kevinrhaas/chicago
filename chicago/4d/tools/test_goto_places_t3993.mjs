@@ -67,7 +67,7 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
 {
   const ctx = json('data/context/1933.json');
   const sites = [ctx.fair_landmark, ctx.north_bridge, ...ctx.lagoon_bridges,
-    ...ctx.fair_districts.flatMap(d => d.buildings)];
+    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures];
   const fair = json('data/goto/1933.json');
   let flooded = null;
   const terrain = { surfaceHeight: () => 3, isWater: (e, n) => !!flooded && Math.hypot(e - flooded.e, n - flooded.n) < 1.8 };
@@ -89,6 +89,17 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
     assert(Math.hypot(e - t.e, n - t.n) > 1.2 && Math.abs((t.yaw_deg - yaw + 540) % 360 - 180) < 1 && Number.isFinite(t.pitch_deg),
       site.id + ' faces its site from a distance');
   }
+  for (const house of ctx.reused_structures) {
+    const address = house.label.split(' — ')[0];
+    assert(d.search(address, { kind: 'structure' }).some(t => t.id === house.id), address + ' is searchable');
+    const t = d.byId('place', house.id);
+    const [a, b] = house.pts.slice(1, 3);
+    const mid = a.map((x, i) => (x + b[i]) / 2);
+    assert(Math.hypot(t.of[0] - mid[0], t.of[1] - mid[1]) < .02, house.id + ' faces the center of the frontage');
+    const outward = (t.e - mid[0]) * (b[1] - a[1]) - (t.n - mid[1]) * (b[0] - a[0]);
+    assert(outward / Math.hypot(b[0] - a[0], b[1] - a[1]) > (t.glyph === 'stable' ? 9 : 19),
+      house.id + ' looks back at the facade from the opposite verge or stable yard');
+  }
   const [wilson] = d.search('Snake Show', { kind: 'structure' });
   assert.equal(wilson.id, 'midway_show_fronts');
   assert.equal(d.search('Ripley', { kind: 'structure' })[0].id, wilson.id);
@@ -96,7 +107,7 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   const center = screen[0].map((x, i) => (x + screen[3][i]) / 2);
   assert(Math.hypot(center[0] - wilson.of[0], center[1] - wilson.of[1]) < .02,
     'the visitor faces Wilson’s poles between the two shows');
-  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3]]) {
+  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,8]]) {
     const poly = sites.find(s => s.id === id).parts[part].pts;
     const target = d.byId('place',id).of;
     const midpoint = poly[edge].map((v,i) => (v+poly[(edge+1)%poly.length][i])/2);

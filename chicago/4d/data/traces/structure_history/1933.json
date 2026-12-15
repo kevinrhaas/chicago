@@ -1,0 +1,784 @@
+{
+  "as_of": "1933-07-01",
+  "evidence": {
+    "armour_corwith_house_1945_prairie": {
+      "built": 1872,
+      "ended": 1931,
+      "sources": [
+        "chicagology_1945_prairie_timeline"
+      ],
+      "note": "Chicagology gives a 1931 end date. The cause of loss is unspecified.",
+      "status": "gone"
+    },
+    "armour_house_2115_prairie": {
+      "built": 1871,
+      "ended": 1937,
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "note": "The marker records demolition in 1937. The family occupancy reference ends with the widow’s death in 1927.",
+      "status": "direct"
+    },
+    "brown_school_1871": {
+      "status": "direct",
+      "built": 1857,
+      "last_seen": 1942,
+      "sources": [
+        "andreas_1885_v2",
+        "chicagology_dore_brown_schools"
+      ],
+      "note": "Wood and Warren. A 1942 letter identifies the 1857 date on the building and its upcoming 85th anniversary. The model uses a reconstructed school type."
+    },
+    "buckingham_house_2036_prairie": {
+      "built": 1875,
+      "ended": 1924,
+      "sources": [
+        "chicagology_2036_prairie_timeline"
+      ],
+      "note": "Chicagology gives a 1924 end date. A later obituary is not proof that the house remained.",
+      "status": "gone"
+    },
+    "central_high_school_1871": {
+      "status": "direct",
+      "built": 1856,
+      "last_seen": 1950,
+      "ended": 1950,
+      "sources": [
+        "andreas_1885_v2",
+        "chicagology_central_high_school"
+      ],
+      "note": "Former Central High School on West Monroe. Chicago High School closed in 1880. Later school and Board of Education warehouse uses preceded demolition in 1950. Exact 1933 use unresolved."
+    },
+    "chicago_pumping_station_1871": {
+      "status": "partial",
+      "built": 1869,
+      "last_seen": 1971,
+      "sources": [
+        "andreas_1885_v2_water_works",
+        "nrhp_old_water_tower",
+        "chicago_landmarks_water_tower_district"
+      ],
+      "note": "Original exterior walls, burned roof and gutted interior in 1871. The nomination states that the 1906 repairs left the façade unchanged. Verify roof, tall limestone stack and rear plant separately."
+    },
+    "chicago_water_tower_1871": {
+      "status": "altered",
+      "built": 1869,
+      "last_seen": 1994,
+      "sources": [
+        "habs_il1041_chicago_water_tower",
+        "nrhp_old_water_tower",
+        "chicago_landmarks_water_tower_district"
+      ],
+      "note": "Original tower, modest fire damage. The standpipe was removed in 1911 and the iron cupola replaced with a steel and copper unit during restoration. Check the modeled cap against HABS."
+    },
+    "clarke_school_1871": {
+      "status": "review",
+      "built": 1869,
+      "last_seen": 1940,
+      "sources": [
+        "andreas_1885_v2",
+        "chicagology_clarke_school"
+      ],
+      "note": "1310 S. Ashland. A 1931 proposal called for transfer to Crane. The compiler records shelter use in 1940. Check the precise 1933 use and footprint before placing this reconstructed school type."
+    },
+    "coleman_ames_house_1811_prairie": {
+      "built": 1886,
+      "last_seen": 1947,
+      "sources": [
+        "chicagology_1801_1811_prairie_uses",
+        "glessner_blog_2013_05_kimball_architects_club",
+        "hmdb_prairie_heritage_preserved",
+        "loc_chicago_white_pages_1933_09_lyngd_z"
+      ],
+      "note": "The Coleman–Ames house became publishing offices in 1921. It and the former Kimball residence were acquired together in 1947. Their current connection is undated. The September 1933 directory lists The Midland Press here.",
+      "status": "direct"
+    },
+    "dent_house_1823_prairie": {
+      "built": 1881,
+      "ended": 1945,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "note": "The district marker identifies Burnham and Root’s Thomas Dent residence and records its demolition in 1945.",
+      "status": "direct"
+    },
+    "dexter_house_1721_prairie": {
+      "ended": 1927,
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700"
+      ],
+      "note": "The district marker dates the final loss of the Dexter house to 1927.",
+      "status": "gone"
+    },
+    "doane_house_1827_prairie": {
+      "built": 1882,
+      "ended": 1936,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "note": "The district marker records the Doane residence from 1882 to its demolition three years after the first fair season.",
+      "status": "direct"
+    },
+    "dore_school_1871": {
+      "status": "altered",
+      "built": 1867,
+      "last_seen": 1942,
+      "sources": [
+        "andreas_1885_v2",
+        "chicagology_dore_brown_schools"
+      ],
+      "note": "West Harrison near Halsted. A school report dates the original to 1867 and the addition to 1893. The 1942 letter compares the surviving building to Brown. Verify the extension against the 1906 map."
+    },
+    "edson_keith_house_1906_prairie": {
+      "built": 1870,
+      "ended": 1942,
+      "sources": [
+        "chicagology_1906_keith_engraving",
+        "chicagology_1906_prairie_timeline",
+        "chicagology_edson_keith_1906_esther_club"
+      ],
+      "note": "The Esther Club, a Presbyterian boarding house for women, occupied the former Edson Keith residence. Its second north entrance, reported in 1898, is uncertain in the model.",
+      "status": "direct"
+    },
+    "elbridge_keith_house_1900_prairie": {
+      "built": 1870,
+      "last_seen": 2014,
+      "sources": [
+        "cchal_1973_prairie_avenue_gold_coast",
+        "glessner_blog_2014_11_elbridge_keith_house",
+        "hmdb_prairie_heritage_preserved"
+      ],
+      "note": "The 1880s mansard and rear expansion precede the fair. Harriet Keith sold in 1920. Domestic Engineering acquired the building in 1934. Do not backdate that use, the later shop or cornice reconstruction.",
+      "status": "direct"
+    },
+    "flats_2127_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The double flats at 2127 and 2129 retain their long three-storey footprint, paired light recesses and centered rear porch on both Sanborn sheets.",
+      "status": "direct"
+    },
+    "forsyth_house_1635_prairie": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "note": "Gone by the 1911 sheet. The exact year remains unsettled.",
+      "status": "gone"
+    },
+    "fort_dearborn_massacre_monument_1893": {
+      "sources": [
+        "karamanski_2004_monuments_lost_nation",
+        "chicagoandcook_2017_1812_massacre_site"
+      ],
+      "note": "Figures moved off site in 1931. The base remained separate. Do not import the assembled monument.",
+      "status": "gone"
+    },
+    "george_glessner_house_1706_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "chicagology_1700_1706_townhouses_photo",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "Both Sanborn sheets retain the southern townhouse and return around the rear court. The later map indicates a change of use without establishing a date.",
+      "status": "direct"
+    },
+    "glessner_lee_house_1700_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "chicagology_1700_1706_townhouses_photo",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The north half of the Glessner pair keeps its rear wing facing the open court on both Sanborn sheets. The date of later changes in use is uncertain.",
+      "status": "direct"
+    },
+    "goodman_house_1612_prairie": {
+      "built": 1869,
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "chicagology_1612_prairie_photo"
+      ],
+      "note": "The district marker places demolition around 1960. This supports survival through 1933, with the condition of the street front uncertain.",
+      "status": "direct",
+      "standing_through": 1933
+    },
+    "hanford_house_2008_calumet": {
+      "built": 1883,
+      "ended": 1953,
+      "sources": [
+        "glessner_blog_2015_03_unearthing_hanford"
+      ],
+      "note": "The museum describes decades of vacancy before fire damage and demolition in 1953. The fire date is uncertain. Avoid reconstructing residents or assigning fire damage to July 1933.",
+      "status": "direct"
+    },
+    "hibbard_house_1701_prairie": {
+      "ended": 1932,
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700"
+      ],
+      "note": "Razings on this block include the Hibbard residence in 1932.",
+      "status": "gone"
+    },
+    "high_house_2021_prairie": {
+      "last_seen": 1940,
+      "sources": [
+        "cchal_1973_prairie_avenue_gold_coast",
+        "tribune_1942_08_30_2021_prairie"
+      ],
+      "note": "The Commission records the Highs in 1940. A wrecking notice identifies the house at 2021 in August 1942.",
+      "status": "direct",
+      "ended": 1942
+    },
+    "holy_family_church_1871": {
+      "status": "altered",
+      "built": 1860,
+      "last_seen": 1991,
+      "sources": [
+        "andreas_1885_v2",
+        "holy_family_parish_architectural_notes"
+      ],
+      "note": "Roosevelt at May. The 1871 model includes the 1866 nave extension and front. Restore the 1874 tower to 236 feet overall. Its electrical illumination dates to 1991."
+    },
+    "house_1609_prairie": {
+      "ended": 1910,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "Replaced together with 1611 by a four-storey loft in 1910.",
+      "status": "gone"
+    },
+    "house_1611_prairie": {
+      "ended": 1910,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "Replaced together with 1609 by a four-storey loft in 1910.",
+      "status": "gone"
+    },
+    "house_1625_prairie": {
+      "built": 1889,
+      "ended": 1937,
+      "sources": [
+        "chicagology_mcbirney_1625_lifespan",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "note": "The McBirney house had a Tudor stone front. Chicagology gives 1937 as the end of its lifespan. The loss date rests on that single listing.",
+      "status": "direct"
+    },
+    "house_1634_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The two Sanborn editions retain the paired stone-front bays at 1634 and 1636 with narrower rear wings. The later rooming label does not date the conversion.",
+      "status": "direct"
+    },
+    "house_1636_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "South half of the matching pair on both Sanborn sheets. Already drawn as part of the Shortall–Gregory streetscape.",
+      "status": "proxy"
+    },
+    "house_1708_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "glessner_blog_1708_1706_1700_christmas_photo",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "sanborn_1950_chicago_v3_sheet_20"
+      ],
+      "note": "The street bay and stepped rear line beside the Glessner townhouses agree on both Sanborn sheets. The corrected sheet shows flats without dating their introduction.",
+      "status": "direct"
+    },
+    "house_1736_prairie": {
+      "ended": 1912,
+      "sources": [
+        "chicagology_1736_prairie_page"
+      ],
+      "note": "Chicagology dates the end of this house to 1912.",
+      "status": "gone"
+    },
+    "house_1839_indiana": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_27",
+        "sanborn_1950_chicago_v3_sheet_27"
+      ],
+      "note": "The projecting side bay and long narrow brick footprint persist in both Sanborn editions. The corrected map shows rooming use and a revised street frontage. The date of those changes is uncertain.",
+      "status": "direct"
+    },
+    "house_1918_prairie": {
+      "ended": 1915,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "note": "The Allerton house is identified as 1936 Prairie. It was demolished in 1915 and replaced by the Hump Hairpin factory.",
+      "status": "gone"
+    },
+    "house_2000_prairie": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "status": "gone",
+      "note": "The frame dwelling mapped at 2000 Prairie in 1911 stood on the site of the eight-storey building dated 1922 on the corrected Sanborn. The replacement establishes loss by 1922. The demolition date is unknown."
+    },
+    "house_2001_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "At Cullerton, the same two-and-a-half-storey corner block appears on both Sanborn sheets. The corrected sheet labels it as flats. The date of conversion is uncertain.",
+      "status": "direct"
+    },
+    "house_2003_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35",
+        "tribune_1934_03_25_2003_prairie"
+      ],
+      "note": "The two Sanborn sheets retain the paired curved bays at 2003 and 2005 and a narrower rear wing at 2003. A March 1934 Tribune article identifies the former Hoyt home in a sale. Its 1933 use is uncertain.",
+      "status": "direct"
+    },
+    "house_2005_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "The three-storey paired frontage at 2003 and 2005 retains both curved bays on the corrected Sanborn. Changes to the service area behind the houses are undated.",
+      "status": "direct"
+    },
+    "house_2010_prairie": {
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "status": "gone",
+      "note": "The frame dwelling mapped at 2010 Prairie in 1911 stood on the site of the eight-storey building dated 1922 on the corrected Sanborn. The replacement establishes loss by 1922. The demolition date is unknown."
+    },
+    "house_2011_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "chicagology_2011_prairie_timeline",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "Both Sanborn sheets show the curved front beside 2009 and stepped rear wing. A November 1949 listing offered a 15-room house here. The corrected sheet marks rooming use, which may postdate the fair.",
+      "status": "direct"
+    },
+    "house_2017_prairie": {
+      "last_seen": 1950,
+      "sources": [
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35",
+        "tribune_1936_04_11_2017_prairie"
+      ],
+      "note": "The stone-front house and stepped rear wing remain recognizable on the corrected Sanborn. A Tribune listing offered an 18-room house here in 1936. The later rooming use is undated.",
+      "status": "direct"
+    },
+    "house_2018_prairie": {
+      "sources": [
+        "chicagology_2018_prairie_timeline",
+        "loc_chicago_white_pages_1932_m_z",
+        "loc_chicago_white_pages_1933_09_lyngd_z",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "sanborn_1950_chicago_v3_sheet_35"
+      ],
+      "note": "Both Sanborn editions preserve the projecting stone bow and paired side bays. Chicagology dates a photograph here to about 1940. The address and telephone number for Monti in 1932 match those of Monti’s Restaurant in September 1933. Its opening date and entrance appearance on July 1 remain unknown.",
+      "status": "direct",
+      "last_seen": 1950
+    },
+    "house_2123_prairie": {
+      "built": 1880,
+      "ended": 1933,
+      "sources": [
+        "chicagology_2123_prairie_timeline"
+      ],
+      "note": "Chicagology ends the lifespan in 1933. Month and cause unspecified. Standing on July 1 is unresolved.",
+      "status": "review"
+    },
+    "jones_house_1834_prairie": {
+      "built": 1866,
+      "ended": 1942,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west"
+      ],
+      "note": "The Jones house gained a mansard in 1886. The district marker records demolition in 1942.",
+      "status": "direct"
+    },
+    "kellogg_house_1923_prairie": {
+      "ended": 1933,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "The house was razed in 1933. Without the month its status on July 1 is unresolved. The museum lists demolition during 1933 but gives no month. Standing on July 1 is unresolved.",
+      "status": "review"
+    },
+    "kimball_house_1801_prairie": {
+      "built": 1890,
+      "last_seen": 1965,
+      "sources": [
+        "hmdb_prairie_heritage_preserved",
+        "habs_kimball_photo_01_sw_1965",
+        "glessner_blog_2013_05_kimball_architects_club"
+      ],
+      "note": "Construction began in 1890 and ended in 1892. The Architects Club of Chicago occupied the Kimball house by 1925 and closed in 1937. The 1965 HABS view confirms its south elevation.",
+      "status": "direct"
+    },
+    "law_house_1620_prairie": {
+      "ended": 1910,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "Demolished in 1910. A Commonwealth Edison substation opened here in 1925.",
+      "status": "gone"
+    },
+    "mark_kimball_house_2108_prairie": {
+      "ended": 1933,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "The museum lists demolition during 1933 but gives no month. Standing on July 1 is unresolved.",
+      "status": "review"
+    },
+    "marsh_house_1824_prairie": {
+      "built": 1857,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "glessner_blog_1824_pomeroy_italianate"
+      ],
+      "note": "The Pomeroy house received a stone front after George Marsh purchased it in 1880. Demolition is dated to the 1940s. The lower bound is 1940.",
+      "status": "direct",
+      "standing_through": 1940
+    },
+    "marshall_field_house_1905_prairie": {
+      "last_seen": 1955,
+      "ended": 1955,
+      "sources": [
+        "chicago_tribune_field_1905_prairie_1935_1955",
+        "chicagology_prairie_avenue_1937_field",
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "note": "The Field family retained caretakers through the fair. The 1935 plan to raze the house was deferred. The art and aviation schools came later. Built 1871–73, demolished 1955. A December 1937 Tribune report describes a long vacancy before remodeling. Keep the exterior without assuming a school or an occupied mansion in July 1933.",
+      "status": "direct"
+    },
+    "marshall_field_house_1905_prairie_coach_house": {
+      "last_seen": 1955,
+      "sources": [
+        "chicago_tribune_field_1905_prairie_1935_1955"
+      ],
+      "note": "In February 1955 the Tribune reported that the retired Field coachman had occupied upstairs rooms in the two-storey carriage building for 25 years. Demolition was imminent.",
+      "status": "direct"
+    },
+    "marshall_field_jr_house_1919_prairie": {
+      "last_seen": 1977,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933",
+        "hmdb_prairie_heritage_preserved",
+        "loc_chicago_white_pages_1932_m_z",
+        "loc_chicago_white_pages_1933_09_lyngd_z"
+      ],
+      "note": "Sources disagree on the original construction year. The 1902 enlargement predates the fair. By 1928 the Resthaven Home for Convalescent Women and Girls held the property. The museum records its purchase for preservation in 1977. Both the 1932 and September 1933 directories list Rest Haven here.",
+      "status": "direct"
+    },
+    "mayer_house_2009_prairie": {
+      "built": 1888,
+      "ended": 1955,
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "note": "The marker spells the name Meyer and records demolition in 1955.",
+      "status": "direct"
+    },
+    "mercy_hospital_1871": {
+      "status": "altered",
+      "built": 1869,
+      "last_seen": 1965,
+      "sources": [
+        "andreas_1885_v2",
+        "chicagology_mercy_hospital"
+      ],
+      "note": "The 1965 Tribune explicitly reports the 1869 hospital still in use. Keep the original Calumet and 26th core within a larger complex, including the separate 1902 amphitheater building."
+    },
+    "moulton_lowden_house_1912_prairie": {
+      "built": 1882,
+      "ended": 1939,
+      "sources": [
+        "chicagology_1912_prairie_exterior_photo",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "sanborn_1950_chicago_v3_sheet_28"
+      ],
+      "note": "The former Moulton and Lowden residence survived until 1939 according to the district marker. Sanborn dates the adjoining factory expansion here to 1939, after the fair.",
+      "status": "direct"
+    },
+    "murdoch_house_2130_prairie": {
+      "ended": 1933,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "The museum lists demolition during 1933 but gives no month. Standing on July 1 is unresolved.",
+      "status": "review"
+    },
+    "ogden_house_1871": {
+      "status": "gone",
+      "sources": [
+        "chicagology_ogden_house"
+      ],
+      "note": "Survived the fire, but the 1893 Tribune already places the Newberry Library on the site. The remaining frame barn was distinct. Exact demolition year unresolved."
+    },
+    "otis_house_2033_prairie": {
+      "last_seen": 1946,
+      "sources": [
+        "chicagology_2033_prairie_timeline",
+        "loc_chicago_white_pages_1932_m_z",
+        "loc_chicago_white_pages_1933_09_lyngd_z",
+        "walker_evans_1946_2033_prairie_otis"
+      ],
+      "note": "The February 1934 obituary records Lucius J. Otis living there for 62 years. Walker Evans photographed it in 1946. Adjacent gaps on the 1946 print do not identify when neighbors disappeared. The 1932 and September 1933 telephone books list Otis at this address.",
+      "status": "direct"
+    },
+    "plymouth_congregational_church_1871": {
+      "status": "direct",
+      "built": 1867,
+      "last_seen": 1970,
+      "ended": 1970,
+      "sources": [
+        "andreas_1886_v3",
+        "chicagology_plymouth_old_st_marys"
+      ],
+      "note": "Old St. Mary’s Catholic Church at 911 S. Wabash. Rededicated in 1872. A 1970 account reports little change since the late 1920s. Use the former Plymouth building, never the burned original St. Mary’s on Madison."
+    },
+    "pullman_house_1729_prairie": {
+      "ended": 1922,
+      "sources": [
+        "hmdb_prairie_lost_houses_1600_1700",
+        "glessner_prairie_avenue_in_the_news_1933",
+        "chicago_tribune_1922_07_06_pullman_wrecked"
+      ],
+      "note": "Demolished in 1922. The former Pullman lot served fair parking.",
+      "status": "gone"
+    },
+    "ream_house_1901_prairie": {
+      "ended": 1929,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east"
+      ],
+      "note": "The district marker dates demolition of the former office and residence to 1929.",
+      "status": "gone",
+      "built": 1882
+    },
+    "rees_house_2110_prairie": {
+      "built": 1888,
+      "last_seen": 2014,
+      "sources": [
+        "hmdb_prairie_survivors_outside_district",
+        "wolfe_2014_rees_house_move",
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "Retain the original 2110 placement. The move up Prairie occurred only in 2014. The museum describes conversion to furnished rooms around 1915. Use the 25 by 97 foot frontage and depth and 61 foot height as a later check.",
+      "status": "direct"
+    },
+    "reid_house_2013_prairie": {
+      "built": 1894,
+      "last_seen": 1968,
+      "sources": [
+        "hmdb_prairie_survivors_outside_district",
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "The Classical Revival replacement built on this lot in 1894 survived demolition threats in the 1950s and 1968.",
+      "status": "direct"
+    },
+    "robbins_house_2126_prairie": {
+      "built": 1904,
+      "ended": 2002,
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "note": "The marker records demolition in 2002. The later World Book Company occupancy is undated on the marker.",
+      "status": "direct"
+    },
+    "roloson_house_2109_prairie": {
+      "ended": 1933,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933",
+        "tribune_1933_06_14_2109_prairie"
+      ],
+      "note": "Razed in 1933 and advertised as a parking lot by June 14, before the July 1 view. Exclude the residence.",
+      "status": "gone"
+    },
+    "rothschild_house_2112_prairie": {
+      "ended": 1934,
+      "sources": [
+        "glessner_prairie_avenue_in_the_news_1933"
+      ],
+      "note": "The museum explicitly distinguishes the 1934 Rothschild demolition from the 1933 losses.",
+      "status": "direct"
+    },
+    "sears_meeker_house_1815_prairie": {
+      "built": 1882,
+      "ended": 1967,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_east",
+        "glessner_blog_sears_meeker_1815_heun_remodel"
+      ],
+      "note": "Keep Heun’s remodeled frontage. Publishing houses later used the former Sears–Meeker home. The exact tenant in July remains unconfirmed.",
+      "status": "direct"
+    },
+    "second_baptist_church_1871": {
+      "status": "direct",
+      "built": 1864,
+      "last_seen": 1949,
+      "ended": 1949,
+      "sources": [
+        "jevne_almini_1866_second_baptist_plate",
+        "chicagology_second_baptist_aiken"
+      ],
+      "note": "Aiken Institute at the southwest corner of Morgan and Monroe. Rebuilt here in 1864, later a community center. The 1931 report describes removal of the bell only. Demolition began in 1949."
+    },
+    "second_presbyterian_church_1936_michigan": {
+      "last_seen": 1977,
+      "sources": [
+        "hmdb_prairie_survivors_outside_district",
+        "second_presbyterian_history_chicago"
+      ],
+      "note": "Built 1872–74, rebuilt after the 1900 fire. Include the post-1904 north addition. The sources here do not resolve the spire chronology. The earlier plan extends outside 1933 terrain. Verify bounds before reuse.",
+      "status": "review"
+    },
+    "sherman_house_2100_prairie": {
+      "built": 1874,
+      "ended": 1936,
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "note": "The marker records demolition in 1936.",
+      "status": "direct"
+    },
+    "soldiers_home_1871": {
+      "status": "altered",
+      "built": 1866,
+      "last_seen": 1996,
+      "sources": [
+        "andreas_1885_v2",
+        "jevne_almini_1866_soldiers_home_plate",
+        "chicago_landmarks_soldiers_home"
+      ],
+      "note": "739 E. 35th. Boyington’s 1866 main block followed an 1864 wing. Andreas records use as St. Joseph’s Orphan Asylum by 1885. Check post-1871 wings around the light well through 1923 and the 1933 name."
+    },
+    "st_ignatius_college_1871": {
+      "status": "altered",
+      "built": 1870,
+      "last_seen": 1987,
+      "sources": [
+        "chicago_landmarks_st_ignatius_college"
+      ],
+      "note": "1076 W. Roosevelt. The 1870 college became solely a preparatory school in 1922. Keep the original block and account for the 1874 west addition. Work began in 1869. The register uses the opening for classes in 1870."
+    },
+    "st_james_episcopal_church_1871": {
+      "status": "partial",
+      "built": 1857,
+      "last_seen": 1937,
+      "sources": [
+        "andreas_1885_v2",
+        "st_james_chicago_parish_history"
+      ],
+      "note": "Huron and Cass, now Wabash. The 1871 fire spared the bell tower and stone walls. Reuse the tower as a reference for a post-fire church with the 1912 St. Andrew’s Chapel."
+    },
+    "st_michaels_church_1871": {
+      "status": "partial",
+      "built": 1869,
+      "last_seen": 2002,
+      "sources": [
+        "andreas_1885_v2",
+        "nrhp_old_town_triangle",
+        "st_michaels_old_town_parish_history"
+      ],
+      "note": "Three brick walls remained. Restored in 1872 with further work in 1888. Use the 290-foot steeple, 1889 clock and 1925 rose window. Never place the low pre-fire silhouette unchanged."
+    },
+    "st_patricks_church_1871": {
+      "status": "altered",
+      "built": 1856,
+      "last_seen": 1977,
+      "sources": [
+        "andreas_1885_v2",
+        "old_st_patricks_parish_history",
+        "nrhp_st_patricks"
+      ],
+      "note": "Adams and Desplaines. The 1871 model’s paired tall spires conflict with the nomination. Use the 1885 asymmetric towers, shorter north dome and taller south spire, and 1912–22 glazing."
+    },
+    "stone_house_2035_prairie": {
+      "last_seen": 1934,
+      "sources": [
+        "loc_chicago_white_pages_1932_m_z",
+        "loc_chicago_white_pages_1933_09_lyngd_z",
+        "tribune_1934_02_08_2035_prairie"
+      ],
+      "note": "The February 1934 advertisement records the corner building with 30 rooms and 9 baths near the fair entrance. The 1932 and September 1933 telephone books list the same residential number here under Shinadle.",
+      "status": "direct"
+    },
+    "tucker_smith_house_2140_prairie": {
+      "built": 1876,
+      "ended": 1936,
+      "sources": [
+        "hmdb_prairie_lost_houses_2000_2100"
+      ],
+      "note": "The marker records demolition in 1936 after salvage of the dining room.",
+      "status": "direct"
+    },
+    "union_park_congregational_church_1871": {
+      "status": "direct",
+      "built": 1871,
+      "last_seen": 1982,
+      "sources": [
+        "nrhp_union_park_congregational_church",
+        "chicago_landmarks_union_park"
+      ],
+      "note": "Union Park, 60 N. Ashland. The nomination reports virtually unchanged exteriors after the 1927 sanctuary work. Use the main church, with the rear addition and separate Carpenter Chapel still to check."
+    },
+    "university_of_chicago_1871": {
+      "status": "gone",
+      "last_seen": 1890,
+      "ended": 1890,
+      "sources": [
+        "chicagology_old_university_demolition"
+      ],
+      "note": "The old campus at Cottage Grove and 34th saw demolition underway in January 1890. Exclude the pre-fire college. The modern university occupies another site."
+    },
+    "wabash_avenue_methodist_church_1871": {
+      "status": "gone",
+      "ended": 1874,
+      "sources": [
+        "chicagology_wabash_methodist"
+      ],
+      "note": "Briefly served as the post office after the 1871 fire. The Wabash and Harrison location ended in the 1870s. Exclude it from 1933. The later account gives 1858. The register retains 1857 for completion following the earlier description in Chicago Illustrated."
+    },
+    "wheeler_house_1812_prairie": {
+      "built": 1884,
+      "ended": 1968,
+      "sources": [
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "chicagology_1812_wheeler_c1955_photo"
+      ],
+      "note": "The Dutch gable and street elevation also appear in a photograph dated about 1955. The district marker records demolition in 1968.",
+      "status": "proxy"
+    },
+    "wheeler_kohn_house_2018_calumet": {
+      "built": 1870,
+      "last_seen": 1998,
+      "sources": [
+        "hmdb_prairie_survivors_outside_district"
+      ],
+      "note": "The copper bay and 1880s updates had already been added. The district marker identifies designation as a Chicago landmark in 1998.",
+      "status": "direct"
+    }
+  }
+}

@@ -4,6 +4,32 @@ T-4199 covers four exteriors near Leif Eriksen Drive, between the [lagoon](LAGOO
 
 The April insurance map labels several outlines “From Plans”. The model keeps the registered building outlines and records these exteriors as reconstructions under `L-1933-exhibition-districts`. The [Official View Book](https://archive.org/details/officialviewbook00cent) explains on PDF leaf 11 that the volume includes artists’ drawings and coloured photographs. Its illustrations help identify architectural features and colour contrasts. Exact paint shades and the condition of the buildings on July 1 remain uncertain.
 
+## The eleven houses in the 1933 guide
+
+The [Official Guide, pp. 67–72](https://archive.org/details/officialguideboo00centu/page/n76/mode/1up) counts eleven exhibit homes, eight of which illustrate new materials and methods. [The plate on p. 72](https://archive.org/details/officialguideboo00centu/page/n81/mode/1up) supplies the exterior views. Read them with [the numbered map and key, pp. 225–226](https://archive.org/details/officialguideboo00centu/page/n238/mode/1up). North is to the left, the lake above the row. This table reconciles the count by separating Cypress Lodge, which the guide describes on p. 71, from the first eleven houses.
+
+| Guide key | Site in the walk | Evidence used for the exterior |
+| --- | --- | --- |
+| 1 | House of Tomorrow | The downstairs ribbon of glass, the drawn blinds on the middle floor and the smaller glazed room above. |
+| 2 | W. & J. Sloane House, probable | The guide puts this house opposite Tomorrow. The plan labels a sample residence. The link to the “House of Today” picture is tentative. |
+| 3 | Florida Tropical House | Deep shade below a low wing and the tall opening on its right. |
+| 6 | Armco-Ferro Enamel House | Two stories, dark roof edge and grouped upstairs windows. |
+| 7 | Common Brick Manufacturers’ House | Rebori’s three levels, deep balconies on the two upper floors and short horizontal bars. |
+| 8 | Good Housekeeping–Stransteel House | The long main level and a smaller rooftop room beside the terrace. |
+| 9 | Lumber Industries House | Grunsfeld’s pitched roof, an exception noted in the guide. |
+| 10 | Design for Living | Wide opening under the upper corner, a low parapet and grouped windows. |
+| 12 | General Houses, Inc., House | The “All Steel House” image shows a low roof edge, grouped sash and an entry canopy. |
+| 13 | Rostone House | Artificial stone cladding and a glass solarium. The guide gives the latter about a quarter of the roof. |
+| 17 | Masonite House | Banks of shaded windows, a central French door and the raised den. |
+
+Cypress Lodge, probable at no. 15, has log courses, projecting ends and a framed porch gable. The guide identifies the separate Glass Block Building, no. 5, as a landscape pavilion. Johns-Manville, no. 16, was an industrial exhibit. Its projecting letters follow the arc of the wall. Home Planning Hall, no. 4, faces the water-side houses. None of the house views establishes wording for individual yard signs.
+
+### Map limits
+
+The fold on [Sanborn sheet 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) crosses the inland group near x 6180. Design for Living and General Houses use the interrupted outlines at y 6200–6280 and 6375–6465. The second outline is marked “Proposed”. The eastern and western routes through the gardens are reconstructions. Their local bends accommodate the houses.
+
+The right edge of the scan cuts through three more buildings. [Sheet 4](https://www.loc.gov/resource/g4104cm.g017901933/?sp=4) resumes near the glass pavilion and Home Planning Hall. The Common Brick, Armco-Ferro and Stransteel footprints are estimates placed within the available lots using the guide map and photographs. Their coordinates express model placement. They cannot be read as complete surveyed polygons. The building heights, upper-level setbacks, doors, shrubs, sash divisions, colors and roof details also remain approximate. These references cannot establish each house’s exact appearance on July 1.
+
 ## Home Planning Hall
 
 For `home_planning_hall`, compare the photograph on printed page 67 of the guide, PDF leaf 77, with [Sanborn image 4](https://www.loc.gov/resource/g4104cm.g017901933/?sp=4). The photographed wall is about 2.6 times as wide as it is tall. The 26 m east end of the 34-foot hall has that proportion and faces the drive. The side gallery is 28 feet tall. The guide places Gas Industry Hall on the south side on printed pages 72 and 224.

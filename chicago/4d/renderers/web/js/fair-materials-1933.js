@@ -284,14 +284,17 @@ const planks=pigments([0xba966b,0xb59065]); // Dance Ship
 const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
-const masonry=new Set(['adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
-  'maya_temple','soldier_field']);
-const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933']);
+const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
+  'maya_temple','soldier_field','sample_residence_b']);
+const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
-  'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed']);
+  'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
+  'sample_residence_c','sample_residence_d']);
 const plaster=new Set(['florida_tropical_house','streets_paris','oriental_village_1933',
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
-  'midway_miniature_village','heidelberg_1933','sinclair_exhibit']);
+  'design_for_living','home_planning_residence',
+  'midway_miniature_village','heidelberg_1933','sinclair_exhibit',
+  'edwards_rancho','fishers_restaurant','glessner_walk_1933']);
 
 // Use the existing paint assignments so the lamp covers, illuminated
 // letters and translucent inserts light independently of the structure.
@@ -313,7 +316,12 @@ const letter=pigments([0xfff1cb]),board=pigments([0xe7d5b2]);
 const gmNeon=pigments([0x43494a,0x292628]);
 const ripleySign=pigments([0xfff2d6]);
 const posters=pigments([0xfff9ea]);
-const towers=new Set(['general_motors','hall_of_religion','electrical_court',
+const slots=pigments([0xfff3c9]), flutes=pigments([0x6c5b76,0x584b66]);
+const electricJet=pigments([0xcbebeb,0x87b6be,0x365762,0x679597]);
+const mirror=pigments([0x4d878d,0xd5dcda,0xa4b9bd]);
+const tread=pigments([0xcac6b9]);
+const gateWall=pigments([0xaf4034,0x558177]);
+const towers=new Set(['gate_23rd_1933','north_entrance_booths','general_motors','hall_of_religion','electrical_court',
   'electrical_radio','federal_building','states_building','sears_roebuck','illinois_host_house']);
 const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'firestone_1933','havoline_thermometer','general_exhibits','adler_planetarium',
@@ -323,7 +331,13 @@ const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'horticultural_1933','travel_and_transport','chrysler_motors']);
 function lighting(id,paint,layer,up,low,lit) {
   if((id==='bozo_1933'||id==='lindy_loop_1933'||id==='dance_ship_1933') && midwayBulb.has(paint))return 7;
+  if(lampGlass.has(paint)&&lagoonBridges.has(id))return 7;
   if(id==='standard'||id==='globe')return lampGlass.has(paint)?7:0;
+  if(id==='whiting_nash_1933') {
+    if(scale.has(paint)&&low>22)return 6;
+    if(readingRoom.has(paint))return 3;
+    return low>3.9?4:2;
+  }
   if(id==='time_fortune_1933'){
     if(readingRoom.has(paint))return 3;
     if(layer===MURAL||low>7.32)return 4;
@@ -333,6 +347,15 @@ function lighting(id,paint,layer,up,low,lit) {
     if(scale.has(paint))return 6;
     if(neonNumbers.has(paint))return 11;
   }
+  if(id==='havoline_thermometer'&&low>=4.8&&Math.abs(up)<.65)return 10;
+  if(id==='hall_of_religion'&&(low>19.7||(layer===GLASS&&low>6.8)))return 0;
+  if(id==='electrical_court'){
+    if(slots.has(paint))return 4;
+    if(flutes.has(paint))return 10;
+    if(electricJet.has(paint)||mirror.has(paint))return 15;
+    if(low<.1&&up>.9&&tread.has(paint))return 15;
+  }
+  if((id==='electrical_court'||id==='electrical_radio')&&gateWall.has(paint)&&Math.abs(up)<.65)return 10;
   if(id==='firestone_1933'){
     if(spray.has(paint))return 8;
     if(letter.has(paint))return 13;
@@ -375,7 +398,7 @@ function assign(geometry,records) {
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
-      else if (panes.has(paint)) layer=GLASS;
+      else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
       else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
       else if (id==='dance_ship_1933' && planks.has(paint)) layer=WOOD;
       else if (id==='travel_rail_exhibit_1933') {
@@ -385,6 +408,7 @@ function assign(geometry,records) {
         else layer=METAL;
       }
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
+      else if (id==='armco_ferro_house'||id==='general_houses'||id==='stransteel_house')layer=METAL;
       else if (id==='adler_planetarium') layer=GRANITE;
       else if (id==='midway_miniature_village' && villageStone.has(paint)) layer=STONE;
       else if (id==='midway_show_fronts' && wilsonPoles.has(paint)) layer=WOOD+16;
@@ -629,7 +653,7 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-5';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-6';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;

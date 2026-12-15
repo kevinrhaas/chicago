@@ -1,0 +1,21 @@
+{
+  "id": "chicagology_2011_prairie_timeline",
+  "type": "website",
+  "citation": "Chicagology, 2011 S. Prairie Avenue.",
+  "date": "undated",
+  "describes_date": "19th and 20th centuries",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/2011prairie/",
+  "locator": "Chicago Tribune, November 18, 1949, advertisement for 2011 Prairie.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The Tribune listing establishes that the 15-room building stood in November 1949."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

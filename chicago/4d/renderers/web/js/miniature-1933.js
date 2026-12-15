@@ -131,10 +131,8 @@ export function drawMiniature(record,datum,bottom,api) {
     panel(1.65,width-1.65,2.11,2.39,'#211e1b',.069);
     for (const x of [m-1.048,m+.836])
       panel(x-.014,x+.014,2.15,2.34,cream,.098);
-    word(f,'GR',m-1.802,2.179,.126,cream);
-    word(f,'I',m-1.569,2.179,.126,cream);
-    word(f,'LL',m-1.481,2.179,.126,cream);
-    word(f,'RESTAURANT',m+.925,2.188,.093,cream);
+    word(f,'GRILL',m-1.802,2.179,.126,cream,{width:.637,gap:.026,depth:.109});
+    word(f,'RESTAURANT',m+.925,2.188,.093,cream,{width:1.036,gap:.016,depth:.109});
 
     // A painted wordmark with broken curves, broad downstrokes, and
     // diamond terminals. Coordinates below are tenths of a cap height.
@@ -326,9 +324,7 @@ export function drawMiniature(record,datum,bottom,api) {
   // the photographed elevations. The place name in the guide UI stays neutral.
   const title=signWriter(datum,{vertex,light});
   function legend(f,label,x,y,w,h,depth) {
-    const scale=w/((label.length*1.14-.24)*h);
-    const face={xy:(u,d)=>f.xy(x-w/2+u*scale,d)};
-    title(face,label,0,y,h,dark,{depth,advance:1.14,radius:.075});
+    title(f,label,x-w/2,y,h,dark,{depth,width:w,gap:w*.151/label.length,radius:.075});
   }
 
   function portal(f) {

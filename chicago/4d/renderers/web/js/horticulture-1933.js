@@ -48,10 +48,19 @@ function garden(face,datum,{strip,slab,vertex,light,topiary}) {
     slab(base,y,moss);
   }
 
+  function planted(kind,x,out,w,height,depth,colour,base) {
+    const [e,n]=xy(x,out), [a,b]=xy(x+1,out);
+    topiary?.push([kind,e,n,height,Math.atan2(n-b,a-e)*180/Math.PI,colour,w,depth,datum+base]);
+  }
+
   function trellis(x) {
     const h=16.1, w=trellisWidth, l=x-w/2, r=x+w/2;
     const back=.83, front=2.72;
     box(l-.3,r+.3,.5,3.06,0,.46,ash);
+    box(l-.34,r+.34,.47,3.1,.41,.49,chalk,ash);
+    box(l-.19,r+.19,.61,2.96,.49,.51,'#503720');
+    planted('vine',l,front,1,5.3+.77*Math.cos(x),1,'#c84a54',.51);
+    planted('vine',r,front,1,4.88+.91*Math.sin(x),1,'#e1ab93',.51);
     for (let i=0;i<=3;i++) {
       const u=l+w*i/3;
       for (const v of [back,front]) {
@@ -84,12 +93,12 @@ function garden(face,datum,{strip,slab,vertex,light,topiary}) {
       }
     }
   }
-  return {box,shrub,trellis};
+  return {box,shrub,trellis,planted};
 }
 
 function wing(face,h,datum,api) {
   const {w,panel,ledge}=face;
-  const {box,shrub,trellis}=garden(face,datum,api);
+  const {box,shrub,trellis,planted}=garden(face,datum,api);
   const sill=4.52;
   const screens=[w*.34,w*.66];
   panel(0,w,0,sill,ink,.04);
@@ -111,11 +120,9 @@ function wing(face,h,datum,api) {
     box(a,b,.58,2.47,0,.48,chalk,ash);
     const width=Math.min(1.74,(b-a)*.45);
     shrub((a+b)/2,1.42,width,.77,1.85+(i%3)*.24,i%2 ? moss : laurel);
-    if (!api.light) {
-      for (let x=a+.12,k=0;x<b-.35;x+=.54,k++) {
-        panel(x,x+.32,.48,.74+k%3*.08,[chalk,'#db8a78',brass][k%3],2.26);
-      }
-    }
+    box(a-.04,b+.04,.54,2.51,.405,.48,chalk,ash);
+    planted('flowerbed',(a+b)/2,2.23,b-a-.16,.47,.41,
+      ['#f4e2c0','#df7963','#e3b243'][i%3],.48);
   }
   ledge(0,w,sill,sill+.2,blue,.64,ink);
   ledge(0,w,h-.21,h,chalk,.16,ash);
@@ -194,7 +201,7 @@ function gardenSide(parts,frame,datum,api) {
   const [spur,north,,south]=parts;
   const face=frame(south.pts[0],north.pts[0]);
   const {xy,w}=face;
-  const {box}=garden(face,datum,api);
+  const {box,planted}=garden(face,datum,api);
   const h=16*.3048;
   // Use the southern edge of the return to clip the eave.
   const [tip,heel]=spur.pts.slice(2);
@@ -213,6 +220,15 @@ function gardenSide(parts,frame,datum,api) {
   for (let j=0;j<21;j++) {
     const x=.64+(length-1.28)*j/20;
     box(x-.17,x+.17,5.31,5.65,0,h-.37,brass,ash);
+    // Keep the full floor clear inside the garden gallery.
+    box(x-.24,x+.24,5.23,5.73,0,.28,ash);
+    box(x-.225,x+.225,5.25,5.71,h-.77,h-.55,blue);
+    if (!api.light) {
+      box(x-.105,x+.105,0,5.98,h-.55,h-.37,ash,blue);
+      box(x-.26,x+.26,5.2,5.76,h-.83,h-.77,chalk);
+    }
+    if (j===1 || j===19)
+      planted('vine',x,5.81,1,3.89,1,'#cd7972',0);
   }
 }
 

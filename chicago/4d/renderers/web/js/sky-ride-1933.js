@@ -4,7 +4,8 @@ import { applyFairFinish } from './fair-materials-1933.js';
  * proportions and observation decks follow the Kaufmann & Fabry view.
  * Crossed stays and the lattice over the tracks follow the profile in
  * the 1933 Official Guide, p. 120, credited to Robinson & Steinman.
- * Cable spacing, detailing and rocket car locations are illustrative. */
+ * The track and equipment follow Lohr, Fair Management p. 172, and
+ * Newberry cards 415525 and 417608. See LAGOON.md for uncertainties. */
 import * as THREE from 'three';
 
 export function createCustom(building, ground, confidence, detail) {
@@ -119,51 +120,125 @@ export function createCustom(building, ground, confidence, detail) {
     }
   }
 
+  // The east tower print shows three flared lower bays and a nearly
+  // straight upper shaft. Leave the whole boarding level free of X braces.
+  const ropes = [-1.25,-.94,.94,1.25];
+  const track = 11.6;
   function tower(x, { base, height }) {
-    const crown = base + height;
+    const crown = base + height, deck = base + ride;
+    const dir = x ? -1 : 1; // into the span
     const ring = z => {
-      const r = 1 - .19 * z / height;
-      return [[-6.2, -9], [6.2, -9], [6.2, 9], [-6.2, 9]].map(([i, j]) => [x + i * r, j * r, base + z]);
+      const r = 1 + .35 * Math.max(0,1-z/ride) - .05 * Math.max(0,z-ride)/(height-ride);
+      return [[-5.4,-7.7],[5.4,-7.7],[5.4,7.7],[-5.4,7.7]].map(([i,j]) => [x+i*r,j*r,base+z]);
     };
     station(x, base);
-    box(x, 0, base + height / 2, 4.6, 5.7, height - 2, steel);
-    if (!light) for (const i of [-1,1]) for (const j of [-1,1]) {
-      box(x+i*2.32, j*2.86, base+height/2, .31,.31,height-12,pale);
+    const shaft = (ride+height)/2;
+    box(x,0,base+ride/2,4.6,5.7,ride,pale);
+    box(x,0,base+shaft,4.6,5.7,height-ride-2,steel);
+    for (const s of [-1,1]) {
+      // Reflective lower lift faces and the central mullions.
+      box(x+s*2.32,0,base+ride/2+2, .12,5.6,ride-5,0xb7cad1);
+      box(x+s*2.4,0,base+ride/2+2, .14,.19,ride-5,trim);
+      box(x,s*2.86,base+ride/2+2,4.55,.12,ride-5,0xb7cad1);
+      box(x,s*2.94,base+ride/2+2,.19,.14,ride-5,trim);
+      if (!light) for (const k of [-1,1])
+        box(x+s*2.32,k*2.86,base+height/2,.31,.31,height-12,pale);
     }
-    const bays = light ? 9 : 12;
-    const foot = ring(4.8), head = ring(height - 7);
-    for (let i = 0; i < 4; i++) beam(foot[i], head[i], .8, .8, steel);
-    for (let j = 0; j < bays; j++) {
-      const lo = ring(4.8 + j * (height - 11.8) / bays);
-      const hi = ring(4.8 + (j + 1) * (height - 11.8) / bays);
-      for (let i = 0; i < 4; i++) {
-        const k = (i + 1) % 4;
-        beam(lo[i], lo[k], .36, .5, pale);
-        beam(lo[i], hi[k], .39, .4, steel);
-        if (!light) beam(lo[k], hi[i], .33, .32, steel);
+    for (const [floor,top,bays] of [[4.8,ride-1,3],[ride-1,ride+8,1],[ride+8,height-7,7]]) {
+      const foot=ring(floor), head=ring(top);
+      for (let i=0;i<4;i++) beam(foot[i],head[i],.8,.8,steel);
+      if (bays===1) continue;
+      for (let j=0;j<bays;j++) {
+        const lo=ring(floor+j*(top-floor)/bays);
+        const hi=ring(floor+(j+1)*(top-floor)/bays);
+        for (let i=0;i<4;i++) {
+          const k=(i+1)%4;
+          beam(lo[i],lo[k],.36,.5,pale);
+          beam(lo[i],hi[k],.39,.4,steel);
+          beam(lo[k],hi[i],.33,.32,steel);
+        }
       }
     }
-    box(x, 0, base + ride - 1.2, 24, 26, 2.4, steel);
-    box(x, 0, base + ride + .15, 24.5, 26.5, .38, trim);
-    box(x, 0, base + ride + 6.8, 23, 24, .55, pale);
-    if (!light) for (const side of [-1, 1]) {
-      for (let i = -4; i <= 4; i++) {
-        box(x + i * 2.6, side * 11, base + ride + 3.5, .22, .22, 6.3, steel);
+    box(x,0,deck-.55,24,19.6,1.1,steel);
+    box(x,0,deck+.08,24.5,19.9,.2,trim);
+    box(x,0,deck+6.8,23,21,.55,pale);
+    // Outboard platform brackets, rail and framed ends. A short open
+    // truss continues each track beyond the edge towards the lagoon.
+    for (const s of [-1,1]) {
+      const y=s*9.74;
+      for (const k of [-1,1]) {
+        beam([x+k*5.8,s*8.1,deck-8],[x+k*11.5,y,deck-.8],.46,.5,steel);
+        beam([x+k*5.8,s*8.1,deck-8],[x+k*6,y,deck-.8],.42,.5,steel);
+        box(x+k*11.3,s*9.5,deck+3.34,.35,.35,6.67,steel);
+        box(x+k*10.5,s*track,deck+5.63,.49,3.48,.21,steel);
+      }
+      box(x,y,deck+6.46,24,.21,.21,steel);
+      for (const k of [-1,1]) box(x+k*7.45,y,deck+1.28,9.1,.21,.21,steel);
+      for (let j=-4;j<=4;j++) if (j!==0) box(x+j*2.9,y,deck+3.31,.2,.2,6.5,steel);
+      if (!light) {
+        for (const k of [-1,1]) box(x+k*7.45,y,deck+.71,9.1,.096,.1,pale);
+        for (let j=-7;j<=7;j++) if(Math.abs(j)>1) box(x+j*1.45,y,deck+.74,.1,.1,1.1,pale);
+      }
+      for (const p of [-10.5,0,10.5,24.25]) {
+        box(x+dir*p,s*track,deck+7.65,.25,3.53,.23,steel);
+        for (const k of [-1,1])
+          box(x+dir*p,s*track+k*1.65,deck+6.59,.21,.21,2.1,steel);
+      }
+      for (const k of [-1,1]) {
+        const pt=(j,h)=>[x+dir*(-11+j*2.35),s*track+k*1.65,deck+6+h];
+        beam(pt(0,-.4),pt(15,-.4),.25,.32,steel,true);
+        beam(pt(0,1.65),pt(15,1.65),.23,.22,pale,true);
+        for (let j=0;j<15;j++)
+          beam(pt(j,j%2?1.65:-.4),pt(j+1,j%2?-.4:1.65),.18,.18,steel);
       }
     }
-    observatory(x, crown);
+    observatory(x,crown);
   }
+
+  // Twin anchor heads on each bank, Sanborn 1 and 2. End the stays at
+  // grade within those outlines, clear of the stadium approach. There is
+  // no documented height for the buried foundations.
+  function backstays(x, tower, dir) {
+    for (const s of [-1,1]) {
+      const ax=x+dir*(x?172:175), ay=s*(x?10:s>0?14.4:11.5);
+      const base=ground(west.e+ax*de-ay*dn,west.n+ax*dn+ay*de);
+      const shoe=[ax,ay,base];
+      const cap=[x+dir*5.2,s*7.25,tower.base+tower.height-7];
+      const lower=[x+dir*11,s*track,tower.base+ride+5.79];
+      beam(shoe,cap,.26,.26,steel);
+      beam(shoe,lower,.26,.26,steel);
+      if (!light) {
+        const shift=([u,v,w])=>[u,v-s*.48,w];
+        beam(shift(shoe),shift(cap),.17,.17,cable);
+        beam(shift(shoe),shift(lower),.17,.17,cable);
+      }
+      box(ax,ay-s*.24,base+.09,1.65,1.46,.31,steel);
+    }
+  }
+  backstays(0,west,-1);
+  backstays(span,east,1);
   tower(0, west);
   tower(span, east);
 
   // The broadside view shows a doorway on each level, a belt between
   // the two window ribbons and a sharply folded, symmetrical end panel.
   function rocket(x, y, z, number) {
-    const mid = z - 3.43, silver = 0xbfc7c9, dark = 0x26323c;
+    const mid = z - 3.045, silver = 0xbfc7c9, dark = 0x26323c;
     // Short bogie above the roof, clear of the two side braces.
     for (const s of [-1,1]) {
-      box(x+s*1.64,y,z+.02,.52,.87,.51,steel);
-      beam([x+s*1.64,y,z],[x+s*1.25,y,mid+2.59],.22,.24,dark);
+      // Four wheels per truck, one on each of the four ropes.
+      const q=x+s*1.64;
+      box(q,y,z+.27,.32,2.81,.18,steel);
+      box(q,y,z+.11,.39,.46,.37,steel);
+      for (const dy of ropes) {
+        if (light) box(q,y+dy,z+.28,.42,.17,.42,cable);
+        else {
+          const rim=i=>[q+.19*Math.cos(i*Math.PI/4),y+dy,z+.28+.19*Math.sin(i*Math.PI/4)];
+          for (let j=0;j<8;j++) beam(rim(j),rim(j+1),.11,.11,cable);
+          box(q,y+dy,z+.28,.21,.22,.21,pale);
+        }
+      }
+      beam([x+s*1.64,y,z+.1],[x+s*1.25,y,mid+2.59],.22,.24,dark);
     }
     box(x,y,z+.31,3.72,.33,.16,pale);
     box(x,y,mid,6.5,3.04,1.04,red);
@@ -231,44 +306,61 @@ export function createCustom(building, ground, confidence, detail) {
     }
   }
   for (const side of [-1, 1]) {
-    const cableAt = t => [span * t, side * 5.5,
-      west.base + (east.base - west.base) * t + ride + 6 - 4 * 3.6 * t * (1 - t)];
-    const sections = light ? 12 : 24;
-    for (let i = 0; i < sections; i++) {
-      beam(cableAt(i / sections), cableAt((i + 1) / sections), .29, .29, cable);
+    // 219 feet at the tracks, 200 at the platform. The broadside
+    // Newberry print shows very little fall over the open span.
+    const panels = 20;
+    const cableAt = (t,dy=0,h=0) => [span*t,side*track+dy,
+      west.base+(east.base-west.base)*t+219*.3048-4*1.25*t*(1-t)+h];
+    for (let i=0;i<panels;i++) {
+      const t=i/panels, u=(i+1)/panels;
+      for (const dy of ropes) beam(cableAt(t,dy),cableAt(u,dy),.105,.105,cable);
+      beam(cableAt(t,0,.58),cableAt(u,0,.58),.089,.089,steel);
     }
     // The two long diagonal stays meet over midspan. The smaller
     // crossed members below them taper toward the two stations.
     const westTop = west.base + west.height - 7;
     const eastTop = east.base + east.height - 7;
     const upperChord = t => {
-      const [x, y] = cableAt(t);
-      const fromWest = westTop + (east.base + ride + 6 - westTop) * t;
-      const fromEast = west.base + ride + 6 + (eastTop - west.base - ride - 6) * t;
-      return [x, y, Math.min(fromWest, fromEast)];
+      const [x,y]=cableAt(t);
+      const fromWest = westTop + (east.base + ride + 7.44 - westTop) * t;
+      const fromEast = west.base + ride + 7.44 + (eastTop - west.base - ride - 7.44) * t;
+      return [x, y-side*4.4*Math.min(t,1-t), Math.min(fromWest,fromEast)];
     };
-    beam([0, side * 5.5, westTop], cableAt(1), .35, .35, steel);
-    beam([span, side * 5.5, eastTop], cableAt(0), .35, .35, steel);
-    const panels = light ? 12 : 20;
+    const head=(i,z)=>[i*span,side*7.2,z];
+    const hanger=t=>cableAt(t,0,1.65);
+    beam(head(0,westTop),hanger(1),.25,.25,steel);
+    beam(head(1,eastTop),hanger(0),.25,.25,steel);
     for (let i = 0; i < panels; i++) {
       const t0 = i / panels, t1 = (i + 1) / panels;
-      if (i > 0) beam(upperChord(t0), cableAt(t1), .21, .21, pale);
-      if (i + 1 < panels) beam(upperChord(t1), cableAt(t0), .21, .21, pale);
+      if (i > 0) beam(upperChord(t0), hanger(t1), .116, .116, pale);
+      if (i + 1 < panels) beam(upperChord(t1), hanger(t0), .116, .116, pale);
     }
     for (const source of [0, 1]) {
-      const start = [source * span, side * 5.5, source ? eastTop : westTop];
+      const start = head(source,source ? eastTop : westTop);
       for (const ratio of light ? [.10, .25, .40] : [.08, .11, .22, .25, .32, .39, .44]) {
-        beam(start, upperChord(source ? 1 - ratio : ratio), .21, .21, steel);
+        beam(start, upperChord(source ? 1 - ratio : ratio), .147, .147, steel);
       }
     }
-    // Suspended spreaders are especially clear looking out from the
-    // west tower. Keep their top member clear of the moving gear.
-    for (let i=1; i<panels; i++) {
+    // Open-bottom overhead frames, with occasional transverse lattice
+    // ties. The slot between the two lower shoes clears the car hanger.
+    for (let i=1;i<panels;i++) {
       const [x,y,z]=cableAt(i/panels);
-      box(x,y,z+1.72,.17,4.26,.17,steel);
+      box(x,y,z+1.65,.22,3.71,.21,steel);
       for (const s of [-1,1]) {
-        beam([x,y+s*1.98,z+1.72],[x,y+s*1.98,z],.16,.16,steel);
-        beam([x,y+s*1.98,z],[x,y+s*.12,z],.115,.12,steel);
+        box(x,y+s*1.65,z+.75,.18,.18,1.89,steel);
+        box(x,y+s*1.25,z-.16,.48,.98,.2,steel);
+        if (!light) beam([x,y+s*1.65,z+1.08],[x,y+s*.99,z+1.65],.11,.11,pale);
+      }
+      if (!light) {
+        box(x,y,z+1.22,.1,.12,.85,steel);
+        box(x,y,z+.8,.31,.44,.23,cable);
+      }
+      if (side>0 && i%4===2) {
+        const reach=y-1.65;
+        for (const h of [1.05,1.63]) box(x,0,z+h,.18,2*reach,.13,pale);
+        const count=light?12:24;
+        const joint=j=>[x,reach*(2*j/count-1),z+(j%2?1.05:1.63)];
+        for (let j=0;j<count;j++) beam(joint(j),joint(j+1),.09,.09,steel);
       }
     }
     for (const [t,id] of side > 0 ? [[.19,6],[.58,4]] : [[.37,1],[.81,7]]) rocket(...cableAt(t), id);
