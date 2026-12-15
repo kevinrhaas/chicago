@@ -1,0 +1,15 @@
+{
+  "id": "sanborn_1950_chicago_v3_sheet_20",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1950",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois, vol. 3, 1911 corrected to June 1950, sheet 20.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/resource/g4104cm.g01790195003/?sp=27",
+  "locator": "Image 27, printed sheet 20. West side of Prairie, 1634 through 1708. Compare the paired stone fronts and the Glessner family townhouses with 1911, image 25 of g4104cm.g01790191103. The corrected factories farther south include later changes.",
+  "asset_use": "text_only",
+  "rights_status": "check_required",
+  "access_notes": "Compared the Library of Congress 1911 and June 1950 copies of printed sheet 20. The corrected volume reuses the earlier base. Matching footprints and new annotations support continuity but do not date individual changes of use or prove unchanged street elevations. Read at https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790195003:01790_03_1950-0020/full/pct:50/0/default.jpg. No map image distributed."
+}

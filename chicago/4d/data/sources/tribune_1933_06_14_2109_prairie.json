@@ -1,0 +1,18 @@
+{
+  "id": "tribune_1933_06_14_2109_prairie",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 1933-06-14, 2109 South Prairie Avenue.",
+  "date": "1933-06-14",
+  "describes_date": "1933-06-14",
+  "url": "https://archive.org/details/pub_chicago-daily-tribune",
+  "locator": "Worklog lines 133–135. The address listing for the parking lot.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Facts only. No newspaper text or images reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Consulted the project reading in chicago/prairie_1904_v1/research/images/worklog-newspapers-south.md. The listing is transcribed there. The original issue was not independently re-read for 1933.",
+  "what_it_supplies": [
+    "The address in use for parking in June 1933."
+  ]
+}

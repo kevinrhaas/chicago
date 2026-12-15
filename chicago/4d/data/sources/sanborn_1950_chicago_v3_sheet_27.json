@@ -1,0 +1,15 @@
+{
+  "id": "sanborn_1950_chicago_v3_sheet_27",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1950",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois, vol. 3, 1911 corrected to June 1950, sheet 27.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/resource/g4104cm.g01790195003/?sp=34",
+  "locator": "Image 34, printed sheet 27. East side of Indiana, 18th Street to Cullerton. Compare 1839 with 1911, image 32 of g4104cm.g01790191103. The 1927–28 corner work and 1929 extension supplant the earlier 1801–09 group. The building at 1917–21 bears the year 1930.",
+  "asset_use": "text_only",
+  "rights_status": "check_required",
+  "access_notes": "Compared the Library of Congress 1911 and June 1950 copies of printed sheet 27. The corrected volume reuses the earlier base. Matching footprints and new annotations support continuity but do not date individual changes of use or prove unchanged street elevations. Read at https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790195003:01790_03_1950-0027/full/pct:50/0/default.jpg. No map image distributed."
+}

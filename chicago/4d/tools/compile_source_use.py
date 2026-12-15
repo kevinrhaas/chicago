@@ -97,7 +97,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4175 (2026-12-14): the mill and relief-office sources together with the
 # new fair photographs take 437 436 raw bytes. Keep every citation and allow
 # the next 4 KB increment. The 120 KB compressed first-open limit still applies.
-INDEX_BUDGET = 440_000
+# T-4267 (2026-12-15): the South Side plans, directories and survival
+# decisions bring the index to 455 110 raw bytes. Allocate the next 4 KB
+# increment. The compressed first-open limit remains 120 KB.
+INDEX_BUDGET = 456_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -362,6 +365,13 @@ class Compiler:
                 continue
             self.record('context', 'context', f'context/{s}', row, 'other_scene',
                         grade='reconstructed', elsewhere=(s,))
+            # Date reviews include sites left empty or awaiting proof. Give
+            # those decisions a source trail even when there is no mesh.
+            review = read(data / 'traces' / 'structure_history' / f'{s}.json')
+            if review and review['as_of'] == o['target'].isoformat():
+                for key, decision in review['evidence'].items():
+                    self.record('structure history', 'decision', key, decision,
+                                'other_scene', 'survival', elsewhere=(s,))
             if row.get('kind') == 'city_context_1871':
                 kit_path = row.get('kit_definition')
                 if kit_path is None:

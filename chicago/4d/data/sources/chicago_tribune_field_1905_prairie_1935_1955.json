@@ -1,0 +1,23 @@
+{
+  "id": "chicago_tribune_field_1905_prairie_1935_1955",
+  "type": "website",
+  "citation": "Chicago Tribune, November 11, 1935, Kay Hall, and February 28, 1955, Joseph Egelhof, as transcribed by Chicagology, 1905 S. Prairie.",
+  "author": "Chicagology",
+  "date": "undated compilation",
+  "describes_date": "1930–1955",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/1905prairie/",
+  "locator": "1935 discussion of servants keeping the house open and 1955 paragraphs describing the rear carriage building and the school.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Cited for chronology and identification only. No archival images or transcriptions redistributed.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the live article and its embedded transcriptions. Original newspaper pages have not been independently verified.",
+  "note": "The 1935 account describes the iron fence and household maintenance. In February 1955 the two-storey carriage building was standing, with 25 years of occupancy reported for the retired coachman. The house became an art school after 1937, then an aviation school in 1940.",
+  "what_it_supplies": [
+    "The 1935 account describes the iron fence and household maintenance. In February 1955 the two-storey carriage building was standing, with 25 years of occupancy reported for the retired coachman. The house became an art school after 1937, then an aviation school in 1940."
+  ],
+  "what_it_does_not_supply": [
+    "The 1935 story describes proposed demolition. It does not report a completed demolition or date the separate conservatory."
+  ]
+}
