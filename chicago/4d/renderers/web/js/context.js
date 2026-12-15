@@ -581,9 +581,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.disposeFairWind = cloth.dispose;
   }
   const vessels=[];
+  let smallCraft;
   if (fairYear==='1933') {
     const {lagoonBoats}=await import('./lagoon-boats-1933.js');
     const lagoon=lagoonBoats(ground,confidence,detail,flags);
+    smallCraft = lagoon.pieces;
     for (const {mesh,record} of lagoon.pieces) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -598,6 +600,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   } else if (historic && out.doc.fair_boats?.length) {
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
+    smallCraft = boats.pieces;
     for (const { mesh, site, glints } of boats.pieces) {
       out.group.add(mesh, glints.mesh);
       meshes.push(mesh, glints.mesh);
@@ -610,6 +613,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
       for (const { glints } of boats.pieces) glints.update(dt, camera);
+    };
+  }
+  if (smallCraft && water) {
+    const {reflectFairBoats} = await import('./fair-hull-reflections.js');
+    const reflect = reflectFairBoats(water, smallCraft, out.group, confidence);
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      reflect(camera);
     };
   }
   // A stair can be entered at its foot and left at any level landing.

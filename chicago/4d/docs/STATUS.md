@@ -75,6 +75,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Waterfronts at both fairs (15 December 2026)
+
+The [waterfront inspection](RESEARCH/worlds-fairs/WATERFRONT.md) covers the 1893 pier, canal and island crossings, both fleets, the 1933 lagoon bridges and the small craft reflected in the water. Six [1893 shore walks](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) now pass in both directions in Full and Light. Fifteen additional corrections cover the north grounds and Wooded Island. The Casino walk joins the timber apron by three treads. The date of the first moving sidewalk ride remains uncertain.
+
 ## Windows, walks and photo views at both fairs (14 December 2026)
 
 The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 113 links to 86 distinct plates and records unresolved foreground conflicts.
