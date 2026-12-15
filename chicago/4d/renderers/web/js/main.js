@@ -5424,7 +5424,7 @@ async function boot() {
               people: inside?.people ?? [], tier: () => api.crowd?.tier ?? detailLevel,
               off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; },
               rail: api.trains1871 ? (e, n, pad = 0) => api.trains1871.trackNear(e, n, RAIL_CLEAR_M + pad) : null,
-              posts: walkPosts() });
+              posts: walkPosts(), windows: contextCity.shopWindows });
           }
           return townCrowd.outdoors(v, within, limit);
         },

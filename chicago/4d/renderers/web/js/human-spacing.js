@@ -104,7 +104,7 @@ function hashAngle(key) {
  *  body comes (crowd.js `crowdShown`, T-3553: settled at once there, it leapt up to MAX_M in view). */
 const shownNow = (a) => (!!a.root?.visible && !!a.inRange) || !!a.crowdShown;
 /** Whether the figure is walking now (its own walk, a path under way). */
-const walking = (a) => (a.path ? !a.path.arrived : a.state === 'walking');
+const walking = (a) => (a.path ? !a.path.arrived && a.path.pauseHeading == null : a.state === 'walking');
 /** Whether the figure may be moved at all. */
 const fixed = (a) => a.standY != null || !!a.tow || a.state === 'seated' || !!a.mounted;
 

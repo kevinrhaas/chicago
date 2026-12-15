@@ -42,6 +42,88 @@ const { MID, FAR, HYST_M, tierTargets, tierWeights, buildCrowdBody, WALK_FRAMES,
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
+// T-4337: real storefront layout and path integration, with only the skins and
+// speech gestures stubbed. Eastbound on the south sidewalk, facing the windows.
+{
+  const { streetLife } = await import('../renderers/web/js/street-life.js');
+  const { shopWindows } = await import('../renderers/web/js/city-fronts.js');
+  const { postGrid, windowFinder } = await import('../renderers/web/js/town-crowd-1871.js');
+  const { HumanActor } = await import('../renderers/web/js/humans.js');
+  const windows = shopWindows([{ r: { id: 'shop', t: { shop: true, front_bays: 3 } },
+    bays: 3, bw: 3, centre: [3, -2], out: [0, 1] }]);
+  const street = windowFinder(windows);
+  const at = { heading: 90, e: 0, n: 0 };
+  ok(street(at)?.e === 0 && !street({ ...at, e: 3 }), 'window present, centre door clear');
+  ok(!street({ ...at, n: -4 }) && !street({ ...at, heading: 270 }) && !street({ ...at, n: 3 }),
+    'no stopping inside a building, on a different walk or out in the road');
+  ok(!windowFinder(windows, postGrid([{ ...at, r: 0.45 }]))(at), 'a packing case keeps the passage clear');
+
+  function fixture() {
+    const held = new Map(), scene = streetLife(held, a => a.engaged);
+    function add(e, phase = 0.15, lookup = street) {
+      const actor = { ...at, e, root: new THREE.Group(), distance: 6, body: { clips: new Map() }, state: 'walking',
+        path: { pts: [{ e, n: 0, y: null }, { e: 30, n: 0, y: null }], leg: 0, t: 0, speed: 1.4 },
+        place() {}, setState(state) { this.state = state; },
+        life: { nod() { actor.nods++; }, attend(p) { actor.focus = p; } }, nods: 0,
+        actions: { setTalk(on) { actor.talking = on; } } };
+      const w = { actor, since: 3, source: { windowAt: lookup, phase, kind: 'errand' },
+        route: [[-10,-3], [-10,-2], [-10,0], [30,0], [30,-2], [30,-3]] };
+      held.set(actor, w);
+      return w;
+    }
+    function tick(count) {
+      for (let i = 0; i < count; i++) {
+        scene.update(0.05);
+        for (const a of held.keys()) HumanActor.prototype.followPath.call(a, 0.05);
+      }
+    }
+    return { add, tick, scene };
+  }
+  {
+    const { add, tick, scene } = fixture();
+    const shopper = add(-0.4), a = shopper.actor, path = a.path;
+    tick(5);
+    ok(path.speed > 0 && path.speed < 1.4, 'slows down before stopping');
+    tick(22);
+    const progress = path.t;
+    scene.update(0);
+    tick(15);
+    ok(a.state === 'standing' && path.t === progress && a.focus?.x === 0 && Math.abs(a.heading - 180) < 8,
+      'turns to face the glass, holding the same point on the path');
+    tick(70);
+    ok(a.path === path && path.speed === 1.4 && path.t > progress && a.heading === 90 && !a.focus,
+      'resumes the same leg at the original pace');
+  }
+  {
+    const { add, tick } = fixture();
+    const a = add(-1).actor, b = add(0.45).actor, passing = add(-1.9);
+    tick(42);
+    ok(!passing.pause && passing.actor.e > 0, 'a third person keeps walking past the pair');
+    ok(a.heading === 90 && b.heading === 270 && b.talking && !a.talking, 'two walkers turn to face each other');
+    tick(40);
+    ok(a.talking && !b.talking && a.nods === 1, 'listener nods then answers');
+    tick(65);
+    ok(b.nods === 1 && !a.talking && !b.talking && a.e > 1 && b.e > 2, 'both depart after the reply');
+  }
+  for (const interrupt of ['visitor', 'handoff', 'fire']) {
+    const { add, tick, scene } = fixture();
+    const a = add(-1), b = add(0.45);
+    tick(40);
+    if (interrupt === 'visitor') a.actor.engaged = true;
+    if (interrupt === 'handoff') scene.release(a);
+    if (interrupt === 'fire') a.source.ending = true;
+    tick(1);
+    ok(!a.pause && !b.pause && !b.actor.talking && b.actor.state === 'walking', interrupt + ' releases both people');
+  }
+  {
+    const { add, tick } = fixture();
+    const passer = add(-1, 0.8), other = add(0.5, 0.1, null);
+    tick(10);
+    ok(passer.actor.focus && !passer.pause && !other.pause && !other.actor.focus,
+      'a passing glance without stopping, other sources keep walking');
+  }
+}
+
 // Feed measured frame windows independently of the speed of the test runner.
 const budget = { triangles: 5615000, drawCalls: 7800 };
 function windowOf(target, { dt = 0.02, native = true, ultra = false, triangles = 4000000, calls = 3000 } = {}) {

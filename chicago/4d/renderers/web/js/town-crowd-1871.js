@@ -149,6 +149,32 @@ export function postGrid(posts, cell = 8) {
   return { cell, cells, count: posts?.length ?? 0 };
 }
 
+// T-4337: query only the bays beside this walker. Their right shoulder faces the
+// buildings. Reject a turn across the walk, the back of a shop, a doorway and
+// the pinch points where people are already bending round a crate or post.
+export function windowFinder(windows, posts) {
+  const { cells, cell } = postGrid(windows);
+  return ({ e, n, heading }) => {
+    const h = heading * Math.PI / 180, de = Math.sin(h), dn = Math.cos(h);
+    const i = Math.floor(e / cell), j = Math.floor(n / cell);
+    let best = null, dist = Infinity;
+    for (let x = i - 1; x <= i + 1; x++) for (let y = j - 1; y <= j + 1; y++) {
+      const key = x + ',' + y;
+      for (const p of posts?.cells.get(key) ?? []) {
+        if ((p.e - e) ** 2 + (p.n - n) ** 2 < (p.r + 0.85) ** 2) return null;
+      }
+      for (const w of cells.get(key) ?? []) {
+        if (de * w.on - dn * w.oe < 0.92) continue;
+        const dx = e - w.e, dy = n - w.n;
+        const out = dx * w.oe + dy * w.on, along = dx * w.on - dy * w.oe;
+        if (out < 0.85 || out > 2.8 || Math.abs(along) > w.half - 0.2) continue;
+        if (out < dist) { best = w; dist = out; }
+      }
+    }
+    return best;
+  };
+}
+
 // The short turns between the building front and the lane cross the walk.
 // Find a clear opening before laying the lane, moving inward along the same block.
 function clearEnd(c, s, dir, inward, grid) {
@@ -279,9 +305,11 @@ export function districtShare(e, n, box = DOWNTOWN) {
  * are read point by point): a stretch stops short of the tracks
  * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway.
  */
-export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null } = {}) {
+export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null } = {}) {
   const chains = streetChains(streets);
   const grid = posts?.length ? postGrid(posts) : null;
+  const shop = windows?.length ? windowFinder(windows, grid) : null;
+  const windowAt = shop && ((actor) => off() ? null : shop(actor));
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const paths = new Map();          // person key -> { sig, lane, path }
   const railOf = new Map();         // chain -> Uint8Array: its walks across a railway every RAIL_STEP_M (1)
@@ -379,7 +407,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         for (const [e, n] of held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
         list.push({ lane: held.lane, box: [be0, bn0, be1, bn1], row: { person: key, asset_id: who.asset_id, dress_of: who.person, activity: 'walk', far: true,
           at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind } });
+          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind, windowAt: minute >= 480 && minute < 1080 ? windowAt : null } });
       }
     }
     return list;

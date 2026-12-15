@@ -50643,3 +50643,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Match dated street and alley photographs, building permits and directory entries to individual addresses, especially the garages and the altered industrial properties.
 **Ticket:** T-4272, T-4274.
 **Recorded:** 2026-12-15.
+
+### L-1871-shop-windows-4337 — Window shopping and passing conversations
+
+**Decision:** Let a few daytime pedestrians on the downtown walks pause beside the shop windows or turn towards one another and exchange gestures.
+**What is attested:** The street layout and storefront reconstruction follow the city context and the downtown walks described in L-1871-street-crowd-4141.
+**What is reconstructed:** The window chosen, the hours, length and frequency of stops, who meets whom and their gestures are invented. The encounters give no named resident a new errand or relationship. The gestures supply no spoken words.
+**How to resolve:** Compare the staging with dated street photographs and accounts of shopping or visiting along Lake Street.
+**Ticket:** T-4337.
+**Recorded:** 2026-12-15.

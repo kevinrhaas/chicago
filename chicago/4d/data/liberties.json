@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1506,
+  "count": 1507,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97352,6 +97352,40 @@
       "work_refs": [
         "T-4272",
         "T-4274"
+      ]
+    },
+    {
+      "id": "L-1871-shop-windows-4337",
+      "title": "Window shopping and passing conversations",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let a few daytime pedestrians on the downtown walks pause beside the shop windows or turn towards one another and exchange gestures."
+        },
+        {
+          "label": "What is attested",
+          "text": "The street layout and storefront reconstruction follow the city context and the downtown walks described in “1871's Sunday afternoon crowd on the downtown walks”."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The window chosen, the hours, length and frequency of stops, who meets whom and their gestures are invented. The encounters give no named resident a new errand or relationship. The gestures supply no spoken words."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the staging with dated street photographs and accounts of shopping or visiting along Lake Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4337"
       ]
     },
     {
