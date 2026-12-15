@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// T-4284. Use --json for the first stopping point in each direction.
+// T-4284, T-4333. Use --json for the first stopping point in each direction.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
@@ -14,7 +14,8 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 }`)}`, import.meta.url);
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
-const { createWalker } = await import('../renderers/web/js/walker.js');
+const { insideDeck, deckHeightAt } = await import('../renderers/web/js/deck-surface.js');
+const { createWalker, WALK } = await import('../renderers/web/js/walker.js');
 
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
@@ -28,17 +29,21 @@ const required = new Set([
   'Federal approach from the inlet', 'North Lagoon promenade', 'North Lagoon federal landing',
   'Island central loop', 'Island south landing path', 'Germany, oriel end to the avenue'
 ]);
-const paths = [];
+const paths = [], stops = [];
 for (const district of ['honor','north','midway']) {
   const url = new URL('traces/fairgrounds/1893/'+district+'-walks.json',dataBase);
   // Use district and row, since the names need not be unique. Keep polygons
   // out of the pedestrian test. They describe paving, not directed walks.
   const {features} = JSON.parse(await readFile(url));
-  features.forEach(({name,line},row)=>{
+  features.forEach(({name,line,start_at,end_at},row)=>{
+    if (start_at) stops.push({name,point:line[0],target:start_at});
+    if (end_at) stops.push({name,point:line.at(-1),target:end_at});
     if (line) paths.push({district,row:row+1,name,line});
   });
 }
 assert.ok(paths.length>=467);
+assert.ok(stops.length>=57);
+assert.ok(stops.filter(s=>s.target.includes(':stairs:')).length>=13);
 assert.deepEqual(new Set(paths.map(p=>p.name).filter(n=>required.has(n))),required);
 const field = await loadHeightfield(scene.terrain_epoch);
 const dry = (e,n) => field.contains(e,n) && field.sample(e,n)>field.meta.water_surface_m;
@@ -80,33 +85,45 @@ for(const detail of ['full','light']){
     }
     return null;
   }
-  // A line often meets a door at its very last point. Re-test the approach
-  // separately, allowing up to 1 m to stand in front of the wall. Retain
-  // the original outcome and never apply this allowance to a required walk.
-  function approach(line) {
-    const copy = line.slice();
-    for (const i of [0,line.length-1]) {
-      const [x,y] = line[i], [u,v] = line[i===0?1:i-1];
-      const d = Math.hypot(u-x,v-y);
-      const f = d ? Math.min(.25,1/d) : 0;
-      copy[i] = [x+f*(u-x),y+f*(v-y)];
+  // Keep the visitor at the named facade. Moving an endpoint far down
+  // the walk could make a round trip pass while losing the approach.
+  const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
+  const ray = new THREE.Raycaster();
+  ray.ray.direction.set(0,-1,0);
+  for (const {name,point:[e,n],target} of stops) {
+    const id = target.split(':stairs:')[0];
+    const fp = city.footprintsNear(e,n).find(f=>f.id===id);
+    assert.ok(fp,name+' missing '+id);
+    const faces = fp.walls ?? fp.pts.map((a,i)=>({a,b:fp.pts[(i+1)%fp.pts.length]}));
+    const gap = Math.min(...faces.map(({a,b,half=0})=>{
+      const p = new THREE.Vector2(e,n), start = new THREE.Vector2(...a);
+      const span = new THREE.Vector2(...b).sub(start);
+      const delta = p.sub(start);
+      const t = THREE.MathUtils.clamp(delta.dot(span)/(span.lengthSq() || 1),0,1);
+      return delta.addScaledVector(span,-t).length()-half;
+    }));
+    assert.ok(gap>WALK.radius && gap<1,name+' wall clearance '+gap);
+    if (target!==id) {
+      const top = city.decks.find(d=>d.id===target);
+      assert.ok(top && insideDeck(e,n,top.pts),name+' off the landing');
+      walker.teleport({local_e:e,local_n:n});
+      assert.ok(Math.abs(state.groundY-deckHeightAt(top,e,n))<.01,name+' landing height');
+    } else {
+      ray.ray.origin.set(e,field.sample(e,n)+1,-n);
+      assert.ok(ray.intersectObjects(paving,false).length,name+' off the paving');
     }
-    return copy;
   }
+
   const misses = [];
   for (const {line,...p} of paths) {
     const forward = walk(line), reverse = walk([...line].reverse());
-    if (!forward && !reverse) continue;
-    const shorter = approach(line);
-    misses.push({...p,forward,reverse,shorterClear:!walk(shorter) && !walk(shorter.reverse())});
+    if (forward || reverse) misses.push({...p,forward,reverse});
   }
   const result = {detail,total:paths.length,clear:paths.length-misses.length,
-    approachOnly:misses.filter(m=>m.shorterClear).length,misses};
+    checkedStops:stops.length,misses};
   if (process.argv.includes('--json')) console.log(JSON.stringify(result));
-  else console.log(detail, result.clear, 'of', result.total, 'complete lines,',
-    result.approachOnly, 'additional shorter approaches,', misses.length-result.approachOnly,
-    'other centerline misses. A miss alone does not establish inaccessibility.');
-  assert.deepEqual(misses.filter(p=>required.has(p.name)),[],detail+' required routes');
-  assert.deepEqual(misses.filter(p=>!p.shorterClear),[],detail+' beyond the approaches');
+  else console.log(detail, result.clear, 'of', result.total, 'complete lines in both directions,',
+    stops.length, 'wall and landing checks');
+  assert.deepEqual(misses,[],detail+' complete routes');
   city.dispose();
 }

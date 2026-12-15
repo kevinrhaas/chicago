@@ -140,8 +140,8 @@
       "width_m": 4,
       "line": [
         [
-          4307.47,
-          -10419.75
+          4307.478,
+          -10420.894
         ],
         [
           4307.51,
@@ -195,7 +195,8 @@
           4363.11,
           -10476.68
         ]
-      ]
+      ],
+      "start_at": "north_entrance:1"
     },
     {
       "name": "North village entrance",
@@ -668,10 +669,11 @@
           -10433.38
         ],
         [
-          4446.31,
-          -10434.16
+          4445.762,
+          -10434.162
         ]
-      ]
+      ],
+      "end_at": "state_utah:1"
     },
     {
       "name": "Idaho and Montana walk",
@@ -1297,10 +1299,11 @@
           -10600.28
         ],
         [
-          4258.88,
-          -10615.05
+          4258.876,
+          -10614.497
         ]
-      ]
+      ],
+      "end_at": "state_south_dakota:1"
     },
     {
       "name": "Washington approach",
@@ -1331,10 +1334,11 @@
           -10644.66
         ],
         [
-          4247.67,
-          -10639.94
+          4247.674,
+          -10640.486
         ]
-      ]
+      ],
+      "end_at": "state_south_dakota:1"
     },
     {
       "name": "Fine Arts west arcade approach",
@@ -1426,10 +1430,11 @@
           -10712.94
         ],
         [
-          4413.56,
-          -10712.65
+          4413.014,
+          -10712.652
         ]
-      ]
+      ],
+      "end_at": "palace_fine_arts:1"
     },
     {
       "name": "Fine Arts east arcade approach",
@@ -1540,10 +1545,11 @@
           -10628.18
         ],
         [
-          4498.48,
-          -10654.76
+          4498.476,
+          -10654.211
         ]
-      ]
+      ],
+      "end_at": "palace_fine_arts:1"
     },
     {
       "name": "Gallery garden terrace",
@@ -1606,10 +1612,11 @@
           -10626.92
         ],
         [
-          4397.11,
-          -10627.1
+          4398.258,
+          -10627.095
         ]
-      ]
+      ],
+      "end_at": "palace_fine_arts:5"
     },
     {
       "name": "Eastern gallery garden",
@@ -1625,10 +1632,11 @@
           -10625.89
         ],
         [
-          4600.8,
-          -10625.7
+          4599.654,
+          -10625.705
         ]
-      ]
+      ],
+      "end_at": "palace_fine_arts:6"
     },
     {
       "name": "West wing forecourt",
@@ -1640,10 +1648,11 @@
           -10712.99
         ],
         [
-          4363.27,
-          -10652.73
+          4363.274,
+          -10653.283
         ]
-      ]
+      ],
+      "end_at": "palace_fine_arts:5"
     },
     {
       "name": "East wing forecourt",
@@ -2352,8 +2361,8 @@
       "width_m": 6,
       "line": [
         [
-          4254.59,
-          -10862.32
+          4255.142,
+          -10862.318
         ],
         [
           4262.25,
@@ -2363,7 +2372,8 @@
           4275.41,
           -10856.57
         ]
-      ]
+      ],
+      "start_at": "state_california:1:stairs:3:1"
     },
     {
       "name": "Ohio pavilion",
@@ -3436,10 +3446,11 @@
           -10939.46
         ],
         [
-          4972.02,
-          -10939.82
+          4971.373,
+          -10939.822
         ]
-      ]
+      ],
+      "end_at": "foreign_great_britain:1"
     },
     {
       "name": "South shore of the foreign courts",
@@ -4244,10 +4255,11 @@
           -10954.36
         ],
         [
-          4574.16,
-          -10937.82
+          4574.168,
+          -10938.96
         ]
-      ]
+      ],
+      "end_at": "foreign_brazil:1"
     },
     {
       "name": "Turkey steps",
@@ -4259,10 +4271,11 @@
           -10955.29
         ],
         [
-          4610.47,
-          -10932.84
+          4610.478,
+          -10933.985
         ]
-      ]
+      ],
+      "end_at": "foreign_turkey:1:stairs:0:6"
     },
     {
       "name": "Venezuela steps",
@@ -4274,10 +4287,11 @@
           -10953.88
         ],
         [
-          4644.44,
-          -10937.34
+          4644.444,
+          -10937.888
         ]
-      ]
+      ],
+      "end_at": "foreign_venezuela:1:stairs:0:5"
     },
     {
       "name": "Swedish approach",
@@ -4495,10 +4509,11 @@
           -11009.39
         ],
         [
-          4388.43,
-          -10960.95
+          4388.434,
+          -10961.502
         ]
-      ]
+      ],
+      "end_at": "illinois_building:5"
     },
     {
       "name": "Illinois east walk",
@@ -4553,10 +4568,11 @@
           -10975.87
         ],
         [
-          4464.14,
-          -10976.38
+          4463.589,
+          -10976.382
         ]
-      ]
+      ],
+      "end_at": "merchant_tailors:2"
     },
     {
       "name": "Tailors court",
@@ -5007,10 +5023,11 @@
           -11007.72
         ],
         [
-          4288.72,
-          -11041.39
+          4288.712,
+          -11040.25
         ]
-      ]
+      ],
+      "end_at": "womans_building:1"
     },
     {
       "name": "Woman’s east entrance",
@@ -5060,10 +5077,11 @@
           -11172.54
         ],
         [
-          4289.37,
-          -11192.04
+          4289.366,
+          -11191.487
         ]
-      ]
+      ],
+      "end_at": "childrens:1"
     },
     {
       "name": "Puck court",
@@ -5299,10 +5317,11 @@
           -11275.04
         ],
         [
-          4292.71,
-          -11274.72
+          4292.158,
+          -11274.722
         ]
-      ]
+      ],
+      "end_at": "horticulture:3"
     },
     {
       "name": "North greenhouse east passage",
@@ -5310,8 +5329,8 @@
       "width_m": 5,
       "line": [
         [
-          4355.84,
-          -11274.29
+          4356.389,
+          -11274.288
         ],
         [
           4376.68,
@@ -5321,7 +5340,8 @@
           4402.89,
           -11273.97
         ]
-      ]
+      ],
+      "start_at": "horticulture:4"
     },
     {
       "name": "South greenhouse crosswalk",
@@ -5337,10 +5357,11 @@
           -11446.38
         ],
         [
-          4293.45,
-          -11446.05
+          4292.9,
+          -11446.052
         ]
-      ]
+      ],
+      "end_at": "horticulture:5"
     },
     {
       "name": "South greenhouse east passage",
@@ -5348,8 +5369,8 @@
       "width_m": 5,
       "line": [
         [
-          4356.58,
-          -11445.62
+          4357.131,
+          -11445.618
         ],
         [
           4378.02,
@@ -5359,7 +5380,8 @@
           4403.63,
           -11445.29
         ]
-      ]
+      ],
+      "start_at": "horticulture:6"
     },
     {
       "name": "West greenhouse crosswalk",
@@ -5367,8 +5389,8 @@
       "width_m": 6,
       "line": [
         [
-          4225.09,
-          -11340.17
+          4225.643,
+          -11340.168
         ],
         [
           4245.94,
@@ -5382,7 +5404,8 @@
           4290.61,
           -11339.73
         ]
-      ]
+      ],
+      "start_at": "greenhouse:1"
     },
     {
       "name": "Admissions approach",
@@ -5394,10 +5417,11 @@
           -11493.64
         ],
         [
-          4256.73,
-          -11493.56
+          4256.179,
+          -11493.562
         ]
-      ]
+      ],
+      "end_at": "admissions_collections:1"
     },
     {
       "name": "Horticulture central entrance",
@@ -5703,10 +5727,11 @@
           -11542.84
         ],
         [
-          4307.65,
-          -11561.75
+          4307.646,
+          -11561.195
         ]
-      ]
+      ],
+      "end_at": "choral_hall:2"
     },
     {
       "name": "Choral Hall south entrance",
@@ -5938,10 +5963,11 @@
           -10920.95
         ],
         [
-          4795.71,
-          -10935.12
+          4795.706,
+          -10934.57
         ]
-      ]
+      ],
+      "end_at": "banquet_hall:1"
     },
     {
       "name": "Izaak Walton approach",
@@ -5953,10 +5979,11 @@
           -10955.99
         ],
         [
-          4777.94,
-          -10957.69
+          4777.387,
+          -10957.692
         ]
-      ]
+      ],
+      "end_at": "walton:1"
     },
     {
       "name": "Fisheries entrance promenade",
@@ -6642,10 +6669,11 @@
           -11016.47
         ],
         [
-          4916.96,
-          -11016.41
+          4916.414,
+          -11016.412
         ]
-      ]
+      ],
+      "end_at": "naval_observatory:1"
     },
     {
       "name": "Federal approach from the inlet",
@@ -6804,10 +6832,11 @@
           -11173.04
         ],
         [
-          4662.11,
-          -11167.62
+          4662.02,
+          -11167.4
         ]
-      ]
+      ],
+      "end_at": "us_government:1"
     },
     {
       "name": "Government Building north terrace",
@@ -7344,10 +7373,11 @@
           -11177.19
         ],
         [
-          4480.49,
-          -11177.14
+          4479.944,
+          -11177.142
         ]
-      ]
+      ],
+      "end_at": "foreign_japan:2"
     },
     {
       "name": "Wooded Island west landing",
@@ -8767,10 +8797,11 @@
           -10589.03
         ],
         [
-          4406.75,
-          -10583.9
+          4407.129,
+          -10584.305
         ]
-      ]
+      ],
+      "end_at": "state_missouri:1:stairs:0:1"
     },
     {
       "name": "Minnesota approach",
@@ -8782,10 +8813,11 @@
           -10550.72
         ],
         [
-          4334.88,
-          -10560.17
+          4334.876,
+          -10559.624
         ]
-      ]
+      ],
+      "end_at": "state_minnesota:1"
     },
     {
       "name": "Arkansas steps",
@@ -8982,10 +9014,11 @@
           -10884.08
         ],
         [
-          4657.28,
-          -10876.99
+          4657.284,
+          -10877.54
         ]
-      ]
+      ],
+      "end_at": "foreign_guatemala:1"
     },
     {
       "name": "Nicaragua site approach",
@@ -8997,10 +9030,11 @@
           -10884.44
         ],
         [
-          4604.35,
-          -10894.49
+          4604.346,
+          -10893.935
         ]
-      ]
+      ],
+      "end_at": "foreign_nicaragua:1"
     },
     {
       "name": "Service Building gate",
@@ -9012,10 +9046,11 @@
           -11659.09
         ],
         [
-          4240.72,
-          -11648.46
+          4240.728,
+          -11649.6
         ]
-      ]
+      ],
+      "end_at": "service_building:2"
     },
     {
       "name": "Japanese tea entrance",
@@ -9027,10 +9062,11 @@
           -10955.64
         ],
         [
-          4559.38,
-          -10964.51
+          4559.376,
+          -10963.957
         ]
-      ]
+      ],
+      "end_at": "japanese_tea_house:1"
     },
     {
       "name": "Swedish dining entrance",
@@ -9042,10 +9078,11 @@
           -10956.51
         ],
         [
-          4605.85,
-          -10967.14
+          4605.846,
+          -10966.592
         ]
-      ]
+      ],
+      "end_at": "swedish_restaurant:1"
     },
     {
       "name": "Weather Bureau steps",
@@ -9057,10 +9094,11 @@
           -11068.18
         ],
         [
-          4859.39,
-          -11062.89
+          4859.594,
+          -11063.444
         ]
-      ]
+      ],
+      "end_at": "weather_bureau:1"
     },
     {
       "name": "Fire and Guard Station approach",
@@ -9087,10 +9125,11 @@
           -11302.76
         ],
         [
-          4765.15,
-          -11305.75
+          4766.093,
+          -11305.4
         ]
-      ]
+      ],
+      "end_at": "army_hospital:1"
     },
     {
       "name": "West walk to Merck",
@@ -9102,10 +9141,11 @@
           -11057.63
         ],
         [
-          4228.04,
-          -11057.76
+          4228.591,
+          -11057.758
         ]
-      ]
+      ],
+      "end_at": "merck:1"
     },
     {
       "name": "Homeopathic headquarters approach",
@@ -9117,10 +9157,11 @@
           -11137.98
         ],
         [
-          4233.15,
-          -11138.07
+          4233.703,
+          -11138.068
         ]
-      ]
+      ],
+      "end_at": "homeopathic:1"
     },
     {
       "name": "Puck entrance",
@@ -9132,10 +9173,11 @@
           -11221.25
         ],
         [
-          4337.71,
-          -11214.75
+          4337.714,
+          -11215.297
         ]
-      ]
+      ],
+      "end_at": "puck:1"
     },
     {
       "name": "Photographer’s entrance",
@@ -9147,10 +9189,11 @@
           -11502.58
         ],
         [
-          4228.18,
-          -11502.62
+          4228.729,
+          -11502.618
         ]
-      ]
+      ],
+      "end_at": "photo_building:1"
     },
     {
       "name": "South state crosswalk",
@@ -9340,10 +9383,11 @@
           -10452.68
         ],
         [
-          4420.72,
-          -10438.47
+          4420.724,
+          -10439.023
         ]
-      ]
+      ],
+      "end_at": "north_small_pavilion:1"
     },
     {
       "name": "Canadian approach",
@@ -9385,10 +9429,11 @@
           -11007.01
         ],
         [
-          4900.25,
-          -11007.66
+          4900.935,
+          -11007.49
         ]
-      ]
+      ],
+      "end_at": "lighthouse:1"
     },
     {
       "name": "Midway auxiliary entrance",
@@ -9679,10 +9724,11 @@
           -10534.02
         ],
         [
-          4399.09,
-          -10534.03
+          4399.642,
+          -10534.028
         ]
-      ]
+      ],
+      "end_at": "state_florida:1:stairs:0:1"
     },
     {
       "name": "White Star Line approach",
@@ -10221,15 +10267,16 @@
       "width_m": 5.6,
       "line": [
         [
-          4555,
-          -10921.12
+          4554.477,
+          -10921.122
         ],
         [
           4529.95,
           -10921.22
         ]
       ],
-      "bank_clearance_m": 5.6
+      "bank_clearance_m": 5.6,
+      "start_at": "foreign_brazil:1:stairs:0:8"
     },
     {
       "name": "Guatemala, pond steps",
@@ -10237,14 +10284,15 @@
       "width_m": 6.2,
       "line": [
         [
-          4657.13,
-          -10842.72
+          4657.126,
+          -10842.176
         ],
         [
           4657.1,
           -10836.16
         ]
-      ]
+      ],
+      "start_at": "foreign_guatemala:1:stairs:0:6"
     },
     {
       "name": "Costa Rica, west landing",
@@ -10307,8 +10355,8 @@
       "width_m": 4.1,
       "line": [
         [
-          4708.59,
-          -10879.4
+          4708.37,
+          -10879.908
         ],
         [
           4706.22,
@@ -10334,7 +10382,8 @@
           4721.56,
           -10884.74
         ]
-      ]
+      ],
+      "start_at": "foreign_colombia:1:stairs:0:3"
     },
     {
       "name": "Venezuela, landing on the southern avenue",
@@ -10512,8 +10561,8 @@
       "width_m": 3.7,
       "line": [
         [
-          4725.3,
-          -10734.96
+          4724.93,
+          -10735.364
         ],
         [
           4721.61,
@@ -10535,7 +10584,8 @@
           4717.61,
           -10730.23
         ]
-      ]
+      ],
+      "start_at": "foreign_norway:1:stairs:0:3"
     },
     {
       "name": "Ho-o-den east stair",
@@ -10682,14 +10732,15 @@
       "width_m": 3,
       "line": [
         [
-          4228.68,
-          -10793.67
+          4228.676,
+          -10793.121
         ],
         [
           4228.63,
           -10786.4
         ]
-      ]
+      ],
+      "start_at": "state_california:1:stairs:0:1"
     },
     {
       "name": "California west entrance",
@@ -10697,14 +10748,15 @@
       "width_m": 3,
       "line": [
         [
-          4208.12,
-          -10857.62
+          4207.566,
+          -10857.622
         ],
         [
           4195.02,
           -10857.68
         ]
-      ]
+      ],
+      "start_at": "state_california:1:stairs:2:1"
     },
     {
       "name": "Indiana north gallery",
@@ -10727,8 +10779,8 @@
       "width_m": 3,
       "line": [
         [
-          4300.54,
-          -10847.37
+          4300.023,
+          -10847.183
         ],
         [
           4296.78,
@@ -10738,7 +10790,8 @@
           4281.83,
           -10843.51
         ]
-      ]
+      ],
+      "start_at": "state_indiana:1:stairs:2:2"
     },
     {
       "name": "Indiana east portal",
@@ -10746,14 +10799,15 @@
       "width_m": 3,
       "line": [
         [
-          4314.55,
-          -10852.32
+          4315.071,
+          -10852.508
         ],
         [
           4318.31,
           -10853.68
         ]
-      ]
+      ],
+      "start_at": "state_indiana:1:stairs:3:2"
     },
     {
       "name": "Connecticut portico",
@@ -11142,6 +11196,7 @@
     "Short paths lead to the photographed fronts of Arkansas, Delaware, Iowa, Kansas, Kentucky, Louisiana and Maine. Their widths and bends are inferred. At Iowa and Louisiana the ground meets the doors at grade.",
     "Short walks lead to the three Maryland porches, two New Hampshire stairs and the entrances of Massachusetts, Michigan, Minnesota, Montana and New Jersey. The side stair at New Hampshire and the reconstructed walkway alignments are approximate.",
     "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates.",
-    "The Illinois, Marine Café, Fisheries and Hunters’ Camp approaches follow the ends of the bridge rails. Walks around Germany meet outside the oriel corner. The Swedish walk turns to face the west stair. Offsets at Fine Arts, Choral Hall, Ducker Hospital and the kiosk beside the Swedish restaurant are estimates at the reconstructed walls and fixtures."
+    "The Illinois, Marine Café, Fisheries and Hunters’ Camp approaches follow the ends of the bridge rails. Walks around Germany meet outside the oriel corner. The Swedish walk turns to face the west stair. Offsets at Fine Arts, Choral Hall, Ducker Hospital and the kiosk beside the Swedish restaurant are estimates at the reconstructed walls and fixtures.",
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
   ]
 }

@@ -855,10 +855,11 @@
           -12069.918
         ],
         [
-          4757.45,
-          -12141.771
+          4757.282,
+          -12141.39
         ]
-      ]
+      ],
+      "end_at": "machinery_hall:1"
     },
     {
       "name": "Machinery Hall entrance",
@@ -2271,6 +2272,7 @@
     "Widths, paving extents, individual courts and service paths are inferred. Several bends accommodate shoreline displacement and the existing Elevated and Water Gate stops. The colonnade detour follows dry land between the Machinery and Agriculture halls. The three canal bridges and ramps are separate walking surfaces. The north crossing shifts south at Electricity to meet level ground.",
     "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.",
     "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface.",
-    "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline."
+    "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline.",
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
   ]
 }

@@ -36,8 +36,8 @@ The register now has 467 lines. The original audit counted 411. Area fills, brid
 
 These are local adjustments to the mapped walks. The paving widths, turns and stair at the Casino are reconstruction estimates. The changes leave the water mask, buildings and rail collisions in place.
 
-## Reading the result
+## Result before the entrance survey
 
-In both Full and Light, 410 lines pass in both directions with the original endpoint test. This includes all 21 revised lines. The other 57 pass in both directions only when the test allows a standing position short of the ends. The allowance is the smaller of one metre and a quarter of the first or last segment at each end. The test reports each exact miss before using that allowance. It fails if a revised line needs the allowance or if any line still fails the second test.
+At T-4284, 410 of 467 routes passed in both directions. The other 57 passed after allowing up to one metre at the ends. These were one walk at the Court, 54 on the north grounds and two on the Midway.
 
-The 57 are one line at the Court, 54 on the north grounds and two on the Midway. Many meet façades or stairways. Check the specific endpoint against a photograph or entrance survey before changing the trace. A successful approach does not demonstrate entry to an interior. The [earlier eight-route inspection](APPROACHES.md) also checks alternative ways through these districts.
+The [entrance survey](ENTRANCE-WALKS.md) records the 57 corrections in T-4333, including the ground or stair supporting each point. All 467 now pass the complete test. The JSON output records any failure at the mapped points. The shortened retry has been removed.
