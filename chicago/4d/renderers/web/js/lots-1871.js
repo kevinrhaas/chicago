@@ -580,34 +580,95 @@ class Parts {
   }
 }
 
-function shed(p, w, d, hf, hb, col, { open = false, door = true } = {}) {
-  // A shed roof falling from the front (-z, hf high) to the back (hb); the side walls rise
-  // under it in four steps, the roof covering their tops.
-  const t = .06, steps = 4;
-  for (let k = 0; k < steps; k++) {
-    const z0 = -d / 2 + d * k / steps, z1 = z0 + d / steps;
-    const h = hf - (hf - hb) * (k + 1) / steps + .02;
-    for (const x of [-w / 2 + t / 2, w / 2 - t / 2]) p.box(x, h / 2, (z0 + z1) / 2, t, h, d / steps, col);
+// T-4388. A single continuous wall up to the roof line. A and B run from
+// left to right looking at the front in model space. Reverse for the back.
+// Horizontal weatherboards on the gabled buildings (Mountford, DeKoven).
+function yardWall(p, [x, z], [u, v], h, end, col, { rise = 0, inside = false, lap = false } = {}) {
+  const vertices = [[x, 0, z], [x, h, z], [u, end, v], [u, 0, v]];
+  if (rise) vertices.splice(2, 0, [(x + u) / 2, h + rise, (z + v) / 2]);
+  const draw = (points, color) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(points.flatMap(([a, y, b]) => {
+      const s = Math.hypot(a - x, b - z);
+      return lap ? [y, s] : [s, y];
+    }), 2));
+    g.setIndex(rise ? [0, 1, 2, 0, 2, 3, 0, 3, 4] : [0, 1, 2, 0, 2, 3]);
+    g.computeVertexNormals();
+    p.paint(g, color);
+    p.list.push(g);
+  };
+  draw(vertices, col);
+  if (inside) draw(vertices.reverse(), col.map(c => c * .48));
+}
+
+// Low relief on a flush door or sash. Use the existing flat wood sample
+// so the painted rails do not stretch the boards behind them.
+function facing(p, x, y, z, w, h, col, angle = 0, split = 0) {
+  const g = new THREE.PlaneGeometry(w, h);
+  const { uv, position } = g.attributes;
+  // A split billet tapers a little toward one end.
+  if (split) for (let i = 0; i < position.count; i++) {
+    position.setX(i, position.getX(i) * (1 + (i < 2 ? split : -split)));
   }
-  p.box(0, hb / 2, d / 2 - t / 2, w, hb, t, col);
-  if (!open) p.box(0, hf / 2, -d / 2 + t / 2, w, hf, t, col);
-  else p.box(0, hf - .15, -d / 2 + t / 2, w, .3, t, col);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, .09, .5);
+  g.rotateY(Math.PI).rotateZ(angle).translate(x, y, z);
+  p.paint(g, col);
+  p.list.push(g);
+}
+
+function yardDoor(p, x, z, w, h, split = false) {
+  facing(p, x, h / 2 + .035, z - .008, w + .15, h + .07, COL.log);
+  p.box(x, h / 2, z - .026, w, h, .025, COL.door);
+  if (split) facing(p, x, h / 2, z - .043, w, .045, COL.black);
+  for (const y of split ? [.14, h / 2 - .12, h / 2 + .12, h - .14] : [.16, h - .16]) {
+    facing(p, x - w * .23, y, z - .044, w * .55, .055, COL.iron);
+  }
+  facing(p, x + w * .34, .85, z - .044, .12, .07, COL.iron);
+}
+
+function sash(p, x, y, z, w, h) {
+  facing(p, x, y, z - .01, w + .13, h + .13, COL.sash);
+  facing(p, x, y, z - .02, w, h, COL.pane);
+  facing(p, x, y, z - .03, .04, h, COL.sash);
+  facing(p, x, y, z - .035, w, .06, COL.sash);
+  p.box(x, y - h / 2 - .075, z - .06, w + .23, .08, .12, COL.sash);
+}
+
+function shed(p, w, d, hf, hb, col, { open = false } = {}) {
+  const a = w / 2, b = d / 2;
+  yardWall(p, [a, b], [-a, b], hb, hb, col, { inside: open });
+  yardWall(p, [-a, b], [-a, -b], hb, hf, col, { inside: open });
+  yardWall(p, [a, -b], [a, b], hf, hb, col, { inside: open });
+  if (open) {
+    for (const side of [-1, 1]) {
+      p.box(side * (a - .06), hf / 2, -b, .12, hf, .12, COL.board);
+      p.box(side * (a - .3), hf - .36, -b, .1, .68, .1, COL.board, { rz: side * Math.PI / 4 });
+    }
+  } else {
+    yardWall(p, [-a, -b], [a, -b], hf, hf, col);
+    yardDoor(p, 0, -b, Math.min(.75, w * .6), Math.min(1.85, hf - .2));
+  }
   const rise = hf - hb, slope = Math.atan2(rise, d);
-  p.box(0, (hf + hb) / 2 + .03, 0, w + .2, .05, Math.hypot(d, rise) + .25, COL.roof, { rx: slope });
-  if (door && !open) p.box(0, Math.min(1.85, hf - .2) / 2 + .02, -d / 2 - .01, Math.min(.75, w * .6), Math.min(1.85, hf - .2), .03, COL.door);
+  p.box(0, hf - .075, -b, w, .15, .14, COL.board);
+  p.box(0, (hf + hb) / 2, 0, w + .2, .07, Math.hypot(d, rise) + .25, COL.roof, { rx: slope });
 }
 
 function gabled(p, w, d, h, rise, col) {
-  const t = .06;
-  p.box(0, h / 2, 0, w, h, d, col);
-  const slope = Math.atan2(rise, w / 2), half = Math.hypot(w / 2, rise) + .12;
-  p.box(-w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: slope });
-  p.box(w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: -slope });
-  // gable ends as thin boxes stepping up
-  for (const z of [-d / 2 + t / 2, d / 2 - t / 2]) for (let k = 0; k < 3; k++) {
-    const y = h + rise * (k + .5) / 3, ww = w * (1 - (k + .5) / 3);
-    p.box(0, y, z, ww, rise / 3, t, col);
+  const a = w / 2, b = d / 2;
+  yardWall(p, [-a, -b], [a, -b], h, h, col, { rise, lap: true });
+  yardWall(p, [a, b], [-a, b], h, h, col, { rise, lap: true });
+  yardWall(p, [-a, b], [-a, -b], h, h, col, { lap: true });
+  yardWall(p, [a, -b], [a, b], h, h, col, { lap: true });
+  const slope = Math.atan2(rise, a), half = Math.hypot(a, rise) + .12;
+  for (const s of [-1, 1]) {
+    const x = s * half / 2 * Math.cos(slope), y = h + rise - half / 2 * Math.sin(slope);
+    p.box(x, y, 0, half, .07, d + .25, [.205, .18, .15], { rz: -s * slope });
+    for (const end of [-1, 1]) {
+      p.box(x, y - .055, end * (b + .08), half, .105, .06, COL.board, { rz: -s * slope });
+    }
   }
+  p.box(0, h + rise + .01, 0, .12, .07, d + .25, COL.roof);
 }
 
 function itemModels() {
@@ -617,7 +678,14 @@ function itemModels() {
   p = new Parts(); shed(p, 1.2, 1.3, 2.2, 1.85, COL.board); p.box(0, 2.0, -.67, .3, .08, .02, COL.black); m[K.privy] = p.geometry();
   // Woodshed: open toward the yard, cordwood stacked inside.
   p = new Parts(); shed(p, 3.0, 2.0, 2.2, 1.7, COL.boardDark, { open: true });
-  p.box(0, .45, .2, 2.7, .9, 1.2, COL.bark); p.box(0, .45, -.41, 2.7, .9, .02, COL.logEnd); m[K.woodshed] = p.geometry();
+  p.box(0, .45, .2, 2.7, .9, 1.2, COL.bark); // The sawn faces of staggered billets in the dark stack.
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 11 - j % 2; i++) {
+    const x = (i - 5 + .5 * (j % 2)) * .24;
+    const grain = Math.sin(i * 37 + j * 13);
+    const end = COL.logEnd.map(c => c * (.9 + grain * .21));
+    facing(p, x, .12 + .22 * j, -.415, .19, .185 + grain * .018, end, grain * .075, i % 2 ? -.22 : .22);
+  }
+  m[K.woodshed] = p.geometry();
   // Coal shed: closed, a plank door.
   p = new Parts(); shed(p, 2.2, 1.8, 1.95, 1.6, COL.boardDark); m[K.coalshed] = p.geometry();
   // Woodpile: two ricks of stove wood, the ends showing (length 2.4, scaled per lot).
@@ -631,10 +699,12 @@ function itemModels() {
   p.box(-1.15, .5, 0, .08, 1.0, .08, COL.boardDark).box(1.15, .5, 0, .08, 1.0, .08, COL.boardDark);
   m[K.woodpile] = p.geometry();
   // Hen house: small gabled house, a ramp.
-  p = new Parts(); gabled(p, 1.6, 1.3, .95, .45, COL.board); p.box(0, .2, -.9, .3, .03, .7, COL.boardDark, { rx: .45 }); m[K.coop] = p.geometry();
+  p = new Parts(); gabled(p, 1.6, 1.3, .95, .45, COL.board); facing(p, 0, .54, -.66, .35, .45, COL.black);
+  p.box(0, .17, -.95, .3, .03, .68, COL.boardDark, { rx: -.48 }); m[K.coop] = p.geometry();
   // Cow shed: gabled, a Dutch door, hay in the loft opening.
-  p = new Parts(); gabled(p, 3.4, 2.8, 2.1, 1.1, COL.boardDark); p.box(0, .95, -1.41, .95, 1.9, .03, COL.door);
-  p.box(0, 2.5, -1.41, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
+  p = new Parts(); gabled(p, 3.4, 2.8, 2.1, 1.1, COL.boardDark); yardDoor(p, 0, -1.4, .95, 1.9, true);
+  facing(p, 0, 2.5, -1.41, .85, .58, COL.black);
+  p.box(0, 2.5, -1.435, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
   // Pig pen: a low board pen and a lean-to.
   { const q = new Parts(); q.box(0, .45, -1.15, 3.0, .9, .05, COL.boardDark).box(-1.48, .45, 0, .05, .9, 2.3, COL.boardDark).box(1.48, .45, 0, .05, .9, 2.3, COL.boardDark);
     q.box(1.0, .6, .4, 1.0, 1.2, 1.4, COL.boardDark); q.box(1.0, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -.2 }); q.box(-.6, .15, -.6, .9, .25, .3, COL.boardDark);
@@ -687,18 +757,16 @@ function itemModels() {
   // T-4007. Rear cottage: a storey-and-a-half frame house, its ridge along the back fence, the door
   // and two windows on the side toward the yard (-z), a brick chimney on the ridge.
   p = new Parts();
-  { const w = 7.3, d = 5.5, h = 3.0, rise = 2.0, slope = Math.atan2(rise, d / 2), half = Math.hypot(d / 2, rise) + .15;
-    p.box(0, h / 2, 0, w, h, d, COL.board);
-    p.box(0, h + rise / 2, -d / 4, w + .3, .06, half, COL.roof, { rx: slope });
-    p.box(0, h + rise / 2, d / 4, w + .3, .06, half, COL.roof, { rx: -slope });
-    for (const x of [-w / 2 + .03, w / 2 - .03]) for (let k = 0; k < 3; k++) p.box(x, h + rise * (k + .5) / 3, 0, .06, rise / 3, d * (1 - (k + .5) / 3), COL.board);
-    p.box(-1.2, 1.0, -d / 2 - .02, .85, 2.0, .04, COL.door);
-    for (const x of [.6, 2.4]) p.box(x, 1.55, -d / 2 - .02, .75, 1.1, .04, COL.pane);
-    p.box(1.6, h + rise + .35, 0, .5, .9, .5, COL.brick, { flat: true }); }
+  gabled(p, 5.5, 7.3, 3, 2, COL.board);
+  for (const g of p.list) g.rotateY(Math.PI / 2);
+  yardDoor(p, -1.2, -2.75, .85, 2);
+  for (const x of [.6, 2.4]) sash(p, x, 1.55, -2.75, .75, 1.1);
+  p.box(1.6, 5.2, 0, .5, 1.1, .5, COL.brick, { flat: true });
+  p.box(1.6, 5.75, 0, .61, .13, .61, COL.brick, { flat: true });
   m[K.rear_cottage] = p.geometry();
   // Shanty: rough boards under a shed roof, a door, one small window, a stovepipe through the roof.
   p = new Parts(); shed(p, 4.9, 3.7, 2.45, 1.95, COL.boardDark);
-  p.box(1.3, 1.45, -1.87, .55, .5, .03, COL.pane);
+  sash(p, 1.3, 1.45, -1.85, .55, .5);
   p.cyl(-1.4, 2.55, .6, .08, 1.1, COL.soot, { seg: 6 });
   m[K.shanty] = p.geometry();
   // Summer kitchen: a small gabled frame kitchen, a door, a brick chimney at its back gable.
