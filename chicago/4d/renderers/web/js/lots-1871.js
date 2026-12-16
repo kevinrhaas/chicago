@@ -77,6 +77,9 @@ const FENCE = {
   [F.lath]: { pat: 'lath', h: 1.0, tile: 1.2, rgb: [.62, .54, .42] },
   [F.hedge]: { pat: 'hedge', h: 1.0, tile: 1, rgb: [.92, .95, .85] },
 };
+// Local flags above the lot file's kind and front bits. Higher bits
+// hold a gate leaf's width in decimetres, zero for a jamb alone.
+const GATE_START = 32, GATE_END = 64, JAMB = GATE_START | GATE_END, LEAF_SHIFT = 7;
 const WOODEN_FENCE = (t) => t !== F.iron;
 
 // Ground pieces: lift above the ground (stacking), the texture's tile (w, l) in metres.
@@ -149,12 +152,17 @@ function fencePicture(pat) {
       g.clearRect(x, 0, pw, H * .1);
       g.fillStyle = grey(225); g.beginPath(); g.moveTo(x, H * .12); g.lineTo(x + pw / 2, H * .02); g.lineTo(x + pw, H * .12); g.fill();
     }
+    // Greene's Rumsey house. Close pales above a continuous foot.
+    grain(0, H * .89, W, H * .11, 190);
+    grain(0, H * .885, W, 3, 235);
     grain(0, 0, W * .025, H, 180); grain(W * .975, 0, W * .025, H, 180);             // a post at each end
   } else if (pat === 'boards') {
     const n = 16, bw = W / n;
     for (let i = 0; i < n; i++) {
       const top = H * (.01 + rnd() * .03);
-      grain(i * bw + 1.5, top, bw - 3, H - top, 170 + rnd() * 60);
+      grain(i * bw + 1, top, bw - 2, H - top, 170 + rnd() * 60);
+      g.fillStyle = grey(50, .36); g.fillRect(i * bw + 1, top, 2, H - top);
+      g.fillStyle = grey(240, .45); g.fillRect((i + 1) * bw - 3, top, 2, H - top);
     }
     grain(0, H * .12, W, H * .05, 150); grain(0, H * .8, W, H * .05, 150);
     grain(0, 0, W * .02, H, 140);
@@ -162,22 +170,28 @@ function fencePicture(pat) {
     grain(0, 0, W * .04, H, 170); grain(W * .96, 0, W * .04, H, 170);
     for (const y of [.12, .45, .78]) grain(0, H * y, W, H * .07, 190 + rnd() * 30);
   } else if (pat === 'iron') {
-    const pitch = W / 20;
-    g.fillStyle = grey(200);
-    for (let i = 0; i < 20; i++) {
-      const x = i * pitch + pitch / 2;
-      g.fillRect(x - 2.5, H * .12, 5, H * .88);
-      g.beginPath(); g.moveTo(x - 6, H * .14); g.lineTo(x, H * .0); g.lineTo(x + 6, H * .14); g.fill();
+    // Melander & Henderson no. 51. The loops interlace at the foot.
+    const pitch = W / 12;
+    g.strokeStyle = grey(205); g.lineWidth = 5;
+    for (let i = -1; i < 13; i++) {
+      const x = (i + .5) * pitch;
+      g.beginPath();
+      g.moveTo(x - pitch * .74, H);
+      g.bezierCurveTo(x + 33, H * .69, x + 35, H * .17, x, H * .09);
+      g.bezierCurveTo(x - 35, H * .17, x - 33, H * .69, x + pitch * .74, H);
+      g.stroke();
     }
-    g.fillRect(0, H * .2, W, 6); g.fillRect(0, H * .86, W, 6);
-    g.fillRect(0, H * .05, 12, H * .95); g.fillRect(W - 12, H * .05, 12, H * .95);
+    grain(0, H * .05, W, 7, 204); grain(0, H * .95, W, 7, 184);
+    grain(0, 0, 10, H, 176); grain(W - 10, 0, 10, H, 176);
   } else if (pat === 'lath') {
     const pitch = W / 24;
     for (let i = 0; i < 24; i++) grain(i * pitch + pitch * .3, H * .04, pitch * .32, H * .96, 190 + rnd() * 40);
     grain(0, H * .15, W, H * .05, 170); grain(0, H * .85, W, H * .05, 170);
     grain(0, 0, W * .03, H, 160);
   }
-  return tex(c);
+  const t = tex(c);
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
 }
 
 /** A ground picture, coloured, opaque. */
@@ -223,11 +237,16 @@ function groundPicture(kind) {
     rim.addColorStop(1, 'rgba(25,19,14,.8)');
     g.fillStyle = rim; g.fillRect(0, 0, S, S);
   } else if (kind === 'plank') {
+    g.fillStyle = '#392d21'; g.fillRect(0, 0, S, S);
     const n = 8;
     for (let i = 0; i < n; i++) {         // planks laid across the walk
       const y = i * S / n;
       const v = 150 + rnd() * 40;
       g.fillStyle = `rgb(${v * .95 | 0},${v * .82 | 0},${v * .64 | 0})`; g.fillRect(0, y + 1, S, S / n - 3);
+      g.fillStyle = 'rgba(255,228,185,.48)'; g.fillRect(0, y + 1, S, 1);
+      for (const x of [16, S - 16]) {
+        g.fillStyle = 'rgba(58,47,37,.8)'; g.fillRect(x + rnd() * 3, y + 14 + rnd() * 3, 3, 3);
+      }
       g.fillStyle = 'rgba(40,30,20,.8)'; g.fillRect(0, y + S / n - 2, S, 2);
       for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(rnd() * S, y + rnd() * S / n, 6 + rnd() * 20, 1); }
     }
@@ -238,6 +257,13 @@ function groundPicture(kind) {
       g.fillStyle = `rgb(${v | 0},${v * .97 | 0},${v * .9 | 0})`; g.fillRect(i * S / 2 + 3, j * S / 2 + 3, S / 2 - 6, S / 2 - 6);
     }
     speckle(900, ['rgba(120,115,105,.5)', 'rgba(190,185,175,.4)']);
+  }
+  if (kind === 'flag' || kind === 'plank') {
+    // The centre worn lighter underfoot, the edges holding the dirt.
+    const wear = g.createLinearGradient(0, 0, S, 0);
+    for (const [u, a] of [[0, .44], [.18, .15], [.45, 0], [.62, .02], [.84, .15], [1, .44]])
+      wear.addColorStop(u, 'rgba(64,43,28,' + a + ')');
+    g.fillStyle = wear; g.fillRect(0, 0, S, S);
   }
   return tex(c);
 }
@@ -843,10 +869,40 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     // The lot's frame turned into three's: local +x → the lot's right.
     const theta = Math.atan2(sn, se);
     const y0 = ground(e, n);
+    // T-4388. In decimetres, mark just the ends beside the front walk.
+    // A clipped run elsewhere or a gap to the alley is never a gate.
+    const walk = gl[0] === G.walk_plank || gl[0] === G.walk_flag;
     for (let k = 0; k + 4 < fl.length; k += 5) {
       const [a, c] = [W(fl[k + 1] / 10, fl[k + 2] / 10), W(fl[k + 3] / 10, fl[k + 4] / 10)];
       const idx = fences.length / FEN;
-      fences.push(fl[k], a[0], a[1], c[0], c[1], ground((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), li);
+      let code = fl[k];
+      if (walk && (code & 15) !== F.hedge && fl[k + 2] === fl[k + 4] &&
+          Math.abs(fl[k + 2] - gl[2] - gl[4] / 2) <= 2) {
+        const start = fl[k + 1] - gl[1], end = gl[1] - fl[k + 3];
+        if (start >= 6 && start <= 10) code |= GATE_START;
+        if (end >= 6 && end <= 10) code |= GATE_END;
+        // Only a matching pair with ample yard depth can take an open
+        // gate. Two half leaves on wide entries, one on the left otherwise.
+        if ((code & JAMB) && gl[4] >= 65 && (code & 15) !== F.post_rail) {
+          const right = code & GATE_START, other = right ? k - 5 : k + 5;
+          const opposite = right ? gl[1] - fl[other + 3] : fl[other + 1] - gl[1];
+          if (fl[other] === fl[k] && fl[other + 2] === fl[k + 2] && fl[other + 4] === fl[k + 2] &&
+              opposite >= 6 && opposite <= 10) {
+            const gap = (right ? start : end) + opposite;
+            const width = gap >= 18 ? gap / 2 : right ? 0 : gap;
+            // Some wide gates have a hitching post tight to the right
+            // jamb. Leave both leaves off where they would touch.
+            const rightX = right ? fl[k + 1] : fl[other + 1];
+            let clear = true;
+            if (gap >= 18) for (let j = 0; j < il.length; j += 5) {
+              if (il[j] === K.hitching_post && Math.abs(il[j + 1] - rightX) <= 3 &&
+                  Math.abs(il[j + 2] - fl[k + 2]) <= 12) clear = false;
+            }
+            if (clear) code |= Math.round(width) << LEAF_SHIFT;
+          }
+        }
+      }
+      fences.push(code, a[0], a[1], c[0], c[1], ground((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), li);
       cellOf((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).f.push(idx);
     }
     for (let k = 0; k + 4 < il.length; k += 5) {
@@ -978,7 +1034,18 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     const need = new Map();
     const want = (mesh, k = 1) => need.set(mesh, (need.get(mesh) ?? 0) + k);
     for (const c of near) {
-      for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; if (d.pat === 'hedge') { want(hedge); want(hedgeNear); } else want(fenceMesh[d.pat]); if (t === F.iron) want(solid); }
+      for (const i of c.f) {
+        const o = i * FEN, raw = FA[o], t = raw & 15, d = FENCE[t];
+        if (t === F.hedge) { want(hedge); want(hedgeNear); continue; }
+        want(fenceMesh[d.pat]);
+        if (t === F.iron) want(solid);
+        if (!(raw & JAMB) || lotRing[FA[o + 6]] < ringRadius[level]) continue;
+        const de = (FA[o + 1] + FA[o + 3]) / 2 - e, dn = (FA[o + 2] + FA[o + 4]) / 2 - n;
+        if (de * de + dn * dn < near2) {
+          want(solid, 6); // jamb, cap, crown, rail, stile, coping
+          if (raw >> LEAF_SHIFT) want(fenceMesh[d.pat]);
+        }
+      }
       for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
       for (const i of c.g) {
         const o = i * GRD, k = GA[o];
@@ -1017,8 +1084,42 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         continue;
       }
       const base = d.base ?? 0;
-      if (base) W(solid).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, base, .3, .66 * (fs ? .5 : 1), .63 * (fs ? .5 : 1), .58 * (fs ? .5 : 1), L / 1.2, .4);
-      W(fenceMesh[d.pat]).push(ax, y + base, -an, rot, L, d.h, 1, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / d.tile, 1);
+      const [r, g, b] = d.rgb;
+      const gate = (raw & JAMB) && lotRing[li] >= ringRadius[level];
+      const close = gate && me * me + mn * mn < near2;
+      if (base) {
+        const c = fs ? .5 : 1, h = close ? base - .065 : base;
+        const stone = (foot, h, depth, tone) => W(solid).push((ax + bx) / 2, y + foot, -(an + bn) / 2,
+          rot, L, h, depth, tone, tone * .96, tone * .88, L / 6, .4);
+        stone(0, h, .26, .66 * c);
+        if (close) stone(h, base - h, .3, .75 * c);
+      }
+      const reps = gate ? Math.max(.5, Math.round(2 * L / d.tile) / 2) : L / d.tile;
+      W(fenceMesh[d.pat]).push(ax, y + base, -an, rot, L, d.h, 1, r * k, g * k, b * k, reps, 1);
+      if (!close) continue;
+      // All widths including the caps stay within the existing fence run.
+      const dir = raw & GATE_START ? 1 : -1, dx = (bx - ax) / L, dn = (bn - an) / L;
+      const size = base ? .18 : .14, offset = (size + .06) / 2;
+      const x = (dir > 0 ? ax : bx) + dir * offset * dx;
+      const z = -(dir > 0 ? an : bn) - dir * offset * dn;
+      const post = (foot, h, w) => W(solid).push(x, y + base + foot, z, rot, w, h, w, r * k, g * k, b * k);
+      post(0, d.h + .08, size);
+      post(d.h + .08, .055, size + .06);
+      if (level !== 'light') {
+        post(d.h + .135, .055, size - .035);
+        // A solid rail carries the flat run when viewed along the walk.
+        const head = t === F.iron ? .08 : t === F.post_rail ? .155 : t === F.board_low ? .145 : .255;
+        W(solid).push((ax + bx) / 2, y + base + d.h * (1 - head) - .03, -(an + bn) / 2,
+          rot, L, .06, .055, r * k, g * k, b * k, L, 1);
+      }
+      const leaf = (raw >> LEAF_SHIFT) / 10;
+      if (leaf) {
+        const hinge = size / 2, h = base + d.h - .06;
+        W(fenceMesh[d.pat]).push(x + dn * hinge, y + .06, z + dx * hinge, rot - Math.PI / 2,
+          leaf, h, 1, r * k, g * k, b * k, .5, 1);
+        W(solid).push(x + dn * (hinge + leaf), y + .06, z + dx * (hinge + leaf),
+          rot, .055, h, .055, r * k, g * k, b * k);
+      }
     }
     // Items.
     for (const c of near) for (const i of c.i) {
@@ -1068,7 +1169,10 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const k = fs === 2 ? .35 : fs ? .6 : 1;
       const gd = GROUND[kind];
       const bed = kind === G.flower_bed;
-      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, bed ? 1 : w / gd.tile[0], bed ? 1 : l / gd.tile[1]);
+      const walk = kind === G.walk_plank || kind === G.walk_flag;
+      const length = l / gd.tile[1], courses = kind === G.walk_plank ? 8 : 2;
+      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, bed || walk ? 1 : w / gd.tile[0],
+        bed ? 1 : walk ? Math.round(length * courses) / courses : length);
       if (fs || season === 'winter' || d2 > plant2) continue;
       // The rows: across the lot (along its x), every 0.7 m, a hand in from each end.
       const cs = Math.cos(rot), sn = Math.sin(rot);
