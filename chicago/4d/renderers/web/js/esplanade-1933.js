@@ -68,19 +68,19 @@ export function terrazzoWater(confidence) {
         float a=atan(p.y,p.x+.00001);
         float t=mod(a+.523599,1.047198)-.523599;
         vec2 ray=length(p)*vec2(cos(t),abs(sin(t)));
-        float stem=adlerBand(ray.y,.078,aa)*adlerBand(ray.x,1.85,aa);
+        float stem=adlerBand(ray.y,.116,aa)*adlerBand(ray.x,2.15,aa);
         float arm=ray.x+.62*ray.y;
-        float diagonal=adlerBand(arm-1.45,.042,aa)+adlerBand(arm-1.62,.042,aa)
-                      +adlerBand(arm-1.79,.042,aa);
-        return max(stem,diagonal*adlerBand(ray.y,.53,aa));
+        float diagonal=adlerBand(arm-1.53,.064,aa)+adlerBand(arm-1.79,.064,aa)
+                      +adlerBand(arm-2.05,.064,aa);
+        return max(stem,diagonal*adlerBand(ray.y,.68,aa));
       }
       float adlerBranch(vec2 p,float aa) {
-        float stem=adlerBand(p.y,.071,aa)*adlerBand(p.x,3.25,aa);
+        float stem=adlerBand(p.y,.158-.018*p.x,aa)*adlerBand(p.x,5.62,aa);
         vec2 branch=vec2(p.x,abs(p.y));
         for(int i=0;i<2;i++){
           vec2 q=branch-vec2(float(i)*2.3-1.25,1.14-float(i)*.42);
           float radius=1.14-float(i)*.42;
-          float curl=adlerBand(length(q)-radius,.058,aa);
+          float curl=adlerBand(length(q)-radius,.094,aa);
           stem=max(stem,curl*smoothstep(-.25,.15,q.x)*(1.-smoothstep(.51,.96,q.y)));
         }
         return stem;
@@ -100,24 +100,29 @@ export function terrazzoWater(confidence) {
         wave*=1.-smoothstep(.06,.18,aa);
         vec2 p=bay+vec2(wave,-wave);
         vec3 stone=vec3(.42,.46,.43);
-        vec3 black=vec3(.073,.086,.088);
-        vec3 ivory=vec3(.84,.81,.67);
+        vec3 black=vec3(.019,.021,.022);
+        vec3 ivory=vec3(.96,.91,.79);
         if(vAdler.z<.5){
           vec2 snow=p-vec2(1.55,0.);
           float r=length(snow);
-          stone=mix(stone,black,adlerBand(abs(p.y)-1.04,.25,aa));
-          stone=mix(stone,vec3(.235,.32,.34),adlerBand(r,2.21,aa));
+          stone=mix(stone,black,adlerBand(abs(p.y)-1.19,.35,aa));
+          stone=mix(stone,vec3(.19,.221,.228),adlerBand(r,2.21,aa));
+          // The pale stems cross the dark central stone.
+          stone=mix(stone,black,adlerBand(r,.48,aa));
           stone=mix(stone,ivory,adlerFlake(snow,aa));
-          stone=mix(stone,black,adlerBand(r,.34,aa));
-          stone=mix(stone,ivory,adlerBand(p.x+2.31+.87*abs(p.y),.16,aa));
+          // The ivory stripe bends around a narrow central tongue.
+          float chevron=p.x+1.08+max(0.,abs(p.y)-.48)*.99;
+          chevron+=min(.38,abs(p.y))*1.15;
+          stone=mix(stone,ivory,adlerBand(chevron,.27,aa));
         } else if(vAdler.z<1.5) {
-          stone=mix(stone,black,adlerBranch(p,aa));
+          stone=mix(stone,black,adlerBranch(p,aa*.65));
         }
         vec2 seams=abs(fract(p/vec2(2.71,1.62)+.5)-.5)*vec2(2.71,1.62);
         stone*=1.-.45*adlerBand(min(seams.x,seams.y),.006,aa);
         stone+=fleck*.22;
-        float grazing=pow(1.-min(abs(sight.y),1.),3.);
-        vec3 water=mix(stone,vec3(.074,.24,.255),.27);
+        // Schlick approximation at the air/water boundary (n = 1.33).
+        float grazing=pow(1.-min(abs(sight.y),1.),5.);
+        vec3 water=mix(stone,vec3(.074,.24,.255),.08);
         float t=(3.10-sign(sight.z)*p.y)/max(.002,abs(sight.z));
         float height=-t*sight.y;
         float offset=p.x+t*sight.x+wave*4.;
@@ -132,7 +137,7 @@ export function terrazzoWater(confidence) {
         float post=visible*max(glass,shade);
         float edge=1.-smoothstep(.32,.52,height);
         vec3 reflected=mix(vec3(.27,.42,.51),vec3(.07,.115,.063),edge);
-        diffuseColor.rgb=mix(water,reflected,.12+.72*grazing)+wave+.16*post;
+        diffuseColor.rgb=mix(water,reflected,.02+.98*grazing)+wave+.16*post;
         adlerGlow=post*vec3(.92,.81,.59)*uFairLight;
       } else diffuseColor.rgb*=1.+.19*fleck;
     `).replace('#include <emissivemap_fragment>',

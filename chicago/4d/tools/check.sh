@@ -10162,5 +10162,10 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
 
+step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
+  node tools/test_lagoon_temples_1933.mjs
+step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
+  node tools/test_gallery_walks_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

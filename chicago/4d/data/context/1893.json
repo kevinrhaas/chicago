@@ -2155,7 +2155,7 @@
         {
           "id": "mines_mining",
           "label": "Mines and Mining Building",
-          "note": "Galleries overlooked mineral exhibits between Transportation and Electricity. The high clerestory, roof and entrances are approximate.",
+          "note": "Galleries overlooked mineral exhibits between Transportation and Electricity. Look above the shrubs along the lagoon for the deep entrance arch and patterned gallery screens. The carvings and planting positions are estimates.",
           "parts": [
             {
               "pts": [
@@ -10421,7 +10421,7 @@
         {
           "id": "womans_building",
           "label": "Woman’s Building",
-          "note": "Sophia Hayden designed this gallery by the lagoon. The guide describes corner pavilions, roof gardens and a skylit rotunda. Small trees flank the shelters on the lagoon walk. Photographs guide the open gallery and patterned glazing. Heights and planting positions are estimates.",
+          "note": "Sophia Hayden designed this gallery by the lagoon. The guide describes corner pavilions, roof gardens and a skylit rotunda. Small trees flank the shelters on the lagoon walk. Photographs guide the open gallery, patterned glazing and carved entrance crest. Heights and planting positions are estimates.",
           "parts": [
             {
               "pts": [
@@ -10664,7 +10664,7 @@
         {
           "id": "horticulture",
           "label": "Horticultural Building",
-          "note": "A crystal dome 187 feet across and 113 feet high sheltered a pyramid of plants. The halls, two courts and glass roofs simplify the printed plan.",
+          "note": "A crystal dome 187 feet across and 113 feet high sheltered a pyramid of plants. Glazed galleries flank the east entrance. The flower beds follow a view across the lagoon. Their colors and the spacing of the cacti are estimates.",
           "parts": [
             {
               "pts": [
@@ -25591,6 +25591,136 @@
       0
     ],
     [
+      "shrub",
+      4543.598,
+      -11740.505,
+      1.53,
+      267,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4542.34,
+      -11741.158,
+      2.03,
+      72,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4541.127,
+      -11740.863,
+      1.11,
+      97,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4536.619,
+      -11742.262,
+      1.65,
+      143,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4531.06,
+      -11742.653,
+      1.26,
+      201,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4529.502,
+      -11743.33,
+      1.98,
+      185,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4528.463,
+      -11744.433,
+      1.7,
+      25,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4498.541,
+      -11746.646,
+      1.95,
+      311,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4497.296,
+      -11747.051,
+      1.47,
+      68,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4496.017,
+      -11746.505,
+      1.09,
+      218,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4485.805,
+      -11747.344,
+      1.37,
+      134,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4484.425,
+      -11747.929,
+      2.12,
+      310,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      4482.889,
+      -11747.674,
+      1.58,
+      15,
+      null,
+      0,
+      0
+    ],
+    [
       "lantern",
       4248.07,
       -10594.44,
@@ -33089,6 +33219,86 @@
       null,
       0,
       0
+    ],
+    [
+      "flowerbed",
+      4362,
+      -11328.88,
+      0.48,
+      90,
+      "#ebe3c5",
+      14.11,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4362,
+      -11314.62,
+      0.48,
+      90,
+      "#d69774",
+      14.11,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4362,
+      -11300.38,
+      0.48,
+      90,
+      "#d99b89",
+      14.11,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4362,
+      -11286.12,
+      0.48,
+      90,
+      "#e6d29b",
+      14.11,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4363,
+      -11485.0,
+      0.48,
+      90,
+      "#ebe3c5",
+      13.86,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4363,
+      -11471.0,
+      0.48,
+      90,
+      "#d69774",
+      13.86,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4363,
+      -11457.0,
+      0.48,
+      90,
+      "#d99b89",
+      13.86,
+      3.4
+    ],
+    [
+      "flowerbed",
+      4363,
+      -11436.5,
+      0.48,
+      90,
+      "#ebe3c5",
+      8.86,
+      3.4
     ],
     [
       "kiosk",

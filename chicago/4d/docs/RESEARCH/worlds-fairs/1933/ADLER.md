@@ -46,3 +46,9 @@ From the west, the [daylight view](https://chicagology.com/wp-content/themes/rev
 The reconstruction keeps the estimated 5.4 m width and 13.75 m pitch, closing the earlier 3.95 m gaps. The centerline runs from local E 2329.81, N −2281.87 to E 2494.80, N −2279.64 along the line from the North Bridge landing to the west steps. The row is 165 m long. Both side paths remain clear. The guide describes a slope, while the model follows the existing level terrain. The lamp count and height, tree species, spacing, stone and water colors, and the two mosaic drawings are estimates. The other ten pools show only aggregate, slab joints and water. The photographs do not establish their individual designs. Reflections approximate the sky, hedges and nearby lamps.
 
 Walk east from E 2325, N −2281.94 facing 89.22° to see the first pattern. Shift about 6 m north or south to follow a side walk. Run `node tools/test_adler_esplanade_1933.mjs` to check both lanes, all twelve water heights and the pool borders in Full and Light.
+
+### Pattern at walking height
+
+In the daylight photograph the pale stems cross a dark center. Three pairs of short diagonal bars meet each stem. The near stripe bends around a narrow tongue between two broad black bands. The model estimates those shapes from the foreshortened photograph. The second branching design remains schematic. The water now uses Schlick’s approximation for an air to water boundary, to retain more of the stone color close to the viewer while reflecting the sky in the distance.
+
+The `--terraces` group in `tools/test_fair_entrance_views.cjs` looks along the row from the west lip at E 2329.4, N −2281.88. Compare it with the wider esplanade view and with Kaufmann & Fabry. The visibility check removes the pools for one frame. The contrast and proportions still require visual review.

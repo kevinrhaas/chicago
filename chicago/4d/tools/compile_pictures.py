@@ -750,6 +750,13 @@ def add_exposition(doc, images, sources):
 def add_reference_views(doc, scene, names):
     """Public reading links. Keep external sources separate from stored plates and cameras."""
     rows = load_json(ROOT / f"data/traces/fairgrounds/{scene}/reference-views.json")
+    teich_views = {
+        "teich-417261": "Circular Court of the Electrical Building · COP133",
+        "teich-416852": "Entrance to Horticultural Building · COP1148",
+        "teich-417028": "Entrance to Hall of Religion · COP1352",
+        "teich-417071": "East Entrance to Hall of Religion · COP1164",
+        "teich-415152": "Hall of Religion from Board Walk · COP1353",
+    }
     doc["fairReferences"] = {}
     for sid, pages in rows.items():
         if sid not in names or not pages:
@@ -801,15 +808,12 @@ def add_reference_views(doc, scene, names):
                 title = f"A Century of Progress · UIC {key[4:]}"
                 holder = "University of Illinois Chicago Library"
                 years = [1932, 1932] if key in ("uic-1131", "uic-1133") else [1933, 1934]
-            elif scene == "1933" and key == "teich-417261":
-                url = "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417261"
-                title = "Circular Court of the Electrical Building · COP133"
+            elif scene == "1933" and key in teich_views:
+                url = f"https://collections.carli.illinois.edu/digital/collection/nby_teich/id/{key[6:]}"
+                title = teich_views[key]
                 holder = "Newberry Library, Curt Teich Postcard Archives"
-                years = [1933, 1934]  # The card does not distinguish the two seasons.
-            elif scene == "1933" and key == "teich-416852":
-                url = "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416852"
-                title = "Entrance to Horticultural Building · COP1148"
-                holder = "Newberry Library, Curt Teich Postcard Archives"
+                if key == "teich-417261":
+                    years = [1933, 1934]  # The card does not distinguish the two seasons.
             elif not re.fullmatch(r"[1-9][0-9]*", key) or int(key) > (115 if scene == "1893" else 235):
                 raise ValueError(f"Invalid {scene} reference for {sid} on {key}")
             elif scene == "1893":

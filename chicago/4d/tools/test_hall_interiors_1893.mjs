@@ -68,14 +68,41 @@ for(const detail of ['full','light']) {
       const center=12.05-half, pitch=12.96/5;
       for(let j=-2;j<=2;j++)view(pts[7],pts[0],0,1.43,center+j*pitch,17.01);
       for(let j=-1.5;j<2;j++)view(pts[7],pts[0],0,.41,center+j*pitch,17.01);
+      // Transept Portal. The two rakes and the sill project beyond the
+      // sculptured field on both fronts. The crest clears the roof.
+      for(const [a,b] of [[pts[7],pts[0]],[pts[1],pts[6]]]) {
+        const portal=(x,y,z)=>view(a,b,0,z,x,y);
+        const relief=portal(.11,15.13,3.00);
+        assert.ok(portal(.16,14.74,2.75)<relief-.12,detail+' pediment sill');
+        portal(.093,18.41,2.94);
+        for(const s of [-1,1]) {
+          assert.ok(portal(s*3.1,16.49,2.77)<relief-.12,detail+' raking cornice');
+          const shaft=portal(s*1.475,12.25,3.80);
+          assert.ok(portal(s*1.475,13.15,3.61)<shaft-.1,detail+' capital over shaft');
+          portal(s*6.75,12.815,detail==='light'?3.17:2.96);
+        }
+        if(detail==='full') {
+          const tooth=portal(1.92,14.42,3.05), gap=portal(2.04,14.42,3.11);
+          assert.ok(tooth+.035<gap,'open dentil spacing');
+        }
+      }
       // Arnold's East Loggia. Sight along the upper walk from the middle
       // of the portico to both end doors, clear of the square returns.
       const [e,n]=pts[7], [u,v]=pts[0];
       const axis=new THREE.Vector3(u-e,0,n-v).normalize();
-      const eye=new THREE.Vector3((u+e)/2+axis.z*6.22,ground()+10.15,-(n+v)/2-axis.x*6.22);
+      const eye=(z,h)=>new THREE.Vector3((u+e)/2+axis.z*z,ground()+h,-(n+v)/2-axis.x*z);
       for(const s of [-1,1]) {
-        const [door]=new THREE.Raycaster(eye,axis.clone().multiplyScalar(s)).intersectObject(piece);
+        const direction=axis.clone().multiplyScalar(s);
+        const [door]=new THREE.Raycaster(eye(6.22,10.15),direction).intersectObject(piece);
         assert.ok(door && Math.abs(door.distance-(half-24.24))<.16,detail+' upper loggia to door '+s);
+        // The capitals on both square returns project towards the gallery.
+        for(const z of [4.06,8.365]) {
+          const distance=h=>{
+            const start=eye(z,h).addScaledVector(direction,5.2);
+            return new THREE.Raycaster(start,direction).intersectObject(piece)[0].distance;
+          };
+          assert.ok(distance(12.80)<distance(11.9)-.033,detail+' carved return '+s+' at '+z);
+        }
       }
     }
     if(id==='horticulture') {

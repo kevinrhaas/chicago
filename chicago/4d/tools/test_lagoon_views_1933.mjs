@@ -50,6 +50,26 @@ for (const tier of ['light','full']) {
       close(across(4.31).distance,3.015); // parapet
       for (const h of [4.60,4.853]) close(across(h).distance,3.095);
       for (const h of [4.47,4.72]) assert.equal(across(h),undefined,'open terrace rail');
+      // Compare the collision plane with the actual sloping face near
+      // both ends and the centre of each ramp, in both render tiers.
+      for(let i=1;i<=4;i++) {
+        const deck=layer.decks.find(d=>d.id==='general_exhibits:ramp:'+i);
+        const [a,b,c,d]=deck.pts;
+        for(const t of [.04,.5,.96]) {
+          const [e,n]=a.map((x,k)=>((x+b[k])*(1-t)+(c[k]+d[k])*t)/2);
+          const y=deck.heightAt(e,n);
+          const ray=new Raycaster(new Vector3(e,y+1,-n),new Vector3(0,-1,0));
+          close(ray.intersectObject(piece)[0].distance,1);
+          close(y,base+.035+3.875*(1-t),.006);
+        }
+      }
+      // Independent of walking collisions, the rail itself must stop
+      // at the ramp head and at the terrace, with a guard between them.
+      const east=n=>new Raycaster(new Vector3(1911,base+4.22,-n),
+        new Vector3(1,0,0),0,5).intersectObject(piece)[0];
+      assert.equal(east(-3225.29),undefined,'ramp head');
+      assert(east(-3245),'arcade guard');
+      assert.equal(east(-3263),undefined,'terrace connection');
     } else {
       const base=Math.max(...hall.parts.flatMap(b=>b.pts).map(p=>field.sample(...p)));
       const gate=facadeFrame(0,{})(...hall.parts[3].pts.slice(2,4));
