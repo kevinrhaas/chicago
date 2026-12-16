@@ -2,7 +2,7 @@
  * for the silhouettes. Flinn pp. 81–82 for the season's flowering plants.
  * The cultivars, stone profiles and colors are interpretive. */
 import * as THREE from 'three';
-import { potSoil, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
+import { potSoil, fairShoot, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 
 const { cos, sin, PI }=Math;
 const turn=PI*2;
@@ -33,7 +33,7 @@ export function fairFlowers(kind,tint,light,close) {
   }
   function point(v,rgb,k) {
     const {p,c}=target;
-    if(close && !light && part && (v.length===5 || part>1)) {
+    if(v.soil || (close && !light && part && (v.radial || v.length===5 || part>1))) {
       const folds=target===body?bodyFolds:petalFolds;
       if(!folds.has(v)) folds.set(v,[]);
       folds.get(v).push(p.length/3);
@@ -52,12 +52,17 @@ export function fairFlowers(kind,tint,light,close) {
     tri(a,b,d,col,i,j,k);
     tri(a,d,e,col,i,k,l);
   }
-  function stem(a,b,r,col=0x547035) {
+  function shoot(path,radii,col=0x68833a) {
+    const light=i=>.71+.51*i/(path.length-1);
+    fairShoot(path,radii,(a,b,d,e,i)=>quad(a,b,d,e,col,light(i-1),light(i-1),light(i),light(i)));
+  }
+  function stem(a,b,r,col=0x68833a) {
     const t=Math.atan2(b[2]-a[2],b[0]-a[0]);
     if (light||r<.004||!close) {
-      quad(at(a,t,0,0,-r),at(a,t,0,0,r),at(b,t,0,0,r*.72),at(b,t,0,0,-r*.72),col,.53,.62,.95,.79);
+      quad(at(a,t,0,0,-r),at(a,t,0,0,r),at(b,t,0,0,r*.72),at(b,t,0,0,-r*.72),col,.65,.69,1.05,.93);
       return;
     }
+    if (!bed && !hedge) return shoot([a,b],[r,r*.68],col);
     const rib=(q,taper,i)=>at(q,t,r*taper*cos(turn*i/3),0,r*taper*sin(turn*i/3));
     for (let i=0;i<3;i++) {
       quad(rib(a,1,i),rib(b,.68,i),rib(b,.68,i+1),rib(a,1,i+1),col,.55,.93,.93,.55);
@@ -164,10 +169,10 @@ export function fairFlowers(kind,tint,light,close) {
       const t=turn*j/n;
       // Broader distal lobes, asymmetrical shoulders and a basal notch
       // around the stalk. Older trailing blades curl down at the margin.
-      const l=close?1.061+.065*sin(4*t+a):j%2?1:.791;
-      const x=f*l*(.31+.85*cos(t)), side=f*l*sin(t)*(.88+cant*cos(t));
+      const l=close?1.048+.065*sin(3*t+a):j%2?1:.791;
+      const x=f*l*(.28+.89*cos(t)), side=f*l*sin(t)*(.92+cant*cos(t));
       const cup=f*(.28-.23*f)+f*f*(.15-.39*age-.18*cos(t));
-      const q=v(x,side,cup+side*roll+f*(.096*sin(3*t+cant)+.054*sin(7*t+a)));
+      const q=v(x,side,cup+side*roll+f*(.086*sin(3*t+cant)+.032*sin(5*t+a)));
       if (bed) q[1]=Math.max(.025,q[1]);
       if (close) q.push(f*cos(t),3+f*sin(t));
       return q;
@@ -182,10 +187,11 @@ export function fairFlowers(kind,tint,light,close) {
       const j=(i+1)%n, b=border[i],d=border[j];
       if(detail) {
         const u=inner[i], w=inner[j];
-        const dark=(i%3?.74:.61)*shade, next=(j%3?.74:.61)*shade;
-        tri(mid,u,w,col,.88*shade,dark,next);
+        const light=i=>shade*(.84+.08*cos(turn*i/n*3+a));
+        const dark=light(i), next=light(j);
+        tri(mid,u,w,col,.95*shade,dark,next);
         quad(u,b,d,w,col,dark,shade*1.11,shade*1.11,next);
-      } else tri(mid,b,d,col,.58*shade,shade,shade);
+      } else tri(mid,b,d,col,.69*shade,1.06*shade,1.06*shade);
     }
   }
   // Petals spread over an inclined receptacle. Some heads face the path,
@@ -314,8 +320,7 @@ export function fairFlowers(kind,tint,light,close) {
       if (light) stem(base,end,.008);
       else {
         const bend=at(origin,a,.058+.5*length,.5*(.591+end[1])+.036,.024*cos(i*7));
-        stem(base,bend,.008);
-        stem(bend,end,.0055);
+        shoot([base,bend,end],[.008,.0055,.0037]);
       }
       for (let j=0;j<(light?3:5);j++) {
         const t=a+j*2.41;
@@ -344,14 +349,18 @@ export function fairFlowers(kind,tint,light,close) {
       const edge=kind==='urn'?.39:.316/Math.max(Math.abs(cos(a)),Math.abs(sin(a)));
       const drop=.112+rand()*.199;
       const n=close?(light?5:8):3;
+      const runner=[tip], radii=[.0044];
       for(let j=1;j<=n;j++) {
         const t=j/n;
         const next=at(origin,a,edge+.043-.102*(1-t)**3,.62+.138*sin(PI*t)-t**2*drop,.044*sin(4*t));
-        stem(tip,next,.004);
+        if (close&&!light) {
+          runner.push(next); radii.push(.0044-.0022*t);
+        } else stem(tip,next,.004);
         const tilt=a+(j%2?1.19:-1.19)+.41*sin(i+j);
         leaf(next,tilt,(.095-.034*t)*(close?1:1.29),-.51-t*.5,pick(greens),close&&!light&&j===n-1,.91);
         tip=next;
       }
+      if (runner.length>1) shoot(runner,radii);
       if (i%3===2) {
         part=season((i-2)/3);
         bloom(tip,a,.047,1.39,pick(colors),close);

@@ -31,15 +31,19 @@ export function patchTufts(material) {
     const varying = 'varying vec2 chiTuft;\n';
     shader.vertexShader = varying + shader.vertexShader.replace('#include <uv_vertex>', `
 #include <uv_vertex>
-chiTuft = vec2(0.);
+chiTuft = vec2(-1.);
 #ifdef USE_MAP
 if (uv.x > 1.5) {
   vec2 grid = vec2(4.,6.);
   vec2 cell = (uv-vec2(2.,0.))*grid;
   // Expand each half from the common ridge toward its outer tip.
   // Leave a sliver of the transparent margin along the join.
-  chiTuft = fract(cell)*vec2(1.33,1.26)-vec2(.52,.63);
-  vMapUv = (floor(cell)+.5+chiTuft)/grid;
+  vec2 f = fract(cell);
+  vMapUv = (floor(cell)+.5+f*vec2(1.33,1.26)-vec2(.52,.63))/grid;
+  // T-4387. Track the triangle itself separately from the painted
+  // leaves. The two ridge vertices run from -1 to 1 and the point
+  // opposite them always has the highest U.
+  chiTuft = f.x>.5 ? vec2(1.,0.) : vec2(0.,sign(f.y-.5));
   #ifdef USE_BUMPMAP
     vBumpMapUv = vMapUv;
   #endif
@@ -47,14 +51,19 @@ if (uv.x > 1.5) {
 #endif`);
     shader.fragmentShader = varying + shader.fragmentShader.replace('#include <map_fragment>', `
 #include <map_fragment>
-if (max(abs(chiTuft.x),abs(chiTuft.y))>.49) discard;
-// Erode the two straight diagonals of a folded spray in its own
-// coordinates. The same clefts pass light in both shadow cameras.
-if (chiTuft.x>-.36 && abs(chiTuft.y)>.08) {
-  float shoulder=.395-.45*chiTuft.x;
-  float nick=.5+.28*sin(47.*chiTuft.x+9.*chiTuft.y)+.22*sin(27.*chiTuft.y-17.*chiTuft.x);
-  if (abs(chiTuft.y)>shoulder-.12*nick) discard;
+#ifdef USE_MAP
+if (chiTuft.x>=0.) {
+  // Let light through along the two straight edges, the point and
+  // the ridge. A side view can turn that ridge into the skyline.
+  // The tip stays inside the source tile for both slants of the mask.
+  float x=chiTuft.x, y=chiTuft.y;
+  float u=vMapUv.x*4., v=vMapUv.y*6.;
+  // Exposed blades remain at the margins. The deep, dark spaces
+  // between them open first. Reuse the atlas read in all three passes.
+  float nick=clamp(.83-.94*sampledDiffuseColor.g+.18*sin(39.*u+7.*v)+.16*sin(67.*v-29.*u),0.,1.);
+  if (x>.65-.16*nick || abs(y)>.8-.81*x-.17*nick || x<(abs(y)-.045)*.34*nick) discard;
 }
+#endif
 `);
   };
   material.customProgramCacheKey = () => key+'|tufts';
@@ -83,11 +92,16 @@ vec4 bladeBase = diffuseColor;
 if (vMapUv.x < -.5) {
   float family = floor((-vMapUv.x+1.5)*.5);
   vec2 st = vec2(vMapUv.x + 2.*family, vMapUv.y);
-  float x = abs(st.x*2.-1.), t = st.y;
+  // A short stalk runs into the midrib. Start at the exact socket
+  // and let each blade lean a little to one side as it opens.
+  float seed = chiBladeId;
+  float stalk = (family==5. || family==8. ? .17 : .085)*(.8+.4*seed);
+  float t = max(0.,(st.y-stalk)/(1.-stalk));
+  st.x += (seed-.5)*t*(.16-.1*t);
+  float x = abs(st.x*2.-1.);
   float arc = max(.0, sin(3.14159265*t));
   // The harder teeth of an elm run in pairs. A willow has much
   // finer teeth, the cottonwood broader scallops.
-  float seed = chiBladeId;
   float row = family==4. ? 15. : family==5. ? 11. : family==7. ? 26. : 17.;
   float tooth = fract(row*t + .29*st.x + .4*seed);
   float teeth = (.5-abs(tooth-.74)*step(tooth,.74)/.74
@@ -110,7 +124,9 @@ if (vMapUv.x < -.5) {
   if (seed>.85 && wound<.032) discard;
   float bite = length((st-vec2(.94,.38)) * vec2(1.,1.22));
   if (seed<.18 && bite<.079-seed*.16 && t>.30) discard;
-  if (x>rim) discard;
+  float neck = smoothstep(stalk,stalk+.03,st.y);
+  float stem = (family==7. ? .108 : .041)*(1.-.38*min(1.,st.y/stalk));
+  if (x>max(rim*neck,stem*(1.-neck))) discard;
   float rib = 1.-smoothstep(.008,.052,x);
   // Veins spread from a fan in maple and geranium. On the
   // other blades the secondaries leave the rib in staggered ranks.
@@ -138,6 +154,8 @@ if (vMapUv.x < -.5) {
   sampledDiffuseColor.rgb *= mix(vec3(1.),vec3(.78,.39,.13),scar);
   // Older margins curl back, shading the concave side.
   chiVeinHeight += (.0006+.0016*seed)*x*x*x*sin(t*7.+seed*4.)*arc;
+  sampledDiffuseColor.rgb = mix(vec3(.68,.56,.29),sampledDiffuseColor.rgb,neck);
+  chiTissue *= .42+.58*neck;
   diffuseColor = bladeBase*sampledDiffuseColor;
 }
 #endif

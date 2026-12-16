@@ -6,6 +6,17 @@ boats have fitted decks and the roller chair steers through its turns.
 The visitors stay aboard and the lift transfer remains abbreviated.
 [Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
 
+## Foliage at walking distance (16 December 2026)
+
+T-4387 carries small leaf clusters on tapered twigs above the cabins.
+The street elms show shoots at different angles and heights as the
+viewer turns. The closest leaves have a short stalk that moves with
+the wood. The outer crowns still simplify whole groups of twigs.
+
+Low blades overlap across the prairie. Look for the turn of a flower
+stem and the lip of a petunia at the fairs. These details illustrate
+the existing plantings and seasons. See L-seasonal-shoots.
+
 ## Branches, prairie and planters (16 December 2026)
 
 T-4381 carries the turn of an elm shoot from the close fork through

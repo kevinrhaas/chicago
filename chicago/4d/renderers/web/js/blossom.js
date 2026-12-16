@@ -1,7 +1,7 @@
 // Reconstructed flower shapes in units of head radius. Positions, colours,
 // phenology and sizes come from the calling planting recipe. The two callbacks
 // allow indexed timber and unindexed fair meshes to share exactly the same folds.
-export function blossom(shape, centre, axis, radius, rank, vertex, triangle, twoSided = false, spent = 0) {
+export function blossom(shape, centre, axis, radius, rank, vertex, triangle, twoSided = false, spent = 0, coarse = false) {
   const tau = Math.PI * 2;
   const [x, y, z] = axis;
   const d = Math.hypot(y, z);
@@ -27,6 +27,25 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
   function face(a,b,c) {
     triangle(a,b,c);
     if (twoSided) triangle(c,b,a);
+  }
+  // At street distance keep the five outer petals, two faces per
+  // side. Use the close flower's very same roll, delayed opening and
+  // stalk socket. Each lip bends across the one beside it.
+  if (rose && coarse) {
+    const base=put(0,0,0,.29);
+    for (let i=0;i<5;i++) {
+      const angle=roll+tau*i/5, c=Math.cos(angle), s=Math.sin(angle);
+      const turn=Math.sin(3*angle+phase);
+      const width=(.23+.77*open)*(1-.61*spent)*(.95+.074*turn);
+      const height=1.04-.55*open+.099*Math.sin(7*angle);
+      const point=(x,y,h,k)=>put(width*(x*c-y*s),width*(x*s+y*c),h-.19*spent,k,
+        false,(x-.8)*c+y*s,(x-.8)*s-y*c);
+      const left=point(.62,-.61,.76*height,.79);
+      const right=point(.53,.69,.84*height,1.08);
+      const lip=point(.62+.38*open,.17+.09*turn,height-.13*open*turn,1.35);
+      face(base,left,lip); face(base,lip,right);
+    }
+    return;
   }
   // Rose petals spiral inward. An umbel is a set of separate five-petalled
   // flowers. The florets of a hydrangea sit on an uneven dome.
@@ -70,6 +89,7 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       const twist = Math.sin(angle*3.1 + 2*j);
       const stretch=dry*(.36+.24*Math.sin(i*3+j));
       const point = (t, side, curl, gain) => {
+        const axial=t;
         let sweep = side + .087*twist*t*t;
         let fold = 0;
         if (rose) {
@@ -79,20 +99,23 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
           // The outer lip turns back first. Carry its bend into the
           // normal so grazing light distinguishes the lip from the cup.
           fold = Math.max(0, (t-.62)/.38) * open * layer;
-          const edge = fold * (.84+.23*twist+.26*side+.14*weathered);
+          const edge = fold * (.79+.21*twist+.21*side+.14*weathered);
           // Cup the two shoulders at different heights. Where one side
           // rolls over the next, darken the tucked margin. A side-lit
           // bloom shows the same crease below its silhouette.
           const seam = Math.sin(7*angle+phase);
           const raised = side*seam*t;
-          const rim = Math.sin(12*side+angle*4);
-          sweep += side*(.3+.53*inner)+(.37*inner+.11*seam)*t*t;
-          curl += .19*inner*t*t + .043*twist*t - .19*edge*edge
-            + .23*raised + fold*(.061*rim-.16*weathered);
+          const rim = Math.sin(8*side+angle*4);
+          sweep += side*(.29+.48*inner)+(.49*inner+.085*seam)*t*t;
+          curl += .13*inner*t*t + .042*twist*t - .15*edge*edge
+            + .19*raised + fold*(.038*rim-.16*weathered);
           gain *= (.85+.09*twist+.22*t-.23*inner+.32*raised+.11*fold*rim)
             * (1-.26*dry*edge-.18*weathered*fold);
           fold += .36*raised+.22*weathered*layer*t;
-          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.64-.84*t)+.09*weathered*layer*t;
+          // Wrap the margins around a curved cup. Pull the tips of
+          // closed buds inward without shortening their axial growth.
+          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.64-.84*t)+.09*weathered*layer*t
+            - side*side*(.18+.55*inner);
         } else {
           // A crease runs up the showy sepals. Let alternating margins
           // buckle as the umbel dries, without shrinking a hydrangea.
@@ -100,20 +123,20 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
         }
         const along = .63*t-.76*rise/width+.74*fold;
         return put(a + r*(t*ca-sweep*sa), b + r*(t*sa+sweep*ca),
-          h + rise*t + width*(curl-stretch*t*t+.07*twist*side) - .64*r*t*(a*ca+b*sa),
+          h + rise*axial + width*(curl-stretch*axial*axial+.07*twist*side) - .64*r*t*(a*ca+b*sa),
           gain*(.65+.35*layer),false, a+along*ca+side*sa, b+along*sa-side*ca);
       };
       const left = point(.58,-.48,.14,.87);
-      const tip = point(rose?.977:1,0,rose ? -.018 : .055,1.17);
+      const tip = point(rose?.986:1,0,rose ? .018 : .055,1.17);
       const right = point(.63,.49,.14,1.05);
       if (rose) {
         const mid=point(.58,0,.052,.84);
-        const lipL=point(.867,-.37,.082,1.16), lipR=point(.865,.392,.073,1.22);
+        const lipL=point(.91,-.354,.069,1.16), lipR=point(.892,.375,.066,1.22);
         face(base,left,mid); face(base,mid,right);
         face(left,lipL,mid); face(mid,lipR,right);
         if(i<6) {
           // A rolled rim divided at a shallow central notch.
-          const l=point(.986,-.173,.016,1.22), q=point(.99,.182,.019,1.25);
+          const l=point(.991,-.173,.033,1.22), q=point(.997,.182,.039,1.25);
           face(mid,lipL,l); face(mid,l,tip); face(mid,tip,q); face(mid,q,lipR);
         } else {
           face(mid,lipL,tip); face(mid,tip,lipR);
