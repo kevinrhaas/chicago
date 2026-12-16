@@ -38,14 +38,22 @@ export function drawMidwayShop(record,datum,bottom,api) {
 
   function counter(f,x,u,head,index) {
     const {xy,panel}=f;
-    const top=head-.38, back=-.43, shelf=1.56;
-    const low=level(1),high=level(top);
-    panel(x,u,1,top,'#372929',back);
+    // At the serving windows, move the plate shelf behind the worker.
+    // The public ledge stays on its building line. Other bays keep the
+    // shallow display recess, including the angled corner.
+    const service=f===front && (rancho ? [0,3,5] : [2,3]).includes(index);
+    const top=head-.38, back=service ? -1.12 : -.43, shelf=1.56;
+    // The served openings have a real well behind the ledge. Carry
+    // the backboard and returns down to the floor seen through it.
+    const sill=service?0:1;
+    const low=level(sill),high=level(top);
+    panel(x,u,sill,top,'#372929',back);
     strip(xy(x),xy(x,back),low,high,trim);
     strip(xy(u,back),xy(u),low,high,trim);
     strip(xy(u),xy(x),high,high,trim,xy(x,back),xy(u,back));
     const board=(h,out,color)=>{
-      slab([xy(x,out),xy(u,out),xy(u,back),xy(x,back)],level(h),color);
+      const inside=service && h<shelf ? -.135 : back;
+      slab([xy(x,out),xy(u,out),xy(u,inside),xy(x,inside)],level(h),color);
       if(out<0) {
         panel(x,u,h-.053,h,cream,out);
         const bottom=level(h-.053);
@@ -53,7 +61,7 @@ export function drawMidwayShop(record,datum,bottom,api) {
       }
     };
     board(1.01,0,trim);
-    board(shelf,-.17,trim);
+    board(shelf,back+.26,trim);
     // Stacked plates, tapered tumblers and rolls on a shallow serving tray.
     // No lettering or brand marks are visible in the distant photograph.
     function vessel(mid,out,z,r0,r1,height,tint,cap=tint) {
@@ -73,12 +81,12 @@ export function drawMidwayShop(record,datum,bottom,api) {
     const at=t=>(x+u)/2+t*side*(u-x);
     for(const t of [-.35,-.21]) {
       const count=t===-.35?5:3;
-      if(light) vessel(at(t),-.295,shelf,.09,.105,count*.038,cream);
+      if(light) vessel(at(t),back+.135,shelf,.09,.105,count*.038,cream);
       else for(let i=0;i<count;i++)
-        vessel(at(t),-.295,shelf+i*.038,.074,.109,.038,cream);
+        vessel(at(t),back+.135,shelf+i*.038,.074,.109,.038,cream);
     }
     for(let i=0;i<3+index%3;i++)
-      vessel(at(.09)+side*i*.117,-.27,shelf,.034,.048,.143,'#acced2','#547880');
+      vessel(at(.09)+side*i*.117,back+.16,shelf,.034,.048,.143,'#acced2','#547880');
     if(!light) {
       const center=at(-.28);
       vessel(center,.086,1.01,.15,.165,.026,cream);

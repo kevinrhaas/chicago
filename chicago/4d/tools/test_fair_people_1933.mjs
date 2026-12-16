@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Test against the same portable skeleton, clips and meshopt asset as the app.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+import {readFile} from 'node:fs/promises';
+const here=new URL('../',import.meta.url);
+const vendor=new URL('renderers/web/vendor/three-0.185.1/',here);
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  return next(s,c);
+}`),import.meta.url);
+const THREE=await import(new URL('three.module.js',vendor));
+const {GLTFLoader}=await import(new URL('addons/loaders/GLTFLoader.js',vendor));
+const {MeshoptDecoder}=await import(new URL('addons/libs/meshopt_decoder.module.js',vendor));
+const {fairPeople1933}=await import(new URL('renderers/web/js/fair-people-1933.js',here));
+globalThis.self??=globalThis;
+function geometryOnly(bytes) {
+  const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
+  for (const m of doc.materials ?? []) {
+    delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
+    if (m.pbrMetallicRoughness) { delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; }
+  }
+  const json0 = Buffer.from(JSON.stringify(doc)), json = Buffer.concat([json0, Buffer.alloc(-json0.length & 3, 32)]);
+  const bin = bytes.subarray(28 + n), out = Buffer.alloc(28 + json.length + bin.length);
+  out.writeUInt32LE(0x46546c67, 0); out.writeUInt32LE(2, 4); out.writeUInt32LE(out.length, 8);
+  out.writeUInt32LE(json.length, 12); out.writeUInt32LE(0x4e4f534a, 16); json.copy(out, 20);
+  out.writeUInt32LE(bin.length, 20 + json.length); out.writeUInt32LE(0x004e4942, 24 + json.length); bin.copy(out, 28 + json.length);
+  return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+}
+const bytes=geometryOnly(await readFile(new URL('assets/humans/web/anonymous_working_driver_1904.lod3.glb',here)));
+const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
+const ground=(e,n)=>4+e*.0001+n*.0002;
+for(const detail of ['full','light']){
+  let quiet=false;
+  const layer=fairPeople1933({gltf,ground,detail,reduce:()=>quiet});
+  const {records,states,group}=layer;
+  assert.equal(new Set(records.map(r=>r.id)).size,records.length);
+  const eye=new THREE.PerspectiveCamera();
+  const show=s=>{eye.position.set(s.e,6,-s.n);layer.update(0,eye,'09:15');};
+  show(states[0]);
+  const roles=new Set();
+  let count=0;
+  for(const s of states){
+    const r=s.person;
+    assert.ok([s.e,s.n,s.yaw,s.height,r.dy].every(Number.isFinite),r.id);
+    assert.ok(s.height>=1 && s.height<2,r.id);
+    roles.add(r.role);
+    if(r.child){
+      assert.ok(states.some(t=>!t.person.child && t.person.site===r.site &&
+        Math.hypot(t.e-s.e,t.n-s.n)<2.1),r.id);
+    }
+  }
+  for(const role of ['ticket','guide','grounds','waiter','police','operator','usher','vendor','visitor']){
+    const s=states.find(v=>v.person.role===role);
+    assert.ok(s,role);
+    show(s);
+    const {mesh}=s.figure;
+    assert.ok(mesh.isSkinnedMesh && mesh.parent===group);
+    const g=mesh.geometry;
+    const {position,normal,color,skinIndex,skinWeight}=g.attributes;
+    assert.ok(g.index.count/3<11000);
+    for(const a of [normal,color,skinIndex,skinWeight,position]){
+      assert.equal(a.count,position.count);
+      assert.ok(a.array.every(Number.isFinite));
+    }
+    for(let i=0;i<position.count;i++){
+      assert.ok(Math.abs(skinWeight.getX(i)+skinWeight.getY(i)+skinWeight.getZ(i)-1)<.0001);
+      assert.ok(skinIndex.getX(i)<mesh.skeleton.bones.length);
+    }
+    const pose=()=>mesh.skeleton.bones.map(b=>b.rotation.toArray().slice(0,3));
+    const a=pose();
+    for(let i=0;i<5;i++)layer.update(.16,eye,'09:15');
+    assert.notDeepEqual(pose(),a);
+    assert.equal(mesh.position.y,ground(s.e,s.n)+s.person.dy);
+    quiet=true;
+    layer.update(.1,eye,'09:15');
+    const frozen=pose(),p=mesh.position.clone();
+    layer.update(.1,eye,'09:15');
+    assert.deepEqual(pose(),frozen);
+    assert.ok(p.equals(mesh.position));
+    quiet=false;
+    count++;
+  }
+  const s=states.find(v=>v.moving);
+  show(s);
+  const start=s.figure.mesh.position.clone();
+  for(let i=0;i<25;i++)layer.update(.2,eye,'12:45');
+  assert.ok(start.distanceTo(s.figure.mesh.position)>.1);
+  layer.update(.1,eye,'03:30');
+  assert.ok(states.every(s=>!s.figure||['police','grounds'].includes(s.person.role)));
+  const sweeper=states.find(v=>v.person.action==='sweep');
+  show(sweeper);
+  assert.ok(sweeper.figure);
+  layer.update(.1,eye,'15:00');
+  assert.ok(!sweeper.figure);
+  const wiping=states.find(v=>v.person.action==='wipe' && v.person.counter<.8);
+  show(wiping);
+  const rag=wiping.figure.mesh.children.find(c=>c.isMesh);
+  assert.ok(rag);
+  const x=rag.position.x;
+  layer.update(.24,eye,'12:45');
+  assert.notEqual(rag.position.x,x);
+  assert.ok(Math.abs(rag.position.y*wiping.figure.mesh.scale.y-wiping.person.counter)<.02);
+  // A cloth travels over the café table or the narrow service ledge.
+  // Test all four corners and the palm across a complete wiping stroke.
+  for(const s of states.filter(s=>s.person.action==='wipe')){
+    show(s);
+    const {mesh,pose}=s.figure;
+    const rag=mesh.children.find(c=>c.isMesh && !c.isInstancedMesh);
+    const forearm=mesh.skeleton.getBoneByName('forearmR');
+    for(let step=0;step<24;step++){
+      pose(step*.16,0,false);
+      mesh.updateMatrixWorld(true);
+      const grip=forearm.localToWorld(new THREE.Vector3(-.017,-.312,.03));
+      const center=rag.getWorldPosition(new THREE.Vector3());
+      assert.ok(grip.distanceTo(center)<.065,s.person.id+' cloth out of reach '+grip.distanceTo(center));
+      for(const x of [-.074,.074])for(const z of [-.0525,.0525]){
+        const pt=mesh.worldToLocal(rag.localToWorld(new THREE.Vector3(x,0,z)));
+        const across=pt.x*mesh.scale.x,reach=pt.z*mesh.scale.z;
+        if(s.person.counter<.8){
+          assert.ok(Math.hypot(across,.8-reach)<.36,s.person.id+' beyond octagonal café table');
+        }else assert.ok(reach>.39&&reach<.71,s.person.id+' off the worktop');
+      }
+    }
+  }
+  eye.position.set(0,2,0);
+  layer.update(.1,eye,'12:45');
+  assert.equal(group.children.length,0);
+  layer.dispose();
+  console.log(detail,records.length,'positions,',count,'roles, walking, shifts, motion settings and disposal');
+}

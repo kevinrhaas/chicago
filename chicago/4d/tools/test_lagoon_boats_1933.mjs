@@ -34,18 +34,24 @@ for(const tier of ['full','light']){
     for(let i=0;i<normal.count;i+=3)
       assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99,'normal in '+mesh.name);
     triangles+=position.count/3;
+    for (const child of mesh.children) {
+      assert.ok(child.geometry.attributes.position.array.every(Number.isFinite));
+      triangles+=child.geometry.attributes.position.count/3;
+    }
     // Reflection input agrees with the actual boat. Cast from above
     // to distinguish the enclosed canopy from the low open launch.
     const moving=record.id.startsWith('lagoon_launch_');
     const gate=record.id==='lagoon_gate';
-    assert.equal(hulls.length,gate?2:record.id==='lagoon_byrd_1933'?0:1);
-    for(const [i,hull] of hulls.entries()){
-      assert.equal(hull.canopy>0,!moving&&i===0);
-      const above=mesh.localToWorld(new T.Vector3(0,5,hull.z));
+    const shuttle=record.id.startsWith('lagoon_shuttle_');
+    assert.equal(hulls.length,gate||shuttle||moving ? 1 : 0);
+    for(const hull of hulls){
+      const covered=['lagoon_gate','lagoon_shuttle_north','lagoon_shuttle_science','lagoon_shuttle_venetian'];
+      assert.equal(hull.canopy>0,covered.includes(record.id));
+      const above=mesh.localToWorld(new T.Vector3(hull.canopy?2:0,5,hull.z));
       const top=new T.Raycaster(above,new T.Vector3(0,-1,0),0,5).intersectObject(mesh)[0];
       assert.ok(top && Math.abs(top.point.y-water-(hull.canopy||hull.height))<.005,record.id+' reflection height');
     }
-    if(!moving&&hulls.length){
+    if(gate||record.id.startsWith('lagoon_landing_')){
       // Two lines of painted strokes above the shoreward float rail.
       let title=0,service=0;
       for(let i=0;i<position.count;i++){
@@ -58,7 +64,7 @@ for(const tier of ['full','light']){
     }
   }
   assert.ok(triangles<=(tier==='light'?21000:34000),tier+' lagoon detail budget');
-  const accessible=pieces.filter(p=>!p.record.id.startsWith('lagoon_launch_'));
+  const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle)_/.test(p.record.id));
   assert.equal(accessible.length,7);
   for(const {mesh,record} of accessible){
     const ship=record.id==='lagoon_byrd_1933';
@@ -121,18 +127,24 @@ for(const tier of ['full','light']){
   const first=moving[0].mesh.position.clone();
   setMotionChoice('reduce');update(.1);assert.deepEqual(first,moving[0].mesh.position);
   setMotionChoice('full');
-  for(let i=0;i<5000;i++){
+  for(let i=0;i<10150;i++){
     update(.1);
+    if(i===300)assert.ok(first.distanceTo(moving[0].mesh.position)>30);
     for(const {mesh} of moving){
-      for(const x of [-16,0,6])for(const side of [-1,0,1]){
-        const p=mesh.localToWorld(new T.Vector3(x,0,side*(x===-16?5:1.4)));
+      for(const x of [-5.7,0,5.7])for(const side of [-1,0,1]){
+        const p=mesh.localToWorld(new T.Vector3(x,0,side*1.4));
         assert.ok(isWater(p.x,-p.z),mesh.name+' stranded');
-        assert.ok(Math.abs(p.z-2932)>15,'Science Bridge');
+        if(Math.abs(p.z-2932)<10)assert.ok(Math.abs(p.x-2176.35)<2.25,'Science Bridge');
+      }
+      const wake=mesh.children[0];
+      if(wake.visible)for(const side of [-1,1]){
+        const p=wake.localToWorld(new T.Vector3(-9.3,0,side*3.2));
+        assert.ok(isWater(p.x,-p.z),mesh.name+' wake ashore '+[p.x,-p.z]);
       }
     }
   }
-  assert.ok(first.distanceTo(moving[0].mesh.position)>1);
+  assert.ok(first.distanceTo(moving[0].mesh.position)<.01);
   for(const g of new Set(pieces.map(p=>p.mesh.geometry)))g.dispose();
   pieces[0].mesh.material.dispose();
-  console.log(tier,triangles,'triangles, five shuttle stops, Water Gate, expedition ship, two excursion tracks passed');
+  console.log(tier,triangles,'triangles, five shuttle stops, Water Gate, expedition ship, two excursion launches passed');
 }

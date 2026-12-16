@@ -7,9 +7,10 @@ export function isFairScene(id) {
 // opening in the distant ground already follows the camera, but the detailed
 // tiles and trees still surround the previous stop. Refresh the selections
 // before a same-frame draw without advancing the fair's clock.
-export function bindFairArrival(id, { walker, world, renderer, terrain, streetTrees, updateContext }) {
+export function bindFairArrival(id, { walker, world, renderer, terrain, streetTrees, updateContext, onArrival }) {
   if (!isFairScene(id)) return;
   walker.setOnTeleport(camera => {
+    onArrival?.();
     world.follow(camera.position);
     renderer.shadowMap.needsUpdate = true;
     terrain.updateGroundReach(camera.position);

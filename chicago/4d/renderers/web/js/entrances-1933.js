@@ -111,14 +111,41 @@ function tower(pts,base,top,tint,datum,api) {
 }
 
 // Sashes, pay trays, and the dark opening beneath the transom.
-function counter(f,tint,light,door=false) {
-  const {w,panel,ledge}=f;
+function counter(f,tint,light,door,office=null) {
+  const {open,api,datum,h,bottom}=office??{};
+  const {w,panel,ledge,xy}=f;
   const bays=Math.max(1,Math.round((w-.56)/1.6)), step=(w-.56)/bays;
-  panel(.23,w-.23,.88,2.34,black,.026);
+  // One staffed wicket on the approach. Keep the central door and
+  // enough room behind the raised sash for a standing cashier.
+  const staffed=open ? Math.max(0,Math.floor(bays/2)-1) : -1;
+  if (open) {
+    const x=.28+(staffed+.5)*step, a=x-.52, b=x+.52;
+    const p=xy(a), q=xy(b), r=xy(b,-1.15), s=xy(a,-1.15);
+    panel(0,a,bottom-datum,h,tint,0);
+    panel(b,w,bottom-datum,h,tint,0);
+    panel(a,b,bottom-datum,.94,tint,0);
+    panel(a,b,1.88,h,tint,0);
+    for(const [u,v] of [[p,s],[s,r],[r,q]]) api.strip(u,v,datum+.018,datum+1.88,shade);
+    api.slab([p,q,r,s],datum+.018,shade);
+    soffit([p,q,r,s],datum+1.88,shade,api);
+    panel(.23,a,.88,2.34,black,.026);
+    panel(b,w-.23,.88,2.34,black,.026);
+    panel(a,b,1.88,2.34,black,.026);
+  } else {
+    // Southern service blocks already have solid walls. Only the
+    // ticket offices need an infill panel on their closed sides.
+    if(office)panel(0,w,bottom-datum,h,tint,0);
+    panel(.23,w-.23,.88,2.34,black,.026);
+  }
   panel(.25,w-.25,1.91,2.3,glass,.051);
   for (let j=0;j<bays;j++) {
     const x=.28+(j+.5)*step, l=x-step*.5, r=x+step*.5;
-    if (door && j===Math.floor(bays/2)) {
+    if (j===staffed) {
+      for(const [a,b] of [[l+.04,x-.48],[x+.48,r-.04]]) panel(a,b,.95,1.87,glass,.05);
+      for(const t of [x-.52,x+.48]) ledge(t,t+.04,.94,1.88,gold,.092);
+      ledge(l,r,.88,.97,cream,.24,ivory);
+      ledge(l+.04,r-.04,1.83,1.91,ivory,.074);
+    } else if (door && j===Math.floor(bays/2)) {
       panel(l,r,0,2.36,shade,.074);
       panel(l+.09,r-.09,.08,2.28,tint,.094);
       panel(l+.16,r-.16,.82,2.14,glass,.12);
@@ -166,18 +193,20 @@ function ticket(id,part,k,datum,bottom,api) {
     return Math.hypot(e-1965,n+2287);
   }) : [];
   const outward=radii.indexOf(Math.max(...radii));
-  solid(pts,bottom,datum+h,tint,cream,api);
+  api.slab(pts,datum+h,cream);
   edges(pts,(a,b,i)=>{
     const f=frame(a,b), {w,panel,ledge}=f;
     panel(0,w,0,.2,shade,.016);
     panel(0,w,h-.29,h-.06,cream,.045);
     if ((ring && (i===5 || i===11)) || (!ring && w<2.5)) {
+      panel(0,w,bottom-datum,h,tint,0);
       panel(0,w,.27,.39,gold,.024);
       return;
     }
     const atEnd=viaduct && i===2;
     const lane=viaduct && (id==='entrance_31st_north' ? i===3 : i===1);
-    counter(f,tint,api.light,!ring && i===1 && !lane);
+    const open=(north && i===1) || (ring && k<3 && i===2) || lane;
+    counter(f,tint,api.light,!ring && i===1 && !lane,{open,api,datum,h,bottom});
     if (ring) {
       ledge(0,w,h-.55,h-.28,cream,.69,ivory);
       panel(0,w,h-.77,h-.58,blue,.045);

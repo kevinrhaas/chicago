@@ -81,8 +81,13 @@ for (const detail of ['full', 'light']) {
     .filter(f=>f.id.startsWith('prairie_'));
   assert.ok(prairie.some(f=>f.id.startsWith('prairie_1729')));
   assert.ok(city.fairRecord('prairie_1729')?.fairSite);
-  const approaches=city.routeFeatures({e0:1100,e1:1900,n0:-3700,n1:-1960}).footprints
-    .filter(f=>f.id.startsWith('ic_'));
+  const all=city.routeFeatures({e0:-1e5,e1:1e5,n0:-1e5,n1:1e5}).footprints;
+  const approaches=all.filter(f=>f.id.startsWith('ic_') ||
+    (f.id.startsWith('crt_') && !f.id.startsWith('crt_motor_')));
+  const cyclone=all.filter(f=>f.id.startsWith('cyclone_1933:'));
+  const transfer=all.filter(f=>f.id.startsWith('crt_motor_'));
+  assert.equal(transfer.length,1);
+  assert.ok(cyclone.length>0 && approaches.some(f=>f.id.startsWith('crt_bent_')));
   assert.ok(approaches.some(f=>f.id.startsWith('ic_coaches_1933')));
   assert.ok(city.fairRecord('loop_1933')?.fairSite);
   const landingRails=city.routeFeatures({e0:2000,e1:2450,n0:-3900,n1:-2200}).footprints
@@ -91,8 +96,14 @@ for (const detail of ['full', 'light']) {
   const nash=city.footprintsNear(2600,-5901).filter(f=>f.id==='whiting_nash_1933');
   assert.equal(nash.length,1);
   assert.ok(city.fairRecord('whiting_nash_1933')?.fairSite);
-  assert.deepEqual(city.mapFootprints(), [...inland.map(f=>f.pts), ...approaches.map(f=>f.pts), ...prairie.map(f=>f.pts), ...parts, ...barriers.map(f=>f.pts), ...southern.map(f=>f.pts),
-    ...districtPlans, ...buses.map(f=>f.pts), nash[0].pts, ...booths, ...landingRails.map(f=>f.pts)]);
+  const expected=[...inland.map(f=>f.pts), ...approaches.map(f=>f.pts), ...prairie.map(f=>f.pts), ...parts, ...barriers.map(f=>f.pts), ...southern.map(f=>f.pts),
+    ...districtPlans, ...buses.map(f=>f.pts), ...cyclone.map(f=>f.pts), transfer[0].pts,
+    nash[0].pts, ...booths, ...landingRails.map(f=>f.pts)];
+  // Compare one outline at a time. Dumping the whole city for a single
+  // difference exhausts the test runner before it can report the mismatch.
+  const drawn = city.mapFootprints();
+  assert.equal(drawn.length,expected.length);
+  drawn.forEach((pts,i)=>assert.deepEqual(pts,expected[i],all[i]?.id));
 
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
   const walker = createWalker({ camera, terrain, decks: city.decks, spawn: scene.spawn });
@@ -321,7 +332,11 @@ for (const detail of ['full', 'light']) {
   assert.equal(ramp.length,21);
   const door=city.group.children.filter(m=>m.name.startsWith('context:fair:district:') ||
     m.name.startsWith('context:fair:prairie') || m.name==='context:fair:keith_house_1808_prairie' ||
-    m.name.startsWith('context:fair:south_access_') || m.name==='context:fair:house_of_tomorrow');
+    m.name.startsWith('context:fair:south_access_') || m.name==='context:fair:house_of_tomorrow' ||
+    m.name==='context:fair:railway:ic-platforms' || m.name==='context:fair:cyclone');
+  const elevated=city.group.children.filter(m=>m.name.startsWith('context:fair:railway:crt-station-'));
+  assert.equal(elevated.length,9);
+  city.group.updateMatrixWorld(true);
   const treads=city.decks.filter(d=>d.kind==='step');
   for (const id of ['field_museum_natural_history','john_g_shedd_aquarium','adler_planetarium',
     'home_planning_hall','italian_pavilion','swedish_pavilion']) {
@@ -338,9 +353,10 @@ for (const detail of ['full', 'light']) {
     const ray=new THREE.Raycaster(new THREE.Vector3(e,step.y+.05,-n),new THREE.Vector3(0,-1,0));
     assert.ok(dry(e,n),step.id);
     if (!namedTreads.delete(step.id)) {
-      const tread=ray.intersectObjects(door,false)[0];
+      const tread=ray.intersectObjects(step.allowUnder?elevated:door,false)[0];
       assert.ok(tread && Math.abs(tread.point.y-step.y)<.01,step.id);
     }
+    if (step.allowUnder) walker.teleport({local_e:e,local_n:n,platformY:step.y});
     assert.equal(walker.surfaceAt(e,n),step.y,step.id);
   }
   assert.deepEqual([...namedTreads],[]);

@@ -10,12 +10,12 @@
     "exaggeration_note": "One metre of modeled relief equals one metre in the scene."
   },
   "grid": {
-    "e_min_m": 1100,
+    "e_min_m": 800,
     "e_max_m": 3620,
     "n_min_m": -7140,
     "n_max_m": -1960,
     "cell_m": 5.0,
-    "note": "The 5 m field includes Oakwood Boulevard, its lakeside approach and a lake buffer beyond the bank."
+    "note": "The 5 m field extends west to cover the South Side Elevated on the July harbor chart. It includes Oakwood Boulevard, its lakeside approach and a lake buffer beyond the bank."
   },
   "reconstruction": {
     "water_surface_m": -0.589,
