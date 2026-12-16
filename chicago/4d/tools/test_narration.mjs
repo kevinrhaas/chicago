@@ -973,6 +973,47 @@ const jaunt = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sidecars/1904/jau
     t.stop();
     assert.equal(await pending, false, 'a card closed while its telling loads is not told after');
     assert.equal(t.state.telling, null);
+    // Only an explicitly requested 1904 story can fall back to a local voice.
+    const utterances = [];
+    let cancelled = 0, audible = true;
+    const local = { lang: 'en-US', localService: true };
+    globalThis.speechSynthesis = { getVoices: () => [{ lang: 'en-US', localService: false }, local],
+      speak(u) { utterances.push(u); }, cancel() { cancelled++; } };
+    globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    try {
+      const tell = ST.createStreetTalk({ scene: '1904', base: new URL('https://data.test/street/'), fetcher,
+        location: new URL('https://media.test/narration/index.json'), humans: { get: () => actor },
+        speech: () => ({ ctx, bus: 'bus', audible, volume: .5 }), media: () => (el = new FakeAudio()) });
+      const full = { readFull: true };
+      const wedding = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/reading/1904.json'))).entries
+        .filter(e => e.card === 'tales:s04-md-wedding').map(e => e.levels['8-10']);
+      assert.equal(wedding.length, 2);
+      assert.equal(await tell.speak('a', wedding), false, 'unrecorded answers stay silent');
+      assert(await tell.speak('a', wedding, full));
+      tell.update(0);
+      assert.equal(utterances[0].voice, local);
+      assert.equal(utterances[0].volume, .5 * ST.STREET.greet_level);
+      utterances[0].onend(); tell.update(1);
+      assert.deepEqual(utterances.map(u => u.text), wedding);
+      assert(await tell.speak('a', ['We sweep.', 'Every day.'], full));
+      tell.update(0);
+      assert.equal(cancelled, 1, 'a change of words cancels the old reader');
+      utterances[1].onend();
+      assert.equal(tell.state.telling.paragraph, 0, 'a late callback cannot advance the new story');
+      assert.equal(el.src, 'https://media.test/narration/s1.mp3', 'matching recordings take priority');
+      assert(await tell.speak('a', wedding, full)); tell.update(0);
+      audible = false; tell.update(0);
+      assert.equal(cancelled, 2, 'mute stops the local voice');
+      assert.equal(await tell.speak('a', wedding, full), false);
+      audible = true;
+      const pendingStory = tell.speak('a', wedding, full);
+      tell.stop();
+      assert.equal(await pendingStory, false, 'closing cancels a pending reader');
+      assert.equal(tell.state.telling, null);
+    } finally {
+      delete globalThis.speechSynthesis;
+      delete globalThis.SpeechSynthesisUtterance;
+    }
     cardOpen = false;
   }
   // The player. Nobody speaks to the visitor unasked; two people chatting near them talk a

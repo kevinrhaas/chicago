@@ -6,21 +6,61 @@
 // three is handed in rather than imported, so this module needs no import map and the
 // tests can give it the vendored build (renderers/web/vendor/three-0.185.1).
 
+import { REPEAT_M } from './crosby-patterns.mjs';
+
+/** A single repeat array for the building, shared across the tinted batches.
+ * Compose with the scan patch so lit.mjs keeps both when it clones a material.
+ * Only the building owns the variants. The shared material kit stays plain. */
+export function patternMaterials(THREE, { size, depth, data }, materialFor) {
+  const texture = new THREE.DataArrayTexture(data, size, size, depth);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  const variants = [];
+  return {
+    get(id, tinted) {
+      const base = materialFor(id);
+      if (!tinted) return base;
+      const m = base.clone(), scan = base.interiorSurface;
+      const key = (scan?.key ?? '') + '+t4086-repeat';
+      const patch = shader => {
+        scan?.patch(shader);
+        shader.uniforms.uRepeat = { value: texture };
+        shader.vertexShader = 'attribute float pattern; varying vec3 vRepeat;\n' + shader.vertexShader
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\n vRepeat = vec3(uv / ' + REPEAT_M + ', pattern);');
+        shader.fragmentShader = 'uniform highp sampler2DArray uRepeat; varying vec3 vRepeat;\n' + shader.fragmentShader
+          .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture(uRepeat, vRepeat).rgb;');
+      };
+      m.interiorSurface = { ...scan, key, patch, scan };
+      m.onBeforeCompile = patch;
+      m.customProgramCacheKey = () => key;
+      variants.push(m);
+      return m;
+    },
+    dispose() { texture.dispose(); for (const m of variants) m.dispose(); },
+  };
+}
+
 /**
  * @param {object} THREE      the three.js namespace
  * @param {object} mesh       assembleInterior's result
- * @param {(id: string) => object} materialFor  the material for a class id
+ * @param {(id: string, tinted: boolean) => object} materialFor  the material for a class id
  * @returns {object[]} the BatchedMeshes, in the mesh's class order
  */
 export function toBatchedMeshes(THREE, mesh, materialFor) {
   return mesh.classes.map((c) => {
     const n = c.parts.length / 5;
-    const batch = new THREE.BatchedMesh(n, c.position.length / 3, c.index.length, materialFor(c.material));
+    const batch = new THREE.BatchedMesh(n, c.position.length / 3, c.index.length, materialFor(c.material, !!c.color));
+    if (c.color) batch.material.vertexColors = true;
     batch.name = `interior:${mesh.building}:${c.material}`;
     const levels = [];
     for (let k = 0; k < n; k++) {
       const [level, vs, vc, is, ic] = c.parts.subarray(k * 5, k * 5 + 5);
       const geo = new THREE.BufferGeometry();
+      if (c.color) geo.setAttribute('color', new THREE.BufferAttribute(c.color.subarray(vs * 3, (vs + vc) * 3), 3, true));
+      if (c.pattern) geo.setAttribute('pattern', new THREE.BufferAttribute(c.pattern.subarray(vs, vs + vc), 1));
       geo.setAttribute('position', new THREE.BufferAttribute(c.position.subarray(vs * 3, (vs + vc) * 3), 3));
       geo.setAttribute('normal', new THREE.BufferAttribute(c.normal.subarray(vs * 3, (vs + vc) * 3), 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(c.uv.subarray(vs * 2, (vs + vc) * 2), 2));
@@ -47,11 +87,16 @@ export function showLevels(batches, visible) {
 export function showRooms(batches, visible) {
   let drawn = 0;
   for (const b of batches) {
-    let any = false;
+    let any = false, was = false;
+    // T-4086: a batch drawn by runs (drawRuns) costs a draw for each run of neighbouring parts in
+    // view, not one a part: an opera house's twenty rooms seen from its parquet are a few runs
+    const runs = !!b.userData.drawsRuns;
     for (const { room, instance } of b.userData.interior.levels) {
       const on = room < 0 || visible.has(room);
       if (b.getVisibleAt(instance) !== on) b.setVisibleAt(instance, on);
-      if (on) { drawn++; any = true; }
+      if (on && (!runs || !was)) drawn++;
+      if (on) any = true;
+      was = on;
     }
     b.visible = any;
   }
@@ -73,6 +118,7 @@ export function drawRuns(batch) {
   const original = batch.onBeforeRender;
   batch.sortObjects = false;
   batch.perObjectFrustumCulled = false;
+  batch.userData.drawsRuns = true;
   batch.onBeforeRender = function onBeforeRender(renderer, scene, camera, geometry, material, group) {
     original.call(this, renderer, scene, camera, geometry, material, group);
     coalesce(this, geometry);

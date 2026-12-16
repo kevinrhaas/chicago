@@ -222,6 +222,25 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(!ac.open && talking === false, 'X closes it and she stops talking');
 }
 
+// A life composed from May Howe's household has no prerecorded segments. In 1904
+// the story card must still send the visible words, without stage directions.
+{
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const people = JSON.parse(fs.readFileSync(ROOT + 'data/sidecars/1904/people.json'));
+  const row = people.people.find(r => r.name === 'May Howe');
+  const household = JSON.parse(fs.readFileSync(ROOT + people.residents_root + '/' + row.file));
+  const model = personModel({ row, household, person: household.persons.find(p => p.id === row.id), sceneYear: 1900 });
+  const heard = [];
+  const teller = createTaleTeller({ interactions: createInteractions(), scene: '1904', doc, storage: null,
+    fetchJson: async () => libs['1904'], record: () => model, date: () => '1904-07-01',
+    voice: () => ({ speak: (id, texts, options) => heard.push({ id, texts, options }) }) });
+  const result = await teller.life({ personId: row.id, name: row.name });
+  teller.card.close();
+  ok(result.life && result.tale.text[0].includes('Ireland'), 'May tells her own story');
+  assert.deepEqual(heard[0].texts, result.tale.text);
+  ok(heard[0].options.readFull && heard[0].id === row.id, 'read May’s full life in 1904');
+}
+
 // ── Ask a question: the questions, the five, the personas ─────────────────────────────
 {
   const person = { id: 'person:x', kind: 'person' };
@@ -552,7 +571,7 @@ for (const scene of SCENES) {
 }
 
 // T-4172 (L18): every year's people tell their own record where it says where they come from and
-// two things more (text only; tale-teller.js); 1835's age bands are no ages to tell; a woman named
+// two things more (tale-teller.js); 1835's age bands are no ages to tell; a woman named
 // by her husband is Mrs. and her surname; a coachman is not the one who minds the children.
 {
   const path = await import('node:path');

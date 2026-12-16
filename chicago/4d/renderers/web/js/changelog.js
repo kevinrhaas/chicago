@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 3896, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Walk into Crosby’s Opera House in 1871', kind: 'feature',
+    items: [
+      'Enter from Washington Street and follow the aisle past 350 upholstered chairs.',
+      'Follow the walnut and maple stripes to the stage, or see the gold carpet medallions from the circle.',
+      'Look across the auditorium from a box or climb the steps onto the stage.',
+    ] },
+  { v: 3895, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Ride controls come first in Interact', kind: 'fix',
+    items: [
+      'While aboard, open Interact for your ride’s actions first. People and places nearby stay on the list.',
+      'On a stopped coach, take the reins or ask the driver to continue from the ride bar.',
+      'In 1904, an English voice on your device can read stories that have no recording for your reading age.',
+    ] },
+  { v: 3894, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Look closer at six fair buildings', kind: 'improvement',
+    items: [
+      'Follow the galleries at Machinery Hall and the Palace of Fine Arts, then look up at the Golden Door in 1893.',
+      'Compare the 1933 entrances at Adler Planetarium, Travel and Transport and General Motors with period views in Photos.',
+    ] },
+  { v: 3893, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Compare the two fairs with their original views', kind: 'improvement',
+    items: [
+      'In 1893, look up at the Court arches, visit the island galleries and walk beneath the Ferris Wheel.',
+      'In 1933, find the Arcturus display, Midway lights and open Sky Ride stations.',
+      'Follow links in Photos to period views of the buildings.',
+    ] },
   { v: 3892, ts: '2026-12-16T01:21:56.172Z', date: 'Dec 15, 2026, 7:21 PM CT', title: 'Ride the Ferris Wheel on the 1893 Midway', kind: 'improvement',
     items: [
       'Visit the west booth at the north entrance. Pay a simulated 50¢, climb the stairs and board at the gate.',
