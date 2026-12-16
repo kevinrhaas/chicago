@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3911, ts: '2026-12-16T13:00:52.784Z', date: 'Dec 16, 2026, 7:00 AM CT', title: 'Both fairs take less space offline', kind: 'improvement',
+    items: [
+      'Save the 1893 or 1933 fair on your device with a smaller download. The paths and buildings are unchanged.',
+    ] },
   { v: 3910, ts: '2026-12-16T11:11:58.104Z', date: 'Dec 16, 2026, 5:11 AM CT', title: 'A walk back along the fair promenade', kind: 'fix',
     items: [
       'At the 1893 fair, visitors turn and walk back at open path ends without fading away or reappearing across the promenade.',
