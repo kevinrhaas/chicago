@@ -20,9 +20,42 @@
  */
 import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
+// T-4345. Each half of a distant fork has its own leaf silhouette.
+// Unpack it before the map, bump and seasonal reads. Clip the unused
+// corners to the tile in colour and in both kinds of shadow pass.
+export function patchTufts(material) {
+  const prior = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader,renderer) => {
+    prior(shader,renderer);
+    const varying = 'varying vec2 chiTuft;\n';
+    shader.vertexShader = varying + shader.vertexShader.replace('#include <uv_vertex>', `
+#include <uv_vertex>
+chiTuft = vec2(0.);
+#ifdef USE_MAP
+if (uv.x > 1.5) {
+  vec2 grid = vec2(4.,6.);
+  vec2 cell = (uv-vec2(2.,0.))*grid;
+  // Expand each half from the common ridge toward its outer tip.
+  // Leave a sliver of the transparent margin along the join.
+  chiTuft = fract(cell)*vec2(1.33,1.26)-vec2(.52,.63);
+  vMapUv = (floor(cell)+.5+chiTuft)/grid;
+  #ifdef USE_BUMPMAP
+    vBumpMapUv = vMapUv;
+  #endif
+}
+#endif`);
+    shader.fragmentShader = varying + shader.fragmentShader.replace('#include <map_fragment>', `
+#include <map_fragment>
+if (max(abs(chiTuft.x),abs(chiTuft.y))>.49) discard;`);
+  };
+  material.customProgramCacheKey = () => key+'|tufts';
+}
+
 // A blade is packed into the negative half of U. Keep the same silhouette
 // in colour, depth and distance. UV >= 0 continues to use the atlas.
 export function patchBlade(material) {
+  patchTufts(material);
   const prior = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader,renderer) => {
