@@ -914,6 +914,20 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         // The spandrel strip either side of the crown up to `top`.
         if (top > yc + band) buf('parts').poly([P(x0, yc + band, o), P(x1, yc + band, o), P(x1, top, o), P(x0, top, o)], q, OUT, color);
       };
+      // T-4380. Carbutt 55 (Lake and Dearborn) and 139 (Washington) show supports grouped
+      // over the pier lines, sometimes with small dark attic lights between.
+      // This is a family resemblance for generic masonry shops. Keep pictured
+      // buildings, explicit cornices, lettered friezes and the phone's outer
+      // ring unchanged. The paired supports pay for the detail at street level.
+      const heavy = st.cornice === 'heavy' || st.cornice === 'parapet';
+      const count = Math.max(2, Math.round(w / (heavy ? .95 : .72) / (thin ? 2 : 1)));
+      const iron = hash(`${r.id}:iron`);
+      // At most 22 triangles per bay (8 brackets, 4 light, 4 pier trim,
+      // 6 sill), less the sill at the door plus trim for the last half pier.
+      const consoles = look && !thin && gf > 3.1 && storeys >= 2 && !t.half_storey
+        && facade !== 'frame' && ground === 'piers'
+        && !r.wall?.cornice && !st.mansard && !st.tower && !st.attic && !signOf('frieze')
+        && (iron >>> 16) % 3 !== 0 && 22 * bays <= 8 * (count + 1);
       if (ground === 'house') {
         // Crosby's west neighbour: no shop, a ground storey of windows and an arched door over an areaway.
         const centres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
@@ -923,9 +937,17 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       } else {
         // The storefront: cast-iron piers, plate glass on a panelled bulkhead,
         // a door in every shop, the lintel and a lettered signboard over it.
+        // The pale foot and cap interrupt the darker upright. Both finishes
+        // stay within the pier width, under the sign on either side of a door.
+        const shaft = consoles ? trimColor.map(v => v * .48) : trimColor;
         for (let k = 0; k <= bays; k++) {
-          const a = k * bw;
-          box('iron', Math.max(0, a - .17), Math.min(w, a + .17), 0, gf - .7, 0, O + .06, trimColor, 'flr');
+          const a = k * bw, x0 = Math.max(0, a - .17), x1 = Math.min(w, a + .17);
+          box('iron', x0, x1, 0, gf - .7, 0, O + .06, shaft, consoles ? 'lr' : 'flr');
+          if (consoles) {
+            part('trim', x0, x1, 0, .43, O + .06, trimColor);
+            part('iron', x0, x1, .43, gf - .96, O + .06, shaft);
+            part('cornice', x0, x1, gf - .96, gf - .7, O + .06, trimColor);
+          }
         }
         // An arcade (the Lake and Clark Street views): each bay's glass rises into a
         // segmental iron arch under the lintel, the door's bay too, clear of its transom.
@@ -944,7 +966,15 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             // T-3947-fronts: a commission house's wide loading doors at the walk, a light over them.
             plankDoor(a0, a1, 0, Math.min(3.2, glassTop - .5), .06);
             part('shop_glass', a0, a1, Math.min(3.2, glassTop - .5), glassTop, .06);
-          } else part('shop_glass', a0, a1, 0, glassTop, .06);
+          } else {
+            part('shop_glass', a0, a1, 0, glassTop, .06);
+            // The display sill projects at the top of the panelled bulkhead
+            // (parts atlas, row 202 of 256), stopping at the flanking piers.
+            if (consoles) {
+              const lip = glassTop * (1 - 202 / 256);
+              box('trim', a0, a1, lip - .09, lip, .06, O + .045, trimColor, 'ftb');
+            }
+          }
           if (archRise > .1) arch(a0, a1, glassTop - archRise, glassTop - .02, glassTop, .1, trimColor);
         }
         box('cornice', 0, w, gf - .7, gf, 0, O + .12, trimColor, 'fb');
@@ -1167,14 +1197,36 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       // frieze keeps its brackets to its ends. A heavy cornice (Booksellers' Row, the
       // marble front on Clark) is deeper, on larger brackets; a parapet cornice carries a
       // row of blocks (the St. James).
-      const heavy = st.cornice === 'heavy' || st.cornice === 'parapet';
       const fz0 = heavy ? h - .9 : h - .62, bd = heavy ? .62 : .42, bwid = heavy ? .09 : .06;
       box('cornice', 0, w, fz0, h - .12, O, O + .04, trimColor, 'fb');
       const zw = Math.min(w - .6, frieze?.wM ?? 0);
       if (frieze) sign(frieze, w / 2 - zw / 2, w / 2 + zw / 2, h - .58, h - .16, O + .048);
       // T-3843: a front more than 60 m from its stop carries every other bracket on the light tier.
-      const count = Math.max(2, Math.round(w / (heavy ? .95 : .72) / (thin ? 2 : 1)));
-      for (let k = 0; k <= count; k++) {
+      if (consoles) {
+        // A tapered console bears on the frieze and meets the soffit. Its
+        // two triangular cheeks and sloping face cost four triangles in all.
+        const y0 = fz0 + .014, y1 = h - .12, o0 = O + .04, o1 = O + bd;
+        const len = Math.hypot(y1 - y0, o1 - o0);
+        const normal = [OUT[0] * (y1 - y0) / len, (o0 - o1) / len, OUT[2] * (y1 - y0) / len];
+        const [u, v, U, V] = cellUv('cornice'), b = buf('parts');
+        const cheek = [[u, V], [U, v], [u, v]], face = [[u, V], [U, V], [U, v], [u, v]];
+        const underside = trimColor.map(v => v * .62);
+        const bracket = a => {
+          const l = a - bwid, r = a + bwid;
+          b.poly([P(l, y0, o0), P(r, y0, o0), P(r, y1, o1), P(l, y1, o1)], face, normal, underside);
+          b.poly([P(l, y0, o0), P(l, y1, o1), P(l, y1, o0)], cheek, neg(RIGHT), trimColor);
+          b.poly([P(r, y0, o0), P(r, y1, o1), P(r, y1, o0)], cheek, RIGHT, trimColor);
+        };
+        for (let i = 0; i < bays; i++) {
+          bracket(i * bw + .19);
+          bracket((i + 1) * bw - .19);
+          if (storeys >= 3 && (iron >>> 22) % 2) {
+            const cx = (i + .5) * bw, half = Math.min(.52, bw * .19);
+            part('trim', cx - half, cx + half, y0 + .055, y1 - .055, o0 + .015, trimColor);
+            part('dark', cx - half + .065, cx + half - .065, y0 + .11, y1 - .11, o0 + .03);
+          }
+        }
+      } else for (let k = 0; k <= count; k++) {
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
         if (Math.abs(a - w / 2) < fasciaClear) continue;
