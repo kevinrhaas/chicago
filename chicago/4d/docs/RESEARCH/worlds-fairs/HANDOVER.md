@@ -60,6 +60,10 @@ Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
 
+## Southern exhibits and the lagoon edge in 1893
+
+T-4383. Start at the north face of Cold Storage, then cross the south grounds to the Dairy café and the Anthropological Building. Walk the Forestry veranda and compare its gable from above. Check the Government Building from the promenade and across the water. Finish among the willows on Wooded Island. The [photo notes and ten camera positions](1893/SOUTH-EXHIBIT-DETAILS.md) identify the estimated details. A clear view of the south Government entrance would help test its assumed symmetry with the north.
+
 ## Gardens and the north lagoon in 1893
 
 For T-4373 walk from the south wing of the Hō-ō-den to the rose beds. Across the lagoon, compare the openings beneath the Fisheries roof, the café gallery brackets and the Illinois window groups. Finish beside a palm tub in the Court of Honor. The [photographs and camera positions](1893/LAGOON-GARDENS.md) distinguish the features visible in period views from estimates. Look for a closer view of the Fisheries drum before revising the bay count.

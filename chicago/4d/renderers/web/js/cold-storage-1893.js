@@ -130,17 +130,24 @@ export function drawColdStorage(record,datum,bottom,{ light,strip,vertex,slab,pe
     band(7,length-7,top-4.15,top-3.88,.46,chalk);
     soffit(7,length-7,top-4.15,.46,.63,reveal);
     slab([at(7,.46),at(length-7,.46),at(length-7,1.42),at(7,1.42)],y(top-3.88),chalk);
+    // Horizontal joints below the stringcourse are legible to either
+    // side of the end doors in the short-wall photograph.
+    const joints=[2,2.9,3.8];
+    for(const h of joints) band(7,length-7,h-.024,h+.024,1.395,'#cec1a9');
     for(const x of [0,length-7]) {
       const cornerBand=(lo,hi,z,tint)=>{
         band(x===0?z:x,x===0?7:length-z,lo,hi,z,tint);
       };
-      cornerBand(bottom-datum,top-.84,.12,house.wall);
+      const u=x+3.5;
+      const sill=top-4.15, spring=top-2.58, crown=spring+.43;
+      cornerBand(bottom-datum,sill,.12,house.wall);
+      cornerBand(crown,top-.84,.12,house.wall);
+      for(const h of joints) cornerBand(h-.024,h+.024,.089,'#cec1a9');
       cornerBand(4.7,5.1,.04,reveal);
       cornerBand(top-4.6,top-4.15,.035,reveal);
       cornerBand(0,1.1,.055,reveal);
       // The drawing's vertical slits are absent from both July views.
       // The end door is rectangular with an oval grille above it.
-      const u=x+3.5;
       band(u-1.18,u+1.18,0,3.98,.029,reveal);
       band(u-.99,u+.99,0,3.81,.021,door);
       band(u-.067,u+.067,0,3.81,.009,shade);
@@ -162,13 +169,74 @@ export function drawColdStorage(record,datum,bottom,{ light,strip,vertex,slab,pe
       };
       oval(.074,1.06,reveal);
       oval(.05,.78,glass);
-      if(!light) {
-        band(u-.042,u+.042,5.55,6.77,.034,chalk);
-        band(u-.76,u+.76,6.12,6.2,.028,chalk);
+      // The end view shows a dark grid in the oval. Clip the
+      // estimated diagonal bars to chords of the inner ellipse.
+      const bars=light?1:2;
+      for(const s of [-1,1]) {
+        const z=s<0?.026:.041;
+        for(let j=-bars;j<=bars;j++) {
+          const offset=j/(bars+.67), half=Math.sqrt(1-offset*offset);
+          const dx=.78*Math.SQRT1_2, dy=.79*dx;
+          const left=u+dx*(offset-half),right=u+dx*(offset+half);
+          const lo=6.16-dy*(half+offset),hi=6.16+dy*(half-offset);
+          const a=s<0?right:left, b=s<0?left:right;
+          strip(at(a-.024,z),at(a+.024,z),y(lo),y(hi),reveal,at(b+.024,z),at(b-.024,z));
+        }
       }
-      // Two blind arches flank three glazed ones on the corner blocks.
-      for(let j=-2;j<=2;j++){
-        arch(u+j*1.29,.74,top-4.08,top-2.58,.035,Math.abs(j)===2?reveal:glass);
+      // The closer July photograph shows a projecting hood across
+      // the three dark lights, with a pale blind arch at each end.
+      const pitch=1.26, radius=crown-spring;
+      const l=u-1.5*pitch,r=u+1.5*pitch;
+      band(x===0?.12:x,l,sill,crown,.12,house.wall);
+      band(r,x===0?7:length-.12,sill,crown,.12,house.wall);
+      for(const sign of [-1,1]) {
+        arch(u+sign*2*pitch,.74,sill+.07,spring,.065,reveal);
+      }
+      band(l,r,sill,crown,.34,glass);
+      for(const m of [u-pitch,u,u+pitch]){
+        for(const sign of [-1,1]){
+          const edge=m+sign*radius,end=m+sign*pitch/2;
+          band(Math.min(end,edge),Math.max(end,edge),sill,crown,.12,house.wall);
+          const p=at(edge,.12),q=at(edge,.34);
+          strip(sign<0?p:q,sign<0?q:p,y(sill),y(spring),reveal);
+        }
+        const n=light?4:6;
+        const arc=(j,z)=>[at(m+radius*Math.cos(j*Math.PI/n),z),
+          y(spring+radius*Math.sin(j*Math.PI/n))];
+        for(let j=0;j<n;j++) {
+          const p=arc(j,.12),q=arc(j+1,.12),v=arc(j+1,.34),w=arc(j,.34);
+          for(const a of [p,q,v,p,v,w])vertex(...a,reveal);
+          vertex(...q,house.wall); vertex(...p,house.wall);
+          vertex(at(m+(j<n/2?radius:-radius),.12),y(crown),house.wall);
+        }
+      }
+      for(let j=0;j<=3;j++){
+        const m=l+j*pitch;
+        band(m-.16,m+.16,sill,spring-.13,.059,chalk);
+        band(m-.21,m+.21,spring-.13,spring,.027,reveal);
+        if(!light) {
+          strip(at(m-.16,.12),at(m-.16,.059),y(sill),y(spring-.13),reveal);
+          strip(at(m+.16,.059),at(m+.16,.12),y(sill),y(spring-.13),reveal);
+        }
+      }
+      band(l-.28,r+.28,crown,crown+.14,.012,chalk);
+      soffit(l-.28,r+.28,crown,.012,.12,shade);
+      // The shallow rise in the centre is visible head-on. Its
+      // projection and the returns of the cap are reconstructed.
+      vertex(at(l,.052),y(crown+.14),reveal);
+      vertex(at(r,.052),y(crown+.14),reveal);
+      vertex(at(u,.052),y(crown+.57),reveal);
+      if(!light) {
+        const low=y(crown+.14),high=y(crown+.57);
+        const a=l-.28,b=r+.28;
+        strip(at(a,.12),at(a,.012),y(crown),low,reveal);
+        strip(at(b,.012),at(b,.12),y(crown),low,reveal);
+        slab([at(a,.012),at(b,.012),at(b,.12),at(a,.12)],low,chalk);
+        const left=at(a,.026),right=at(b,.026),apex=at(u,.026);
+        for(const [p,h,q,k] of [[left,low,apex,high],[apex,high,right,low]]) {
+          vertex(p,h,chalk); vertex(q,k,chalk); vertex(q,k+.083,chalk);
+          vertex(p,h,chalk); vertex(q,k+.083,chalk); vertex(p,h+.083,chalk);
+        }
       }
       // Return both shoulders into the recessed main elevation.
       if(x===0) strip(at(7,.12),at(7,1.42),bottom,y(top-.84),reveal);
