@@ -1,5 +1,7 @@
 # Greyhound at A Century of Progress, 1 July 1933
 
+[Passenger views and reconstruction notes](RIDING-VIEWS.md)
+
 ## What a visitor could do
 
 At the North Entrance, board on the right for a quick trip down the mainland, or to the east for a slower ride by Adler Planetarium to the end of Northerly Island. The fare was a dime. The guide separately advertised 50-cent guided round trips, especially in the morning.

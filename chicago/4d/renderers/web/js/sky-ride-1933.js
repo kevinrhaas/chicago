@@ -1,6 +1,7 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { skyPassengers } from './sky-passengers-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
-import { skyService, fleet, panels, track, tail, trackHeight, cableDrop } from './sky-service-1933.js';
+import { skyService, fleet, panels, track, tail, trackHeight, cableDrop, lowerFloor, upperFloor } from './sky-service-1933.js';
 /** 1933 Sky Ride. Two surveyed towers, a loop of suspended cars and the
  * open span below them. The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
  * proportions and observation decks follow the Kaufmann & Fabry view.
@@ -404,7 +405,10 @@ export function createCustom(building, ground, confidence, detail) {
       const strips=!light && Math.abs(h)>=head ? 5 : 1;
       for(let i=0;i<strips;i++){
         const a=i/strips,b=(i+1)/strips;
-        quad(side(h,a),side(h,b),side(k,b),side(k,a),Math.abs(h)>=head ? shellPaint : tint);
+        // Split each non-planar corner pane along its diagonal strap so
+        // the glass meets the metal all the way up the folded end.
+        if(tint===glass)quad(side(h,b),side(k,b),side(k,a),side(h,a),glass);
+        else quad(side(h,a),side(h,b),side(k,b),side(k,a),Math.abs(h)>=head ? shellPaint : tint);
       }
     }
   }
@@ -462,6 +466,17 @@ export function createCustom(building, ground, confidence, detail) {
           const lower=t*sill,upper=t*head;
           beam(tip(s,lower,u),tip(s,upper,u),.101,.077,trim);
           beam(corner(s,lower,u),corner(s,upper,u),.095,.085,trim);
+          // The broad, light diagonals on Brother Crawford run from
+          // the ends of the belt to the outer corners of both sashes.
+          const a=tip(s,lower,u,.018), b=corner(s,upper,u,.023);
+          beam(a,b,.058,.177,shellPaint,true);
+          if(!light) {
+            const strap=(f,d)=>[a[0]+f*(b[0]-a[0])+s*d*.84,
+              a[1]+f*(b[1]-a[1])+s*u*d*.543,a[2]+f*(b[2]-a[2])];
+            beam(strap(.037,.031),strap(.963,.031),.014,.086,trim);
+            for(const f of [.083,.2,.32,.44,.56,.68,.8,.917])
+              beam(strap(f,.036),strap(f,.047),.021,.021,bead,true);
+          }
           // Slim raked braces each side of the central sliding pair.
           beam([u*2.09,y,mid+h-.515],[u*1.74,y,mid+h+.515],.055,.052,trim);
           if(!light)box(u*2.68,y,mid+h,.027,.046,head-sill,bead);
@@ -606,7 +621,7 @@ export function createCustom(building, ground, confidence, detail) {
 
     coachwork(number);
     box(x,y,mid+roof-.04,2*shoulder(roof),3.04,.08,shellPaint);
-    box(x,y,mid-roof+.045,6.5,3.04,.09,reveal);
+    box(x,y,lowerFloor-.045,6.5,3.04,.09,0x655f56);
     // Aluminium roof sheets and narrow standing seams above the cabin.
     for(const edge of [-1,1]){
       box(0,edge*1.497,mid+roof,2*shoulder(roof),.056,.039,bead);
@@ -614,15 +629,24 @@ export function createCustom(building, ground, confidence, detail) {
         box(j,edge*.775,mid+roof+.008,.017,1.48,.023,bead);
     }
     // Both decks share the lengthwise outward-facing seats.
-    box(x,y,mid-.20,6.5,3.02,.12,pale);
+    box(x,y,upperFloor-.06,6.5,3.02,.12,0x655f56);
     for (const t of [-1,1]) {
-      const floor=mid+(t>0?-.14:-2.535);
+      const floor=t>0?upperFloor:lowerFloor;
       for(const s of [-1,1]) {
         const bay=x+1.89*s;
         box(bay,y,floor+.61,2.44,.105,.86,0x64382a);
         for(const side of [-1,1]){
           box(bay,y+.32*side,floor+.45,2.44,.56,.095,0x975038);
           box(bay,y+.075*side,floor+.785,2.44,.08,.49,0x84452d);
+          if(!light) {
+            // Piped edges and cushion joints, clear of the aisle.
+            box(bay,y+.601*side,floor+.479,2.434,.012,.012,0xb57656);
+            box(bay,y+.115*side,floor+1.009,2.434,.012,.012,0xb57656);
+            for (const joint of [-.61,0,.61]) {
+              box(bay+joint,y+.351*side,floor+.497,.008,.46,.004,0x64382a);
+              box(bay+joint,y+.116*side,floor+.764,.008,.005,.436,0x64382a);
+            }
+          }
           for(const end of [-1,1])box(bay+end*.88,y+.3*side,floor+.2,.064,.47,.4,steel);
         }
         if(!light) {
@@ -742,7 +766,17 @@ export function createCustom(building, ground, confidence, detail) {
   const shell=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.61,side:THREE.DoubleSide});
   const cars=Array.from({length:fleet},(_,i)=>{
     rocket(0,0,0,i+1);
-    return finish(':rocket:'+(i+1),shell);
+    const firstSeat=positions.length/3;
+    skyPassengers(i+1,light,(x,y,z,tint)=>{
+      color.setHex(tint);
+      point(x,y,z);
+    });
+    const car=finish(':rocket:'+(i+1),shell);
+    // Give clothes the matte fibre grain without adding another draw or
+    // inheriting the polished, emissive coach finish at night.
+    const finishLayer=car.geometry.attributes.aFairFinish;
+    for(let j=firstSeat;j<finishLayer.count;j++)finishLayer.setX(j,9);
+    return car;
   });
   confidence?.patch(metal);
   confidence?.patch(shell);

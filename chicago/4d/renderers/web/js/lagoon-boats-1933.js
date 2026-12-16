@@ -73,16 +73,37 @@ export function lagoonBoats(ground,confidence,detail,flags) {
 
   // Loft the waterline, flared sides and sheer together. The last
   // stations gather at the bow. A continuous rail follows the gunwale.
-  function hull(z,l,w,h,c,deck,profile='launch'){
+  const along=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+  function hull(z,l,w,h,c,deck,profile='launch',stripe){
+    const ferry=profile==='launch', ship=profile==='barque';
+    const boards=ship?[deck]:ferry?[0xb38859,oak,0xc69c6c,oak,0xb38859,oak,0xc69c6c]:
+      [wood,0x784d32,0x936544,wood,0x784d32];
     const rows=[[-1,profile==='gondola' ? .04 : .6,1.18],[-.79,.92,1.02],[-.48,1,1],[.39,1,1],[.7,.83,1.06],[.91,.37,1.21],[1,.026,1.34]];
     const pt=([x,r,t],s,low)=>[x*l*(low ? .93 : 1),low?-.24:t*h,z+s*r*w*(low ? .73 : 1)];
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1], b=rows[i];
       const p=pt(a,-1),q=pt(a,1),r=pt(b,1),u=pt(b,-1);
-      face(p,q,r,u,deck);
+      // Lay the planks into the loft itself. They narrow towards the
+      // stem and share the walking surface, with no overlays to shimmer.
+      for(let j=0;j<boards.length;j++){
+        const t=j/boards.length, v=(j+1)/boards.length;
+        face(along(p,q,t),along(p,q,v),along(u,r,v),along(u,r,t),boards[j]);
+      }
       for(const s of sides){
         const left=pt(a,s),right=pt(b,s), l0=pt(a,s,1), r0=pt(b,s,1);
-        face(left,right,r0,l0,c);
+        if(ship)face(left,right,r0,l0,c);
+        else{
+          // The stripe turns with the flare, including the pointed bow.
+          const a=along(left,l0,.09),b=along(right,r0,.09);
+          const d=along(left,l0,.15),e=along(right,r0,.15);
+          face(left,right,b,a,c);
+          face(a,b,e,d,stripe);
+          // A darker boot topping sits just above the waterline.
+          const boot=(p,q)=>along(p,q,(p[1]-.083)/(p[1]+.24));
+          const f=boot(left,l0),g=boot(right,r0);
+          face(d,e,g,f,c);
+          face(f,g,r0,l0,ferry?0x203944:0x131b20);
+        }
         spar(left,right,.065*h+.025,wood);
         if(profile==='barque'){
           // The barque's sheer rises at both ends. Carry the bright
@@ -110,7 +131,17 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     // Bridge. Give the fixed Water Gate transfer deck standing headroom.
     const drop=moored ? 0 : .64;
     const length=11.4,width=2.68,height=.6;
-    hull(z,length/2,width/2,height,covered?c:cream,oak);
+    hull(z,length/2,width/2,height,covered?c:cream,oak,'launch',covered?cream:c);
+    // Engine access cover on the after deck, clear of the boarding aisle.
+    box(-3.84,.657,z,1.74,.112,1.08,wood);
+    box(-3.84,.717,z,1.58,.025,.95,oak);
+    if(full)for(const s of sides){
+      box(-3.84+s*.54,.737,z,.079,.019,.99,brass);
+      for(let j=1;j<=3;j++){
+        const x=-3.84+s*j*.122;
+        face([x,.731,z-.32],[x+.038,.731,z-.32],[x+.038,.731,z+.32],[x,.731,z+.32],iron);
+      }
+    }
     for(const s of sides){
       for(const t of sides){
         // Leave the central boarding aisle open. Tuck the last seat
@@ -148,9 +179,6 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       box(4,1.42+screen/2,z+s*.6,.084,screen,.04,brass);
       face([4,1.42,z+s*.58],[4,1.42,z+s*.48],
         [4,1.42+screen,z+s*.54],[4,1.42+screen,z+s*.58],0x456271);
-      // Painted sheer line along the flat section of the hull.
-      face([-2.73,.51,z+s*1.306],[2.22,.51,z+s*1.306],
-        [2.22,.557,z+s*1.327],[-2.73,.557,z+s*1.327],covered?cream:c);
     }
     if(full){
       // A small circular dial alongside the wheel, a facing and pointer.
@@ -160,6 +188,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
           dial(i+1,.093,3.375),dial(i,.093,3.375),brass);
         for(const p of [dial(i,.093,3.375),dial(i+1,.093,3.375),dial(i,0,3.375)])put(p,cream);
       }
+      box(3.145,1.22,z,.072,.084,.084,brass);
       for(const p of [dial(0,.012,3.372),dial(6,.012,3.372),dial(4,.085,3.372)])put(p,iron);
       for(const s of sides)for(const t of sides)for(const r of sides){
         const seam=(x,d)=>[s*2.45+x, .902, z+t*.86+r*.079+d];
@@ -169,8 +198,8 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       spar([3.16,1.22,z],[3.4,1.22,z],.056,brass);
       const rim=i=>[3.16,1.22+.2*Math.sin(i*Math.PI/6),z+.2*Math.cos(i*Math.PI/6)];
       for(let i=0;i<12;i++){
-        spar(rim(i),rim(i+1),.032,wood);
-        if(i%3===0)spar([3.16,1.22,z],rim(i),.023,brass);
+        spar(rim(i),rim(i+1),.039,dark);
+        if(i%3===0)spar([3.16,1.22,z],rim(i),.029,brass);
       }
     }
     if(covered)for(const x of [-3,3])for(const s of sides){
@@ -180,18 +209,50 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     return {z,length,width,height,canopy:covered?2.92-drop:0};
   }
   function gondola(z){
-    hull(z,5.3,.73,.4,dark,wood,'gondola');
+    hull(z,5.3,.73,.4,dark,wood,'gondola',brass);
+    spar([-5.2,.47,z],[-5.45,1.18,z],.1,dark);
     for(const s of sides){
-      spar([s*5.2,.5,z],[s*5.45,1.18,z],.1,s>0?0x81969e:dark);
       box(s*1.62,.67,z,.52,.26,1.17,red);
-      box(s*1.87,.92,z,.1,.66,1.18,dark);
+      box(s*1.87,.84,z,.1,.84,1.18,dark);
+      box(s*1.79,1.006,z,.08,.425,1.08,0x8a3020);
+      // Padded back, divided by narrow welts, with a curved top rail.
+      for(let j=-2;j<=2;j++){
+        const u=z+j*.18;
+        face([s*1.747,.8,u-.007],[s*1.747,.8,u+.007],
+          [s*1.747,1.21,u+.007],[s*1.747,1.21,u-.007],red);
+      }
+      const crest=j=>[s*1.87,1.26+.088*Math.cos(j*Math.PI/4),z+j*.304];
+      for(let j=-2;j<2;j++){
+        const a=crest(j),b=crest(j+1);
+        face(a,b,[b[0],1.23,b[2]],[a[0],1.23,a[2]],dark);
+        spar(a,b,.045,brass);
+      }
     }
     // The oar pivots in this fork at the quarter, beyond the seats.
     spar([-2.81,.39,z+.71],[-2.81,.71,z+.71],.09,wood);
     for(const s of sides)spar([-2.81,.62,z+.71],[-2.81+s*.125,.84,z+.71],.05,wood);
 
-    // The six teeth of a Venetian ferro project from a common stem.
-    for(let i=0;i<6;i++)box(5.45+i*.025,.73+i*.08,z,.26,.036,.052,0x81969e);
+    // The ferro sweeps back over the stem. Root each of its six teeth
+    // in the curved blade so the comb stays connected from either side.
+    const silver=0x9aaeb2, stem=y=>5.23+.26*(y-.48);
+    const blade=[[.48,5.17,5.29],[1.13,stem(1.13)-.06,stem(1.13)+.06],
+      [1.19,5.26,5.47],[1.32,5.1,5.46],[1.37,5.04,5.33],[1.39,5.18,5.25]];
+    for(let j=1;j<blade.length;j++){
+      const [y,l,r]=blade[j-1],[h,a,b]=blade[j];
+      for(const side of sides){
+        const u=z+side*.036;
+        face([l,y,u],[r,y,u],[b,h,u],[a,h,u],silver);
+        const x=side<0?l:r,v=side<0?a:b;
+        face([x,y,z-.036],[x,y,z+.036],[v,h,z+.036],[v,h,z-.036],0x667779);
+      }
+    }
+    const [y,l,r]=blade.at(-1);
+    face([l,y,z-.036],[r,y,z-.036],[r,y,z+.036],[l,y,z+.036],silver);
+    for(let i=0;i<6;i++){
+      const y=.675+i*.08;
+      box(stem(y)+.129,y,z,.245,.035,.052,silver);
+    }
+    box(stem(1.075)-.114,1.075,z,.223,.035,.052,silver);
     return {z,length:10.6,width:1.46,height:.4,canopy:0};
   }
   function access(id,e,n,a,x0=0,start=-8,end=6.4,low=.58,sign=1){
@@ -358,8 +419,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       east,north,a,geometry(),[hull]);
     const boat={key,stop,e:east,n:north,yaw:Math.PI-a,...vessel(carId,title,mesh,hull,gate)};
     if(gate){
-      spar([-.79,.34,-1],[1.41,-.64,1.69],.06,oak);
-      spar([1.17,-.53,1.4],[1.41,-.64,1.69],.12,oak);
+      // Keep the shaft centred on the fork pivot. The flared blade
+      // dips on the power stroke and clears the surface on recovery.
+      const blade=(t,w)=>[1.41*t+.77*w,-.64*t,1.69*t-.64*w];
+      spar(blade(-.57,0),blade(.88,0),.06,oak);
+      spar(blade(-.57,0),blade(-.43,0),.068,wood);
+      for(const [a,b,u,v] of [[.86,.96,.03,.105],[.96,1.084,.105,.081]]){
+        face(blade(a,-u),blade(a,u),blade(b,v),blade(b,-v),wood);
+        spar(blade(a,0),blade(b,0),.026,oak);
+      }
       boat.oar=new T.Mesh(geometry(),material);
       boat.oar.position.set(-2.81,.71,.71);
       mesh.add(boat.oar);
