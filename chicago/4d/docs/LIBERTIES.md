@@ -50480,10 +50480,10 @@ strengths.
 
 **Decision:** Show the mapped state, territorial and national sites, principal halls, Midway concessions and southern exhibits as exterior reconstructions. Split the Midway walk around the wheel and its boarding platform.
 **Evidence:** Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See docs/RESEARCH/worlds-fairs/1893 and data/traces/fairgrounds/1893. Shepp’s photographs on pages 351 and 381 and Official Views plates 74, 76 and 78 show the entrances to California, Indiana, Brazil, Venezuela and Guatemala. The Cairo parade slide, Midway Types, the Jarvis stereograph and the Laird & Lee views show shop shades, displays and concession fronts. See the individual comparisons in RESEARCH/worlds-fairs/MIDWAY-VIEWS.md.
-**What is reconstructed:** Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates. The 57 revised approaches place the visitor on the adjoining paving or landing, using the modeled wall and the space a walker needs to stand. These offsets, the depths of the five pavilions’ arches and doorways, the use of the same treatment on opposite faces, closed doors, hardware, glass patterns, colors and relief are estimates. In Cairo the numbered Raphael & Benyakar shades follow a photograph. The positions, drape, colors and July 1 arrangement are inferred. The bays, merchandise, counters and thresholds in the Japanese, Indian and Turkish displays, the depth of the Irish towers, canopy placement, stonework and Hagenbeck signs and trim are reconstructed from available views.
+**What is reconstructed:** Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The [Ferris Wheel ride](RESEARCH/worlds-fairs/1893/FERRIS-WHEEL.md#taking-the-ride) compresses two turns into 100 seconds. The stops, ticket hours, hinges, threshold and car interior are estimates. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates. The 57 revised approaches place the visitor on the adjoining paving or landing, using the modeled wall and the space a walker needs to stand. These offsets, the depths of the five pavilions’ arches and doorways, the use of the same treatment on opposite faces, closed doors, hardware, glass patterns, colors and relief are estimates. In Cairo the numbered Raphael & Benyakar shades follow a photograph. The positions, drape, colors and July 1 arrangement are inferred. The bays, merchandise, counters and thresholds in the Japanese, Indian and Turkish displays, the depth of the Irish towers, canopy placement, stonework and Hagenbeck signs and trim are reconstructed from available views.
 Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See [the pavilion studies](RESEARCH/worlds-fairs/1893/NATIONAL-PAVILIONS.md) for the limits of the façade and camera reconstructions.
 **How to resolve:** Check individual elevations and panoramic photographs against the plan. Refine the water mask at the southern inlets before placing the remaining wet sites.
-**Ticket:** T-4189, T-4224, T-4225, T-4226, T-4333, T-4340.
+**Ticket:** T-4189, T-4224, T-4225, T-4226, T-4333, T-4340, T-4351.
 **Recorded:** 2026-12-15.
 
 ### L-1933-exhibition-districts — The lagoon, northern entrance and southern fairgrounds
@@ -50680,6 +50680,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4332.
 **Recorded:** 2026-12-15.
 
+### L-distant-sprays — Leaf groups seen across a street
+
+**Decision:** Show two leafy sprays angled around a common ridge when a broadleaf tree is too far away to draw its twigs. Draw isolated elm groups partway toward a neighbouring group when the supporting twig drops out.
+**Evidence:** The elm photographs discussed in L-elm-vase-3017 show the gaps between the arms. They do not resolve the locations of individual leaf groups.
+**What is reconstructed:** The grouping, tilt and overlap of leaves. The pair of sprays represents part of a crown. No tree location, species record or date changes.
+**How to resolve:** Compare the outline against street photographs from different directions and distances. See also L-elm-height.
+**Ticket:** T-4345.
+**Recorded:** 2026-12-15.
+
 ### L-1893-fair-people — Visitors and staff on a summer outing
 
 **Decision:** Scatter anonymous visitors along the fair walks and place attendants, servers and street cleaners by the entrances, refreshment stands and walks.
@@ -50687,4 +50696,13 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Limits:** The posts, number discs, staffing hours and individual clothes are conjectural. Reused summer costumes include approximations from 1904. The scene deliberately samples a small part of the public.
 **How to resolve:** Compare dated street photographs with booth assignments, uniform orders and concession payrolls.
 **Ticket:** T-4347.
+**Recorded:** 2026-12-15.
+
+### L-walk-views-4352 — What catches a passerby's eye
+
+**Decision:** Give a few nearby walkers time to look at the river, read a sign, watch the Wheel, admire a Basin monument or look at a garden. Allow a brief nod between passersby and occasional nods in conversation.
+**Evidence:** The existing walks, rendered signboards, water and plantings bound the views. The Ferris Wheel, Columbian Fountain and Statue of the Republic use their modelled positions in the 1893 fair plan. See the [fair visitor notes](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md).
+**What is reconstructed:** The timing, attention and gestures are imagined. A glance implies no relationship or documented visit. Residents use their existing pauses. A fair visitor may stop on the same promenade for a few seconds.
+**How to resolve:** Prefer a dated account of a particular walk or meeting where one exists.
+**Ticket:** T-4352.
 **Recorded:** 2026-12-15.

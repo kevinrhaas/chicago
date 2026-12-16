@@ -66,7 +66,7 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
         place() {}, setState(state) { this.state = state; },
         life: { nod() { actor.nods++; }, attend(p) { actor.focus = p; } }, nods: 0,
         actions: { setTalk(on) { actor.talking = on; } } };
-      const w = { actor, since: 3, source: { windowAt: lookup, phase, kind: 'errand' },
+      const w = { actor, since: 3, source: { sightAt: lookup, phase, kind: 'errand' },
         route: [[-10,-3], [-10,-2], [-10,0], [30,0], [30,-2], [30,-3]] };
       held.set(actor, w);
       return w;
@@ -78,6 +78,22 @@ const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
       }
     }
     return { add, tick, scene };
+  }
+  {
+    const { add, tick } = fixture();
+    const sight = () => ({ e: 0, n: -30, height: 25 });
+    const [visitor, passing, edge] = [0, 2, -8].map(e => {
+      const w = add(e, 0.7, sight);
+      w.source.kind = 'stroll';
+      w.source.interest = 0.2;
+      w.route = [[-10, 0], [30, 0]];
+      return w;
+    });
+    tick(32);
+    ok(visitor.actor.state === 'standing' && visitor.actor.focus?.y === 25, 'looks up from a two-point promenade');
+    ok(!passing.pause && !visitor.pause.other && !edge.pause, 'no chats across lanes or stops in the fade');
+    tick(120);
+    ok(!visitor.pause && visitor.actor.state === 'walking' && visitor.actor.e > 1, 'walks on after sightseeing');
   }
   {
     const { add, tick, scene } = fixture();

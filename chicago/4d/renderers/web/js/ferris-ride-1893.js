@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The north booth sells a single simulated ticket. Six platforms board
+// abreast, then the same six cars discharge to the south. See FERRIS-WHEEL.md.
+import { createBoardWay, eyeOf, eyeTo } from './board-way.js';
+import { reducedMotion } from './motion.js';
+
+const dockSeconds = 6, tourSeconds = 100;
+// Stand by the last east window, facing between the rim and the corner post.
+const seat = car => ({ e:car.e+1.5, n:car.n-3.1, y:car.y+1.55 });
+const hint = label => ({label, action:null});
+
+function platform(w, s) {
+  for (const [i, p] of w.platforms.entries()) {
+    // Level with the actual sill and on the north landing, outside the
+    // closed gate. The two low staircases are wider toward the centre.
+    const x = Math.abs(s.e-w.e);
+    const central = i===2 || i===3;
+    const sameSide = (s.e-w.e)*(p.e-w.e)>0;
+    if (Math.abs(p.y-s.groundY)<.1 && Math.abs(s.n-p.n)<=1.18 &&
+        (central ? sameSide && x>=.36 && x<=4.8 : Math.abs(s.e-p.e)<=1.2)) return i;
+  }
+  return -1;
+}
+
+/** Called after the walker's look input. Return true while carrying the
+ * visitor. Keep the trip clock on the same visual seconds as the wheel. */
+export function createFerrisRide({wheel, walker, hour, eyeHeight=()=>1.65, reduce=reducedMotion}) {
+  const s = walker.state;
+  let phase='idle', held=null, index=-1, clock=0, dock=0, elapsed=0;
+  const way = createBoardWay({now:()=>clock, reducedMotion:reduce});
+  const active = () => phase!=='idle' && phase!=='ticket';
+  const near = w => Math.abs(s.e-w.e)<24 && s.n-w.n>=5 && s.n-w.n<30;
+
+  function prompt() {
+    if (phase==='boarding') return hint('Stepping aboard…');
+    if (phase==='leaving') return hint('Stepping off…');
+    if (phase==='riding' || phase==='top') {
+      return {label:phase==='top' ? 'Return to platform' : 'Finish ride',action:'finish'};
+    }
+    if (phase==='arrived') return {label:'Step off',action:'exit'};
+    if (s.flying) return null;
+    const w=wheel();
+    if (!w || !near(w)) return null;
+    const h=hour() ?? 9.25;
+    if (phase==='ticket') {
+      if (h<7.5 || h>=23) return null;
+      if (platform(w,s)<0) return hint('Ticket in hand · Climb the north stairs');
+      if (held!==w || dock<1) return hint('Ticket in hand · The car is stopping');
+      return {label:reduce() ? 'Board · View from the top' : 'Board · Two turns',action:'board'};
+    }
+    // The posted 50¢ and two turns are historical. Staffing hours are
+    // the daytime concession sample used for this visit.
+    if (h<9 || h>=18) return null;
+    const x=s.e-w.e, north=s.n-w.n;
+    if (north>=18.1 && Math.hypot(x+4.76,north-19.066)<=4) {
+      return {label:'Pay 50¢ · Ferris Wheel',action:'pay'};
+    }
+    return north>=17 && north<=23 && Math.abs(x)<6
+      ? hint('Tickets · West booth at the north entrance') : null;
+  }
+
+  function release() {
+    held?.release();
+    held=null;
+    dock=0;
+  }
+
+  function landing() {
+    const p=held.platforms[index];
+    return { e:p.e,n:2*held.n-p.n,y:p.y+eyeHeight(),bearing:180,pitch:0 };
+  }
+
+  function cancel({land=true}={}) {
+    if (phase==='idle') return false;
+    if (active() && land && !s.flying) eyeTo(walker,landing(),eyeHeight());
+    way.cancel();
+    release();
+    phase='idle';
+    return true;
+  }
+
+  function inCar(car, face=false) {
+    eyeTo(walker,{ ...seat(car), bearing:face ? 129 : -s.yaw*180/Math.PI, pitch:face ? -Math.PI/15 : s.pitch },1.55);
+  }
+
+  // A motion-reduced visitor can look freely from one still view.
+  function top() {
+    way.cancel();
+    phase='top';
+    elapsed=held.topTime(index);
+    inCar(held.ride(index,elapsed,null),true);
+  }
+
+  function act(action) {
+    // Test again on activation. A stale menu entry cannot buy or board
+    // from the other side of the grounds or use a ticket twice.
+    if (!action || action!==prompt()?.action) return false;
+    if (action==='pay') {
+      phase='ticket';
+      update(0);
+    } else if (action==='board') {
+      index=platform(held,s);
+      elapsed=0;
+      const car=held.ride(index,0,'north');
+      phase='boarding';
+      const line={e:car.e,n:car.n+6.45,y:car.y+eyeHeight()};
+      if (!way.begin({from:eyeOf(walker),nodes:[line,{...line,n:car.n+3.7},seat(car)],endBearing:129})) top();
+    } else {
+      // Finish skips the remaining turns, never the safe landing.
+      const car=held.ride(index,held.duration,'south');
+      if (phase!=='arrived') inCar(car);
+      phase='leaving';
+      const end=landing();
+      if (!way.begin({dir:'off',from:eyeOf(walker),nodes:[{...end,n:car.n-3.65},end]})) cancel();
+    }
+    return true;
+  }
+
+  function update(dt) {
+    if (phase==='idle') return false;
+    const seconds=Number.isFinite(dt) ? Math.max(0,dt) : 0;
+    clock+=seconds;
+    const w=wheel();
+    if (phase==='ticket') {
+      const h=hour() ?? 9.25;
+      if (h<7.5 || h>=23) { cancel(); return false; }
+      // Don't keep the attraction stopped if the visitor walks away.
+      if (held!==w || !w || !near(w) || s.flying) release();
+      if (w && near(w) && !s.flying) {
+        held=w;
+        if (dock<1) {
+          dock=reduce() ? 1 : Math.min(1,dock+seconds/dockSeconds);
+          held.dock(dock);
+        }
+      }
+      return false;
+    }
+    if (s.flying || held!==w) { cancel(); return false; }
+    if (phase==='boarding' || phase==='leaving') {
+      const on=phase==='boarding';
+      if (reduce()) { if (on) top(); else cancel(); return true; }
+      const q=way.place();
+      eyeTo(walker,q,eyeHeight());
+      if (q.done) {
+        if (!on) cancel();
+        else {
+          phase='riding';
+          held.ride(index,0,null);
+        }
+      }
+    } else {
+      if (phase==='riding') {
+        if (reduce()) { top(); return true; }
+        elapsed=Math.min(held.duration,elapsed+seconds*held.duration/tourSeconds);
+        if (elapsed===held.duration) phase='arrived';
+      }
+      inCar(held.ride(index,elapsed,phase==='arrived' ? 'south' : null));
+    }
+    return true;
+  }
+
+  const nearWheel = () => held && Math.hypot(s.e-held.e,s.n-held.n)<50;
+  return { nearWheel, get active() {return active();}, get phase() {return phase;}, prompt, act, update, cancel };
+}
+// A nearby action in the same quick column as Interact. The ticket is
+// simulated and stays with this visit. No account or payment service.
+export function mountFerris({ ride, canUse, hud, column, menuOpen }) {
+  const button = document.createElement('button');
+  button.id = 'ferris-action';
+  button.type = 'button';
+  button.className = 'chip';
+  button.style.cssText = 'max-width:min(16rem,62vw);white-space:normal;pointer-events:auto;line-height:1.35;height:auto;padding:9px 12px;color:var(--accent)';
+  button.hidden = true;
+  button.setAttribute('aria-live','polite');
+  column?.prepend(button);
+  const prompt = () => canUse() ? ride.prompt() : null;
+  let offered = null;
+  function paint() {
+    const p = menuOpen() ? null : prompt();
+    const text = p?.label ?? '';
+    if (button.textContent !== text) button.textContent = text;
+    button.hidden = !p;
+    offered = p?.action;
+    button.disabled = !offered;
+  }
+  function choose(action) {
+    if (!action || prompt()?.action !== action || !ride.act(action)) return false;
+    if (action === 'pay') hud.say('Ticket in hand. Climb the north stairs and choose Board at the gate.');
+    if (action === 'board') hud.say('Look around as you ride. Step off on the south side.');
+    paint();
+    return 'close';
+  }
+  button.addEventListener('click',()=>choose(offered));
+  const row = () => {
+    const p = prompt();
+    if (!p?.action) return null;
+    return { id:'ferris/'+p.action, title:p.label, icon:'explore',
+      detail:p.action==='pay' ? 'Two turns · Simulated fare' : 'Ferris Wheel', run:()=>choose(p.action) };
+  };
+  return {paint, row};
+}

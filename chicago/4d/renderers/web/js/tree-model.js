@@ -2102,20 +2102,45 @@ function elmGroups(clumps, count) {
   return groups;
 }
 
+// T-4345. Gather the leaves around a ridge through the cluster. Each
+// side recedes independently, so a view along one still sees the other.
+function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=false) {
+  if (!(size>0)) return;
+  const a = Math.atan2(outward[2],outward[0]) + (rnd()-.5)*1.6;
+  const front = norm([Math.cos(a), .15+.28*outward[1], Math.sin(a)]);
+  const across = norm(cross([0,1,0],front));
+  const up = cross(front,across);
+  const tilt = .7*dot(dir,across) + (rnd()-.5)*1.45;
+  const run = norm(add(up,mul(across,tilt)));
+  const side = cross(run,front);
+  const width = size*(.92+.18*rnd());
+  const height = size*(willow ? .83 : .61+.14*rnd());
+  const depth = width*(.86+.35*rnd());
+  const k = buf.count;
+  const vertex = (x,y,z,s,t) => {
+    const p = add(at,add(mul(run,y),add(mul(side,x),mul(front,z))));
+    const n = norm(add(front,add(mul(side,x/size*.78),mul(up,y/size*.58))));
+    // Mark these paired sprays in the positive U range above the atlas.
+    // The ridge has a single wind weight and position on both faces.
+    const uv = atlasUV(LEAF_GRID,tile,s,t);
+    uv[0] += 2;
+    buf.vert(p,n,colour,uv,flex+.07*(1+y/height));
+  };
+  vertex(-width,(rnd()-.5)*height*.98,-depth*.74,.99,.5);
+  vertex(0,-height,depth*.26,.01,.01);
+  vertex(0,height,depth*.26,.01,.99);
+  vertex(width,(rnd()-.5)*height*.98,-depth*.74,.99,.5);
+  buf.tri(k,k+1,k+2);
+  buf.tri(k+2,k+1,k+3);
+}
+
 // Follow the actual twig. In the street view a shoot twists between
 // successive leaf pairs and bends at its tip. The close view carries
 // two diverging woody shoots with individual terminal blades.
 function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
-  const far = lod==='far' || lod==='distant';
-  const size = c.r*scale*(far ? .94 + rnd()*.12 : .95 + rnd()*.56);
-  // At distance the buds represent an entire arch. A tuft can hang
-  // beneath its branch even where the average twig runs horizontally.
-  const lean = randUnit(rnd);
-  const axis = far ? norm([c.dir[0]*.74+lean[0]*.42,
-    (c.dir[1]<0 ? -1 : 1)*(.21+.52*Math.abs(lean[1])), c.dir[2]*.74+lean[2]*.42])
-    : norm(add(c.dir,mul(lean,.55)));
-  const side = far ? norm(cross(axis,add(outward,mul(randUnit(rnd),.84))))
-    : norm(cross(axis,randUnit(rnd)));
+  const size = c.r*scale*(.95 + rnd()*.56);
+  const axis = norm(add(c.dir,mul(randUnit(rnd),.55)));
+  const side = norm(cross(axis,randUnit(rnd)));
   if (buf.sprays) {
     let fork;
     for (const sign of [-1,1]) {
@@ -2124,27 +2149,23 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
     }
     return;
   }
-  const tile = far || (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
+  const tile = (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
   const [u,v,lo,hi] = LEAF_CROP[tile];
-  const h = size*(far ? 1 : lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
-  const w = h*(far ? .89 + rnd()*.20 : .80 + rnd()*.38);
+  const h = size*(lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
+  const w = h*(.80 + rnd()*.38);
   const across = norm(cross(side,axis));
   // Spread a longer turn over the near spray's two sections. At mid,
   // forcing that turn through a single diagonal gave a hard fan edge.
-  const twist = (rnd()<.5 ? -1 : 1)*(far ? .24 + rnd()*.19
-    : lod==='mid' ? .38 + rnd()*.35 : .75 + rnd()*.51);
+  const twist = (rnd()<.5 ? -1 : 1)*(lod==='mid' ? .38 + rnd()*.35 : .75 + rnd()*.51);
   const layers = lod==='near' ? 2 : 1;
-  const origin = far ? sub(c.at,mul(axis,h*.45)) : c.at;
   const facing = dot(cross(side,axis),outward)<0 ? -1 : 1;
   for (let i=0;i<=layers;i++) {
     const t = i/layers;
     const angle = twist*t;
     const edge = add(mul(side,Math.cos(angle)),mul(across,Math.sin(angle)));
-    const at = add(origin,mul(axis,h*t));
-    if (!far) {
-      const bow = h*t*t*twist*.18;
-      for (let j=0;j<3;j++) at[j]+=bow*across[j];
-    }
+    const at = add(c.at,mul(axis,h*t));
+    const bow = h*t*t*twist*.18;
+    for (let j=0;j<3;j++) at[j]+=bow*across[j];
     at[1] -= h*t*t*(c.hang ? .18 : .08);
     const face = cross(edge,axis);
     const n = norm(add(mul(outward,facing),mul(face,.43)));
@@ -2152,7 +2173,7 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
     for (const a of [u,v]) {
       const pos = add(at,mul(edge,(a-.5)*w));
       // Opposite edges leave the centre at different elevations.
-      pos[1] += (a-.5)*w*twist*(far ? .29 : .39)*(t-.34);
+      pos[1] += (a-.5)*w*twist*.39*(t-.34);
       buf.vert(pos,n,colour,atlasUV(LEAF_GRID,tile,a,lerp(lo,hi,t)),flex+t*.14);
     }
     if (i) { buf.tri(k-2,k-1,k); buf.tri(k,k-1,k+1); }
@@ -2399,9 +2420,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const wood = new Buf();
   const leaves = new Buf();
   leaves.elm = sk.elm || (spec.arch ?? spec.speciesId ?? '').startsWith('ulmus_');
-  leaves.broad = sk.H>4 && !spec.dead && !arch.core && !spec.evergreen
-    && (lod==='near' || lod==='mid') && arch.leaf!=='scale' && arch.leaf!=='needle'
-    ? arch.leaf : null;
+  const broadleaf = sk.H>4 && !spec.dead && !arch.core && !spec.evergreen
+    && arch.leaf!=='scale' && arch.leaf!=='needle';
+  leaves.broad = broadleaf && (lod==='near' || lod==='mid') ? arch.leaf : null;
   const sides = arch.cane && lod === 'near' ? [3, 3, 3, 0]
     : arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
   const barkTile = BARK_TILES[arch.bark] ?? 0;
@@ -2629,6 +2650,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       : sk.clumps.filter((c,i)=>i%spacing===0);
     const limit = Math.max(1,samples.length-Math.ceil(Math.max(0,extraWoodTris)/2));
     const groups = elmGroups(sk.clumps,limit);
+    for (const g of groups) g.reach = len(sub(centre,g.at));
     const open = new Set(clumps);
     const size = sk.R*(far ? .56 : .78);
     for (let i=0;i<groups.length;i++) {
@@ -2637,7 +2659,20 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       const g = groups[i];
       g.r = Math.min(size*1.18, size*.61 + g.span*.33);
       lrnd = mulberry32(leafSeeds.get(bud));
-      elmCards(leaves,g,lod,shade(g.at),leafScale,sunTile,clumpTile,lrnd);
+      const {outward,colour,flex} = shade(g.at);
+      // Long pendant shoots lose their supporting twig at this distance.
+      // Draw their leaf mass back along the arch toward the nearest group
+      // inside it, using the summer centres even after some leaves fall.
+      let support = centre;
+      let gap = g.reach;
+      for (const other of groups) {
+        if (other.reach>=g.reach) continue;
+        const d = len(sub(other.at,g.at));
+        if (d<gap) { gap=d; support=other.at; }
+      }
+      const pull = gap > g.r*.42 ? Math.min(.52,1-g.r*.42/gap) : 0;
+      const at = add(g.at,mul(sub(support,g.at),pull));
+      crownTuft(leaves,at,g.dir,g.r*leafScale,clumpTile,colour,outward,flex,lrnd);
     }
   } else if (lod === 'far' || lod === 'distant') {
     // The crown as a few broad masses: clumps binned by bearing and height,
@@ -2674,9 +2709,17 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // T-1934: a sheared plant's masses are its body's texture, not its outline: held to
       // its own clipped face, so no spray stands out of the shape the shears left.
       const size = arch.core ? Math.min(want, room, sk.R * 0.7) : Math.min(want, room);
-      // One card per mass, grown outward from the crown so it faces whoever is
-      // looking at that side, set back by a third of its length so the mass is
-      // centred on its bin, not hung outside it. The cap's card lies up.
+      if (broadleaf) {
+        const dir = norm(g.dir);
+        const extent = Math.min(size, .84*sk.R);
+        const pairs = size < want*.7 ? 2 : 1;
+        for (let i=0; i<pairs; i++) {
+          crownTuft(leaves,at,dir,extent,clumpTile,colour,outward,flex,lrnd,arch.leaf==='willow');
+        }
+        continue;
+      }
+      // The remaining plants keep the outward-facing mass centred on
+      // its bin. The cap faces up and clipped foliage stays in bounds.
       const d1 = norm(add(outward, [0, 0.35, 0]));
       card(leaves, sub(at, mul(d1, size * 0.35)), d1, size, clumpTile, colour, outward, flex, lrnd);
       if (size < want * 0.7 && !arch.core) card(leaves, sub(at, mul(d1, size * 0.35)), d1, size, clumpTile, colour, outward, flex, lrnd);

@@ -4,6 +4,10 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Riding the Ferris Wheel
+
+Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-WHEEL.md#taking-the-ride) cover the simulated 50¢ ticket, six boarding positions, compressed time, reduced motion and the south exit. Check the boarding path and sightlines before adding the conductor and wire chairs.
+
 ## Fair visitors and workers
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
