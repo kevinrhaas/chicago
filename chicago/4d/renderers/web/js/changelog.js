@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3924, ts: '2026-12-16T19:41:48.466Z', date: 'Dec 16, 2026, 1:41 PM CT', title: 'Fair gardens, terrace walks and illuminated towers', kind: 'improvement',
+    items: [
+      'In 1893, look for carved entrances, patterned gallery screens and new planting at the Woman’s, Mines and Horticultural buildings.',
+      'Climb four ramps at General Exhibits in 1933. Visit the Hall of Religion gardens and Adler’s reflecting pools.',
+      'After dusk, look across the lagoon for red light between the Federal Building’s pale towers.',
+    ] },
   { v: 3923, ts: '2026-12-16T19:21:27.347Z', date: 'Dec 16, 2026, 1:21 PM CT', title: 'Follow the branches of a distant tree', kind: 'improvement',
     items: [
       'Look down an 1871 street to see trunks beneath the distant crowns.',
