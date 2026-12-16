@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3904, ts: '2026-12-16T05:41:24.436Z', date: 'Dec 15, 2026, 11:41 PM CT', title: 'Walk with the 1933 fair crowds', kind: 'improvement',
+    items: [
+      'Watch visitors circle the Hall of Science court, look up at the Sky Ride and queue for the Midway shows.',
+      'Companions glance at one another, slow down to talk and turn back together.',
+    ] },
+  { v: 3903, ts: '2026-12-16T05:18:33.669Z', date: 'Dec 15, 2026, 11:18 PM CT', title: 'Closer-fitting collars and more relaxed hands on the street', kind: 'improvement',
+    items: [
+      'Frances now rests one hand over the other without poking her fingertips through her cuff.',
+      'John’s collar meets his lapels, and Patrick’s red scarf lies over his shirt.',
+      'Loose hair trails a walk, and a trailing shoe stays on the upper step longer.',
+    ] },
+  { v: 3902, ts: '2026-12-16T04:57:22.945Z', date: 'Dec 15, 2026, 10:57 PM CT', title: 'Ride the 1933 fair', kind: 'feature',
+    items: [
+      'Open Go to and choose Stops. Board a Greyhound bus, electric train, launch, gondola, Sky Ride car or Midway ride.',
+      'Look for summer visitors, ticket clerks, guides, café workers and sweepers along the fair walks and at the entrances.',
+    ] },
   { v: 3901, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Walk the Forestry veranda and compare six fair exhibits', kind: 'improvement',
     items: [
       'In 1893, walk among the bark-covered columns at Forestry and examine the Canada Pavilion and the intact Cold Storage House.',

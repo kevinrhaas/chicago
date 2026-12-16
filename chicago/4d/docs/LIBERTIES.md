@@ -50737,3 +50737,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Check dated rosters, concession photographs, window sections, uniform orders and July 1 gate counts.
 **Ticket:** T-4349.
 **Recorded:** 2026-12-15.
+
+### L-1933-promenade-crowds — An outing on the fair walks
+
+**Decision:** Add 594 walkers on 234 circuits and 36 visitors in attraction queues. Let companions turn and gesture to each other and some walkers pause to look at exhibits.
+**Evidence:** The fair guide, view book, Midway photographs and surveyed promenades. See [the visitor study](RESEARCH/worlds-fairs/1933/VISITORS.md) and [walk survey](RESEARCH/worlds-fairs/1933/ROUTE-AUDIT.md).
+**What is reconstructed:** The numbers, spacing, queues, walking speeds, individual routes and social exchanges illustrate a visit. They are not attendance estimates. The queues stay in place as rides operate.
+**How to resolve:** Compare dated films of specific courts and entrances with gate counts and concession logs for July 1.
+**Ticket:** T-4365.
+**Recorded:** 2026-12-15.

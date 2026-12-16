@@ -284,24 +284,39 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     return res;
   }
 
-  /** Heel, ball and toe of a foot on the ground, from the skin weighted to it. */
-  function footShape(next, s, A, B) {
-    let minZ = Infinity, maxZ = -Infinity, minY = Infinity;
-    const v = new THREE.Vector3();
+  // T-4367. A fresh walker used to scan the full skin twice, most of it
+  // nowhere near either shoe. Read each influence once, keeping both sums
+  // (a vertex can straddle the two sides) and the same bind-space bounds.
+  function measureFeet(next) {
+    const bounds = () => ({ minZ: Infinity, maxZ: -Infinity, minY: Infinity });
+    const left = bounds(), right = bounds(), v = new THREE.Vector3();
+    function take(b, ankle) {
+      if (Math.abs(v.x - ankle.x) > 0.09) return;
+      b.minZ = Math.min(b.minZ, v.z); b.maxZ = Math.max(b.maxZ, v.z); b.minY = Math.min(b.minY, v.y);
+    }
     next.traverse((o) => {
       if (!o.isSkinnedMesh || !o.geometry?.attributes?.skinWeight) return;
-      const g = o.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-      const want = new Set([`foot_${s}`, `ball_${s}`].map((n) => o.skeleton.bones.findIndex((b) => b.name === n)).filter((i) => i >= 0));
-      if (!want.size) return;
+      const { position: pos, skinIndex: si, skinWeight: sw } = o.geometry.attributes;
+      const index = (name) => o.skeleton.bones.findIndex((b) => b.name === name);
+      const lf = index('foot_l'), lb = index('ball_l'), rf = index('foot_r'), rb = index('ball_r');
+      if (lf < 0 && lb < 0 && rf < 0 && rb < 0) return;
       for (let i = 0; i < pos.count; i++) {
-        let w = 0;
-        for (let k = 0; k < 4; k++) if (want.has(si.getComponent(i, k))) w += sw.getComponent(i, k);
-        if (w < 0.6) continue;
+        let l = 0, r = 0;
+        for (let k = 0; k < 4; k++) {
+          const j = si.getComponent(i, k);
+          if (j === lf || j === lb) l += sw.getComponent(i, k);
+          else if (j === rf || j === rb) r += sw.getComponent(i, k);
+        }
+        if (l < 0.6 && r < 0.6) continue;
         v.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix).applyMatrix4(bindToBody);
-        if (Math.abs(v.x - A.x) > 0.09) continue;
-        minZ = Math.min(minZ, v.z); maxZ = Math.max(maxZ, v.z); minY = Math.min(minY, v.y);
+        if (l >= 0.6) take(left, rest.foot_l.p);
+        if (r >= 0.6) take(right, rest.foot_r.p);
       }
     });
+    return { l: left, r: right };
+  }
+
+  function footShape({ minZ, maxZ, minY }, A, B) {
     const ok = Number.isFinite(minZ) && maxZ - minZ > 0.15 && maxZ - minZ < 0.36 && minY < A.y;
     const sole = ok ? Math.max(0, minY) : 0;
     return {
@@ -323,15 +338,16 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     if (!(across.lengthSq() > 1e-6)) { bound = false; return false; }
     right.copy(across.normalize());
     fwd.copy(UP).cross(right).normalize();
+    const feetBounds = measureFeet(next);
     for (const s of SIDES) {
       const H = rest[`thigh_${s}`].p, K = rest[`calf_${s}`].p, A = rest[`foot_${s}`].p, B = rest[`ball_${s}`].p;
       const L = leg[s];
       L.side = s === 'l' ? 1 : -1;                 // +1 left: the figure's left is -right
       L.l1 = H.distanceTo(K); L.l2 = K.distanceTo(A);
       L.hipOff = H.clone().sub(rest.pelvis.p);
-      L.thighAlong = K.clone().sub(H).normalize();
-      L.calfAlong = A.clone().sub(K).normalize();
-      L.shape = footShape(next, s, A, B);
+      L.thighBasis = restBasis(K.clone().sub(H).normalize());
+      L.calfBasis = restBasis(A.clone().sub(K).normalize());
+      L.shape = footShape(feetBounds[s], A, B);
       L.ankle = A.clone();
       L.ankleUp = A.y - L.shape.sole;
       L.hipHeight = H.y - L.shape.sole;
@@ -425,6 +441,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qh = new THREE.Quaternion(), qr = new THREE.Quaternion();
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), vh = new THREE.Vector3(), vh2 = new THREE.Vector3();
   const mA = new THREE.Matrix4(), mB = new THREE.Matrix4();
+  const bend = new THREE.Vector3(), kneeAt = new THREE.Vector3(), reach = new THREE.Vector3();
+  const along = new THREE.Vector3(), axis = new THREE.Vector3(), cross = new THREE.Vector3();
   const out = Object.fromEntries(BONES.map((n) => [n, new THREE.Quaternion()]));
   const pelvisPos = new THREE.Vector3();
   const poses = { l: { A: new THREE.Vector3() }, r: { A: new THREE.Vector3() } };
@@ -908,7 +926,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       out.pelvis.setFromAxisAngle(UP, now.yaw).multiply(q1.setFromAxisAngle(fwd, now.roll)).multiply(rest.pelvis.q);
       for (const s of SIDES) {
         const p = poses[s];
-        const H = hipNow(s, new THREE.Vector3());
+        const H = hipNow(s, vh);
         solveLeg(s, H, p.A, (p.yaw + now.yaw) / 2, out[`thigh_${s}`], out[`calf_${s}`]);
         footTurn(out[`foot_${s}`], p.pitch, p.yaw).multiply(rest[`foot_${s}`].q);
         footTurn(out[`ball_${s}`], p.pitch + p.toe, p.yaw).multiply(rest[`ball_${s}`].q);
@@ -951,19 +969,23 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     if (n.lengthSq() < 1e-8) n.copy(right).applyAxisAngle(UP, yaw);
     n.normalize();                                 // the knee's hinge: the leg's right
     const cosA = clamp((L.l1 * L.l1 + dist * dist - L.l2 * L.l2) / (2 * L.l1 * dist), -1, 1);
-    const b = new THREE.Vector3().crossVectors(n, d).normalize();
-    const E = new THREE.Vector3().copy(H).addScaledVector(d, L.l1 * cosA).addScaledVector(b, L.l1 * Math.sqrt(1 - cosA * cosA));
-    const W = new THREE.Vector3().copy(H).addScaledVector(d, dist);
-    align(thighQ, L.thighAlong, E.clone().sub(H), n).multiply(rest[`thigh_${s}`].q);
-    align(calfQ, L.calfAlong, W.sub(E), n).multiply(rest[`calf_${s}`].q);
+    bend.crossVectors(n, d).normalize();
+    kneeAt.copy(H).addScaledVector(d, L.l1 * cosA).addScaledVector(bend, L.l1 * Math.sqrt(1 - cosA * cosA));
+    reach.copy(H).addScaledVector(d, dist);
+    align(thighQ, L.thighBasis, along.subVectors(kneeAt, H), n).multiply(rest[`thigh_${s}`].q);
+    align(calfQ, L.calfBasis, along.subVectors(reach, kneeAt), n).multiply(rest[`calf_${s}`].q);
   }
-  /** The rotation taking a rest bone (along `from`, hinge = the body's right) to along `to`, hinge `hinge`. */
-  function align(q, from, to, hinge) {
-    const f = from.clone().normalize(), r0 = right.clone().addScaledVector(f, -right.dot(f)).normalize();
-    const t = to.clone().normalize(), r1 = hinge.clone().addScaledVector(t, -hinge.dot(t)).normalize();
-    mA.makeBasis(f, r0, f.clone().cross(r0));
-    mB.makeBasis(t, r1, t.clone().cross(r1));
-    return q.setFromRotationMatrix(mB.multiply(mA.transpose()));
+  // Only the posed basis changes each step. Rebuild the rest half on a
+  // body swap and keep the working vectors local to this walker's gait.
+  function restBasis(from) {
+    const f = from.normalize(), r = right.clone().addScaledVector(f, -right.dot(f)).normalize();
+    return new THREE.Matrix4().makeBasis(f, r, f.clone().cross(r)).transpose();
+  }
+  function align(q, basis, to, hinge) {
+    const t = to.normalize();
+    axis.copy(hinge).addScaledVector(t, -hinge.dot(t)).normalize();
+    mB.makeBasis(t, axis, cross.crossVectors(t, axis));
+    return q.setFromRotationMatrix(mB.multiply(basis));
   }
 
   if (scene && !bind(scene)) return null;
