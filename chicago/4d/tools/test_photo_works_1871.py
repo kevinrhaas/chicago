@@ -26,7 +26,9 @@ def points(t, tier):
 def check(t):
     w, d, h = t['width_m'], t['depth_m'], t['eave_m']
     bays = t['front_bays']
-    assert t['triangles']['near'] < 500 and t['triangles']['far'] <= 50
+    assert t['triangles']['near'] < 500
+    # Four walls, a closed roof and (on factories only) the distant stack.
+    assert t['triangles']['far'] == 18 + (10 if t.get('factory') else 0)
     for tier in ['far', 'near']:
         vertices = points(t, tier)
         # Both party walls must rise to the same line even as the tier changes.

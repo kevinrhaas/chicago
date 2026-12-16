@@ -10,7 +10,7 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "8b9edf24a9619aa0351d49bbd20925aa5bc6f3dee411c2863b8849b55bc14c2f",
+  "input_sha256": "6131b97eac703f0741205cc4b565f6119b6307af5d9be48276360f8cd9c5a612",
   "citations": [
     {
       "source_id": "aic_198675_carbutt_river_from_rush_street_bridge",
@@ -209,8 +209,8 @@
       ]
     }
   ],
-  "asset_sha256": "6eda620b6ab20393891d173b8c0c6c3c155c253e2e5225c26652e5c50f1cc075",
-  "asset_bytes": 3250692,
+  "asset_sha256": "6221531b34432b2df66aad80fcab46a5d1863c67501ad12f6ae4ae730aece613",
+  "asset_bytes": 3243856,
   "templates": [
     {
       "id": "timber_cottage",
@@ -939,7 +939,7 @@
       },
       "triangles": {
         "near": 472,
-        "far": 40
+        "far": 18
       },
       "variants": [
         {
@@ -966,7 +966,7 @@
           },
           "triangles": {
             "near": 360,
-            "far": 40
+            "far": 18
           }
         }
       ]
@@ -990,7 +990,7 @@
       },
       "triangles": {
         "near": 466,
-        "far": 50
+        "far": 28
       },
       "variants": [
         {
@@ -1017,7 +1017,7 @@
           },
           "triangles": {
             "near": 354,
-            "far": 50
+            "far": 28
           }
         }
       ]

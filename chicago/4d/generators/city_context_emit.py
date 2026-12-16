@@ -946,7 +946,7 @@ WORKS_VIEWS = {"aic_198675_carbutt_river_from_rush_street_bridge",
                "loc_pga_08309_whitefield_rush_street_bridge_1861"}
 
 
-def works_front(m, t, levels, far):
+def works_front(m, t, levels):
     """Give the brick works a raised roof edge and deep bays at the loading front."""
     w, d, h = t["width_m"], t["depth_m"], t["eave_m"]
     bays = t["front_bays"]
@@ -955,8 +955,6 @@ def works_front(m, t, levels, far):
     # tiers keeps the skyline in place as a block changes distance.
     for x in (-w / 2 + .15, w / 2 - .15):
         m.box(x-.15, x+.15, h+.18, h+.69, -d/2, d/2, "brick_wall", "stone_trim")
-    if far:
-        return
 
     # Vertical brickwork catches the light along each pier. Keep the
     # entrance leaves clear (the broadest take .70 of their bay) and
@@ -997,6 +995,7 @@ def build_mesh(t, slots, far=False, ring=False):
              ((w/2,-d/2),(w/2,d/2), t["side_bays"], False)]
     shopdoor = None
     hoists = set()
+    works = roof == "flat" and (t.get("warehouse") or t.get("factory"))
     for side_index, (a, b, bays, front) in enumerate(sides):
         rows, cols = (1, 1) if far else (t["storeys"], bays)
         for floor in range(rows):
@@ -1004,6 +1003,8 @@ def build_mesh(t, slots, far=False, ring=False):
                 p = [a[k] + (b[k] - a[k]) * bay / cols for k in range(2)]
                 q = [a[k] + (b[k] - a[k]) * (bay + 1) / cols for k in range(2)]
                 y0, y1 = (0, h) if far else (levels[floor], levels[floor + 1])
+                if far and works:
+                    y1 += .69 if side_index >= 2 else .18
                 kind = bay_kind(t, side_index, floor, bay, cols)
                 # T-4102: a walked door shows its leaf to the door's head where the storey allows
                 crop = door_crop(kind, y1 - y0) if not far and floor == 0 and kind in DOOR_CELL and not t.get("shop") else 0.0
@@ -1026,14 +1027,27 @@ def build_mesh(t, slots, far=False, ring=False):
     coping = h - .1
     if roof == "flat" and (t.get("shop") or t["id"] == "brick_rowhouse"):
         cornice(m, t, w, d, h, fam, far, t["front_bays"], ring)
+    elif far and works:
+        # At distance the side walls themselves form the parapets. Fold the
+        # narrow coping into the inside face, closing both ends with triangles.
+        # Ten roof triangles instead of three overlapping boxes (32).
+        low, high = h+.18, h+.69
+        half, z = w/2-.30, d/2
+        m.face([(-half,low,-z),(-half,low,z),(half,low,z),(half,low,-z)], "dark", (0,h,0))
+        for sign in (-1, 1):
+            outer, inner = sign*w/2, sign*half
+            m.face([(outer,high,-z),(outer,high,z),(inner,low,z),(inner,low,-z)],
+                   "stone_trim", (0,h,0), inward=True)
+            for end in (-z, z):
+                m.face([(outer,high,end),(outer,low,end),(inner,low,end)], "brick_wall", (0,h,0))
     elif roof == "flat":
         # A warehouse's or works' brick corbel table under a stone coping, with its underside.
         if not far:
             m.box(-w/2-.02, w/2+.02, h-.5, h-.2, -d/2-.14, d/2+.14, f"{fam}_wall", f"{fam}_wall", bottom=True)
         m.box(-w/2-.2, w/2+.2, h-.2, h+.18, -d/2-.2, d/2+.2, f"{fam}_trim", "dark", bottom=True)
         coping = h - .5
-        if t.get("warehouse") or t.get("factory"):
-            works_front(m, t, levels, far)
+        if works:
+            works_front(m, t, levels)
         if not far:
             m.box(-w/2+.28,w/2-.28,h+.18,h+.21,-d/2+.28,d/2-.28,"dark")
     elif roof == "gable":
