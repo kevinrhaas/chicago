@@ -125,27 +125,51 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     // Partition the arched galleries away from the sloping tower legs.
     for (const x of [-5.25,5.25]) barrier(x,s*11.4,.29,12,3.28);
 
-    // The near photograph resolves radial iron ribs on a shallow arch
-    // rising to an angular ridge. The opposite shelter is inferred.
+    // Ground view. The middle of the apron is a broad unbroken light.
+    // Ribs splay outwards above the barrel vault. The narrower fans
+    // either side close down to the piers instead of crossing the aisle.
     const fascia=(t,top)=>{
-      const a=t*Math.PI/2;
-      return top ? [6.33*t,6.91-2.23*Math.abs(t),s*17.587]
-                 : [5.25*Math.sin(a),4.11+1.59*Math.cos(a),s*17.587];
+      const u=4.91*t;
+      const x=top ? 6.34*t : u;
+      const y=top ? 7.38-1.72*Math.abs(t) : 4.11+1.72*Math.sqrt(1-(u/5.25)**2);
+      return [x,y,s*17.65];
     };
-    const sections=light ? 10 : 18;
-    for (let i=0;i<sections;i++) {
-      const t=i*2/sections-1;
-      const a=fascia(t,false), b=fascia(t+2/sections,false);
-      const c=fascia(t+2/sections,true), d=fascia(t,true);
-      const color=i%2 ? 0x8e9b88 : 0x9da88f;
-      // Split into triangles at the outer fan where the panel turns.
-      if (s>0) face(color,a,b,c,d);
-      else face(color,b,a,d,c);
-      rod(...a,...b,.097,steel);
-      rod(...c,...d,.088,green);
-      rod(...a,...d,.069,steel);
-      if (!light) box((d[0]+a[0])*.5,(d[1]+a[1])*.5,s*17.634,.094,.097,.055,brass);
+    const apron=(color,a,b,c,d)=>s>0 ? face(color,a,b,c,d) : face(color,b,a,d,c);
+    for(const side of [-1,1]) {
+      const cuts=[0,.155,.366,.578,.79,1].map(t=>t*side);
+      for(let i=0;i<cuts.length-1;i++) {
+        const l=Math.min(cuts[i],cuts[i+1]), r=Math.max(cuts[i],cuts[i+1]);
+        const a=fascia(l,false),b=fascia(r,false),c=fascia(r,true),d=fascia(l,true);
+        apron(i%2 ? 0x9da88f : 0xb4bda9,a,b,c,d);
+        rod(...a,...b,.097,steel);
+        rod(...c,...d,.105,steel);
+        const foot=fascia(cuts[i+1],false), head=fascia(cuts[i+1],true);
+        rod(...foot,...head,.079,steel);
+        if(!light) {
+          for(const [x,y] of [foot,head]) box(x,y,s*17.702,.121,.095,.057,brass);
+          const [x,y]=head;
+          rod(x,y,s*17.65,x*.78,4.11+1.92*Math.sqrt(1-(x*.78/5.25)**2),s*16.25,.071,steel);
+        }
+      }
+      const a=fascia(side,false), b=fascia(side,true);
+      const toe=[side*5.25,3.13,s*17.65];
+      const pier=[side*5.09,3.13,s*17.65];
+      if(side>0) apron(green,pier,toe,b,a);
+      else apron(green,toe,pier,a,b);
+      for(let i=0;i<=4;i++) {
+        const x=a[0]+(b[0]-a[0])*i/4, y=a[1]+(b[1]-a[1])*i/4;
+        rod(side*(5.09+.04*i),3.13,s*17.715,x,y,s*17.715,.065,steel);
+      }
+      // Tie the sign to the vault, clear of the railings below.
+      rod(side*3.07,5.1,s*17.69,side*3.07,5.62,s*17.69,.087,steel);
     }
+    // The photograph resolves a small oval, but no text inside it.
+    const oval=(angle,r)=>[.287*r*Math.cos(angle),6.56+.146*r*Math.sin(angle),s*17.668];
+    for(let i=0;i<12;i++) {
+      const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
+      apron(brass,oval(a,.72),oval(a,1),oval(b,1),oval(b,.72));
+    }
+    box(0,6.56,s*17.671,.33,.136,.014,green);
     // Pale horizontal lining on the flanks of the two entrance aisles.
     if (!light) for (const t of [-1,1]) {
       for (const z of [6.7,10.4,14.3]) {
@@ -164,17 +188,31 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLe
     for (const t of [-1,1]) {
       const x=t*4.76;
       // Flanking gatehouses leave a central aisle and both lines open.
-      box(x,1.528,s*17.36,1.02,3.056,1.27,green);
-      box(x,2.124,s*18.006,.786,1.12,.075,navy);
-      box(x,1.487,s*18.066,1.132,.113,.304,trim);
+      // Recess the ticket sash into the gatehouse. The photo's temporary
+      // screen hides the lower entrance, so these fittings are estimates.
+      box(x,1.528,s*17.16,1.02,3.056,.87,green);
+      for(const h of [-1,1]) box(x+h*.45,1.528,s*17.795,.12,3.056,.4,green);
+      box(x,.735,s*17.795,.78,1.47,.4,green);
+      box(x,2.88,s*17.795,.78,.352,.4,green);
+      box(x,2.124,s*17.609,.786,1.18,.029,navy);
+      box(x,1.487,s*17.902,1.132,.113,.632,trim);
       box(x,2.972,s*17.41,1.252,.209,1.687,rail);
-      for (const offset of [-.414,.414]) {
-        box(x+offset,2.124,s*18.047,.083,1.219,.115,trim);
+      for(const offset of [-.414,.414]) {
+        box(x+offset,2.124,s*18.015,.083,1.219,.115,trim);
       }
-      if (!light) {
-        box(x,2.509,s*18.086,.801,.06,.061,trim);
-        for (const offset of [-.22,0,.22]) box(x+offset,2.176,s*18.072,.022,1.099,.031,brass);
-        for (const y of [.26,1.39]) box(x,y,s*18.028,1.066,.062,.126,rail);
+      box(x,2.509,s*17.888,.801,.064,.091,trim);
+      box(x,2.109,s*17.888,.801,.043,.091,rail);
+      for(const offset of [-.24,0,.24]) {
+        const foot=offset===0 ? 2.11 : 1.538;
+        box(x+offset,(foot+2.7)/2,s*17.875,.028,2.7-foot,.038,brass);
+      }
+      if(!light) {
+        for(const y of [.26,1.39]) box(x,y,s*18.028,1.066,.062,.126,rail);
+        for(const side of [-1,1]) {
+          box(x+side*.39,.815,s*18.008,.054,1.071,.045,trim);
+          for(const offset of [.08,.16,.32]) box(x+side*offset,2.313,s*17.879,.019,.39,.021,brass);
+          rod(x+side*.354,1.512,s*18.163,x+side*.354,1.179,s*17.941,.057,rail);
+        }
       }
       if (s<0) title(s,'50¢',x,.913,18.021,.753,.341,ivory);
       barrier(x,s*17.391,1.09,1.38,3.1);

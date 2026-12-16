@@ -1730,3 +1730,52 @@ inside the slice").
   the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
   forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
   keep their dark glass.
+
+## Crosby’s Opera House on October 8, 1871 (T-4086)
+
+Enter through the central Washington Street door. The hall leads to a foyer and the
+central aisle. Both stairs lead to the balcony and family circles. The lowest boxes
+open onto the same level as the parquet. Backstage, the steps up to the boards are
+walkable from either side.
+
+**Dating the refit.** The [Tribune’s September 29 report](https://chicagology.com/prefire/prefire083/)
+describes the previous afternoon’s press visit. Work began in July. The paper
+describes the old architectural lines and stage dimensions surviving new finishes.
+Its account gives 350 crimson chairs in the parquet, a scarlet curtain, white and
+gold boxes and a gas-lit dome. Upton’s later account places the first evening
+lighting on October 8. We show the refit complete and make the house lights
+available to daytime visitors. No concert is in progress.
+
+The Tribune also gives the parquet's maple stripes twice the width of the walnut,
+and describes walnut panels framed in maple to a height of four feet. The dress
+circle has black Brussels carpet with gold medallions. The balcony repeats the
+figure on crimson. The exact repeats, carving, shades, wall stencil and painted
+dome pattern are reconstructions. The entry worker makes these patterns once per
+visit, over the room kit's wood grain, cloth and plaster. One shared texture array
+uses 961,180 bytes including mipmaps and adds no draw calls.
+
+The [1866 engraving](https://hd.housedivided.dickinson.edu/node/45796) shows the
+stacked boxes flanking the proscenium, gallery fronts, tall columns and swagged
+curtain. Sheahan’s March 1866 account places the dress circle on the main floor,
+the balcony above it and the family circle above that. The plan keeps the draft’s
+internal IDs `parquet_circle` and `dress_circle` for the first two respectively.
+The separate concert wing faced State Street. It falls outside this model.
+The level rows, simplified box fronts, painted stage scenery, six chandelier
+locations, floor heights and partition lines are reconstructions. The interior
+remains open for visual comparison with the engraving. The exterior’s reference
+views judge only the street front.
+
+**Rebuilding and checking.** Run `node tools/build_landmark_interiors_1871.mjs`
+to write the plans and register under `interiors/landmarks/`. With `--check` it
+validates the geometry and compares the committed output. Each entry places a
+plan relative to its exterior sidecar, inset behind the reveals. A held plan
+supplies collision walls in place of the footprint. The exterior still draws on
+the street. The room batches include the decorative surfaces, and the walk and
+mesh use the same platform dimensions. The theatre-only rooms stay out of the
+street window atlas.
+
+Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
+travel, light and draw counts. After publishing, run
+`node tools/shoot_landmark_interior_1871.mjs /tmp/crosby mobile` or replace
+`mobile` with `desktop`. An optional last argument such as `engraving,stage`
+selects views. The script opens the door and walks in before taking pictures.

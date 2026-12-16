@@ -456,6 +456,193 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "T-4080: a clothes closet partitioned out of a corner of a chamber, through its own door: pegs and a shelf, unlit. The chamber is L-shaped round it."
+    },
+    "theatre_lobby": {
+      "landmark_only": true,
+      "label": "Entrance hall",
+      "levels": "ground",
+      "area_m2": [20, 400],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "coved", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_settle", "umbrella_stand"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: an opera house's entrance hall and foyer, the way from the street to the parquet and the stairs to the circles (an authored landmark plan, interiors/landmarks/)."
+    },
+    "auditorium": {
+      "landmark_only": true,
+      "label": "Auditorium",
+      "levels": "ground",
+      "area_m2": [100, 2000],
+      "min_width_m": 8.0,
+      "ceiling": { "form": "coved", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["chairs"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.025 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: the house of an opera house, its parquet and the dress circle under the balcony; its seats are the plan's own rows (interiors/landmarks/, `seats`)."
+    },
+    "theatre_tier": {
+      "landmark_only": true,
+      "label": "Circle",
+      "levels": "upper",
+      "area_m2": [50, 1000],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["settee"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: a circle of an opera house, a gallery round the house over the parquet, open to it over its balustrade; seats are the plan's own rows."
+    },
+    "opera_box": {
+      "landmark_only": true,
+      "label": "Box",
+      "levels": "any",
+      "area_m2": [4, 40],
+      "min_width_m": 1.8,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2], "curtains": true },
+      "furnishing": ["chairs"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.05 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: a proscenium box, open to the house over its front."
+    },
+    "stage": {
+      "landmark_only": true,
+      "label": "Stage",
+      "levels": "ground",
+      "area_m2": [100, 1500],
+      "min_width_m": 8.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_whitewashed", "ceiling": "rafters" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["stool"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.015 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: an opera house's stage, seen from the house through the proscenium; reached by the pass doors from the scene rooms."
+    },
+    "theatre_stair": {
+      "landmark_only": true,
+      "label": "Stair hall",
+      "levels": "any",
+      "area_m2": [20, 200],
+      "min_width_m": 2.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["stair_rail", "hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: a public stair of an opera house, to the circles, offices and gallery."
+    },
+    "theatre_passage": {
+      "landmark_only": true,
+      "label": "Passage",
+      "levels": "upper",
+      "area_m2": [10, 400],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: the passage behind the boxes."
+    },
+    "scene_room": {
+      "landmark_only": true,
+      "label": "Scene room",
+      "levels": "ground",
+      "area_m2": [20, 400],
+      "min_width_m": 2.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "rough_boards", "walls": "lime_plaster_whitewashed", "ceiling": "joists" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["work_tables", "stock_shelving", "crates_and_barrels"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: the scene room and passage beside the stage, flats and properties stacked."
+    },
+    "theatre_saloon": {
+      "landmark_only": true,
+      "label": "Saloon",
+      "levels": "upper",
+      "area_m2": [50, 600],
+      "min_width_m": 4.0,
+      "ceiling": { "form": "coved", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2], "curtains": true },
+      "furnishing": ["parlor_suite", "center_table", "settee"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4086: the balcony saloon over the front, where the audience walked between the acts."
+    },
+    "picture_gallery": {
+      "landmark_only": true,
+      "label": "Art gallery",
+      "levels": "upper",
+      "area_m2": [50, 600],
+      "min_width_m": 4.0,
+      "ceiling": { "form": "coved", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2], "curtains": true },
+      "furnishing": ["settee", "center_table"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4087: Crosby's art gallery, its pictures hung close on the walls; benches down the middle."
+    },
+    "studio": {
+      "landmark_only": true,
+      "label": "Studio",
+      "levels": "upper",
+      "area_m2": [10, 200],
+      "min_width_m": 2.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["work_tables", "chairs", "stove"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4087: an artist's or music teacher's studio over the front."
     }
   }
 }

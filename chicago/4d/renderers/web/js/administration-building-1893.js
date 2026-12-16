@@ -128,6 +128,46 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
     }
   }
 
+  // The cross light in plate 23 continues around the foreground
+  // column. Carry the rectangular sash up into the arched head.
+  function entranceSash(x, base, r, z) {
+    const y = base + r, rail = base + r*.41;
+    // Five uprights. The outer two terminate on the curve. The middle
+    // one and the divisions on the obscured side are inferred.
+    for (let i = -2; i <= 2; i++) {
+      const dx = r*.315*i;
+      const top = y + Math.sqrt((r - .32)**2 - dx*dx);
+      block(x + dx, (base + top)/2, z + .082, .13, top - base, .164, cornice, true);
+    }
+    for (const [h, width, depth] of [[rail, 2*r, .33], [y, 2*r, .41],
+      [y + .33*r, 1.86*r, .094], [y + .65*r, 1.48*r, .094]]) {
+      block(x, h, z + .11, width, depth, .22, plaster, true);
+      if (!light && h <= y) panel(x, h + depth*.31, z + .24, width, .06, trim);
+    }
+    if (!light) {
+      panel(x, y - .39*r, z + .17, 2*r, .097, cornice);
+      panel(x, y - .11*r, z + .17, 2*r, .084, cornice);
+    }
+    // A subtle difference across the side panes keeps the rail visible
+    // against the dark glass. Its reflected tone is inferred.
+    for (const k of [-1, 1]) {
+      panel(x + k*.4725*r, y - .29*r, z + .042, r*.307, r*.51, 0x515457);
+      panel(x + k*.7875*r, y - .76*r, z + .042, r*.307, r*.37, 0x403e3a);
+    }
+    // Dark lower panels in the closed reconstruction. Leave the glazed
+    // upper halves visible through the reveal from the Court.
+    for (const k of [-1, 1]) {
+      const mid = x + k*r*.1575;
+      const width = r*.315 - .15;
+      panel(mid, base + .56, z + .08, width, 1.12, 0x574538);
+      panel(mid, base + 1.17, z + .1, width, .1, bronze);
+      if (!light) {
+        panel(mid, base + .56, z + .11, width - .22, .89, 0x382f29);
+        panel(mid, base + 2.19, z + .084, .06, 1.96, bronze);
+        block(x + k*.2, base + 1.38, z + .162, .063, .4, .15, highlight, true);
+      }
+    }
+  }
   function arch(x, base, z, w, height, entry = false) {
     const r = w/2, h = height - r, y = base + h, frame = entry ? .78 : .38;
     const divisions = light ? 8 : 12;
@@ -135,13 +175,28 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
     // soffit inward and slope the outer edge back into the staff.
     const lip = entry ? .71 : .41;
     const arc = (a, t, d = .02) => [x + a*Math.cos(t), y + a*Math.sin(t), z + d];
-    const glass = entry ? recess : glazing;
-    panel(x, base + h/2, z, w, h, glass);
+    const glass = entry ? 0x48474a : glazing;
+    const setback = entry ? 1.52 : 0;
+    panel(x, base + h/2, z - setback, w, h, glass);
+    if (entry) {
+      // Cut the opening in the rotunda. The reveal runs to a real
+      // threshold behind the pilasters, inside the traced plan.
+      for (const k of [-1, 1])
+        panel(k*(core + r)/2, parapet/2, core, core - r, parapet, plaster);
+      block(x, base/2, z - .54, w, base, 2.54, cornice, true);
+    }
     for (let i = 0; i < divisions; i++) {
       const a = Math.PI*i/divisions, b = Math.PI*(i + 1)/divisions;
-      facet(glass, [x, y, z + .02], arc(r, a), arc(r, b));
+      const back = .02 - setback;
+      facet(glass, [x, y, z + back], arc(r, a, back), arc(r, b, back));
+      if (entry) {
+        const l = arc(r, b, -.08), t = arc(r, a, -.08);
+        facet(plaster, l, t, [t[0], parapet, core], [l[0], parapet, core]);
+        const ring = (a, radius) => arc(radius, a, back + .18);
+        facet(0x64594d, ring(a, r - .36), ring(a, r), ring(b, r), ring(b, r - .36));
+      }
       const R = r + frame, rim = entry || !light ? lip*.84 : .02;
-      facet(shade, arc(r, a), arc(r, a, lip), arc(r, b, lip), arc(r, b));
+      facet(shade, arc(r, a, back), arc(r, a, lip), arc(r, b, lip), arc(r, b, back));
       facet(trim, arc(r, a, lip), arc(R, a, rim), arc(R, b, rim), arc(r, b, lip));
       if (entry || !light) facet(cornice, arc(R, a, rim), arc(R + .19, a), arc(R + .19, b), arc(R, b, rim));
     }
@@ -149,7 +204,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       const edge = x + k*r;
       const jamb = (h0, d) => [edge, h0, z + d];
       const u = k > 0 ? base : y, v = k > 0 ? y : base;
-      facet(cornice, jamb(u, 0), jamb(u, lip), jamb(v, lip), jamb(v, 0));
+      facet(cornice, jamb(u, -setback), jamb(u, lip), jamb(v, lip), jamb(v, -setback));
       const p = edge + k*frame;
       const t = [edge, y, z + lip], end = [p, y, z + lip], back = [p, y, z + .02];
       if (k === 1) facet(cornice, t, end, back);
@@ -157,52 +212,14 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
       facet(cornice, [p, u, z + lip], [p, u, z], [p, v, z], [p, v, z + lip]);
       panel(edge + k*frame/2, base + h/2, z + lip, frame, h, trim);
     }
-    // Heavy transom at the spring, separate sash rails and the basement lights.
-    for (let i = -1; i <= 1; i++) {
-      const dx = i*r/2;
-      const rise = entry ? h : h + Math.sqrt(r*r - dx*dx);
-      panel(x + dx, base + rise/2, z + .07, .17, rise, cornice);
-    }
-    if (!light && !entry) {
-      for (const k of [-1, 1]) {
-        panel(x + k*.76*r, base + h*.73, z + .034, r*.45, h*.4, 0x61605e);
-        panel(x + k*.24*r, base + h*.245, z + .035, r*.44, h*.42, 0x565251);
-      }
-    }
-    // A broad cross rail at the spring and a second deep rail midway.
-    for (const [t, height] of [[y, entry ? .41 : .72], [base + h*.48, entry ? .31 : .51]]) {
-      const front = z + (entry ? .17 : .31);
-      panel(x, t, front, w, height, plaster);
-      if (!light) {
-        const l = x - r, b = t - height/2;
-        facet(shade, [l, b, z + .09], [x + r, b, z + .09], [x + r, b, front], [l, b, front]);
-        panel(x, t + height*.3, front + .021, w, .083, trim);
-      }
-    }
-    if (!light) {
-      for (const f of [.24, .74]) panel(x, base + h*f, z + .08, w, .1, cornice);
-      if (!entry) panel(x, y + r*.5, z + .08, w*.85, .14, cornice);
-    }
     if (entry) {
-      // Dark inner voussoirs of the entrance recess.
-      for (let i = 0; i < divisions; i++) {
-        const p = (a, t) => [x + a*Math.cos(t), y + a*Math.sin(t), z + .05];
-        const a = i*Math.PI/divisions, b = (i + 1)*Math.PI/divisions;
-        facet(0x64594d, p(r - .43, a), p(r, a), p(r, b), p(r - .43, b));
-      }
+      entranceSash(x, base, r, z - setback);
       block(x, y + r + .48, z + .41, 1.1, 1.3, .92, trim);
-      // Shadowed inner fan and paired glazed doors below the spring.
-      for (let i = 1; i < 6; i++) {
-        const t = i*Math.PI/6;
-        const p = (r, u) => [x + r*Math.cos(t) + u*Math.sin(t), y + r*Math.sin(t) - u*Math.cos(t), z + .094];
-        facet(0x504944, p(.23, .08), p(r - .45, .08), p(r - .45, -.08), p(.23, -.08));
-      }
       for (const k of [-1, 1]) {
-        panel(x + k*r*.87, y - h*.5, z + .13, .79, h, shade);
-        panel(x + k*r*.87, y - h*.5, z + .15, .47, h, trim);
-        panel(x + k*r*.25, base + 1.11, z + .16, 3.28, 1.81, 0x4f4136);
-        panel(x + k*r*.25, base + 1.11, z + .19, 2.66, 1.26, 0x352f2c);
-        panel(x + k*r*.14, base + 1.63, z + .2, .11, .5, highlight);
+        const edge = x + k*(r + .29);
+        block(edge, y - .21, z + .05, 1.7, .42, 1.84, cornice, true);
+        block(edge, y - .03, z + .05, 1.97, .18, 2.04, trim, true);
+        block(edge, base + .48, z + .11, 1.52, .96, 1.59, cornice, true);
       }
       // Winged figures flank the arch. Use a few facets in Light.
       for (const k of [-1, 1]) {
@@ -219,6 +236,32 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
         }
       }
     } else {
+      // Heavy transom at the spring, separate sash rails and the basement lights.
+      for (let i = -1; i <= 1; i++) {
+        const dx = i*r/2;
+        const rise = h + Math.sqrt(r*r - dx*dx);
+        panel(x + dx, base + rise/2, z + .07, .17, rise, cornice);
+      }
+      if (!light) {
+        for (const k of [-1, 1]) {
+          panel(x + k*.76*r, base + h*.73, z + .034, r*.45, h*.4, 0x61605e);
+          panel(x + k*.24*r, base + h*.245, z + .035, r*.44, h*.42, 0x565251);
+        }
+      }
+      // A broad cross rail at the spring and a second deep rail midway.
+      for (const [t, height] of [[y, .72], [base + h*.48, .51]]) {
+        const front = z + .31;
+        panel(x, t, front, w, height, plaster);
+        if (!light) {
+          const l = x - r, b = t - height/2;
+          facet(shade, [l, b, z + .09], [x + r, b, z + .09], [x + r, b, front], [l, b, front]);
+          panel(x, t + height*.3, front + .021, w, .083, trim);
+        }
+      }
+      if (!light) {
+        for (const f of [.24, .74]) panel(x, base + h*f, z + .08, w, .1, cornice);
+        panel(x, y + r*.5, z + .08, w*.85, .14, cornice);
+      }
       if (!light && z > half) {
         // The small hinged lights in plate 23 stand partly open.
         // Preserve the pane behind each narrow, divided vent frame.
@@ -298,7 +341,7 @@ export function createAdministrationBuilding(spec, ground, confidence, detail) {
     }
   }
 
-  block(0, parapet/2, 0, 2*core, parapet, 2*core, plaster);
+  block(0, parapet/2, 0, 2*core - 3.2, parapet, 2*core - 3.2, plaster);
   const rotunda = core - dimensions.colonnade_depth;
   const base = terrace - 3 - dimensions.column_height;
   block(0, (base + parapet)/2, 0, 2*core, base - parapet, 2*core, plaster);

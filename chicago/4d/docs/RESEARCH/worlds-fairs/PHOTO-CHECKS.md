@@ -4,10 +4,14 @@ T-4228 covers the photographs and prints linked to the fair exhibits in Inspect.
 
 | Fair | Inspect sites | Sites with plates | Sites with multiple plates | Distinct plates | Walking positions |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1893 | 209 | 34 | 2 | 33 | 19 |
-| 1933 | 123 | 44 | 18 | 53 | 36 |
+| 1893 | 211 | 38 | 4 | 39 | 23 |
+| 1933 | 136 | 44 | 18 | 53 | 36 |
 
-The 1933 total includes the three lagoon bridges. There are 36 links in 1893 and 77 in 1933 because some sites share an original. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
+The 1933 total includes the three lagoon bridges. There are 42 gallery links in 1893 and 77 in 1933 because some sites share an original. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
+
+The [site register](FAIR-REFERENCE-REGISTER.md) also lists 46 external references for 1893 and 31 for 1933. These include links from several sites to the same photograph or book page. In Inspect, open **Photos** and expand the list of pictures kept elsewhere. These links leave the original gallery order and walking destinations intact.
+
+The register has 61 sites with a visual reference in 1893 and 62 in 1933. The remaining 150 and 74 sites have no linked view in this inventory. Search by name or site ID, filter by reference type and turn the overview to inspect any of the four sides. The **No linked view** filter includes model geometry without a comparison image.
 
 ## Run a comparison
 
@@ -16,21 +20,22 @@ From the Chicago 4D source root, with the image library available, run the follo
 ```sh
 python3 tools/compile_pictures.py
 node tools/check_fair_photos.mjs --json > /tmp/fair-cameras.json
+node tools/fair_reference_report.mjs < /tmp/fair-cameras.json > docs/RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md
 python3 -m http.server 8113 --bind 127.0.0.1
 ```
 
 Open [Anthropology](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1893&view=anthropology/fair-1893-anthropology) or [Adler](http://127.0.0.1:8113/tools/fair_photo_review.html?year=1933&view=adler_planetarium/guide-adler-planetarium). The [review tool](../../../tools/fair_photo_review.html) loads the retained copy from the project image store and renders the district, terrain and neighbouring geometry from source in neutral light. Each entry links the credit to its catalogue. It omits the walkthrough’s people, atmosphere and time of day. Keep the 1933 guide’s monochrome shading separate from evidence of colour.
 
-* **1893** uses the [survey controls](../../../data/traces/fairgrounds/1893/sightlines.json), including the off-centre crop and roll. The additional [ten pavilion views](../../../data/traces/fairgrounds/1893/photos.json) include six estimated walking positions. Each shared plate offers a walking destination only on the primary exhibit. The Stock Pavilion is a drawing. Its perspective fit is only a projection aid.
+* **1893** uses the [survey controls](../../../data/traces/fairgrounds/1893/sightlines.json), including the off-centre crop and roll. The additional [monument and pavilion views](../../../data/traces/fairgrounds/1893/photos.json) include estimated walking positions. Each shared plate offers a walking destination only on the primary exhibit. The Stock Pavilion is a drawing. Its perspective fit is only a projection aid.
 * **1933** uses the [estimated positions and vertical fields of view](../../../data/traces/fairgrounds/1933/photos.json) at the display copy’s aspect ratio. The 17 plates without a pose have a directional site overview. Overlay is disabled for these views.
 * Move the overlay slider to compare edges. Select Walking position to test the published visitor view at 1.65 m and 65° vertical field of view. The actual screen aspect and visitor height can vary.
-* Under Comparison notes, record visible differences for each plate. Use another view to resolve blocked or cropped elements. Record uncertainty where the source cannot answer a question. Download notes before reloading or changing years. The tool keeps entries in page memory and never alters a match verdict.
+* Under **Comparison notes**, record observations and a status for this site and view. Choose **Verified** only for measured features supported by the cited evidence, **Partially verified** for a mix, **Reconstructed** for inferred work or **Unresolved** where sources disagree. Untouched views stay **Unreviewed**. The browser saves notes on this device when storage is available. Download the JSON to keep a portable copy. Review notes do not change official match records.
 
 ## Reproduce a camera discrepancy
 
 The [check](../../../tools/check_fair_photos.mjs) joins each plate back to its sites and reprojects all 444 survey points. It verifies the recorded residuals at their hundredth-pixel precision. RMS describes how a camera fits its control points. It cannot establish whether the rendered windows or roof are right.
 
-For all 55 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
+For all 59 walking positions it checks dry ground, excludes solid footprints, then samples the visitor’s field of view for a hit on the primary subject using the same building picker as Inspect. This catches a camera inside a one-sided wall even when a ray can see out. The rays sample pickable geometry and cannot rule out every foreground obstruction. The JSON separates the original fit from the walking position and includes sites without linked plates.
 
 | 1893 source view | Occupied footprint in the survey projection | Visitor treatment |
 | --- | --- | --- |

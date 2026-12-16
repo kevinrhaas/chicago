@@ -11,6 +11,14 @@ each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
 for the colour and shadow masks. See L-distant-sprays for the limits
 of the reconstruction.
 
+## Inside Crosby’s Opera House (15 December 2026)
+
+The Washington Street entrance at Crosby’s leads into a reconstructed
+40-room plan. Visitors can climb both staircases and reach the stage from
+either wing. The refit follows the September 29 Tribune account. The earlier
+engraving still needs a visual match assessment. See INTERIORS.md for the
+comparison views and LIBERTIES.md for the reconstructed details.
+
 ## Heights of broadleaf branches (15 December 2026)
 
 T-4341 varies the elevation of limbs and shoots and follows their sockets into
@@ -161,6 +169,17 @@ fast frame readings to the same layer in Chromium reached 32 rigs with
 no missed handoff in the sample. This proves the allocation path. Sustained
 upper levels on a faster physical machine remain to be measured.
 
+## Interact aboard and story playback in 1904 (15 December 2026)
+
+Ride actions use the same controls and movement checks as the vehicle’s
+own menu. The boarding test exercises stopping Hans’s brougham, climbing
+up and setting off with either the reins or the driver.
+
+In Chrome on macOS, May Howe’s 8–10 wedding story and her life story
+started with a local English voice. Switching to 11+ started her recorded
+wedding story. Closing the card stopped playback. Devices without a local
+English voice still need a matching recording. Physical phones are untested.
+
 ## Window shopping and passing conversations (15 December 2026)
 
 The 1871 town crowd uses the actual shop bays between 08:00 and 18:00.
@@ -197,6 +216,14 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Six exhibition buildings (15 December 2026)
+
+T-4356 revisits the Machinery Hall gallery, the Golden Door, the Palace of Fine Arts, Adler Planetarium, Travel and Transport and General Motors. The [six comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings) identify the observed features and the depths, colors and hidden faces that remain estimates.
+
+## Six fair districts and their photographs (15 December 2026)
+
+T-4350 revisits the Court of Honor, Wooded Island, both Midways, the Hall of Science and the Sky Ride. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers all 347 sites in the two fair catalogues. The Photos tab links visitors to additional book pages and archive records.
 
 ## Shopping on both Midways (15 December 2026)
 

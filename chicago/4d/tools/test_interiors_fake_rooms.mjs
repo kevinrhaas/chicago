@@ -66,7 +66,7 @@ function bake() {
 
 test('the atlas: every room kind once, by day and by lamp, within the interiors budget (T-4076)', () => {
   const { atlas, png, doc } = bake();
-  const kinds = Object.keys(library.kinds);
+  const kinds = L.streetKinds(library);
   assert.deepEqual(doc.kinds, kinds, 'one cell a library kind, in the library\'s order');
   assert.ok(doc.atlas.cols * doc.atlas.rows >= kinds.length);
   assert.equal(atlas.width, doc.atlas.cols * doc.atlas.cell);
@@ -201,7 +201,7 @@ test('the page reads the bake as it was written, and draws nothing new for it (T
   const W = await import('../renderers/web/js/city-weather-1871.js');
   const T3 = await import('three');
   // the atlas's layout, depth and lamp range
-  assert.deepEqual(R.FR.uFrGrid.value.toArray(), [L.ATLAS_COLS, Math.ceil(Object.keys(library.kinds).length / L.ATLAS_COLS), L.CELL_PX, L.PROJ_BACK]);
+  assert.deepEqual(R.FR.uFrGrid.value.toArray(), [L.ATLAS_COLS, Math.ceil(L.streetKinds(library).length / L.ATLAS_COLS), L.CELL_PX, L.PROJ_BACK]);
   assert.equal(R.FR.uFrDepth.value, L.ROOM_DEPTH_M);
   assert.match(R.FR_FRAG_DECL, new RegExp(`lamp = a\\.a \\* ${L.LAMP_RANGE}\\.0;`));
   assert.match(R.FR_FRAG_DECL, /1\.0 \/ uFrGrid\.w - 1\.0/, 'the one-point projection the atlas was drawn in');
@@ -211,7 +211,7 @@ test('the page reads the bake as it was written, and draws nothing new for it (T
     const back = Math.floor(Math.min(1, Math.max(0, (b - 0.5) * 2)) * R.PANE_KINDS);
     assert.equal(back, k < 0 ? R.PANE_NONE : k, `kind ${k}`);
   }
-  assert.ok(Object.keys(library.kinds).length < R.PANE_NONE);
+  assert.ok(L.streetKinds(library).length < R.PANE_NONE);
   // the glass shader: the near forms read their form per instance; panes, fronts and far forms take the rooms' uniforms
   for (const [opts, near] of [[{}, true], [{ atlas: false, parts: true }, false]]) {
     const m = W.weatherCity(new T3.MeshStandardMaterial(), opts);

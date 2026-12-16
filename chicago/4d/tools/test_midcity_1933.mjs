@@ -41,6 +41,39 @@ for(const mode of ['light','full']) {
     }
   }
   for(const [j,[id,,,h]] of sites.entries())assert.ok(Math.abs(max[j]-h)<.01,id+' crown '+max[j]);
+  // The two towers stand close together in the Koss silhouette. Look
+  // directly across their upper stages to distinguish the faceted and
+  // rectangular shafts, then check the exposed tops from both banks.
+  const section=(name,fraction,angle=0)=>{
+    const [,e,n,h]=towers.find(t=>t[0]===name);
+    const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+    const eye=new THREE.Vector3(e,fraction*h,-n).addScaledVector(radial,24);
+    const ray=new THREE.Raycaster(eye,radial.negate(),0,24);
+    const [hit]=ray.intersectObject(mesh);
+    assert.ok(hit,name+' shaft at fraction '+fraction);
+    return 24-hit.distance;
+  };
+  // At the centre of the diagonal octagon face the visible radius
+  // agrees with the radius at the centre of a cardinal face.
+  const shaft=section('Mather',.78);
+  assert.ok(shaft>8 && shaft<9);
+  assert.ok(Math.abs(section('Mather',.78,Math.PI/4)-shaft)<.01);
+  assert.ok(section('Mather',.92)<shaft);
+  assert.ok(section('Mather',.99)<3);
+  const carbide='Carbide and Carbon';
+  assert.ok(section(carbide,.67)<11);
+  assert.ok(section(carbide,.91)>8);
+  assert.ok(section(carbide,.95)<3.5);
+  for(const [observerE,observerN] of [[1659,-3705],[2464,-2288]]) {
+    for(const name of [carbide,'Mather']) {
+      const [,e,n]=towers.find(t=>t[0]===name);
+      const from=new THREE.Vector3(observerE,4,-observerN);
+      const target=new THREE.Vector3(e,149,-n);
+      const ray=new THREE.Raycaster(from,target.clone().sub(from).normalize());
+      const [hit]=ray.intersectObject(mesh);
+      assert.ok(hit && hit.point.distanceTo(target)<(name===carbide?4.7:8.6),name+' hidden on the skyline');
+    }
+  }
 }
 // Geometric angular coverage of the low building bands at 10 m. Use the
 // same azimuth span per camera for both runs. Foreground objects, haze
