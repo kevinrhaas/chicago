@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3891, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'A glance at the river or the Ferris Wheel', kind: 'improvement',
+    items: [
+      'Walkers in 1812, 1835 and 1904 can exchange a nod or pause to look at the river, a shop sign or a garden.',
+      'At the 1893 fair, watch visitors look up at the Wheel or admire the Grand Basin.',
+      'Walkers who come into focus at the far end of a stroll now walk back.',
+    ] },
+  { v: 3890, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'Look down a tree-lined street', kind: 'improvement',
+    items: [
+      'Distant elm leaves now spread to either side of each branch. Walk around a corner and the leafy outline holds together as your view changes.',
+    ] },
   { v: 3889, ts: '2026-12-16T00:49:25.035Z', date: 'Dec 15, 2026, 6:49 PM CT', title: 'From Woodlawn alleys to the lagoon in 1893', kind: 'feature',
     items: [
       'Explore a hundred Prairie carriage houses and the homes and warehouse on Sixteenth Street.',
