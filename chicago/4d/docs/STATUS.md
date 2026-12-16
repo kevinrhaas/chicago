@@ -65,6 +65,22 @@ The crossing test checks that the attachment moves less than 5 cm relative
 to the walker at each change of detail. It also checks a runner, a standing
 carrier and a body without a skeleton. Foot contact on steps remains open.
 
+## Arrivals on Lake Street (T-4360, 15 December 2026)
+
+In 1871 the town now looks for the nearest walks in successively wider
+areas. It can stop once no remaining street section can reach the last
+place in the crowd. The distances still come from the walking lanes. On
+Lake Street at 09:15 on 15 July, the Full comparison kept the same 1,560
+walkers in order, including their paths. The search and a coarser first
+check for railway clearance cut track queries from 59,442 to 4,840 in
+that fixture. A route near the tracks still receives the point checks.
+
+A nearby face now fits the eyelid normals only where closing the eye can
+change a triangle. Stationary neighbours still include all adjacent faces.
+Both blink targets matched the former positions and normals byte for byte
+on all 35 figures at the two close levels. These measurements cover setup.
+A crowded street can still miss the display budget.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s
