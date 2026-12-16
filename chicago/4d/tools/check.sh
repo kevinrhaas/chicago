@@ -10113,6 +10113,15 @@ step "Check the New York, Pennsylvania and Texas elevations against period views
 step "French, Swedish and Ottoman pavilions retain their individual entrances and skylines (T-4354)" \
   node tools/test_europe_1893.mjs
 
+step "Haven School uses the 1885 replacement plan and entrance on Wabash (T-4374)" \
+  node tools/test_haven_school_1893.mjs
+step "California, Indiana and Virginia retain their photographed entrances and roof details (T-4375)" \
+  node tools/test_state_houses_two_1893.mjs
+step "Brazil, Guatemala and Venezuela follow their photographed elevations (T-4375)" \
+  node tools/test_americas_1893.mjs
+step "Nine 57th Street shops and four Stony Island returns retain their displays and clear walks (T-4376)" \
+  node tools/test_gibbs_shops_1893.mjs
+
 step "Woodlawn addresses and door paths agree with the survey (T-4335)" \
   python3 tools/test_woodlawn_lots_1893.py
 step "Woodlawn house details fit their plots and stairs at both grades (T-4335)" \

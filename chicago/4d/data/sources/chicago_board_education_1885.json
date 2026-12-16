@@ -7,14 +7,14 @@
   "describes_date": "1885",
   "repository": "Internet Archive",
   "url": "https://archive.org/details/annualreport18educgoog",
-  "locator": "Buildings and Grounds, pp. 89–93, 105 and 107. Haven elevation leaf n8. Floor plans pp. 90–92.",
+  "locator": "Buildings and Grounds, pp. 89–93, 104–105 and 107. Haven elevation leaf n8. Floor plans pp. 90–92.",
   "tier": 1,
   "rights_status": "public_domain",
   "rights_note": "US publication before 1900. Factual readings only. No page image or transcription reproduced.",
-  "asset_use": "text_only",
+  "asset_use": "geometry",
   "verified": true,
   "what_it_supplies": [
-    "Demolition of the old Haven building and construction of its four-storey replacement, opened September 1885.",
+    "Demolition of the old Haven building and construction of its four-storey replacement, opened September 1885. Page 104 records 84 by 132 feet, 24 rooms and 1,450 seats.",
     "Disposition of the Third Avenue school property to the Chicago & Western Indiana Railroad.",
     "Two buildings on the Moseley lot, both repainted."
   ],

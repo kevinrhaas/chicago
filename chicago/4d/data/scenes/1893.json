@@ -181,6 +181,33 @@
       "local_n": -11672,
       "yaw_deg": 138,
       "pitch_deg": 5
+    },
+    {
+      "id": "virginia_piazza",
+      "label": "Virginia Building at the Mount Vernon piazza",
+      "short": "Virginia Building",
+      "local_e": 4576.5,
+      "local_n": -10483,
+      "yaw_deg": 334,
+      "pitch_deg": 9
+    },
+    {
+      "id": "brazil_facade",
+      "label": "Brazil Pavilion from the west approach",
+      "short": "Brazil Pavilion",
+      "local_e": 4540.48,
+      "local_n": -10921.18,
+      "yaw_deg": 89.77,
+      "pitch_deg": 12
+    },
+    {
+      "id": "gibbs_corner",
+      "label": "202 East 57th Street at Stony Island Avenue",
+      "short": "Gibbs shops",
+      "local_e": 4172,
+      "local_n": -10606,
+      "yaw_deg": 183,
+      "pitch_deg": 9
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."
