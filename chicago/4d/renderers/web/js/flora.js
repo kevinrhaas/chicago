@@ -8912,19 +8912,22 @@ ${WILD_PETAL_VERTEX}
   transformed.y *= aFlora.x;
   transformed.xz *= aFlora.y;
   if (!chiShoot) transformed += aSide.xyz;
-  if (aSide.w > 3.05 && aSide.w < 3.5) {
-    // The tallest leaves and seed-bearing stems retain the recorded stature.
-    // Neighbours compete for light below it. Broad fans occupy the openings,
-    // narrower upright leaves crowd the centre of a stand. Two oblique waves
-    // warp the bands and root jitter breaks a sharp boundary between them.
-    float family = floor(aChiFamily);
-    float verge = fract(aChiFamily)*4.;
-    float f = floor((aSide.w-3.125)*16.+.5);
-    float low = 1.-mod(f,2.);
-    float weave = fract(vChiDither+dot(aDir.xy,vec2(.71,.84)));
-    float stand = clamp(.24 + .27*sin(dot(chiInst.xz,vec2(1.29,-.62))
+  // Reuse the same stand on individual ribbons and on basal sprays.
+  // A tuft stands on its original station and leaves space for others
+  // as its older blades lie down. Leave the separate seed stalk alone.
+  float stand = .5;
+  float weave = .5;
+  float family = floor(aChiFamily);
+  float verge = fract(aChiFamily)*4.;
+  if (aSide.w >= 3. && aSide.w < 3.5) {
+    weave = fract(vChiDither+dot(aDir.xy,vec2(.71,.84)));
+    stand = clamp(.24 + .27*sin(dot(chiInst.xz,vec2(1.29,-.62))
       + sin(dot(chiInst.xz,vec2(.86,2.12)))) + .42*vChiDither
       + .22*smoothstep(.18,1.2,aFlora.x),0.,1.);
+  }
+  if (aSide.w > 3.05 && aSide.w < 3.5) {
+    float f = floor((aSide.w-3.125)*16.+.5);
+    float low = 1.-mod(f,2.);
     vChiFamily = family;
     if (family < 0.) {
       // The community's own creeping weeds hug the shoulder of a path.
@@ -9000,6 +9003,27 @@ ${WILD_PETAL_VERTEX}
                        -transformed.x * chiSy + transformed.z * chiCy);
   `}
   ${/* glsl */`
+  if (aSide.w == 3. && family >= 0.) {
+    // Sheltered culms stay upright through winter. Other stems lodge
+    // together in swathes, some as early as autumn in exposed sand.
+    float exposure = 1.-stand;
+    float wet = float(family==1. || family==2.);
+    float stress = uBladeDry*(1.-.65*wet)*(family==4. ? .46 : .26);
+    float frail = clamp(.16+.49*exposure+.42*weave-.12*wet,0.,1.);
+    float lay = clamp((.10+stress+.72*chiRest+.25*uBladeSnow)*frail
+      +.08*exposure+.44*verge,0.,.87);
+    // Static windrows do not swivel when a gust changes direction.
+    // Each ribbon has a separate inclination, shared by both edges.
+    vec2 sweep = vec2(.48+.22*stand,.56-stand)*lay*(1.-.64*verge);
+    float height = 1.-lay;
+    transformed.xz += sweep*transformed.y;
+    transformed.y *= height;
+    objectNormal.y = (objectNormal.y-dot(sweep,objectNormal.xz))/height;
+    chiT *= height;
+    #ifdef USE_COLOR
+      vColor.rgb *= mix(vec3(1.),vec3(1.27,.95,.68),lay);
+    #endif
+  }
   // Wind, in world space, after the plant has been turned: a travelling wave
   // across the field plus a slow gust, both fixed at the base and free at the
   // tip. This is the "wind-combed" reading the sources give the wet prairie.

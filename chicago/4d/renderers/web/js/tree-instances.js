@@ -282,7 +282,7 @@ export class TreeInstances {
         const levels = light ? { mid, far } : { near: first, mid, far };
         if (close) levels.close = close;
         if (distant) levels.distant = distant;
-        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels, twig, tips });
+        kind.variants.push({ H: first.height, R: first.crownR, bearing, levels, twig, tips, rootFoot: close?.rootFoot });
         stats.variants++;
       }
     }

@@ -56,13 +56,41 @@ for(const kind of ['planter','flowerbed']) for(const light of [true,false]) {
   body.dispose(); petals?.dispose();
 }
 
+// The soil surface is inset in the 1893 urn and survives bedding removal.
+// Sample only points inside the rim above its last, inward-facing course.
+for (const light of [true,false]) {
+  const {body}=fairFlowers('urn',null,light,true);
+  const {position:p,fairPlant:part}=body.attributes;
+  const relief=new Set();
+  for(let i=0;i<p.count;i++) {
+    if(part.getX(i)!==0 || p.getY(i)<.598 || Math.hypot(p.getX(i),p.getZ(i))>.29) continue;
+    assert(p.getY(i)<.637);
+    relief.add(p.getY(i));
+  }
+  assert(relief.size>20,'broken bare soil below the lip');
+  body.dispose();
+}
+
 // 1933. The trumpet, calyx and ovary use different material coordinates.
 // At the throat their ten-sided rings must coincide in world space.
 const pots=createFairFlowers([['planter',0,0,1,0,'#c94647'],
   ['flowerbed',1900,-3380,.4,0,'#ddb8aa',1,.5]],()=>0,null,'full');
 const pot=pots.meshes.find(m=>m.name.endsWith(':clay')).geometry;
 const {position,uv,garden}=pot.attributes;
-const rims=new Map(),plain=new Map();
+const rims=new Map(),plain=new Map(), wear=new Set();
+for (let i=0;i<position.count;i+=3) {
+  if (garden.getZ(i)>0) {
+    for (let j=i;j<i+3;j++) {
+      assert.equal(Math.floor(garden.getW(j)/262144),63,'spent capsule and trumpet age together');
+    }
+  } else if (garden.getZ(i)<0) {
+    const w=garden.getY(i);
+    assert(w>=1 && w<1.5);
+    assert.equal(w,garden.getY(i+1)); assert.equal(w,garden.getY(i+2));
+    wear.add(w);
+  }
+}
+assert(wear.size>100,'age varies between petunia leaves');
 for(let i=0;i<position.count;i++) {
   const key=[position.getX(i),position.getY(i),position.getZ(i)].join();
   if(garden.getY(i)===3) {
@@ -83,4 +111,4 @@ assert(tepalBases.size>0 && [...tepalBases.values()].every(n=>n===12),
   'six tepals with two faces at the base of each');
 for (const mesh of pots.meshes) { mesh.geometry.dispose(); mesh.dispose(); }
 pots.meshes[0].material.dispose();
-console.log('PASS fixed rose calyx, closed hip, geranium guides, petunia throats and gladiolus tepals');
+console.log('PASS fixed rose calyx, closed hip, urn soil, geranium guides, petunia capsules and gladiolus tepals');

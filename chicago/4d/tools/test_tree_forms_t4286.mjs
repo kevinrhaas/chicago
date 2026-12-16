@@ -101,6 +101,11 @@ console.log('PASS broadleaf forks, wind continuity, terminal blades, reduced tre
     }
     const wood=skeleton.branches.filter(b=>b.order<2);
     assert(wood.every(b=>skeleton.winter.branches.includes(b)),'the winter scaffold retains its elevations');
+    const fringe = skeleton.winter.fringe.flat();
+    const buds = fringe.filter(b=>b.sideBud);
+    const seats = new Set(fringe.map(b=>b.pts[1]));
+    assert(buds.length>fringe.length*.18 && buds.every(b=>seats.has(b.pts[0])),
+      'fine side twigs grow from nodes partway along the parent');
     retire(tree); retire(bare);
   }
   assert(total>500 && flat<total*.15 && rising>total*.3 && falling>total*.1,
@@ -140,3 +145,32 @@ for (const speciesId of ['ulmus_americana_vase','ulmus_americana','populus_delto
   }
 }
 console.log('PASS paired distant broadleaf sprays across 36 bearings');
+
+// Project the outer edges as an observer circles summer and thinning
+// autumn elms. The same 20 m trees are measured at each detail level.
+for (const leafCover of [1,.34]) {
+  const spec = {speciesId:'ulmus_americana_vase',arch:'ulmus_americana_vase',form:'gallery',
+    h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  let far=0, distant=0;
+  const count=10, views=16;
+  for(let seed=0;seed<count;seed++) {
+    const mid = buildTreeTemplate(spec,seed,'mid',{leafCover});
+    const trees = [mid,...['far','distant'].map(lod=>buildTreeTemplate(spec,seed,lod,{leafCover,skeleton:mid.skeleton}))];
+    for(let m=0;m<views;m++) {
+      const x=Math.cos(m*2*Math.PI/views), z=Math.sin(m*2*Math.PI/views);
+      const edges = trees.map(t=>{
+        const p=t.leaves.attributes.position;
+        let edge=-Infinity;
+        for(let i=0;i<p.count;i++) edge=Math.max(edge,p.getX(i)*x+p.getZ(i)*z);
+        return edge;
+      });
+      far+=Math.abs(edges[0]-edges[1]);
+      distant+=Math.abs(edges[0]-edges[2]);
+    }
+    trees.forEach(retire);
+  }
+  far/=count*views;
+  distant/=count*views;
+  assert(far<.95 && distant<(leafCover===1 ? 1.1 : 1.8),JSON.stringify({far,distant,leafCover}));
+  console.log('PASS projected elm edge, mean shift from mid (m)',{leafCover,far,distant});
+}

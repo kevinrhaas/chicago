@@ -78,6 +78,21 @@ try {
       const delta=a.pixels.reduce((sum,v,i)=>sum+Math.abs(v-b.pixels[i]),0)/a.pixels.length;
       parity.push({time,cpuLit:a.lit,gpuLit:b.lit,delta});
     }
+    // Compare projected heights at the same gust phase. Winter lodging
+    // is reversible, independent of whether the tuft came from the GPU.
+    function top(o) {
+      const {pixels}=read(o);
+      for(let y=95;y>=0;y--) for(let x=0;x<96;x++) {
+        const i=(y*96+x)*4;
+        if(pixels[i]+pixels[i+1]+pixels[i+2]>3)return y;
+      }
+      return -1;
+    }
+    const grass=[];
+    for(const [season,mm] of [['summer','07'],['winter','01'],['summer','07']]) {
+      applySeasonLook(season,'1835-'+mm+'-15');
+      grass.push([top(cpu),top(gpu)]);
+    }
     for(const o of [cpu,gpu]){o.geometry.dispose();o.material.dispose();}source.dispose();
     const surfaces=[];
     for(const [name,source,billboard] of [['forb',flora.forbGeometry(3),false],['card',flora.cardGeometry(7),true]]) {
@@ -106,11 +121,25 @@ try {
       for(const season of ['summer','spring','winter']){applySeasonLook(season);counts[season]=read(o).lit;}
       heads.push({name,counts});o.geometry.dispose();o.material.dispose();source.dispose();
     }
+    const {plantGround}=await import('/js/plant-ground.js');
+    const soil=new THREE.Group(),cover=plantGround(soil,()=>0,null,'full','timber');
+    cover.begin();
+    cover.consider({x:0,y:0,z:0,h:15,yaw:.8,pick:.25,v:{H:15,rootFoot:{radius:.36,bearing:.2}},
+      kind:{spec:{speciesId:'populus_deltoides'}}},1);
+    cover.finish();
+    camera.position.set(0,2,1);camera.lookAt(0,0,0);
+    const earth=read(soil).lit;
+    cover.dispose();
     const runnable=renderer.info.programs.every(p=>p.diagnostics?.runnable!==false);
     for(const t of fetchTextures)t.dispose();atlas.dispose();target.dispose();renderer.dispose();applySeasonLook('summer');
-    return {parity,surfaces,shrubs,heads,runnable};
+    return {parity,grass,surfaces,shrubs,heads,earth,runnable};
   });
   assert(result.runnable&&!errors.length,errors.join('\n'));
+  const [july,january,again]=result.grass;
+  assert.deepEqual(july,again);
+  assert(january[0]>0 && july[0]>january[0],JSON.stringify(result.grass));
+  assert(result.grass.every(([a,b])=>Math.abs(a-b)<=1));
+  assert(result.earth>20,JSON.stringify(result.earth));
   for(const r of result.parity)assert(r.cpuLit>30&&r.gpuLit>30&&r.delta<.1,JSON.stringify(r));
   for(const r of result.surfaces)assert(Object.values(r.counts).every(n=>n>0),JSON.stringify(r));
   for(const r of result.shrubs) {

@@ -1,3 +1,21 @@
+## Seasonal growth from the ground to the skyline (15 December 2026)
+
+T-4366 estimates shelter from the summer branches. It varies bud timing,
+leaf size, shade and autumn colour within a tree. Near leaves use the
+existing colour sample for surface relief. The last street ring projects
+the far model into 17 views per variant, including bare wood. The views
+are discrete, so gaps can still change at an angle boundary.
+
+The close trees have fluted roots. Soil rises in the woods and stays level
+at streets. The light tier omits ground patches. Grass bends in patches,
+roses carry woody canes and the fair planters have shaped soil. Petunias
+retain capsules as the petals drop. See L-seasonal-shoots for the limits.
+
+Run `SPECIMENS=1 WEATHER=none node tools/review_botanical_calendar.cjs`
+for all twelve months and six landscapes. Use `ELMS=avenue DISTANCES=4.8,8.5`
+without SPECIMENS for the street approaches. Physical phone frame times
+and battery cost remain unverified.
+
 ## Distant broadleaf crowns (15 December 2026)
 
 T-4345 puts a separate leaf silhouette on each face of a distant spray.

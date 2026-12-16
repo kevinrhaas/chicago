@@ -73,11 +73,39 @@ try {
     rig.settle();
     const midTriangles = rig.stats.triangles;
     const ranges = { closeTriangles, nearTriangles, midTriangles, transitioning, settled: rig.stats.fading, draws: rig.stats.drawCalls };
-    rig.dispose(); woodMat.dispose(); leafMat.dispose();
+    rig.dispose();
     const renderer = new THREE.WebGLRenderer();
     renderer.shadowMap.enabled = true;
     renderer.setSize(64, 64);
     const target = new THREE.WebGLRenderTarget(64, 64);
+    // The outer 1871 streets. Exercise the actual instanced silhouette
+    // shader from street level, above and at the winter hand-off.
+    const { createStreetCanopy } = await import('/js/street-canopy.js');
+    for (const leafCover of [0,1]) {
+      const spec = {speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',h:[20,20]};
+      const far = buildTreeTemplate(spec,3747,'far',{leafCover});
+      const distant = buildTreeTemplate(spec,3747,'distant',{leafCover,skeleton:far.skeleton});
+      const canopy = createStreetCanopy({rows:[{e:0,n:0,y:0,scale:1}],spec,
+        templates:[{H:20,levels:{far,distant}}], materials:{woodMat,leafMat},
+        rings:{far:120},reach:2000,blobM:500});
+      const sky = new THREE.Scene();
+      sky.add(canopy.group,new THREE.AmbientLight(0xffffff,5));
+      const eye = new THREE.OrthographicCamera(-16,16,16,-16,.1,2200);
+      const data = new Uint8Array(64*64*4);
+      renderer.setRenderTarget(target);
+      for(const [x,y,z] of [[0,2,750],[750,2,0],[0,680,740],[0,1500,600],...(leafCover ? [] : [[0,2,350]])]) {
+        eye.position.set(x,y,z);
+        eye.lookAt(0,10,0);
+        canopy.update(eye.position);
+        renderer.render(sky,eye);
+        renderer.readRenderTargetPixels(target,0,0,64,64,data);
+        const lit=data.filter((v,i)=>i%4===1 && v>0).length;
+        if (lit<20 || lit>1800) throw Error('missing or solid street crown '+JSON.stringify({leafCover,x,y,z,lit}));
+      }
+      canopy.dispose();
+      for (const t of [far,distant]) { t.leaves.dispose(); t.wood.dispose(); }
+    }
+    woodMat.dispose(); leafMat.dispose();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20);
     camera.position.z = 3;
     const scene = new THREE.Scene();

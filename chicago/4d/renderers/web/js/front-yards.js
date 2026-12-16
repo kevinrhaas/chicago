@@ -87,7 +87,7 @@ export const YARD_PLANTS = {
     crownW: [1.1, 1.5], dbh: [0.012, 0.02], dark: 0x35552a, light: 0x88a85e, bark: 0x7a6a56,
     bloom: { shape: 'head', rgb: [236, 234, 214], size_m: [0.12, 0.18], height_frac: 0.55 } },
   rose: { speciesId: 'rosa_garden', common: 'garden rose', h: [0.9, 1.3], crownW: [0.8, 1.2],
-    dbh: [0.01, 0.018], dark: 0x2b4622, light: 0x6c8a46, bark: 0x5f5a3e,
+    dbh: [0.01, 0.018], dark: 0x2b4622, light: 0x6c8a46, bark: 0x684732, barkUpper: 0x696339,
     bloom: { shape: 'cup', rgb: [196, 30, 52], size_m: [0.08, 0.11], height_frac: 0.4 } },
   arborvitae: { speciesId: 'thuja_occidentalis', common: 'American arborvitae', h: [2.0, 3.2],
     crownW: [0.9, 1.3], dbh: [0.05, 0.08], dark: 0x1f361b, light: 0x4f6c34, bark: 0x6b5444, evergreen: true },
