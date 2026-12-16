@@ -91,12 +91,13 @@ const districts = {
   ]
 };
 
-// T-4356. Keep one dry walking position at each photographed facade.
+// T-4356. Keep dry walking positions at the photographed facades.
 const landmarks = {
   '1893': [
     ['machinery_hall',4857.24,-12074.98,156.21,22.62],
     ['transportation_building',4438.85,-11805.13,285.66,17],
-    ['palace_fine_arts',4545,-10773,359,19]
+    ['palace_fine_arts',4540,-10773,4,19,'gallery'],
+    ['palace_fine_arts',4564,-10772,349,25,'corner']
   ],
   '1933': [
     ['adler_planetarium',2532,-2278.9,89,11],
