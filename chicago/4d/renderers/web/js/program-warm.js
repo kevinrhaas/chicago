@@ -419,7 +419,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
      * ask for the moment those lights come. The copies are kept (they hold the programs) until
      * the next call. Resolves once every program is linked.
      */
-    async prewarmLights(extra) {
+    async prewarmLights(extra, { width = 0 } = {}) {
       if (!camera || !extra?.length) return;
       counters.lightPrewarms = (counters.lightPrewarms ?? 0) + 1;
       for (const c of heldCopies.splice(0)) { try { c.dispose(); } catch { /* nothing to free */ } }
@@ -445,15 +445,30 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         copyOf.set(m, c);
         return c;
       };
-      const stand = [];
+      // The fire can need hundreds of variants. On 32-bit Chrome slice the copies
+      // too and give the driver the same link budget as the initial load.
+      const stand = [], objects = [];
       scene.traverse((o) => {
-        if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
-        const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
-        if (Array.isArray(material) ? material.some((x) => !x) : !material) return;
-        stand.push(Object.create(o, { material: { value: material, writable: true } }));
+        if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) objects.push(o);
       });
+      let since = performance.now();
+      const pause = () => {
+        if (performance.now() - since < 8) return null;
+        return new Promise(resolve => setTimeout(() => { since = performance.now(); resolve(); }, 30));
+      };
+      for (const o of objects) {
+        if (width > 0) { const rest = pause(); if (rest) await rest; }
+        const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+        if (Array.isArray(material) ? material.some((x) => !x) : !material) continue;
+        stand.push(Object.create(o, { material: { value: material, writable: true } }));
+      }
       for (const c of copyOf.values()) if (c) heldCopies.push(c);
       if (!stand.length) return;
+      if (width > 0) {
+        const layer = { traverse(cb) { for (const o of stand) cb(o); } };
+        await compileInTurn(renderer, layer, camera, target, { width, pause });
+        return;
+      }
       // A few stand-ins at a time, the frame let through between (Bill's PC, 2026-12-07): choosing
       // and starting every lit program of 1871 in one task stood the town still 2.6 s just after
       // the welcome. The links still run off the frame; this resolves once every one is ready.

@@ -1,13 +1,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Original bounded bearing washer helper; SOURCE ONLY, no calls/model export."""
 import math
+from decimal import Decimal, localcontext
+from functools import lru_cache
+
+@lru_cache(maxsize=512)
+def wheel_trig(angle, cosine):
+    with localcontext() as context:
+        context.prec = 60
+        value = Decimal(angle)
+        term = Decimal(1) if cosine else value
+        total = term
+        for degree in range(2 if cosine else 3, 120, 2):
+            term *= -value * value / (degree * (degree - 1))
+            total += term
+        return float(total)
+
+def sin(angle):
+    return wheel_trig(angle, False)
+
+def cos(angle):
+    return wheel_trig(angle, True)
+
 
 def washer_y(outer_radius,bore_radius,thickness,segments=12):
  if type(segments)is not int or segments<8 or not all(math.isfinite(x)and x>0 for x in [outer_radius,bore_radius,thickness])or bore_radius>=outer_radius:raise ValueError('Invalid annularwasher')
  vertices=[]
  for y,r in [(-thickness/2,outer_radius),(thickness/2,outer_radius),(-thickness/2,bore_radius),(thickness/2,bore_radius)]:
   for k in range(segments):
-   theta=2*math.pi*k/segments;vertices.append([r*math.cos(theta),y,r*math.sin(theta)])
+   theta=2*math.pi*k/segments;vertices.append([r*cos(theta),y,r*sin(theta)])
  faces=[];n=segments
  for i in range(n):
   j=(i+1)%n

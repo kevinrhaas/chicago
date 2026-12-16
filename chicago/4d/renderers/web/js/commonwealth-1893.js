@@ -285,6 +285,55 @@ function drawCanada(record,datum,bottom,batch) {
       if(!light) panel(x-.077,x+.077,z-.016,y+.18,y+.33,sand);
     }
   }
+  // Both the guide drawing and the Directory photograph show the
+  // balcony edge bowing over the entrance. Carry the rail along it.
+  // Only the cantilever moves. All stairs and post footprints stay put.
+  const bow=x=>Math.abs(x)<=1?.51:Math.abs(x)<=2.82?.2:0;
+  function cantilever(x,u,h) {
+    const v=bow(x),w=bow(u);
+    for(const [f,y,top,tint] of [[-.11,3.93,4.22,sand],[-.19,4.22,4.39,ivory]]) {
+      const a=[x,f-v,y], b=[u,f-w,y], c=[u,f-w,top], d=[x,f-v,top];
+      face(tint,a,b,c,d);
+      const floor=[x,f,y], end=[u,f,y], cap=[x,f,top], last=[u,f,top];
+      // At the tangent the upper and lower faces reduce to triangles.
+      if(w) face(tint,d,c,last);
+      if(v) face(tint,d,last,cap);
+      if(v) face(tint,a,floor,end);
+      if(w) face(tint,a,end,b);
+    }
+    const angle=Math.atan2(v-w,u-x);
+    turn(angle,x,.37-v);
+    rail(0,Math.hypot(u-x,v-w),0,h);
+    turn();
+  }
+  // Handy, p.109, and the Conkey plate opposite p.108. Three separate
+  // doorways face the plaza. There is also an entrance on each end.
+  // The frames step out from the closed leaves, inside the column line.
+  function doors(x) {
+    const glass='#3d4548', cedar='#523125';
+    for(const sign of sides) {
+      const u=x+sign*.66;
+      box(u-.065,u+.065,2.36,2.55,.8,3.39,stone);
+      panel(u-.045,u+.045,2.35,.8,3.39,sand);
+    }
+    box(x-.78,x+.78,2.31,2.55,3.39,3.49,ivory,true);
+    panel(x-.6,x+.6,2.53,.8,3.39,cedar);
+    panel(x-.535,x+.535,2.507,2.87,3.32,glass);
+    for(const sign of sides) {
+      const u=x+sign*.282;
+      panel(u-.21,u+.21,2.501,1.48,2.705,glass);
+      const bar=x+sign*.182;
+      panel(bar-.026,bar+.026,2.48,2.87,3.32,wood);
+      if(!light) {
+        box(u-.211,u+.211,2.483,2.54,.94,1.34,wood);
+        panel(u-.166,u+.166,2.475,.99,1.29,'#774b35');
+        const pull=x+sign*.06;
+        box(pull-.029,pull+.029,2.424,2.54,1.62,1.79,'#b48c47');
+      }
+    }
+    panel(x-.575,x+.575,2.472,2.76,2.85,wood);
+    panel(x-.026,x+.026,2.47,.8,2.76,wood);
+  }
   for(let m=0;m<4;m++) {
     const long=m%2===0, l=long?w:d/2, b=l-2.55;
     turn(m*pi/2,[0,w,0,-w][m],[0,d/2,d,d/2][m]);
@@ -297,15 +346,19 @@ function drawCanada(record,datum,bottom,batch) {
       ring(x,.37,r,light?[[.8,.17],[3.78,.13,ivory],[3.93,.2,sand]]:[[.8,.21],[.94,.21,ivory],[1.03,.15,sand],[3.72,.12,ivory],
         [3.8,.2,sand],[3.93,.2,ivory]]);
       wall([x-.17,.37],[x,.2],[x+.17,.37],[x,.54],[x-.17,.37]);
-      box(x-.13,x+.13,.22,.52,4.39,5.21,stone);
-      if(!light) box(x-.17,x+.17,.2,.54,5.19,5.28,sand);
-      rail(x,posts[i+1],.37,4.39);
+      const offset=m===0?bow(x):0;
+      box(x-.13,x+.13,.22-offset,.52-offset,4.39,5.21,stone);
+      if(!light) box(x-.17,x+.17,.2-offset,.54-offset,5.19,5.28,sand);
+      if(m===0&&(offset||bow(posts[i+1])))cantilever(x,posts[i+1],4.39);
+      else rail(x,posts[i+1],.37,4.39);
       if(i===0||(!light&&i===2))
         ring(x,.37,4,[[5.21,.026],[8.56,.026,joint],[8.64,0,sand]]);
     }
-    if(long) sash(0,2.55,.8,2.76,2.96,m===0?3:2,wood,true);
+    if(m===0) for(const x of [-1.94,0,1.94]) doors(x);
+    if(!long) doors(0);
+    if(m===2) sash(0,2.55,1.44,2.75,1.94,3);
     for(const x of long?[-6.15,-4.27,4.27,6.15]:[-2.36,0,2.36]) {
-      sash(x,2.55,1.44,1.18,1.94);
+      if(long||x!==0) sash(x,2.55,1.44,1.18,1.94);
       sash(x,2.55,5.06,1.17,1.89);
     }
     if(m===2) sash(0,2.55,5.06,2.75,1.89,3);
@@ -330,10 +383,29 @@ function drawCanada(record,datum,bottom,batch) {
     [12.81,.91,lead],[13.61,.91,stone],[13.78,1.09,sand],[13.87,1.09,ivory],[14.06,.84,lead],[14.14,0,lead]]);
   for(let i=0;i<n;i++) {
     turn(2*pi*i/n,0,z);
-    sash(0,-2.28,9.33,.72,.63,1,sand);
+    // Short dark windows between the detached pilasters. The directory
+    // records twelve square fields and a dentil cornice above this stage.
+    panel(-.355,.355,-2.294,9.22,9.93,'#3d4548');
+    box(-.435,.435,-2.39,-2.28,9.91,9.995,ivory,true);
+    if(!light) {
+      box(-.417,.417,-2.383,-2.28,9.165,9.22,sand,true);
+      for(const side of sides) {
+        const p=.373*side;
+        panel(p-.034,p+.034,-2.325,9.22,9.91,sand);
+      }
+    }
     panel(-.39,.39,-2.31,10.61,11.52,joint);
-    panel(-.33,.33,-2.34,10.68,11.43,sand);
-    panel(-.54,-.41,-2.33,10.52,11.72,ivory);
+    panel(-.31,.31,-2.33,10.74,11.37,stone);
+    box(-.325,.325,-2.4,-2.29,11.4,11.49,ivory,true);
+    box(-.325,.325,-2.4,-2.29,10.64,10.73,sand,true);
+    for(const side of sides) {
+      const x=.364*side;
+      box(x-.039,x+.039,-2.385,-2.29,10.64,11.49,ivory);
+    }
+    if(!light)for(let j=-2;j<=2;j++) {
+      const x=j*.25;
+      box(x-.06,x+.06,-2.49,-2.29,11.61,11.81,ivory,true);
+    }
     const half=2.2*Math.tan(pi/n);
     rail(-half,half,-2.2,12.18);
     if(i%2===0&&!light) {
@@ -341,9 +413,14 @@ function drawCanada(record,datum,bottom,batch) {
       for(const r of [.24,.165]) for(let j=1;j<7;j++)
         face(r>.2?ivory:joint,pts(0,r),pts(j,r),pts(j+1,r));
     }
+    // Face the joint between adjacent facets so each shaft is shared.
+    turn(2*pi*(i+.5)/n,0,z);
+    box(-.107,.107,-2.497,-2.313,8.84,10.22,stone);
+    box(-.155,.155,-2.53,-2.31,10.12,10.245,ivory,true);
+    if(!light) box(-.15,.15,-2.531,-2.312,8.85,9.045,sand);
   }
   turn();
-  plaque(0,.18,4.83,.5);
+  plaque(0,.18-bow(0),4.83,.5);
   flag(0,z,14.07,20.1,2.96);
 }
 

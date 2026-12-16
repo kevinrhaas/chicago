@@ -138,11 +138,15 @@ export function furniturePosts(records) {
   return out;
 }
 
+// Exact cell keys without a fresh string per post lookup. Keep a string
+// fallback for coordinates outside the ordinary scene range.
+const postCell = (i, j) => Math.abs(i) < 65536 && Math.abs(j) < 65536 ? i * 131072 + j : `${i},${j}`;
+
 /** Posts filed on a grid of `cell` m, for `aroundPosts`. */
 export function postGrid(posts, cell = 8) {
   const cells = new Map();
   for (const p of posts ?? []) {
-    const k = `${Math.floor(p.e / cell)},${Math.floor(p.n / cell)}`;
+    const k = postCell(Math.floor(p.e / cell), Math.floor(p.n / cell));
     if (!cells.has(k)) cells.set(k, []);
     cells.get(k).push(p);
   }
@@ -159,7 +163,7 @@ export function windowFinder(windows, posts) {
     const i = Math.floor(e / cell), j = Math.floor(n / cell);
     let best = null, dist = Infinity;
     for (let x = i - 1; x <= i + 1; x++) for (let y = j - 1; y <= j + 1; y++) {
-      const key = x + ',' + y;
+      const key = postCell(x, y);
       for (const p of posts?.cells.get(key) ?? []) {
         if ((p.e - e) ** 2 + (p.n - n) ** 2 < (p.r + 0.85) ** 2) return null;
       }
@@ -188,7 +192,7 @@ function clearEnd(c, s, dir, inward, grid) {
     let blocked = false;
     for (let i = Math.floor((me - pad) / C); i <= Math.floor((me + pad) / C); i++) {
       for (let j = Math.floor((mn - pad) / C); j <= Math.floor((mn + pad) / C); j++) {
-        for (const p of grid.cells.get(`${i},${j}`) ?? []) {
+        for (const p of grid.cells.get(postCell(i, j)) ?? []) {
           const x = p.e - me, y = p.n - mn, r = p.r + POST_CLEAR_M;
           if (Math.abs(x * de + y * dn) < r && Math.abs(x * dn - y * de) < depth / 2 + r) blocked = true;
         }
@@ -218,7 +222,7 @@ export function aroundPosts(lane, grid, lo = -Infinity, hi = Infinity) {
     const ue = (be - ae) / L, un = (bn - an) / L;
     for (let ci = Math.floor((Math.min(ae, be) - pad) / C); ci <= Math.floor((Math.max(ae, be) + pad) / C); ci++) {
       for (let cj = Math.floor((Math.min(an, bn) - pad) / C); cj <= Math.floor((Math.max(an, bn) + pad) / C); cj++) {
-        for (const p of grid.cells.get(`${ci},${cj}`) ?? []) {
+        for (const p of grid.cells.get(postCell(ci, cj)) ?? []) {
           if (seen.has(p)) continue;
           const t = (p.e - ae) * ue + (p.n - an) * un;
           if (t < -0.01 || t > L + 0.01) continue;
@@ -307,15 +311,56 @@ export function districtShare(e, n, box = DOWNTOWN) {
  */
 export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null } = {}) {
   const chains = streetChains(streets);
+  // Disconnected pieces of one street share `paths` keys. Always visit those
+  // pieces in source order, even when only one of them could reach the cut.
+  const ids = new Set(), split = new Set();
+  for (const c of chains) {
+    if (ids.has(c.id)) split.add(c.id);
+    ids.add(c.id);
+  }
+  // A long street can cross the whole city. Group consecutive segments
+  // without changing their seed indices. A route may start anywhere on a
+  // segment and extend PATH_M[1] along the street in either direction.
+  const sections = new Map();
+  function sectionsOf(c) {
+    if (sections.has(c)) return sections.get(c);
+    const list = [];
+    for (let first = 1, last; first < c.pts.length; first = last + 1) {
+      last = first;
+      while (last + 1 < c.pts.length && c.cum[last] - c.cum[first - 1] < PATH_M[0]) last++;
+      let a = first - 1, b = last;
+      while (a > 0 && c.cum[first - 1] - c.cum[a] < PATH_M[1]) a--;
+      while (b < c.pts.length - 1 && c.cum[b] - c.cum[last] < PATH_M[1]) b++;
+      let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
+      for (let i = a; i <= b; i++) {
+        const [e, n] = c.pts[i];
+        e0 = Math.min(e0, e); e1 = Math.max(e1, e);
+        n0 = Math.min(n0, n); n1 = Math.max(n1, n);
+      }
+      list.push({ c, first, last, e0, e1, n0, n1 });
+    }
+    sections.set(c, list);
+    return list;
+  }
   const grid = posts?.length ? postGrid(posts) : null;
   const shop = windows?.length ? windowFinder(windows, grid) : null;
   const windowAt = shop && ((actor) => off() ? null : shop(actor));
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const paths = new Map();          // person key -> { sig, lane, path }
-  const railOf = new Map();         // chain -> Uint8Array: its walks across a railway every RAIL_STEP_M (1)
+  const railOf = new Map();         // chain -> samples: unknown (0), railway (1), clear (2)
   const railCells = new Map();      // RAIL_CELL_M cell -> 1 if a railway's clearance may reach into it, else 0
+  // Most streets are nowhere near the tracks. Ask once for a block of
+  // cells, then keep the point-by-point test near a railway.
+  const railBlocks = new Map(), block = RAIL_CELL_M * 4;
   /** Whether (e, n) is in a railway's clearance: exact, read point by point only in a cell a track is near. */
   function inClear(e, n) {
+    const x = Math.floor(e / block), y = Math.floor(n / block), area = x * 131072 + y;
+    let possible = railBlocks.get(area);
+    if (possible === undefined) {
+      possible = !!rail((x + 0.5) * block, (y + 0.5) * block, block * Math.SQRT1_2);
+      railBlocks.set(area, possible);
+    }
+    if (!possible) return false;
     const i = Math.floor(e / RAIL_CELL_M), j = Math.floor(n / RAIL_CELL_M), key = (i + 65536) * 131072 + (j + 65536);
     let near = railCells.get(key);
     if (near === undefined) {
@@ -324,20 +369,21 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     }
     return near === 1 && !!rail(e, n, 0);
   }
-  /** Whether either walk of chain `c`, `s` metres along, is in a railway's clearance (read once a chain). */
+  /** Sample each crossing once, only as far along the street as a walker goes. */
   function railAlong(c, s) {
     if (!rail) return false;
     let a = railOf.get(c);
     if (!a) {
-      const k = Math.ceil(c.len / RAIL_STEP_M) + 1, side = c.width / 2 + Math.max(0.3, c.walk / 2);
-      a = new Uint8Array(k);
-      for (let i = 0; i < k; i++) {
-        const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
-        a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 0;
-      }
+      a = new Uint8Array(Math.ceil(c.len / RAIL_STEP_M) + 1);
       railOf.set(c, a);
     }
-    return a[Math.max(0, Math.min(a.length - 1, Math.round(s / RAIL_STEP_M)))] === 1;
+    const i = Math.max(0, Math.min(a.length - 1, Math.round(s / RAIL_STEP_M)));
+    if (!a[i]) {
+      const side = c.width / 2 + Math.max(0.3, c.walk / 2);
+      const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
+      a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 2;
+    }
+    return a[i] === 1;
   }
   /** Whether a walk's lane keeps out of every railway's clearance, read along it every RAIL_STEP_M. */
   function laneClear(ln) {
@@ -351,15 +397,15 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
   const stats = { chains: chains.length, read: 0, people: 0, ms: 0 };
   let memo = null;
 
-  const pool = new Map();            // chain -> its people laid for `poolFor` ({ row, lane, box })
+  const pool = new Map();            // section -> its people laid for `poolFor` ({ row, lane, box })
   let poolFor = null;
-  /** Chain `c`'s people out at `minute` of a Sunday or another day, at this detail: each on their stretch. */
-  function layChain(c, sunday, minute) {
+  /** This section's people out at `minute` of a Sunday or another day, at this detail: each on their stretch. */
+  function laySection({ c, first, last }, sunday, minute) {
     const list = [];
     const share = TIER_SHARE[tier()] ?? TIER_SHARE.full;
     const base = densityAt(minute / 60, sunday);
     const top = (base * share) / DENSITY_MAX;     // the most kept anywhere (down town)
-    for (let i = 1; i < c.pts.length; i++) {
+    for (let i = first; i <= last; i++) {
       const segLen = c.cum[i] - c.cum[i - 1];
       const n = Math.floor(segLen * DENSITY_MAX);
       for (let k = 0; k < n; k++) {
@@ -427,24 +473,51 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     const memoKey = `${sunday ? 's' : 'w'}|${minute}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
     if (memo && memo.key === memoKey) return memo.out;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
-    // Each street's people for this day, quarter hour and detail are laid once (`pool`), and a read
+    // Each section's people for this day, quarter hour and detail are laid once (`pool`), and a read
     // only measures them from the eye: walking about, a read is a few milliseconds.
     const poolKey = `${sunday ? 's' : 'w'}|${minute}|${tier()}`;
     if (poolKey !== poolFor) { pool.clear(); poolFor = poolKey; if (paths.size > PATHS_KEPT) paths.clear(); }
-    const out = [];
+    // T-4360: a busy block often fills the limit well inside the horizon.
+    // Lay only streets that can reach the current radius. Widen until we
+    // have the limit *inside* it, or have read every street in range.
+    const nearby = [];
     for (const c of chains) {
       const [e0, n0, e1, n1] = c.box;
       if (v.e < e0 - within || v.e > e1 + within || v.n < n0 - within || v.n > n1 + within) continue;
-      let list = pool.get(c);
-      if (!list) pool.set(c, list = layChain(c, sunday, minute));
-      for (const o of list) {
-        const [be0, bn0, be1, bn1] = o.box;
-        if (v.e < be0 - within || v.e > be1 + within || v.n < bn0 - within || v.n > bn1 + within) continue;
-        const d = toPath(o.lane, v.e, v.n);
-        if (d > within) continue;
-        out.push({ ...o.row, d });
+      // A lane is offset from the centre line by at most the half-road
+      // and one walk. Allow another walk for the sidestep round a post.
+      const pad = c.width / 2 + 2 * Math.max(0.6, c.walk);
+      for (const part of sectionsOf(c)) {
+        const gap = Math.max(part.e0 - v.e, v.e - part.e1, part.n0 - v.n, v.n - part.n1);
+        const from = split.has(c.id) ? 0 : gap - pad;
+        if (from <= within) nearby.push({ part, from, found: null });
       }
     }
+    let left = nearby.length;
+    for (let radius = Math.min(PATH_M[0], within); left; radius = Math.min(within, radius * 2)) {
+      let count = 0;
+      for (const item of nearby) {
+        if (item.from > radius) continue;
+        if (!item.found) {
+          left--;
+          const part = item.part, found = item.found = [];
+          let list = pool.get(part);
+          if (!list) pool.set(part, list = laySection(part, sunday, minute));
+          for (const o of list) {
+            const [be0, bn0, be1, bn1] = o.box;
+            if (v.e < be0 - within || v.e > be1 + within || v.n < bn0 - within || v.n > bn1 + within) continue;
+            const d = toPath(o.lane, v.e, v.n);
+            if (d > within) continue;
+            found.push({ ...o.row, d });
+          }
+        }
+        for (const row of item.found) if (row.d <= radius) count++;
+      }
+      if (count >= limit || radius >= within) break;
+    }
+    // Keep the original order for ties, including streets read in later rings.
+    const out = [];
+    for (const { found } of nearby) if (found) for (const row of found) out.push(row);
     out.sort((x, y) => x.d - y.d);
     if (out.length > limit) out.length = limit;
     stats.read++; stats.people = out.length;

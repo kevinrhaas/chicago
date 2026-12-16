@@ -285,7 +285,7 @@ const TRANSFORMED = [
         + 'exactly those two transforms and nothing else, byte for byte, and that every year door is it plus '
         + 'its <base>; tools/test_dev_preview.mjs asserts the stamp the dev preview rewrites' },
   { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
-    what: 'T-4189, T-4202, T-4175: fair context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
+    what: 'T-4189, T-4202, T-4175, T-4364: fair and downtown context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
     gate: 'Every published field, including the order of each list, must equal its authored value',
     verify: rel => {
       const src = path.join(REPO, rel);

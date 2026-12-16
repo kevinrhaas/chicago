@@ -306,6 +306,57 @@ async function batchGpuAgainstRaycast({ layer, api }) {
   return { compared, differ, laterCompared, laterDiffer };
 }
 
+// T-4363: exercise the actual pick shader across both byte boundaries. The
+// triangle spans a 10x depth ratio. Its id must stay constant through perspective
+// interpolation, and its distance must match the same plain triangle exactly.
+// Three uses the batching vertex shader even without WEBGL_multi_draw.
+async function batchPickIds(noMulti) {
+  const THREE = await import('three');
+  // Use a private picker and context to leave the town's renderer untouched.
+  const pick = await import('./js/gpu-pick.js?batch-id-test=' + Number(noMulti));
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl2');
+  if (noMulti) {
+    const get = gl.getExtension.bind(gl);
+    gl.getExtension = (name) => name === 'WEBGL_multi_draw' ? null : get(name);
+  }
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl });
+  pick.setPickRenderer(renderer);
+  const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
+  camera.updateMatrixWorld(true);
+  const aim = { x: 0, y: 0 };
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-2, -1, -2, 2, -1, -20, 0, 2, -8], 3));
+  const plain = new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
+  const ids = [0, 1, 254, 255, 256, 257, 65535, 65536];
+  const batch = new THREE.BatchedMesh(ids.at(-1) + 1, 3, 3, plain.material);
+  const differ = [];
+  try {
+    const hit = pick.gpuPick([plain], aim, camera);
+    if (hit?.face !== 0 || hit.vertex !== 2) differ.push({ vertex: hit?.vertex });
+    geo.setIndex([0, 1, 2]);
+    const piece = batch.addGeometry(geo);
+    for (let i = 0; i <= ids.at(-1); i += 1) batch.setVisibleAt(batch.addInstance(piece), false);
+    batch.updateMatrixWorld(true);
+    for (const id of ids) {
+      batch.setVisibleAt(id, true);
+      const now = pick.gpuPick([batch], aim, camera);
+      const later = await pick.gpuPickAsync([batch], aim, camera);
+      if (now?.batchId !== id || later?.batchId !== id || now.distance !== later.distance
+        || now.distance !== hit?.distance || Math.abs(now.distance - 10) > 0.05) differ.push({ id, now: now?.batchId, later: later?.batchId, distance: now?.distance });
+      batch.setVisibleAt(id, false);
+    }
+    return { multi: renderer.extensions.has('WEBGL_multi_draw'), ids: ids.length, plainDistance: hit?.distance, differ };
+  } finally {
+    pick.setPickRenderer(null);
+    batch.dispose();
+    geo.dispose();
+    plain.material.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+}
+
 /* ---- 1–3: the phone ---------------------------------------------------- */
 if (part('1835')) {
   const { ctx, page, errors } = await boot({ viewport: { width: 390, height: 780 },
@@ -465,6 +516,11 @@ if (part('desktop')) {
       r.compared >= 10 && r.differ.length === 0, JSON.stringify(r.differ.slice(0, 3)));
     check(`desktop: the gaze target's read-later pick answers the same ${r.laterCompared} taps on structures as the tap's`,
       r.laterCompared === r.compared && r.laterDiffer.length === 0, JSON.stringify(r.laterDiffer.slice(0, 3)));
+  }
+  for (const noMulti of [false, true]) {
+    const r = await page.evaluate(batchPickIds, noMulti);
+    check(`desktop: ${r.ids} batch ids agree for tap and gaze (${noMulti ? 'forced single draws' : 'default'})`,
+      !r.differ.length && (!noMulti || !r.multi), JSON.stringify(r));
   }
   await ctx.close();
 }

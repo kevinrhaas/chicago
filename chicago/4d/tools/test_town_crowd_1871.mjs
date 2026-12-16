@@ -317,6 +317,26 @@ for (const tier of ['full', 'balanced', 'light']) {
   ok(before > 0, `without them a lane runs through the colonnade (${before})`);
   ok(stepped.length > 20 && after === 0, `with them no lane passes within a body's half-width (0.2 m) of a column or post (${after} of ${stepped.length})`);
   report.push(`walk posts: ${posts.length} (${porch.length} porch columns), ${before} lanes through McVicker's columns before, ${after} after`);
+
+  // T-4360: the nearer search must give exactly the same walkers, paths
+  // and tie order as listing the whole horizon and then taking the limit.
+  let probes = 0;
+  const street = () => createTownCrowd({ streets, hour: () => 9.25, date: () => '1871-07-15', people: inside.people, posts,
+    rail: (e, n, pad = 0) => { probes++; return toTrack(e, n) < RAIL_CLEAR_M + pad; } });
+  const limited = street(), whole = street();
+  const eye = { e: 377.9, n: -122.6 };
+  const first = limited.outdoors(eye, 600, 1560);
+  const nearProbes = probes;
+  probes = 0;
+  const all = whole.outdoors(eye, 600, Infinity);
+  ok(first.length === 1560 && all.length > first.length && nearProbes > 0 && nearProbes < probes,
+    `a full Lake Street with fewer railway queries (${nearProbes} of ${probes})`);
+  assert.deepEqual(first, all.slice(0, first.length));
+  for (const p of [v, { e: -192, n: -1023 }, eye]) {
+    assert.deepEqual(limited.outdoors(p, 600, 1560), whole.outdoors(p, 600, Infinity).slice(0, 1560));
+  }
+  ok(limited.outdoors(eye, 600, 1560).every((o, i) => o.path === first[i].path),
+    'returning to the same block keeps the exact paths');
 }
 
 for (const line of report) console.log(`  ${line}`);

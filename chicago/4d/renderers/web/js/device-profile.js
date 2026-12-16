@@ -509,6 +509,11 @@ export async function benchmark(gl, { now = () => performance.now(), budgetMs = 
 
 // ---- the profile -------------------------------------------------------------
 
+// Opening a second WebGL context just to identify the renderer stalled the
+// 32-bit Windows tab for 327 ms. Reuse the identity only in this document and
+// build. The profile itself still has to be present and valid in storage.
+const measuredRenderer = new WeakMap();
+
 /**
  * Profile this device once. Never throws: any failure reads as `standard` with
  * the reason, so a browser that refuses a probe boots exactly as it did before.
@@ -525,13 +530,27 @@ export async function profileDevice({
   const forced = forcedClass(search);
   let gl = null;
   try {
+    const allowCache = !forced && !forceBench && !stepDown;
+    const chromeos = isChromeOS(nav?.userAgent, nav?.userAgentData?.platform);
+    if (chromeos) touch = false;
+    const cores = Number(nav?.hardwareConcurrency) || null;
+    const cachedProfile = hit => ({
+      ...hit, touch, choice: decide(hit.cls, { touch, cores, webgpu: hit.choice?.webgpu }),
+      cached: true, forced: null, costMs: now() - t0,
+    });
+    const prior = measuredRenderer.get(doc);
+    if (allowCache && prior?.build === build && prior?.renderer) {
+      const hit = readCached(storage, cacheKey(prior.renderer, build));
+      if (hit) return cachedProfile(hit);
+    }
     const read = readGl(doc);
     gl = read.gl;
+    if (gl && read.signals.renderer) measuredRenderer.set(doc, { build, renderer: read.signals.renderer });
+    else measuredRenderer.delete(doc);
     const signals = {
       ...read.signals,
       // T-3675: ChromeOS, so a touch-screen Chromebook is profiled as the computer it is.
-      chromeos: isChromeOS(nav?.userAgent, nav?.userAgentData?.platform),
-      cores: Number(nav?.hardwareConcurrency) || null,
+      chromeos, cores,
       memoryGB: Number(nav?.deviceMemory) || null,
       // T-3552: an automated browser (Playwright, WebDriver) says so; a visitor's does not.
       automated: nav ? !!nav.webdriver : null,
@@ -541,13 +560,9 @@ export async function profileDevice({
       screen: win?.screen ? [win.screen.width, win.screen.height] : null,
       dpr: Number(win?.devicePixelRatio) || 1,
     };
-    if (signals.chromeos) touch = false;
     const key = cacheKey(signals.renderer, build);
-    const hit = !forced && !forceBench && !stepDown ? readCached(storage, key) : null;
-    if (hit) {
-      return { ...hit, touch, choice: decide(hit.cls, { touch, cores: signals.cores, webgpu: hit.choice?.webgpu }),
-        cached: true, forced: null, costMs: now() - t0 };
-    }
+    const hit = allowCache ? readCached(storage, key) : null;
+    if (hit) return cachedProfile(hit);
     const gpu = await readWebGpu(nav);
     signals.webgpu = gpu;
     const software = isSoftwareRenderer(signals.renderer);

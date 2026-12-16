@@ -34,11 +34,11 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
-const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const JS = path.join(APP, 'renderers/web/js');
-const { cardOpening } = await import(path.join(JS, 'popup.js'));
-const { displayName } = await import(path.join(JS, 'display-name.js'));
-const { visitorTextProblems, buildTalkProblems, sentenceCount: sentences } = await import(path.join(JS, 'fallback-summary.js'));
+const APP = path.resolve(import.meta.dirname, '..');
+const JS = new URL('../renderers/web/js/', import.meta.url);
+const { cardOpening } = await import(new URL('popup.js', JS));
+const { displayName } = await import(new URL('display-name.js', JS));
+const { visitorTextProblems, buildTalkProblems, sentenceCount: sentences } = await import(new URL('fallback-summary.js', JS));
 
 const fails = [];
 const fail = (m) => fails.push(m);

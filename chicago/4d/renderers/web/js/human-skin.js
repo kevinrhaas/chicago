@@ -999,11 +999,25 @@ const blinked = new WeakSet();
  * Initialization only; reuse the export's normal target and add no GPU buffer. */
 function blinkSurfaceNormals(g, pos, target, normal, delta) {
   const n = pos.count, index = g.index?.array;
+  // T-4360: Only triangles with a moving corner can change a normal. Mark their three
+  // vertices, including stationary neighbours, without propagating the mark
+  // further. Use the actual stored offsets after quantisation.
+  const affected = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (target.getX(i) || target.getY(i) || target.getZ(i)) affected[i] = 2;
+  for (let at = 0; at < (index?.length ?? n); at += 3) {
+    const a = index?.[at] ?? at, b = index?.[at + 1] ?? at + 1, c = index?.[at + 2] ?? at + 2;
+    if ((affected[a] | affected[b] | affected[c]) & 2) {
+      affected[a] |= 1; affected[b] |= 1; affected[c] |= 1;
+    }
+  }
+  // Accumulate ALL faces incident on each marked vertex in export order.
+  // Dropping even a stationary face would change the normal at the boundary.
   const before = new Float32Array(n * 3), after = new Float32Array(n * 3);
   const p = new THREE.Vector3(), q = new THREE.Vector3(), r = new THREE.Vector3();
   const u = new THREE.Vector3(), v = new THREE.Vector3();
   for (let at = 0; at < (index?.length ?? n); at += 3) {
     const a = index?.[at] ?? at, b = index?.[at + 1] ?? at + 1, c = index?.[at + 2] ?? at + 2;
+    if (!(affected[a] || affected[b] || affected[c])) continue;
     p.fromBufferAttribute(pos, a); q.fromBufferAttribute(pos, b); r.fromBufferAttribute(pos, c);
     u.subVectors(q, p).cross(v.subVectors(r, p));
     for (const i of [a, b, c]) { before[3*i] += u.x; before[3*i+1] += u.y; before[3*i+2] += u.z; }
@@ -1015,6 +1029,7 @@ function blinkSurfaceNormals(g, pos, target, normal, delta) {
   const encode = delta.normalized ? x => Math.max(-1, Math.min(1, x)) : x => x;
   for (let i = 0; i < n; i++) {
     delta.setXYZ(i, 0, 0, 0);
+    if (!affected[i]) continue;
     p.fromArray(before, 3*i); q.fromArray(after, 3*i);
     if (p.lengthSq() < 1e-24 || q.lengthSq() < 1e-24) continue; // a collapsed triangle has no surface normal
     p.normalize(); q.normalize();
@@ -1042,8 +1057,11 @@ export function shapeBlink(mesh, root, { force = false } = {}) {
   const normals = g.morphAttributes.normal, nrm = g.attributes.normal;
   const P = new Float32Array(n * 3), L = new Float32Array(n * 3), v = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(R); P.set([v.x, v.y, v.z], 3 * i);
-    v.sub(f.o); L.set([v.dot(f.x) * 100, v.dot(f.y) * 100, v.dot(f.z) * 100], 3 * i);
+    v.fromBufferAttribute(pos, i).applyMatrix4(R).toArray(P, 3 * i);
+    v.sub(f.o);
+    L[3 * i] = v.dot(f.x) * 100;
+    L[3 * i + 1] = v.dot(f.y) * 100;
+    L[3 * i + 2] = v.dot(f.z) * 100;
   }
   const index = g.index ? g.index.array : Array.from({ length: n }, (_, i) => i);
   const edges = lidEdges({ P, index, count: n }, f);

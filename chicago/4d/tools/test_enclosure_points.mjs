@@ -61,6 +61,25 @@ async function build(detail = 'full') {
   return layer;
 }
 try {
+  const serve = globalThis.fetch;
+  record = structuredClone(fixture);
+  record.form.fence_type = {value: 'board'};
+  let requests = 0;
+  globalThis.fetch = async url => {
+    if (String(url).endsWith('fixture.json') && ++requests === 1) return new Response(null, {status: 503});
+    return serve(url);
+  };
+  const recovered = await build('light');
+  assert.equal(requests, 2);
+  assert.equal(recovered.census.enclosures, 1);
+  recovered.dispose();
+  for (const [status, attempts] of [[503, 2], [404, 1]]) {
+    requests = 0;
+    globalThis.fetch = async () => { requests++; return new Response(null, {status}); };
+    await assert.rejects(build('light'), new RegExp(String(status)));
+    assert.equal(requests, attempts);
+  }
+  globalThis.fetch = serve;
   for (const [key, expected] of Object.entries(defaults)) {
     const [kind, detail] = key.split('/');
     record = structuredClone(fixture); record.form.fence_type = {value: kind, confidence: 'inferred'};

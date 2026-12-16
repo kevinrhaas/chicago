@@ -6078,6 +6078,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_canada_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_canvas_release.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6143,6 +6147,10 @@
       "wrote_ignored": []
     },
     "tools/test_coachwork.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_cold_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6402,6 +6410,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_forestry_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fort_gates.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6439,6 +6451,10 @@
       "wrote_ignored": []
     },
     "tools/test_getting_there.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_glass_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7578,6 +7594,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_pageant_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_palace_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8035,6 +8055,10 @@
       "wrote_ignored": []
     },
     "tools/test_state_pavilions_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_states_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

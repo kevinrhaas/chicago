@@ -10,7 +10,7 @@ async function run() {
   try {
     for(const [year,book,gap,stored] of [
       ['1893','marine_cafe/source-1893-52','grand_basin_north/overview','grand_basin_republic'],
-      ['1933','house_of_tomorrow/source-1933-81','science_bridge_1933/overview','hall_of_science_1933']
+      ['1933','house_of_tomorrow/source-1933-81','pageant_toilets_north/overview','hall_of_science_1933']
     ]) {
       const page=await browser.newPage({viewport:{width:year==='1893'?1280:390,height:800}});
       const errors=[];
@@ -26,6 +26,14 @@ async function run() {
       await page.click('summary');
       await page.selectOption('#assessment','Partially verified');
       await page.fill('#checks textarea:first-of-type >> nth=0','Review the eaves');
+      const [dated,years,linked]=year==='1893'
+        ? ['forestry_building/source-1893-forestry-roof','1894','state_virginia/source-1893-shepp-435']
+        : ['pageant_grandstand/source-1933-keystone-pageant','1930–1940','science_bridge_1933/source-1933-keystone-science'];
+      await page.selectOption('#views',dated);
+      assert.ok((await page.textContent('#reference')).startsWith('Source dated '+years));
+      await page.selectOption('#views',linked);
+      assert.equal(await page.isVisible('#source'),true);
+      assert.equal((await page.textContent('#reference')).startsWith('Source dated '),false);
       await page.selectOption('#filter','gap');
       await page.selectOption('#views',gap);
       assert.equal(await page.isVisible('#source'),false);

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Original procedural prototype; reconstruction parameters follow kevinrhaas/chicago yard.js.
 import json,math,struct,pathlib
+from hardware_shapes import cos, sin
 import argparse
 cli=argparse.ArgumentParser();cli.add_argument('--parameters',type=pathlib.Path,default=pathlib.Path(__file__).with_name('parameters.json'));cli.add_argument('--output-dir',type=pathlib.Path,default=pathlib.Path(__file__).parent);args=cli.parse_args()
 P=args.output_dir;P.mkdir(parents=True,exist_ok=True)
@@ -70,7 +71,7 @@ def chamfer_box(name,parent,size,t,mat,rx,bevel=.0012):
   p,q,r=[vs[i] for i in face[:3]];u=[q[k]-p[k] for k in range(3)];v=[r[k]-p[k] for k in range(3)];normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
   center=[math.fsum(vs[i][k] for i in face)/len(face) for k in range(3)]
   if math.fsum(a*b for a,b in zip(normal,center))<0:face.reverse()
- return geom(name,parent,vs,fs,mat,t,[math.sin(rx/2),0,0,math.cos(rx/2)] if rx else None)
+ return geom(name,parent,vs,fs,mat,t,[sin(rx/2),0,0,cos(rx/2)] if rx else None)
 
 def tapered_spoke(name,parent,r,angle,mat=1):
  # Preserve original radial endpoints. Octagonal axial/tangential sections;
@@ -78,11 +79,11 @@ def tapered_spoke(name,parent,r,angle,mat=1):
  vs=[];fs=[]
  for station,width,depth in [(.08,.035,.032),(r-.07,.022,.022)]:
   for k in range(8):
-   q=(k+.5)*math.tau/8;x=width/2*math.cos(q)/math.cos(math.pi/8);tangent=depth/2*math.sin(q)/math.cos(math.pi/8)
-   vs.append([x,station*math.cos(angle)-tangent*math.sin(angle),station*math.sin(angle)+tangent*math.cos(angle)])
+   q=(k+.5)*math.tau/8;x=width/2*cos(q)/cos(math.pi/8);tangent=depth/2*sin(q)/cos(math.pi/8)
+   vs.append([x,station*cos(angle)-tangent*sin(angle),station*sin(angle)+tangent*cos(angle)])
  fs.append(list(range(7,-1,-1)));fs.append(list(range(8,16)))
  for k in range(8):j=(k+1)%8;fs.append([k,j,8+j,8+k])
- center=[0,(.08+r-.07)/2*math.cos(angle),(.08+r-.07)/2*math.sin(angle)]
+ center=[0,(.08+r-.07)/2*cos(angle),(.08+r-.07)/2*sin(angle)]
  for face in fs:
   p,q,t=[vs[i] for i in face[:3]];u=[q[k]-p[k] for k in range(3)];v=[t[k]-p[k] for k in range(3)];n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];d=[math.fsum(vs[i][k] for i in face)/len(face)-center[k] for k in range(3)]
   if math.fsum(a*b for a,b in zip(n,d))<0:face.reverse()
@@ -105,11 +106,11 @@ def box(name,parent,size,t,mat=0,rx=0):
   else:raise ValueError('Unknown retiredhardware '+name)
   hardware_used.append({'retired_name':name,'new_parts':replacement,'old_envelope_m':bounds});return result
  if refined and name.startswith(('floor_plank_','side_','end_','stake_')) and not name.startswith('stake_bolt_'):return chamfer_box(name,parent,size,t,mat,rx)
- x,y,z=[v/2 for v in size];vs=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];fs=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]];return geom(name,parent,vs,fs,mat,t,[math.sin(rx/2),0,0,math.cos(rx/2)] if rx else None)
+ x,y,z=[v/2 for v in size];vs=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];fs=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]];return geom(name,parent,vs,fs,mat,t,[sin(rx/2),0,0,cos(rx/2)] if rx else None)
 def ring(name,parent,outer,inner,width,mat):
  vs=[];fs=[];N=48
  for x,r in [(-width/2,outer),(width/2,outer),(-width/2,inner),(width/2,inner)]:
-  for i in range(N):a=2*math.pi*i/N;vs.append([x,r*math.cos(a),r*math.sin(a)])
+  for i in range(N):a=2*math.pi*i/N;vs.append([x,r*cos(a),r*sin(a)])
  for i in range(N):
   j=(i+1)%N
   fs.extend([[i,j,N+j,N+i],[2*N+j,2*N+i,3*N+i,3*N+j],[j,i,2*N+i,2*N+j],[N+i,N+j,3*N+j,3*N+i]])
@@ -138,7 +139,7 @@ for parent,r,label in [(rear,RR,'rear'),(front,RF,'front')]:
   for k in range(12):
    a=k*math.tau/12;rr=(r-.07+.08)/2
    if refined:tapered_spoke(f'spoke_{label}_{side}_{k}',w,r,a)
-   else:box(f'spoke_{label}_{side}_{k}',w,(.035,r-.15,.032),(0,rr*math.cos(a),rr*math.sin(a)),1,rx=a)
+   else:box(f'spoke_{label}_{side}_{k}',w,(.035,r-.15,.032),(0,rr*cos(a),rr*sin(a)),1,rx=a)
   for x in [-.10,.10]:
    cap=node('hub_band_'+str(x),w,t=(x,0,0));ring('band',cap,.099,.085,.018,4)
 # Pitchable tongue, integral to swivel gear, not a horizontal floating plank.

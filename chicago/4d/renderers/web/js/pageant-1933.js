@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { facadeFrame } from './exhibition-facades-1933.js';
 
 // Wings of a Century. April Sanborn images 4–5 and Official Guide pp. 46,
@@ -68,6 +69,36 @@ export function drawPageant(record,datum,bottom,api) {
     }
   }
 
+  // Keystone-Mast kt9q2nc3xc shows a light top rail and vertical stiles
+  // on dark, framed seat backs. Keep a shared support along each bank.
+  // The spacing approximates the rhythm, not a documented seat count.
+  function seatBack(row,l,r,top) {
+    const lo=top+.115, hi=top+.39, trim='#c5a16e';
+    if(light) {
+      strip(row.xy(l,-.19),row.xy(r,-.19),lo,hi,wood);
+      strip(row.xy(r,-.25),row.xy(l,-.25),lo,hi,post);
+      slab([row.xy(l,-.19),row.xy(r,-.19),row.xy(r,-.25),row.xy(l,-.25)],hi,trim);
+    } else {
+      box(row,l,r,-.25,-.19,lo,hi,wood,trim);
+      strip(row.xy(r,-.265),row.xy(l,-.265),hi-.038,hi,trim);
+      const count=Math.round((r-l)/.56);
+      for(let k=0;k<count;k++) {
+        const x=l+(r-l)*k/count;
+        strip(row.xy(x+.035,-.26),row.xy(x,-.26),lo,hi-.038,trim);
+        strip(row.xy(x,-.178),row.xy(x+.035,-.178),lo,hi,post);
+      }
+    }
+    for(let k=0;k<=4;k++) {
+      const x=l+.25+(r-l-.50)*k/4;
+      // Extend from the bench through the bottom of the back panel.
+      if(!light)box(row,x-.036,x+.036,-.225,-.125,top,lo,post);
+      else {
+        strip(row.xy(x-.036,-.19),row.xy(x+.036,-.19),top,lo,post);
+        strip(row.xy(x+.036,-.19),row.xy(x-.036,-.19),top,lo,post);
+      }
+    }
+  }
+
   function audience() {
     // Four contiguous, slightly skew strips run from lakeside to the back.
     // Carry each tier height through to its last seat. Aisles rise between
@@ -108,18 +139,12 @@ export function drawPageant(record,datum,bottom,api) {
           vertex(p,y-.10,post); vertex(s,y-.10,post); vertex(r,y-.10,post);
           if (tier<record.parts.length-1 || j<rows-1) strip(r,s,y-.26,y-.10,post);
         }
-        const row=frame(point(next-.23/rows,0),point(next-.23/rows,1));
+        // The last bench needs clearance from the solid rear screen.
+        const setback=tier===record.parts.length-1 && j===rows-1 ? .50 : .23;
+        const row=frame(point(next-setback/rows,0),point(next-setback/rows,1));
         for (let bank=0;bank<4;bank++) {
           const l=row.w*bank/4+.65, m=row.w*(bank+1)/4-.65;
-          // Seat backs are visible in the Keystone-Mast pageant view.
-          // Leave both ends of each bank clear of the public stair.
-          if(tier===0 || !light){
-            box(row,l+.05,m-.05,-.18,-.118,top+.14,top+.32,wood,'#b88754');
-            for(let k=0;k<=4;k++){
-              const x=l+.28+(m-l-.56)*k/4;
-              box(row,x-.036,x+.036,-.18,-.125,top,top+.14,post);
-            }
-          }
+          seatBack(row,l+.05,m-.05,top);
           if (light) {
             row.panel(l,m,top-datum-.14,top-datum,wood,.20);
             strip(row.xy(m,-.20),row.xy(l,-.20),top-.14,top,wood);
@@ -163,23 +188,37 @@ export function drawPageant(record,datum,bottom,api) {
       previous=h;
     }
 
-    // Low ochre base and pale screen seen from the promenade in the View Book.
+    // Official View Book, leaf 43. A green foot and gold band run across
+    // the pale promenade screen. Each end has two stepped, dark eaves.
     const {pts,height_m:h}=record.parts.at(-1);
     const rear=frame(pts[2],pts[3]);
     const {w,panel,ledge}=rear;
     banners(rear);
     box(rear,0,w,-.16,0,bottom,datum+h+.44,cream);
-    panel(0,w,0,1.25,ochre,.02);
-    ledge(0,w,1.23,1.36,dark,.07);
-    ledge(0,w,h+.34,h+.47,blue,.08);
-    for (let k=0;k<=12;k++) {
-      const x=(w-.16)*k/12;
-      ledge(x,x+.16,1.36,h+.34,pearl,.08);
+    panel(0,w,0,1.02,'#306b53',.02);
+    panel(0,w,1.02,2.34,ochre,.02);
+    ledge(0,w,2.34,2.42,post,.045);
+    ledge(0,w,h+.34,h+.47,dark,.08);
+    if(!light) for(let k=1;k<12;k++) {
+      const x=w*k/12;
+      panel(x-.012,x+.012,2.42,h+.34,'#d4c9ac',.018);
     }
-    // The illustrated light rear wall has dark, projecting ends.
-    for (const x of [0,w-6.4]) {
-      ledge(x,x+6.4,2.5,2.73,dark,.78);
-      ledge(x,x+6.4,2.38,2.50,cream,.81);
+    const span=w*.23;
+    for(const x of [0,w-span]) {
+      ledge(x,x+span,0,2.38,'#edba42',.14);
+      ledge(x,x+span,2.38,2.57,'#273039',.81);
+      ledge(x+.38,x+span-.38,2.57,2.97,cream,.42);
+      ledge(x+.25,x+span-.25,2.97,3.13,'#273039',.62);
+      if(!light) {
+        // The illustration resolves five short horizontal marks under
+        // the near eave. Only suggest their outline on the yellow face.
+        const bays=5;
+        for(let k=0;k<bays;k++) {
+          const t=x+span*(k+.5)/bays;
+          panel(t-.56,t+.56,1.93,2.09,'#805830',.155);
+          ledge(t-.58,t+.58,2.09,2.16,'#966b39',.31);
+        }
+      }
     }
   }
 
@@ -237,6 +276,18 @@ export function drawPageant(record,datum,bottom,api) {
 
     // The two lecture stands occupy the shoulders on either side of the apron.
     const edge=frame(pts[1],pts[0]);
+    // A low pale band with upright joints sits below the waterline in
+    // the stereo. Keep this interpretation below the lecterns and leave
+    // the returns clear. The spacing and construction are estimates.
+    const y0=datum+h;
+    const start=1.4, end=edge.w-start;
+    box(edge,start,end,.1,.29,y0,y0+.37,cream,pearl);
+    box(edge,start,end,.09,.3,y0+.37,y0+.41,'#d9c7a3',pearl);
+    const divisions=Math.round((end-start)/2.5);
+    for(let i=1;i<divisions;i++) {
+      const x=start+i*(end-start)/divisions;
+      strip(edge.xy(x-.018,.302),edge.xy(x+.018,.302),y0,y0+.37,'#a7977f');
+    }
     for (const x of [14.7,32.5]) {
       const f=frame(edge.xy(x-.8,10),edge.xy(x+.8,10));
       const y=datum+h;
@@ -274,7 +325,10 @@ export function drawPageant(record,datum,bottom,api) {
       const {w,panel,ledge}=frame(a,b);
       strip(a,b,bottom,datum+.22,dark);
       strip(a,b,datum+.22,datum+h,wall);
-      ledge(0,w,h-.17,h,cream,.12);
+      // View Book: dark capping to the long scenic faces, a pale
+      // stepped reveal where each wing meets the central platform.
+      ledge(0,w,h-.23,h,dark,.12);
+      if(!light)panel(0,w,h-.3,h-.23,post,.035);
       if (i===0 || i===2) {
         // The illustrated inner section is greener than the far end.
         const split=record.id==='pageant_stage_north' ? .41 : .59;
@@ -301,8 +355,10 @@ export function drawPageant(record,datum,bottom,api) {
         }
         ledge(m-1.51,m+1.51,2.82,2.96,ochre,.56);
       } else {
-        for (const x of [.18,w/2-.25,w-.68]) {
-          ledge(x,x+.50,.22,h,pearl,.32,cream);
+        panel(0,w,.22,h-.23,cream,.02);
+        for(const x of [0,w-.76]) {
+          ledge(x,x+.76,.22,h-.23,pearl,.20,cream);
+          ledge(x+.18,x+.58,.22,h-.23,cream,.31,pearl);
         }
       }
     });

@@ -80,6 +80,49 @@ a nod. The original route survives the change to a detailed figure, even
 at its far end. At the 1893 fair, a passing visitor can look up at the
 Ferris Wheel or stop to admire the fountain or the Republic.
 
+## A shoulder bundle at different distances (T-4361, 15 December 2026)
+
+The shared walker now carries a bundle on the same shoulder joint as the
+close figure. The pose bake records the right upper arm for each frame.
+A walker between frames blends those positions along with the body. A
+figure without that joint keeps the height-based attachment. The main
+calico shape has the close bundle’s dimensions and offset. The knot still
+belongs to the close model. The distant arm does not have a separate
+carrying pose.
+
+The crossing test checks that the attachment moves less than 5 cm relative
+to the walker at each change of detail. It also checks a runner, a standing
+carrier and a body without a skeleton. Foot contact on steps remains open.
+
+## Arrivals on Lake Street (T-4360, 15 December 2026)
+
+In 1871 the town now looks for the nearest walks in successively wider
+areas. It can stop once no remaining street section can reach the last
+place in the crowd. The distances still come from the walking lanes. On
+Lake Street at 09:15 on 15 July, the Full comparison kept the same 1,560
+walkers in order, including their paths. The search and a coarser first
+check for railway clearance cut track queries from 59,442 to 4,840 in
+that fixture. A route near the tracks still receives the point checks.
+
+A nearby face now fits the eyelid normals only where closing the eye can
+change a triangle. Stationary neighbours still include all adjacent faces.
+Both blink targets matched the former positions and normals byte for byte
+on all 35 figures at the two close levels. These measurements cover setup.
+A crowded street can still miss the display budget.
+
+## Turning towards Prairie Avenue (T-4363, 15 December 2026)
+
+The town draws a one-pixel view to identify a building under the pointer.
+On a cold turn in 1904 that draw could hold up the next frame for hundreds
+of milliseconds on Metal. Every vertex of a batched triangle identifies the
+same building instance. Its shader now passes the four bytes of that number
+as colour channels. Ordinary meshes still use the last vertex of a triangle
+to identify a face. Tap and gaze keep the same geometry and distance test.
+
+The upload check compares the two answers across the 255 and 65,535
+boundaries, including a run without multi-draw. A cold arrival can still
+pause for other work. The display's refresh rate is not the town's frame rate.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s
@@ -216,6 +259,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 ## Elm forks and exposed roots (14 December 2026)
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Verandas, exhibition halls and the pageant (15 December 2026)
+
+T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) now links at least one view for 177 of 347 sites.
 
 ## Six exhibition buildings (15 December 2026)
 

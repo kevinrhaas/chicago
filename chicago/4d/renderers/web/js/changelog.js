@@ -1,4 +1,21 @@
 export const CHANGELOG = [ // newest first
+  { v: 3899, ts: '2026-12-16T03:50:16.241Z', date: 'Dec 15, 2026, 9:50 PM CT', title: 'More room to explore Prairie Avenue in 32-bit Chrome', kind: 'fix',
+    items: [
+      'Loading the neighborhood now reserves less memory, leaving more room to open the map and inspect Glessner House.',
+      'Fences and yards now get a second chance to load if the server is briefly unavailable.',
+      'In 1871, pedestrians check railway crossings as needed, and 32-bit Chrome spreads preparation for the fire across more frames.',
+    ] },
+  { v: 3898, ts: '2026-12-16T03:03:22.915Z', date: 'Dec 15, 2026, 9:03 PM CT', title: 'Four views across the 1893 lagoons', kind: 'improvement',
+    items: [
+      'Look up at the glass dome of Horticulture and the shell above the Mines and Mining entrance.',
+      'Spot the open windows and planted urns at the Woman’s Building and the paired screens at the Palace of Fine Arts.',
+    ] },
+  { v: 3897, ts: '2026-12-16T02:49:28.240Z', date: 'Dec 15, 2026, 8:49 PM CT', title: 'Walking Lake Street and Prairie Avenue', kind: 'improvement',
+    items: [
+      'In 1871, the town finds the nearest walkers faster. The same people follow the same streets.',
+      'Watch a pedestrian carrying a bundle. It stays closer to their shoulder as they walk away.',
+      'Turning towards the houses on Prairie Avenue in 1904 is smoother on a Mac.',
+    ] },
   { v: 3896, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Walk into Crosby’s Opera House in 1871', kind: 'feature',
     items: [
       'Enter from Washington Street and follow the aisle past 350 upholstered chairs.',

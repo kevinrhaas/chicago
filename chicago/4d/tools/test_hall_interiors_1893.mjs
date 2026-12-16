@@ -37,10 +37,10 @@ for(const detail of ['full','light']) {
     for(const {piece} of layer.pieces) triangles+=checkMesh(id,piece);
     const [{piece,pick}]=layer.pieces;
     const pts=b.parts[0].pts;
-    function view(a,c,sill,expected,offset=0) {
+    function view(a,c,sill,expected,offset=0,height=1.6) {
       const [e,n]=a, [u,v]=c;
       const len=Math.hypot(u-e,v-n), dx=(u-e)/len, dy=(v-n)/len;
-      const origin=new THREE.Vector3((e+u)/2+dx*offset+dy*1.5,ground()+1.6,-((n+v)/2+dy*offset-dx*1.5));
+      const origin=new THREE.Vector3((e+u)/2+dx*offset+dy*1.5,ground()+height,-((n+v)/2+dy*offset-dx*1.5));
       const dir=new THREE.Vector3(-dy,0,-dx);
       const [hit]=new THREE.Raycaster(origin,dir).intersectObject(piece);
       assert.ok(hit,id+' open to sky');
@@ -48,7 +48,26 @@ for(const detail of ['full','light']) {
       const d=hit.distance-1.5-sill;
       // A sealed door or opaque core would intercept this ray close to
       // the sill. An omitted exhibit would expose the back wall.
-      assert.ok(Math.abs(d-expected)<.15,id+' '+detail+' exhibit depth '+d);
+      assert.ok(Math.abs(d-expected)<.15,id+' '+detail+' visible depth '+d);
+      return d;
+    }
+    // Sightlines from outside the lagoon fronts. Test the visible surface,
+    // so a reversed face or a detail hidden in the core fails too.
+    if(id==='mines_mining')
+      view(pts[3],pts[0],0,.49,.14,31.05); // shell above the north pediment
+    if(id==='palace_fine_arts')
+      for(const i of [13,21])view(pts[i],pts[i+1],0,.57,0,14); // capped posts
+    if(id==='womans_building') {
+      // Plate 45. Two sashes lean out of the south pavilion. Its third
+      // light stays closed. Look just off the centre bars.
+      const half=Math.hypot(pts[0][0]-pts[7][0],pts[0][1]-pts[7][1])/2;
+      for(const j of [-1,0,1])
+        view(pts[7],pts[0],0,j<0?.46:.16,12.3-half+j*3.34,10.25);
+    }
+    if(id==='horticulture') {
+      const ring=b.parts[7].pts;
+      const reveal=h=>view(ring[0],ring[1],0,22.46,0,h);
+      assert.ok(reveal(31.25)+.015<reveal(31.5),'lantern rail projects beyond the glazing');
     }
     if(id==='manufactures_liberal_arts') for(const [i,j] of [[8,0],[7,1],[9,2],[6,3]]) {
       const p=b.parts[i].pts;
