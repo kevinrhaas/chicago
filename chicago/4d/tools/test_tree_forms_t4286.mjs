@@ -107,3 +107,36 @@ console.log('PASS broadleaf forks, wind continuity, terminal blades, reduced tre
     JSON.stringify({total,flat,rising,falling}));
   console.log('PASS attached, staggered elm branches', {total,flat,rising,falling});
 }
+
+// T-4345. On a walk around the tree at least one side of each reduced
+// leaf group should stay in view. Read the indexed faces, including the
+// winding that the shaders use, rather than the smoothed lighting normals.
+const bearings = Array.from({length:36}, (_,i) =>
+  new Vector3(Math.cos(i*Math.PI/18), 0, Math.sin(i*Math.PI/18)));
+for (const speciesId of ['ulmus_americana_vase','ulmus_americana','populus_deltoides',
+  'quercus_alba','salix_nigra','acer_saccharinum']) {
+  const spec = {speciesId,arch:speciesId,form:'gallery',h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  for (const seed of [0,1,3,5]) {
+    for (const lod of ['far','distant']) {
+      const tree = buildTreeTemplate(spec,seed,lod);
+      const {position,uv} = tree.leaves.attributes;
+      const indices = tree.leaves.index.array;
+      assert(indices.length>0 && indices.length%6===0);
+      assert.equal(position.count,4*indices.length/6,'both halves share the wind-bent ridge');
+      const face = j => {
+        const a = read(position,indices[j]);
+        return read(position,indices[j+1]).sub(a).cross(read(position,indices[j+2]).sub(a)).normalize();
+      };
+      for (let j=0; j<indices.length; j+=6) {
+        const a = face(j), b = face(j+3);
+        for (const eye of bearings) {
+          assert(Math.max(Math.abs(a.dot(eye)),Math.abs(b.dot(eye)))>.3,
+            speciesId+' '+lod+' loses both sides to an edge-on view');
+        }
+      }
+      for (let k=0;k<uv.count;k++) assert(uv.getX(k)>2 && uv.getX(k)<3,'paired atlas coordinates');
+      retire(tree);
+    }
+  }
+}
+console.log('PASS paired distant broadleaf sprays across 36 bearings');

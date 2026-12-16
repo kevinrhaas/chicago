@@ -22,6 +22,10 @@ SMOKE_VIEWPORT=desktop node tools/test_fair_entrance_views.cjs http://localhost:
 
 Use the [walks and camera checks](SIX-DISTRICTS.md) and [full reference register](FAIR-REFERENCE-REGISTER.md) for T-4350. Select **No linked view** in the comparison tool to find uncovered sites. A view may cover a different date. Verify each July 1 installation separately.
 
+## Riding the Ferris Wheel
+
+Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-WHEEL.md#taking-the-ride) cover the simulated 50¢ ticket, six boarding positions, compressed time, reduced motion and the south exit. Check the boarding path and sightlines before adding the conductor and wire chairs.
+
 ## Fair visitors and workers
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.

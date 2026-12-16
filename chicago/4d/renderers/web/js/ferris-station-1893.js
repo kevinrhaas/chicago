@@ -5,7 +5,7 @@
 import { Vector3 } from 'three';
 import { lettering } from './fair-signs-1893.js';
 
-export function ferrisStation({access,e,n,base,box,beam,face,light,levels}) {
+export function ferrisStation({access,e,n,base,box,beam,face,light,levels,gateLeaf}) {
   const steel=0x454141, brass=0xb68b46, rail=0x583828, board=0x9a6b47;
   const ivory=0xf3e6c8, trim=0xb49c73, green=0x526758, navy=0x263031;
   const {footprints=[],decks=[]}=access;
@@ -84,10 +84,12 @@ export function ferrisStation({access,e,n,base,box,beam,face,light,levels}) {
         box(post,top+1.181,s*(z+.1),.138,.112,.166,brass);
         const width=Math.abs(post-end);
         for (const y of [.17,.62,1]) box((post+end)/2,top+y,s*(z+.12),width,.073,.076,green);
-        box(center+side*.346,top+.48,s*(z+.093),.677,.87,.096,green);
-        box(center+side*.346,top+.49,s*(z+.151),.529,.657,.026,trim);
-        box(center+side*.346,top+.49,s*(z+.168),.462,.59,.022,ivory);
-        box(center+side*.346,top+.965,s*(z+.137),.69,.079,.154,rail);
+        gateLeaf(t<0 ? 2-j : 3+j, s, side, post, s*(z+.093), () => {
+          box(center+side*.346,top+.48,s*(z+.093),.677,.87,.096,green);
+          box(center+side*.346,top+.49,s*(z+.151),.529,.657,.026,trim);
+          box(center+side*.346,top+.49,s*(z+.168),.462,.59,.022,ivory);
+          box(center+side*.346,top+.965,s*(z+.137),.69,.079,.154,rail);
+        });
       }
       let p=landing;
       const marks=[[z,top],[landing,top]];

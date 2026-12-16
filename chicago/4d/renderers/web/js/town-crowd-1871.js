@@ -407,7 +407,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
         for (const [e, n] of held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
         list.push({ lane: held.lane, box: [be0, bn0, be1, bn1], row: { person: key, asset_id: who.asset_id, dress_of: who.person, activity: 'walk', far: true,
           at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
-          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind, windowAt: minute >= 480 && minute < 1080 ? windowAt : null } });
+          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind, sightAt: minute >= 480 && minute < 1080 ? windowAt : null } });
       }
     }
     return list;
