@@ -77931,6 +77931,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-16."
+        },
+        {
+          "label": "Story voices in 1904 (2026-12-15)",
+          "text": "If a complete recording matches the displayed reading level, the teller uses it. Otherwise an installed English device voice can read the same words. Its accent and delivery give no evidence of how the teller sounded."
         }
       ],
       "work_refs": [
@@ -95217,6 +95221,10 @@
         {
           "label": "Recorded",
           "text": "2026-12-11."
+        },
+        {
+          "label": "Life story voices in 1904 (2026-12-15)",
+          "text": "An installed English device voice can read a life story that lacks a complete matching recording. The accent and delivery belong to the device. The words and their reconstruction notices are unchanged."
         }
       ],
       "work_refs": [

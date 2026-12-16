@@ -72,6 +72,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     find: (id) => { card.close(); find(id); },
     another: () => { if (asked) void tell(asked); },
     closed: hush,
+    readFull: String(scene) === '1904',
     said,
   });
   const asks = createAsks({ scene, load: () => tales.load(), date, ...(storage !== undefined ? { storage } : {}) });
@@ -111,8 +112,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     if (record) {
       const [{ lifeStory }, model] = await Promise.all([import('./life-story.js'), Promise.resolve(record(personId)).catch(() => null)]);
       own = lifeStory(lib, model, { date: date(), sex: sexOf(thing) });
-      // T-4172 (L18): every year's people tell their own record too (text only: no year but 1871 has
-      // its library's voiced colour yet), where the record says where they come from and at least two
+      // T-4172 (L18): every year's people tell their own record too, where the record says where they come from and at least two
       // things more; a thinner record, as before.
       // T-4186: 1812's named people in their own words, its camp people from their histories, and
       // 1835's households from their roots (where they came from, when and why).

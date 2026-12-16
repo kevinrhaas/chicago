@@ -45487,6 +45487,7 @@ A face made this way rests on one front picture's points: its profile is the fit
 **Who may tell what (2026-11-26):** the owner: *"Louis Ream: Correct the character's voice and script. He sounds like a young girl and recounts his World's Fair experience from a female perspective. Check all jaunts and/or grade each story to age and gender and situation. I also read one of a woman in 1871 who was a laborer with lumber, which seemed off also."* A story or question now goes only to a teller it fits: one who speaks as a woman or a man ("my husband", "I was a girl", "we boys") goes only to that sex; one tied to an age (a coming-out, a Civil War memory, a schoolboy's errand) carries the ages it fits; one told from a country or a people (the Irish parish, the German brewery, the Swedish maid) goes only to tellers whose own record gives that birthplace or community; a servant's story of a particular post (butler, nursemaid, groom) goes to that post. `tools/build_tales.py` refuses a story that speaks as one sex but is open to the other, or a child who speaks of a husband. **Not invented, there:** each teller's sex, age, birthplace or community and work (their own records). **Liberties, there:** fourteen new 1871 stories, for the women at home and at work, the little ones and a lady of the relief, so they have their own once the men's work stories went back to the men; one new 1812 question for the Potawatomi children; composite lives like the rest.
 **Ticket:** T-3553.
 **Recorded:** 2026-11-16.
+**Story voices in 1904 (2026-12-15):** If a complete recording matches the displayed reading level, the teller uses it. Otherwise an installed English device voice can read the same words. Its accent and delivery give no evidence of how the teller sounded.
 
 ### L-crowd-3555 — The town at a distance: people past their figures' reach and teams past theirs, drawn cheaply
 
@@ -50116,6 +50117,7 @@ What is the book's, and what is ours:
 **Re-opens on:** a person's record that a segment contradicts; the other years' people (1812, 1835 and 1904 still cut their stories from segments alone where the library holds them).
 **Ticket:** T-3553.
 **Recorded:** 2026-12-11.
+**Life story voices in 1904 (2026-12-15):** An installed English device voice can read a life story that lacks a complete matching recording. The accent and delivery belong to the device. The words and their reconstruction notices are unchanged.
 
 ### L-1871-fire-refuges-4149 — The Great Fire roam's people going from the fire, the refugees on the Sands, the beach and Lincoln Park, and the broken fronts of the stone shells
 
