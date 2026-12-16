@@ -1,3 +1,16 @@
+## Distant broadleaf crowns (15 December 2026)
+
+T-4345 puts a separate leaf silhouette on each face of a distant spray.
+The two faces share an edge and turn in different directions. At the
+same triangle count this covers more surface area. Device frame times
+and the effect on battery life are unverified. The most distant street
+canopy still switches to a solid mass in the haze.
+
+Run `node tools/test_tree_forms_t4286.mjs` for 36 horizontal views of
+each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
+for the colour and shadow masks. See L-distant-sprays for the limits
+of the reconstruction.
+
 ## Heights of broadleaf branches (15 December 2026)
 
 T-4341 varies the elevation of limbs and shoots and follows their sockets into

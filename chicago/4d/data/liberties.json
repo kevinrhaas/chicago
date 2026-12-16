@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1511,
+  "count": 1512,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97490,6 +97490,40 @@
       ],
       "work_refs": [
         "T-4332"
+      ]
+    },
+    {
+      "id": "L-distant-sprays",
+      "title": "Leaf groups seen across a street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show two leafy sprays angled around a common ridge when a broadleaf tree is too far away to draw its twigs. Draw isolated elm groups partway toward a neighbouring group when the supporting twig drops out."
+        },
+        {
+          "label": "Evidence",
+          "text": "The elm photographs discussed in “The 1904 parkway elms grown on the open-grown American elm's vase” show the gaps between the arms. They do not resolve the locations of individual leaf groups."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The grouping, tilt and overlap of leaves. The pair of sprays represents part of a crown. No tree location, species record or date changes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the outline against street photographs from different directions and distances. See also “The height of a branch within a crown”."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4345"
       ]
     },
     {

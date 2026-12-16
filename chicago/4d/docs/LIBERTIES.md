@@ -50680,6 +50680,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4332.
 **Recorded:** 2026-12-15.
 
+### L-distant-sprays — Leaf groups seen across a street
+
+**Decision:** Show two leafy sprays angled around a common ridge when a broadleaf tree is too far away to draw its twigs. Draw isolated elm groups partway toward a neighbouring group when the supporting twig drops out.
+**Evidence:** The elm photographs discussed in L-elm-vase-3017 show the gaps between the arms. They do not resolve the locations of individual leaf groups.
+**What is reconstructed:** The grouping, tilt and overlap of leaves. The pair of sprays represents part of a crown. No tree location, species record or date changes.
+**How to resolve:** Compare the outline against street photographs from different directions and distances. See also L-elm-height.
+**Ticket:** T-4345.
+**Recorded:** 2026-12-15.
+
 ### L-1893-fair-people — Visitors and staff on a summer outing
 
 **Decision:** Scatter anonymous visitors along the fair walks and place attendants, servers and street cleaners by the entrances, refreshment stands and walks.

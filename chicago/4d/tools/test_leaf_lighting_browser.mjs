@@ -209,6 +209,38 @@ try {
     woodySun.shadow.map?.dispose(); woodyPoint.shadow.map?.dispose();
     applySeasonLook('summer');
     LEAF_SKY.value = 0.22;
+    // T-4345. Only the elm mass tile is opaque. Both sides of a fork
+    // must find it, without drawing the adjacent tiles in the shadow.
+    const { patchBlade, patchTufts } = await import('/js/leaf-soft.js');
+    const distant = buildTreeTemplate({speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20]},0,'distant');
+    const texels = new Uint8Array(4*6*4);
+    const tile = 4*(4*4+1); // elm mass, column one and second row from the top
+    texels.fill(255,tile,tile+4);
+    const cutout = new THREE.DataTexture(texels,4,6);
+    cutout.needsUpdate = true;
+    const foliage = new THREE.Scene();
+    const eye = new THREE.OrthographicCamera(-14,14,14,-14,.1,100);
+    eye.position.set(0,12,35);
+    const mesh = new THREE.Mesh(distant.leaves,null);
+    foliage.add(mesh);
+    const mask = (Material, patch) => {
+      const m = new Material({ map:cutout, alphaTest:.5, side:THREE.DoubleSide });
+      if (m.isMeshStandardMaterial) m.bumpMap = cutout;
+      patch(m);
+      mesh.material = m;
+      renderer.setRenderTarget(target);
+      renderer.render(foliage,eye);
+      renderer.readRenderTargetPixels(target,0,0,64,64,pixels);
+      m.dispose();
+      return pixels.filter((_,i)=>i%4===3);
+    };
+    renderer.setClearColor(0,0);
+    const visible = mask(THREE.MeshStandardMaterial,patchBlade);
+    if (!visible.some(a=>a) || !visible.some(a=>!a) || !same(visible,mask(THREE.MeshStandardMaterial,patchTufts))
+        || !same(visible,mask(THREE.MeshDepthMaterial,patchTufts))) {
+      throw Error('distant canopy and shadow must read the same elm leaf silhouette');
+    }
+    cutout.dispose(); distant.wood.dispose(); distant.leaves.dispose();
     const runnable = renderer.info.programs.every(p => p.diagnostics?.runnable !== false);
     renderer.dispose(); target.dispose();
     return { rows, runnable, geometry, ranges, vineBack, vineShadow, vineNight,
