@@ -369,6 +369,36 @@ function findClip(clips, want) {
 /** T-3556: the scenes whose townspeople's variation rows are a table of their own. */
 export const SCENE_PERSONS = Object.freeze(['1835', '1871']);
 
+// T-4359. Parsing a multi-megabyte appearance table in response.json()
+// can occupy a whole arrival frame. Keep the bytes for a local retry if
+// the small, short-lived worker is unavailable. It imports no renderer.
+export async function readPersonTable(response, spawn = () =>
+  new Worker(new URL('./human-table-worker.js', import.meta.url), { type: 'module', name: 'person-table' })) {
+  if (!response.ok) return null;
+  if (!response.arrayBuffer) return response.json();
+  const bytes = await response.arrayBuffer();
+  let worker;
+  try {
+    worker = spawn();
+    return await new Promise((resolve, reject) => {
+      const people = Object.create(null);
+      worker.onerror = (event) => { event.preventDefault?.(); reject(event); };
+      worker.onmessageerror = reject;
+      worker.onmessage = ({ data }) => {
+        if (data.rows) {
+          for (const [id, person] of data.rows) people[id] = person;
+        } else if (data.header) resolve({ ...data.header, persons: { ...people } });
+        else reject(new Error('Unreadable appearance table'));
+      };
+      worker.postMessage(bytes);
+    });
+  } catch {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } finally {
+    worker?.terminate();
+  }
+}
+
 export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoader()), fetchImpl = fetch, sceneId = null, cloth = null } = {}) {
   // T-3453: every figure carries the same hair, skin and eye pictures (published once under
   // humans/web/sheets/, T-3453); decode each once and hand every figure a clone of it, as
@@ -450,7 +480,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // A worker's work laid onto this parse, or, where it cannot be, the work done here.
   async function clothed(job) {
     if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
-      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
     }
     return tailorMenswear(await dress(job.gltf));
   }
@@ -466,6 +496,13 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     const bytes = await bodyBytes(href), base = String(new URL('.', href));
     // The worker's own copy, taken before this parse may hold views of the bytes.
     const copy = cloth && !globalThis.CHICAGO_NO_DRAPE ? bytes.slice(0) : null;
+    // Meshopt readiness can release several files in the same microtask.
+    // Start each shared parse in its own task. Do not serialize network,
+    // texture loads or dressing, or defer a close rig.
+    if (e.bake && globalThis.document) {
+      if (globalThis.scheduler?.postTask) await globalThis.scheduler.postTask(() => {});
+      else await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     const gltf = await loader.parseAsync(bytes, base);
     gltf.parser = null; // Geometry, materials and clips own the decoded resources.
     return prepare(gltf, e, copy, base);
@@ -511,16 +548,19 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
      */
     /** T-3553: whether `<assetId>.lod<lod>` is loaded and worked as cloth already (no wait). */
     ready(assetId, lod) { return entries.get(`${assetId}.lod${lod}`)?.ready === true; },
-    acquire(assetId, lod, rank = null) {
+    acquire(assetId, lod, rank = null, bake = null) {
       const key = `${assetId}.lod${lod}`;
       let e = entries.get(key);
       if (!e) {
         e = { refs: 0, lod, ranks: [], gltf: null };
         e.gltf = parse(url(assetId, lod), e);
         // Ready, its rank no longer matters: let go of who asked.
-        e.gltf.then(() => { e.ranks = []; e.ready = true; }, () => {});
+        e.gltf.then(() => { e.ranks = []; e.bake = null; e.ready = true; }, () => {});
         entries.set(key, e);
       }
+      // An existing close request can share the same LOD3. If its worker
+      // already started, the crowd simply uses its incremental local path.
+      if (!e.ready && lod === 3 && bake && !e.bake) e.bake = bake;
       if (rank != null && !e.ready) e.ranks.push(rank);
       e.refs++;
       e.gltf.catch(() => entries.get(key) === e && entries.delete(key));
@@ -544,7 +584,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
      */
     variation() {
       const persons = (name) => Promise.resolve(fetchImpl(new URL(`humans/web/${name}`, assetBase)))
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        .then((r) => cloth && typeof globalThis.Worker === 'function' ? readPersonTable(r) : (r.ok ? r.json() : null))
+        .catch(() => null);
       // T-3556: a scene's own townspeople (the 1835 town's thousands) in their own table, so
       // the other years never fetch or hold them (tools/human_variation_kit.py SCENE_PERSONS).
       // T-3873: and that table carries the scene's other people too, so the scene fetches it

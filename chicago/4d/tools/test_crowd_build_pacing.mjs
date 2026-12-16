@@ -15,7 +15,8 @@ const hooks = registerHooks({
 });
 const THREE = await import(new URL('three.module.js', three));
 const { buildCrowdBody, createCrowd, hash01 } = await import(new URL('js/crowd.js', web));
-const { createHumanLayer, pendingBuilds } = await import(new URL('js/humans.js', web));
+const { packCrowdBody, restoreCrowdBody } = await import(new URL('js/crowd-body.js', web));
+const { createHumanLayer, pendingBuilds, readPersonTable } = await import(new URL('js/humans.js', web));
 hooks.deregister();
 const loader = await gltfLoader();
 const folder = new URL('../assets/humans/web/', import.meta.url);
@@ -167,4 +168,71 @@ try {
 } finally {
   if (frame) globalThis.requestAnimationFrame = frame;
   else delete globalThis.requestAnimationFrame;
+}
+
+// Compare worker transfers with synchronous construction on real LOD3 meshes.
+for (const id of ids) transferred(gltfs.get(id), id !== ids[2]);
+
+function transferred(gltf, run) {
+  const { packet, transfer } = packCrowdBody(gltf, run);
+  const copy = structuredClone(packet, { transfer });
+  assert(transfer.every((b) => !b.byteLength));
+  assert.equal(restoreCrowdBody(gltf, new Map(), { ...copy, pieces: [] }), null);
+  // The page has texture averages unavailable to the worker.
+  const measured = new Map();
+  gltf.scene.traverse((o) => {
+    if (!o.material || Array.isArray(o.material)) return;
+    const texture = new THREE.Texture();
+    o.material.map = texture;
+    measured.set(texture, [0.2 + 0.01 * measured.size, 0.6, 0.4]);
+  });
+  const a = restoreCrowdBody(gltf, measured, copy);
+  const b = buildCrowdBody(gltf, { measured, run });
+  assert.deepEqual(a.geometry.index.array, b.geometry.index.array);
+  for (const [key, attr] of Object.entries(b.geometry.attributes))
+    assert.deepEqual(a.geometry.attributes[key].array, attr.array);
+  assert.deepEqual(a.vat.image.data, b.vat.image.data);
+  for (const k of ['heels', 'shoulderFrames', 'height', 'slotOf', 'slots', 'skinBase', 'walkStride', 'walkOrigin', 'runStride', 'runFrames'])
+    assert.deepEqual(a[k], b[k]);
+  for (const body of [a, b]) {
+    body.geometry.dispose();
+    body.vat.dispose();
+  }
+  for (const texture of measured.keys()) texture.dispose();
+}
+
+// T-4359. Exercise the worker script with the same structured-clone boundary,
+// and compare every row including the table shared by the earliest and latest towns.
+const workerSource = await fs.readFile(new URL('js/human-table-worker.js', web), 'utf8');
+for (const suffix of ['', '_1835', '_1871']) {
+  const raw = await fs.readFile(new URL('hm08_variation_persons' + suffix + '.json', folder), 'utf8');
+  const expected = JSON.parse(raw);
+  let rows = 0, stopped = false;
+  const result = await readPersonTable(new Response(suffix ? raw : JSON.stringify(expected)), () => ({
+    postMessage(data) {
+      const self = {
+        postMessage: (message) => {
+          if (message.rows) {
+            assert(message.rows.length <= 32);
+            rows += message.rows.length;
+          }
+          this.onmessage({ data: structuredClone(message) });
+        },
+      };
+      new Function('self', workerSource)(self);
+      self.onmessage({ data });
+    },
+    terminate() { stopped = true; },
+  }));
+  assert(stopped);
+  assert.equal(rows, Object.keys(expected.persons).length);
+  assert.deepEqual(result, expected);
+}
+const example = { persons: { walker: { age: 21 } } };
+for (const spawn of [
+  () => { throw Error('no module workers'); },
+  () => ({ postMessage() { this.onerror({}); }, terminate() {} }),
+  () => ({ postMessage() { this.onmessageerror({}); }, terminate() {} }),
+]) {
+  assert.deepEqual(await readPersonTable(new Response(JSON.stringify(example)), spawn), example);
 }
