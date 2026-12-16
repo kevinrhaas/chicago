@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3922, ts: '2026-12-16T18:27:52.287Z', date: 'Dec 16, 2026, 12:27 PM CT', title: 'New street views and pavilion details in 1893', kind: 'feature',
+    items: [
+      'Walk Indiana Avenue to Carleton Flats, see the rebuilt Haven School and find the Venetian Building on Washington Street.',
+      'Compare the towers and entrances of California, Indiana, Virginia, Brazil, Guatemala and Venezuela.',
+      'Round the corner at 57th and Stony Island for a closer look at the wooden shopfronts and window displays.',
+    ] },
   { v: 3921, ts: '2026-12-16T17:29:33.963Z', date: 'Dec 16, 2026, 11:29 AM CT', title: 'Along the river and through Chicago’s 1871 neighborhoods', kind: 'improvement',
     items: [
       'Look for braced timber wharves, brick warehouse piers and bridge tenders’ cabins. Mooring posts and cranes now face the river on both banks.',
