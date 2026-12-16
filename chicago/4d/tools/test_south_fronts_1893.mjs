@@ -67,6 +67,14 @@ function measure(fronts,detail) {
       assert.deepEqual([footprint.pts[0],...footprint.pts.slice(5)],record.pts);
       const [a,b,c,d]=footprint.pts.slice(1);
       assert.ok(b[1]<a[1]-1.25&&c[1]<d[1]-1.25,'missing bay in the walk boundary');
+    } else if(id==='south_1893_indiana_west_1706') {
+      assert.equal(footprint.pts.length,11);
+      assert.deepEqual([...footprint.pts.slice(0,2),...footprint.pts.slice(9)],record.pts);
+      assert.ok(footprint.pts[5][0]>record.pts[1][0]+1.65);
+    } else if(id==='south_1893_indiana_west_1822') {
+      assert.equal(footprint.pts.length,8);
+      assert.deepEqual([footprint.pts[0],...footprint.pts.slice(5)],record.pts);
+      assert.ok(footprint.pts[2][1]<record.pts[0][1]-1.22);
     } else assert.deepEqual(footprint.pts,record.pts);
     const roof=hit([e,160,-n],[0,-1,0]);
     assert.ok(roof,'missing roof '+id);
@@ -109,6 +117,17 @@ assert.ok(fronts.length>0);
 assert.equal(new Set(fronts.map(r=>r.id)).size,fronts.length);
 const full=measure(fronts,'full'),light=measure(fronts,'light');
 for(const {hit} of [full,light]) {
+  // The Carleton has two projecting north bays up to the fourth floor.
+  const flats=fronts.find(row=>row.id==='south_1893_indiana_west_carleton');
+  const [east,west]=flats.pts.slice(2);
+  const depth=(t,y)=>{
+    const [x,n]=east.map((v,i)=>v+(west[i]-v)*t);
+    return hit([x,3+y,-n-3],[0,0,1]).point.z+n;
+  };
+  for(const t of [1.5/7,5.5/7]) {
+    assert.ok(depth(t,5)<-.77&&depth(t,16)>-.4);
+  }
+  assert.ok(depth(.5,1)<-.28);
   // Sample both clerestories and the stack in Rand McNally's view 89.
   const pumps=fronts.find(row=>row.id==='south_1893_indiana_pumps');
   const [a,b,,d]=pumps.pts;

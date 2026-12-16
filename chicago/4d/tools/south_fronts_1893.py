@@ -13,8 +13,9 @@ from structure_timeline import DATA, read, reviewed_structures, status
 SURVEY = DATA.parent / 'docs/RESEARCH/worlds-fairs/1893/downtown'
 ATLAS = 'greeley_carlson_1891_92_volume_1'
 CHURCH = 'plymouth_congregational_church_1871'
-# Measured facade and depth in feet. See the individual guide readings.
+# Frontage and depth in feet. Haven uses the Board's 1885 report, p. 104.
 DIMENSIONS = {
+    'haven_school': (84, 132),
     'kimball': (80, 160), 'bordeaux': (60, 120), 'manual_training': (60, 160),
     'stamford': (100, 171), 'imperial': (100, 135), 'martinette': (50, 100),
     'brown_exhibit': (75, 80), 'veterans': (80, 100), 'dearborn_hotel': (100, 116)
@@ -22,7 +23,7 @@ DIMENSIONS = {
 # Metres. The atlas locates these sites but the exact outlines are estimates.
 ESTIMATES = {
     'panorama_west': (40, 40), 'panorama_east': (40, 40),
-    'libby_prison': (42, 45), 'haven_school': (29, 36), 'ludington': (28, 36),
+    'libby_prison': (42, 45), 'ludington': (28, 36),
     'grace_episcopal': (21, 39), 'wabash_methodist': (25, 37),
     'clinton': (24, 26), 'railroad_chapel': (18, 27), 'libby_hotel': (17, 31),
 }
@@ -188,8 +189,13 @@ def south_fronts(nodes, land_box, water, roads, northern, terminal):
         controls = sorted(named.pop(key, []), key=lambda r: float(r['position']))
         for row, a, b, depth in _address_lots(controls, start, end, blocked, church):
             levels = int(row['stories'] or (8 if row['id'] == 'ludington' else 6 if row['kind'] == 'hotel' else 3))
-            place(a,b,depth,row['kind'],levels,row['id'],row)
-            blocked.append((a-.35,b+.35))
+            # Atlas §13 puts the school about 19 feet back from its lot line.
+            # Leave passage to the side door within the compressed block.
+            school = row['id'] == 'haven_school'
+            recess = 5.7 if school else None
+            place(a,b,depth,row['kind'],levels,row['id'],row,recess)
+            yard = 5.2 if school else .35
+            blocked.append((a-yard,b+yard))
 
         # The percent intervals describe groups of adjacent lots, not an
         # exact count of owners. Open intervals and narrow slivers stay empty.

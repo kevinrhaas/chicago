@@ -1,11 +1,17 @@
 {
   "as_of": "1893-07-01",
-  "scope": "Unresolved 1871 identities within the downtown district. See docs/RESEARCH/worlds-fairs/1893/downtown/FIRE-SITES.md. A later occupant, address or move does not date the earlier building's loss.",
+  "scope": "Reviewed 1871 identities and documented replacements within the downtown district. See docs/RESEARCH/worlds-fairs/1893/downtown/FIRE-SITES.md. A later occupant, address or move does not date the earlier building's loss.",
   "evidence": {
     "bennett_stable_1871": {
       "status": "review",
       "sources": ["edwards_chicago_directory_1871"],
       "note": "Match 454–456 State in the old numbering before applying the 1874 fire boundary to the extrapolated position."
+    },
+    "central_elevator_a_1871": {
+      "status": "gone",
+      "sources": ["andreas_1885_v2", "rand_mcnally_1893_downtown_views", "greeley_carlson_1891_92_volume_1"],
+      "note": "Andreas II p. 373 lists the 1871 fire loss. Rand McNally pp. 158–159 shows the replacement built in 1872 beside the surviving Elevator B.",
+      "successor": {"scene": "1893_downtown", "layer": "central_elevators", "id": "central_elevator_a_1893", "built": 1872}
     },
     "chicago_city_railway_barn_1871": {
       "status": "review",
@@ -21,6 +27,12 @@
       "status": "review",
       "sources": ["edwards_chicago_directory_1871", "andreas_1885_v2"],
       "note": "Resolve the company's two addresses, 284 Twenty-second in Edwards and 265 Eighteenth in Andreas II pp. 95–99."
+    },
+    "haven_school_1871": {
+      "status": "gone",
+      "sources": ["chicago_board_education_1885", "greeley_carlson_1891_92_volume_1"],
+      "note": "The 1862 school was demolished in 1884. The Board report pp. 89–93 and 104–105 describes its replacement at the same site, opened in September 1885. Atlas plate 13 places it on Wabash.",
+      "successor": {"scene": "1893_downtown", "layer": "south_fronts", "id": "south_1893_haven_school", "built": 1885}
     },
     "ic_round_house_1871": {
       "status": "review",

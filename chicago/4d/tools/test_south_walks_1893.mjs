@@ -45,7 +45,7 @@ function overlap(a,b) {
 }
 const roads=[];
 for (const {rows,width_m} of doc.batches) for (const [x,y,u,v,id] of rows) {
-  if (y>-1200 || y<-3000) continue;
+  if (y>-1200) continue;
   const scale=width_m/(2*Math.hypot(u-x,v-y)), dx=(y-v)*scale, dy=(u-x)*scale;
   roads.push({id,pts:[[x+dx,y+dy],[u+dx,v+dy],[u-dx,v-dy],[x-dx,y-dy]]});
 }
@@ -59,8 +59,10 @@ for (const detail of ['full','light']) {
   } finally {globalThis.fetch = originalFetch;}
   const walker = createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
-  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:'));
-  assert.equal(sidewalks.length,58);
+  const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:') && !d.id.includes(':return:'));
+  const returns = city.decks.filter(d=>d.id?.includes('prairie_indiana:walk:') && d.id.includes(':return:'));
+  assert.equal(sidewalks.length,62);
+  assert.equal(returns.length,8);
 
   // The west walk on State passes the ends of the side streets without
   // being interrupted. Check both ends of the joint at every bend.
@@ -72,7 +74,7 @@ for (const detail of ['full','light']) {
     assert.ok(Math.hypot(u-x,v-y)<.001,west[i].id);
   }
 
-  const {footprints} = city.routeFeatures({e0:780,e1:1350,n0:-2970,n1:-1200});
+  const {footprints} = city.routeFeatures({e0:780,e1:1350,n0:-3770,n1:-1200});
   const obstructions = footprints.filter(fp=>fp.pts && !fp.id?.includes(':walk:') && !fp.ground);
   assert.ok(obstructions.length>100);
   const meshes = [];
@@ -86,7 +88,7 @@ for (const detail of ['full','light']) {
     const id = deck.id.slice(0,deck.id.lastIndexOf(':'));
     const mesh = city.group.getObjectByName('context:'+id);
     assert.ok(mesh,deck.id);
-    if (deck.id.endsWith(':east')) {
+    if (deck.id.endsWith(':east')||deck.id.startsWith('prairie_indiana:')) {
       meshes.push(mesh);
       triangles += mesh.geometry.index.count/3;
       for (const attr of Object.values(mesh.geometry.attributes)) assert.ok(attr.array.every(Number.isFinite));
@@ -102,6 +104,32 @@ for (const detail of ['full','light']) {
     const lamp = city.footprintsNear(x,z).find(fp=>fp.id===deck.id+':lamp');
     assert.ok(lamp,deck.id);
     for (const [,north] of lamp.pts) assert.ok(Math.abs(north+2890)>20);
+  }
+  for(const turn of returns) {
+    const [id,end]=turn.id.split(':return:');
+    const west=sidewalks.find(d=>d.id===id+':west');
+    assert.deepEqual(turn.pts[0],west.pts[3-Number(end)]);
+    for (const other of [...roads,...obstructions,...sidewalks]) {
+      assert.ok(!overlap(turn.pts,other.pts),turn.id+' overlaps '+other.id);
+    }
+    const [e,n]=[0,1].map(i=>turn.pts.reduce((t,p)=>t+p[i],0)/4);
+    const y=walker.surfaceAt(e,n);
+    const ray=new THREE.Raycaster(new THREE.Vector3(e,y+2,-n),new THREE.Vector3(0,-1,0));
+    assert.ok(Math.abs(ray.intersectObject(city.group.getObjectByName('context:'+id))[0]?.point.y-y)<.01,turn.id);
+    assert.ok(Math.abs(y-field.sample(e,n)-.14)<.001,turn.id);
+  }
+  const garden=city.decks.filter(d=>d.id?.startsWith('south_1893_indiana_west_')&&d.id.endsWith(':path'));
+  const alleys=city.decks.filter(d=>d.id?.startsWith('alley:'));
+  assert.equal(garden.length,65);
+  assert.equal(alleys.length,3);
+  for(const deck of [...garden,...alleys]) {
+    const [e,n]=[0,1].map(i=>deck.pts.reduce((t,p)=>t+p[i],0)/4);
+    const y=walker.surfaceAt(e,n);
+    const ray=new THREE.Raycaster(new THREE.Vector3(e,y+2,-n),new THREE.Vector3(0,-1,0));
+    assert.ok(Math.abs(ray.intersectObjects(meshes)[0]?.point.y-y)<.01,deck.id);
+    for(const other of [...roads,...obstructions,...sidewalks,...returns]) {
+      assert.ok(!overlap(deck.pts,other.pts),deck.id+' overlaps '+other.id);
+    }
   }
   const trees = city.treeStems().filter(p=>p.n < -1900 && p.n > -2550);
   assert.ok(trees.length>100);
@@ -140,6 +168,36 @@ for (const detail of ['full','light']) {
   }
   assert.ok(walked>20500 && walked<20700);
   assert.ok(indiana>1712 && indiana<1717);
+  // Continue along the same side through Sixteenth to Twenty-second.
+  // At each corner turn west to the coach lots, then follow the alley.
+  const next=rows.filter(r=>r[4]==='prairie_indiana');
+  const westLine=d=>[next[0].slice(0,2),...next.map(r=>r.slice(2,4))].map(([x,y])=>[x-d,y]);
+  const lane=westLine(63);
+  const paths=[westLine(8.1),lane.slice(0,3),lane.slice(3)];
+  for(const {pts:[a,b,c,d]} of returns) {
+    const mid=(u,v)=>u.map((n,j)=>(n+v[j])/2);
+    const x=mid(a,d),y=mid(b,c);
+    paths.push([[x[0]+.9,x[1]],[y[0]-4,y[1]]]);
+  }
+  let additional=0;
+  for (const path of paths) for(const reverse of [false,true]) {
+    const [from,...destinations]=reverse?[...path].reverse():path;
+    walker.teleport({local_e:from[0],local_n:from[1]});
+    const state=walker.state;
+    for(const [e,n] of destinations) {
+      walker.teleport({yaw_deg:Math.atan2(e-state.e,n-state.n)*180/Math.PI});
+      const distance=()=>Math.hypot(e-state.e,n-state.n);
+      while(distance()>.18) {
+        const before=distance(), y=state.groundY;
+        walker.update(.05,move);
+        assert.ok(before-distance()>.01&&dry(state.e,state.n),'Indiana obstruction at '+[state.e,state.n]);
+        assert.ok(Math.abs(state.groundY-y)<.16,'Indiana step at '+[state.e,state.n]);
+        additional+=before-distance();
+      }
+    }
+  }
+  assert.ok(additional>3800 && additional<3910,additional);
+  console.log('Indiana west',detail,Math.round(additional),'m in',2*paths.length,'walks');
   console.log('South walks',detail,triangles,'triangles,',trees.length,'trees,',Math.round(walked+indiana),'m in 16 walks');
   city.dispose();
 }
