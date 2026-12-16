@@ -21737,7 +21737,22 @@ for (const [label, viewport, touch] of [
           for (let i = 0; i < 100 && !(document.getElementById('nav-app-inspect')?.dataset.structure === id
             && document.querySelector('#nav-app-inspect .insp-page')); i++) await new Promise((r) => setTimeout(r, 100));
           const pageEl = document.querySelector('#nav-app-inspect .insp-page');
-          const order = [...(pageEl?.children ?? [])].map((c) => [...c.classList].find((k) => k.startsWith('insp-')) ?? c.tagName);
+          // T-4395: the 1904 reading table can arrive before or after this sample.
+          // T-3645 inserts one age selector after the name. Check its controls
+          // before comparing the underlying M7 order, leaving any other node in it.
+          const children = [...(pageEl?.children ?? [])];
+          const row = children[3];
+          if (row?.matches('div.reading-tabs[role="tablist"]') && pageEl.querySelectorAll('.reading-tabs').length === 1) {
+            const [label, ...tabs] = row.children;
+            const ages = new Set(tabs.map((b) => b.dataset.readingAge));
+            if (label?.matches('span.reading-tabs-label') && tabs.length >= 2
+              && ages.size === tabs.length && ages.has(pageEl.dataset.readingAge)
+              && tabs.every((b) => b.matches('button.reading-tab[type="button"][role="tab"]') && b.dataset.readingAge
+                && b.getAttribute('aria-selected') === String(b.dataset.readingAge === pageEl.dataset.readingAge))) {
+              children.splice(3, 1);
+            }
+          }
+          const order = children.map((c) => [...c.classList].find((k) => k.startsWith('insp-')) ?? c.tagName);
           const sections = [...(pageEl?.querySelectorAll('.insp-sec .insp-h') ?? [])].map((h) => h.textContent.trim());
           const lines = [...(pageEl?.querySelectorAll('.insp-chip, .insp-key dd, .insp-person strong, .insp-look-item, .insp-fact') ?? [])];
           // textContent, not innerText: the address line is styled uppercase, and innerText returns
