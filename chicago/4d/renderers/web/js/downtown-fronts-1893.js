@@ -12,6 +12,8 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
+  casino:'CASINO', chapin:'CHAPIN & GORE', gunther:'GUNTHER',
+  spiegel:'SPIEGEL & CO.', bidwell:'GEO. R. BIDWELL',
   reid_murdoch:'REID MURDOCH & CO.', quan:'W. J. QUAN & CO.',
   loyal:'LOYAL HOTEL', standard_oil:'STANDARD OIL', stock_exchange:'STOCK EXCHANGE',
   porter:'PORTER BROS.', cheese:'CHICAGO CHEESE CO.', davis:'DAVIS BROS.',
@@ -63,7 +65,8 @@ function openingAtlas() {
   return map;
 }
 
-function roofRise({style,height_m}) {
+function roofRise({id,style,height_m}) {
+  if(id==='downtown_1893_venetian')return 5.5;
   if(!['mansard','pavilions','palmer','temple','music','memorial'].includes(style))return 0;
   return Math.min(height_m*.16,style==='temple'?8:style==='memorial'?9:4);
 }
@@ -112,7 +115,8 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   function ledge(l,r,z,b,t,color) {
     panel(l,r,z,b,t,color);
     face(color,[l,t,z],[r,t,z],[r,t,0],[l,t,0]);
-    face(bronze,[l,b,0],[r,b,0],[r,b,z],[l,b,z]);
+    // The plinth starts below the lowest terrain sample on the lot.
+    if(b>base)face(bronze,[l,b,0],[r,b,0],[r,b,z],[l,b,z]);
     if(!light) {
       face(color,[l,b,0],[l,b,z],[l,t,z],[l,t,0]);
       face(color,[r,b,z],[r,b,0],[r,t,0],[r,t,z]);
@@ -124,7 +128,7 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   const shade=style==='brick'||style==='pullman'?stone:style==='steel'?bronze:trim;
   panel(0,w,0,base,eave,wall);
   const publicSide=record.faces.includes(index);
-  const floors=style==='cyclorama'?1:stories-(rise?1:0);
+  const floors=style==='cyclorama'?1:stories-(rise&&key!=='venetian'?1:0);
   const shops=Math.min(5.43,eave/floors*1.37);
   const step=(eave-shops-.45)/Math.max(1,floors-1);
   if(!publicSide) {
@@ -159,7 +163,7 @@ function elevation(record, index, base, light, vertex, eave, adjacent) {
   }
   const ctx={key,index,w,shops,step,eave,height,floors,wall,light,face,panel,ledge};
   const custom=upperFront(ctx);
-  const archDoor=key==='adams_express'||key==='engine_house';
+  const archDoor=key==='adams_express'||key==='engine_house'||key==='venetian';
   if(archDoor)archedEntry(ctx);
   for(let i=0;i<n;i++) {
     const x=(i+.5)*pitch;
@@ -318,6 +322,19 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
     const style=record.style;
     const rise=roofRise(record);
     const eave=style==='cyclorama'?5.6:height-rise;
+    // Plate 149, no. 10. A steep gable above the Venetian’s attic arcade.
+    if(record.id==='downtown_1893_venetian') {
+      for(let i=0;i<4;i++)elevation(record,i,base,light,vertex,eave,adjacent);
+      const midpoint=(a,b)=>a.map((u,i)=>(u+b[i])/2);
+      const south=midpoint(pts[0],pts[1]), north=midpoint(pts[2],pts[3]);
+      for(const [i,ridge,other] of [[0,south,north],[2,north,south]]) {
+        const a=pts[i],b=pts[i+1],c=pts[(i+2)%4];
+        vertex(a,eave,colors.brick);vertex(b,eave,colors.brick);vertex(ridge,height,colors.brick);
+        for(const [p,y] of [[b,eave],[c,eave],[other,height],[b,eave],[other,height],[ridge,height]])
+          vertex(p,y,slate);
+      }
+      return height;
+    }
     // Share roof corners even where the block is slightly skewed.
     const rim=pts.map((p,i)=>{
       const next=pts[(i+1)%4], prev=pts[(i+3)%4];

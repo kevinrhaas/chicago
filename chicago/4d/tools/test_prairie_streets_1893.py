@@ -25,7 +25,18 @@ def main():
     segments = list(compare_streets(context, contexts))
     south = [b for b in context['batches'] if b['id'].startswith('south_')]
     assert sum(len(b['rows']) for b in south) == 41
-    assert len(segments) == 96 + 41
+    west, = [b for b in context['batches'] if b['id']=='indiana_returns']
+    assert len(segments) == 96 + 41 + 4
+    returns = list(compare_streets({'batches':[west]}, contexts))
+    assert len(returns) == 4
+    junctions = {tuple(row[2:4]) for batch in batches for row in batch['rows']
+                 if row[4]=='prairie_indiana'}
+    assert {tuple(r['endpoints_m'][1]) for r in returns} == junctions
+    for r in returns:
+        offsets = r['start_middle_end_offsets_m']
+        assert max(offsets['1871']['core_platted']) < 6.1
+        assert max(offsets['1904']['measured'][:2]) < 1.7
+        assert offsets['1904']['district_grid'][2] < .02
     prairie = [s['start_middle_end_offsets_m'] for s in segments if s['name'] == 'Prairie Avenue']
     assert len(prairie) == 4
     for offsets in prairie:

@@ -43,12 +43,84 @@ function paved(e,n) {
 }
 const down=new THREE.Vector3(0,-1,0);
 const centre=pts=>[0,1].map(k=>pts.reduce((s,p)=>s+p[k],0)/pts.length);
+// Read the rendered surface in the local frame of a Union News edge.
+// Depth increases into the house. Any nearer decoration blocks the ray.
+function elevation(record,piece,pick,detail) {
+  const pts=record.parts[0].pts;
+  const datum=Math.max(...record.parts.flatMap(p=>p.pts.map(([e,n])=>field.sample(e,n))));
+  const id=record.id;
+  function front(edge) {
+    const [e,n]=pts[edge], [a,b]=pts[(edge+1)%pts.length];
+    const right=new THREE.Vector3(a-e,0,n-b);
+    const width=right.length();
+    right.normalize();
+    const inside=new THREE.Vector3(right.z,0,-right.x);
+    function depth(x,y,side=0) {
+      const direction=side?right.clone().multiplyScalar(-side):inside;
+      const start=new THREE.Vector3((e+a)/2,datum+y,-(n+b)/2)
+        .addScaledVector(right,side*width/2)
+        .addScaledVector(side?inside:right,x)
+        .addScaledVector(direction,-4);
+      const [hit]=new THREE.Raycaster(start,direction).intersectObject(piece);
+      if(!hit) return Infinity;
+      assert.equal(pick(hit.faceIndex).id,id);
+      return hit.distance-4;
+    }
+    function check(x,y,z) {
+      const d=depth(x,y);
+      assert.ok(Math.abs(d-z)<.012,id+' edge '+edge+' at '+[x,y]+' expected '+z+' measured '+d);
+    }
+    return {width,depth,check};
+  }
+  if(id==='state_california') for(const edge of [0,6]) {
+    const {width,depth,check}=front(edge);
+    for(const s of [-1,1]) {
+      const x=s*(width/2-3.92);
+      // A clear ray exits the far wall of the same chamber. It can
+      // still hit the lantern or a second tower farther north or south.
+      assert.ok(depth(x,14.77)>8,'opaque lower belfry');
+      assert.ok(depth(x+.63,19.05)>8,'opaque upper belfry');
+      const bell=depth(3.91,19.23,s);
+      assert.ok(bell>.82&&bell<1.4,'suspended bell by the wing opening');
+      assert.ok(depth(3.91,15.21,s)>8,'clear view across wing belfry');
+      check(x+1.15,14.77,.31);
+      check(x+1,19.05,.75);
+      check(x,15.81,.37);
+      check(x,20.11,.81);
+    }
+  }
+  if(id==='state_indiana') for(const edge of [0,2]) {
+    const {check}=front(edge);
+    for(const s of [-1,1]) {
+      check(.91*s,19.27,-.72); // dormer pinnacle
+      check(1.87*s,16.29,-.54); // small flanking sash
+    }
+    if(detail==='full') {
+      for(let j=0;j<3;j++) check(0,13.19+j*.45,-.49-j*.28);
+    } else check(0,13.645,-.6305);
+  }
+  if(id==='state_virginia') {
+    const {width,depth,check}=front(2);
+    const mid=(2.36+front(1).width)/2;
+    for(const s of [-1,1]) {
+      assert.ok(Math.abs(depth(mid,1.4,s)+.26)<.012,'projecting Palladian sill');
+      assert.ok(Math.abs(depth(mid+1.31,4.15,s)+.27)<.012,'framed side sash');
+      assert.ok(Math.abs(depth(mid,4.42,s)+.061)<.012,'glazed fanlight');
+      check(s*(width-1.2)/3,1.74,2.299); // side door beyond two sashes
+      check(s*(width-.82)/2,5.71,.16); // panel on outer post
+      check(s*2.84,7.96,-.16); // rail above the porch
+    }
+    check(.78,1.7,2.16); // central door trim
+  }
+}
+
 for(const detail of ['full','light']) for(const [id,[flights,steps]] of Object.entries(expected)) {
   const b=sites.find(s=>s.id===id);
   const layer=await createFairDistricts([{year:'1893',buildings:[b]}],field.sample,null,detail);
   assert.equal(layer.pieces.length,1,id);
   assert.deepEqual(layer.footprints.map(x=>x.pts),b.parts.filter(p=>!p.base_m&&!p.walkable).map(p=>p.pts),id);
   const [{piece,pick}]=layer.pieces;
+  elevation(b,piece,pick,detail);
   const g=piece.geometry;
   g.computeBoundingBox();
   const [east,north]=centre(b.parts[0].pts);

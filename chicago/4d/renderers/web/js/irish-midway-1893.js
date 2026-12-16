@@ -508,22 +508,66 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     round(x,z,.64,.646,.43,.38,sand,10,false);
     round(x,z,.56,.63,.36,.38,c,10);
   }
-  function flowers(x,z,j){
-    // Broad arched leaves under each spray. Offset the clumps between
-    // rows so the bed reads as planted earth rather than mirrored pots.
-    for(let i=0;i<(light?10:22);i++){
-      const a=i*2.39+j,d=.44+.22*cos(i*43+j),h=.36+.11*sin(i*27);
-      const at=(r,b,s=0)=>[x+d*r*cos(a)-s*sin(a),b,z+d*r*sin(a)+s*cos(a)];
-      const p=at(.62,h+.17),q=at(.63,h+.21,.14),v=at(.63,h+.21,-.14);
-      const c=['#5c7635','#698442','#395e30','#829544'][i%4];
-      face(c,at(0,.18),v,p,q);
-      face(c,p,v,at(1,h),q);
-      if(!light&&i%2){
-        const y=h+.37,r=.18+.42*sin(i*31);
-        const bloom=j%3?i%3?'#f3d591':'#b86133':'#be564b';
-        face('#37492d',at(r,.2),at(r+.04,y),at(r,y));
-        face(bloom,at(r-.11,y),at(r,y-.15,-.12),at(r+.1,y),at(r,y-.08,.11));
-        face(gold,at(r-.05,y+.02),at(r,y+.04,-.05),at(r+.06,y+.02),at(r,y+.04,.05));
+  // Cameron, p. 652, puts the garden between the cottages. Shepp's
+  // porch view shows a low edge against the pale walk. The lawn, drifts
+  // of summer flowers and their colours inside that edge are inferred.
+  function border(side){
+    const edge=side?14.63:8.76, inward=side?-1:1;
+    // Carry an uneven strip of dark soil right under the leaves.
+    const lip=i=>[edge+inward*(1.29+.19*sin(i*2.17+side)),.2,6.18+i*1.111];
+    for(let i=0;i<10;i++){
+      const a=lip(i), b=lip(i+1), u=[edge,.225,a[2]], v=[edge,.225,b[2]];
+      const soil=['#785c40','#725638','#6d533b'][(i+side)%3];
+      if(side)face(soil,a,u,v,b); else face(soil,u,a,b,v);
+    }
+    const greens=['#516e36','#789545','#3b5d34','#879e56'];
+    for(let j=0;j<10;j++){
+      const phase=2.39*j+side*4.1;
+      const x=edge+inward*(.7+.15*sin(phase)),z=6.78+j*1.1+.065*cos(phase);
+      const root=[x,.195,z];
+      // A low mound of shaded earth around the base of each rosette.
+      const mound=k=>[x+.47*cos(k*PI/3),.197,z+.52*sin(k*PI/3)];
+      for(let k=0;k<6;k++)face('#4f4128',[x,.246,z],mound(k),mound(k+1));
+      for(let i=0;i<(light?8:13);i++){
+        const a=phase+i*2.4, c=cos(a),s=sin(a);
+        const d=.57+.14*sin(i*7+phase), h=.46+.115*cos(i*9-phase);
+        const at=(r,y,w=0)=>[x+c*r-s*w,y,z+s*r+c*w];
+        const left=at(.58*d,h+.12,-.137),right=at(.58*d,h+.12,.137);
+        const tip=at(d,h-.041),color=greens[(i+j)%4];
+        if(light)face(color,root,left,tip,right);
+        else {
+          // A folded blade rolls over either side of the lower midrib.
+          const rib=at(.6*d,h+.078);
+          face('#38562d',root,left,rib);
+          face(color,root,rib,right);
+          face(color,left,tip,rib);
+          face(greens[(i+j+1)%4],rib,tip,right);
+        }
+      }
+      const tint=['#e9c270','#d56945','#af4141','#f3dfac'][Math.floor(j/3+side)%4];
+      for(let i=0;i<(light?2:4);i++){
+        const a=i*2.39+phase,c=cos(a),s=sin(a);
+        const r=.22+.12*cos(7*a), h=.71+.11*sin(3*a)+.055*cos(phase);
+        const u=x+c*r,v=z+s*r,head=[u,h,v];
+        // A narrow, three-sided stalk meets the underside of the bloom.
+        const foot=k=>[u+.011*cos(k*2*PI/3),.193,v+.011*sin(k*2*PI/3)];
+        for(let k=0;k<3;k++)face('#43613a',foot(k),foot(k+1),head);
+        if(!light)for(const dir of [-1,1]){
+          const l=h-.19+dir*.048, dx=c*dir, dz=s*dir;
+          face(greens[(i+j)%4],[u,l,v],[u+.071*dx+.044*dz,l+.06,v+.071*dz-.044*dx],
+            [u+.166*dx,l+.08,v+.166*dz],[u+.071*dx-.044*dz,l+.06,v+.071*dz+.044*dx]);
+        }
+        const petal=(t,d,lift)=>[u+d*cos(t),h+lift-.42*d*cos(t-a),v+d*sin(t)];
+        const radius=(light?.113:.089)+.023*cos(4*a);
+        for(let k=0;k<5;k++){
+          const b=a+k*2*PI/5;
+          const l=petal(b-.60,.79*radius,.02), m=petal(b+.60,.79*radius,.02);
+          if(light)face(tint,head,l,m);
+          else face(tint,head,l,petal(b,radius,.047),m);
+        }
+        // Rise from the receptacle so the contrasting eye stays attached.
+        const eye=[u,h+.033,v];
+        for(let k=0;k<3;k++)face(gold,eye,petal(a+k*2*PI/3,.029,0),petal(a+(k+1)*2*PI/3,.029,0));
       }
     }
   }
@@ -543,10 +587,22 @@ function draw({id,parts}, datum, bottom, {light,vertex,walkEdges}) {
     cross(16.25,11.42);
     box(8.65,14.74,6.07,17.4,ground,.19,flint);
     top(8.76,14.63,6.18,17.29,.2,'#718344');
-    for(let j=0;j<2;j++)for(let i=0;i<5;i++){
-      const x=9.44+4.51*j,z=7.37+i*2.18;
-      flowers(x,z,j*8+i);
+    border(0);border(1);
+    // Sloping cap on the existing curb. Recessed joins between lengths.
+    for(const side of [0,1]){
+      turn(side?14.74:8.65,side?17.4:6.07,side?2:0);
+      for(const [n,w,end] of [[13,11.33,false],[7,5.87,true]]){
+        const point=(x,z,h)=>end?[5.98-z,h,x]:[x,h,z];
+        for(let j=0;j<n;j++){
+          const a=j*w/n+.007, b=(j+1)*w/n-.007;
+          const c=[ash,grey,'#b1ac99'][(j*7+side)%3];
+          face(c,point(0,a,.188),point(.022,a,.231),point(.022,b,.231),point(0,b,.188));
+          face(c,point(.022,a,.231),point(.11,a,.228),point(.11,b,.228),point(.022,b,.231));
+          face(c,point(.11,a,.228),point(.11,a,.189),point(.11,b,.189),point(.11,b,.228));
+        }
+      }
     }
+    turn();
     keep();
   }
   frame(1,hart?0:2);

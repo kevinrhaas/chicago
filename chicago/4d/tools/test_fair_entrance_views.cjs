@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --terraces, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --terraces, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -193,23 +193,46 @@ const terraces = {
   ]
 };
 
+// T-4374–4376. A named pose uses its Go to destination and optional walk surface.
+// The two Gibbs views exercise both faces of the corner independently.
+const blocks = {
+  '1893': [
+    ...pavilions,
+    ['state_california',4271,-10934,296.57,22,'corner'],
+    ['state_indiana',4279.85,-10839.89,109.88,22,'west'],
+    ['state_virginia','virginia_piazza'],
+    ['east_57th_storefront_massing:9','gibbs_corner'],
+    ['east_57th_storefront_massing:10',4182,-10627,270,6],
+  ],
+  '1893_downtown': [
+    ['downtown_1893_venetian','venetian_washington'],
+    ['south_1893_haven_school','haven_school','south_wabash:walk:17:east'],
+    ['south_1893_indiana_west_carleton','carleton_flats','prairie_indiana:walk:28:return:1'],
+  ]
+};
+
 async function capture({pose, save}) {
+  if (typeof pose[1] === 'string') {
+    const stop = window.__chicago4d.scene.anchors.find(s => s.id === pose[1]);
+    if (!stop) throw Error('Missing arrival ' + pose[1]);
+    pose = [pose[0], stop.local_e, stop.local_n, stop.yaw_deg, stop.pitch_deg, null, null, pose[2]];
+  }
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
   const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
   const { WALK } = await import('./js/walker.js');
   walker.teleport({local_e, local_n, yaw_deg, pitch_deg});
   walker.update(.05, {forward:0, strafe:0, flying:false, yawDelta:0, pitchDelta:0, clearLook(){}});
   const {e, n, groundY, flying} = walker.state;
-  // The north landing stands above bare terrain. Require the named walk
+  // The north landing and south sidewalks stand above bare terrain. Require the named walk
   // surface to contain the camera and the walker to stand on its top.
   let footing=terrain.surfaceHeight(e,n);
-  const landingId=pose[7];
-  if (landingId) {
+  const deckId=pose[7];
+  if (deckId) {
     const {insideDeck,deckHeightAt}=await import('./js/deck-surface.js');
-    const deck=contextCity.decks.find(d=>d.id===landingId);
-    if (!deck || !insideDeck(e,n,deck.pts)) throw Error('Outside landing ' + landingId);
+    const deck=contextCity.decks.find(d=>d.id===deckId);
+    if (!deck || !insideDeck(e,n,deck.pts)) throw Error('Outside walk surface ' + deckId);
     footing=deckHeightAt(deck,e,n);
-    if (!Number.isFinite(footing)) throw Error('Missing landing height at ' + landingId);
+    if (!Number.isFinite(footing)) throw Error('Missing walk surface height at ' + deckId);
   }
   if (flying || terrain.isWater(e,n) || Math.hypot(e-local_e, n-local_n) > .01 ||
       Math.abs(camera.position.y-groundY-WALK.eyeHeight) > .01 ||
@@ -250,9 +273,14 @@ async function capture({pose, save}) {
     sky_ride_1933:'sky-ride-1933'
   }[id] ?? id;
   const prefix = 'context:fair:' + (furnishing ? 'furnishing:'+furnishing : building);
-  const meshes = contextCity.group.children.filter(m => m.visible &&
-    ((!furnishing && m.name.startsWith('context:fair:district:')) || m.name === prefix ||
-     m.name.startsWith(prefix + ':')));
+  const meshes = contextCity.group.children.filter(m => {
+    if (!m.visible) return false;
+    if (id.startsWith('south_1893_')) return m.name.startsWith('context:south-1893:');
+    if (id.startsWith('downtown_1893_')) return m.name.startsWith('context:downtown-1893:');
+    if (id.startsWith('east_57th_storefront_massing:')) return m.name === 'context:fair:shops_57th_1893';
+    return (!furnishing && m.name.startsWith('context:fair:district:')) || m.name === prefix ||
+      m.name.startsWith(prefix + ':');
+  });
   const auto = renderer.shadowMap.autoUpdate;
   let after;
   try {
@@ -284,13 +312,13 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--terraces':terraces};
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks,'--terraces':terraces};
   const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
   const group = args.find(arg=>Object.hasOwn(groups,arg));
-  const sites = group ? groups[group] : Object.fromEntries(['1893','1933'].map(year=>{
-    const initial = year==='1893' ? pavilions : homes;
+  const sites = group ? groups[group] : Object.fromEntries(['1893','1933','1893_downtown'].map(year=>{
+    const initial = year==='1893' ? pavilions : year==='1933' ? homes : [];
     // Reused camera records should only run once during a full sweep.
-    return [year,[...new Set([...initial,...Object.values(groups).flatMap(g=>g[year])])]];
+    return [year,[...new Set([...initial,...Object.values(groups).flatMap(g=>g[year] ?? [])])]];
   }));
   for (const key of filters) {
     assert.ok(Object.hasOwn(sites,key) || Object.values(sites).flat().some(p=>p[0]===key), 'Unknown site ' + key);

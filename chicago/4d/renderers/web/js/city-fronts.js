@@ -928,6 +928,24 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         && facade !== 'frame' && ground === 'piers'
         && !r.wall?.cornice && !st.mansard && !st.tower && !st.attic && !signOf('frieze')
         && (iron >>> 16) % 3 !== 0 && 22 * bays <= 8 * (count + 1);
+      // T-4388. The low shops beside the Sherman House (Carbutt 52) and
+      // the Post Office (68) have plain heads, light casings and dark bases.
+      // For frame stores, spend the iron cornice's triangles on the joinery.
+      const timber = look && kind === 'frame_shop' && facade === 'frame' && ground === 'piers'
+        && storeys >= 2 && bays === 3 && gf > 3.1 && !r.wall?.cornice && !st.attic
+        && !st.tower && !st.mansard && !st.pair && !signOf('frieze');
+      // Four post feet + two boarded bases + bed mould + soffit <= 18 triangles.
+      // Two sills, small panes, corner boards and entry cap add at most 32.
+      const joinery = timber && !thin && count >= 6;
+      const paint = timber && ((h0 >>> 13) % 3 ? [.97, .93, .83] : trimColor);
+      const baseCoat = timber && trimColor.map(v => v * .35);
+      // Rotate the boards cell so the seams run up. Narrow edge strips
+      // mark the corners of the posts, wider boards the two stall risers.
+      const upright = timber && ((a0, a1, y0, y1, o, color, v0, v1) => {
+        const [u, v, U, V] = cellUv('boards', v0, v1);
+        buf('parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
+          [[u, v], [u, V], [U, V], [U, v]], OUT, color);
+      });
       if (ground === 'house') {
         // Crosby's west neighbour: no shop, a ground storey of windows and an arched door over an areaway.
         const centres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
@@ -942,7 +960,13 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         const shaft = consoles ? trimColor.map(v => v * .48) : trimColor;
         for (let k = 0; k <= bays; k++) {
           const a = k * bw, x0 = Math.max(0, a - .17), x1 = Math.min(w, a + .17);
-          box('iron', x0, x1, 0, gf - .7, 0, O + .06, shaft, consoles ? 'lr' : 'flr');
+          if (timber) {
+            // Square posts instead of fluted iron. A single painted board on
+            // the face, with a dark foot below the pier signs at .55 m.
+            box('boards', x0, x1, 0, gf - .7, 0, O + .06, trimColor, 'lr');
+            part('boards', x0, x1, 0, .48, O + .06, baseCoat, cellUv('boards', 0, .18));
+            upright(x0, x1, .48, gf - .7, O + .06, paint, .17, .265);
+          } else box('iron', x0, x1, 0, gf - .7, 0, O + .06, shaft, consoles ? 'lr' : 'flr');
           if (consoles) {
             part('trim', x0, x1, 0, .43, O + .06, trimColor);
             part('iron', x0, x1, .43, gf - .96, O + .06, shaft);
@@ -960,6 +984,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             const cx = (k + .5) * bw, dh = doorWidthOf(doorHalf, bw);
             part('shop_door', cx - dh, cx + dh, 0, Math.min(3.05, gf - .8), .06);
             part('dark', cx - dh, cx + dh, Math.min(3.05, gf - .8), glassTop, .06);
+            if (joinery) box('cornice', a0, a1, glassTop - .095, glassTop, .06, O + .04, paint, 'fb');
             if (cx - dh - a0 > .3) part('shop_glass', a0, cx - dh, 0, glassTop, .06);
             if (a1 - cx - dh > .3) part('shop_glass', cx + dh, a1, 0, glassTop, .06);
           } else if (ground === 'commission' && (k - doorBay) % 2 !== 0) {
@@ -970,9 +995,23 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
             part('shop_glass', a0, a1, 0, glassTop, .06);
             // The display sill projects at the top of the panelled bulkhead
             // (parts atlas, row 202 of 256), stopping at the flanking piers.
-            if (consoles) {
-              const lip = glassTop * (1 - 202 / 256);
-              box('trim', a0, a1, lip - .09, lip, .06, O + .045, trimColor, 'ftb');
+            const lip = glassTop * (1 - 202 / 256);
+            if (consoles) box('trim', a0, a1, lip - .09, lip, .06, O + .045, trimColor, 'ftb');
+            if (timber) {
+              // Turn the boarding upright below the display. The panes keep
+              // their own glass and goods, and any gold lettering at .072.
+              upright(a0, a1, 0, lip, .12, baseCoat, 0, .625);
+              if (joinery) {
+                box('cornice', a0, a1, lip - .055, lip + .045, .06, O + .045, paint, 'ftb');
+                const bar = cellUv('boards', .19, .245);
+                // A meeting rail below the lettering. Some glaziers split
+                // each of the atlas's two large lights once more.
+                if (h0 % 7 < 3) for (const t of [.25, .75]) {
+                  const x = a0 + t * (a1 - a0);
+                  part('boards', x - .021, x + .021, lip, glassTop, .066, paint, bar);
+                }
+                part('boards', a0, a1, 1.52, 1.575, .069, paint, bar);
+              }
             }
           }
           if (archRise > .1) arch(a0, a1, glassTop - archRise, glassTop - .02, glassTop, .1, trimColor);
@@ -1202,7 +1241,14 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       const zw = Math.min(w - .6, frieze?.wM ?? 0);
       if (frieze) sign(frieze, w / 2 - zw / 2, w / 2 + zw / 2, h - .58, h - .16, O + .048);
       // T-3843: a front more than 60 m from its stop carries every other bracket on the light tier.
-      if (consoles) {
+      if (timber) {
+        // A plain bed mould below the projecting cap. Corner boards stop
+        // at this frieze, outside the upper windows and their lintels.
+        box('cornice', 0, w, h - .26, h - .12, O + .04, O + .19, paint, 'fb');
+        if (joinery) for (const a of [0, w - .145]) {
+          part('boards', a, a + .145, gf, fz0, O + .025, paint, cellUv('boards', .19, .245));
+        }
+      } else if (consoles) {
         // A tapered console bears on the frieze and meets the soffit. Its
         // two triangular cheeks and sloping face cost four triangles in all.
         const y0 = fz0 + .014, y1 = h - .12, o0 = O + .04, o1 = O + bd;
@@ -1241,7 +1287,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         box('trim', -.02, w + .02, y0, y1, o0, o1, wallColor, 'flr');
         buf('parts').poly([P(w + .02, y0, o0), P(-.02, y0, o0), P(-.02, y1, o0), P(w + .02, y1, o0)],
           [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(OUT), wallColor);
-        box('cornice', -.06, w + .06, y1, y1 + .12, o0 - .04, o1 + .07, trimColor, 'ft');
+        box('cornice', -.06, w + .06, y1, y1 + .12, o0 - .04, o1 + .07, trimColor, timber ? 'ftb' : 'ft');
         census.blockingCourses++;
       }
       if (st.cornice === 'parapet') {
@@ -1337,7 +1383,10 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
         if (open) {
           if (ground !== 'house') box('cornice', -.12, Math.min(L, 2.6), gf - .7, gf, 0, os + .12, trimColor, 'fblr');
           box('cornice', 0, back, fz0, h - .12, os, os + .04, trimColor, 'f');
-          for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
+          if (timber && back > .6) {
+            // Return the plain bed mould along an exposed clapboard flank.
+            box('cornice', -.19, back, h - .26, h - .12, 0, os + .19, paint, 'flb');
+          } else for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
           box('cornice', -reach, back, h - .12, h + crown, 0, reach, trimColor, 'ftblr');
         } else {
           // The cornice's return onto a party wall, and a stone coping along the wall's top.

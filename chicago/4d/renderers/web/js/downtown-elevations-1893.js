@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Rand McNally, Views of Chicago (1893), plates 23, 47, 55, 65, 125, 149 and 159.
+// Rand McNally, Views of Chicago (1893), plates 23, 31, 47, 55, 65, 125, 149 and 159.
 // Each group is a run of lights between the main piers. Side elevations
 // without a clear view retain the ordinary street-wall treatment.
 const elevations={
   // Plate 23, Adams. The Owings turret is part of the roof mesh.
   owings: {2:[2,2,2],3:[2,2,2,2],arches:[9],belts:[3,8,12],rusticated:3},
   great_northern: {0:[2,2,2,2,2],3:[2,2,2,2,2,2,2,2],belts:[2,13],rusticated:2},
+  // Plate 31 shows the street order. The Andrews bays follow the
+  // guide description. Window counts and Casino arches are inferred.
+  organ: {1:[2,3,2,3,2],bays:[1,3],belts:[2,6]},
+  casino: {1:[2,2,2],arches:[4],orders:[[2,4]],belts:[4],crest:true},
   // Plate 47, looking up Dearborn. The Fair has two deep tiers of
   // compound windows separated by a lower band of single-storey openings.
   fair_store: {0:[3,3,3,3,3,3,3],3:[3,3,3,3,3,3,3,3],belts:[2,5,6],orders:[[3,5],[7,9]]},
@@ -29,6 +33,7 @@ const elevations={
   tremont: {2:[4,4,4,4,4],3:[4,4,4,4,4],belts:[2,4],caps:[0,2,4]},
   dickey: {2:[3,3,3],belts:[2,3,4]},
   bay_state: {2:[3],arches:[2,3,4,5],belts:[2,5]},
+  venetian: {2:[2,2,2],arches:[11,12],belts:[3,8,11],attic:3},
   unity: {3:[1,1,1,1,1,1,1,1],belts:[3,13,15],orders:[[4,13]]},
   // Plate 159, looking west into the river mouth. The two brick corners
   // have quite different proportions along the avenues.
@@ -91,6 +96,8 @@ export function upperFront(ctx) {
     const r=l+count*pitch, mid=(l+r)/2;
     const cap=row.caps?.includes(i);
     const pier=cap?.54:.31;
+    const bay=row.bays?.includes(i);
+    if(bay)ledge(l+.13,r-.13,-.54,shops,eave-.43,wall);
     if(i>0)ledge(l-.19,l+.19,-pier,shops+.05,eave-.42,granite);
     if(row.rusticated&&!light) {
       for(let y=shops+.45;y<base(row.rusticated+1);y+=.64)
@@ -100,8 +107,10 @@ export function upperFront(ctx) {
       const y=base(j), sill=y+.14*step;
       const round=row.arches?.includes(j);
       const arcade=row.orders?.find(([a,b])=>j>=a&&j<=b);
-      const z=cap?-.19:-.076;
-      const radius=arcade?(r-l)*.39:Math.min(1.41,pitch*.35);
+      const z=bay?-.61:cap?-.19:-.076;
+      const lights=j===floors&&row.attic?row.attic:count;
+      const spacing=(r-l)/lights;
+      const radius=arcade?(r-l)*.39:Math.min(1.41,spacing*.35);
       const rise=round?Math.min(step*.34,radius*.91):0;
       const top=y+step*.86-rise;
       if(arcade&&j===arcade[0]) {
@@ -113,14 +122,14 @@ export function upperFront(ctx) {
         }
       }
       if(arcade&&round)arch(ctx,mid,top,radius,rise,z,.35,cream);
-      for(let k=0;k<count;k++) {
-        const x=l+pitch*(k+.5), a=arcade?pitch*.34:radius;
+      for(let k=0;k<lights;k++) {
+        const x=l+spacing*(k+.5), a=arcade?spacing*.34:radius;
         panel(x-a,x+a,z,sill,top,(i+j+k)%6===0?'#b39f80':'#9aa9b3',arcade?1:0);
         if(round&&!arcade)arch(ctx,x,top,a,rise,z,.16,cream);
         if(!light&&(!arcade||j===arcade[0]))
           panel(x-a-.09,x+a+.09,z-.06,sill-.16,sill+.02,cream);
       }
-      if(!light&&(!arcade||j===arcade[0]))ledge(l+.24,r-.24,-.36,sill-.25,sill-.12,granite);
+      if(!light&&(!arcade||j===arcade[0]))ledge(l+.24,r-.24,bay?-.73:-.36,sill-.25,sill-.12,granite);
     }
     if(row.crest&&i%2===0) {
       face(granite,[mid-1.68,eave-.35,-.35],[mid+1.68,eave-.35,-.35],[mid,eave+.84,-.35]);
@@ -146,10 +155,50 @@ export function upperFront(ctx) {
   return true;
 }
 
+// Page 153 describes a Venetian Gothic portal with spiral shafts,
+// moulded bases and carved caps. The pointed arch is two circular arcs
+// rising from the impost to a shared apex. Small flutes wind around
+// the shaft behind each capital. The carving is an interpretation.
+function venetianDoor({w,light,panel,ledge,face}) {
+  const mid=w/2, spring=3.12, r=1.12;
+  panel(mid-r,mid+r,-.12,.07,spring,dark);
+  ledge(mid-r,mid+r,-.53,.02,.14,granite);
+  for(const s of [-1,1]) {
+    const x=mid+s*r*.5, u=mid+s*(r+.165);
+    panel(x-.52,x+.52,-.15,.16,spring-.1,'#a8b1ac',2);
+    panel(mid+s*.09-.03,mid+s*.09+.03,-.19,.96,1.38,gold);
+    for(const [y,h,width,z] of [[0,.32,.27,-.63],[.32,.15,.21,-.57],
+      [spring-.33,.24,.24,-.58],[spring-.09,.09,.29,-.66]])
+      ledge(u-width,u+width,z,y,y+h,cream);
+    ledge(u-.145,u+.145,-.48,.47,spring-.33,granite);
+    if(!light) {
+      for(let j=0;j<8;j++) {
+        const y=.47+j*.28;
+        face(cream,[u-.145,y,-.5],[u+.145,y+.14,-.5],[u+.145,y+.27,-.5],[u-.145,y+.13,-.5]);
+      }
+      panel(u-.085,u+.085,-.6,spring-.27,spring-.15,gold);
+    }
+    const n=light?4:9;
+    const point=(j,t,z)=>{
+      const angle=j*Math.PI/(3*n);
+      return [mid+s*((2*r+t)*Math.cos(angle)-r),spring+(2*r+t)*Math.sin(angle),z];
+    };
+    for(let j=0;j<n;j++) {
+      const a=s<0?j:j+1,b=s<0?j+1:j;
+      face(iron,[mid,spring,-.12],point(b,0,-.12),point(a,0,-.12));
+      face(dark,point(a,0,-.56),point(a,0,-.12),point(b,0,-.12),point(b,0,-.56));
+      face(cream,point(a,0,-.56),point(b,0,-.56),point(b,.27,-.56),point(a,.27,-.56));
+    }
+  }
+  const peak=spring+r*Math.sqrt(3);
+  face(cream,[mid,peak,-.56],[mid+.135,peak+.234,-.56],[mid-.135,peak+.234,-.56]);
+}
+
 // A large apparatus door follows the atlas designation at Dearborn 19.
 // The granite entrance arch for Adams Express is described in the guide.
 export function archedEntry(ctx) {
   const {key,w,shops,step,panel,ledge}=ctx;
+  if(key==='venetian')return venetianDoor(ctx);
   const x=w/2, engine=key==='engine_house', r=engine?1.76:2.43;
   const h=engine?shops-1.36:shops+.12*step;
   arch(ctx,x,h,r,engine?1.08:2.2,-.23,.44,granite);
@@ -167,11 +216,15 @@ export function archedEntry(ctx) {
 // or exact placement of the fixtures are known. The outer case has splayed
 // returns on either side of the entrance and a raised kick plate.
 const displays={
-  books:['koelling','thayer','mcclurg','cobb'],
-  music:['lyon_healy','lyon_potter','organ','piano','shoninger','rintelman','root','manufacturers'],
-  cloth:['mandel','gossage','fish','lloyd','frank','boston','curtains','alaska','schlesinger','leader','field_state','leiter'],
-  clock:['new_haven','oriental'],
-  bottle:['wine'],
+  art:['errico','mueller','thurber'],
+  sweets:['gunther'],
+  bike:['bidwell'],
+  chair:['spiegel','storey','rattan','parlor'],
+  books:['booksellers','koelling','thayer','mcclurg','cobb'],
+  music:['schomacher','lyon_healy','lyon_potter','organ','piano','shoninger','rintelman','root','manufacturers'],
+  cloth:['carpets','drapery','rothschild','mandel','gossage','fish','lloyd','frank','boston','curtains','alaska','schlesinger','leader','field_state','leiter'],
+  clock:['waterbury','new_haven','oriental'],
+  bottle:['wine','chapin','holtzman','clemens','gross'],
 };
 const shopTrades=new Map(Object.entries(displays).flatMap(([type,keys])=>keys.map(k=>[k,type])));
 const goods=['#8d4942','#c7a067','#435b54','#7c5e48','#526280','#a28869'];
@@ -229,7 +282,7 @@ export function shopWindow(ctx,i,left,right) {
   const {key,shops,face,panel,ledge,light,index}=ctx;
   if(!light&&index===2&&market.has(key))return marketWindow(ctx,i,left,right);
   const trade=shopTrades.get(key);
-  if(!trade||index%2===0||light)return false;
+  if(!trade||light||(index%2===0&&key!=='chapin'&&key!=='gross'))return false;
   const x=(left+right)/2, u=(right-left)*.41, y=.62;
   // Keep the glazing and angled cheeks within the shop reservation.
   const z=-.314, ceiling=shops-1.15;
@@ -244,7 +297,53 @@ export function shopWindow(ctx,i,left,right) {
   panel(x-u,x+u,z-.012,ceiling-.18,ceiling-.13,gold);
   // The display is silhouetted against a dark back, behind two reflected lights.
   const glass=z-.022;
-  if(trade==='music') {
+  if(trade==='art') {
+    // A framed landscape with a gilded inner lip and a cream mat.
+    const a=u*.81, h=y+.33, top=h+1.08;
+    panel(x-a,x+a,glass,h,top,dark);
+    panel(x-a+.04,x+a-.04,glass-.01,h+.04,top-.04,gold);
+    panel(x-a+.09,x+a-.09,glass-.02,h+.09,top-.09,cream);
+    const l=x-a+.15, r=x+a-.15, z=glass-.03;
+    panel(l,r,z,h+.15,top-.15,'#8dacae');
+    face('#516a54',[l,h+.15,z-.01],[r,h+.15,z-.01],[r,h+.71,z-.01],[l,h+.32,z-.01]);
+    face('#786044',[l,h+.15,z-.02],[r,h+.15,z-.02],[r,h+.23,z-.02],[l,h+.61,z-.02]);
+  } else if(trade==='sweets') {
+    for(let j=-2;j<=2;j++) {
+      const m=x+j*u*.34,a=u*.134,t=y+.42+.19*(2-Math.abs(j));
+      panel(m-a,m+a,glass,y,t,cream);
+      panel(m-a+.03,m+a-.03,glass-.01,y+.06,t-.06,goods[(i+j+2)%goods.length]);
+      panel(m-a,m+a,glass-.02,t,t+.06,gold);
+      panel(m-.04,m+.04,glass-.03,t+.06,t+.13,cream);
+    }
+  } else if(trade==='chair') {
+    const a=Math.min(.42,u*.57);
+    for(const s of [-1,1]) {
+      const post=x+s*a;
+      panel(post-.035,post+.035,glass,y,y+1.12,dark);
+      panel(post-.03,post+.03,glass-.01,y+.1,y+.17,gold);
+    }
+    panel(x-a,x+a,glass,y+.82,y+1.11,dark);
+    panel(x-a+.067,x+a-.067,glass-.01,y+.86,y+1.07,goods[i%goods.length]);
+    panel(x-a-.07,x+a+.07,glass-.02,y+.46,y+.57,dark);
+    panel(x-a-.05,x+a+.05,glass-.03,y+.56,y+.64,'#c89c6d');
+  } else if(trade==='bike') {
+    // Safety bicycle with equal wheels and a diamond frame.
+    const stroke=(a,b,c,d,t,z)=>{
+      const f=t/Math.hypot(c-a,d-b), dx=(b-d)*f,dy=(c-a)*f;
+      face(iron,[x+a-dx,y+b-dy,z],[x+c-dx,y+d-dy,z],[x+c+dx,y+d+dy,z],[x+a+dx,y+b+dy,z]);
+    };
+    for(const side of [-1,1]) {
+      const m=.4*side, r=.29;
+      const rim=j=>[m+r*Math.cos(j*Math.PI/8),r+r*Math.sin(j*Math.PI/8)];
+      for(let j=0;j<16;j++) {
+        stroke(...rim(j),...rim(j+1),.016,glass);
+        if(j%2===0)stroke(m,r,...rim(j),.004,glass-.008);
+      }
+    }
+    for(const [a,b,c,d] of [[-.4,.29,-.06,.26],[-.4,.29,-.16,.74],[-.16,.74,-.06,.26],
+      [-.15,.69,.25,.69],[-.06,.26,.25,.69],[.4,.29,.22,.83],[.22,.83,.34,.83],[-.26,.76,-.08,.76]])
+      stroke(a,b,c,d,.017,glass-.022);
+  } else if(trade==='music') {
     panel(x-u*.86,x+u*.86,glass,y,y+1.23,'#512d23');
     panel(x-u*.72,x+u*.72,glass-.012,y+.84,y+1.15,'#80523c');
     ledge(x-u*.88,x+u*.88,glass-.048,y+.68,y+.76,cream);

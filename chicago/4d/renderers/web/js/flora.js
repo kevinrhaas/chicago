@@ -8064,11 +8064,13 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
       const c = vert(g, cx, y, cz, nx2, ny2, nz2, k, k, k, dx, dz, px, py, pz);
       botany(g, a, 0, t, 3); botany(g, c, 1, t, 3);
       if (prev) {
-        g.idx.push(prev[0], prev[1], a);
+        // The face normal is tangent × width. Match the winding to it,
+        // so the sun sees the top of the arch as the upper surface.
+        g.idx.push(prev[0], a, prev[1]);
         // At t=1 the two tip vertices coincide: half-width is exactly zero.
         // Their second triangle has no area under any instance transform or
         // wind phase. Keep every vertex/attribute and omit only that empty draw.
-        if (s < segments) g.idx.push(prev[1], c, a);
+        if (s < segments) g.idx.push(prev[1], a, c);
       }
       prev = [a, c];
     }
@@ -8098,7 +8100,7 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
       const y = h * t * (1 + (low ? 1.15 : .42)*(1-t));
       const slope = (.28+1.35*t) * radius;
       const norm = Math.hypot(h,slope);
-      const k = .27 + .64*y;
+      const k = .31 + .57*y;
       const start = g.n;
       for (const side of [-1,1]) {
         const across = offset + side*w*(.79+.21*t) + tilt*t;
@@ -8107,7 +8109,7 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
           -x*h/norm, slope/norm, -z*h/norm, k,k,k,x,z);
         botany(g,v, .5+.5*side, t,kind);
       }
-      if (j) g.idx.push(start-2,start-1,start,start-1,start+1,start);
+      if (j) g.idx.push(start-2,start,start-1,start-1,start,start+1);
     }
   }
   return finishGeo(g, 'flora-tuft');
@@ -8147,24 +8149,31 @@ function cardGeometry(columns = 7, selected = null) {
   return finishGeo(g, 'flora-card');
 }
 
-/** A forb: one stem, four leaves. The flower is a separate archetype. */
+/** Two crossed strips taper around a shared stem axis. The face
+ * normals roll across each strip instead of pointing straight up. */
+function scapeStem(g, angle, radius, k0, k1) {
+  for (const phi of [angle,angle + Math.PI / 2]) {
+    const dx = Math.sin(phi), dz = Math.cos(phi);
+    const i = g.n;
+    for (const y of [0,1]) {
+      const k = y ? k1 : k0;
+      for (const side of [-1,1]) {
+        const w = side * radius * (y ? .68 : 1);
+        vert(g, dx*w, y, dz*w, -.8*dz+.6*side*dx, 0, .8*dx+.6*side*dz,
+          k, k, k, 0, 0);
+      }
+    }
+    g.idx.push(i, i+1, i+2, i+1, i+3, i+2);
+  }
+}
+
+/** A forb: one stem, four leaf stations. The flower is a separate archetype. */
 function forbGeometry(segments = 1) {
   const g = emptyGeo();
   const rng = rngFrom(0x7c0ffee1);
-  const w = 0.012;
-  for (const ang of [0, Math.PI / 2]) {
-    const dx = Math.sin(ang) * w;
-    const dz = Math.cos(ang) * w;
-    const k0 = shade(0.15);
-    const k1 = shade(0.95);
-    const a = vert(g, -dx, 0, -dz, 0, 1, 0, k0, k0, k0, 0, 0);
-    const b = vert(g, dx, 0, dz, 0, 1, 0, k0, k0, k0, 0, 0);
-    const c = vert(g, -dx, 1, -dz, 0, 1, 0, k1, k1, k1, 0, 0);
-    const d = vert(g, dx, 1, dz, 0, 1, 0, k1, k1, k1, 0, 0);
-    g.idx.push(a, b, c, b, d, c);
-  }
+  scapeStem(g, 0, .012, shade(.15), shade(.95));
   for (let i = 0; i < 4; i++) {
-    const y = 0.22 + i * 0.17;
+    const y = [0.21,0.35,0.56,0.74][i];
     const phi = i * 1.9 + rng();
     const len = 0.42 - i * 0.055;
     const wide = 0.150 - i * 0.020;
@@ -8174,9 +8183,9 @@ function forbGeometry(segments = 1) {
       const angle = phi + (side < 0 ? Math.PI : 0);
       const dx = Math.sin(angle), dz = Math.cos(angle);
       const reach = len * (side < 0 ? 0.65 : 1);
-      const rise = reach * 0.26;
+      const rise = reach * (.045 + .095*i + (side < 0 ? .09 : 0));
       curvedLeaf(g, { base: [0, y, 0], dx, dz, len: reach, wide,
-        rise, curl: reach * 0.10, segments,
+        rise, curl: reach * (.16-.02*i), segments,
         k0: shade(y * 0.8), k1: shade(Math.min(1, y + 0.2)) });
     }
   }
@@ -8526,17 +8535,7 @@ function rosetteGeometry(segments = 1) {
   const g = emptyGeo();
   const rng = rngFrom(0x51190010);
   // The scape: bare, thin, and the full height of the plant.
-  for (const ang of [0.3, 0.3 + Math.PI / 2]) {
-    const dx = Math.sin(ang) * 0.010;
-    const dz = Math.cos(ang) * 0.010;
-    const k0 = shade(0.10);
-    const k1 = shade(0.98);
-    const a = vert(g, -dx, 0, -dz, dz, 0.3, -dx, k0, k0, k0, 0, 0);
-    const b = vert(g, dx, 0, dz, dz, 0.3, -dx, k0, k0, k0, 0, 0);
-    const c = vert(g, -dx, 1, -dz, dz, 0.3, -dx, k1, k1, k1, 0, 0);
-    const d = vert(g, dx, 1, dz, dz, 0.3, -dx, k1, k1, k1, 0, 0);
-    g.idx.push(a, b, c, b, d, c);
-  }
+  scapeStem(g, .3, .010, shade(.10), shade(.98));
   // Five huge paddle leaves, rising out of the crown and arching back down.
   // Their SPAN is in the archetype's own units and is scaled by the rosette's
   // recorded radius; their rise is a small fraction of the plant's height, so a
@@ -8883,8 +8882,15 @@ ${WILD_PETAL_VERTEX}
     // The dry scape remains under the head. Fold and lose the soft leaves.
     float cohort = fract(.47*aFlora.w + dot(aDir.xy,vec2(.92,1.63)));
     float blade = 1.-smoothstep(.08+.42*cohort,.40+.46*cohort,chiRest);
-    transformed.xz *= blade;
-    transformed.y *= .74+.26*blade;
+    // Low leaves hang below the young upright pairs. Each lamina
+    // folds from the petiole and keeps the same joint on the stalk.
+    // Basal rosettes already have their own arch just above the soil.
+    float rise = smoothstep(.13,.75,position.y);
+    float age = (.042*cohort-.025)+.044*rise-.08*(chiRest+uBladeWilt);
+    float raised = step(.14,position.y);
+    transformed.y += age*aDir.w*aDir.w*raised;
+    transformed.xz *= blade*(1.+raised*(.25*cohort-.16));
+    transformed.y *= 1.-.26*(1.-blade)*aDir.w;
     if (blade < .02) transformed = vec3(0.);
   } else if (aSide.w > 4.5) {
     // Spent seed heads weather down on their own axes. Their attachment and
@@ -9002,6 +9008,19 @@ ${WILD_PETAL_VERTEX}
       transformed.xz += vec2(-aDir.y,aDir.x)*(weave-.5)*aDir.w*aDir.w
         * (.23*low+.06)*(1.-.62*verge);
       transformed.y *= 1.+low*(aDir.z-.5)*(.52*weave-.28);
+      // Older leaves trail into the spaces between crowns. Extend
+      // only their blades, on prairie, wet grass and untrampled lots.
+      // Tussocks, dune, litter and the whole worn edge stay compact.
+      if (low > .5 && verge == 0. && (family < 2. || family == 5.)) {
+        // Short stands send out the longest runners. Spread across
+        // them as well as along them without changing the root line.
+        float shortStand = 1.-smoothstep(.26,.85,aFlora.x);
+        float run = (.18+.19*weave+.055*swath)*aDir.w;
+        transformed.xz += aDir.xy*run*(.51+.59*shortStand);
+        transformed.xz += vec2(-aDir.y,aDir.x)*run
+          * ((.5-weave)*1.1+(aDir.z-.5)*shortStand);
+        transformed.y *= 1.+(.81-.62*weave)*aDir.w*shortStand;
+      }
       // A sedge fountain stands up at its crown and falls away at its skirt.
       if (family == 2.) transformed.xz *= mix(.75,1.17,low);
       if (low > .5 && family == 3. && (f == 2. || stand < .38)) {
@@ -9259,7 +9278,7 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));
   if (stem.a < mix(.46,.25,distant)) discard;
   vec2 lean = vec2(chiRoundedN.z,-chiRoundedN.x);
-  chiRoundedN.xz += lean*(stem.b-.5)*1.21;
+  chiRoundedN.xz += lean*(stem.b-.5)*.90;
   chiRoundedN = normalize(chiRoundedN);
   // Dry stems cluster within a fan and collect low between its neighbours.
   // The main seasonal and weather passes still apply to the whole clump.
@@ -9397,6 +9416,11 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
     + ${f(LEAF.scatter)} * max(chiNL, 0.0)                              // and around it
   ) * chiFilter;
   chiExtra += uChiSky * (${f(LEAF.skyTransmit)} * chiFilter);
+  // A little diffuse skylight returns from neighbouring blades.
+  // Deep roots and dry litter receive very little of this bounce.
+  if (vChiBotany.z >= 3. && vChiBotany.z < 3.5 && vChiFamily >= 0. && vChiFamily != 6.) {
+    chiExtra += vec3(.073,.054,.035)*uChiSky*chiHue*min(.47,vChiLit);
+  }
 
   // The cuticle: a waxy film over the leaf, so a narrow lobe at a dielectric
   // F0 with the Fresnel edge that makes a grazing blade flare.

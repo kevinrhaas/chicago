@@ -1960,7 +1960,14 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
   // so a big card is seen flat from that side rather than as a streak.
   let t = norm(add(dir, mul(randUnit(rnd), 0.6)));
   let side;
-  if (facing) {
+  if (facing && buf.broad) {
+    // Carry the twig through the crown. Vary the roll around it so the
+    // sheets don't all lie tangent to the same shell, even from above.
+    t = norm(sub(t,mul(facing,dot(t,facing)*.42)));
+    side = norm(cross(t, facing));
+    const roll = (rnd()-.5)*2.25;
+    side = add(mul(side,Math.cos(roll)),mul(cross(t,side),Math.sin(roll)));
+  } else if (facing) {
     const along = sub(t, mul(facing, dot(t, facing)));
     t = len(along) > 0.2 ? norm(along) : norm(sub([0, 1, 0], mul(facing, facing[1])));
     side = norm(cross(t, facing));
@@ -1986,12 +1993,16 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     // Twist the tip in opposite directions on either side. Retain four
     // corners and a real crease along the diagonal on every close spray.
     const bladeN = norm(cross(across, along));
-    const curl = broad ? roll : buf.sprays ? .19 : buf.elm ? .68 : 0;
+    const curl = broad ? (facing ? Math.sign(roll)*(.36+Math.abs(roll)*.55) : roll) : buf.sprays ? .19 : buf.elm ? .68 : 0;
+    const stagger = broad && facing ? .24*Math.sin(11*at[0]+5*at[1]) : 0;
+    const inset = broad && facing && (tile & 1) ? .18 : 0;
     const sag = broad ? (broad==='willow' ? .32 : .095) : curl*.55;
     for (const [tu, tv] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) {
       const cu = flip ? 0.5 - tu : tu - 0.5;
       const cv = tv - (broad ? v0 : .15);
-      const p = add(root, add(mul(across, cu * width), mul(along, cv * height)));
+      const taper = 1 - Math.abs(stagger)*cv;
+      const p = add(root, add(mul(across, cu * width * taper), mul(along, (cv-inset) * height)));
+      p[1] += width * stagger * cu * cv;
       const lift = curl * cu * cv;
       const cornerN = norm(add(faceN, add(mul(across, cu * .36 - curl * cv),
         mul(along, (tv - .5) * .28 - curl * cu))));
@@ -2089,7 +2100,7 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
 // small to draw. Split the summer crown along its widest dimension,
 // then follow the mean twig direction inside each group. Never sort
 // the skeleton itself: its bud order belongs to every season and level.
-function elmGroups(clumps, count) {
+function crownGroups(clumps, count) {
   const groups = [];
   function split(row,n) {
     const lo = [...row[0].at], hi = [...lo];
@@ -2120,8 +2131,8 @@ function elmGroups(clumps, count) {
 // Choose among complete summer groups. Prefer the ones that add
 // the most missing silhouette from several bearings, breaking ties
 // toward groups with more of their actual buds still open.
-function thinElm(buf,buds) {
-  const want = Math.ceil(buds.reduce((n,v)=>n+v,0));
+function thinCrown(buf,buds,limit) {
+  const want = Math.min(limit,Math.ceil(buds.reduce((n,v)=>n+v,0)));
   if (want>=buds.length) return;
   const edges = Array.from({length:12},(_,i)=> {
     const x=Math.cos(i*Math.PI/6), z=Math.sin(i*Math.PI/6);
@@ -2158,9 +2169,52 @@ function thinElm(buf,buds) {
   buf.idx.length=keep.size*6;
 }
 
+// T-4387. Aim the elm's small forks at the most isolated low shoots.
+// In other broadleaf trees, leaf fall exposes the missing secondary
+// wood. Only spend spare triangles within that date's canopy budget.
+function supportCrown(wood, leaves, drawnWood, budget, radius, barkTile, tint, flexOf, pendant=false) {
+  if (budget<3 || !drawnWood.length) return;
+  const nearest = woodIndex(drawnWood,Math.max(1,radius),3);
+  const shoots = [];
+  for (let i=0;i<leaves.pos.length;i+=12) {
+    // The middle of the painted ridge, after fitting the crown.
+    const p = leaves.pos;
+    const tip = mul(add(p.slice(i+3,i+6),p.slice(i+6,i+9)),.5);
+    if (pendant) {
+      // On pendant elm shoots the low wing is often clear of both
+      // the crown and its limb. Support it inside the painted part.
+      const wing = p[i+1]<p[i+10] ? i : i+9;
+      for (let k=0;k<3;k++) tip[k]=lerp(tip[k],p[wing+k],.38);
+    }
+    const base = nearest(sub(tip,[0,radius*.34,0]));
+    if (!base) continue;
+    const gap = len(sub(tip,base.at));
+    if (gap>radius*.24) shoots.push({base,tip,gap});
+  }
+  // Prefer gaps low on the skyline. A shoot beside another can share
+  // its apparent support from most bearings.
+  for (const shoot of shoots) {
+    let d2=shoot.gap*shoot.gap;
+    for (const other of shoots) if (other!==shoot) {
+      const x=other.tip[0]-shoot.tip[0], y=other.tip[1]-shoot.tip[1], z=other.tip[2]-shoot.tip[2];
+      d2=Math.min(d2,x*x+y*y+z*z);
+    }
+    shoot.supportPriority=Math.sqrt(d2)-.28*shoot.tip[1]+(pendant ? .28*Math.hypot(shoot.tip[0],shoot.tip[2]) : 0);
+  }
+  shoots.sort((a,b)=>b.supportPriority-a.supportPriority);
+  for (const {base,tip,gap} of shoots) {
+    const r = Math.min(base.r*.8, gap*.017);
+    if (r<.008) continue;
+    tube(wood,{pts:[base.at,tip],rad:[r,0],pointTip:true},3,barkTile,tint,flexOf);
+    budget-=3;
+    if (budget<3) break;
+  }
+}
+
 // T-4345. Gather the leaves around a ridge through the cluster. Each
 // side recedes independently, so a view along one still sees the other.
-function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=false, support=null) {
+function crownTuft(buf, at, group, size, tile, colour, outward, flex, rnd, willow=false, support=null) {
+  const {dir,row} = group;
   if (!(size>0)) return;
   const skew = (rnd()<.5 ? -1 : 1)*(.08+.16*rnd());
   const hand = Math.sign(skew);
@@ -2181,25 +2235,37 @@ function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=
   const k = buf.count;
   const vertex = (x,y,z,s,t) => {
     const p = add(at,add(mul(run,y),add(mul(side,x),mul(front,z))));
-    const n = norm(add(front,add(mul(side,x/size*.78),mul(up,y/size*.58))));
+    // Shade the rounded envelope of the sprays, keeping the interior
+    // crease in shade and the outward tips in the light.
+    const n = norm(add(outward,add(mul(side,x/size*.67),mul(run,y/size*.55))));
+    const light = 1 + .16*dot(outward,sub(p,at))/size;
     // Mark these paired sprays in the positive U range above the atlas.
     // The ridge has a single wind weight and position on both faces.
     const uv = atlasUV(LEAF_GRID,tile,s,t);
     uv[0] += 2;
-    buf.vert(p,n,colour,uv,flex+.07*(1+y/height));
+    buf.vert(p,n,mul(colour,light),uv,flex+.07*(1+y/height));
   };
-  // Alternate longer and shorter shoots around the ridge. Their tip
-  // heights and mask offsets vary separately, so the two faces no
-  // longer read as the same leaf silhouette reflected in a crease.
+  // Follow the slope of the actual summer terminals. One side of an
+  // arch can trail far below the other. Small groups without a clear
+  // slope follow the twig instead. A willow trails on both sides.
+  let run2=0, rise=0;
+  for (const bud of row) {
+    const d=sub(bud.at,group.at);
+    const x=dot(d,side);
+    run2+=x*x;
+    rise+=x*dot(d,run);
+  }
+  const slope = Math.tanh(rise/(run2+.01*size*size));
   const wing = (sign) => {
     const reach = 1+sign*skew;
-    vertex(sign*width*reach,(rnd()-.5)*height*1.19,depth*(.26-reach),.99,.39+.22*rnd());
+    const tip = .57*sign*slope + (willow ? -.52 : dir[1]*.30) + (rnd()-.5)*.85;
+    vertex(sign*width*reach,tip*height,depth*(.26-reach),.99,.34+.32*rnd());
   };
   wing(-1);
-  // Sample inside the leafy part of the tile at the join. Two clear
-  // atlas margins here leave an empty stripe across the shared stem.
-  vertex(0,-height,depth*.26,.21,.01);
-  vertex(0,height,depth*.26,.21,.99);
+  // Keep the join inside the leafy part of the tile. Skew the sampled
+  // midrib independently of the twig slope to vary the outline.
+  vertex(0,-height,depth*.26,.14+.14*rnd(),.01);
+  vertex(0,height,depth*.26,.14+.14*rnd(),.99);
   wing(1);
   buf.tri(k,k+1,k+2);
   buf.tri(k+2,k+1,k+3);
@@ -2227,7 +2293,11 @@ function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const shoot = (root,dir,edge,reach,mask,twist,anchor,joint) => {
     const [u,v,lo,hi] = LEAF_CROP[mask];
     const face = cross(edge,dir);
-    const end = add(mul(edge,Math.cos(twist)),mul(face,Math.sin(twist)));
+    // Outer leaflets finish at unequal heights. Keep the centre vein
+    // and the fork on the same triangle through both detail levels.
+    const bias = Math.sin(3*root[0]+7*root[1]+11*root[2]);
+    const end = mul(add(mul(edge,Math.cos(twist)),mul(face,Math.sin(twist))),.89+.18*bias);
+    end[1] += .31*bias;
     const tip = add(root,mul(dir,h*reach));
     tip[1]-=h*reach*(c.hang ? .2 : .08);
     const k = buf.count;
@@ -2603,11 +2673,11 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   // Distant wood sometimes stopped at the top of the bole. Keep
   // the leader and low shoulder even on a slender tree, paying for
   // their tapered tips out of the same triangle allocation.
-  let coarseBuds;
+  let coarseBuds, coarseLimit = Infinity;
   const coarseElm = sk.elm && !spec.dead && (lod==='far' || lod==='distant') && !wintry;
   const bole = sk.branches[0];
   let extraWoodTris = 0;
-  const forks = coarseElm ? [] : null;
+  let forks = 0;
   let joined = null;
   for (const b of wsk.branches) {
     if (b === joined) continue;
@@ -2619,7 +2689,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       const main = b===bole.leader || b.socket?.parent===bole;
       if (b.rad[0]>=minRad) extraWoodTris -= 2*s*Math.ceil((b.pts.length-1)/(stride*2));
       if (!main && b.rad[0]<minRad) {
-        if (chords.has(b.socket?.parent)) forks.push(b);
+        if (chords.has(b.socket?.parent)) forks++;
         continue;
       }
       const segments = main && lod==='far' ? 2 : 1;
@@ -2630,6 +2700,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       arm.pointTip = true;
       chords.set(b,{pts:arm.pts,step});
       tube(wood,arm,s,barkTile,barkUpper,flexOf);
+      drawnWood.push(arm);
       extraWoodTris += s*(2*arm.pts.length-3);
       continue;
     }
@@ -2688,14 +2759,10 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     }
     drawnWood.push(drawnB);
   }
-  // Only forks whose parent was drawn can take a seat on its chord.
-  if (forks?.length) {
-    forks.sort((a,b)=>b.rad[0]-a.rad[0]);
-    for (const b of forks.slice(0,lod==='far' ? 3 : 1)) {
-      tube(wood,{pts:[socket(b),b.pts.at(-1)],rad:[b.rad[0],0],pointTip:true},3,barkTile,barkUpper,flexOf);
-      extraWoodTris += 3;
-    }
-  }
+  // Reserve the same small-fork allowance. Aim it at the most
+  // isolated groups after the summer crown has been fitted.
+  const forkBudget = 3*Math.min(forks,lod==='far' ? 3 : 1);
+  extraWoodTris += forkBudget;
 
   const dark = linearRGB(spec.dark ?? 0x3d5a2c);
   const light = linearRGB(spec.light ?? 0x86a252);
@@ -2762,6 +2829,27 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     return rank < leafCover && !c.spent;
   });
   const elmShare = !sk.elm ? {near:1,mid:.50} : coarse ? ELM_SHARE_COARSE : ELM_SHARE;
+  const keepMid = c => (leafSeeds.get(c) & (leaves.broad ? 3 : 1)) !== 1;
+  // Reconnect exposed buds on the actual mid-distance scaffold. Use
+  // the summer sockets through leaf fall so wind cannot open a gap.
+  if (leaves.broad && !leaves.elm && lod==='mid' && leafCover>0) {
+    const nearest = woodIndex(drawnWood,Math.max(1,sk.R*.4));
+    const gaps = [];
+    for (const c of sk.clumps) {
+      if (c.spent || !keepMid(c)) continue;
+      const foot = nearest(c.at);
+      if (!foot || foot.gap<.35*c.r) continue;
+      // Spend the small twig allowance where the gap exceeds the
+      // painted foliage, especially on a narrow terminal shoot.
+      const gap = foot.gap - c.r*((leafSeeds.get(c) & 12) ? .54 : .16);
+      gaps.push({c,foot,gap});
+    }
+    gaps.sort((a,b)=>b.gap-a.gap);
+    for (const {foot,c} of gaps.slice(0,Math.min(48,Math.ceil(sk.clumps.length/9)))) {
+      const radius = Math.min(.039,.019+.009*foot.gap);
+      tube(wood,{pts:[foot.at,c.at],rad:[radius,0],pointTip:true},3,barkTile,barkUpper,flexOf);
+    }
+  }
   // A dome bud sits on an upright twig omitted at mid distance. Keep a
   // tapered stem from the wood that actually survives decimation. Derive
   // these from the whole summer scaffold so they persist through leaf fall.
@@ -2815,7 +2903,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const count = far ? sk.clumps.reduce((n,c)=>n+(mulberry32(leafSeeds.get(c))()<=elmShare.far),0)
       : Math.min(13,sk.clumps.length);
     const limit = Math.max(1,count-Math.ceil(Math.max(0,extraWoodTris)/2));
-    const groups = elmGroups(sk.clumps,limit);
+    const groups = crownGroups(sk.clumps,limit);
     for (const g of groups) g.reach = len(sub(centre,g.at));
     groups.sort((a,b)=>a.reach-b.reach);
     const open = new Set(clumps);
@@ -2841,7 +2929,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       }
       const pull = gap > g.r*.53 ? Math.min(.53,1-g.r*.53/gap) : 0;
       g.anchor = add(g.at,mul(sub(support,g.at),pull));
-      crownTuft(leaves,g.anchor,g.dir,g.r*leafScale,clumpTile,colour,outward,flex,lrnd,false,
+      crownTuft(leaves,g.anchor,g,g.r*leafScale,clumpTile,colour,outward,flex,lrnd,false,
         gap>g.r*.33 ? support : null);
     }
   } else if (lod === 'far' || lod === 'distant') {
@@ -2849,7 +2937,13 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // one card per bin sized to hold the bin's leaf area, so the silhouette
     // and the gaps between masses stay the tree's own.
     const bins = new Map();
-    for (const c of clumps) {
+    const open = broadleaf ? new Set(clumps) : null;
+    if (broadleaf) {
+      coarseBuds = [];
+      if (leafCover<1 || leafScale<1) coarseLimit = 0;
+    }
+    for (const c of broadleaf ? sk.clumps : clumps) {
+      if (c.spent) continue;
       const rel = sub(c.at, centre);
       // A crown a few metres high is held by fewer masses (`farBins`, the dune
       // conifers): at the far ring it is a handful of pixels either way.
@@ -2859,35 +2953,53 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       const sector = Math.floor(((Math.atan2(rel[2], rel[0]) + Math.PI) / (2 * Math.PI)) * nSec) % nSec;
       const band = Math.min(nBand - 1, Math.floor(clamp01((c.at[1] - sk.baseY) / sk.crownH) * nBand));
       const key = band === nBand - 1 && Math.hypot(rel[0], rel[2]) < sk.R * 0.35 ? 'cap' : `${sector}:${band}`;
-      const g = bins.get(key) ?? { at: [0, 0, 0], area: 0, n: 0, dir: [0, 0, 0] };
+      const g = bins.get(key) ?? { at: [0, 0, 0], area: 0, n: 0, row: broadleaf ? [] : null };
       g.at = add(g.at, c.at);
-      g.dir = add(g.dir, c.dir);
-      g.area += c.r * c.r * leafScale * leafScale;
+      if (broadleaf) g.row.push(c);
+      g.area += c.r * c.r * (broadleaf ? 1 : leafScale * leafScale);
       g.n++;
       bins.set(key, g);
     }
+    const roomAt = at => Math.max(sk.R * 0.35, (sk.R * 1.1 - Math.hypot(at[0], at[2])) / 0.6);
     for (const g of bins.values()) {
       const at = mul(g.at, 1 / g.n);
-      const { outward, colour, flex } = shade(at);
       // A card reaches about 0.6 of its size past its centre, so a big bin's
       // card is held inside the crown's own spread (1.1 R): a far tree is no
       // wider than its near self, and a bank tree hangs no further over the
       // water. What the cap takes off the one card, a second, crossed card
       // gives back.
       const want = Math.sqrt(g.area) * 1.45;
-      const room = Math.max(sk.R * 0.35, (sk.R * 1.1 - Math.hypot(at[0], at[2])) / 0.6);
+      const room = roomAt(at);
       // T-1934: a sheared plant's masses are its body's texture, not its outline: held to
       // its own clipped face, so no spray stands out of the shape the shears left.
       const size = arch.core ? Math.min(want, room, sk.R * 0.7) : Math.min(want, room);
       if (broadleaf) {
-        const dir = norm(g.dir);
-        const extent = Math.min(size, .84*sk.R);
-        const pairs = size < want*.7 ? 2 : 1;
-        for (let i=0; i<pairs; i++) {
-          crownTuft(leaves,at,dir,extent,clumpTile,colour,outward,flex,lrnd,arch.leaf==='willow');
+        // Keep the existing seasonal budget. Only the size and position
+        // of open buds determine how many pairs this bin can afford.
+        if (Number.isFinite(coarseLimit)) {
+          let sum=[0,0,0], n=0, area=0;
+          for (const c of g.row) if (open.has(c)) {
+            sum=add(sum,c.at);
+            area+=c.r*c.r*leafScale*leafScale;
+            n++;
+          }
+          if (n) coarseLimit += roomAt(mul(sum,1/n)) < .7*1.45*Math.sqrt(area) ? 2 : 1;
+        }
+        // Spend the second pair on a separate fork of this bough.
+        // Use the full summer positions, including the buds that are
+        // still closed in spring or have already shed in autumn.
+        const extent = Math.min(size, .84*sk.R)*leafScale;
+        const groups = crownGroups(g.row,size < want*.7 ? 2 : 1);
+        for (const group of groups) {
+          coarseBuds.push(group.row.reduce((n,c)=>n+open.has(c),0)/group.row.length);
+          lrnd = mulberry32(leafSeeds.get(group.row[0]));
+          const anchor = add(at,mul(sub(group.at,at),.72));
+          const { outward, colour, flex } = shade(anchor);
+          crownTuft(leaves,anchor,group,extent,clumpTile,colour,outward,flex,lrnd,arch.leaf==='willow');
         }
         continue;
       }
+      const { outward, colour, flex } = shade(at);
       // The remaining plants keep the outward-facing mass centred on
       // its bin. The cap faces up and clipped foliage stays in bounds.
       const d1 = norm(add(outward, [0, 0.35, 0]));
@@ -2908,20 +3020,23 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         const rank = lrnd();
         if (lod === 'mid' && rank > elmShare.mid) continue;
         const light = shade(c.at);
-        if (sk.elm && lod==='mid') light.flex = flexOf(c.at);
+        if (sk.elm && !leaves.sprays) light.flex = flexOf(c.at);
         elmCards(leaves, c, lod, light, scale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;
       }
-      if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;
+      if (lod === 'mid' && !keepMid(c)) continue;
       const { outward, colour, flex } = shade(c.at);
       // T-1934: a sheared plant's sprays are smaller, so they stay on its clipped face
       // over its inner foliage and do not make it shaggy.
       const ks = arch.core ? 0.65 : 1;
       if (lod === 'mid') {
-        // Turned to face out of the crown, near square, so a card this size
-        // reads as a spray from the street, not a blade seen edge-on.
+        // Open some of the larger masses into leafy terminal shoots.
+        // Use the bud identity, so neither date nor pruning rerolls it.
         const facing = norm(add(outward, mul(randUnit(lrnd), 0.35)));
-        card(leaves, c.at, c.dir, c.r * 2.2 * scale * ks, clumpTile, colour, outward, flex, lrnd, facing);
+        const open = leaves.broad && (leafSeeds.get(c) & 12) === 0;
+        const size = c.r * (leaves.broad ? 1.84 : 2.2) * scale * ks;
+        card(leaves, c.at, c.dir, size, open ? sunTile : clumpTile, colour, outward,
+          leaves.broad ? flexOf(c.at) : flex, lrnd, facing);
       } else {
         // Look up under a mature oak. Its largest clusters become
         // separate sprays as they unfold. Use summer size to select
@@ -2958,7 +3073,15 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       for (let i=axis;i<p.length;i+=3) p[i]=at+shift+(p[i]-at)*k;
     }
   }
-  if (coarseBuds && leafCover<1 && leaves.count) thinElm(leaves,coarseBuds);
+  if (coarseBuds && (leafCover<1 || leafScale<1) && leaves.count) {
+    const budget = 2*Math.min(coarseLimit,coarseBuds.length);
+    thinCrown(leaves,coarseBuds,coarseLimit);
+    if (!coarseElm) supportCrown(wood,leaves,drawnWood,budget-leaves.idx.length/3,
+      sk.R,barkTile,barkUpper,flexOf);
+  }
+  if (forkBudget && leaves.count) {
+    supportCrown(wood,leaves,drawnWood,forkBudget,sk.R,barkTile,barkUpper,flexOf,true);
+  }
   // A crown still leafing out (a spring date: few clumps in leaf, and small) has not hidden the
   // twigs the coarse levels leave out to the leaf, so its sprays stood off the drawn wood on
   // nothing (the 2026-12-05 playtest, flying over 1904 Prairie on 15 April: "bare sticks with
@@ -3046,14 +3169,9 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         const stem = neck ? {pts:[seat,neck,top],rad:[radius*.051,radius*.041,radius*.061]}
           : {pts:[seat,top],rad:[r*.047,r*.065]};
         tube(wood,stem,3,barkTile,cup ? barkUpper : mul(dark,4.5),p => p === seat ? stalkFlex : stalkFlex+.11);
-        if (lod === 'mid' && !hip) {
-          // One supported cup replaces the three floating spheres.
-          blob(wood,top,r*(.35+.55*rank-.48*stage.spent),shaped.squash,petal,[5,3],stalkFlex+.11);
-        } else {
-          blossom(bloom.shape, top, axis, radius, rank,
-            (p,n,k,pollen) => wood.vert(p,n,pollen === 'sepal' ? mul(dark,4) : pollen ? [1.92,.97,.08] : mul(petal,k),pollen ? uv : petalUV,stalkFlex+.11),
-            (a,b,d) => wood.tri(a,b,d), true, stage.spent);
-        }
+        blossom(bloom.shape, top, axis, radius, rank,
+          (p,n,k,pollen) => wood.vert(p,n,pollen === 'sepal' ? mul(dark,4) : pollen ? [1.92,.97,.08] : mul(petal,k),pollen ? uv : petalUV,stalkFlex+.11),
+          (a,b,d) => wood.tri(a,b,d), true, stage.spent, lod === 'mid' && !hip);
         // Consume the same sequence as the coarse rosette.
         for (let f=0; f<shaped.florets; f++) randUnit(brnd);
         continue;

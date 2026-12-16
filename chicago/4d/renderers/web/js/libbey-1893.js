@@ -313,20 +313,34 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
         [top-.13,w*1.36,stone],[top,w*1.38,trim]]);
   }
 
-  function balcony(x,z) {
+  function balcony(x,z,visible) {
+    // Conkey shows pale projecting imposts and a deep
+    // shadow inside all three arches. Bring the surround forward of
+    // the dark backing, with a short vault over each opening.
+    const front=z-(visible ? .207 : .039);
     panel(x-1.49,x+1.49,z-.032,14.12,15.25,dark);
     for(let i=-1;i<=1;i++){
       const u=x+i*.92;
-      const edge=(j,r)=>[u+r*Math.cos(j*pi/6),z-.039,15.21+r*Math.sin(j*pi/6)];
+      const edge=(j,r,d=front)=>[u+r*Math.cos(j*pi/6),d,15.21+r*Math.sin(j*pi/6)];
       for(let j=0;j<6;j++) {
-        face(dark,[u,z-.039,15.21],edge(j,.363),edge(j+1,.363));
+        face(dark,[u,z-.039,15.21],edge(j,.363,z-.039),edge(j+1,.363,z-.039));
+        if(visible) face(shadow,edge(j,.363),edge(j+1,.363),
+          edge(j+1,.363,z-.039),edge(j,.363,z-.039));
         face(trim,edge(j+1,.363),edge(j,.363),edge(j,.46),edge(j+1,.46));
       }
     }
     for(let i=0;i<4;i++) {
       const u=x+(i-1.5)*.92;
-      panel(u-.1,u+.1,z-.096,14.18,15.27,trim);
-      panel(u-.16,u+.16,z-.132,15.12,15.29,stone);
+      if(visible) {
+        panel(u-.1,u+.1,front,14.18,15.21,trim);
+        strip(xy(u-.1,z-.032),xy(u-.1,front),datum+14.18,datum+15.21,stone);
+        strip(xy(u+.1,front),xy(u+.1,z-.032),datum+14.18,datum+15.21,stone);
+        if(light) panel(u-.16,u+.16,front-.04,15.12,15.29,stone);
+        else block(u-.16,u+.16,front-.04,z,15.12,15.29,stone,trim);
+      } else {
+        panel(u-.1,u+.1,z-.096,14.18,15.27,trim);
+        panel(u-.16,u+.16,z-.132,15.12,15.29,stone);
+      }
       if (!light) {
         block(u-.16,u+.16,z-.59,z+.03,13.22,13.37,trim);
         for(const s of signs){
@@ -335,15 +349,59 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
           if(s===1)face(stone,p,q,r);
           else face(stone,q,p,r);
         }
+      }
+      if(!light||visible) {
         face(wall,[u-.10,z-.01,12.55],[u+.10,z-.01,12.55],
           [u+.10,z-.53,13.28],[u-.10,z-.53,13.28]);
       }
     }
-    block(x-1.7,x+1.7,z-.66,z+.12,13.34,14.18,wall,trim);
+    // The corner nearest the camera in Conkey has a raised band
+    // beside the arcade. Approximate its unresolved carving with
+    // low folded leaves between the two projecting courses.
+    if(visible) for(const s of signs) {
+      const u=x+s*1.98;
+      band(u-.43,u+.43,z-.052,14.99);
+      band(u-.43,u+.43,z-.052,13.4);
+      if(!light) for(let j=0;j<4;j++) {
+        const p=(i,r,d)=>[u+r*Math.cos(i*pi/2),z-d,15.53+r*Math.sin(i*pi/2)];
+        const tip=p(j,.348,.086),c=p(j,0,.136);
+        face(trim,c,p(j-.5,.162,.033),tip);
+        face(stone,c,tip,p(j+.5,.162,.033));
+      }
+    }
+    // Both photographs show two rows of small square openings.
+    // Recess the dark core and carry the pale balustrade around
+    // the sides of the four balconies facing the public walks.
+    const l=x-1.7,r=x+1.7,nose=z-.66,back=z-.535;
     band(x-1.76,x+1.76,z-.69,14.1);
-    if(!light)for(let j=0;j<11;j++) {
-      const u=x+(j-5)*.29;
-      for(const y of [13.47,13.82])panel(u-.063,u+.063,z-.68,y,y+.146,shadow);
+    if(!visible) {
+      block(l,r,nose,z+.12,13.34,14.18,wall,trim);
+      if(!light) for(let j=-5;j<=5;j++) {
+        const u=x+j*.29;
+        for(const y of [13.47,13.82])panel(u-.063,u+.063,z-.68,y,y+.146,shadow);
+      }
+      return;
+    }
+    block(l,r,nose,z+.12,13.34,13.47,trim);
+    block(l,r,nose,z+.12,14,14.18,wall,trim);
+    panel(l,r,back,13.47,14,dark);
+    strip(xy(l,z),xy(l,nose),datum+13.47,datum+14,wall);
+    strip(xy(r,nose),xy(r,z),datum+13.47,datum+14,wall);
+    panel(l,r,nose,13.63,13.84,wall);
+    face(trim,[l,nose,13.84],[r,nose,13.84],[r,back,13.84],[l,back,13.84]);
+    face(shadow,[l,back,13.63],[r,back,13.63],[r,nose,13.63],[l,nose,13.63]);
+    for(const y of [13.47,13.84]) {
+      let from=l;
+      for(let j=-5;j<=5;j++) {
+        const u=x+j*.29,a=u-.08,b=u+.08;
+        panel(from,a,nose,y,y+.16,wall);
+        if(!light) {
+          strip(xy(a,nose),xy(a,back),datum+y,datum+y+.16,stone);
+          strip(xy(b,back),xy(b,nose),datum+y,datum+y+.16,stone);
+        }
+        from=b;
+      }
+      panel(from,r,nose,y,y+.16,wall);
     }
   }
 
@@ -359,7 +417,8 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
     for(side of [0,1,2,3]) {
       const u=side===0?x:side===1?z:side===2?W-x:D-z;
       const v=(side===0?z:side===1?W-x:side===2?D-z:x)-2.41;
-      if(side===0||side===1&&x>axis||side===3&&x<axis) {
+      const visible=side===0||side===1&&x>axis||side===3&&x<axis;
+      if(visible) {
         for(const s of signs) {
           opening(u+s*.88,v-.04,.68,3.84,.47,false);
           if(!light) {
@@ -391,7 +450,7 @@ export function drawLibbey(record, datum, bottom, {light, vertex, strip, slab, p
           }
         }
       }
-      balcony(u,v);
+      balcony(u,v,visible);
       rail(u-1.93,u+1.93,v-.054,16.89,1.04,14);
       if(!light) for(let j=0;j<9;j++) {
         const a=u+(j-4)*.54;

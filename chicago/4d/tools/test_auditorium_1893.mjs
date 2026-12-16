@@ -6,6 +6,7 @@ import { register } from 'node:module';
 const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
   if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`),import.meta.url);
 const THREE=await import('three');

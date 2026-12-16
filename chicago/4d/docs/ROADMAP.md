@@ -5,6 +5,15 @@ when one becomes available. A future Daggett attendant should reach the
 push bar throughout the turn. Check the view down the rickshaw shafts
 before placing a runner in front of the seated visitor.
 
+## Foliage from the cabins to the fairs (T-4387, 16 December 2026)
+
+Compare the July 1835 crown above the cabin roof with its autumn
+outline. Watch how the grass catches the light below it. Follow a
+street elm from a distance to the tips of its branches, then compare
+the stems and petals in the fair planters at both detail settings.
+The next useful reference is the same mature tree photographed from
+several angles in leaf and after leaf fall.
+
 ## Moving around an elm (T-4381, 16 December 2026)
 
 Compare a walk under the street trees with a rising view in autumn
@@ -32,6 +41,10 @@ The first authored 1871 landmark uses the same door, lighting and walking
 code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
+
+## The working river and public grounds of 1871 (T-4388, 16 December 2026)
+
+Extended the [street comparisons](RESEARCH/streets-1871/WORKS.md) to the working river, bridge houses, frame shops and rear yards. Kept the recorded lots and shorelines and corrected the bank orientation for wharf equipment. Eight new checks cover the generated forms, positions and renderer.
 
 ## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
 

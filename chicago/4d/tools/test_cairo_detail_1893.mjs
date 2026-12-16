@@ -61,6 +61,15 @@ for(const tier of ['full','light']) {
     assert.ok(rear-depth(e,.57,north)>.57,'projecting counter');
     for(const dx of [-1.11,1.11]) assert.ok(rear-depth(e+dx,1.65,north)>.3,'jamb');
   }
+  // Above no. 51, the broad cove sweeps out to the shuttered bay.
+  // The adjacent narrower bay has two knees separated by open space.
+  const bay=3294.36,next=3290.81;
+  assert.ok(depth(bay,3.84)-depth(bay,4.27)>.24,'swept cove');
+  assert.ok(depth(bay,4.27)-depth(bay,4.8)>.4,'projecting shutters');
+  assert.ok(depth(bay,4.8)-depth(bay,6.9)>.17,'overhanging hood');
+  for(const dx of [-.48,.48]) {
+    assert.ok(depth(next,4.03)-depth(next+dx,4.03)>.5,'separate curved knees');
+  }
   const low=depth(3297.91,2.35),raised=depth(3294.36,2.8);
   assert.ok(low>3.55 && low<3.75 && raised>low+.24 && raised<low+.41,'paired shades');
   assert.ok(depth(3294.36,2.35)>raised+1,'open below raised shade');

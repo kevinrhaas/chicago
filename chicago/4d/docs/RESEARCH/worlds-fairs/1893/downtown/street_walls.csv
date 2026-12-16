@@ -1,29 +1,29 @@
 west,north,section,block,W,E,N,S
-Dearborn,South Water,34,16,18:4 29:3 38:4 46:4:power 54:0 64:4 72:3:engine_house 100:4,24:3:stuart 31:4:dana 39:4:cashin 46:4 54:0 70:4 83:4 100:4,17:4 25:3 34:4:spies 42:4:porter 53:3:george 64:3 75:3:love 84:3 93:3 100:3,14:4 23:4 32:4:magee 42:4:boynton 52:4 74:5:kieckhefer 80:4 100:4
+Dearborn,South Water,34,16,18:4 29:3 38:4 46:4:power 54:0 64:4:holtzman 72:3:engine_house 100:4,24:3:stuart 31:4:dana 39:4:cashin 46:4 54:0 70:4 83:4:sexton 100:4,17:4 25:3 34:4:spies 42:4:porter 53:3:george 64:3 75:3:love 84:3 93:3 100:3,14:4 23:4 32:4:magee 42:4:boynton 52:4 74:5:kieckhefer 80:4 100:4
 Dearborn,Lake,34,36,50:0 58:4:koelling 75:6:safe 100:0,20:4 34:4:harper 46:4 53:0 79:4:potts 100:5:dyche,50:0 62:5 75:5:manila 81:4 100:4,25:0 41:5:monheimer 49:4 62:4:ruprecht 77:4:central_restaurant 89:4 100:5
-Dearborn,Randolph,34,37,45:0 52:0 72:6:chemical 100:4:mccarthy,25:0 31:4 47:6:kranz 53:0 78:5 100:5:stewart,25:0 35:4 46:4:elison 57:4:brunswick_co 66:4:bliss 72:4:kranz_randolph 75:0 81:4 100:0,20:0 37:5:surety 52:5 66:5 100:0
+Dearborn,Randolph,34,37,45:0 52:0 72:6:chemical 100:4:mccarthy,25:0 31:4 47:6:kranz 53:0 78:5:chicago_dental 100:5:stewart,25:0 35:4 46:4:elison 57:4:brunswick_co 66:4:bliss 72:4:kranz_randolph 75:0 81:4 100:0,20:0 37:5:surety 52:5:waters 66:5:bayless 100:0
 Dearborn,Washington,34,58,26:0 46:8:illinois_bank 53:0 72:6:henning 84:4 100:0,15:4:morse 30:6:gossage 47:6:fish 53:0 66:6:boston 78:6 100:5:dairy_kitchen,37:0 45:5 53:5 68:4 77:4 100:4,16:0 24:5 48:4 66:5 80:5 100:5
-Dearborn,Madison,32,142,24:0 46:4:windsor 53:0 70:6:saratoga 76:5 100:0,12:4 18:4:lloyd 36:4:frank 42:2:dental 48:6:berry 52:0 58:4:demuth 64:4 70:4 76:4 82:4 88:4 100:4:lyon_healy,34:0 60:3:mcvickers 72:4 83:4 100:4,34:0 44:4 55:4 66:4 78:4 100:4
-Dearborn,Monroe,32,141,,21:5:ayers 32:4 39:5 47:2:traynor 53:0 65:5 76:5 87:5 100:3,36:0 65:6:american_express 100:0,58:0 66:5 75:5 86:5 100:3
-Dearborn,Adams,32,140,20:0 47:0 54:0 100:0,16:4 26:4 37:6 47:5 54:0 63:2 77:4 100:0,16:0 26:4 37:4 49:4 59:4 69:4 78:4 100:4,29:0 40:4 52:4 61:5 72:5 100:0
-Dearborn,Jackson,32,139,12:2 25:3 38:3 70:0 83:3 100:2,8:4 16:4 24:4 32:4 40:4 48:4 56:4 64:4 72:4 80:4 87:4 100:6:richmond,23:2 34:0 46:2 56:3 67:3 79:4 100:4,25:2 34:0 44:6 56:3 64:5 71:0 100:6
+Dearborn,Madison,32,142,24:0 46:4:windsor 53:0 70:6:saratoga 76:5 100:0,12:4 18:4:lloyd 36:4:frank 42:2:dental 48:6:berry 52:0 58:4:demuth 64:4 70:4 76:4 82:4 88:4 100:4:lyon_healy,34:0 60:3:mcvickers 72:4 83:4 100:4,34:0 44:4 55:4:arnold 66:4 78:4:chapin 100:4
+Dearborn,Monroe,32,141,,21:5:ayers 32:4 39:5:rothschild 47:2:traynor 53:0 65:5 76:5 87:5 100:3,36:0 65:6:american_express 100:0,58:0 66:5 75:5 86:5 100:3
+Dearborn,Adams,32,140,20:0 47:0 54:0 100:0,16:4 26:4 37:6:gunther 47:5 54:0 63:2 77:4 100:0,16:0 26:4:pettibone 37:4 49:4 59:4 69:4 78:4 100:4,29:0 40:4 52:4:ingram_print 61:5:kelly 72:5:otis 100:0
+Dearborn,Jackson,32,139,12:2:sign_letters 25:3:paints 38:3:brenan 70:0 83:3 100:2,8:4 16:4 24:4 32:4 40:4 48:4 56:4 64:4:stebbins 72:4 80:4 87:4:bangs 100:6:richmond,23:2 34:0 46:2:bethesda 56:3 67:3 79:4 100:4,25:2 34:0 44:6 56:3 64:5 71:0 100:6
 State,South Water,5,8,47:4:reid_murdoch 54:0 100:5,46:4 54:0 100:5:ceylon,13:4 23:4:cheese 31:3:davis 40:5 48:5:inderrieden 60:5:ingram 71:5 79:4:webber 87:4:felix 100:4,14:5 22:5 32:5 40:5 54:5:howe_scale 62:5:tansill 74:5:burley 86:5:seeberger 100:5
-State,Lake,5,9,46:5 54:0 100:0,46:5:grocers 54:0 100:0,13:5 23:5:best_russell 29:5 36:5:markley 42:5:dallemand 49:5 56:5 64:4 100:5,37:0 42:0 59:6:emerson 100:0
-State,Randolph,5,13,,15:4 27:5 36:5 47:5 56:5 66:5 100:0,42:0 54:0 61:4:western_news 68:4 76:4 83:4 92:5 100:5,
-State,Washington,5,14,36:0 44:5:judson 59:6:wilson 72:6 89:6:mandel 100:5,16:5 31:5 48:5 60:5 73:5 100:0,23:0 35:4 44:4 54:0 68:5 83:5 100:5,24:5 44:5 54:0 100:0
-State,Madison,9,2,54:0 63:6:meriden 72:5:rawson 80:5:freund 85:5:gloves 90:5:alaska 100:0,25:4:st_mary 46:4:optical 63:4 73:5:clock_wabash 82:4:wright 100:0,18:0 25:4 34:5 44:4 100:4,23:0 44:6 55:0 100:0
-State,Monroe,9,3,,22:7:ely 31:7:mooney 42:7 54:7 62:5 71:2 81:4:picture 91:5:nelson 100:0,,29:0 43:0 57:4 68:4 79:5 100:0
-State,Adams,9,6,20:4 26:4 33:4 40:5 49:5 60:4 66:4:shoninger 72:4:wilmarth 78:4:reeves 86:4:root 100:2:bodemann,20:0 33:4 45:6:holbrook 60:7:organ 68:2 82:4:casino 92:4:saddle 100:3:steger,40:4 49:0 100:0,23:4 42:4 50:0 66:4 81:3 100:3
-State,Jackson,9,7,12:0 21:6:thayer 31:6 42:6:new_haven 54:6 66:5 76:4:keuffel 86:4:wilkinson 100:4,11:6:chickering 54:0 66:5:sewing 77:4 88:4 100:2,40:0 46:0 65:6 82:6 100:6,15:4 27:4 38:4 46:0 54:2 77:2 100:2
+State,Lake,5,9,46:5:shields 54:0 100:0,46:5:grocers 54:0 100:0,13:5 23:5:best_russell 29:5 36:5:markley 42:5:dallemand 49:5 56:5 64:4 100:5,37:0 42:0 59:6:emerson 100:0
+State,Randolph,5,13,,15:4 27:5:reading 36:5:truax 47:5:peninsula 56:5:bohner 66:5 100:0,42:0 54:0 61:4:western_news 68:4 76:4 83:4 92:5 100:5,
+State,Washington,5,14,36:0 44:5:judson 59:6:wilson 72:6 89:6:mandel 100:5:stein,16:5 31:5 48:5 60:5:booksellers 73:5:drapery 100:0,23:0 35:0 44:4 54:0 68:5 83:5 100:5,24:5 44:5 54:0 100:0
+State,Madison,9,2,54:0 63:6:meriden 72:5:rawson 80:5:freund 85:5:gloves 90:5:alaska 100:0,25:4:st_mary 46:4:optical 63:4:schomacher 73:5:clock_wabash 82:4:wright 100:0,18:0 25:4:stanton 34:5:haskell 44:4:gross 100:4:st_mary_madison,23:0 44:6 55:0 100:0
+State,Monroe,9,3,,22:7:ely 31:7:mooney 42:7 54:7:errico 62:5 71:2 81:4:picture 91:5:nelson 100:0,,29:0 43:0 57:4 68:4 79:5 100:0
+State,Adams,9,6,20:4 26:4 33:4 40:5:john_berry 49:5:hildreth 60:4 66:4:shoninger 72:4:wilmarth 78:4:reeves 86:4:root 100:2:bodemann,20:0 33:4 42:6:holbrook 63:0 68:2 82:0 92:4:saddle 100:3:steger,40:4 49:0 100:0,23:4 42:4:national_library 50:0 66:4 81:3 100:3
+State,Jackson,9,7,12:0 21:6:thayer 31:6:spiegel 42:6:new_haven 54:6:storey 66:5 76:4:keuffel 86:4:wilkinson 100:4,11:6:chickering 54:0 66:5:sewing 77:4:peck 88:4:laird 100:2:knapp,40:0 46:0 65:6 82:6 100:6,15:4 27:4 38:4 46:0 54:2 77:2 100:2
 Wabash,South Water,5,7,47:4:beach 54:0 100:0,14:0 23:4:quan 31:4 38:4:sherman 46:5 62:5 70:5 79:5 100:0,15:4 23:4 32:4:mauran 40:4 51:4:dennehy 61:4 70:4:udell,40:0 64:5:hsb_block 69:0 84:5:stamping 100:0
-Wabash,Lake,5,10,27:5:doggett 46:5 53:0 74:5 100:0,23:0 28:5 34:5 40:5 46:4 52:4:coble 58:4:morrill 64:4 70:4 76:5 100:0,19:5 28:5:dietz 35:5 42:5:raynolds 50:5:woodrough 56:5 63:5:wilkins 66:0 76:5:morton 88:5 100:5:mcneil,25:0 42:5 52:5:gould 68:5 75:0 100:0
-Wabash,Randolph,5,12,14:0 25:5:blakely 37:5:lord 50:5 62:5:risser 73:6 100:5:taylor,,,
-Wabash,Washington,5,15,31:0 40:6:sears 48:5 54:5 64:5 74:5:cobb 84:5 100:5,13:4 24:4 31:0 45:6 57:6 72:6 84:5 100:5,39:0 49:0 60:4 69:4 80:4 90:4 100:4,42:5 49:0 75:5 100:5
-Wabash,Madison,9,1,24:0 32:5 42:4 61:5 81:5:curtains 100:5,20:6:bank_note 27:4 33:0 65:0 85:0 91:4 100:0,29:0 38:4 47:5 54:0 65:4 100:6,45:5 52:0 100:0
-Wabash,Monroe,9,4,38:0 51:5:lyon_potter 61:4 71:4:rintelman 82:4 100:0,22:5 37:3 49:3 58:4:heroy 67:4 76:4 84:6:ritchie 100:0,42:0 51:0 100:5,39:0 51:0 69:3 100:0
-Wabash,Adams,9,5,21:7:courtland 30:2 42:2:oriental 53:3 69:4:wirts 78:5:fireplace 100:6:wellington,28:0 38:3:winship 69:2:stables 81:2 90:2 100:7:argyle,14:4 42:7 50:0 100:0,41:6 49:0 100:7
-Wabash,Jackson,9,8,11:6 19:4:wine 28:4 34:5:manufacturers 46:5:excelsior 54:5 63:6:piano 74:6 84:2 91:4 100:4,,24:6 40:2 50:0 100:0,15:4 29:4 46:5:jerusalem 51:0 100:0
-Wabash,Van Buren,9,9,26:4 38:3 56:6:giles,48:0,24:4 45:4:athenaeum 51:0 76:5 100:0,
+Wabash,Lake,5,10,27:5:doggett 46:5 53:0 74:5:halls_safe 100:0,23:0 28:5 34:5 40:5 46:4 52:4:coble 58:4:morrill 64:4 70:4 76:5 100:0,19:5 28:5:dietz 35:5 42:5:raynolds 50:5:woodrough 56:5 63:5:wilkins 66:0 76:5:morton 88:5 100:5:mcneil,25:0 42:5 52:5:gould 68:5 75:0 100:0
+Wabash,Randolph,5,12,14:0 25:5:blakely 37:5:lord 50:5 62:5:risser 73:6:thompson 100:5:taylor,,,
+Wabash,Washington,5,15,31:0 40:5:crandall 48:5 54:5:sears 64:5 74:5 84:5 100:5:slack,13:4 24:4 31:0 45:6 57:6 72:6 84:5 100:5,39:0 49:0 60:4 69:4 80:4 90:4 100:4,42:5 49:0 75:5 100:5
+Wabash,Madison,9,1,24:0 32:5:cobb 42:4:waterbury 61:5:parlor 81:5:curtains 100:5:carpets,20:8:bank_note 27:4 33:0 65:0 85:0 91:4 100:0,29:0 38:4 47:5:jordan 54:0 65:4 100:6,45:5 52:0 100:0
+Wabash,Monroe,9,4,38:0 51:5:lyon_potter 61:4:mueller 71:4:rintelman 82:4 100:0,22:5 37:3 49:3 58:4:heroy 67:4 76:4 84:6:ritchie 100:0,42:0 51:0 100:5,39:0 51:0 69:3 100:0
+Wabash,Adams,9,5,21:7:courtland 30:2:thurber 42:2:oriental 53:3 69:4:wirts 78:5:fireplace 100:6:wellington,28:0 38:3:winship 69:2:stables 81:2 90:2 100:7:argyle,14:4 42:7 50:0 100:0,41:6 49:0 100:7
+Wabash,Jackson,9,8,11:6:whitfield 19:4:wine 28:4 34:5:manufacturers 46:5:excelsior 54:5 63:6:piano 74:6:clark_cafe 84:2 91:4:bidwell 100:4:rattan,,24:6 40:2 50:0 100:0,15:4 29:4 46:5:jerusalem 51:0 100:0
+Wabash,Van Buren,9,9,26:6:office_specialty 38:2:clemens 56:6:giles,48:0,24:4 45:4:athenaeum 51:0 76:5 100:0,
 Dearborn west,South Water,34,17,,17:4 25:5 36:4 47:5,,
 Dearborn west,Lake,34,35,,56:0 75:4 100:7:borden,,
 Dearborn west,Randolph,34,38,,12:6:rose 25:4 38:4:dietzgen 47:4 53:0 64:4:cole 100:4:fullerton,,

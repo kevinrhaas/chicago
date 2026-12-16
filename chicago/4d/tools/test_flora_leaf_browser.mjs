@@ -97,9 +97,11 @@ try {
     for(const o of [cpu,gpu]){o.geometry.dispose();o.material.dispose();}source.dispose();
     // Test the actual root, blade, and runner geometry, including
     // species/edge packing in the fetched placement word and the atlas.
-    const patches=[];
-    for (const family of [0,.25,2,3,5]) {
-      const tuft=flora.tuftGeometry(7,3,9),a=mesh(tuft),b=mesh(tuft,{gpu:true});
+    function grassPatch(spec, dimensions, family) {
+      const tuft=flora.tuftGeometry(...spec),a=mesh(tuft),b=mesh(tuft,{gpu:true});
+      a.geometry.attributes.aFlora.setXYZW(0,...dimensions);
+      fetchTextures[1].image.data.set(dimensions);
+      fetchTextures[1].needsUpdate=true;
       a.geometry.attributes.aChiFamily.setX(0,family);
       fetchTextures[0].image.data[3]=22+(family+2)/16;
       fetchTextures[0].needsUpdate=true;
@@ -110,9 +112,14 @@ try {
         const delta=x.pixels.reduce((sum,v,i)=>sum+Math.abs(v-y.pixels[i]),0)/x.pixels.length;
         frames.push({lit:x.lit,energy:x.energy,delta});
       }
-      patches.push({family,frames});
       for(const o of [a,b]){o.geometry.dispose();o.material.dispose();}tuft.dispose();
+      return {family,frames};
     }
+    // Low runners on short stands bridge the interior of a patch.
+    // Worn edges and open sand retain their narrow footprints.
+    const shortStands = [[7,3,9],[6,2,4],[3,1,3],[2,1,2]].map(spec =>
+      [0,.25,4].map(family => grassPatch(spec,[.34,.42,.19,.72],family)));
+    const patches = [0,.25,2,3,5].map(family => grassPatch([7,3,9],transforms,family));
     // Project two small markers with the production shader. One sits
     // partway up a forb stem and one on the foot of its tilted head.
     // Their centroids should move together at different gust phases.
@@ -193,14 +200,18 @@ try {
     cover.dispose();
     const runnable=renderer.info.programs.every(p=>p.diagnostics?.runnable!==false);
     for(const t of fetchTextures)t.dispose();atlas.dispose();sward.dispose();target.dispose();renderer.dispose();applySeasonLook('summer');
-    return {parity,grass,patches,joints,bolt,surfaces,shrubs,heads,earth,runnable};
+    return {parity,grass,patches,shortStands,joints,bolt,surfaces,shrubs,heads,earth,runnable};
   });
   assert(result.runnable&&!errors.length,errors.join('\n'));
   const [july,january,again]=result.grass;
   assert.deepEqual(july,again);
   assert(january[0]>0 && july[0]>january[0],JSON.stringify(result.grass));
   assert(result.grass.every(([a,b])=>Math.abs(a-b)<=1));
-  for(const {frames} of result.patches) {
+  for(const [prairie,verge,sand] of result.shortStands) {
+    assert(prairie.frames[0].lit > verge.frames[0].lit && prairie.frames[0].lit > sand.frames[0].lit,
+      JSON.stringify({prairie,verge,sand}));
+  }
+  for(const {frames} of [...result.patches,...result.shortStands.flat()]) {
     assert.deepEqual(frames[0],frames[2]);
     assert(frames.every(f=>f.lit>0&&f.delta<.1),JSON.stringify(frames));
     assert(frames[0].lit>frames[1].lit,JSON.stringify(frames));

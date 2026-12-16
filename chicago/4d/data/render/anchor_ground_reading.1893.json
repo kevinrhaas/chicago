@@ -263,10 +263,49 @@
       "deck_m": null,
       "margin_m": null,
       "inside_a_roof": null
+    },
+    {
+      "id": "virginia_piazza",
+      "local_e": 4576.5,
+      "local_n": -10483,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 85,
+      "inside_a_roof": null
+    },
+    {
+      "id": "brazil_facade",
+      "local_e": 4540.48,
+      "local_n": -10921.18,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 20,
+      "inside_a_roof": null
+    },
+    {
+      "id": "gibbs_corner",
+      "local_e": 4172,
+      "local_n": -10606,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 35,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 19,
+    "anchors": 22,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

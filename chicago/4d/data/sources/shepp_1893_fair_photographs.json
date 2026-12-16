@@ -1,0 +1,22 @@
+{
+  "id": "shepp_1893_fair_photographs",
+  "type": "book",
+  "citation": "James W. and Daniel B. Shepp, Shepp’s World’s Fair Photographed. Chicago and Philadelphia, Globe Bible Publishing Company, 1893.",
+  "author": "James W. Shepp and Daniel B. Shepp",
+  "date": "1893",
+  "repository": "Getty Research Institute via Internet Archive",
+  "url": "https://archive.org/details/sheppsworldsfair00shep_0",
+  "locator": "California p. 351, Indiana p. 381, Virginia p. 435, Brazil pp. 447 and 449, Guatemala p. 467 and Venezuela p. 485.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in 1893 in the United States. The model uses visual observations of the photographs.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Openings, roof forms, tower stages and entrance details on the three state buildings",
+    "Views across the pond and along the paths at Brazil, Guatemala and Venezuela"
+  ],
+  "what_it_does_not_supply": [
+    "Measured heights, original colors, hidden elevations or exact exposure dates"
+  ]
+}

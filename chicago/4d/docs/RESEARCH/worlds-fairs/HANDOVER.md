@@ -4,6 +4,22 @@ December 16, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Indiana Avenue, the state grounds and 57th Street
+
+T-4374 follows [west Indiana Avenue](1893/downtown/INDIANA.md) from Sixteenth to Twenty-second. Open Carleton Flats in Go to and walk east to Indiana, then turn north on the west sidewalk. On Wabash, [Haven School](1893/downtown/FIRE-SITES.md) shows the replacement that opened in 1885. The [registry](1893/downtown/REUSE.md) separates its location from the lost 1862 school. On Washington Street, the [Venetian Building](1893/downtown/FRONTAGES.md) is one of 58 newly identified downtown fronts. The survey leaves 190 fronts unnamed.
+
+T-4375 compares the [California, Indiana and Virginia buildings](1893/STATE-HOUSES-TWO.md) and the [Brazilian, Guatemalan and Venezuelan pavilions](1893/AMERICAS.md) with period views. T-4376 follows the two ranges of [wooden shops](1893/STONY-ISLAND-MASSING.md) around the corner at 57th Street. The 1963 HABS photograph guides the profiles. The displays and signs are reconstructed.
+
+Serve the published site on port 8000 and run the following from the 4D source directory. The first check compares picked pixels with the building hidden and visible. The second tests every arrival in both scenes.
+
+```sh
+for size in desktop mobile
+do
+  SMOKE_VIEWPORT=$size node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --blocks
+  SMOKE_VIEWPORT=$size node tools/test_fair_arrivals.cjs http://localhost:8000/4d/ --published 1893 1893_downtown
+done
+```
+
 ## Six fair entrances from the public walks
 
 For T-4368 start at the [Fisheries south portal](1893/FISHERIES-VIEWS.md), look west toward the [Ho-o-den](1893/JAPAN-VIEWS.md) and follow the south approach to [Illinois](1893/ILLINOIS-VIEWS.md). Compare the stone shafts, timber gables and raised entrance with Shepp pages 293, 243 and 375.
@@ -59,6 +75,10 @@ Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-
 ## Fair visitors and workers
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
+
+## Courtyards and shops on the 1893 Midway
+
+T-4385. Start at the furniture shop in Old Vienna and walk east to the projecting windows in Cairo. Compare the two village entrances, the garden between the Donegal cottages and the east tower at Libbey Glass Works. The [photographs and ten walking views](1893/MIDWAY-COURTS.md) distinguish visible features from estimates. A garden plan or a view looking down into the Irish Village would help check the planting layout.
 
 ## Southern exhibits and the lagoon edge in 1893
 
