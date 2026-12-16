@@ -50783,3 +50783,15 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 **How to resolve:** Check measured car sections, interior photographs and dated company uniform and vehicle records.
 **Ticket:** T-4382.
 **Recorded:** 2026-12-16.
+
+### L-1893-midway-courts — Shopfronts and the Donegal garden
+**Decision:** Use photographed details within the existing Midway lots. Keep the view between the Donegal cottages open across two low borders and a strip of lawn.
+
+**Evidence:** The [Midway comparison notes](RESEARCH/worlds-fairs/1893/MIDWAY-COURTS.md) link the garden account and photographs of Old Vienna, Cairo, Turkish Village, Java, Irish Village and Libbey Glass Works.
+
+**What is reconstructed:** The placement of individual shops, the projection and repetition of the bays, the lettering style, ornament profiles and unseen returns are estimates. The garden plan, plant species, flowering stage and colors remain uncertain. The views span the fair season.
+
+**How to resolve:** Check dated elevations, signs, paint records and garden plans against additional views taken close to July 1.
+
+**Ticket:** T-4385.
+**Recorded:** 2026-12-16.
