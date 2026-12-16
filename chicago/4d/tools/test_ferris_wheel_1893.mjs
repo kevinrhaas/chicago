@@ -231,5 +231,67 @@ for (const detail of ['full','light']) {
       assert.ok(Math.abs(v.x)<.96 && Math.abs(v.y)<.96 && v.z<1,'clipped rim '+v.toArray());
     }
   }
+  // All six north doors and their opposite exits. At a stop there is
+  // a continuous floor and an open passage to the car, and while riding
+  // there is an upright view over the sill through the window openings.
+  const ride=station.userData.ferris;
+  const cabin=cars.getObjectByName('context:fair:ferris-wheel-1893:cabin');
+  assert.equal(ride.platforms.length,6);
+  assert.equal(ride.duration,1500);
+  const leavesBefore=station.geometry.attributes.position.array.slice();
+  const hits=(x,y,z,direction,range)=>{
+    station.updateMatrixWorld();
+    cars.updateMatrixWorld();
+    return new THREE.Raycaster(new THREE.Vector3(x,y,z),new THREE.Vector3(...direction),0,range)
+      .intersectObjects([station,cabin],false);
+  };
+  for (const [i,landing] of ride.platforms.entries()) {
+    city.updateRide(20+i*3,40,false);
+    const initial=wheel.rotation.z;
+    ride.dock(0);
+    close(wheel.rotation.z,initial,'begin docking');
+    ride.dock(.5);
+    const pending=wheel.rotation.z;
+    city.updateRide(300,40,false);
+    close(wheel.rotation.z,pending,'held');
+    ride.dock(1);
+    for (const sign of [-1,1]) {
+      const floor=ride.ride(i,sign<0?0:1500,sign<0?'north':'south');
+      close(floor.e,landing.e,'aligned gate');
+      close(floor.y,landing.y,'sill');
+      close(floor.n,-south,'car axis');
+      assert.equal(cars.count,35);
+      assert.equal(cabin.visible,true);
+      for(const h of [.47,1.62]){
+        assert.equal(hits(floor.e,floor.y+h,south+sign*6.45,[0,0,-sign],6).length,0,'clear gate');
+      }
+      for(const z of [4.24,4.65,5.06]){
+        const floorHits=hits(floor.e,floor.y+.2,south+sign*z,[0,-1,0],.21);
+        assert.ok(floorHits.length,'sill board');
+        close(floorHits[0].point.y,floor.y,'sill board height',.005);
+      }
+      if(sign>0) continue;
+      const top=ride.ride(i,ride.topTime(i));
+      close(top.y,base+axle+rim-height,'high point',.002);
+      assert.ok(hits(top.e,top.y+.4,south,[0,0,-1],4.3).length,'north door closed');
+      for(const side of [-1,1]){
+        assert.equal(hits(top.e,top.y+1.55,south,[0,0,side],4.3).length,0,'end light');
+        assert.equal(hits(top.e,top.y+1.55,south,[side,0,0],2.08).length,0,'side light');
+      }
+      for(let second=0;second<1500;second+=17) {
+        const floor=ride.ride(i,second);
+        close(Math.hypot(floor.e-e,floor.y+height-base-axle),rim,'car pivot');
+        close(floor.y,cars.position.y+cabin.position.y-height,'floor follows car');
+      }
+    }
+    ride.release();
+    assert.equal(cars.count,36);
+    assert.equal(cabin.visible,false);
+    const released=wheel.rotation.z;
+    city.updateRide(2,40,false);
+    assert.notEqual(wheel.rotation.z,released);
+  }
+  const restored=station.geometry.attributes.position.array;
+  for(let i=0;i<restored.length;i++) close(restored[i],leavesBefore[i],'closed gate',.00001);
   console.log('1893 '+detail+': 36 upright cars, six loading stops, twelve stair returns, two-level Woodlawn crossing and full wheel in view');
 }
