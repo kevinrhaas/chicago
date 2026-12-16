@@ -169,6 +169,13 @@ function ringKind(r, rings, radius, value) {
   return { shop, near };
 }
 
+// T-4380: only the seven house forms, excluding the fixed rings, Michigan
+// Avenue and attached buildings whose storefront belongs to the sign layer.
+export function outlyingHouse(r, rings, radius, value) {
+  return !r.isTree && HOUSE_FLOOR[r.t?.id] != null && !r.t.shop && value(r.row, 'row', null) !== 'attached'
+    && !ringKind(r, rings, radius, value);
+}
+
 /** A shop front's storefront and storey heights, shared by the fronts and their signs. */
 function shopDims(r) {
   const storeys = Math.max(1, r.t.storeys ?? 2);
@@ -574,10 +581,10 @@ export async function buildFrontsAsync(options, pause = () => null) {
 }
 
 const FRONTS_PER_STEP = 64;
-function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null, rooms = null }) {
+function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null, rooms = null, localHouses = false }) {
   const radius = rings.radius_m?.[detail] ?? 200;
   // T-4144: no two neighbouring fronts drawn to one template
-  const looks = frontLooks({ rows, rings, detail, value });
+  const looks = localHouses ? { repeats: 0 } : frontLooks({ rows, rings, detail, value });
   const cellM = 100;
   const cells = new Map();
   // T-3968: keep only references and vertex ranges for signs that actually draw.
@@ -596,12 +603,12 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
   const lite = detail === 'light';
   const tint = [1, 1, 1];
   // T-3843: what stands against a front's sides (coverIndex).
-  const coverAt = coverIndex(rows, rings, radius, blockers);
+  const coverAt = localHouses ? null : coverIndex(rows, rings, radius, blockers);
 
   let stepped = 0;
   for (const r of rows) {
     if (++stepped % FRONTS_PER_STEP === 0) yield;
-    const k = ringKind(r, rings, radius, value);
+    const k = localHouses ? { shop: false, near: 0 } : ringKind(r, rings, radius, value);
     if (!k) continue;
     const t = r.t, kind = t.id, shop = k.shop;
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
@@ -1350,7 +1357,7 @@ function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', va
       }
       // The front yard's fence, with a gate on the door's line (1835 dooryard
       // pickets, gates.js leaf), and the path from the gate to the steps.
-      const yard = +value(r.row, 'yard_m', 0);
+      const yard = localHouses ? 0 : +value(r.row, 'yard_m', 0);
       if (yard >= 2 && value(r.row, 'fence', null) === 'iron') {
         // T-3984: an avenue house's yard railed in iron on a stone coping, open at its gate,
         // as Carbutt's no. 176 shows the fronts on Michigan Avenue at Adams Street.
