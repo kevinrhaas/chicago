@@ -72,6 +72,13 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+The 1933 fair adds 594 walkers on 234 circuits and 36 visitors in attraction
+queues. Companions turn to talk. Sightseers pause to look up at landmarks.
+Both detail levels check full journeys and clearance from transit, furnishings,
+other visitors and staff. See [the visitor notes](RESEARCH/worlds-fairs/1933/VISITORS.md).
+
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
 Residents on ordinary walks in 1812 and 1835 can look toward the river.

@@ -28,6 +28,60 @@ function geometryOnly(bytes) {
   out.writeUInt32LE(bin.length, 20 + json.length); out.writeUInt32LE(0x004e4942, 24 + json.length); bin.copy(out, 28 + json.length);
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
 }
+// Follow complete journeys rather than just the initial, staggered poses.
+// Every circuit must remain continuous, including across its clock wrap.
+function checkOutings(states){
+  const groups=new Map();
+  for(const s of states.filter(s=>s.person.circuit)){
+    const {path}=s.person;
+    if(!groups.has(path))groups.set(path,[]);
+    groups.get(path).push(s);
+  }
+  let stops=0,through=0;
+  for(const [path,group] of groups){
+    const length=path.slice(1).reduce((sum,[x,y],i)=>sum+Math.hypot(x-path[i][0],y-path[i][1]),0);
+    const duration=length/group[0].person.speed+10;
+    let paused=false,resumed=false;
+    for(let t=0;t<duration;t+=.2){
+      for(const [i,a] of group.entries()){
+        const {e,n,yaw,metres,person}=a;
+        a.moving(a,t);
+        if(t>0){
+          assert.ok(Math.hypot(a.e-e,a.n-n)<=person.speed*.2+.0001,person.id);
+          assert.ok(Math.cos(a.yaw-yaw)>.8,person.id+' turn');
+          assert.ok(a.metres>=metres && a.metres-metres<.27,person.id+' stride');
+        }
+        if(i===0 && !a.walking && a.pitch<-.03)paused=true;
+        if(i===0 && paused && a.walking && !a.pitch)resumed=true;
+        for(let j=0;j<i;j++){
+          const b=group[j];
+          assert.ok(Math.hypot(a.e-b.e,a.n-b.n)>1.7,person.id+' circuit spacing');
+        }
+      }
+    }
+    if(paused){assert.ok(resumed);stops++;}
+    else through++;
+  }
+  assert.ok(stops>10 && through>10);
+  const [a,b]=states.slice(0,2);
+  assert.ok(a.person.companion && b.person.companion);
+  let spoke=false,replied=false,glanced=false;
+  for(let t=0;t<60;t+=.1){
+    a.moving(a,t);b.moving(b,t);
+    assert.equal(a.walking,b.walking);
+    assert.ok(Math.abs(Math.hypot(a.e-b.e,a.n-b.n)-.92)<.001);
+    if(a.walking && Math.abs(a.glance)>.35 && a.glance*b.glance<0)glanced=true;
+    if(a.gesture>.6 || b.gesture>.6){
+      const yaw=Math.atan2(b.e-a.e,b.n-a.n);
+      assert.ok(Math.cos(a.yaw-yaw)>.98 && Math.cos(b.yaw-yaw)<-.98);
+      if(a.gesture>.6 && Math.abs(b.pitch)>.06)spoke=true;
+      if(b.gesture>.6 && Math.abs(a.pitch)>.06)replied=true;
+    }
+  }
+  assert.ok(spoke && replied && glanced);
+  console.log(groups.size,'circuits,',stops,'lookouts,',through,'continuous walks');
+}
+
 const bytes=geometryOnly(await readFile(new URL('assets/humans/web/anonymous_working_driver_1904.lod3.glb',here)));
 const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
 const ground=(e,n)=>4+e*.0001+n*.0002;
@@ -127,6 +181,7 @@ for(const detail of ['full','light']){
   eye.position.set(0,2,0);
   layer.update(.1,eye,'12:45');
   assert.equal(group.children.length,0);
+  checkOutings(states);
   layer.dispose();
   console.log(detail,records.length,'positions,',count,'roles, walking, shifts, motion settings and disposal');
 }

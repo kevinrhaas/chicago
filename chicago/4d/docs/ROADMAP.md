@@ -12,6 +12,12 @@ code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
 
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+Start at the Hall of Science, then walk to the Sky Ride. Watch for people
+looking up at the towers and companions turning to talk. The reconstructed
+queues stay in place. Boarding remains a separate action.
+
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
 Watch an 1835 return walk, a passing pair and a visitor under the 1893
