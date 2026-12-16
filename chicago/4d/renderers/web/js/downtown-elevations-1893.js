@@ -1,24 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Rand McNally, Views of Chicago (1893), plates 23, 55, 65 and 125.
+// Rand McNally, Views of Chicago (1893), plates 23, 47, 55, 65, 125, 149 and 159.
 // Each group is a run of lights between the main piers. Side elevations
 // without a clear view retain the ordinary street-wall treatment.
 const elevations={
   // Plate 23, Adams. The Owings turret is part of the roof mesh.
   owings: {2:[2,2,2],3:[2,2,2,2],arches:[9],belts:[3,8,12],rusticated:3},
   great_northern: {0:[2,2,2,2,2],3:[2,2,2,2,2,2,2,2],belts:[2,13],rusticated:2},
+  // Plate 47, looking up Dearborn. The Fair has two deep tiers of
+  // compound windows separated by a lower band of single-storey openings.
+  fair_store: {0:[3,3,3,3,3,3,3],3:[3,3,3,3,3,3,3,3],belts:[2,5,6],orders:[[3,5],[7,9]]},
+  stock_exchange: {0:[5,5,5],belts:[2,4,6],rusticated:2},
+  first_national: {0:[2,2,3,2,2],belts:[2,4,5],orders:[[3,4]],rusticated:2},
   // Plate 55, Adams. The Leader has short, closely spaced round heads.
   leader: {0:[3,5,5,4],3:[4,5,5,5],arches:[2,3,4],belts:[2,3],crest:true},
   revell: {0:[3,4,3,4,3],3:[3,4,3],belts:[3,5],crest:true},
   // Plate 65, facing Michigan. Count the arcades, not the individual sashes.
-  auditorium_extension: {1:[1,1,1,1,1,1,1,1],arches:[8,10],belts:[3,8,10],order:[4,8],rusticated:2},
-  studebaker: {1:[2,2,2,2,2],arches:[4,7],belts:[2,4,6],order:[3,4],caps:[0,4]},
+  auditorium_extension: {1:[1,1,1,1,1,1,1,1],arches:[8,10],belts:[3,8,10],orders:[[4,8]],rusticated:2},
+  studebaker: {1:[2,2,2,2,2],arches:[4,7],belts:[2,4,6],orders:[[3,4]],caps:[0,4]},
   chicago_club: {1:[1,1,1,1],arches:[2,3],belts:[2,3],gable:true},
   // Plate 125, State and Randolph. The hall and the older Field store
   // share a wall but break their rooflines and their upper stages differently.
   central_music: {3:[4,3,3,4],arches:[4,5],belts:[2,4],caps:[0,3]},
   field_state: {3:[3,3,3,3,3,3,3,3,3],0:[3,3,3,3,3,3,3,3,3],
     arches:[2,4,5],belts:[2,3,4],caps:[0,3,4,5,8]},
-  field_wabash: {0:[1,2,2,2,1],1:[1,2,2,2,1],arches:[6],belts:[4,6,8],order:[5,6]},
+  field_wabash: {0:[1,2,2,2,1],1:[1,2,2,2,1],arches:[6],belts:[4,6,8],orders:[[5,6]]},
+  // Plate 149, Lake facing south. The Tremont pavilions rise through
+  // the sloping roof on both sides of the Dearborn corner.
+  tremont: {2:[4,4,4,4,4],3:[4,4,4,4,4],belts:[2,4],caps:[0,2,4]},
+  dickey: {2:[3,3,3],belts:[2,3,4]},
+  bay_state: {2:[3],arches:[2,3,4,5],belts:[2,5]},
+  unity: {3:[1,1,1,1,1,1,1,1],belts:[3,13,15],orders:[[4,13]]},
+  // Plate 159, looking west into the river mouth. The two brick corners
+  // have quite different proportions along the avenues.
+  loyal: {1:[2,2,2],2:[4,4,4,4],belts:[2,5]},
+  standard_oil: {1:[3,4,3,4,3],2:[2,2],belts:[2,4],rusticated:2},
 };
 const cream='#decbae', granite='#bba78f', slate='#454951', iron='#353538', gold='#c69b56';
 const dark='#514033';
@@ -74,7 +89,7 @@ export function upperFront(ctx) {
   let l=0;
   for(const [i,count] of groups.entries()) {
     const r=l+count*pitch, mid=(l+r)/2;
-    const cap=row.caps?.includes(i), piers=row.order;
+    const cap=row.caps?.includes(i);
     const pier=cap?.54:.31;
     if(i>0)ledge(l-.19,l+.19,-pier,shops+.05,eave-.42,granite);
     if(row.rusticated&&!light) {
@@ -83,13 +98,14 @@ export function upperFront(ctx) {
     }
     for(let j=2;j<=floors;j++) {
       const y=base(j), sill=y+.14*step;
-      const round=row.arches?.includes(j), arcade=piers&&j>=piers[0]&&j<=piers[1];
+      const round=row.arches?.includes(j);
+      const arcade=row.orders?.find(([a,b])=>j>=a&&j<=b);
       const z=cap?-.19:-.076;
       const radius=arcade?(r-l)*.39:Math.min(1.41,pitch*.35);
       const rise=round?Math.min(step*.34,radius*.91):0;
       const top=y+step*.86-rise;
-      if(arcade&&j===piers[0]) {
-        const t=base(piers[1])+.86*step-Math.min(step*.34,radius*.91);
+      if(arcade&&j===arcade[0]) {
+        const t=base(arcade[1])+.86*step-Math.min(step*.34,radius*.91);
         panel(mid-radius,mid+radius,z+.03,sill,t,dark);
         for(const k of [-1,1]) {
           const u=mid+k*(radius+.135);
@@ -101,10 +117,10 @@ export function upperFront(ctx) {
         const x=l+pitch*(k+.5), a=arcade?pitch*.34:radius;
         panel(x-a,x+a,z,sill,top,(i+j+k)%6===0?'#b39f80':'#9aa9b3',arcade?1:0);
         if(round&&!arcade)arch(ctx,x,top,a,rise,z,.16,cream);
-        if(!light&&(!arcade||j===piers[0]))
+        if(!light&&(!arcade||j===arcade[0]))
           panel(x-a-.09,x+a+.09,z-.06,sill-.16,sill+.02,cream);
       }
-      if(!light&&(!arcade||j===piers[0]))ledge(l+.24,r-.24,-.36,sill-.25,sill-.12,granite);
+      if(!light&&(!arcade||j===arcade[0]))ledge(l+.24,r-.24,-.36,sill-.25,sill-.12,granite);
     }
     if(row.crest&&i%2===0) {
       face(granite,[mid-1.68,eave-.35,-.35],[mid+1.68,eave-.35,-.35],[mid,eave+.84,-.35]);
@@ -176,8 +192,42 @@ export function shopDoor({shops,panel,ledge,face},left,right) {
   ledge(left-.05,right+.05,-.38,h,h+.095,dark);
 }
 
+// South Water. A shaded loading opening, slatted packing cases and a
+// boarded apron. The guide describes the market, not the individual goods.
+const market=new Set(['spies','porter','george','love','cheese','davis','inderrieden','ingram','webber','felix']);
+function marketWindow({shops,panel,face,ledge,key},i,l,r) {
+  const h=shops-1.13, tint=goods[key.length%goods.length];
+  panel(l,r,-.07,.47,h,'#372b20');
+  panel(l,r,-.08,h-.67,h,'#a6b5ae',1);
+  ledge(l-.09,r+.09,-.78,.34,.53,'#986e46');
+  // Slatted shutters are stacked above the loading height.
+  for(let k=0;k<2+(key.length+i)%5;k++) {
+    const y=h-.78-k*.113;
+    panel(l,r,-.11,y,y+.096,k%2?'#634730':'#735638');
+  }
+  for(const x of [l,r])ledge(x-.04,x+.04,-.31,.49,h-.65,dark);
+  const pitch=(r-l)/2;
+  for(let k=0;k<2;k++) {
+    const a=l+k*pitch+.055,b=a+pitch-.11;
+    const count=1+(key.length+i+k)%3;
+    for(let j=0;j<count;j++) {
+      const y=.53+j*.47,z=-.64+j*.06;
+      ledge(a,b,z,y,y+.47,'#8d5a2f');
+      for(const d of [.035,.187,.34])panel(a,b,z-.01,y+d,y+d+.113,'#cda372');
+      for(const x of [a,b-.07])panel(x,x+.07,z-.022,y,y+.47,'#ad804f');
+    }
+  }
+  for(let k=0;k<5;k++) {
+    const a=l+k*(r-l)/5,b=a+(r-l)/5, cloth=k%2?cream:tint;
+    face(cloth,[a,h-.49,-1.36],[b,h-.49,-1.36],[b,h,-.24],[a,h,-.24]);
+    panel(a,b,-1.36,h-.68,h-.49,cloth);
+  }
+  return true;
+}
+
 export function shopWindow(ctx,i,left,right) {
   const {key,shops,face,panel,ledge,light,index}=ctx;
+  if(!light&&index===2&&market.has(key))return marketWindow(ctx,i,left,right);
   const trade=shopTrades.get(key);
   if(!trade||index%2===0||light)return false;
   const x=(left+right)/2, u=(right-left)*.41, y=.62;

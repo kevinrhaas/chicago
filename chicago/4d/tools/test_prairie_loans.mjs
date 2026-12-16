@@ -114,11 +114,11 @@ function checkShells(city, houses, expected, terrain) {
   const meshes = city.group.children.filter(m => m.name.startsWith('prairie-1893:'));
   assert.deepEqual(meshes.map(m => m.name.slice('prairie-1893:'.length)).sort(),[...expected].sort());
   assert.deepEqual(city.doc.prairie_houses.map(m => m.id).sort(),[...expected].sort());
-  assert.equal(city.doc.downtown_fronts.length,457);
-  assert.equal(city.doc.south_fronts.length,583);
+  assert.equal(city.doc.downtown_fronts.length,470);
+  assert.equal(city.doc.south_fronts.length,639);
   // Congress terminal, Central Station, grain elevators and the Auditorium.
   const other = 2+4+city.doc.central_elevators.length+city.doc.background_massing.masses.length;
-  assert.equal(city.census.buildings,457+583+100+other+expected.length);
+  assert.equal(city.census.buildings,470+639+100+other+expected.length);
   city.group.updateMatrixWorld(true);
   checkYards(city,terrain);
   const camera = new THREE.PerspectiveCamera(60,1,.1,80);

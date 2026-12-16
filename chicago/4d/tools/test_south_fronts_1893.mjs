@@ -109,6 +109,24 @@ assert.ok(fronts.length>0);
 assert.equal(new Set(fronts.map(r=>r.id)).size,fronts.length);
 const full=measure(fronts,'full'),light=measure(fronts,'light');
 for(const {hit} of [full,light]) {
+  // Sample both clerestories and the stack in Rand McNally's view 89.
+  const pumps=fronts.find(row=>row.id==='south_1893_indiana_pumps');
+  const [a,b,,d]=pumps.pts;
+  const height=(u,v)=>{
+    const [x,y]=a.map((n,i)=>n+u*(b[i]-n)+v*(d[i]-n));
+    return hit([x,70,-y],[0,-1,0]).point.y-3;
+  };
+  for(const z of [.25,.75])assert.ok(Math.abs(height(.5,z)-pumps.height_m-6.09)<.008);
+  assert.ok(Math.abs(height(.14,.445)-pumps.height_m-21)<.008);
+  assert.ok(height(.5,.49)<pumps.height_m+.4);
+  // The east and west ward blocks have different heights. The
+  // visitor sees the arched entrance from Indiana Avenue.
+  const luke=fronts.find(row=>row.id==='south_1893_indiana_luke');
+  const [p,q]=luke.pts.slice(1,3);
+  const x=(p[0]+q[0])/2,n=(p[1]+q[1])/2;
+  const outside=y=>hit([x+3,3+y,-n],[-1,0,0]).point.x-x;
+  assert.ok(Math.abs(outside(5.16)-1.32)<.01);
+  assert.ok(outside(4.4)>.58&&outside(4.4)<.61);
   for(const [number,fraction] of [[6,1/3],[4,2/3]]) {
     const {pts:[[a,b],[x,y]]}=fronts.find(row=>row.id==='south_1893_sixteenth_'+number);
     const e=a+fraction*(x-a),n=b+fraction*(y-b);

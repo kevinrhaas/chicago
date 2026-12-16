@@ -132,10 +132,36 @@
       "deck_m": null,
       "margin_m": 204,
       "inside_a_roof": null
+    },
+    {
+      "id": "indiana_hospital",
+      "local_e": 1266.4,
+      "local_n": -2581.7,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 216,
+      "inside_a_roof": null
+    },
+    {
+      "id": "south_water_michigan",
+      "local_e": 1112,
+      "local_n": 14,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.302,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 180,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 9,
+    "anchors": 11,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

@@ -24,9 +24,9 @@ const move = { forward: 1, strafe: 0, flying: false, yawDelta: 0, pitchDelta: 0,
 const doc=JSON.parse(await readFile(new URL('context/1893_downtown.json',dataBase)));
 assert.equal(doc.date,'1893-07-01');
 const rows = doc.batches.flatMap(b=>b.rows);
-const routes = ['south_state','south_wabash','prairie_michigan'].map(key=>{
+const routes = ['south_state','south_wabash','prairie_michigan','south_indiana'].map(key=>{
   const blocks = rows.filter(r=>r[4]===key).sort((a,b)=>b[1]-a[1]);
-  assert.equal(blocks.length,key==='prairie_michigan'?1:9,key);
+  assert.equal(blocks.length,['prairie_michigan','south_indiana'].includes(key)?1:9,key);
   return [[blocks[0][0],blocks[0][1]],...blocks.map(r=>r.slice(2,4))];
 });
 
@@ -60,7 +60,7 @@ for (const detail of ['full','light']) {
   const walker = createWalker({camera:new THREE.PerspectiveCamera(),terrain,decks:city.decks,spawn:scene.spawn});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
   const sidewalks = city.decks.filter(d=>d.id?.includes(':walk:'));
-  assert.equal(sidewalks.length,56);
+  assert.equal(sidewalks.length,58);
 
   // The west walk on State passes the ends of the side streets without
   // being interrupted. Check both ends of the joint at every bend.
@@ -72,7 +72,7 @@ for (const detail of ['full','light']) {
     assert.ok(Math.hypot(u-x,v-y)<.001,west[i].id);
   }
 
-  const {footprints} = city.routeFeatures({e0:780,e1:1160,n0:-2970,n1:-1200});
+  const {footprints} = city.routeFeatures({e0:780,e1:1350,n0:-2970,n1:-1200});
   const obstructions = footprints.filter(fp=>fp.pts && !fp.id?.includes(':walk:') && !fp.ground);
   assert.ok(obstructions.length>100);
   const meshes = [];
@@ -118,7 +118,7 @@ for (const detail of ['full','light']) {
 
   // One uninterrupted walking test in each direction along each edge. Take
   // bearings from street centerlines, independently of the deck polygons.
-  let walked = 0;
+  let walked = 0, indiana = 0;
   for (const [i,route] of routes.entries()) for (const sign of [-1,1]) for (const reverse of [false,true]) {
     const offset = sign*(i===2 ? 9.1 : 8.1);
     const path = route.map(([e,n])=>[e+offset,n]);
@@ -133,11 +133,13 @@ for (const detail of ['full','light']) {
         walker.update(.05,move);
         assert.ok(before-distance()>.01 && dry(state.e,state.n),'obstruction at '+[state.e,state.n]);
         assert.ok(Math.abs(state.groundY-y)<.16,'step at '+[state.e,state.n]);
-        walked += before-distance();
+        if (i===3) indiana += before-distance();
+        else walked += before-distance();
       }
     }
   }
   assert.ok(walked>20500 && walked<20700);
-  console.log('South walks',detail,triangles,'triangles,',trees.length,'trees,',Math.round(walked),'m in 12 walks');
+  assert.ok(indiana>1712 && indiana<1717);
+  console.log('South walks',detail,triangles,'triangles,',trees.length,'trees,',Math.round(walked+indiana),'m in 16 walks');
   city.dispose();
 }
