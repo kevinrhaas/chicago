@@ -106,8 +106,8 @@ try {
       // elevation switches. Compare the actual rendered silhouette. An
       // infinitesimal eye movement must not replace an entire branch.
       const turn=stemOf(spec,0,0,1).turn;
-      const sample=(angle,el)=>{
-        const a=angle+turn, r=780;
+      const sample=(angle,el,r=780)=>{
+        const a=angle+turn;
         eye.position.set(r*Math.sin(a),11+r*Math.tan(el),r*Math.cos(a));
         eye.lookAt(0,11,0);
         canopy.update(eye.position);
@@ -125,6 +125,16 @@ try {
       for(let i=0;i<8;i++) {
         const angle=(i+.5)*step;
         compare(sample(angle-delta,0),sample(angle+delta,0));
+        if (leafCover) {
+          // Between the far and skyline rings the old street draw
+          // omitted all wood. At two pixels per metre the first
+          // four metres of trunk must remain narrow and connected.
+          const mask=sample(angle,0,350);
+          for (let y=11;y<18;y++) {
+            const width=mask.slice(y*64,(y+1)*64).reduce((a,b)=>a+b,0);
+            if (width<1 || width>3) throw Error('street scaffold width '+JSON.stringify({angle,y,width}));
+          }
+        }
       }
       compare(sample(-delta,0),sample(delta,0));
       for (const elevation of [.5,1,1.5]) {

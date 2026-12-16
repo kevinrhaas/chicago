@@ -74,12 +74,30 @@ for (const speciesId of ['populus_deltoides','quercus_alba','acer_saccharinum'])
     sockets.set(key(p.getX(i),p.getY(i),p.getZ(i)),wood.aFlex.getX(i));
   }
   const masks=new Set();
-  let joined=0;
+  let joined=0, dense=0;
   for(let i=0;i<position.count;i+=4) {
     const u=uv.getX(i)*4;
     masks.add(Math.floor(u)%2);
     // A single shoot starts at the twig. Dense tiles enclose it.
-    if (Math.floor(u)%2) continue;
+    if (Math.floor(u)%2) {
+      // Recover the socket inside a dense mask from its two actual
+      // triangles. Interpolate wind on the same face as position.
+      const tile=4*Math.floor((1-uv.getY(i))*6)+Math.floor(u)%4;
+      const pad=t=>6/512+t*(1-12/512);
+      const x=(Math.floor(u)+pad(tile===9 ? .41 : .5)-u)/(4*uv.getX(i+1)-u);
+      const v=uv.getY(i)*6;
+      const y=(Math.floor(v)+pad(.38)-v)/(6*uv.getY(i+2)-v);
+      const weights=[1-Math.max(x,y),Math.max(0,x-y),Math.min(x,y),Math.max(0,y-x)];
+      assert(weights.every(k=>k>=0));
+      const at=(attr,k)=>weights.reduce((n,w,j)=>n+w*attr[k](i+j),0);
+      const pt=['getX','getY','getZ'].map(k=>at(position,k));
+      const flex=sockets.get(key(...pt));
+      if (flex!==undefined) {
+        assert(Math.abs(flex-at(aFlex,'getX'))<1e-5);
+        dense++;
+      }
+      continue;
+    }
     const f=(Math.floor(u)+.5-u)/(uv.getX(i+1)*4-u);
     const pt=['getX','getY','getZ'].map(k=>position[k](i)*(1-f)+position[k](i+1)*f);
     const flex=sockets.get(key(...pt));
@@ -89,7 +107,43 @@ for (const speciesId of ['populus_deltoides','quercus_alba','acer_saccharinum'])
   }
   assert.equal(masks.size,2,speciesId+' keeps both open and dense shoots');
   assert(joined>5,speciesId+' leaf bases ride the supporting twigs');
+  assert(dense>5,speciesId+' dense clusters enclose their moving twigs');
   for (const t of [tree,sparse]) { t.wood.dispose(); t.leaves.dispose(); }
+}
+
+// T-4391. Where a twig continues inside an elm spray, it must reach
+// the painted midrib and have the motion of that point in the face.
+{
+  const {Vector3}=await import('three');
+  const spec={speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20],
+    dbh:[.45,.7],lean:.05,spreadK:.85};
+  for (const coarse of [false,true]) {
+    const tree=buildTreeTemplate(spec,713,'mid',{coarse});
+    const {position:p,aFlex,uv}=tree.leaves.attributes, wood=tree.wood.attributes;
+    const read=(a,i)=>new Vector3().fromBufferAttribute(a,i);
+    const key=v=>v.toArray().map(n=>n.toFixed(4)).join('/');
+    const vertices=new Map();
+    for (let i=0;i<wood.position.count;i++)
+      vertices.set(key(read(wood.position,i)),wood.aFlex.getX(i));
+    const buds=new Map(tree.skeleton.clumps.map(c=>[key(new Vector3(...c.at)),c]));
+    let upright=0, hanging=0;
+    for (let i=0;i<p.count;i+=4) {
+      const u=uv.getX(i)*4;
+      const f=(Math.floor(u)+.5-u)/(4*uv.getX(i+1)-u);
+      const root=read(p,i).lerp(read(p,i+1),f);
+      const c=buds.get(key(root));
+      if (!c || !vertices.has(key(root))) continue;
+      const tip=root.addScaledVector(read(p,i+2).sub(read(p,i)),.39);
+      const flex=vertices.get(key(tip));
+      if (flex===undefined) continue;
+      assert(Math.abs(flex-(aFlex.getX(i)*.61+aFlex.getX(i+2)*.39))<1e-5);
+      if (c.shell) upright++;
+      if (c.hang) hanging++;
+    }
+    assert(upright && hanging,'visible tips anchor the dome and hanging sprays');
+    assert((tree.wood.index.count+tree.leaves.index.count)/3<=2596);
+    tree.leaves.dispose(); tree.wood.dispose();
+  }
 }
 
 // Derive every pair from the existing planting records. An unrelated

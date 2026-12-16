@@ -52,7 +52,9 @@ if (uv.x > 1.5) {
     shader.fragmentShader = varying + shader.fragmentShader.replace('#include <map_fragment>', `
 #include <map_fragment>
 #ifdef USE_MAP
-if (chiTuft.x>=0.) {
+// A multisampled edge can interpolate just past the common ridge.
+// Keep the sentinel for ordinary leaves separate from the cutout.
+if (chiTuft.x>-.5) {
   // Let light through along the two straight edges, the point and
   // the ridge. A side view can turn that ridge into the skyline.
   // The tip stays inside the source tile for both slants of the mask.
@@ -61,7 +63,7 @@ if (chiTuft.x>=0.) {
   // Exposed blades remain at the margins. The deep, dark spaces
   // between them open first. Reuse the atlas read in all three passes.
   float nick=clamp(.83-.94*sampledDiffuseColor.g+.18*sin(39.*u+7.*v)+.16*sin(67.*v-29.*u),0.,1.);
-  if (x>.65-.16*nick || abs(y)>.8-.81*x-.17*nick || x<(abs(y)-.045)*.34*nick) discard;
+  if (x<0. || x>.65-.16*nick || abs(y)>.8-.81*x-.17*nick || x<(abs(y)-.045)*.34*nick) discard;
 }
 #endif
 `);

@@ -377,3 +377,48 @@ for (const year of [1812,1835,1871,1893,1904,1933]) {
   }
 }
 console.log('PASS elm bud positions through six seasonal calendars');
+
+// An opening or thinning crown is the hardest time to hide a missing
+// fork. Read the real taper axes and measure both leafy sides of every
+// tuft against the nearest available wood in 3D.
+{
+  const elm={speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20],
+    dbh:[.45,.7],lean:.05,spreadK:.85};
+  for (const lod of ['far','distant']) {
+    for (const [leafCover,leafScale] of [[.56,.62],[.34,1]]) {
+      let supported=0, total=0, gap=0;
+      for(const seed of [0,1,2,3,5,7,12,15,17,20,26,41,713]) {
+        const full=buildTreeTemplate(elm,seed,lod);
+        const tree=buildTreeTemplate(elm,seed,lod,{leafCover,leafScale,skeleton:full.skeleton});
+        const cost = t=>t.wood.index.count+t.leaves.index.count;
+        assert(cost(tree)<=cost(full),'new shoots use the triangles freed by leaf fall');
+        const wood=tree.wood.attributes.position;
+        const leaf=tree.leaves.attributes.position;
+        const point=(p,i)=>new THREE.Vector3().fromBufferAttribute(p,i);
+        const centre=i=>point(wood,i).add(point(wood,i+1)).add(point(wood,i+2)).divideScalar(3);
+        const arms=[];
+        for(let i=0;i<wood.count;i+=8) {
+          arms.push(new THREE.Line3(centre(i),centre(i+4)));
+        }
+        for(let i=0;i<leaf.count;i+=4) {
+          const ridge=point(leaf,i+1).lerp(point(leaf,i+2),.5);
+          let d=Infinity;
+          for (const j of [i,i+3]) {
+            const tip=ridge.clone().lerp(point(leaf,j),.30);
+            for(const arm of arms) {
+              const at=arm.closestPointToPoint(tip,true,new THREE.Vector3());
+              d=Math.min(d,tip.distanceTo(at));
+            }
+          }
+          total++;
+          if (d<tree.skeleton.R*.12) supported++;
+          gap+=d/tree.skeleton.R;
+        }
+        for(const t of [full,tree]) { t.wood.dispose(); t.leaves.dispose(); }
+      }
+      assert(supported>.75*total && gap/total<.08,
+        lod+' crown leaves too many detached shoots '+JSON.stringify({leafCover,supported,total,gap}));
+      console.log('PASS',lod,leafCover,supported,'of',total,'groups within 12% of crown radius from wood');
+    }
+  }
+}

@@ -17,8 +17,8 @@
  *                  near levels, shadow, dissolve and card;
  *   OUT TO R_FAR   the rest within the street rings' `distant` reach are the `far` crown, the
  *                  trees within it copied into the draw as the eye walks (FAR_CELL_M cells);
- *   BEYOND         the `distant` crown's leaves (a trunk under a crown is a pixel or two that far
- *                  off), one instanced draw per variant, out to the tier's REACH (DISTANT_REACH_M):
+ *   BEYOND         the `distant` crown's sprays over a projected scaffold, then the whole tree
+ *                  in silhouette, out to the tier's REACH (DISTANT_REACH_M):
  *                  the cells of DISTANT_CELL_M within it are copied into the draw when the eye has
  *                  moved DISTANT_STEP_M, so a phone draws the trees around it and not the city's.
  *
@@ -98,6 +98,28 @@ class OuterTree {
 const SIDES = 8, VIEWS = 2*SIDES+1, TILE = 32;
 const inLeaf = g => (g?.index?.count ?? g?.attributes.position?.count ?? 0) > 3;
 
+// T-4391. The outer streets omit the distant wood draw. Recover
+// the stoutest spans of that level and project them on the existing
+// skyline plane while the loose sprays are still drawn in 3D.
+const SPANS = 6;
+function scaffold({wood,leaves}) {
+  const p = wood.attributes.position;
+  const limbs = [];
+  // tree-model.js tube(): two three-sided rings per segment, the
+  // fourth vertex of each ring repeats the first at the bark seam.
+  const ring = i => {
+    const a = new THREE.Vector3().fromBufferAttribute(p,i);
+    const centre = a.clone().add(new THREE.Vector3().fromBufferAttribute(p,i+1))
+      .add(new THREE.Vector3().fromBufferAttribute(p,i+2)).multiplyScalar(1/3);
+    return new THREE.Vector4(centre.x,centre.y,centre.z,centre.distanceTo(a));
+  };
+  if (inLeaf(leaves)) for (let i=0;i+7<p.count;i+=8) {
+    limbs.push([ring(i),ring(i+4)]);
+  }
+  limbs.sort((a,b)=>b[0].w-a[0].w);
+  return Array.from({length:SPANS},(_,i)=>limbs[i] || [new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]).flat();
+}
+
 function crownAtlas(templates, woodMat, leafMat) {
   const width = VIEWS*TILE;
   const data = new Uint8Array(width*TILE*templates.length*4);
@@ -110,8 +132,10 @@ function crownAtlas(templates, woodMat, leafMat) {
         radius = Math.max(radius, Math.hypot(p.getX(i),p.getY(i)-centre,p.getZ(i)));
     }
   }
-  // A four-texel margin stays transparent through mip two.
+  // Reserve four texels each side. Offset the horizontal axis
+  // by half a sample to centre the trunk on one texel.
   const span = radius*2*TILE/(TILE-8);
+  const depth = new Float32Array(TILE*TILE);
   // Orthographic projection. Sample the wood's edges too, since a thin
   // twig is generally narrower than a texel. Leave gaps between arms.
   function paint(g, row, view, wood) {
@@ -119,10 +143,13 @@ function crownAtlas(templates, woodMat, leafMat) {
     const el = Math.floor(view/SIDES)*Math.PI/4;
     const c = Math.cos(a), s = Math.sin(a), u = Math.cos(el), v = Math.sin(el);
     const p = g.attributes.position, idx = g.index;
-    const x = new Float32Array(p.count), y = new Float32Array(p.count);
+    const x = new Float32Array(p.count), y = new Float32Array(p.count), z = new Float32Array(p.count);
+    const normal = g.attributes.normal;
+    if (!wood) depth.fill(-Infinity);
     for (let i=0;i<p.count;i++) {
       const X=p.getX(i), Z=p.getZ(i);
-      x[i] = TILE*(.5+(X*c-Z*s)/span);
+      z[i] = (p.getY(i)-centre)*v+(X*s+Z*c)*u;
+      x[i] = .5+TILE*(.5+(X*c-Z*s)/span);
       y[i] = TILE*(.5+((p.getY(i)-centre)*u-(X*s+Z*c)*v)/span);
     }
     const base = (row*TILE*width + view*TILE)*4;
@@ -130,9 +157,13 @@ function crownAtlas(templates, woodMat, leafMat) {
       const i=idx ? idx.getX(k) : k, j=idx ? idx.getX(k+1) : k+1, l=idx ? idx.getX(k+2) : k+2;
       const ax=x[i], ay=y[i], bx=x[j], by=y[j], cx=x[l], cy=y[l];
       if (wood) {
-        const n = Math.ceil(Math.max(Math.abs(ax-bx),Math.abs(ay-by)));
+        // The first edge of a pointed twig runs across its base.
+        // Follow the long side to pick up the taper.
+        const tip = (bx-ax)**2+(by-ay)**2>(cx-ax)**2+(cy-ay)**2 ? j : l;
+        const dx=x[tip]-ax, dy=y[tip]-ay;
+        const n = Math.ceil(Math.abs(dx)+Math.abs(dy));
         for (let t=0;t<n;t++) {
-          const at = base+4*(Math.floor(ax+(bx-ax)*t/n) + width*Math.floor(ay+(by-ay)*t/n));
+          const at = base+4*(Math.floor(ax+dx*t/n) + width*Math.floor(ay+dy*t/n));
           data[at+3] = 145;
         }
         continue;
@@ -144,10 +175,25 @@ function crownAtlas(templates, woodMat, leafMat) {
         for (let q=Math.floor(Math.min(ax,bx,cx));q<right;q++) {
           const dx=q+.5-ax, dy=r+.5-ay;
           const m=(dx*(cy-ay)-dy*(cx-ax))/det, n=((bx-ax)*dy-(by-ay)*dx)/det;
-          // The atlas spray thins before the tip and along the fold.
-          if (m<.045 || n<.045 || m+n>.955) continue;
+          // Follow the folded sprays' tapered cutouts (leaf-soft.js).
+          // The two sides share a ridge. Their tips are vertices zero
+          // and three in each group of four.
+          const b=1-m-n;
+          if (b<0 || m<0 || n<0) continue;
+          const tip=k%6===0 ? b : n;
+          const edge=Math.abs(k%6===0 ? m-n : b-m);
+          if (tip>.55 || edge>.67-.81*tip) continue;
           const at=base+4*(q+r*width);
-          data[at+3]=Math.min(255,data[at+3]+185);
+          data[at+3]=Math.min(255,data[at+3]+144);
+          // Bake the sky exposure of the frontmost spray. The plane's
+          // normal alone would light the entire crown the same way.
+          const d=z[i]*b+z[j]*m+z[l]*n;
+          const cell=q+r*TILE;
+          if (d>depth[cell]) {
+            depth[cell]=d;
+            const up=normal.getY(i)*b+normal.getY(j)*m+normal.getY(l)*n;
+            data[at]=255*(.34+.26*up+.31*tip);
+          }
         }
       }
     }
@@ -165,30 +211,39 @@ function crownAtlas(templates, woodMat, leafMat) {
   const bark = mapColour(woodMat,true), leaf = mapColour(leafMat,false);
   const colour = new THREE.Color(0.001,0.001,0.001);
   const colours = templates.map(({levels:{far:{wood,leaves}}}) => {
-    const stem = massColour(bark,wood);
+    // The upright bark catches less sky than the plane's up normal.
+    const stem = massColour(bark,wood).multiplyScalar(.33);
     const crown = inLeaf(leaves) ? massColour(leaf,leaves) : stem;
     for (const k of ['r','g','b']) colour[k]=Math.max(colour[k],stem[k],crown[k]);
     return {stem,crown};
   });
   for (let i=0;i<data.length;i+=4) {
     const {stem,crown} = colours[Math.floor(i/(width*TILE*4))];
+    // 145 marks exposed wood. A leaf stores its illumination in red
+    // until this tint pass. Transparent neighbours supply the edge tint.
     const tint = data[i+3]===145 ? stem : crown;
-    data[i]=255*tint.r/colour.r;
-    data[i+1]=255*tint.g/colour.g;
-    data[i+2]=255*tint.b/colour.b;
+    const k=data[i+3]===145 ? 255 : data[i+3]===0 ? 100 : data[i];
+    data[i]=k*tint.r/colour.r;
+    data[i+1]=k*tint.g/colour.g;
+    data[i+2]=k*tint.b/colour.b;
   }
   const map = new THREE.DataTexture(data,width,TILE*templates.length);
   map.magFilter = THREE.LinearFilter;
   map.minFilter = THREE.LinearMipmapLinearFilter;
   map.generateMipmaps = true;
   map.needsUpdate = true;
-  return { map, colour, dimensions: new THREE.Vector3(span,centre,templates.length) };
+  const limbs=templates.flatMap(t=>scaffold(t.levels.distant));
+  const trunk = colours[0].stem.clone();
+  trunk.r/=colour.r; trunk.g/=colour.g; trunk.b/=colour.b;
+  return { map, colour, limbs, trunk, dimensions: new THREE.Vector3(span,centre,templates.length) };
 }
 
 // T-4381. Turn the plane continuously, then interpolate the two
 // neighbouring silhouettes in the tree's own frame. At the pole the
 // single overhead image needs the inverse of the plane's rotation.
-const VIEW_PARS = 'varying vec4 chiViews; varying vec2 chiPole;\n';
+const VIEW_PARS = `varying vec4 chiViews; varying vec2 chiPole;
+varying vec4 chiLimb[${SPANS}]; varying float chiStemOnly;
+`;
 const PROJECT = `
 vec3 chiToEye = uCanopyEye - (modelMatrix * instanceMatrix * vec4(0.,uCanopySize.y,0.,1.)).xyz;
 vec3 chiLocal = normalize(chiToEye * mat3(modelMatrix * instanceMatrix));
@@ -202,15 +257,51 @@ vec3 chiUp = vec3(-sin(chiAngle)*sin(chiElev),cos(chiElev),-cos(chiAngle)*sin(ch
 transformed = vec3(0.,uCanopySize.y,0.) + uCanopySize.x * (position.x*chiRight + position.y*chiUp);
 vec2 chiDims = vec2(${VIEWS}.,uCanopySize.z);
 float chiTree = floor(aCanopy*.25);
+float chiRange=length(chiToEye.xz);
+chiStemOnly = float(chiRange>=uCanopyBand.x && chiRange<uCanopyWoodEnd);
+if (chiStemOnly>.5) {
+  // Resolve the tube in the plane's own horizontal and vertical axes.
+  // Signed offset and distance along a limb interpolate linearly, so
+  // the fragment stage can clip the slender taper without an atlas.
+  int base = int(chiTree)*${2*SPANS};
+  for (int i=0;i<${SPANS};i++) {
+    vec4 a = uCanopyLimbs[base+2*i], b = uCanopyLimbs[base+2*i+1];
+    vec3 delta = b.xyz-a.xyz;
+    vec3 offset = transformed-a.xyz;
+    vec2 axis = vec2(dot(delta,chiRight),dot(delta,chiUp));
+    vec2 d = vec2(dot(offset,chiRight),dot(offset,chiUp));
+    float len = length(axis);
+    // Seen exactly end-on, both offsets collapse to zero. Suppress
+    // that segment instead of filling the entire billboard with bark.
+    if (len<.001) { chiLimb[i]=vec4(0.); continue; }
+    axis /= len;
+    float t = dot(d,axis);
+    chiLimb[i] = vec4(t,len-t,dot(d,vec2(-axis.y,axis.x)),mix(a.w,b.w,t/len));
+  }
+  // A variant that has shed every leaf already draws its winter
+  // silhouette in this band.
+  if (uCanopyLimbs[base].w<=0.) transformed=vec3(0.);
+}
 float chiLeft = mod(floor(chiView),${SIDES}.);
-vMapUv = (uv + vec2(chiLeft+chiRow*${SIDES}.,chiTree)) / chiDims;
+vMapUv = (uv + vec2(.5/${TILE}.+chiLeft+chiRow*${SIDES}.,chiTree)) / chiDims;
 chiViews = vec4(smoothstep(0.,1.,vec2(fract(chiView),chiHeight-chiRow)),
   (mod(chiLeft+1.,${SIDES}.)-chiLeft)/chiDims.x,chiRow);
 vec2 chiTop = mat2(chiRight.x,-chiRight.z,chiRight.z,chiRight.x)*(uv-.5);
-chiPole = (vec2(${VIEWS}.-.5,chiTree+.5)+chiTop)/chiDims;
+chiPole = (vec2(${VIEWS}.-.5+.5/${TILE}.,chiTree+.5)+chiTop)/chiDims;
 `;
 
 const SAMPLE_VIEWS = `
+if (chiStemOnly>.5) {
+  // Preserve a pixel of support at walking scale. Magnification
+  // restores the measured taper, including tips that meet at a point.
+  float hit=0.;
+  for (int i=0;i<${SPANS};i++) {
+    vec4 part=chiLimb[i];
+    float width=max(part.w,.51*fwidth(part.z));
+    if (min(part.x,part.y)>=0. && part.w>0. && abs(part.z)<width) hit=1.;
+  }
+  diffuseColor *= vec4(uCanopyTrunk,hit);
+} else {
   vec2 chiPx = vMapUv * vec2(textureSize(map,0));
   vec2 chiDx = dFdx(chiPx), chiDy = dFdy(chiPx);
   float chiMip = .5*log2(clamp(max(dot(chiDx,chiDx),dot(chiDy,chiDy)),1.,16.));
@@ -231,6 +322,7 @@ const SAMPLE_VIEWS = `
     chiTreeTint = chiBlend(chiTreeTint,high,chiViews.y);
   }
   diffuseColor *= chiTreeTint;
+}
 `;
 
 /**
@@ -294,7 +386,10 @@ function patchCanopy(material, uniforms, { leaves, depth = false }) {
     prior.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms, { uCanopyLeaves: { value: leaves ? 1 : 0 } });
     const project = uniforms.uCanopySize;
-    let v = PARS + (project ? VIEW_PARS + 'uniform vec3 uCanopySize;\n' : '') + shader.vertexShader;
+    let v = PARS + (project ? VIEW_PARS + `uniform vec3 uCanopySize;
+uniform float uCanopyWoodEnd;
+uniform vec4 uCanopyLimbs[${uniforms.uCanopyLimbs.value.length}];
+` : '') + shader.vertexShader;
     if (!depth && v.includes('#include <color_vertex>')) {
       v = v.replace('#include <color_vertex>', `#include <color_vertex>
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
@@ -311,6 +406,7 @@ ${HIDE}`);
     // Thin bare twigs have 145/255 coverage. Linear interpolation with
     // empty space would erase both drawings halfway through every turn.
     if (project) shader.fragmentShader = VIEW_PARS + `
+      uniform vec3 uCanopyTrunk;
       vec4 chiBlend(vec4 a, vec4 b, float t) {
         vec2 weight = vec2(a.a*(1.-t),b.a*t);
         vec3 tint = (a.rgb*weight.x+b.rgb*weight.y)/max(.00001,weight.x+weight.y);
@@ -319,7 +415,7 @@ ${HIDE}`);
     ` +
       shader.fragmentShader.replace('#include <map_fragment>', SAMPLE_VIEWS);
   };
-  material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${uniforms.uCanopySize ? 'atlas' : ''}${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${uniforms.uCanopySize ? 'atlas'+uniforms.uCanopyLimbs.value.length : ''}${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
   material.needsUpdate = true;
   return material;
 }
@@ -356,7 +452,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   const reachFor = Math.max(Number.isFinite(reach) ? reach : 1e9, rings.far);
   const blobAt = Math.min(Math.max(Number.isFinite(blobM) ? blobM : 1e9, rings.far), reachFor);
   const bandDistant = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(rings.far, blobAt) } };
-  const bandBlob = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(blobAt, reachFor) } };
+  const bandBlob = { ...uniforms, uCanopyBand: { value: new THREE.Vector2(rings.far, reachFor) } };
   const { woodMat, leafMat } = materials;
   const own = new Set();
   const make = (base, leaves, band, depth = false) => {
@@ -395,7 +491,9 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
       alphaTest: .30, roughness: 1, metalness: 0 });
     mat.name = 'street-canopy-blob';
     confidence?.patch(mat);
-    patchCanopy(mat, { ...band, uCanopySize: { value:atlas.dimensions } }, { leaves:true });
+    patchCanopy(mat, { ...band, uCanopySize: { value:atlas.dimensions },
+      uCanopyLimbs:{value:atlas.limbs}, uCanopyTrunk:{value:atlas.trunk},
+      uCanopyWoodEnd:{value:band===bandBlob ? blobAt : 0} }, { leaves:true });
     own.add(mat);
     return mat;
   };
