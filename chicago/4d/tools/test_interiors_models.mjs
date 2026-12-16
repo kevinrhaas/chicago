@@ -103,7 +103,7 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
-  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries) {
+  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
     const classes = M.classesOf(mk, e.model);
     for (const [cls, roles] of classes) {
       const tints = new Set();
@@ -116,7 +116,7 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
       assert.ok(tints.size <= 1, `${kind}: the roles of ${cls} tinted unalike`);
     }
   }
-  for (const p of dk.pieces) for (const e of mk.kinds[p.id]) {
+  for (const p of dk.pieces) for (const e of mk.kinds[p.id].flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
     const roles = Object.keys(mk.models[e.model].materials);
     const body = M.partMaterial(mk, e.model, roles.includes('body') ? 'body' : roles[0], e);
     // T-4115 names the dressing's materials in the library (its dressing arrays), which the page does not
@@ -124,6 +124,54 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
     if (p.material) assert.equal(body.cls === M.STAND_IN ? body.wants : body.cls, p.material, `${p.id}: the kit names ${p.material}`);
     else assert.ok(p.wants.includes(body.wants), `${p.id}: the kit wants ${p.wants}, its model ${body.wants ?? body.cls}`);
   }
+});
+
+test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
+  const kinds = ['parlor_chair', 'sofa', 'settee', 'easy_chair', 'leather_chair'];
+  const slots = kinds.map((piece, i) => {
+    const [w, h, d] = mk.models[piece].size;
+    return { piece, room: 'r', at: [i * 3, 0], footprint: [w, d], height_m: h };
+  });
+  const place = (year, kind) => M.instancesOf({ year, slots, levels: [{ floor_m: 0 }], rooms: [{ id: 'r', kind, level: 0 }] }, mk);
+  const ids = ({ instances, models }) => Array.from(instances.model, i => models[i]);
+  const suite = place(1871, 'hotel_parlor');
+  assert.deepEqual(suite.instances.kind, kinds);
+  assert.deepEqual(ids(suite), ['hotel_side_chair', 'hotel_sofa', 'hotel_sofa', 'hotel_armchair', 'hotel_armchair']);
+  assert.deepEqual(ids(place(1871, 'auditorium')), kinds);
+  assert.deepEqual(ids(place(1871, 'parlor')), kinds);
+  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds);
+  for (const id of suite.models) {
+    const { size: [w, h, d], parts, triangles } = built.get(id);
+    assert.ok(triangles <= 400, id);
+    assert.equal(parts.length, 2, 'frame and fabric');
+    const fabric = parts.find(p => p.cls === M.STAND_IN);
+    assert.ok(fabric.roles.includes('cover') && fabric.roles.includes('welt'));
+    assert.ok(fabric.normal.some(n => Math.abs(n) > 0.1 && Math.abs(n) < 0.9), 'shaped upholstery');
+    for (const { position } of parts) for (let j = 0; j < position.length; j += 3) {
+      assert.ok(Math.abs(position[j]) <= w / 2 && Math.abs(position[j + 2]) <= d / 2, id + ' footprint');
+      assert.ok(position[j + 1] >= 0 && position[j + 1] <= h, id + ' height');
+    }
+  }
+  for (const draw of suite.draws.filter(d => d.stand_in && d.instances.length === 2)) {
+    assert.notDeepEqual(draw.tints.slice(0, 3), draw.tints.slice(3), draw.model + ' variants');
+  }
+});
+
+test('hotel reading room books sit on exposed boards and dining crockery uses the serving profile', () => {
+  const { models, instances } = M.instancesOf({
+    year: 1871, levels: [{ floor_m: 0 }],
+    rooms: [{ id: 'r', kind: 'hotel_parlor', level: 0 }, { id: 'd', kind: 'hotel_dining', level: 0 }],
+    slots: [{ id: 'case', room: 'r', piece: 'bookcase', footprint: [2, 0.4], at: [0, 0], height_m: 2 }],
+    fittings: [
+      { room: 'r', piece: 'books', layer: 'small', footprint: [0.4, 0.2], at: [0, 0], on: 'case', base_m: 0.8, height_m: 0.25 },
+      { room: 'd', piece: 'crockery', layer: 'small', footprint: [0.5, 0.25], at: [5, 0], base_m: 0.78, height_m: 0.2 },
+    ],
+  }, mk);
+  assert.deepEqual(Array.from(instances.model, i => models[i]), ['wall_shelves', 'books', 'hotel_dishes']);
+  const boardY = instances.matrix[16 + 13] / instances.matrix[5];
+  assert.ok(built.get('wall_shelves').parts[0].position.some((y, i) => i % 3 === 1 && Math.abs(y - boardY) < 1e-5));
+  assert.equal(mk.models.hotel_dishes.params.profile, 'compote');
+  assert.ok(built.get('hotel_dishes').triangles < built.get('crockery').triangles);
 });
 
 test('every model is checked against a period reference recorded with it', () => {

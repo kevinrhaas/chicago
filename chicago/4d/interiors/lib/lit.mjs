@@ -47,6 +47,9 @@ export function occluded(e, corner, toe) {
 
 const PARS = /* glsl */ `
 #undef RE_Direct
+#ifdef IP_CELL
+flat varying float vIPCell;
+#endif
 uniform highp sampler3D uIPGrid;
 uniform vec3 uIPMin;
 uniform vec3 uIPMax;
@@ -65,7 +68,7 @@ uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
 #endif
 // three's getLightProbeGridIrradiance (0.185), on our grid, in the plan's frame; and the room
-// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare). The probe
+// of the receiving surface if known, else the nearest probe's (packed in its spare slot). The probe
 // is found from the surface's own normal (ng), not the relief's: a normal map moved the lookup
 // across a probe's edge grain by grain and drew the room's edge torn (T-4075).
 vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
@@ -74,8 +77,12 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 q = p + ng * ( range / rm1 ) * 0.5;
 	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
 	float pz = uIPRes.z + 2.0;
+	#ifdef IP_CELL
+	room = vIPCell;
+	#else
 	ivec3 ni = ivec3( floor( uvw * rm1 + 0.5 ) );
 	room = texelFetch( uIPGrid, ivec3( ni.x, ni.y, int( 6.0 * pz ) + ni.z + 1 ), 0 ).w - 1.0;
+	#endif
 	uvw = uvw * rm1 / uIPRes + 0.5 / uIPRes;
 	float atlasDepth = 7.0 * pz;
 	float zb = uvw.z * uIPRes.z + 1.0;
@@ -163,7 +170,7 @@ const MAPS = /* glsl */ `
 `;
 
 /** The patch applied to a MeshStandardMaterial's shader (exported for the tests). */
-export function patchShader(shader, uniforms, { sun = false } = {}) {
+export function patchShader(shader, uniforms, { sun = false, room = false } = {}) {
   Object.assign(shader.uniforms, uniforms);
   const pars = '#include <lights_physical_pars_fragment>';
   const maps = '#include <lights_fragment_maps>';
@@ -173,6 +180,14 @@ export function patchShader(shader, uniforms, { sun = false } = {}) {
   shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
     .replace(pars, `${pars}\n${PARS}`)
     .replace(maps, MAPS);
+  if (room) {
+    // T-4088: a hotel probe can stand over three metres from the next.
+    // Using its room to choose the dark corners switches boxes in the
+    // middle of a floor or ceiling. The diffuse grid remains continuous.
+    shader.vertexShader = 'attribute float ipCell; flat varying float vIPCell;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vIPCell = ipCell;');
+    shader.fragmentShader = '#define IP_CELL\n' + shader.fragmentShader;
+  }
   return shader;
 }
 
@@ -196,19 +211,22 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   const sunMeshes = [], staged = [];
   let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
-  function litMaterial(base, sun) {
+  let hotel, cellBytes = 0;
+  const roomBuffer = count => hotel.roomIndex.size <= 256 ? new Uint8Array(count) : new Uint16Array(count);
+  function litMaterial(base, { sun = false, patterned = false, room = false }) {
     const m = base.clone();
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
     // clone() copies neither it nor the program key
-    // Sunlit patches have plain geometry. The patterned auditorium is windowless.
-    const surface = (sun && base.interiorSurface && 'scan' in base.interiorSurface
+    // A plain sun patch can share a class with a patterned floor on another level.
+    // Keep the building's repeat shader only when its layer attribute is present.
+    const surface = (sun && !patterned && base.interiorSurface && 'scan' in base.interiorSurface
       ? base.interiorSurface.scan : base.interiorSurface) ?? null;
     if (surface) m.interiorSurface = surface;
-    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
-    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (surface ? `+${surface.key}` : '');
+    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun, room }); };
+    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (room ? '+cell' : '') + (surface ? `+${surface.key}` : '');
     if (sun) {
       m.vertexColors = false;   // T-4086: sun patches have no vertex tints, even over a tinted batch.
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4;
@@ -279,8 +297,12 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
         if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(roomMaterial) : roomMaterial(o.material);
       });
     },
-    /** What the two textures hold on the GPU (bytes). */
-    get bytes() { return (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0); },
+    /** What the two textures and room attributes hold on the GPU (bytes). */
+    get bytes() {
+      let bytes = (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0) + cellBytes;
+      for (const m of [...sunMeshes, ...staged]) bytes += m.geometry.attributes.ipCell?.array.byteLength ?? 0;
+      return bytes;
+    },
     apply(value, layout) {
       uniforms.uIPMin.value.fromArray(layout.min);
       uniforms.uIPMax.value.fromArray(layout.max);
@@ -289,9 +311,23 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       uniforms.uIPWorldToPlan.value.copy(group.matrixWorld).invert();
       upload(value);
       if (!lit) {
+        hotel = layout.hotel;
         for (const b of batches) {
           if (!b.material?.isMeshStandardMaterial) continue;
-          own.set(b, { street: b.material, lit: litMaterial(b.material, false) });
+          // A coalesced draw can span rooms. Store the cell per vertex,
+          // never by draw id. Furniture and moving objects keep the grid.
+          const parts = hotel && b.isBatchedMesh && b.userData.interior?.levels;
+          const room = !!parts && parts.every(p => p.room >= 0 && p.room < hotel.roomIndex.size);
+          if (room) {
+            const cell = roomBuffer(b.geometry.attributes.position.count);
+            for (const p of parts) {
+              const { vertexStart, vertexCount } = b.getGeometryRangeAt(b.getGeometryIdAt(p.instance));
+              cell.fill(p.room, vertexStart, vertexStart + vertexCount);
+            }
+            cellBytes += cell.byteLength;
+            b.geometry.setAttribute('ipCell', new THREE.BufferAttribute(cell, 1));
+          }
+          own.set(b, { street: b.material, lit: litMaterial(b.material, { room }) });
           b.material = own.get(b).lit;
         }
         lit = true;
@@ -318,9 +354,16 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
       geo.setIndex(new THREE.BufferAttribute(g.index, 1));
-      const m = litMaterial(base, true);
+      if (g.pattern) geo.setAttribute('pattern', new THREE.BufferAttribute(g.pattern, 1));
+      const room = !!hotel && !!g.ranges?.length && g.ranges.every(r => hotel.roomIndex.has(r.room));
+      if (room) {
+        const cell = roomBuffer(g.position.length / 3);
+        g.ranges.forEach((r, i) => cell.fill(hotel.roomIndex.get(r.room), r.start, g.ranges[i + 1]?.start));
+        geo.setAttribute('ipCell', new THREE.BufferAttribute(cell, 1));
+      }
+      const m = litMaterial(base, { sun: true, patterned: !!g.pattern, room });
       m.userData.ipUniforms.uIPSunDir.value.fromArray(keyPlan).normalize();
-      m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT));
+      m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT * (1 - (hotel?.scatter ?? 0))));
       const mesh = new THREE.Mesh(geo, m);
       mesh.name = `interior_sun:${g.cls}:${g.level}`;
       mesh.userData.interiorSun = { cls: g.cls, level: g.level };
@@ -356,7 +399,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       for (const [b, o] of own) { if (b.material === o.lit) b.material = o.street; o.lit.dispose(); }
       own.clear();
       grid?.dispose(); refl?.dispose(); grid = refl = null;
-      lit = false;
+      cellBytes = 0; lit = false;
     },
   };
 }

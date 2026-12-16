@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3926, ts: '2026-12-16T20:39:53.150Z', date: 'Dec 16, 2026, 2:39 PM CT', title: 'Explore three Chicago hotels before the fire', kind: 'feature',
+    items: [
+      'Climb from the Palmer House exchange to the carpeted parlors.',
+      'Enter Sherman House from Clark or Randolph and meet in the grand hall.',
+      'Follow Tremont House’s parquet floor into the dining room overlooking Lake Street.',
+    ] },
   { v: 3925, ts: '2026-12-16T19:57:49.343Z', date: 'Dec 16, 2026, 1:57 PM CT', title: 'A more natural tip of the hat', kind: 'improvement',
     items: [
       'Watch a walker uncurl their fingers and lift a hand from behind their back to greet you.',

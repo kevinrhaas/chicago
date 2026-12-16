@@ -26,6 +26,8 @@ import { drawWindow, windowsOf, PLAIN } from './window.mjs';
 import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
+import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
@@ -66,6 +68,37 @@ const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dro
 export const PARTY_INSET_M = 0.03;
 /** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
 export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
+// A turned plaster ceiling rose with painted reeds, in the ceiling batch.
+// Use plan-space coordinates for the plaster scan across every facet.
+// Leave the cove, stair opening and their surrounds clear.
+function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
+  const profile = [[0.13, 0.036], [0.22, 0.036], [0.27, 0.016], [0.40, 0.016], [0.44, 0.033], [0.49, 0.033], [0.52, 0]];
+  const gilt = [199, 125, 48], cream = [255, 227, 181];
+  const colours = [gilt, cream, [186, 158, 122], cream, gilt, cream];
+  const count = 20, tau = Math.PI * 2, centres = gasoliers(plan, r);
+  for (const lamp of plan.lamps ?? []) {
+    if (!centres.has(lamp.id)) continue;
+    const [x, , z] = lamp.at, top = ceilingAt(regions, x, z);
+    if (!strictlyInside([x, z], r.polygon, 0.55) ||
+        stairs.some(s => s.from?.room === r.id && strictlyInside([x, z], s.polygon))) continue;
+    const point = (radius, a) => [x + radius * Math.cos(a), z + radius * Math.sin(a)];
+    const rim = Array.from({ length: count }, (_, j) => point(0.53, j * tau / count));
+    if (rim.some(([u, v]) => Math.abs(ceilingAt(regions, u, v) - top) > 0.001 ||
+        stairs.some(s => s.from?.room === r.id && strictlyInside([u, v], s.polygon)))) continue;
+    for (let i = 1; i < profile.length; i++) {
+      const [a, da] = profile[i - 1], [b, db] = profile[i];
+      for (let j = 0; j < count; j++) {
+        const lo = j * tau / count, hi = (j + 1) * tau / count, mid = (lo + hi) / 2;
+        const uv = [point(a, lo), point(a, hi), point(b, hi), point(b, lo)];
+        const pts = uv.map(([u, v], k) => [u, y0 + top - (k < 2 ? da : db), v]);
+        const slope = (da - db) / ((b - a) * Math.cos((hi - lo) / 2)), n = Math.hypot(1, slope);
+        B.poly(cls, r.level, pts, uv, [slope * Math.cos(mid) / n, -1 / n, slope * Math.sin(mid) / n],
+          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1]);
+      }
+    }
+  }
+}
+
 /** T-4075: a plaster cornice under a flat ceiling: its depth down the wall, the fascia's height
  *  (`bed_m`) and stand (`fascia_m`), how far the cove runs out along the ceiling (`proud_m`), and the
  *  shallowest it is made to clear a casing under it (`least_m`). */
@@ -582,7 +615,50 @@ function balustrade(quad, P, N, n, r, t, run, wc) {
   }
 }
 
-function emitFlight(B, s, below, above, levels, stairs = null) {
+// T-4088. The walk grid already holds a visitor back from these drops. Return
+// the handrail round the well on the landing, leaving the head of the flight
+// clear. The landing owns these pieces so hiding the room below keeps them.
+function landingRail(B, room, y, { alongX, box, dir }) {
+  const R = RAIL, i = alongX ? 0 : 1;
+  const foot = box[dir > 0 ? i : i + 2], head = box[dir > 0 ? i + 2 : i];
+  const w0 = box[1 - i], w1 = box[3 - i];
+  const P = (a, h, w) => alongX ? [a, y + h, w] : [w, y + h, a];
+  const N = (a, h, w) => alongX ? [a, h, w] : [w, h, a];
+  const quad = (pts, uv, n) => B.poly(STAIR_CLASS, room.level, pts, uv, n, TAG.stair);
+  // One square newel per corner, slightly out on the floor so the balusters
+  // stand on the landing. The two head posts meet the flight's sloping rails.
+  const off = 0.02, post = R.newel_m / 2, top = R.height_m;
+  const end = foot - dir * off, start = head + dir * off;
+  const beam = (a0, a1, w0, w1, low, high) =>
+    stairBox(quad, P, N, a0, a1, w0, w1, low, low, high, high);
+  const span = (cross, lo, hi, centre) => {
+    const part = (a, b, half, low, high) => cross
+      ? beam(centre - half, centre + half, a, b, low, high)
+      : beam(a, b, centre - half, centre + half, low, high);
+    const under = top - R.rail_h_m;
+    part(lo, hi, R.rail_w_m / 2, under, top);
+    const count = Math.ceil((hi - lo) / 0.14), half = R.bal_m / 2;
+    for (let k = 1; k < count; k++) {
+      const at = lo + k * (hi - lo) / count;
+      part(at - half, at + half, half, 0, under);
+    }
+  };
+  const back = !alongWall(room.polygon, !alongX, foot, w0, w1);
+  for (const [w, sign] of [[w0, -1], [w1, 1]]) {
+    if (alongWall(room.polygon, alongX, w, foot, head)) continue;
+    const centre = w + sign * off;
+    for (const a of back ? [start, end] : [start]) {
+      beam(a - post, a + post, centre - post, centre + post, 0, R.newel_h_m);
+      const cap = post + 0.014;
+      beam(a - cap, a + cap, centre - cap, centre + cap, R.newel_h_m, R.newel_h_m + 0.028);
+    }
+    const a = start - dir * post, b = back ? end + dir * post : foot;
+    span(false, Math.min(a, b), Math.max(a, b), centre);
+  }
+  if (back) span(true, w0 - off + post, w1 + off - post, end);
+}
+
+function emitFlight(B, s, below, above, levels, stairs, finish) {
   const lvA = levels[below.level], lvB = levels[above.level];
   const H = lvB.floor_m - lvA.floor_m, n = s.risers, r = H / n, t = s.tread_m, run = (n - 1) * t;
   const { alongX, box, dir } = flightDirection(s, below, above, stairs);
@@ -592,19 +668,23 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
   // local (a along the flight from its foot, y up, w across) to the plan's frame
   const P = (a, y, w) => (alongX ? [foot + dir * a, y0 + y, w] : [w, y0 + y, foot + dir * a]);
   const N = (na, ny, nw) => (alongX ? [dir * na, ny, nw] : [nw, ny, dir * na]);
-  const quad = (pts, uvs, nrm) => B.poly(STAIR_CLASS, L, pts, uvs, nrm, TAG.stair);
+  // Leave the rails and strings in their dark joinery. A hotel's step faces
+  // reuse the floor batches, with the boards running across the flight.
+  const quad = (pts, uvs, nrm, tint) => B.poly(tint ? finish.cls : STAIR_CLASS, L, pts, uvs, nrm, TAG.stair, tint);
   for (let i = 0; i < n; i++) {                 // risers, the last one up to the floor above
     const a = i * t;
     quad([P(a, i * r, w0), P(a, i * r, w1), P(a, (i + 1) * r, w1), P(a, (i + 1) * r, w0)],
-      [[w0, i * r], [w1, i * r], [w1, (i + 1) * r], [w0, (i + 1) * r]], N(-1, 0, 0));
+      [[w0, i * r], [w1, i * r], [w1, (i + 1) * r], [w0, (i + 1) * r]], N(-1, 0, 0), finish?.riser);
   }
   const nose = RAIL.nose_m, nt = Math.min(RAIL.nose_t_m, r / 2);
   for (let i = 0; i < n - 1; i++) {             // treads, each with a rounded-off nosing over its riser
     const y = (i + 1) * r, a0 = i * t - nose, a1 = (i + 1) * t;
-    quad([P(a0, y, w0), P(a1, y, w0), P(a1, y, w1), P(a0, y, w1)], [[a0, w0], [a1, w0], [a1, w1], [a0, w1]], N(0, 1, 0));
-    quad([P(a0, y - nt, w0), P(a0, y - nt, w1), P(a0, y, w1), P(a0, y, w0)], [[w0, y - nt], [w1, y - nt], [w1, y], [w0, y]], N(-1, 0, 0));
+    const uv = finish ? [[w0, a0], [w0, a1], [w1, a1], [w1, a0]] : [[a0, w0], [a1, w0], [a1, w1], [a0, w1]];
+    quad([P(a0, y, w0), P(a1, y, w0), P(a1, y, w1), P(a0, y, w1)], uv, N(0, 1, 0), finish?.tread);
+    quad([P(a0, y - nt, w0), P(a0, y - nt, w1), P(a0, y, w1), P(a0, y, w0)],
+      [[w0, y - nt], [w1, y - nt], [w1, y], [w0, y]], N(-1, 0, 0), finish?.lip);
     quad([P(a0, y - nt, w0), P(a0 + nose, y - nt, w0), P(a0 + nose, y - nt, w1), P(a0, y - nt, w1)],
-      [[a0, w0], [a0 + nose, w0], [a0 + nose, w1], [a0, w1]], N(0, -1, 0));
+      [[a0, w0], [a0 + nose, w0], [a0 + nose, w1], [a0, w1]], N(0, -1, 0), finish?.riser);
   }
   // the strings: the steps above, the soffit below, parallel to the line of the steps
   const aSoffit = Math.min(SOFFIT_M * t / r, run / 2);
@@ -645,6 +725,7 @@ function emitFlight(B, s, below, above, levels, stairs = null) {
 export function assembleInterior({ plan, template = null, finishes = {}, debug = false, cells = false }) {
   const B = new Builder(debug, cells);
   const crosby = plan.building === 'crosbys_opera_house_1871';
+  const hotel = hotelPatterns(plan.building, plan);
   const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
@@ -666,21 +747,24 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const lv = levels[r.level], L = r.level, y0 = lv.floor_m;
     B.cell = roomIndex.get(r.id);
     if (r.platform) drawStage(B, r, y0, TAG);
-    const finish = crosby && houseFinish(r);
+    const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
     for (const s of stairs) if (s.to?.room === r.id) floor = subtract(floor, s.polygon);
-    const fc = finish?.floor && finish.floor !== PATTERN.parquet ? 'textile' : classOf(finishes, r.kind, 'floor');
+    const fc = finish?.floorClass ?? (finish?.floor && finish.floor !== PATTERN.parquet
+      ? 'textile' : classOf(finishes, r.kind, 'floor'));
     for (const poly of floor) B.poly(fc, L, poly.map(([x, z]) => [x, y0, z]), poly, [0, 1, 0], TAG.floor, null, finish?.floor);
-    for (const poly of floor) daylight.receivers.push({ room: r.id, level: L, cls: fc, floor: true, y0, poly });
+    for (const poly of floor) daylight.receivers.push({ room: r.id, level: L, cls: fc, floor: true, y0, poly,
+      ...(finish?.floor ? { pattern: finish.floor } : {}) });
     // the ceiling, open over every flight that leaves this room
     const regions = regionsOf.get(r.id);
     if (r.ceiling?.form !== 'void') {
       let ceil = tris;
       for (const s of stairs) if (s.from?.room === r.id) ceil = subtract(ceil, s.polygon);
       const cc = classOf(finishes, r.kind, 'ceiling');
+      if (hotel && finish) ceilingRoses(B, plan, r, cc, y0, regions, stairs);
       for (const { poly, plane } of ceilingPieces(ceil, regions)) {
         const len = Math.hypot(plane[0], 1, plane[1]);
         B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
@@ -771,13 +855,24 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       }
       const put = (cls, poly, pattern) => B.poly(cls, L, poly.map(([u, v]) => { const [x, z] = at(u); return [x, y0 + v, z]; }),
         poly, [inward[0], 0, inward[1]], TAG.wall, null, pattern);
+      const receiver = (cls, poly, pattern) => {
+        if (poly.length >= 3 && area2(poly) > AREA_EPS) daylight.receivers.push({
+          room: r.id, level: L, cls, floor: false, y0, p: pw, d, n: inward, poly, ...(pattern ? { pattern } : {}),
+        });
+      };
       for (const s of strips) {
-        if (s.length >= 3 && area2(s) > AREA_EPS) daylight.receivers.push({ room: r.id, level: L, cls: wc, floor: false, y0, p: pw, d, n: inward, poly: s });
         if (finish?.wall) {
-          // T-4086. Follow the openings even where a gallery cuts into the wall.
-          put('grained_wood', clip(s, [0, -1, REPEAT_M]), PATTERN.walnut);
-          put(wc, clip(s, [0, 1, -REPEAT_M]), finish.wall);
-        } else if (wc === 'wainscot') {
+          // Sunlight follows the same cut as the wall so each side of the rail keeps its print.
+          const lo = clip(s, [0, -1, REPEAT_M]), hi = clip(s, [0, 1, -REPEAT_M]);
+          const panel = finish.panel ?? PATTERN.walnut;
+          put('grained_wood', lo, panel);
+          receiver('grained_wood', lo, panel);
+          put(wc, hi, finish.wall);
+          receiver(wc, hi, finish.wall);
+          continue;
+        }
+        receiver(wc, s);
+        if (wc === 'wainscot') {
           const lo = clip(s, [0, -1, WAINSCOT_M]), hi = clip(s, [0, 1, -WAINSCOT_M]);
           if (lo.length && area2(lo) > AREA_EPS) put('grained_wood', lo);
           if (hi.length && area2(hi) > AREA_EPS) put('lime_plaster', hi);
@@ -838,10 +933,21 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const y = (dv) => top + dv;
           for (const [u0, u1] of runs) {
             if (u1 - u0 < 0.05) continue;
+            // Narrow ochre and umber lines below the plaster cove.
+            // Keep them within the same clearance as the plain fascia.
+            if (hotel && finish) {
+              const bands = [[0, 0.28, [87, 46, 23]], [0.28, 0.72, [232, 163, 77]],
+                [0.72, 1, [122, 77, 43]]];
+              for (const [a, b, tint] of bands) {
+                const lo = y(-ch + a * cb), hi = y(-ch + b * cb);
+                B.poly(cc, L, [off(u0, lo, cf), off(u1, lo, cf), off(u1, hi, cf), off(u0, hi, cf)],
+                  [[u0, lo], [u1, lo], [u1, hi], [u0, hi]], [inward[0], 0, inward[1]], TAG.trim, tint);
+              }
+            }
             // the bed under the moulding, its fascia, and the cove up to the ceiling
             B.poly(cc, L, [off(u0, y(-ch), 0), off(u1, y(-ch), 0), off(u1, y(-ch), cf), off(u0, y(-ch), cf)],
               [[u0, 0], [u1, 0], [u1, cf], [u0, cf]], [0, -1, 0], TAG.trim);
-            B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
+            if (!(hotel && finish)) B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
               [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
             B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
               [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);
@@ -856,7 +962,13 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     const below = rooms.get(s.from?.room), above = rooms.get(s.to?.room);
     if (!below || !above) { notes.push(`stair ${s.id}: names a room the plan does not have`); continue; }
     B.cell = roomIndex.get(below.id);
-    emitFlight(B, s, below, above, levels, stairs);
+    emitFlight(B, s, below, above, levels, stairs, hotel && hotelStairFinish(plan.building, below.level));
+    const fd = flightDirection(s, below, above, stairs);
+    if (hotel) {
+      B.cell = roomIndex.get(above.id);
+      landingRail(B, above, levels[above.level].floor_m, fd);
+      B.cell = roomIndex.get(below.id);
+    }
     if (below.ceiling?.form === 'void') continue;
     const regions = regionsOf.get(below.id);
     const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;
@@ -864,7 +976,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     // T-4075 (Kevin, 2026-12-11, "Flashy surface on the top step"): the flight's top riser stands on
     // the well's edge at its head, from its last tread up to the floor above; the slab's edge there
     // is drawn only below that riser, so the two never share a plane.
-    const fd = flightDirection(s, below, above, stairs), ax = fd.alongX ? 0 : 1;
+    const ax = fd.alongX ? 0 : 1;
     const headAt = (fd.dir > 0 ? (fd.alongX ? fd.box[0] : fd.box[1]) : (fd.alongX ? fd.box[2] : fd.box[3])) + fd.dir * (s.risers - 1) * s.tread_m;
     const riserFoot = yB + (yF - yB) * (s.risers - 1) / s.risers;
     for (let i = 0; i < poly.length; i++) {
@@ -886,8 +998,8 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   // the daylight's panes and receivers only where a window lets the sun in (daylight.mjs)
   const sun = daylight.panes.length ? { panes: daylight.panes, receivers: daylight.receivers.filter((x) => daylight.panes.some((q) => q.room === x.room)) } : null;
   const mesh = { schema: MESH_SCHEMA, building: plan.building, kit: plan.kit, year: plan.year, classes, stats: statsOf(classes), notes, daylight: sun, windows };
-  if (crosby) {
-    mesh.patterns = housePatterns();
+  if (hotel || crosby) {
+    mesh.patterns = hotel ?? housePatterns();
     // The entire mip chain of the square array, including the 1x1 layer.
     const { size, depth } = mesh.patterns;
     mesh.stats.patternBytes = depth * 4 * (4 * size * size - 1) / 3;

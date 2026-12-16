@@ -44,6 +44,13 @@ const STEP = 0.2;
 /** T-4075: the heights a shelving host is stocked at, in the order they fill (eye height first). */
 export const SHELF_ROWS_M = [1.25, 0.8, 1.7, 0.35];
 const SHELF_TAGS = new Set(['shelving', 'rack', 'bins', 'cupboard', 'dresser', 'bookcase', 'pigeonholes', 'whatnot', 'shelf']);
+// T-4088: set each dining table separately. Leave the dining family's
+// service pieces on the sideboard. A specific business can replace these.
+const HOTEL_DISPLAYS = {
+  hotel_dining: [{ piece: 'crockery', each: 'dining_table' }],
+  hotel_hall: [{ piece: 'ledger', on: 'counter' }, { piece: 'shelf_clock', on: 'table' }],
+  hotel_lobby: [{ piece: 'potted_plant', on: 'table' }],
+};
 const r3 = (v) => Math.round(v * 1000) / 1000 + 0;
 const deg = (n) => r3(((Math.atan2(n[1], n[0]) * 180 / Math.PI) + 360) % 360);
 const frame = (s) => { const a = s.facing_deg * Math.PI / 180, n = [Math.cos(a), Math.sin(a)]; return { n, u: [n[1], -n[0]] }; };
@@ -94,6 +101,7 @@ export function dressPlan(plan, opts) {
   const flightAt = layers.map(() => new Uint8Array(N));
   const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
   const rooms = plan.rooms ?? [];
+  const hotel = rooms.some((r) => r.kind.startsWith('hotel_'));
   const roomIx = new Map(bake.rooms.map((id, i) => [id, i]));
   const byId = new Map(rooms.map((r) => [r.id, r]));
   const keyOf = (r) => `${r.part ?? ''}#${r.level}`;
@@ -282,11 +290,11 @@ export function dressPlan(plan, opts) {
   }
 
   /** One candidate laid as a fitting, or null. Each placer answers { at, n, w, d, base, on, cells, blocks }. */
-  function place(r, li, piece) {
+  function place(r, li, piece, host = null) {
     const P = piece.place, [w0, d0] = piece.footprint;
     const y = floorOf(r);
     if (P === 'on') {
-      for (const s of hostsOf(r, piece.hosts ?? [])) {
+      for (const s of host ? [host] : hostsOf(r, piece.hosts ?? [])) {
         const { n, u } = frame(s), W = s.footprint[0], D = s.footprint[1];
         const w = Math.min(w0, W * 0.9), d = Math.min(d0, D * 0.9);
         if (w < w0 * 0.5) continue;
@@ -307,7 +315,10 @@ export function dressPlan(plan, opts) {
           if (t === undefined) continue;
           const back = shelf ? 0 : -Math.max(0, (D - d) / 2) * 0.5;
           (usedOn.get(key) ?? usedOn.set(key, []).get(key)).push([t - w / 2 - 0.03, t + w / 2 + 0.03]);
-          return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d,
+          // The hotel's mail and ticket bundles must clear the next board
+          // in the letter case (eight shelves in 1.8 m).
+          const height = hotel && s.piece === 'letter_case' ? Math.min(piece.height, 0.19) : piece.height;
+          return { at: [s.at[0] + u[0] * t + n[0] * back, s.at[1] + u[1] * t + n[1] * back], n, w, d, height,
             base: shelf ? Math.min(s.height_m - 0.45, row) : s.height_m, on: s.id };
         }
       }
@@ -514,6 +525,12 @@ export function dressPlan(plan, opts) {
     const yr = plan.year;
     if (piece.years && (yr < piece.years[0] || yr > piece.years[1])) return false;
     if (e.years && (yr < e.years[0] || yr > e.years[1])) return false;
+    // T-4088: the worn plank overlay breaks the grain in the shops
+    // and cuts across the public rooms' marble, carpet and parquet.
+    if (hotel && piece.layer === 'wear' && piece.place !== 'over') return false;
+    if (r.kind.startsWith('hotel_') && piece.id === 'floorcloth') return false;
+    // Leave the round marble tops visible instead of draping a square cloth.
+    if (r.kind === 'hotel_parlor' && piece.id === 'table_cover') return false;
     const floor = finishOf(r);
     if (e.floor_not && e.floor_not.some((x) => floor.includes(x))) return false;
     if (piece.place === 'window' && drawnAtWindow(library?.kinds?.[r.kind]?.windows, piece)) return false;
@@ -527,12 +544,18 @@ export function dressPlan(plan, opts) {
     // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's family
     const fam = r.use?.dressing && kit.families[r.use.dressing] ? { name: r.use.dressing, entries: kit.families[r.use.dressing] } : familyOf(kit, plan.year, r.kind);
     if (!fam) unmapped.add(r.kind);
-    for (const e of fam?.entries ?? []) {
-      const piece = pieces.get(e.piece);
-      if (!piece || !applies(r, e, piece)) continue;
-      const n = e.n ?? 1;
+    // Reserve space for the named business's display before placing general
+    // goods. "on" names a surface tag, "each" a particular furniture model.
+    const display = r.use?.display ?? HOTEL_DISPLAYS[r.kind] ?? [];
+    for (const e of [...display, ...(fam?.entries ?? [])]) {
+      const stock = pieces.get(e.piece);
+      if (!stock || !applies(r, e, stock)) continue;
+      const piece = e.on ? { ...stock, hosts: [e.on] } : stock;
+      const hosts = e.each ? slots.filter((s) => s.room === r.id && s.piece === e.each) : null;
+      const n = hosts?.length ?? e.n ?? 1;
       for (let i = 0; i < n; i++) {
-        const got = place(r, li, piece);
+        const got = place(r, li, piece, hosts?.[i]);
+        if (!got && hosts) continue;
         if (!got) break;
         for (const c of Array.isArray(got) ? got : [got]) add(r, li, piece, c, own.get(r.id).filter((x) => x.piece === piece.id).length);
       }
