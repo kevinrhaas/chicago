@@ -31,6 +31,7 @@ import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, k
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
+import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
@@ -749,7 +750,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
-  const infrastructureMeshes=[];
+  const infrastructureMeshes=[], houseFrames=[];
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
@@ -781,7 +782,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // A GLB node transform is part of the asset. Bake it into this assembled
       // draw buffer once; position, normal, tangent and all other attributes keep
       // their meanings, including the custom confidence and original UVs.
-      batch.parts.push(object.geometry.clone().applyMatrix4(object.matrixWorld));
+      const part=object.geometry.clone().applyMatrix4(object.matrixWorld);
+      batch.parts.push(part);
+      if (doc.scene==='1871' && layer==='bridge_tender' && object.material.name==='1871_iron') collectHouseFrames(part,houseFrames);
       batch.layers.add(layer);
       for (const source of object.userData.sources ?? object.parent?.userData.sources ?? []) batch.sources.add(source);
       sourceGeometries.add(object.geometry);
@@ -843,6 +846,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  const houses=bridgeHouses(houseFrames,detail==='light');
+  if (houses) {
+    remember(houses);
+    infrastructureMeshes.push(houses); group.add(houses);
+    out.census.bridgeHouses=houses.count;
+    out.census.infrastructureTriangles+=houses.userData.triangles;
+  }
   // Kevin 2026-12-11: the burnt district's walks, crossings, kerbs and roadways burn with it
   // (fire-ground.js): plank charred and gone to ash, stone smoked, the dirt strewn with brick.
   if (doc.scene==='1871') {
@@ -1629,6 +1639,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    houses?.selectHouses(frustum);
     if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
     // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
@@ -1746,6 +1757,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    houses?.dispose();
     neighbourhood?.dispose();
     closeups?.dispose(); closeups=null;
     roomsLoading.then(rooms=>rooms?.dispose());
