@@ -355,7 +355,7 @@ shapes and refusal rules are in [JAUNTS-AUTHORING.md](JAUNTS-AUTHORING.md).
 
 `tools/compile_source_use.py` (T-1248) → `data/sidecars/1835/sources/index.json`
 (rows: public citation fields, `type`, `date`, `tier`, `use: scene | other_scene |
-exclusion | research | unused`, `counts { entities, claims, grades }`, `has_archive_link`) and
+exclusion | research | unused`, `counts { entities, claims, grades }`, `has_archive_link` when true) and
 `sources/<source_id>.json` (edges `{ source_id, entity_type, entity_id, claim, confidence,
 locator, use }`). Entity types: `structure, person, household, business, terrain, flora,
 fauna, exclusion, liberty, decision, loading_fact, jaunt`. Fetched only when Evidence →

@@ -1,0 +1,17 @@
+{
+  "id": "cable_car_chicago_city",
+  "type": "website",
+  "citation": "The Cable Car Home Page, Cable Car Lines in Chicago.",
+  "date": "accessed 2026-12-15",
+  "describes_date": "1882–1906",
+  "url": "https://www.cable-car-guy.com/html/ccchi.html#ccry",
+  "locator": "Chicago City Railway, State Street and Wabash/Cottage Grove Avenue entries and Jackson Park caption.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical comparison from text and captions only. No image or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read December 15, 2026. The Jackson Park caption describes a grip car with two trailers. Its publication as picture of the month does not date the train. For the return along Wabash use the contemporary Rand McNally itinerary.",
+  "what_it_supplies": ["Double-ended cable trains with trailers", "Standard gauge", "Example of a three-car Jackson Park train"],
+  "what_it_does_not_supply": ["Exact July 1 train consists or positions", "Car dimensions or verified colours"]
+}

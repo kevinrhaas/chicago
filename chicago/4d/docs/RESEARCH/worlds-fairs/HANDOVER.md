@@ -4,6 +4,28 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Six exhibition buildings
+
+T-4356 compares [Machinery Hall](1893/MACHINERY-VIEWS.md), [the Golden Door](1893/GOLDEN-VIEWS.md) and [the Palace of Fine Arts](1893/PALACE-VIEWS.md) with the 1893 views. In 1933 follow the west approach to [Adler](1933/ADLER-VIEWS.md), the east doors of [Travel and Transport](1933/TRAVEL-VIEWS.md) and the south front of [General Motors](1933/MOTORS-VIEWS.md).
+
+Serve the published site on port 8000. From `chicago/4d` run the following checks. Each uses the visitor’s eye height and tests which building the visitor can select and see.
+
+```sh
+for size in desktop mobile
+do
+  SMOKE_VIEWPORT=$size node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --landmarks
+done
+SMOKE_VIEWPORT=desktop node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --landmarks --night 1933
+```
+
+## Six visitor districts
+
+Use the [walks and camera checks](SIX-DISTRICTS.md) and [full reference register](FAIR-REFERENCE-REGISTER.md) for T-4350. Select **No linked view** in the comparison tool to find uncovered sites. A view may cover a different date. Verify each July 1 installation separately.
+
+## Riding the Ferris Wheel
+
+Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-WHEEL.md#taking-the-ride) cover the simulated 50¢ ticket, six boarding positions, compressed time, reduced motion and the south exit. Check the boarding path and sightlines before adding the conductor and wire chairs.
+
 ## Fair visitors and workers
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
@@ -24,9 +46,13 @@ For the Grand Basin, **Go to → Photos** now includes the Republic and both the
 
 The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Follow the [southern streets](1893/downtown/SOUTH-FRONTS.md) past St Mary’s and [Central Station](1893/downtown/SOUTH-STATION.md). Continue to Prairie Avenue to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
 
+Use **Cable cars** to check the [State Street shop fronts](1893/downtown/FRONTAGES.md) and the clearance between the [trains and walks](1893/downtown/TRANSIT.md). Visit [Sixteenth Street](1893/downtown/SIXTEENTH.md), then look north from **Prairie alley** along the [carriage houses](1893/downtown/PRAIRIE-YARDS.md). The train at [Congress](1893/downtown/CONGRESS-TERMINAL.md) is a stationary reconstruction.
+
 Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street inventory](../CONTEXT-REUSE-1893.md). Check the dated reviews before accepting an exterior. Verify the Twentieth Street setbacks and later roof details against more period views. The [stair measurements](1893/PRAIRIE-STAIRS.md) cover 128 model entrances and identify the nine that need further evidence.
 
 ## From Woodlawn to the north state grounds
+
+Follow the [Woodlawn rear lanes](1893/REAR-LOTS.md) from 64th and inspect 6407 Oglesby for one of [42 directory matches](1893/WOODLAWN-ADDRESSES.md). At the [Marine Café](1893/MARINE-CAFE.md), compare the four round towers with the square towers from the crossing. Keep the Tea House and Fisheries approaches open when testing the guide dimensions.
 
 [The Intramural line](1893/INTRAMURAL.md) follows the July railway at fair scale. Its elevational clearances are reconstructed. The 36 state and territorial buildings now have separate exterior studies. Their source notes are grouped by model in the six State Houses files under 1893. The [Ferris Wheel](1893/FERRIS-WHEEL.md) has a new whole-wheel camera and a separate pedestrian approach. Compare [the 57th Street corner](1893/STONY-ISLAND-MASSING.md) and the [Vendome](1893/VENDOME.md) before reusing those profiles in Woodlawn.
 

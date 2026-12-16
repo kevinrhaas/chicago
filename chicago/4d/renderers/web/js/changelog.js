@@ -1,4 +1,36 @@
 export const CHANGELOG = [ // newest first
+  { v: 3894, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Look closer at six fair buildings', kind: 'improvement',
+    items: [
+      'Follow the galleries at Machinery Hall and the Palace of Fine Arts, then look up at the Golden Door in 1893.',
+      'Compare the 1933 entrances at Adler Planetarium, Travel and Transport and General Motors with period views in Photos.',
+    ] },
+  { v: 3893, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Compare the two fairs with their original views', kind: 'improvement',
+    items: [
+      'In 1893, look up at the Court arches, visit the island galleries and walk beneath the Ferris Wheel.',
+      'In 1933, find the Arcturus display, Midway lights and open Sky Ride stations.',
+      'Follow links in Photos to period views of the buildings.',
+    ] },
+  { v: 3892, ts: '2026-12-16T01:21:56.172Z', date: 'Dec 15, 2026, 7:21 PM CT', title: 'Ride the Ferris Wheel on the 1893 Midway', kind: 'improvement',
+    items: [
+      'Visit the west booth at the north entrance. Pay a simulated 50¢, climb the stairs and board at the gate.',
+      'Look around from the car for two turns, or finish early and leave by the south stairs. Reduced motion gives you a still view from the top.',
+    ] },
+  { v: 3891, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'A glance at the river or the Ferris Wheel', kind: 'improvement',
+    items: [
+      'Walkers in 1812, 1835 and 1904 can exchange a nod or pause to look at the river, a shop sign or a garden.',
+      'At the 1893 fair, watch visitors look up at the Wheel or admire the Grand Basin.',
+      'Walkers who come into focus at the far end of a stroll now walk back.',
+    ] },
+  { v: 3890, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'Look down a tree-lined street', kind: 'improvement',
+    items: [
+      'Distant elm leaves now spread to either side of each branch. Walk around a corner and the leafy outline holds together as your view changes.',
+    ] },
+  { v: 3889, ts: '2026-12-16T00:49:25.035Z', date: 'Dec 15, 2026, 6:49 PM CT', title: 'From Woodlawn alleys to the lagoon in 1893', kind: 'feature',
+    items: [
+      'Explore a hundred Prairie carriage houses and the homes and warehouse on Sixteenth Street.',
+      'See fifty more downtown storefronts, cable cars and a steam train at Congress Street.',
+      'Find Woodlawn addresses from the city directory, walk the back lanes and cross to the eight towers of the Marine Café.',
+    ] },
   { v: 3888, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A July outing at the 1893 fair', kind: 'improvement',
     items: [
       'Walk the Midway and the Court of Honor alongside summer visitors and families.',

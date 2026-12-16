@@ -14,7 +14,7 @@ export function skyService(west,east,span,ground,place) {
   const ride=run/topSpeed+ramp;
   const leg=dwell+ride;
   const stops=[west,east].map((tower,i)=>{
-    const a=i?-12.75:12.75,e=tower.e+a*de,n=tower.n+a*dn;
+    const a=i?-12.75:12.75,v=i?-7:7,e=tower.e+a*de-v*dn,n=tower.n+a*dn+v*de;
     return {id:i?'sky_island':'sky_mainland',name:i?'Sky Ride · Northerly Island':'Sky Ride · Mainland',
       e,n,y:ground(e,n),yaw_deg:(Math.atan2(de,dn)*180/Math.PI+(i?360:540))%360};
   });

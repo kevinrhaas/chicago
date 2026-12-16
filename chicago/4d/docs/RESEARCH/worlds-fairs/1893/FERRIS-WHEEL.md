@@ -4,7 +4,15 @@
 
 The first stop on the fair jaunt remains on the Midway, east of the wheel. **Full Ferris Wheel** in Go to uses the existing aerial view from the south. It stands 68 m above ground at east 3,198 m and north −11,209 m, bearing 2.5°, looking down 14°. This is a composed viewpoint for seeing the entire mechanism. The original ground station for comparing the canopy is at east 3,198.02 m and north −11,139.84 m, bearing 8°.
 
-Walk north from the south branch of the Midway to see the exit flights. Follow the other branch to the price boards and admission gates. The visitor can climb all twelve flights and return. The landing gates stay shut. The moving cars and underground engine have no accessible interior.
+Walk north from the south branch of the Midway to see the exit flights. Follow the other branch to the price boards and admission gates. The visitor can climb all twelve flights and return. The gates open for a ticketed rider. The underground engine remains inaccessible.
+
+## Taking the ride
+
+Come to the west booth on the north side at 9:15 a.m. Choose **Pay 50¢** beside the attendant or in Interact. The ticket lasts for one ride in the current visit. There is no real payment. Climb any north staircase. When the car has stopped at the gate, choose **Board**. Look around in the car, then choose **Step off** after two turns and walk down the south stairs. **Finish ride** returns early. Escape leaves the car on the south side. With reduced motion, boarding gives a still view at the crown.
+
+[Flinn’s Midway guide, entry 15](https://archive.org/details/officialguidetom00flin) describes the north entry, south exit and stepped boarding platforms. [Higinbotham’s report, p. 88](https://archive.org/details/reportofpresiden00worluoft/page/88/mode/1up) gives 50 cents for two turns and about 25 minutes. This visit condenses the turns to 100 seconds. The guide describes six stops each revolution. The model retains the existing interpretation of six loading stops followed by one continuous turn. The 9 a.m. to 6 p.m. sales window matches the daytime staffing sample. The July 1 opening and closing times for the wheel still need verification.
+
+A ticket brings a set of cars to the platforms. One moving car takes the rider through a pair of gates. The boarding plank, hinges, aisle, clear glazing and wood finish are inferred. The [June 18 account](https://chicagology.com/columbiaexpo/fair007/) describes chairs and a conductor. Those and the other passengers remain to be added. The test covers six boarding positions, return to the same level and descent on the other side in Full and Light.
 
 ## What fixes the wheel
 

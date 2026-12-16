@@ -287,7 +287,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       pickable.set(mesh,owner);
       out.census.triangles += mesh.geometry.index.count/3 * (mesh.count ?? 1);
     }
-    out.census.buildings += out.doc.neighborhood.rows.length + 6 + background.masses.length + 2 + neighbors.west;
+    out.census.buildings += out.doc.neighborhood.rows.length + out.doc.neighborhood.yards.length + 6 + background.masses.length + 2 + neighbors.west;
   } else {
     footprints.push(...await addFairBackground(out, ground, confidence, meshes, detail));
     if (footprints.length) {
@@ -311,6 +311,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.census.triangles += facade.geometry.getAttribute('position').count / 3;
   }
   if (out.doc.prairie_houses || out.doc.downtown_fronts) {
+    const { createPrairieYards } = await import('./prairie-yards-1893.js');
     const { createPrairieHouses } = await import('./prairie-houses-1893.js');
     const { createDowntownFronts } = await import('./downtown-fronts-1893.js');
     const { createCentralElevators } = await import('./central-elevators-1893.js');
@@ -326,6 +327,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       createSouthFronts(out.doc.south_fronts ?? [], ground, confidence, detail),
       createSouthStation(out.doc.south_station, ground, confidence, detail),
       createSouthWalks(out.doc, ground, confidence, detail),
+      createPrairieYards(out.doc.prairie_yards ?? [], ground, confidence, detail),
       createPrairieHouses(out.doc.prairie_houses ?? [], ground, confidence, detail),
       createDowntownFronts(out.doc.downtown_fronts ?? [], ground, confidence, detail),
     ]) {
@@ -706,7 +708,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
   }
   for (const site of approachSites) fairSites.set(site.id, site);
-  for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
+  for (const site of [...(out.doc.prairie_houses ?? []), ...(out.doc.prairie_yards ?? []), ...(out.doc.downtown_fronts ?? []), ...(out.doc.downtown_transit ?? []),
     ...(out.doc.south_fronts ?? []), ...(out.doc.central_elevators ?? [])])
     fairSites.set(site.id,site);
   if (out.doc.south_station) fairSites.set(out.doc.south_station.id, out.doc.south_station);

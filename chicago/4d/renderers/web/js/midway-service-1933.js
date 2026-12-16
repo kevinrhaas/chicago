@@ -84,24 +84,58 @@ function coach({tri,quad,box},lindy,light,axle,body) {
       box(-half,half,-.06,-.03,z*1.073-.012,z*1.073+.012,brass);
       box(-.32,-.265,.38,.69,z-.023,z+.023,steel);
     }
-    for(const x of [-half+.052,half-.052])
-      box(x-.042,x+.042,0,lindy?1.29:1.85,z-.042,z+.042,steel);
+    if(!lindy)for(const x of [-half+.052,half-.052])
+      box(x-.042,x+.042,0,1.85,z-.042,z+.042,steel);
   }
   if(lindy) {
-    // Paired pale sweeps round the foot of the open hood, as seen
-    // along the near edge of the street photograph (LC-USZ62-30120).
-    for(const end of [-1,1])for(const side of [-1,1]){
-      const rim=(t,w)=>[end*(half-.03-.34*(1-t)**2+w),.91*t*t,side*.833];
-      for(let i=0;i<5;i++){
-        const a=i/5,b=(i+1)/5;
-        quad(rim(a,-.062),rim(a,0),rim(b,0),rim(b,-.062),ivory);
+    // In the street view the light bands curve inward below the bulb
+    // arches. Join each pair of curved bows to the car body on both
+    // sides. The lower bend is steeper than the arched roof above it.
+    function bow(side,y) {
+      const segments=light?3:7;
+      const pointOn=(i,u,d)=>{
+        const t=Math.PI*i/(2*segments);
+        const x=side*(.53+(.81-u)*Math.cos(t));
+        return [x,1.45-(1.26-u)*Math.sin(t),y+d];
+      };
+      for(let i=0;i<segments;i++) {
+        const j=i+1, a=pointOn(i,0,0), b=pointOn(j,0,0);
+        const c=pointOn(j,.072,0), d=pointOn(i,.072,0);
+        // In Light the back row uses a single outward-facing sheet.
+        const facing=light && y<0 ? -side : side;
+        if(facing===1) quad(a,d,c,b,ivory);
+        else quad(a,b,c,d,ivory);
+        if(light) continue;
+        const e=pointOn(i,0,-.085), f=pointOn(j,0,-.085);
+        const g=pointOn(j,.072,-.085), k=pointOn(i,.072,-.085);
+        if(side===1) {
+          quad(e,f,g,k,steel);
+          quad(a,b,f,e,blue);
+          quad(d,k,g,c,blue);
+        } else {
+          quad(k,g,f,e,steel);
+          quad(e,f,b,a,blue);
+          quad(c,g,k,d,blue);
+        }
       }
     }
+
+    for(const side of [-1,1]){
+      bow(side,.858);
+      bow(side,-.759);
+    }
+  }
+  if(!lindy) {
+    // A single pendant hangs from each scallop and travels with it.
+    box(-.021,.021,1.42,1.55,.83,.874,steel);
+    const rim=i=>[.085*Math.cos(tau*i/6),1.374,.852+.085*Math.sin(tau*i/6)];
+    for(let i=0;i<6;i++) for(const y of [1.289,1.459])
+      tri(rim(i),rim(i+1),[0,y,.852],lamp);
   }
   const segments=light?(lindy?8:3):lindy?16:6;
   function edge(i,z,dy=0) {
     const u=2*i/segments-1;
-    return [half*u,(lindy?1.29+.54*(1-u*u):1.64+.24*u*u)+dy,z];
+    return [half*u,(lindy?1.52+.54*(1-u*u):1.71+.42*u*u)+dy,z];
   }
   for(let i=0;i<segments;i++) {
     const j=i+1;
@@ -109,7 +143,7 @@ function coach({tri,quad,box},lindy,light,axle,body) {
     quad(edge(i,.86,-.19),edge(j,.86,-.19),edge(j,.86),edge(i,.86),lindy?blue:body);
     quad(edge(j,-.86,-.19),edge(i,-.86,-.19),edge(i,-.86),edge(j,-.86),lindy?blue:brass);
     if(!light)quad(edge(i,.867,-.025),edge(j,.867,-.025),edge(j,.867),edge(i,.867),brass);
-    if(lindy || !i)for(const side of [1,-1]) {
+    if(lindy)for(const side of [1,-1]) {
       const [x,y,z]=edge(i+.5,.866*side,-.096),r=.055;
       const m=light?5:8;
       const outline=(j,d=1,h=.02)=>[x+r*d*Math.cos(j*tau/m),y+r*d*Math.sin(j*tau/m),z+h*side];
@@ -157,7 +191,7 @@ export function midwayService({record,lindy,light,xy,polar,radius,datum,rise}) {
   const mat=new THREE.Matrix4(), tilt=new THREE.Matrix4();
   const [a,b]=xy(1),[x,z]=xy(0);
   const axis=Math.atan2(b-z,a-x);
-  const car={id:slot,name:record.label,word:lindy?'Lindy Loop car':'Bozo car',halfWidth:.81,seated:true,height:lindy?1.83:1.88,
+  const car={id:slot,name:record.label,word:lindy?'Lindy Loop car':'Bozo car',halfWidth:.81,seated:true,height:lindy?2.06:2.13,
     nextStop:stop,body:{length:lindy?2.68:2.24}};
   const dwell=11, duration=lindy?30:34, period=dwell+duration+2;
   let time=0, held=false;

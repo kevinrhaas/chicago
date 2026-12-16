@@ -13539,9 +13539,11 @@
     {
       "id": "marine_cafe",
       "label": "Café de la Marine",
-      "note": "Four steep square roofs rose behind round turrets. Striped awnings shaded the dining galleries beside the bridge. The rear wing, colors, seating and dimensions are estimates.",
+      "note": "Four square towers and four round towers rise above open dining galleries. The south entrance faces the main stair. The plan follows Union News, narrower than the guidebook dimensions. Colors, heights, rear elevations and furnishings are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "arnold_marine_cafe_1893",
+        "week_at_fair_1893"
       ],
       "parts": [
         {
@@ -13581,7 +13583,7 @@
               -11023.673
             ]
           ],
-          "height_m": 10,
+          "height_m": 20.12,
           "style": "pavilion",
           "wall": "#e7d5b5",
           "roof": "#537167"
@@ -13591,9 +13593,10 @@
     {
       "id": "polish_cafe",
       "label": "Polish Café",
-      "note": "Union News mark bb. The height, finishes and roof shape are approximate.",
+      "note": "Union News mark bb. The timber galleries, projecting balconies and hipped roof follow the illustration in A Week at the Fair. Heights, bay spacing, orientation and colors are estimates.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "week_at_fair_1893"
       ],
       "parts": [
         {

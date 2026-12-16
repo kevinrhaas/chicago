@@ -149,10 +149,18 @@ export function drawMidwayRide(record,datum,bottom,api) {
   api.addService(service,meshes);
 
   if(lindy) {
-    post(center,h-.06,h+1.69,.45,metal);
-    const cap=Array.from({length:12},(_,i)=>polar(1.18,tau*i/12));
-    peak(cap,at(h+1.68),center,at(h+2.06),ivory);
-    bulb(center,h+2.17,.14);
+    // The postcard shows a pale circular brow behind the nearer cars,
+    // with a dark horizontal opening and a raised fitting over the hub.
+    const segments=light?8:16;
+    const ringAt=r=>Array.from({length:segments},(_,i)=>polar(r,-tau*i/segments));
+    post(center,h-.06,h+1.44,.45,metal);
+    block(ringAt(1.06),h+1.36,h+1.53,blue,ivory);
+    block(ringAt(.92),h+1.53,h+2.02,ink);
+    const cap=ringAt(1.14);
+    block(cap,h+2.02,h+2.14,ivory);
+    peak(cap,at(h+2.14),center,at(h+2.29),ivory);
+    post(center,h+2.26,h+2.48,.125,blue);
+    bulb(center,h+2.55,.13);
   } else {
     const hut=[[-2,1.46],[2,1.46],[2,-1.46],[-2,-1.46]].map(([x,y])=>xy(x,y-radius));
     block(hut,h-.06,h+2.3,ivory,dark);

@@ -5,6 +5,13 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Watch an 1835 return walk, a passing pair and a visitor under the 1893
+Wheel when changing the crowd renderer. Keep glances within residents'
+existing rests and keep fairgoers clear of lane ends. Extend this only
+where there are walking routes and a visible attraction.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 Keep the straight crossings and competing arrivals in the gate. Track time
@@ -50,6 +57,14 @@ them continue on their errands. The new encounters use gestures alone.
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Dating the fair entrances (15 December 2026)
+
+After [the six building comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings), look for a dated installation record for the illuminated Adler sign. Compare the entrances in General Motors photographs by tower position before assigning the lettering to a wall.
+
+## Comparing the two fairs (15 December 2026)
+
+T-4350 adds [six walks](RESEARCH/worlds-fairs/SIX-DISTRICTS.md) and a searchable list of sites with no linked view. Next seek a dated profile of the Flying Turns sign and a station photograph identifying the bank of the lagoon. Look for second angles before changing an inferred dimension.
 
 ## Midway shops and shows (15 December 2026)
 

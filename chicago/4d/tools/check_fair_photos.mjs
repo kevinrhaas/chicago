@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
+import { fairSites, register as reviewRows, planParts, keyFor } from './fair_review_register.mjs';
 import { loadHeightfield } from './measure_anchors.mjs';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
@@ -14,7 +15,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const { createContext } = await import('../renderers/web/js/context.js');
 // T-4228. Run after compile_pictures.py. --json writes the complete site and camera inventory.
-const { spotTarget } = await import('../renderers/web/js/photos-tab.js');
+const { photosTab, spotTarget } = await import('../renderers/web/js/photos-tab.js');
 const { inside } = await import('../renderers/web/js/show-me.js');
 const dataBase = new URL('../data/', import.meta.url);
 const read = async name => JSON.parse(await readFile(new URL(name + '.json', dataBase)));
@@ -51,10 +52,35 @@ for (const sceneId of ['1893','1933']) {
   } finally { globalThis.fetch = original; }
   city.group.updateMatrixWorld(true);
   const pictures = await read('pictures/'+sceneId);
-  const sites = [...city.doc.fair_districts.flatMap(d => d.buildings), city.doc.fair_landmark,
-    ...(city.doc.fair_basin?.sites ?? []), ...(city.doc.lagoon_bridges ?? [])];
-  if (city.doc.north_bridge) sites.push(city.doc.north_bridge);
-  const records = new Map(sites.map(s => [s.id, {label:s.label, views:[]}]));
+  const sites = fairSites(city.doc);
+  const records = new Map(sites.map(s => [s.id, {label:s.label, views:[], references:[]}]));
+  // Every site must remain accessible, including point landmarks, the
+  // three bridge axes and sites still lacking a comparable picture.
+  const rows=reviewRows(city.doc,pictures);
+  assert.equal(new Set(rows.map(keyFor)).size,rows.length);
+  assert.equal(new Set(rows.map(r=>r.site.id)).size,sites.length);
+  for (const site of sites) {
+    const pts=planParts(site).flatMap(p=>p.pts);
+    assert.ok(pts.length>=2 && pts.every(p=>p.length===2 && p.every(Number.isFinite)),site.id);
+  }
+  for(const [sid,refs] of Object.entries(pictures.fairReferences)) {
+    const tab=photosTab(pictures,sid,sceneId);
+    assert.ok(records.has(sid) && refs.length,sid);
+    for(const ref of refs) {
+      assert.ok(tab.links.includes(ref) && !ref.spot && !ref.held,ref.id);
+      const link=new URL(ref.url);
+      assert.equal(link.protocol,'https:');
+      assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
+        'upload.wikimedia.org','chicagology.com','calisphere.org'].includes(link.hostname));
+      if (link.hostname==='collections.carli.illinois.edu') assert.deepEqual(ref.years,[1933,1934]);
+      records.get(sid).references.push({id:ref.id,source:ref.url,title:ref.title,compare:ref.caption});
+    }
+  }
+  const gapCount=rows.filter(r=>r.kind==='gap').length;
+  const linkCount=rows.filter(r=>r.kind==='external').length;
+  const minima=sceneId==='1893' ? [49,61] : [39,62];
+  assert.ok(linkCount>=minima[0] && sites.length-gapCount>=minima[1],sceneId+' lost reference coverage');
+  console.error(sceneId,linkCount,'external references,',gapCount,'sites without gallery plates or external references');
   const cameras = new Map();
   const controls = sceneId === '1893' ? await read('traces/fairgrounds/1893/sightlines') : {};
   const links = [
@@ -131,7 +157,7 @@ for (const sceneId of ['1893','1933']) {
     else assert.deepEqual([...row.views].sort(),pics.map(p=>p.id).sort(),id);
   }
   const covered = [...records.values()].filter(r=>r.views.length);
-  const baseline = sceneId==='1893' ? [34,33,19] : [44,53,36];
+  const baseline = sceneId==='1893' ? [38,39,23] : [44,53,36];
   [covered.length,cameras.size,destinations].forEach((n,i)=>assert(n>=baseline[i],sceneId+' lost photo coverage'));
   report[sceneId] = {sites:Object.fromEntries(records),cameras:Object.fromEntries(cameras),additional};
   console.error(sceneId,covered.length+'/'+records.size,'fair sites with pictures,',

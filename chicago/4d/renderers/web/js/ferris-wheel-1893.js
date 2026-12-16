@@ -166,7 +166,15 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     }
     indices.push(k,k+1,k+2,k,k+2,k+3);
   }
-  ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels});
+  // Keep both leaves in the stationary batch. Record the hinge and
+  // vertex span while stamping so we can swing just the selected gate.
+  const leaves=[];
+  function gateLeaf(index,sign,side,x,z,draw) {
+    const first=positions.length/3;
+    draw();
+    leaves.push({index,sign,side,x,z,first,end:positions.length/3});
+  }
+  ferrisStation({access,e,n,base,box,beam,face,light,levels:platformLevels,gateLeaf});
   hub(0, 32 * foot / 12, 45 * foot, dark);
   for (const sign of [-1, 1]) {
     towerTrim(sign);
@@ -183,7 +191,24 @@ export function createCustom(building, ground, confidence, detail, access={}) {
       for (const outer of [0, 1]) {
         const footPoint = post(x, outer, 0);
         box(footPoint.x, 0.5, footPoint.z, 1.54, 1.22, 1.54, 0x8f8778);
-        beam(footPoint, post(x, outer, 1), 0.65, iron);
+        if (light || !outer) {
+          beam(footPoint, post(x, outer, 1), 0.65, iron);
+        } else {
+          // Open lattice on the two outer legs in the street photograph.
+          // Keep the shoes and bearings fixed. Station visitors see daylight
+          // between the paired chords and alternating web members.
+          const at=(t,flange)=>{
+            const v=post(x,outer,t);
+            v.x+=flange*.267;
+            return v;
+          };
+          for (const flange of [-1,1]) beam(at(0,flange),at(1,flange),.172,iron);
+          const divisions=56;
+          for (let j=0;j<divisions;j++) {
+            const side=j%2?1:-1;
+            beam(at(j/divisions,side),at((j+1)/divisions,-side),.096,edge);
+          }
+        }
       }
     }
     const bays = light ? 4 : 7;
@@ -253,36 +278,90 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   // side. Both ends have a centre door, glazed transom and brass pull.
   const w=13*foot, d=27*foot, h=cabinHeight;
   const cream=0xf3dfb0, walnut=0x764932;
-  box(0,-h+.41,0,w,.82,d,ocher);
-  box(0,-1.085,0,w-.092,1.71,d-.092,glass);
-  box(0,-.163,0,w+.135,.246,d+.19,0x9a5237);
-  box(0,-.285,0,w+.15,.087,d+.20,cream);
-  box(0,-h+.046,0,w+.125,.108,d+.155,dark);
-  for (const s of [-1,1]) {
-    const end=s*d/2;
-    box(0,-1.875,end,w,.095,.118,cream);
-    box(s*w/2,-1.875,0,.118,.095,d,cream);
-    for (let j=0; j<=5; j++) {
-      const z=(j/5-.5)*(d-.12);
-      box(s*(w/2-.04),-1.097,z,.141,1.61,.115,cream);
-      if (j<5 && !light) {
-        box(s*(w/2+.008),-2.285,z+(d-.12)/10,.033,.447,1.374,walnut);
-        box(s*(w/2+.03),-2.285,z+(d-.12)/10,.027,.38,1.31,0xd6a254);
+  // At street distance one opaque mass stands in for the glazing. In
+  // the occupied car the actual lights and both doorways must be clear.
+  function carriage(passenger) {
+    if (passenger) {
+      // Timber boards, dadoes, sills, cornice and the end door frames.
+      // Finishes and plank widths are estimates. Leave a clear aisle.
+      for (let i=0;i<20;i++) box((i-9.5)*w/20,-h-.027,0,w/20-.004,.054,d,i%3 ? 0x95603e : 0x865535);
+      for (const sign of [-1,1]) {
+        box(sign*(w/2-.05),-h+.41,0,.1,.82,d,ocher);
+        box(sign*(w/2-.04),-1.92,0,.21,.072,d,walnut);
+        box(sign*(w/2-.04),-.356,0,.19,.075,d,walnut);
+        for (const t of [-1,1]) {
+          box(t*(w/4+.26),-h+.41,sign*d/2,w/2-.52,.82,.1,ocher);
+          box(t*(w/4+.26),-1.92,sign*d/2,w/2-.52,.075,.18,walnut);
+        }
+        box(0,-.39,sign*d/2,1.14,.14,.106,cream);
+      }
+    } else {
+      box(0,-h+.41,0,w,.82,d,ocher);
+      box(0,-1.085,0,w-.092,1.71,d-.092,glass);
+    }
+    box(0,-.163,0,w+.135,.246,d+.19,0x9a5237);
+    box(0,-.285,0,w+.15,.087,d+.20,cream);
+    box(0,-h+(passenger ? -.1 : .046),0,w+.125,.108,d+.155,dark);
+    for (const s of [-1,1]) {
+      const end=s*d/2;
+      if (!passenger) box(0,-1.875,end,w,.095,.118,cream);
+      box(s*w/2,-1.875,0,.118,.095,d,cream);
+      for (let j=0; j<=5; j++) {
+        const z=(j/5-.5)*(d-.12);
+        box(s*(w/2-.04),-1.097,z,.141,1.61,.115,cream);
+        if (j<5 && !light) {
+          box(s*(w/2+.008),-2.285,z+(d-.12)/10,.033,.447,1.374,walnut);
+          box(s*(w/2+.03),-2.285,z+(d-.12)/10,.027,.38,1.31,0xd6a254);
+        }
+      }
+      if (passenger) {
+        if (s>0) door(end);
+      } else {
+        box(0,-1.47,end,1.038,2.31,.106,walnut);
+        box(0,-1.095,end+s*.067,.854,1.25,.051,glass);
+        box(0,-2.164,end+s*.067,.854,.609,.051,0xb17c42);
+      }
+      for (const t of [-1,1]) box(t*.569,-1.49,end,.109,2.357,.156,cream);
+      if (!light) {
+        if (!passenger) box(.373,-1.75,end+s*.125,.044,.341,.055,0xeac275);
+        box(s*(w/2+.012),-.63,0,.076,.053,d,trim);
+        if (!passenger) box(0,-.63,end+s*.076,w,.053,.038,trim);
+        for (const t of [-1,1]) box(t*1.21,-1.214,end,.052,1.31,.089,trim);
+        for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
       }
     }
-    box(0,-1.47,end,1.038,2.31,.106,walnut);
-    box(0,-1.095,end+s*.067,.854,1.25,.051,glass);
-    box(0,-2.164,end+s*.067,.854,.609,.051,0xb17c42);
-    for (const t of [-1,1]) box(t*.569,-1.49,end,.109,2.357,.156,cream);
-    if (!light) {
-      box(.373,-1.75,end+s*.125,.044,.341,.055,0xeac275);
-      box(s*(w/2+.012),-.63,0,.076,.053,d,trim);
-      box(0,-.63,end+s*.076,w,.053,.038,trim);
-      for (const t of [-1,1]) box(t*1.21,-1.214,end,.052,1.31,.089,trim);
-      for (const t of [-1,1]) box(t*.941,-h-.064,s*1.91,.13,.148,4.02,iron);
+  }
+  function door(end) {
+    box(0,-h+.44,end,1.03,.88,.106,walnut);
+    box(0,-h+.44,end,.84,.67,.124,0xb17c42);
+    for (const sign of [-1,1]) {
+      box(sign*.48,-1.15,end,.08,1.43,.102,walnut);
+      box(.38,-1.81,end+sign*.079,.044,.32,.048,0xeac275);
     }
   }
+  carriage(false);
   const carsMesh=batch('ferris-wheel-1893:cars',cars);
+
+  // One extra draw only while aboard. The open state replaces the
+  // threshold door with a gangplank. Mirror the car for south-side exit.
+  carriage(true);
+  const shell=indices.length;
+  door(-d/2);
+  const closed=indices.slice(shell);
+  indices.length=shell;
+  box(0,-h-.045,-4.65,1.012,.088,1.12,walnut);
+  for (const sign of [-1,1]) box(sign*.49,-h,-4.65,.034,.032,1.12,trim);
+  const plank=indices.slice(shell);
+  indices.length=shell;
+  indices.push(...closed);
+  const cabin=batch('ferris-wheel-1893:cabin');
+  carsMesh.geometry.addEventListener('dispose',()=>{
+    cabin.geometry.dispose();
+    cabin.material.dispose();
+  });
+  cabin.position.set(0,0,0);
+  carsMesh.add(cabin);
+  cabin.visible=false;
 
   // The two visible ends of the drive on each side spin in the opposite
   // direction. The engine itself was sunk beneath the eastern half.
@@ -309,12 +388,18 @@ export function createCustom(building, ground, confidence, detail, access={}) {
   // Keep the sphere in the same local frame as the moving instances.
   carsMesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),rim+6);
   gears.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,center,0),Math.hypot(gap,side)+radius+.5);
+  let selected=-1;
   function pose(angle, totalAngle) {
     wheel.rotation.z=-angle;
+    let slot=0;
     for (let i=0;i<cars;i++) {
       const phi=(i+.5)*step+angle;
-      carsMesh.setMatrixAt(i,matrix.makeTranslation(rim*Math.sin(phi),rim*Math.cos(phi),0));
+      const x=rim*Math.sin(phi), y=rim*Math.cos(phi);
+      if (i===selected) cabin.position.set(x,y,0);
+      else carsMesh.setMatrixAt(slot++,matrix.makeTranslation(x,y,0));
     }
+    carsMesh.count=slot;
+    cabin.visible=selected>=0;
     let i=0;
     matrix.makeRotationZ(totalAngle*rim/radius);
     for (const x of [-gap,gap]) for (const z of [-side,side]) {
@@ -323,18 +408,87 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     gears.instanceMatrix.needsUpdate=carsMesh.instanceMatrix.needsUpdate=true;
   }
   pose(0,0);
-  let seconds=0,last=0;
+  let seconds=0,last=0,offset=0,loading=null;
+  const platforms=Array.from({length:6},(_,i)=>{
+    const level=platformLevels[i<3 ? 2-i : i-3];
+    return {e:e+(i<3 ? -1 : 1)*level.x,n:n+6.45,y:base+level.floor};
+  });
+
+  // A quarter turn about each upright folds the leaves back onto the
+  // landing. The normal turns with the face. Undo before opening another.
+  let gate=null;
+  function swing(index,sign,direction) {
+    const {position,normal}=station.geometry.attributes;
+    for (const leaf of leaves) {
+      if (leaf.index!==index || leaf.sign!==sign) continue;
+      const turn=direction*sign*leaf.side;
+      for (let i=leaf.first;i<leaf.end;i++) {
+        const x=position.getX(i)-leaf.x, z=position.getZ(i)-leaf.z;
+        position.setXYZ(i,leaf.x+turn*z,position.getY(i),leaf.z-turn*x);
+        normal.setXYZ(i,turn*normal.getZ(i),normal.getY(i),-turn*normal.getX(i));
+      }
+    }
+    position.needsUpdate=normal.needsUpdate=true;
+  }
+  function setGate(index,sign) {
+    if ((!gate && !sign) || (gate?.index===index && gate.sign===sign)) return;
+    if (gate) swing(gate.index,gate.sign,-1);
+    gate=sign ? {index,sign} : null;
+    if (gate) swing(index,sign,1);
+    const end=sign ? plank : closed;
+    cabin.geometry.index.array.set(end,shell);
+    cabin.geometry.index.needsUpdate=true;
+    cabin.geometry.setDrawRange(0,shell+end.length);
+    cabin.rotation.y=sign===1 ? Math.PI : 0;
+  }
+
+  function dock(t) {
+    if (!loading) loading={start:last,stop:Math.ceil(last/step)};
+    const u=Math.min(1,Math.max(0,t));
+    last=loading.start+(loading.stop*step-loading.start)*u*u*(3-2*u);
+    pose(last%(2*Math.PI),last);
+  }
+  station.userData.ferris={
+    e,n,base,platforms,duration:cycle,dock,
+    // The middle of the through turn is the crown for a car that
+    // starts straight down. Offset for this particular loading berth.
+    topTime(index) {
+      return Math.round(loadingSeconds+throughSeconds/2+(index-2.5)*(throughSeconds-4)/cars);
+    },
+    ride(index,time,door=null) {
+      if (!loading) dock(1);
+      // At angle zero, slot 20 is the westernmost car at the platforms.
+      // Align to the next set of cars without rewinding the pinions.
+      selected=(20-index-loading.stop%cars+cars)%cars;
+      const elapsed=Math.max(0,Math.min(cycle,time));
+      last=loading.stop*step+(elapsed===cycle ? 4*Math.PI : ferrisAngle(elapsed));
+      pose(last%(2*Math.PI),last);
+      setGate(index,elapsed===0 && door==='north' ? -1 : elapsed===cycle && door==='south' ? 1 : 0);
+      return {e:e+cabin.position.x,n,y:base+axle+cabin.position.y-h};
+    },
+    release() {
+      if (!loading) return;
+      setGate(-1,0);
+      selected=-1;
+      // Nine full turns are a whole number of pinion revolutions.
+      last=offset=last%(18*Math.PI);
+      seconds=0;
+      loading=null;
+      pose(last%(2*Math.PI),last);
+    }
+  };
+
   station.userData.advanceRide=(dt,elevation=30,paused=false)=>{
-    if (paused || !Number.isFinite(dt) || dt<=0 || elevation<=0 || reducedMotion() ||
+    if (loading || paused || !Number.isFinite(dt) || dt<=0 || elevation<=0 || reducedMotion() ||
         !station.visible || station.parent?.visible===false) return;
     // Rim to pinion ratio is 250/9. Retaining the completed circuits
     // keeps the gears continuous through a loading or cycle boundary.
     seconds=(seconds+dt)%(9*cycle);
     const angle=ferrisAngle(seconds);
-    const total=angle+4*Math.PI*Math.floor(seconds/cycle);
+    const total=offset+angle+4*Math.PI*Math.floor(seconds/cycle);
     if (total===last) return;
     last=total;
-    pose(angle%(2*Math.PI),total);
+    pose(total%(2*Math.PI),total);
   };
   return [station,wheel,carsMesh,gears];
 

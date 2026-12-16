@@ -1,3 +1,4 @@
+import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 /** Paul Cret's Hall of Science. The plan and heights come from the fair context
  * compiler. See docs/RESEARCH/worlds-fairs/1933/HALL-OF-SCIENCE.md for the
@@ -195,6 +196,111 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     }
   }
 
+  // Guide pp. 197–198 and UIC 44–45. The display faced the inner
+  // terrace. The view across the court (guide p. 31) shows its pale back.
+  // Heights and widths follow the 603 × 750 front photograph, scaled to
+  // fit the existing rostrum. Keep the passage below the board open.
+  function arcturus(pts, floor) {
+    const e = (pts[1][0] + pts[5][0]) / 2, n = (pts[1][1] + pts[5][1]) / 2;
+    const front = facade([e, n + 1], [e, n - 1]);
+    const back = facade([e, n - 1], [e, n + 1]);
+    const s = .019, at = row => floor + (700 - row) * s;
+    const ink = 0x263444;
+    const box = (x, w, y, foot, depth, tint) =>
+      front.block((x - 306) * s, w * s, depth / 2, depth, at(foot), at(y), tint);
+    const paint = (x, w, y, foot, tint, d = .177) =>
+      front.panel((x - 306) * s, w * s, d, at(foot), at(y), tint);
+
+    // Paired plinths, outboard posts and three short ties to each jamb.
+    for (const side of [-1, 1]) {
+      const post = 306 + side * 129;
+      box(306 + side * 111, 101, 581, 702, 1.38, cream);
+      box(post, 14, 80, 581, .31, ivory);
+      box(post, 27, 76, 83, .4, stone);
+      box(306 + side * 80, 19, 515, 582, .39, ivory);
+      box(306 + side * 93, 13, 46, 519, .44, bright);
+      for (const y of [128, 315, 504]) box(306 + side * 111, 25, y, y + 34, .19, stone);
+    }
+    box(306, 201, 45, 58, .5, cream);
+    box(306, 175, 506, 519, .43, ivory);
+    front.panel(0, 175 * s, .16, at(507), at(57), ink);
+    back.panel(0, 175 * s, .16, at(507), at(57), ivory);
+    // The bottom edge over the gap can be seen from the court lawn.
+    const half = 87.5 * s;
+    for (const [x,d] of [[-half,-1],[half,-1],[half,1],[-half,-1],[half,1],[-half,1]])
+      vertex(front.xy(x,d*.215), at(519), stone);
+    for (const side of [-1, 1]) back.panel(side * 89 * s, 3 * s, .229, at(518), at(49), shade);
+
+    // Four pairs of unlit signal windows and the central instrument.
+    for (let i = 0; i < 4; i++) {
+      const x = 242 + i * 42.5;
+      paint(x, 12, 163, 175, shade);
+      paint(x, 17, 228, 245, steel);
+      paint(x, 41, 194, 210, cream);
+    }
+    paint(306, 34, 98, 145, steel);
+    paint(306, 68, 265, 299, shade);
+    paint(306, 40, 268, 296, ink, .195);
+    if (light) return;
+
+    // The landing rises between the plinths. It is on the closed roof,
+    // separate from the walkable north stair.
+    for (let i = 0; i < 8; i++)
+      front.block(0, 2.31 - i * .07, 2.18 - i * .24, .26, floor + i * .12, floor + (i + 1) * .12, stone);
+    front.block(0, 1.86, .29, 1.02, floor, floor + .96, stone);
+
+    // A schematic eastern US map under the four observatory indicators.
+    // Keep the names on the main strip. The tiny duplicate labels and
+    // the wiring on the actual map are below the scale of this model.
+    function diagram(points, d, tint) {
+      const outline = points.map(([x, y]) => new THREE.Vector2(x, -y));
+      for (const triangle of THREE.ShapeUtils.triangulateShape(outline, [])) {
+        for (const i of triangle) {
+          const [x, y] = points[i];
+          vertex(front.xy((x - 306) * s, d), at(y), tint);
+        }
+      }
+    }
+    const outline = [[221,306],[248,305],[285,327],[306,351],[345,323],[375,292],
+      [384,301],[372,322],[380,334],[361,353],[348,386],[351,407],[332,431],
+      [318,441],[329,499],[318,505],[291,471],[267,469],[254,482],[221,483]];
+    diagram(outline, .179, cream);
+    diagram(outline.map(([x,y]) => [306 + (x-306)*.975, 400+(y-400)*.985]), .189, shade);
+    diagram([[222,319],[252,299],[267,322],[291,327],[278,342],[276,332],
+      [260,330],[261,365],[252,358],[249,321]], .197, ivory);
+    diagram([[288,363],[303,348],[321,346],[305,358]], .197, ivory);
+    for (const [x,y] of [[244,355],[247,393],[323,361],[367,336]])
+      paint(x, 5, y-2.5, y+2.5, ink, .207);
+
+    // Painted lettering faces west. The two circular marks and instrument
+    // housings are simplified. No assumption about the July lighting cue.
+    const word = signWriter(floor, {vertex, light:true});
+    const glyphs = {
+      3:[[[.04,.94],[.84,.94],[.39,.55],[.7,.5],[.85,.35],[.82,.17],[.64,.05],[.25,.05],[.07,.15]]],
+      9:[[[.81,.52],[.59,.39],[.24,.39],[.08,.55],[.08,.8],[.25,.95],[.63,.95],[.81,.8],[.81,.43],[.69,.19],[.43,.04]]]
+    };
+    const label = (str, y, h, width, gap) => word(front, str, -width * s / 2,
+      (700 - y) * s, h * s, bright, {width:width*s, gap:gap*s, depth:.21, glyphs});
+    paint(306, 124, 70, 94, steel);
+    paint(306, 121, 72, 92, ink, .193);
+    label('WESTERN UNION', 88, 12, 113, 1.5);
+    label('THE LIGHT OF', 418, 10, 142, 4.2);
+    label('ARCTURUS', 441, 13, 139, 4.1);
+    label('1893', 465, 13, 68, 6);
+    for (const [i, str] of ['YERKES', 'URBANA', 'ALLEGHENY', 'HARVARD'].entries())
+      word(front, str, (242 + 42.5 * i - 324.5) * s, 494 * s, .165, ink,
+        {width:37 * s, gap:.014, depth:.2});
+    for (const x of [255, 356]) {
+      const ring = (a, r) => front.xy((x - 306 + Math.cos(a) * r) * s, .19);
+      const h = (a, r) => at(122 - Math.sin(a) * r);
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8, b = (i + 1) * Math.PI / 8;
+        for (const [angle, r] of [[a,20],[b,20],[b,17],[a,20],[b,17],[a,17]])
+          vertex(ring(angle, r), h(angle, r), silver);
+      }
+    }
+  }
+
   const stepHeight = spec.footprints.find(p => p.id === 'west').height_m;
   function sides(part, base, top, recess) {
     const { id, pts } = part;
@@ -226,7 +332,14 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
           (id === 'north_return' && i >= 6) ||
           (id === 'south_return' && i >= 5 && i <= 7) ||
           (id === 'annex' && i === 4)) continue;
-      if (id === 'north_block' && i === 3) continue;
+      // The Annex shares a wall with the north wing, the return blocks
+      // meet the Great Hall and the rostrum occupies the middle court bay.
+      // Keep the structural prisms. No door furniture on their hidden faces.
+      if ((id === 'north_block' && i >= 2) ||
+          (id === 'south_block' && i === 2) ||
+          (id === 'annex' && i === 3) ||
+          (id === 'court' && i === 1) ||
+          (id === 'rostrum' && i === 6)) continue;
       if (id === 'rostrum') {
         block(0, length, .15, .2, base - .28, base + .52, stone);
         panel(0, length, .09, base + .52, top - .55, shade);
@@ -268,6 +381,10 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const spacing = length / count;
       for (let j = 0; j < count; j++) {
         const x = (j + .5 - count / 2) * spacing;
+        if ((id === 'north' && (i === 0 || i === 4 && face.xy(x, 0)[0] > 2016)) ||
+            (id === 'north_return' && i === 5 && j < count - 1) ||
+            (id === 'north_block' && i === 1) ||
+            (id === 'south_block' && i === 0)) continue;
         entrance(face, x, Math.min(spacing - 1.4, id === 'court' ? 12.4 : 6.4), base, accent);
       }
       if (id === 'north_return' || id === 'south_return' || wing) {
@@ -356,7 +473,17 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     if (segment === 29) return;
     const bay = facade(radial(angle + Math.PI / 16, 2.8), radial(angle, 2.8));
     const w = bay.length, lintel = deck + 2.84;
-    bay.block(0, w + .06, 0, 2.67, deck, head, 0x1f4270);
+    // UIC 50 and 1133 show sky through the slender roof rail. Stop the
+    // blue panel at the sill. Keep the openings clear from both sides.
+    const sill = head - .67;
+    bay.block(0, w + .06, 0, 2.67, deck, sill, 0x1f4270);
+    bay.block(0, w, .056, .18, head - .09, head, dark);
+    const reverse = facade(bay.xy(w / 2, -.055), bay.xy(-w / 2, -.055));
+    for (let i = -5; i <= 5; i++) {
+      const at = i * .43;
+      bay.panel(at, .076, .021, sill, head - .09, steel);
+      reverse.panel(-at, .076, 0, sill, head - .09, steel);
+    }
     // Narrow vertical jambs and a recessed glazing line in the blue bays.
     for(const side of [-1,1]) {
       bay.block(side*(w*.5-.13),.24,.43,.5,deck,head-.67,0x162f51);
@@ -375,10 +502,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     }
     bay.block(0, w, .18, .2, lintel, deck + 4.59, cream);
     bay.panel(0, w, .20, deck + 4.46, deck + 4.59, shade);
-    bay.panel(0, w, .046, head - .67, head, dark);
-    bay.panel(0, w, .064, head - .58, head - .1, silver);
     if (!light) {
-      for (let i = -5; i <= 5; i++) bay.panel(i * .46, .08, .08, head - .59, head, dark);
       for (let j = -1; j <= 1; j++) bay.panel(j * 1.42, .032, .05, deck + 4.6, head - .67, blue);
       for (let y = deck + 6.73; y < head - .67; y += 2.21) bay.panel(0, w, .044, y, y + .031, dark);
       bay.canopy(0, w, .33, deck + 4.57, .085, silver);
@@ -475,7 +599,12 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const [u, v] = edge(.61 + (j + 1) * .2 / steps);
       const riser = rise + (deck - rise) * (j + 1) / steps;
       const tread = [p, q, v, u];
-      prism(tread, base - 1, riser, stone, ivory);
+      // Adjacent courses and the two continuous flank walls enclose
+      // the stair sides. Only the tread and the exposed rise face out.
+      for (const pt of [p,q,v,p,v,u]) vertex(pt, riser, ivory);
+      const prev = rise + (deck - rise) * j / steps;
+      for (const [pt,h] of [[p,prev],[q,prev],[q,riser],[p,prev],[q,riser],[p,riser]])
+        vertex(pt,h,stone);
       surface(j + 1, tread, riser);
       if (!light) {
         const { panel, length } = facade(p, q);
@@ -547,12 +676,17 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     // by one leaf so the two handles still meet there as a pair.
     function doors(a, b, count, parity = 0) {
       const pitch = (b - a) / count, pane = pitch - .31;
-      panel(direction * (a + b) / 2, b - a, .064, foot, foot + 2.88, timber);
+      // In the near view the continuous sill and push rails project
+      // beyond the glass. Keep the threshold inside the pier line.
+      const center = direction * (a + b) / 2;
+      panel(center, b - a, .064, foot, foot + 2.88, timber);
+      block(center, b - a, .24, .25, foot - .025, foot + .06, stone);
+      if (!light) block(center, b - a, .154, .12, foot + 2.61, foot + 2.68, trim);
       for (let i = 0; i < count; i++) {
         const x = direction * (a + (i + .5) * pitch);
         panel(x, pane, .085, foot + .52, foot + 1.16, glass);
         panel(x, pane, .085, foot + 1.41, foot + 2.56, glass);
-        panel(x, pitch - .04, .096, foot + 1.22, foot + 1.32, silver);
+        block(x, pitch - .04, .149, .095, foot + 1.22, foot + 1.32, silver);
         if (!light) {
           panel(x,pane,.097,foot+2.14,foot+2.56,0x6b8591);
           panel(x,pane,.098,foot+.52,foot+.77,dark);
@@ -622,6 +756,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       const recess = setBack(part);
       prism(recess?.outline ?? pts, base - 1, top, ramp ? stone : ivory, roof);
       if (!ramp) sides(part, base, top, recess);
+      if (id === 'rostrum') arcturus(pts, top);
     }
   }
   const geometry = new THREE.BufferGeometry();
