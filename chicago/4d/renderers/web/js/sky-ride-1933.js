@@ -1,11 +1,12 @@
-import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
-/** 1933 Sky Ride. Two map anchors, one mesh and a clear span for passage.
- * The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
+import { signWriter } from './exhibition-signs-1933.js';
+import { skyService, fleet, panels, track, tail, trackHeight, cableDrop } from './sky-service-1933.js';
+/** 1933 Sky Ride. Two surveyed towers, a loop of suspended cars and the
+ * open span below them. The visitor guide gives 628 ft overall and a 200 ft ride level. Truss
  * proportions and observation decks follow the Kaufmann & Fabry view.
  * Crossed stays and the lattice over the tracks follow the profile in
  * the 1933 Official Guide, p. 120, credited to Robinson & Steinman.
- * The track and equipment follow Lohr, Fair Management p. 172, and
+ * The track and equipment follow Lohr, Fair Management pp. 172 and 232–233, and
  * Newberry cards 415525 and 417608. See LAGOON.md for uncertainties. */
 import * as THREE from 'three';
 
@@ -19,16 +20,21 @@ export function createCustom(building, ground, confidence, detail) {
   const span = Math.hypot(east.e - west.e, east.n - west.n);
   const de = (east.e - west.e) / span, dn = (east.n - west.n) / span;
   const positions = [], colors = [], color = new THREE.Color();
+  let local=false;
   const steel = 0x4a5662, pale = 0x98a3ae, cable = 0x373e47;
   const trim = 0xf4edd7, red = 0xb32f29, glass = 0x26405a;
 
   // Local axes along the ride, across it and up. Each strut has its own
   // cross-section, so the open steelwork stays visible from the lagoon.
+  function point(x,y,z) {
+    if(local) positions.push(x,z,-y);
+    else positions.push(west.e + x * de - y * dn, z, -(west.n + x * dn + y * de));
+    colors.push(color.r, color.g, color.b);
+  }
   function face(p, i, j, k, l) {
     for (const id of l === undefined ? [i, j, k] : [i, j, k, i, k, l]) {
       const { x, y, z } = p[id];
-      positions.push(west.e + x * de - y * dn, z, -(west.n + x * dn + y * de));
-      colors.push(color.r, color.g, color.b);
+      point(x,y,z);
     }
   }
   function beam(a, b, width, depth, tint, ends = false) {
@@ -129,6 +135,8 @@ export function createCustom(building, ground, confidence, detail) {
   function station(x, base, dir) {
     const local = (u,v,h) => [x+dir*u,dir*v,base+h];
     const block = (u,v,h,l,w,d,tint) => box(...local(u,v,h),l,w,d,tint);
+    // The six landing slabs face the queue and the header over the lifts.
+    for(let j=0;j<6;j++)block(8.18+1.25*j,7,.013,1.238,5.64,.052,j%2?0xbcb3a0:0xc5bdae);
     // Retain the low enclosure under the outboard side of the lift bank.
     // The canopy is carried through to the outer row of narrow columns.
     block(0,-4.41,1.8,15,13.98,5,trim);
@@ -221,7 +229,6 @@ export function createCustom(building, ground, confidence, detail) {
   // The east tower print shows three flared lower bays and a nearly
   // straight upper shaft. Leave the whole boarding level free of X braces.
   const ropes = [-1.25,-.94,.94,1.25];
-  const track = 11.6;
   function tower(x, { base, height }) {
     const crown = base + height, deck = base + ride;
     const dir = x ? -1 : 1; // into the span
@@ -260,7 +267,7 @@ export function createCustom(building, ground, confidence, detail) {
       }
     }
     box(x,0,deck-.55,24,19.6,1.1,steel);
-    box(x,0,deck+.08,24.5,19.9,.2,trim);
+    box(x,0,deck+.08,23.6,19.9,.2,trim);
     // The Koss panorama shows a narrow dark line beneath the boarding
     // level. Fit the projecting beams back to the shaft and two trusses.
     for(const j of [-2,-1,0,1,2]) {
@@ -276,7 +283,8 @@ export function createCustom(building, ground, confidence, detail) {
         beam([x+k*5.8,s*8.1,deck-8],[x+k*11.5,y,deck-.8],.46,.5,steel);
         beam([x+k*5.8,s*8.1,deck-8],[x+k*6,y,deck-.8],.42,.5,steel);
         box(x+k*11.3,s*9.5,deck+3.34,.35,.35,6.67,steel);
-        box(x+k*10.5,s*track,deck+5.63,.49,3.48,.21,steel);
+        // Leave the bogie a slot through the transverse truss.
+        for (const edge of [-1,1]) box(x+k*tail,s*track+edge*1.22,deck+5.63,.49,1.04,.21,steel);
       }
       box(x,y,deck+6.46,24,.21,.21,steel);
       for (const k of [-1,1]) box(x+k*7.45,y,deck+1.28,9.1,.21,.21,steel);
@@ -310,7 +318,11 @@ export function createCustom(building, ground, confidence, detail) {
       const base=ground(west.e+ax*de-ay*dn,west.n+ax*dn+ay*de);
       const shoe=[ax,ay,base];
       const cap=[x+dir*6.45,s*9.86,tower.base+tower.height-hangerDrop];
-      const lower=[x+dir*11,s*track,tower.base+ride+5.79];
+      // Lift the lower anchorage above the curve so the car can pass
+      // underneath as it leaves the span. The arch height is inferred.
+      const lower=[x+dir*tail,s*track,tower.base+ride+11.3];
+      for(const edge of [-1,1])
+        beam([x+dir*tail,s*track+edge*1.65,tower.base+ride+7.65],lower,.24,.24,pale);
       beam(shoe,cap,.26,.26,steel);
       beam(shoe,lower,.26,.26,steel);
       if (!light) {
@@ -326,6 +338,37 @@ export function createCustom(building, ground, confidence, detail) {
   tower(0, west);
   tower(span, east);
 
+  // Lohr, p. 232. The cabins round the tower on a rigid track.
+  // Carry the trolley shoes out to the curve and leave a continuous
+  // central slot beneath the arched return for the roof hangers.
+  function returnWay(x,base,dir) {
+    const count=light?24:40;
+    const z=base+trackHeight;
+    // Collect the fan of return stays on the rear tower legs.
+    box(x+dir*5.4,0,z+21,.44,15.7,.45,steel);
+    const curve=(i,d,h)=>{
+      const a=Math.PI*i/count;
+      return [x+dir*(tail+(track+d)*Math.sin(a)),(track+d)*Math.cos(a),z+h];
+    };
+    for (const s of [-1,1]) {
+      for(const d of ropes)
+        box(x+dir*tail/2,s*(track+d),z-.046,tail,.13,.19,steel);
+      for(let i=0;i<count;i++) {
+        for(const dy of [.94,1.25])
+          beam(curve(i,s*dy,-.046),curve(i+1,s*dy,-.046),.13,.19,steel);
+        beam(curve(i,s*1.65,1.85),curve(i+1,s*1.65,1.85),.22,.28,pale);
+        if(i%4===0) beam(curve(i,s*1.65,-.1),curve(i,s*1.65,1.85),.2,.2,pale);
+      }
+    }
+    for(let i=0;i<=count;i+=4) {
+      beam(curve(i,1.65,1.85),curve(i,-1.65,1.85),.24,.24,steel);
+      if(i&&i<count)beam([x+dir*5.4,7.7*Math.cos(Math.PI*i/count),z+21],curve(i,0,1.85),.14,.14,steel);
+    }
+  }
+  returnWay(0,west.base,-1);
+  returnWay(span,east.base,1);
+
+  const windowHalf=.57;
   // The broadside view shows a doorway on each level, a belt between
   // the two window ribbons and a sharply folded, symmetrical end panel.
   function rocket(x, y, z, number) {
@@ -337,35 +380,70 @@ export function createCustom(building, ground, confidence, detail) {
       box(q,y,z+.27,.32,2.81,.18,steel);
       box(q,y,z+.11,.39,.46,.37,steel);
       for (const dy of ropes) {
-        if (light) box(q,y+dy,z+.28,.42,.17,.42,cable);
+        if (light) box(q,y+dy,z+.262,.42,.17,.42,cable);
         else {
-          const rim=i=>[q+.19*Math.cos(i*Math.PI/4),y+dy,z+.28+.19*Math.sin(i*Math.PI/4)];
+          const rim=i=>[q+.19*Math.cos(i*Math.PI/4),y+dy,z+.242+.19*Math.sin(i*Math.PI/4)];
           for (let j=0;j<8;j++) beam(rim(j),rim(j+1),.11,.11,cable);
-          box(q,y+dy,z+.28,.21,.22,.21,pale);
+          box(q,y+dy,z+.242,.21,.22,.21,pale);
         }
       }
       beam([x+s*1.64,y,z+.1],[x+s*1.25,y,mid+2.59],.22,.24,dark);
     }
     box(x,y,z+.31,3.72,.33,.16,pale);
-    box(x,y,mid,6.5,3.04,1.04,red);
+    box(x,y,z+.453,.59,.22,.157,steel);
+    // Lohr describes outward benches on both floors. Leave the central
+    // entrances clear and place the transparent sashes in a separate draw.
+    box(x,y,mid-.20,6.5,3.02,.12,pale);
     for (const t of [-1,1]) {
-      box(x,y,mid+t*1.02,6.5,2.94,1,glass);
-      box(x,y,mid+t*2.05,6.5,3,1.06,silver);
+      const floor=mid+(t>0?-.14:-2.535);
+      for(const s of [-1,1]) {
+        if(t>0) {
+          box(x,y+s*1.48,mid,6.5,.1,1.04,red);
+          if(!light) {
+            // The night broadside shows a short bar and two escutcheons
+            // in the centre bay, and a paired door on the lower deck.
+            box(x,y+s*1.557,mid+.175,1.2,.081,.055,silver);
+            for(const edge of [-1,1]) {
+              box(x+edge*.25,y+s*1.548,mid+.318,.108,.073,.13,dark);
+              box(x+edge*.081,y+s*1.56,mid-1.81,.052,.063,.28,dark);
+            }
+            box(x,y+s*1.53,mid-2.095,.045,.08,.875,trim);
+          }
+        }
+        box(x,y+s*1.47,mid+t*2.12,6.5,.1,.92,silver);
+        const bay=x+1.89*s;
+        box(bay,y,floor+.61,2.44,.105,.86,0x64382a);
+        for(const side of [-1,1]){
+          box(bay,y+.32*side,floor+.45,2.44,.56,.095,0x975038);
+          box(bay,y+.075*side,floor+.785,2.44,.08,.49,0x84452d);
+          for(const end of [-1,1])box(bay+end*.88,y+.3*side,floor+.2,.064,.47,.4,steel);
+        }
+        if(!light) {
+          box(bay,y,floor+1.07,2.49,.105,.08,pale);
+          // Shallow pressed aluminium seams below the lights and on
+          // the curved roof skirt. Leave the centre door unbroken.
+          for(const level of [1.78,2.44])
+            for(const side of [-1,1])
+              box(bay,y+side*1.524,mid+level*t,2.48,.032,.023,pale);
+          const ceiling=t>0?mid+2.535:mid-.26;
+          for(const edge of [-1,1])box(bay+1.21*edge,y,(floor+ceiling)/2,.065,.065,ceiling-floor,pale);
+        }
+      }
       box(x,y,mid+t*2.58,6.52,3.1,.09,trim);
     }
     for (const s of [-1,1]) {
       const side = y+s*1.53;
       for (const t of [-1,1]) {
-        const level = mid+t*1.02;
+        const level = mid+t*(.52+windowHalf);
         for (const edge of [-1,1]) {
-          box(x,side,level+edge*.5,6.5,.095,.068,trim);
-          if (!light) beam([x+edge*2.12,side,level-.5],
-            [x+edge*1.61,side,level+.5],.092,.08,trim);
+          box(x,side,level+edge*windowHalf,6.5,.095,.068,trim);
+          beam([x+edge*2.12,side,level-windowHalf],
+            [x+edge*1.61,side,level+windowHalf],.092,.08,trim);
         }
-        for (const j of [-3.16,-.62,.62,3.16]) box(x+j,side,level,.085,.1,1.03,trim);
+        for (const j of [-3.16,-.62,.62,3.16]) box(x+j,side,level,.085,.1,2*windowHalf+.03,trim);
         if (!light) {
-          box(x,side,level,.05,.1,1.02,trim);
-          for (const j of [-.62,.62]) box(x+j,side,mid+t*2,.061,.073,1,trim);
+          box(x,side,level,.05,.1,2*windowHalf+.02,trim);
+          for (const j of [-.62,.62]) box(x+j,side,mid+t*2.09,.061,.073,.86,trim);
         }
       }
       // Fold each end over the longitudinal axis. The centre projects
@@ -379,9 +457,13 @@ export function createCustom(building, ground, confidence, detail) {
       for (const t of [-1,1]) {
         end(0,t*.52,1.52,1.52,red);
         end(t*.52,t*2.625,1.52,1.52,silver);
-        end(t*.55,t*1.47,.46,1.09,glass,.035);
+        end(t*.61,t*1.46,.51,.99,glass,.035);
         if (!light) {
-          beam(tip(t*.53,0,.07).toArray(),tip(t*1.48,0,.07).toArray(),.084,.07,trim);
+          beam(tip(t*.58,0,.07).toArray(),tip(t*1.47,0,.07).toArray(),.084,.07,trim);
+          for(const h of [.61,1.46]) {
+            const w=h===.61?.51:.99;
+            beam(tip(t*h,-w,.055).toArray(),tip(t*h,w,.055).toArray(),.048,.05,pale);
+          }
         }
         for (const u of [-1,1]) {
           const a=tip(0,u*1.52), b=tip(t*2.625,u*1.52), c=tip(0,u*1.52);
@@ -393,7 +475,7 @@ export function createCustom(building, ground, confidence, detail) {
         }
       }
       if (!light) {
-        for (const h of [-.22,0,.22]) for (const i of [-1,1])
+        for (const h of [-.26,-.13,0,.13,.26]) for (const i of [-1,1])
           box(x+i*2.71,side,mid+h,.77,.09,.064,dark);
         // Circled car number on the belt. The front view identifies 6.
         const pt = (a,b) => [x+s*(3.93-.2476*Math.abs(b)),y+a*s,mid+b];
@@ -403,10 +485,17 @@ export function createCustom(building, ground, confidence, detail) {
         }
         const strokes = {
           1:[[-.08,.09],[0,.16],[0,-.16]],
+          2:[[-.09,.09],[-.035,.16],[.04,.16],[.096,.1],[.095,.047],[-.09,-.15],[.1,-.15]],
+          3:[[-.09,.15],[.09,.15],[-.016,.02],[.06,.003],[.103,-.065],[.074,-.135],[0,-.16],[-.088,-.12]],
           4:[[.067,-.17],[.067,.17],[-.106,-.04],[.12,-.04]],
+          5:[[.093,.15],[-.071,.15],[-.081,.005],[.006,.029],[.096,-.037],[.08,-.122],[0,-.16],[-.09,-.116]],
           6:[[.08,.16],[-.008,.15],[-.092,.018],[-.092,-.112],[0,-.17],[.092,-.12],[.092,-.034],[0,.01],[-.09,-.025]],
           7:[[-.1,.16],[.098,.16],[-.055,-.17]],
+          8:[[0,0],[.085,.05],[.08,.122],[0,.162],[-.08,.122],[-.085,.05],[.085,-.05],[.08,-.122],[0,-.162],[-.08,-.122],[-.085,-.05],[0,0]],
+          9:[[-.07,-.16],[.01,-.15],[.088,-.02],[.088,.11],[0,.16],[-.09,.1],[-.09,.015],[0,-.018],[.088,.025]],
+          10:[[.06,.15],[.145,.095],[.145,-.095],[.06,-.15],[-.011,-.095],[-.011,.095],[.06,.15]],
         }[number];
+        if(number===10)beam(pt(-.116,.14),pt(-.116,-.14),.046,.046,trim);
         for (let j=1; j<strokes.length; j++) beam(pt(...strokes[j-1]),pt(...strokes[j]),.046,.046,trim);
       }
     }
@@ -414,9 +503,8 @@ export function createCustom(building, ground, confidence, detail) {
   for (const side of [-1, 1]) {
     // 219 feet at the tracks, 200 at the platform. The broadside
     // Newberry print shows very little fall over the open span.
-    const panels = 20;
     const cableAt = (t,dy=0,h=0) => [span*t,side*track+dy,
-      west.base+(east.base-west.base)*t+219*.3048-4*1.25*t*(1-t)+h];
+      west.base+(east.base-west.base)*t+trackHeight-cableDrop(t)+h];
     for (let i=0;i<panels;i++) {
       const t=i/panels, u=(i+1)/panels;
       for (const dy of ropes) beam(cableAt(t,dy),cableAt(u,dy),.105,.105,cable);
@@ -471,19 +559,57 @@ export function createCustom(building, ground, confidence, detail) {
         for (let j=0;j<count;j++) beam(joint(j),joint(j+1),.09,.09,steel);
       }
     }
-    for (const [t,id] of side > 0 ? [[.19,6],[.58,4]] : [[.37,1],[.81,7]]) rocket(...cableAt(t), id);
+
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
-    new Float32Array(positions.length / 3).fill(1), 1));
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .76 });
-  applyFairFinish(geometry, material, building.id);
-  confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'context:fair:sky-ride-1933';
-  mesh.castShadow = mesh.receiveShadow = true;
-  return [mesh];
+  // Each car has its own number and a small local bounding sphere.
+  // The static mesh is never rewritten as the cars move.
+  function finish(name,material,instances=0) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
+      new Float32Array(positions.length / 3).fill(1), 1));
+    geometry.computeVertexNormals();
+    applyFairFinish(geometry, material, building.id);
+    const mesh = instances ? new THREE.InstancedMesh(geometry,material,instances) : new THREE.Mesh(geometry, material);
+    mesh.name = 'context:fair:sky-ride-1933'+name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    positions.length=colors.length=0;
+    return mesh;
+  }
+  const metal=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.76});
+  const towers=finish('',metal);
+  local=true;
+  const shell=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.61,side:THREE.DoubleSide});
+  const cars=Array.from({length:fleet},(_,i)=>{
+    rocket(0,0,0,i+1);
+    return finish(':rocket:'+(i+1),shell);
+  });
+  confidence?.patch(metal);
+  confidence?.patch(shell);
+  // A separate transparent draw keeps the lower window band open to
+  // the panorama, including the far bank when seated inside the cabin.
+  const glaze=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,
+    transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+  glaze.forceSinglePass=true;
+  color.setHex(glass);
+  for (const s of [-1,1]) for(const t of [-1,1]) {
+    const panel=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
+      new THREE.Vector3(i*3.23,s*1.49,-3.045+t*(.52+windowHalf)+j*windowHalf));
+    face(panel,0,1,2,3);
+  }
+  const windows=finish(':glazing',glaze,fleet);
+  windows.castShadow=false;
+  windows.boundingSphere=new THREE.Sphere(new THREE.Vector3((west.e+east.e)/2,west.base+trackHeight,-(west.n+east.n)/2),span/2+40);
+  windows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  confidence?.patch(glaze);
+  towers.fairService=skyService(west,east,span,ground,(i,e,n,z,yaw)=>{
+    const car=cars[i];
+    car.position.set(e,z,-n);
+    car.rotation.y=yaw;
+    car.updateMatrix();
+    windows.setMatrixAt(i,car.matrix);
+    if(i===fleet-1)windows.instanceMatrix.needsUpdate=true;
+  });
+  return [towers,...cars,windows];
 }

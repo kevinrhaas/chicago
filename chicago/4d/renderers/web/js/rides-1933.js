@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three';
 // April Sanborn image 3. See RIDES.md and AMUSEMENT-VIEWS.md for evidence.
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { turnsService } from './turns-service-1933.js';
 import { showEntrance, ticketWindow } from './show-fronts-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -29,11 +30,17 @@ export function drawRides(record,datum,bottom,api) {
   function tickets(x,y,z) {
     const left=x-1.25, right=x+1.25;
     const lo=turns ? .04 : base, head=y-.22;
-    block(left,right,z-1,z,lo,.942,blue);
+    // A floor and a hollow bay leave the standing clerk clear of the
+    // tray. Carry the back and side panels down to the sill.
+    if(!turns)block(left,right,z-1,z,base,.018,metal);
+    const floor=turns?lo:.018;
+    block(left,right,z-.07,z,floor,.942,blue);
+    block(left,right,z-1,z-.94,floor,1.039,blue);
+    for(const edge of [left,right-.06])block(edge,edge+.06,z-.94,z-.07,floor,.942,blue);
     panel(left+.09,right-.09,.16,.86,red,z+.012);
-    // The slot tray tops out at 1.049 m. Run the counter surface a
+    // The slot tray tops out at 1.058 m. Run the counter surface a
     // little below that so the two horizontal faces never coincide.
-    block(left-.11,right+.11,z-1,z+.19,.942,1.039,gold);
+    block(left-.11,right+.11,z-.18,z+.19,.942,1.039,gold);
     panel(left,right,1.039,1.049,metal,z+.008);
     block(left-.15,right+.15,z-1,z+.21,head,y,ivory,ivory,true);
     block(left-.09,right+.09,z-1,z+.08,head-.12,head,blue);
@@ -43,7 +50,7 @@ export function drawRides(record,datum,bottom,api) {
     }
     for (const u of [x-.595,x+.595]) {
       const f=frame(xy(u-.595,z),xy(u+.595,z));
-      ticketWindow(f,datum,api,head-.12,ivory);
+      ticketWindow(f,datum,api,head-.12,ivory,u<x,1.90);
       block(u-.552,u+.552,z-.05,z+.04,head-.54,head-.462,ivory);
       if (!light) {
         block(u-.025,u+.025,z-.052,z+.034,head-.462,head-.12,gold);
@@ -246,7 +253,11 @@ export function drawRides(record,datum,bottom,api) {
         for(const j of [0,1,2,0,2,3,2,1,0,3,2,0]) vertex(...points[j],red);
       }
     }
-    flyingTrack(api,xy,at,base,block,record.parts[1]?.height_m);
+    const curve=flyingTrack(api,xy,at,base,block,record.parts[1]?.height_m);
+    if(api.addService){
+      const {service,meshes}=turnsService(curve,xy,datum,mid,light);
+      api.addService(service,meshes);
+    }
     return;
   }
 
@@ -570,6 +581,21 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
     }
   });
 
+  // The two clear wheel paths straddle a narrow lift race. The lift is
+  // inferred from the ascent. No drive or link dimensions are known.
+  const race=sections.filter(b=>b.x>20.8 && b.z>28 && b.z<46.7);
+  for(let i=1;i<race.length;i++){
+    const a=race[i-1].point,b=race[i].point;
+    quad(a(-.133,.007),b(-.133,.007),b(.133,.007),a(.133,.007),iron);
+    for(const edge of [-.124,.124])timber(a(edge,.015),b(edge,.015),.023,metal);
+    if(light)continue;
+    const tip=(t,x)=>{
+      const start=a(x,.017),end=b(x,.017);
+      return start.map((v,j)=>v+(end[j]-v)*t);
+    };
+    for(let j=0;j<4;j++)timber(tip(j/4+.095,-.054),tip(j/4+.095,.054),.022,'#807b74');
+  }
+
   // A separate low rail descends from the north end of the canopy.
   // Its dark skirt screens the foot of the return in postcard 18.
   const spans=17;
@@ -678,4 +704,5 @@ function flyingTrack({vertex,light},xy,at,base,block,peak=12.192) {
   }
   for (let i=1;i<fence.length;i++) screen(fence[i-1],fence[i]);
   screen([22.61,44.75],[22.61,7.13]);
+  return curve;
 }

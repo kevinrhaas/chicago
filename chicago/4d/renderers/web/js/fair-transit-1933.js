@@ -1,0 +1,126 @@
+// July 1933. Stops have fixed public access points. The passenger eye and
+// the vehicle mesh use the same moving frame supplied by each renderer.
+import { reducedMotion } from './motion.js';
+
+const parked = (car,stop) => car.stop?.id === stop.id && Math.abs(car.speed) < .01;
+const degrees = 180 / Math.PI;
+const transfer = (car,stop) => Math.abs(car.y - (stop.y ?? car.y)) > 3
+  || Math.hypot(car.e - stop.e, car.n - stop.n) > 8;
+
+export function fairTransit1933(services, reduce = reducedMotion) {
+  const stations = [], places = [];
+  let active = null;
+  for (const line of services) {
+    const cars = line.cars();
+    for (const stop of line.stops) {
+      const car = cars.find(c => parked(c,stop)) ?? cars.find(c=>c.nextStop?.id===stop.id) ?? cars[0];
+      const id = 'stop:1933:' + stop.id;
+      const yaw = parked(car,stop) ? Math.atan2(car.e-stop.e,car.n-stop.n)*degrees : 0;
+      stations.push({id,line,stop,word:car.word});
+      places.push({id,platformY:car.word==='elevated train'?stop.y:undefined,e:stop.e,n:stop.n,yaw_deg:stop.yaw_deg ?? yaw,label:stop.name,
+        sub:car.word+' · Interact to board',from:'transit:1933'});
+    }
+  }
+
+  function at({line,stop}) {
+    return line.cars().find(c => parked(c,stop));
+  }
+  function boardable(e,n,reach,groundY) {
+    const offers = [];
+    for (const point of stations) {
+      const {id, stop, word} = point;
+      if (Math.hypot(e-stop.e,n-stop.n)>reach) continue;
+      if (word==='elevated train' && Number.isFinite(groundY) && Math.abs(groundY-stop.y)>1) continue;
+      const car=at(point);
+      // Offer the fixed stop even when the car is away. The ray for a
+      // click can also hit the actual car alongside it.
+      offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,
+        e:stop.e,n:stop.n,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
+        hit:car && {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
+          yaw:Math.PI-(car.travel ?? car.heading)/degrees, height:car.height ?? 3,
+          width:2*car.halfWidth,length:car.body?.length ?? 5}});
+    }
+    return offers;
+  }
+
+  function prepare(offer) {
+    const {line,stop} = offer.station;
+    let car=at(offer.station);
+    if (!car) {
+      // "Wait and board" skips the wait on this line only. Keep the other
+      // traffic and the fair clock untouched. Never board a moving car.
+      if (line.waitFor) line.waitFor(stop.id);
+      else for(let seconds=0;seconds<1800 && !at(offer.station);seconds++) line.update(1);
+      car=at(offer.station);
+    }
+    if (!car) return null;
+    active={line,id:car.id};
+    line.hold(car.id,true);
+    line.riding?.(car.id,true);
+    return {...car,kind:'fair',transfer:transfer(car,stop)};
+  }
+  function seat(id) {
+    if (id !== active?.id) return null;
+    const car=active.line.cars().find(c=>c.id===id);
+    if (!car) return null;
+    const stop=car.stop && parked(car,car.stop) ? car.stop : null;
+    return {...car,stop,transfer:stop && transfer(car,stop),
+      body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
+  }
+  function release(id) {
+    if (id !== active?.id) return;
+    active.line.hold(id,false);
+    active.line.riding?.(id,false);
+    active=null;
+  }
+  function update(dt) {
+    if (!(dt>0 && Number.isFinite(dt))) return;
+    const quiet=reduce();
+    for (const line of services) if (!quiet || active?.line===line) line.update(Math.min(dt,1));
+  }
+  const map=transitMap(services,stations);
+  function movers(){
+    return services.flatMap(line=>line.cars()).filter(c=>linesByMode[c.word]).map(c=>({
+      e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
+    }));
+  }
+  return {services,places,boardable,prepare,seat,release,update,map,movers,
+    hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
+}
+
+// Match the Stops filter and the 1871 map convention. Only draw lines
+// with an actual path. The Midway symbols mark their entrance gates.
+const linesByMode = {
+  'elevated train': ['South Side Elevated', '#8cc0ff'],
+  'miniature train': ['Miniature railroad', '#9cdc87'],
+  'electric train': ['Illinois Central', '#c9a8f7'],
+  'bus': ['Greyhound', '#ffc650'],
+  'transfer bus': ['Cermak transfer', '#ffae84'],
+  'launch': ['Lagoon shuttle', '#77daf5'],
+  'gondola': ['Gondola', '#deb583'],
+  'roller chair': ['Roller chair', '#eba4c6'],
+  'rickshaw': ['Rickshaw', '#d0dd8a'],
+  'Sky Ride car': ['Sky Ride', '#fa7869'],
+};
+const midway = ['Midway rides','#97df9d'];
+function transitMap(services,stations) {
+  const keys=new Map();
+  function style(word) {
+    const [label,colour]=linesByMode[word] ?? midway;
+    keys.set(label,{label,colour,stop:label===midway[0]});
+    return colour;
+  }
+  const stops=stations.map(({stop,word})=>({
+    at:[stop.e,stop.n],name:stop.name,colour:style(word),
+    shape:word.endsWith('train')?'square':'ring',
+  }));
+  const lines=services.flatMap(line=>line.routes ?? []).map(({pts,word,name})=>({
+    name,pts,colour:style(word),weight:1.05,
+  }));
+  const towers=stations.filter(s=>s.word==='Sky Ride car');
+  if (towers.length===2) {
+    lines.push({name:'Sky Ride',colour:style('Sky Ride car'),weight:1.1,
+      pts:towers.map(({stop:s})=>[s.e,s.n])});
+  }
+  return {lines,stops,key:[...keys.values()]};
+}

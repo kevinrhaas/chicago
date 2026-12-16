@@ -260,13 +260,18 @@ export function drawCarter(record,datum,bottom,api) {
   const counter=mid+.85;
   const ticket=[[-.86,0],[-.86,.327],[-.536,.676],[.536,.676],[.86,.327],[.86,0]]
     .map(([x,d])=>xy(counter+x,d));
-  strip(ticket.at(-1),ticket[0],bottom,datum+1.998,bronze);
+  // Leave elbow room behind the cashier opposite the tray.
+  const back=[xy(counter-.86,-.113),xy(counter+.86,-.113)];
+  strip(back[0],ticket[0],bottom,datum+1.998,bronze);
+  strip(ticket.at(-1),back[1],bottom,datum+1.998,bronze);
+  strip(back[1],back[0],bottom,datum+1.998,bronze);
+  strip(back[0],back[1],bottom,datum+1.998,ink);
   for(let i=0;i<ticket.length-1;i++) {
     const g=frame(ticket[i],ticket[i+1]),{w,ledge,panel}=g;
     ledge(0,w,0,.979,ochre,.021,bronze);
     ledge(0,w,.066,.177,bronze,.034,ink);
     ledge(-.016,w+.016,.979,1.049,gold,.074,bronze);
-    if(i===2)ticketWindow(g,datum,api,1.854,gold);
+    if(i===2)ticketWindow(g,datum,api,1.854,gold,true);
     else ledge(0,w,1.049,1.854,'#435966',.015,ink);
     for(const x of [.022,w-.022]) ledge(x-.022,x+.022,1.049,1.881,ivory,.052,bronze);
     if(i===2) {
@@ -281,7 +286,8 @@ export function drawCarter(record,datum,bottom,api) {
     ledge(-.019,w+.019,1.854,1.941,ivory,.092,ochre);
     ledge(-.028,w+.028,1.941,1.998,blue,.116,bronze);
   }
-  slab(ticket,datum+1.998,bronze);
+  slab([back[0],...ticket,back[1]],datum+.018,bronze);
+  slab([back[0],...ticket,back[1]],datum+1.998,bronze);
   // A single white globe on the standard beside the booth.
   const post=mid+2.96;
   // The lamp and the angled ticket booth stand proud of the building.

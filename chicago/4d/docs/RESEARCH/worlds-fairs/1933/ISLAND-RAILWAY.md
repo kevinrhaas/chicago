@@ -1,0 +1,15 @@
+# The miniature railroad on Enchanted Island
+
+In **Go to**, choose **Enchanted Island miniature railroad platform** or approach the sign from the children’s ride promenade. Use **Interact** to take the forward bench of the second coach. Choose **Wait and board** if the track is empty at the platform. The train returns to the same stop. Use **Get off at next stop** during the ride or **Get off** at the platform.
+
+## Historical evidence
+
+The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) lists a miniature railroad among the children’s attractions on printed p. 122. The concessions directory on p. 185 describes a “Miniature railroad operating in Enchanted Island.” The itinerary on p. 216 places the trains on Northerly Island between the Electrical Building and Horticulture. These references establish the attraction and its general location. Its operating hours on July 1 remain unknown.
+
+[April 1933 Sanborn sheet 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) fixes the neighboring galleries, theater and Magic Mountain. No track or platform has been identified on that sheet. The alignment is an estimate on open ground north of the mountain. It leaves the galleries, theater approach and children’s promenade clear.
+
+## What the model assumes
+
+The oval has two 10 m straights and two 6 m radius turns. It is centered at 2360 m east and −3277 m north. A low platform faces the promenade at 2364.98 m east and −3283.64 m north. The sign uses the guide’s description. No photograph confirms its design. The 45 cm rail spacing, steam locomotive silhouette, three open coaches, paint colors and 29 second circuit with 10 seconds at the platform are illustrative. A dated train photograph or operating plan would help resolve these details.
+
+Run `node tools/test_island_railway_1933.mjs` to exercise both detail levels. It checks the boarding surface, the seat against the moving coach, the wheel heights, separation from rendered walking paths, a full circuit, the return and a second boarding.

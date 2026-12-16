@@ -1,6 +1,8 @@
 /** The fair's Illinois Central and inland yards. Steel heads sit above a
- * repeating sleeper and ballast surface. See approaches-1933.js for trains. */
+ * repeating sleeper and ballast surface. The active motor and trailer run
+ * on the east road. See approaches-1933.js for the stationary coaches. */
 import * as THREE from 'three';
+import {electricService} from './rail-service-1933.js';
 
 function bedTexture(spec) {
   const width=256, height=128, pixels=new Uint8Array(width*height*4);
@@ -63,8 +65,8 @@ function easedTrack(line,detail) {
 // LOC ds.05672 (1933 fair panorama). Chainages run south from the
 // north end of the reconstructed IC route. Omit bridge sites, the station
 // throat and all places where the schematic yard fans run into this bed.
-// Four suburban tracks stand in for the electric service in this section.
-// Leave the outer pair, additional yard groups and sidings without wires.
+// Four central roads share these portals. The working electric pair uses
+// an outboard contact wire on the lake side. Leave the sidings bare.
 function suburbanWire(sections,pitch,ground,light) {
   const vertices=[];
   const runs=[
@@ -246,6 +248,7 @@ export function railYards(spec,ground,confidence,detail) {
     mesh('steel',rails,{color:0x979591,roughness:.43,metalness:.36})];
   if (main.at(-1)?.distance>=5460) {
     const wire=suburbanWire(main,spec.pitch_m,ground,detail==='light');
+    pieces.push(...electricService(main,spec,ground,confidence,detail));
     pieces.push(mesh('catenary',wire,{color:0x3c3935,roughness:.78,metalness:.19}));
   }
   return pieces;

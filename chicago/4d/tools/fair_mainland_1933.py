@@ -97,9 +97,14 @@ def railway(context, survey, project):
             "tie_m": [old["ties"][k] for k in ("length_m", "width_m", "spacing_m")],
             "rail_m": [old["rail"][k] for k in ("head_width_m", "height_m")],
             "source_ids": survey["source_ids"][:2] + old["sources"] + [survey["ballast_source"],
-                "kaufmann_fabry_century_progress_panorama_1933", "koss_century_progress_panorama_1933"],
+                "kaufmann_fabry_century_progress_panorama_1933", "koss_century_progress_panorama_1933",
+                "century_of_progress_1933_official_guide", "irm_illinois_central_1198", "irm_illinois_central_1380",
+                "crt_worlds_fair_service_1933", "irm_twin_coach_1932",
+                "irm_chicago_rapid_transit_1808", "irm_chicago_rapid_transit_1268"],
             "note": "Track counts, spacing, ties, grades and sidings are reconstructed. Routes follow the USGS survey and Lake Survey chart. "
-                    "The 1933 panoramas show overhead steelwork. The four electric tracks, supports and wire heights are estimates. The gaps leave uncertain junctions and crossings open."}
+                    "The 1933 panoramas show overhead steelwork. The wire supports, track assignments and boarding platforms are estimates. "
+                    "The two electric cars follow the 1926 Illinois Central motor and trailer dimensions. "
+                    "The trip between 12th, 18th and 23rd Streets illustrates suburban travel. Stops, reversals and times are reconstructed."}
 
 
 def reserve(context, water, tracks):
@@ -142,7 +147,7 @@ def compile_mainland(context, water, raster, registration):
     x0, y0, scale = project
     tracks = railway(context, survey, project)
     context["rail_yards"] = tracks
-    context["source_ids"] = sorted(set(context["source_ids"]) | {
+    context["source_ids"] = sorted(set(context["source_ids"]) | set(tracks["source_ids"]) | {
         "chicago_downtown_survey_1933", "chicagology_plymouth_old_st_marys",
         "jevne_almini_1866_plymouth_congregational_plate",
     })
@@ -201,6 +206,15 @@ def compile_mainland(context, water, raster, registration):
     if claimed:
         free[yy,xx] &= ~intersects_xy(unary_union(claimed).buffer(3.6), x0+xx*scale,y0-yy*scale)
 
+    # Extend the survey west to State after selecting the measured
+    # outlines. The 1904 records in this strip are all projected.
+    import fair_elevated_blocks_1933 as elevated
+    elevated.extend(free, project, obstacles)
+    templates = elevated.profiles(earlier)
+    western = []
+    survey["source_ids"].append(elevated.SOURCE)
+    context["source_ids"] = sorted(set(context["source_ids"]) | {elevated.SOURCE})
+
     # Partition the remaining ink, rather than filling street blocks. Only
     # contiguous rectangles at least two cells on a side and six cells in area survive.
     for y,x in zip(*np.nonzero(free)):
@@ -210,6 +224,8 @@ def compile_mainland(context, water, raster, registration):
         seed = (x*193 + y*719 + x*y*31) % 997
         large = y<290 or 420<y<600 or x>296
         limit = 8+seed%5 if large else 5+seed%3
+        if x < elevated.END:
+            limit = min(12, elevated.END-x)
         best = (0,0,0)
         width_px = limit
         for j in range(1,limit+1):
@@ -223,7 +239,9 @@ def compile_mainland(context, water, raster, registration):
             if j>=2:
                 best = max(best,(width_px*j,width_px,j))
         area,cols,rows = best
-        if area<6:
+        # Group the long western frontages. Keep narrow detached
+        # marks off the elevated corridor at this map scale.
+        if area < (28 if x < elevated.END else 6):
             continue
         free[y:y+rows,x:x+cols] = False
         e,n = round(x0+scale*(x+(cols-1)/2),2),round(y0-scale*(y+(rows-1)/2),2)
@@ -235,11 +253,21 @@ def compile_mainland(context, water, raster, registration):
         loft = area>=30 and large
         storeys = 4+seed%6 if loft and y<290 else 3+seed%4 if loft else 2+seed%3
         kind = 3 if loft else 2 if x<105 or abs(y-900)<10 else 1 if rows>=5 else 0
+        if x < elevated.END:
+            if not loft and seed%3:
+                kind = 1 if rows > cols else 0
+            pool = templates[kind]
+            h, color = pool[seed % len(pool)]
+            western.append(dict(e=e, n=n, w=w, d=d, bearing_deg=0,
+                                height_m=h, color=color, style=kind))
+            continue
         palette = earlier["palette"]["stone" if seed%6==0 else "brick"]
         masses.append(dict(e=e,n=n,w=w,d=d,bearing_deg=0,height_m=round(storeys*(3.8 if loft else 3.25)+.65,2),
                            color=palette[seed%len(palette)],style=kind))
     if not claimed or len(masses)<500:
         raise ValueError("Lost the South Side survey or Prairie Avenue measurements")
+    # Do not renumber the original district's building picks.
+    masses.extend(western)
     # Keep existing 1904 tree positions on the parkway only where the 1933
     # grid still agrees. Material and scale are proxies, not a tree census.
     plans = [rotate(box(m["e"]-m["w"]/2, m["n"]-m["d"]/2,
