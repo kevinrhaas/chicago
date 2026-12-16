@@ -9875,6 +9875,11 @@ step "The Milky Way picture holds its band, its star clouds and rifts, and no br
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
 
+step "Authored landmark plans agree with their builders (T-4086)" \
+  node tools/build_landmark_interiors_1871.mjs --check
+step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
+  node --test tools/test_interiors_landmark.mjs
+
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked
 # with the Python generator); the anachronism gate keeps undated things out of a room.
@@ -10088,6 +10093,34 @@ step "Prairie entrance heights agree with the borrowed exteriors (T-4336)" \
   python3 tools/build_prairie_stairs_1893.py --check
 step "Climb the Prairie stairs and check the substitute fronts (T-4336)" \
   node tools/test_prairie_loans.mjs --stairs
+
+step "Court windows, arch coffers and entrance proportions follow the 1893 photographs (T-4350)" \
+  node tools/test_honor_views_1893.mjs
+step "The Ho-o-den, Fisheries and Marine Café retain their galleries and roof details (T-4350)" \
+  node tools/test_island_views_1893.mjs
+step "The Ferris entrance and Midway concessions retain their measured street fronts (T-4350)" \
+  node tools/test_plaisance_views_1893.mjs
+step "The Hall of Science keeps its open railings and two-sided display (T-4350)" \
+  node tools/test_science_views_1933.mjs
+step "Flying Turns and its neighbors keep their signs, openings and walking space (T-4350)" \
+  node tools/test_amusement_views_1933.mjs
+step "Sky Ride entrances and observatory profiles remain visible at both detail settings (T-4350)" \
+  node tools/test_lagoon_views_1933.mjs
+step "The two Loop crowns have distinct profiles from the 1933 shore (T-4350)" \
+  node tools/test_midcity_1933.mjs
+
+step "The Machinery Hall gallery carries the six shafts and hood seen from the basin (T-4356)" \
+  node tools/test_machinery_views_1893.mjs
+step "The Golden Door keeps its stepped approach and paired kiosks (T-4356)" \
+  node tools/test_golden_views_1893.mjs
+step "The Fine Arts south galleries retain eleven columns and low end roofs (T-4356)" \
+  node tools/test_palace_views_1893.mjs
+step "The Adler entrance retains paired doors, a display case and fluted reveals (T-4356)" \
+  node tools/test_adler_views_1933.mjs
+step "The Travel and Transport entrance keeps the fan and its supporting lattice (T-4356)" \
+  node tools/test_travel_views_1933.mjs
+step "The General Motors south glazing stops below the roof at the curved return (T-4356)" \
+  node tools/test_motors_views_1933.mjs
 
 check_summary
 exit $CHECK_FAILED

@@ -867,6 +867,18 @@ function adlerEntrance(ctx,face,base) {
     }
   };
   pier(0,edge);pier(w/2-jamb,w/2+jamb);pier(w-edge,w);
+
+  // The little upright case between the doors is visible in both
+  // Kaufmann & Fabry views. No text can be read on the inset panel.
+  const mid=w/2, foot=rise+.31, head=foot+1.06;
+  for(const side of [-1,1]){
+    const x=mid+side*.35;
+    ledge(x-.032,x+.032,rise,foot,bronze,.11);
+  }
+  const trim=api.light ? bronze : '#a38462';
+  for(const x of [mid-.40,mid+.345])ledge(x,x+.055,foot,head,trim,.183,bronze);
+  for(const h of [foot,head-.055])ledge(mid-.345,mid+.345,h,h+.055,trim,.183,bronze);
+  panel(mid-.345,mid+.345,foot+.055,head-.055,'#81969e',.146);
   steps(ctx,face,'west',rise,6.48,w*.855,sill,base);
   for(const side of [-1,1]) {
     const l=side<0 ? edge : w/2+jamb, r=side<0 ? w/2-jamb : w-edge;
@@ -879,8 +891,17 @@ function adlerEntrance(ctx,face,base) {
       pts:porch,y:datum+rise});
     back.push(a,q,c,b);
     panel(l,r,0,rise,joint,0);
-    api.strip(a,q,datum+rise,datum+hi,shadow);
-    api.strip(c,b,datum+rise,datum+hi,shadow);
+    // The close view shows vertical folds returning to each door bank.
+    // Shape the jamb itself so the grooves remain visible from the side.
+    for(const [u,v] of [[a,q],[c,b]]){
+      const reveal=ctx.frame(u,v), count=api.light ? 3 : 5;
+      for(let k=0;k<count;k++){
+        const start=reveal.xy(k*d/count), end=reveal.xy((k+1)*d/count);
+        const ridge=reveal.xy((k+.5)*d/count,.042);
+        api.strip(start,ridge,datum+rise,datum+hi,'#89674b');
+        api.strip(ridge,end,datum+rise,datum+hi,bronze);
+      }
+    }
     api.strip(q,c,datum+hi,datum+hi,shadow,b,a);
 
     // Three bronze-framed leaves per opening in the close view. The
@@ -891,13 +912,20 @@ function adlerEntrance(ctx,face,base) {
       door.panel(x-span/2,x-size,rise,hi,'#89674b',0);
       door.panel(x+size,x+span/2,rise,hi,'#89674b',0);
       door.panel(x-size,x+size,rise,rise+.18,'#89674b',0);
-      door.panel(x-size,x+size,rise+.18,hi-.13,'#26405a',0);
+      door.panel(x-size,x+size,rise+.18,rail,'#26405a',0);
+      door.panel(x-size,x+size,rail,hi-.13,'#42616d',0);
       door.panel(x-size,x+size,hi-.13,hi,'#89674b',0);
       door.ledge(x-span/2,x+span/2,rail-.04,rail+.09,'#a38462',.073,bronze);
-      door.panel(x-.024,x+.024,rise+.18,hi-.13,bronze,.038);
+      for(const [low,top] of [[rise+.18,rail-.04],[rail+.09,hi-.13]])
+        door.ledge(x-.031,x+.031,low,top,bronze,.04,'#a38462');
+      for(const h of [rise+.68,rise+1.34,(rail+hi)/2]) {
+        if(api.light)door.panel(x-size,x+size,h-.025,h+.025,bronze,.044);
+        else for(const sign of [-1,1]) {
+          const u=x+sign*.031,v=x+sign*(size-.027);
+          door.ledge(Math.min(u,v),Math.max(u,v),h-.025,h+.025,bronze,.04,'#a38462');
+        }
+      }
       if(!api.light) {
-        for(const h of [rise+.78,rise+1.52,(rail+hi)/2])
-          door.panel(x-size,x+size,h-.021,h+.021,bronze,.03);
         for(const s of [-1,1]){
           const u=x+s*size;
           door.ledge(u-.027,u+.027,rise+.12,hi-.11,'#a38462',.049,bronze);
@@ -913,7 +941,7 @@ function adlerEntrance(ctx,face,base) {
   panel(0,w,hi,cap,base.wall,0);
   const title='THE ADLER PLANETARIUM', height=.362;
   const advance=(w*.73/height-.9)/(title.length-1);
-  signWriter(datum,api)(face,title,w*.135,hi+.078,height,'#d4d6d2',
+  signWriter(datum,api)(face,title,w*.135,hi+.078,height,bronze,
     {advance,depth:.061,radius:.044});
   for(const [l,r] of [[0,edge-.32],[w-edge+.32,w]]) {
     for(let i=0;i<4;i++) {
@@ -1263,15 +1291,26 @@ function adler(ctx) {
       }
       // The side view shows three large granite courses on the lowest
       // storey. Render the slabs directly, without a second wall behind.
+      const vent=level===2 && i%2===0;
+      const left=w/2-.48, right=w/2+.48, sill=low+.21, head=low+.81;
       const cols=api.light ? 1 : Math.round(w/1.97), rows=level ? 1 : 3;
       for (let k=0;k<rows;k++) {
         const y=low+(wallTop-low)*k/rows, z=low+(wallTop-low)*(k+1)/rows;
         const start=k ? y+.024 : y;
         if(k)panel(0,w,y,start,'#69594f',0);
+        // The guide shows dark openings just above the lower roof.
+        // Cut the aperture through the slabs and any intervening joint.
+        const stone=(a,b,tint)=>{
+          if(!vent || b<=left || a>=right) return panel(a,b,start,z,tint,0);
+          if(a<left)panel(a,left,start,z,tint,0);
+          if(b>right)panel(right,b,start,z,tint,0);
+          panel(Math.max(left,a),Math.min(right,b),start,sill,tint,0);
+          panel(Math.max(left,a),Math.min(right,b),head,z,tint,0);
+        };
         for(let j=0;j<cols;j++){
           const x=j*w/cols, r=(j+1)*w/cols;
-          if(j)panel(x,x+.018,start,z,'#69594f',0);
-          panel(j ? x+.018 : x,r,start,z,granite[(i+3*j+k)%4],0);
+          if(j)stone(x,x+.018,'#69594f');
+          stone(j ? x+.018 : x,r,granite[(i+3*j+k)%4]);
         }
       }
       for(let k=0;k<4;k++){
@@ -1280,10 +1319,17 @@ function adler(ctx) {
         if(api.light)panel(0,w,y,y+h-.018,granite[k],0);
         else ledge(0,w,y,y+h-.018,granite[k],.078,shadow);
       }
-      if(level===2 && i%2===0){
-        panel(w/2-.48,w/2+.48,low+.21,low+.81,recess,.039);
-        if(!api.light)for(let j=0;j<3;j++)
-          panel(w/2-.47,w/2+.47,low+.34+j*.155,low+.38+j*.155,bronze,.081);
+      if(vent){
+        const a=face.xy(left), b=face.xy(right), u=face.xy(left,-.22), v=face.xy(right,-.22);
+        api.strip(a,u,datum+sill,datum+head,shadow);
+        api.strip(v,b,datum+sill,datum+head,shadow);
+        api.strip(a,b,datum+sill,datum+sill,shadow,v,u);
+        api.strip(u,v,datum+head,datum+head,shadow,b,a);
+        panel(left,right,sill,head,recess,-.22);
+        if(!api.light)for(let j=1;j<=3;j++) {
+          const h=datum+sill+j*.15;
+          api.strip(face.xy(left,-.06),face.xy(right,-.06),h-.035,h+.035,bronze,v,u);
+        }
       }
     }
     api.slab(pts,datum+high,level ? attic.roof : base.roof);
@@ -1303,10 +1349,22 @@ function adler(ctx) {
   for(let k=0;k<bands;k++){
     const angle=start+(stop-start)*(k+1)/bands;
     const next=spring+radius*(Math.sin(angle)-Math.sin(start));
-    const edge=scale(row,c,k===0 ? 1.026 : 1.009);
+    let edge=scale(row,c,k===0 ? 1.026 : 1.009);
     const upper=ring(radius*Math.cos(angle),count);
-    const lip=y+Math.min(.07,(next-y)*.31);
+    // Three close horizontal folds at the foot of the dome beneath
+    // the wider copper sheets (Official Guide, p. 43).
+    let lip=y+Math.min(.07,(next-y)*.31);
     course(api,row,edge,datum+y,datum+lip,bronze);
+    if(!k){
+      for(let j=0;j<2;j++){
+        const turn=ring(11.965-.045*j,count);
+        const rim=ring(12.145-.045*j,count);
+        course(api,edge,turn,datum+lip,datum+lip+.138,'#a38462');
+        course(api,turn,rim,datum+lip+.138,datum+lip+.196,bronze);
+        lip+=.196;
+        edge=rim;
+      }
+    }
     for(let i=0;i<count;i++){
       const j=(i+1)%count;
       // Vertical joints narrow towards the cap. Share their edges with

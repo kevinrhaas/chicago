@@ -138,7 +138,7 @@ fi
 # asset base finds them in this layout. Only what interior-entry.js loads ships: the modules, the
 # room library, the lamps and the furniture kits (the generators' shells and exteriors stay home).
 rm -rf "$SITE/interiors"
-for part in lib library light furniture; do
+for part in lib library light furniture landmarks; do
   if [ -d "interiors/$part" ]; then
     mkdir -p "$SITE/interiors/$part"
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
@@ -1018,7 +1018,7 @@ python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
-  "$SITE/data/context/1893.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
+  "$SITE/data/context/1893.json" "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
 for source in map(Path, sys.argv[1:]):

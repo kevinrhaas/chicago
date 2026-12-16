@@ -32,6 +32,7 @@
 //
 // Pure: no three.js, no file access, no bare imports, so it runs in node, a worker or the page.
 
+import { stageHeight } from './stage.mjs';
 import { signedArea, onSegment, segmentOnEdge, properlyCross } from './geometry.mjs';
 import { flightDirection, ceilingPlanes, ceilingAt } from './assemble.mjs';
 import { PORTALS } from './plan.mjs';
@@ -186,7 +187,7 @@ export function bakeWalk(plan, opts = {}) {
   // floors
   for (const r of rooms) {
     const L = layerOf(r), y = floorOf(plan, parts, r), k = index.get(r.id), top = ceilingOf(r);
-    fill(r.polygon, (c, x, z) => { L.h[c] = y; L.kind[c] = WALK; L.room[c] = k; L.ceil[c] = y + top(x, z); });
+    fill(r.polygon, (c, x, z) => { L.h[c] = r.platform ? y + stageHeight(r.platform, x) : y; L.kind[c] = WALK; L.room[c] = k; L.ceil[c] = y + top(x, z); });
     // a sunk room's steps, climbing to each walked portal they meet (T-4100)
     if (r.sunk_m > 0 && r.steps?.polygon) {
       const st = r.steps, rise = r.sunk_m / st.risers, edges = portals.filter((p) => PORTALS[p.kind]?.walk

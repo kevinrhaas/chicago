@@ -337,11 +337,32 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
     if(upperLevel) {
       strut(l,y+.1,r,y+.8,z,.047,timber);
       strut(l,y+.8,r,y+.1,z-.027,.047,timber);
+      // Small diamonds and occasional upright infill in the upper
+      // gallery rail, best seen against the dark openings in plate 52.
+      const mid=(l+r)/2;
+      if(Math.abs(l-r)>1.18) box(mid-.03,mid+.03,z-.044,z+.026,y+.096,y+.79,oak);
+      const t=z-.057;
+      face(shadow,[mid-.118,t,y+.45],[mid,t,y+.302],[mid+.118,t,y+.45],[mid,t,y+.598]);
+      if(!light) {
+        const low=Math.min(l,r),high=Math.max(l,r);
+        box(low,high,z-.076,z+.048,y+.9,y+.939,shadow,true);
+      }
     } else {
       const count=Math.max(1,Math.round((r-l)/(light ? .32 : .167)));
       for(let i=0;i<count;i++) {
         const x=l+(r-l)*(i+.5)/count;
-        board(x-.034,x+.034,y+.096,y+.79,bone);
+        if(light) board(x-.034,x+.034,y+.096,y+.79,bone);
+        else {
+          // Turned spindle shoulders, beneath the continuous handrail.
+          board(x-.022,x+.022,y+.096,y+.79,bone);
+          for(const s of signs) {
+            const tint=s<0 ? shadow : bone;
+            const a=[x+s*.021,z-.015,y+.28],b=[x+s*.049,z-.015,y+.495];
+            const c=[x+s*.021,z-.015,y+.68];
+            if(s>0) face(tint,a,b,c);
+            else face(tint,c,b,a);
+          }
+        }
       }
     }
   }
@@ -353,6 +374,27 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
         strut(x,y-.8,x+s*.44,y-.21,z,.066,oak);
     }
     wall([x-.09,z],[x+.09,z]);
+  }
+  function gatheredShade(w,z,y) {
+    // One of the lower turret shades has been gathered back to the
+    // posts. Follow the photograph's short valance and diagonal folds.
+    for(let i=0;i<11;i++) {
+      const l=w*(2*i/11-1),r=l+2*w/11;
+      const color=i%2 ? stripe : ivory;
+      face(color,[l,z-.18,y-.083],[r,z-.18,y-.083],[r,z,y],[l,z,y]);
+      face(color,[l,z-.18,y-.083],[(l+r)/2,z-.18,y-.19],[r,z-.18,y-.083]);
+    }
+    for(const s of signs) for(let i=0;i<7;i++) {
+      const row=k=>{
+        const t=k/7, out=.16*Math.sin(t*pi);
+        return [[s*(w-.035-out),z-.11-.047*t,y-.84+.74*t],
+                [s*(w+.042),z-.165,y-.89+.74*t]];
+      };
+      const [a,b]=row(i),[c,d]=row(i+1);
+      const tint=i%2?stripe:bone;
+      if(s>0) face(tint,a,b,d,c);
+      else face(tint,b,a,c,d);
+    }
   }
   function awning(l,r,z,y,recess=0) {
     const width=r-l, n=Math.ceil(width/(light ? .33 : .093));
@@ -399,9 +441,11 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
       face(timber,[-span,v,upper],[span,v,upper],[0,0,upper]);
       face(oak,[span,v,upper-.23],[-span,v,upper-.23],[0,0,upper-.23]);
       face(oak,[span,v,eave-.17],[-span,v,eave-.17],[0,0,eave-.17]);
-      if(Math.abs(j+.5)<(angle===0?2:1.1)) {
+      const nearLagoon=angle===pi/2&&side<0;
+      if(Math.abs(j+.5)<(angle===0||nearLagoon?2:1.1)) {
         awning(-span,span,v-.06,eave-.2,.235);
-        awning(-span,span,v-.06,upper-.19,.235);
+        if(nearLagoon && j===-1) gatheredShade(span,v-.06,upper-.19);
+        else awning(-span,span,v-.06,upper-.19,.235);
       }
     }
   }
@@ -458,7 +502,19 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
       rail(l,r,z+.076,upper,true);
     }
     box(-.079,.079,z+.02,z+.18,upper,eave,oak);
-    if(!m) {
+    if(m) {
+      // The straight return has small suspended fittings between the
+      // braces on both levels. No light or operating state is assumed.
+      const side=(opening+entry)/2;
+      // The post splits the upper opening into two bays.
+      for(const [height,drop,centres] of [[upper-.23,.435,[0]],[eave-.17,.376,[-entry/2,entry/2]]]) {
+        for(const x of [-side,...centres,side]) {
+          const y=height-drop;
+          ring(x,z+.17,light?4:6,[[y,.032],[y+.063,.076,bone],
+            [y+.134,.056,ivory],[y+.18,.014,dark],[height,.014,oak]]);
+        }
+      }
+    } else {
       awning(-opening,opening,z-.03,eave-.2);
       awning(-opening,opening,z-.03,upper-.19);
     }
@@ -544,13 +600,21 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
       return;
     }
     ring(0,0,6,[[1.23,.033],[3.68,.033,oak],[3.85,0,gold]]);
-    const panels=light?10:18;
+    // Wide scallops hang at the parasol ribs, each with narrower
+    // alternating stripes. The hem drops between the ribs.
+    const ribs=light?8:12, bands=light?3:7, panels=ribs*bands;
     for(let i=0;i<panels;i++) {
       const p=(j,y,r)=>[r*Math.sin(j*2*pi/panels),-r*Math.cos(j*2*pi/panels),y];
-      const a=p(i,2.81,1.76),b=p(i+1,2.81,1.76);
-      face(i%2?ivory:bone,a,b,[0,0,3.58]);
-      face(shadow,b,a,[0,0,3.58]);
-      face(ivory,a,p(i+.5,2.64,1.73),b);
+      const hem=j=>2.92-.15*Math.sin(pi*(j%bands)/bands);
+      const a=p(i,hem(i),1.71),b=p(i+1,hem(i+1),1.71);
+      const top=[0,0,3.58], tint=i%2?ivory:stripe;
+      face(tint,a,b,top);
+      face(bone,b,a,top);
+      face(tint,a,p(i+.5,(hem(i)+hem(i+1))/2-.108,1.71),b);
+      if(!light && i%bands===0) {
+        const dx=.013*Math.cos(i*2*pi/panels),dz=.013*Math.sin(i*2*pi/panels);
+        face(oak,[a[0]+dx,a[1]+dz,a[2]-.03],[a[0]-dx,a[1]-dz,a[2]-.03],[0,0,3.53]);
+      }
     }
   }
   for(const s of signs) {

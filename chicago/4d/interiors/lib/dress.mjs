@@ -537,6 +537,9 @@ export function dressPlan(plan, opts) {
         for (const c of Array.isArray(got) ? got : [got]) add(r, li, piece, c, own.get(r.id).filter((x) => x.piece === piece.id).length);
       }
     }
+    // The authored auditorium supplies its own textiles, trim and seating.
+    // A domestic fallback could stand in a row or under the raised stage.
+    if (fam?.name === 'audience') continue;
     // a room left without a layer takes that layer's fallback
     for (const layer of LAYERS) {
       if (own.get(r.id).some((f) => f.layer === layer)) continue;

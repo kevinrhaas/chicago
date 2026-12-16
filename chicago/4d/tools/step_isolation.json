@@ -2688,6 +2688,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/build_landmark_interiors_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/build_landmarks.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -5982,7 +5986,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_adler_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_after_fire.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_amusement_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6498,6 +6510,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_golden_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_goto_cleanup.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6567,6 +6583,10 @@
       "wrote_ignored": []
     },
     "tools/test_historical_photo_faces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_honor_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6990,6 +7010,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_island_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_jaunt_crowd.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7326,6 +7350,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lagoon_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_landmark_bare_walls.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7398,6 +7426,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_machinery_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_mail.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7418,6 +7450,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_midcity_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_midway_counters_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7435,6 +7471,10 @@
       "wrote_ignored": []
     },
     "tools/test_moment.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_motors_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7535,6 +7575,10 @@
       "wrote_ignored": []
     },
     "tools/test_packed_heightfields.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_palace_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7647,6 +7691,10 @@
       "wrote_ignored": []
     },
     "tools/test_places.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_plaisance_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7827,6 +7875,10 @@
       "wrote_ignored": []
     },
     "tools/test_scene_selection.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_science_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8231,6 +8283,10 @@
       "wrote_ignored": []
     },
     "tools/test_travel_estimate.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_travel_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

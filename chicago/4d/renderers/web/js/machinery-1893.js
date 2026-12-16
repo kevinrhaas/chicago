@@ -85,17 +85,103 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
       block(x-r*1.44,x+r*1.44,z-r*1.44,z+r*1.44,h-r*.27,h,trim);
     }
   }
+  // The three bays behind the pavilion columns in plate 25. Only the
+  // middle opening has a curved hood, with a second light above it.
+  function galleryBay(x,t,center) {
+    const w=center ? .98 : .83;
+    glass(x-w,x+w,t-.04,6.62,10.03,center,dark);
+    for (const s of signs) {
+      const u=x+s*(w+.15);
+      panel(u-.16,u+.16,t-.21,6.62,10.38,stone);
+      if (!light) {
+        // The two side openings meet at right angles. A projecting
+        // jamb there would cut across the return's glazing.
+        if (center) {
+          const a=xy(x+s*w,t-.04), b=xy(x+s*w,t-.21);
+          strip(s>0?b:a,s>0?a:b,datum+6.62,datum+10.09,back);
+        }
+        panel(u-.045,u+.045,t-.24,6.62,10.38,trim);
+      }
+    }
+    panel(x-w-.31,x+w+.31,t-.23,10.03,10.38,ivory);
+    if (!center) panel(x-1.31,x+1.31,t-.29,10.34,10.56,stone);
+    else if (light) panel(x-1.68,x+1.68,t-.42,10.34,10.56,stone);
+    else block(x-1.68,x+1.68,t-.42,t,10.34,10.56,stone,trim);
+    if (!center) return;
+    glass(x-1.13,x+1.13,t-.04,12.62,15.24,false,dark);
+    panel(x-1.29,x+1.29,t-.23,12.44,12.64,stone);
+    if (!light) for (const s of signs) {
+      const u=x+s*1.23;
+      panel(u-.12,u+.12,t-.15,12.64,15.3,stone);
+      panel(u-.25,u+.25,t-.27,12.39,12.71,trim);
+    }
+    const n=light?6:10;
+    const arc=(j,r,d)=>[x+r*Math.cos(j*pi/n),t-d,10.55+r*Math.sin(j*pi/n)];
+    for(let j=0;j<n;j++) {
+      face(stone,arc(j,1.33,.27),arc(j,1.6,.43),arc(j+1,1.6,.43),arc(j+1,1.33,.27));
+      if (!light) {
+        face(line,arc(j,1.6,.43),arc(j,1.6,0),arc(j+1,1.6,0),arc(j+1,1.6,.43));
+        face(trim,arc(j,1.17,.19),arc(j,1.33,.22),arc(j+1,1.33,.22),arc(j+1,1.17,.19));
+      }
+    }
+    if (!light) {
+      // A raised roundel in the tympanum.
+      const rim=j=>[x+.42*Math.cos(j*pi/4),t-.18,11.09+.42*Math.sin(j*pi/4)];
+      for(let j=0;j<8;j++) face(j<4?ivory:stone,rim(j),rim(j+1),[x,t-.36,11.09]);
+    }
+  }
+  // Mirroring an ornament also reverses its winding. Keep the face
+  // toward the viewer on each half of a swag or scroll.
+  function relief(s,tint,p,q,r,t) {
+    if (s>0) face(tint,p,q,r,t);
+    else if (t) face(tint,t,r,q,p);
+    else face(tint,r,q,p);
+  }
+  function galleryColumn(u,f) {
+    // The six parapet posts align with the six shafts below. Two
+    // adjoining galleries share a shaft and base at the corner.
+    const z=1.65;
+    if (u < (side%2?D:W)-z-.01) {
+      column(u,z,light?6.49:7.24,16.56,.64);
+      if(!light) {
+        block(u-.68,u+.68,z-.68,z+.68,6.48,7.42,stone,trim);
+        block(u-.70,u+.70,z-.70,z+.70,16.12,16.55,trim);
+      }
+    }
+    profile(u,.64,4,light?[[20,.5],[20.84,.48,stone],[21.87,.05,trim]]:
+      [[20,.51],[20.28,.52,trim],[20.42,.26,line],[21.04,.5,stone],
+       [21.31,.25,ivory],[21.87,.06,trim]]);
+    if(light) return;
+    // Projecting swags and a pendant on each shaft.
+    const p=(dx,d,h)=>[u+dx,z-.60+d,h];
+    for(const s of signs) {
+      const a=p(0,-.10,14.85), b=p(s*.37,.08,14.11), c=p(s*.51,.5,13.94);
+      const lift=([x,z,h])=>[x,z,h+.29];
+      relief(s,line,a,b,lift(b),lift(a));
+      relief(s,line,b,c,lift(c),lift(b));
+      relief(s,trim,lift(a),lift(b),p(s*.32,.22,14.53),p(0,.13,15.21));
+      relief(s,stone,p(0,-.20,14.29),p(s*.11,.09,14.72),p(0,-.10,15.02));
+      relief(-s,line,p(0,-.20,14.29),p(.25*s,.14,13.83),p(0,.11,13.18));
+      relief(-s,trim,p(0,.12,15.49),p(.45*s,.34,15.13),p(0,-.21,14.78));
+    }
+    panel(u-.54,u+.54,f-.79,18.58,19.72,stone);
+    panel(u-.45,u+.45,f-.83,18.69,19.63,trim);
+    const rim=j=>[u+.36*Math.cos(j*pi/3),f-.87,19.15+.36*Math.sin(j*pi/3)];
+    for(let j=0;j<6;j++) face(j<3?stone:line,rim(j),rim(j+1),[u,f-.99,19.15]);
+  }
   function arcade(l,r,n,f,corner=false) {
-    const bay=(r-l)/n, t=5.25, count=light?4:6;
+    const bay=(r-l)/n, t=5.25, count=corner?(light?6:10):(light?4:6);
+    const shafts=corner?[l+.35,l+1.78,l+bay,r-bay,r-1.78,r-.35]:null;
     // Cut the arch through to a dark inner door. The outer fillet and
     // soffit follow the same curve. The raised gallery sits on its crown.
     panel(l,r,t,base,6.49,dark);
-    panel(l,r,t,6.49,17.6,'#5c5148');
+    panel(l,r,t,6.49,17.6,corner?'#a89987':'#5c5148');
     for (let i=0;i<n;i++) {
       const x=l+(i+.5)*bay, w=corner?(i===1?1.95:1.64):bay*.36, spring=corner?3.54:3.82;
       glass(x-w,x+w,t-.036,.04,4.72,true,'#82654a');
-      glass(x-.99,x+.99,t-.04,7.01,12.64,false,'#847e6f');
-      if (!light) {
+      if (corner) galleryBay(x,t,i===1);
+      else glass(x-.99,x+.99,t-.04,7.01,12.64,false,'#847e6f');
+      if (!light && !corner) {
         glass(x-1,x+1,t-.04,13.02,15.38,false,'#736c60');
         panel(x-1.13,x+1.13,t-.08,15.37,15.57,stone);
       }
@@ -117,7 +203,32 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
         if (!light) face(trim,q.map((v,k)=>k===1?v-.064:v),
           p.map((v,k)=>k===1?v-.064:v),at(j,w+.195,f-.064),at(j+1,w+.195,f-.064));
       }
-      if (!light) {
+      if (corner) {
+        // Close-spaced balusters between the pedestals of each pair.
+        const left=shafts[i+1]+.68, right=shafts[i+2]-.68;
+        const posts=Math.round((right-left)/(light ? .52 : .29));
+        for(let j=0;j<posts;j++) {
+          const u=left+(j+.5)*(right-left)/posts;
+          panel(u-.075,u+.075,f-.03,6.54,7.23,ivory);
+          if(!light) panel(u-.11,u+.11,f-.06,6.62,6.83,stone);
+        }
+        if (!light) {
+          // The upper band has dark fields of relief between the six
+          // posts. Keep the paired scroll silhouettes, omit the carving.
+          const mid=(left+right)/2, step=(right-left)/8;
+          panel(left,right,f-.77,18.74,19.56,back);
+          for (const s of signs) {
+            const p=(du,h,d)=>[mid+s*du*step,f-d,h];
+            relief(s,stone,p(0,19.13,.89),p(.99,18.77,.81),p(2.75,19.54,.82),p(1,19.53,.86));
+            relief(s,ivory,p(1.28,18.77,.81),p(3.98,18.95,.8),p(3.26,19.56,.87),p(2.54,19.4,.9));
+          }
+          face(trim,[mid-.35,f-.91,19.16],[mid,f-.94,18.69],
+            [mid+.35,f-.91,19.16],[mid,f-.94,19.61]);
+          const crown=spring+w;
+          face(stone,[x-.14,f-.09,crown+.04],[x+.14,f-.09,crown+.04],
+            [x+.31,f-.16,6.15],[x-.31,f-.16,6.15]);
+        }
+      } else if (!light) {
         const left=l+i*bay;
         for(let j=0;j<6;j++){
           const xx=left+(j+.5)*bay/6;
@@ -128,28 +239,8 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
     if (corner) {
       // The outer pairs are close-set. The two free columns align with
       // the piers between the three arches below (plate 25).
-      for (const offset of [0,1.42,bay,2*bay,3*bay-1.42,3*bay]) {
-        const u=l+offset;
-        column(u,f+.65,6.39,16.56,.64);
-        if (!light) {
-          block(u-.75,u+.75,f-.11,f+1.41,6.48,7.42,stone,trim);
-          block(u-.81,u+.81,f-.16,f+1.46,16.12,16.55,trim);
-          for (const s of signs) {
-            const p=[u,f+.03,14.7], q=[u+s*.59,f+.38,13.56];
-            const lift=([x,z,h])=>[x,z,h+.29];
-            face(line,p,q,lift(q),lift(p));
-            face(stone,q,p,lift(p),lift(q));
-          }
-        }
-      }
+      for (const u of shafts) galleryColumn(u,f);
       lettering('PALACE OF MECHANIC ARTS',11.9,.66,17.13,(u,y)=>[(l+r)/2+u,f-.22,y]);
-      if (!light) for (let j=0;j<5;j++) {
-        const u=l+.75+j*(r-l-1.5)/4;
-        panel(u-.69,u+.69,f-.79,18.58,19.72,stone);
-        panel(u-.55,u+.55,f-.83,18.69,19.63,trim);
-        panel(u-.32,u+.32,f-.87,18.86,19.45,line);
-        panel(u-.21,u+.21,f-.90,18.96,19.34,ivory);
-      }
     } else for (let i=0;i<=n;i++) {
       const u=l+i*bay;
       column(u,f+.63,6.39,16.56,.56);
@@ -609,8 +700,10 @@ export function drawMachinery(record, datum, bottom, {light, strip, vertex, slab
   side=0;
   for(const [x,z] of [[10,10],[W-10,10],[10,D-10]]) {
     corner(x,z);
+    // End the square piers at the arcade roof so the outer shafts of
+    // the six-column gallery remain visible from the court.
     for(const u of signs) for(const v of signs)
-      block(x+u*8.61-.80,x+u*8.61+.80,z+v*8.61-.8,z+v*8.61+.8,base,18.59,ivory);
+      block(x+u*8.61-.80,x+u*8.61+.80,z+v*8.61-.8,z+v*8.61+.8,base,6.22,ivory);
   }
   // Return the arcade onto the short side of each end pavilion.
   side=1;arcade(1.3,18.7,3,1.16,true);

@@ -5,6 +5,13 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Inside Crosby’s Opera House (15 December 2026)
+
+The first authored 1871 landmark uses the same door, lighting and walking
+code as generated interiors. Compare the tiers, boxes, stage and curtains
+against the 1866 engraving before closing T-4086. The gallery, studios and
+offices still await their separate T-4087 review.
+
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
 Watch an 1835 return walk, a passing pair and a visitor under the 1893
@@ -46,6 +53,17 @@ Turning can reclaim slots behind the viewer once their distant images are
 ready. Balanced and Light keep their limits. Use `tools/qa_crowd_walk.mjs`
 to repeat the walk across devices.
 
+## Ride controls and 1904 stories (15 December 2026)
+
+Interact lists the current ride’s actions before nearby people and places.
+On a stopped coach, the ride bar also offers the reins and, when the route
+is clear, the option to let the driver continue. Check both from the box
+on Prairie Avenue, including a camera view behind the carriage.
+
+In 1904, check both story choices with May Howe and switch reading ages
+during “A society wedding”. The words heard should follow the paragraphs
+on the card.
+
 ## Life along the shop windows (15 December 2026)
 
 On a daytime walk through 1871 before the fire, look for someone slowing
@@ -57,6 +75,14 @@ them continue on their errands. The new encounters use gestures alone.
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Dating the fair entrances (15 December 2026)
+
+After [the six building comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings), look for a dated installation record for the illuminated Adler sign. Compare the entrances in General Motors photographs by tower position before assigning the lettering to a wall.
+
+## Comparing the two fairs (15 December 2026)
+
+T-4350 adds [six walks](RESEARCH/worlds-fairs/SIX-DISTRICTS.md) and a searchable list of sites with no linked view. Next seek a dated profile of the Flying Turns sign and a station photograph identifying the bank of the lagoon. Look for second angles before changing an inferred dimension.
 
 ## Midway shops and shows (15 December 2026)
 

@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, ShapeUtils, Vector2, Vector3 } from 'three';
-// April Sanborn image 3. For the source of each elevation see RIDES.md.
+// April Sanborn image 3. See RIDES.md and AMUSEMENT-VIEWS.md for evidence.
 import { facadeFrame } from './exhibition-facades-1933.js';
+import { showEntrance, ticketWindow } from './show-fronts-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const ivory='#ffedcc', blue='#254458', red='#a63628', gold='#ce9140';
@@ -22,20 +23,51 @@ export function drawRides(record,datum,bottom,api) {
     if (soffit) for (const i of [0,2,1,0,3,2]) vertex(p[i],at(lo),metal);
   }
 
+  // The two concessions use a common reconstruction of a glazed booth.
+  // Each opening has a tray and real returns behind the pane. The side
+  // lights are visible along the two Flying Turns entry lanes.
   function tickets(x,y,z) {
-    const half=1.25;
-    block(x-half,x+half,z-1,z,turns ? .04 : base,y-.2,blue);
-    panel(x-1.1,x+1.1,1.08,y-.23,glass,z+.03);
-    panel(x-.08,x+.08,1.08,y-.23,ivory,z+.06);
-    if (!light) {
-      panel(x-1.1,x+1.1,y-.71,y-.62,ivory,z+.07);
-      for (const dx of [-.59,.59]) {
-        panel(x+dx-.24,x+dx+.24,1.08,1.32,dark,z+.08);
+    const left=x-1.25, right=x+1.25;
+    const lo=turns ? .04 : base, head=y-.22;
+    block(left,right,z-1,z,lo,.942,blue);
+    panel(left+.09,right-.09,.16,.86,red,z+.012);
+    // The slot tray tops out at 1.049 m. Run the counter surface a
+    // little below that so the two horizontal faces never coincide.
+    block(left-.11,right+.11,z-1,z+.19,.942,1.039,gold);
+    panel(left,right,1.039,1.049,metal,z+.008);
+    block(left-.15,right+.15,z-1,z+.21,head,y,ivory,ivory,true);
+    block(left-.09,right+.09,z-1,z+.08,head-.12,head,blue);
+    for(const u of [left+.055,x,right-.055]) {
+      block(u-.055,u+.055,z-.12,z+.055,1.039,head-.12,ivory);
+      if(!light) panel(u-.014,u+.014,1.32,head-.15,gold,z+.062);
+    }
+    for (const u of [x-.595,x+.595]) {
+      const f=frame(xy(u-.595,z),xy(u+.595,z));
+      ticketWindow(f,datum,api,head-.12,ivory);
+      block(u-.552,u+.552,z-.05,z+.04,head-.54,head-.462,ivory);
+      if (!light) {
+        block(u-.025,u+.025,z-.052,z+.034,head-.462,head-.12,gold);
+        for(const v of [u-.35,u+.35]) panel(v-.01,v+.01,.18,.84,blue,z+.02);
       }
     }
-    panel(x-1.1,x+1.1,.14,.91,red,z+.03);
-    block(x-half-.12,x+half+.12,z-.1,z+.24,.96,1.08,gold);
-    block(x-half-.15,x+half+.15,z-1,z+.21,y-.2,y,ivory);
+    // A shaded rear door screens the view through both ticket slots.
+    const rear=frame(xy(right,z-1),xy(left,z-1));
+    rear.panel(0,rear.w,1.039,head,blue);
+    if(!light) {
+      rear.panel(.82,1.68,.13,2.21,metal,.016);
+      rear.panel(.9,1.6,1.28,2.1,glass,.034);
+      rear.ledge(.9,1.1,1.14,1.18,gold,.077);
+    }
+    for(const u of [left,right]) {
+      const a=xy(u,z-.12),b=xy(u,z-1);
+      const side=u===left ? frame(b,a) : frame(a,b);
+      side.panel(0,side.w,1.039,head-.12,glass);
+      side.ledge(side.w-.08,side.w,1.039,head-.12,ivory,.032);
+      side.ledge(0,.08,1.039,head-.12,ivory,.032);
+      side.ledge(.41,.47,1.049,head-.12,ivory,.04);
+      side.ledge(0,side.w,head-.54,head-.462,ivory,.041);
+      side.panel(.02,side.w-.02,.16,.86,red,.012);
+    }
   }
 
   if (turns) {
@@ -97,16 +129,11 @@ export function drawRides(record,datum,bottom,api) {
         block(x-.04,x+.04,-2.58,-.44,y,y+.08,gold);
     }
     tickets(mid,h-.25,-.68);
-    for(const x of [mid-1.25,mid+1.25]) {
-      block(x-.039,x+.039,-1.71,-.66,1.12,h-.64,glass);
-      block(x-.062,x+.062,-1.72,-.66,h-1.02,h-.95,ivory);
-      block(x-.062,x+.062,-1.42,-1.35,1.09,h-.52,ivory);
-    }
     // A shallow stepped shade projects over the booth. No further
     // wording can be read beneath the sign in the street photograph.
     block(mid-1.36,mid+1.36,-.56,-.27,h-.69,h-.57,blue);
     block(mid-1.42,mid+1.42,-.56,-.19,h-.57,h-.49,ivory);
-    // Three short rules at the north corner and a thin edge below them.
+    // Three dark rules on the north fascia above the continuous edge.
     for (const face of [north,front,frame(c,b)]) {
       if (face!==front) face.panel(0,face.w,h,rim,blue,.02);
       face.panel(0,face.w,h,h+.13,blue,.035);
@@ -115,9 +142,35 @@ export function drawRides(record,datum,bottom,api) {
         const y=h+.31+i*.31;
         const span=face===front ? face.w : .86;
         const start=face===north ? face.w-span : 0;
-        face.panel(start,start+span,y,y+.085,ivory,.04);
+        face.panel(start,start+span,y,y+.085,face===front ? blue : dark,.04);
       }
     }
+    // Two small fittings stand clear against the dark end fascia in
+    // LC-USZ62-30120. A closer row turns the corner along the street.
+    // Tilt the hoods back toward the sign, with the lens above the rim.
+    function footlight(f,x,out) {
+      const segments=light ? 4 : 8;
+      const foot=frame(f.xy(x-.04,out-.044),f.xy(x+.04,out-.044));
+      foot.ledge(0,.08,h-.015,h+.176,metal,.088);
+      function rim(j,r,t) {
+        const a=j*2*Math.PI/segments;
+        const v=r*Math.sin(a);
+        return [f.xy(x+r*Math.cos(a),out-.8*v-.6*t),at(h+.19-.6*v+.8*t)];
+      }
+      const triangle=(a,b,c,tint)=>{
+        vertex(...a,tint); vertex(...b,tint); vertex(...c,tint);
+      };
+      const base=rim(0,0,-.113), top=rim(0,0,.144);
+      for(let j=0;j<segments;j++) {
+        const a=rim(j,.072,-.1),b=rim(j+1,.072,-.1);
+        const c=rim(j+1,.146,.121),d=rim(j,.146,.121);
+        triangle(base,b,a,dark);
+        triangle(a,b,c,metal); triangle(a,c,d,metal);
+        triangle(top,d,c,ivory);
+      }
+    }
+    for(const f of [.17,.5]) footlight(north,depth*f,.374);
+    for(let k=0;k<10;k++) footlight(front,1.13+k*(w-2.26)/9,.587);
     // LC-USZ62-30120. The north board stands clear of the parapet.
     const centre=depth/2, sign=rim+.26;
     for (const x of [centre-2.45,centre+2.45])
@@ -200,7 +253,11 @@ export function drawRides(record,datum,bottom,api) {
   // Duke Mills. The rear three-quarter view on postcard 18 shows a
   // ribbed light roof, two tapering ends and the back of a radiating fan.
   const depth=frame(a,d).w;
-  for(const edge of [front,frame(a,d),frame(d,c),frame(c,b)]) {
+  // The street face has two shaded entrance reveals behind the booth.
+  // Keep the walk at the doorway and around the projecting counter.
+  api.walkEdges(record.parts[0],[a,b,c,d,a],
+    [xy(mid-1.25),xy(mid-1.25,1.19),xy(mid+1.25,1.19),xy(mid+1.25)]);
+  for(const edge of [frame(a,d),frame(d,c),frame(c,b)]) {
     edge.panel(0,edge.w,base,.36,metal,0);
     edge.panel(0,edge.w,.36,h-.15,wall,0);
     edge.panel(0,edge.w,h-.15,h,'#dad2bc',0);
@@ -250,10 +307,35 @@ export function drawRides(record,datum,bottom,api) {
       vertex(...fan(j===0 || j===3 ? l : r,radius,j<2 ? -.21 : .13),blue);
   }
 
+  // On postcard 18, the ribs continue to the dark perimeter of the
+  // fan. Give the radial members edges on both faces of the screen.
+  for(const side of [-1,1]) {
+    const base=side<0 ? -.207 : .127, tip=base+side*.086;
+    for(let i=1;i<14;i++) {
+      const t=i*Math.PI/14;
+      const point=(u,z)=>{
+        const radius=u===0 || u===1 ? 1.16 : 3.751;
+        const sign=u===0 || u===3 ? 1 : -1;
+        return fan(t+sign*.041/radius,radius,z);
+      };
+      const order=side>0 ? [0,1,2,3] : [3,2,1,0];
+      const screen=order.map(k=>point(k,tip)), root=order.map(k=>point(k,base));
+      for(const k of [0,1,2,0,2,3]) vertex(...screen[k],side<0 ? dark : ivory);
+      if(!light) for(let k=0;k<4;k++){
+        const j=(k+1)%4;
+        for(const p of [root[k],root[j],screen[j],root[k],screen[j],screen[k]]) vertex(...p,metal);
+      }
+    }
+  }
+
   // The guide advertisement supplies the display name. The street-side
   // openings and ticket booth are interpretations of the show frontage.
-  panel(1.72,w-1.72,.04,h,blue,.04);
-  panel(mid-4.27,mid+4.27,.03,3.7,dark,.07);
+  showEntrance(front,datum,bottom,api,h,blue,mid-4.27,mid+4.27,3.69,1.16,metal);
+  for(const x of [mid-4.27,mid+4.27]) {
+    ledge(x-.097,x+.097,.05,3.68,gold,.118,red);
+    block(x-.079,x+.079,-1.16,.01,.07,3.68,red);
+  }
+  block(mid-4.27,mid+4.27,-1.16,.026,3.53,3.69,metal,metal,true);
   for (const side of [-1,1]) {
     const x=mid+side*5.97;
     ledge(x-1.22,x+1.22,.47,3.68,gold,.15);

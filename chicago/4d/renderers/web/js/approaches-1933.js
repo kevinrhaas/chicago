@@ -158,6 +158,62 @@ export function approaches(rail,ground,confidence,detail) {
         }
       }
     }
+    // The light Mather shaft and the much darker Carbide and Carbon
+    // tower are distinct against the sky. See SKYLINE-VIEWS.md for
+    // the Koss crop and the nearer 1928 and 1929 views.
+    if(row[0]==='Mather') {
+      const ivory=0xb8aea0, sash=0x817b75;
+      tier(0,0,-4,w,d,.56*h+4);
+      // Eight flat faces rise above the rectangular office block. Keep
+      // the stepped upper lantern and the thin ribs even in Light.
+      const corners=Array.from({length:8},(_,j)=>{
+        const a=(j+.5)*Math.PI/4;
+        return [Math.cos(a),Math.sin(a)];
+      });
+      function octagon(bottom,top,radius,tint) {
+        const ring=z=>corners.map(([u,v])=>pos(u*radius,v*radius,z*h));
+        const lo=ring(bottom),hi=ring(top);
+        for(let j=0;j<8;j++) {
+          const k=(j+1)%8;
+          quad(lo[j],lo[k],hi[k],hi[j],tint);
+        }
+        quad(hi[0],hi[1],hi[2],hi[3],tint);
+        quad(hi[0],hi[3],hi[4],hi[7],tint);
+        quad(hi[4],hi[5],hi[6],hi[7],tint);
+      }
+      octagon(.56,.61,10.7,ivory);
+      octagon(.61,.88,9.2,sash);
+      octagon(.88,.945,7.65,sash);
+      if(!light) for(const sill of [.68,.845,.875]) octagon(sill,sill+.006,9.38,ivory);
+      octagon(.945,.978,5.05,ivory);
+      octagon(.978,1,2.58,cap);
+      for(const [u,v] of corners) {
+        block(9.1*u,9.1*v,.60*h,1.58,1.58,.30*h,ivory);
+        block(7.6*u,7.6*v,.88*h,1.33,1.33,.077*h,ivory);
+        if(!light) block(5*u,5*v,.945*h,.85,.85,.042*h,ivory);
+      }
+      continue;
+    }
+    if(row[0]==='Carbide and Carbon') {
+      const green=0x34413c, dark=0x232c2b, gilding=0xb39859;
+      tier(0,0,-4,w,d,.54*h+4);
+      block(0,0,.54*h,19,22,.313*h,dark);
+      block(0,0,.853*h,16.6,19.6,.059*h,green);
+      block(0,0,.912*h,16.8,19.8,.012*h,gilding);
+      for(const sign of [-1,1]) {
+        for(let j=-2;j<=2;j++) {
+          const rise=h*(Math.abs(j)===2?.334:.369);
+          block(j*4,10.3*sign,.54*h,1.62,2.28,rise,green);
+          block(8.79*sign,j*4.8,.54*h,2.32,1.71,rise,green);
+        }
+        for(const k of [-1,1]) block(k*7.62,sign*9.13,.887*h,1.48,1.48,.052*h,gilding);
+      }
+      block(0,0,.924*h,6.3,6.3,.06*h,green);
+      for(const sign of [-1,1]) for(const k of [-1,1])
+        block(k*2.8,sign*2.8,.924*h,.9,.9,.06*h,gilding);
+      block(0,0,.984*h,6.45,6.45,.016*h,gilding,.71);
+      continue;
+    }
     const y=form==='C'?-d*.23:0, base=form==='S'?.71:.50;
     tier(0,0,-4,w,d,h*base+4);
     if(form==='C') {

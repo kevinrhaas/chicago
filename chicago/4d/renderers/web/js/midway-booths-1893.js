@@ -30,24 +30,35 @@ export function drawMidwayBooth(gate,accent,light,{box,pole,taper,tri}) {
     return;
   }
 
-  // Newberry 8739. Framed lower panels, corner lights, shaded ticket
-  // windows and a little ventilated monitor above the shallow hip.
-  box(0,0,0,.98,.355,.68,cream);
+  // Newberry 8739. The long face has three dark openings and the
+  // return has one between two closed panels. The dark inner lining
+  // stands well behind the posts. Leave the counter ledge visible.
+  box(0,0,0,.991,.052,.69,cream);
+  box(0,.048,0,.98,.307,.68,cream);
   box(0,.34,0,1,.038,.7,timber);
-  box(0,.376,0,.92,.318,.62,dark);
+  box(0,.376,0,.812,.318,.498,dark);
   for(const sign of [-1,1]) {
-    for(const x of [-.465,-.154,.154,.465]) box(x,.36,sign*.32,.032,.36,.036,canvas);
-    for(const z of [-.11,.11]) box(sign*.46,.36,z,.032,.36,.032,canvas);
-    if(!light) {
-      for(const x of [-.31,0,.31]) {
-        box(x,.062,sign*.341,.261,.237,.012,'#bfad8f');
-        box(x,.081,sign*.347,.223,.198,.013,'#d9c9a9');
+    for(const x of [-.465,-.154,.154,.465]) {
+      box(x,.373,sign*.31,.032,.323,.042,canvas);
+      if(!light) {
+        box(x,.374,sign*.31,.058,.044,.054,cream,.67);
+        box(x,.644,sign*.31,.038,.043,.044,cream,1.43);
       }
-      for(const z of [-.218,0,.218]) box(sign*.491,.064,z,.012,.233,.174,'#c9b795');
-      box(0,.597,sign*.318,.92,.022,.029,cream);
-      box(0,.344,sign*.373,.73,.024,.08,cream);
     }
+    for(const side of [-1,1]) {
+      const z=side*.215;
+      box(sign*.436,.377,z,.066,.321,.193,cream);
+      box(sign*.477,.404,z,.022,.253,.13,'#cbb899');
+      box(sign*.461,.373,side*.11,.038,.317,.029,canvas);
+    }
+    for(const x of [-.31,0,.31]) {
+      box(x,.076,sign*.339,.261,.237,.012,'#a48c71');
+      box(x,.088,sign*.345,.24,.214,.013,'#cdbb9c');
+      if(!light) box(x,.408,sign*.287,.268,.022,.094,timber);
+    }
+    for(const z of [-.218,0,.218]) box(sign*.491,.076,z,.012,.233,.174,'#c9b795');
   }
+  box(0,.669,0,1.014,.029,.733,cream);
   box(0,.691,0,1.08,.029,.78,timber);
   box(0,.717,0,1.15,.138,.85,cream,.27);
   box(0,.851,0,.304,.065,.222,dark);
