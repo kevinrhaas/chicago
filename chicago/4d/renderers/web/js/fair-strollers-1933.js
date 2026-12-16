@@ -5,6 +5,8 @@
 // Each row gives the walk, party (m/f adults, b/g children), initial
 // phase, walking speed and one lane of the outward and return journey.
 // Companions use parallel lanes and the same pace.
+import {fairCircuits1933} from './fair-circuits-1933.js';
+
 const outings = [
   ["Court of Honor carillon axis","fm",0.324,1.0,[[2084.44,-3033.1],[2076.73,-3033.14],[2069.01,-3033.03]]],
   ["Court of Honor carillon axis","m",0.219,1.22,[[2047.41,-3035.87],[2031.15,-3036.2],[2023.01,-3036.26],[2014.88,-3036.24],[1998.61,-3036.0]]],
@@ -280,7 +282,7 @@ export function fairStrollers1933() {
         id:'stroll_1933_'+i+'_'+j, role:'visitor', action:'walk', site,
         sex:c==='m'||c==='b'?'m':'f', child:c==='b'||c==='g',
         e:path[0][0], n:path[0][1], yaw:(yaw*180/Math.PI+360)%360,
-        dy:.082, path, phase, speed
+        dy:.082, path, phase, speed, companion:party.length>1?(j?-1:1):0
       });
     }
   }
@@ -291,5 +293,5 @@ export function fairStrollers1933() {
   for(const [i,[stop,site,sex,e,n,yaw,dy]] of waiting.entries()){
     people.push({id:'waiting_1933_'+i,site,stop,action:'idle',role:'visitor',sex,e,n,yaw,dy});
   }
-  return people;
+  return people.concat(fairCircuits1933());
 }
