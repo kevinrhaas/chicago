@@ -393,7 +393,43 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
       panel(t-.092,t+.092,.81,14.43,14.76,stone);
     }
   }
-  function gallery(w,n,rich) {
+  // Plates 59–60 show paired star grilles between broad piers on the
+  // pond side. Every third pier carries a slender dark capped standard.
+  function southParapet(w,n) {
+    const dx=w/n;
+    panel(0,w,.18,11.37,12.41,dusk);
+    panel(0,w,.07,12.46,12.63,recess);
+    for(let j=0;j<=n;j++) {
+      const x=j*dx, l=Math.max(0,x-.31), r=Math.min(w,x+.31);
+      if(light)panel(l,r,.09,11.35,12.43,wall);
+      else box(l,r,.09,.23,11.35,12.43,wall);
+      if(j%3===0) {
+        const u=Math.min(w-.37,Math.max(.37,x));
+        if(light) {
+          ring(u,.64,12.74,14.78,.088,.061,4,dark);
+          panel(u-.21,u+.21,.53,14.74,14.87,dark);
+        } else {
+          ring(u,.64,12.74,13.19,.32,.11,6,dark);
+          ring(u,.64,13.19,14.68,.081,.059,5,dark);
+          ring(u,.64,14.68,14.84,.068,.213,5,dark);
+          ring(u,.64,14.84,14.93,.213,.027,5,bronze);
+        }
+      }
+      if(j===n)break;
+      const mid=x+dx/2;
+      panel(mid-.048,mid+.048,.11,11.37,12.41,wall);
+      if(light)continue;
+      for(const [a,b] of [[r,mid],[mid,x+dx-.31]]) {
+        const u=(a+b)/2;
+        beam(a,11.37,b,12.41,.051,.14,trim);
+        beam(b,11.37,a,12.41,.051,.15,trim);
+        panel(u-.035,u+.035,.125,11.37,12.41,stone);
+        panel(a,b,.115,11.85,11.93,stone);
+        face(trim,[u-.14,11.89,.095],[u,11.75,.095],[u+.14,11.89,.095],[u,12.03,.095]);
+      }
+    }
+  }
+  function gallery(w,n,south) {
     // A screened promenade, with the wall set behind the column line.
     reveal(w,4.36,12.24);
     panel(0,w,4.22,base,12.14,recess);
@@ -409,22 +445,34 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     panel(0,w,.08,9.61,9.84,stone);
     panel(0,w,.11,10.84,11.1,recess);
     panel(0,w,.09,12.68,12.96,trim);
+    if(south)return southParapet(w,n);
     const grid=n*2;
     for(let i=0;i<grid;i++) {
       const a=i*w/grid+.13, b=(i+1)*w/grid-.13;
       panel(a,b,.13,11.37,12.41,recess);
-      if(rich&&!light) {
-        beam(a,11.37,b,12.41,.056,.056,trim);
-        beam(b,11.37,a,12.41,.056,.056,trim);
-      }
     }
   }
-  function corner(w) {
+  function corner(w,south) {
     reveal(w,.81,12.04);
     panel(0,w,.66,base,10.94,wall);
     panel(0,w,.49,8.83,9.21,stone);
     panel(0,w,.43,10.38,10.82,trim);
-    for(let j=0;j<5;j++) {
+    // Four engaged Ionic shafts with three wreath panels on each
+    // south-facing end pavilion, seen nearly square on in plate 59.
+    if(south) {
+      const dx=w*.188;
+      for(let j=0;j<4;j++) {
+        const x=w/2+(j-1.5)*dx;
+        ionic(x,.59,.47,8.94,.395,false);
+        if(light||j===3)continue;
+        const u=x+dx/2;
+        panel(x,x+dx,.53,6.42,6.64,stone);
+        panel(x,x+dx,.49,6.61,6.72,trim);
+        disk(u,7.77,.55,.784,stone,10);
+        disk(u,7.77,.48,.688,trim,10);
+        disk(u,7.77,.44,.476,wall,10);
+      }
+    } else for(let j=0;j<5;j++) {
       const u=w*(j+.5)/5;
       panel(u-.43,u+.43,.49,.55,9.13,stone);
       panel(u-.32,u+.32,.41,.61,8.73,wall);
@@ -444,7 +492,7 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     if([17,39,6,28].includes(j))portico(w,j===17,j===17||j===39);
     else if([13,21,35,43].includes(j))gallery(w,12,j===13||j===21);
     else if([4,8,26,30].includes(j))gallery(w,6,false);
-    else if([2,10,11,23,24,32,33,0].includes(j))corner(w);
+    else if([2,10,11,23,24,32,33,0].includes(j))corner(w,j===11||j===23);
     else {
       const tall=[14,15,16,18,19,20,36,37,38,40,41,42].includes(j);
       const h=tall?13.48:12.1;

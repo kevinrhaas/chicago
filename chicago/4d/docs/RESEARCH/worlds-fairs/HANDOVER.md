@@ -8,6 +8,10 @@ Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to che
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
 
+## Four lagoon fronts in 1893
+
+T-4358. From Wooded Island look west to the glazing of Horticulture, then south to the shell above Mines and Mining. Farther north, compare the open sashes at the Woman’s Building and the screens across the south galleries at Fine Arts. [Photographs, sightlines and estimates](1893/LAGOON-ELEVATIONS.md) give the views to check. The district batches still use opaque glass. Verify the side and rear ornament independently before extending the photographed patterns further.
+
 ## The Court of Honor at walking height
 
 Choose **Go to → Photos → Administration Building** and compare the gold panels and drum with plate 23. The [five elevations](1893/COURT-ELEVATIONS.md) have tests for their entrances and roof detail in both settings. Walk the north and south sides of Electricity separately. The restaurant faces the lagoon. The long department inscription faces the Court.

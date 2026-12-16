@@ -132,7 +132,50 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
         face(trim,at(i,r,f-.04),at(i+1,r,f-.04),at(i+1,r+.13,f-.04),at(i,r+.13,f-.04));
     }
   }
-  function arcade(l,r) {
+  // The lagoon plate shows dark projecting lower lights. Keep both faces
+  // of the tilted sash visible when looking up from the arcade.
+  function tiltedSash(x,z,y,r) {
+    const nose=z<1?.39:.82;
+    const pane=(a,b,d,tint)=>strip(xy(x+a,z-nose+d),xy(x+b,z-nose+d),
+      datum+y,datum+y+.78,tint,xy(x+b,z-.007+d),xy(x+a,z-.007+d));
+    pane(-r,r,0,sash);
+    pane(r,-r,0,shadow);
+    if (!light) {
+      for (const u of [-r+.04,0,r-.04]) pane(u-.04,u+.04,-.024,dark);
+      panel(x-r,x+r,z-nose-.02,y-.08,y+.01,dark);
+    }
+  }
+  // Flower urns line the parapet above the arches. Share the lower
+  // column pitch so their square pedestals align with the spandrels.
+  function urn(x,z,y) {
+    if (light) {
+      face(trim,[x-.11,y,z],[x+.11,y,z],[x+.33,y+.41,z],[x-.33,y+.41,z]);
+      panel(x-.32,x+.32,z,y+.41,y+.64,garden);
+      return;
+    }
+    stem(x,z,y,y+.45,.12,.36,trim,5);
+    const rim=i=>[x+.36*sin(i*2*PI/5),y+.45,z-.36*cos(i*2*PI/5)];
+    const leaf=i=>{
+      const a=i*2*PI/5, r=.33+.05*sin(x+a);
+      return [x+r*sin(a),y+.63+.07*sin(x+2*a),z-r*cos(a)];
+    };
+    for (let i=0;i<5;i++) {
+      face(garden,rim(i),rim(i+1),leaf(i+1),leaf(i));
+      face(i%2?garden:'#758457',leaf(i),leaf(i+1),[x-.04,y+.74,z]);
+    }
+  }
+  function swags(l,r,z,y,n) {
+    const pitch=(r-l)/n;
+    for (let i=0;i<n;i++) {
+      const x=l+i*pitch;
+      const at=(u,h)=>[x+u*pitch,y-u*(1-u)+h,z-.12*u*(1-u)];
+      for (let j=0;j<3;j++) {
+        const a=j/3,b=(j+1)/3;
+        face(stone,at(a,0),at(b,0),at(b,.11),at(a,.11));
+      }
+    }
+  }
+  function arcade(l,r,lagoon) {
     const f=4.89,t=7.84,spring=5.37,floor=1.28;
     const pitch=(r-l)/9;
     ledge(l,r,f-.14,t,base,floor,sill);
@@ -158,21 +201,23 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     for (let i=0;i<7;i++) {
       const x=l+(r-l)*(i+.5)/7;
       sashWindow(x,7.50,9.48,12.81,1.60);
+      if (lagoon && (x<0?i<3:i===4||i===6)) tiltedSash(x,7.50,9.91,.77);
       if (!light) {
         for (const u of [-1,1]) panel(x+u*1.28-.14,x+u*1.28+.14,7.45,8.96,13.43,trim);
         panel(x-.8,x+.8,7.42,12.48,12.58,sill);
       }
     }
-    railings(l,r,f-.16,belt,.93,light?31:61);
+    railings(l,r,f-.16,belt,.93,light?27:54);
     panel(r,l,f-.10,belt+.78,belt+.92,sill);
     panel(r,l,f-.10,belt,belt+.14,stone);
-    for (let i=0;i<=7;i++) {
-      const x=l+(r-l)*i/7;
+    for (let i=0;i<=9;i++) {
+      const x=l+i*pitch+(i===0?.42:i===9?-.42:0);
       panel(x-.22,x+.22,f-.19,belt,belt+1.08,trim);
-      if (!light) oval(x,belt+1.22,f-.14,.26,.33,wall);
+      urn(x,f-.19,belt+1.08);
     }
-    ledge(l,r,5.73,8.2,13.78,eave,trim);
-    panel(l,r,5.71,14.02,14.21,shade);
+    ledge(l,r,5.73,8.2,13.55,eave,trim);
+    panel(l,r,5.71,14.11,14.28,shade);
+    if (!light) swags(l,r,5.67,13.9,24);
   }
   function relief(z) {
     // Small groups in shallow relief, stepped down under the rake.
@@ -332,7 +377,7 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       inset(-.79,.79,11.59,11.64,.16,sash);
     }
   }
-  function pavilion(s) {
+  function pavilion(s,lagoon) {
     balconyDoor(s);
     const x=s*(half-12.05),l=x-12.05,r=x+12.05;
     // One grouped triple on each floor and two isolated upper lights.
@@ -340,6 +385,7 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       const p=x+j*3.34;
       roundLight(p,.47,3.15,5.54,1.32,1.28);
       sashWindow(p,.46,9.72,12.75,1.46);
+      if (lagoon && s<0 && j>=0) tiltedSash(p,.46,10.07,.70);
     }
     if (!light) {
       for (let j=-1.5;j<=1.5;j++) {
@@ -365,7 +411,7 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     ledge(l,r,.22,1.21,base,.68,stone);
     ledge(l,r,.14,1.24,7.56,belt,trim);
     ledge(l,r,.03,1.41,14.04,eave,trim);
-    panel(l,r,.08,13.29,13.68,sill);
+    panel(l,r,.08,13.29,13.56,sill);
     panel(l,r,.05,14.11,14.28,shade);
     gardenScreen(l+.42,x-6.48,.29,4,true);
     gardenScreen(x-6.48,x+6.48,.29,5,false);
@@ -374,11 +420,7 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       const u=x+k*6.48;
       ledge(u-.85,u+.85,.16,1.75,eave,rail,wall);
     }
-    if (!light) for (let i=-10;i<=10;i++) {
-      const u=x+i*1.06;
-      bead(u-.49,13.27,u,12.99,.11,.23,stone);
-      bead(u,12.99,u+.49,13.27,.11,.23,stone);
-    }
+    if (!light) swags(l+.75,r-.75,.12,13.9,21);
   }
   function endGarden(span) {
     // Two short returns keep the roof walks legible on the flyover.
@@ -443,11 +485,11 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     }
     gardenScreen(-5.4,5.4,.34,5,true);
   }
-  function front() {
+  function front(lagoon) {
     central();
-    arcade(-wing,-end);
-    arcade(end,wing);
-    pavilion(-1); pavilion(1);
+    arcade(-wing,-end,lagoon);
+    arcade(end,wing,lagoon);
+    pavilion(-1,lagoon); pavilion(1,lagoon);
     // Low pitched gallery roofs on either side of the portico.
     for (const s of [-1,1]) {
       const a=s<0?-wing:end,b=s<0?-end:wing;
@@ -509,8 +551,8 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     box(a,b,7.9,depth-7.9,base,14.22,sill);
   }
   clerestory();
-  front();
-  orient(1,6,7,0); front();
+  front(true);
+  orient(1,6,7,0); front(false);
   orient(0,1,6,7); endFront();
   orient(6,7,0,1); endFront();
 }

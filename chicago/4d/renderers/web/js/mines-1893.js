@@ -144,7 +144,7 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     }
     for (const p of [x-w,x,x+w]) panel(p-.19,p+.19,z-.03,y-.05,y+1.11,wall);
   }
-  function portalDoors(r,z) {
+  function portalDoors(r,z,side) {
     const pitch=2*r/3;
     for (let i=-1;i<=1;i++) {
       const x=i*pitch;
@@ -153,12 +153,73 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
       panel(x-pitch*.5,x+pitch*.5,z-.04,5.95,6.18,stone);
       panel(x-pitch*.54,x-pitch*.46,z-.06,.6,7.34,wall);
     }
-    course(-r,r,z-.45,z+.05,7.34,7.84,stone);
+    // Plate 35 shows the pierced gallery returning inside the main vault.
+    const lip=z-(side?.45:1.1);
+    course(-r,r,lip,z+.05,7.34,7.84,stone);
+    if (!side) piercedRail(0,7.84,lip,r,light?6:8);
     face(white,[-2.1,7.84,z-.38],[2.1,7.84,z-.38],[0,8.95,z-.38]);
     face(shadow,[-1.5,7.95,z-.40],[1.5,7.95,z-.40],[0,8.72,z-.40]);
     for (const u of [-1,1]) {
       const x=u*1.92;
       turn(x,z-.34,light?4:8,[[.69,.28],[7.34,.24,wall]]);
+    }
+  }
+  // Official Views, pl. 34. The fan breaks the skyline over two curled
+  // shoulders. Return the projecting rake into the roof behind its lip.
+  function pediment(h) {
+    const span=11.1, rise=h-.55-24.55;
+    face(stone,[-span,24.55,.88],[span,24.55,.88],[0,h-.55,.88]);
+    face(wall,[span,24.55,7.75],[-span,24.55,7.75],[0,h-.55,7.75]);
+    for (const s of [-1,1]) {
+      const edge=(x,y,z)=>[x*s,24.55+rise*(1-x/span)+y,z];
+      face(hall.roof,edge(0,0,.88),edge(span,0,.88),edge(span,0,7.75),edge(0,0,7.75));
+      face(white,edge(0,0,.48),edge(span,0,.48),edge(span,.48,.48),edge(0,.48,.48));
+      face(wall,edge(0,.48,.48),edge(span,.48,.48),edge(span,0,.92),edge(0,0,.92));
+      face(shadow,edge(0,0,.48),edge(span,0,.48),edge(span,0,.88),edge(0,0,.88));
+      if (!light) {
+        face(shadow,edge(0,-.44,.82),edge(9,-.44,.82),edge(9,-.30,.82),edge(0,-.30,.82));
+        // Paired scrolls below the crest, and sprays flanking the shield.
+        boss(s*1.13,h-.43,.72,1.13,.73,wall,10);
+        boss(s*1.55,h-.45,.60,.42,.38,shadow);
+        boss(s*1.55,h-.45,.49,.23,.22,white);
+        for (let k=0;k<5;k++) {
+          const x=1.22+k*.94, y=25.04+.16*k;
+          stroke((x-.67)*s,y,x*s,y+1.21-.13*k,.27,.65,white);
+          stroke(x*s,y,(x+.72)*s,y+.23,.24,.62,wall);
+        }
+        stroke(s*.33,24.57,s*2.55,25.35,.38,.53,wall);
+        stroke(s*2.55,25.35,s*3.3,26.31,.38,.53,wall);
+        stroke(s*1.23,27.93,s*2.04,27.42,.38,.56,white);
+      }
+    }
+    // The shell is pleated front and back so it reads from overhead too.
+    const n=light?6:16;
+    function lip(i) {
+      const a=PI*i/n;
+      return [1.08*cos(a),h-.45+1.77*sin(a),i%2?.48:.71];
+    }
+    for (let i=0;i<n;i++) {
+      face(i%2?stone:white,lip(i),lip(i+1),[0,h-.66,.37]);
+      face(wall,lip(i+1),lip(i),[0,h-.66,1.19]);
+    }
+    // Return the shield into the tympanum along its outer oval.
+    const count=light?8:12, da=2*PI/count;
+    const ring=(i,w,v,z)=>[w*cos(i*da),26.62+v*sin(i*da),z];
+    for (let i=0;i<count;i++) {
+      const a=ring(i,1.27,1.82,.73), b=ring(i+1,1.27,1.82,.73);
+      face(shadow,ring(i,1.42,1.97,.91),ring(i+1,1.42,1.97,.91),b,a);
+      face(white,a,b,ring(i+1,.91,1.31,.58),ring(i,.91,1.31,.58));
+    }
+    boss(0,26.62,.58,.91,1.31,stone,count);
+    if (!light) {
+      for (const s of [-1,1]) {
+        boss(s*.57,h-.57,.36,.58,.48,wall);
+        boss(s*.57,h-.57,.24,.28,.24,shadow);
+        boss(s*.57,h-.57,.12,.15,.12,white,6);
+        boss(s*1.21,28.13,.43,.49,.51,wall);
+        stroke(0,28.86,s*1.38,28.2,.44,.33,white);
+      }
+      boss(0,26.73,.45,.59,.84,wall);
     }
   }
   function portalArch(side) {
@@ -171,7 +232,7 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
       panel(x-.11,x+.11,back-.18,7.88,spring+Math.sqrt(r*r-x*x),stone);
     }
     panel(-r,r,back-.19,spring-.14,spring+.16,stone);
-    portalDoors(r,back-.23);
+    portalDoors(r,back-.23,side);
     vault(0,r,spring,top,z,back,true);
     for (const s of [-1,1]) {
       const l=s<0?-width:r, h=s<0?-r:width, x=s*(width-2.64);
@@ -211,28 +272,20 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     course(-end,end,.02,8,23.4,24.55,white);
     panel(-end,end,.01,23.73,23.9,shadow);
     if (!light) for (let i=-16;i<=16;i++) {
-      const x=i*(width+.5)/16;
-      block(x-.18,x+.18,.22,1.18,22.92,23.46,stone);
+      const x=i*(width+.5)/16, l=x-.18, r=x+.18;
+      // Only the two end dentils overhang the wall. Spend the buried
+      // top and back faces of the rest on the skyline ornaments.
+      if (Math.abs(i)===16) block(l,r,.22,1.18,22.92,23.46,stone);
+      else {
+        panel(l,r,.22,22.92,23.46,stone);
+        strip(xy(r,.22),xy(r,.91),datum+22.92,datum+23.46,stone);
+        strip(xy(l,.91),xy(l,.22),datum+22.92,datum+23.46,stone);
+        cover(r,l,.22,.91,22.92,stone);
+      }
     }
     // Flag bases and the low pediment behind the main cornice.
     if (!side) {
-      const h=portal.height_m, span=11.1;
-      face(stone,[-span,24.55,.88],[span,24.55,.88],[0,h-.55,.88]);
-      face(wall,[span,24.55,7.75],[-span,24.55,7.75],[0,h-.55,7.75]);
-      for (const s of [-1,1]) {
-        const x=s*span;
-        stroke(x,24.7,0,h-.27,.52,.65,white);
-        const f=x<0?x:0, t=x<0?0:x;
-        face(hall.roof,[f,x<0?24.55:h-.55,.88],[t,x<0?h-.55:24.55,.88],
-          [t,x<0?h-.55:24.55,7.75],[f,x<0?24.55:h-.55,7.75]);
-        for (let k=1;k<=5;k++) {
-          const u=k*1.24*s;
-          stroke(u*.69,25.02,u,27.68-.32*k,.44,.59,white);
-        }
-      }
-      boss(0,26.56,.39,1.12,1.57,white,12);
-      boss(0,26.48,.27,.71,1.04,stone);
-      boss(0,h+.32,.65,1.09,.99,wall,12);
+      pediment(portal.height_m);
       for (const s of [-1,1]) lantern(s*9.02,1.99,24.55,true);
     }
     if (side) {
@@ -370,6 +423,8 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
         }
         loggia(s*17.37); loggia(s*29.12);
         lantern(s*23.26,1.98,eave,false);
+        // Two ovoid ornaments over each loggia in the north view.
+        for (const u of [15.4,18.6,28.26,31.21]) finial(s*u,1.98,eave,1.66);
       }
     }
   }
@@ -395,6 +450,12 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     if (standard) flag(x,z,t+1.94,t+14.8,true,-1);
     else if (bare) turn(x,z,4,[[t+1.96,.086],[t+7.1,.05,bronze],[t+7.2,0,gold]]);
   }
+  function finial(x,z,y,h) {
+    const rows=[[y,h*.25],[y+h*.54,h*.34,wall]];
+    if (!light) rows.push([y+h*.84,h*.22,wall]);
+    rows.push([y+h,0,stone]);
+    turn(x,z,4,rows);
+  }
   function dome(x,z) {
     const h=corner.height_m;
     block(x-9.47,x+9.47,z-9.47,z+9.47,eave,h-6.25,stone,patina);
@@ -413,8 +474,8 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     flag(x,z,h+.8,h+11.1,true,-1);
     if (!light) {
       for (let j=-2;j<=2;j++) for (const s of [-1,1]) {
-        boss(x+j*2.91,h-5.61,z+s*9.31,.48,.75,wall,7);
-        boss(x+s*9.31,h-5.61,z+j*2.91,.39,.75,wall,6);
+        finial(x+j*2.91,z+s*8.93,h-6.25,1.29);
+        finial(x+s*8.93,z+j*2.91,h-6.25,1.29);
       }
     }
     for (const u of [-1,1]) for (const v of [-1,1]) {
