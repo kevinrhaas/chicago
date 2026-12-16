@@ -1,5 +1,5 @@
 """Lay the exhibition promenades over the dry, level parts of each fair."""
-from base64 import b64encode
+from pack_paving import pack_deltas
 from shapely import constrained_delaunay_triangles, set_precision, get_parts
 from math import acos, atan2, ceil, cos, dist, floor, fsum, pi, sin, tan
 from shapely.affinity import rotate
@@ -86,22 +86,6 @@ def surfaces(plan, slopes):
                 tile = box(x, y, x+2, y+2)
                 if patch.intersects(tile):
                     yield from get_parts(patch.intersection(tile))
-
-
-def pack_deltas(values, stride):
-    """Zigzag and unsigned LEB128. East and north have independent previous values."""
-    output = bytearray()
-    previous = [0]*stride
-    for index, value in enumerate(values):
-        lane = index % stride
-        delta = value - previous[lane]
-        previous[lane] = value
-        n = delta*2 if delta >= 0 else -delta*2-1
-        while n > 127:
-            output.append((n & 127) | 128)
-            n >>= 7
-        output.append(n)
-    return b64encode(output).decode('ascii')
 
 
 def paving_batch(kind, plan, slopes, packed=False, snap=False):
