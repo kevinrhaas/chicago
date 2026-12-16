@@ -336,13 +336,16 @@ export function fairFlowers(kind,tint,light,close) {
   // A dark, planted core under the outermost leaves. Irregular heights
   // between shoots break up the outline at the foot and the crown.
   function core(x,z,rx,rz,h,a,col) {
-    const ring=(q,y)=>Array.from({length:7},(_,i)=>{
-      const t=i*turn/7+a, k=q*(.86+.18*rand());
+    // Gather the lower branches onto small rooted stools. Let the
+    // foliage overhang the shaded foot instead of cutting straight down.
+    const sides=bed?7:5;
+    const ring=(q,y)=>Array.from({length:sides},(_,i)=>{
+      const t=i*turn/sides+a, k=q*(.86+.18*rand());
       return [x+k*rx*cos(t),h*(y+.114*rand()*y),z+k*rz*sin(t)];
     });
-    const low=ring(.876,0), mid=ring(1,.38), top=ring(.83,.743);
-    for(let i=0;i<7;i++) {
-      const j=(i+1)%7;
+    const low=ring(bed?.876:.245,0), mid=ring(bed?1:.89,.38), top=ring(bed?.83:.74,.743);
+    for(let i=0;i<sides;i++) {
+      const j=(i+1)%sides;
       if (bed) part=0; // fixed lower skirt below the shoots
       quad(low[i],mid[i],mid[j],low[j],col,.144,.43,.34,.144);
       part=1;
@@ -351,39 +354,65 @@ export function fairFlowers(kind,tint,light,close) {
     }
   }
 
+  // Dark foliage under an irregular fringe, as in Official Views 34 and
+  // 57. Interpret the leaf shape without assigning a particular species.
   function bushes() {
-    const n=hedge?9:6;
+    const n=hedge?9:6, knots=[];
     for(let i=0;i<n;i++) {
       const a=i*2.4;
       const x=hedge?(i-4)*.56:.199*cos(a), z=hedge?.033*sin(a):.182*sin(a);
-      core(x,z,hedge?.50:.41,hedge?.495:.406,hedge?.885:.571+.178*rand(),a,pick(greens));
+      const h=hedge?.865+.025*cos(7*i):.579+.141*rand();
+      core(x,z,hedge?.50:.41,hedge?.495:.406,h,a,pick(greens));
+      knots.push([x,h,z]);
     }
-    if (!hedge) core(0,0,.523,.472,.872,0,0x3d6128);
-    const shoots=close?(hedge?(light?358:558):(light?181:306)):21;
+    if (!hedge) {
+      core(0,0,.523,.472,.872,0,0x3d6128);
+      knots.push([0,.872,0]);
+    }
+    const shoots=close?(hedge?(light?358:558):(light?181:306)):14;
+    const shaded=[0x274932,0x36542a,0x3b5e37];
+    const sunlit=[0x577b38,0x6c883d,0x819445,0x597d45];
     for (let i=0;i<shoots;i++) {
-      const a=i*2.4,t=rand(), r=.538+.018*sin(t*PI)-.497*t**6;
+      // Preserve the same leading stems across distance and detail
+      // changes. Distribute later stems around and between them.
+      seed=Math.imul(i+1,0x9e3779b1)>>>0;
+      const a=i*2.4,t=(.971+i*Math.SQRT2)%1, r=.515+.033*sin(3*a)-.465*t**5;
       const end=hedge&&i%8===0;
-      const z=hedge?(end||t>.703?(rand()-.5)*.919:(i%2?.486:-.486)):r*sin(a);
-      const x=hedge?(end?(i%16?-2.57:2.57):(rand()-.5)*5.23):r*cos(a);
-      const base=[x,hedge?Math.min(.76,.03+t*1.02):.046+t*.769,z];
+      const z=hedge?(end||t>.703?(rand()-.5)*.884:(i%2?.458:-.458)):r*sin(a);
+      const x=hedge?(end?(i%16?-2.527:2.527):(rand()-.5)*5.05):r*cos(a);
+      const y=hedge?Math.min(.82+.052*rand(),.127+t*1.039):.134+t*.745+.038*sin(3*a);
       const out=end?(i%16?PI:0):hedge?(i%2?1.54:-1.54):a;
-      const twig=at(base,out,.054,.069+rand()*.067);
-      if (close) stem(base,twig,.0037);
-      const leaves=close?(light?4:5):2;
+      const twig=at([x,y,z],out,.026+.042*rand(),.029*rand());
+      // Grow each shoot from inside the closest rooted clump. Keep this
+      // connection at distance too, even along the clipped hedge ends.
+      const knot=knots.reduce((p,q)=>
+        (x-p[0])**2+(z-p[2])**2 < (x-q[0])**2+(z-q[2])**2?p:q);
+      const root=[knot[0],Math.min(y*.67,knot[1]*.6),knot[2]];
+      stem(root,twig,.0038,0x574735);
+      // At a distance, spend the saved core faces on the leaf outline.
+      const leaves=close && !light?5:4;
       for(let j=0;j<leaves;j++) {
-        const b=a+j*2.39;
-        const v=at(twig,b,.012,-j*.024);
-        const color=pick(greens);
-        const len=(.086+rand()*.056)*(close?1:1.39);
-        const lift=(rand()-.56)*.16+.081*t;
-        const m=at(v,b,len,lift);
-        const shade=.52+t*.48;
-        const u=at(v,b,len*.43,lift*.42+.018,.061),w=at(v,b,len*.46,lift*.45+.011,-.061);
-        if(close&&j%2===0) {
-          const l=at(v,b,len*.78,lift*.82+.019,.039),r=at(v,b,len*.81,lift*.82+.01,-.04);
-          quad(v,u,l,m,color,.21,.86*shade,shade,1.17*shade);
-          quad(v,m,r,w,color,.21,1.23*shade,1.01*shade,.83*shade);
-        } else quad(v,u,m,w,color,.23,.92*shade,1.27*shade,.82*shade);
+        const b=out+j*2.39+.55*sin(13*a+j);
+        const v=twig.map((k,d)=>k+(root[d]-k)*j*.062);
+        const color=pick(rand()<.18+.69*t?sunlit:shaded);
+        const len=(.107+rand()*.059)*(close?1:1.36);
+        const lift=(rand()-.61)*.122+.07*t-.016*(1-t);
+        const width=len*(.305+.085*rand()), twist=.51*sin(b*11+i);
+        const shade=.56+t*.48;
+        // The garden shader serrates the margins and shades the veins
+        // from these blade coordinates in the existing foliage batch.
+        const folded=close && j%2===0;
+        const p=(u,s)=>[...at(v,b,len*u,
+          lift*u+s*width*twist+(folded?Math.abs(s)*.012:0),s*width),s,u];
+        if(folded) {
+          const base=p(0,0), tip=p(1,0);
+          for (const s of [-1,1]) {
+            quad(base,p(0,s),p(1,s),tip,color,.49*shade,.65*shade,
+              (1.14+s*.09)*shade,1.2*shade);
+          }
+        } else {
+          quad(p(0,-1),p(0,1),p(1,1),p(1,-1),color,.51*shade,.63*shade,1.19*shade,shade);
+        }
       }
     }
   }
