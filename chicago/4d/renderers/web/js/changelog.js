@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3921, ts: '2026-12-16T17:29:33.963Z', date: 'Dec 16, 2026, 11:29 AM CT', title: 'Along the river and through Chicago’s 1871 neighborhoods', kind: 'improvement',
+    items: [
+      'Look for braced timber wharves, brick warehouse piers and bridge tenders’ cabins. Mooring posts and cranes now face the river on both banks.',
+      'Frame shops have divided display windows. Cottage yards have finer fences, open gates and boarded sheds.',
+      'Wind ripples the ponds in Union, Jefferson and Lincoln parks.',
+    ] },
+  { v: 3920, ts: '2026-12-16T17:29:33.963Z', date: 'Dec 16, 2026, 11:29 AM CT', title: 'A walk down the 1893 Midway', kind: 'improvement',
+    items: [
+      'Look up at the curved furniture sign in Old Vienna, the shuttered bays in Cairo and the balconies at Libbey Glass Works.',
+      'Walk beneath the ornaments at Java and Turkish Village, then explore the flower borders between the Irish cottages.',
+    ] },
   { v: 3919, ts: '2026-12-16T17:15:46.271Z', date: 'Dec 16, 2026, 11:15 AM CT', title: 'Look through the branches above the cabins', kind: 'improvement',
     items: [
       'Follow smaller sprays of leaves back to their twigs and watch the outline of a distant elm change as you walk.',
