@@ -9,15 +9,17 @@ T-4228 covers the photographs and prints linked to the fair exhibits in Inspect.
 
 The 1933 total includes the three lagoon bridges. There are 42 gallery links in 1893 and 77 in 1933 because some sites share an original. For example, Travel and Transport includes Newberry 2768, whose primary subject is the railway exhibit. Prairie Avenue houses have separate [reference views](../../../data/reference_views/README.md) and remain under their own image gate. An empty list of plates means none linked in this catalogue. It says nothing about holdings elsewhere.
 
-The [site register](FAIR-REFERENCE-REGISTER.md) also lists 96 external references for 1893 and 86 for 1933. These include links from several sites to the same photograph or book page. In Inspect, open **Photos** and expand the list of pictures kept elsewhere. These links leave the original gallery order and walking destinations intact.
+The [site register](FAIR-REFERENCE-REGISTER.md) also lists 185 external references for 1893 and 95 for 1933. These include links from several sites to the same photograph or book page. In Inspect, open **Photos** and expand the list of pictures kept elsewhere. These links leave the original gallery order and walking destinations intact.
 
-The register has 98 sites with a visual reference in 1893 and 79 in 1933. The remaining 113 and 57 sites have no linked view in this inventory. Search by name or site ID, filter by reference type and turn the overview to inspect any of the four sides. The **No linked view** filter includes model geometry without a comparison image.
+The register has 108 sites with a visual reference in 1893 and 79 in 1933. The remaining 103 and 57 sites have no linked view in this inventory. Search by name or site ID, filter by reference type and turn the overview to inspect any of the four sides. The **No linked view** filter includes model geometry without a comparison image.
 
 ## Reading the dates
 
 The [state and territorial photographs](https://archive.org/details/sheppsworldsfair00shep_0) include a separate exterior for each of the 36 state and territorial entries and the Illinois Building. Shepp page numbers refer to the printed pages. The 1933 [Official View Book](https://archive.org/details/officialviewbook00cent) links use Internet Archive scan numbers. Its color illustrations help locate openings and roof edges. They give only approximate color evidence.
 
 The July 10 Cold Storage fire photographs record surviving portions of the arcade and cupola. The July 1 model keeps the hall intact. The Forestry color plate appeared in 1894. The Keystone-Mast pageant stereograph carries a 1930–1940 catalogue range. The comparison tool shows these source years separately from the scene year.
+
+The [entrance studies](HANDOVER.md#six-fair-entrances-from-the-public-walks) use Shepp’s printed page numbers for the Court of Honor, Wooded Island, foreign pavilions and Midway. For Hall of Science, UIC 1131 and 1133 predate opening day by more than a year. They show the shape of the parapet and fins. The Newberry Horticulture card names the 1933 fair but gives no exposure date. Check the photograph before using the signs or planting shown in the two illustrated views.
 
 ## Run a comparison
 

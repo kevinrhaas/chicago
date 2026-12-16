@@ -71,7 +71,28 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   }
   // The longitudinal aisles step back to a ribbon of clerestory lights.
   const hall=parts[0], crossing=parts[1], [a,b,c,d]=hall.pts;
-  const upper=[mix(a,d,.22),mix(b,c,.22),mix(c,b,.22),mix(d,a,.22)];
+  // Plate 46 looks straight down the hall. Both tile roofs return on
+  // the end. The four groups of five clerestory lights sit between them.
+  const inset=[mix(a,d,.22),mix(b,c,.22),mix(c,b,.22),mix(d,a,.22)];
+  const hip=.09, stop=(.363-hip)/(1-2*hip);
+  const upper=[1,0,3,2].map((next,i)=>mix(inset[i],inset[next],hip));
+  const ridgeEnds=[0,1].map(i=>mix(mix(upper[i],upper[3-i],.5),center(upper),.32));
+  function roofLights(i,start,end,count) {
+    const j=(i+1)%4;
+    const point=(x,f)=>mix(mix(hall.pts[i],hall.pts[j],x),mix(upper[i],upper[j],x),f);
+    const sash=(x,y,u,v,offset,color)=>pane(point(x,u),point(y,u),
+      8.02+1.76*u+offset,8.02+1.76*v+offset,color,point(y,v),point(x,v));
+    for(let k=0;k<count;k++) {
+      const pitch=(end-start)/count;
+      const x=start+(k+.34)*pitch, y=x+.32*pitch;
+      sash(x,y,.719,.925,.04,dark);
+      sash(x+.012*pitch,y-.012*pitch,.736,.912,.052,glass);
+      if(!light) for(let h=1;h<4;h++) {
+        const bar=x+(y-x)*h/4;
+        sash(bar,bar+.009*pitch,.725,.92,.063,shadow);
+      }
+    }
+  }
   const core=scale(hall.pts,.996), clerestory=scale(upper,.996);
   wall(core,foot,7.7,stucco);
   wall(hall.pts,7.36,7.71,relief);
@@ -83,37 +104,26 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
     const l=core[i], r=core[i+1], m=clerestory[i], n=clerestory[i+1];
     for (const [s,t] of [[0,.363],[.637,1]]) {
       windows(mix(l,r,s),mix(l,r,t),11,1.31,6.86);
-      windows(mix(m,n,s),mix(m,n,t),16,10.02,12.03,dark,.62);
+      const start=s===0 ? 0 : 1-stop;
+      windows(mix(m,n,start),mix(m,n,start+stop),16,10.02,12.03,dark,.62);
       if (!light) {
         const f=face(l,r), len=length(l,r);
         pane(f(s*len,-.09),f(t*len,-.09),.07,1.18,sand);
         pane(f(s*len,-.1),f(t*len,-.1),6.99,7.28,stucco);
       }
     }
-    // Plate 53. A row of narrow framed roof lights just below the
-    // clerestory. Repeat the exposed run on the other side of the roof.
-    for (const [s,t] of [[0,.363],[.637,1]]) {
-      const point=(x,f)=>mix(mix(hall.pts[i],hall.pts[i+1],x),mix(upper[i],upper[i+1],x),f);
-      const sash=(x,y,start,end,offset,color)=>pane(point(x,start),point(y,start),
-        8.02+1.76*start+offset,8.02+1.76*end+offset,color,point(y,end),point(x,end));
-      for(let j=0;j<8;j++) {
-        const x=s+(j+.16)*(t-s)/8, y=x+.026;
-        sash(x,y,.719,.925,.04,dark);
-        sash(x+.001,y-.001,.736,.912,.052,glass);
-        if(!light) for (let k=1;k<4;k++) {
-          const bar=x+.026*k/4;
-          sash(bar,bar+.00062,.725,.92,.063,shadow);
-        }
-      }
-    }
-    const p=upper[i], q=upper[i+1];
-    pane(p,q,12.5,hall.height_m,tile,mix(q,upper[(i+2)%4],.5),mix(p,upper[(i+3)%4],.5));
+    for (const [s,t] of [[0,.335],[.665,1]]) roofLights(i,s,t,8);
+    pane(upper[i],upper[i+1],12.5,hall.height_m,tile,ridgeEnds[1-i/2],ridgeEnds[i/2]);
   }
   for (const i of [1,3]) {
     const j=(i+1)%4;
     windows(core[i],core[j],14,1.3,6.87);
-    windows(clerestory[i],clerestory[j],12,10.02,12.05,dark);
-    tri(upper[i],12.5,upper[j],12.5,mix(upper[i],upper[j],.5),hall.height_m,stucco);
+    for(let k=0;k<4;k++) {
+      const at=t=>mix(clerestory[i],clerestory[j],(k+t)/4);
+      windows(at(.045),at(.955),5,10.02,12.05,dark);
+    }
+    roofLights(i,0,1,4);
+    tri(upper[i],12.5,upper[j],12.5,ridgeEnds[i===1?1:0],hall.height_m,tile);
   }
 
   // A projecting porch with three real reveals. The semicircular profile
@@ -282,23 +292,81 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
           tri(s,e,v,m,t,g,color);
         }
         archivolt(width,width+.21,.62,chalk);
-        archivolt(width+.21,width+.47,.68,i%2 ? sand : relief);
+        archivolt(width+.21,width+.47,.68,i%2 ? sand : stucco);
         if(!light) {
-          archivolt(width+.47,width+.56,.57,chalk);
+          archivolt(width+.19,width+.22,.57,shadow);
+          archivolt(width+.47,width+.56,.57,relief);
+          // Relief on the two concentric frets, darkest at the soffit.
+          for(const r of [width+.013,width+.475]) {
+            const [a,y]=arc(i,r+.069,.52),[b,z]=arc(i+1,r+.069,.52);
+            const [m,t]=arc(i+.5,r,.47);
+            tri(b,z,m,t,a,y,r<width+.1?relief:chalk);
+          }
         }
       }
       panel(x-.13,x+.13,.52,spring+width+.05,spring+width+.6,chalk);
     }
     panel(cursor,half,front,sill,eave,stucco);
     gable(p(cursor,front),p(half,front));
-    // Engaged columns standing in pairs, with plinths and stepped capitals.
+    // Shepp, south portal. The outer round shafts stand beside framed
+    // pilasters. The broader inner piers carry two shafts apiece.
+    const south=l===crossing.pts[3];
     for (const x of [-4.53,-1.84,1.84,4.53]) {
-      for (const delta of light?[0]:[-.18,.18]) {
-        const shaft=ring(p(x+delta,.6),light ? .23 : .153,light ? 4 : 6);
-        wall(shaft,.76,4.22,chalk);
+      const outer=south && Math.abs(x)>4;
+      const hand=Math.sign(x);
+      if(outer) {
+        const block=(dx,w,z,lo,hi,tint)=>{
+          const u=x+hand*dx;
+          panel(u-w,u+w,z,lo,hi,tint);
+        };
+        block(.35,.33,.56,.86,4.18,relief);
+        block(.35,.27,.53,1.01,4.04,shadow);
+        // Seven rows in the left panel of Shepp’s photograph. Raise the
+        // body from the dark field and split the tail into two lobes.
+        const u=x+hand*.35;
+        for(let k=0;k<7;k++) {
+          const y=1.24+k*.425;
+          const head=p(u-.234,.492), flank=p(u-.054,.397), top=p(u+.012,.504);
+          const tail=p(u+.118,.494), fin=p(u+.234,.456);
+          tri(head,y+.044,flank,y,top,y+.125,chalk);
+          tri(top,y+.125,flank,y,tail,y-.029,sand);
+          tri(head,y+.044,top,y-.132,flank,y,relief);
+          tri(top,y-.132,tail,y-.029,flank,y,sand);
+          tri(tail,y-.029,fin,y+.086,top,y+.014,chalk);
+          tri(tail,y-.029,top,y-.079,fin,y-.172,sand);
+          if(!light) {
+            tri(p(u-.188,.43),y+.041,p(u-.136,.43),y+.017,p(u-.143,.43),y+.069,shadow);
+          }
+        }
+      }
+      for (const delta of outer ? [-.16*hand] : [-.221,.221]) {
+        const c=p(x+delta,.58), facets=light?5:8;
+        const shaft=ring(c,.179,facets);
+        wall(shaft,.78,3.77,chalk);
+        const lip=ring(c,.235,facets);
+        wall(shaft,3.72,3.82,sand,lip);
+        wall(lip,3.82,4.16,relief,ring(c,.30,facets));
+        if(light) continue;
+        // A spreading crest on the capitals and a narrow base collar.
+        wall(lip,.86,1.02,relief,shaft);
+        wall(shaft,3.63,3.70,sand,ring(c,.207,facets));
+        for(const sign of [-1,0,1]) {
+          const u=x+delta+sign*.135;
+          const a=p(u-.067+sign*.05,.31), b=p(u+.067+sign*.05,.31);
+          const m=p(u,.366), tip=p(u+sign*.052,.263);
+          tri(a,4.12,m,3.83,tip,4.05,chalk);
+          tri(tip,4.05,m,3.83,b,4.12,sand);
+        }
+        // Keep a smooth base below the rising rows of scale relief.
+        for(let k=0;k<7;k++) {
+          const y=1.73+.28*k;
+          const a=p(x+delta-.14,.45), b=p(x+delta+.14,.45), m=p(x+delta,.37);
+          tri(a,y+.21,m,y,m,y+.24,relief);
+          tri(m,y,b,y+.21,m,y+.24,sand);
+        }
       }
       for(const [lo,hi,w,tint] of [[sill,.86,.43,sand],[4.14,4.37,.43,relief],[4.37,4.58,.5,chalk]]) {
-        const corners=[p(x-w,.32),p(x+w,.32),p(x+w,front),p(x-w,front)];
+        const corners=[p(x-w,.26),p(x+w,.26),p(x+w,front),p(x-w,front)];
         wall(corners,lo,hi,tint);
         slab(corners,datum+hi,tint);
       }
@@ -330,11 +398,11 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
       const right=mix(a,b,.042), left=mix(a,back[(i+back.length-1)%back.length],.042);
       pane(left,p,lo,hi-.35,sand);
       pane(p,right,lo,hi-.35,chalk);
-      if (count===2) {
-        const m=mix(p,q,.5);
-        pane(mix(a,b,.46),m,lo,hi-.63,chalk);
-        pane(m,mix(a,b,.54),lo,hi-.63,sand);
-        pane(mix(p,q,.43),mix(p,q,.57),hi-.69,hi-.54,chalk);
+      for(let j=1;j<count;j++) {
+        const t=j/count, m=mix(p,q,t);
+        pane(mix(a,b,t-.04),m,lo,hi-.63,chalk);
+        pane(m,mix(a,b,t+.04),lo,hi-.63,sand);
+        pane(mix(p,q,t-.07),mix(p,q,t+.07),hi-.69,hi-.54,chalk);
       }
     });
   }
@@ -418,33 +486,142 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   peak(mast,datum+lantern.height_m-1.14,center(upperRing),datum+lantern.height_m,brass);
   for (let i=4;i<12;i++) turret(parts[i],i<8);
 
-  // The two end halls step up in diameter toward their tiled skirts.
-  // The curved connecting corridors repeat the arches at a smaller scale.
+  // Plates 46 and 53. The open passages and the glazed end halls have
+  // similar round heads. Use both edges of the reveal so the jambs meet
+  // even where two successive bays turn through different angles.
+  function archRun(a,b,innerA,innerB,count,ledge,open) {
+    const span=length(a,b), pitch=span/count;
+    const f=(x,t)=>mix(mix(a,b,x/span),mix(innerA,innerB,x/span),t);
+    const radius=pitch*(open ? .382 : .268), steps=light?4:7;
+    const sill=open ? 1.35 : 1.94, spring=open ? 4.63 : 4.56;
+    function course(x,y,lo,hi,color) {
+      pane(f(x,0),f(y,0),lo,hi,color);
+      if(open) pane(f(y,1),f(x,1),lo,hi,sand);
+    }
+    if(open) {
+      course(0,span,.35,.58,relief);
+      slab([a,b,innerB,innerA],datum+.58,sand);
+    } else {
+      // Glass, shadowed mullions and a continuous sill behind the arches.
+      pane(innerA,innerB,sill,ledge,dark);
+      course(0,span,.96,sill,stucco);
+    }
+    for(let i=0;i<count;i++) {
+      const x=pitch*(i+.5), left=x-radius,right=x+radius;
+      const postBase=open ? .58 : sill;
+      course(x-pitch/2,left,postBase,ledge,stucco);
+      course(right,x+pitch/2,postBase,ledge,stucco);
+      pane(f(left,0),f(left,1),postBase,spring,shadow);
+      pane(f(right,1),f(right,0),postBase,spring,sand);
+      slab([f(left,0),f(right,0),f(right,1),f(left,1)],datum+sill,sand);
+      if(open) {
+        course(left,right,1.19,sill,chalk);
+        // A broad tail and narrow waist stand in for each fish baluster.
+        const n=light?3:5;
+        for(let j=0;j<n;j++) {
+          const p=left+2*radius*(j+.5)/n;
+          const u=f(p-.05,.23), v=f(p+.05,.23);
+          pane(f(p-.127,.23),f(p+.127,.23),.58,.85,sand,v,u);
+          pane(u,v,.85,1.19,chalk,f(p+.11,.23),f(p-.11,.23));
+          const l=f(p-.086,.62), r=f(p+.086,.62);
+          pane(r,l,.58,1.19,relief);
+          if(!light) {
+            pane(l,f(p-.127,.23),.58,.85,sand,u,l);
+            pane(l,u,.85,1.19,relief,f(p-.11,.23),l);
+            pane(f(p+.127,.23),r,.58,.85,relief,r,v);
+            pane(v,r,.85,1.19,sand,r,f(p+.11,.23));
+          }
+        }
+      } else {
+        const glassLeft=f(left,.975), glassRight=f(right,.975);
+        pane(glassLeft,glassRight,sill,spring,glass);
+        if(!light) {
+          pane(f(x-.035,.90),f(x+.035,.90),sill,spring,shadow);
+          pane(f(left,.89),f(right,.89),spring-.59,spring-.54,shadow);
+        }
+      }
+      // Spandrels, soffits and the raised concentric band.
+      const arc=(j,r,d)=>{
+        const ang=j*Math.PI/steps;
+        return [f(x+r*Math.cos(ang),d),spring+r*Math.sin(ang)];
+      };
+      for(let j=0;j<steps;j++) {
+        const [u,y]=arc(j,radius,0), [v,z]=arc(j+1,radius,0);
+        const [m]=arc(j,radius,1), [n]=arc(j+1,radius,1);
+        tri(u,y,u,ledge,v,ledge,stucco);
+        tri(u,y,v,ledge,v,z,stucco);
+        tri(u,y,v,z,m,y,shadow);
+        tri(m,y,v,z,n,z,shadow);
+        if(open) {
+          tri(n,z,n,ledge,m,ledge,sand);
+          tri(n,z,m,ledge,m,y,sand);
+        }
+        if(!light) {
+          const [s,h]=arc(j,radius+.14,-.16), [t,k]=arc(j+1,radius+.14,-.16);
+          tri(u,y,s,h,t,k,chalk);
+          tri(u,y,t,k,v,z,chalk);
+        }
+      }
+      // Project the impost over a shaft at each jamb. The two half
+      // columns at a shared pier meet below the spring of adjacent bays.
+      for(const sign of [-1,1]) {
+        const m=x+sign*(radius+.145);
+        pane(f(m-.17,-.12),f(m+.17,-.12),spring-.15,spring+.025,relief);
+        if(light) continue;
+        const h=spring-.38, u=f(m-.13,0),v=f(m+.13,0),mid=f(m,-.146);
+        pane(u,mid,postBase,h,sand);
+        pane(mid,v,postBase,h,chalk);
+        pane(f(m-.125,-.08),f(m+.125,-.08),h,spring-.15,
+             sand,f(m+.17,-.16),f(m-.17,-.16));
+      }
+    }
+  }
+
   for (const part of parts.slice(12,14)) {
-    const edge=part.pts, lower=scale(edge,.986), small=scale(edge,.56);
-    wall(lower,foot,6.7,stucco);
+    // Shepp’s broadside of the western polygon shows triplets at both
+    // levels. Its upper eave spans about 300 of the lower 660 pixels.
+    // Repeat those groups around the hidden sides and east hall.
+    const edge=part.pts, inner=scale(edge,.955), small=scale(edge,.45);
     wall(edge,foot,.96,sand);
-    sides(lower,(a,b)=>windows(a,b,light?2:3,1.21,6.22));
+    sides(edge,(a,b,i)=>archRun(a,b,inner[i],inner[(i+1)%edge.length],3,6.62,false));
     wall(edge,6.62,6.97,relief);
     wall(edge,6.97,7.16,chalk);
-    roof(edge,7.16,9.9,.55);
-    arcade(small,9.84,13.15,2);
+    roof(edge,7.16,9.9,.44);
+    arcade(small,9.84,13.15,3);
     spire(small,13.29,part.height_m);
   }
   for (const gallery of parts.slice(14)) {
-    const edge=gallery.pts;
-    const ledge=gallery.height_m-.57;
-    sides(edge,(a,b)=>{
-      const len=length(a,b);
-      if (len<=8) return pane(a,b,foot,ledge,stucco);
-      const f=face(a,b), start=f(.15,.13), end=f(len-.15,.13);
-      pane(a,start,foot,ledge,stucco);
-      pane(start,end,foot,ledge,stucco);
-      pane(end,b,foot,ledge,stucco);
-      windows(start,end,Math.round(len/3.1),.7,5.92,dark,.74);
+    // The two flanks share a floor. Mirror the indices across the curved
+    // strip to get a continuous inner edge for each flank, including the
+    // returns where it joins the hall. The existing collision stays put.
+    const edge=gallery.pts, y=gallery.height_m-.43, ledge=y-.48;
+    const inner=edge.map((p,i)=>mix(p,edge[(3-i+edge.length)%edge.length],.085));
+    wall(edge,foot,.35,sand);
+    slab(edge,datum+.35,relief);
+    sides(edge,(a,b,i)=>{
+      const j=(i+1)%edge.length;
+      if(i===1||i===5) {
+        pane(a,b,.35,ledge,stucco);
+        pane(b,a,.35,ledge,sand);
+      } else {
+        archRun(a,b,inner[i],inner[j],Math.round(length(a,b)/2.78),ledge,true);
+      }
     });
-    wall(edge,ledge,gallery.height_m,sand);
-    slab(edge,datum+ledge,sand);
-    slab(edge,datum+gallery.height_m,clay);
+    wall(edge,ledge,ledge+.21,relief);
+    wall(edge,ledge+.21,y,chalk);
+    // Two low roof pitches meet on a ridge following all three bends.
+    const run=[1,0,7,6], far=[2,3,4,5];
+    const crown=run.map((k,i)=>mix(edge[k],edge[far[i]],.5));
+    for(let i=0;i<3;i++) {
+      const j=i+1;
+      // A downward facing ceiling above the passage.
+      const a=edge[run[i]],b=edge[run[j]],c=edge[far[j]],d=edge[far[i]];
+      tri(a,ledge,b,ledge,c,ledge,shadow);
+      tri(a,ledge,c,ledge,d,ledge,shadow);
+      pane(b,a,y,gallery.height_m,tile,crown[i],crown[j]);
+      pane(d,c,y,gallery.height_m,tile,crown[j],crown[i]);
+    }
+    tri(edge[1],y,edge[2],y,crown[0],gallery.height_m,stucco);
+    tri(edge[5],y,edge[6],y,crown[3],gallery.height_m,stucco);
   }
 }

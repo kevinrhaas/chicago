@@ -267,9 +267,13 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Six fair entrances from the public walks (16 December 2026)
+
+T-4368 revises Fisheries, the Ho-o-den and Illinois. T-4369 revises the Hall of Science, Horticultural Building and Chrysler Motors. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) include photographs, measurements and repeatable camera positions. The [register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers 187 of 347 sites. The 98 new reference links include multiple comparisons and shared plates. Ten sites gained their first linked view. The exact Flower Show display on July 1 and finishes such as the color of the Chrysler glazing remain uncertain.
+
 ## Verandas, exhibition halls and the pageant (15 December 2026)
 
-T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) now links at least one view for 177 of 347 sites.
+T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) at that point linked at least one view for 177 of 347 sites.
 
 ## Six exhibition buildings (15 December 2026)
 
