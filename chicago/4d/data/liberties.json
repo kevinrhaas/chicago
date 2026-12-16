@@ -97561,6 +97561,40 @@
       ]
     },
     {
+      "id": "L-walk-views-4352",
+      "title": "What catches a passerby's eye",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give a few nearby walkers time to look at the river, read a sign, watch the Wheel, admire a Basin monument or look at a garden. Allow a brief nod between passersby and occasional nods in conversation."
+        },
+        {
+          "label": "Evidence",
+          "text": "The existing walks, rendered signboards, water and plantings bound the views. The Ferris Wheel, Columbian Fountain and Statue of the Republic use their modelled positions in the 1893 fair plan. See the fair visitor notes (the project's notes on fair people)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The timing, attention and gestures are imagined. A glance implies no relationship or documented visit. Residents use their existing pauses. A fair visitor may stop on the same promenade for a few seconds."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Prefer a dated account of a particular walk or meeting where one exists."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4352"
+      ]
+    },
+    {
       "id": "L-kinzie-house-1812-2497",
       "title": "The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand",
       "section": "resolved",
