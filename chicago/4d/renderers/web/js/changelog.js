@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3918, ts: '2026-12-16T16:25:26.950Z', date: 'Dec 16, 2026, 10:25 AM CT', title: 'Choose a deck on the 1933 Sky Ride', kind: 'feature',
+    items: [
+      'At either tower, choose the upper or lower deck and ride across the lagoon beside other fairgoers.',
+      'Look for drivers behind the Greyhound windscreens, tapered launch decks, and roller chair wheels that steer through the turns.',
+    ] },
   { v: 3917, ts: '2026-12-16T15:01:53.783Z', date: 'Dec 16, 2026, 9:01 AM CT', title: 'A steadier glance and a softer step', kind: 'improvement',
     items: [
       'People keep their eyes on you as they nod, and their eyelids follow a downward glance.',
