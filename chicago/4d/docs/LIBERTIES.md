@@ -50728,3 +50728,21 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare dated close views of each planting and photographs of the same trees from different directions where available.
 **Ticket:** T-4366.
 **Recorded:** 2026-12-15.
+
+### L-1933-fair-transit — A ride across the fair
+
+**Decision:** Let visitors board at specific stations and get off at the next stop. Show the Greyhound, Illinois Central, South Side Elevated, Cermak transfer, Sky Ride, lagoon boats, chair rentals, miniature railroad and Midway rides in motion.
+**Evidence:** The 1933 guide and Sanborn maps, Lohr’s engineering account, Illinois Railway Museum equipment records and Midway photographs. See docs/RESEARCH/worlds-fairs/1933/TRANSIT.md for the comparisons and unresolved questions.
+**What is reconstructed:** The service intervals, intermediate stops, station fittings, transfers, finishes and individual movements illustrate one possible trip. Eight buses stand for the larger fleet. Seven launches share a passage beneath Science Bridge. The navigable bay and traffic pattern are inferred. The flat mainland grade extends 300 m west to cover the elevated line. The roller chair and rickshaw outings are suggested trips. Boarding at a tower or the Flying Turns entrance omits the enclosed part of the transfer.
+**How to resolve:** Check operating logs, measured landing and station plans, bridge navigation clearances and dated photographs from July 1.
+**Ticket:** T-4338.
+**Recorded:** 2026-12-15.
+
+### L-1933-fair-people — Summer visitors and shifts
+
+**Decision:** Place small walking parties, waiting passengers, counter staff, attendants, guides, gate police and maintenance workers in the July 1 scene.
+**Evidence:** The 1933 official guide and view book, the June visitor instructions, Library of Congress Midway photograph 2017658565 and Lohr's account of both seasons. See docs/RESEARCH/worlds-fairs/1933/VISITORS.md.
+**What is reconstructed:** The crowd is deliberately light. Individuals, dress colors and combinations, family groups, faces, gestures, shifts, counter openings and staff placements are illustrative. The anonymous portable driver supplies joint motion only. No personal identification or actual ticket exchange is implied.
+**How to resolve:** Check dated rosters, concession photographs, window sections, uniform orders and July 1 gate counts.
+**Ticket:** T-4349.
+**Recorded:** 2026-12-15.

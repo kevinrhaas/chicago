@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1515,
+  "count": 1517,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97688,6 +97688,74 @@
       ],
       "work_refs": [
         "T-4366"
+      ]
+    },
+    {
+      "id": "L-1933-fair-transit",
+      "title": "A ride across the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let visitors board at specific stations and get off at the next stop. Show the Greyhound, Illinois Central, South Side Elevated, Cermak transfer, Sky Ride, lagoon boats, chair rentals, miniature railroad and Midway rides in motion."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1933 guide and Sanborn maps, Lohr’s engineering account, Illinois Railway Museum equipment records and Midway photographs. See the research notes on worlds fairs for the comparisons and unresolved questions."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The service intervals, intermediate stops, station fittings, transfers, finishes and individual movements illustrate one possible trip. Eight buses stand for the larger fleet. Seven launches share a passage beneath Science Bridge. The navigable bay and traffic pattern are inferred. The flat mainland grade extends 300 m west to cover the elevated line. The roller chair and rickshaw outings are suggested trips. Boarding at a tower or the Flying Turns entrance omits the enclosed part of the transfer."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check operating logs, measured landing and station plans, bridge navigation clearances and dated photographs from July 1."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4338"
+      ]
+    },
+    {
+      "id": "L-1933-fair-people",
+      "title": "Summer visitors and shifts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place small walking parties, waiting passengers, counter staff, attendants, guides, gate police and maintenance workers in the July 1 scene."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1933 official guide and view book, the June visitor instructions, Library of Congress Midway photograph 2017658565 and Lohr's account of both seasons. See the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The crowd is deliberately light. Individuals, dress colors and combinations, family groups, faces, gestures, shifts, counter openings and staff placements are illustrative. The anonymous portable driver supplies joint motion only. No personal identification or actual piece of work exchange is implied."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check dated rosters, concession photographs, window sections, uniform orders and July 1 gate counts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4349"
       ]
     },
     {
