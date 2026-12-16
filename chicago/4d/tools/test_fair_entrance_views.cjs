@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -91,6 +91,20 @@ const districts = {
   ]
 };
 
+// T-4356. Keep one dry walking position at each photographed facade.
+const landmarks = {
+  '1893': [
+    ['machinery_hall',4857.24,-12074.98,156.21,22.62],
+    ['transportation_building',4438.85,-11805.13,285.66,17],
+    ['palace_fine_arts',4545,-10773,359,19]
+  ],
+  '1933': [
+    ['adler_planetarium',2532,-2278.9,89,11],
+    ['travel_and_transport',2591.5,-5718.75,260.8,27],
+    ['general_motors',2528,-5418,12,17]
+  ]
+};
+
 async function capture({pose, save}) {
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
   const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
@@ -157,10 +171,10 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const filters = args.filter(arg => !['--published','--midways','--districts','--night'].includes(arg));
-  const sites = args.includes('--midways') ? midways : args.includes('--districts') ? districts : {
-    '1893':[...pavilions,...midways['1893'],...districts['1893']],
-    '1933':[...homes,...midways['1933'],...districts['1933']]
+  const filters = args.filter(arg => !['--published','--midways','--districts','--landmarks','--night'].includes(arg));
+  const sites = args.includes('--landmarks') ? landmarks : args.includes('--midways') ? midways : args.includes('--districts') ? districts : {
+    '1893':[...pavilions,...midways['1893'],...districts['1893'],...landmarks['1893']],
+    '1933':[...homes,...midways['1933'],...districts['1933'],...landmarks['1933']]
   };
   for (const key of filters) {
     assert.ok(Object.hasOwn(sites,key) || Object.values(sites).flat().some(p=>p[0]===key), 'Unknown site ' + key);

@@ -11,7 +11,10 @@
   },
   "agriculture_hall": {"18": "Compare the central entrance with the paired corner towers."},
   "agricultural_colonnade": {"20": "Look across the obelisk toward the screen of columns."},
-  "machinery_hall": {"22": "Follow the roof spans between the towers."},
+  "machinery_hall": {
+    "22": "Follow the roof spans between the towers.",
+    "25": "Find the six decorated columns and central hood above the three arches."
+  },
   "administration_building_1893": {
     "25": "Compare the lower stage of the dome with Machinery Hall.",
     "33": "Use the leafy foreground on Wooded Island to judge the distant dome."
@@ -21,7 +24,21 @@
     "29": "Compare the height and spacing of the towers along the front."
   },
   "fair_railway_terminal": {"36": "Compare the clock and the rhythm of the glazed station arches."},
-  "transportation_building": {"39": "Follow the arcade along the water to the projecting corner."},
+  "transportation_building": {
+    "39": "Follow the arcade along the water to the projecting corner.",
+    "door-werner": {
+      "title": "A Magnificent Bit of Decoration · The Columbian Gallery",
+      "holder": "Werner, Field Museum Library via Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/A_Magnificent_Bit_of_Decoration_(3410234736).jpg",
+      "caption": "Compare the chamfered balconies above the steps to the Golden Door."
+    },
+    "door-jackson": {
+      "title": "Golden Door of Transportation Building · William Henry Jackson",
+      "holder": "Ball State University via Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Transportation_Building,_Golden_Door,_William_Henry_Jackson,_1893.jpg",
+      "caption": "Look for the octagonal kiosks on either side of the arch."
+    }
+  },
   "choral_hall": {"42": "Compare the central portico with the blank walls on either side."},
   "marine_cafe": {
     "46": "Find the pointed roofs between the trees and the approach bridge.",
@@ -40,7 +57,7 @@
   "merchant_tailors": {"58": "Count the steps beneath the pediment and deep columned porch."},
   "palace_fine_arts": {
     "59": "Compare the length of the waterfront with the central dome.",
-    "60": "Follow the south steps down to the water."
+    "60": "Count the eleven shafts below the paired grilles on the south gallery."
   },
   "state_new_york": {"64": "Look above the cornice for the rooftop pavilions."},
   "state_pennsylvania": {"65": "Compare the clock tower with the width of the entrance."},

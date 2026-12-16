@@ -51,6 +51,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Dating the fair entrances (15 December 2026)
+
+After [the six building comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings), look for a dated installation record for the illuminated Adler sign. Compare the entrances in General Motors photographs by tower position before assigning the lettering to a wall.
+
 ## Comparing the two fairs (15 December 2026)
 
 T-4350 adds [six walks](RESEARCH/worlds-fairs/SIX-DISTRICTS.md) and a searchable list of sites with no linked view. Next seek a dated profile of the Flying Turns sign and a station photograph identifying the bank of the lagoon. Look for second angles before changing an inferred dimension.

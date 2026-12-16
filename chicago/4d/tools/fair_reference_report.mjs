@@ -25,7 +25,9 @@ ${entries.length-gaps.length} of ${entries.length} sites have at least one refer
     const held=row.views.map((v,i)=>link(i+1,cameras[v].source));
     const external=row.references.map(r=>{
       const key=r.id.slice(('source-'+year+'-').length);
-      return link(key.includes('-') ? key.toUpperCase() : (year==='1893'?'Plate ':'Scan ')+key,r.source);
+      const label=/^\d+$/.test(key) ? (year==='1893'?'Plate ':'Scan ')+key :
+        /^(loc|uic)-/.test(key) ? key.toUpperCase() : r.title;
+      return link(label,r.source);
     });
     console.log('| '+[row.label.replaceAll('|','\\|'), held.join(' · ') || '—', external.join(' · ') || '—','`'+id+'`'].join(' | ')+' |');
   }

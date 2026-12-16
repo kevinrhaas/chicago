@@ -10086,5 +10086,18 @@ step "Sky Ride entrances and observatory profiles remain visible at both detail 
 step "The two Loop crowns have distinct profiles from the 1933 shore (T-4350)" \
   node tools/test_midcity_1933.mjs
 
+step "The Machinery Hall gallery carries the six shafts and hood seen from the basin (T-4356)" \
+  node tools/test_machinery_views_1893.mjs
+step "The Golden Door keeps its stepped approach and paired kiosks (T-4356)" \
+  node tools/test_golden_views_1893.mjs
+step "The Fine Arts south galleries retain eleven columns and low end roofs (T-4356)" \
+  node tools/test_palace_views_1893.mjs
+step "The Adler entrance retains paired doors, a display case and fluted reveals (T-4356)" \
+  node tools/test_adler_views_1933.mjs
+step "The Travel and Transport entrance keeps the fan and its supporting lattice (T-4356)" \
+  node tools/test_travel_views_1933.mjs
+step "The General Motors south glazing stops below the roof at the curved return (T-4356)" \
+  node tools/test_motors_views_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

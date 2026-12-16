@@ -1,4 +1,24 @@
 {
+  "adler_planetarium": {
+    "adler-plan": {
+      "title": "Adler Planetarium floor plans · 1933",
+      "holder": "Philip Fox via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/adlerplanetariumfloorplan1933.jpg",
+      "caption": "Find the west entrance and stair. The lower flight's relationship to the fairground grade is uncertain."
+    },
+    "adler-day": {
+      "title": "Adler Planetarium by day · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg",
+      "caption": "Trace the outline of the dome and the entrance at the end of the reflecting pools."
+    },
+    "adler-night": {
+      "title": "Adler Planetarium at night · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumnight.jpg",
+      "caption": "Compare the two door banks. The date of the illuminated sign is uncertain."
+    }
+  },
   "avenue_of_flags_booths": {"24": "The avenue view shows the pole spacing and pennants. It does not resolve the individual booths."},
   "hall_of_science_1933": {
     "28": "Compare the tower with the low rostrum in the Court of Honor.",
@@ -8,7 +28,26 @@
     "uic-45": "Use the opening ceremony view to check which side of the board faced the lagoon."
   },
   "administration_1933": {"30": "Look for the entrance and roofline on the east front at the foot of the page."},
-  "travel_and_transport": {"53": "Look along the canopy edge at the repeated supports below the roof."},
+  "general_motors": {
+    "keystone-gm": {
+      "title": "The General Motors Building, A Century of Progress · 1933",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "url": "https://calisphere.org/item/ark:/13030/kt967nc4nf/",
+      "caption": "The inscription here differs from the south entrance in the guide. Compare the position of the tower."
+    },
+    "viewbook-38": {
+      "title": "General Motors · Official View Book, scan 38",
+      "holder": "A Century of Progress via Internet Archive",
+      "url": "https://archive.org/details/officialviewbook00cent/page/n38/mode/1up",
+      "caption": "Compare the illustrated entrance with the glazing and curved return in the guide photograph."
+    }
+  },
+  "travel_and_transport": {
+    "52": "Compare the central fan and stepped shoulders on the drum.",
+    "53": "Look along the canopy edge at the repeated supports below the roof.",
+    "54": "Follow the diagonal lattice over the fan and the striped return at the entrance.",
+    "234": "The plan labels the east bus stop and south entrance. The heading lists exterior colors."
+  },
   "chrysler_motors": {"59": "Compare the upper corner and long horizontal wall at the bottom of the page."},
   "maya_temple": {"69": "The Nunnery at Uxmal appears at the foot of the page. Compare its steps and upper relief."},
   "general_houses": {"81": "The All Steel House at upper left shows the low canopy and grouped windows."},

@@ -67,6 +67,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = ROOT.parent / "prairie_1904_v1"
@@ -754,11 +755,23 @@ def add_reference_views(doc, scene, names):
         if sid not in names or not pages:
             raise ValueError(f"Unknown or empty {scene} reference subject {sid}")
         references = []
-        for key, caption in pages.items():
+        for key, entry in pages.items():
+            caption = entry.get("caption") if isinstance(entry, dict) else entry
             if not isinstance(caption, str) or not caption.strip():
                 raise ValueError(f"Missing {scene} comparison for {sid} on {key}")
             years = [int(scene), int(scene)]
-            if re.fullmatch(r"loc-[0-9]{10}", key):
+            if isinstance(entry, dict):
+                # Individually credited, dated views outside the numbered guide series.
+                if not re.fullmatch(r"[a-z]+-[a-z0-9]+", key) or not all(
+                        isinstance(entry.get(k), str) and entry[k].strip()
+                        for k in ("url", "title", "holder")):
+                    raise ValueError(f"Incomplete reference {scene} {sid} {key}")
+                url, title, holder = entry["url"], entry["title"], entry["holder"]
+                link = urlsplit(url)
+                if link.scheme != "https" or link.netloc not in {
+                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org"}:
+                    raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
+            elif re.fullmatch(r"loc-[0-9]{10}", key):
                 url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
                 title = f"Photographs and prints · Item {key[4:]}"
                 holder = "Library of Congress"

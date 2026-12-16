@@ -393,18 +393,55 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
       panel(t-.092,t+.092,.81,14.43,14.76,stone);
     }
   }
-  function gallery(w,n,rich) {
+  // Plate 60 looks down the south gallery. Above each space between
+  // shafts two crossed panels share a central muntin. Below, a darker
+  // waist rail runs back to the shaft line. Leave its gaps open.
+  function pondRails(w,bays,pitch) {
+    const sill=10.96, head=12.06;
+    box(0,w,.25,4.39,8.94,10.71,wall,true);
+    box(0,w,.06,1.15,10.71,sill,trim,true);
+    panel(0,w,.09,9.38,9.53,stone);
+    panel(0,w,.08,9.84,10.02,recess);
+    panel(0,w,.16,10.54,10.71,stone);
+    box(0,w,.23,1.16,head,12.71,stone,true);
+    box(0,w,.06,1.16,12.71,12.89,trim,true);
+    panel(0,w,1.13,sill,head,dusk);
+    for(let i=0;i<=bays;i++) {
+      const x=i*pitch;
+      box(Math.max(0,x-.29),Math.min(w,x+.29),.24,1.13,sill,head,wall);
+      if(i===bays)break;
+      const mid=x+pitch/2;
+      panel(mid-.065,mid+.065,.36,sill,head,stone);
+      const a=x+(i===0?0:.39), b=x+pitch-(i===bays-1?0:.39);
+      panel(a,b,.92,1.36,1.46,dark);
+      panel(a,b,.92,.55,.62,bronze);
+      panel(mid-.05,mid+.05,.92,.62,1.36,dark);
+      for(const s of [-1,1]) {
+        const u=mid+s*(pitch/2-.28);
+        beam(mid,sill,u,head,.064,.41,trim);
+        beam(mid,head,u,sill,.064,.43,trim);
+        if(!light) {
+          const v=s<0?a:b;
+          beam(mid,.59,v,1.41,.034,.94,dark);
+          beam(mid,1.41,v,.59,.034,.96,dark);
+        }
+      }
+    }
+  }
+  function gallery(w,n,pond) {
     // A screened promenade, with the wall set behind the column line.
     reveal(w,4.36,12.24);
     panel(0,w,4.22,base,12.14,recess);
     panel(0,w,4.11,.72,1.68,stone);
     panel(0,w,4.16,8.06,9.08,dusk);
-    const dx=w/n;
+    // Eleven free columns divide the two pier ends into twelve bays.
+    const dx=w/(pond?n+1:n);
     for(let i=0;i<n;i++) {
-      const t=dx*(i+.5);
+      const t=dx*(i+(pond?1:.5));
       ionic(t,.94,.47,8.94,.437,false);
       if(i===1||i===n-2)sash(t-.92,t+.92,4.06,.49,3.61,true);
     }
+    if(pond)return pondRails(w,n+1,dx);
     box(0,w,.25,4.39,8.94,12.74,wall,true);
     panel(0,w,.08,9.61,9.84,stone);
     panel(0,w,.11,10.84,11.1,recess);
@@ -413,18 +450,36 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     for(let i=0;i<grid;i++) {
       const a=i*w/grid+.13, b=(i+1)*w/grid-.13;
       panel(a,b,.13,11.37,12.41,recess);
-      if(rich&&!light) {
-        beam(a,11.37,b,12.41,.056,.056,trim);
-        beam(b,11.37,a,12.41,.056,.056,trim);
-      }
     }
   }
-  function corner(w) {
+  function corner(w,pond) {
     reveal(w,.81,12.04);
     panel(0,w,.66,base,10.94,wall);
     panel(0,w,.49,8.83,9.21,stone);
     panel(0,w,.43,10.38,10.82,trim);
-    for(let j=0;j<5;j++) {
+    if(pond) {
+      // Three framed fields between square ends and two engaged Ionic
+      // columns. Plate 60 shows the round reliefs below the capitals.
+      const pitch=w/4, start=pitch/2;
+      box(0,w,.14,1.06,8.94,9.28,trim,true);
+      box(0,w,.16,.95,.48,.78,stone,true);
+      for(const s of [0,w-start]) {
+        box(s,s+start,.27,.76,.78,8.94,wall);
+        panel(s,s+start,.18,8.58,8.83,stone);
+      }
+      for(let j=0;j<3;j++) {
+        const x=(j+1)*pitch, r=pitch/2;
+        if(j)ionic(x-r,.54,.76,8.94,.43,false);
+        panel(x-r,x+r,.54,6.74,6.98,stone);
+        panel(x-r,x+r,.47,6.97,7.08,trim);
+        disk(x,7.94,.51,.72,stone,light?8:14);
+        disk(x,7.94,.44,.55,trim,light?8:14);
+        if(!light) {
+          disk(x,7.94,.37,.39,wall,12);
+          for(const s of [-1,1])panel(x+s*(r-.51)-.061,x+s*(r-.51)+.061,.56,.78,6.74,stone);
+        }
+      }
+    } else for(let j=0;j<5;j++) {
       const u=w*(j+.5)/5;
       panel(u-.43,u+.43,.49,.55,9.13,stone);
       panel(u-.32,u+.32,.41,.61,8.73,wall);
@@ -432,6 +487,15 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     }
     pediment(w/2,w*.478,.45,10.9,2.7,false);
     box(0,w,.72,5.46,10.82,12.09,stone,true);
+    if(pond) {
+      // Carry the two visible rakes back into the flat roof. The depth
+      // behind the end gable is hidden in both waterfront views.
+      const a=[w*.022,10.9,.45], b=[w/2,13.6,.45], c=[w*.978,10.9,.45];
+      const back=([x,y])=>[x,y,5.46];
+      face(roof,a,b,back(b),back(a));
+      face(roof,b,c,back(c),back(b));
+      face(stone,back(a),back(b),back(c));
+    }
   }
 
   const floor=pts.map((p,i)=>i===17||i===18?[p[0]-.006,p[1]+1.38]:p);
@@ -442,9 +506,10 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     const w=frame(pts[j],pts[(j+1)%pts.length],.028);
     panel(0,w,0,base,j===17?.11:.48,recess);
     if([17,39,6,28].includes(j))portico(w,j===17,j===17||j===39);
-    else if([13,21,35,43].includes(j))gallery(w,12,j===13||j===21);
+    else if(j===13||j===21)gallery(w,11,true);
+    else if(j===35||j===43)gallery(w,12,false);
     else if([4,8,26,30].includes(j))gallery(w,6,false);
-    else if([2,10,11,23,24,32,33,0].includes(j))corner(w);
+    else if([2,10,11,23,24,32,33,0].includes(j))corner(w,[10,11,23,24].includes(j));
     else {
       const tall=[14,15,16,18,19,20,36,37,38,40,41,42].includes(j);
       const h=tall?13.48:12.1;
@@ -503,7 +568,10 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
       }
     }
   }
-  for(const part of corners) {
+  // The map supplies four pavilion rectangles. Plates 59 and 60 show
+  // clear sky or clerestory behind the southern pediments, so keep the
+  // conjectural high caps only on the two northern pavilions.
+  for(const part of corners.slice(0,2)) {
     const [a,b,,d]=part.pts, w=frame(a,b), depth=Math.hypot(a[0]-d[0],a[1]-d[1]);
     box(0,w,0,depth,12.03,14.13,wall,true);
     box(0,w,0,depth,14.09,14.38,stone,true);

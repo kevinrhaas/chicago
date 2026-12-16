@@ -4,6 +4,20 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Six exhibition buildings
+
+T-4356 compares [Machinery Hall](1893/MACHINERY-VIEWS.md), [the Golden Door](1893/GOLDEN-VIEWS.md) and [the Palace of Fine Arts](1893/PALACE-VIEWS.md) with the 1893 views. In 1933 follow the west approach to [Adler](1933/ADLER-VIEWS.md), the east doors of [Travel and Transport](1933/TRAVEL-VIEWS.md) and the south front of [General Motors](1933/MOTORS-VIEWS.md).
+
+Serve the published site on port 8000. From `chicago/4d` run the following checks. Each uses the visitor’s eye height and tests which building the visitor can select and see.
+
+```sh
+for size in desktop mobile
+do
+  SMOKE_VIEWPORT=$size node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --landmarks
+done
+SMOKE_VIEWPORT=desktop node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --landmarks --night 1933
+```
+
 ## Six visitor districts
 
 Use the [walks and camera checks](SIX-DISTRICTS.md) and [full reference register](FAIR-REFERENCE-REGISTER.md) for T-4350. Select **No linked view** in the comparison tool to find uncovered sites. A view may cover a different date. Verify each July 1 installation separately.
