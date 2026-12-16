@@ -46,7 +46,7 @@ assert.ok(lines.some(s => s.includes('1904-12-15')));
 assert.equal(out.width, 1, 'temporary raster released after encoding');
 assert.equal(out.height, 1);
 // Exercise the real source-rich caption, not a short hand-written stand-in.
-const dataRoot = process.env.C4D_TEST_ROOT || path.resolve(new URL('..', import.meta.url).pathname);
+const dataRoot = process.env.C4D_TEST_ROOT || path.resolve(import.meta.dirname, '..');
 const glessner = JSON.parse(fs.readFileSync(path.join(dataRoot, 'data/sidecars/1904/glessner_house.json')));
 const sources = glessner.citations.filter(c => c.source_id && c.citation)
   .map(c => Object.freeze({ id: c.source_id, title: c.citation, url: c.url || c.archived_url || '' }));

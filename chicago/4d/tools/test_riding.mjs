@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { registerHooks } from 'node:module';
 
 const here = new URL('../', import.meta.url);
@@ -545,7 +546,7 @@ ok(['1812', '1835', '1904'].every(y => config.rows.filter(r => r.scene === y).le
 // picket the camps lay, clear of the lodges, there only on the camp's own days.
 ok(liberties.includes('### L-camp-horses-3560 '), 'L-camp-horses-3560 recorded in docs/LIBERTIES.md');
 const campHorses = config.rows.filter(r => r.camp);
-const pickets = JSON.parse(execFileSync('python3', [new URL('camp_pickets_1812.py', import.meta.url).pathname], { encoding: 'utf8' }));
+const pickets = JSON.parse(execFileSync('python3', [fileURLToPath(new URL('camp_pickets_1812.py', import.meta.url))], { encoding: 'utf8' }));
 ok(campHorses.length >= pickets.reduce((n, c) => n + c.stakes.length, 0) - 2 && campHorses.length > 30, `a horse at (nearly) every camp picket (${campHorses.length})`);
 for (const c of pickets) for (const h of campHorses.filter(r => r.camp === c.camp)) {
   ok(h.dates?.from === c.window?.from && h.dates?.to === c.window?.to && h.tack === 'potawatomi', `${h.id}: its camp's days and the pad saddle`);

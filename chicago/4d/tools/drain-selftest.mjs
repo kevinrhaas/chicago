@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { drain, parseArgs } from './drain.mjs';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const SMOKE = path.join(HERE, 'merge-smoke-state.mjs');
 
 let pass = 0; let fail = 0;

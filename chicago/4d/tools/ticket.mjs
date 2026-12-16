@@ -299,7 +299,7 @@ const WORKABLE = ['open', 'claimed', 'review'];
 /* ---------------------------------------------------------------- parsing */
 
 function parseTicket(file) {
-  const src = readFileSync(file, 'utf8');
+  const src = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const m = /^---\n([\s\S]*?)\n---\n?/.exec(src);
   if (!m) return { file, error: 'no front-matter fence' };
   const t = { file, body: src.slice(m[0].length) };
@@ -2476,7 +2476,7 @@ function check(tickets) {
   const plan = generateBoard(tickets, null, { write: false });
   for (const [file, next] of [[BOARD, plan.md], [JSON_OUT, plan.json]]) {
     if (!existsSync(file)) continue;
-    const rel = path.relative(ROOT, file);
+    const rel = path.relative(ROOT, file).split(path.sep).join('/');
     let same;
     try {
       same = boardTicketsOnly(file, readFileSync(file, 'utf8')) === boardTicketsOnly(file, next);

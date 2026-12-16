@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CHECK_BANDS, checkBand, understandingQuestions, sourceURL, createUnderstandingDraft, answerQuestion, shortCitation, KINDS, heardLine, HEARD_MIN_SHARED } from '../renderers/web/js/jaunt-understanding.js';
 
-const root = process.env.C4D_TEST_ROOT || path.resolve(new URL('..', import.meta.url).pathname);
+const root = process.env.C4D_TEST_ROOT || path.resolve(import.meta.dirname, '..');
 let count = 0, heardCount = 0; const silent = [];
 const bands = new Set(), kinds = { where: 0, who: 0, sure: 0 };
 for (const year of ['1812', '1835', '1904']) {

@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(import.meta.dirname, '..');
 const web = (name) => new URL(`../renderers/web/js/${name}`, import.meta.url).href;
 const G = await import(web('block-grow.js'));
 const { readableNote } = await import(web('block-grow-view.js'));
