@@ -193,6 +193,27 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
     assert(v.distanceTo(C)>=R_HEAD+.0023,'cap clears the independent skin sphere');checked++;
   }
   assert(checked>100);const fitted=cap.geometry;fitChildHairCap(root,photo);assert.equal(cap.geometry,fitted);
+  // T-4367. Share one source and face across two cuts to exercise the cap
+  // cache. A centre-part curl must keep the crown, rear, skin and topology.
+  const girl = makeChild();
+  girl.skin.geometry = skin.geometry;
+  girl.cap.geometry = source;
+  fitChildHairCap(girl.root, photo, 'girl_curls_1812');
+  const curled = metricSurface(girl.cap, girl.root);
+  assert.deepEqual(curled.index, surface.index);
+  assert.equal(girl.cap.geometry.attributes.uv, source.attributes.uv);
+  let eased = 0;
+  const point = new THREE.Vector3();
+  for (const i of new Set(surface.index)) {
+    point.fromArray(surface.P, 3*i);
+    v.fromArray(curled.P, 3*i);
+    assert(v.distanceTo(C) >= R_HEAD + .0023, 'curls clear the skull');
+    if (point.z < C.z || point.y > 1.74) assert(v.equals(point), 'rear and crown stay fixed');
+    if (v.y < point.y - .001) eased++;
+  }
+  assert(eased > 0, 'front edge follows the part');
+  assert.deepEqual(source.attributes.position.array, capBytes);
+  assert.deepEqual(skin.geometry.attributes.position.array, skinBytes);
   const sliced=makeChild(),steps=fitChildHairCapSteps(sliced.root,{...photo,id:'sliced-child'});let r=steps.next(),slices=1;
   while(!r.done){r=steps.next();slices++;}assert(slices>2,'the cap repair is divided across native build slices');
   assert.equal(fitChildHairCap(figure().root,{...photo,population:'adult'}),null);
@@ -326,6 +347,12 @@ for (const name of ['moustache','beard_short','side_whiskers_short']) {
   mesh.material.onBeforeCompile(shader, null);
   for (const marker of ['if ( vChiSkinP.y > chiCards.z ) discard;', 'void chiHairDirect(', 'normal = normalize( normal * faceDirection );', 'float tipAt = 1.0 - h * 0.45;'])
     assert.equal(shader.fragmentShader.split(marker).length, 2, `once: ${marker}`);
+  const fragment = shader.fragmentShader;
+  assert(fragment.indexOf('fwidth( s )') >= 0 && fragment.indexOf('fwidth( s )') < fragment.indexOf('if ( vChiSkinP.y > chiCards.z ) discard;'),
+    'sample the strand footprint before hat clipping');
+  assert(fragment.includes('mix( tipAt, 0.775, unresolved )') && fragment.includes('1.075, unresolved )'),
+    'subpixel strands average both taper and pigment');
+  assert(fragment.includes('chiCards.z - vChiSkinP.y'), 'shade follows the active hat band');
   assert(shader.vertexShader.includes('attribute vec3 chiStrandT;') && shader.vertexShader.includes('tObj = ( skinMatrix * vec4( tObj, 0.0 ) ).xyz;'));
   assert.deepEqual(Object.keys(shader.uniforms).sort(), ['chiCards', 'chiHair', 'chiHairMotion', 'chiHairRoot', 'chiSkinRest']);
   assert.equal(mesh.material.customProgramCacheKey(), '|chicago-strands-v3-motion');
@@ -526,6 +553,19 @@ assert.equal(hairFor(null, 1812), null, 'the 1812 private grows no strand hair u
     else { crownRoots++; if (!onFringe) crownOnTop++; }
   }
   assert(crownRoots > 0 && crownOnTop / crownRoots > .9, `the thin cover roots over the crown: ${crownOnTop} of ${crownRoots}`);
+  // T-4367. Fine temple hairs lose the flat ribbon end, including at LOD1
+  // resolutions where the strand pattern itself is smaller than a pixel.
+  const widthAt = i => v.fromArray(g.position, 3*i).distanceTo(new THREE.Vector3().fromArray(g.position, 3*(i+1)));
+  let rootWidth = 0, tips = 0;
+  for (let i = 0; i < crownFrom; i += 2) {
+    if (g.card[4*i+1] === 0) rootWidth = widthAt(i);
+    if (g.card[4*i+1] === 1) {
+      const w = widthAt(i);
+      assert(w > 0 && w < rootWidth * .2, 'each ribbon tapers to a fine, nonzero tip');
+      tips++;
+    }
+  }
+  assert.equal(tips, g.grown.scalp);
   assert(g.undercoat?.length > 30, 'an undercoat where the fringe grows');
   for (const i of g.undercoat) assert(!g.scalp.bare?.[i], 'the undercoat is never on the bald crown');
   const done = dressHair(root, { lod: 0, person: 'glessner_john_j', year: 1904 });

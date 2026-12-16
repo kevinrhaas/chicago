@@ -104,8 +104,56 @@ async function playback(gltf, stride) {
   layer.dispose();
 }
 
+// T-4367. A dropped tread used to take both shoes down with the root,
+// even with one heel still planted on the upper step.
+async function descent(gltf, body) {
+  const person = 'crossings', asset_id = gltf.scene.userData.chicago4d_human.asset_id;
+  const start = -300 * hash01('p:' + person), d = 40;
+  const walker = { person, asset_id, path: [[start, -d], [start + 300, -d]], pace: 1.25, minute: 1, d };
+  const heightAt = e => e < 1.2 ? 0.32 : e < 1.8 ? 0.16 : 0;
+  const assets = { async acquire() { return gltf; }, release() {} }, problems = [];
+  const layer = createCrowd({ tier: 'full', humans: { assets, actors: [], shown: true }, heightAt, problems });
+  layer.addSource({ outdoors: () => [walker] });
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.y = 1.6;
+  camera.rotation.y = Math.PI;
+  camera.updateMatrixWorld();
+  const step = () => layer.update(1 / 120, camera, { e: 0, n: 0 });
+  step();
+  await new Promise(resolve => setImmediate(resolve));
+  const matrix = new THREE.Matrix4();
+  let supported = 0, level = 0;
+  for (let i = 0; i < 360; i++) {
+    step();
+    const mesh = layer.group.getObjectByName('crowd_mid');
+    if (i < 60) continue;
+    assert.equal(mesh.count, 1);
+    mesh.getMatrixAt(0, matrix);
+    const { iA, iStep } = mesh.geometry.attributes;
+    const x = matrix.elements[12], y = matrix.elements[13], scale = new THREE.Vector3().setFromMatrixScale(matrix).y;
+    const lift = [iStep.getX(0), iStep.getY(0)];
+    if (x < 1.2 || x > 2.6) { assert.deepEqual(lift, [0, 0]); level++; }
+    for (let side = 0; side < 2; side++) {
+      const f = iA.getX(0), ft = iA.getZ(0);
+      const heel = body.heels[2 * f + side] * (1 - ft) + body.heels[2 * ((f + 1) % WALK_FRAMES) + side] * ft;
+      assert(Number.isFinite(heel));
+      if (heightAt(x + heel * scale) > y + 0.12) {
+        assert(y + lift[side] * scale > heightAt(x + heel * scale) - 0.025, 'trailing heel sank into a tread');
+        assert.equal(lift[1 - side], 0, 'the front shoe must still come down');
+        supported++;
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
+  assert(level > 100 && supported > 5, 'exercise level ground and both feet straddling the edge');
+  console.log('T-4367: level and supported heel samples', level, supported);
+  layer.dispose();
+}
+
 const files = (await fs.readdir(folder)).filter(f => f.endsWith('.lod3.glb') && !f.includes('fixture')).sort();
+const treadAsset = 'mahoney_patrick_1835.lod3.glb';
 assert(files.length);
+assert(files.includes(treadAsset));
 for (const file of files) {
   const gltf = await loader.parseAsync(geometryOnly(await fs.readFile(new URL(file, folder))), '');
   const b = buildCrowdBody(gltf, { run: true });
@@ -117,6 +165,7 @@ for (const file of files) {
   const cadence = 120 * PACE_M_S / b.walkStride;
   assert(cadence > 85 && cadence < (/toddler/.test(file) ? 220 : 165), file + ' cadence ' + cadence);
   await playback(gltf, b.walkStride);
+  if (file === treadAsset) await descent(gltf, b);
   console.log(file, 'stride', b.walkStride.toFixed(3), 'm, steps/min', Math.round(cadence),
     'worst median drift', (1000 * worstMedian).toFixed(2), 'mm');
   b.geometry.dispose(); b.vat.dispose();
