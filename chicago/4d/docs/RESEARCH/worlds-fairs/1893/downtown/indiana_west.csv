@@ -1,0 +1,101 @@
+key,x0,x1,y0,y1,stories,style,kind,face,blue_book_line,label
+1600,250,367,687,726,3,brick,house,E,17758,
+1602,250,367,726,776,3,brick,house,E,17759,
+1606,250,367,776,827,3,brick,house,E,17762,
+1608,250,367,827,874,3,brick,house,E,17764,
+1610,250,367,874,924,3,brick,house,E,17765,
+1612,250,367,924,970,3,brick,house,E,17770,
+1616,250,367,970,1020,3,brick,house,E,,
+1618,250,367,1020,1070,3,brick,house,E,17773,
+1620,250,367,1070,1121,3,brick,house,E,17776,
+1624,250,367,1121,1172,3,brick,house,E,,
+1626,250,367,1172,1221,3,brick,house,E,,
+1628,250,367,1221,1270,3,brick,house,E,17778,
+1630,250,367,1270,1319,3,brick,house,E,17782,
+1640,217,374,1454,1501,3,frame,house,E,17784,
+1706,263,368,1578,1661,3,stone,house,E,17787,
+1710,214,366,1672,1715,4,brick,house,E,17788,
+1712,214,366,1715,1759,4,brick,house,E,,
+1714,214,366,1759,1801,4,brick,house,E,,
+1716,214,366,1801,1847,4,brick,house,E,,
+1718,214,366,1847,1899,4,brick,house,E,,
+1720,236,365,1907,1968,2,frame,house,E,,
+1726,273,361,2004,2050,3,frame,house,E,,
+1728,273,361,2050,2093,3,frame,house,E,,
+1730,273,361,2093,2139,3,frame,house,E,,
+1732,273,361,2139,2182,3,frame,house,E,,
+1734,273,361,2182,2226,3,frame,house,E,,
+1736,273,361,2226,2265,3,frame,house,E,,
+18th_66,71,107,2156,2249,2,frame,house,S,13130,66 Eighteenth Street
+18th_64,107,143,2156,2249,2,frame,house,S,,64 Eighteenth Street
+18th_62,143,179,2156,2249,2,frame,house,S,,62 Eighteenth Street
+18th_60,179,215,2156,2249,2,frame,house,S,,60 Eighteenth Street
+16th_rear,72,191,687,727,2,brick,house,N,,Sixteenth Street · west of Indiana
+rear_1606,92,165,776,824,2,brick,outbuilding,W,,Rear building near 1606 Indiana Avenue
+rear_1608,92,165,824,872,2,brick,outbuilding,W,,Rear building near 1608 Indiana Avenue
+rear_1610,92,165,872,920,2,brick,outbuilding,W,,Rear building near 1610 Indiana Avenue
+rear_1612,92,165,920,968,2,brick,outbuilding,W,,Rear building near 1612 Indiana Avenue
+rear_1616,92,144,968,1021,1,frame,outbuilding,W,,Rear building near 1616 Indiana Avenue
+rear_1618,92,156,1021,1070,2,brick,outbuilding,W,,Rear building near 1618 Indiana Avenue
+rear_1628,82,171,1222,1271,2,brick,outbuilding,W,,Rear building near 1628 Indiana Avenue
+rear_1630,82,132,1271,1330,2,brick,outbuilding,W,,Rear building near 1630 Indiana Avenue
+rear_lot_6,82,132,1330,1421,2,brick,outbuilding,W,,Rear building near lot 6
+rear_1640,76,134,1421,1518,2,frame,outbuilding,W,,Rear building near 1640 Indiana Avenue
+rear_1706,86,145,1572,1672,2,brick,outbuilding,W,,Rear building near 1706 Indiana Avenue
+rear_1710,73,124,1672,1715,2,brick,outbuilding,W,,Rear building near 1710 Indiana Avenue
+rear_1712,73,124,1715,1759,2,brick,outbuilding,W,,Rear building near 1712 Indiana Avenue
+rear_1720,71,126,1899,1982,2,frame,outbuilding,W,,Rear building near 1720 Indiana Avenue
+rear_1726,71,113,2005,2057,2,frame,outbuilding,W,,Alley building near 1726 Indiana
+carleton,71,201,2402,2597,5,brick,flats,N,8197,Carleton Flats · 63 Eighteenth Street
+1800,247,390,2403,2446,3,brick,house,E,17790,
+1802,247,390,2446,2486,3,brick,house,E,17793,
+1804,247,390,2486,2527,3,brick,house,E,17796,
+1806,247,390,2527,2568,3,brick,house,E,17798,
+1808,247,390,2568,2606,3,brick,house,E,17801,
+1810,263,391,2606,2641,2,brick,house,E,,
+1812,263,391,2641,2684,2,brick,house,E,,
+1822,236,374,2818,2879,3,stone,house,E,111795,
+1826,223,373,2913,2952,3,brick,house,E,17923,
+1828,223,373,2965,3005,3,brick,house,E,17930,
+1832,243,377,3021,3067,2,brick,house,E,,
+1838,271,372,3130,3184,2,frame,house,E,17938,
+1840,217,369,3207,3257,2,brick,house,E,17940,
+lot_18,225,372,3280,3319,2,brick,house,E,,Indiana Avenue · lot 18
+1904,253,372,3319,3367,3,brick,house,E,17946,
+1906,253,372,3367,3409,3,brick,house,E,17948,
+1910,225,373,3423,3468,3,frame,house,E,,
+1914,222,377,3566,3615,3,frame,house,E,,
+1918,236,386,3616,3666,3,stone,house,E,17951,
+1920,236,386,3666,3711,3,stone,house,E,17957,
+1922,240,385,3731,3782,3,stone,house,E,17960,
+1926,210,382,3792,3834,2,brick,house,E,17962,
+rear_1822,72,145,2809,2917,2,brick,outbuilding,W,,Rear building near 1822 Indiana Avenue
+rear_1826,72,136,2917,2968,2,brick,outbuilding,W,,Rear building near 1826 Indiana Avenue
+rear_1828,72,136,2968,3022,2,brick,outbuilding,W,,Rear building near 1828 Indiana Avenue
+rear_1832,70,130,3022,3128,2,brick,outbuilding,W,,Rear building near 1832 Indiana Avenue
+rear_1840,71,126,3208,3280,2,brick,outbuilding,W,,Rear building near 1840 Indiana Avenue
+rear_1904,72,118,3306,3411,2,brick,outbuilding,W,,Rear building near 1904 Indiana Avenue
+rear_1910,71,128,3411,3461,2,frame,outbuilding,W,,Rear building near 1910 Indiana Avenue
+rear_1914,72,125,3532,3618,2,frame,outbuilding,W,,Rear building near 1914 Indiana Avenue
+rear_1918,73,142,3618,3790,2,brick,outbuilding,W,,Rear building near 1918 Indiana Avenue
+rear_1926,72,133,3790,3877,2,brick,outbuilding,W,,Rear building near 1926 Indiana Avenue
+2110,258,387,5181,5227,2,frame,house,E,,
+2114,250,388,5238,5281,2,frame,house,E,17964,
+2116,272,389,5281,5328,3,brick,house,E,,
+2118,271,390,5343,5385,3,frame,house,E,,
+2124,290,391,5440,5478,2,frame,house,E,,
+2126,290,391,5478,5518,2,frame,house,E,,
+2128,250,390,5529,5568,2,frame,house,E,,
+2130,275,391,5580,5618,2,frame,house,E,17966,
+2134,279,392,5634,5674,2,frame,house,E,,
+2136,279,392,5674,5715,2,frame,house,E,,
+22nd,90,426,5728,5829,3,brick,store,S,,Twenty-second at Indiana Avenue
+rear_2110,85,140,5177,5228,2,frame,outbuilding,W,,Rear building near 2110 Indiana Avenue
+rear_2114,85,150,5228,5281,2,brick,outbuilding,W,,Rear building near 2114 Indiana Avenue
+rear_2116,85,150,5281,5329,2,brick,outbuilding,W,,Rear building near 2116 Indiana Avenue
+rear_2118,85,170,5329,5429,2,brick,outbuilding,W,,Rear building near 2118 Indiana Avenue
+rear_2124,88,149,5430,5478,1,frame,outbuilding,W,,Rear building near 2124 Indiana Avenue
+rear_2126,88,149,5478,5529,1,frame,outbuilding,W,,Rear building near 2126 Indiana Avenue
+rear_2128,88,151,5529,5583,2,brick,outbuilding,W,,Rear building near 2128 Indiana Avenue
+rear_2130,88,143,5583,5628,2,frame,outbuilding,W,,Rear building near 2130 Indiana Avenue
+rear_2136,89,163,5628,5728,2,brick,outbuilding,W,,Rear building near 2136 Indiana Avenue

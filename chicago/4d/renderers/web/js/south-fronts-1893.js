@@ -4,6 +4,7 @@
 // Missing side elevations and residential infill remain reconstructions.
 import {createFrontTiles} from './downtown-fronts-1893.js';
 import {lettering} from './fair-signs-1893.js';
+import {havenSchool} from './haven-school-1893.js';
 
 const brick=['#95533e','#a86146','#874931','#a67957','#954a32'];
 const stone=['#ba9e83','#bcaa91','#ad9988','#b69972','#998571'];
@@ -127,7 +128,18 @@ function stoop({box},x,r,b,light) {
 
 // Atlas section 14 shows mirrored projecting bays on 6 and 4 Sixteenth.
 // The angle is drawn in plan. The storey divisions and sash are inferred.
-function bayPlan(record,w) {
+// On section 15 the bow at 1706 Indiana faces east at the north corner.
+// At 1822 a three-sided bay projects south through the side garden instead.
+function bayPlan(record,w,edge=0) {
+  if(record.id===westBow&&edge===1) {
+    return Array.from({length:7},(_,j)=>{
+      const a=Math.PI*j/6;
+      return [w-2.23-1.83*Math.cos(a),-1.83*Math.sin(a)];
+    });
+  }
+  if(edge!==0)return null;
+  if(record.id==='south_1893_indiana_west_1822')
+    return [[w*.27,0],[w*.37,-1.36],[w*.56,-1.36],[w*.65,0]];
   const fraction=record.id==='south_1893_sixteenth_6'?1/3:record.id==='south_1893_sixteenth_4'?2/3:0;
   if(!fraction)return null;
   const c=w*fraction;
@@ -136,7 +148,8 @@ function bayPlan(record,w) {
 
 function projectingBay({face,panel},record,base,tint,light,points) {
   const h=record.height_m,step=h/record.stories;
-  face(slate,...points.map(([x,z])=>[x,h,z]));
+  const lid=points.map(([x,z])=>[x,h,z]);
+  for(let i=2;i<lid.length;i++)face(slate,lid[0],lid[i-1],lid[i]);
   for(let j=0;j<points.length-1;j++) {
     const [l,z]=points[j],[r,t]=points[j+1];
     function strip(color,low,high,inset,offset) {
@@ -157,16 +170,36 @@ function projectingBay({face,panel},record,base,tint,light,points) {
   }
 }
 
+const frontageVariant=record=>Math.abs(Math.round(record.e*5+record.n*3))%5;
+const houseBays=width=>Math.max(3,Math.round(width/2.64));
+const westBow='south_1893_indiana_west_1706';
+
+// The garden walks and the eastern stoops must use the same door: the
+// bow at 1706 takes the north end, so the door goes at the south end.
+function houseDoorIndex(record,count) {
+  if(record.id===westBow||record.id==='south_1893_sixteenth_4')return 0;
+  if(record.id==='south_1893_sixteenth_6')return count-1;
+  return frontageVariant(record)%2 ? 0 : count-1;
+}
+
+export function indianaDoor(record) {
+  const i=record.faces[0],p=record.pts[i],q=record.pts[(i+1)%4];
+  if(record.kind==='flats')return mix(p,q,.5);
+  const count=houseBays(length(p,q));
+  return mix(p,q,(houseDoorIndex(record,count)+.5)/count);
+}
+
 function streetWall(f,record,isFront,light,tint,base,variant) {
   const {w,panel,box,face,arch}=f;
   const {stories,kind,height_m:h,sign}=record;
   const house=kind==='house',school=kind==='school',hotel=kind==='hotel';
   const store=!house&&!school;
   const kimball=record.id==='south_1893_kimball'&&isFront;
-  const count=kimball?5:Math.max(3,Math.round(w/(house?2.64:school?2.77:kind==='industry'?4.6:3.17)));
-  const projection=bayPlan(record,w);
-  const doorLeft=projection?record.id.endsWith('_4'):variant%2;
-  const span=w/count,door=house?doorLeft?0:count-1:Math.floor(count/2);
+  const count=kimball?5:house?houseBays(w):Math.max(3,Math.round(w/(school?2.77:kind==='industry'?4.6:3.17)));
+  const bow=record.id===westBow;
+  const projection=bayPlan(record,w,record.faces[0]);
+  const span=w/count;
+  const door=house?houseDoorIndex(record,count):Math.floor(count/2);
   if(projection)projectingBay(f,record,base,tint,light,projection);
   const sill=house?.64:.09;
   const first=Math.min(h-.18,h/stories*(house?1.04:1.18));
@@ -183,7 +216,7 @@ function streetWall(f,record,isFront,light,tint,base,variant) {
   for(let j=0;j<count;j++) {
     const x=(j+.5)*span;
     const entry=j===door&&isFront;
-    if(projection&&!entry)continue;
+    if(projection&&!entry&&(!bow||x+span/2>projection[0][0]))continue;
     const endBay=kimball&&(j===0||j===count-1);
     const houseBay=house&&!entry&&j===(door===0?count-2:1)&&variant!==0;
     const hotelBay=hotel&&(j===1||j===count-2)&&count>=5;
@@ -515,12 +548,56 @@ function worksWall({w,panel,box,arch},h,ice,light) {
   box(.01,w-.01,h-.43,h,-.31,0,ice?wood:stone[3]);
 }
 
+// Carleton Flats. The survey establishes the five storeys and the
+// Eighteenth Street frontage. The bays, sash, stone entrance and name
+// panel are reconstructed. Keep glazing on the two exposed returns.
+function carleton(f,h,front,light) {
+  const {w,panel,box,arch}=f;
+  const count=front?7:Math.floor(w/3.2);
+  const pitch=w/count;
+  const step=h/5;
+  box(.01,w-.01,.04,.65,-.13,0,stone[2]);
+  box(.01,w-.01,h-.55,h,-.38,0,stone[1]);
+  for(const k of [1,4])box(.03,w-.03,k*step-.23,k*step,-.17,0,trim);
+  for(let i=0;i<count;i++) {
+    const x=(i+.5)*pitch;
+    const entry=front&&i===3;
+    const bay=front&&(i===1||i===5);
+    if(entry) {
+      arch(x,1.25,.04,3.35,-.24,iron);
+      panel(x-.91,x+.91,.05,2.63,-.29,wood,2);
+      for(const side of [-1,1]) {
+        const u=x+side*1.28;
+        box(u-.19,u+.19,.01,2.03,-.39,0,stone[2]);
+        box(u-.25,u+.25,1.93,2.08,-.44,0,trim);
+      }
+      signBand(f,'CARLETON',3.2,-.31);
+    }
+    if(bay)box(x-1.27,x+1.27,.08,step*4,-.78,0,brick[2]);
+    for(let k=entry?1:0;k<5;k++) {
+      const z=bay&&k<4?-.84:-.08;
+      const base=step*k+.76,top=step*(k+1)-.61;
+      if(k===4&&front)arch(x,.89,base,top,z+.02,iron);
+      const sashTop=top-(k===4&&front?.76:0);
+      for(const side of [-1,1]) {
+        const u=x+.434*side;
+        panel(u-.38,u+.38,base,sashTop,z,'#93a2aa',0);
+        if(!light)panel(u-.38,u+.38,base+.92,base+1.01,z-.03,trim);
+      }
+      box(x-1,x+1,base-.13,base,z-.15,z+.06,stone[0]);
+      if(k<4&&!light)box(x-.96,x+.96,top,top+.13,z-.12,z+.06,trim);
+    }
+    if(!light&&front)for(const dx of [-.85,0,.85])
+      box(x+dx-.09,x+dx+.09,h-.82,h-.55,-.31,0,terra);
+  }
+}
+
 function draw(record,base,light,vertex) {
   const {pts,faces,id,kind,style,height_m:h}=record;
   const key=id.slice('south_1893_'.length);
   const primary=faces.find(i=>i%2)??faces[0];
   const front=frame(pts,primary,vertex);
-  const variant=Math.abs(Math.round(record.e*5+record.n*3))%5;
+  const variant=frontageVariant(record);
   const church=kind==='church',drum=key.startsWith('panorama_');
   const tint={
     indiana_pumps:brick[0],indiana_luke:brick[2],indiana_link:brick[2],indiana_ward:brick[2],
@@ -534,7 +611,10 @@ function draw(record,base,light,vertex) {
     const f=i===primary?front:frame(pts,i,vertex);
     const {w,panel,box}=f;
     panel(0,w,base,wall,0,key==='st_marys'&&!faces.includes(i)?brick[2]:tint);
-    if(key==='indiana_pumps')pumpingWall(f,h,light);
+    if(key==='indiana_west_carleton')carleton(f,h,i===primary,light);
+    else if(key==='indiana_west_1822'&&i===0)
+      projectingBay(f,record,base,tint,light,bayPlan(record,w,i));
+    else if(key==='indiana_pumps')pumpingWall(f,h,light);
     else if(key==='indiana_paper'&&i===primary)paperFront(f,h,light);
     else if(kind==='hospital')hospitalWall(f,record,key==='indiana_luke'&&i===primary,light);
     else if((key==='indiana_shops'||key==='indiana_ice')&&i%2===1)worksWall(f,h,key==='indiana_ice',light);
@@ -589,15 +669,23 @@ function draw(record,base,light,vertex) {
 }
 
 export function createSouthFronts(fronts,ground,confidence,detail) {
-  const result=createFrontTiles(fronts,ground,confidence,detail,'south',draw);
+  const decks=[];
+  const result=createFrontTiles(fronts,ground,confidence,detail,'south',(record,base,light,vertex)=>{
+    if(record.id!=='south_1893_haven_school')return draw(record,base,light,vertex);
+    const walls=record.pts.map((_,i)=>frame(record.pts,i,vertex));
+    const datum=Math.max(...record.pts.map(p=>ground(...p)));
+    return havenSchool(walls,record,base,datum,light,decks);
+  });
+  result.decks.push(...decks);
   // Include the ground-floor projections in the walk boundary. Preserve
   // the four registered corners in the original source record for picking.
   for(const footprint of result.footprints) {
     const pts=footprint.pts;
-    const bay=bayPlan(footprint,length(pts[0],pts[1]));
+    const edge=footprint.id===westBow?1:0;
+    const bay=bayPlan(footprint,length(pts[edge],pts[edge+1]),edge);
     if(!bay)continue;
-    const {plan}=frame(pts,0);
-    footprint.pts=[pts[0],...bay.map(([x,z])=>plan(x,z)),...pts.slice(1)];
+    const {plan}=frame(pts,edge);
+    footprint.pts=[...pts.slice(0,edge+1),...bay.map(([x,z])=>plan(x,z)),...pts.slice(edge+1)];
   }
   return result;
 }

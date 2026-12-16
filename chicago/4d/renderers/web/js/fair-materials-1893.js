@@ -468,6 +468,14 @@ if(vFairFace.w>=0.) {
     vec3 tint=mix(vec3(.056,.070,.078),vec3(.081,.135,.174),field)
       +paleSky*vec3(.109,.108,.092);
     tint*=(.96+gleam*.88+sheet*.57)*(.78+.22*smoothstep(.3,4.,h));
+    #ifdef FAIR_SHOPS
+      // HABS IL-1062, photograph 1. Across the deep display cases the
+      // pale sky grows brighter along the row at grazing angles. Use the
+      // reflected elevation so the horizon moves with the observer.
+      float aboveStreet=smoothstep(-.024,.105,sky+castField.r*.083);
+      float wash=(.21+.79*aboveStreet)*(.165+.61*gleam)*visibility;
+      tint=mix(tint,vec3(.82,.875,.91),wash);
+    #endif
     #ifdef FAIR_FURNITURE
       // Light from across the Court, strongest at eye level. Narrow
       // shadows on either side and behind the projecting head.

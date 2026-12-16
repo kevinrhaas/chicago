@@ -3,6 +3,7 @@
 // flanking walks near Twelfth. See SOUTH-WALKS.md for the inferred sections.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import {indianaDoor} from './south-fronts-1893.js';
 
 const flags = [0xc3baa8, 0xb9b19e, 0xbbb3a4, 0xb7afa1, 0xbcb2a1, 0xc1b6a4];
 const curb = 0xcfc7b2, face = 0x938978, joint = 0x817865;
@@ -30,7 +31,7 @@ function blocks(batches) {
   for (let j=1; j<ns.length; j++) {
     result.push([x(ns[j-1]),ns[j-1],x(ns[j]),ns[j],key,name]);
   }
-  result.push(...rows.filter(r=>r[4]==='south_indiana'));
+  result.push(...rows.filter(r=>r[4]==='south_indiana'||r[4]==='prairie_indiana'));
   return result;
 }
 
@@ -79,6 +80,7 @@ function edge(out,g,ground,full,row,sign,id,batches) {
   const boulevard = key === 'prairie_michigan';
   // The Auditorium Extension reaches farther into the west reservation.
   const narrow = boulevard && sign < 0 && n > -1300;
+  const inner = key === 'prairie_indiana' ? 5.75 : 6;
   const outside = boulevard ? (narrow ? 9.6 : 12) : 9;
   const grove = n < -1900 && v > -2550 &&
     (boulevard || (key === 'south_wabash' && sign > 0));
@@ -129,19 +131,19 @@ function edge(out,g,ground,full,row,sign,id,batches) {
     }
     // Two short iron gratings set flush into the stone at the low edge.
     if (full && (j===2 || j===panels-3)) {
-      band(a,a+.84,6,6.32,iron);
+      band(a,a+.84,inner,6.32,iron);
       for(let i=0; i<8; i++) {
         const t = a+.04+i*.1;
         quad(at(t,6.03,.145),at(t+.04,6.03,.145),at(t+.04,6.29,.145),at(t,6.29,.145),coping);
       }
-      band(a+.84,b,6,6.32,curb);
-    } else band(a,b,6,6.32,curb);
-    quad(at(a,6),at(a,6,bottom),at(b,6,bottom),at(b,6),face);
+      band(a+.84,b,inner,6.32,curb);
+    } else band(a,b,inner,6.32,curb);
+    quad(at(a,inner),at(a,inner,bottom),at(b,inner,bottom),at(b,inner),face);
     quad(at(b,outside),at(b,outside,bottom),at(a,outside,bottom),at(a,outside),face);
   }
-  if (north.cut || n>-1300) quad(at(0,outside),at(0,outside,bottom),at(0,6,bottom),at(0,6),face);
-  if (south.cut || v<-2900) quad(at(len,6),at(len,6,bottom),at(len,outside,bottom),at(len,outside),face);
-  const pts = [en(0,6),en(len,6),en(len,outside),en(0,outside)];
+  if (north.cut || n>-1300) quad(at(0,outside),at(0,outside,bottom),at(0,inner,bottom),at(0,inner),face);
+  if (south.cut || v<-2900) quad(at(len,inner),at(len,inner,bottom),at(len,outside,bottom),at(len,outside),face);
+  const pts = [en(0,inner),en(len,inner),en(len,outside),en(0,outside)];
   const heightAt = (x,y) => ground(x,y)+lift;
   out.decks.push({id,pts,y:heightAt(...en(len/2,7)),heightAt});
   const free = y => y < -2910 || y > -2870; // Sixteenth Street rail reservation
@@ -161,6 +163,93 @@ function edge(out,g,ground,full,row,sign,id,batches) {
   }
 }
 
+// Atlas section 15 shows the west side of Indiana with houses on the
+// returns and rear doors along the alley. Join each return to the exact
+// outside corner of the longitudinal walk. Leave the mouth of the alley open.
+function westReturns(out,g,ground,full,row,id,doc,deck) {
+  const batches=doc.batches;
+  const ends=[];
+  const entries=doc.south_fronts.filter(r=>r.id.startsWith('south_1893_indiana_west_')&&
+    r.n<row[1]&&r.n>row[3]&&(r.kind==='house'||r.kind==='flats'));
+  const liftAt=([e,n],h)=>[e,ground(e,n)+h,-n];
+  // Join the private paths to the outside edge of the three public walks.
+  // Use the same projection for every door, including the Eighteenth returns.
+  function entriesOn(face,from,to) {
+    const length=Math.hypot(to[0]-from[0],to[1]-from[1]);
+    const dx=(to[0]-from[0])/length,dy=(to[1]-from[1])/length;
+    for(const r of entries.filter(site=>site.faces[0]===face)) {
+      const [e,n]=indianaDoor(r);
+      const distance=(e-from[0])*dx+(n-from[1])*dy;
+      const a=from[0]+dx*distance,b=from[1]+dy*distance;
+      const gap=Math.hypot(e-a,n-b);
+      const run=gap-(r.kind==='house'?1.41:.07);
+      if(run<=0)throw new Error('No garden walk at '+r.id);
+      const half=r.kind==='house'?.56:1.44;
+      const en=(s,t)=>[a+t*dx+s*(e-a)/gap,b+t*dy+s*(n-b)/gap];
+      const y=.09;
+      const path=[en(0,-half),en(0,half),en(run,half),en(run,-half)];
+      const count=Math.ceil(run/(full?1.4:3));
+      for(let j=0;j<count;j++) {
+        const edge=s=>liftAt(en(s*run/count,-half),y);
+        const other=s=>liftAt(en(s*run/count,half),y);
+        g.quad(edge(j),other(j),other(j+1),edge(j+1),flags[j%flags.length]);
+      }
+      out.decks.push({id:r.id+':path',pts:path,y:liftAt(path[0],y)[1],heightAt:(p,q)=>ground(p,q)+y});
+    }
+  }
+  entriesOn(1,deck.pts[2],deck.pts[3]);
+  for(const [i,sign] of [[0,-1],[1,1]]) {
+    const corner=deck.pts[3-i];
+    const [e,n]=row.slice(i*2,i*2+2);
+    const street=batches.flatMap(b=>b.rows).find(r=>r[2]===e&&r[3]===n&&r[0]<e-50);
+    if(!street)throw new Error('Missing cross street at '+id);
+    const len=Math.hypot(street[0]-e,street[1]-n);
+    const dx=(street[0]-e)/len,dy=(street[1]-n)/len;
+    const start=(corner[0]-e)*dx+(corner[1]-n)*dy;
+    const end=59-start, width=street[4]==='prairie_e16th'?2:2.6;
+    // Fit the inner edge to the avenue's skew instead of assuming a right angle.
+    const [a,b]=deck.pts[2+i].map((x,j)=>x-corner[j]);
+    const skew=(a*dx+b*dy)/(sign*(a*dy-b*dx));
+    const en=(s,d)=>{
+      const t=s+skew*d*(1-s/end);
+      return [corner[0]+dx*t+sign*dy*d,corner[1]+dy*t-sign*dx*d];
+    };
+    const point=(s,d,h=lift)=>liftAt(en(s,d),h);
+    const strip=(a,b,c,d,tint)=>sign>0?g.quad(d,c,b,a,tint):g.quad(a,b,c,d,tint);
+    const band=(a,b,c,d,tint)=>strip(point(a,c),point(b,c),point(b,d),point(a,d),tint);
+    const count=Math.ceil(end/(full?1.6:4.8));
+    for(let j=0;j<count;j++) {
+      const a=end*j/count,b=end*(j+1)/count;
+      const split=full&&j?a+.021:a;
+      if(split>a)band(a,split,.27,width,joint);
+      band(split,b,.27,width,flags[j%flags.length]);
+      band(a,b,0,.27,curb);
+      strip(point(a,0),point(a,0,-.02),point(b,0,-.02),point(b,0),face);
+      strip(point(b,width),point(b,width,-.02),point(a,width,-.02),point(a,width),face);
+    }
+    strip(point(end,0),point(end,0,-.02),point(end,width,-.02),point(end,width),face);
+    out.decks.push({id:id+':return:'+i,pts:[en(0,0),en(end,0),en(end,width),en(0,width)],
+      y:point(end/2,width/2)[1],heightAt:deck.heightAt});
+    if(i===0)entriesOn(2,en(0,width),en(end,width));
+    else entriesOn(0,en(end,width),en(0,width));
+    ends.push([en(61-start,0),en(65-start,0)]);
+  }
+  // Hold the unbuilt block between Twentieth and Twenty-first open.
+  if(!entries.length)return;
+  const [a,b]=ends[0],[c,d]=ends[1];
+  const count=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/4);
+  const at=(s,t)=>{
+    const x=a[0]+s*(c[0]-a[0]),y=a[1]+s*(c[1]-a[1]);
+    return liftAt([x+t*(b[0]+s*(d[0]-b[0])-x),y+t*(b[1]+s*(d[1]-b[1])-y)],.05);
+  };
+  out.decks.push({id:'alley:'+row[1],pts:[a,b,d,c],y:at(.5,.5)[1],heightAt:(e,n)=>ground(e,n)+.05});
+  const ruts=[0,.25,.32,.68,.75,1];
+  for(let k=0;k<count;k++)for(let j=0;j<ruts.length-1;j++) {
+    const x=ruts[j],y=ruts[j+1],s=k/count,t=(k+1)/count;
+    g.quad(at(s,x),at(s,y),at(t,y),at(t,x),j%2?0x887865:0x9f9178);
+  }
+}
+
 export function createSouthWalks(doc,ground,confidence,detail) {
   const out = {pieces:[],footprints:[],decks:[],treeStems:[],buildings:0};
   const material = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.93});
@@ -170,14 +259,20 @@ export function createSouthWalks(doc,ground,confidence,detail) {
     const id = key+':walk:'+i;
     const g = sculpture();
     edge(out,g,ground,detail==='full',row,-1,id+':west',doc.batches);
-    edge(out,g,ground,detail==='full',row,1,id+':east',doc.batches);
+    // The surveyed Prairie walks already cover the east curb of Indiana.
+    if (key==='prairie_indiana') {
+      const deck=out.decks.at(-1);
+      westReturns(out,g,ground,detail==='full',row,id,doc,deck);
+    } else edge(out,g,ground,detail==='full',row,1,id+':east',doc.batches);
     const piece = new THREE.Mesh(g.geometry(),material);
     piece.name = 'context:'+id;
     piece.castShadow = piece.receiveShadow = true;
     const site = {
       id, label:name+' sidewalks', e:(e+u)/2,n:(n+v)/2, confidence:'reconstructed',
-      source_ids:['rand_mcnally_1893_downtown_views','picturesque_chicago_1892_prairie_avenue'],
-      note:key==='south_indiana'
+      source_ids:['greeley_carlson_1891_92_volume_1','rand_mcnally_1893_downtown_views','picturesque_chicago_1892_prairie_avenue'],
+      note:key==='prairie_indiana'
+        ? 'The west walk and side streets follow atlas section 15. Alley surfaces and lamp spacing are estimates.'
+        : key==='south_indiana'
         ? 'Walks between Fourteenth and Sixteenth follow the registered avenue. Their paving, width and lamp positions are estimates.'
         : 'The guide shows tree-lined sidewalks near Twelfth Street. The paving, lamps, curb positions and planting intervals are estimates.',
     };
