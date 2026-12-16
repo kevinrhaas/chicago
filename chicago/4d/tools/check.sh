@@ -10071,6 +10071,13 @@ step "Verify Woodlawn street numbers against the Lakeside directory (T-4344)" \
 step "Walk both island cafés and check the eight Marine towers (T-4344)" \
   node tools/test_marine_cafe_1893.mjs
 
+step "Indiana Avenue façades follow the lots around St Luke’s and the pumping station (T-4353)" \
+  python3 tools/test_south_additions_1893.py
+step "Check the New York, Pennsylvania and Texas elevations against period views (T-4354)" \
+  node tools/test_first_states_1893.mjs
+step "French, Swedish and Ottoman pavilions retain their individual entrances and skylines (T-4354)" \
+  node tools/test_europe_1893.mjs
+
 step "Woodlawn addresses and door paths agree with the survey (T-4335)" \
   python3 tools/test_woodlawn_lots_1893.py
 step "Woodlawn house details fit their plots and stairs at both grades (T-4335)" \

@@ -224,10 +224,49 @@
       "deck_m": null,
       "margin_m": null,
       "inside_a_roof": null
+    },
+    {
+      "id": "new_york_terrace",
+      "local_e": 4530.75,
+      "local_n": -10598.42,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 182.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "france_portico",
+      "local_e": 4725.32,
+      "local_n": -10597.55,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 27.5,
+      "inside_a_roof": null
+    },
+    {
+      "id": "woodlawn_62nd",
+      "local_e": 3388,
+      "local_n": -11672,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 1.718,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": null,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 16,
+    "anchors": 19,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
