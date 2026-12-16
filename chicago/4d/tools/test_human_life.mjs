@@ -11,6 +11,7 @@
 // pelvis and legs to it, turn the thorax back against the pelvis, hold the head steady in the
 // world, lean into the speed; and standing with no gait, exactly as before.
 import fs from 'node:fs/promises';
+import { registerHooks } from 'node:module';
 import assert from 'node:assert/strict';
 const here = new URL('../', import.meta.url);
 const vendor = new URL('renderers/web/vendor/three-0.185.1/', here);
@@ -90,6 +91,53 @@ const ang = (a, b) => Math.acos(Math.min(1, a.dot(b) / a.length() / b.length()))
     const gap = intercepts[0].distanceTo(intercepts[1]);
     assert(gap < .003, `binocular rays meet at ${distance} m (${(gap*1000).toFixed(2)} mm apart)`);
     console.log(`T-3836: binocular focus at ${distance} m, ${(gap*1000).toFixed(2)} mm separation: PASS`);
+  }
+}
+
+// T-4379: watch a listener's eyes as the head turns, the body shifts and a
+// greeting nods. Measure the actual fitted iris axes, not the head orientation.
+{
+  const hooks = registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: three, shortCircuit: true } : next(s, c) });
+  const { fitEyePivots } = await import(new URL('renderers/web/js/human-skin.js', here));
+  hooks.deregister();
+  for (const [asset, lod, hz, seated] of [['bardwell_otis_1835', 0, 120, false], ['child_girl_1812', 1, 30, true]]) {
+    const r = await rig(asset, lod, 'idle');
+    fitEyePivots(r.scene);
+    const heading = r.root.getWorldQuaternion(new THREE.Quaternion());
+    const eyes = ['eye_l', 'eye_r'].map(r.bone);
+    const axes = eyes.map(b => new THREE.Vector3(...r.scene.userData.chiEyeForward[b.name])
+      .applyQuaternion(heading).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()));
+    const life = createHumanLife({ id: asset, scene: r.scene });
+    const options = { state: seated ? 'seated' : 'talking', root: r.root, posture: seated ? { kind: 'sit', w: 1 } : null };
+    const tick = dt => { life.unwind(); r.mixer.update(dt); life.apply(dt, options); };
+    const mid = world(eyes[0]).add(world(eyes[1])).multiplyScalar(.5);
+    tick(0); mid.y -= life.sink;
+    let worst = 0, gap = 0, lastBlink = 0, blinks = 0, shut = 0, maxLid = 0, minLid = 0;
+    for (const yaw of [0, -32, 32]) for (const pitch of [-16, 0, 14]) {
+      const ahead = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(-pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ')).applyQuaternion(heading);
+      const point = mid.clone().addScaledVector(ahead, .8);
+      life.attend(point, 5);
+      for (let i = 0; i < hz * 3; i++) {
+        if (i === hz * 1.5) life.nod();
+        tick(1 / hz);
+        if (life.blink && !lastBlink) blinks++;
+        if (life.blink === 1 && lastBlink !== 1) shut++;
+        lastBlink = life.blink;
+        if (i < hz) continue;
+        maxLid = Math.max(maxLid, life.lidFollow); minLid = Math.min(minLid, life.lidFollow);
+        const hits = eyes.map((b, j) => {
+          const origin = world(b), ray = axes[j].clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()));
+          const delta = point.clone().sub(origin);
+          worst = Math.max(worst, ang(ray, delta));
+          return origin.addScaledVector(ray, delta.dot(ahead) / ray.dot(ahead));
+        });
+        gap = Math.max(gap, hits[0].distanceTo(hits[1]));
+      }
+    }
+    assert(worst < 2 && gap < .002, `${asset}: eye error ${worst} deg, rays ${gap} m apart`);
+    assert(minLid < -.02 && maxLid > .02, 'lids follow both rising and falling eyes');
+    assert(blinks > 2 && blinks === shut, `${asset}: ${shut} of ${blinks} blinks sampled shut`);
+    console.log(`T-4379: ${asset} at ${hz} Hz, nine targets including nods, worst error ${worst.toFixed(2)} deg, ${shut} blinks shut: PASS`);
   }
 }
 
