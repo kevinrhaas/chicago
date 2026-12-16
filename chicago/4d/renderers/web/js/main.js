@@ -5154,6 +5154,16 @@ async function boot() {
     a?.life?.attend?.(camera.getWorldPosition(new THREE.Vector3()), 4);
   });
   scene3d.add(api.humans.group);
+  if (contextCity.fairTransit && String(loaded.scene.id ?? YEAR)==='1933') {
+    try {
+      const {mountFairPeople1933}=await import('./fair-people-1933.js');
+      api.fairPeople=await mountFairPeople1933({
+        humans:api.humans,ground:(e,n)=>terrain.surfaceHeight(e,n),detail:detailLevel,
+      });
+    } catch (err) {
+      layerProblems('humans').push(`fair visitors: ${err?.message ?? err}`);
+    }
+  }
   // T-3490: men at a shared duty — a knot talking, a sentry's beat, a rank (human-duties.js).
   // The day engine owns quarters and trips; the duty layer owns a person at their post.
   const sunHour = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
@@ -9869,7 +9879,8 @@ async function boot() {
   const peopleDirectory = (() => {
     const url = new URL(`sidecars/${loaded.scene.id ?? YEAR}/people.json`, bases.dataBase);
     // Downtown reuses model assets without importing their 1904 residents.
-    const contextOnly = (loaded.scene.id === '1893_downtown' ||
+    // Anonymous fair roles do not supply a resident directory.
+    const contextOnly = (loaded.scene.id === '1893_downtown' || loaded.scene.id === '1933' ||
       (Array.isArray(loaded.scene.structure_ids) && loaded.scene.structure_ids.length === 0))
       && !draws('residents') && !draws('humans');
     let known = people ? true : false, asked = !!people || contextOnly, loading = null;
@@ -12139,6 +12150,7 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
+    api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);

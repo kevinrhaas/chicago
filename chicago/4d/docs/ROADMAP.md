@@ -7261,3 +7261,7 @@ Extend the route layer along Leif Eriksen Drive, the mainland approaches and Oak
 ### 1933 Burnham Park street context (T-4042)
 
 The first route layer traces the western approaches, mainland fair drive and Oakwood approaches on T-4028's ground with the shared renderer from T-4041. The grade-separated routes remain in the archive pending period crossing profiles. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)
+
+### 1933 fair travel and working entrances (T-4338, T-4349)
+
+The [ride guide](RESEARCH/worlds-fairs/1933/TRANSIT.md) connects the city trains, Cermak transfer, Greyhound circuits, lagoon craft, Sky Ride, hire vehicles and five amusements. The [visitor study](RESEARCH/worlds-fairs/1933/VISITORS.md) places summer outings and staffed windows. Seek July operating records for individual vehicles, the two island grades, concession staffing and the Cyclone parcel. The next passenger work is to follow individuals from platform to vehicle and onward to their destination.

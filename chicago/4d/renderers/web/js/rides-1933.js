@@ -30,11 +30,17 @@ export function drawRides(record,datum,bottom,api) {
   function tickets(x,y,z) {
     const left=x-1.25, right=x+1.25;
     const lo=turns ? .04 : base, head=y-.22;
-    block(left,right,z-1,z,lo,.942,blue);
+    // A floor and a hollow bay leave the standing clerk clear of the
+    // tray. Carry the back and side panels down to the sill.
+    if(!turns)block(left,right,z-1,z,base,.018,metal);
+    const floor=turns?lo:.018;
+    block(left,right,z-.07,z,floor,.942,blue);
+    block(left,right,z-1,z-.94,floor,1.039,blue);
+    for(const edge of [left,right-.06])block(edge,edge+.06,z-.94,z-.07,floor,.942,blue);
     panel(left+.09,right-.09,.16,.86,red,z+.012);
-    // The slot tray tops out at 1.049 m. Run the counter surface a
+    // The slot tray tops out at 1.058 m. Run the counter surface a
     // little below that so the two horizontal faces never coincide.
-    block(left-.11,right+.11,z-1,z+.19,.942,1.039,gold);
+    block(left-.11,right+.11,z-.18,z+.19,.942,1.039,gold);
     panel(left,right,1.039,1.049,metal,z+.008);
     block(left-.15,right+.15,z-1,z+.21,head,y,ivory,ivory,true);
     block(left-.09,right+.09,z-1,z+.08,head-.12,head,blue);
@@ -44,7 +50,7 @@ export function drawRides(record,datum,bottom,api) {
     }
     for (const u of [x-.595,x+.595]) {
       const f=frame(xy(u-.595,z),xy(u+.595,z));
-      ticketWindow(f,datum,api,head-.12,ivory);
+      ticketWindow(f,datum,api,head-.12,ivory,u<x,1.90);
       block(u-.552,u+.552,z-.05,z+.04,head-.54,head-.462,ivory);
       if (!light) {
         block(u-.025,u+.025,z-.052,z+.034,head-.462,head-.12,gold);

@@ -94,3 +94,7 @@ The [State and Wabash blocks](ELEVATED-BLOCKS.md) follow mapped development arou
 ## Repeat the checks
 
 From the 4D directory, run `node tools/test_fair_transit_1933.mjs` for the combined Full and Light tests. The test loads the terrain, discovers stops through the destination picker, uses the shared passenger interaction, changes views, requests and cancels stops, checks the landing after a trip and interrupts boarding and alighting. The individual studies describe the clearance and equipment checks. Run `node tools/test_fair_routes_1933.mjs` to check the public paths separately.
+
+## Who is waiting
+
+Look across the Cermak platforms or toward the five lagoon landings for [summer visitors and fair staff](VISITORS.md). People stand clear of the boarding positions. Use the usual Interact control at the stop.

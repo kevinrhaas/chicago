@@ -74,7 +74,8 @@ for(const detail of ['light','full']) {
     }
     function counter(z,stop) {
       for(const x of [-.595,.595]) {
-        const pane=hit(x,1.62), slot=hit(x,1.14), edge=hit(x+.13,1.14);
+        // Sample glass beside the open cashier sash. Keep the slot ray centred.
+        const pane=hit(x+.27,1.62), slot=hit(x,1.14), edge=hit(x+.13,1.14);
         assert.equal(pane.layer,GLASS);
         assert.ok(Math.abs(pane.offset-z)<.02);
         assert.ok(slot.offset<z-.12 && slot.offset>z-.14);
