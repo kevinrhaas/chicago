@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3915, ts: '2026-12-16T14:28:33.406Z', date: 'Dec 16, 2026, 8:28 AM CT', title: 'A closer look at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk under the Forestry veranda and look up at its timber screens. Nearby, see the Dairy café railings and open Anthropology vents.',
+      'Look for recessed windows at Cold Storage and curved scrolls on the Government Building. Willow shoots now bend over the lagoon.',
+    ] },
   { v: 3914, ts: '2026-12-16T13:58:56.110Z', date: 'Dec 16, 2026, 7:58 AM CT', title: 'Follow an elm from the skyline down to its roots', kind: 'improvement',
     items: [
       'Walk around the elms to see branches turn and dip at different heights. Look for snow on bent limbs.',
