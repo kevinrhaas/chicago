@@ -10134,5 +10134,18 @@ step "The Glass Block Building keeps the stepped shaft, glass courses and entran
 step "Wings of a Century preserves the open stage, seat backs and staggered eaves (T-4364)" \
   node tools/test_pageant_views_1933.mjs
 
+step "Fisheries preserves the portal colonnade and open gallery arches (T-4368)" \
+  node tools/test_fisheries_views_1893.mjs
+step "The Ho-o-den keeps its east gable and covered links (T-4368)" \
+  node tools/test_japan_views_1893.mjs
+step "The Illinois Building keeps its stepped entrance, dome and lantern (T-4368)" \
+  node tools/test_illinois_views_1893.mjs
+step "The Hall of Science retains eleven balcony recesses and the court relief (T-4369)" \
+  node tools/test_science_court_views_1933.mjs
+step "The flower show entrance keeps the trellis walk and the photographed sign (T-4369)" \
+  node tools/test_horticulture_views_1933.mjs
+step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
+  node tools/test_chrysler_views_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

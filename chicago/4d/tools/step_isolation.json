@@ -6118,6 +6118,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_city_context_depth.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6382,6 +6386,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fisheries_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_flag_anchors.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6623,6 +6631,10 @@
       "wrote_ignored": []
     },
     "tools/test_horse_rig.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_horticulture_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7010,6 +7022,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_illinois_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_inert_layers.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7027,6 +7043,10 @@
       "wrote_ignored": []
     },
     "tools/test_island_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_japan_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7895,6 +7915,10 @@
       "wrote_ignored": []
     },
     "tools/test_scene_selection.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_science_court_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

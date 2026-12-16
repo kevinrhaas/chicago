@@ -1,8 +1,24 @@
 # Chicago 4D World’s Fairs handover
 
-December 15, 2026
+December 16, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
+
+## Six fair entrances from the public walks
+
+For T-4368 start at the [Fisheries south portal](1893/FISHERIES-VIEWS.md), look west toward the [Ho-o-den](1893/JAPAN-VIEWS.md) and follow the south approach to [Illinois](1893/ILLINOIS-VIEWS.md). Compare the stone shafts, timber gables and raised entrance with Shepp pages 293, 243 and 375.
+
+For T-4369 check the [Hall of Science balconies and courtyard](1933/SCIENCE-VIEWS.md), the [flower show walk](1933/HORTICULTURE-VIEWS.md) and both sides of [Chrysler Motors](1933/CHRYSLER-VIEWS.md). The 1932 prints document early construction. The Newberry card and the June 20 photograph help distinguish the built entrances from the drawings.
+
+Serve the published site on port 8000. These checks cover six 1893 and seven 1933 positions on desktop and mobile, with a second look at the 1933 buildings at 9:30 p.m.
+
+```sh
+for size in desktop mobile
+do
+  SMOKE_VIEWPORT=$size node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --frontages
+done
+SMOKE_VIEWPORT=desktop node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --frontages --night 1933
+```
 
 ## Verandas, exhibition halls and the pageant
 

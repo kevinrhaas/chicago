@@ -2,6 +2,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame, displayCar } from './exhibition-facades-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
+ * See CHRYSLER-VIEWS.md for the June 20 stereograph and estimated returns.
  * All geometry stays in the district batch and uses its existing atlas. */
 const porcelain = '#f7ebcd', ivory = '#fff6e0', warm = '#deccaf';
 const aluminum = '#bfc6ba', roof = '#8b9289', shadow = '#314552';
@@ -15,33 +16,37 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
 
   const word=signWriter(datum,{vertex,light});
 
-  // Two stories of ribbon glazing below the blades, broken by paired doors.
-  function glazing(face, low, high, bays, entrance) {
-    const {w,xy,panel}=face;
-    const step=w/bays;
-    for (let i=0; i<bays; i++) {
-      const door=entrance && Math.abs(i+.5-bays/2)<1;
-      const a=xy(i*step+.04,.04), b=xy((i+1)*step-.04,.04);
-      const lo=at(door ? .06 : low), hi=at(high);
-      const u0=(door ? 113 : 1)/256, u1=u0+109/256;
-      const tint=door ? '#abaaa0' : '#86adbc';
-      vertex(a,lo,tint,u0,0); vertex(b,lo,tint,u1,0); vertex(b,hi,tint,u1,1);
-      vertex(a,lo,tint,u0,0); vertex(b,hi,tint,u1,1); vertex(a,hi,tint,u0,1);
-      if (door && !light) {
-        panel(i*step,(i+1)*step,2.36,2.46,ivory,.11);
-        panel(i*step,(i+1)*step,.12,.28,bronze,.11);
-        const x=step*(i+.5);
-        for (const t of [x-.13,x+.13]) panel(t-.032,t+.032,.79,1.39,ivory,.085);
-      }
-      if (!light && i>0) panel(i*step-.054,i*step+.054,low,high,aluminum,.074);
-    }
-  }
-
   // The north showroom and the long viewing terrace retain their April
   // outlines. A two-rail parapet on the gallery faces the demonstration field.
   for (const part of [parts[0], parts[1], parts[3]]) {
     draw({...part, wall:porcelain, roof, accent:warm},datum,bottom);
   }
+  // The Maya Temple view shows names wrapped around the northern drum.
+  // Lay the strokes along its traced facets, including letters across a seam.
+  const drum=parts[1];
+  const centerOf=pts=>pts.reduce(([e,n],p)=>[e+p[0]/pts.length,n+p[1]/pts.length],[0,0]);
+  function radial(center,p,distance) {
+    const dx=p[0]-center[0], dy=p[1]-center[1];
+    const t=distance/Math.hypot(dx,dy);
+    return [p[0]+dx*t,p[1]+dy*t];
+  }
+  const hub=centerOf(drum.pts);
+  const pitch=frame(drum.pts[0],drum.pts[1]).w;
+  const wrap={
+    xy(t,d) {
+      const u=t/pitch, i=Math.floor(u);
+      const a=drum.pts[i], b=drum.pts[i+1];
+      return radial(hub,[a[0]+(b[0]-a[0])*(u-i),a[1]+(b[1]-a[1])*(u-i)],d);
+    }
+  };
+  const axis=10.72*pitch;
+  for (const [name,offset,width] of [
+    ['PLYMOUTH',-6.48,6.55],['DODGE',0,4.54],['DE SOTO',5.87,5.63]
+  ]) {
+    word(wrap,name,axis+offset-width/2,drum.height_m-1.21,.95,enamel,
+      {width,gap:.12,space:.36,radius:.065});
+  }
+
   const terrace=parts[2], deck=terrace.height_m-.86;
   // The viewing floor doubles as a roof for the cars that have run
   // the proving ground, Official Guide p. 52. Recess the long display
@@ -89,15 +94,63 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     }
   }
 
+  // In the guide's south view one narrow pair of doors falls directly
+  // below the opening between the pylons. The walk axis meets the drum
+  // about two metres before a sector seam. Repeat this rhythm at the
+  // other three approaches, preserving the mapped line of the sill.
+  function showroom(face,sector,h) {
+    const {w,xy,panel}=face;
+    const depth=.22;
+    const inner=frame(xy(0,-depth),xy(w,-depth));
+    const low=.33, head=3.08, sill=3.78, top=h-.31;
+    const band=(l,r,y,z,tint)=>inner.ledge(l,r,y,z,tint,depth+.04,aluminum);
+    const cap=(l,r,y,tint)=>slab([xy(l),xy(r),xy(r,-depth),xy(l,-depth)],at(y),tint);
+    const soffit=y=>strip(xy(0,-depth),xy(w,-depth),at(y),at(y),shadow,xy(w),xy(0));
+
+    strip(xy(0),xy(w),bottom,at(.055),warm);
+    panel(0,w,head,sill,porcelain);
+    panel(0,w,top,h,porcelain);
+    soffit(head);
+    cap(0,w,sill,aluminum);
+    soffit(top);
+
+    // Pair the slim vertical bars over the entrance. The upper crossbar
+    // runs much nearer the sill than the middle of the glass.
+    const doors=sector%4===0;
+    const count=doors ? 8 : 6;
+    const pane=t=>doors ? (t<=4 ? t*(w-4.24)/4 : w-(8-t)*1.06) : t*w/6;
+    for (let j=0;j<=count;j++) {
+      const x=pane(j);
+      const left=x-(j===0 ? 0 : j===count ? .07 : .044);
+      const right=x+(j===count ? 0 : j===0 ? .07 : .044);
+      band(left,right,.055,head,ivory);
+      band(left,right,sill,top,ivory);
+      if (j===0) continue;
+      const a=pane(j-1)+(j===1 ? .07 : .044), b=left;
+      const door=doors && (j===6 || j===7);
+      inner.panel(a,b,sill,top,'#456271');
+      band(a,b,4.29,4.37,aluminum);
+      if (door) {
+        cap(a,b,.055,warm);
+        inner.panel(a,b,.055,head,'#364c56');
+        band(a,b,.055,.22,aluminum);
+        band(a,b,2.31,2.4,ivory);
+        if (!light) {
+          const pull=j===6 ? b-.12 : a+.12;
+          inner.ledge(pull-.028,pull+.028,.84,1.41,aluminum,.135,bronze);
+        }
+      } else {
+        panel(a,b,.055,low,porcelain);
+        cap(a,b,low,aluminum);
+        inner.panel(a,b,low,head,'#39474b');
+      }
+    }
+  }
+
   // These sixteen wedges form a single annulus. Leave out radial walls,
   // preserve the open court and continue both cornices around the perimeter.
   const ring=parts.slice(4,20);
-  const center=ring.reduce(([x,y],p)=>[x+p.pts[0][0]/16,y+p.pts[0][1]/16],[0,0]);
-  function radial(p,distance) {
-    const dx=p[0]-center[0], dy=p[1]-center[1];
-    const t=distance/Math.hypot(dx,dy);
-    return [p[0]+dx*t,p[1]+dy*t];
-  }
+  const center=centerOf(ring.map(p=>p.pts[0]));
   for (const [i,part] of ring.entries()) {
     const [a,b,c,d]=part.pts;
     const h=part.height_m;
@@ -114,14 +167,10 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
       inside.ledge(0,inside.w,4.07,4.16,aluminum,.18);
       for(const f of [.17,.42,.67,.92]) inside.panel(inside.w*f-.035,inside.w*f+.035,4.16,6.4,aluminum,.154);
     }
-    const face=frame(a,b);
-    const doors=(i%4===0 || i%4===3);
-    strip(a,b,bottom,at(h),porcelain);
-    glazing(face,.47,3.05,light?4:6,doors);
-    glazing(face,3.92,h-.45,light?4:6,false);
+    showroom(frame(a,b),i,h);
     // Radial ends let the white lines meet even on the corners of the drum.
     function ribbon(low,high,depth,tint) {
-      const p=radial(a,depth), q=radial(b,depth);
+      const p=radial(center,a,depth), q=radial(center,b,depth);
       strip(p,q,at(low),at(high),tint);
       slab([p,q,b,a],at(high),aluminum);
       vertex(a,at(low),shadow); vertex(b,at(low),shadow); vertex(q,at(low),shadow);
@@ -129,14 +178,43 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     }
     ribbon(3.35,3.62,.85,ivory);
     ribbon(h-.31,h,.42,ivory);
-    if (doors) {
-      const {w,ledge,panel}=face;
-      ledge(w*.21,w*.79,3.06,3.25,ivory,1.75,aluminum);
-      panel(w*.23,w*.77,3.11,3.17,bronze,1.765);
-      for (const x of [w*.26,w*.74]) ledge(x-.11,x+.11,0,3.06,ivory,.32);
-    } else if (!light) {
-      face.panel(0,face.w,.05,.32,shadow,.095);
+  }
+
+  // At both ends the tall blades have a second, lower return. In the June
+  // stereo pair three shadow lines run almost to the top of each return.
+  // Start at the outer corner of the 116 ft blade, parallel to the name wall.
+  function shoulder(index, wall) {
+    const [blade,corner,backCorner,hand]={
+      20:[24,1,0,-1], 21:[25,0,1,1], 22:[26,2,3,1], 23:[27,3,2,-1]
+    }[index];
+    const origin=parts[blade].pts[corner];
+    const a=wall.xy(0), b=wall.xy(hand*7.16);
+    const end=[origin[0]+b[0]-a[0],origin[1]+b[1]-a[1]];
+    const {w,xy,panel}=hand<0 ? frame(end,origin) : frame(origin,end);
+    const base=ring[0].height_m, cap=parts[blade].height_m-2.45;
+    const head=cap-1.17;
+    // Meet the surveyed side of the blade even where the two traces
+    // are slightly out of square. The rotunda roof closes the bottom.
+    const side=frame(origin,parts[blade].pts[backCorner]);
+    const rearL=hand>0 ? side.xy(1.55) : xy(0,-1.55);
+    const rearR=hand<0 ? side.xy(1.55) : xy(w,-1.55);
+    strip(rearR,rearL,at(base),at(cap),warm);
+    if (hand<0) strip(rearL,xy(0),at(base),at(cap),ivory);
+    else strip(xy(w),rearR,at(base),at(cap),warm);
+    slab([xy(0),xy(w),rearR,rearL],at(cap),aluminum);
+    panel(0,w,head,cap,porcelain);
+    let from=0;
+    for (let i=0;i<3;i++) {
+      const start=(hand>0 ? .32 : w-3.28)+1.12*i;
+      const stop=start+.72;
+      panel(from,start,base,head,porcelain);
+      panel(start,stop,base,head,shadow,-.41);
+      strip(xy(start),xy(start,-.41),at(base),at(head),aluminum);
+      strip(xy(stop,-.41),xy(stop),at(base),at(head),warm);
+      strip(xy(start,-.41),xy(stop,-.41),at(head),at(head),bronze,xy(stop),xy(start));
+      from=stop;
     }
+    panel(from,w,base,head,porcelain);
   }
 
   // Outer pair seen from either end of the site. The long light blades
@@ -148,20 +226,22 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
     slab(pts,at(h),aluminum);
     for (let j=0; j<4; j++) {
       const a=pts[j], b=pts[(j+1)%4];
-      const {w,panel,ledge}=frame(a,b);
+      const face=frame(a,b);
+      const {w,panel,ledge}=face;
       strip(a,b,bottom,at(h),major ? porcelain : ivory);
       if (major && j===front) {
         const sign=left ? 'CHRYSLER' : 'MOTORS';
-        const size=left ? 2.07 : 2.2;
-        const span=(sign.length*1.07-.17)*size;
-        word(frame(a,b),sign,left ? 1.72 : w-2.55-span,h-5.45,size);
+        shoulder(index,face);
+        // The letters sit just under the coping and nearly touch the
+        // first of the six narrow fins. Measure from the exposed end.
+        const width=left ? 13.55 : 13.23;
+        word(face,sign,left ? .73 : w-.73-width,h-3.34,2.56,enamel,
+          {width,gap:.22,radius:.069});
         for (let i=0; i<6; i++) {
-          const t=left ? w-2.45-i*.98 : 2.45+i*.98;
-          ledge(t-.145,t+.145,7.14,h-2.9,enamel,.38,bronze);
+          const offset=15.05+i*.84;
+          const t=left ? offset : w-offset;
+          ledge(t-.145,t+.145,7.32,h-.63,shadow,.58,bronze);
         }
-        // Above the drum the last rib climbs to the crown.
-        const edge=left ? w-1.18 : 1.18;
-        ledge(edge-.24,edge+.24,7.13,h-.09,ivory,.52,aluminum);
       } else if (major && w>12) {
         panel(0,w,7.38,h-.18,warm,.035);
         if (!light) for (const x of [1.1,w-1.1]) ledge(x-.08,x+.08,7.3,h,ivory,.23);
