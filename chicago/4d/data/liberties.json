@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1519,
+  "count": 1520,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97827,6 +97827,40 @@
       ],
       "work_refs": [
         "T-4357"
+      ]
+    },
+    {
+      "id": "L-1871-neighbourhood-fronts",
+      "title": "House fronts, shop trim and gardens",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-16",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use details visible in period Chicago street views on related building types and in established garden plots. Carry residential detail beyond the tour stops as the visitor walks."
+        },
+        {
+          "label": "Evidence",
+          "text": "Carbutt views of Wabash Avenue, Park Row, Tremont House and Crosby’s Opera House, the Pine Street view in the Dennis collection and the additional prints in the street notes (the project's notes on readme)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The distribution, dimensions and colors of shutters, porch trim, balconies, attic lights and cornice brackets are inferred. Individual shrubs, hedge spacing, flower colors and the shapes of beds are illustrative. The photographed streets do not establish these details at every address."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated elevations and garden plans with photographs identified to individual lots, using the existing house and shop identifiers to replace generic choices."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-16."
+        }
+      ],
+      "work_refs": [
+        "T-4380"
       ]
     },
     {
