@@ -166,6 +166,163 @@ function figure(shop,t,x,z,y,h,c) {
   }
 }
 
+// Shepp p.415. A broad divided window below a band of short upper
+// sashes, set back from the wall. The photograph resolves the mullion,
+// tall transom and projecting hood better than the number of upper bays.
+function ohioWing(t,base,light) {
+  const finish='#eee2ca', r=t.w/2, depth=.19;
+  function course(y,h,centres,w) {
+    let left=-r;
+    for(const x of centres) {
+      const a=x-w,b=x+w;
+      t.panel(left,a,0,y,h,finish);
+      left=b;
+      for(const u of [a,b]) {
+        const [l,k]=u===a?[0,depth]:[depth,0];
+        t.face(shade,[u,y,l],[u,y,k],[u,h,k],[u,h,l]);
+      }
+      t.face(pale,[a,y,0],[b,y,0],[b,y,depth],[a,y,depth]);
+      t.face(shade,[a,h,depth],[b,h,depth],[b,h,0],[a,h,0]);
+      // A dark timber rebate around each pane.
+      t.panel(a,b,depth,y,h,'#382920');
+      for(const u of w>1?[-.5,.5]:[0]) {
+        const half=w>1?w/2:w, c=x+w*u;
+        t.pane(c,2*half-.13,y+.07,h-.07,'rect',depth+.034);
+      }
+      if(w>1) {
+        t.panel(x-.07,x+.07,.07,y,h,'#382920');
+        t.panel(a,b,.06,h-.91,h-.78,'#382920');
+        t.ledge(a-.21,b+.21,-.12,h,h+.22,pale);
+        if(!light) t.ledge(a-.36,b+.36,-.22,h+.22,h+.31,staff);
+      }
+    }
+    t.panel(left,r,0,y,h,finish);
+  }
+  t.panel(-r,r,0,base,1.36,finish);
+  course(1.36,3.96,[0],1.11);
+  t.panel(-r,r,0,3.96,6.22,finish);
+  course(6.22,7.93,[-1.74,0,1.74],.744);
+  t.panel(-r,r,0,7.93,9.23,finish);
+  t.ledge(-r,r,-.14,6.11,6.22,staff);
+  t.ledge(-r,r,-.15,7.93,8.08,pale);
+  for(const side of sides) t.pier(side*(r-.27),.17,.87,8.85);
+}
+
+// The fanlight is behind the lintel. Keep the existing stair clear all
+// the way to the threshold and place the door leaves inside the reveal.
+function ohioDoor(t,light) {
+  const shadow='#382920',wood='#654437',pane='#3d4548';
+  const depth=.37,r=1.26;
+  t.panel(-r,r,depth,.775,4.21,shadow);
+  t.face(shade,[-r,4.21,0],[-r,4.21,depth],[r,4.21,depth],[r,4.21,0]);
+  for(const side of sides) {
+    const x=side*r,[l,k]=side<0?[0,depth]:[depth,0];
+    t.face(shade,[x,.775,l],[x,.775,k],[x,4.21,k],[x,4.21,l]);
+    const c=side*.59;
+    t.panel(c-.576,c+.576,.33,.8,3.16,wood);
+    t.panel(c-.463,c+.463,.31,1.62,3.04,pane);
+    t.panel(c-.463,c+.463,.31,.91,1.51,shadow);
+    if(!light) {
+      t.panel(c-.404,c+.404,.293,.968,1.453,wood);
+      t.ledge(.15*side-.027,.15*side+.027,.214,1.67,1.98,brass,.31);
+    }
+    t.pier(side*1.52,.19,.78,4.27);
+    t.pane(side*2.5,1.15,.92,3.97,'rect');
+  }
+  t.face(staff,[-r,.775,0],[r,.775,0],[r,.775,depth],[-r,.775,depth]);
+  const n=light?8:14,pt=(i,k,z)=>[1.14*k*Math.cos(i*pi/n),3.26+.8*k*Math.sin(i*pi/n),z];
+  for(let i=0;i<n;i++) {
+    t.face(pane,[0,3.26,.33],pt(i,1,.33),pt(i+1,1,.33));
+    t.face(wood,pt(i,1,.28),pt(i,1.08,.28),pt(i+1,1.08,.28),pt(i+1,1,.28));
+    if(i>0 && i%2===0) t.face(brass,[0,3.26,.306],pt(i-.085,1,.306),pt(i+.085,1,.306));
+  }
+  t.ledge(-r,r,.236,3.16,3.26,wood,.36);
+  t.ledge(-1.89,1.89,-.31,4.21,4.43,staff);
+  // The scalloped garland under the name runs across the lintel.
+  if(!light) for(const x of row(5,3.7)) {
+    const knot=(i,a,z)=>[x+i*.09,4.21+.16*(i/4)**2+a,z];
+    for(let i=-4;i<4;i++) {
+      t.face(pale,knot(i,0,-.39),knot(i+1,0,-.39),knot(i+1,.076,-.39),knot(i,.076,-.39));
+      t.face(shade,knot(i,0,-.31),knot(i+1,0,-.31),knot(i+1,0,-.39),knot(i,0,-.39));
+    }
+  }
+  t.pediment(0,2.27,4.57,1.06);
+  t.relief('OHIO',0,4.69,-.36,1.36,.39);
+}
+
+// The six bronze men face out from the shaft. Plate 415 shows coat
+// skirts, separate trouser legs, broad brims and three distinct poses.
+// Repeat those poses on the unseen side without assigning identities.
+function ohioBronzes({front:f,light},x,z) {
+  const bronze='#394747',fold='#273738',edge='#59645e';
+  function cast(angle,offset,y,h,pose) {
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const map=(u,v,d)=>[x+c*u*h+s*(offset+d*h),y+v*h,z+s*u*h-c*(offset+d*h)];
+    // Sections from feet to crown, in proportions of each figure.
+    function profile(n,rows) {
+      let ring;
+      for(const [v,u,d,r,b=r,color=bronze] of rows) {
+        const next=Array.from({length:n},(_,i)=>{
+          const a=2*pi*i/n;
+          return map(u+r*Math.sin(a),v,d+b*Math.cos(a));
+        });
+        if(ring) for(let i=0;i<n;i++) {
+          const j=(i+1)%n;
+          f.face(color,ring[i],ring[j],next[j],next[i]);
+        }
+        ring=next;
+      }
+      for(let i=1;i<n-1;i++) f.face(bronze,ring[0],ring[i],ring[i+1]);
+    }
+    const lady=pose===3;
+    if(lady) {
+      // Long folds, a gathered waist, one arm raised, one lowered.
+      profile(light?6:10,[[0,-.012,0,.131,.108],[.28,.018,.018,.108,.114],
+        [.54,.005,0,.096,.089],[.62,-.005,0,.069,.061,fold],
+        [.72,0,.009,.098,.085],[.797,0,0,.113,.06],[.85,0,0,.04]]);
+      if(!light) for(const i of row(7,2.4)) {
+        const p=(r,v,a,d)=>map(r*Math.sin(i+a),v,r*Math.cos(i+a)+d);
+        f.face(fold,p(.134,.01,-.04,-.014),p(.134,.01,.04,-.014),
+          p(.091,.58,.035,.004),p(.091,.58,-.035,.004));
+      }
+    } else {
+      for(const side of sides) {
+        const u=.06*side,d=side===(pose===2?-1:1)?.042:0;
+        const foot=[0,u,d+.031,.039,.071], knee=[.259,u,d,.047,.052];
+        const hip=[.461,u*.7,0,.056,.062];
+        if(light) profile(3,[foot,knee,hip]);
+        else profile(5,[foot,[.058,u,d,.033,.046,fold],knee,hip]);
+      }
+      profile(light?4:6,[[.337,0,0,.123,.095],[.61,0,0,.092,.07,fold],
+        [.783,0,0,.129,.083],[.837,0,0,.04]]);
+    }
+    const lean=lady?-.021:0;
+    profile(light?4:6,[[.812,0,0,.042],[.866,lean,.016,.041,.054],
+      [.931,lean,0,.065,.067],[.987,lean,-.014,.044,.046,fold]]);
+    if(!lady && pose!==1) {
+      const brim=[.93,0,0,.107,.092,fold],top=[.988,0,0,.058,.061,fold];
+      if(light) profile(5,[brim,top]);
+      else profile(7,[[.914,0,0,.091],brim,[.937,0,0,.061],top]);
+    }
+    for(const side of sides) {
+      const [u,v,d]=lady?(side===1?[.259,.68,.138]:[.176,.398,.08]):
+        pose===0?[.021,.465,.131]:pose===1?[.034,.612,.148]:
+        side===1?[.036,.568,.127]:[.136,.401,.056];
+      // Sleeves turn forward at the elbow. Raise the top of the hand
+      // slightly on the two bent arms to leave a narrow cuff.
+      const elbow=side*(lady?.175:.137);
+      const ev=Math.max(.583,v+.022);
+      const hand=[v-.03,side*u,d,.02,.024], joint=[ev,elbow,.042,.042,.051];
+      const shoulder=[.761,side*.111,0,.044,.054];
+      if(light) profile(3,[hand,joint,shoulder]);
+      else profile(5,[hand,[v+.014,side*u,d,.031,.033,edge],joint,
+        shoulder,[.793,side*.09,0,.037,.044]]);
+    }
+  }
+  for(let i=0;i<6;i++) cast(i*pi/3,1.006,1.86,1.78,(i+1)%3);
+  cast(-.29,0,5.08,2.27,3);
+}
+
 function ohio(...args) {
   const shop=house(args,7);
   const {pts,frame,front:f,light,walls,loft,base,porch,post,parapet,sash,steps}=shop;
@@ -173,23 +330,30 @@ function ohio(...args) {
   // Cut back the entrance within the east wall. Keep the traced three
   // sides of the rear court. Cameron describes eight columns in front.
   const shell=[...pts,xy(-7,0),xy(-7,4.49),xy(7,4.49),xy(7,0)];
-  walls(shell,base,9.23,'#dcc59f',slate);
+  shop.floor(shell,9.23,slate);
   parapet(shell,9.23);
   for(let i=0;i<shell.length;i++) {
     const t=frame(i,shell), n=Math.max(1,Math.floor(t.w/3.23));
-    t.cornice(.58,.32);
-    if(i===9) {
-      t.pane(0,2.46,.775,3.83,'door');
-      t.pediment(0,2.5,4.1,1.42);
-      t.relief('OHIO',0,4.32,-.35,1.45,.39);
-      for(const s of sides) {
-        t.pier(s*1.58,.18,.78,4);
-        sash(t,s*4,1.35,3.39,1.39);
-      }
-      t.panel(-6.86,6.86,-.026,5.32,8.17,dark);
-      shop.rail(t,-6.84,6.84,5.37,-.12);
+    if(i!==9) t.cornice(.58,.32);
+    if(i===7 || i===11) {
+      ohioWing(t,base,light);
       continue;
     }
+    if(i===9) {
+      t.panel(-7,7,0,base,.775,staff);
+      t.panel(-7,7,0,4.21,9.23,staff);
+      for(const side of sides) {
+        const [l,r]=side<0?[-7,-1.26]:[1.26,7];
+        t.panel(l,r,0,.775,4.21,staff);
+        sash(t,side*4.72,1.35,3.39,1.39);
+      }
+      t.panel(-6.86,6.86,-.026,5.11,8.17,dark);
+      t.ledge(-6.96,6.96,-.24,4.84,5.11,pale);
+      shop.rail(t,-6.84,6.84,5.11,-.156,.82);
+      ohioDoor(t,light);
+      continue;
+    }
+    t.panel(-t.w/2,t.w/2,0,base,9.23,'#dcc59f');
     for(const x of row(n,t.w-.74)) {
       sash(t,x,1.54,3.82,1.64);
       sash(t,x,6.18,7.61,1.89);
@@ -206,13 +370,27 @@ function ohio(...args) {
   porch(canopy,8.58,9.5,staff,slate);
   parapet(canopy,9.5);
   for(const s of sides) {
-    for(const a of [.535,.718,1.04,1.31]) {
+    // Paired shafts and square plinths, urns above the curved rail.
+    for(const a of [.535,.681,1.09,1.31]) {
       const [x,z]=arc(a*s);
-      post(f,.92*x,z+.31,.775,8.66,.325);
+      const c=.92*x,t=z+.31;
+      walls(box(xy,c-.395,c+.395,t-.395,t+.395),.775,1.28,staff,pale);
+      post(f,c,t,1.28,8.66,.325);
+    }
+    for(const a of [pi/7,3*pi/7]) {
+      const [x,z]=arc(a*s);
+      walls(box(xy,x-.24,x+.24,z,z+.48),9.5,10.2,staff,pale);
+      const urn=oval(xy,x,z+.24,.236,.236,light?4:8);
+      if(light) loft(urn,[.52,10.2],[1,10.55,shade],[.85,10.82,pale],[0,11.05,staff]);
+      else loft(urn,[.52,10.2],[.45,10.31,pale],[1,10.55,shade],
+        [.82,10.76,staff],[1,10.82,pale],[.48,10.91,shade],[0,11.05,staff]);
     }
     walls(box(xy,s*4.92-2.05,s*4.92+2.05,.32,4.49),base,.775,shade,pale);
     const x=s*9.3;
-    loft(box(xy,x-.49,x+.49,5.5,7.14),[1,9.1],[1,11.35,brown],[1.1,11.59,shade]);
+    const stack=box(xy,x-.49,x+.49,5.5,7.14);
+    if(light) loft(stack,[1,9.1],[1,11.35,brown],[1.1,11.59,shade]);
+    else loft(stack,[1,9.1],[1,10.43,brown],[1.08,10.5,brown],
+      [1.08,10.6,shade],[1,10.61,brown],[1,11.18,brown],[1.1,11.26,shade],[1.1,11.59,brown]);
   }
   steps(f,2.87,5,4.49);
 
@@ -222,10 +400,19 @@ function ohio(...args) {
   loft(pedestal,[1,base],[1,.28,grey],[.88,.29,pale],[.88,.71,grey],
     [.73,.72,pale],[.73,1.13,grey],[.63,1.4,staff]);
   const shaft=oval(xy,x,z,.81,.81,light?8:14);
-  loft(shaft,[1.55,1.31],[1.64,1.87,staff],[1,1.94,shade],[1,4.28,grey],
-    [1.26,4.45,staff],[.88,4.68,grey],[.52,5.09,staff]);
-  for(const a of row(6,2*pi)) figure(shop,f,x+Math.sin(a),z+Math.cos(a),1.86,1.78,dark);
-  figure(shop,f,x,z,5.08,2.27,dark);
+  loft(shaft,[1.55,1.31],[1.64,1.87,staff],[1,1.94,shade],[1,3.76,grey],
+    [1.09,3.81,staff],[1,3.87,shade],[1,4.14,grey],[1.12,4.19,staff],
+    [1.12,4.38,grey],[1.26,4.45,staff],[.88,4.68,grey],[.52,5.09,staff]);
+  // Oval plaque on the lowest course below the figures.
+  if(!light) {
+    const edge=(i,r,k)=>[x+.152*r*Math.cos(i*pi/8),1.035+.203*r*Math.sin(i*pi/8),z+k];
+    for(let i=0;i<16;i++) {
+      f.face(shade,edge(i,1,-1.14),edge(i+1,1,-1.14),edge(i+1,1,-1.246),edge(i,1,-1.246));
+      f.face(staff,edge(i,.81,-1.246),edge(i,1,-1.246),edge(i+1,1,-1.246),edge(i+1,.81,-1.246));
+      f.face(grey,[x,1.035,z-1.267],edge(i,.81,-1.246),edge(i+1,.81,-1.246));
+    }
+  }
+  ohioBronzes(shop,x,z);
   args[3].walkEdges?.(shop.parts[0],[...shell,shell[0]],[...pedestal,pedestal[0]]);
 }
 

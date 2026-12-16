@@ -60,6 +60,26 @@ for(const detail of ['full','light']) for(const [id,[flights,steps]] of Object.e
   assert.ok(hit&&hit.point.y>field.sample(east,north)+1,id+' roof');
   assert.equal(pick(hit.faceIndex).id,id);
   const {position,normal,color,uv,aFairCloth}=g.attributes;
+  if(id==='state_ohio') {
+    // Work in the frame of the east front. Check the inset pane, split
+    // lower sash and inset doorway behind the five walkable treads.
+    const a=b.parts[0].pts[7], q=b.parts[0].pts[0];
+    const w=Math.hypot(q[0]-a[0],q[1]-a[1]);
+    const u=(q[0]-a[0])/w, v=(q[1]-a[1])/w;
+    const depth=(x,y,z)=>{
+      const position=new THREE.Vector3(a[0]+u*(x+w/2)-v*z,layer.decks[0].y-.155+y,
+        -a[1]-v*(x+w/2)-u*z);
+      const [hit]=new THREE.Raycaster(position,new THREE.Vector3(-v,0,-u)).intersectObject(piece);
+      assert.ok(hit&&pick(hit.faceIndex).id===id,'Ohio sightline');
+      return hit.distance+z;
+    };
+    for(const side of [-1,1]) {
+      const middle=side*(w/2+7)/2;
+      assert.ok(Math.abs(depth(middle,7,-.6)-.163)<.01,'upper sash');
+      assert.ok(Math.abs(depth(middle,2,-.6)-.07)<.01,'mullion');
+      assert.ok(Math.abs(depth(.55*side,2.4,3)-4.8)<.01,'door');
+    }
+  }
   for(const a of [position,normal,color,uv])
     assert.ok(a.array.every(Number.isFinite),id+' nonfinite');
   if(['state_rhode_island','state_wisconsin','state_west_virginia'].includes(id))

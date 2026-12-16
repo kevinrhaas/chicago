@@ -570,7 +570,15 @@ function newYork(...args) {
       for(const x of series(4,3.2)) entry.rosette(x+k*4.84,8.83,.267,-.316);
       for(const s of sides) entry.rosette(k*4.88+s*1.08,11.78,.192,-.19);
     }
-    for(const x of [8.08,9.11]) topiary(front,k*x,5.48,y,true);
+    // Plate 64 shows round clipped standards in low pots by the
+    // lions, distinct from the conical planting on the parapet.
+    for(const d of [8.08,9.11]) {
+      const x=k*d, z=5.48, h=y+(d===8.08?2.19:2.31);
+      loft(loop(xy,x,z,.31,light?5:8),[.73,y],[1,y+.41,shadow],[1.08,y+.49,buff]);
+      block(x,z,.039,y+.49,h,bronze);
+      loft(loop(xy,x,z,.6,light?6:9),[.32,h-.42],[1,h-.18,'#34452b'],
+        [.92,h+.21,'#485830'],[.46,h+.44,'#576732']);
+    }
   }
   entry.bead(0,9.5,-.31,2.68,.102,ivory,0,pi);
   function awning(f,x,w,h,d) {
@@ -580,6 +588,8 @@ function newYork(...args) {
       const color=i%2?'#f2e7c7':'#484940';
       f.face(color,[a,h-d,-.84],[b,h-d,-.84],[b,h,-.16],[a,h,-.16]);
       f.panel(a,b,-.84,h-d-.18,h-d,color);
+      if(f===entry && !light)
+        f.face(color,[a,h-d-.18,-.84],[(a+b)/2,h-d-.264,-.84],[b,h-d-.18,-.84]);
     }
   }
   function topiary(f,x,z,y,tall) {
@@ -589,15 +599,89 @@ function newYork(...args) {
     loft(p,[.77,y+1.87],[1.04,y+2.39,'#456036'],[.81,y+2.74,'#354e2e'],
       [0,y+(tall?3.63:3.01),'#304b30']);
   }
+  // The two balconies under the outer pediments stand proud of the
+  // stringcourse. The lower windows have shorter, paired consoles.
+  function consolePair(f,x,y,span,d) {
+    for(const s of sides) {
+      const u=x+s*span, l=u-.13,r=u+.13;
+      const profile=[[-.045,y-.77],[-.19,y-.52],[-d,y-.27],[-d,y]];
+      const pt=(v,i)=>[v,profile[i][1],profile[i][0]];
+      for(let i=0;i<3;i++) {
+        f.face(i===1?buff:ashlar,pt(l,i),pt(r,i),pt(r,i+1),pt(l,i+1));
+        for(const v of [l,r]) {
+          const j=v===l?i+1:i,k=v===l?i:i+1;
+          f.face(ashlar,pt(v,j),[v,y,0],pt(v,k));
+        }
+      }
+      if(!light) f.panel(l-.025,r+.025,-d-.012,y-.21,y-.13,ivory);
+    }
+  }
+  function balcony(f,x) {
+    consolePair(f,x,8.46,1.36,.87);
+    f.ledge(x-1.72,x+1.72,-1.06,8.44,8.66,ashlar);
+    f.panel(x-1.31,x+1.31,-.96,8.655,8.79,ivory);
+    // Preserve the waist of the seven pale spindles at each window.
+    const profile=light?[[8.78,.113],[9.17,.061],[9.55,.111]]
+      :[[8.78,.115],[8.93,.066],[9.17,.123],[9.41,.061],[9.55,.111]];
+    for(const u of series(7,2.18)) {
+      const post=(h,w,sign)=>[x+u+sign*w,h,-.919];
+      for(let i=1;i<profile.length;i++) {
+        const [a,r]=profile[i-1],[b,t]=profile[i];
+        f.face(i===2?ashlar:ivory,post(a,r,-1),post(a,r,1),post(b,t,1),post(b,t,-1));
+      }
+    }
+    for(const sign of sides) {
+      const u=x+sign*1.43;
+      f.ledge(u-.18,u+.18,-.99,8.66,9.67,ivory);
+      f.panel(u-.10,u+.10,-1,8.91,9.41,buff);
+    }
+    f.ledge(x-1.65,x+1.65,-1.03,9.54,9.71,ivory,-.79);
+  }
+  // The left shell in the photograph holds a standing figure. The
+  // right shell is pale above the tree, with no visible head.
+  function niche(f,x) {
+    const r=.78,h=11.84,n=light?8:14;
+    const rim=j=>[x+r*Math.cos(pi*j/n),h+r*Math.sin(pi*j/n),-.16];
+    f.panel(x-r,x+r,-.025,9.28,h,buff);
+    for(let i=0;i<n;i++) {
+      f.face(i%2?buff:shadow,[x,h,-.03],rim(i),rim(i+1));
+    }
+    f.bead(x,h,-.18,r,.126,ivory,0,pi);
+    for(const s of sides) {
+      const u=x+s*(r+.064);
+      f.ledge(u-.064,u+.064,-.18,9.26,h,ivory);
+    }
+    f.ledge(x-.97,x+.97,-.32,9.08,9.29,ashlar);
+    if(x>0) return;
+    const robe=loop(f.xy,x,-.245,.39,light?5:8);
+    f.ledge(x-.41,x+.41,-.55,9.28,9.43,ivory);
+    for(const s of sides) {
+      const u=x+s*.142;
+      loft(loop(f.xy,u,-.31,.091,5),[.75,9.47],[1.12,9.87,ashlar],[1,10.32,ivory]);
+      f.ledge(u-.108,u+.075,-.58,9.43,9.54,ashlar,-.22);
+    }
+    loft(robe,[1,10.22],[.75,10.91,ivory],[1.05,11.31,ashlar],[.45,11.45,ivory]);
+    f.boss(x-.05,11.59,-.31,.192,.254,.207,ivory);
+    f.boss(x-.013,11.71,-.254,.202,.181,.21,ashlar);
+    f.boss(x+.32,10.96,-.26,.15,.43,.19,buff);
+    f.boss(x-.29,11.05,-.35,.136,.34,.164,ivory);
+    f.boss(x+.203,10.81,-.51,.248,.109,.126,ashlar);
+    f.boss(x-.124,10.72,-.548,.211,.101,.132,ivory);
+    if(!light) {
+      f.boss(x-.13,11.58,-.47,.081,.048,.09,ivory);
+      for(const s of sides)
+        f.face(buff,[x,10.74,-.55],[x+s*.29,10.19,-.57],[x+s*.16,10.26,-.66]);
+    }
+  }
   for(let i=0;i<4;i++) {
-    const f=facade(i,hall), half=f.w/2;
+    const f=i===0?entry:facade(i,hall), half=f.w/2;
     const bays=i%2?[-7,-3.5,0,3.5,7]:[-19,-13,-8.7,8.7,13,19];
     f.course(cornice-.36,.36);
     f.cornice(13.58,.22);
     f.balusters(-half,half,.21,cornice+.02,1.35);
     for(const x of series(i%2?5:11,f.w-1.07)) {
       topiary(f,x,.53,cornice,Math.abs(x)>half-2);
-      if(i!==0||Math.abs(x)>7) {
+      if(i!==0) {
         f.pane(x,1.01,14.19,15.54,'sash');
         if(!light) awning(f,x,1.07,15.4,.73);
       }
@@ -619,16 +703,39 @@ function newYork(...args) {
       f.pane(x,1.89,3.11,6.84,'sash');
       f.ledge(x-1.12,x+1.12,-.34,6.92,7.13,ivory);
       awning(f,x,1.96,6.28,1.89);
+      if(i===0) {
+        consolePair(f,x,6.94,1.01,.33);
+        if(Math.abs(x)>10) {
+          balcony(f,x);
+          if(!light) {
+            f.rosette(x,13.43,.206,-.361);
+            for(const s of sides) f.rosette(x+s*1.045,12.98,.173,-.34);
+          }
+        } else {
+          f.bead(x,13.1,-.27,.32,.09,ivory);
+          f.rosette(x,13.1,.295,-.235);
+        }
+      }
     }
     if(i===0) {
       for(const k of sides) {
-        // Smaller paired swags between the striped attic openings.
-        for(const x of [2.66,5.29,7.12,9.4,11.14,13.53,15.36,17.61,19.46])
-          f.bead(k*x,15.41,-.17,.747,.185,ashlar,pi,2*pi,1.03);
+        // Four striped attic openings on each side of the shield.
+        // Fit two swags in the solid wall between each pair.
+        for(let bay=1;bay<=4;bay++) {
+          const x=4.59*bay;
+          f.pane(k*x,1.13,14.19,15.54,'sash');
+          awning(f,k*x,1.07,15.4,.73);
+          for(const side of sides)
+            f.bead(k*(x+side*1.47),15.41,-.17,.64,.158,ashlar,pi,2*pi,1.19);
+          if(!light) {
+            const u=k*(x+2.295);
+            f.ledge(u-.094,u+.094,-.285,14.19,15.57,ashlar);
+            f.ledge(u-.205,u+.205,-.32,14.11,14.29,ivory);
+            f.rosette(u,15.53,.19,-.314);
+          }
+        }
         f.ledge(k<0?-half:7,k<0?-7:half,-.39,7.96,8.36,ashlar);
-        f.pane(k*16.04,1.2,9.26,11.61);
-        f.disk(k*16.04,10.88,-.17,.25,ivory);
-        f.panel(k*16.04-.27,k*16.04+.27,-.21,9.42,10.61,ashlar);
+        niche(f,k*16.04);
       }
     } else f.cornice(7.97,.37);
     if(i===2) for(const x of [-4.3,0,4.3]) {

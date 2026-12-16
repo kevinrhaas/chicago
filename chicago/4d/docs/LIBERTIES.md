@@ -50803,3 +50803,11 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 
 **Ticket:** T-4385.
 **Recorded:** 2026-12-16.
+
+### L-1893-state-walks — State building details and summer planting
+**Decision:** Use the visible bays and entrances in the state photographs to refine the five buildings on their existing lots. Keep the planting clear of the walks.
+**Evidence:** [The state grounds from the public walks](RESEARCH/worlds-fairs/1893/STATE-WALKS.md) brings together the views of New York, Washington, Michigan, Ohio and Iowa and the planting photographs.
+**What is reconstructed:** We estimate the depth of porches and recesses, ornament on hidden faces, finishes and plant colors. The poses and profiles of small figures are approximate. Bloom and foliage may have differed on July 1. The Washington mast follows the 215-foot description in Shepp, who also gives a shorter figure on the same page.
+**How to resolve:** Compare dated elevations, construction drawings, planting schedules and a measured view of the Washington mast with these photographs.
+**Ticket:** T-4394.
+**Recorded:** 2026-12-16.
