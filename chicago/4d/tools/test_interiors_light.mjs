@@ -741,6 +741,56 @@ function area3(pts) {
   return Math.hypot(x, y, z) / 2;
 }
 
+test('hotel floors, panels and paper keep their repeat and their scan in direct sun', async () => {
+  const { patternMaterials, toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
+  const { HOTEL_PATTERN } = await import('../interiors/lib/hotel-patterns.mjs');
+  // A beam spans the floor and both sides of the panelling rail on the facing wall.
+  const plan = { building: 'palmer_house_1871', year: 1871, footprint: { width_m: 6, depth_m: 6 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }],
+    rooms: [{ id: 'hall', kind: 'hotel_hall', level: 0, polygon: [[-3, -3], [3, -3], [3, 3], [-3, 3]], ceiling: { form: 'flat', height_m: 4 } }],
+    portals: [{ id: 'window', kind: 'window', rooms: ['hall', 'outside'], edge: [[-1, -3], [1, -3]], sill_m: 0.4, head_m: 3.8, state: 'fixed' }],
+  };
+  const mesh = assembleInterior({ plan, finishes });
+  const dir = [0, -0.2, 1], patches = DL.sunPatches(mesh.daylight, dir);
+  const layers = new Set([HOTEL_PATTERN.marble, HOTEL_PATTERN.panel, HOTEL_PATTERN.paper]);
+  assert.deepEqual(new Set(patches.map(p => p.pattern)), layers);
+  const plain = { ...patches[0], pattern: undefined };
+  assert.equal(DL.patchBuffers([plain])[0].pattern, undefined);
+  const mixed = DL.patchBuffers([plain, patches[0]])[0].pattern;
+  assert.equal(mixed.length, 2 * plain.pts.length);
+  assert.ok(mixed.slice(0, plain.pts.length).every(v => v === 0));
+  assert.ok(mixed.slice(plain.pts.length).every(v => v === patches[0].pattern));
+
+  const surfaces = S.createSurfaces({ THREE, manifest: surfaceManifest, textures: {} });
+  const materials = new Map(mesh.classes.map(({ material }) => [material, surfaces.apply(new THREE.MeshStandardMaterial(), material)]));
+  const repeats = patternMaterials(THREE, mesh.patterns, cls => materials.get(cls));
+  const batches = toBatchedMeshes(THREE, mesh, repeats.get);
+  const light = LT.createEntryLight({ THREE, group: new THREE.Group(), batches });
+  const bake = L.createLightBake({ plan, panes: mesh.daylight.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const job = L.job(L.relighting(bake, plan, { daylight: streetAt('16:00').day, finishes, panes: mesh.daylight.panes }));
+  job.step();
+  light.apply(job.value, bake.layout);
+  const drawn = new Set();
+  for (const g of DL.patchBuffers(patches)) {
+    const sun = light.stageSun(g, dir.map(x => -x), [1, 1, 1]);
+    const { pattern, position } = sun.geometry.attributes;
+    assert.equal(pattern.count, position.count);
+    for (const layer of pattern.array) drawn.add(layer);
+    const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    sun.material.onBeforeCompile(shader);
+    assert.ok(shader.uniforms.uRepeat && shader.uniforms.uIMBase && shader.uniforms.uIPSunE);
+    assert.equal(shader.uniforms.uRepeat.value.anisotropy, 4);
+    if (pattern.array.includes(HOTEL_PATTERN.marble)) assert.match(shader.fragmentShader, /textureGrad\(uRepeat/);
+  }
+  assert.deepEqual(drawn, layers);
+  const unpatterned = light.stageSun(DL.patchBuffers([plain])[0], dir.map(x => -x), [1, 1, 1]);
+  assert.equal(unpatterned.material.interiorSurface.key, S.SURFACE_KEY, 'plain patches still use the scan alone');
+  light.dispose(); repeats.dispose(); surfaces.dispose();
+  for (const b of batches) b.dispose();
+  for (const m of materials.values()) m.dispose();
+});
+
 test("the grid's sun is daylight.mjs's patches, the panes' own light, and the page draws the same patches", () => {
   // One daylight path (T-4071's): the probe grid's window light is baked from assemble.mjs's
   // `daylight.panes` and its sun from daylight.mjs sunPatches over those panes, the flux the

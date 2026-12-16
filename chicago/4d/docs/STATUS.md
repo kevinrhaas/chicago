@@ -11,6 +11,13 @@ each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
 for the colour and shadow masks. See L-distant-sprays for the limits
 of the reconstruction.
 
+## Hotel interiors in 1871 (16 December 2026)
+
+The first Palmer House, Sherman House and Tremont House have 55 walkable
+rooms across their public floors. The tests enter all three and reach
+five stair flights. The finishes and room divisions are reconstructions.
+See INTERIORS.md for the routes, measurements and gaps in the evidence.
+
 ## Inside Crosby’s Opera House (15 December 2026)
 
 The Washington Street entrance at Crosby’s leads into a reconstructed

@@ -366,6 +366,13 @@
   "by_kind": {
     "office": {"chairs": [{"piece": "office_chair", "n": 2}]},
     "school_room": {"benches": [{"piece": "school_bench", "n": 2}]},
+    "hotel_dining": {"dining_chairs": [{"piece": "chair", "n": 6}]},
+    "hotel_lobby": {"hall_settle": [{"piece": "hall_settle", "per_m2": 0.03, "min": 1, "max": 5}]},
+    "hotel_hall": {
+      "hall_settle": [{"piece": "hall_settle", "per_m2": 0.02, "min": 2, "max": 6}],
+      "counter_run": [{"piece": "shop_counter", "n": 1}]
+    },
+    "hotel_parlor": {"parlor_suite": [{"piece": "sofa", "per_m2": 0.02, "min": 1, "max": 5}, {"piece": "parlor_chair", "per_m2": 0.04, "min": 2, "max": 10}]},
     "dining_room": {"chairs": [{"piece": "chair", "n": 4}]}
   }
 }

@@ -514,6 +514,11 @@ export function dressPlan(plan, opts) {
     const yr = plan.year;
     if (piece.years && (yr < piece.years[0] || yr > piece.years[1])) return false;
     if (e.years && (yr < e.years[0] || yr > e.years[1])) return false;
+    // T-4088: a worn plank laid over marble, fitted carpet or parquet
+    // reads as a hole in the finish. This also applies to fallback wear.
+    if (r.kind.startsWith('hotel_') && (piece.layer === 'wear' || piece.id === 'floorcloth')) return false;
+    // Leave the round marble tops visible instead of draping a square cloth.
+    if (r.kind === 'hotel_parlor' && piece.id === 'table_cover') return false;
     const floor = finishOf(r);
     if (e.floor_not && e.floor_not.some((x) => floor.includes(x))) return false;
     if (piece.place === 'window' && drawnAtWindow(library?.kinds?.[r.kind]?.windows, piece)) return false;

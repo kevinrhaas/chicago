@@ -1731,6 +1731,74 @@ inside the slice").
   forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
   keep their dark glass.
 
+## The public rooms of three hotels in 1871 (T-4088)
+
+Each hotel has two walkable floors. Start at the entrance listed below.
+The room counts include connecting halls and the shops or offices that
+share the entrance floor. Guest rooms belong to T-4089.
+
+| Hotel | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Palmer | State at Quincy | 14 | 1 | The ground-floor exchange serves the news stand and telegraph office. Go upstairs to the two parlors and the dining and tea rooms. |
+| Sherman | Clark or Randolph | 19 | 3 | The flights meet the upper reception floor. Follow the long hall to the dining room or turn back toward Clark for the parlors. |
+| Tremont | Dearborn | 22 | 1 | The rotunda leads up to the exchange. The large dining hall on Lake connects to a smaller dining room called the ordinary and a private dining room. |
+
+The first Palmer opened September 26, 1870. See
+[the opening reports](RESEARCH/palmer_house_1871.md) for why the State
+and Monroe project is a different building. The New Orleans Republican
+locates the rooms by floor. The September 27 Chicago Tribune reported a
+grand and a square piano. Both use the kit's upright model here. The
+elevator and basement are outside this plan.
+
+The July 8, 1861 Chicago Tribune gives Sherman's dining room as 40 by
+108 feet. Sheahan described the view across the hall from the office in
+1866. The positions of partitions between windows are estimates. The
+plan omits the street shops and service wing.
+
+The January 22, 1861 Tribune gives proposed dimensions for the Tremont
+improvements. The fitted dining hall is 11.515 by 33.528 metres. Its
+width falls short of the proposed 40 feet to keep the partitions between
+Lake Street windows. The ordinary has 19 metres of frontage instead of
+60 feet. The model allows 3.4 metres of clear height in the hall against
+the proposed 16 feet. Sliding doors stand in for folding doors. The
+stained glass and most service rooms remain unmodeled.
+
+The plan files grade every room. The Palmer room uses and floors are
+inferred from the opening account. The Sherman and Tremont rooms are
+graded reconstructed. All three plans reconstruct the partitions,
+entrance openings, lighting and furniture layouts. The April 30, 1860
+Tribune described proposed marble tiling at Sherman. The October 12,
+1870 Steuben Republican reported fitted carpets at the Palmer. Neither
+fixes a pattern or color here. See L-1871-hotel-public-rooms-4088.
+
+Each house dyes the material scans with its own six-layer array. Marble
+checks, dado panels, wallpaper, carpet and parquet share the same draws
+as the surfaces that carry them. The plain layer keeps unpatterned areas
+in the same batch. The array uses 524,280 bytes including mipmaps. Sunlit
+patches keep the receiving surface's pattern and coordinates. The
+entrance stairs use a pale mineral finish at Sherman and wood at Palmer
+and Tremont. The public-room gas pendants use a larger frosted globe with
+a stepped collar and a finial. The fluting, etched bands and dimensions
+are estimates. Each globe takes a soft highlight from the nearest exterior
+window in its room. This approximates reflected daylight using the direction
+to the middle of the pane. It ignores obstructions such as blinds.
+
+The first phone review covered one view per room, with eight scores per
+view. Palmer averaged 4.72 out of 10, Sherman 5.25 and Tremont 5.30. These
+are preliminary scores. The Palmer views predate changes to the stairs
+and furniture, and all three sets predate the glass detail. Check the
+sunlight at the Sherman ladies’ reception room and the Tremont reading
+room, the paving and timber repeats, and the stock and counters that
+distinguish each shop. Repeat the review before closing T-4088.
+
+Run `node tools/build_landmark_interiors_1871.mjs --check` to compare
+the registered plans to the builders. The landmark tests enter the hotels
+through the street doors and sample a reachable position in every room.
+After publishing, `node tools/shoot_landmark_interior_1871.mjs /tmp/palmer
+mobile all palmer` walks in and records those rooms for visual review.
+Use `sherman` or `tremont` for the others. Replace `all` with room ids
+separated by commas for another look at the same camera positions.
+
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 
 Enter through the central Washington Street door. The hall leads to a foyer and the

@@ -21,13 +21,82 @@ export const GLOBE_SHADE = { edge: 0.4, k: 0.6 };
 /** Frosted glass by the room's light when the lamp is out (of the room's key radiance). */
 export const GLASS_OUT = 0.8;
 
+// T-4088. A larger frosted gas globe for a public room. Use its actual
+// area when computing radiance too, so it still gives the same light.
+function globeRadius(room, lamp, mount) {
+  if (lamp.kind === 'gas_pendant' && room.kind?.startsWith('hotel_')) return 0.17;
+  return GLOBE_M[mount] ?? GLOBE_M.stand;
+}
+
+// Estimate the reflection from the nearest pane in this room. A windowless
+// hall keeps the etching but has no reflected pane. w marks public gas globes.
+function glassOf(plan, g) {
+  if (g.r <= GLOBE_M.hung) return [0, 0, 0, 0];
+  const room = plan.rooms[g.room], floor = plan.levels[room.level].floor_m;
+  const [x, y, z] = g.lamp.at;
+  let best = Infinity, glass = [0, 0, 0, 1];
+  for (const p of plan.portals) {
+    if (p.kind !== 'window' || !p.rooms.includes(room.id) || !p.rooms.includes('outside')) continue;
+    const [[ax, az], [bx, bz]] = p.edge;
+    const dx = (ax + bx) / 2 - x, dz = (az + bz) / 2 - z;
+    const dy = floor + (p.head_m + p.sill_m) / 2 - y;
+    const d = Math.hypot(dx, dy, dz);
+    if (d > 0 && d < best) {
+      best = d;
+      glass = [dx / d, dy / d, dz / d, 1];
+    }
+  }
+  return glass;
+}
+
+// Fine ribs between two etched borders on the frosted glass. Fade the
+// ornament when the bands are too fine to resolve across the room.
+function shadeGlass(shader) {
+  const vars = `varying vec4 vGlass;
+varying vec3 vEye;
+varying vec3 vLocal;`;
+  shader.vertexShader = shader.vertexShader
+    .replace('void main() {', `attribute vec4 ipGlass;
+${vars}
+void main() {`)
+    .replace('#include <project_vertex>', `#include <project_vertex>
+    vGlass = vec4(normalMatrix * ipGlass.xyz, ipGlass.w);
+    vLocal = normal;
+    vEye = -mvPosition.xyz;`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('void main() {', `${vars}
+void main() {`)
+    .replace('#include <opaque_fragment>', `
+    if (vGlass.w > 0.5) {
+      vec3 n = normalize(vIPGlobeN), eye = normalize(vEye);
+      float rim = 1.0 - max(0.0, dot(n, eye));
+      float pane = max(0.0, dot(reflect(-eye, n), vGlass.xyz));
+      vec3 localN = normalize(vLocal);
+      float h = abs(localN.y);
+      float detail = 1.0 - smoothstep(0.035, 0.12, fwidth(localN.x) + fwidth(localN.z) + fwidth(localN.y));
+      float ribs = cos(18.0 * atan(localN.z, localN.x));
+      float band = 1.0 - smoothstep(0.012, 0.044, abs(h - 0.43));
+      outgoingLight *= 1.0 + detail * (0.38 * band + 0.095 * ribs * (1.0 - smoothstep(0.34, 0.40, h)));
+      outgoingLight *= 1.0 + 1.8 * rim * rim + 0.45 * dot(n, vGlass.xyz) + 4.0 * pow(pane, 32.0);
+    }
+    #include <opaque_fragment>`);
+}
+
 /** The fitting's rods of one lamp, in the plan frame: [{ a: [x, y, z], b: [x, y, z], r }]. */
 export function fittingOf(plan, room, lamp, mount) {
-  const [x, y, z] = lamp.at, g = GLOBE_M[mount] ?? GLOBE_M.stand;
+  const [x, y, z] = lamp.at, g = globeRadius(room, lamp, mount);
   if (mount === 'hung') {
     const lv = plan.levels[room.level] ?? { floor_m: 0, height_m: 3 };
     const top = (lv.floor_m ?? 0) - (room.sunk_m ?? 0) + (room.ceiling?.height_m ?? (lv.height_m ?? 3) - 0.3);
     if (!(top > y + g)) return [];
+    if (g > GLOBE_M.hung) {
+      // Ceiling rose, stem, stepped gallery and lower finial. These share
+      // the fittings' cylinder batch even when a hall has dozens of lights.
+      const ring = (a, b, r) => ({ a: [x, a, z], b: [x, b, z], r });
+      return [ring(top - 0.045, top, 0.14), ring(y + g, top - 0.045, 0.023),
+        ring(y + 0.135, y + 0.18, 0.115), ring(y + 0.18, y + 0.235, 0.07),
+        ring(y - 0.19, y - 0.145, 0.085), ring(y - 0.25, y - 0.19, 0.035)];
+    }
     return [{ a: [x, y + g * 0.8, z], b: [x, top, z], r: ROD.r },
       { a: [x, top - 0.03, z], b: [x, top, z], r: ROD.canopy_r }];
   }
@@ -66,10 +135,11 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
   });
   const globes = shown.map((l) => {
     const mount = kit.lamps[l.kind].mount;
-    return { lamp: l, room: byId.get(l.room), r: GLOBE_M[mount] ?? GLOBE_M.stand,
+    return { lamp: l, room: byId.get(l.room), r: globeRadius(plan.rooms[byId.get(l.room)], l, mount),
       rods: fittingOf(plan, plan.rooms[byId.get(l.room)], l, mount) };
   });
   const rods = globes.flatMap((g) => g.rods.map((rod) => ({ ...rod, room: g.room })));
+  const glass = globes.some(g => g.r > GLOBE_M.hung) ? globes.map(g => glassOf(plan, g)) : null;
   const globeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, name: 'interior_lamp_globe' });
   // shaded round (GLOBE_SHADE): one flat colour over the whole sphere read as a grey disc (critic 3,
   // 2026-12-12); the glass is fullest where it faces the eye and thins toward its edge
@@ -86,8 +156,9 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
       .replace('void main() {', 'varying vec3 vIPGlobeN;\nvoid main() {')
       .replace('#include <opaque_fragment>', `outgoingLight *= mix( ${GLOBE_SHADE.edge.toFixed(3)}, 1.0, pow( max( normalize( vIPGlobeN ).z, 0.0 ), ${GLOBE_SHADE.k.toFixed(3)} ) );
 	#include <opaque_fragment>`);
+    if (glass) shadeGlass(shader);
   };
-  globeMat.customProgramCacheKey = () => 't4075-globe-shade-1';
+  globeMat.customProgramCacheKey = () => glass ? 't4088-etched-globe' : 't4075-globe-shade-1';
   const rodMat = metal.clone();
   if (metal.interiorSurface) {   // as furniture-draw.mjs: clone() drops the library's patch
     rodMat.interiorSurface = metal.interiorSurface;
@@ -96,6 +167,8 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
   }
   rodMat.name = 'interior_lamp_fitting';
   const globeMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), globeMat, Math.max(1, globes.length));
+  const pane = glass && new THREE.InstancedBufferAttribute(new Float32Array(globes.length * 4), 4);
+  if (pane) globeMesh.geometry.setAttribute('ipGlass', pane.setUsage(THREE.DynamicDrawUsage));
   const rodMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 10), rodMat, Math.max(1, rods.length));
   for (const [mesh, name] of [[globeMesh, 'interior_lamps:globes'], [rodMesh, 'interior_lamps:fittings']]) {
     mesh.name = name; mesh.renderOrder = renderOrder; mesh.frustumCulled = false;
@@ -125,12 +198,14 @@ export function lampFixturesOf(THREE, lamps, plan, kit, metal, renderOrder = 0) 
     for (let j = 0; j < list.length; j++) {
       if (rooms && !rooms.has(list[j].room)) continue;
       im.set(mats.subarray(j * 16, j * 16 + 16), n * 16);
+      if (pane && mesh === globeMesh) pane.array.set(glass[j], n * 4);
       if (ic) ic.set(colours.subarray(j * 3, j * 3 + 3), n * 3);
       n++;
     }
     mesh.count = n;
     mesh.visible = n > 0;
     mesh.instanceMatrix.needsUpdate = true;
+    if (pane && mesh === globeMesh) pane.needsUpdate = true;
     if (ic) mesh.instanceColor.needsUpdate = true;
     return n;
   }

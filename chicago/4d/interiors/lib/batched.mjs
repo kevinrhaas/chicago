@@ -11,12 +11,13 @@ import { REPEAT_M } from './crosby-patterns.mjs';
 /** A single repeat array for the building, shared across the tinted batches.
  * Compose with the scan patch so lit.mjs keeps both when it clones a material.
  * Only the building owns the variants. The shared material kit stays plain. */
-export function patternMaterials(THREE, { size, depth, data }, materialFor) {
+export function patternMaterials(THREE, { size, depth, data, marble }, materialFor) {
   const texture = new THREE.DataArrayTexture(data, size, size, depth);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
+  if (marble) texture.anisotropy = 4; // oblique hotel floors, as for the underlying scans
   texture.needsUpdate = true;
   const variants = [];
   return {
@@ -24,14 +25,25 @@ export function patternMaterials(THREE, { size, depth, data }, materialFor) {
       const base = materialFor(id);
       if (!tinted) return base;
       const m = base.clone(), scan = base.interiorSurface;
-      const key = (scan?.key ?? '') + '+t4086-repeat';
+      const stone = marble && id === 'lime_plaster';
+      const key = (scan?.key ?? '') + '+t4086-repeat' + (stone ? '+marble-' + marble.cuts : '');
+      // Choose a different part of the vein for each slab. Half-repeat offsets
+      // preserve the checks, including at the Sherman's diagonal joints. Sample
+      // with the original derivatives so a shift never blurs either edge.
+      const dye = stone ? `{
+        vec2 uvStone = vRepeat.xy;
+        vec2 cell = floor(${marble.cuts === 2 ? '2.0 * vec2(uvStone.x + uvStone.y, uvStone.x - uvStone.y)' : '4.0 * uvStone'});
+        vec2 offset = floor(2.0 * fract(mat2(0.321, 0.731, 0.618, 0.437) * cell));
+        vec2 shift = abs(vRepeat.z - ${marble.layer}.0) < 0.5 ? 0.5 * offset : vec2(0.0);
+        diffuseColor.rgb *= textureGrad(uRepeat, vec3(uvStone + shift, vRepeat.z), dFdx(uvStone), dFdy(uvStone)).rgb;
+      }` : 'diffuseColor.rgb *= texture(uRepeat, vRepeat).rgb;';
       const patch = shader => {
         scan?.patch(shader);
         shader.uniforms.uRepeat = { value: texture };
         shader.vertexShader = 'attribute float pattern; varying vec3 vRepeat;\n' + shader.vertexShader
           .replace('#include <uv_vertex>', '#include <uv_vertex>\n vRepeat = vec3(uv / ' + REPEAT_M + ', pattern);');
         shader.fragmentShader = 'uniform highp sampler2DArray uRepeat; varying vec3 vRepeat;\n' + shader.fragmentShader
-          .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture(uRepeat, vRepeat).rgb;');
+          .replace('#include <map_fragment>', '#include <map_fragment>\n' + dye);
       };
       m.interiorSurface = { ...scan, key, patch, scan };
       m.onBeforeCompile = patch;

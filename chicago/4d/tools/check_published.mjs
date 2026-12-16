@@ -188,6 +188,14 @@ const sourceDetails = existsSync(path.join(REPO, sourceDir))
 let photoFaceSheetProof;
 const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 let bakedRooms = null;   // T-4077: one fresh bake of the fake rooms, for both files
+function verifyCompactRecord(rel) {
+  const src = path.join(REPO, rel);
+  if (!existsSync(src)) return rel + ': missing source for compact record';
+  const record = JSON.parse(readFileSync(src, 'utf8'));
+  const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+  return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
+}
+const compactInteriors = /^interiors\/(?:landmarks|library|furniture)\/.+\.json$/;
 const TRANSFORMED = [
   ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
     what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
@@ -196,6 +204,10 @@ const TRANSFORMED = [
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
     what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
+  { re: compactInteriors,
+    what: 'T-4088: publish interior plans, room types and furniture records without indentation',
+    gate: 'Compare every parsed field and list in the published records to its source',
+    verify: verifyCompactRecord },
   { re: /^interiors\/fake-rooms\/\d{4}\.(?:json|png)$/,
     what: 'tools/bake_fake_rooms.mjs (run by publish.sh, T-4076/T-4077) bakes the room kinds behind the 1871 town\'s windows into an atlas and each form\'s table of which kind stands behind which window, from the room library and its planner',
     gate: 'checked here: baked again into a temporary directory and compared byte for byte; tools/test_interiors_fake_rooms.mjs holds the table to the plans and the atlas to its budget',
@@ -287,13 +299,7 @@ const TRANSFORMED = [
   { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
     what: 'T-4189, T-4202, T-4175: fair context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
     gate: 'Every published field, including the order of each list, must equal its authored value',
-    verify: rel => {
-      const src = path.join(REPO, rel);
-      if (!existsSync(src)) return rel + ': missing source for compact record';
-      const record = JSON.parse(readFileSync(src, 'utf8'));
-      const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
-      return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
-    } },
+    verify: verifyCompactRecord },
   { re: /^data\/residents\/letter_list\/[^/]+\.json$/,
     what: 'tools/pack_letter_list.py packs the letter-list cohort into a roster of the strings it '
         + 'repeats and a shard per initial, and takes those households\' own files out (T-0438)',
@@ -579,6 +585,12 @@ for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hi
   'data/transport/horse_railways_1871.json', 'data/transport/trains_1871.json']) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror; publish.sh must copy the driven runtime data.`);
+  }
+}
+
+for (const rel of walk(path.join(REPO, 'interiors'), 'interiors')) {
+  if (compactInteriors.test(rel) && !existsSync(path.join(SITE, rel))) {
+    problems.push(rel + ' is missing from the published mirror');
   }
 }
 

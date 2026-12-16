@@ -50497,6 +50497,17 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4189, T-4190, T-4199, T-4206, T-4208, T-4210, T-4211, T-4213, T-4215, T-4216, T-4238, T-4240, T-4241, T-4242, T-4246, T-4247, T-4248, T-4251, T-4252, T-4253, T-4334, T-4340, T-4350, T-4356.
 **Recorded:** 2026-12-15.
 
+### L-1871-hotel-public-rooms-4088 — Guests at the Palmer, Sherman and Tremont houses
+
+**Decision:** Use the first Palmer House at State and Quincy. It opened September 26, 1870. The Tribune report the next morning and Andreas vol. 2 p. 509 support that reading. See RESEARCH/palmer_house_1871.md for the other site and date.
+**What is attested:** The New Orleans Republican of October 19, 1870 names the Palmer rooms by floor. The Chicago Tribune of July 8, 1861 gives the Sherman dining room as 40 by 108 feet and describes the marble stairs. Sheahan in June 1866 describes the hall and business office. The Tribune of January 22, 1861 describes plans for the Tremont improvements, including a 40 by 110 foot dining hall. Sheahan confirms extensive alterations there in 1861.
+**What is inferred:** The accounts guide the arrangement on October 8, 1871. We assume that the Tremont work followed the proposed dimensions and that the principal rooms at all three hotels remained in use. The source records identify the transcriptions consulted.
+**What is reconstructed:** The plans fit the existing exterior models. The entrance bays, partitions, landings, runs of steps, lighting, furniture and decoration are estimates. The marble checks, wood grain, paneling, wallpaper and woven patterns illustrate possible finishes. The scale, colors and repeats are our choices. The plans leave out the guest floors and parts of the service and commercial premises.
+**How to resolve:** Compare floor plans and dated interior photographs against each of the three routes.
+**Ticket:** T-4088.
+**Review:** Enter from State, Clark and Dearborn respectively. Compare the route from each exchange to the parlors and dining room, including the smaller rooms for meals.
+**Recorded:** 2026-12-16.
+
 ### L-1871-crosbys-interior-4086 — Inside Crosby’s Opera House on Washington Street
 
 **Decision:** The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place.

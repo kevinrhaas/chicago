@@ -1,0 +1,119 @@
+// T-4088. The proposals of January 1861 give sizes and connections. Sheahan
+// confirms the remodelling, not the positions of rooms. Only the two public
+// storeys are planned here. Leave the untraced service ranges unplanned.
+import { segmentOnEdge } from './geometry.mjs';
+
+const WORKS = 'chicago_tribune_1861_01_22_tremont_house';
+const PHOTO = 'loc_stereo_1s47905_tremont_house';
+const PRINT = 'jevne_almini_1866_tremont_house_plate';
+const r3 = n => Math.round(n * 1000) / 1000;
+const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map(p => p.map(r3));
+const rec = { grade: 'reconstructed', sources: [] };
+
+export function tremontHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
+  const id = 'tremont_house_1871';
+  const { box, storeys, faces } = sidecarOf(id).phases[0].form.composition.value.blocks[0];
+  // Looking in from Dearborn: +x towards Lake Street, +z east into the hotel.
+  const across = (box[3] - box[1]) / 2, deep = (box[2] - box[0]) / 2;
+  const X = r3(across - WALL_M), Z = r3(deep - WALL_M), F = -Z;
+  const levels = storeys.slice(0, 2).map((height_m, index) => ({ index, floor_m: index ? storeys[0] : 0, height_m }));
+  const rooms = [], portals = [], lamps = [];
+  function room(id, level, kind, label, polygon, sources = []) {
+    const height_m = r3(levels[level].height_m - 0.3);
+    const ceiling = kind.startsWith('hotel_') ? { form: 'coved', height_m, cove_m: 0.25 } : { form: 'flat', height_m };
+    rooms.push({ id, level, kind, label, polygon, ceiling, ...rec, sources });
+    // Keep the middle clear of pendants in the two rooms sharing the well.
+    const [[a, b], , [c, d]] = polygon;
+    const nx = Math.ceil((c - a) / 7), nz = Math.ceil((d - b) / 7);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = a + (i + 0.5) * (c - a) / nx, z = b + (j + 0.5) * (d - b) / nz;
+      lamps.push({ id: 'gas_' + (lamps.length + 1), room: id, kind: 'gas_pendant', fixed: true,
+        at: [x, levels[level].floor_m + height_m - 0.7, z].map(r3), tags: ['gas'], ...rec });
+    }
+  }
+  function join(a, b, edge, kind = 'doorway') {
+    portals.push({ id: 'p' + (portals.length + 1), kind, rooms: [a, b], edge,
+      sill_m: 0, head_m: kind === 'archway' ? 3 : 2.6, state: kind === 'archway' ? 'fixed' : 'open', ...rec });
+  }
+
+  // The shop divisions follow the narrow piers of the iron shop fronts. The
+  // doors to their back stores and the lobby are conjectural. Beers and
+  // Emerson stand under the boards the exterior draws on Lake Street.
+  room('rotunda', 0, 'hotel_lobby', 'Rotunda', rect(-8.23, F, 0, 2.5), [WORKS, PHOTO]);
+  room('south_store', 0, 'sales_room', 'Dearborn Street shop', rect(-X, F, -16.458, -9.956), [PRINT]);
+  room('south_office', 0, 'office', 'Dearborn Street office', rect(-16.458, F, -8.23, -9.956));
+  room('south_passage', 0, 'back_store', 'South stores', rect(-X, -9.956, -8.23, -6.5));
+  room('north_store', 0, 'sales_room', 'Dearborn Street shop', rect(0, F, 10.972, -9.956), [PRINT]);
+  room('corner', 0, 'office', 'Corner office', rect(10.972, F, X, -9.956), [PRINT]);
+  room('north_passage', 0, 'back_store', 'North stores', rect(0, -9.956, 16.458, -5.69));
+  room('lake_passage', 0, 'back_store', 'Lake Street stores', rect(13.5, -5.69, 16.458, Z));
+  join('rotunda', 'south_passage', [[-8.23, -9], [-8.23, -7.6]]);
+  join('rotunda', 'north_passage', [[0, -9], [0, -7.6]]);
+  join('south_passage', 'south_store', [[-22, -9.956], [-20.6, -9.956]]);
+  join('south_passage', 'south_office', [[-13, -9.956], [-11.6, -9.956]]);
+  join('north_passage', 'north_store', [[4, -9.956], [5.4, -9.956]]);
+  join('north_passage', 'corner', [[12, -9.956], [13.4, -9.956]]);
+  join('north_passage', 'lake_passage', [[13.8, -5.69], [16, -5.69]], 'archway');
+  for (const [shop, label, start, end, door] of [
+    ['west_shop', 'Lake Street shop', -9.956, -4.267, -7.7],
+    ['beers', 'J. Beers, clothing', -4.267, 1.422, -2],
+    ['emerson', 'Edward Emerson, hats and caps', 1.422, 9.956, 5],
+    ['east_shop', 'Lake Street shop', 9.956, Z, 15],
+  ]) {
+    room(shop, 0, 'sales_room', label, rect(16.458, start, X, end), [PRINT, 'edwards_chicago_directory_1871']);
+    join(shop, shop === 'west_shop' ? 'north_passage' : 'lake_passage', [[16.458, door], [16.458, door + 1.4]]);
+  }
+
+  // The reported 40 by 60 foot exchange, its long axis on the Dearborn door.
+  // The stair rises away from the street. Both landings are clear of doors.
+  room('exchange', 1, 'hotel_hall', 'Exchange', rect(-10.21, -8.788, 1.982, 9.5), [WORKS]);
+  const stairs = [{ id: 'grand_stair', from: { level: 0, room: 'rotunda' }, to: { level: 1, room: 'exchange' },
+    polygon: rect(-5.514, -7.1, -2.714, 0.46), width_m: 2.8, risers: 28, tread_m: 0.28, ...rec, sources: [WORKS] }];
+  room('south_parlor', 1, 'hotel_parlor', 'South parlor', rect(-X, F, -10.21, -8.788), [WORKS]);
+  room('reception', 1, 'hotel_parlor', 'Reception room', rect(-10.21, F, 1.982, -8.788), [WORKS]);
+  room('drawing_room', 1, 'hotel_parlor', 'Dearborn Street parlor', rect(1.982, F, 19.795, -8.788), [WORKS]);
+  room('reading', 1, 'hotel_parlor', 'Reading room', rect(19.795, F, X, -9.5), [WORKS]);
+  join('exchange', 'reception', [[-5.4, -8.788], [-2.8, -8.788]], 'archway');
+  join('reception', 'south_parlor', [[-10.21, -15], [-10.21, -12.5]], 'sliding_doors');
+  join('reception', 'drawing_room', [[1.982, -15], [1.982, -12.5]], 'sliding_doors');
+  join('drawing_room', 'reading', [[19.795, -15], [19.795, -12.5]], 'sliding_doors');
+
+  // Keep the dining hall's 110 feet of depth and the ordinary's 24. Adjust
+  // the proposed 40 and 60 foot frontages to the window piers, and take
+  // the storey's clear height over the proposed 16 feet. The folding doors
+  // are represented by the plan's paired sliding doors.
+  room('hall', 1, 'hotel_dining', 'Dining hall', rect(-6.418, 9.5, X, Z), [WORKS]);
+  room('ordinary', 1, 'hotel_dining', 'Ladies’ ordinary', rect(19.795, -9.5, X, 9.5), [WORKS]);
+  room('private', 1, 'hotel_dining', 'Private dining room', rect(13.394, 2.49, 19.795, 9.5), [WORKS]);
+  room('oyster', 1, 'hotel_dining', 'Oyster saloon', rect(1.982, -8.788, 19.795, 2.49), [WORKS]);
+  room('writing', 1, 'hotel_parlor', 'Writing room', rect(1.982, 2.49, 13.394, 9.5), [WORKS]);
+  join('exchange', 'hall', [[-5.8, 9.5], [-2.4, 9.5]], 'archway');
+  join('hall', 'ordinary', [[21, 9.5], [25.8, 9.5]], 'sliding_doors');
+  join('hall', 'private', [[15, 9.5], [18, 9.5]], 'sliding_doors');
+  join('exchange', 'oyster', [[1.982, -4], [1.982, -1]], 'archway');
+  join('exchange', 'writing', [[1.982, 5], [1.982, 7]]);
+  join('reading', 'ordinary', [[22, -9.5], [24, -9.5]]);
+
+  // Both facade runs count downwards in plan coordinates. The four end
+  // panes of the shop fronts reach past the wall inset. Keep a 4 cm jamb.
+  for (const [face, centre, limit, point] of [
+    [faces.W, across, X, x => [x, F]], [faces.N, deep, Z, z => [X, z]],
+  ]) for (const { index: level } of levels) for (const [bay, at] of face.bays.at.entries()) {
+    const override = face.override?.find(o => o.storeys.includes(level) && o.bays.includes(bay));
+    const { kind, w, sill, h } = { ...face.storeys[level], ...override };
+    const edge = [-1, 1].map(s => point(r3(s * Math.min(limit - 0.04, s * (centre - at) + w / 2))));
+    const owner = rooms.find(r => r.level === level && segmentOnEdge(edge, r.polygon));
+    if (!owner) throw Error(`Tremont House: opening ${JSON.stringify(edge)} on level ${level} crosses a partition`);
+    const door = kind.startsWith('door');
+    portals.push({ id: 'p' + (portals.length + 1), kind: door ? 'street_door' : 'window', rooms: [owner.id, 'outside'],
+      edge, sill_m: sill, head_m: r3(sill + h), state: door ? 'closed' : 'fixed', grade: 'inferred', sources: [PHOTO, PRINT] });
+  }
+  const plan = {
+    schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Tremont House',
+    note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. Guest floors and most service rooms are omitted.',
+    grade: 'reconstructed', sources: [WORKS, PHOTO, PRINT, 'andreas_1885_v2_buildings', 'chicagology_prefire021', 'edwards_chicago_directory_1871'],
+    footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
+    walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],
+  };
+  return { id, front: 'W', wall_m: WALL_M, plan };
+}

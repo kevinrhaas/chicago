@@ -196,15 +196,16 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   const sunMeshes = [], staged = [];
   let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
-  function litMaterial(base, sun) {
+  function litMaterial(base, sun, patterned = false) {
     const m = base.clone();
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
     // clone() copies neither it nor the program key
-    // Sunlit patches have plain geometry. The patterned auditorium is windowless.
-    const surface = (sun && base.interiorSurface && 'scan' in base.interiorSurface
+    // A plain sun patch can share a class with a patterned floor on another level.
+    // Keep the building's repeat shader only when its layer attribute is present.
+    const surface = (sun && !patterned && base.interiorSurface && 'scan' in base.interiorSurface
       ? base.interiorSurface.scan : base.interiorSurface) ?? null;
     if (surface) m.interiorSurface = surface;
     m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
@@ -318,7 +319,8 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
       geo.setIndex(new THREE.BufferAttribute(g.index, 1));
-      const m = litMaterial(base, true);
+      if (g.pattern) geo.setAttribute('pattern', new THREE.BufferAttribute(g.pattern, 1));
+      const m = litMaterial(base, true, !!g.pattern);
       m.userData.ipUniforms.uIPSunDir.value.fromArray(keyPlan).normalize();
       m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT));
       const mesh = new THREE.Mesh(geo, m);
