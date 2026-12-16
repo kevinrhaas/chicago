@@ -5326,7 +5326,7 @@
     {
       "id": "forestry_building",
       "label": "Forestry Building",
-      "note": "Tree trunks with their bark intact supported a veranda around this hall. Its tanbark roof is shown as a simplified mass.",
+      "note": "Grouped tree trunks support a walkable veranda around the closed hall. The roof, screens and post spacing are reconstructed from period views.",
       "parts": [
         {
           "pts": [

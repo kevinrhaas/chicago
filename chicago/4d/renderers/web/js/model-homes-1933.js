@@ -304,6 +304,15 @@ function glassBlock(record,datum,bottom,api) {
     panel(0,w,y1-.078,y1,sill,.018);
     const band=y1-Math.min(1.32,(y1-y0)*.45);
     panel(.02,w-.02,band,y1-.08,upper,.02);
+    // The View Book shows pale upright returns at the ends of the
+    // long blue-green panels. Keep the glass finish behind the joints.
+    if(w>3) {
+      const margin=Math.min(.57,w*.074);
+      for(const x of [0,w-margin]) {
+        panel(x,x+margin,y0,band,cool,.012);
+        panel(x,x+margin,band,y1-.08,'#b9cfb9',.025);
+      }
+    }
     // Retain the glass courses across each wall, even when the
     // hairline joints are grouped for the more distant view.
     const pitch=light ? .87 : .29;
@@ -329,35 +338,70 @@ function glassBlock(record,datum,bottom,api) {
     blocks(f,i<5 ? bottom-datum : edge,h,i%2 ? '#467477' : '#608885',i===1 || i===3 ? gold : pale);
   });
   slab(front,datum+h,base.roof);
-  const orange='#e26230', vermilion='#bc3824';
+  // Upper left of View Book leaf 47. The dark centre rises above
+  // progressively lower red and orange shoulders. The guide's 50 feet
+  // applies to the highest point. The intermediate drops are estimates.
+  const orange='#e26230', vermilion='#bc3824', shoulder=top-.97;
   sides(frame,tower.pts,(f,i)=>{
-    const {panel,ledge,w}=f;
-    const y=i===2 ? 2.69 : h;
-    panel(0,w,y,top,orange);
-    panel(.12,w-.12,y,top-.25,gold,.02);
-    panel(0,w,y,y+.19,vermilion,.03);
-    if (!light) for (let x=.29;x<w-.12;x+=.29) {
-      panel(x,x+.012,y,top-.25,'#ce8135',.04);
+    const {panel,ledge,w}=f, mid=w/2;
+    const front=i===2, flank=i===1||i===3;
+    const y=front ? 2.69 : h, baseY=front ? bottom-datum : h;
+    panel(0,w,y,shoulder,orange);
+    // The yellow field on the exposed return stops well below the
+    // crown. A red border rises beside it and turns across its head.
+    const field=flank ? top*.75 : shoulder-.26;
+    const l=mid-1.03, r=mid+1.03;
+    if(front) {
+      panel(l,r,baseY,.04,stone);
+      for(const [start,end] of [[0,l],[r,w]]) {
+        panel(start,end,baseY,y,orange);
+        panel(start,end,.1,y,gold,.02);
+      }
     }
-    if (!light) for (let row=y+.16;row<top-.25;row+=.16) {
-      panel(0,w,row,row+.012,'#c87833',.045);
+    const fieldLeft=i===3 ? w*.32 : .12;
+    const fieldRight=i===1 ? w*.68 : w-.12;
+    panel(fieldLeft,fieldRight,y,field,gold,.02);
+    // The ledges show the edge of the field when seen along the path.
+    if(flank) {
+      const x=i===1 ? fieldRight : fieldLeft-.22;
+      ledge(x,x+.22,h,field+.22,vermilion,.105);
+      ledge(fieldLeft,fieldRight,field,field+.22,vermilion,.105);
+      panel(.12,w-.12,shoulder-.57,shoulder-.2,gold,.02);
+      ledge(.47,w-.47,shoulder-.2,shoulder,vermilion,.06);
     }
-    const baseY=i===2 ? bottom-datum : h;
-    for (const x of [.12,w-.47]) ledge(x,x+.35,baseY,top,vermilion,.16,orange);
-    if (i!==2) return;
-    const l=w/2-1.03, r=w/2+1.03;
-    panel(l,r,baseY,.04,stone);
-    for(const [start,end] of [[0,l],[r,w]]) {
-      panel(start,end,baseY,y,orange);
-      panel(start,end,.1,y,gold,.02);
-      if(!light) for(let k=.16;k<y;k+=.16) panel(start,end,k,k+.012,'#c87833',.045);
+    for(const x of [.12,w-.47])ledge(x,x+.35,baseY,shoulder,vermilion,.16,orange);
+    // A common paving-brick module continues up the painted shaft.
+    // Keep the bed joints visible in Light and group three courses.
+    const pitch=light ? .438 : .146;
+    const joint=light ? .022 : .012;
+    for(let j=1;j*pitch<shoulder-.09;j++) {
+      const row=j*pitch;
+      if(row>=y) panel(0,w,row,row+joint,'#c87833',.045);
+      else if(front) {
+        panel(0,l,row,row+joint,'#c87833',.045);
+        panel(r,w,row,row+joint,'#c87833',.045);
+      }
     }
-    for (const k of [-1,1]) {
-      const x=w/2+k*1.44;
-      ledge(x-.34,x+.34,0,top-.14,orange,.39,vermilion);
+    if(!light)for(let x=.29;x<w-.12;x+=.29) {
+      panel(x,x+.012,front && (x<l-.012 || x>r) ? .1 : y,shoulder-.09,'#ce8135',.04);
     }
-    ledge(w/2-.88,w/2+.88,2.91,top,'#9a3121',.46,vermilion);
-    ledge(w/2-.23,w/2+.23,2.91,top,'#474967',.58,'#72342e');
+    if(!front)return;
+    for(const sign of [-1,1]) {
+      const x=mid+sign*1.44;
+      ledge(x-.34,x+.34,0,shoulder-.14,orange,.39,vermilion);
+      panel(x-.32,x-.20,.11,shoulder-.34,'#fa9855',.4);
+      if(!light)for(let v=.146;v<shoulder-.16;v+=.146) {
+        panel(x-.34,x+.34,v,v+.012,'#c54d28',.411);
+      }
+    }
+    // Close the exposed back of each blade. Only the central one
+    // reaches the guide height, so it also reads in silhouette.
+    const crown=top-.45;
+    ledge(mid-.88,mid+.88,2.91,crown,'#9a3121',.46,vermilion);
+    panel(mid+.88,mid-.88,shoulder,crown,vermilion);
+    ledge(mid-.28,mid+.28,2.91,top,'#474967',.62,'#72342e');
+    panel(mid+.28,mid-.28,crown,top,'#72342e');
+    panel(mid+.21,mid+.27,2.93,top-.03,'#828095',.63);
     // Guide p. 70 identifies the nursery exhibit. A row of flower
     // pots behind the glass and a short block sample wall suggest it.
     const {front:door,back:display}=displayBay(api,datum,f,l,r,.04,y,1.52,'#375053');
@@ -376,10 +420,15 @@ function glassBlock(record,datum,bottom,api) {
       const x=.17+j*.29;
       display.panel(x,x+.277,1.73,1.87,[cool,pale,gold][j%3],.08);
     }
-    ledge(w/2-1.38,w/2+1.38,2.69,2.91,vermilion,.89,shadow);
-    for (let i=0;i<3;i++) panel(w/2-.51,w/2+.51,2.33+i*.1,2.38+i*.1,cream,.15);
+    // The three pale lines in the shaded transom have a dark surround.
+    ledge(mid-1.38,mid+1.38,2.69,2.91,vermilion,.89,shadow);
+    panel(mid-1.38,mid+1.38,2.73,2.81,shadow,.902);
+    ledge(mid-.67,mid+.67,2.30,2.62,shadow,.13,metal);
+    for(let j=0;j<3;j++) {
+      ledge(mid-.58,mid+.58,2.33+j*.1,2.38+j*.1,cream,.16,stone);
+    }
   });
-  slab(tower.pts,datum+top,tower.roof);
+  slab(tower.pts,datum+shoulder,tower.roof);
 }
 
 // East entrance facing the model houses. On p. 67 the canopy occupies

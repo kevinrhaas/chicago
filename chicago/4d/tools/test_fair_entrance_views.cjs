@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -106,6 +106,28 @@ const landmarks = {
   ]
 };
 
+// T-4364. The Glass Block Building also belongs to the home planning walk.
+const exhibits = {
+  '1893': [
+    ['cold_storage_house',4246,-12036,180,30,'arcade'],
+    ['cold_storage_house',4285,-12100,270,16,'entrance'],
+    ['foreign_canada',4911.15,-10908.10,299.4,19,'front'],
+    ['foreign_canada',4906.1,-10916.9,331,18,'return'],
+    ['forestry_building',5529.15,-12282.95,141.99,14,'veranda'],
+    ['forestry_building',5659.22,-12439.5,321.99,10,'gable']
+  ],
+  '1933': [
+    ['states_building',2447,-2808,155,24,'terrace'],
+    ['states_building',2394,-2800,178,21,'arch'],
+    ['pageant_grandstand',2586,-5710,107,10,'promenade'],
+    ['pageant_grandstand',2625,-5700,252,7,'seats'],
+    ['pageant_stage',2625,-5700,72,-3],
+    ['pageant_stage_north',2624,-5677,68,1],
+    ['pageant_stage_south',2635,-5721,71,1],
+    homes.find(([id])=>id==='owens_illinois_glass')
+  ]
+};
+
 async function capture({pose, save}) {
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
   const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
@@ -172,11 +194,14 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const filters = args.filter(arg => !['--published','--midways','--districts','--landmarks','--night'].includes(arg));
-  const sites = args.includes('--landmarks') ? landmarks : args.includes('--midways') ? midways : args.includes('--districts') ? districts : {
-    '1893':[...pavilions,...midways['1893'],...districts['1893'],...landmarks['1893']],
-    '1933':[...homes,...midways['1933'],...districts['1933'],...landmarks['1933']]
-  };
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits};
+  const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
+  const group = args.find(arg=>Object.hasOwn(groups,arg));
+  const sites = group ? groups[group] : Object.fromEntries(['1893','1933'].map(year=>{
+    const initial = year==='1893' ? pavilions : homes;
+    // Reused camera records should only run once during a full sweep.
+    return [year,[...new Set([...initial,...Object.values(groups).flatMap(g=>g[year])])]];
+  }));
   for (const key of filters) {
     assert.ok(Object.hasOwn(sites,key) || Object.values(sites).flat().some(p=>p[0]===key), 'Unknown site ' + key);
   }
