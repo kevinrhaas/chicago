@@ -11,6 +11,14 @@ each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
 for the colour and shadow masks. See L-distant-sprays for the limits
 of the reconstruction.
 
+## Inside Crosby’s Opera House (15 December 2026)
+
+The Washington Street entrance at Crosby’s leads into a reconstructed
+40-room plan. Visitors can climb both staircases and reach the stage from
+either wing. The refit follows the September 29 Tribune account. The earlier
+engraving still needs a visual match assessment. See INTERIORS.md for the
+comparison views and LIBERTIES.md for the reconstructed details.
+
 ## Heights of broadleaf branches (15 December 2026)
 
 T-4341 varies the elevation of limbs and shoots and follows their sockets into

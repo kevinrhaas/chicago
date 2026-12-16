@@ -5,6 +5,13 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Inside Crosby’s Opera House (15 December 2026)
+
+The first authored 1871 landmark uses the same door, lighting and walking
+code as generated interiors. Compare the tiers, boxes, stage and curtains
+against the 1866 engraving before closing T-4086. The gallery, studios and
+offices still await their separate T-4087 review.
+
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
 Watch an 1835 return walk, a passing pair and a visitor under the 1893

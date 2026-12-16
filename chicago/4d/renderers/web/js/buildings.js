@@ -386,6 +386,61 @@ function perVertexScalars(material) {
 }
 
 /**
+ * T-4086: while the camera is inside a held landmark, discard the exterior window backing,
+ * glazing and door leaves inside the shell and up to 12 cm beyond. The plan stands 32 cm
+ * behind the façade and the glass 30 cm (landmark_1871.py opening_fill), so the stone stays.
+ * The two held entries (interior-entry.js HELD) share these uniforms across this scene's batches.
+ */
+const SHELL_CUT = { max: 2, grow_m: 0.12 };
+function createShellCut() {
+  const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
+  const count = { value: 0 };
+  function set(cuts = []) {
+    count.value = Math.min(cuts.length, SHELL_CUT.max);
+    for (let i = 0; i < count.value; ++i) {
+      const c = cuts[i];
+      // World x is east and z is south. Turn the plan's across-front axis with them.
+      boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
+      boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+    }
+  }
+  function patch(material) {
+    const prior = material.onBeforeCompile, key = programKeyOf(material);
+    material.onBeforeCompile = (shader, renderer) => {
+      prior?.call(material, shader, renderer);
+      shader.uniforms.uLmCut = boxes;
+      shader.uniforms.uLmCutN = count;
+      shader.vertexShader = 'varying vec3 vLmW;\n' + shader.vertexShader
+        .replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`);
+      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`);
+    };
+    material.customProgramCacheKey = () => `chicago4d-landmarks|${key}`;
+  }
+  return { patch, set };
+}
+const SHELL_CUT_VERTEX = `
+  vec4 lmW = vec4( transformed, 1.0 );
+#ifdef USE_BATCHING
+  lmW = batchingMatrix * lmW;
+#endif
+#ifdef USE_INSTANCING
+  lmW = instanceMatrix * lmW;
+#endif
+  vLmW = ( modelMatrix * lmW ).xyz;`;
+const SHELL_CUT_FRAGMENT = `
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN ) break;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
+    vec2 lmC = cameraPosition.xz - lmA.xy;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    vec2 lmP = vLmW.xz - lmA.xy;
+    if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
+      && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
+  }`;
+
+/**
  * Two materials that render identically should not cost two draw calls — and
  * NEITHER COLOUR NOR ROUGHNESS IS PART OF THE ANSWER, because both are carried
  * per vertex.
@@ -536,7 +591,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
   colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
-  releaseSource = null }) {
+  releaseSource = null, landmarkInteriors = false }) {
+  const shellCut = landmarkInteriors ? createShellCut() : null;
   const group = new THREE.Group();
   group.name = 'structures';
   const problems = [];
@@ -897,6 +953,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // value is left where it is rather than whitened the way colour is:
         // it is a straight substitution, not a multiply, so the uniform is
         // simply never read once the patch is installed.
+        shellCut?.patch(material);
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });
         bucket = { material, entries: [], boundsRigid };
@@ -2073,6 +2130,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  uniform dequantize scale; a point in the structure's frame goes through
      *  this one, a stored batch position through the instance matrix. */
     matrixOf(id) { return placements.get(id) ?? null; },
+    setShellCut: shellCut?.set,
     /** T-4030: every glazed structure standing: { id, matrix, min, max } (its frame and plan box). */
     glazed() {
       const out = [];

@@ -50497,6 +50497,17 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4189, T-4190, T-4199, T-4206, T-4208, T-4210, T-4211, T-4213, T-4215, T-4216, T-4238, T-4240, T-4241, T-4242, T-4246, T-4247, T-4248, T-4251, T-4252, T-4253, T-4334, T-4340, T-4350, T-4356.
 **Recorded:** 2026-12-15.
 
+### L-1871-crosbys-interior-4086 — Inside Crosby’s Opera House on Washington Street
+
+**Decision:** The walk shows the refitted house before the fire on October 8. The Tribune found scaffolding still up on September 28. George P. Upton later recalled the lighting for guests on October 8. The planned October 9 concert never took place.
+**What is attested:** Leslie’s November 10, 1866 engraving shows the tiers, proscenium boxes and curtain. Sheahan described the circles and six boxes in March 1866. The Chicago Tribune of September 29, 1871 describes the new curtain, upholstery, gilt, gas lighting and 350 parquet chairs. Carbutt’s stereograph gives the Washington Street front.
+**What is inferred:** The Tribune reports that the architectural lines survived the refit. We keep the earlier arrangement with the later finishes and assume the work was complete by that afternoon.
+**What is reconstructed:** The rooms fit inside the existing rectangular exterior. We compress the house into its four levels, with level seating, side stairs, steps to the stage, a saloon, offices, studios, shops and a gallery. The State Street concert wing lies outside this plan. The seat rows, furniture, shades of paint, ornaments, painted backdrop, six chandeliers over the boxes and lamp strength are estimates. We light the house during a visit for visibility even before the reported evening lighting.
+**How to resolve:** Compare a dimensioned seating plan, sections and a dated view of the refitted auditorium.
+**Ticket:** T-4086.
+**Review:** Enter the middle door on Washington Street, follow the aisle to the stage, then look back toward the circles.
+**Recorded:** 2026-12-15.
+
 ### L-1871-interior-cornice-soffit-4075 — Cornices, plastered stair soffits and bench tools in the 1871 rooms
 
 **Decision:** T-4075's one fix round after the first critic score (Kevin's pick, 2026-12-14, "One fix round, then landmarks"). Every finished room (plastered or papered walls) under a flat plastered ceiling gets a plaster cove cornice (`interiors/lib/assemble.mjs CORNICE`, 24 cm down the wall and 18 cm out along the ceiling, made shallower over a wall whose window or door casings rise near the ceiling); the underside of every flight and its head are lathed and plastered; tools laid on a bench are drawn as wooden handles with iron heads (`models.json tool_row`).

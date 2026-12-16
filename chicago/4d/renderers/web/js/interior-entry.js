@@ -189,9 +189,14 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                texture residency); without it the street is drawn whole
  * @param {object|function} [o.fire]  T-4097: city-fire's page face (main.js api.fire: stateAt(e, n)),
  *                                or a getter for it; without it no fire reaches a room
+ * @param {object[]} [o.landmarks] T-4086: the landmarks a visitor walks into, each { id, record
+ *                                (landmark.mjs landmarkRecord), plan: a URL or the plan itself }; their
+ *                                authored rooms are prepared and entered as a generated building's
+ * @param {(cuts)=>void} [o.shellCut] T-4086: the held landmarks' shells cut round a visitor inside
+ *                                (buildings.js setShellCut), each { e, n, axis, hw, hd, y0, y1 }
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null }) {
+  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -199,6 +204,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const templates = new Map(kit.templates.map((t) => [t.id, t]));
   const entries = new Map();           // building id -> entry
   const failed = new Set();            // building ids whose plan would not prepare
+  let disposed = false;
   let pending = null;                  // { id, promise }
   let ready = null;                    // a job landed while the visitor was at a door: { r, res }
   let sinceScan = Infinity, scanAt = null;
@@ -244,7 +250,19 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   const markMaterial = new THREE.MeshBasicMaterial({ name: 'interior_door_mark' });
 
   const visitor = () => walker.state;
-  const recordOf = (r) => recordOfRow(r, city()?.rowValue);
+  const recordOf = (r) => r.landmark ?? recordOfRow(r, city()?.rowValue);
+  // T-4086: the landmarks' rows: their records stand for a context row's (centre, size, bearing, base)
+  const landmarkRows = (Array.isArray(landmarks) ? landmarks : []).filter((L) => L?.id && L.record && L.plan).map((L) => ({
+    id: L.id, landmark: L.record, e: L.record.e, n: L.record.n, w: L.record.width_m, d: L.record.depth_m,
+    h: L.record.eave_m, plan: typeof L.plan === 'object' ? L.plan : null, planUrl: typeof L.plan === 'string' ? L.plan : null }));
+  async function planOf(r) {
+    if (!r.plan) {
+      const res = await fetch(r.planUrl, { cache: 'no-cache' });
+      if (!res.ok) throw Error(`${res.status} ${r.planUrl}`);
+      r.plan = await res.json();
+    }
+    return r.plan;
+  }
   /** A context row's front door, roughly: the middle of its front wall, half a metre out. */
   const frontOf = (r) => D.toWorld(D.contextFrame(recordOf(r)), 0, -r.d / 2 - 0.5);
 
@@ -278,6 +296,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   };
   const near = (e, n) => city()?.footprintsNear?.(e, n) ?? [];
   walker.setContextFootprints((e, n) => footprints(near(e, n)));
+  // T-4086: a held landmark is walked by its rooms' walls, not its outline
+  if (landmarkRows.length) walker.setFootprintSkip?.((id, e, n) => {
+    const x = entries.get(id);
+    return !!x?.r.landmark && x.walk.withinShell(e, n);
+  });
 
   // --- choosing the next door ----------------------------------------------------------------
   function candidates(e, n) {
@@ -289,16 +312,19 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
         out.push(r);
       }
     }
+    for (const r of landmarkRows) {
+      if (Math.hypot(r.e - e, r.n - n) <= D.PREFETCH_M + Math.max(r.w, r.d) / 2) out.push(r);
+    }
     return out;
   }
   function scan() {
+    if (disposed) return;
     census.scans++;
     const s = visitor();
     let best = null, bd = D.PREFETCH_M;
     for (const r of candidates(s.e, s.n)) {
       if (entries.has(r.id) || failed.has(r.id) || pending?.id === r.id) continue;
-      const t = templates.get(r.t.id);
-      if (!D.enterable(t)) continue;
+      if (!r.landmark && !D.enterable(templates.get(r.t.id))) continue;
       const [fe, fn] = frontOf(r), d = Math.hypot(fe - s.e, fn - s.n);
       if (d < bd) { bd = d; best = r; }
     }
@@ -331,13 +357,18 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     return BZ.lib.businessOf(BZ.lib.factsOf({ sign, shop }), libs.kits.trades);
   }
   function start(r) {
-    const building = recordOf(r), template = templates.get(r.t.id);
+    const building = recordOf(r), template = r.landmark ? null : templates.get(r.t.id);
     census.jobs++;
     if (inReachOf(r)) census.jobsInReach++;
     const t0 = now();
-    const promise = Promise.resolve().then(() => run({ building, template, library, kits: FD ? libs.kits : null, business: businessFor(r) }));
+    const promise = Promise.resolve().then(async () => {
+      const payload = r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
+      if (disposed) return;
+      return run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+    });
     pending = { id: r.id, promise };
     promise.then((res) => {
+      if (disposed) return;
       if (pending?.id === r.id) pending = null;
       census.jobMs.push(now() - t0);
       // T-4075: whatever came of it, the next frame looks round again (on a page whose clock is held,
@@ -350,6 +381,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       if (busy()) ready = { r, res };
       else install(r, res);
     }, (err) => {
+      if (disposed) return;
+      sinceScan = SCAN_S;
       if (pending?.id === r.id) pending = null;
       failed.add(r.id); census.failed++;
       problems.push(`interior ${r.id}: ${err?.message ?? err}`);
@@ -376,12 +409,17 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     group.userData.streetKeep = true;    // T-4070: drawn by its own cull, never the street's
     group.position.set(frame.e, frame.y, -frame.n);
     group.quaternion.setFromAxisAngle(up, -(building.bearing_deg ?? 0) * Math.PI / 180);
-    const batches = B.toBatchedMeshes(THREE, res.mesh, materialFor);
+    const patterns = res.mesh.patterns && B.patternMaterials(THREE, res.mesh.patterns, materialFor);
+    const batches = B.toBatchedMeshes(THREE, res.mesh, patterns?.get ?? materialFor);
     for (const b of batches) { b.renderOrder = ROOM_ORDER; b.castShadow = false; b.receiveShadow = true; group.add(b); }
     // T-4114: the batches hold their own copy of every vertex; the prepared copy is let go (each
     // class keeps its parts and rooms, which the cull and the census read, and the daylight's panes)
-    for (const c of res.mesh.classes) { c.position = c.normal = c.uv = c.index = null; }
-    const entry = { id: r.id, r, res, frame, group, batches, doors: new Map(), things: [] };
+    for (const c of res.mesh.classes) {
+      c.position = c.normal = c.uv = c.index = null;
+      if (c.color) c.color = null;
+      if (c.pattern) c.pattern = null;
+    }
+    const entry = { id: r.id, r, res, frame, group, batches, patterns, doors: new Map(), things: [] };
     // T-4069: the rooms as cells, and the portals between them; shown nothing until the first cull
     if (C && res.mesh.classes.some((c) => c.cells)) {
       entry.graph = C.cellGraph(res.plan);
@@ -402,6 +440,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     lightUp(entry);   // T-4072: its light baked from here on, a slice a frame
     entries.set(r.id, entry);
     cutGround();
+    cutShells();
     census.installed++;
     census.installMs.push(now() - t0);
     return entry;
@@ -543,9 +582,25 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     try { groundCut(cuts); } catch (error) { problems.push(`interiors: ground cut: ${error.message}`); }
   }
+  /** T-4086: the held landmarks' shells, cut round a visitor inside their rooms (buildings.js setShellCut). */
+  function cutShells() {
+    if (!shellCut) return;
+    const cuts = [];
+    for (const x of entries.values()) {
+      const fp = x.res?.plan?.footprint, lvs = x.res?.plan?.levels;
+      if (!x.r.landmark || !fp?.width_m || !lvs?.length) continue;
+      const [e0, n0] = D.toWorld(x.frame, 0, 0), [e1, n1] = D.toWorld(x.frame, 1, 0);
+      const sunk = Math.max(0, ...(x.res.plan.rooms ?? []).map((r) => (r.level === 0 ? r.sunk_m ?? 0 : 0)));
+      const top = lvs[lvs.length - 1];
+      cuts.push({ id: x.id, e: e0, n: n0, axis: [e1 - e0, n1 - n0], hw: fp.width_m / 2, hd: fp.depth_m / 2,
+        y0: x.frame.y + lvs[0].floor_m - sunk - 0.3, y1: x.frame.y + top.floor_m + top.height_m });
+    }
+    try { shellCut(cuts); } catch (error) { problems.push(`interiors: shell cut: ${error.message}`); }
+  }
   function release(x) {
     entries.delete(x.id);
     cutGround();
+    cutShells();
     scene.remove(x.group);
     // T-4116: the shared model kit's geometry is no building's to dispose
     x.group.traverse((o) => { if (o.geometry && !o.geometry.userData?.sharedKit) o.geometry.dispose?.(); if (o.isBatchedMesh) o.dispose?.(); });
@@ -554,6 +609,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     for (const id of x.things) interactions?.remove(id);
     if (lampThing?.x === x) { interactions?.remove(lampThing.thing.id); lampThing = null; }   // T-4096
     x.light?.dispose();   // T-4072
+    x.patterns?.dispose();
     people?.release(x);   // T-4094
     census.released++;
   }
@@ -929,7 +985,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   }
 
   return {
-    census, entries, crossing, subsurface, footprints,
+    census, entries, crossing, subsurface, footprints, landmarks: landmarkRows,
     /** T-4115: the material a class is drawn in (the library's layer where the surfaces loaded). */
     materialFor,
     get pending() { return pending?.promise ?? null; },
@@ -954,6 +1010,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     scan,
     /** One frame: choose and prepare, let go, and ease the crossing. */
     update(dt) {
+      if (disposed) return 0;
       const s = visitor();
       sinceScan += Math.max(0, dt);
       if (sinceScan >= SCAN_S || !scanAt || Math.hypot(s.e - scanAt[0], s.n - scanAt[1]) >= SCAN_M) {
@@ -1039,6 +1096,10 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       return out;
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
+      pending = ready = null;
+      if (landmarkRows.length) walker.setFootprintSkip?.(null);
       ST?.cull?.restore(); outside(); ST?.release?.dispose?.();   // T-4070
       for (const x of live()) release(x);
       people?.dispose(); people = null;   // T-4094

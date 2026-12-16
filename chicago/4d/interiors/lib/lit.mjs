@@ -203,11 +203,14 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
     m.userData.ipUniforms = u;
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
     // clone() copies neither it nor the program key
-    const surface = base.interiorSurface ?? null;
+    // Sunlit patches have plain geometry. The patterned auditorium is windowless.
+    const surface = (sun && base.interiorSurface && 'scan' in base.interiorSurface
+      ? base.interiorSurface.scan : base.interiorSurface) ?? null;
     if (surface) m.interiorSurface = surface;
     m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
     m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (surface ? `+${surface.key}` : '');
     if (sun) {
+      m.vertexColors = false;   // T-4086: sun patches have no vertex tints, even over a tinted batch.
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4;
       m.depthWrite = false;
     }
