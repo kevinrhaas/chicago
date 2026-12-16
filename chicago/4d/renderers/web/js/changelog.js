@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3908, ts: '2026-12-16T07:28:58.780Z', date: 'Dec 16, 2026, 1:28 AM CT', title: 'Walk the Science Bridge shops', kind: 'feature',
+    items: [
+      'Climb to the shop windows above the lagoon and walk through the Hall of States arch.',
+      'See the 1933 Armco-Ferro and Common Brick houses, the Italian Pavilion and the Dairy Building from new angles.',
+      'Look for Brother Crawford on the Sky Ride, with a curved roof, ribbed waist and angled windows on both decks.',
+    ] },
   { v: 3907, ts: '2026-12-16T07:11:09.532Z', date: 'Dec 16, 2026, 1:11 AM CT', title: 'Walk Indiana Avenue and the 1893 state grounds', kind: 'feature',
     items: [
       'Visit St Luke’s Hospital, the Fourteenth Street pumping station and more shops along South Water.',
