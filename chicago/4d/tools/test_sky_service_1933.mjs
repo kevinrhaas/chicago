@@ -63,6 +63,19 @@ for(const tier of ['full','light']) {
   }
   // Check both decks from inside the real car. A solid end plate behind
   // painted glass used to obscure the view along the ropes.
+  near(service.upperDeck,2.395);
+  assert.match(cars[0].name,/Brother Crawford/);
+  // Every seat group travels with its own shell, clear of both reserved seats.
+  for (const mesh of rockets) {
+    const {aFairFinish:finish,position}=mesh.geometry.attributes;
+    let people=0;
+    for(let i=0;i<finish.count;i++) {
+      if (finish.getX(i)!==9) continue;
+      people++;
+      assert.ok(position.getX(i)<0 || position.getZ(i)<0,'empty outboard bench');
+    }
+    assert.ok(people>0 && people<=3*(tier==='light'?1500:3400),'passengers per car');
+  }
   const cab=rockets[0];
   cab.updateMatrixWorld(true);
   const ray=(from,direction,far)=>new THREE.Raycaster(
@@ -143,14 +156,16 @@ for(const tier of ['full','light']) {
     last={...first.body,heading:first.heading};
     if(j%16===0) {
       rockets[0].updateMatrixWorld(true);
-      const eye=new THREE.Vector3(first.e,first.y+WALK.eyeHeight*.75,-first.n);
-      const down=new THREE.Raycaster(eye,new THREE.Vector3(0,-1,0));
-      near(down.intersectObject(rockets[0])[0].point.y,first.y);
-      for(const pitch of [0,-10,-18]) {
-        const look=new THREE.Vector3(Math.sin(first.heading*rad),Math.tan(pitch*rad),-Math.cos(first.heading*rad)).normalize();
-        const sight=new THREE.Raycaster(eye,look,0,2);
-        assert.equal(sight.intersectObject(rockets[0]).length,0,'unobstructed outward window');
-        assert.ok(sight.intersectObject(windows).length,'matches actual glazing');
+      for (const floor of [first.y,first.y+service.upperDeck]) {
+        const eye=new THREE.Vector3(first.e,floor+WALK.eyeHeight*.75,-first.n);
+        const down=new THREE.Raycaster(eye,new THREE.Vector3(0,-1,0));
+        near(down.intersectObject(rockets[0])[0].point.y,floor);
+        for(const pitch of [0,-10,-18]) {
+          const look=new THREE.Vector3(Math.sin(first.heading*rad),Math.tan(pitch*rad),-Math.cos(first.heading*rad)).normalize();
+          const sight=new THREE.Raycaster(eye,look,0,2);
+          assert.equal(sight.intersectObject(rockets[0]).length,0,'unobstructed outward window');
+          assert.ok(sight.intersectObject(windows).length,'matches actual glazing');
+        }
       }
     }
   }

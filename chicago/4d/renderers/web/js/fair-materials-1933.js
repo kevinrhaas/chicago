@@ -263,6 +263,8 @@ async function scannedFinish(original) {
   return finishMap(new Uint8Array(output.buffer),size);
 }
 
+// Passenger benches and the two floor coverings take a dull grain.
+const skyCabin=pigments([0x64382a,0x975038,0x84452d,0x655f56,0xb57656]);
 const panes=pigments([
   0x456271,0x638698,0x39474b,0x26405a,0x506a75,0x3c5461,0x42616d,
   0x617c83,0x45616b,0x53626a,0x45606a,0x46606a,0x52717b,0x315264,
@@ -397,6 +399,7 @@ function assign(geometry,records) {
       // The matte bristle layer also gives the painted parasols their
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;
+      else if (id==='sky_ride_1933' && skyCabin.has(paint)) layer=WOOD;
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
       else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;

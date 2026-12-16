@@ -10894,7 +10894,7 @@ async function boot() {
     try {
       const act = thing?.last?.id, who = thing?.personId ?? thing?.actor?.personId ?? null;
       if (thing?.kind === 'person' && act === 'tale' && who) logbook.note(logYear, 'story', who, thing.name ?? '');
-      else if (thing?.kind === 'transit' && act === 'board' && api.transitRide?.aboard) {
+      else if (thing?.kind === 'transit' && (act === 'board' || act === 'board-upper') && api.transitRide?.aboard) {
         const car = api.transitRide.aboard;
         logbook.note(logYear, 'ride', car.kind ?? car.word ?? 'ride', car.name ?? car.word ?? '');
       }
