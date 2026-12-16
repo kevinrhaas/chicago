@@ -151,7 +151,7 @@ function dress(scene, asset, round5) {
 }
 
 export const BODIES = [
-  ['glessner_john_j_1904', [0, 1, 2, 3]], ['glessner_frances_m_1904', [0, 2]], ['nelson_charles_1904_coachman', [0, 2]], ['reynolds_mary_1904_maid', [0, 2]],
+  ['glessner_john_j_1904', [0, 1, 2, 3]], ['glessner_frances_m_1904', [0, 1, 2]], ['nelson_charles_1904_coachman', [0, 2]], ['reynolds_mary_1904_maid', [0, 2]],
   ['anonymous_working_driver_1904', [0]], ['bardwell_otis_1835', [0]],
 ];
 export const POKE_KEEP = 1.0, POKE_SLACK = 40, STEP_MS = Number(process.env.DRAPE_STEP_MS ?? 300), LAPEL_ON_M = 0.012, SKIRT_KEEP = 0.9, APRON_KEEP = 0.95;
@@ -310,6 +310,39 @@ function checkNeckband(scene, tag, match) {
   assert(roll > 0.018 && roll < 0.03, `${tag}: the rim turns in ${(roll * 1000).toFixed(1)} mm`);
 }
 
+// The arm used to carry up to 31% of the cloth at the V. That pulled
+// narrow points of the revers through the jacket as the arms came down.
+function checkNeckSupport(mesh, tag) {
+  const { skinIndex: si, skinWeight: sw } = mesh.geometry.attributes;
+  const W = D.kit.weldMeshes([mesh]), neck = joints(mesh).neck_01;
+  const sides = [0, 0]; let worst = 0;
+  for (let g = 0; g < W.G; g++) {
+    const x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2];
+    if (Math.abs(x) > 0.070 || y < neck[1] - 0.060 || z < neck[2] + 0.035) continue;
+    sides[+(x > 0)]++;
+    for (const [, i] of W.members[g]) for (let k = 0; k < 4; k++) {
+      if (/^upperarm_/.test(mesh.skeleton.bones[si.getComponent(i, k)]?.name)) worst = Math.max(worst, sw.getComponent(i, k));
+    }
+  }
+  assert(sides.every(n => n >= 5), `${tag}: both sides of the neckline sampled`);
+  assert(worst <= 0.02, `${tag}: the arm pulls the front opening (${worst})`);
+}
+function checkCuffs(mesh, tag) {
+  const W = D.kit.weldMeshes([mesh]);
+  const loops = D.kit.loopsOf(W);
+  assert.equal(loops.length, 4, `${tag}: both cuffs have a top and bottom rim`);
+  const p = i => new THREE.Vector3().fromArray(W.P, i * 3);
+  for (const loop of loops) {
+    let worst = 0;
+    for (const g of loop) {
+      const [a, b] = W.edgeNb[g];
+      const d = p(b).sub(p(a)).normalize();
+      worst = Math.max(worst, p(g).sub(p(a)).cross(d).length());
+    }
+    assert(worst < 0.001, `${tag}: cuff corner ${(worst * 1000).toFixed(2)} mm off its local chord`);
+  }
+}
+
 const lines = [];
 let measured = 0;
 for (const [asset, lods] of BODIES) for (const lod of lods) {
@@ -415,6 +448,9 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   }
   if (/glessner_frances_m_1904/.test(asset)) {
     const body = meshesOf(after).find((m) => m.material?.name === 'skin'), J = joints(body), col = meshesOf(after).find((m) => /lady_shirtwaist_collar_lod\d+$/.test(m.name));
+    if (lod <= 1) for (const part of ['body', 'revers']) {
+      checkNeckSupport(meshesOf(after).find(m => m.name.endsWith(`_lady_jacket_${part}_lod${lod}`)), tag);
+    }
     const B = bindPos(body), si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight, nk = J.neck_01, S = T.CHIN.sectors, low = new Array(S).fill(Infinity);
     const sec = (x, z) => Math.floor(((Math.atan2(x - nk[0], z - nk[2]) + Math.PI) / (2 * Math.PI)) * S) % S;
     for (let i = 0; i < B.length / 3; i++) { let best = 0, bw = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > bw) { bw = sw.getComponent(i, k); best = si.getComponent(i, k); } if (!/^(head|jaw)/.test(body.skeleton.bones[best]?.name ?? '') || Math.hypot(B[i * 3] - nk[0], B[i * 3 + 2] - nk[2]) > 0.11) continue; const k = sec(B[i * 3], B[i * 3 + 2]); low[k] = Math.min(low[k], B[i * 3 + 1]); }
@@ -437,6 +473,7 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   }
   if (/reynolds_mary_1904_maid/.test(asset)) {
     assert((trim.rebuilt ?? []).some((r) => /collar/.test(r.mesh)), `${tag}: collar cut again`);
+    if (lod === 0) checkCuffs(meshesOf(after).find(m => m.name.endsWith('_white_cuffs_lod0')), tag);
     if (lod <= 1) checkNeckband(after, tag, /_white_collar_lod/);
     const ruff = (trim.ruffled ?? [])[0];
     assert(ruff && ruff.points >= 2 * (T.RUFFLE.K[Math.min(lod, 3)] + 1) * (T.RUFFLE.rows[Math.min(lod, 3)] + 1), `${tag}: apron frills gathered again`);

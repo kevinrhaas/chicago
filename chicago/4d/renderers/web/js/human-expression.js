@@ -395,7 +395,9 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     /** Natural blink is 0..1. Even a surprised face shuts at exactly 1. */
     composeBlink(natural, rest = 0) {
       const b = clamp(finite(natural, 0), 0, 1), at = clamp(finite(rest, 0) + (nearNow ? current[LID] : 0), -.22, .65);
-      return at + (1 - at) * b;
+      // At contact the rest contribution is exactly zero, including when
+      // looking up or widening the eyes has moved the resting weight below zero.
+      return b + (1 - b) * at;
     },
     apply(dt, { near = false, distance = Infinity, mouth = root?.userData?.chiMouth ?? null } = {}) {
       if (disposed) return;
