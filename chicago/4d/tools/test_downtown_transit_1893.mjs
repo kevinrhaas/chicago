@@ -101,19 +101,59 @@ for(const detail of ['full','light']) {
     for(const attr of Object.values(attrs))assert.ok(attr.array.every(Number.isFinite));
     assert.ok(attrs._confidence.array.every(c=>c===1));
     count+=mesh.geometry.index.count/3;
+    const down=new THREE.Vector3(0,-1,0);
+    const surface=(e,n,y)=>new THREE.Raycaster(new THREE.Vector3(e,y,-n),down).intersectObject(mesh)[0]?.point.y;
     if(s.kind==='cable') {
-      const car=city.routeFeatures({e0:790,e1:1020,n0:-815,n1:-655}).footprints.find(fp=>fp.id===s.id+':grip');
-      assert.ok(car);
-      const x=(car.pts[0][0]+car.pts[2][0])/2;
-      assert.ok(car.top>field.sample(x,-740)+3);
-      const z=-(car.pts[0][1]+car.pts[2][1])/2;
-      const grip=new THREE.Raycaster(new THREE.Vector3(x,15,z),new THREE.Vector3(0,-1,0));
-      assert.ok(Math.abs(grip.intersectObject(mesh)[0]?.point.y-car.top)<.02,'grip roof and collision envelope');
+      const {footprints}=city.routeFeatures({e0:790,e1:1020,n0:-815,n1:-655});
+      const cars=footprints.filter(fp=>fp.id.startsWith(s.id+':')).sort((a,b)=>a.id.localeCompare(b.id));
+      assert.equal(s.trailer_count,s===stateLine?1:2);
+      assert.equal(s.trailer_destination,s===stateLine?'ARCHER AVE.':'JACKSON PARK');
+      assert.equal(cars.length,s.trailer_count+1);
+      for(const [i,car] of cars.entries()) {
+        assert.equal(car.id,s.id+(i?':trailer:'+i:':grip'));
+        const [a,b,c]=car.pts;
+        const x=(a[0]+c[0])/2,n=(a[1]+c[1])/2;
+        assert.ok(car.top>field.sample(x,n)+3);
+        assert.ok(Math.abs(surface(x,n,15)-car.top)<.02,'car roof and collision envelope');
+        if(i) {
+          const preceding=cars[i-1].pts[1];
+          assert.ok(Math.hypot(preceding[0]-c[0],preceding[1]-c[1])<.001,'detached trailer');
+          assert.ok(n>preceding[1],'trailer ahead of southbound grip');
+        }
+        // Compare the rail head and wheel tangent in each of the four
+        // corners along the registered heading of this particular car.
+        const tx=(b[0]-a[0])/2.64, tn=(b[1]-a[1])/2.64;
+        for(const side of [-.752,.752])for(const d of [-2,2]) {
+          const e1=x+side*tx+d*tn, n1=n+side*tn-d*tx;
+          const rail=surface(e1,n1,car.top-3.25);
+          const y=car.top-3.415;
+          assert.ok(Math.abs(rail-y)<.012,'rail height differs from wheel tangent');
+          const [hit]=new THREE.Raycaster(new THREE.Vector3(e1,y+.14,-n1),new THREE.Vector3(0,0,1)).intersectObject(mesh);
+          assert.ok(hit && hit.distance<.35,'no wheel above rail');
+        }
+      }
       continue;
     }
     if(s.kind==='rail')continue;
     const deck=city.decks.find(d=>d.id===s.id);
     const bridge=s.kind==='bridge', start=bridge?s.approach:39, end=bridge?s.end+3:58;
+    if(bridge) {
+      assert.ok(surface(s.e,s.n,20)>deck.y+9,'missing keeper shelter');
+      for(const dx of [-12,12])assert.ok(Math.abs(surface(s.e+dx,s.n,4)-1.56)<.01,'missing pivot fender');
+      for(let n=s.n-32;n<=s.n+32;n+=1)assert.ok(Math.abs(surface(s.e,n,deck.y+4.5)-deck.y)<.005,'low portal');
+    } else {
+      assert.ok(Math.abs(surface(s.e-4,63.15,20)-14)<.01,'missing market boat mast');
+      assert.ok(Math.abs(surface(s.e-3,70,20)-8.04)<.01,'missing tug stack');
+      const {footprints}=city.routeFeatures({e0:s.e-20,e1:s.e+20,n0:40,n1:60});
+      for(const cargo of ['crates','baskets','bollard']) {
+        const row=footprints.filter(fp=>fp.id.startsWith(s.id+':'+cargo+':'));
+        assert.equal(row.length,4);
+        for(const fp of row) {
+          const [a,,c]=fp.pts;
+          assert.ok(Math.abs(surface((a[0]+c[0])/2,(a[1]+c[1])/2,9)-fp.top)<.04,cargo+' height');
+        }
+      }
+    }
     assert.ok(dry(s.e,start)&&dry(s.e,end)===bridge);
     for(const dx of bridge?[-5.35,0,5.35]:[0]) {
       const e=s.e+dx,n=bridge?s.n:end;

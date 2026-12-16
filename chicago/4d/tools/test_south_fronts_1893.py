@@ -9,6 +9,7 @@ from shapely.ops import unary_union
 
 from south_fronts_1893 import ATLAS, CHURCH, DIMENSIONS, church_plan, read_table
 from south_streets_1893 import south_nodes
+from sixteenth_1893 import ROBINSON, DIRECTORY
 from structure_timeline import DATA, read
 
 
@@ -17,7 +18,19 @@ def check():
     nodes = south_nodes(scene['batches'])
     rows = scene['south_fronts']
     sites = {r['id'].removeprefix('south_1893_'): r for r in rows}
-    assert len(sites) == len(rows) == 547
+    assert len(sites) == len(rows) == 583
+    sixteenth = [r for k, r in sites.items() if k.startswith('sixteenth_')]
+    assert len(sixteenth) == 36
+    houses = [sites[f'sixteenth_{i}'] for i in range(54, 0, -2)]
+    assert all(r['kind'] == 'house' and r['faces'] == [0] for r in houses)
+    assert all(a['e'] < b['e'] for a, b in zip(houses, houses[1:]))
+    assert [r['stories'] for r in houses] == [3]*8 + [2]*7 + [3]*9 + [4, 4, 3]
+    assert {r['label'].split()[0] for r in sixteenth if DIRECTORY in r['source_ids']} == {'2','4','6','34','36'}
+    assert all(('plan_group' in r) == (ROBINSON in r['source_ids']) for r in sixteenth)
+    alley = [r for r in sixteenth if r['kind'] == 'coach']
+    assert len(alley) == 8 and all(r['faces'] == [2] for r in alley)
+    assert min(r['n'] for r in alley) > max(r['n'] for r in houses)
+    assert sites['sixteenth_warehouse']['stories'] == 6
     assert all(r['confidence'] == 'reconstructed' and ATLAS in r['source_ids'] for r in rows)
     outlines = {key: Polygon(r['pts']) for key, r in sites.items()}
     land = unary_union(list(outlines.values()))

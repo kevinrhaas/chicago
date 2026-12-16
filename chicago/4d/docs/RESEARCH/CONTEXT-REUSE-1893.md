@@ -42,7 +42,9 @@ Read `robinson_1886_chicago_plate_10` on the Glessner House copy in `chicago/ref
 | 75 | Brick frontage on lots 1–16 of Mortimer and Tappan’s subdivision, facing south. Two overlapping rectangles simplify the connected frontage. |
 | 76 | Partial brick frontage west of Indiana near the gutter. The edge cuts off the row. |
 
-For group 75, source rows 263 and 264 have centres (1348.4, −2929.7) and (1288.2, −2930.1) m. The long axes run 110.4 m and 23.2 m at bearing 90.3°, across depths of 14.2 m and 14.9 m. The overlap is roughly 6.6 m. Use the union for a future trace, then recover the lot divisions from the plate. The inferred eave and the split into rectangles give no construction or demolition dates. The nearby 1891 excerpt ends at Sixteenth and cannot independently verify this row.
+For group 75, source rows 263 and 264 have centres (1348.4, −2929.7) and (1288.2, −2930.1) m. The long axes run 110.4 m and 23.2 m at bearing 90.3°, across depths of 14.2 m and 14.9 m. The overlap is roughly 6.6 m. The overlapping rectangles locate the row. The mapped party walls on Greeley–Carlson section 14 divide it into buildings. The inferred eave and the split into rectangles give no construction or demolition dates. The nearby 1891 Prairie excerpt ends at Sixteenth. The [full atlas sections 13 and 14](worlds-fairs/1893/downtown/SIXTEENTH.md) extend the reading north of the street.
+
+The third command now prints a review of each group with the corresponding July context IDs. Groups 72, 75 and 76 map to 28 reconstructed envelopes. The other four groups stay off the housing list. The dated [registry query](../STRUCTURE-REGISTRY.md) follows named identities separately.
 
 ## Indiana, Calumet and the cross streets
 

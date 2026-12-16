@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3889, ts: '2026-12-16T00:49:25.035Z', date: 'Dec 15, 2026, 6:49 PM CT', title: 'From Woodlawn alleys to the lagoon in 1893', kind: 'feature',
+    items: [
+      'Explore a hundred Prairie carriage houses and the homes and warehouse on Sixteenth Street.',
+      'See fifty more downtown storefronts, cable cars and a steam train at Congress Street.',
+      'Find Woodlawn addresses from the city directory, walk the back lanes and cross to the eight towers of the Marine Café.',
+    ] },
   { v: 3888, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A July outing at the 1893 fair', kind: 'improvement',
     items: [
       'Walk the Midway and the Court of Honor alongside summer visitors and families.',

@@ -170,6 +170,29 @@ def query(root=ROOT, *, years=(1871, 1904), bounds=None, medium=False, pre1893_p
                       "A 1904 or projected shape does not establish presence in July 1893."}
 
 
+def annotate_plans(sample, context):
+    """Relate atlas groups to compiled plans without turning them into identities."""
+    rulings = {
+        63: ("railway", "Engine house. Verify the yard after Central Station opened."),
+        68: ("hold", "Folded sheet. Check the ice house parcel on section 13."),
+        70: ("hold", "Folded sheet. Verify the frame buildings near the curved tracks."),
+        71: ("railway", "Engine house. Keep out of the housing inventory."),
+        72: ("service", "Private alley at the tracks, section 14."),
+        75: ("row", "East of Indiana, section 14. Split the overlapping rectangles at party walls."),
+        76: ("row", "West of Indiana, section 13. Continue to the alley."),
+    }
+    groups = {f"context1904:r10:{n}": reading for n, reading in rulings.items()}
+    drawn = defaultdict(list)
+    for site in context["south_fronts"]:
+        if "plan_group" in site:
+            drawn[site["plan_group"]].append(site["id"])
+    for row in sample:
+        if row["id"] in groups:
+            kind, note = groups[row["id"]]
+            row["review"] = {"reading": kind, "note": note, "context_ids": drawn[row["id"]],
+                             "comparison_source": "greeley_carlson_1891_92_volume_1"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", type=int, choices=(1871, 1904))
@@ -184,6 +207,8 @@ def main():
         ap.error("--rows must be non-negative")
     result = query(years=(a.source,) if a.source else (1871, 1904), bounds=a.bounds,
                    medium=a.medium, pre1893_plan=a.pre1893_plan, outside=a.outside_fire, rows=a.rows)
+    if any(row["tier"] == "robinson_1886" for row in result["sample"]):
+        annotate_plans(result["sample"], read(ROOT / "data/context/1893_downtown.json"))
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
