@@ -138,7 +138,9 @@ export function furnishPlan(plan, opts) {
     const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     const { alongX, dir } = f.profile;
     for (const [key, end] of [[f.from, -dir], [f.to, dir]]) {
-      const b = [box[0] - fSide, box[1] - fSide, box[2] + fSide, box[3] + fSide];
+      // Allow circulation beside the balustrade on a hotel's upper landing.
+      const gap = key === f.to && byId.get(s.to.room)?.kind.startsWith('hotel_') ? fClear : fSide;
+      const b = [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap];
       if (alongX) { if (end > 0) b[2] = box[2] + fClear; else b[0] = box[0] - fClear; }
       else if (end > 0) b[3] = box[3] + fClear; else b[1] = box[1] - fClear;
       const li = layerIx.get(key);
@@ -303,9 +305,9 @@ export function furnishPlan(plan, opts) {
     return out;
   }
 
-  function place(r, li, group, entry, i) {
+  function place(r, li, group, entry, i, position = null) {
     const piece = pieces.get(entry.piece);
-    let cands = piece.anchor === 'around' ? aroundCandidates(r, piece) : candidates(r, piece);
+    let cands = position ? [position] : piece.anchor === 'around' ? aroundCandidates(r, piece) : candidates(r, piece);
     let anchor = piece.anchor;
     if (piece.anchor === 'around' && !cands?.length) { cands = candidates(r, { ...piece, anchor: 'wall' }); anchor = 'wall'; }
     if (piece.anchor === 'corner' && !cands.length) { cands = candidates(r, { ...piece, anchor: 'wall' }); anchor = 'wall'; }
@@ -411,6 +413,41 @@ export function furnishPlan(plan, opts) {
 
   const report = { rooms: rooms.length, furnished: 0, fallback: [], unfurnished: [], dropped: [], missing: [] };
   const own = new Map(rooms.map((r) => [r.id, []]));
+  // T-4088: lay out a hotel dining room in rows. Place the chairs with each
+  // table so they face it. The normal clearance, door, flight and reach checks
+  // apply to every piece. The room's long axis runs along the tables.
+  function diningSets(r, li) {
+    const [table] = groupOf(kit, plan.year, r.kind, 'dining_table');
+    const [chair] = groupOf(kit, plan.year, r.kind, 'dining_chairs');
+    const [w, d] = pieces.get(table.piece).footprint;
+    const extent = [0, 1].map(i => {
+      const coords = r.polygon.map(p => p[i]);
+      return Math.max(...coords) - Math.min(...coords);
+    });
+    const across = extent[0] >= extent[1];
+    const u = across ? [1, 0] : [0, 1], n = [-u[1], u[0]];
+    // Allow a chair on either side of a 1.2 m aisle.
+    const gap = 2 * pieces.get(chair.piece).footprint[1] + 1.2;
+    const axes = extent.map((length, i) => {
+      const pitch = (i === 0 ? across : !across) ? w + gap : d + gap;
+      const count = Math.max(1, Math.floor(length / pitch));
+      const lo = Math.min(...r.polygon.map(p => p[i]));
+      return Array.from({ length: count }, (_, j) => lo + length * (j + 0.5) / count);
+    });
+    const mine = own.get(r.id);
+    function put(group, entry, position) {
+      const slot = place(r, li, group, entry, mine.filter(s => s.piece === entry.piece).length, position);
+      if (!slot) return false;
+      mine.push(slot);
+      hold(li, slot);
+      return true;
+    }
+    for (const x of axes[0]) for (const z of axes[1]) {
+      if (!put('dining_table', table, { at: [x, z], u, n, w, d, score: 0 })) continue;
+      for (let i = 0; i < chair.n; i++) if (!put('dining_chairs', chair)) break;
+    }
+  }
+
   // T-4086: authored seats and platforms occupy their rooms already. A loose
   // chair from the library (or the fallback) could block an aisle or sit below a stage.
   const fixed = new Set(plan.seats?.map(s => s.room));
@@ -423,6 +460,10 @@ export function furnishPlan(plan, opts) {
     const area_m2 = area(r.polygon);
     // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's groups
     for (const g of r.use?.furnishing ?? kind?.furnishing ?? []) {
+      if (r.kind === 'hotel_dining' && !r.use) {
+        if (g === 'dining_table') { diningSets(r, li); continue; }
+        if (g === 'dining_chairs') continue;
+      }
       const entries = groupOf(kit, plan.year, r.use ? null : r.kind, g);
       if (!entries) { missing.add(g); continue; }
       for (const e of entries) {

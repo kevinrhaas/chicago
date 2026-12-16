@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1523,
+  "count": 1524,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96799,6 +96799,50 @@
         "T-4369",
         "T-4384",
         "T-4389"
+      ]
+    },
+    {
+      "id": "L-1871-hotel-public-rooms-4088",
+      "title": "Guests at the Palmer, Sherman and Tremont houses",
+      "section": "per_subject",
+      "subjects": [
+        "palmer_house_1871"
+      ],
+      "covers": [],
+      "recorded": "2026-12-16",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the first Palmer House at State and Quincy. It opened September 26, 1870. The Tribune report the next morning and Andreas vol. 2 p. 509 support that reading. See the project's notes on palmer house 1871 for the other site and date."
+        },
+        {
+          "label": "What is attested",
+          "text": "The New Orleans Republican of October 19, 1870 names the Palmer rooms by floor. The Chicago Tribune of July 8, 1861 gives the Sherman dining room as 40 by 108 feet and describes the marble stairs. Sheahan in June 1866 describes the hall and business office. The Tribune of January 22, 1861 describes plans for the Tremont improvements, including a 40 by 110 foot dining hall. Sheahan confirms extensive alterations there in 1861."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The accounts guide the arrangement on October 8, 1871. We assume that the Tremont work followed the proposed dimensions and that the principal rooms at all three hotels remained in use. The source records identify the transcriptions consulted."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The plans fit the existing exterior models. The entrance bays, partitions, landings, runs of steps, lighting, furniture and decoration are estimates. The marble checks, wood grain, paneling, wallpaper and woven patterns illustrate possible finishes. The scale, colors and repeats are our choices. The plans leave out the guest floors and parts of the service and commercial premises."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare floor plans and dated interior photographs against each of the three routes."
+        },
+        {
+          "label": "Review",
+          "text": "Enter from State, Clark and Dearborn respectively. Compare the route from each exchange to the parlors and dining room, including the smaller rooms for meals."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-16."
+        }
+      ],
+      "work_refs": [
+        "T-4088"
       ]
     },
     {

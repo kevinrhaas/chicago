@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * T-4086/T-4087: the authored interiors of the 1871 landmarks, written as interior plans
+ * T-4086/T-4087/T-4088: the authored interiors of the 1871 landmarks, written as interior plans
  * (interior-plan/1, docs/INTERIORS.md) into interiors/landmarks/, with the register
  * interiors/landmarks/1871.json that the page reads (interior-entry.js landmark rows).
  *
@@ -16,6 +16,9 @@
  * exterior's own bays (its sidecar's form.composition), so the windows inside are the windows
  * outside.
  */
+import { palmerHouse } from '../interiors/lib/palmer-house.mjs';
+import { shermanHouse } from '../interiors/lib/sherman-house.mjs';
+import { tremontHouse } from '../interiors/lib/tremont-house.mjs';
 import { crosbyLamps } from '../interiors/lib/crosby-decor.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +29,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'interiors', 'landmarks');
 const CHECK = process.argv.includes('--check');
 const library = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/library/rooms-1871.json'), 'utf8'));
+const trades = JSON.parse(fs.readFileSync(path.join(ROOT, 'interiors/library/trades-1871.json'), 'utf8'));
 const sidecarOf = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/structures', `${id}.json`), 'utf8'));
 
 /** The exterior's door and window reveals are this deep; the rooms stand behind them. */
@@ -251,7 +255,8 @@ function crosbys() {
 
 // --- writing --------------------------------------------------------------------------------------
 
-const built = [crosbys()];
+const hotels = [palmerHouse, shermanHouse, tremontHouse];
+const built = [crosbys(), ...hotels.map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
 const register = {
   schema: 'interior-landmarks/1', year: 1871,
   note: 'The 1871 landmarks a visitor can walk into: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, and its plan (interiors/landmarks/<file>). Written by tools/build_landmark_interiors_1871.mjs.',

@@ -8,15 +8,118 @@
 
 import { REPEAT_M } from './crosby-patterns.mjs';
 
+const plainRepeat = 'diffuseColor.rgb *= texture(uRepeat, vRepeat).rgb;';
+const tint = rgb => new Float32Array(rgb.map(x => x / 255));
+
+// A slab is about 30 cm wide and the grout only a few mm. Compute coverage
+// in joint coordinates so the edge stays smooth on oblique and distant floors.
+function marbleFloor(shader, marble) {
+  shader.uniforms.uStoneDark = { value: tint(marble.tile) };
+  shader.uniforms.uStoneLight = { value: tint(marble.ivory) };
+  shader.fragmentShader = 'uniform vec3 uStoneDark, uStoneLight;\n' + shader.fragmentShader;
+  const diagonal = marble.cuts === 2;
+  return `{
+    vec2 p = vRepeat.xy;
+    vec2 grid = ${diagonal ? '2.0 * vec2(p.x + p.y, p.x - p.y)' : '4.0 * p'};
+    vec2 cell = floor(grid);
+    vec2 edge = abs(fract(grid + 0.5) - 0.5);
+    vec2 width = max(fwidth(grid), vec2(0.001));
+    float joint = min(edge.x, edge.y);
+    float blur = 0.5 * max(width.x, width.y);
+    ${marble.lozenge ? `
+    float cut = edge.x + edge.y - 0.24;
+    if (cut < 0.0) cell = floor(grid + 0.5);
+    joint = cut < 0.0 ? -cut : min(joint, cut);
+    float dark = 1.0 - smoothstep(-blur, blur, cut);` : `
+    vec2 inside = smoothstep(vec2(0.0), width * 0.5, edge);
+    float dark = mix(0.5, mod(cell.x + cell.y, 2.0), inside.x * inside.y);`}
+    // Across each joint choose a new stone cut. Carry the unshifted
+    // gradients through the reflection so adjacent slabs never smear.
+    vec2 offset = fract(mat2(0.321, 0.731, 0.618, 0.437) * cell);
+    vec2 flip = step(vec2(0.5), offset) * 2.0 - 1.0;
+    bool slabFace = abs(vRepeat.z - ${marble.layer}.0) < 0.5;
+    if (!slabFace) { flip = vec2(1.0); offset = vec2(0.0); }
+    vec3 print = textureGrad(uRepeat, vec3(p * flip + offset, vRepeat.z), dFdx(p)*flip, dFdy(p)*flip).rgb;
+    if (slabFace) {
+      float density = 1.0 - print.r;
+      float grout = 1.0 - smoothstep(0.0, 0.009 + blur, joint);
+      vec3 slab = mix(uStoneLight * (1.0 - 0.34 * density), uStoneDark + 0.12 * density, dark);
+      print = mix(slab, vec3(0.29, 0.25, 0.21), grout * 0.009 / (0.009 + blur));
+      ipPolish = 0.36 + 0.35 * grout;
+    }
+    diffuseColor.rgb *= print;
+  }`;
+}
+
+// Four 3-inch strips fill a 1-foot square. The source pine scan holds
+// thirteen horizontal boards in two metres. Pick a strip inside one of
+// them and turn the scan itself (colour, normal and roughness) with it.
+function parquetFloor(shader, layer) {
+  shader.fragmentShader = shader.fragmentShader.replace('vIMUv / uIMTile', 'ipBoardUV');
+  return `
+    vec2 ipBoardUV = vIMUv / uIMTile;
+    vec3 ipWood = texture(uRepeat, vRepeat).rgb;
+    if (abs(vRepeat.z - ${layer}.0) < 0.5) {
+      vec2 block = floor(4.0 * vRepeat.xy);
+      vec2 st = mod(block.x + block.y, 2.0) < 0.5 ? vRepeat.yx : vRepeat.xy;
+      vec2 board = st * vec2(4.0, 16.0);
+      vec2 pick = fract(mat2(0.413, 0.718, 0.739, 0.278) * floor(board));
+      ipBoardUV = vec2(pick.x + 0.21 * fract(board.x),
+                       (floor(pick.y * 13.0) + 0.65 * (fract(board.y) - 0.5)) / 13.0);
+      ipWood *= 0.87 + 0.26 * pick.y;
+      ipPolish = 0.68;
+    }
+    diffuseColor.rgb *= ipWood;`;
+}
+
+// The carpet's metre UVs are its position in plan. Draw a dark guard,
+// a diamond braid and two gold lines at a fixed distance from the wall.
+function fittedCarpet(shader, carpet) {
+  const n = carpet.heights.length;
+  shader.uniforms.uCarpetBounds = { value: new Float32Array(carpet.boxes) };
+  shader.uniforms.uCarpetHeight = { value: new Float32Array(carpet.heights) };
+  shader.uniforms.uCarpetDye = { value: tint(carpet.ground) };
+  shader.uniforms.uCarpetGold = { value: tint(carpet.ochre) };
+  shader.vertexShader = 'varying float vFloorY;\n' + shader.vertexShader
+    .replace('#include <uv_vertex>', '#include <uv_vertex>\n vFloorY = position.y;');
+  shader.fragmentShader = `varying float vFloorY;
+    uniform vec4 uCarpetBounds[${n}];
+    uniform float uCarpetHeight[${n}];
+    uniform vec3 uCarpetDye, uCarpetGold;
+    ` + shader.fragmentShader;
+  return `{
+    vec3 pile = texture(uRepeat, vRepeat).rgb;
+    vec2 p = vRepeat.xy * ${REPEAT_M};
+    float aa = clamp(0.5 * length(fwidth(p)), 0.001, 0.08);
+    if (abs(vRepeat.z - ${carpet.layer}.0) < 0.5) {
+      for (int i = 0; i < ${n}; ++i) {
+        vec4 b = uCarpetBounds[i];
+        vec2 edge = min(p - b.xy, b.zw - p);
+        float d = min(edge.x, edge.y);
+        if (abs(vFloorY - uCarpetHeight[i]) > 0.02 || d < -0.001 || d > 0.32 + aa) continue;
+        float along = max(edge.x, edge.y);
+        float diamond = abs(fract(along / 0.17) - 0.5) * 0.17 + abs(d - 0.17);
+        float lines = min(abs(abs(d - 0.17) - 0.102), abs(diamond - 0.056));
+        float braid = 1.0 - smoothstep(0.006 - aa, 0.006 + aa, lines);
+        vec3 border = mix(0.58 * uCarpetDye, uCarpetGold, braid);
+        pile = mix(border, pile, smoothstep(0.30 - aa, 0.30 + aa, d));
+        break;
+      }
+    }
+    diffuseColor.rgb *= pile;
+  }`;
+}
+
 /** A single repeat array for the building, shared across the tinted batches.
  * Compose with the scan patch so lit.mjs keeps both when it clones a material.
  * Only the building owns the variants. The shared material kit stays plain. */
-export function patternMaterials(THREE, { size, depth, data }, materialFor) {
+export function patternMaterials(THREE, { size, depth, data, marble, parquet, carpet }, materialFor) {
   const texture = new THREE.DataArrayTexture(data, size, size, depth);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
+  if (marble) texture.anisotropy = 4; // oblique hotel floors, as for the underlying scans
   texture.needsUpdate = true;
   const variants = [];
   return {
@@ -24,14 +127,26 @@ export function patternMaterials(THREE, { size, depth, data }, materialFor) {
       const base = materialFor(id);
       if (!tinted) return base;
       const m = base.clone(), scan = base.interiorSurface;
-      const key = (scan?.key ?? '') + '+t4086-repeat';
+      const stone = marble && id === 'lime_plaster';
+      const wood = parquet && scan && id === 'pine_boards';
+      const rug = carpet?.heights.length && id === 'textile';
+      const finish = stone ? 'stone-' + marble.cuts + (marble.lozenge ? '-cut' : '')
+        : wood ? 'wood' : rug ? 'rug-' + carpet.heights.length : '';
+      const key = (scan?.key ?? '') + '+t4086-repeat' + (finish ? '+hotel-' + finish : '');
       const patch = shader => {
         scan?.patch(shader);
+        const dye = stone ? marbleFloor(shader, marble) : wood ? parquetFloor(shader, parquet)
+          : rug ? fittedCarpet(shader, carpet) : plainRepeat;
+        if (wood || stone) {
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <map_fragment>', 'float ipPolish = 1.0;\n#include <map_fragment>')
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= ipPolish;');
+        }
         shader.uniforms.uRepeat = { value: texture };
         shader.vertexShader = 'attribute float pattern; varying vec3 vRepeat;\n' + shader.vertexShader
           .replace('#include <uv_vertex>', '#include <uv_vertex>\n vRepeat = vec3(uv / ' + REPEAT_M + ', pattern);');
         shader.fragmentShader = 'uniform highp sampler2DArray uRepeat; varying vec3 vRepeat;\n' + shader.fragmentShader
-          .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture(uRepeat, vRepeat).rgb;');
+          .replace('#include <map_fragment>', '#include <map_fragment>\n' + dye);
       };
       m.interiorSurface = { ...scan, key, patch, scan };
       m.onBeforeCompile = patch;
