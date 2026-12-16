@@ -1,6 +1,6 @@
 # Horticultural Building on Northerly Island, 1933
 
-The lagoon entrance of `horticultural_1933` has an open red frame between two pairs of blue trellises. A garden gallery runs along the opposite side. Both exterior views used here are illustrations. Their perspective and the colors remain unverified against a dated photograph.
+The lagoon entrance of `horticultural_1933` has an open red frame between two pairs of blue trellises. A garden gallery runs along the opposite side. The [photographic study](HORTICULTURE-VIEWS.md) updates this earlier reading of the two illustrations. Newberry postcard COP1148 guides the signs and trellis arrangement. Colors remain approximate.
 
 ## What the sources establish
 

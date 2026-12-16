@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const ivory = 0xf9f2e3, stone = 0xc8bda9, roof = 0xb1aa99;
 const cream = 0xf3ebde, bright = 0xfff8ec, shade = 0x52616a;
 const glass = 0x3c5461, silver = 0xbfc8c5, sky = 0x738e9c;
-const red = 0xbf4333, blue = 0x356185, dark = 0x253749, steel = 0x719197;
+const red = 0xbf4333, oxblood = 0x862a29, blue = 0x356185, dark = 0x253749, steel = 0x719197;
 
 export function createHallOfScience(spec, ground, confidence, detail, walk) {
   const positions = [], colors = [];
@@ -19,6 +19,11 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
   function vertex([e, n], y, tint) {
     positions.push(e, y, -n);
     color.setHex(tint).toArray(colors, colors.length);
+  }
+
+  function upright(l, r, bottom, top, tint) {
+    vertex(l, bottom, tint); vertex(r, bottom, tint); vertex(r, top, tint);
+    vertex(l, bottom, tint); vertex(r, top, tint); vertex(l, top, tint);
   }
 
   // Counterclockwise in ENU. Omit buried floors and triangulate re-entrant roofs.
@@ -31,8 +36,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     for (const triangle of triangles) for (const i of triangle) vertex(pts[i], top, cap);
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
-      vertex(a, bottom, wall); vertex(b, bottom, wall); vertex(b, top, wall);
-      vertex(a, bottom, wall); vertex(b, top, wall); vertex(a, top, wall);
+      upright(a, b, bottom, top, wall);
     }
   }
 
@@ -49,8 +53,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     // elements that actually change its profile need solid geometry.
     function panel(x, width, d, bottom, top, tint) {
       const l = xy(x - width / 2, d), r = xy(x + width / 2, d);
-      vertex(l, bottom, tint); vertex(r, bottom, tint); vertex(r, top, tint);
-      vertex(l, bottom, tint); vertex(r, top, tint); vertex(l, top, tint);
+      upright(l, r, bottom, top, tint);
     }
     function canopy(x, width, reach, y, thick, tint) {
       block(x, width, reach, reach + .06, y, y + thick, tint);
@@ -140,7 +143,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
   // The mapped hall has two setback planes. Align the bays by northing so the
   // pattern reads through the step even though the two walls have different lengths.
   function flutedWall(face, a, b, low, high, rows) {
-    const { block, panel, length } = face;
+    const { block, panel, length, xy } = face;
     const step = (high - low) / rows;
     for (let i = 0; i < 14; i++) {
       const n = -3078 + i * 5.97;
@@ -149,49 +152,71 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       panel(x - 1.13, .16, .35, low, high, red);
       panel(x + 1.14, .10, .35, low, high, bright);
       for (let j = 0; j < rows; j++) {
-        const line = (offset, width, bottom, top) => {
-          const y=low+(j+bottom)*step, z=low+(j+top)*step;
-          // Long ribs project beyond the short branches and cast shadows.
-          if(!light && (offset===-.52 || offset===.18)) block(x+offset,width,.475,.16,y,z,red);
-          else panel(x+offset,width,.37,y,z,red);
-        };
-        line(-.52, .16, .08, .92);
-        line(-.09, .71, .08, .16);
-        line(.18, .16, .16, .94);
-        line(.47, .42, .47, .55);
-        line(.76, .16, .47, .84);
-        if (!light) {
-          line(-.85, .085, .08, .99);
-          line(-.14, .12, .34, .75);
-          line(-.33, .26, .34, .41);
-          line(.76, .3, .84, .92);
+        // Guide p. 21 shows five stepped forks and a separate left
+        // stripe. Carry the same motif across the setback in both tiers.
+        const at = h => low + (j + h) * step;
+        const stroke = (dx, width, foot, head) =>
+          panel(x + dx, width, .37, at(foot), at(head), red);
+        for (const dx of [-.52, .18]) {
+          if (light) {
+            stroke(dx, .18, .06, .95);
+            continue;
+          }
+          const left = x + dx - .09, right = left + .18;
+          const a = xy(left, .485), b = xy(right, .485);
+          const c = xy(right, .33), d = xy(left, .33);
+          const bottom = at(.06), top = at(.95);
+          // The wall closes the back. Use darker returns so both
+          // uprights remain legible in direct light.
+          upright(a, b, bottom, top, red);
+          upright(d, a, bottom, top, oxblood);
+          upright(b, c, bottom, top, oxblood);
+          for (const p of [a, b, c, a, c, d]) vertex(p, top, red);
+          for (const p of [a, d, c, a, c, b]) vertex(p, bottom, oxblood);
         }
+        stroke(-.17, .52, .06, .16);
+        stroke(.47, .4, .49, .58);
+        stroke(.75, .16, .49, .81);
+        if (!light) stroke(-.83, .11, .06, .95);
+        stroke(-.16, .13, .33, .64);
+        stroke(-.3275, .205, .33, .42);
       }
     }
   }
 
   // A recessed ribbon of dark glass under a thin, projecting lintel.
-  function entrance(face, x, width, base, accent) {
+  function entrance(face, x, width, base, accent, court) {
     const { panel, canopy, block } = face;
     // The metal-framed glass stays back in the shadow of the lintel.
-    if(!light && width>8) for(const side of [-1,1])
-      block(x+side*(width/2+.17),.24,.64,.67,base,base+3.04,ivory);
+    if (court) {
+      for (const side of [-1, 1])
+        block(x + side * (width / 2 + .17), .24, .64, .67, base, base + 3.04, ivory);
+      if (!light) {
+        block(x, width, .42, .44, base - .06, base + .07, stone);
+        block(x, width, .37, .26, base + 2.24, base + 2.36, steel);
+      }
+    }
     panel(x, width + .4, .153, base - .12, base + 3.05, dark);
     panel(x, width, .173, base + .24, base + 2.89, glass);
-    panel(x, width, .20, base + 2.24, base + 2.36, steel);
+    if (!court || light) panel(x, width, .20, base + 2.24, base + 2.36, steel);
     canopy(x, width + 1, .91, base + 3.04, .26, ivory);
     panel(x, width + .94, .924, base + 3.08, base + 3.19, accent);
     const leaves = Math.max(2, Math.round(width / 1.28));
     for (let k = 0; k <= leaves; k++) {
       const post = x + (k / leaves - .5) * width;
-      panel(post, .098, .22, base - .08, base + 2.97, silver);
+      // Under the long hoods on p. 21, separate the paired leaves
+      // from the transom with projecting intermediate frames.
+      if (court && !light && k % 2 === 0)
+        block(post, .115, .33, .21, base, base + 3.04, silver);
+      else panel(post, .098, .22, base - .08, base + 2.97, silver);
       if (!light && k !== leaves) {
         const middle = post + width / leaves / 2;
         panel(middle,width/leaves-.12,.18,base+.25,base+.59,dark);
         panel(middle,width/leaves-.12,.183,base+1.76,base+2.23,0x516c7b);
         panel(middle, width / leaves - .12, .204, base + 2.39, base + 2.87, sky);
         panel(middle, width / leaves - .12, .21, base + .97, base + 1.06, steel);
-        panel(post + .18, .061, .22, base + .76, base + 1.38, silver);
+        const handle = post + (court && k % 2 === 0 ? width / leaves - .18 : .18);
+        panel(handle, .061, court ? .26 : .22, base + .76, base + 1.38, silver);
       }
     }
   }
@@ -385,7 +410,8 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
             (id === 'north_return' && i === 5 && j < count - 1) ||
             (id === 'north_block' && i === 1) ||
             (id === 'south_block' && i === 0)) continue;
-        entrance(face, x, Math.min(spacing - 1.4, id === 'court' ? 12.4 : 6.4), base, accent);
+        const court = id === 'court';
+        entrance(face, x, Math.min(spacing - 1.4, court ? 12.4 : 6.4), base, accent, court);
       }
       if (id === 'north_return' || id === 'south_return' || wing) {
         // Recessed strips, deep shade below a blade and an unbroken wall above.
@@ -463,12 +489,12 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     }
     const upper = head - 1.28, lower = head - 2.53;
     for (const y of [upper, lower]) {
-      block(0, 2.21, -.52, 3.12, y, y + .12, shade);
-      if (!light) block(0, 2.24, -.52, 3.12, y + .12, y + .18, silver);
+      block(0, 3.00, -.52, 3.12, y, y + .12, shade);
+      if (!light) block(0, 3.04, -.52, 3.12, y + .12, y + .18, silver);
     }
     if (!light) {
       // NBY 416377 suggests a narrow vertical at the ends of the bars.
-      for (const sign of [-1, 1]) block(sign * 1.04, .085, -.53, .08, lower + .18, upper, dark);
+      for (const sign of [-1, 1]) block(sign * 1.43, .085, -.53, .08, lower + .18, upper, dark);
     }
     if (segment === 29) return;
     const bay = facade(radial(angle + Math.PI / 16, 2.8), radial(angle, 2.8));
@@ -484,10 +510,15 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       bay.panel(at, .076, .021, sill, head - .09, steel);
       reverse.panel(-at, .076, 0, sill, head - .09, steel);
     }
-    // Narrow vertical jambs and a recessed glazing line in the blue bays.
-    for(const side of [-1,1]) {
-      bay.block(side*(w*.5-.13),.24,.43,.5,deck,head-.67,0x162f51);
-      if(!light) bay.panel(side*(w*.5-.21),.055,.444,deck,head-.67,blue);
+    // Keep jambs inside the clear width between fins. At the ends of
+    // the chord they would be buried behind the splayed shoulders.
+    const jamb = w / 2 - 1.055;
+    for (const side of [-1, 1]) {
+      if (light) bay.panel(side * jamb, .19, .1, deck, sill, 0x162f51);
+      else {
+        bay.block(side * jamb, .19, .51, .55, deck, sill, 0x162f51);
+        bay.panel(side * jamb, .055, .52, deck, sill, blue);
+      }
     }
     bay.panel(0, w, .027, deck, lintel, glass);
     bay.panel(0, w, .046, deck + 2.17, deck + 2.27, silver);
@@ -500,12 +531,30 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
         bay.panel(j + .5, .92, .055, deck + 2.3, lintel - .043, sky);
       }
     }
-    bay.block(0, w, .18, .2, lintel, deck + 4.59, cream);
-    bay.panel(0, w, .20, deck + 4.46, deck + 4.59, shade);
+    // View Book, scan 19. The projecting red balcony runs through all
+    // eleven door bays. The narrow slots reveal the blue wall behind.
+    const apron = deck + 4.04, rail = deck + 4.57;
+    const left = bay.xy(-w / 2, .92), right = bay.xy(w / 2, .92);
+    const rear = bay.xy(w / 2, 0), backLeft = bay.xy(-w / 2, 0);
+    upright(left, right, lintel, apron, red);
+    for (const p of [left, backLeft, rear, left, rear, right]) vertex(p, lintel, shade);
+    for (const p of [left, right, rear, left, rear, backLeft]) vertex(p, apron, oxblood);
+    bay.panel(0, w, .92, rail - .1, rail, red);
+    // Six short slots are legible in the right-hand bay of the color plate.
+    // Repeat the spacing through the partly obscured sections.
+    const pitch = jamb / 3, opening = .29;
+    for (let k = -3; k <= 3; k++) {
+      const mid = k * pitch, half = (pitch - opening) / 2;
+      bay.panel(mid, half * 2, .92, apron, rail - .1, red);
+      if (light) continue;
+      if (k > -3) upright(bay.xy(mid - half, .84), bay.xy(mid - half, .92), apron, rail - .1, oxblood);
+      if (k < 3) upright(bay.xy(mid + half, .92), bay.xy(mid + half, .84), apron, rail - .1, oxblood);
+    }
     if (!light) {
+      bay.panel(0, w, .94, lintel, lintel + .09, oxblood);
+      bay.panel(0, w, .94, rail - .045, rail, 0xda6543);
       for (let j = -1; j <= 1; j++) bay.panel(j * 1.42, .032, .05, deck + 4.6, head - .67, blue);
       for (let y = deck + 6.73; y < head - .67; y += 2.21) bay.panel(0, w, .044, y, y + .031, dark);
-      bay.canopy(0, w, .33, deck + 4.57, .085, silver);
     }
   }
 
@@ -517,7 +566,7 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     // The terminal crowns stand higher than the twelve fins in both the
     // side and head-on views. Only this additional relief is estimated.
     const crown = top + 3.6;
-    block(0, 7.36, -3.04, 8.75, deck, crown - 2.55, cream);
+    block(0, 7.23, -3.04, 8.75, deck, crown - 2.55, cream);
     for (let i = 0; i < 3; i++) {
       const offset = sign * (.78 - i * .78);
       block(offset, 5.67, -i * 1.22, 3.31, deck, crown - (2 - i) * 1.2, ivory);
@@ -540,6 +589,22 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       v(3, row + 3, row + 4);
       h(3, 5.66, row + 4);
     }
+    if (!light) {
+      // Turn the stepped joints onto the exposed side. The front
+      // face and the shoulder have the same inner edge.
+      const edge = x - sign * 3.615;
+      const near = [edge, y], far = [edge, y - 11.79];
+      const wall = sign < 0 ? facade(far, near) : facade(near, far);
+      const at = run => sign * (run - wall.length / 2);
+      for (const row of [0, 4, 8, 12]) {
+        const head = front - row;
+        wall.panel(at(1.5), 3, .018, head - 2.07, head - 2, stone);
+        wall.panel(at(3), .07, .023, head - 3, head - 2, stone);
+        wall.panel(at(5.4), 4.8, .018, head - 3.07, head - 3, stone);
+        wall.panel(at(7.8), .07, .023, head - 4, head - 3, stone);
+        wall.panel(at(5.895), 11.79, .018, head - 4.07, head - 4, stone);
+      }
+    }
     for (let j = 0; j < 2; j++) {
       const y = front + j * 1.2, d = .052 - j * 1.22;
       panel(sign * (.78 - j * .78), 5.67, d, y - .102, y, shade);
@@ -555,6 +620,11 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     block(sign * 2.58, 2.23, .62, .73, deck + 3.15, deck + 3.99, red);
     for (let j = -1; j <= 1; j++) {
       block(sign * 2.58 + j * .91, .084, .48, .095, deck + 3.96, deck + 6.3, shade);
+    }
+    if (!light) {
+      block(sign * 2.58, 2.23, .62, .08, deck + 4.32, deck + 4.41, red);
+      for (let j = -3; j <= 3; j++)
+        panel(sign * 2.58 + j * .35, .095, .62, deck + 3.99, deck + 4.32, red);
     }
     panel(0, 3.95, .07, deck, deck + 2.91, glass);
     if(!light) {
@@ -719,9 +789,19 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     if (segment >= 6 && segment <= 9) {
       approach(part, segment, base, deck);
     } else prism(part.pts, base - 1, deck, ivory, stone);
-    const well = facade(c, d);
-    well.block(0, well.length + .08, 0, .34, deck, deck + 1.06, ivory);
-    well.block(0, well.length + .1, .04, .42, deck + 1.06, deck + 1.19, dark);
+    // The well is a closed 32-sided ring. Miter both edges at the
+    // common radial seams, omitting buried box ends under each joint.
+    const edge = (p, reach) => {
+      const length = Math.hypot(p[0] - center[0], p[1] - center[1]);
+      return p.map((v, i) => v + (v - center[i]) * reach / (length * Math.cos(Math.PI / 32)));
+    };
+    const sill = deck + 1.06, cap = deck + 1.19;
+    const l = edge(c, -.04), r = edge(d, -.04), u = edge(d, .38), v = edge(c, .38);
+    upright(c, d, deck, sill, ivory);
+    upright(edge(d, .34), edge(c, .34), deck, sill, ivory);
+    upright(l, r, sill, cap, dark);
+    upright(u, v, sill, cap, dark);
+    for (const p of [l, r, u, l, u, v]) vertex(p, cap, dark);
     if (segment >= 16) {
       if (segment >= 18 && segment <= 29) northBay(segment, deck, top);
       else if (segment === 16 || segment === 31) endTower(segment === 16 ? -1 : 1, deck, top);

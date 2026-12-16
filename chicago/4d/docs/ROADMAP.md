@@ -100,6 +100,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Six fair entrances (16 December 2026)
+
+The [entrance comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) leave three questions for a follow-up. Find a measured section through the Fisheries galleries, a July 1 schedule for the Horticultural Building flower displays and a dated view of the lettering around the north end of Chrysler Motors.
+
 ## Evidence for the exhibition grounds (15 December 2026)
 
 Next compare the Cold Storage tower dimensions with a measured section. Check which seating sections and scenery were in place for the July 1 pageant. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) lists the 170 sites still lacking a linked view.

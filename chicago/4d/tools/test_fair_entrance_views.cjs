@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -128,6 +128,27 @@ const exhibits = {
   ]
 };
 
+// T-4368, T-4369. Entry and return views for the six architectural studies.
+const frontages = {
+  '1893': [
+    ['fisheries',4675,-11069,350.3,15,'south'],
+    ['fisheries',4570.07,-11044.33,107,10,'arcade'],
+    ['foreign_japan',4499.04,-11178.49,270,19,'east'],
+    ['foreign_japan',4501.98,-11208.35,286,15,'wing'],
+    ['illinois_building',4388.6,-11004,0,19,'south'],
+    ['illinois_building',4469.08,-10922.47,302.2,28,'east']
+  ],
+  '1933': [
+    ['hall_of_science_1933',1974.6,-2918,216,9,'balconies'],
+    ['hall_of_science_1933',2003,-3060,255,12,'relief'],
+    ['horticultural_1933',2334,-3411,154,16,'show'],
+    ['horticultural_1933',2322,-3479.2,98.3,23,'portal'],
+    ['chrysler_motors',2461.35,-5568.28,340.79,16,'south',51],
+    ['chrysler_motors',2422.9,-5430.25,168.4,13.8,'north',40],
+    ['chrysler_motors',2363,-5312,159,6,'display',39]
+  ]
+};
+
 async function capture({pose, save}) {
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
   const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
@@ -194,7 +215,7 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits};
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages};
   const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
   const group = args.find(arg=>Object.hasOwn(groups,arg));
   const sites = group ? groups[group] : Object.fromEntries(['1893','1933'].map(year=>{

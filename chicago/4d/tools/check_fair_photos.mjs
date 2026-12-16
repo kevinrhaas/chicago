@@ -72,7 +72,11 @@ for (const sceneId of ['1893','1933']) {
       assert.equal(link.protocol,'https:');
       assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
         'upload.wikimedia.org','chicagology.com','calisphere.org'].includes(link.hostname));
-      if (link.hostname==='collections.carli.illinois.edu') assert.deepEqual(ref.years,[1933,1934]);
+      if (link.hostname==='collections.carli.illinois.edu') {
+        const year = link.pathname.endsWith('/416852') ? [1933,1933] :
+          /\/(1131|1133)$/.test(link.pathname) ? [1932,1932] : [1933,1934];
+        assert.deepEqual(ref.years,year,ref.id);
+      }
       records.get(sid).references.push({id:ref.id,source:ref.url,title:ref.title,compare:ref.caption});
     }
   }
@@ -95,7 +99,7 @@ for (const sceneId of ['1893','1933']) {
   }
   const gapCount=rows.filter(r=>r.kind==='gap').length;
   const linkCount=rows.filter(r=>r.kind==='external').length;
-  const minima=sceneId==='1893' ? [96,98] : [86,79];
+  const minima=sceneId==='1893' ? [185,108] : [95,79];
   assert.ok(linkCount>=minima[0] && sites.length-gapCount>=minima[1],sceneId+' lost reference coverage');
   console.error(sceneId,linkCount,'external references,',gapCount,'sites without gallery plates or external references');
   const cameras = new Map();
