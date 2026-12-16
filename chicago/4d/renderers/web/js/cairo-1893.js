@@ -1232,21 +1232,80 @@ export function drawCairo(record,datum,bottom,{light,strip,vertex,stair}) {
       for (const d of [-.49,.49]) screen(x+d,z-.055,y,h-1.56,.35,c);
       return;
     }
-    const f=z-.78,top=Math.min(h-.57,y+2.46);
-    box(x-.88,x+.88,f,z+.02,y,top,c);
-    screen(x,f-.031,y+.27,top-.22,.758,ochre);
-    if (light) return;
-    box(x-1,x+1,f-.17,z+.04,top-.06,top+.095,umber);
-    for (let i=-2;i<=2;i++) panel(x+.296*i-.025,x+.296*i+.025,f-.064,y+.26,top-.19,c);
-    panel(x-.87,x+.87,f-.069,top-.89,top-.807,c);
+    // In the parade slide the broad bay above no. 51 has three shutter
+    // panels, a row of small lights and a pierced overhanging hood. The
+    // narrower bay beyond stands on two separate curved brackets.
+    const broad=k%3===2;
+    const r=broad ? .91 : .737, f=z-(broad ? .836 : .697),top=Math.min(h-.57,y+2.46);
+    const header=top-(broad ? .56 : .31),rail=y+(broad ? .866 : .57);
+    const l=x-r,b=x+r;
+    panel(l,b,f,y,top,c);
     for (const s of [-1,1]) {
-      const u=x+s*.56;
-      // Side cheeks close the triangular brackets visible in profile.
-      strip(xy(u-.08,z),xy(u+.08,z),datum+y-.54,datum+y,umber,xy(u+.08,f+.08),xy(u-.08,f+.08));
-      face(wood,[u-.08,y-.54,z],[u-.08,y,f+.08],[u-.08,y,z]);
-      face(wood,[u+.08,y-.54,z],[u+.08,y,z],[u+.08,y,f+.08]);
-      const l=x+s*.91;
-      strip(xy(l,f+.4-.26*s),xy(l,f+.4+.26*s),datum+y+.29,datum+top-.17,umber);
+      const u=x+s*r;
+      const sidePanel=(a,b,offset,low,high,tint)=>{
+        const at=u+s*offset;
+        strip(xy(at,s<0?b:a),xy(at,s<0?a:b),datum+low,datum+high,tint);
+      };
+      sidePanel(f,z,0,y,top,c);
+      sidePanel(f+.075,z-.073,.018,y+.21,header-.07,umber);
+      if (!light) {
+        sidePanel(f+.075,z-.073,.024,rail,rail+.056,wood);
+        sidePanel(f+.075,z-.073,.024,header,top-.07,umber);
+      }
+    }
+    // Use separate courses of the window atlas for the lower panels,
+    // the shutters and the transom. Raised stiles project past all three.
+    const half=r-.087;
+    screen(x,f-.015,y+.14,rail,half,stone);
+    screen(x,f-.015,rail+.062,header,half,broad?ochre:stone);
+    screen(x,f-.015,header+.092,top-.056,half,sand);
+    for (let j=0;j<4;j++) {
+      const u=x+half*(2*j/3-1);
+      panel(u-.033,u+.033,f-.056,y+.1,top-.044,wood);
+      if(!light) {
+        strip(xy(u-.033,f-.012),xy(u-.033,f-.056),datum+y+.1,datum+top-.044,umber);
+        strip(xy(u+.033,f-.056),xy(u+.033,f-.012),datum+y+.1,datum+top-.044,umber);
+      }
+    }
+    if(!light) {
+      for(const level of [y+.128,rail+.043,header+.049]) {
+        panel(l,b,f-.061,level-.045,level+.045,wood);
+        lid(b,l,f-.061,f,level-.045,umber);
+      }
+      if(broad) for(let i=1;i<4;i++) {
+        const level=rail+(header-rail)*i/4;
+        panel(l+.09,b-.09,f-.031,level-.021,level+.021,c);
+      }
+      // Paired square lights stand out in the slide above no. 51.
+      if(broad) for(let i=0;i<6;i++) {
+        const u=x+half*(2*i-5)/6;
+        for(const level of [header+.195,header+.394]) {
+          panel(u-.079,u+.079,f-.033,level-.079,level+.079,sand);
+        }
+      }
+      // The hood casts a shadow across the row of short hanging ends.
+      for(let i=-6;i<=6;i++) {
+        const u=x+i*.143;
+        face(wood,[u,top-.226,f-.2],[u+.054,top-.042,f-.2],[u-.054,top-.042,f-.2]);
+      }
+    }
+    box(l-.125,b+.125,f-.23,z,top-.047,top+.108,umber,wood);
+    lid(b,l,f,z,y,umber);
+    // One broad cove or two shaped timber knees. Run the profile back
+    // to the wall and close the cheeks under the projecting sill.
+    const radius=broad?r-.049:.082, count=light?2:4;
+    for(const u of broad?[x]:[x-.48,x+.48]) {
+      const p=(edge,i)=>{
+        const a=PI*.5*i/count;
+        return [u+radius*edge,y-.65*(1-cos(a)),f+.038+(z-f-.038)*sin(a)];
+      };
+      for(let i=0;i<count;i++) {
+        face(i===0?wood:umber,p(1,i),p(-1,i),p(-1,i+1),p(1,i+1));
+        for(const edge of [-1,1]) {
+          const j=edge>0?i:i+1;
+          face(c,p(edge,j),p(edge,j+edge),[u+radius*edge,y,z]);
+        }
+      }
     }
   }
   // Build each lane opening back to the inner wall, keeping the

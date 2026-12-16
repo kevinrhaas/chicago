@@ -3,7 +3,7 @@
  * positions, dimensions and accent colours remain the furnishing rows'.
  * Pots on p. 125 show one setting. The turned rims and relief are studies. */
 import * as THREE from 'three';
-import { potSoil, fairPlantSeason, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
+import { potSoil, fairPlantSeason, fairShoot, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 import { patchLeafLight } from './leaf-light.js';
 
 const tau=2*Math.PI;
@@ -72,7 +72,7 @@ function geometry(root = .08) {
   function vertex(p,tint,shade,bloom,thin) {
     if(!palette.has(tint)) palette.set(tint,new THREE.Color(tint));
     const c=palette.get(tint);
-    if (thin) {
+    if (thin || p.radial || p.soil) {
       if (!folds.has(p)) folds.set(p,[]);
       folds.get(p).push(xyz.length/3);
     }
@@ -100,8 +100,9 @@ function geometry(root = .08) {
     vertex(b,tint,shade[1]??shade,bloom,thin);
     vertex(c,tint,shade[2]??shade,bloom,thin);
   }
-  function quad(a,b,c,d,...paint) {
-    tri(a,b,c,...paint); tri(a,c,d,...paint);
+  function quad(a,b,c,d,tint,shade=1,...paint) {
+    tri(a,b,c,tint,shade,...paint);
+    tri(a,c,d,tint,Array.isArray(shade)?[shade[0],shade[2],shade[3]]:shade,...paint);
   }
   function finish() {
     const g=new THREE.BufferGeometry();
@@ -125,7 +126,7 @@ function geometry(root = .08) {
 
 }
 
-const stone='#e7d6b2', clay='#ad5b38', soil='#513427', stem='#477035';
+const stone='#e7d6b2', clay='#ad5b38', soil='#513427', stem='#6b893f';
 function vessel(g,urn,near,light) {
   const {quad,tri}=g;
   const color=urn?stone:clay;
@@ -186,15 +187,12 @@ function vessel(g,urn,near,light) {
 
 // A narrow stalk with a triangular section. The second perpendicular
 // axis keeps the cross section open even on pendant, sideways shoots.
+function shoot(g,path,radii) {
+  const light=i=>.71+.65*i/(path.length-1);
+  fairShoot(path,radii,(a,b,c,d,i)=>g.quad(a,b,c,d,stem,[light(i-1),light(i-1),light(i),light(i)]));
+}
 function stalk(g,a,b,r,taper=1) {
-  const dir=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a)).normalize();
-  const u=dir.clone().cross(Math.abs(dir.x)<.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1)).normalize();
-  const v=dir.clone().cross(u).toArray(), side=u.toArray();
-  const ring=(p,i)=>{
-    const w=p===a?r:r*taper;
-    return move(move(p,side,w*Math.cos(i*tau/3)),v,w*Math.sin(i*tau/3));
-  };
-  for(let i=0;i<3;i++) g.quad(ring(a,i),ring(a,i+1),ring(b,i+1),ring(b,i),stem);
+  shoot(g,[a,b],[r,r*taper]);
 }
 
 const greens=['#45743a','#608737','#6e913f','#436a38','#829d45'];
@@ -213,19 +211,21 @@ function leaf(g,p,t,length,width,lift,tint,detail,shoulder=false) {
   const tip=spineAt(1);
   if(detail) {
     let last=start, edges=[start,start];
+    const light=f=>.46+.71*Math.sqrt(f);
+    const flank=(f,s)=>light(f)*(.89+.16*f+s*.08*roll);
     for(let i=1;i<=4;i++) {
       const f=i/5, arc=Math.sin(Math.PI*f);
       const spine=spineAt(f);
       const next=[];
       for(const s of [-1,1]) {
-        const side=s>0?1:0, shade=1+s*.08*roll;
+        const side=s>0?1:0;
         const w=arc**.62*(1.21-.23*f);
         const rim=.078*Math.sin(13*f+s*t)-.41*wear*f+.57*(f-.19)*roll*s;
         const edge=[...radial(spine,t+.16*f*roll+s*Math.PI/2,width*w*(1+.1*roll*s),width*w*(.16+rim)),s*w,f];
         next.push(edge);
-        if(i===1) g.tri(start,edge,spine,tint,[.43,.63,.74],0,tissue);
-        else g.quad(last,edges[side],edge,spine,tint,[.89*shade,.82*shade,shade,1.07],0,tissue);
-        if(i===4) g.tri(spine,edge,tip,tint,[1.07,shade,1.19],0,tissue);
+        if(i===1) g.tri(start,edge,spine,tint,[light(0),flank(f,s),light(f)],0,tissue);
+        else g.quad(last,edges[side],edge,spine,tint,[light(f-.2),flank(f-.2,s),flank(f,s),light(f)],0,tissue);
+        if(i===4) g.tri(spine,edge,tip,tint,[light(f),flank(f,s),light(1)],0,tissue);
       }
       last=spine; edges=next;
     }
@@ -246,8 +246,8 @@ function leaf(g,p,t,length,width,lift,tint,detail,shoulder=false) {
     // A generous corner lets the fragment outline round the shoulders
     // of the four-triangle leaves between flowers.
     const edge=[...radial(mid,side,width*1.82,width*(.79*roll*s-.31)),s*1.82,.48];
-    g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,tissue);
-    g.tri(mid,edge,tip,tint,shade,0,tissue);
+    g.tri(start,edge,mid,tint,[.47,shade*.94,.91],0,tissue);
+    g.tri(mid,edge,tip,tint,[.91,shade*.94,1.15],0,tissue);
   }
 }
 
@@ -258,7 +258,7 @@ function bloom(g,p,r,t,tilt,form,light) {
   g.beginFlower(p,form);
   const rose=form==='rose', peony=form==='peony', double=rose||peony||form==='dahlia';
   // Vary each flower without consuming the bed's random stream.
-  const open = light ? 1 : .58+.42*Math.abs(Math.sin(p[0]*71+p[2]*67+t*3));
+  const open = light && form!=='petunia' ? 1 : .58+.42*Math.abs(Math.sin(p[0]*71+p[2]*67+t*3));
   r *= open;
   const spike = form==='trumpet';
   const count=double?(light?10:rose?18:peony?16:23):spike?6:5;
@@ -266,54 +266,62 @@ function bloom(g,p,r,t,tilt,form,light) {
   const across=[-Math.sin(t),0,Math.cos(t)];
   const forward=[axis[1]*Math.cos(t),-Math.sin(tilt),axis[1]*Math.sin(t)];
   const pt=(a,len,y)=>move(move(move(p,axis,y*r),forward,r*len*Math.cos(a)),across,r*len*Math.sin(a));
-  if(form==='petunia' && !light) {
+  if(form==='petunia') {
     // A continuous trumpet with five rounded lobes. Ribs run from the
     // narrow throat to the scallops. A newly opened tube is still rolled.
     const turn=t+.36*Math.sin(p[1]*31);
-    const throat=[],lip=[],rim=[], segments=15;
+    const throat=[],lip=[],rim=[], segments=light?5:15, sides=light?5:10;
     const rise=.44+.44*(1-open);
-    const tube=(a,len,y)=>[...pt(a,len,y),len*Math.cos(a-turn),len*Math.sin(a-turn),3];
-    // Ten segments round the throat join fifteen round the lip. The
-    // saved triangles close the ovary inside the tube, still visible
-    // when the papery lobes fall away from a spent flower.
+    // Pigment belongs to a point on the corolla. Use the same value
+    // on both sides of each join, including the throat and its ribs.
+    const tube=(a,len,y,shade)=>{
+      const v=[...pt(a,len,y),len*Math.cos(a-turn),len*Math.sin(a-turn),3];
+      v.shade=shade;
+      return v;
+    };
+    const wall=(x,y,z)=>g.tri(x,y,z,'#fff6da',[x.shade,y.shade,z.shade],.97,1);
     const apex=pt(turn,0,.294);
-    for(let i=0;i<10;i++) throat.push(tube(turn+tau*i/10,.171,.206));
+    for(let i=0;i<sides;i++) throat.push(tube(turn+tau*i/sides,.171,.206,light?.42:i%2?.58:.41));
     for(let i=0;i<segments;i++) {
       const a=turn+tau*i/segments;
-      lip.push(tube(a,.456+.025*Math.cos(5*(a-turn)),rise+.045*Math.cos(3*a-t)));
+      if (!light) lip.push(tube(a,.456+.025*Math.cos(5*(a-turn)),rise+.045*Math.cos(3*a-t),i%3?.99:.76));
       for(let j=0;j<2;j++) {
         const u=a+j*Math.PI/segments;
         const fold=Math.cos(5*(u-turn)), bend=Math.sin(2*u+t);
         // Unfold the lobes independently around the throat. The lip
         // extends beyond its shader outline even on the smaller lobes.
-        const twist=.052*Math.sin(3*u+turn);
-        rim.push(tube(u+twist,1.036+.071*fold+.024*bend,
-          rise+.051-.147*fold+.13*bend+.081*Math.cos(11*u)+.9*(1-open)));
+        const twist=.028*Math.sin(3*u+turn);
+        rim.push(tube(u+twist,(light?1.115:1.048)+.059*fold+.022*bend,
+          rise+.04-.105*fold+.123*bend+.038*Math.cos(7*u+turn)+.9*(1-open),1.19-.073*fold));
       }
     }
-    for(let i=0;i<10;i++) {
+    for(let i=0;i<sides;i++) {
       // Separate the ovary's plain tissue from the petal UVs.
-      const a=throat[i].slice(0,3), b=throat[(i+1)%10].slice(0,3);
+      const a=throat[i].slice(0,3), b=throat[(i+1)%sides].slice(0,3);
       g.tri(p,a,b,greens[1],[.68,.87,.87],0,1);
       g.tri(a,apex,b,'#945e43',[.39,.89,.49],.56,1);
+    }
+    if (light) {
+      // Five throat segments meet ten at the margin. One connected
+      // tube and closed fruit take 25 faces in place of 26 separate
+      // petal and fruit faces. The same veins and shedding run on both.
+      for(let i=0;i<sides;i++) {
+        const j=(i+1)%sides, a=throat[i], b=throat[j];
+        const l=rim[2*i], m=rim[2*i+1], n=rim[2*j];
+        wall(a,l,m); wall(a,m,b); wall(b,m,n);
+      }
+      g.endFlower();
+      return;
     }
     for(let i=0;i<5;i++) {
       const a=throat[2*i], b=throat[2*i+1], c=throat[(2*i+2)%10];
       const l=lip[3*i], m=lip[3*i+1], n=lip[3*i+2], o=lip[(3*i+3)%segments];
-      const wall=(x,y,z,k)=>g.tri(x,y,z,'#ffeabd',k,.94,1);
-      wall(a,l,m,[.41,.68,.99]);
-      wall(a,m,b,[.41,.99,.58]);
-      wall(b,m,n,[.58,.99,.99]);
-      wall(b,n,c,[.58,.99,.41]);
-      wall(c,n,o,[.41,.99,.68]);
+      wall(a,l,m); wall(a,m,b); wall(b,m,n); wall(b,n,c); wall(c,n,o);
     }
     for(let i=0;i<segments;i++) {
       const j=(i+1)%segments, l=lip[i], m=lip[j];
       const c=rim[2*i], d=rim[2*i+1], e=rim[2*j];
-      const vein=i%3===0?.76:1.05;
-      g.tri(l,c,d,'#fff6da',[.91*vein,1.13*vein,1.25],.99,1);
-      g.tri(l,d,m,'#fff7d8',[.91*vein,1.25,.94],.98,1);
-      g.tri(m,d,e,'#ffffed',[.94,1.25,1.21],.97,1);
+      wall(l,c,d); wall(l,d,m); wall(m,d,e);
       if(i%3===0) {
         const u=turn+tau*i/segments;
         const h=.45+.043*Math.sin(i*3);
@@ -392,13 +400,6 @@ function bloom(g,p,r,t,tilt,form,light) {
       g.tri(p,pt(a+.34,.107,.33),joint,'#fff1c9',1.23,0,1);
       g.tri(joint,pt(a-.17,.29,.54),pt(a+.13,.27,.58),'#ffb531',1.46,0,1);
     }
-  } else if(form==='petunia') {
-    // Close the same fruit below the simpler, light-tier petals.
-    for(let i=0;i<3;i++) {
-      const a=pt(i*tau/3,.17,.18), b=pt((i+1)*tau/3,.17,.18);
-      g.tri(p,a,b,greens[1],.83,0,1);
-      g.tri(a,pt(0,0,.32),b,'#945e43',.92,0,1);
-    }
   } else if(!rose) for(let i=0;i<6;i++) {
     const a=i*tau/6, b=(i+1)*tau/6;
     g.tri(pt(a,.226,.165),pt(b,.226,.165),pt(0,0,.298),'#ffcf58',1.12,0,1);
@@ -440,14 +441,10 @@ function potModel(urn,near,light) {
     const p=radial(center,t,spread*.275);
     const tip=radial(p,t+.59*lean,.038+.074*rng()+.078*load,.413-.23*spread**3+.06*rng()-.104*load);
     if(near) {
-      const bend=radial(blend(p,tip,.55),t+1.68,.052*Math.cos(7*t),.022+.032*load);
-      const neck=radial(blend(bend,tip,.64),t+.47*lean,-.021,.036*load);
-      if(light) stalk(g,p,tip,.005,.48);
-      else {
-        stalk(g,p,bend,.005,.76);
-        stalk(g,bend,neck,.0038,.82);
-        stalk(g,neck,tip,.00312,.68);
-      }
+      const bend=radial(blend(p,tip,.55),t+1.68,.045*Math.cos(7*t),.022+.026*load);
+      const neck=radial(blend(bend,tip,.64),t+.47*lean,-.009,.016*load);
+      if(light) stalk(g,p,tip,.0044,.48);
+      else shoot(g,[p,bend,neck,tip],[.0044,.0034,.00267,.00193]);
       const leaves=light?6:8;
       for(let j=0;j<leaves;j++) {
         const f=(j+.7)/(leaves+.18+.32*load);
@@ -477,7 +474,7 @@ function potModel(urn,near,light) {
     const t=i*tau/6+.28*rng(), r=urn?.397:.35;
     const start=radial(center,t,r*.60,-.008), bend=radial(center,t,r,.074);
     const drop=.174+.172*rng();
-    stalk(g,start,bend,.006);
+    const runner=[start,bend], radii=[.0055,.0049];
     let p=bend;
     for(let j=0;j<8;j++) {
       const a=t+(j%2?1.18:-1.18)+.43*Math.sin(j*5+t);
@@ -489,9 +486,10 @@ function potModel(urn,near,light) {
       }
       const f=(j+1)/8;
       const next=radial(bend,t+.4*f,.046*Math.sin(f*3.7),-drop*f);
-      stalk(g,p,next,.005);
+      runner.push(next); radii.push(.0049-.0024*f);
       p=next;
     }
+    shoot(g,runner,radii);
     bloom(g,p,.046,t-.23,1.84,'petunia',light);
   }
   return g.finish();

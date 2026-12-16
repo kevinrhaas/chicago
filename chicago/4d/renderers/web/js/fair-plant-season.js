@@ -8,14 +8,17 @@ import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.j
 // the relief fixed all year and independent of the random flower stream.
 export function potSoil(rim, height, detail, face, petal) {
   const n = rim.length, centre = [.018,height,-.032];
+  // These vertices touch the vessel but do not share its normals.
+  rim=rim.map(p=>p.slice());
   const inner = rim.map(([x,,z],i) => {
     const r = .62+.11*Math.sin(i*13.8);
     return [r*x, height-.007+.008*Math.sin(i*7.9), r*z];
   });
+  for (const v of [...rim,...inner,centre]) v.soil=true;
   for (let i=0;i<n;i++) {
     const j=(i+1)%n;
     if (!detail) { face(rim[i],centre,rim[j],[.51,1,.51]); continue; }
-    const k=.87+.2*Math.cos(i*4.8), v=.87+.2*Math.cos(j*4.8);
+    const k=.87+.061*Math.cos(i*4.8), v=.87+.061*Math.cos(j*4.8);
     face(rim[i],inner[i],inner[j],[.42,k,v]);
     face(rim[i],inner[j],rim[j],[.42,v,.42]);
     face(inner[i],centre,inner[j],[k,.81,v]);
@@ -42,7 +45,8 @@ export function potSoil(rim, height, detail, face, petal) {
 // covers ±.5 local units. Preserve zero offsets exactly at the stem join.
 // Stems, pots and the older two-component leaf attribute all have z=0.
 export function petalOffset(out, p, centre, advance=0, width=1, height=1, depth=1) {
-  if (!centre) { out.push(0,0); return; }
+  // A negative day slot on fixed geometry denotes exposed soil.
+  if (!centre) { out.push(0,p.soil?-1:0); return; }
   const x = Math.round(1024*(p[0]-centre[0])/width)+512;
   const y = Math.round(1024*(p[1]-centre[1])/height)+512;
   const z = Math.round(1024*(p[2]-centre[2])/depth)+512;
@@ -83,6 +87,7 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     // Packed day code 63 marks a petunia. The seed capsule stays on
     // the shoot when the corolla is spent, until the bedding comes out.
     vec2 encoded = ${offset};
+    if (encoded.y<0.) fairUv=position.xz+vec2(4.,-1.);
     bool capsule = encoded.y>=63.*262144.;
     ${blades||hedge?'':`
     if (garden.y>5.5) fairUv=(uv-vec2(.25,.5))/vec2(.121,.21)-vec2(0.,17.);
@@ -170,7 +175,12 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     } else if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float a=atan(p.y,p.x+.00001);
-      float edge=.898+.085*cos(5.*a)+.013*sin(15.*a)+.009*cos(23.*a);
+      // Five overlapping lobes with rounded shoulders and narrow sinuses.
+      // Offset their folds on each corolla, keeping the outline inside
+      // the support ring in both the colour and shadow passes.
+      float phase=6.283185*fairPetal.w;
+      float sinus=.5-.5*cos(5.*a+.21*sin(3.*a+phase));
+      float edge=.966-.131*sinus*sinus+.016*cos(3.*a+phase)+.007*sin(17.*a+phase);
       float split=.91+.09*sin(a*7.);
       edge=mix(edge,.14,smoothstep(.0,split,shedding));
       if (length(p)>edge) discard;
@@ -192,12 +202,13 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float a=atan(p.y,p.x+.00001);
       // Nine scalloped lobes split at the petiole, with smaller crenations.
       float wave=cos(9.*a+.28*sin(3.*a));
-      float edge=.878+.048*wave+.012*cos(36.*a)+.015*sin(4.*a);
+      float edge=.882+.038*wave+.009*cos(36.*a)+.017*sin(4.*a);
       edge-=.35*smoothstep(.90,1.,-cos(a));
       if (length(p)>edge) discard;
     } else if (fairUv.y>=0. && fairUv.y<=1.5) {
       float t=fairUv.y;
-      float outline=.92*pow(max(.0,sin(3.141593*t)),.69)+.016*sin(t*56.);
+      float width=.88+.22*(fairPetal.w-.5)*(.56-t)+.045*cos(6.283185*t+fairPetal.w);
+      float outline=width*pow(max(.0,sin(3.141593*t)),.79)+.008*sin(t*56.);
       // A small minority of leaves have a bite on one shoulder.
       if (fairPetal.w>.88) {
         float nick=length(vec2(fairUv.x-.87,2.7*(t-.47-(fairPetal.w-.9))));
@@ -217,21 +228,34 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   `+shader.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     ${margin}
-    if (fairUv.y < -15.) {
+    if (fairUv.x>3.) {
+      // Keep clods fixed in the pot as the bedding comes out. Filter
+      // the fine grains away before individual fragments undersample.
+      vec2 p=fairUv-vec2(4.,-1.);
+      float fine=1.-smoothstep(.003,.012,max(fwidth(p.x),fwidth(p.y)));
+      vec3 cell=fract(floor(p.xyx*191.)*vec3(.1031,.11369,.13787));
+      cell+=dot(cell,cell.yzx+19.19);
+      float seed=fract((cell.x+cell.y)*cell.z);
+      float clod=sin(81.*p.x+1.7*sin(63.*p.y))*cos(72.*p.y+56.*p.x);
+      float soil=(1.+.13*clod+.67*(seed-.5)*fine)*(1.-.37*fairRain.x);
+      diffuseColor.rgb*=mix(soil,1.,fairSnow);
+    } else if (fairUv.y < -15.) {
       diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.32,.24),.23+.77*fairFall);
     } else if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float r=length(p), a=atan(p.y,p.x+.00001);
       // Five main veins fork at the lip of the petunia trumpet. Keep
       // the mouth dark between them as it recedes below a pixel.
-      float side=fract(.795775*a+.5)-.5;
-      float branch=.035+.27*smoothstep(.29,.92,r);
+      float phase=6.283185*fairPetal.w;
+      float side=fract(.795775*a+.5+.033*r*sin(3.*a+phase))-.5;
+      float branch=.027+.26*smoothstep(.29,.92,r);
       float vein=min(abs(side),abs(abs(side)-branch)+.012);
       float grain=1.-smoothstep(.006,.053,vein);
       float fine=1.-smoothstep(.025,.15,fwidth(r));
-      float rim=smoothstep(.73,.98,r-.075*cos(5.*a));
+      float rim=smoothstep(.76,.96,r-.058*cos(5.*a));
+      float cleft=.042*cos(12.56637*side+2.3*r+.5*sin(phase));
       diffuseColor.rgb*=mix(vec3(.83,.67,.9),vec3(1.05,1.11,.94),fairPetal.w);
-      diffuseColor.rgb*=.72+.38*smoothstep(.31,.94,r)-.31*grain*fine+.16*rim;
+      diffuseColor.rgb*=.69+.39*smoothstep(.27,.94,r)+fine*(cleft-.34*grain)+.13*rim;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.129,.044),rim*fairHeat*.27);
     } else if (fairUv.y < -7.) {
       vec2 p=fairUv+vec2(0.,9.);
@@ -272,8 +296,8 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float primary=1.-smoothstep(.001,.018-.011*r,rib);
       float secondary=(1.-smoothstep(.0,.078,vein))*(1.-smoothstep(.22,.48,abs(side)));
       float textureGrain=.042*sin(p.x*83.+3.6*cos(p.y*47.))*cos(61.*p.y+5.*p.x);
-      float tissue=.302*primary+.26*secondary+textureGrain+.17*smoothstep(.78,.92,r);
-      diffuseColor.rgb*=vec3(.88,1.03,.8)*(.91+.16*r-.31*band+resolution*tissue);
+      float tissue=.55*primary+.33*secondary+textureGrain+.21*smoothstep(.78,.92,r);
+      diffuseColor.rgb*=vec3(.99,1.09,.81)*(.98+.18*r-.34*band+resolution*tissue);
       float dryRim=smoothstep(.72,.94,r+.037*sin(14.*angle)+textureGrain);
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.32,.83,.52),fairHeat*dryRim);
     } else if (fairUv.y>=0.) {
@@ -282,7 +306,8 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float rachis=7.*t-(1.45+.65*t)*x+.52*x*x+.43*step(.0,fairUv.x);
       float veins=(1.-smoothstep(.008,.09,abs(fract(rachis+.5)-.5)))*(1.-.78*x);
       float detail=1.-smoothstep(.018,.13,fwidth(t));
-      diffuseColor.rgb *= (.69+.34*t+.07*x+detail*(.34*rib+.21*veins));
+      float ripple=.053*sin(42.*t-11.*x+4.*x*x);
+      diffuseColor.rgb *= (.75+.29*t+.06*x+detail*(.46*rib+.23*veins+ripple));
       diffuseColor.rgb *= mix(vec3(.97,1.02,.91),vec3(1.31,.94,.69),fairPetal.w*fairPetal.w*.65);
       float worn=smoothstep(.67,1.,t+.23*x+.067*sin(32.*t+9.*x));
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.46,.76,.45),worn*max(fairHeat,fairFall));
@@ -309,6 +334,18 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       roughnessFactor=clamp(.86-.19*thin-.35*fairRain.x*upward,.24,.95);
       diffuseColor.rgb*=.73+.31*thin+.08*upward;
     }
+    if (fairUv.y < -11. && fairUv.y > -15.) {
+      // Roll the lip out over the veins. The angular tangent rotates
+      // around the throat, including when a trailing bloom faces down.
+      vec2 p=fairUv+vec2(0.,13.);
+      vec2 dx=dFdx(p),dy=dFdy(p);
+      float a=atan(p.y,p.x+.00001), r=length(p);
+      vec3 tangent=dFdy(vViewPosition)*dot(dx,p)-dFdx(vViewPosition)*dot(dy,p);
+      tangent*=sign(dx.x*dy.y-dx.y*dy.x)/max(1.e-8,length(tangent));
+      float fold=.14*sin(5.*a)+.051*sin(15.*a+6.283185*fairPetal.w);
+      normal=normalize(normal+tangent*fold*smoothstep(.24,.82,r)*(1.-smoothstep(.05,.18,fwidth(r))));
+      roughnessFactor=.64-.16*fairRain.x;
+    }
     if (fairUv.y < -3. && fairUv.y > -7.) {
       // Perturb the surface along the petal's local lateral direction,
       // preserving its orientation through tilt, wind and unfolding.
@@ -332,8 +369,15 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       vec3 along=dFdx(vViewPosition)*dy.y-dFdy(vViewPosition)*dx.y;
       along*=sign(dx.x*dy.y-dx.y*dy.x)/max(1.e-8,length(along));
       float wave=sin(42.*p.y-11.*abs(p.x)+4.*p.x*p.x);
-      float fold=.2*sign(p.x)*exp(-10.*abs(p.x))+.056*wave;
-      if (fairUv.y>1.5) fold=.16*sin(9.*atan(p.y,p.x+.00001))+.032*wave;
+      float fold=.23*sign(p.x)*exp(-10.*abs(p.x))+.083*wave;
+      if (fairUv.y>1.5) {
+        float a=atan(p.y,p.x+.00001);
+        // The ribs on a palmate blade run radially, rather than along
+        // the x-axis of the blade like the petunia's lateral veins.
+        along=dFdy(vViewPosition)*dot(dx,p)-dFdx(vViewPosition)*dot(dy,p);
+        along*=sign(dx.x*dy.y-dx.y*dy.x)/max(1.e-8,length(along));
+        fold=.19*sin(9.*a+.28*sin(3.*a))+.031*wave;
+      }
       float detail=1.-smoothstep(.035,.18,max(length(dx),length(dy)));
       normal=normalize(outward+sky*.48+along*fold*detail);
     }
@@ -359,18 +403,62 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       if (fairUv.y>=.0) {
         float r=fairUv.y>1.5 ? length(fairUv-vec2(0.,3.)) : abs(fairUv.x);
         float edge=smoothstep(.18,.91,r);
-        outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.081,.098,.042)*through*(.23+.77*edge);
+        outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.122,.139,.058)*through*(.23+.77*edge);
       }
     #endif
     #include <opaque_fragment>
   `);
 }
 
-// Smooth only faces sharing a folded blade or petal vertex. The pots,
-// stamens and adjoining plants retain distinct normals.
+// Sweep the existing three-sided stalk along the actual leaf nodes.
+// Bisect each bend, sharing one cross-section between the two internodes
+// so their cut ends cannot open up. Carry the radial normal through the
+// turn instead of averaging three faces whose normals are 120° apart.
+export function fairShoot(path, radii, quad) {
+  let previous, incoming;
+  const side = new Vector3();
+  for (let i=0;i<path.length;i++) {
+    const p=new Vector3(...path[i]);
+    const outgoing=i+1<path.length && new Vector3(...path[i+1]).sub(p).normalize();
+    const tangent=incoming && outgoing ? incoming.clone().add(outgoing).normalize() : incoming || outgoing;
+    if (!previous || Math.abs(side.dot(tangent))>.98) {
+      if (Math.abs(tangent.x)<.9) side.set(1,0,0);
+      else side.set(0,0,1);
+    }
+    side.addScaledVector(tangent,-side.dot(tangent)).normalize();
+    const across=new Vector3().crossVectors(tangent,side);
+    const ring=Array.from({length:3},(_,j)=>{
+      const angle=j*Math.PI*2/3;
+      const radial=side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(across,Math.sin(angle));
+      const v=p.clone().addScaledVector(radial,radii[i]).toArray();
+      v.radial=radial;
+      return v;
+    });
+    if (previous) for (let j=0;j<3;j++) {
+      const k=(j+1)%3;
+      quad(previous[j],previous[k],ring[k],ring[j],i);
+    }
+    previous=ring;
+    incoming=outgoing;
+  }
+}
+
+// Smooth only faces sharing a folded blade, petal or stem vertex.
+// The pots, stamens and adjoining plants retain distinct normals.
 export function smoothFlowerFolds(normal, folds) {
   const sum=new Vector3(), face=new Vector3(), axis=new Vector3();
-  for (const group of folds.values()) {
+  for (const [p,group] of folds) {
+    if (p.soil) {
+      // A thin layer of snow accentuates the long triangle seams.
+      // Follow the broad mound instead of its individual wedges.
+      sum.set(.32*p[0],1,.32*p[2]).normalize();
+      for (const i of group) normal.setXYZ(i,sum.x,sum.y,sum.z);
+      continue;
+    }
+    if (p.radial) {
+      for (const i of group) normal.setXYZ(i,p.radial.x,p.radial.y,p.radial.z);
+      continue;
+    }
     if (group.length<2) continue;
     // Mirrored halves can have opposite winding. Keep the face sign
     // for double-sided lighting while averaging into a common frame.

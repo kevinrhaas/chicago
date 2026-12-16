@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1522,
+  "count": 1524,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -97716,7 +97716,7 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Blend neighbouring views of the same model for the outermost street trees. Vary the height and turn of paired shoots, the snow that catches on limbs and the opening of individual flowers."
+          "text": "Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Blend neighbouring views of the same model for the outermost street trees. Vary the height and turn of paired shoots, the snow that catches on limbs and the opening of individual flowers. Follow the tilt of outward branches in distant leaf clusters. Give the prairie overlapping blades and the garden flowers distinct petal edges."
         },
         {
           "label": "Evidence",
@@ -97737,7 +97737,8 @@
       ],
       "work_refs": [
         "T-4366",
-        "T-4381"
+        "T-4381",
+        "T-4387"
       ]
     },
     {
@@ -97911,6 +97912,40 @@
       ]
     },
     {
+      "id": "L-1871-river-and-streets",
+      "title": "Working wharves, yards and public waters",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-16",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give the general warehouse and factory forms rising party walls, brick piers and projecting loft sills. Place the wharf timbers and working equipment against the recorded river edge. Refine the bridge houses, frame shops, rear buildings and fences, and shade the already traced inland park waters."
+        },
+        {
+          "label": "Evidence",
+          "text": "Carbutt’s bridge and street photographs, Copelin & Melander’s river view, Whitefield’s Rush Street lithograph and the domestic views and park records in the street notes (the project's notes on works)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check dated wharf and bridge plans, individual building elevations, yard photographs and park completion reports against the named reaches and lots."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-16."
+        }
+      ],
+      "work_refs": [
+        "T-4388"
+      ]
+    },
+    {
       "id": "L-1933-riding-views",
       "title": "Seats, operators and the fittings of fair vehicles",
       "section": "per_subject",
@@ -97942,6 +97977,40 @@
       ],
       "work_refs": [
         "T-4382"
+      ]
+    },
+    {
+      "id": "L-1893-midway-courts",
+      "title": "Shopfronts and the Donegal garden",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-16",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use photographed details within the existing Midway lots. Keep the view between the Donegal cottages open across two low borders and a strip of lawn."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Midway comparison notes (the project's notes on midway courts) link the garden account and photographs of Old Vienna, Cairo, Turkish Village, Java, Irish Village and Libbey Glass Works."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The placement of individual shops, the projection and repetition of the bays, the lettering style, ornament profiles and unseen returns are estimates. The garden plan, plant species, flowering stage and colors remain uncertain. The views span the fair season."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Check dated elevations, signs, paint records and garden plans against additional views taken close to July 1."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-16."
+        }
+      ],
+      "work_refs": [
+        "T-4385"
       ]
     },
     {

@@ -270,8 +270,87 @@ function bay(k,x,z,y) {
   shade(k,x,z-1.56,2.42,y+1.68,y+2.64,.52,11);
 }
 
+// Plate 171. A pale crescent occupies the dark square at the start
+// of the first board. The short connecting words sit below cap height.
+function notices(k) {
+  const {box,panel,bar,eye,text,light}=k;
+  for(const x of [15.6,24.4]){
+    box(x-4.39,x+4.39,.57,1.47,4,5.39,wood);
+    panel(x-4.28,x+4.28,.534,4.11,5.3,chalk);
+    for(const y of [4.05,5.3])box(x-4.36,x+4.36,.47,.58,y,y+.044,nut);
+  }
+  panel(11.32,12.21,.518,4.11,5.3,red);
+  eye(11.78,4.71,.505,.348,ivory);
+  eye(11.89,4.74,.492,.285,red);
+  function line(label,x,y,w,h){
+    if(!light)text(label,x+.028,y-.032,.516,w,h,buff);
+    text(label,x,y,.487,w,h,black);
+  }
+  line('STREET',13.27,4.34,1.92,.754);
+  line('OF',14.61,4.34,.498,.514);
+  line('CONSTANTINOPLE',17.34,4.34,4.68,.754);
+  line('TURKISH VILLAGE',24.4,4.31,8.16,.794);
+  // Above the left board, a thin gallery rail crosses the bottom
+  // of the striped screen. Two diagonal struts meet over the sign.
+  const count=light?14:27;
+  panel(11.96,16.68,.853,5.39,5.975,wood);
+  for(let i=0;i<=count;i++) {
+    const u=11.96+i*4.72/count;
+    panel(u-.022,u+.022,.739,5.39,5.974,ivory);
+  }
+  box(11.88,16.76,.646,.838,5.938,6.013,buff);
+  bar(11.94,5.39,14.69,6.82,.573,.105,nut);
+  bar(14.69,6.82,17.44,5.39,.573,.105,nut);
+  if(!light) {
+    for(const u of [12.02,16.62]) box(u-.045,u+.045,.58,.805,5.39,6.112,wood);
+    bar(12.14,5.39,14.69,6.717,.552,.037,ivory);
+    bar(14.69,6.717,17.24,5.39,.552,.037,ivory);
+    eye(14.69,6.782,.538,.097,gold);
+  }
+}
+
+// The paired upper sashes on the brick return have shallow segmental
+// heads. Dark reveals under the arches turn back to the glazing.
+function upperSash(k,x) {
+  const {face,wall,panel,box,light}=k;
+  const n=light?4:8;
+  const point=(i,r,z)=>[x+r*cos(PI*i/n),7.818+r*.39*sin(PI*i/n),z];
+  panel(x-.67,x+.67,1.303,5.57,7.818,glass);
+  for(let i=0;i<n;i++) {
+    const a=point(i,.67,1.187), b=point(i+1,.67,1.187);
+    const c=point(i,.67,1.303), d=point(i+1,.67,1.303);
+    face(glass,[x,7.818,1.303],c,d);
+    face(dark,a,b,d,c);
+    face(nut,a,point(i,.772,1.187),point(i+1,.772,1.187),b);
+  }
+  for(const s of [-1,1]) {
+    const u=x+s*.67;
+    wall(u,u,1.26+s*.073,1.26-s*.073,5.57,7.818,dark);
+    panel(u-.047,u+.047,1.182,5.57,7.818,nut);
+  }
+  box(x-.034,x+.034,1.216,1.306,5.57,7.764,pale);
+  for(const y of [6.614,7.606])panel(x-.649,x+.649,1.205,y,y+.068,pale);
+  box(x-.806,x+.806,1.076,1.355,5.516,5.624,buff);
+}
+
+// A pale globe hangs in a dark cage below a broad cap and finial.
+// Leave the two signboards clear of the lamp heads at walking height.
+function lantern(k,x) {
+  const {spin,light,bar}=k;
+  const z=.346, n=light?6:10;
+  spin(x,z,[[.04,.21],[.37,.21],[.71,.112],[4.66,.067],[4.77,.192],
+    [4.88,.105],[5.035,.184,ivory],[5.205,.165,chalk],[5.354,.055,ivory],
+    [5.458,.054],[5.504,.291],[5.586,.284],[5.69,.074],[5.857,0]],dark,n);
+  for (const s of [-1,1]) {
+    const u=x+s*.247;
+    bar(x,4.715,u,4.91,z,.051,dark);
+    bar(u,4.91,u,5.34,z,.051,dark);
+    bar(u,5.34,x+s*.132,5.51,z,.051,dark);
+  }
+}
+
 function entrance(k) {
-  const {W,D,box,panel,wall,gate,hip,light,text,opening,eye,mast}=k;
+  const {W,D,box,panel,wall,gate,hip,light,text,opening,mast}=k;
   // 1893 view of the visitor gate. Align its opening with the clear
   // interval between the inherited rope lines and the two awning stands.
   const l=16.8,r=23.2;
@@ -325,10 +404,7 @@ function entrance(k) {
   panel(21.95,26.58,1.332,5.19,8.44,'#b3876a');
   box(21.86,26.72,1.14,1.47,8.42,8.62,buff);
   if(!light)for(let i=0;i<19;i++)panel(21.95,26.58,1.324,5.53+i*.152,5.54+i*.152,pale);
-  for(const x of [18.2,20.7,23.3,25.58]){
-    opening(x,1.3,5.6,8.12,1.34);
-    box(x-.58,x+.58,1.15,1.34,8.18,8.31,buff);
-  }
+  for(const x of [18.2,20.7,23.3,25.58])upperSash(k,x);
   shade(k,14.34,1.29,4.73,6.07,8.63,.61,25);
   // The paired boards span the ticket openings. Only the gap between
   // the two banks of posts is open through to the square.
@@ -355,12 +431,7 @@ function entrance(k) {
         panel(u-.068,u+.068,.7,1.22+i*.21,1.31+i*.21,ivory);
     }
   }
-  for(const [x,label] of [[15.6,'STREET OF CONSTANTINOPLE'],[24.4,'TURKISH VILLAGE']]){
-    box(x-4.39,x+4.39,.57,1.47,4,5.39,wood);
-    panel(x-4.28,x+4.28,.534,4.11,5.3,chalk);
-    if(!light)text(label,x+.031,4.32,.516,8.16,.728,buff);
-    text(label,x,4.36,.487,8.16,.728,black);
-  }
+  notices(k);
   for(const x of [14.6,25.4]) {
     box(x-1.12,x+1.12,.32,.85,2.55,3.79,ivory);
     text('ENTRANCE',x,3.28,.27,2.05,.34,dark,'block');
@@ -370,18 +441,14 @@ function entrance(k) {
   // court at both tiers. The soffit and trusses stay above the walker.
   box(l,r,7.47,D-.17,4.29,4.58,wood,lead);
   for(const x of [l+.023,r-.023])for(let j=0;j<5;j++){
-    const z=4.21+3.23*j;
-    wall(x,x,z-1.18,z+1.18,.2,3.51,j%2?wood:dark);
-    if(!light)for(let h=.81;h<3.5;h+=.42)wall(x+.009,x+.009,z-1.14,z+1.14,h,h+.037,gold);
+    const z=4.21+3.23*j,s=x<(l+r)/2?1:-1;
+    wall(x,x,z-s*1.18,z+s*1.18,.2,3.51,j%2?wood:dark);
+    if(!light)for(let h=.81;h<3.5;h+=.42)wall(x+s*.009,x+s*.009,z-s*1.14,z+s*1.14,h,h+.037,gold);
   }
   for(let i=0;i<5;i++)box(l,r,4+3.9*i,4.22+3.9*i,3.92,4.29,nut);
   mast(10.14,2.74,8.18,12.36,1.88);
   mast(32,5.28,8.24,12.78,-2.49);
-  // Pair of iron-framed lanterns beside the ticket windows.
-  for(const x of [11.56,28.44]){
-    k.spin(x,.44,[[.04,.21],[.37,.21],[.71,.112],[4.66,.067],[4.83,.237],
-      [5.27,.198,ivory],[5.39,.252],[5.64,0]],dark);
-  }
+  for(const x of [10.93,29.07])lantern(k,x);
 }
 
 function arch(k,x,R,H,banded){
