@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3897, ts: '2026-12-16T02:49:28.240Z', date: 'Dec 15, 2026, 8:49 PM CT', title: 'Walking Lake Street and Prairie Avenue', kind: 'improvement',
+    items: [
+      'In 1871, the town finds the nearest walkers faster. The same people follow the same streets.',
+      'Watch a pedestrian carrying a bundle. It stays closer to their shoulder as they walk away.',
+      'Turning towards the houses on Prairie Avenue in 1904 is smoother on a Mac.',
+    ] },
   { v: 3896, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Walk into Crosby’s Opera House in 1871', kind: 'feature',
     items: [
       'Enter from Washington Street and follow the aisle past 350 upholstered chairs.',

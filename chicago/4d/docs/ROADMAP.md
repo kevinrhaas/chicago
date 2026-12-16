@@ -19,6 +19,30 @@ Wheel when changing the crowd renderer. Keep glances within residents'
 existing rests and keep fairgoers clear of lane ends. Extend this only
 where there are walking routes and a visible attraction.
 
+## Following a carried load (T-4361, 15 December 2026)
+
+The close shoulder and the shared body used different attachment points.
+Keep the joint samples with the pose data, including when moving a bake
+to another thread. Test both directions of the distance change and keep
+the load visible throughout the fade. T-4318 still covers hand placement,
+arm poses and clothing where the load touches the figure.
+
+## First views of 1871 streets (T-4360, 15 December 2026)
+
+Compare the limited result to the complete list sorted by distance, through
+a walk away and back. Preserve the seed indices, equal-distance order,
+railway clearance, street obstacles and the paths on the return trip.
+Profile the close actors separately from street selection. T-4325 still
+tracks the cost of loading bodies and showing everyone at the right detail.
+
+## Building selection during a cold turn (T-4363, 15 December 2026)
+
+On Prairie Avenue, keeping the building ID draws and omitting their readback
+still left long Metal waits. Skipping only the batched draws removed them.
+Keep the draws and their exact IDs. Compare cold arrival and a turn from
+Glessner House with the same visible scene and test the answers against
+the ray cast. T-4325 still tracks the time to see the people at full detail.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 Keep the straight crossings and competing arrivals in the gate. Track time

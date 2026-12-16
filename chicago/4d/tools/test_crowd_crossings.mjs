@@ -20,6 +20,7 @@ const THREE = await import(new URL('three.module.js', three));
 const { buildCrowdBody, createCrowd, hash01, WALK_FRAMES } = await import(new URL('js/crowd.js', web));
 const { HumanActor } = await import(new URL('js/humans.js', web));
 const { parseVariationKit } = await import(new URL('js/human-variation.js', web));
+const { createGoods } = await import(new URL('js/stage-props.js', web));
 hooks.deregister();
 const loader = await gltfLoader();
 const folder = new URL('../assets/humans/web/', import.meta.url);
@@ -67,7 +68,7 @@ function shoeSpan(whole, actor, body, matrix, a) {
 }
 const mod = (x) => ((x % 1) + 1) % 1;
 const error = (x) => Math.abs(mod(x + 0.5) - 0.5);
-async function check(asset, speed, scale, repeats) {
+async function check(asset, speed, scale, repeats, bundle = false) {
   const parse = async (n) => loader.parseAsync(geometryOnly(await load(asset + '.lod' + n + '.glb')), '');
   const middle = await parse(3),
     near = await parse(1);
@@ -95,6 +96,7 @@ async function check(asset, speed, scale, repeats) {
       ],
       minute: 1,
       pace: speed,
+      load: bundle ? 'bundle' : null,
       d: 45,
     },
   ];
@@ -116,6 +118,7 @@ async function check(asset, speed, scale, repeats) {
   const layer = createCrowd({ humans, problems, tier: 'full', scene: '1904' });
   layer.addSource({ outdoors: () => list });
   const camera = { position: new THREE.Vector3(0, 1.6, 0) };
+  let maxBundle = 0;
   let prev,
     count = 0,
     entries = 0,
@@ -155,11 +158,26 @@ async function check(asset, speed, scale, repeats) {
     const drawnPhase = whole ? actor.gait.phase : phase;
     const weight = whole ? actor.gait.weight : 1;
     const span = shoeSpan(whole, actor, body, matrix, a);
+    let offset;
+    if (bundle) {
+      const close = layer.group.getObjectByName('jaunt-stage-goods:bundle');
+      const proxy = layer.group.getObjectByName('crowd_load_bundle');
+      assert.equal(!!close?.visible, whole);
+      assert.equal(proxy?.count, drawn);
+      if (whole) {
+        offset = close.position.clone().sub(actor.root.position);
+      } else {
+        const load = new THREE.Matrix4();
+        proxy.getMatrixAt(0, load);
+        offset = new THREE.Vector3().setFromMatrixPosition(load).sub(new THREE.Vector3().setFromMatrixPosition(matrix));
+      }
+    }
     if (prev) {
       const delta = e - prev.e;
       if (delta <= 0) back++;
       maxRoot = Math.max(maxRoot, Math.abs(delta - speed * dt));
       if (prev.whole !== whole) {
+        if (bundle) maxBundle = Math.max(maxBundle, offset.distanceTo(prev.offset));
         if (whole) entries++;
         else exits++;
         const err = error(phase - prev.phase - delta / stride);
@@ -170,7 +188,7 @@ async function check(asset, speed, scale, repeats) {
         maxSpanChange = Math.max(maxSpanChange, Math.abs(span - prev.span));
       }
     }
-    prev = { e, whole, phase, drawnPhase, span };
+    prev = { e, whole, phase, drawnPhase, span, offset };
     count++;
   }
   step(45, 1 / 60, false);
@@ -179,7 +197,11 @@ async function check(asset, speed, scale, repeats) {
   step(45, 1 / 60);
   for (let i = 0; i < repeats; i++) {
     const dt = [1 / 30, 1 / 60, 1 / 120, 0.05][i % 4];
-    for (let k = 0; k < 6; k++) step(25, dt);
+    for (let k = 0; k < 6; k++) {
+      step(25, dt);
+      // Resolve the lazy goods import before the first rig arrives.
+      if (bundle && !i && !k) await new Promise((r) => setImmediate(r));
+    }
     for (let k = 0; k < 3 + (Math.floor(i / 4) % 2); k++) step(38, dt);
     for (let k = 0; k < 4; k++) step(45, dt);
   }
@@ -194,6 +216,7 @@ async function check(asset, speed, scale, repeats) {
     maxPhase,
     maxDrawn,
     maxSpanChange,
+    maxBundle,
     minWeight,
     back,
     missing,
@@ -203,6 +226,7 @@ async function check(asset, speed, scale, repeats) {
   layer.dispose();
   body.geometry.dispose();
   body.vat.dispose();
+  if (bundle) assert(maxBundle < 0.05, 'bundle changes place by ' + maxBundle + ' m relative to the walker');
   assert.equal(count, 269);
   assert.equal(minWeight, 1);
   assert.equal(entries, repeats);
@@ -217,4 +241,76 @@ for (const [id, pace, scale] of [
   ['child_boy_1904', 1.6, 1],
 ]) {
   await check(id, pace, scale, 20);
+}
+
+// T-4361. Keep unloaded cases above unchanged. Check the tied cloth over
+// both directions of the handoff and a scaled carrier.
+await check('mahoney_patrick_1835', 1.25, 1, 20, true);
+await check('reynolds_mary_1904_maid', 1.25, 0.92, 20, true);
+
+// The still and running poses also carry loads. A body without the joint
+// must retain the height-based placement instead of dropping its bundle.
+{
+  const asset = 'mahoney_patrick_1835';
+  const gltf = await loader.parseAsync(geometryOnly(await load(asset + '.lod3.glb')), '');
+  const body = buildCrowdBody(gltf, { run: true });
+  const { shoulderFrames: joint, runFrames } = body;
+  assert(runFrames && joint.length === 3 * (WALK_FRAMES + 1 + runFrames));
+  const ball = createGoods('bundle').children[0];
+  const nearBox = new THREE.Box3().setFromObject(ball);
+  const plain = new THREE.Group();
+  plain.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.7, 0.3).translate(0, 0.85, 0)));
+  for (const kind of ['run', 'idle', 'fallback']) {
+    const assets = {
+      async acquire() { return kind === 'fallback' ? { scene: plain } : gltf; },
+      release() {},
+      async variation() { return { persons: {} }; },
+    };
+    const problems = [];
+    const layer = createCrowd({ humans: { assets, shown: true, actors: [] }, problems, run: true });
+    const start = -300 * hash01('p:carrier');
+    const spot = kind === 'run'
+      ? { path: [[start, -45], [start + 300, -45]], pace: 3, minute: 1 }
+      : { at: { e: 0, n: -45, heading_deg: 0 }, far: true };
+    const row = { ...spot, person: 'carrier', asset_id: asset, load: 'bundle', d: 45 };
+    layer.addSource({ outdoors: () => [row] });
+    const step = () => layer.update(1 / 30, { position: new THREE.Vector3(0, 1.6, 0) });
+    step();
+    await new Promise((r) => setImmediate(r));
+    for (let i = 0; i < 30; i++) step();
+    const mesh = layer.group.getObjectByName('crowd_mid');
+    const proxy = layer.group.getObjectByName('crowd_load_bundle');
+    proxy.geometry.computeBoundingBox();
+    const box = proxy.geometry.boundingBox;
+    assert(box.min.distanceTo(nearBox.min) < 1e-6 && box.max.distanceTo(nearBox.max) < 1e-6);
+    const frames = new Set();
+    for (let i = 0; i < 60; i++) {
+      step();
+      assert.deepEqual(problems, []);
+      assert.equal(proxy.count, 1);
+      assert.equal(mesh.count, 1);
+      const matrix = new THREE.Matrix4(), load = new THREE.Matrix4();
+      mesh.getMatrixAt(0, matrix);
+      proxy.getMatrixAt(0, load);
+      const at = new THREE.Vector3().setFromMatrixPosition(load);
+      const a = mesh.geometry.attributes.iA, f = a.getX(0), t = a.getZ(0);
+      frames.add(f);
+      if (kind === 'fallback') {
+        assert(Math.abs(at.x - 0.2) < 1e-5 && at.y > 1.3 && at.y < 1.7);
+        continue;
+      }
+      const next = kind === 'run' ? WALK_FRAMES + 1 + ((f - WALK_FRAMES) % runFrames) : WALK_FRAMES;
+      const wanted = new THREE.Vector3().fromArray(joint, 3 * f)
+        .lerp(new THREE.Vector3().fromArray(joint, 3 * next), t).applyMatrix4(matrix);
+      wanted.y += 0.05;
+      assert(wanted.distanceTo(at) < 1e-5, kind + ' shoulder moves independently of the body');
+    }
+    if (kind === 'run') assert.equal(frames.size, runFrames);
+    else assert.deepEqual([...frames], [WALK_FRAMES]);
+    layer.dispose();
+  }
+  body.geometry.dispose();
+  body.vat.dispose();
+  plain.children[0].geometry.dispose();
+  plain.children[0].material.dispose();
 }

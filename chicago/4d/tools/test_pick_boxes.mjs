@@ -68,7 +68,12 @@ const centre = { x: 0, y: 0 };
     autoClear: true, shadowMap: { autoUpdate: true }, info: { autoReset: true, render: {} },
     getDrawingBufferSize: (v) => v.set(100, 100), getRenderTarget: () => null, getClearAlpha: () => 1,
     getClearColor: (c) => c, setClearColor() {}, setRenderTarget() {},
-    render: (object) => { if (object.isBatchedMesh) drawn.push(object.name); },
+    render: (object) => {
+      if (!object.isBatchedMesh) return;
+      // T-4363: a flat output in this shader can stall the entire frame on Metal.
+      assert.doesNotMatch(object.material.vertexShader, /\bflat\s+out\b/);
+      drawn.push(object.name);
+    },
     readRenderTargetPixels: (_t, _x, _y, _w, _h, buffer) => buffer.fill(0),
   };
   setPickRenderer(fake);
