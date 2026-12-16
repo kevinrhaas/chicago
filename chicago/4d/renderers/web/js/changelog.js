@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3912, ts: '2026-12-16T13:09:56.376Z', date: 'Dec 16, 2026, 7:09 AM CT', title: 'Around the north lagoon in 1893', kind: 'improvement',
+    items: [
+      'Look for paired windows below the Fisheries dome, carved window surrounds at Illinois and curved braces along the Marine Café gallery.',
+      'Follow the planted edge of the Japanese pavilion, see cupped roses on Wooded Island and walk past feathered palms in the Court of Honor.',
+    ] },
   { v: 3911, ts: '2026-12-16T13:00:52.784Z', date: 'Dec 16, 2026, 7:00 AM CT', title: 'Both fairs take less space offline', kind: 'improvement',
     items: [
       'Save the 1893 or 1933 fair on your device with a smaller download. The paths and buildings are unchanged.',
