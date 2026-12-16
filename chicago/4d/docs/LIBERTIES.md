@@ -50775,6 +50775,14 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 **Ticket:** T-4380.
 **Recorded:** 2026-12-16.
 
+### L-1871-river-and-streets — Working wharves, yards and public waters
+**Decision:** Give the general warehouse and factory forms rising party walls, brick piers and projecting loft sills. Place the wharf timbers and working equipment against the recorded river edge. Refine the bridge houses, frame shops, rear buildings and fences, and shade the already traced inland park waters.
+**Evidence:** Carbutt’s bridge and street photographs, Copelin & Melander’s river view, Whitefield’s Rush Street lithograph and the domestic views and park records in the [street notes](RESEARCH/streets-1871/WORKS.md).
+**What is reconstructed:** The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain.
+**How to resolve:** Check dated wharf and bridge plans, individual building elevations, yard photographs and park completion reports against the named reaches and lots.
+**Ticket:** T-4388.
+**Recorded:** 2026-12-16.
+
 ### L-1933-riding-views — Seats, operators and the fittings of fair vehicles
 
 **Decision:** Offer a seat on either Sky Ride deck. Add groups of seated passengers, Greyhound drivers and finer fittings on the road, on the lagoon and along the promenades.

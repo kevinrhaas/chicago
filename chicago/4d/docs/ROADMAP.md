@@ -42,6 +42,10 @@ code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
 
+## The working river and public grounds of 1871 (T-4388, 16 December 2026)
+
+Extended the [street comparisons](RESEARCH/streets-1871/WORKS.md) to the working river, bridge houses, frame shops and rear yards. Kept the recorded lots and shorelines and corrected the bank orientation for wharf equipment. Eight new checks cover the generated forms, positions and renderer.
+
 ## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
 
 Extended residential detail to the surrounding neighborhoods, refined downtown shop trim and gave existing garden plots seasonal forms. The [source notes](RESEARCH/streets-1871/README.md) distinguish the details seen in period views from their inferred placement on other blocks.

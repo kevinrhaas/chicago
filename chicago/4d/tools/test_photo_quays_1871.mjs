@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// T-4388. The photographed timber work belongs on the river edge of either bank.
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if (s==='three') return { url:'${vendor}three.module.js',shortCircuit:true };
+  if (s.startsWith('three/addons/')) return { url:'${vendor}addons/'+s.slice(13),shortCircuit:true };
+  return next(s,c);
+}`)}`, import.meta.url);
+const { buildRiverFront } = await import('../renderers/web/js/river-front-1871.js');
+const read = file => JSON.parse(readFileSync(new URL('../data/context/' + file, import.meta.url)));
+const quays = read('1871.json').walk_decks.filter(q => q.kind === 'quay');
+const dock = (q, detail) => buildRiverFront({ decks: [q], detail }).meshes[0];
+const waterEdge = q => q.pts.filter(([e,n]) => !q.land_edge.some(([x,y]) => e === x && n === y));
+
+test('Every quay cap and post stands by the water, including both windings and the lumber slips', () => {
+  const banks = new Set();
+  for (const q of quays) {
+    const [a,b] = waterEdge(q);
+    banks.add([!!q.slip, q.pts.indexOf(a)].join('/'));
+    const dx = b[0]-a[0], dn = b[1]-a[1], len = Math.hypot(dx,dn);
+    const { position } = dock(q,'full').geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const cross = dx*(-position.getZ(i)-a[1]) - dn*(position.getX(i)-a[0]);
+      assert(Math.abs(cross)/len < .73, q.id);
+    }
+  }
+  assert.equal(banks.size, 4);
+});
+
+test('Open piles and diagonal braces beside a closed crib, with the same cap and posts on Light', () => {
+  for (const [id, open] of [['03_right_00_l0',true],['03_right_01_l0',false],['03_left_01',true]]) {
+    const q = quays.find(q => q.id === 'quay_main_stem_'+id);
+    const full = dock(q,'full').geometry.attributes, light = dock(q,'light').geometry.attributes;
+    const braces = ({ normal }) => {
+      for (let i = 0; i < normal.count; i++) {
+        const y = Math.abs(normal.getY(i));
+        if (y > .01 && y < .99) return true;
+      }
+      return false;
+    };
+    assert.equal(braces(full), open);
+    assert(!braces(light));
+    // The light tier omits fenders. Only the GLB's inner framing drops below the open deck.
+    assert.equal(light.position.array.some((y,i) => i%3===1 && y<0), !open);
+    const heads = p => p.array.filter((y,i) => i%3===1 && y>q.y+.5);
+    assert(heads(full.position).length > 0);
+    assert.deepEqual(heads(full.position),heads(light.position));
+  }
+});
+
+test('Docks keep the cell batch and phone release policy, with fire ranges only on cargo', () => {
+  for (const detail of ['light','balanced','full']) {
+    const docks = buildRiverFront({ decks: quays, detail });
+    assert.equal(docks.census.quays, quays.length);
+    assert(docks.meshes.length <= 65);
+    assert(docks.census.triangles < (detail === 'light' ? 31000 : 90000));
+    for (const m of docks.meshes) {
+      assert.equal(m.userData.layer, 'docks');
+      assert(!m.userData.ranges);
+      assert(!m.geometry.attributes.aGoods);
+      assert.deepEqual(m.geometry.userData.releaseKeep, []);
+    }
+  }
+  const { props } = read('1871/river_front_1871.json');
+  const d = props.derricks[0], q = quays.find(q => q.id === d.quay);
+  const front = buildRiverFront({ decks: [q], props: { derricks:[d], freight:props.freight.filter(g => g.quay === q.id) } });
+  const cargo = front.meshes.find(m => m.userData.part === 'river-goods');
+  const [{ row, v0, v1 }] = cargo.userData.ranges;
+  assert.equal(row.id, 'river-goods:dock:' + q.id);
+  assert.equal(v0, 0);
+  assert.equal(v1+1, cargo.geometry.attributes.position.count);
+});
+
+test('Braces land above a sloping bank and stay off a bank up to the deck', () => {
+  const q = quays.find(q => q.id === 'quay_main_stem_03_left_01');
+  function braces(height) {
+    const terrain = { surfaceHeight: () => height };
+    const { normal, position } = buildRiverFront({ decks: [q], terrain }).meshes[0].geometry.attributes;
+    const ys = [];
+    for (let i = 0; i < normal.count; i++) {
+      const y = Math.abs(normal.getY(i));
+      if (y > .01 && y < .99) ys.push(position.getY(i));
+    }
+    return ys;
+  }
+  const low = braces(0), raised = braces(1.4);
+  assert(raised.length && raised.length === low.length);
+  assert(Math.min(...low) < 1 && Math.min(...raised) > 1.4);
+  assert.equal(braces(q.y).length, 0);
+});
