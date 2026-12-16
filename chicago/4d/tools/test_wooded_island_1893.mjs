@@ -28,6 +28,27 @@ for (const [kind,min] of Object.entries({deciduous:90, shrub:180, flowerbed:75, 
   assert.ok(rows.filter(r=>r[0]===kind).length>=min,kind+' layer missing');
 }
 
+// A few trees are intentionally planted in courts. Keep the narrower
+// through paths and promenades free of trunks and shrub centres.
+const {pavingData} = await import('../renderers/web/js/paving-data.js');
+const stems=doc.fair_furnishings.filter(([k])=>k==='deciduous'||k==='shrub');
+const surfaces=doc.fair_walks.filter(w=>w.finish==='path'||w.finish==='promenade');
+assert.ok(surfaces.length>=2 && stems.length>1000);
+for(const surface of surfaces) {
+  const {coords,indices}=pavingData(surface);
+  const points=[];
+  for(let i=0;i<coords.length;i+=2) points.push([coords[i]/100,coords[i+1]/100]);
+  for(let i=0;i<indices.length;i+=3) {
+    const triangle=[points[indices[i]],points[indices[i+1]],points[indices[i+2]]];
+    const [[x,y],[u,v],[s,t]]=triangle;
+    const west=Math.min(x,u,s), east=Math.max(x,u,s), south=Math.min(y,v,t), north=Math.max(y,v,t);
+    for(const [kind,e,n] of stems) {
+      if(e<west || e>east || n<south || n>north) continue;
+      assert.ok(!inPolygon([e,n],triangle),kind+' in '+surface.finish+' at '+e+', '+n);
+    }
+  }
+}
+
 // Protect the mapped widths, unpaved tails and the full spans to the adjoining banks.
 const corridors = walks.features.filter(f=>f.line && f.line.some(p=>inPolygon(p,island)));
 for (const line of planting.approaches) corridors.push({line,width_m:8,name:'landing'});
@@ -58,6 +79,9 @@ for (const detail of ['full','light']) {
       assert.equal(attr.count,position.count);
       assert.ok(attr.array.every(Number.isFinite),m.name);
     }
+    if(m.name.endsWith(':near')) {
+      assert.ok(gardenLeaf.array.some(c=>c>0),m.name+' missing blade texture coordinates');
+    }
     m.geometry.computeBoundingBox();
     assert.ok(m.geometry.boundingBox.min.y<0 && m.geometry.boundingBox.max.y>.72);
     assert.equal(m.castShadow,detail==='full' && m.name.endsWith(':near'));
@@ -85,3 +109,22 @@ for (const detail of ['full','light']) {
   console.log('Wooded Island',detail,rows.length,'plantings,',corridors.length,
     'walk and landing corridors,',near.size,'visible bank clumps after return');
 }
+
+// The street renderer scales each habit from the same 20 m reference.
+// No seasonal switch should move a crown or expand the mapped envelope.
+const {fairCrowns1893}=await import('../renderers/web/js/fair-trees-1893.js');
+const crowns=season=>{
+  const select=fairCrowns1893({speciesId:'ulmus_americana'},{speciesId:'young'},
+    {speciesId:'populus_deltoides'},season);
+  const forms=new Set();
+  const summary=stems.filter(([kind])=>kind==='deciduous').map(([,e,n,h])=>{
+    const {spec,crownW}=select({e,n,h,crownW:.7*h});
+    assert.deepEqual(spec.h,[20,20]);
+    assert.ok(crownW>0 && crownW<=.7*h);
+    forms.add(spec);
+    return [spec.speciesId,crownW];
+  });
+  assert.equal(forms.size,3,'three shared tree templates');
+  return summary;
+};
+assert.deepEqual(crowns('summer'),crowns('winter'));

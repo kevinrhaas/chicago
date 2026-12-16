@@ -341,6 +341,9 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     }
     if (t.kind === 'place' || t.directory) {
       if (t.directory && !router?.blockedAt) return null;
+      if (t.from === 'transit:1933' && Number.isFinite(t.platformY)) {
+        return { ...t, standOff:{e:t.e,n:t.n,y:t.platformY}, structureId:null, limit:null };
+      }
       const open = openNear(t.e, t.n, !!t.directory || t.from?.startsWith('fair:'));
       if (!open) return null;
       const y = terrain?.surfaceHeight(open.e, open.n);

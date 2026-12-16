@@ -4,6 +4,7 @@
 
 | Study | What to compare |
 | --- | --- |
+| [Riding the fair](TRANSIT.md) | Stops, passenger views, operating assumptions and links to vehicle photographs |
 | [App views](AUDIT-VIEWS.md) | Compare the curved approaches, lakefront exhibits and Prairie Avenue |
 | [Walking audit](ROUTE-AUDIT.md) | Trace all 59 reported walks and compare the old and new General Exhibits routes |
 | [Dated building register](STRUCTURES.md) | Which 1871 and 1904 buildings can be used again in July 1933 |

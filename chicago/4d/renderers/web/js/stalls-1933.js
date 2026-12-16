@@ -369,12 +369,15 @@ export function drawStalls(record,datum,bottom,api) {
     const n=Math.max(2,Math.round(w/3.27)), step=w/n;
     const head=h-.74;
     panel(0,w,atGrade,1,tint,0);
-    panel(0,w,1,head,shadow,-.48);
+    // Leave a standing aisle between the back wall and the counter.
+    // The game lanes keep their original board and prize shelf depths.
+    const back=games ? -.48 : -1.16, lip=games ? back : -.145;
+    panel(0,w,1,head,shadow,back);
     panel(0,w,head,h,ivory,0);
-    strip(xy(0),xy(0,-.48),y(1),y(head),wood);
-    strip(xy(w,-.48),xy(w),y(1),y(head),wood);
-    slab([xy(0),xy(w),xy(w,-.48),xy(0,-.48)],y(1),dark);
-    strip(xy(w),xy(0),y(head),y(head),dark,xy(0,-.48),xy(w,-.48));
+    strip(xy(0),xy(0,back),y(1),y(head),wood);
+    strip(xy(w,back),xy(w),y(1),y(head),wood);
+    slab([xy(0),xy(w),xy(w,lip),xy(0,lip)],y(1),dark);
+    strip(xy(w),xy(0),y(head),y(head),dark,xy(0,back),xy(w,back));
     ledge(0,w,.9,1,ivory,.22,sill);
     ledge(0,w,h-.12,h,tint,.14,dark);
     for(let i=0;i<n;i++) {
@@ -394,16 +397,16 @@ export function drawStalls(record,datum,bottom,api) {
         gameDisplay(f,x+step/2,step,(i+row)%3,i+row);
         continue;
       }
-      panel(x+.2,x+step-.19,1.41,head-.16,'#435762',-.412);
+      panel(x+.2,x+step-.19,1.41,head-.16,'#435762',back+.068);
       if(light) continue;
       for(const t of [.27,.5,.73]) {
         const u=x+step*t;
-        panel(u-.023,u+.023,1.4,head-.14,ivory,-.39);
+        panel(u-.023,u+.023,1.4,head-.14,ivory,back+.09);
       }
-      panel(x+.19,x+step-.18,head-.49,head-.44,ivory,-.36);
-      panel(x+.29,x+.92,1.6,2.19,ivory,-.33);
+      panel(x+.19,x+step-.18,head-.49,head-.44,ivory,back+.12);
+      panel(x+.29,x+.92,1.6,2.19,ivory,back+.15);
       for(let k=0;k<4;k++)
-        panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,-.31);
+        panel(x+.36,x+.85,1.68+k*.12,1.72+k*.12,tint,back+.17);
     }
     ledge(w-.105,w,.02,head,tint,.062);
   }

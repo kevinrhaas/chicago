@@ -35,7 +35,11 @@ close(span,559.314);
 for (const tier of ['light','full']) {
   const layer=await createFairDistricts([{year:'1933',buildings:[site]}],field.sample,null,tier);
   assert.deepEqual(layer.footprints.map(f=>f.pts),site.parts.map(p=>p.pts));
-  assert.equal(layer.pieces.length,1);
+  // Both towers share one static draw. The moving cars each have a
+  // shell and share a separate instanced window draw.
+  assert.equal(layer.pieces.length,12);
+  assert.equal(layer.pieces.filter(({piece})=>piece.name.includes(':rocket:')).length,10);
+  assert.equal(layer.pieces.find(({piece})=>piece.name.endsWith(':glazing')).piece.count,10);
   const [{piece,pick}]=layer.pieces;
   const {position,normal,aFairFinish}=piece.geometry.attributes;
   const tops=[0,0],p=new Vector3();

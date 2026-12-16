@@ -1,4 +1,15 @@
 export const CHANGELOG = [ // newest first
+  { v: 3901, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Walk the Forestry veranda and compare six fair exhibits', kind: 'improvement',
+    items: [
+      'In 1893, walk among the bark-covered columns at Forestry and examine the Canada Pavilion and the intact Cold Storage House.',
+      'In 1933, look through the Wings of a Century seating toward the lake and inspect the States Building and Glass Block Building.',
+      'Open Photos to compare period views of all the state and territorial pavilions and three lagoon bridges.',
+    ] },
+  { v: 3900, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Wooded Island in July 1893', kind: 'improvement',
+    items: [
+      'Look across the lagoon at arching willow sprays and fans of rushes beneath varied tree crowns.',
+      'Look closely at the leaves on the garden shrubs. Four tree trunks and one shrub now stand clear of the paths.',
+    ] },
   { v: 3899, ts: '2026-12-16T03:50:16.241Z', date: 'Dec 15, 2026, 9:50 PM CT', title: 'More room to explore Prairie Avenue in 32-bit Chrome', kind: 'fix',
     items: [
       'Loading the neighborhood now reserves less memory, leaving more room to open the map and inspect Glessner House.',

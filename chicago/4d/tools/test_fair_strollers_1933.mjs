@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// Keep the entire walking envelope clear, including the broom reach and
+// unoccupied transit lanes. The 1933 crowd shares the routes in both tiers.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {register} from 'node:module';
+import {loadHeightfield} from './measure_anchors.mjs';
+import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
+register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next){
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`),import.meta.url);
+const {createContext}=await import('../renderers/web/js/context.js');
+const dataBase=new URL('../data/',import.meta.url);
+const read=async name=>JSON.parse(await readFile(new URL(name,dataBase)));
+const scene=await read('scenes/1933.json'), doc=await read('context/1933.json');
+const field=await loadHeightfield(scene.terrain_epoch);
+const terrain={surfaceHeight:field.sample,walkHeight:field.sample,
+  isWater:(e,n)=>!field.contains(e,n)||field.sample(e,n)<=field.meta.water_surface_m};
+const original=globalThis.fetch;
+const detail=process.argv.includes('--full')?'full':'light';
+let city;
+try{
+  globalThis.fetch=async url=>new Response(await readFile(url));
+  city=await createContext({sceneId:'1933',dataBase,terrain,detail});
+}finally{globalThis.fetch=original;}
+
+// Index the actual pavement triangles and obstacles together. Distances
+// from the complete polylines are checked every quarter metre.
+const tiles=new Map();
+function bucket(x,y){
+  const key=x*10000+y;
+  if(!tiles.has(key))tiles.set(key,{paving:[],avoid:[]});
+  return tiles.get(key);
+}
+function index(pts,r,id){
+  const xx=pts.map(p=>p[0]), yy=pts.map(p=>p[1]);
+  const x0=Math.floor((Math.min(...xx)-r)/12),x1=Math.floor((Math.max(...xx)+r)/12);
+  const y0=Math.floor((Math.min(...yy)-r)/12),y1=Math.floor((Math.max(...yy)+r)/12);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+    const tile=bucket(x,y);
+    if(id)tile.avoid.push({pts,r,id});
+    else tile.paving.push(pts);
+  }
+}
+function inside(e,n,pts){
+  let yes=false;
+  for(let i=0;i<pts.length;i++){
+    const [a,b]=pts[i], [x,y]=pts[(i+1)%pts.length];
+    if((b>n)!==(y>n)&&e<a+(x-a)*(n-b)/(y-b))yes=!yes;
+  }
+  return yes;
+}
+function near(e,n,pts,r){
+  if(pts.length>2&&inside(e,n,pts))return true;
+  for(let i=0;i<pts.length;i++){
+    const [a,b]=pts[i], [x,y]=pts[(i+1)%pts.length],u=x-a,v=y-b;
+    const t=Math.max(0,Math.min(1,((e-a)*u+(n-b)*v)/(u*u+v*v||1)));
+    if((e-a-u*t)**2+(n-b-v*t)**2<r*r)return true;
+  }
+  return false;
+}
+city.group.traverse(mesh=>{
+  if(!mesh.name.startsWith('context:fair:walk:')||mesh.name.endsWith(':edging'))return;
+  const g=mesh.geometry,p=g.attributes.position;
+  const point=i=>[p.getX(i),-p.getZ(i),p.getY(i)];
+  for(let j=0;j<g.index.count;j+=3){
+    const tri=[0,1,2].map(k=>point(g.index.getX(j+k)));
+    if(tri.every(p=>Math.abs(p[2]-field.meta.max_m-.082)<.001))index(tri,0);
+  }
+});
+const box={e0:1400,e1:3400,n0:-7000,n1:-1900};
+for(const r of [...city.routeFeatures(box).footprints,...city.decks])
+  if(!r.moving&&r.pts?.length>=3)index(r.pts,1.8,r.id);
+for(const [t,x,y,h,yaw,,w,d] of doc.fair_furnishings){
+  if(w){
+    const a=yaw*Math.PI/180, c=Math.cos(a),s=Math.sin(a);
+    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+      [x+(u*w*c+v*d*s)/2,y+(v*d*c-u*w*s)/2]);
+    index(pts,1.8,t);
+  }else{
+    const extra={bench:1.35,kiosk:2.2,awning:2.2,planter:.75,parasol:1.8,shrub:1.1}[t]??.45;
+    index([[x,y]],extra+1.8,t);
+  }
+}
+for(const p of city.fairTransit.places)index([[p.e,p.n]],5,p.id);
+for(const {name,pts} of city.fairTransit.map.lines){
+  if(name==='Sky Ride')continue;
+  const r=name.startsWith('Rickshaw')?5.7:name.startsWith('Roller chair')?4.5:4.9;
+  for(let i=1;i<pts.length;i++)index([pts[i-1],pts[i]],r,name);
+}
+index([[2360,-3277]],15,'miniature railroad');
+for(const p of scene.anchors.concat(scene.spawn))index([[p.local_e,p.local_n]],3.4,p.id??'arrival');
+const all=fairStrollers1933(doc);
+assert.equal(new Set(all.map(r=>r.id)).size,all.length);
+const children=all.filter(r=>r.child);
+assert.ok(children.length>=5);
+for(const child of children){
+  const adult=all.find(r=>!r.child&&r.site===child.site&&r.phase===child.phase&&r.speed===child.speed);
+  assert.ok(adult,child.id);
+  for(const [i,[e,n]] of child.path.entries()){
+    const [a,b]=adult.path[i];
+    assert.ok(Math.abs(Math.hypot(a-e,b-n)-.92)<.001,child.id);
+  }
+}
+let count=0,metres=0;
+for(const p of all){
+  if(p.stop)continue;
+  const path=p.path??[[p.e,p.n]];
+  if(p.path)assert.ok(p.speed>.7&&p.speed<1.5&&p.phase>=0&&p.phase<1&&path.length>1);
+  const check=(e,n)=>{
+    count++;
+    const tile=bucket(Math.floor(e/12),Math.floor(n/12));
+    const at=p.site+' '+p.id+' at '+e.toFixed(2)+', '+n.toFixed(2);
+    assert.ok(!terrain.isWater(e,n),at);
+    assert.ok(Math.abs(field.sample(e,n)+p.dy-field.meta.max_m-.082)<.01,at);
+    assert.ok(tile.paving.some(tri=>inside(e,n,tri)),at);
+    for(const {pts,r,id} of tile.avoid){
+      if(id===p.id)continue;
+      const margin=p.action==='sweep'?0:1.2;
+      assert.ok(!near(e,n,pts,r-margin),at+' near '+id);
+    }
+  };
+  check(...path[0]);
+  for(let i=1;i<path.length;i++){
+    const [e,n]=path[i-1],[x,y]=path[i],len=Math.hypot(x-e,y-n);
+    metres+=len;
+    const steps=Math.ceil(len/.25);
+    for(let k=1;k<=steps;k++)check(e+(x-e)*k/steps,n+(y-n)*k/steps);
+  }
+  // Two people retain a body clearance of .75 m from any other path.
+  if(p.path){
+    for(let i=1;i<path.length;i++)index([path[i-1],path[i]],1.95,p.id);
+  }else index(path,p.action==='sweep'?3.15:1.95,p.id);
+}
+console.log(all.length,'people,',children.length,'accompanied children,',Math.round(metres),'m,',count,'positions checked');
+// Check every waiting visitor against the walkable ground, overhead
+// shelter, columns and railings. Keep the entire boarding area clear.
+const T=await import('three');
+const seats=all.filter(p=>p.stop);
+const stations=city.fairTransit.places.filter(p=>/:(ic_|crt_\d|lagoon_)/.test(p.id));
+const deckGroups=new Map();
+for(const p of seats){
+  const y=field.sample(p.e,p.n)+p.dy;
+  const at=p.id+' at '+p.site;
+  const key=p.stop==='ic_18th_1933'?'ic_platform_1933':p.stop;
+  const deck=city.decks.find(d=>d.id?.startsWith(key)&&['platform','float'].includes(d.kind)
+    && Math.abs(d.y-y)<.001&&inside(p.e,p.n,d.pts));
+  assert.ok(deck,at+' deck');
+  const stop=stations.find(s=>s.id==='stop:1933:'+p.stop);
+  assert.ok(Math.hypot(stop.e-p.e,stop.n-p.n)>4.5,at+' near boarding');
+  // The map traces the centre of the three elevated tracks. Allow
+  // 3.63 m to the local track and another 1.33 m to the car side.
+  for(const {name,pts} of city.fairTransit.map.lines){
+    const gap=name==='South Side Elevated'?6.2:name==='Illinois Central'?3.1:
+      name==='North and South Lagoons'||name==='Water Gate gondola'?6.7:0;
+    if(gap)for(let j=1;j<pts.length;j++)
+      assert.ok(!near(p.e,p.n,[pts[j-1],pts[j]],gap),at+' near '+name);
+  }
+  for(let j=0;j<12;j++){
+    const t=j*Math.PI/6;
+    assert.ok(inside(p.e+.61*Math.cos(t),p.n+.61*Math.sin(t),deck.pts),at+' edge');
+  }
+  const box=new T.Box3(new T.Vector3(p.e-.45,y+.028,-p.n-.45),new T.Vector3(p.e+.45,y+2.01,-p.n+.45));
+  for(const [,other] of deckGroups)assert.ok(!other.intersectsBox(box),at+' waiting room');
+  deckGroups.set(at,box);
+}
+for(const stop of stations){
+  const waiting=seats.filter(p=>stop.id==='stop:1933:'+p.stop);
+  assert.ok(waiting.length>=2&&waiting.length<=3,stop.label+' waiting party');
+}
+const tri=new T.Triangle();
+city.group.updateMatrixWorld(true);
+city.group.traverse(mesh=>{
+  if(!mesh.isMesh||mesh.isSkinnedMesh)return;
+  const g=mesh.geometry,p=g.attributes.position,m=new T.Matrix4();
+  if(!g.boundingBox)g.computeBoundingBox();
+  for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+    if(mesh.isInstancedMesh){
+      mesh.getMatrixAt(i,m);m.premultiply(mesh.matrixWorld);
+    }else m.copy(mesh.matrixWorld);
+    const local=g.boundingBox.clone().applyMatrix4(m);
+    const nearby=[...deckGroups].filter(([,box])=>box.intersectsBox(local));
+    if(!nearby.length)continue;
+    const point=(v,k)=>v.fromBufferAttribute(p,g.index?g.index.getX(k):k).applyMatrix4(m);
+    for(let j=0;j<(g.index?.count??p.count);j+=3){
+      point(tri.a,j);point(tri.b,j+1);point(tri.c,j+2);
+      for(const [at,box] of nearby)if(box.intersectsTriangle(tri))assert.fail(at+' inside '+mesh.name);
+    }
+  }
+});
+console.log(stations.length,'stations and landings,',seats.length,'waiting passengers');
+city.dispose();

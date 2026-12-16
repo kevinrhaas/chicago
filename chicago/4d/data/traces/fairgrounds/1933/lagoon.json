@@ -10,11 +10,12 @@
     {
       "id": "sky_ride_1933",
       "label": "Sky Ride",
-      "note": "Rocket cars carried passengers across the lagoon 200 feet above the ground. Visitors could also ride to the upper platforms of the two 628-foot steel towers. The April insurance map locates the towers. The bracing, paint and positions of the cars are estimates.",
+      "note": "Rocket cars carried passengers across the lagoon 200 feet above the ground. Visitors could also ride to the upper platforms of the two 628-foot steel towers. The April insurance map locates the towers. The model follows Lohr’s engineering account of ten circulating cars. Bracing, paint and dispatch intervals are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
-        "kaufmann_fabry_century_progress_panorama_1933"
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "lohr_fair_management_sky_ride"
       ],
       "parts": [
         {
@@ -8290,7 +8291,7 @@
     {
       "id": "enchanted_island",
       "label": "Enchanted Island",
-      "note": "Five acres between the lake and the lagoon belonged to children. They could slide down Magic Mountain, ride a miniature train or visit a fairy castle. The curved arcade follows the April plan, and period illustrations suggest the roof colors. Some rides and figures are missing from this view.",
+      "note": "Five acres between the lake and the lagoon belonged to children. They could slide down Magic Mountain, ride a miniature train or visit a fairy castle. The curved arcade follows the April plan, and period illustrations suggest the roof colors. The guide lists the miniature railroad. Its track, platform and train design are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -11698,13 +11699,14 @@
     {
       "id": "flying_turns_entrance",
       "label": "Flying Turns entrance",
-      "note": "The fair guide compared Flying Turns to a toboggan and a roller coaster. The April plan describes iron-banded wood troughs on timber supports, rising to 40 feet. The stacked turns, open bracing and railed ascent follow Midway views. The heights of individual turns and the way they connect behind the shed are estimates.",
+      "note": "The fair guide compared Flying Turns to a toboggan and a roller coaster. The April plan describes iron-banded wood troughs on timber supports, rising to 40 feet. The stacked turns, open bracing and railed ascent follow Midway views. The five-car train seats three per car in single file. The heights of individual turns, hidden connections and ride timing are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
         "chicagology_midway_views",
         "loc_chicago_midway_1933",
-        "loc_midway_amusement_1933"
+        "loc_midway_amusement_1933",
+        "rcdb_3469_flying_turns_1933"
       ],
       "parts": [
         {

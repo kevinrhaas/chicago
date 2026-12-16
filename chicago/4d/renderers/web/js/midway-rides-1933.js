@@ -1,6 +1,7 @@
 // Sanborn sheet 3 locates the rings. The inclined entry, scalloped train,
 // striped pylons and lamp arches follow LC-USZ62-30120 and the southward
-// Midway photograph. The two rides are shown at rest.
+// Midway photograph. The trains and loading gates move independently.
+import { midwayService } from './midway-service-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -40,7 +41,7 @@ export function drawMidwayRide(record,datum,bottom,api) {
     const u=side.xy(0,k), v=side.xy(side.w,k), w=side.xy(side.w,-k), x=side.xy(0,-k);
     quad([u,za-k],[v,zb-k],[v,zb+k],[u,za+k],tint);
     quad([w,zb-k],[x,za-k],[x,za+k],[w,zb+k],tint);
-    if(!light) quad([u,za+k],[v,zb+k],[w,zb+k],[x,za+k],tint);
+    if(!light || thick>.1) quad([u,za+k],[v,zb+k],[w,zb+k],[x,za+k],tint);
   }
 
   // The displays close at the perimeter rail. Visitors can walk all the
@@ -123,117 +124,29 @@ export function drawMidwayRide(record,datum,bottom,api) {
     const ai=inset(a,radius-4.6),bi=inset(b,radius-4.6);
     quad([a,lo],[b,hi],[bi,hi],[ai,lo],i%2?'#89705a':boards);
     quad([bi,h-.06],[ai,h-.06],[ai,lo],[bi,hi],dark);
-    for(const r of [radius-1.69,radius-3.47])
-      rail(inset(a,r),inset(b,r),lo+.065,hi+.065,metal,.115);
     post(a,lo-.09,lo+1.01,.033,metal);
-    for(const z of [.51,1]) rail(a,b,lo+z,hi+z,z===1?brass:metal);
+    if(i===0) {
+      // Clear the middle of the front railing for a working gate.
+      for(const side of [-1,1]) {
+        const hinge=xy(.65*side);
+        post(hinge,h-.09,h+1.01,.033,metal);
+        for(const z of [.51,1])rail(side<0?a:b,hinge,h+z,h+z,z===1?brass:metal);
+      }
+    } else for(const z of [.51,1])rail(a,b,lo+z,hi+z,z===1?brass:metal);
   }
   slab(pts.map(p=>mix(center,p,1-4.6/radius)),at(h-.06),dark);
 
-  // Two rows of framing at each open-sided car. On the smaller ride the
-  // rounded hoods carry individual bulbs along their outside arches.
-  function car(t,index) {
-    const r=radius-2.58, mid=polar(r,t);
-    const f=frame(polar(r,t-.05),polar(r,t+.05));
-    const pos=(x,y)=>f.xy(x+f.w/2,y+r*(1-Math.cos(.05)));
-    const z=rise(t)+.12, half=lindy?1.34:1.13;
-    // Pitch the car along its chord so that both axles meet the track.
-    const slope=(rise(t+half/r)-rise(t-half/r))/(2*half);
-    const point=(x,y,d)=>[pos(x,y),z+slope*x+d];
-    const box=(x1,x2,y1,y2,a,b,tint,cap)=>{
-      const corners=v=>[point(x1,y2,v),point(x2,y2,v),point(x2,y1,v),point(x1,y1,v)];
-      const low=corners(a), high=corners(b);
-      low.forEach((p,i)=>{
-        const j=(i+1)%4;
-        quad(p,low[j],high[j],high[i],tint);
-      });
-      quad(...high,cap);
-    };
-    const body=lindy?red:index%2?blue:'#742e29';
-    box(-half,half,-.8,.8,0,.25,body,dark);
-    box(-half,-half+.25,-.78,.78,.25,1.12,body,brass);
-    if(!light) box(-half+.25,-.24,-.74,.74,.25,.55,ink,'#633b32');
-    box(half-.21,half,-.78,.78,.25,.72,body,brass);
-    if(!light) for(const y of [-.78,.78]) {
-      const left=-half+.19,right=half-.1;
-      rail(pos(left,y),pos(right,y),z+1.03+slope*left,z+.61+slope*right,brass,.06);
-      rail(pos(left,y),pos(right,y),z+.59+slope*left,z+.33+slope*right,body,.13);
+  // The walls are faceted, but the running rails are round. Bound the
+  // chord error under each wheel to a few millimetres on both rides.
+  const segments=lindy?96:144;
+  for(const r of [radius-1.69,radius-3.47]) {
+    for(let i=0;i<segments;i++) {
+      const t=tau*i/segments,u=tau*(i+1)/segments;
+      rail(polar(r,t),polar(r,u),rise(t)+.0875,rise(u)+.0875,metal,.115);
     }
-    // In the street view the light bands curve inward below the bulb
-    // arches. Join each pair of curved bows to the car body on both
-    // sides. The lower bend is steeper than the arched roof above it.
-    function bow(side,y) {
-      const segments=light?3:7;
-      const pointOn=(i,u,d)=>{
-        const t=Math.PI*i/(2*segments);
-        const x=side*(.53+(.81-u)*Math.cos(t));
-        return point(x,y+d,1.45-(1.26-u)*Math.sin(t));
-      };
-      for(let i=0;i<segments;i++) {
-        const j=i+1, a=pointOn(i,0,0), b=pointOn(j,0,0);
-        const c=pointOn(j,.072,0), d=pointOn(i,.072,0);
-        // In Light the back row uses a single outward-facing sheet.
-        const facing=light && y<0 ? -side : side;
-        if(facing===1) quad(a,d,c,b,ivory);
-        else quad(a,b,c,d,ivory);
-        if(light) continue;
-        const e=pointOn(i,0,-.085), f=pointOn(j,0,-.085);
-        const g=pointOn(j,.072,-.085), k=pointOn(i,.072,-.085);
-        if(side===1) {
-          quad(e,f,g,k,metal);
-          quad(a,b,f,e,blue);
-          quad(d,k,g,c,blue);
-        } else {
-          quad(k,g,f,e,metal);
-          quad(e,f,b,a,blue);
-          quad(c,g,k,d,blue);
-        }
-      }
-    }
-    const lip=lindy?1.52:1.71, depth=lindy?.54:.42;
-    for(const side of [-1,1]) {
-      if (lindy) {
-        bow(side,.858);
-        bow(side,-.759);
-      } else for(const sideY of [-.77,.77]) {
-        const x=side*(half-.052), floor=z+slope*x;
-        post(pos(x,sideY),floor+.24,floor+lip+depth-.022,.042,metal);
-      }
-    }
-    const m=light?(lindy?6:2):lindy?12:6;
-    const roof=(i,y,d=0)=>{
-      const x=2*i/m-1;
-      const curve=lindy?1-x*x:x*x;
-      return point(half*x,y,lip+depth*curve+d);
-    };
-    for(let i=0;i<m;i++) {
-      const j=i+1;
-      quad(roof(i,.86),roof(j,.86),roof(j,-.86),roof(i,-.86),body);
-      if(!light) {
-        quad(roof(i,-.86,-.045),roof(j,-.86,-.045),roof(j,.86,-.045),roof(i,.86,-.045),ink);
-        quad(roof(i,.871,-.032),roof(j,.871,-.032),roof(j,.871),roof(i,.871),brass);
-      }
-      quad(roof(i,.86,-.19),roof(j,.86,-.19),roof(j,.86),roof(i,.86),lindy?blue:body);
-      quad(roof(j,-.86,-.12),roof(i,-.86,-.12),roof(i,-.86),roof(j,-.86),brass);
-      if(lindy) bulb(...roof(i+.5,.875,-.092),.065);
-      else if(i===m/2) {
-        // The light dots at Bozo hang beneath the hollows of the
-        // scalloped edges between each adjacent pair of supports.
-        post(pos(0,.852),z+lip-.29,z+lip-.05,.027,metal);
-        bulb(...point(0,.852,lip-.336),.085);
-      }
-      if (!light && !lindy) {
-        quad(roof(i,.873,-.191),roof(j,.873,-.191),roof(j,.873,-.143),roof(i,.873,-.143),brass);
-      }
-      if(!light && (i===0 || j===m)) {
-        const k=i===0?i:j, y=i===0?-.86:.86;
-        quad(roof(k,y,-.055),roof(k,-y,-.055),roof(k,-y),roof(k,y),metal);
-      }
-    }
-    if(lindy) rail(center,mid,h+.05,z+.015,dark,.15);
   }
-  const cars=lindy?10:28;
-  for(let i=0;i<cars;i++) car((i+.5)*tau/cars,i);
+  const {service,meshes}=midwayService({record,lindy,light,xy,polar,radius,datum,rise});
+  api.addService(service,meshes);
 
   if(lindy) {
     // The postcard shows a pale circular brow behind the nearer cars,
@@ -263,7 +176,6 @@ export function drawMidwayRide(record,datum,bottom,api) {
   // remain strokes, since neither photograph resolves another word.
   function board() {
     const half=lindy?1.46:2.31, m=lindy?12:1;
-    const face=frame(xy(-half),xy(half));
     const arch=x=>lindy?.17*(1-(x/half)**2):0;
     const base=lindy?2.92:4.49, height=lindy?.78:1.19;
     const pt=(x,z,d)=>[xy(x,d),base+arch(x)+z];
@@ -291,15 +203,17 @@ export function drawMidwayRide(record,datum,bottom,api) {
         }
       }
     }
-    const word=signWriter(datum,api);
-    if(lindy) {
-      const condensed={xy:(x,d)=>xy(x*.59,d)};
-      [...'LINDY LOOP'].forEach((letter,i)=>{
-        const u=[-1.176,-.965,-.752,-.475,-.192,0,.19,.507,.814,1.114][i];
-        word(condensed,letter,u/.59-.205,base+.155+arch(u),.454,ink,{radius:.107,depth:.073});
-      });
-    } else word({xy:(x,d)=>face.xy(half+x*.725,d)},'BOZO',-1.57,base+.235,.71,ink,{
-      radius:.112,advance:1.17,depth:.079,glyphs:{Z:[[[.06,.96],[.81,.96],[.06,.04],[.81,.04]]]}
+    // Fit the outside edges of the enamel at constant spacing. Following
+    // the arch per vertex keeps the N inside the trim even at the miters.
+    const word=signWriter(datum,{light,vertex:([x,d],z,c)=>vertex(xy(x,d),z+arch(x),c)});
+    const panel={xy:(x,d)=>[x,d]};
+    if(lindy)word(panel,'LINDY LOOP',-1.29,base+.155,.454,ink,{
+      width:2.58,gap:.053,space:.152,radius:.098,depth:.046,
+      glyphs:{N:[[[.09,0],[.09,1]],[[.81,0],[.81,1]],[[.09,.94],[.81,.06]]]}
+    });
+    else word(panel,'BOZO',-1.148,base+.235,.71,ink,{
+      width:2.296,gap:.084,radius:.112,depth:.079,
+      glyphs:{Z:[[[.04,.94],[.86,.94]],[[.04,.06],[.86,.06]],[[.79,.9],[.11,.1]]]}
     });
   }
   board();

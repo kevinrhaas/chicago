@@ -36,7 +36,7 @@ const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
-function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate}) {
+function model(kind, tint, light, {historic, serving=false, close=true, tagFairCloth, flying, tubHeight, esplanade=false, avenue=false, aspect=1, gate}) {
   const cloth=historic&&tagFairCloth&&banners.has(kind)?[]:null;
   let part=0, root=0;
   const tags=[], leafUv=[];
@@ -266,11 +266,23 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
     drawMidwayBooth(gate,accent,light,{box,pole,taper,tri});
   } else if (booths.has(kind)) {
     const stall=kind==='awning';
-    box(0,0,0,.97,.36,.68,stall?walnut:limestone);
-    box(0,.345,0,1.02,.034,.74,accent);
-    for(const x of [-.464,.464]) for(const z of [-.305,.305]) box(x,.37,z,.046,.37,.046,walnut);
+    if (serving) {
+      // Open 1933 kiosks. The four-sided counter leaves room for
+      // someone to stand at grade inside the original perimeter.
+      for(const s of [-1,1]) {
+        box(0,0,.303*s,.97,.285,.074,stall?walnut:limestone);
+        box(.448*s,0,0,.074,.285,.532,stall?walnut:limestone);
+        box(0,.285,.31*s,1.02,.025,.12,accent);
+        box(.45*s,.285,0,.12,.025,.50,accent);
+      }
+    } else {
+      box(0,0,0,.97,.36,.68,stall?walnut:limestone);
+      box(0,.345,0,1.02,.034,.74,accent);
+    }
+    const sill=serving ? .31 : .37;
+    for(const x of [-.464,.464]) for(const z of [-.305,.305]) box(x,sill,z,.046,.74-sill,.046,walnut);
     if (!stall) {
-      box(0,.374,.311,.95,.35,.034,walnut);
+      box(0,serving ? .31 : .374,.311,.95,serving ? .414 : .35,.034,walnut);
       box(0,.705,0,1.15,.055,.85,accent);
       box(0,.76,0,1.15,.24,.85,canvas,.04);
       for(let i=0;i<12;i++) box((i-5.5)*.094,.655,-.413,.092,.05,.02,i%2?canvas:accent,.56);
@@ -283,7 +295,11 @@ function model(kind, tint, light, {historic, close=true, tagFairCloth, flying, t
         }
       }
     }
-    if(!light) for(let i=0;i<6;i++) box((i-2.5)*.134,.38,-.19,.117,.057,.14,i%2?'#bf8334':'#813f28');
+    if(!light) for(let i=0;i<6;i++) {
+      const tint=i%2?'#bf8334':'#813f28';
+      if(serving) box((i<3?-1:1)*(.277+(i%3)*.071),.31,-.303,.062,.038,.09,tint);
+      else box((i-2.5)*.134,.38,-.19,.117,.057,.14,tint);
+    }
   } else if (kind==='lido_floor') {
     // Two red terraces and the short flights connecting their levels.
     box(0,0,0,1,.96,1,'#724739');
@@ -729,7 +745,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
     // compact planting beyond the bed's far edge plus walking distance.
     const split = !light && ['flowerbed', 'urn', 'planter'].includes(kind);
     for (const distant of split ? [false, true] : [false]) {
-      const geo = model(kind, tint, light || distant, {historic, tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate});
+      const geo = model(kind, tint, light || distant, {historic, serving:year==='1933', tagFairCloth, flying, tubHeight:plantings?.TUB_HEIGHT, esplanade, avenue, aspect, gate});
       const living = plants.has(kind) && !(plantings && kind === 'cypress');
       let surface = esplanade && kind==='pool' ? terrazzoWater(confidence) :
         year === '1933' && kind === 'pool' && tint ? readingPool(confidence) : living ? foliage : material;

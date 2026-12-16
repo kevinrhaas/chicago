@@ -90,6 +90,10 @@ Use the [Midway viewing guide](MIDWAY-VIEWS.md) for T-4340. It brings together t
 
 Check [the pavilion and home views](ENTRANCE-VIEWS.md) after changes to a display or door. See the [1893 endpoint register](1893/ENTRANCE-WALKS.md) before changing a wall or a step, and [the 1933 home group](1933/MODEL-HOMES.md) for the location and identification of the houses.
 
+## Wooded Island and the 1893 grounds
+
+T-4362. Walk to E 4480 N −11397 on Wooded Island and face west to Horticulture. Inspect the layered banks from the lagoon. [Planting evidence, camera positions and five changes at path edges](1893/WOODED-ISLAND-PLANTING.md) distinguish the observed outlines from the estimated tree forms. Check the five remaining trees in courts, terraces and edging against evidence for tree pits before moving them.
+
 ## Jackson Park water and walking routes
 
 Compare [ten waterfront views](WATERFRONT.md) at walking height and check the [1893 route survey](1893/WATERFRONT-WALKS.md) before editing a bridge landing or the Casino terrace.
