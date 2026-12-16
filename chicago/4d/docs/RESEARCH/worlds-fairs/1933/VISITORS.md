@@ -43,13 +43,19 @@ The [Midway photograph](../../../../data/sources/loc_chicago_midway_1933.json), 
 
 Start in the Hall of Science court. A pair walks past the carillon axis. At Enchanted Island, watch a family stroll from the entrance. At the two Greyhound approaches, look for parties waiting on the paved side of the lane. From the southbound Cermak platform, look north along the tracks and across to the other platform. At 18th Street on the Illinois Central, the waiting passengers stand under the older shelters, clear of the short raised boarding section. Visitors on the five shuttle floats and at the Water Gate leave the boarding lip free.
 
-These anonymous outings are a light sampling of a summer Saturday. The [1933 fair](TRANSIT.md) has 140 walking parties covering 207 people, including eight children accompanied by adults. Small parties share a pace on parallel paths. Sightseers pause by the courts, the Midway shows and the entrances. Two or three passengers wait on each of 27 platforms and floats. They remain there as the vehicles come and go. The party sizes, exact paths, poses, attendants' posts and times are liberties. No person is identified from a photograph.
+These anonymous outings are a light sampling of a summer Saturday. The [1933 fair](TRANSIT.md) has 140 out-and-back walking parties covering 207 people, including eight children accompanied by adults. Small parties share a pace on parallel paths. Sightseers pause by the courts, the Midway shows and the entrances. Two or three passengers wait on each of 27 platforms and floats. They remain there as the vehicles come and go. The party sizes, exact paths, poses, attendants' posts and times are liberties. No person is identified from a photograph.
 
 From the 4D directory, run `node tools/test_fair_strollers_1933.mjs` for Light and repeat with `--full` for Full. The check samples every quarter metre against paving, walls, steps, furnishings and transit routes. It also checks deck heights and edges, platform obstructions at body height, vehicle clearance and space for boarding.
 
+## Promenade crowds
+
+An additional 594 walkers follow 234 circuits laid out on the [mapped walks and courts](ROUTE-AUDIT.md). Each route runs down one side of a strip of paving and returns on the other, with rounded ends and 1.8 metres between the two streams. Another 36 visitors wait near the Sky Ride, Midway attractions and House of Tomorrow. The lines stay in place. People do not board from these queues.
+
+Look for a visitor turning to take in the carillon or a Sky Ride tower before continuing. On 57 circuits, walkers slow down and turn toward a nearby landmark. They keep going on the other 177. Walking companions on the out-and-back routes glance sideways, then turn toward each other for a gesture and a nod. The paths, timing and exchanges illustrate a possible outing. The photographs document how people used the fair and provide no record of those individual journeys.
+
 ## What moves and when
 
-There are 423 places for people across the whole model at 9:15 a.m. The grouping leaves the walks open. Of these, 307 represent visitors, customers and waiting passengers. The [entrance and show staff](FAIR-USHERS.md), [refreshment workers](FAIR-VENDORS.md), promenade guides and grounds crew account for the other 116.
+There are 1,053 places for people across the whole model at 9:15 a.m. The grouping leaves the walks open. Of these, 937 represent visitors, customers and waiting passengers. The [entrance and show staff](FAIR-USHERS.md), [refreshment workers](FAIR-VENDORS.md), promenade guides and grounds crew account for the other 116.
 
 Morning visitors arrive at 9 a.m. in the model. Most leave by 10 p.m. A few Midway groups stay later. The eleven sweeping positions follow the day maintenance hours. A smaller cleanup crew works overnight. Police remain at the gates. Individuals, shift changes, gestures and the timing of each group's departure are liberties. The people waiting for trains and boats stay on the platforms as vehicles arrive. They do not occupy the visitor's seat. There are no simulated cash transactions.
 

@@ -189,7 +189,8 @@ export function wardrobe(stride){
     mesh.add(feet);
     // Allow each broom's lower fibres to flex independently.
     if(tool)tool.geometry=brush.geometry.clone();
-    function pose(t,metres,walking){
+    function pose(t,metres,walking,attention){
+      const amount=walking?(attention?.stride??1):0;
       const phase=metres/.89%1;
       const frame=stride[Math.floor(phase*stride.length)%stride.length];
       const swing=Math.cos(tau*phase), beat=Math.sin(1.74*t);
@@ -205,12 +206,12 @@ export function wardrobe(stride){
         const [angle,flex,sole]=frame[i];
         const extend=Math.min(-flex*.42,.089)*(1-T.MathUtils.smoothstep(sole,.075,.126));
         const a=angle-extend,b=flex+2*extend;
-        thigh.rotation.x=walking?-a:0;
-        calf.rotation.x=walking?-b:0;
-        foot.rotation.x=walking?a+b:0;
+        thigh.rotation.x=-a*amount;
+        calf.rotation.x=-b*amount;
+        foot.rotation.x=(a+b)*amount;
         lift=Math.min(lift,.91-.42*Math.cos(thigh.rotation.x)-.409*Math.cos(foot.rotation.x)-.081);
         const arm=rig['upperArm'+side],forearm=rig['forearm'+side];
-        arm.rotation.set(walking?sign*swing*.245:-.035,.02*beat,.02*sign);
+        arm.rotation.set(-.035+amount*(sign*swing*.245+.035),.02*beat,.02*sign);
         forearm.rotation.set(-.075,0,0);
         if(i && action==='sell'){
           const reach=(compact ? .14:.4)+.041*beat;
@@ -261,8 +262,13 @@ export function wardrobe(stride){
         }
         feet.instanceMatrix.needsUpdate=true;
       }
-      rig.torso.rotation.set(lean,walking ? .058*swing:cloth?0:.038*Math.sin(t*.52),0);
+      rig.torso.rotation.set(lean,amount*.058*swing+(1-amount)*(cloth?0:.038*Math.sin(t*.52)),0);
       rig.head.rotation.set((lowTable?-.4:0)+.04*Math.sin(1.1*t),.19*Math.sin(t*.67)+.08*beat,.018*beat);
+      if(attention){
+        rig.head.rotation.y-=attention.glance;
+        rig.head.rotation.x+=attention.pitch;
+        rig.forearmR.rotation.x-=attention.gesture;
+      }
       if(tool||cloth){
         mesh.updateWorldMatrix(true,true);
         hand.set(-.017,-.312,.03);
