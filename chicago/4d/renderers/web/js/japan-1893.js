@@ -304,41 +304,6 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       return;
     }
 
-    // Plate 55. Low planting hides some of the southern veranda
-    // supports. Confine it to the surveyed apron below the rail.
-    if(index===3) {
-      const front=-D-.173;
-      const tones=['#486135','#6b783e','#556b34','#84904d'];
-      for(let i=0;i<26;i++) {
-        const x=(W-.27)*(2*i/25-1);
-        const h=.5+.13*Math.sin(i*.88)+.094*Math.cos(i*1.37);
-        const z=front+.027*Math.cos(i*4.17);
-        const crown=[x,h,z+.069], rim=[x-.06,h*.54,z-.12];
-        const count=light?6:10;
-        const arch=k=>{
-          const t=k*Math.PI/count;
-          return [x+.29*Math.cos(t),h*(.47+.51*Math.sin(t)),z-.09*Math.sin(t)];
-        };
-        for(let k=0;k<count;k++) {
-          const a=arch(k),b=arch(k+1);
-          face(tones[(i+k)%4],rim,a,b);
-          face(tones[(i+k+1)%4],b,a,crown);
-        }
-        const left=arch(count),right=arch(0),l=[left[0],base,z],r=[right[0],base,z];
-        face(tones[0],l,r,rim);
-        face(tones[2],l,rim,left);
-        face(tones[2],rim,r,right);
-        for(let j=0;j<(light?6:13);j++){
-          const t=j*2.4+i;
-          const sx=.257*Math.sin(t),sy=.064*Math.cos(t);
-          const root=[x-.05,h*.52,z-.094], tip=[x+sx,h+.063+sy,z-.063+sy];
-          const u=[x+sx*.61-.076,h*.79,z-.138];
-          const v=[x+sx*.61+.076,h*.79,z-.138];
-          face(tones[(i+j+1)%4],root,v,tip,u);
-        }
-      }
-    }
-
     // Veranda rails break at the central east stair and covered passages.
     // Paper lights, shutter grid, exposed beams and rafter tails.
     for(const across of [false,true]) for(const side of [-1,1]) {
@@ -396,11 +361,70 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         }
         continue;
       }
-      const south=index===3&&!across&&side>0;
-      // Raised timber walk boards with visible joints and a lower
-      // carrying beam in the south elevation of the end pavilion.
+      const apron=index===3&&side>0, south=apron&&!across;
+      // Plate 55. Low, uneven planting turns the south wing corner.
+      // Keep the stems inside the .37 m apron and clear of the deck.
+      if(apron) {
+        const shade='#324329', leaves=['#4a5d32','#576737','#647941','#7c8847'];
+        const count=south?27:15;
+        for(let i=0;i<count;i++) {
+          const t=i+(south?0:31);
+          // One extra plant at the outside corner joins the two rows.
+          const x=south&&i===26 ? half+.07 : (half-.27)*(2*i/(south?25:14)-1);
+          const z=reach+.18+.021*Math.cos(4.17*t);
+          const h=.53+.145*Math.sin(t*.88)+.087*Math.cos(t*1.37);
+          const centre=at(x,h*.88,z);
+          const sides=light?4:7;
+          // Dark, continuous bases. Let the upper crowns separate.
+          const ring=(j,low)=>{
+            const a=j*2*Math.PI/sides;
+            const r=low ? .27:.219+.042*Math.sin(t+a*2);
+            const y=low?base:h*(.51+.11*Math.sin(a+t*2.3));
+            return at(x+r*Math.cos(a),y,z+.12*Math.sin(a));
+          };
+          for(let j=0;j<sides;j++) {
+            const a=ring(j,false),b=ring(j+1,false);
+            face(shade,ring(j+1,true),ring(j,true),a,b);
+            face(leaves[(i+j)%3],b,a,centre);
+          }
+          // Fold each spray down its midrib. The shorter ones break
+          // the front silhouette while the taller tips catch light.
+          for(let j=0;j<(light?5:12);j++) {
+            const a=j*2.4+t;
+            const dx=.257*Math.sin(a),dz=.15*Math.cos(a);
+            const y=h*(.84+.16*Math.sin(a*3.1));
+            const root=at(x,h*.52,z+.04),tip=at(x+dx,y,z+dz);
+            const lobe=s=>at(x+.69*dx+s*.068*Math.cos(a),.74*y,
+              z+.69*dz-s*.044*Math.sin(a));
+            face(leaves[(i+j)%3],root,lobe(1),tip);
+            face(leaves[1+(i+j)%3],root,tip,lobe(-1));
+          }
+        }
+        // The open underside shows short, angled timber braces.
+        // Connect them to the pile heads, below the carrying beam.
+        // Butt the east return against the inside of the south beam.
+        const inset=across ? .101 : 0;
+        post(inset,reach-.123,half-inset,.079,.54,.72,beam);
+        const spans=across?3:piles;
+        for(let j=0;j<=spans;j++) {
+          const x=(half-.1)*(2*j/spans-1);
+          if(across&&j&&j<spans) post(x,reach-.11,.078,.078,base,.74,dark);
+          for(const sign of [-1,1]) {
+            if((j===0&&sign<0)||(j===spans&&sign>0)) continue;
+            const brace=(u,y,v)=>at(x+sign*u,y,reach-.11+v);
+            const plank=(tone,a,b,c,d)=>sign>0?face(tone,a,b,c,d):face(tone,d,c,b,a);
+            const a=brace(.066,.238,.051),b=brace(.44,.54,.051);
+            plank(cedar,a,b,brace(.316,.54,.051),brace(.066,.338,.051));
+            if(!light) {
+              plank(dark,a,brace(.066,.238,-.051),brace(.44,.54,-.051),b);
+              plank(beam,brace(.066,.238,-.051),brace(.066,.338,-.051),
+                brace(.316,.54,-.051),brace(.44,.54,-.051));
+            }
+          }
+        }
+      }
+      // Raised walk boards with visible joints on the south elevation.
       if(south) {
-        post(0,reach-.123,half,.079,.54,.72,beam);
         for(let i=0;i<5;i++) {
           const outer=reach-.164*i;
           face(i%2?oak:'#a97a55',at(-half,level+.008,outer),at(half,level+.008,outer),

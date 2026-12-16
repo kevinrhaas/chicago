@@ -52,7 +52,36 @@ for(const kind of ['planter','flowerbed']) for(const light of [true,false]) {
     }
     if(flag) upper++; else lower++;
   }
-  assert(upper>0 && 3*upper===2*lower,'two guides on each five-petalled flower');
+  if(kind==='planter') {
+    assert(upper>0 && 3*upper===2*lower,'two guides on each five-petalled flower');
+  } else {
+    // Both triangles at a petal's base meet the same stem. Group by
+    // position so a guide on a rose cannot mask a missing one elsewhere.
+    const p=petals.attributes.position, heads=new Map();
+    for(let i=0;i<uv.count;i++) {
+      if(uv.getY(i)!==-5) continue;
+      const key=[p.getX(i),p.getY(i),p.getZ(i)].join();
+      if(!heads.has(key)) heads.set(key,{bases:0,guides:0});
+      const head=heads.get(key);
+      head.bases++;
+      if(uv.getX(i)>6) head.guides++;
+    }
+    let single=0, double=0;
+    for(const {bases,guides} of heads.values()) {
+      if(bases===10) {
+        assert.equal(guides,4,'two upper petals on a single bloom');
+        single++;
+      } else {
+        assert.equal(bases,light?18:20,'a second whorl of four or five petals');
+        assert.equal(guides,0,'no geranium markings on double roses');
+        double++;
+      }
+    }
+    assert(single>0 && double>0,'both forms in the bed');
+    const faces=light?2:6;
+    assert.equal(upper,2*faces*single);
+    assert.equal(lower,3*faces*single+(5*faces+(light?8:10))*double);
+  }
   body.dispose(); petals?.dispose();
 }
 

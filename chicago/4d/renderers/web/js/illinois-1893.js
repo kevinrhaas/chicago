@@ -312,9 +312,55 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
     for(let i=-1;i<=1;i++) {
       const u=x+i*1.53;
       glass(u-.57,u+.57,-19.43,8.65,13.11,false,'#4d4b48');
-      if(!light) panel(u-.78,u-.62,-19.51,8.65,13.12,white);
+    }
+    // The pale jambs and paired dividing piers stand clear of the sash.
+    for(const s of signs) {
+      const u=x+s*.765;
+      panel(x+s*2.27-.1,x+s*2.27+.1,-19.51,8.65,13.12,wall);
+      block(u-.127,u+.127,-19.68,-19.24,8.58,13.11,white);
+      if(!light) {
+        block(u-.19,u+.19,-19.72,-19.24,12.88,13.11,wall,white);
+        block(u-.18,u+.18,-19.71,-19.24,8.58,8.77,wall,white);
+      }
     }
     sill(x-2.46,x+2.46,-20.03,13.28);
+  }
+
+  // Plate 47 shows carved spandrels and a repeating band over the
+  // lunettes. Model the branching masses in relief. The smaller motifs
+  // and the exact carving are unresolved in the photograph.
+  function relief(u,y,dx,dy,w) {
+    const scale=w/Math.hypot(dx,dy);
+    const p=(t,k)=>[u+dx*t-dy*k*scale,-19.24,y+dy*t+dx*k*scale];
+    const ridge=[u+dx*.61,-19.45,y+dy*.61];
+    const outline=[p(0,0),p(.56,-1),p(.87,-.72),p(1,0),p(.87,.72),p(.56,1)];
+    if(!light) {
+      outline.splice(1,0,p(.32,-.39));
+      outline.push(p(.32,.39));
+    }
+    const tints=light?[shade,cream,wall,white,wall,cream]
+      :[cream,shade,cream,wall,white,wall,white,cream];
+    outline.forEach((a,i)=>face(tints[i],a,outline[(i+1)%outline.length],ridge));
+  }
+  for(const j of [-3,-1,1,3]) {
+    const u=axis+j*3.43;
+    panel(u-.22,u+.22,-19.36,14.19,15.55,wall);
+    block(u-.36,u+.36,-19.58,-19.24,15.39,15.57,cream,white);
+    relief(u,15.53,0,2.37,.34);
+    for(const s of signs) {
+      if(j*s===3) continue; // The outer spandrels end at the turrets.
+      relief(u,15.57,s*1.75,2.32,.33);
+      if(!light) {
+        relief(u+s*.18,15.7,s*1.24,1.53,.18);
+        relief(u+s*.27,16.39,s*.35,1.49,.17);
+        relief(u+s*1.17,17.19,s*1.05,.56,.14);
+      }
+    }
+  }
+  for(let j=-9;j<=9;j++) {
+    const u=axis+j*1.09;
+    relief(u,18.31,0,.86,.31);
+    if(!light) for(const s of signs) relief(u,18.44,s*.53,.55,.13);
   }
   // The enlargement of plate 47 resolves three words above the
   // triple windows. Letter positions use (east, height, depth).
@@ -337,6 +383,22 @@ export function drawIllinois(record, datum, bottom, {light, strip, vertex, slab}
         if(!light) {
           panel(center-.039,center+.039,f-.09,h,h+3.26,lead);
           panel(center-.88,center+.88,f-.09,h+1.56,h+1.66,lead);
+        }
+      }
+      // The east turret in plate 47 has a partly lowered striped
+      // canvas blind. Keep the lower panes exposed under the valance.
+      if(side===0 && x>axis) {
+        const count=light?16:32, edge=f-.41;
+        for(let i=0;i<count;i++) {
+          const l=center-.91+1.82*i/count, r=center-.91+1.82*(i+1)/count;
+          const tint=i%2?'#c4b28e':white;
+          face(tint,[l,edge,10.06],[r,edge,10.06],[r,f-.12,12.36],[l,f-.12,12.36]);
+          panel(l,r,edge,9.92,10.06,i%2?shade:cream);
+        }
+        block(center-.97,center+.97,f-.22,f,12.35,12.48,recess,wall);
+        for(const s of signs) {
+          const u=center+s*.88;
+          strip(xy(u,f-.09),xy(u,edge),datum+10,datum+10.06,lead);
         }
       }
       arch(center,f-.27,1.11,14.5,18.22,.25,.29);

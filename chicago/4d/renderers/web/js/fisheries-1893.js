@@ -40,7 +40,7 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
 
   // Round-headed lights. Map the glazing continuously from sill through
   // fanlight. White piers between the bays catch the raking light.
-  function windows(a,b,count,sill,top,shade=glass,ratio=.68) {
+  function windows(a,b,count,sill,top,shade=glass,ratio=.68,piers=true) {
     const pitch = length(a,b)/count, f=face(a,b);
     const radius = Math.min(.46*(top-sill),pitch*ratio/2);
     const spring = top-radius, divisions = light ? 3 : 6;
@@ -62,7 +62,7 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
         vertex(f(x,-.045),datum+spring,shade,shade===glass ? .217 : .94,v);
         arc(j); arc(j+1);
       }
-      if (!light && pitch>1.15) {
+      if (!light && piers && pitch>1.15) {
         const r=Math.min(pitch*.065,.15), start=i*pitch+.035;
         pane(f(start,-.075),f(start+r*2,-.075),sill,spring,chalk);
         pane(f(start,-.08),f(start+r*2.4,-.08),spring-.12,spring+.08,relief);
@@ -382,12 +382,48 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   }
   for (const i of [1,3]) porch(crossing.pts[i],crossing.pts[(i+1)%4]);
 
+  // Official Views 46 and 53. On the central drum two narrow lights
+  // share a round arch, with a small dark eye above the middle shaft.
+  // About seven unobscured pairs show between the two near turrets in
+  // plate 46. Estimate nine per quadrant including the hidden returns.
+  function drumLights(a,b,count) {
+    const pitch=length(a,b)/count, f=face(a,b);
+    const spring=19.16, radius=pitch*.38;
+    for(let i=0;i<count;i++) {
+      const opening=.83, x=(i+.5)*pitch, shaft=radius*(1-opening)/2;
+      windows(f(x-radius),f(x+radius),2,17.39,spring+radius*opening/2,dark,opening,false);
+      pane(f(x-shaft,-.075),f(x+shaft,-.075),spring-.19,spring+.015,
+           relief,f(x+.17,-.085),f(x-.17,-.085));
+      if(light) {
+        tri(f(x-.13,-.06),19.79,f(x,-.06),19.55,f(x+.13,-.06),19.79,dark);
+        continue;
+      }
+      const mid=f(x,-.075);
+      pane(f(x-shaft),mid,17.39,spring-.19,sand);
+      pane(mid,f(x+shaft),17.39,spring-.19,chalk);
+      // Return the raised moulding to the plaster at the outer edge.
+      const point=(j,r,d,y)=>[f(x+r*Math.cos(j*Math.PI/6),d),y+r*Math.sin(j*Math.PI/6)];
+      for(let j=0;j<6;j++) {
+        const [u,h]=point(j,radius,-.095,spring), [v,k]=point(j+1,radius,-.095,spring);
+        const [p,y]=point(j,radius+.15,0,spring), [q,z]=point(j+1,radius+.15,0,spring);
+        // The fan sits behind both lights and the eye.
+        const [m]=point(j,radius,-.022,spring), [n]=point(j+1,radius,-.022,spring);
+        tri(f(x,-.022),spring,m,h,n,k,relief);
+        tri(u,h,p,y,q,z,chalk);
+        tri(u,h,q,z,v,k,chalk);
+        const [l,s]=point(2*j,.135,-.052,19.70), [r,t]=point(2*j+2,.135,-.052,19.70);
+        tri(f(x,-.052),19.70,l,s,r,t,dark);
+      }
+    }
+  }
+
   // A colonnaded upper story on a dark recessed core. Radial faces
   // keep the drum round at eye level. The roof ribs meet below the finial.
-  function arcade(pts,lo,hi,count) {
+  function arcade(pts,lo,hi,count,paired=false) {
     const back=scale(pts,.946);
     wall(back,lo,hi,stucco);
-    sides(back,(a,b)=>windows(a,b,count,lo+.12,hi-.2,dark,.72));
+    if(paired) sides(back,(a,b)=>drumLights(a,b,count));
+    else sides(back,(a,b)=>windows(a,b,count,lo+.12,hi-.2,dark,.72));
     wall(pts,lo-.17,lo+.045,chalk);
     slab(pts,datum+lo+.045,chalk);
     wall(pts,hi-.22,hi,relief);
@@ -450,7 +486,7 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   }
   const drum=parts[2], table=drum.pts, axis=center(table);
   const radius=.492*Math.min(length(table[0],table[1]),length(table[1],table[2]));
-  const collar=ring(axis,radius,light?12:24);
+  const collar=ring(axis,radius,light?12:36);
   const drumWall=scale(collar,.91);
   wall(table,11.65,15.3,stucco);
   slab(table,datum+15.3,sand);
@@ -469,13 +505,13 @@ export function drawFisheries(record, datum, bottom, {light, draw, strip, vertex
   // Gallery parapet with a pierced pattern suggested in alternating tones.
   wall(collar,16.62,17.31,sand);
   if (!light) sides(collar,(a,b)=>{
-    const f=face(a,b), gap=length(a,b)/6;
-    for(let j=0;j<6;j++) {
+    const f=face(a,b), gap=length(a,b)/4;
+    for(let j=0;j<4;j++) {
       pane(f((j+.18)*gap,-.02),f((j+.77)*gap,-.02),16.68,17.24,shadow);
     }
   });
   wall(collar,17.31,17.48,chalk);
-  arcade(drumWall,16.85,20.56,light ? 3 : 2);
+  arcade(drumWall,16.85,20.56,light ? 3 : 1,true);
   const dome=roof(drumWall,20.7,drum.height_m-.05,.205);
   slab(dome,datum+drum.height_m-.05,tile);
   const lantern=parts[3], upperRing=scale(lantern.pts,.52);
