@@ -90,6 +90,10 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Nearby 1871 homes outside the tour stops now receive detailed fronts as the visitor walks. The city reuses its collision index and releases the geometry behind the walker. Generic masonry shops and existing garden plots draw on the [period street views](RESEARCH/streets-1871/README.md).
+
 ## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
 
 The 1933 fair adds 594 walkers on 234 circuits and 36 visitors in attraction
