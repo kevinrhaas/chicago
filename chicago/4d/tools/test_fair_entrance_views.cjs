@@ -139,7 +139,7 @@ const frontages = {
     ['illinois_building',4469.08,-10922.47,302.2,28,'east']
   ],
   '1933': [
-    ['hall_of_science_1933',1974.6,-2918,216,9,'balconies'],
+    ['hall_of_science_1933',1974.6,-2918,216,9,'balconies',null,'hall_of_science_1933:ring_6:landing'],
     ['hall_of_science_1933',2003,-3060,255,12,'relief'],
     ['horticultural_1933',2334,-3411,154,16,'show'],
     ['horticultural_1933',2322,-3479.2,98.3,23,'portal'],
@@ -156,9 +156,20 @@ async function capture({pose, save}) {
   walker.teleport({local_e, local_n, yaw_deg, pitch_deg});
   walker.update(.05, {forward:0, strafe:0, flying:false, yawDelta:0, pitchDelta:0, clearLook(){}});
   const {e, n, groundY, flying} = walker.state;
+  // The north landing stands above bare terrain. Require the named walk
+  // surface to contain the camera and the walker to stand on its top.
+  let footing=terrain.surfaceHeight(e,n);
+  const landingId=pose[7];
+  if (landingId) {
+    const {insideDeck,deckHeightAt}=await import('./js/deck-surface.js');
+    const deck=contextCity.decks.find(d=>d.id===landingId);
+    if (!deck || !insideDeck(e,n,deck.pts)) throw Error('Outside landing ' + landingId);
+    footing=deckHeightAt(deck,e,n);
+    if (!Number.isFinite(footing)) throw Error('Missing landing height at ' + landingId);
+  }
   if (flying || terrain.isWater(e,n) || Math.hypot(e-local_e, n-local_n) > .01 ||
       Math.abs(camera.position.y-groundY-WALK.eyeHeight) > .01 ||
-      Math.abs(terrain.surfaceHeight(e,n)-groundY) > .01) throw Error('Invalid camera footing at ' + id);
+      Math.abs(footing-groundY) > .01) throw Error('Invalid camera footing at ' + id);
 
   const originalFov=camera.fov;
   if (pose[6]) {
