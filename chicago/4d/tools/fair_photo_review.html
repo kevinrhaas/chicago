@@ -10,7 +10,12 @@
 body{margin:0 auto;padding:1.4rem;max-width:1440px;color:#22312e;background:#f6f4ee;font:16px/1.45 system-ui}
 h1{font:normal 2rem Georgia;margin:0 0 .75rem}
 nav,.controls{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
-a{color:#17634f}button,select{padding:.5rem;font:inherit;max-width:100%;color:inherit;background:white;border:1px solid #96a295;border-radius:.3rem}
+#views{flex:1;min-width:min(15rem,100%)}
+#reference{background:#ebe8df;padding:1.2rem;line-height:1.6}
+#source{display:inline-block;margin:.5rem 0}
+#checks textarea{box-sizing:border-box}
+#scope{color:#43564d}
+a{color:#17634f}button,select,input[type=search]{padding:.5rem;font:inherit;max-width:100%;color:inherit;background:white;border:1px solid #96a295;border-radius:.3rem}
 .controls{margin:1rem 0}.stage{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 #model{display:grid;position:relative}
 img,canvas{width:100%;display:block;height:auto}
@@ -20,10 +25,17 @@ img,canvas{width:100%;display:block;height:auto}
 </style>
 <h1>Fair photographs and reconstructed views</h1>
 <nav><a href="?year=1893">1893</a><a href="?year=1933">1933</a>
-<button id="prev">Previous</button><select id="views" aria-label="Plate by site"></select><button id="next">Next</button></nav>
+<input type="search" id="search" placeholder="Find a site" aria-label="Find a site">
+<select id="filter" aria-label="Reference type">
+<option value="all">All references</option><option value="plate">Gallery plates</option>
+<option value="external">External sources</option><option value="gap">No linked view</option>
+</select></nav>
+<p id="scope"></p>
+<nav><button id="prev">Previous</button><select id="views" aria-label="Plate by site"></select><button id="next">Next</button></nav>
 <p id="status" role="status">Loading the fair…</p>
+<section id="comparison">
 <div class="stage">
-<div><img id="plate" alt=""><small><a id="source"></a></small></div>
+<div><img id="plate" alt=""><div id="reference" hidden></div><small><a id="source" target="_blank" rel="noopener"></a></small></div>
 <div><div id="model"><img id="ghost" alt=""></div><small id="pose"></small></div>
 </div>
 <div class="controls">
@@ -34,13 +46,19 @@ img,canvas{width:100%;display:block;height:auto}
 </div>
 <p id="caption"></p><p id="note"></p>
 <details><summary>Comparison notes for this view</summary>
-<p>Record visible differences and uncertainties. Check other plates for the same site. Establish colours and July 1 conditions independently. Download notes before leaving this year.</p>
+<p>Record visible differences and uncertainties. Check other plates for the same site. Establish colours and July 1 conditions independently. Notes are saved in this browser when storage is available. Assess only the visible features you checked. A camera fit alone cannot verify an exterior.</p>
+<label>Review status <select id="assessment">
+<option>Unreviewed</option><option>Verified</option><option>Partially verified</option>
+<option>Reconstructed</option><option>Unresolved</option></select></label>
+<p id="storage" role="status"></p>
 <div id="checks"></div><button id="save">Download review notes</button>
 </details>
+</section>
 <script type="importmap">
 {"imports":{"three":"../renderers/web/vendor/three-0.185.1/three.module.js","three/addons/":"../renderers/web/vendor/three-0.185.1/addons/"}}
 </script>
 <script type="module">
+import {register, keyFor, planParts} from './fair_review_register.mjs';
 import * as THREE from 'three';
 import {createTerrain} from '../renderers/web/js/terrain.js';
 import {createContext} from '../renderers/web/js/context.js';
@@ -60,20 +78,37 @@ async function read(path) {
   return response.json();
 }
 const notes = new Map();
+const storageKey='fair-photo-review-v1-'+sceneId;
+const volatile=()=>{$('storage').textContent='Browser storage unavailable. Download notes before leaving this page.';};
+try {
+  for(const row of JSON.parse(localStorage.getItem(storageKey) ?? '[]')) {
+    if (row?.observations) notes.set(row.site+'/'+row.plate,row);
+  }
+} catch { volatile(); }
+function savedRows() {
+  return [...notes.values()].filter(r=>r.assessment!=='Unreviewed' || Object.values(r.observations).some(Boolean));
+}
+function persist() {
+  try {localStorage.setItem(storageKey, JSON.stringify(savedRows()));}
+  catch {volatile();}
+}
 const fields = ['Height','Width and proportions','Roof silhouette','Window count','Window spacing',
   'Entrance dimensions','Ornament','Exterior materials','Colour evidence','Landscape',
   'Ground elevation','Adjacent buildings','Foreground obstructions'];
 function review(site,picture) {
   const key = site.id+'/'+picture.id;
-  if (!notes.has(key)) notes.set(key,{site:site.id,plate:picture.id,source:picture.url,observations:{}});
-  const current = notes.get(key).observations;
+  if (!notes.has(key)) notes.set(key,{site:site.id,plate:picture.id,source:picture.url ?? null,assessment:'Unreviewed',observations:{}});
+  const entry = notes.get(key);
+  const current = entry.observations;
+  $('assessment').value=entry.assessment;
+  $('assessment').onchange=()=>{entry.assessment=$('assessment').value;persist();};
   $('checks').replaceChildren(...fields.map(field=>{
     const label = document.createElement('label');
     label.style.display='block';
     const input = document.createElement('textarea');
     input.style.cssText='width:100%;display:block';
     input.value=current[field] ?? '';
-    input.oninput=()=>{current[field]=input.value;};
+    input.oninput=()=>{current[field]=input.value;persist();};
     label.append(field,input);
     return label;
   }));
@@ -81,7 +116,7 @@ function review(site,picture) {
 $('save').onclick=()=>{
   const a=document.createElement('a');
   a.download='fair-'+sceneId+'-review.json';
-  a.href=URL.createObjectURL(new Blob([JSON.stringify([...notes.values()].filter(r=>Object.keys(r.observations).length),null,2)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(savedRows(),null,2)],{type:'application/json'}));
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -120,43 +155,66 @@ async function start(){
   world.add(terrain.group,city.group,new THREE.HemisphereLight(0xf5faff,0xa69b85,1.65),sun);
   const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   $('model').prepend(renderer.domElement);
-  const rows=[];
-  for(const site of [...city.doc.fair_districts.flatMap(d=>d.buildings), city.doc.fair_landmark]){
-    for(const picture of library.by_structure[site.id] ?? []) rows.push({site,picture});
+  const all=register(city.doc,library);
+  let rows,request=0,previous;
+  function refresh() {
+    const selected=$('views').value || params.get('view');
+    const needle=$('search').value.trim().toLowerCase(),kind=$('filter').value;
+    rows=all.filter(row=>(kind==='all' || row.kind===kind) &&
+      (row.site.label+' '+row.site.id).toLowerCase().includes(needle));
+    $('views').replaceChildren(...rows.map(row=>new Option(row.site.label+' · '+
+      (row.kind==='plate' ? row.picture.id : row.picture.title),keyFor(row))));
+    $('scope').textContent=new Set(rows.map(r=>r.site.id)).size+' of '+
+      new Set(all.map(r=>r.site.id)).size+' sites · '+rows.length+' entries';
+    $('comparison').hidden=!rows.length;
+    $('views').disabled=!rows.length;
+    if (!rows.length) {
+      request++;
+      $('prev').disabled=$('next').disabled=true;
+      $('status').textContent='No matching sites. Try another name or reference type.';
+      return;
+    }
+    if(rows.some(row=>keyFor(row)===selected)) $('views').value=selected;
+    show();
   }
-  rows.sort((a,b)=>a.site.label.localeCompare(b.site.label));
-  for(const {site,picture} of rows) $('views').add(new Option(site.label+' · '+picture.id,site.id+'/'+picture.id));
-  if(rows.some(({site,picture})=>site.id+'/'+picture.id===params.get('view'))) $('views').value=params.get('view');
-  let request=0, previous;
+  $('search').oninput=$('filter').onchange=refresh;
   function show() {
     const token=++request;
     const index=$('views').selectedIndex;
-    const {site,picture:p}=rows[index];
+    const {site,picture:p,kind}=rows[index];
     history.replaceState(null,'','?'+new URLSearchParams({year:sceneId,view:$('views').value,assets:'../assets/'}));
     $('prev').disabled=index===0;
     $('next').disabled=index===rows.length-1;
     $('source').textContent=p.holder;
-    $('source').href=p.url;
+    $('source').hidden=!p.url;
+    if(p.url) $('source').href=p.url;
+    else $('source').removeAttribute('href');
+    $('reference').hidden=kind==='plate';
+    $('reference').textContent=kind==='external'
+      ? p.title+' · '+p.caption+' Open the credited source below to compare the view.'
+      : 'No picture is linked to this site yet. Inspect each side and record what still needs a source.';
     const plate=new Image();
     plate.id='plate';
     plate.alt=p.title;
-    $('caption').textContent=[p.kind,p.date,p.exhibit_caption ?? p.title,p.caption,p.view_note].filter(Boolean).join(' · ');
+    plate.hidden=kind!=='plate';
+    if(plate.hidden) plate.style.display='none';
+    $('caption').textContent=kind!=='plate' ? '' : [p.kind,p.date,p.exhibit_caption ?? p.title,p.caption,p.view_note].filter(Boolean).join(' · ');
     $('note').textContent=site.note;
     $('status').textContent='Loading '+p.title+'…';
     review(site,p);
     const fit=controls[p.id.replace(/^fair-1893-/,'').replaceAll('-','_')];
-    const stand=spotTarget(p,city.fairRecord(site.id).sidecar.placement);
+    const stand=p.spot && spotTarget(p,city.fairRecord(site.id).sidecar.placement);
     $('walking').disabled=!stand;
     if(!stand) $('walking').checked=false;
     const walk=stand && $('walking').checked;
     $('cut').disabled=!fit || !!walk;
-    if($('cut').disabled || previous!==index) $('cut').checked=false;
-    previous=index;
+    if($('cut').disabled || previous!==keyFor(rows[index])) $('cut').checked=false;
+    previous=keyFor(rows[index]);
     const overview=!stand && !fit;
     $('side').disabled=!overview;
     $('mix').disabled=overview;
     $('ghost').style.opacity=overview ? 0 : $('mix').value/100;
-    const parts=site.parts ?? site.footprints;
+    const parts=planParts(site);
     const vertices=parts.flatMap(part=>part.pts);
     const box=new THREE.Box2().setFromPoints(vertices.map(([x,y])=>new THREE.Vector2(x,y)));
     const {x:e,y:n}=box.getCenter(new THREE.Vector2());
@@ -164,7 +222,9 @@ async function start(){
     function draw() {
       if(token!==request) return;
       $('plate').replaceWith(plate);
-      $('ghost').src=plate.src;
+      $('ghost').removeAttribute('src');
+      if(plate.naturalWidth) $('ghost').src=plate.src;
+      else { $('mix').disabled=true; $('ghost').style.opacity=0; }
       const w=$('plate').naturalWidth || fit?.image_px[0] || 1000;
       const h=$('plate').naturalHeight || fit?.image_px[1] || 750;
       let camera;
@@ -194,8 +254,9 @@ async function start(){
       renderer.setSize(Math.round(w*scale),Math.round(h*scale),false);
       renderer.render(world,camera);
       $('status').textContent=sceneId+' · '+(index+1)+' of '+rows.length+' site references · '+site.label+
-        ($('plate').naturalWidth ? '' : ' · Copy unavailable, see the credited source.');
+        (kind!=='plate' || $('plate').naturalWidth ? '' : ' · Copy unavailable, see the credited source.');
     }
+    if(kind!=='plate') return draw();
     plate.onload=plate.onerror=draw;
     plate.src=new URL(p.held.f,library.image_store.base_url);
   }
@@ -203,7 +264,7 @@ async function start(){
   $('next').onclick=()=>{$('views').selectedIndex++;show();};
   $('views').onchange=$('walking').onchange=$('side').onchange=$('cut').onchange=show;
   $('mix').oninput=()=>{$('ghost').style.opacity=$('mix').value/100;};
-  show();
+  refresh();
 }
 start().catch(error=>{$('status').textContent=error.message;console.error(error);});
 </script>

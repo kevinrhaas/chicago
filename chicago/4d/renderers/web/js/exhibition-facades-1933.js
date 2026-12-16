@@ -980,28 +980,35 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     panel(c+2.165,c+2.235,.03,3.32,silver,.085);
   }
 
-  function entrance(face) {
+  function entrance(face,south) {
     const {w,ledge,panel}=face, step=w*.144;
     screen(face,14.24,.85);
     doors(face);
-    // Five tall slots under the sign, with narrow ribs between. The lower
-    // windows continue on the same centres below a projecting brow.
+    // Guide p. 51. At the south doors the pale wall fills the top
+    // third between the projecting blades. The glass stops below it.
+    const head=south ? 11.82 : 14.05;
+    const rib=south ? .23 : .16;
     for (let i=-2;i<=2;i++) {
       const c=w/2+i*step, r=step*.36;
       panel(c-r,c+r,4.44,6.86,dark,.055);
-      panel(c-r,c+r,7.35,14.05,dark,.055);
+      panel(c-r,c+r,7.35,head,dark,.055);
       if (!api.light) {
         panel(c-.04,c+.04,4.44,6.86,silver,.09);
-        panel(c-.04,c+.04,7.35,14.05,nickel,.09);
-        for (const z of [5.97,9.56,11.84]) panel(c-r,c+r,z,z+.09,silver,.1);
+        panel(c-.04,c+.04,7.35,head,nickel,.09);
+        for (const z of [5.97,9.56,south ? head : 11.84]) panel(c-r,c+r,z,z+.09,silver,.1);
         ledge(c-r,c+r,4.28,4.44,silver,.17,nickel);
       }
-      ledge(c-step/2-.16,c-step/2+.16,7.33,14.4,silver,.45,ash);
     }
-    ledge(w*.86-.16,w*.86+.16,7.33,14.4,silver,.45,ash);
+    for (let i=0;i<6;i++) {
+      const x=w/2+(i-2.5)*step;
+      ledge(x-rib,x+rib,7.33,14.4,silver,south ? .64 : .45,ash);
+    }
     for (const x of [w*.08,w*.92]) {
       ledge(x-.53,x+.53,.02,12.92,gold,.32,ash);
       ledge(x-.23,x+.23,3.4,13.04,silver,.41,nickel);
+    }
+    if (south) for (const x of [0,w*.88]) {
+      ledge(x,x+w*.12,8.42,13.08,hall.wall,.6,bronze);
     }
     ledge(w*.09,w*.91,6.87,7.33,red,1.82,bronze);
     panel(w*.09,w*.91,7.06,7.3,silver,1.84);
@@ -1015,10 +1022,29 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     label(rail,'GENERAL',16.94,2.18,17.15);
   }
 
+  // The blank panel beside FRIGIDAIRE bows out above the canopy.
+  // Its depth is estimated within the canopy edge (MOTORS-VIEWS.md).
+  function bowedPanel({xy,w}) {
+    const n=api.light ? 6 : 14, edge=[];
+    const lo=datum+6.96, hi=datum+10.45;
+    for (let i=0;i<=n;i++) {
+      const t=i/n;
+      const p=xy(w*(.36+.43*t),.98*4*t*(1-t));
+      if (i) api.strip(edge[i-1],p,lo,hi,hall.wall);
+      if (i>1) {
+        api.vertex(edge[0],lo,ash);
+        api.vertex(p,lo,ash);
+        api.vertex(edge[i-1],lo,ash);
+      }
+      edge.push(p);
+    }
+    api.slab(edge,hi,ash);
+  }
+
   function showroom(face,j) {
     const {w,panel,ledge}=face, top=10.97;
     screen(face,top,.43);
-    const n=Math.round(w/1.7);
+    const n=j===19 ? 11 : Math.round(w/1.7);
     for (let i=0;i<n;i++) {
       const x=i*w/n, right=(i+1)*w/n;
       panel(x,right,.68,6.55,i%3===0 ? dark : glass,.055);
@@ -1032,7 +1058,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
       for(const u of [.28,.74]) displayCar(face,api.vertex,api.light,datum,w*u,.70,.062,colors[(j+(u>.5?1:0))%4]);
     }
     ledge(0,w,.42,.68,nickel,.19,bronze);
-    panel(0,w,4.44,4.54,silver,.14);
+    panel(0,j===19 ? 4*w/n : w,4.44,4.54,silver,.14);
     ledge(0,w,6.55,6.9,red,1.08,bronze);
     panel(0,w,6.68,6.88,silver,1.1);
     ledge(0,w,top-.18,top,red,.09,ash);
@@ -1048,7 +1074,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
     if (j===19) {
       // The blank bay between Frigidaire and the doors has a lower
       // projecting panel and a deeper return beside the entrance.
-      ledge(w*.36,w*.79,6.96,10.45,hall.wall,.41,ash);
+      bowedPanel(face);
       ledge(w*.79,w-.07,7.12,11.77,gold,.56,bronze);
       ledge(w*.82,w-.07,7.12,11.77,hall.wall,.67,ash);
     }
@@ -1070,7 +1096,7 @@ export function drawGeneralMotors(record,datum,bottom,api) {
   around(hall.pts,(a,b,j)=>{
     const face=frame(a,b), {w,ledge,panel}=face;
     api.strip(a,b,bottom,datum+h,hall.wall);
-    if (j===11 || j===20) return entrance(face);
+    if (j===11 || j===20) return entrance(face,j===20);
     panel(0,w,.1,.4,ash,.04);
     if (j>=12 && j<=19) return showroom(face,j);
     ledge(0,w,h-.27,h,silver,.19,nickel);

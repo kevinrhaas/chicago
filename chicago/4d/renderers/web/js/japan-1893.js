@@ -190,6 +190,41 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
       return;
     }
 
+    // Plate 55. Low planting hides some of the southern veranda
+    // supports. Confine it to the surveyed apron below the rail.
+    if(index===3) {
+      const front=-D-.173;
+      const tones=['#486135','#6b783e','#556b34','#84904d'];
+      for(let i=0;i<26;i++) {
+        const x=(W-.27)*(2*i/25-1);
+        const h=.5+.13*Math.sin(i*.88)+.094*Math.cos(i*1.37);
+        const z=front+.027*Math.cos(i*4.17);
+        const crown=[x,h,z+.069], rim=[x-.06,h*.54,z-.12];
+        const count=light?6:10;
+        const arch=k=>{
+          const t=k*Math.PI/count;
+          return [x+.29*Math.cos(t),h*(.47+.51*Math.sin(t)),z-.09*Math.sin(t)];
+        };
+        for(let k=0;k<count;k++) {
+          const a=arch(k),b=arch(k+1);
+          face(tones[(i+k)%4],rim,a,b);
+          face(tones[(i+k+1)%4],b,a,crown);
+        }
+        const left=arch(count),right=arch(0),l=[left[0],base,z],r=[right[0],base,z];
+        face(tones[0],l,r,rim);
+        face(tones[2],l,rim,left);
+        face(tones[2],rim,r,right);
+        for(let j=0;j<(light?6:13);j++){
+          const t=j*2.4+i;
+          const sx=.257*Math.sin(t),sy=.064*Math.cos(t);
+          const root=[x-.05,h*.52,z-.094], tip=[x+sx,h+.063+sy,z-.063+sy];
+          const u=[x+sx*.61-.076,h*.79,z-.138];
+          const v=[x+sx*.61+.076,h*.79,z-.138];
+          face(tones[(i+j+1)%4],root,v,tip,u);
+        }
+      }
+    }
+
     // Veranda rails break at the central east stair and covered passages.
     // Paper lights, shutter grid, exposed beams and rafter tails.
     for(const across of [false,true]) for(const side of [-1,1]) {
@@ -247,6 +282,29 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         }
         continue;
       }
+      const south=index===3&&!across&&side>0;
+      // Raised timber walk boards with visible joints and a lower
+      // carrying beam in the south elevation of the end pavilion.
+      if(south) {
+        post(0,reach-.123,half,.079,.54,.72,beam);
+        for(let i=0;i<5;i++) {
+          const outer=reach-.164*i;
+          face(i%2?oak:'#a97a55',at(-half,level+.008,outer),at(half,level+.008,outer),
+            at(half,level+.008,outer-.157),at(-half,level+.008,outer-.157));
+          panel(-half,half,outer,level,level+.008,beam);
+        }
+      }
+      // Return the flared eave to the beam. With the turned hips
+      // the roof itself rises above the head of the screen.
+      if(end) {
+        const inner=u=>at(u,eave-.215,wall+.04);
+        const outer=u=>at(u,eave-.19+lift*(u/(half+.37))**4,reach+.313);
+        const count=light?6:12;
+        for(let i=0;i<count;i++) {
+          const a=half*(2*i/count-1),b=half*(2*(i+1)/count-1);
+          face(dark,inner(a),inner(b),outer(b),outer(a));
+        }
+      }
       const head=eave-(end ? .93 : .84);
       panel(-width,width,wall,level,eave,deep);
       panel(-width,width,wall+.011,head+.12,eave-.28,paper);
@@ -264,9 +322,26 @@ export function drawJapan(record, datum, bottom, { light, strip, vertex, stair:f
         if(stair&&abs((l+r)*.5)<1.1) continue;
         const blank=index===0&&across&&side<0;
         const lattice=!blank&&(across||stair||i===0||i===bays-1||(end&&(i===1||i===4)));
-        panel(l,r,wall+.024,level+.1,head,lattice?screen:paper);
+        panel(l,r,wall+.024,level+.1,head,lattice&&!south?screen:paper);
         panel(l,r,wall+.036,level+.04,level+.121,cedar);
-        if(lattice) {
+        if(lattice && south) {
+          // Dark lattice over pale panels. The central two bays stay
+          // blank. Light detail keeps fewer, wider openings.
+          const nx=light?8:14, ny=light?12:24;
+          const start=level+.11, width=(r-l)/nx;
+          for(let j=1;j<nx;j++) {
+            const u=l+j*width, t=j*2===nx?.036:.136*width;
+            panel(u-t,u+t,wall+.093,start,head,dark);
+          }
+          const step=(head-start)/ny;
+          for(let j=1;j<ny;j++) {
+            const y=start+step*j;
+            panel(l,r,wall+.071,y-.165*step,y+.165*step,deep);
+          }
+          // Recess the paper against the raised lower and upper tracks.
+          post((l+r)/2,wall+.062,(r-l)/2,.062,level+.04,start,cedar);
+          post((l+r)/2,wall+.062,(r-l)/2,.062,head-.02,head+.085,beam);
+        } else if(lattice) {
           const mid=(l+r)/2;
           panel(mid-.034,mid+.034,wall+.04,level+.1,head,dark);
           if(light) {

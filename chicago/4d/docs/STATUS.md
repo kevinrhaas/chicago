@@ -198,6 +198,14 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Six exhibition buildings (15 December 2026)
+
+T-4356 revisits the Machinery Hall gallery, the Golden Door, the Palace of Fine Arts, Adler Planetarium, Travel and Transport and General Motors. The [six comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings) identify the observed features and the depths, colors and hidden faces that remain estimates.
+
+## Six fair districts and their photographs (15 December 2026)
+
+T-4350 revisits the Court of Honor, Wooded Island, both Midways, the Hall of Science and the Sky Ride. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers all 347 sites in the two fair catalogues. The Photos tab links visitors to additional book pages and archive records.
+
 ## Shopping on both Midways (15 December 2026)
 
 T-4340 adds depth to the booths, signs, gates and displays along the two fair walks. The [Midway viewing guide](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) links the historic views and identifies the details we have had to estimate.

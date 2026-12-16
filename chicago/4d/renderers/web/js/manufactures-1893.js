@@ -64,17 +64,18 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     }
     // The opening has a barrel soffit, with the fanlight at the back.
     // The front arch and its spandrels follow exactly the same chords.
-    function arch(x,r,y,rise,head,z,back,n,portal=false,side=false) {
+    function arch(x,r,y,rise,head,z,back,n,kind='window') {
+      const portal=kind==='main' || kind==='corner';
       const width=portal ? .62 : .24;
       const at=(a,d,k=0)=>[x-(r+k)*cos(a),y+(rise+k)*sin(a),d];
       for (let j=0;j<n;j++) {
         const a=PI*j/n,b=PI*(j+1)/n;
         const p=at(a,z),q=at(b,z),u=at(a,back),v=at(b,back);
         const f=at(a,z,width),t=at(b,z,width);
-        if (!light || portal) {
+        if (!light) {
           face(trim,p,q,t,f);
           face(wall,f,t,[t[0],head,z],[f[0],head,z]);
-          graded(p,u,v,q,portal?stone:sill,portal?shadow:recess);
+          if (!portal) graded(p,u,v,q,sill,recess);
           if (portal) {
             // Project the archivolt over its shadow line.
             face(shadow,at(a,z-.04,.27),at(b,z-.04,.27),at(b,z-.04,.59),at(a,z-.04,.59));
@@ -83,16 +84,33 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
           }
         } else {
           face(wall,p,q,[q[0],head,z],[p[0],head,z]);
-          // Light omits the coffers but the deep entrance still needs
-          // its soffit. A level sightline can look out through this gap.
+          // A level sightline can look out through a missing soffit.
           if (back-z>1) graded(p,u,v,q,sill,recess);
         }
-        if (!light && (portal || side)) {
-          const aa=a+(b-a)*.095, bb=b-(b-a)*.095;
-          const rows=side?2:3;
+        // A coffer has to follow the chord of the soffit. Sampling
+        // a smaller arc instead hides the middle of each panel behind
+        // the chord, particularly at the coarser Light resolution.
+        if (portal || (kind==='side' && !light)) {
+          const rows = kind==='main' ? 3 : 2;
+          const carved=portal && !light;
+          const cell = (t,k,d) => [
+            x - (r-d)*((1-t)*cos(a)+t*cos(b)),
+            y + (rise-d)*((1-t)*sin(a)+t*sin(b)),
+            z + (back-z)*k/rows
+          ];
           for (let k=0;k<rows;k++) {
-            const d=z+(back-z)*(k+.105)/rows,e=z+(back-z)*(k+.897)/rows;
-            face([sill,shadow,recess][k],at(aa,d,-.047),at(aa,e,-.047),at(bb,e,-.047),at(bb,d,-.047));
+            const ring = (t,d) => [cell(t,k+t,d),cell(t,k+1-t,d),
+              cell(1-t,k+1-t,d),cell(1-t,k+t,d)];
+            const inset=ring(.124,carved?-.133:.033);
+            face([sill,shadow,recess][k],...inset);
+            if (!carved) continue;
+            // Join the four bevels to the next coffer at the actual
+            // vault radius. Leave the recessed face visible from below.
+            const lip=ring(0,0);
+            for(let i=0;i<4;i++) {
+              const next=(i+1)%4;
+              face(i<2?shadow:stone,lip[i],lip[next],inset[next],inset[i]);
+            }
           }
         }
       }
@@ -206,6 +224,28 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     }
   }
 
+  // Plates 2, 3 and 5 show a narrow open gallery rail below the
+  // round-headed inner lights. Reconstruct the repeated diagonal bars
+  // on the shadowed side of the entrance. The exact count is uncertain.
+  function galleryRail(f,l,r,back) {
+    const {band,face,panel}=f;
+    const d=back-.48, lo=5.81, hi=6.48;
+    band(l,r,d-.09,back-.17,lo-.12,lo,stone);
+    band(l,r,d-.08,back-.16,hi,hi+.13,trim);
+    if (light) {
+      panel(l,r,d,lo,hi,shadow);
+      return;
+    }
+    const count=Math.round((r-l)/.67);
+    const step=(r-l)/count;
+    for(let j=0;j<count;j++) {
+      const a=l+j*step, b=a+step;
+      face(stone,[a,lo,d],[a+.09,lo,d],[b,hi,d],[b-.09,hi,d]);
+      face(sill,[b-.09,lo,d-.037],[b,lo,d-.037],[a+.09,hi,d-.037],[a,hi,d-.037]);
+      panel(a+.5*step-.066,a+.5*step+.066,d-.064,6.08,6.21,trim);
+    }
+  }
+
   // Four great portals. The 40 by 80 ft main opening, smaller side
   // entrances and two pairs of shafts repeat on each face. A corner has
   // a single vaulted entrance on each of its two street elevations.
@@ -214,7 +254,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
     const z=1.73, back=corner?4.76:side?4.12:9.42;
     const y=h-r, head=h+1.12;
     const l=x-r,t=x+r;
-    arch(x,r,y,r,head,z,back,light?6:side?8:12,!light && !side,side);
+    arch(x,r,y,r,head,z,back,light?6:side?8:12,side?'side':corner?'corner':'main');
     if (!side && !corner) {
       panel(l,t,back,low,.024,dark);
       panel(l,t,back,5.31,h+.039,dark);
@@ -270,6 +310,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       for (let i=0;i<n;i++) {
         const a=l+2*r*i/n, b=l+2*r*(i+1)/n;
         if (corner) window(a+.162,b-.162,back-.124,.18,5.31,true,'#947658');
+        galleryRail(f,a+.162,b-.162,back);
         // Plates 2 and 5 show a second tier of round arches under
         // the painted half-moon at the rear of the entrance vault.
         const radius=(b-a)*.5-.19, base=y-radius-1, m=light?4:6;
