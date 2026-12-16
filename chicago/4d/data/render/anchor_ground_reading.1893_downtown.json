@@ -106,10 +106,36 @@
       "deck_m": null,
       "margin_m": 336,
       "inside_a_roof": null
+    },
+    {
+      "id": "state_cable",
+      "local_e": 832,
+      "local_n": -747,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.114,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 184,
+      "inside_a_roof": null
+    },
+    {
+      "id": "prairie_alley",
+      "local_e": 1473.55,
+      "local_n": -3594,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 204,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 7,
+    "anchors": 9,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

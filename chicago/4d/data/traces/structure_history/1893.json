@@ -1,0 +1,56 @@
+{
+  "as_of": "1893-07-01",
+  "scope": "Unresolved 1871 identities within the downtown district. See docs/RESEARCH/worlds-fairs/1893/downtown/FIRE-SITES.md. A later occupant, address or move does not date the earlier building's loss.",
+  "evidence": {
+    "bennett_stable_1871": {
+      "status": "review",
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "Match 454–456 State in the old numbering before applying the 1874 fire boundary to the extrapolated position."
+    },
+    "chicago_city_railway_barn_1871": {
+      "status": "review",
+      "sources": ["greeley_carlson_1891_92_volume_1"],
+      "note": "Plate 15 shows several holdings on the inferred northeast corner of State and Twentieth. Identify the railway parcel first."
+    },
+    "cook_county_hospital_1871": {
+      "status": "review",
+      "sources": ["andreas_1886_v3"],
+      "note": "Page 157 describes the new West Side property acquired in 1874. Trace the earlier Arnold Street site independently."
+    },
+    "economy_engine_house_1871": {
+      "status": "review",
+      "sources": ["edwards_chicago_directory_1871", "andreas_1885_v2"],
+      "note": "Resolve the company's two addresses, 284 Twenty-second in Edwards and 265 Eighteenth in Andreas II pp. 95–99."
+    },
+    "ic_round_house_1871": {
+      "status": "review",
+      "sources": ["greeley_carlson_1891_92_volume_1"],
+      "note": "Plate 14 shows two engine facilities. Reconcile the earlier dome and the changes for Central Station before carrying over either exterior."
+    },
+    "park_row_1871": {
+      "status": "review",
+      "sources": ["rand_mcnally_1893_downtown_views"],
+      "note": "Page 89 identifies Lake Park Place beside Central Station. The street alone cannot identify the former houses."
+    },
+    "st_johns_girls_school_1871": {
+      "status": "review",
+      "sources": ["edwards_chicago_directory_1871"],
+      "note": "The schools list places the school on Fourth between Eighteenth and Nineteenth. Verify the side, lot and duration."
+    },
+    "st_lukes_hospital_1871": {
+      "status": "review",
+      "sources": ["moses_kirkland_history_of_chicago_v2", "andreas_1886_v3", "greeley_carlson_1891_92_volume_1"],
+      "note": "The 1885 hospital occupies the former site according to the St Luke's history and Fairbank biography. Check for earlier fabric in the complex on plate 13, block 15."
+    },
+    "standard_club_house_1871": {
+      "status": "review",
+      "sources": ["andreas_1886_v3", "chicago_telephone_1892_downtown", "greeley_carlson_1891_92_volume_2"],
+      "note": "Andreas III pp. 408–409 places the club at Thirteenth. South 441 and plate 1 show the later site at Twenty-fourth. Investigate other uses of the earlier property."
+    },
+    "third_avenue_primary_1871": {
+      "status": "review",
+      "sources": ["chicago_board_education_1885"],
+      "note": "Page 93 records transfer to the Chicago & Western Indiana Railroad. Check whether the school building remained after transfer."
+    }
+  }
+}

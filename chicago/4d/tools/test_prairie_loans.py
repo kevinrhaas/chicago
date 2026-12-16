@@ -68,6 +68,51 @@ def check_clear(key, p, other, q):
         f"{key} overlaps {other}")
 
 
+def check_yards(context, field, water, road, walks, plans):
+    from prairie_yards_1893 import prairie_yards
+
+    rows = context['prairie_yards']
+    assert rows == prairie_yards(box(1200, -3900, 1600, -2900), water, road, context['prairie_houses'])
+    lanes = {r['block']: Polygon(r['pts']) for r in rows if r['kind'] == 'lane'}
+    assert len(lanes) == 7 and len(rows) == len({r['id'] for r in rows}) == 107
+    for block, lane in lanes.items():
+        nw, sw, se, ne, _ = lane.exterior.coords
+        assert LineString([sw, se]).distance(walks) < .4, block
+        # The Calumet bend begins inside the block.
+        if block != 'prairie_calumet_18_20':
+            assert LineString([nw, ne]).distance(walks) < .4, block
+    occupied = unary_union([*plans.values(), *[Polygon(h['pts']) for key in
+                            ('prairie_houses', 'south_fronts', 'downtown_fronts') for h in context[key]]])
+    checked = {}
+    for row in rows:
+        key, pts = row['id'], row['pts']
+        assert 'greeley_carlson_1891_92_volume_1' in row['source_ids']
+        assert set(row['source_ids']) <= set(context['source_ids'])
+        p = Polygon(pts)
+        if row['kind'] == 'coach':
+            a, b, c, d = pts
+            if 'plan_from' in row:
+                assert key == 'coach_1893_prairie_1811'
+                sc = read(f"sidecars/1904/{row['plan_from']}.json")
+                original = placed(Polygon(sc['footprint']['polygon']), sc['placement'])
+                assert p.hausdorff_distance(original) < .001
+            else:
+                # Each door wall parallels the lane, leaving room for the sill.
+                assert all(.24 < Point(pt).distance(lanes[row['block']]) < .26 for pt in [a, b]), key
+            # Include the paved workyard behind the stable in these checks.
+            def rear(x, y):
+                return [v + 2*(v-u)/row['depth'] for v, u in zip(x, y)]
+            p = Polygon([a, b, rear(c, b), rear(d, a)])
+        assert p.is_valid and p.distance(water) > field.cell_m, key
+        assert p.disjoint(occupied) and p.disjoint(road) and p.disjoint(walks), key
+        assert all(field.covers(*pt) for pt in p.exterior.coords)
+        heights = [field.height(*pt) for pt in p.exterior.coords]
+        assert min(heights) > field.meta['water_surface_m'] and max(heights)-min(heights) < .025
+        assert all(p.disjoint(q) for q in checked.values()), key
+        checked[key] = p
+    print('7 service lanes and 100 coach houses with clear workyards')
+
+
 def main():
     context = read(f"context/{SCENE}.json")
     index = read(f"sidecars/{SCENE}/index.json")
@@ -145,6 +190,7 @@ def main():
         for other, q in plans.items():
             if replacements.get(key) != other:
                 check_clear(key, p, other, q)
+    check_yards(context, field, water, road, walks, plans)
     for tree in read(f"street_trees/{SCENE}.json")["trees"]:
         stem = Point(tree["e"], tree["n"])
         assert all(p.distance(stem) > .2 for p in plans.values()), tree["id"]

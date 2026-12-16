@@ -50,3 +50,18 @@ python3 tools/structure_history.py --date 1933-07-01 --id pullman_house_1729_pra
 Read `review` and its sources alongside the registry’s `reason`. Pullman’s house appears in the [1893 reconstruction](../data/traces/fairgrounds/1893/prairie-models.json). It was demolished in 1922. The 1933 review records parking on the lot.
 
 The registry does not apply dated reviews automatically. A missing review leaves survival unresolved. Only a `direct` ruling can feed the 1933 exterior reuse pass, subject to scene and terrain checks. Reassess the evidence for each new date.
+
+## Finding existing representations before adding a structure
+
+Add `--sites` to group the results by canonical ID. Each entry retains the phase decisions and attaches the shared lifetime evidence, the named fire outcome, an exact-day review if available, and the places the compiled scenes use that ID.
+
+```sh
+python3 tools/structure_registry.py --scene 1893_downtown --sites --id plymouth_congregational_church_1871
+python3 tools/structure_registry.py --date 1893-07-01 --sites --id ic_round_house_1871
+python3 tools/structure_registry.py --date 1893-07-01 --sites --id pullman_house_1729_prairie
+python3 tools/structure_registry.py --date 1933-07-01 --sites --id pullman_house_1729_prairie
+```
+
+A date includes compiled placements in every scene on that day. Read the phase reference point separately from the coordinates of a reconstruction. For example, Elevator B uses the new slip registration in 1893. Direct scene assets link to their placement sidecars. A scene limits placements to that scene. An empty list records no match in these layers. It cannot prove that a building was absent. An `eligible` flag still refers only to the phase and its mesh. A lifetime or a later sighting can outlast the modelled exterior.
+
+For July 1893 downtown, the join identifies four selected assets, 133 borrowed exteriors, and three reconstructions with named continuity (Sears–Meeker, St Mary’s in the former Plymouth church and Central Elevator B). A borrowed exterior may supply only geometry. The join lists 52 suppressed fallbacks on the corresponding placements, matching exact IDs or plain Prairie house numbers as the renderer does on a successful load. Five remaining address-only shells have no named match. The ten unresolved [1871 records](RESEARCH/worlds-fairs/1893/downtown/FIRE-SITES.md) retain individual review notes for July 1. The [Sixteenth Street groups](RESEARCH/worlds-fairs/1893/downtown/SIXTEENTH.md) remain plan evidence in the separate context query.

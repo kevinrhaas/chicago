@@ -7,6 +7,8 @@ from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon, box, shape
 from fair_districts import ROOT, read
 from fair_planting import outline
+from woodlawn_addresses_1893 import address_checks
+from woodlawn_yards_1893 import rear_lots, service_lanes
 from woodlawn_lots_1893 import StreetSurvey, survey_rows
 
 TRACES = ROOT / 'data/traces/fairgrounds/1893'
@@ -145,6 +147,16 @@ def compile_neighbors(doc, water, field):
         garden_trees.append((*point(half+2.8+setback*rng.uniform(.4,.55), side*.36*width),
                              round(rng.uniform(5.2,9.8),2)))
 
+    # Keep the original Blue Book column auditable. The earlier directory
+    # supplies an address only, never the identity of a later building.
+    checks = address_checks()
+    def add_number(route, row):
+        if row[9] is None:
+            citation = checks.pop((route,row[12]))
+            if citation:
+                row.append(citation)
+        rows.append(row)
+
     grid = StreetSurvey(streets['rows'])
     for (route,side),(a,b) in grid.intervals.items():
         for e,n,u,v,x,y,length,_ in frontage(dict(route=route,side=side,start=a,end=b), streets['rows']):
@@ -167,7 +179,7 @@ def compile_neighbors(doc, water, field):
         if not free(wall):
             raise ValueError(f'Check Oglesby address {address}')
         variant = 2 if address == 6411 else i%4
-        rows.append([a,b,bearing,kind,variant,w,d,10.5 if kind=='flat' else 6.5,0,
+        add_number('oglesby_south', [a,b,bearing,kind,variant,w,d,10.5 if kind=='flat' else 6.5,0,
                      str(address) if kind=='house' else None,3 if kind=='flat' else 2,
                      'frame-bay' if kind=='house' else 'brick-row-step',str(address)])
         walls.append(wall)
@@ -196,7 +208,7 @@ def compile_neighbors(doc, water, field):
         variant = int(sha256(f'{route}/{number}'.encode()).hexdigest()[:2],16)%4
         address = number if site['locator'] else None
         height = (0,3.65,6.62,9.82,13.4)[levels]
-        rows.append([e,n,bearing,kind,variant,w,d,height,indices[index],address,levels,site['profile'],number])
+        add_number(route, [e,n,bearing,kind,variant,w,d,height,indices[index],address,levels,site['profile'],number])
         walls.append(poly)
         occupied.setdefault((int(e//40),int(n//40)),[]).append(poly)
         shift = (-1 if variant%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
@@ -205,6 +217,21 @@ def compile_neighbors(doc, water, field):
                                    1.22,setback+.1,bearing))
     if conflicts:
         raise ValueError(f'Measured lots need review: {conflicts}')
+
+    if checks:
+        raise ValueError(f'Unplaced directory readings: {checks.keys()}')
+    yards = list(rear_lots(grid))
+    lanes = [LineString(points).buffer(2.2,cap_style='flat') for points in service_lanes(grid)]
+    sidewalks.extend(lanes)
+    measured_walks = STRtree(sidewalks)
+    for e,n,a,w,d,*rest in yards:
+        wall = rectangle(e,n,w,d,a)
+        if not free(wall) or measured_walks.query(wall,predicate='intersects').size:
+            conflicts.append((e,n,rest))
+        walls.append(wall)
+        occupied.setdefault((int(e//40),int(n//40)),[]).append(wall)
+    if conflicts:
+        raise ValueError(f'Rear lots need review: {conflicts}')
 
     for span in survey['frontages']:
         density = span['density']
@@ -238,7 +265,7 @@ def compile_neighbors(doc, water, field):
                 offset = half+2.8+setback
                 a,b = point(center,offset+d/2)
                 poly = rectangle(a,b,w,d,bearing)
-                if not free(poly.buffer(.12)):
+                if not free(poly.buffer(.12)) or any(poly.intersects(lane) for lane in lanes):
                     continue
                 variant = rng.randrange(4)
                 if kind=='shop' and min(center, length-center)<10:
@@ -270,6 +297,8 @@ def compile_neighbors(doc, water, field):
     doc['fair_furnishings'].extend(trees)
     doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel, epworth=survey['epworth'],
         worlds_inn=survey['worlds_inn'], ingram=survey['ingram'], thomas=survey['thomas'],
-        columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number','stories','profile','map_number'],
-        faces=faces, rows=rows, trees=len(trees))
+        columns=['e','n','bearing','type','variant','width','depth','eave','face','period_number','stories','profile','map_number','directory_citation'],
+        directory=dict(source_ids=sorted({r[13][0] for r in rows if len(r)>13})),
+        yard_columns=['e','n','bearing','width','depth','levels','kind','sheet','street'],
+        faces=faces, rows=rows, trees=len(trees), yards=yards)
     return walls+hotel_walls, sidewalks
