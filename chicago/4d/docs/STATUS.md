@@ -81,6 +81,19 @@ Both blink targets matched the former positions and normals byte for byte
 on all 35 figures at the two close levels. These measurements cover setup.
 A crowded street can still miss the display budget.
 
+## Turning towards Prairie Avenue (T-4363, 15 December 2026)
+
+The town draws a one-pixel view to identify a building under the pointer.
+On a cold turn in 1904 that draw could hold up the next frame for hundreds
+of milliseconds on Metal. Every vertex of a batched triangle identifies the
+same building instance. Its shader now passes the four bytes of that number
+as colour channels. Ordinary meshes still use the last vertex of a triangle
+to identify a face. Tap and gaze keep the same geometry and distance test.
+
+The upload check compares the two answers across the 255 and 65,535
+boundaries, including a run without multi-draw. A cold arrival can still
+pause for other work. The display's refresh rate is not the town's frame rate.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s

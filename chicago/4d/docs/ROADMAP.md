@@ -21,6 +21,14 @@ railway clearance, street obstacles and the paths on the return trip.
 Profile the close actors separately from street selection. T-4325 still
 tracks the cost of loading bodies and showing everyone at the right detail.
 
+## Building selection during a cold turn (T-4363, 15 December 2026)
+
+On Prairie Avenue, keeping the building ID draws and omitting their readback
+still left long Metal waits. Skipping only the batched draws removed them.
+Keep the draws and their exact IDs. Compare cold arrival and a turn from
+Glessner House with the same visible scene and test the answers against
+the ray cast. T-4325 still tracks the time to see the people at full detail.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 Keep the straight crossings and competing arrivals in the gate. Track time
