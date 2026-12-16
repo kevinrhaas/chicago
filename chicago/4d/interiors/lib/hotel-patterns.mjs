@@ -43,7 +43,7 @@ const white = [255, 255, 255], ivory = [244, 222, 181], ochre = [222, 131, 42];
 
 // One array for the building, generated on entry. A plain white layer leaves
 // the unpatterned parts of a shared material (e.g. ceilings, curtains) alone.
-export function hotelPatterns(building) {
+export function hotelPatterns(building, plan) {
   if (!Object.hasOwn(schemes, building)) return null;
   const { ground, ink, tile, cuts, petals, lozenge } = schemes[building];
   const size = 128, depth = Object.keys(P).length;
@@ -62,16 +62,13 @@ export function hotelPatterns(building) {
     const wash = Math.cos(tau * (2 * u + v)) + 0.43 * Math.sin(tau * (5 * v - 3 * u))
       + 0.18 * Math.cos(tau * (11 * u + 7 * v)) + 0.08 * Math.sin(tau * (23 * u - 17 * v));
 
-    // A diagonal check at the Sherman, square checks at the Tremont, light
-    // octagons with dark lozenges at the Palmer. Break the vein at each joint.
-    const a = cuts * (cuts === 2 ? u + v : u), b = cuts * (cuts === 2 ? u - v : v);
-    const corner = seam(a) + seam(b) - 0.24;
-    const dark = lozenge ? corner < 0 : (Math.floor(a) + Math.floor(b)) & 1;
-    const joint = lozenge && corner < 0 ? -corner
-      : Math.min(seam(a), seam(b), lozenge ? corner : 1);
-    const vein = band(Math.sin(tau * (2 * u - v) + wash + (dark ? 2 : 0)), 0.22);
-    put(P.marble, dark ? tile : ivory, dark ? ivory : tile, vein * (dark ? 0.11 : 0.22),
-      (0.95 + 0.045 * wash + 0.055 * fleck) * (1 - 0.67 * band(joint, 0.045)));
+    // A seamless vein field. The shader cuts slabs from different parts of
+    // this stone and lays the joints at screen resolution. Baking the joints
+    // into 128 texels used to leave a staircase around each diagonal.
+    const ridge = Math.sin(tau * (2 * u - v) + 1.2 * wash + 0.09 * fleck);
+    const vein = 0.44 * band(ridge, 0.34) + 0.56 * band(ridge, 0.10);
+    const cloud = 0.86 + 0.07 * wash + 0.04 * fleck;
+    put(P.marble, white, [0, 0, 0], vein, cloud);
 
     // A pair of vertical panels between a foot rail and a moulded cap.
     const edge = Math.min(seam(2 * u) / 2, v - 0.06, 0.94 - v);
@@ -91,7 +88,8 @@ export function hotelPatterns(building) {
 
     // Scalloped medallions with a double outline and contrasting pile.
     const d = r - 0.197 - 0.035 * leaf;
-    const gold = Math.max(flower, band(d, 0.019), band(d - 0.042, 0.015), band(r, 0.05));
+    const sprig = band(r - 0.309, 0.034) * Math.max(0, Math.cos(4 * angle));
+    const gold = Math.max(flower, band(d, 0.019), band(d - 0.042, 0.015), band(r, 0.05), 0.7 * sprig);
     const nap = 0.93 + 0.19 * fleck + 0.04 * wash;
     put(P.carpet, d > 0 ? ground : ink, d < -0.025 ? ivory : ochre, gold, nap);
 
@@ -99,10 +97,20 @@ export function hotelPatterns(building) {
     const cross = (Math.floor(4 * u) + Math.floor(4 * v)) & 1;
     const along = cross ? u : v, across = cross ? v : u;
     const gap = Math.min(seam(4 * along), seam(16 * across) / 4);
-    const grain = 0.92 + 0.08 * Math.sin(tau * 47 * across + wash) + 0.07 * fleck;
-    put(P.parquet, [138, 104, 84], white, cross ? 0.77 : 0.17, grain * (1 - 0.78 * band(gap, 0.023)));
+    const grain = 0.92 + 0.05 * Math.sin(tau * 47 * across + wash) + 0.07 * fleck;
+    put(P.parquet, [138, 104, 84], white, cross ? 0.61 : 0.26, grain * (1 - 0.65 * band(gap, 0.023)));
   }
-  // Carry the joint spacing to the shader. Both check layouts repeat their
-  // light/dark order after half a texture in either direction.
-  return { size, depth, data: new Uint8Array(data.buffer), marble: { layer: P.marble, cuts } };
+  // Each fitted carpet follows its parlor's actual footprint. Heights keep
+  // a room upstairs from leaving an imprint on the carpet below it.
+  const boxes = [], heights = [];
+  for (const r of plan?.rooms ?? []) {
+    if (r.kind !== 'hotel_parlor') continue;
+    const x = r.polygon.map(p => p[0]), z = r.polygon.map(p => p[1]);
+    if (r.polygon.length !== 4 || new Set(x).size !== 2 || new Set(z).size !== 2) continue;
+    boxes.push(Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z));
+    heights.push(plan.levels[r.level].floor_m);
+  }
+  return { size, depth, data: new Uint8Array(data.buffer),
+    marble: { layer: P.marble, cuts, tile, lozenge, ivory },
+    carpet: { layer: P.carpet, boxes, heights, ground, ochre }, parquet: P.parquet };
 }

@@ -98,7 +98,19 @@
    "grade": "reconstructed",
    "sources": [
     "jevne_almini_1866_tremont_house_plate"
-   ]
+   ],
+   "use": {
+    "display": [
+     {
+      "piece": "cloth_bolts",
+      "on": "show_case"
+     },
+     {
+      "piece": "shelf_goods",
+      "on": "counter"
+     }
+    ]
+   }
   },
   {
    "id": "south_office",
@@ -190,7 +202,16 @@
    "grade": "reconstructed",
    "sources": [
     "jevne_almini_1866_tremont_house_plate"
-   ]
+   ],
+   "use": {
+    "display": [
+     {
+      "piece": "hardware",
+      "on": "show_case",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "corner",
@@ -315,7 +336,16 @@
    "sources": [
     "jevne_almini_1866_tremont_house_plate",
     "edwards_chicago_directory_1871"
-   ]
+   ],
+   "use": {
+    "display": [
+     {
+      "piece": "crockery",
+      "on": "show_case",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "beers",
@@ -348,7 +378,34 @@
    "sources": [
     "jevne_almini_1866_tremont_house_plate",
     "edwards_chicago_directory_1871"
-   ]
+   ],
+   "use": {
+    "trade": "clothing",
+    "furnishing": [
+     "counter_run",
+     "wall_shelving",
+     "show_case",
+     "hat_stands",
+     "chairs",
+     "stove"
+    ],
+    "dressing": "drygoods",
+    "display": [
+     {
+      "piece": "coat_on_peg",
+      "n": 5
+     },
+     {
+      "piece": "cloth_bolts",
+      "on": "show_case"
+     },
+     {
+      "piece": "cloth_bolts",
+      "on": "counter",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "emerson",
@@ -381,7 +438,30 @@
    "sources": [
     "jevne_almini_1866_tremont_house_plate",
     "edwards_chicago_directory_1871"
-   ]
+   ],
+   "use": {
+    "trade": "milliner",
+    "furnishing": [
+     "show_cases",
+     "hat_stands",
+     "work_tables",
+     "work_table",
+     "chairs",
+     "stove"
+    ],
+    "dressing": "milliner",
+    "display": [
+     {
+      "piece": "sewing_basket",
+      "on": "show_case"
+     },
+     {
+      "piece": "cloth_bolts",
+      "on": "table",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "east_shop",
@@ -414,7 +494,27 @@
    "sources": [
     "jevne_almini_1866_tremont_house_plate",
     "edwards_chicago_directory_1871"
-   ]
+   ],
+   "use": {
+    "furnishing": [
+     "counter_run",
+     "wall_shelving",
+     "show_case",
+     "stool",
+     "crates_and_barrels",
+     "scales"
+    ],
+    "display": [
+     {
+      "piece": "shelf_goods",
+      "on": "show_case"
+     },
+     {
+      "piece": "ledger",
+      "on": "counter"
+     }
+    ]
+   }
   },
   {
    "id": "exchange",
@@ -579,7 +679,25 @@
    "grade": "reconstructed",
    "sources": [
     "chicago_tribune_1861_01_22_tremont_house"
-   ]
+   ],
+   "use": {
+    "furnishing": [
+     "library_table",
+     "leather_chairs",
+     "bookcases",
+     "parlor_suite",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "library_room",
+    "display": [
+     {
+      "piece": "books",
+      "on": "bookcase",
+      "n": 6
+     }
+    ]
+   }
   },
   {
    "id": "hall",
@@ -744,7 +862,25 @@
    "grade": "reconstructed",
    "sources": [
     "chicago_tribune_1861_01_22_tremont_house"
-   ]
+   ],
+   "use": {
+    "furnishing": [
+     "library_table",
+     "leather_chairs",
+     "writing_desk",
+     "letter_files",
+     "parlor_suite",
+     "easy_chairs"
+    ],
+    "dressing": "office",
+    "display": [
+     {
+      "piece": "ledger",
+      "on": "table",
+      "n": 2
+     }
+    ]
+   }
   }
  ],
  "portals": [

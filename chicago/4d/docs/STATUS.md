@@ -33,7 +33,9 @@ of the reconstruction.
 
 The first Palmer House, Sherman House and Tremont House have 55 walkable
 rooms across their public floors. The tests enter all three and reach
-five stair flights. The finishes and room divisions are reconstructions.
+five stair flights. Reading rooms have stocked shelves. Three-globe gas
+fixtures hang over the public rooms. The finishes, furnishings, shop
+displays and room divisions are reconstructions.
 See INTERIORS.md for the routes, measurements and gaps in the evidence.
 
 ## Inside Crosby’s Opera House (15 December 2026)

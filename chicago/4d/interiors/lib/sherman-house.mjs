@@ -74,13 +74,21 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('ladies_reading', 1, 'hotel_parlor', -16.35, P, -5.43, H);
   room('conversation_parlor', 1, 'hotel_parlor', 5.43, F, 16.35, P);
   room('writing_room', 1, 'office', 5.43, P, 16.35, H);
+  rooms.at(-1).use = { furnishing: ['library_table', 'chairs', 'writing_desk', 'letter_files', 'office_desk'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'table', n: 2 }] };
   room('reading_room', 1, 'hotel_parlor', 16.35, F, X, H);
+  for (const r of rooms.filter(r => ['reading_room', 'ladies_reading'].includes(r.id))) {
+    r.use = { furnishing: ['library_table', 'leather_chairs', 'bookcases', 'parlor_suite', 'writing_desk', 'easy_chairs'],
+      dressing: 'library_room', display: [{ piece: 'books', on: 'bookcase', n: 6 }] };
+  }
   room('business_parlor', 1, 'hotel_parlor', 11, 0, X, ft(25));
 
   // An office alcove directly opposite the stairs, flanked by the two
   // passages to dinner. Dining dimensions from July 1861, not the proposal.
   const A = ft(54), T = B + ft(26), R = T + ft(40);
   room('business_office', 1, 'office', -5, B, 5, T);
+  rooms.at(-1).use = { furnishing: ['counter_run', 'standing_desk', 'letter_files', 'safe', 'office_desk', 'chairs'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'counter' }, { piece: 'shelf_goods', on: 'pigeonholes', n: 3 }] };
   room('north_corridor', 1, 'hotel_lobby', -8, B, -5, T);
   room('south_corridor', 1, 'hotel_lobby', 5, B, 8, T);
   room('dining_room', 1, 'hotel_dining', -A, T, A, R);

@@ -27,6 +27,7 @@ import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
@@ -67,6 +68,37 @@ const AREA_EPS = 1e-6;   // m²: a piece smaller than a square millimetre is dro
 export const PARTY_INSET_M = 0.03;
 /** T-4075: a skirting board along every wall's foot, its height and how far it stands proud. */
 export const SKIRTING = { height_m: 0.18, proud_m: 0.02 };
+// A turned plaster ceiling rose with painted reeds, in the ceiling batch.
+// Use plan-space coordinates for the plaster scan across every facet.
+// Leave the cove, stair opening and their surrounds clear.
+function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
+  const profile = [[0.13, 0.036], [0.22, 0.036], [0.27, 0.016], [0.40, 0.016], [0.44, 0.033], [0.49, 0.033], [0.52, 0]];
+  const gilt = [199, 125, 48], cream = [255, 227, 181];
+  const colours = [gilt, cream, [186, 158, 122], cream, gilt, cream];
+  const count = 20, tau = Math.PI * 2, centres = gasoliers(plan, r);
+  for (const lamp of plan.lamps ?? []) {
+    if (!centres.has(lamp.id)) continue;
+    const [x, , z] = lamp.at, top = ceilingAt(regions, x, z);
+    if (!strictlyInside([x, z], r.polygon, 0.55) ||
+        stairs.some(s => s.from?.room === r.id && strictlyInside([x, z], s.polygon))) continue;
+    const point = (radius, a) => [x + radius * Math.cos(a), z + radius * Math.sin(a)];
+    const rim = Array.from({ length: count }, (_, j) => point(0.53, j * tau / count));
+    if (rim.some(([u, v]) => Math.abs(ceilingAt(regions, u, v) - top) > 0.001 ||
+        stairs.some(s => s.from?.room === r.id && strictlyInside([u, v], s.polygon)))) continue;
+    for (let i = 1; i < profile.length; i++) {
+      const [a, da] = profile[i - 1], [b, db] = profile[i];
+      for (let j = 0; j < count; j++) {
+        const lo = j * tau / count, hi = (j + 1) * tau / count, mid = (lo + hi) / 2;
+        const uv = [point(a, lo), point(a, hi), point(b, hi), point(b, lo)];
+        const pts = uv.map(([u, v], k) => [u, y0 + top - (k < 2 ? da : db), v]);
+        const slope = (da - db) / ((b - a) * Math.cos((hi - lo) / 2)), n = Math.hypot(1, slope);
+        B.poly(cls, r.level, pts, uv, [slope * Math.cos(mid) / n, -1 / n, slope * Math.sin(mid) / n],
+          TAG.trim, i === 3 && j % 2 ? cream : colours[i - 1]);
+      }
+    }
+  }
+}
+
 /** T-4075: a plaster cornice under a flat ceiling: its depth down the wall, the fascia's height
  *  (`bed_m`) and stand (`fascia_m`), how far the cove runs out along the ceiling (`proud_m`), and the
  *  shallowest it is made to clear a casing under it (`least_m`). */
@@ -693,7 +725,7 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
 export function assembleInterior({ plan, template = null, finishes = {}, debug = false, cells = false }) {
   const B = new Builder(debug, cells);
   const crosby = plan.building === 'crosbys_opera_house_1871';
-  const hotel = hotelPatterns(plan.building);
+  const hotel = hotelPatterns(plan.building, plan);
   const roomIndex = new Map(plan.rooms.map((r, i) => [r.id, i]));
   const levels = plan.levels;
   const rooms = new Map(plan.rooms.map((r) => [r.id, r]));
@@ -732,6 +764,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
       let ceil = tris;
       for (const s of stairs) if (s.from?.room === r.id) ceil = subtract(ceil, s.polygon);
       const cc = classOf(finishes, r.kind, 'ceiling');
+      if (hotel && finish) ceilingRoses(B, plan, r, cc, y0, regions, stairs);
       for (const { poly, plane } of ceilingPieces(ceil, regions)) {
         const len = Math.hypot(plane[0], 1, plane[1]);
         B.poly(cc, L, poly.map(([x, z]) => [x, y0 + planeAt(plane, x, z), z]), poly,
@@ -900,10 +933,21 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const y = (dv) => top + dv;
           for (const [u0, u1] of runs) {
             if (u1 - u0 < 0.05) continue;
+            // Narrow ochre and umber lines below the plaster cove.
+            // Keep them within the same clearance as the plain fascia.
+            if (hotel && finish) {
+              const bands = [[0, 0.28, [87, 46, 23]], [0.28, 0.72, [232, 163, 77]],
+                [0.72, 1, [122, 77, 43]]];
+              for (const [a, b, tint] of bands) {
+                const lo = y(-ch + a * cb), hi = y(-ch + b * cb);
+                B.poly(cc, L, [off(u0, lo, cf), off(u1, lo, cf), off(u1, hi, cf), off(u0, hi, cf)],
+                  [[u0, lo], [u1, lo], [u1, hi], [u0, hi]], [inward[0], 0, inward[1]], TAG.trim, tint);
+              }
+            }
             // the bed under the moulding, its fascia, and the cove up to the ceiling
             B.poly(cc, L, [off(u0, y(-ch), 0), off(u1, y(-ch), 0), off(u1, y(-ch), cf), off(u0, y(-ch), cf)],
               [[u0, 0], [u1, 0], [u1, cf], [u0, cf]], [0, -1, 0], TAG.trim);
-            B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
+            if (!(hotel && finish)) B.poly(cc, L, [off(u0, y(-ch), cf), off(u1, y(-ch), cf), off(u1, y(-ch + cb), cf), off(u0, y(-ch + cb), cf)],
               [[u0, 0], [u1, 0], [u1, cb], [u0, cb]], [inward[0], 0, inward[1]], TAG.trim);
             B.poly(cc, L, [off(u0, y(-ch + cb), cf), off(u1, y(-ch + cb), cf), off(u1, y(-0.002), cp), off(u0, y(-0.002), cp)],
               [[u0, 0], [u1, 0], [u1, ch - cb], [u0, ch - cb]], nCove, TAG.trim);

@@ -201,6 +201,12 @@ export function patchBuffers(patches) {
     const key = `${p.cls}|${p.level}`;
     if (!groups.has(key)) groups.set(key, { cls: p.cls, level: p.level, pos: [], nor: [], uv: [], idx: [] });
     const g = groups.get(key), base = g.pos.length / 3;
+    // Keep contiguous room ranges so a sunlit patch can use the same
+    // reflection and corner box as its receiving surface.
+    if (p.room !== g.room) {
+      g.room = p.room;
+      (g.ranges ??= []).push({ room: p.room, start: base });
+    }
     if (p.pattern) (g.repeats ??= []).push([p.pattern, base, base + p.pts.length]);
     let pts = p.pts, uvs = p.uv;
     // Newell's normal against the patch's: reverse a polygon wound the other way
@@ -216,6 +222,7 @@ export function patchBuffers(patches) {
   return [...groups.values()].map((g) => {
     const buffers = { cls: g.cls, level: g.level, position: new Float32Array(g.pos), normal: new Float32Array(g.nor),
       uv: new Float32Array(g.uv), index: new Uint32Array(g.idx) };
+    if (g.ranges) buffers.ranges = g.ranges;
     if (g.repeats) {
       buffers.pattern = new Uint8Array(g.pos.length / 3);
       for (const [layer, start, end] of g.repeats) buffers.pattern.fill(layer, start, end);

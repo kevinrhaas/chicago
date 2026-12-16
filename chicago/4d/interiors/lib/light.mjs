@@ -82,6 +82,10 @@ export const ADAPT_S = 0.6;
 export const FACE_TEXELS = 4;
 /** What a window's glass passes (ours: a period sheet, clean; no record measured one). */
 export const GLASS_T = 0.85;
+// T-4088: an estimate for the hotels' dressed windows. A share of the
+// transmitted beam scatters at the glass and fabric. Its first incidence is
+// spread over the room instead of the patch. The same total flux bounces.
+export const HOTEL_SCATTER = 0.15;
 /** The window glass's own opacity as the page draws it (interior-entry.js materialFor). */
 export const GLASS_OPACITY = 0.22;
 /** A lamp nearer a probe than this is taken at this distance (a flame is not a point). */
@@ -120,7 +124,7 @@ export const LIFT_FALLOFF = { share: 0.7, power: 0.6 };
  */
 export const FINISH_SRGB = {
   pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
-  brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
+  brick: 0x8b6957, cast_iron: 0xd5d5d5, brass: 0xdec68f, textile: 0xc5b79c,
 };
 export const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 export const linearToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -388,6 +392,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const lamps = lampsOf(plan, kit);
   const rooms = plan.rooms;
   const roomIndex = new Map(rooms.map((r, i) => [r.id, i]));
+  if (rooms.some(r => r.kind?.startsWith('hotel_'))) layout.hotel = { roomIndex, scatter: HOTEL_SCATTER };
   const convex = rooms.map((r) => isConvex(r.polygon));
   const lampsIn = rooms.map(() => []);
   for (const l of lamps) lampsIn[roomIndex.get(l.room)]?.push(l);
@@ -590,6 +595,10 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       yield;
       // T-4075: the daylight's share of the bounce falls off from the windows and openings; a
       // lamp's (the rest) stays even, its own light falling off already
+      // Divide the scattered beam by the receiving area and pi to get
+      // uniform radiance. falloffWeights has mean one in each room.
+      const diffuse = layout.hotel ? dayOnly.map((rgb, i) => rgb.map((v, c) =>
+        v + patchFlux[i][c] * layout.hotel.scatter / (Math.PI * surface[i].area))) : dayOnly;
       const weight = falloffWeights();
       yield;
       const sh = new Float32Array(N * 27);
@@ -604,7 +613,9 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         for (let i = 0; i < 9; i++) for (let c = 0; c < 3; c++) {
           sh[o + i * 3 + c] = lampSH[o + i * 3 + c] * ls + skyT[k * 9 + i] * sky[c] + groundT[k * 9 + i] * ground[c];
         }
-        for (let c = 0; c < 3; c++) sh[o + c] += (dayOnly[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
+        for (let c = 0; c < 3; c++) {
+          sh[o + c] += (diffuse[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
+        }
       }
       yield;
       // the eye's adaptation (docs/INTERIORS.md, T-4072): a room that holds more range than the

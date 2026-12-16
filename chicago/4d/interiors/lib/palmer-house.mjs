@@ -44,14 +44,38 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
     'The State Street front and the balcony over the entrance place the lobby here. The southern of the two glazed pavilion bays is taken as the door.');
   room('office', 0, 'office', 'Hotel office', -X, -Z, -4, split);
   room('reading', 0, 'hotel_parlor', 'Reading and sitting room', 4, -Z, X, split);
+  rooms.at(-1).use = {
+    furnishing: ['library_table', 'leather_chairs', 'bookcases', 'parlor_suite', 'writing_desk', 'easy_chairs'],
+    dressing: 'library_room', display: [{ piece: 'books', on: 'bookcase', n: 6 }],
+  };
   room('exchange', 0, 'hotel_hall', 'Grand exchange', -X, split, X, 1);
   room('news', 0, 'hotel_hall', 'News stand', -4, 1, 4, Z,
     'The news stand is placed in a passage serving the other street-floor businesses.');
+  // The accounts identify the businesses. Desks, counters and the choice
+  // of stock are reconstructions. Bound print stands in for the news sheets.
+  rooms.at(-1).use = {
+    furnishing: ['counter_run', 'bookcases', 'library_table', 'stool', 'name_board'],
+    dressing: 'books', display: [{ piece: 'books', on: 'counter', n: 3 }, { piece: 'ledger', on: 'table' }],
+  };
   room('telegraph', 0, 'office', 'Telegraph office', -X, 1, -4, 13);
+  rooms.at(-1).use = {
+    furnishing: ['library_table', 'chairs', 'standing_desk', 'letter_files', 'office_desk', 'letter_press'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'table' }, { piece: 'candlestick', on: 'table' }],
+  };
   room('tickets', 0, 'office', 'Railroad ticket office', -X, 13, -4, Z);
+  rooms.at(-1).use = {
+    furnishing: ['counter_run', 'stool', 'letter_files', 'standing_desk', 'safe', 'hall_settle', 'name_board'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'counter', n: 2 }, { piece: 'shelf_goods', on: 'pigeonholes', n: 3 }],
+  };
   room('barber', 0, 'sales_room', 'Barber shop', 4, 1, X, 13);
-  rooms.at(-1).use = { trade: 'barber', ...trades.trades.barber.rooms.sales_room };
+  const barber = trades.trades.barber.rooms.sales_room;
+  rooms.at(-1).use = { trade: 'barber', ...barber, furnishing: [...barber.furnishing, 'hall_table'],
+    display: [{ piece: 'pitcher_basin' }, { piece: 'bottles', on: 'table', n: 2 }] };
   room('coats', 0, 'hotel_lobby', 'Coat room', 4, 13, X, Z);
+  rooms.at(-1).use = {
+    furnishing: ['counter_run', 'hat_stands', 'pegs', 'hall_settle', 'umbrella_stand', 'trunks'],
+    dressing: 'office_hall', display: [{ piece: 'coat_on_peg', n: 6 }, { piece: 'ledger', on: 'counter' }],
+  };
   room('north_parlor', 1, 'hotel_parlor', 'North parlor', -X, -Z, 0, split);
   room('south_parlor', 1, 'hotel_parlor', 'South parlor', 0, -Z, X, split);
   // The Tribune on 27 September 1870 reported two Knabe pianos. Use

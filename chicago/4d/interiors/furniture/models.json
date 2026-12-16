@@ -2354,6 +2354,123 @@
    },
    "reference": "downing_1850"
   },
+  "hotel_armchair": {
+   "family": "hotel_seat",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "arm",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "leather",
+     "colour": [
+      0.445,
+      0.195,
+      0.12
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.745,
+      0.445,
+      0.295
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "hotel_side_chair": {
+   "family": "hotel_seat",
+   "size": [
+    0.6,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "style": "side",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "upholstery",
+     "colour": [
+      0.52,
+      0.155,
+      0.145
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.78,
+      0.55,
+      0.28
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "hotel_sofa": {
+   "family": "hotel_seat",
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "sofa",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "upholstery",
+     "colour": [
+      0.52,
+      0.155,
+      0.145
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.77,
+      0.545,
+      0.295
+     ]
+    }
+   },
+   "reference": "hall_1840"
+  },
   "parlor_chair": {
    "family": "chair",
    "size": [
@@ -5252,6 +5369,30 @@
    },
    "reference": "barracks"
   },
+  "hotel_dishes": {
+   "family": "vessel",
+   "size": [
+    0.5,
+    0.2,
+    0.25
+   ],
+   "params": {
+    "profile": "compote",
+    "n": 2,
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware",
+     "colour": [
+      0.94,
+      0.89,
+      0.77
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
   "crockery": {
    "family": "vessel",
    "size": [
@@ -5810,7 +5951,20 @@
      1870,
      1904
     ],
-    "model": "bookcase"
+    "model": "bookcase",
+    "hotel": {
+     "model": "wall_shelves",
+     "materials": {
+      "body": {
+       "material": "pine_boards",
+       "tint": [
+        0.85,
+        0.59,
+        0.43
+       ]
+      }
+     }
+    }
    }
   ],
   "books": [
@@ -6133,7 +6287,10 @@
      1800,
      1904
     ],
-    "model": "crockery"
+    "model": "crockery",
+    "hotel": {
+     "model": "hotel_dishes"
+    }
    }
   ],
   "curtains": [
@@ -6251,7 +6408,28 @@
      1860,
      1904
     ],
-    "model": "easy_chair"
+    "model": "easy_chair",
+    "hotel": {
+     "model": "hotel_armchair",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.395,
+        0.345,
+        0.19
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.665,
+        0.745,
+        0.435
+       ]
+      }
+     }
+    }
    }
   ],
   "feed_bin": [
@@ -6738,7 +6916,10 @@
      1870,
      1904
     ],
-    "model": "leather_chair"
+    "model": "leather_chair",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
    }
   ],
   "ledger": [
@@ -6968,7 +7149,10 @@
      1840,
      1904
     ],
-    "model": "parlor_chair"
+    "model": "parlor_chair",
+    "hotel": {
+     "model": "hotel_side_chair"
+    }
    }
   ],
   "parlor_stove": [
@@ -7259,7 +7443,28 @@
      1830,
      1904
     ],
-    "model": "settee"
+    "model": "settee",
+    "hotel": {
+     "model": "hotel_sofa",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.405,
+        0.197,
+        0.185
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.605,
+        0.665,
+        0.365
+       ]
+      }
+     }
+    }
    }
   ],
   "settle": [
@@ -7390,7 +7595,10 @@
      1820,
      1904
     ],
-    "model": "sofa"
+    "model": "sofa",
+    "hotel": {
+     "model": "hotel_sofa"
+    }
    }
   ],
   "soot_stain": [

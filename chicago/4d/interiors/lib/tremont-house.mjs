@@ -10,7 +10,7 @@ const r3 = n => Math.round(n * 1000) / 1000;
 const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map(p => p.map(r3));
 const rec = { grade: 'reconstructed', sources: [] };
 
-export function tremontHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
+export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   const id = 'tremont_house_1871';
   const { box, storeys, faces } = sidecarOf(id).phases[0].form.composition.value.blocks[0];
   // Looking in from Dearborn: +x towards Lake Street, +z east into the hotel.
@@ -64,6 +64,24 @@ export function tremontHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     join(shop, shop === 'west_shop' ? 'north_passage' : 'lake_passage', [[16.458, door], [16.458, door + 1.4]]);
   }
 
+  // Only Beers and Emerson have named trades here. Use different samples
+  // of the general shop stock in the other four windows, without assigning
+  // the tenants a trade absent from the sources.
+  const sales = trades.trades;
+  const displays = {
+    beers: { trade: 'clothing', ...sales.clothing.rooms.sales_room,
+      display: [{ piece: 'coat_on_peg', n: 5 }, { piece: 'cloth_bolts', on: 'show_case' }, { piece: 'cloth_bolts', on: 'counter', n: 2 }] },
+    emerson: { trade: 'milliner', ...sales.milliner.rooms.sales_room,
+      display: [{ piece: 'sewing_basket', on: 'show_case' }, { piece: 'cloth_bolts', on: 'table', n: 2 }] },
+    west_shop: { display: [{ piece: 'crockery', on: 'show_case', n: 2 }] },
+    // Weigh parcels in the east shop, leaving the storeroom route clear.
+    east_shop: { furnishing: ['counter_run', 'wall_shelving', 'show_case', 'stool', 'crates_and_barrels', 'scales'],
+      display: [{ piece: 'shelf_goods', on: 'show_case' }, { piece: 'ledger', on: 'counter' }] },
+    south_store: { display: [{ piece: 'cloth_bolts', on: 'show_case' }, { piece: 'shelf_goods', on: 'counter' }] },
+    north_store: { display: [{ piece: 'hardware', on: 'show_case', n: 2 }] },
+  };
+  for (const r of rooms) if (displays[r.id]) r.use = displays[r.id];
+
   // The reported 40 by 60 foot exchange, its long axis on the Dearborn door.
   // The stair rises away from the street. Both landings are clear of doors.
   room('exchange', 1, 'hotel_hall', 'Exchange', rect(-10.21, -8.788, 1.982, 9.5), [WORKS]);
@@ -73,6 +91,10 @@ export function tremontHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('reception', 1, 'hotel_parlor', 'Reception room', rect(-10.21, F, 1.982, -8.788), [WORKS]);
   room('drawing_room', 1, 'hotel_parlor', 'Dearborn Street parlor', rect(1.982, F, 19.795, -8.788), [WORKS]);
   room('reading', 1, 'hotel_parlor', 'Reading room', rect(19.795, F, X, -9.5), [WORKS]);
+  rooms.at(-1).use = {
+    furnishing: ['library_table', 'leather_chairs', 'bookcases', 'parlor_suite', 'writing_desk', 'easy_chairs'],
+    dressing: 'library_room', display: [{ piece: 'books', on: 'bookcase', n: 6 }],
+  };
   join('exchange', 'reception', [[-5.4, -8.788], [-2.8, -8.788]], 'archway');
   join('reception', 'south_parlor', [[-10.21, -15], [-10.21, -12.5]], 'sliding_doors');
   join('reception', 'drawing_room', [[1.982, -15], [1.982, -12.5]], 'sliding_doors');
@@ -87,6 +109,8 @@ export function tremontHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('private', 1, 'hotel_dining', 'Private dining room', rect(13.394, 2.49, 19.795, 9.5), [WORKS]);
   room('oyster', 1, 'hotel_dining', 'Oyster saloon', rect(1.982, -8.788, 19.795, 2.49), [WORKS]);
   room('writing', 1, 'hotel_parlor', 'Writing room', rect(1.982, 2.49, 13.394, 9.5), [WORKS]);
+  rooms.at(-1).use = { furnishing: ['library_table', 'leather_chairs', 'writing_desk', 'letter_files', 'parlor_suite', 'easy_chairs'],
+    dressing: 'office', display: [{ piece: 'ledger', on: 'table', n: 2 }] };
   join('exchange', 'hall', [[-5.8, 9.5], [-2.4, 9.5]], 'archway');
   join('hall', 'ordinary', [[21, 9.5], [25.8, 9.5]], 'sliding_doors');
   join('hall', 'private', [[15, 9.5], [18, 9.5]], 'sliding_doors');

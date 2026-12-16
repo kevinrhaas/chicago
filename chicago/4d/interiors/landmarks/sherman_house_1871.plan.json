@@ -291,7 +291,25 @@
     "height_m": 4.9
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "library_table",
+     "leather_chairs",
+     "bookcases",
+     "parlor_suite",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "library_room",
+    "display": [
+     {
+      "piece": "books",
+      "on": "bookcase",
+      "n": 6
+     }
+    ]
+   }
   },
   {
    "id": "conversation_parlor",
@@ -349,7 +367,24 @@
     "height_m": 4.9
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "library_table",
+     "chairs",
+     "writing_desk",
+     "letter_files",
+     "office_desk"
+    ],
+    "dressing": "office",
+    "display": [
+     {
+      "piece": "ledger",
+      "on": "table",
+      "n": 2
+     }
+    ]
+   }
   },
   {
    "id": "reading_room",
@@ -378,7 +413,25 @@
     "height_m": 4.9
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "library_table",
+     "leather_chairs",
+     "bookcases",
+     "parlor_suite",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "library_room",
+    "display": [
+     {
+      "piece": "books",
+      "on": "bookcase",
+      "n": 6
+     }
+    ]
+   }
   },
   {
    "id": "business_parlor",
@@ -436,7 +489,29 @@
     "height_m": 4.9
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "counter_run",
+     "standing_desk",
+     "letter_files",
+     "safe",
+     "office_desk",
+     "chairs"
+    ],
+    "dressing": "office",
+    "display": [
+     {
+      "piece": "ledger",
+      "on": "counter"
+     },
+     {
+      "piece": "shelf_goods",
+      "on": "pigeonholes",
+      "n": 3
+     }
+    ]
+   }
   },
   {
    "id": "north_corridor",

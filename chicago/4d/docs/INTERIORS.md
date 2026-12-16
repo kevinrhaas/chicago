@@ -1777,19 +1777,42 @@ as the surfaces that carry them. The plain layer keeps unpatterned areas
 in the same batch. The array uses 524,280 bytes including mipmaps. Sunlit
 patches keep the receiving surface's pattern and coordinates. The
 entrance stairs use a pale mineral finish at Sherman and wood at Palmer
-and Tremont. The public-room gas pendants use a larger frosted globe with
-a stepped collar and a finial. The fluting, etched bands and dimensions
-are estimates. Each globe takes a soft highlight from the nearest exterior
-window in its room. This approximates reflected daylight using the direction
-to the middle of the pane. It ignores obstructions such as blinds.
+and Tremont. The joints follow individual marble tiles. The parquet grain
+turns with each board and carpet borders follow the parlor walls.
 
-The first phone review covered one view per room, with eight scores per
-view. Palmer averaged 4.72 out of 10, Sherman 5.25 and Tremont 5.30. These
-are preliminary scores. The Palmer views predate changes to the stairs
-and furniture, and all three sets predate the glass detail. Check the
-sunlight at the Sherman ladies’ reception room and the Tremont reading
-room, the paving and timber repeats, and the stock and counters that
-distinguish each shop. Repeat the review before closing T-4088.
+In the larger public rooms, a pair of branched brass gasoliers hangs
+near the center. Smaller rooms have one. Each cluster divides the light
+of one pendant among three frosted globes. The fluting, etched bands,
+stepped plaster ceiling roses and colors are estimates. Each globe takes
+a soft highlight from the nearest exterior window in its room. This uses
+the direction to the middle of the pane and ignores obstructions such as
+blinds. The lighting model treats 15 percent of the daylight transmitted
+by the hotel windows as diffuse. This fraction is an estimate.
+
+The reading rooms have open bookcases, library tables and upholstered
+seats. Each dining table has serving dishes. At Palmer, bound print
+stands in for the news sheets. The letter press and ledgers in the
+telegraph office suggest clerical work. The telegraph key is missing.
+At Tremont, the two named businesses display clothing and millinery
+supplies. The other four shops show examples of stock. Their tenants
+and trades remain unknown.
+
+Two phone reviews covered one view per room with eight scores per view.
+The reviewers used the same camera rule on different builds. Changes to
+furnishings can shift the nearest walkable camera position.
+
+| Hotel | First review | Second review |
+| --- | ---: | ---: |
+| Palmer | 4.72 | 5.54 |
+| Sherman | 5.25 | 5.74 |
+| Tremont | 5.30 | 5.40 |
+| All 55 rooms | 5.14 | 5.55 |
+
+T-4088 remains open. Each hotel needs a mean of 8 out of 10 and at
+least 7 on every axis. The second review rated materials lowest at
+4.60. Check the missing shadow under Palmer’s stairs, grain on the
+Sherman chairs and the shape of the Tremont millinery stock. The
+offices also need views that show the working surfaces.
 
 Run `node tools/build_landmark_interiors_1871.mjs --check` to compare
 the registered plans to the builders. The landmark tests enter the hotels

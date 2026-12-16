@@ -385,6 +385,8 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     checkLighting(x, entry, plan);
     const { bake, furniture } = x.res;
     assert.deepEqual(furniture.missing, []);
+    const plaster = x.batches.find(b => b.userData.interior.material === 'lime_plaster').geometry.attributes.color.array;
+    assert.ok(plaster.includes(199) && plaster.every(v => v > 1), 'ceiling trim uses full-range colour bytes');
     const pixels = checkPatterns(x, HOTEL_PATTERN);
     for (const [finish, layer] of Object.entries(HOTEL_PATTERN)) {
       if (layer === HOTEL_PATTERN.plain) continue;
@@ -402,7 +404,10 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     assert.ok(fitting.some(rod => rod.a[1] < pendant.at[1]), 'the public gas fitting has a finial');
     // The nearest pane travels with its gas globe when visibility repacks
     // the instanced draw. Interior halls must not invent a window reflection.
-    const [globes] = x.lampFix.meshes;
+    const [globes, fittings] = x.lampFix.meshes;
+    assert.equal(x.lampFix.count, plan.lamps.length);
+    assert.ok(fittings.material.color.equals(entry.materialFor('brass').color));
+    x.lampFix.glow({ lit: plan.rooms.map(() => true) }, 1);
     const glass = globes.geometry.getAttribute('ipGlass');
     const shader = { ...THREE.ShaderLib.basic };
     globes.material.onBeforeCompile(shader);
@@ -411,10 +416,30 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     for (const [index, room] of plan.rooms.entries()) {
       if (!room.kind.startsWith('hotel_')) continue;
       const panes = plan.portals.filter(p => p.kind === 'window' && p.rooms.includes('outside') && p.rooms.includes(room.id));
-      const lamps = plan.lamps.filter(l => l.room === room.id);
+      const lamps = x.light.bake.lamps.filter(l => l.room === room.id);
       if (!lamps.length) continue;
       assert.equal(x.lampFix.show(new Set([index])), 2);
-      assert.equal(globes.count, lamps.length);
+      const branched = lampDraw.gasoliers(plan, room);
+      assert.equal(branched.size, lamps.length >= 4 ? 2 : 1);
+      assert.equal(globes.count, lamps.length + 2 * branched.size);
+      // Every source retains its centre, including the three-globe sets.
+      let bulb = 0;
+      for (const l of lamps) {
+        const n = branched.has(l.id) ? 3 : 1;
+        const centre = new THREE.Vector3(), m = new THREE.Matrix4();
+        const colour = new THREE.Color();
+        let intensity = 0;
+        for (let b = 0; b < n; b++) {
+          globes.getColorAt(bulb, colour);
+          globes.getMatrixAt(bulb++, m);
+          const radius = m.elements[0];
+          intensity += colour.r * Math.PI * radius ** 2;
+          assert.ok(m.elements[13] - radius - plan.levels[room.level].floor_m > 2, room.id);
+          centre.add(new THREE.Vector3().setFromMatrixPosition(m));
+        }
+        close(intensity, l.rgb[0] * l.candela);
+        assert.ok(centre.divideScalar(n).distanceTo(new THREE.Vector3(...l.at)) < 1e-5);
+      }
       for (let j = 0; j < globes.count; j++) {
         assert.equal(glass.getW(j), 1);
         close(Math.hypot(glass.getX(j), glass.getY(j), glass.getZ(j)), panes.length ? 1 : 0);
@@ -424,9 +449,40 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     for (const kind of ['hotel_lobby', 'hotel_hall', 'hotel_dining', 'hotel_parlor']) {
       for (const piece of ['floorcloth', 'path_wear', 'floor_wear', 'threshold_scuff']) assert.equal(count(kind, piece), 0);
     }
+    const stocked = (id, ...pieces) => {
+      const items = props.kind.filter((k, j) => plan.rooms[props.room[j]].id === id);
+      for (const piece of pieces) assert.ok(items.includes(piece), id + ' lacks ' + piece);
+    };
+    for (const r of plan.rooms) {
+      if (r.id.includes('reading')) stocked(r.id, 'library_table', 'bookcase', 'books');
+    }
+    // The walk holds the authored plan. Check rendered placements from the
+    // furnished copy, including the height of the dishes above each table.
+    const centres = props.centre;
+    props.kind.forEach((kind, j) => {
+      if (kind !== 'dining_table') return;
+      const [x, y, z] = centres.subarray(3 * j, 3 * j + 3);
+      const served = props.kind.some((piece, k) => piece === 'crockery' && props.room[k] === props.room[j]
+        && centres[k * 3 + 1] > y && Math.hypot(centres[k * 3] - x, centres[k * 3 + 2] - z) < 0.8);
+      assert.ok(served, plan.rooms[props.room[j]].id + ' lacks dishes at ' + [x, z]);
+    });
     if (name === 'Palmer') {
       assert.equal(count('hotel_parlor', 'piano'), 2);
-      assert.ok(count('sales_room', 'barber_chair'));
+      stocked('news', 'shop_counter', 'books');
+      stocked('tickets', 'shop_counter', 'letter_case', 'ledger');
+      stocked('telegraph', 'library_table', 'letter_press');
+      stocked('barber', 'barber_chair', 'pitcher_basin', 'bottles');
+      stocked('coats', 'hat_stand', 'coat_on_peg');
+    } else if (name === 'Sherman') {
+      stocked('writing_room', 'library_table', 'ledger');
+      stocked('business_office', 'shop_counter', 'ledger');
+    } else if (name === 'Tremont') {
+      stocked('emerson', 'show_case', 'sewing_basket', 'hat_stand');
+      stocked('beers', 'show_case', 'coat_on_peg', 'cloth_bolts');
+      stocked('north_store', 'show_case', 'hardware');
+      stocked('south_store', 'show_case', 'cloth_bolts');
+      stocked('west_shop', 'show_case', 'crockery');
+      stocked('east_shop', 'show_case', 'shelf_goods');
     }
     assert.ok(count('hotel_lobby', 'hall_settle'));
     assert.ok(count('hotel_hall', 'shop_counter'));
@@ -448,6 +504,12 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
       Object.assign(walker.state, { e, n, groundY, eyeY: groundY + 1.68 });
       entry.cull();
       assert.ok(x.view.rooms.has(i), r.id);
+      if (r.id === 'news') {
+        for (const j of x.furniture.dropped) {
+          assert.ok(!furniture.draws[j].instances.some(k => props.room[k] === i && props.kind[k] === 'books'),
+            'keep the news stand stocked when distant rooms share its draws');
+        }
+      }
       worst = Math.max(worst, checkDraw(x, camera, [px, layer.floor_m, pz]));
     }
     assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
@@ -455,3 +517,27 @@ for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]
     assert.deepEqual(problems, []);
   });
 }
+
+test('fitted hotel carpet follows each parlor on its own floor', async () => {
+  const { assembleInterior, finishesOf } = await import('../interiors/lib/assemble.mjs');
+  const plan = read('interiors/landmarks/palmer_house_1871.plan.json');
+  const mesh = assembleInterior({ plan, finishes: finishesOf(library) });
+  const parlors = plan.rooms.filter(r => r.kind === 'hotel_parlor');
+  assert.ok(new Set(parlors.map(r => r.level)).size > 1);
+  const kit = batched.patternMaterials(THREE, mesh.patterns, () => new THREE.MeshStandardMaterial());
+  const cloth = kit.get('textile', true);
+  const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+  cloth.onBeforeCompile(shader);
+  const { uCarpetHeight, uCarpetBounds } = shader.uniforms;
+  assert.equal(uCarpetHeight.value.length, parlors.length);
+  for (const [i, r] of parlors.entries()) {
+    close(uCarpetHeight.value[i], plan.levels[r.level].floor_m);
+    const [x0, z0, x1, z1] = uCarpetBounds.value.subarray(i * 4, i * 4 + 4);
+    for (const [x, z] of r.polygon) {
+      close(Math.min(Math.abs(x - x0), Math.abs(x - x1)), 0);
+      close(Math.min(Math.abs(z - z0), Math.abs(z - z1)), 0);
+    }
+  }
+  assert.match(shader.fragmentShader, /vFloorY - uCarpetHeight/);
+  kit.dispose();
+});
