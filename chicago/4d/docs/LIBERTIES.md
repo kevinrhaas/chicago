@@ -49824,6 +49824,7 @@ What is the book's, and what is ours:
 **Ticket:** T-4041, T-4263.
 **Review:** See [the measured frontage notes](RESEARCH/worlds-fairs/1893/STONY-ISLAND-MASSING.md). A dated 1893 view could resolve the sign and shop finishes.
 **Recorded:** 2026-12-06 (T-4041).
+**Photograph date confirmed:** T-4376. The [Library of Congress catalog](https://www.loc.gov/pictures/item/il0095.photos.061344p/) dates Cervin Robinson’s HABS photograph to July 30, 1963. It guides the shopfront profiles and woodwork. The window displays, goods and signs are interpretations for July 1893.
 
 ### L-gardening-at-beds-3553 — A garden's work is done at a bed; the Glessners walk their court
 

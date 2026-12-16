@@ -5994,6 +5994,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_americas_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_amusement_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6470,6 +6474,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_gibbs_shops_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_glass_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6607,6 +6615,10 @@
       "wrote_ignored": []
     },
     "tools/test_hall_interiors_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_haven_school_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8083,6 +8095,10 @@
       "wrote_ignored": []
     },
     "tools/test_standing_horse_upper_orbital.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_state_houses_two_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
