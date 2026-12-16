@@ -284,6 +284,8 @@ try {
     const mask = (Material, patch) => {
       const m = new Material({ map:cutout, alphaTest:.5, side:THREE.DoubleSide });
       if (m.isMeshStandardMaterial) m.bumpMap = cutout;
+      // Supply the point light normally bound by WebGLShadowMap.
+      if (m.isMeshDistanceMaterial) renderer.properties.get(m).light = woodyPoint;
       patch(m);
       mesh.material = m;
       renderer.setRenderTarget(target);
@@ -298,6 +300,27 @@ try {
         || !same(visible,mask(THREE.MeshDepthMaterial,patchTufts))) {
       throw Error('distant canopy and shadow must read the same elm leaf silhouette');
     }
+    // Look squarely at each blade in turn. The stem must cross
+    // every row up to the blade, with clear space either side.
+    const bladePlane = mesh.geometry = new THREE.PlaneGeometry(28,28);
+    mesh.position.y = eye.position.y;
+    for (let family=1;family<=8;family++) {
+      const uv = bladePlane.attributes.uv;
+      for (let i=0;i<4;i++) uv.setX(i,(i%2)-2*family);
+      uv.needsUpdate = true;
+      const blade = mask(THREE.MeshStandardMaterial,patchBlade);
+      const shadow = mask(THREE.MeshDepthMaterial,patchBlade);
+      const point = mask(THREE.MeshDistanceMaterial,patchBlade);
+      if (!same(blade,shadow) || !same(blade.map(Boolean),point.map(Boolean))) {
+        throw Error('leaf and stalk shadow mismatch for family '+family);
+      }
+      const width = y => blade.slice(64*y,64*(y+1)).filter(Boolean).length;
+      for (let y=0;y<=17;y++) {
+        if (!width(y)) throw Error('detached leaf '+family+' at row '+y);
+      }
+      if (width(2)>8 || width(20)<16) throw Error('missing petiole or blade '+family);
+    }
+    bladePlane.dispose();
     cutout.dispose(); distant.wood.dispose(); distant.leaves.dispose();
     const runnable = renderer.info.programs.every(p => p.diagnostics?.runnable !== false);
     renderer.dispose(); target.dispose();

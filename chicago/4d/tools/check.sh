@@ -622,6 +622,22 @@ step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" 
   node tools/test_neighbourhood_fronts_1871.mjs
 step "1871 house entrances and window treatments from period views (T-4380)" \
   node tools/test_photo_homes_1871.mjs
+step "1871 open wharves and timber cribs follow both banks (T-4388)" \
+  node tools/test_photo_quays_1871.mjs
+step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \
+  python3 tools/test_photo_wharves_1871.py
+step "1871 industrial bays, loft sills and raised end walls on the actual kit (T-4388)" \
+  python3 tools/test_photo_works_1871.py
+step "1871 pond shallows, sky and bridge boards stay within the traced grounds (T-4388)" \
+  node tools/test_photo_grounds_1871.mjs
+step "1871 frame stores use divided displays and boarded bases (T-4388)" \
+  node tools/test_photo_frame_shops_1871.mjs
+step "1871 iron and picket fences admit the original garden walks (T-4388)" \
+  node tools/test_photo_fences_1871.mjs
+step "1871 rear sheds and cottages meet their pitched roofs (T-4388)" \
+  node tools/test_photo_sheds_1871.mjs
+step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
+  node tools/test_photo_bridge_houses_1871.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

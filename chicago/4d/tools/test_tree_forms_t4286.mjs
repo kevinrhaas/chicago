@@ -245,6 +245,24 @@ for (const speciesId of ['ulmus_americana_vase','ulmus_americana','populus_delto
       }
       assert(varied>.8*uv.count/4,'paired masks vary across each ridge');
       for (let k=0;k<uv.count;k++) assert(uv.getX(k)>2 && uv.getX(k)<3,'paired atlas coordinates');
+      // T-4387. Leaf fall can uncover a bough, but the surviving
+      // leaves must retain their summer position and painted mask.
+      const shoots = ({position,uv}) => {
+        const keys = [];
+        for (let k=0;k<position.count;k+=4) {
+          keys.push([...position.array.slice(3*k,3*k+12), ...uv.array.slice(2*k,2*k+8)].join(','));
+        }
+        return keys;
+      };
+      const full = new Set(shoots(tree.leaves.attributes));
+      const autumn = buildTreeTemplate(spec,seed,lod,{skeleton:tree.skeleton,leafCover:.34,
+        season:{name:'fall',date:'1904-10-27'}});
+      const left = shoots(autumn.leaves.attributes);
+      assert(left.length>0 && left.length<full.size && left.every(key=>full.has(key)),
+        speciesId+' '+lod+' moves its leaves when shedding');
+      const cost = t=>t.wood.index.count+t.leaves.index.count;
+      assert(cost(autumn)<=cost(tree),'supporting wood fits the summer triangle budget');
+      retire(autumn);
       retire(tree);
     }
   }
@@ -279,3 +297,63 @@ for (const leafCover of [1,.34]) {
   assert(far<.95 && distant<(leafCover===1 ? 1.1 : 1.8),JSON.stringify({far,distant,leafCover}));
   console.log('PASS projected elm edge, mean shift from mid (m)',{leafCover,far,distant});
 }
+
+// On this oak the farthest level retained only a leaning trunk. After
+// shedding, read each exposed support back from the tapered triangles.
+// Its root must be on the actual drawn trunk and its tip on a live ridge.
+{
+  const spec = {speciesId:'quercus_alba',arch:'quercus_alba',form:'gallery',
+    h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  const summer = buildTreeTemplate(spec,713,'distant');
+  const fall = buildTreeTemplate(spec,713,'distant',{skeleton:summer.skeleton,leafCover:.34});
+  const old = summer.wood.attributes.position, wood = fall.wood.attributes.position;
+  const p = fall.leaves.attributes.position;
+  assert(wood.count>old.count,'leaf fall reveals the support of the isolated oak shoots');
+  for (let i=old.count;i<wood.count;i+=8) {
+    const base = centre(wood,i), tip = read(wood,i+4);
+    let foot = Infinity, reach = Infinity;
+    for (let k=0;k<old.count;k+=8) {
+      const a = centre(old,k), d = centre(old,k+4).sub(a);
+      const t = Math.max(0,Math.min(1,base.clone().sub(a).dot(d)/d.lengthSq()));
+      foot = Math.min(foot,base.distanceTo(a.addScaledVector(d,t)));
+    }
+    for (let k=0;k<p.count;k+=4) {
+      const join = read(p,k+1).lerp(read(p,k+2),.5);
+      reach = Math.min(reach,tip.distanceTo(join));
+    }
+    assert(foot<1e-5 && reach<1e-5,'support joins the trunk to a surviving leaf cluster');
+  }
+  retire(summer);
+  retire(fall);
+}
+console.log('PASS attached distant oak supports after autumn leaf fall');
+
+// The hanging spray at the lower right of this elm used to hang in air.
+// Look for a real wood tip inside its low side, well away from the ridge.
+{
+  const spec = {speciesId:'ulmus_americana_vase',arch:'ulmus_americana_vase',
+    form:'gallery',h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  const tree = buildTreeTemplate(spec,713,'far');
+  const w = tree.wood.attributes.position, p = tree.leaves.attributes.position;
+  let lowest = Infinity, ridge, wing;
+  for (let k=0;k<p.count;k+=4) {
+    for (const i of [k,k+3]) {
+      if (p.getX(i)<4 || p.getY(i)>=lowest) continue;
+      lowest = p.getY(i);
+      ridge = read(p,k+1).lerp(read(p,k+2),.5);
+      wing = read(p,i);
+    }
+  }
+  assert(ridge && wing);
+  const axis = wing.sub(ridge);
+  let supported = false;
+  for (let i=0;i<w.count;i++) {
+    const d = read(w,i).sub(ridge);
+    const f = d.dot(axis)/axis.lengthSq();
+    if (f>.2 && f<.5 && d.addScaledVector(axis,-f).length()<1e-5) supported = true;
+  }
+  assert(supported,'a fine elm fork meets the pendant shoot');
+  assert((tree.wood.index.count+tree.leaves.index.count)/3<=129);
+  retire(tree);
+}
+console.log('PASS pendant elm shoot seated within the far triangle budget');

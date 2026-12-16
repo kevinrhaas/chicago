@@ -129,16 +129,34 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
       rod(tower(i,base+.006,j),top,.054,j?wood:cane,light?4:6);
       spindle(top[0],top[2],[[9.924,.034],[10,.077],[10.071,.031]],iron,5);
     }
-    for(const y of (light?[2.65,4.83,6.99,8.92,9.8]:[2.65,3.78,4.83,5.91,6.99,8.06,8.92,9.8])) {
+    for(const y of [2.65,3.78,4.83,5.91,6.99,8.06,8.92,9.8]) {
       for(const i of [0,1]) {
         rod(tower(i,y,0),tower(i,y,1),.023,dark,3);
         rod(tower(0,y,i),tower(1,y,i),.023,dark,3);
       }
     }
-    if(!light)for(const y of [3.22,5.37,7.52,9.39]) {
-      const [x,,z]=tower(.5,y,0);
-      loop(x,y,z-.034,.54-.028*y,.425,.018,20,4);
-      loop(x,y,z-.032,.16,.14,.014,10);
+    // The ornament on the front of each pier turns onto the side.
+    // Above the three lobed panels a ring fills the space below the finials.
+    for(const y of [3.22,5.37,7.52,9.39]) {
+      const [x,,z]=tower(.5,y,0), top=y>9;
+      const rx=top?.247:.54-.028*y,ry=top?.33:.425;
+      // Carry each pierced panel between the horizontal rails.
+      function ornament(x,z) {
+        loop(x,y,z-.034,rx,ry,light?.022:.018,light?(top?12:16):20,top?0:4);
+        if(!light||top)loop(x,y,z-.032,.154,top?.205:.14,.014,12);
+        for(const k of [-1,1]) {
+          stroke([x,y+k*ry,z-.034],[x,y+k*(top?.425:.548),z],.019,iron);
+          if(!light)stroke([x+k*rx,y,z-.034],[x+k*.152,y,z-.032],.016,iron);
+        }
+      }
+      ornament(x,z);
+      if(!light) {
+        // The outside of each tower carries a matching panel.
+        const [bx,,bz]=tower(1,y,.5);
+        project=(u,v)=>entrance(bx+s*(bz-v),bz+s*(u-bx));
+        ornament(bx,bz);
+        project=entrance;
+      }
     }
     const l=s<0?-5.54:4.36,r=s<0?-4.36:5.54;
     box(l,r,2.66,3.81,base,1.53,wood,mat);
@@ -197,10 +215,20 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     }
   }
   post([[6.62,.19],[6.683,.21],[6.701,.40],[7.07,.427],[7.178,.309],[7.27,.081],[7.691,.045],[7.78,.017]]);
-  spindle(7.026,2.675,[[5.79,.064],[5.9,.194],[6.159,.237],[6.406,.136],[6.629,.128]],cream);
+  // The street lamp has a round globe with a long neck, suspended
+  // from the cap between bowed uprights. Keep the air gap at its foot.
+  post([[6.434,.119],[6.469,.143],[6.526,.121],[6.645,.126]]);
+  spindle(7.026,2.675,[[5.785,.039],[5.826,.136],[5.956,.233],[6.087,.244],
+    [6.206,.184],[6.291,.087],[6.44,.082]],cream,light?6:10);
   for(const s of [-1,1]) {
-    rod([7.026+.18*s,5.68,2.675],[7.026+.36*s,5.94,2.675],.036,iron);
-    rod([7.026+.36*s,5.94,2.675],[7.026+.328*s,6.79,2.675],.033,iron);
+    const bow=(r,h)=>[7.026+r*s,h,2.675];
+    const profile=[[.18,5.68],[.336,5.821],[.388,6.03],[.374,6.193],[.301,6.345],[.301,6.76]];
+    for(let i=1;i<profile.length;i++)rod(bow(...profile[i-1]),bow(...profile[i]),.033,iron);
+    if(!light) {
+      loop(7.026+s*.378,6.667,2.632,.063,.056,.017,10);
+      loop(7.026+s*.258,5.809,2.631,.057,.054,.015,9);
+      spindle(7.026+s*.301,2.675,[[6.312,.022],[6.365,.059],[6.392,.032]],iron,5);
+    }
   }
   // Open arch. The lattice stops on the extrados above the two doorways.
   const segments=light?18:32;
@@ -220,16 +248,18 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
     rod([0,10.38,2.85],[s*5.21,9.12,2.85],.045,cane);
     rod([0,8.92,2.85],[s*1.72,9.65,2.85],.035,wood);
     rod([0,11.95,2.85],[s*1.72,9.65,2.85],.017,iron,3);
-    if(!light) {
-      for(let i=1;i<=20;i++) {
-        const x=i*.214;
-        const y=4.43+Math.sqrt(4.5*4.5-x*x);
-        stroke([s*x,y,2.86],[s*x,8.93,2.86],.006,rope);
-        for(let h=8.83-i%2*.108;h>y+.08;h-=.206) {
-          const X=s*x;
-          face(iron,[X-.043,h,2.84],[X,h-.048,2.84],[X+.043,h,2.84],[X,h+.048,2.84]);
-        }
+    // The net is tied on the diagonal. Larger knots and wider spacing
+    // retain its triangular silhouette at a distance in Light.
+    const columns=light?10:20, spacing=4.28/columns;
+    for(let i=1;i<=columns;i++) {
+      const x=i*spacing, y=4.43+Math.sqrt(4.5*4.5-x*x);
+      const X=s*x, r=spacing*.21;
+      if(y<8.91)stroke([X,y,2.86],[X,8.93,2.86],light?.009:.006,rope);
+      for(let h=8.83-i%2*spacing*.5;h>y+.08;h-=spacing) {
+        face(iron,[X-r,h,2.84],[X,h-r,2.84],[X+r,h,2.84],[X,h+r,2.84]);
       }
+    }
+    if(!light) {
       for(let k=0;k<8;k++) {
         const a=bend((k+.5)/8,4.403);
         loop(a[0],a[1],2.79,.106,.106,.013,7);
@@ -239,12 +269,33 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
         const cable=p=>[s*4.4*p,5.35+.23*p-.57*sin(PI*p),2.864];
         stroke(cable(t),cable(u),.005,iron);
       }
-      stroke([s*.7,9.84,2.8],[s*3.87,9.309,2.8],.024,iron);
-      for(let i=0;i<6;i++) {
-        const x=3.02+.132*i;
-        stroke([s*x,9.955-.166*x,2.8],[s*(x-.24),10.106-.166*x,2.8],.016,dark);
+    }
+    // In the entrance photograph paired scrolls and feathered arrow
+    // ornaments follow the pitch of the roof, pointing at the rosette.
+    const line=(x,y=0,z=2.813)=>[s*x,9.952-.169*x+y,z];
+    stroke(line(.79),line(3.94),.023,iron,true);
+    for(const side of [-1,1]) {
+      stroke(line(.79),line(1.044,side*.105),.02,iron,true);
+      const n=light?4:8;
+      for(let i=0;i<n;i++) {
+        const x=3.08+.75*i/(n-1),h=side*(.31-.196*i/(n-1));
+        stroke(line(x-.116),line(x,h,2.821),.013,iron);
       }
-      for(let i=0;i<4;i++)loop(s*(1.44+i*.23),9.705-.055*i,2.815,.25,.29-i*.023,.016,12);
+      // Two opposed curves with their small ends turned back inward.
+      const count=light?9:16, rise=side<0?.43:.245;
+      let p=line(2.87);
+      for(let j=1;j<=count;j++) {
+        const t=j/count, a=PI*1.91*t;
+        const u=1.61+(1.26-1.17*t)*cos(a);
+        const v=side*rise*(.33*t+(1-t)*sin(a));
+        const q=line(u,v,2.813+.018*sin(a));
+        stroke(p,q,.021,iron);
+        p=q;
+      }
+      if(!light) {
+        loop(s*1.94,9.624+side*.113,2.801,.192,.092,.016,10);
+        loop(s*2.77,9.485+side*.085,2.802,.096,.077,.014,8);
+      }
     }
   }
   rod([-5.78,8.92,2.84],[5.78,8.92,2.84],.05,mat);
@@ -253,17 +304,27 @@ export function drawJava(record,datum,bottom,{light,vertex}) {
   loop(0,9.595,2.774,.48,.483,.035,light?12:24);
   loop(0,9.595,2.766,.38,.38,.032,light?16:32,8);
   loop(0,11.115,2.84,.675,.665,.039,light?12:24,0,'#455331');
-  if(!light)for(let i=0;i<24;i++) {
-    const t=2*PI*i/24;
-    stroke([.672*cos(t),11.115+.662*sin(t),2.829],[.778*cos(t+.165),11.115+.793*sin(t+.165),2.829],.044,'#596537');
+  // Uneven sprigs break the outline of the wreath above the apex.
+  const sprigs=light?14:26;
+  for(let i=0;i<sprigs;i++) {
+    const t=2*PI*i/sprigs;
+    const leaf=(a,r,z)=>[r*cos(t+a),11.115+r*sin(t+a),2.82+z];
+    for(const k of [-1,1]) {
+      const b=leaf(0,.673,0), r=.666+k*(.123+.046*cos(5.2*i));
+      const tip=leaf(.19,r,.058*sin(i*3.75));
+      const u=leaf(.024,r*.5+.336,.03),v=leaf(.166,r*.5+.336,-.045);
+      face(k>0?'#526235':'#3c4b2c',b,u,tip,v);
+      face('#455331',b,v,tip,u);
+    }
   }
   if(!light) {
     loop(0,9.595,2.758,.25,.25,.037,14);
     loop(0,9.595,2.755,.14,.14,.046,12,4);
   }
   rod([0,5.56,2.85],[0,8.81,2.85],.01,iron,3);
-  spindle(0,2.85,[[5.29,.11],[5.48,.088],[5.58,.04]],iron);
-  spindle(0,2.85,[[5.02,.025],[5.18,.161],[5.31,.157],[5.38,.087]],cream);
+  // Flanged dark socket and pear-shaped glass at the end of the cable.
+  spindle(0,2.85,[[5.352,.089],[5.48,.076],[5.492,.132],[5.54,.12],[5.58,.04]],iron);
+  spindle(0,2.85,[[4.966,.023],[5.058,.107],[5.183,.173],[5.295,.154],[5.353,.089]],cream);
 
   // A woven screen. On the larger buildings the shaded band beneath
   // the roof is vented through a diagonal bamboo grille.

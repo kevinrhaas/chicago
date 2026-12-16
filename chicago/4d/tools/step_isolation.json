@@ -7710,6 +7710,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_bridge_houses_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_deployment.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7719,6 +7723,18 @@
       "wrote_ignored": []
     },
     "tools/test_photo_face_rollout.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_fences_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_frame_shops_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_grounds_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7746,6 +7762,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_quays_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_sheds_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_shops_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7759,6 +7783,14 @@
       "wrote_ignored": []
     },
     "tools/test_photo_town_preview.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_wharves_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_works_1871.py": {
       "wrote": [],
       "wrote_ignored": []
     },

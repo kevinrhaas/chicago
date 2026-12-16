@@ -47,10 +47,15 @@ if (vChiBotany.z > 8.5) {
   // A ray and both its edges use the same maturity threshold.
   float lobe=floor(fract(angle*.15915494)*9.);
   float shed=smoothstep(.24+.18*sin(lobe*4.2),.96,vWildStage.y);
-  float edge=.462-.041*ray-.022*smoothstep(.78,1.,-ray)+.008*sin(37.*angle);
+  // Rounded shoulders separate the rays below a shallow tip notch.
+  // Leave the entire central cone attached, even on the shortest ray.
+  float edge=.442-.062*ray-.029*smoothstep(.78,1.,-ray)+.006*sin(37.*angle);
   edge -= (.016+.021*vWildStage.y)*(.5+.5*sin(5.*angle+ray));
-  if (r > mix(edge,.303,shed)) discard;
-  float fold = .94-.085*ray+.056*cos(angle*45.)*resolved;
+  if (r > mix(max(.34,edge),.303,shed)) discard;
+  // Fine veins diverge from the base, with the narrow pleats
+  // falling away in transmitted light as petals dry.
+  float vein = cos(angle*45.+.74*sin(18.*angle)*tip);
+  float fold = .94-.085*ray+(.055+.07*vWildStage.y)*vein*resolved;
   // Offset successive rings of disc florets. Subpixel grains converge
   // to ochre instead of producing a glittering moiré.
   float ring = floor(r*17.);

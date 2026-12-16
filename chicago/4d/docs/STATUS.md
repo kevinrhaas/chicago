@@ -1,3 +1,22 @@
+## Riding at the 1933 fair (16 December 2026)
+
+T-4382 offers both Sky Ride decks at both entrances. The cars carry
+small groups of seated visitors. Greyhound cabs have drivers, lagoon
+boats have fitted decks and the roller chair steers through its turns.
+The visitors stay aboard and the lift transfer remains abbreviated.
+[Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
+
+## Foliage at walking distance (16 December 2026)
+
+T-4387 carries small leaf clusters on tapered twigs above the cabins.
+The street elms show shoots at different angles and heights as the
+viewer turns. The closest leaves have a short stalk that moves with
+the wood. The outer crowns still simplify whole groups of twigs.
+
+Low blades overlap across the prairie. Look for the turn of a flower
+stem and the lip of a petunia at the fairs. These details illustrate
+the existing plantings and seasons. See L-seasonal-shoots.
+
 ## Branches, prairie and planters (16 December 2026)
 
 T-4381 carries the turn of an elm shoot from the close fork through
@@ -102,6 +121,10 @@ and the fine structure of the branches belong to closer views.
 Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
+
+## The working river and public grounds of 1871 (T-4388, 16 December 2026)
+
+The [1871 waterfront and yards](RESEARCH/streets-1871/WORKS.md) now include the corrected working edges on 306 quay sections, raised warehouse walls, detailed bridge houses, timber shops and yard buildings. Union, Lincoln and Jefferson park ponds reflect the sky within their traced banks.
 
 ## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
 

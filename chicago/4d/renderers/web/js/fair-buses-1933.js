@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const navy='#183655', blue='#335b81', ivory='#fff3d5', silver='#c5c6bb',
-  iron='#34373a', tyre='#1b1d20', glass='#183042', leather='#8d4937';
+  iron='#34373a', tyre='#1b1d20', leather='#8d4937';
 
 // Rigid parts on one skinned coach keep the fleet at one draw per bus.
 // The two saloon axles roll together, the power unit steers at the hitch,
@@ -56,13 +56,14 @@ function builder(light) {
   const word=signWriter(0,{light,vertex:([x,y],z,c)=>point([x,y,z],c)});
   // Connect transverse sections. The middle two points on each side of
   // the coach roof turn the canvas down over the open passenger bays.
-  function hull(rows,tint,edge) {
+  function hull(rows,tint,edge,tip=tint) {
     for(let r=0;r<rows.length;r++) {
       const a=rows[r],b=rows[r+1];
       for(let i=0;i<a.length;i++) {
         const j=(i+1)%a.length;
-        if(b) quad(a[i],a[j],b[j],b[i],edge?.(r,i) ?? tint);
-        if(i>0 && j && (!r || !b)) tri(a[0],a[b?j:i],a[b?i:j],tint);
+        const color=b && (edge?.(r,i) ?? tint);
+        if(b && color!==false) quad(a[i],a[j],b[j],b[i],color);
+        if(i>0 && j && (!r || !b)) tri(a[0],a[b?j:i],a[b?i:j],b?tint:tip);
       }
     }
   }
@@ -74,12 +75,78 @@ function builder(light) {
     hull(rows.map(([x,w,z,h,r])=>[[-w+r,h],[-w,h-r],[-w,z],[w,z],[w,h-r],[w-r,h]].map(([u,v])=>[x,u,v])),c,edge);
   }
   function disc(x,y,z,r,d,c,front=false) {
-    const steps=r<.2 ? (light?8:10) : (light?10:16);
+    const steps=light?8:10;
     const ring=offset=>Array.from({length:steps},(_,i)=>{
       const t=i*2*Math.PI/steps, u=r*Math.sin(t), v=r*Math.cos(t);
       return front ? [x+offset,y-u,z+v] : [x+u,y+offset,z+v];
     });
     hull([ring(-d/2),ring(d/2)],c);
+  }
+  // Revolve a single profile from the inner tyre wall into the raised hub.
+  // Sharing the boundaries removes hidden caps beneath the wheel trim.
+  function wheel(x,k,r) {
+    const profile=[[.993,1,tyre],[1.243,1,tyre],[1.26,.58,silver],[1.287,.35,navy]];
+    if(!light) profile.push([1.308,.23,silver]);
+    const n=light?10:16;
+    const rings=profile.map(([y,d])=>Array.from({length:n},(_,i)=>{
+      const a=k*i*2*Math.PI/n;
+      return [x+r*d*Math.sin(a),k*y,r*(1+d*Math.cos(a))];
+    }));
+    hull(rings,tyre,i=>profile[i][2],profile.at(-1)[2]);
+    for(let i=0;i<6;i++){
+      const angle=i*Math.PI/3,dx=Math.cos(angle),dz=Math.sin(angle);
+      // Follow the slope between the navy recess and the hub.
+      const mark=(a,b)=>{
+        const y=1.291+(light?0:(.35-a)*(.021/.12));
+        return [x+r*(a*dx-b*dz),k*y,r+r*(a*dz+b*dx)];
+      };
+      quad(mark(.235,.03*k),mark(.325,.03*k),mark(.325,-.03*k),mark(.235,-.03*k),silver);
+    }
+  }
+  // A seated operator travels with the tractor bone. Uniform, controls
+  // and driving position are interpretations at the scale of the cab.
+  function driver() {
+    const skin='#b77855', shirt='#b4c5d2', y=.405;
+    const section=(x,z,l,w,n=light?6:8)=>Array.from({length:n},(_,i)=>{
+      const a=i*2*Math.PI/n;
+      return [x+l*Math.cos(a),y+w*Math.sin(a),z];
+    });
+    hull([section(5.058,1.48,.135,.22),section(5.085,1.60,.128,.218),
+      section(5.09,1.669,.085,.089)],shirt);
+    hull([section(5.138,1.654,.069,.071),section(5.117,1.744,.113,.094),
+      section(5.117,1.837,.097,.089)],skin,(i,j)=>j>1&&j<(light?4:6)?'#49362b':skin);
+    hull([section(5.11,1.81,.115,.105),section(5.117,1.851,.124,.117),
+      section(5.127,1.905,.145,.125)],navy,i=>i?navy:iron);
+    hull([section(5.219,1.806,.076,.086),section(5.219,1.82,.076,.086)],iron);
+    for(const k of [-1,1]){
+      const detail=(x,d,z)=>[x,y+k*d,z];
+      const brow=[detail(5.222,.016,1.756),detail(light?5.196:5.205,.052,1.756),
+        detail(light?5.196:5.205,.052,1.765),detail(5.222,.016,1.768)];
+      quad(...(k>0?brow:brow.reverse()),'#42281f');
+      const nose=[detail(5.224,0,1.77),detail(5.246,0,1.72),detail(5.212,.017,1.719)];
+      tri(...(k>0?nose:nose.reverse()),skin);
+      const mouth=[detail(5.22,0,1.691),detail(5.209,.023,1.697),detail(5.221,0,1.698)];
+      tri(...(k>0?mouth:mouth.reverse()),'#753e34');
+      const collar=[detail(5.215,0,1.603),detail(5.202,.063,1.611),detail(5.17,.056,1.659)];
+      tri(...(k>0?collar:collar.reverse()),ivory);
+      hull([[5.065,.191,1.56,.061],[5.258,.235,1.51,.053],[5.454,.166,1.571,.039]]
+        .map(([x,d,h,r])=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>
+          [x,y+k*d+u*r,h+v*r])),shirt,i=>i?skin:shirt,skin);
+    }
+    box(5.255,y,1.864,.018,.036,.042,'#cb9d55');
+    box(5.485,y,1.562,.027,.37,.024,silver);
+    box(5.485,y,1.52,.038,.04,.119,iron);
+    // Closed rim tilted up from the steering column.
+    const steps=light?10:16;
+    const rim=Array.from({length:steps},(_,i)=>{
+      const a=i*2*Math.PI/steps;
+      return [[.17,0],[.198,-.014],[.198,.014]].map(([r,d])=>
+        [5.485+r*.72*Math.sin(a)+d*.69,y+r*Math.cos(a),1.567+r*.69*Math.sin(a)-d*.72]);
+    });
+    for(let i=0;i<steps;i++)for(let j=0;j<3;j++){
+      const a=rim[i],b=rim[(i+1)%steps],k=(j+1)%3;
+      quad(a[j],b[j],b[k],a[k],iron);
+    }
   }
   function coach() {
     rigged=true;
@@ -110,7 +177,10 @@ function builder(light) {
     }
     for(const k of [-1,1]){
       box(-1.5,k*.553,1.018,10.81,.04,.024,'#d3936b');
-      for(let j=1;j<=5;j++)box(-1.5,k*(.39+j*.15),.601,10.87,.009,.004,'#725234');
+      for(let j=1;j<=5;j++){
+        const y=k*(.39+j*.15), joint=(x,d)=>[x,y+d,.603];
+        quad(joint(-6.935,-.005),joint(3.935,-.005),joint(3.935,.005),joint(-6.935,.005),'#725234');
+      }
       box(-1.5,k*1.209,.463,11.54,.021,.027,silver);
     }
     // Tapered fairings at both ends shelter the first and last benches.
@@ -148,7 +218,11 @@ function builder(light) {
     const roof=Array.from({length:37},(_,i)=>-7.28+11.56*i/36);
     hull(roof.map(x=>[[-1,2.68],[-1.18,2.64],[-1.28,2.53],[-1.3,2.33],
       [1.3,2.33],[1.28,2.53],[1.18,2.64],[1,2.68]].map(([u,v])=>[x,u,v])),
-      ivory,(i,j)=>j===3?'#c9b591':i>1 && i<34 && i%2 && j!==7 ? blue : ivory);
+      ivory,(i,j)=>j===3||j===7 ? false : i>1 && i<34 && i%2 ? blue : ivory);
+    // Only the rolled edges are striped. Span the flat, solid-colour
+    // middle and underside in one piece each.
+    quad([-7.28,-1,2.68],[4.28,-1,2.68],[4.28,1,2.68],[-7.28,1,2.68],ivory);
+    quad([-7.28,1.3,2.33],[4.28,1.3,2.33],[4.28,-1.3,2.33],[-7.28,-1.3,2.33],'#c9b591');
     // Low saloon sides with open step wells and paired hounds.
     for(const k of [-1,1]) for(const x of [-5.48,-1.5,2.48]) {
       const y=1.19*k;
@@ -185,24 +259,30 @@ function builder(light) {
     bone=1;
     body(blue,[[4.45,.72,.29,.87,.14],[4.77,1.09,.24,1.27,.20],
       [5.47,1.15,.23,1.41,.15],[6.79,1.04,.22,1.29,.18],[7.42,.72,.31,1.2,.19]]);
-    body(ivory,[[4.47,.82,1.06,1.74,.22],[4.7,.91,1.19,1.99,.18],
-      [4.91,.94,1.22,2.04,.13],[5.42,.92,1.32,2.07,.09],[6.15,.89,1.32,1.43,.04]],
-      (i,j)=>j!==2 && i===3 ? glass : ivory);
-    // Curved quarter lights and the sill below the cab windows.
+    // The guide shows daylight through the split screen and arched side
+    // lights. Model the framing around open apertures in both detail tiers.
+    body(ivory,[[4.47,.82,1.06,1.47,.08],[4.7,.93,1.19,1.47,.04],
+      [5.42,.92,1.32,1.47,.04],[6.15,.89,1.32,1.47,.04]]);
+    body(ivory,[[4.47,.82,1.45,1.74,.16],[4.71,.93,1.45,1.99,.13]]);
+    body(ivory,[[4.7,.93,1.84,1.99,.11],[4.91,.94,1.94,2.04,.09],
+      [5.42,.92,1.99,2.07,.07]]);
     for(const k of [-1,1]){
-      const arc=[[4.71,.927,1.52],[4.736,.93,1.687],[4.8,.94,1.798],[4.91,.95,1.91],
-        [5.125,.944,1.975],[5.4,.935,1.977],[5.995,.912,1.492]];
+      const arc=[[4.7,1.48,1.875],[4.74,1.69,1.89],[4.8,1.80,1.92],
+        [4.91,1.91,1.96],[5.125,1.964,1.99],[5.42,1.985,2.012]];
       for(let j=1;j<arc.length;j++){
-        const [x1,w1,h1]=arc[j-1], [x2,w2,h2]=arc[j];
-        const pane=[[x1,w1*k,1.475],[x2,w2*k,1.475],[x2,w2*k,h2],[x1,w1*k,h1]];
-        quad(...(k<0?pane:pane.reverse()),glass);
+        const [a,b,c]=arc[j-1],[d,e,f]=arc[j];
+        const lip=(x,z)=>[x,k*(.942-(x-4.7)*.027),z];
+        const rim=[lip(a,b),lip(d,e),lip(d,f),lip(a,c)];
+        quad(...(k<0?rim:rim.reverse()),ivory);
       }
       box(5.32,k*.937,1.458,1.32,.049,.062,ivory);
     }
     for(const j of [-1,0,1]) {
-      const y=.804*j;
-      quad([6.16,y-.032,1.435],[6.16,y+.032,1.435],[5.41,y+.032,2.09],[5.41,y-.032,2.09],silver);
+      hull([[5.385,.882,2.021],[6.13,.855,1.455]].map(([x,w,h])=>
+        [[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>[x,w*j+u*.036,h+v*.051])),j?ivory:silver);
     }
+    box(5.3,0,1.475,1.17,1.81,.02,iron);
+    driver();
     box(4.38,0,.48,.72,1.06,.25,iron);
     box(7.43,0,.79,.071,.72,.83,silver);
     box(7.475,0,.79,.04,.65,.77,tyre);
@@ -216,16 +296,7 @@ function builder(light) {
       for(const x of [-5.51,3.44,6.38]) {
         bone=x<0?2:x<6?5:k>0?3:4;
         const r=x===6.38?.475:.383;
-        disc(x,k*1.118,r,r,.25,tyre);
-        disc(x,k*1.25,r,r*.58,.054,silver);
-        disc(x,k*1.287,r,r*.35,.041,navy);
-        if(!light) disc(x,k*1.316,r,r*.23,.035,silver);
-        // Contrasting wheel studs travel with the disc in both tiers.
-        for(let i=0;i<6;i++){
-          const angle=i*Math.PI/3,dx=Math.cos(angle),dz=Math.sin(angle);
-          const mark=(a,b)=>[x+r*(a*dx-b*dz),k*1.311,r+r*(a*dz+b*dx)];
-          quad(mark(.235,.03*k),mark(.325,.03*k),mark(.325,-.03*k),mark(.235,-.03*k),silver);
-        }
+        wheel(x,k,r);
       }
     }
   }
@@ -312,7 +383,7 @@ export function addFairBuses(result,ground,confidence,detail,doc) {
       if(id==='terminal')piece.fairService=service;
     }
   }
-  const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. Paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
+  const fleet='The fair guide describes 60 specially built Greyhound auto-liners, each carrying up to 100 people. Passengers sat lengthwise facing out. The striped canopy and hounds follow the guide photograph. The driver’s uniform, controls, paint colors, dimensions, stops and running times are estimates. The fare was ten cents.';
   const gate='In June the fair told visitors to use dime turnstiles. Southbound buses loaded to the right of the North Entrance. The island line departed to the east and ran by Adler Planetarium to the island end of Venetian Bridge. Signs, turnstile design and queue layout are interpretations.';
   for(const [id,route,side] of [
     ['terminal','SOUTH GATE',1],['loop','SOUTH GATE'],['bridge','ISLAND',-1],

@@ -30,6 +30,27 @@ for(const shape of ['cup','umbel','head','single']) {
 }
 const radius=points=>Math.max(...points.map(({p})=>Math.hypot(p[0],p[2])));
 assert(radius(flower('cup',.02,0)) < .6*radius(flower('cup',1,0)));
+// As the rose unfurls, its height trades off against spread. The
+// folded crown of a bud must still rise above its enclosing sepals.
+const height=rank=>Math.max(...flower('cup',rank,0).filter(v=>!v.tissue).map(v=>v.p[1]));
+assert(height(0)>1 && height(0)>height(.4) && height(.4)>height(1));
+// The Light rose uses twenty faces, including the backs, and follows
+// the same pedicel when the shoot tips horizontally.
+function coarseRose(rank) {
+  const points=[], faces=[];
+  blossom('cup',[0,0,0],[1,0,0],1,rank,(p,n,k)=>{
+    assert([...p,...n,k].every(Number.isFinite));
+    return points.push(p)-1;
+  },(a,b,c)=>faces.push([a,b,c]),true,0,true);
+  assert.equal(faces.length,20);
+  assert.deepEqual(points[0],[0,0,0]);
+  for(let i=0;i<faces.length;i+=2) {
+    assert.equal(faces[i][0],0);
+    assert.deepEqual(faces[i+1],[...faces[i]].reverse());
+  }
+  return Math.max(...points.map(([,y,z])=>Math.hypot(y,z)));
+}
+assert(coarseRose(0)<.6*coarseRose(1));
 for (const shape of ['cup','head','umbel','single']) {
   const seed=flower(shape,1,1);
   assert(!seed.some(v=>v.tissue===true),'spent '+shape+' has shed its pollen');
@@ -84,11 +105,61 @@ function surfaces(g) {
   }
   return types;
 }
-function inspect(g) {
+const xyz=(attr,i)=>[attr.getX(i),attr.getY(i),attr.getZ(i)];
+// Each corner of a shared ring appears on six faces (three per
+// internode). Both ends of a bend must agree on position and normal.
+function joinedShoots(g) {
+  const {position,normal,garden,gardenLeaf,fairPlant}=g.attributes;
+  const joints=new Map();
+  for(let i=0;i<position.count;i++) {
+    if(fairPlant.getX(i)!==1 || (garden ? garden.getY(i)!==0 : gardenLeaf.getY(i)!==-1)) continue;
+    // Below the 1893 urn's bowl, only the trailing shoots remain.
+    // Its erect blades also have six faces meeting at a folded rib.
+    if(gardenLeaf && position.getY(i)>.59) continue;
+    const p=xyz(position,i).join();
+    if(!joints.has(p)) joints.set(p,[]);
+    joints.get(p).push(i);
+  }
+  let shared=0;
+  for(const indices of joints.values()) {
+    if(indices.length!==6) continue;
+    const n=xyz(normal,indices[0]);
+    assert(Math.abs(Math.hypot(...n)-1)<1e-6);
+    for(const i of indices) assert.deepEqual(xyz(normal,i),n,'joint normals meet');
+    shared++;
+  }
+  assert(shared>=(gardenLeaf?30:100),'shared cross-sections through trailing stems');
+}
+// Each trumpet opens only at the throat and outer rim. A gap between
+// lobes, or a colour jump across a blade diagonal, fails on either tier.
+function petuniaSurfaces(g) {
+  const {position,color,garden,uv}=g.attributes;
+  const pigment=new Map(), edges=new Map();
+  const radius=i=>Math.hypot((uv.getX(i)-.25)/.121,(uv.getY(i)-.5)/.21);
+  for(let i=0;i<position.count;i++) {
+    const tube=garden.getY(i)===3;
+    if(!tube && garden.getZ(i)>=0) continue;
+    const p=xyz(position,i).join();
+    if(pigment.has(p)) assert.deepEqual(xyz(color,i),pigment.get(p),'pigment at a shared point');
+    else pigment.set(p,xyz(color,i));
+    if(!tube) continue;
+    const j=i%3===2?i-2:i+1;
+    const key=[p,xyz(position,j).join()].sort().join('|');
+    if(!edges.has(key)) edges.set(key,{a:radius(i),b:radius(j),count:0});
+    edges.get(key).count++;
+  }
+  assert(edges.size>100);
+  for(const {a,b,count} of edges.values()) {
+    const boundary=(a<.2 && b<.2) || (a>.94 && b>.94);
+    assert.equal(count,boundary?1:2,'unbroken trumpet');
+  }
+}
+function inspect(g,hasSoil=false) {
   const {position,normal,fairPlant}=g.attributes;
   const offset=g.attributes.gardenLeaf??g.attributes.garden;
   assert.equal(offset.itemSize,4);
   const cohorts=new Set();
+  let soil=0;
   // All vertices of a moving triangle must resolve to the same bloom
   // centre (± half a quantisation step on each vertex), including pollen.
   for(let i=0;i<position.count;i+=3) {
@@ -96,6 +167,12 @@ function inspect(g) {
     for(let j=i;j<i+3;j++) {
       const xz=offset.getZ(j), yDay=offset.getW(j);
       assert.equal(xz>0,offset.getZ(i)>0,'consistent corolla assignment');
+      assert.equal(yDay<0,offset.getW(i)<0,'soil ends at the inner rim');
+      if(yDay<0) {
+        assert.equal(fairPlant.getX(j),0,'the mound stays after the bedding is removed');
+        assert(normal.getY(j)>.98,'snow follows the mound across triangle seams');
+        soil++;
+      }
       if(xz<=0) continue;
       assert(fairPlant.getX(j)>1,'never animate the pot as a petal');
       assert(yDay>=0 && yDay<2**24 && xz<2**20);
@@ -110,6 +187,7 @@ function inspect(g) {
     }
   }
   if(cohorts.size) assert(cohorts.size>3,'flowers vary within a planter');
+  assert.equal(soil>0,hasSoil);
   assert.equal(position.count,normal.count);
   assert.equal(position.count,fairPlant.count);
   for(const attr of Object.values(g.attributes)) assert(attr.array.every(Number.isFinite));
@@ -123,10 +201,11 @@ for(const kind of ['flowerbed','urn','planter']) {
   const costs=[];
   for(const [light,close] of [[false,false],[true,true],[false,true]]) {
     const {body,petals}=fairFlowers(kind,null,light,close);
-    costs.push(inspect(body)+(petals?inspect(petals):0));
+    costs.push(inspect(body,kind==='urn')+(petals?inspect(petals):0));
     if (close && !light) {
       const types=surfaces(body);
       assert(types.has('palmate'));
+      if (kind!=='flowerbed') joinedShoots(body);
       if (petals) assert(surfaces(petals).has('petal'));
       else assert(types.has('petal') && types.has('anther'));
     }
@@ -140,12 +219,14 @@ const costs=[];
 for(const detail of ['light','full']) {
   const {meshes}=createFairFlowers([['planter',0,0,1,0,'#fec700']],()=>0,null,detail);
   const pot=meshes.find(m=>m.name.endsWith(':clay'));
-  costs.push(inspect(pot.geometry));
+  costs.push(inspect(pot.geometry,true));
+  joinedShoots(pot.geometry);
+  petuniaSurfaces(pot.geometry);
   if(detail==='full') {
     const types=surfaces(pot.geometry);
     assert(types.has('trumpet') && types.has('anther'));
     assert(costs.at(-1)<=10178,'1933 full planter triangle budget');
-  }
+  } else assert(costs.at(-1)<=3056,'1933 light planter triangle budget');
   const colors=pot.geometry.attributes.garden;
   assert(colors.array.includes(1));
   for(const m of meshes) { m.dispose(); m.geometry.dispose(); }

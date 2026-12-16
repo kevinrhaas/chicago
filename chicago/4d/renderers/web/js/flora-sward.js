@@ -158,16 +158,18 @@ export function swardAtlas() {
       const x = .09 + .82*crown + .074*(rand()-.5);
       // T-4381. Shoots from a shared runner bow together, with a few
       // crossings. Avoid a fan converging on the centre of every tile.
-      const drift = .23*Math.sin(crown*12.6 + i*2.4);
+      const drift = .19*Math.sin(crown*12.6 + i*2.4);
       // Keep drooping tips inside the tile to avoid a clipped end.
       const lean = Math.max(.046-x, Math.min(.954-x, drift + (rand()-.5)*(basal ? .34 : .41)));
       const old = j < (basal ? 15 : 6);
       const length = (old ? .23 : .48) + rand() * (old ? .24 : .5);
       const fall = old ? .56 : (basal ? .47 : .72) * Math.abs(lean);
       const half = (.005 + .011 * rand()) * (basal ? .59 : .74);
-      const light = Math.round(87 + 117 * rand());
+      const light = Math.round(98 + 94 * rand());
       const roll = Math.floor(rand() * 255);
-      const bend = (rand() - .5) * (basal ? .43 : .21);
+      // Older leaves lean out and over. The fresh blades often
+      // counter-bend as they emerge between older neighbours.
+      const bend = (rand() - .5) * (basal ? .57 : .38) - .48*lean;
       const point = (t, side) => [
         x + lean*t*t + bend*t*(1-t) + side*half*(1-t*t),
         1 - length*(t + t*(1-t)*.74 - fall*t*t*t),

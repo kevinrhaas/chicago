@@ -50725,11 +50725,11 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 
 ### L-seasonal-shoots — Sunlit boughs and spent flowers
 
-**Decision:** Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Blend neighbouring views of the same model for the outermost street trees. Vary the height and turn of paired shoots, the snow that catches on limbs and the opening of individual flowers.
+**Decision:** Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Blend neighbouring views of the same model for the outermost street trees. Vary the height and turn of paired shoots, the snow that catches on limbs and the opening of individual flowers. Follow the tilt of outward branches in distant leaf clusters. Give the prairie overlapping blades and the garden flowers distinct petal edges.
 **Evidence:** The planting records set the species, sites and seasons. The street pictures discussed in L-elm-vase-3017 show the branching outline. The drought dates follow the weather record described in L-1871-dry-grass-4140.
 **What is reconstructed:** The light reaching a shoot, its age and colour, the shape of a particular root, the soil relief, leaf damage and the state of a flower on a given day are illustrative. The distant outlines simplify branches and gaps. The 1812 and 1835 shoreline groves retain their existing shared reconstruction.
 **How to resolve:** Compare dated close views of each planting and photographs of the same trees from different directions where available.
-**Ticket:** T-4366, T-4381.
+**Ticket:** T-4366, T-4381, T-4387.
 **Recorded:** 2026-12-16.
 
 ### L-1933-fair-transit — A ride across the fair
@@ -50774,4 +50774,33 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 **What is reconstructed:** The distribution, dimensions and colors of shutters, porch trim, balconies, attic lights and cornice brackets are inferred. Individual shrubs, hedge spacing, flower colors and the shapes of beds are illustrative. The photographed streets do not establish these details at every address.
 **How to resolve:** Compare dated elevations and garden plans with photographs identified to individual lots, using the existing house and shop identifiers to replace generic choices.
 **Ticket:** T-4380.
+**Recorded:** 2026-12-16.
+
+### L-1871-river-and-streets — Working wharves, yards and public waters
+**Decision:** Give the general warehouse and factory forms rising party walls, brick piers and projecting loft sills. Place the wharf timbers and working equipment against the recorded river edge. Refine the bridge houses, frame shops, rear buildings and fences, and shade the already traced inland park waters.
+**Evidence:** Carbutt’s bridge and street photographs, Copelin & Melander’s river view, Whitefield’s Rush Street lithograph and the domestic views and park records in the [street notes](RESEARCH/streets-1871/WORKS.md).
+**What is reconstructed:** The choice between open piles and cribs, distribution of goods, joinery, colors and exact dimensions are estimates. These types do not identify individual structures or occupants. The pond boundaries follow the existing plans. The water appearance is illustrative and the extent of completed work at Jefferson Park remains uncertain.
+**How to resolve:** Check dated wharf and bridge plans, individual building elevations, yard photographs and park completion reports against the named reaches and lots.
+**Ticket:** T-4388.
+**Recorded:** 2026-12-16.
+
+### L-1933-riding-views — Seats, operators and the fittings of fair vehicles
+
+**Decision:** Offer a seat on either Sky Ride deck. Add groups of seated passengers, Greyhound drivers and finer fittings on the road, on the lagoon and along the promenades.
+**Evidence:** Lohr's Fair Management p. 173, the Official Guide pp. 56 and 143–144, the Midway photograph and the Daggett rental and race photographs. See docs/RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md.
+**What is reconstructed:** The entrance menu stands in for the lift transfer. The floor separation follows the model. The number, clothing, poses and placement of passengers are illustrative. They stay aboard between trips. The drivers, controls, upholstery, wheel details, waterline paint and boat fittings are estimates. The chair and rickshaw still travel without visible attendants.
+**How to resolve:** Check measured car sections, interior photographs and dated company uniform and vehicle records.
+**Ticket:** T-4382.
+**Recorded:** 2026-12-16.
+
+### L-1893-midway-courts — Shopfronts and the Donegal garden
+**Decision:** Use photographed details within the existing Midway lots. Keep the view between the Donegal cottages open across two low borders and a strip of lawn.
+
+**Evidence:** The [Midway comparison notes](RESEARCH/worlds-fairs/1893/MIDWAY-COURTS.md) link the garden account and photographs of Old Vienna, Cairo, Turkish Village, Java, Irish Village and Libbey Glass Works.
+
+**What is reconstructed:** The placement of individual shops, the projection and repetition of the bays, the lettering style, ornament profiles and unseen returns are estimates. The garden plan, plant species, flowering stage and colors remain uncertain. The views span the fair season.
+
+**How to resolve:** Check dated elevations, signs, paint records and garden plans against additional views taken close to July 1.
+
+**Ticket:** T-4385.
 **Recorded:** 2026-12-16.
