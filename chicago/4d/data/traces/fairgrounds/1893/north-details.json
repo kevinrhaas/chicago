@@ -109,6 +109,11 @@
       "title": "Woman’s Building, Official Views of the World’s Columbian Exposition, plate 45",
       "url": "https://www.gutenberg.org/files/22847/22847-h/images/045.jpg",
       "reading": "Compact tree crowns flank the two peaked shelters. Beyond the landing, low shrubs form uneven groups above the waterline. The center of the landing is open."
+    },
+    {
+      "title": "Horticultural Building, Brooklyn Museum lantern slide, Goodyear Archival Collection",
+      "url": "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Horticultural_Building_(pd).jpg",
+      "reading": "The raised view across the lagoon shows two long dark planting bands between the east galleries and the water, interrupted at the central entrance. The transverse garden paths cross them."
     }
   ],
   "notes": [
@@ -121,7 +126,8 @@
     "Several earlier estimates move clear of the reconstructed entrances. Two trees and a flag near Canada now frame the view along the avenue to Spain. One tree beside Brazil and lamps near Sweden and Haiti shift to the sides of the approaches.",
     "Lamps and a tree frame the Illinois crossing. Two trees and two shrub groups leave room for the fork from the Fisheries span to the two paths around the Ho-o-den. Their individual positions are estimates.",
     "The Marine Café faces the crossing from the Woman’s Building. Small crowns, lamps and low bank planting follow the silhouettes in plates 46 and 52. The individual locations, heights and species are estimates. Both stair mouths are open.",
-    "The east promenade at the Woman’s Building follows the tree spacing on either side of the shelters in plate 45. The trees stay below the second story windows. Their species, heights, root locations and the spread of the low planting along the bank are estimates."
+    "The east promenade at the Woman’s Building follows the tree spacing on either side of the shelters in plate 45. The trees stay below the second story windows. Their species, heights, root locations and the spread of the low planting along the bank are estimates.",
+    "The low flower beds along the Horticultural Building follow the panorama and the guide’s July planting program. Their colors, divisions and widths are estimates. The east passages break the rows at the registered paths."
   ],
   "sites": [
     {
@@ -6574,6 +6580,94 @@
       "height": 1.41,
       "yaw": 200,
       "ref": 21
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4362,
+      "n": -11328.88,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 14.11,
+      "depth": 3.4,
+      "color": "#ebe3c5"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4362,
+      "n": -11314.62,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 14.11,
+      "depth": 3.4,
+      "color": "#d69774"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4362,
+      "n": -11300.38,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 14.11,
+      "depth": 3.4,
+      "color": "#d99b89"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4362,
+      "n": -11286.12,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 14.11,
+      "depth": 3.4,
+      "color": "#e6d29b"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4363,
+      "n": -11485.0,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 13.86,
+      "depth": 3.4,
+      "color": "#ebe3c5"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4363,
+      "n": -11471.0,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 13.86,
+      "depth": 3.4,
+      "color": "#d69774"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4363,
+      "n": -11457.0,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 13.86,
+      "depth": 3.4,
+      "color": "#d99b89"
+    },
+    {
+      "kind": "flowerbed",
+      "e": 4363,
+      "n": -11436.5,
+      "height": 0.48,
+      "yaw": 90,
+      "ref": 22,
+      "width": 8.86,
+      "depth": 3.4,
+      "color": "#ebe3c5"
     }
   ],
   "views": [

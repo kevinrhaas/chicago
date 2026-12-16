@@ -1,6 +1,7 @@
 /** T-4199. April Sanborn scan 2, Official Guide, and Official View Book,
  * leaves 16, 17 and 23. See docs/RESEARCH/worlds-fairs/1933/TEMPLES.md.
  * All four outlines and overall heights come from the district packet. */
+import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 
 const red='#b62c20', oxblood='#84211b', honey='#edb448', gilt='#ffdb7b';
@@ -520,7 +521,7 @@ function religion(record,datum,bottom,api) {
   const {frame,wall}=joinery(datum,api);
   const {light,vertex}=api;
   const [hall,chapel,rotunda,tower]=record.parts;
-  const white='#fff7e7', gold='#cf873e', glass='#42616d';
+  const white='#fff7e7', glass='#42616d';
   const base=bottom-datum, low=hall.height_m;
   function lancet(f,x,w,lo,hi) {
     const y=hi-w;
@@ -543,9 +544,81 @@ function religion(record,datum,bottom,api) {
       f.panel(x+.115,x+(b-a)/n-.08,y+.49,y+.94,'#9bb6b7',.081);
     }
   }
-  wall(hall.pts,base,low,white,hall.roof);
+  // Newberry 417028 and 415785. Cut the portal out of the diagonal
+  // wall. Each successive tooth has a return and a visible soffit.
+  function portal(f) {
+    const {w,xy,panel,ledge}=f;
+    const mid=w/2, half=1.9, depth=.84, spring=4.33, head=5.8;
+    const bronze='#483930', reveal='#998970';
+    const left=mid-half, right=mid+half;
+    panel(0,left,base,low,white,0);
+    panel(right,w,base,low,white,0);
+    panel(left,right,head,low,white,0);
+    panel(left,right,base,head,shadow,-depth);
+    api.slab([xy(left),xy(right),xy(right,-depth),xy(left,-depth)],datum,'#baad9b');
+    function soffit(a,b,y) {
+      api.strip(xy(a,-depth),xy(b,-depth),datum+y,datum+y,reveal,xy(b),xy(a));
+    }
+    const steps=6, rise=(head-spring)/steps, run=.15;
+    for (const side of [-1,1]) {
+      for (let j=0;j<=steps;j++) {
+        const x=mid+side*(half-j*run), y=spring+j*rise;
+        const a=xy(x), b=xy(x,-depth);
+        api.strip(side<0?a:b,side<0?b:a,datum+(j?y-rise:base),datum+y,reveal);
+        if (j===steps) break;
+        const l=x-(side>0?run:0);
+        panel(l,l+run,y,head,white,0);
+        soffit(l,l+run,y);
+      }
+      const u=mid+side*(half+.33);
+      ledge(u-.29,u+.29,base,4.46,white,.22,ivory);
+      ledge(u-.36,u+.36,4.46,4.61,ivory,.39,reveal);
+      for (let i=-2;i<=2;i++) {
+        const v=u+.114*i, h=7.94-.38*Math.abs(i);
+        ledge(v-.057,v+.057,4.61,h,white,.37-.063*Math.abs(i),ivory);
+      }
+      const x=mid+side*.72;
+      panel(x-.68,x+.68,0,1.97,glass,-.81);
+      if (!light) {
+        panel(x-.68,x+.68,.06,.24,bronze,-.78);
+        panel(x-.032,x+.032,.24,1.97,bronze,-.76);
+        panel(x-.075,x+.075,.88,1.14,honey,-.74);
+      }
+    }
+    soffit(mid-1,mid+1,head);
+    // Keep the glazing behind the stepped masonry. Abstract the leaded
+    // lights without introducing a figurative panel.
+    panel(left+.02,right-.02,2.86,head,'#857059',-.82);
+    for (const dx of [-1,-.5,0,.5,1])
+      panel(mid+dx-.028,mid+dx+.028,2.86,head,bronze,-.765);
+    for (const z of [3.4,4.12,4.84,5.56])
+      panel(left+.02,right-.02,z,z+.05,bronze,-.74);
+    if (!light) {
+      for (const side of [-1,1]) {
+        const x=mid+side*.25;
+        for (const [y,tint] of [[3.05,honey],[3.78,'#a94931'],[4.5,gilt],[5.22,'#779aa2']]) {
+          for (const [dx,dz] of [[0,-.28],[.19,0],[0,.28],[0,.28],[-.19,0],[0,-.28]])
+            vertex(xy(x+dx,-.79),datum+y+dz,tint);
+        }
+      }
+    }
+    // A deep, two-line fascia projects over the shadowed door leaves.
+    const front=.085;
+    const board=frame(xy(0,-depth),xy(w,-depth));
+    board.ledge(mid-1.59,mid+1.59,1.97,2.86,'#c4ac83',front+depth,bronze);
+    panel(mid-1.5,mid+1.5,2.05,2.78,ivory,front+.015);
+    if (!light) {
+      const word=signWriter(datum,api);
+      const style={inlay:true,depth:front+.04,glyphs:{X:[[[.06,0],[.84,1]],[[.06,1],[.84,0]]]}};
+      word(f,'RIGHTEOUSNESS',mid-1.15,2.46,.17,bronze,style);
+      word(f,'EXALTETH A NATION',mid-1.34,2.18,.17,bronze,{...style,advance:.94});
+    }
+  }
+  api.slab(hall.pts,datum+low,hall.roof);
   around(hall.pts,(a,b,i)=>{
     const f=frame(a,b),{w,ledge,panel}=f;
+    if (i===5) return portal(f);
+    panel(0,w,base,low,white,0);
     ledge(0,w,low-.21,low,ivory,.12);
     if (i===6) {
       // Guide plate after p. 66. Four proud stiles extend above three
@@ -581,23 +654,14 @@ function religion(record,datum,bottom,api) {
       }
       ribbon(f,stop+3.2,w-4.65,4.72);
       for (const u of [w-2.38,w-1.62]) lancet(f,u,.28,1.02,2.14);
-    } else if (i===5) {
-      // Kaufmann & Fabry shows a flattened head and light transom
-      // within the drive arch. The inner leaves are reconstructed.
-      const mid=w/2, r=1.73;
-      panel(mid-r,mid+r,0,4.47,shadow,.05);
-      api.strip(f.xy(mid-r,.05),f.xy(mid+r,.05),datum+4.47,datum+5.93,
-        shadow,f.xy(mid+.88,.05),f.xy(mid-.88,.05));
-      panel(mid-.62,mid+.62,2.83,5.77,glass,.064);
-      panel(mid-.04,mid+.04,2.83,5.77,ivory,.084);
-      for (const sign of [-1,1]) {
-        const u=mid+sign*.68;
-        panel(u-.64,u+.64,0,2.61,glass,.07);
-        if (!light) panel(u-.64,u+.64,.08,.24,'#453a31',.09);
-      }
-      ledge(mid-1.57,mid+1.57,2.61,2.88,ivory,.61);
-    } else if (i===1) ribbon(f,1.5,w*.6,4.44);
+    } else if (i===1) ribbon(f,11.6,w-1.7,4.44);
     else if (i===2 || i===4) {
+      // Three low pairs beyond the drive portal in Newberry 415785.
+      if (i===4) {
+        for (const dx of [3.8,9.7,15.6]) {
+          for (const shift of [-.47,.47]) lancet(f,w-dx+shift,.43,1.02,2.14);
+        }
+      }
       const n=i===2 ? 13:5;
       const length=i===2 ? w-4:Math.min(w*.45,23);
       const first=i===2 ? 2:w-length-2;
@@ -620,29 +684,55 @@ function religion(record,datum,bottom,api) {
     }
     for (const t of [.43,.57]) lancet(f,f.w*t,.47,5.23,7.76);
   });
-  wall(rotunda.pts,base,rotunda.height_m,red,rotunda.roof);
-  around(rotunda.pts,(a,b)=>{
-    const {w,panel}=frame(a,b);
-    panel(0,w,rotunda.height_m-.62,rotunda.height_m-.34,oxblood,.05);
+  // The east photographs put a dark entrance between two ribbed
+  // uprights just south of the tower. Use the nearest mapped return.
+  const cap=rotunda.height_m;
+  api.slab(rotunda.pts,datum+cap,rotunda.roof);
+  around(rotunda.pts,(a,b,i)=>{
+    const {w,panel,ledge,xy}=frame(a,b);
+    if (i!==0) {
+      panel(0,w,base,cap,white,0);
+      return;
+    }
+    panel(0,.26,base,cap,white,0);
+    panel(w-.26,w,base,cap,white,0);
+    panel(.26,w-.26,5.02,cap,white,0);
+    panel(.26,w-.26,base,5.02,shadow,-.38);
+    api.strip(xy(.26),xy(.26,-.38),datum+base,datum+5.02,'#917f6a');
+    api.strip(xy(w-.26,-.38),xy(w-.26),datum+base,datum+5.02,'#917f6a');
+    api.strip(xy(.26,-.38),xy(w-.26,-.38),datum+5.02,datum+5.02,shadow,xy(w-.26),xy(.26));
+    api.slab([xy(.26),xy(w-.26),xy(w-.26,-.38),xy(.26,-.38)],datum,ivory);
+    for (const x of [.13,w-.13]) {
+      ledge(x-.11,x+.11,4.72,6.58,'#51433a',.14);
+      for (const j of [-1,0,1])
+        ledge(x+.071*j-.023,x+.071*j+.023,4.79,6.58,ivory,.23);
+      ledge(x-.14,x+.14,4.65,4.76,ivory,.28);
+    }
+    if (light) return;
+    for (const x of [w*.32,w*.68]) {
+      panel(x-.42,x+.42,.14,2.49,'#32424b',-.35);
+      panel(x-.42,x+.42,2.56,4.93,'#394d57',-.35);
+      const pull=x<w/2?w/2-.09:w/2+.09;
+      panel(pull-.023,pull+.023,.89,1.29,honey,-.31);
+    }
   });
   const [x,n]=centre(tower.pts);
   const square=r=>[[x-r,n-r],[x+r,n-r],[x+r,n+r],[x-r,n+r]];
   const h=tower.height_m, shaft=65*.3048, crown=shaft-2.79;
-  // The gold panel course in View Book leaf 23 has vertical dividers
-  // capped by small points. Group the ornament in the mapped facets.
+  // The photographed east front (Newberry 417071, 415152) has a
+  // dark, continuous glazed band and pale parapet below the shaft.
   wall(tower.pts,base,low,white);
   around(tower.pts,(a,b)=>{
     const {w,panel,ledge}=frame(a,b);
-    panel(.1,w-.1,.96,3.38,glass,.048);
-    ledge(.06,w-.06,.85,.96,ivory,.105);
-    panel(0,w,3.42,5.86,gold,.038);
-    ledge(.03,w-.03,5.86,5.99,'#e6ac67',.095);
+    panel(0,w,2.72,4.85,shadow,.035);
+    ledge(.01,w-.01,2.59,2.72,ivory,.13);
+    ledge(0,w,4.85,5.10,'#47382e',.23,shadow);
+    panel(.085,w-.085,2.8,4.76,glass,.055);
     if (!light) {
-      panel(.13,w-.13,3.66,5.56,'#e6ac67',.062);
-      panel(.1,w-.1,2.89,3.38,'#617c83',.073);
-      panel(.1,w-.1,2.83,2.89,blue,.081);
-      panel(w*.5-.035,w*.5+.035,.96,3.38,blue,.093);
-      ledge(.015,.105,3.42,6.17,'#a38462',.13);
+      panel(.085,w-.085,4.21,4.76,'#617c83',.068);
+      panel(.085,w-.085,4.15,4.21,blue,.08);
+      panel(w*.5-.035,w*.5+.035,2.8,4.76,blue,.09);
+      ledge(.01,.085,2.72,4.85,'#594938',.12);
     }
   });
   // Keep the traced axis and the two published tower heights. The

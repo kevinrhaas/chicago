@@ -68,6 +68,52 @@ const world = (o) => o.getWorldPosition(new THREE.Vector3());
 const facing = (head) => new THREE.Vector3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
 const ang = (a, b) => Math.acos(Math.min(1, a.dot(b) / a.length() / b.length())) * 180 / Math.PI;
 
+// T-4393: Keep a live breath through the first step and the stop. The mixer stays on
+// the same clip so the measurement isolates the life layer's change of mode.
+{
+  const r = await rig('glessner_frances_m_1904', 0, 'idle');
+  const life = createHumanLife({ id: 'breath-step', scene: r.scene });
+  const tick = (state, dt) => {
+    life.unwind(); r.mixer.update(dt); life.apply(dt, { state, root: r.root });
+    return ['eye_l', 'upperarm_l', 'upperarm_r'].map(n => world(r.bone(n)));
+  };
+  let prev = tick('standing', 0), held = 0, jump = 0;
+  for (const state of ['walking', 'standing', 'walking', 'working', 'standing']) {
+    const at = tick(state, 0), next = tick(state, 1 / 120);
+    for (let j = 0; j < at.length; j++) {
+      held = Math.max(held, prev[j].distanceTo(at[j]));
+      jump = Math.max(jump, prev[j].distanceTo(next[j]));
+    }
+    for (let i = 0; i < 75; i++) prev = tick(state, 1 / 120);
+  }
+  assert(held < 1e-6 && jump < .002, `mode switch moved the face or shoulder by ${held} m held, ${jump} m stepping`);
+}
+
+// Subtract the same idle motion without a greeting. The chin should start
+// and settle gently, with the neck following it into the nod.
+for (const hz of [30, 120]) {
+  const make = async () => {
+    const r = await rig('glessner_frances_m_1904', 1, 'idle');
+    const life = createHumanLife({ id: 'nod-timing', scene: r.scene });
+    return { life, tick() { life.unwind(); r.mixer.update(1 / hz); life.apply(1 / hz, { state: 'standing', root: r.root }); },
+      neck: r.bone('neck_01'), head: r.bone('head') };
+  };
+  const a = await make(), b = await make();
+  a.life.nod();
+  const unit = bone => bone.quaternion.clone().normalize();
+  const angles = bone => unit(a[bone]).angleTo(unit(b[bone])) * 180 / Math.PI;
+  const neck = [], chin = [], total = [];
+  for (let i = 0; i < hz; i++) {
+    a.tick(); b.tick();
+    chin.push(angles('head')); neck.push(angles('neck'));
+    total.push(chin[i] + neck[i]);
+  }
+  const peak = x => x.indexOf(Math.max(...x));
+  const lag = (peak(neck) - peak(chin)) / hz;
+  assert(total[0] * hz < 6 && total[Math.round(hz * .9) - 2] * hz < 6 && total.at(-1) < .001, 'nod eases into and out of motion');
+  assert(lag > .025 && lag < .1 && Math.max(...total) > 8 && Math.max(...total) <= 9.1, 'neck follows the head through a full greeting');
+}
+
 // T-3836: near attention is binocular, from the eyes' height. The two rays meet
 // near the attended depth instead of staying parallel a full eye-width apart.
 {
@@ -100,22 +146,31 @@ const ang = (a, b) => Math.acos(Math.min(1, a.dot(b) / a.length() / b.length()))
   const hooks = registerHooks({ resolve: (s, c, next) => s === 'three' ? { url: three, shortCircuit: true } : next(s, c) });
   const { fitEyePivots } = await import(new URL('renderers/web/js/human-skin.js', here));
   hooks.deregister();
-  for (const [asset, lod, hz, seated] of [['bardwell_otis_1835', 0, 120, false], ['child_girl_1812', 1, 30, true]]) {
-    const r = await rig(asset, lod, 'idle');
+  const { createHumanGait } = await import(data(await js('human-gait.js')));
+  // T-4393: include a short walker looking up through a greeting mid-stride.
+  for (const [asset, lod, hz, state] of [
+    ['bardwell_otis_1835', 0, 120, 'talking'], ['child_girl_1812', 1, 30, 'seated'], ['child_toddler_1904', 0, 120, 'walking'],
+  ]) {
+    const r = await rig(asset, lod, state === 'walking' ? 'walk' : 'idle');
     fitEyePivots(r.scene);
     const heading = r.root.getWorldQuaternion(new THREE.Quaternion());
     const eyes = ['eye_l', 'eye_r'].map(r.bone);
     const axes = eyes.map(b => new THREE.Vector3(...r.scene.userData.chiEyeForward[b.name])
       .applyQuaternion(heading).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert()));
     const life = createHumanLife({ id: asset, scene: r.scene });
-    const options = { state: seated ? 'seated' : 'talking', root: r.root, posture: seated ? { kind: 'sit', w: 1 } : null };
-    const tick = dt => { life.unwind(); r.mixer.update(dt); life.apply(dt, options); };
+    const gait = state === 'walking' ? createHumanGait({ id: asset, scene: r.scene }) : null;
+    const options = { state, root: r.root, gait, posture: state === 'seated' ? { kind: 'sit', w: 1 } : null };
+    const tick = dt => {
+      life.unwind(); r.mixer.update(dt);
+      gait?.apply(dt, { state, root: r.root, moved: dt * 1.25 });
+      life.apply(dt, options);
+    };
     const mid = world(eyes[0]).add(world(eyes[1])).multiplyScalar(.5);
     tick(0); mid.y -= life.sink;
     let worst = 0, gap = 0, lastBlink = 0, blinks = 0, shut = 0, maxLid = 0, minLid = 0;
     for (const yaw of [0, -32, 32]) for (const pitch of [-16, 0, 14]) {
       const ahead = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(-pitch * Math.PI / 180, yaw * Math.PI / 180, 0, 'YXZ')).applyQuaternion(heading);
-      const point = mid.clone().addScaledVector(ahead, .8);
+      const point = mid.clone().addScaledVector(ahead, gait ? 1 : .8);
       life.attend(point, 5);
       for (let i = 0; i < hz * 3; i++) {
         if (i === hz * 1.5) life.nod();
@@ -134,7 +189,7 @@ const ang = (a, b) => Math.acos(Math.min(1, a.dot(b) / a.length() / b.length()))
         gap = Math.max(gap, hits[0].distanceTo(hits[1]));
       }
     }
-    assert(worst < 2 && gap < .002, `${asset}: eye error ${worst} deg, rays ${gap} m apart`);
+    assert(worst < (gait ? 1.25 : 2) && gap < .002, `${asset}: eye error ${worst} deg, rays ${gap} m apart`);
     assert(minLid < -.02 && maxLid > .02, 'lids follow both rising and falling eyes');
     assert(blinks > 2 && blinks === shut, `${asset}: ${shut} of ${blinks} blinks sampled shut`);
     console.log(`T-4379: ${asset} at ${hz} Hz, nine targets including nods, worst error ${worst.toFixed(2)} deg, ${shut} blinks shut: PASS`);

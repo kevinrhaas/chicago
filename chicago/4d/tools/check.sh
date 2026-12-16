@@ -1050,6 +1050,8 @@ step "Every man his own coat cut, cloth, shirt, tie, waistcoat, trousers and hat
   node tools/test_human_menswear.mjs
 step "People on foot walk heel to toe at a real pace and stride, the stance foot planted, the pelvis turning and rising over it, deterministic across LOD swaps; a child at a child's pace and stride, never on its knees, even nudged aside (T-3472, T-3520, T-3529)" \
   node tools/test_human_gait.mjs
+step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
+  node tools/test_human_walk_contacts.mjs
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -10186,6 +10188,11 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
   node tools/test_horticulture_views_1933.mjs
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
+
+step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
+  node tools/test_lagoon_temples_1933.mjs
+step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
+  node tools/test_gallery_walks_1933.mjs
 
 check_summary
 exit $CHECK_FAILED

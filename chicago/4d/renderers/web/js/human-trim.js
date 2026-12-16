@@ -640,6 +640,38 @@ function evenShoulders(coat, J) {
   return active.length;
 }
 
+// T-4393. Folding this jacket down from its T pose doubles the cloth
+// back on itself in front of each sleeve. Ease that panel before the
+// underarm tuck, leaving the cut edges, lapels and bone weights alone.
+// Distances are in half shoulder spans, in the jacket's bind frame.
+function easeSleeveFront(W, joints, half) {
+  const band = [], { P, nb, edgeNb } = W;
+  for (let g = 0; g < W.G; g++) {
+    if (edgeNb[g].length || !nb[g].length) continue;
+    const i = 3 * g, x = P[i] / half;
+    const joint = x < 0 ? joints.upperarm_r : joints.upperarm_l;
+    const y = (P[i + 1] - joint[1]) / half, z = (P[i + 2] - joint[2]) / half;
+    const radius = Math.hypot((Math.abs(x) - 1.05) / 0.66, (y + 0.08) / 0.64, (z - 0.54) / 0.60);
+    if (radius < 1) band.push({ i, neighbours: nb[g], weight: 0.55 * (1 - THREE.MathUtils.smoothstep(radius, 0.53, 1)) });
+  }
+  // Read the previous pass throughout, so neither sleeve depends on
+  // vertex order. Only the moving strip needs a second copy. Stop at
+  // eight passes to keep the shirtwaist covered with hands behind.
+  const next = new Float64Array(band.length * 3);
+  for (let pass = 0; pass < 8; pass++) {
+    let k = 0;
+    for (const { i, neighbours, weight } of band) {
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (const j of neighbours) sum += P[3 * j + c];
+        next[k++] = P[i + c] + weight * (sum / neighbours.length - P[i + c]);
+      }
+    }
+    k = 0;
+    for (const { i } of band) for (let c = 0; c < 3; c++) P[i + c] = next[k++];
+  }
+}
+
 // T-4379. The shirtwaist is a separate piece. Dropping the arms pulled
 // the jacket's opening outwards at the clavicles and folded its revers
 // through the jacket. Move both edges together, keeping the lace tucked
@@ -685,6 +717,7 @@ function fitJacketFront(coat, revers) {
         sw.setComponent(v, cl, sw.getComponent(v, cl) + transfer);
       }
     }
+    if (mesh === coat) easeSleeveFront(W, J, half);
     writeBack(W, graphNormals(W.P, W.tris, W.G));
   }
   sw.needsUpdate = true;

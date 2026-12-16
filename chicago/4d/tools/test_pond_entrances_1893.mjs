@@ -29,7 +29,75 @@ const entries=[
 ];
 const up=new T.Vector3(0,1,0);
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
+
+// Inspect the lagoon front in the same merged, front-sided district mesh
+// used by the walker. Measure depth inward from each registered edge.
+async function checkHorticulture(detail) {
+  const site=sites.find(s=>s.id==='horticulture');
+  const {pieces,footprints,decks}=await createFairDistricts(
+    [{year:'1893',buildings:[site]}],field.sample,null,detail);
+  assert.equal(pieces.length,1);
+  assert.equal(decks.length,0);
+  const [{piece,pick}]=pieces;
+  finishFairSurfaces([piece]);
+  const {position,aFairObject,normal}=piece.geometry.attributes;
+  const vector=new T.Vector3();
+  for (let i=0;i<position.count;i+=3)
+    assert.ok(vector.fromBufferAttribute(normal,i).lengthSq()>.99,'collapsed Horticulture face');
+  const datum=Math.max(...site.parts.flatMap(part=>part.pts.map(p=>field.sample(...p))));
+  function elevation(part,side) {
+    const pts=site.parts[part].pts;
+    assert.deepEqual(footprints[part].pts,pts);
+    const [e,n]=pts[side], [u,v]=pts[(side+1)%4];
+    const L=Math.hypot(u-e,v-n), along=new T.Vector3(u-e,0,n-v).normalize();
+    const inward=new T.Vector3().crossVectors(up,along);
+    function hit(x,h,finish) {
+      const eye=new T.Vector3(e,datum+h,-n).addScaledVector(along,x).sub(inward);
+      const [ray]=new T.Raycaster(eye,inward).intersectObject(piece,false);
+      assert.ok(ray,'open Horticulture facade');
+      assert.equal(pick(ray.faceIndex).id,site.id);
+      if (finish) assert.equal(aFairObject.getX(ray.face.a),finish,'Horticulture finish');
+      return ray.distance-1;
+    }
+    return {L,hit};
+  }
+  const {L,hit}=elevation(6,3), center=L/2;
+  for (const dx of [-2.516,0,2.516]) {
+    const x=center+dx;
+    assert.ok(Math.abs(hit(x+.323,1.72,1)-5.032)<.005,'glazed door');
+    assert.ok(hit(x,1.72)<4.99,'meeting stile');
+    assert.ok(hit(x+.428,3.759)<5.02,'square transom border');
+    assert.ok(hit(x+.272,3.74,1)>5.02,'transom glass');
+    if (detail==='full') assert.ok(hit(x+.32,1.105,2)<4.9,'bronze push bar');
+  }
+  assert.ok(hit(center+.44,9.84,1)>4.95,'fanlight glass');
+  assert.ok(hit(center,9.84,2)<4.9,'fanlight spoke');
+  for (const side of [-1,1]) {
+    const pot=hit(center+side*9.081,.39);
+    assert.ok(pot>0 && pot<.25,'tub contained within east facade');
+    const stem=hit(center+side*9.081,1.05);
+    assert.ok(stem>pot && stem<.47,'cactus above tub');
+  }
+  for (const part of [3,5]) {
+    const {L,hit}=elevation(part,0);
+    for (let i=0;i<21;i++) {
+      const x=L*(i+.5)/21;
+      assert.ok(hit(x,3.309)<.45,'meeting rail');
+      const depth=hit(x+.429,4.563,1);
+      assert.ok(depth>1 && depth<1.14,'arched exhibit recess');
+      assert.ok(hit(x+.429,1.87)<.16,'projecting sill');
+      // The varied pots fall either side of the central bar.
+      const rows=[-.33,-.14,.14,.33].map(u=>hit(x+u,2.158));
+      assert.ok(rows.some(d=>d>.68 && d<.84),'display between mullions and glass');
+    }
+  }
+  console.log('Horticulture',detail,position.count/3,'triangles, portal and east displays passed');
+  piece.geometry.dispose();
+  piece.material.dispose();
+}
+
 for (const detail of ['full','light']) {
+  await checkHorticulture(detail);
   for (const {id,side,treads,level,spring,doors,round} of entries) {
     const site=sites.find(s=>s.id===id);
     const {pieces,decks,footprints}=await createFairDistricts(

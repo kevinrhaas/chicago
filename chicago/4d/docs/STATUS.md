@@ -6,6 +6,15 @@ boats have fitted decks and the roller chair steers through its turns.
 The visitors stay aboard and the lift transfer remains abbreviated.
 [Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
 
+## Distant trees through the seasons (16 December 2026)
+
+T-4391 keeps wood below the outer 1871 street crowns. On a distant
+elm, the remaining leaves reveal small forks as the canopy thins.
+Look for the lower shoots on an oak and the way a willow trails
+over its stems. At some angles the sparse crowns still show gaps.
+The sites, species and dates of the plantings remain unchanged.
+See L-seasonal-shoots for the limits of the reconstruction.
+
 ## Foliage at walking distance (16 December 2026)
 
 T-4387 carries small leaf clusters on tapered twigs above the cabins.

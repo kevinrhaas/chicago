@@ -9357,7 +9357,7 @@
         {
           "id": "general_exhibits",
           "label": "General Exhibits Building",
-          "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. The ramps remain incomplete.",
+          "note": "Visitors could move from steel exhibits to jewelry and textiles along this group of halls. The fair guide counts five pavilions. The April plan shows four numbered wings and a rounded end. The long west gallery enclosed exhibits. A lane ran outside its back wall past the fire station and workshops. Period photographs guide the ribbed walls, sloping sunshade and open terrace rails. A fire insurance map marks four ramps. Their slopes and landing positions are estimates.",
           "parts": [
             {
               "pts": [
@@ -10412,7 +10412,7 @@
         {
           "id": "hall_of_religion",
           "label": "Hall of Religion",
-          "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
+          "note": "The tower carillon played hymns above an exhibition shared by several faiths. A night photograph shows the paired pointed windows and projecting corner bands. Trees frame the deep entrance arch. Their positions are estimates. The April map marks 65 feet at the tower. The model treats that as the shaft height and reaches the guide’s 90 feet at the tip.",
           "parts": [
             {
               "pts": [
@@ -11849,7 +11849,7 @@
         {
           "id": "federal_building",
           "label": "United States Government Building",
-          "note": "Three 150-foot pylons above the gold dome stood for the legislative, executive and judicial branches of government. Ten federal departments presented exhibits here. The entrance, stepped roof and fluted pylons follow photographs in the fair guide. The recesses and metalwork are estimates. The spacing is approximate where two map sheets meet.",
+          "note": "Three 150-foot pylons above the gold dome stood for the legislative, executive and judicial branches of government. Ten federal departments presented exhibits here. The entrance, stepped roof and fluted pylons follow photographs in the fair guide. A night view shows red light between pale tower faces. The lighting times and metalwork are estimates. The spacing is approximate where two map sheets meet.",
           "parts": [
             {
               "pts": [
@@ -36065,6 +36065,216 @@
       -3558,
       0.91,
       90,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1997,
+      -3477,
+      5.3,
+      36,
+      null,
+      0,
+      0
+    ],
+    [
+      "deciduous",
+      1997.61,
+      -3489.3,
+      6.1,
+      173,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2007.62,
+      -3510,
+      1.26,
+      307,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2008.83,
+      -3510.85,
+      0.89,
+      38,
+      null,
+      0,
+      0
+    ],
+    [
+      "poplar",
+      2027.81,
+      -3470,
+      5.64,
+      274,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2028.16,
+      -3495.5,
+      1.13,
+      25,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2029.45,
+      -3496.12,
+      0.83,
+      53,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2029.18,
+      -3497.21,
+      1.04,
+      102,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2039.27,
+      -3515.7,
+      0.93,
+      202,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2040.63,
+      -3516.7,
+      1.22,
+      338,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2042.02,
+      -3517.31,
+      0.86,
+      276,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2056.86,
+      -3530.14,
+      0.76,
+      154,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2057.95,
+      -3530.97,
+      0.98,
+      322,
+      null,
+      0,
+      0
+    ],
+    [
+      "bench",
+      2034.55,
+      -3486.8,
+      0.94,
+      83,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2033.76,
+      -3486.71,
+      0.63,
+      0,
+      null,
+      0,
+      0
+    ],
+    [
+      "bench",
+      2034.81,
+      -3488.95,
+      0.94,
+      83,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2034.02,
+      -3488.86,
+      0.71,
+      62,
+      null,
+      0,
+      0
+    ],
+    [
+      "bench",
+      2035.07,
+      -3491.1,
+      0.94,
+      83,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2034.28,
+      -3491.01,
+      0.58,
+      124,
+      null,
+      0,
+      0
+    ],
+    [
+      "bench",
+      2035.33,
+      -3493.25,
+      0.94,
+      83,
+      null,
+      0,
+      0
+    ],
+    [
+      "shrub",
+      2034.54,
+      -3493.16,
+      0.67,
+      186,
       null,
       0,
       0

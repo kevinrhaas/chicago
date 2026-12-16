@@ -124,6 +124,21 @@
       "title": "Newberry 416801, Garden of Comfort",
       "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416801",
       "reading": "Trees shelter the low pale terraces and pots of flowers. Positions along the walk are approximate."
+    },
+    {
+      "title": "Newberry Library, Grant Schmalgemeier Collection, Entrance—Hall of Religion",
+      "reading": "In the 1933 photograph two young shrubs flank the path to the stepped opening. Newberry 415785 shows the trees along this front and the Guide plate following p. 66 shows grass beneath their crowns.",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417028"
+    },
+    {
+      "title": "Newberry Library, Grant Schmalgemeier Collection, East Entrance to Hall of Religion",
+      "reading": "The 1933 photographic view shows planting at the foot of a long terrace wall and a narrow upright tree at its far end. The lawn between the terrace and the board walk is open.",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417071"
+    },
+    {
+      "title": "Newberry Library, Grant Schmalgemeier Collection, Hall of Religion from Board Walk",
+      "reading": "The 1933 photograph shows a row of slatted seats with tubular ends along the edge of the walk facing the lagoon. Low planting separates them from the terrace.",
+      "url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/415152"
     }
   ],
   "notes": [
@@ -132,7 +147,8 @@
     "The model uses low planters beside hard paving, keeps the assembly area open and reserves a line of sight from each tour stop. Stands suggest service at existing public attractions. Their names and vendors are unknown.",
     "The guide on page 104 describes the tables, chairs and Lido parasols. The two terrace levels, furniture counts, stair locations and wall lines are inferred from the lagoon photograph and postcard.",
     "The street pool at Time and Fortune follows the reflected glass in the guide photograph and the two levels illustrated on COP1381. Its dimensions, hedge heights and the positions of the nearby bench and lamp are inferred.",
-    "Guide pp. 17, 21 and 22. Two short seasonal borders mark the end of the flag rows. Another pair flank the rostrum. The court tree recalls the young tree near the gathering. Positions, sizes, plant varieties, colors and curb profiles are estimates."
+    "Guide pp. 17, 21 and 22. Two short seasonal borders mark the end of the flag rows. Another pair flank the rostrum. The court tree recalls the young tree near the gathering. Positions, sizes, plant varieties, colors and curb profiles are estimates.",
+    "The Hall of Religion planting follows the two photographed fronts. The row of board walk seats, species, growth, gaps, and exact relation to the registered paths are estimates. The tower and the garden path retain the current map alignment."
   ],
   "sites": [
     {
@@ -6120,6 +6136,174 @@
       "height": 0.91,
       "yaw": 90,
       "ref": 24
+    },
+    {
+      "kind": "deciduous",
+      "e": 1997,
+      "n": -3477,
+      "height": 5.3,
+      "yaw": 36,
+      "ref": 25
+    },
+    {
+      "kind": "deciduous",
+      "e": 1997.61,
+      "n": -3489.3,
+      "height": 6.1,
+      "yaw": 173,
+      "ref": 25
+    },
+    {
+      "kind": "shrub",
+      "e": 2007.62,
+      "n": -3510,
+      "height": 1.26,
+      "yaw": 307,
+      "ref": 25
+    },
+    {
+      "kind": "shrub",
+      "e": 2008.83,
+      "n": -3510.85,
+      "height": 0.89,
+      "yaw": 38,
+      "ref": 25
+    },
+    {
+      "kind": "poplar",
+      "e": 2027.81,
+      "n": -3470,
+      "height": 5.64,
+      "yaw": 274,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2028.16,
+      "n": -3495.5,
+      "height": 1.13,
+      "yaw": 25,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2029.45,
+      "n": -3496.12,
+      "height": 0.83,
+      "yaw": 53,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2029.18,
+      "n": -3497.21,
+      "height": 1.04,
+      "yaw": 102,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2039.27,
+      "n": -3515.7,
+      "height": 0.93,
+      "yaw": 202,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2040.63,
+      "n": -3516.7,
+      "height": 1.22,
+      "yaw": 338,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2042.02,
+      "n": -3517.31,
+      "height": 0.86,
+      "yaw": 276,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2056.86,
+      "n": -3530.14,
+      "height": 0.76,
+      "yaw": 154,
+      "ref": 26
+    },
+    {
+      "kind": "shrub",
+      "e": 2057.95,
+      "n": -3530.97,
+      "height": 0.98,
+      "yaw": 322,
+      "ref": 26
+    },
+    {
+      "kind": "bench",
+      "e": 2034.55,
+      "n": -3486.8,
+      "height": 0.94,
+      "yaw": 83,
+      "ref": 27
+    },
+    {
+      "kind": "shrub",
+      "e": 2033.76,
+      "n": -3486.71,
+      "height": 0.63,
+      "yaw": 0,
+      "ref": 27
+    },
+    {
+      "kind": "bench",
+      "e": 2034.81,
+      "n": -3488.95,
+      "height": 0.94,
+      "yaw": 83,
+      "ref": 27
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.02,
+      "n": -3488.86,
+      "height": 0.71,
+      "yaw": 62,
+      "ref": 27
+    },
+    {
+      "kind": "bench",
+      "e": 2035.07,
+      "n": -3491.1,
+      "height": 0.94,
+      "yaw": 83,
+      "ref": 27
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.28,
+      "n": -3491.01,
+      "height": 0.58,
+      "yaw": 124,
+      "ref": 27
+    },
+    {
+      "kind": "bench",
+      "e": 2035.33,
+      "n": -3493.25,
+      "height": 0.94,
+      "yaw": 83,
+      "ref": 27
+    },
+    {
+      "kind": "shrub",
+      "e": 2034.54,
+      "n": -3493.16,
+      "height": 0.67,
+      "yaw": 186,
+      "ref": 27
     }
   ],
   "views": [
@@ -6170,6 +6354,22 @@
       "pitch": 23,
       "ref": 16,
       "label": "Electrical Building water gate"
+    },
+    {
+      "e": 1993,
+      "n": -3518,
+      "yaw": 43,
+      "pitch": 11,
+      "ref": 25,
+      "label": "Stepped drive entrance at the Hall of Religion"
+    },
+    {
+      "e": 2046,
+      "n": -3503,
+      "yaw": 302,
+      "pitch": 22,
+      "ref": 27,
+      "label": "Across the garden to the Hall of Religion tower"
     }
   ]
 }

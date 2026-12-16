@@ -435,7 +435,11 @@ function assign(geometry,records) {
       else if (wall!==METAL && wall!==STONE && up>.62 && low>2.1) layer=ROOF;
       else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
       else if (wall===PANEL && r>.44 && g>r*.78 && b>r*.56) layer=PLASTER;
-      if(layer<16)layer+=16*lighting(id,paint,layer,up,low,lit);
+      // Only drawFederal's fluted returns and pale outer faces run from
+      // the roof to the crown in one strip. Leave the dome and caps alone.
+      if(id==='federal_building' && layer<=PANEL &&
+         Math.max(p[k+1],p[k+4],p[k+7])-datum-low>35)layer+=16;
+      else if(layer<16)layer+=16*lighting(id,paint,layer,up,low,lit);
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
@@ -469,7 +473,10 @@ const project=/* glsl */`
     // Anchor each dome at pool level. Preserve the 20-foot maximum.
     transformed.y-=max(aFairFinish.y*.25-.25,0.)*.086*(1.-cos(5.*uFountain));
   }
-  if (fairRole==1.) fairT=cross(fairN,fairT);
+  if (aFairFinish.x==${WOOD+16}.) {
+    fairT=cross(fairN,fairT);
+    fairRole=0.; // This byte rotates the grain only on wood.
+  }
   vec3 fairB=cross(fairN,fairT);
   vec3 fairPos=position;
   #ifdef USE_INSTANCING

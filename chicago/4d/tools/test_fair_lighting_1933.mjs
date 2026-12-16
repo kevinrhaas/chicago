@@ -25,8 +25,8 @@ const rows=doc.fair_furnishings.filter(([k])=>['standard','globe','speaker'].inc
 const required={
   electrical_court:[4,10,15], electrical_radio:[10], gate_23rd_1933:[2,9,10], north_entrance_booths:[2,9,10],
   time_fortune_1933:[3,4], firestone_1933:[8,13,14], sky_ride_1933:[12],
-  bozo_1933:[7], lindy_loop_1933:[7], dance_ship_1933:[],
-  midway_show_fronts:[7,11], carters_mystery_show:[4,7],
+  federal_building:[1,2,9,10], bozo_1933:[7], lindy_loop_1933:[7], dance_ship_1933:[],
+  midway_show_fronts:[1,7,11], carters_mystery_show:[4,7],
   general_motors:[9,10,11], havoline_thermometer:[6,10,11], hall_of_religion:[10],
 };
 const sites=doc.fair_districts.flatMap(d=>d.buildings).filter(b=>b.id in required);
@@ -39,6 +39,9 @@ for(const tier of ['light','full']){
   relight(60);
   const pack=await createFairDistricts([{year:'1933',buildings:sites}],ground,null,tier,createFairFlags(null,tier));
   const seen=new Map(),court=new Set();
+  const pylons=sites.find(b=>b.id==='federal_building').parts.filter(p=>p.style==='tower')
+    .map(({pts})=>({x:pts.reduce((s,p)=>s+p[0]/pts.length,0),
+                   z:pts.reduce((s,p)=>s-p[1]/pts.length,0),faces:new Set()}));
   const {MeshStandardMaterial,Vector3}=await import('three');
   const path=new MeshStandardMaterial(),water=new MeshStandardMaterial();
   const terrain=await readFile(new URL('../renderers/web/js/terrain.js',import.meta.url),'utf8');
@@ -71,6 +74,19 @@ for(const tier of ['light','full']){
       assert.ok((byte&15)<10);
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
+      if(id==='federal_building'){
+        const {position:p,color}=mesh.geometry.attributes;
+        const y=[0,1,2].map(k=>p.getY(i+k)-4);
+        const shaft=Math.min(...y)<7 && Math.max(...y)>43;
+        assert.equal((byte>>4)===1,shaft,'Federal wash limited to the three shafts');
+        if(shaft){
+          const tower=pylons.find(t=>Math.hypot(t.x-p.getX(i),t.z-p.getZ(i))<7);
+          assert.ok(tower,'mapped pylon');
+          const gold=color.getZ(i)<.1;
+          assert.equal(byte&15,gold?1:0,'red on gold flutes, white on pale outer faces');
+          tower.faces.add(gold?'gold':'white');
+        }
+      }else if((byte>>4)===1)assert.equal(byte&15,3,'vertical wood retains its grain flag');
       if(id==='hall_of_religion'&&attr.getY(i)>=80)assert.equal(byte>>4,0,'pinnacle stays dark');
       if((byte>>4)===15){
         assert.equal(id,'electrical_court');
@@ -86,6 +102,8 @@ for(const tier of ['light','full']){
     assert.match(shader.fragmentShader,/totalEmissiveRadiance/);
   }
   for(const {piece,pick} of pack.pieces)inspect(piece,i=>pick(i).id);
+  assert.equal(pylons.length,3);
+  for(const tower of pylons)assert.deepEqual(tower.faces,new Set(['gold','white']));
   assert.deepEqual(court,new Set(['stairs','water','jets','canopy']));
   assert.ok(!seen.get('electrical_radio').has(15),'radio pool has no lit jets');
   for(const [id,roles] of Object.entries(required))for(const role of roles)

@@ -381,7 +381,111 @@ function galleryEdge(pts,j,face,h,datum,api,frame) {
   }
 }
 
+// Sanborn sheet 2 labels the south flank of each numbered hall RAMP.
+// The repeated diagonal below the upright seams in pan.6a27910 suggests
+// a rise towards the rear arcade. The width and grade are estimates.
+function galleryRamps({id,parts},datum,bottom,api,frame) {
+  const arcade=parts[1], [a,b,c,d]=arcade.pts;
+  const edge=frame(b,c), top=datum+galleryDeck;
+  const distance=([e,n])=>((e-b[0])*(c[0]-b[0])+(n-b[1])*(c[1]-b[1]))/edge.w;
+  const register=(name,pts,y=top,heightAt)=>api.decks.push({
+    id:id+':'+name,kind:'step',noFall:true,pts,y,heightAt
+  });
+  // Keep the wall and its coping everywhere except the four ramp heads
+  // and the junctions with the low roofs. The cross halls still interrupt
+  // the arcade at each tower. No passage through their upper floors.
+  function guard(p,q) {
+    api.walkEdges(arcade,[p,q]);
+    const face=frame(q,p);
+    api.strip(p,q,top,datum+arcade.height_m,ivory);
+    face.ledge(0,face.w,galleryDeck,arcade.height_m-.075,gold,.14);
+    face.ledge(0,face.w,arcade.height_m-.075,arcade.height_m,ivory,.16);
+  }
+  guard(c,d);guard(d,a);guard(a,b);
+  // Clip the walkable sections to the courts so the level roof does
+  // not create a floor inside the tall halls, even for a map arrival.
+  const behind=t=>a.map((v,k)=>v+(d[k]-v)*(t-distance(a))/(distance(d)-distance(a)));
+  let start=b;
+  for(let number=1;number<=4;number++) {
+    const hall=parts[4+(number-1)*5];
+    const {xy,w}=frame(hall.pts[3],hall.pts[2]);
+    // Intersect each side of the slope with the arcade. Leave the foot
+    // clear of the rounded end of the tower, open to the court.
+    const width=4.4, foot=w-3.2;
+    const across=([e,n])=>(e-b[0])*(c[1]-b[1])-(n-b[1])*(c[0]-b[0]);
+    const head=out=>foot*across(xy(0,out))/(across(xy(0,out))-across(xy(foot,out)));
+    const x=head(0), outer=head(width);
+    const length=foot-x;
+    const slope=(galleryDeck-.035)/length;
+    const floor=u=>top-(u-x)*slope;
+    const p=xy(x,0), q=xy(outer,width);
+    const wing=number<4 ? parts[2+number*5] : null;
+    const begin=distance(p)-.1;
+    const end=wing ? distance(parts[3+number*5].pts[0])+.25 : edge.w;
+    register(number===1?'arcade':'arcade:'+number,[edge.xy(begin),edge.xy(end),behind(end),behind(begin)]);
+    guard(start,p);
+    start=q;
+    api.walkEdges(arcade,[q,xy(foot,width)]);
+    // Project the visitor onto the same inclined plane as the paving.
+    // A narrow overlap at the mitre keeps the joint closed to point tests.
+    const [e0,n0]=p;
+    const [de,dn]=xy(x+1).map((v,k)=>v-p[k]);
+    const plan=[xy(x-.025,0),xy(outer-.025,width),xy(foot,width),xy(foot,0)];
+    register('ramp:'+number,plan,floor((foot+x)/2),
+      (e,n)=>floor(x+(e-e0)*de+(n-n0)*dn));
+
+    const point=(u,v,offset=0)=>[xy(u,v),offset===null?bottom:floor(u)+offset];
+    const quad=(a,b,c,d,tint)=>{
+      for(const [pt,y] of [a,b,c,a,c,d]) api.vertex(pt,y,tint);
+    };
+    // Small tolerance for the surveyed angle between the two facades.
+    const pave=(l,r,tint)=>quad(point(l,width),point(r,width),point(r,0),point(l,0),tint);
+    const bays=Math.ceil(length/2.8);
+    for(let k=0;k<bays;k++) {
+      const l=x+length*k/bays,r=x+length*(k+1)/bays;
+      const joint=k && !api.light ? .022 : 0;
+      if(joint) pave(l,l+joint,ash);
+      if(k===0) quad(point(outer,width),point(r,width),point(r,0),point(x,0),'#e1dbcb');
+      else pave(l+joint,r,k%2?'#ded7c6':'#e1dbcb');
+    }
+    api.strip(xy(foot,width),xy(foot,0),bottom,floor(foot),ash);
+    // Solid outer cheek, thin coping and two open rails like those on
+    // the adjoining terrace. Return the ends at the mouth of the ramp.
+    const beam=(half,lo,hi,tint)=>{
+      const l=width-half,r=width+half;
+      for(const [v,u,other] of [[l,foot,outer],[r,outer,foot]]) {
+        quad(point(u,v,lo),point(other,v,lo),point(other,v,hi),point(u,v,hi),tint);
+      }
+      quad(point(outer,r,hi),point(foot,r,hi),point(foot,l,hi),point(outer,l,hi),tint);
+      quad(point(foot,r,lo),point(foot,l,lo),point(foot,l,hi),point(foot,r,hi),tint);
+      if(lo!==null)
+        quad(point(outer,l,lo),point(foot,l,lo),point(foot,r,lo),point(outer,r,lo),tint);
+    };
+    beam(.1,null,.39,gold);
+    beam(.12,.39,.45,ivory);
+    for(const y of [.71,.967])beam(.03,y-.046,y,dark);
+    const posts=frame(xy(0,width-.033),xy(foot,width-.033));
+    const count=Math.ceil(length/2);
+    for(let i=0;i<=count;i++) {
+      const u=outer+.04+(foot-outer-.08)*i/count;
+      const h=floor(u)-datum;
+      posts.ledge(u-.029,u+.029,h+.43,h+.95,dark,.066);
+    }
+
+    if(!wing) continue;
+    const [v0,v1,v2,v3,v4]=wing.pts;
+    guard(start,v3);
+    start=v4;
+    api.walkEdges(wing,[v4,v0,v1,v2,v3]);
+    // The traced seam is rounded to millimetres. Lap the floor polygons
+    // just under the arcade without moving the rendered elevation.
+    register('terrace:'+(number+1),[v0,v1,v2,edge.xy(distance(v3),.02),edge.xy(distance(v4),.02)]);
+  }
+  guard(start,c);
+}
+
 function general(record,datum,bottom,api,frame) {
+  galleryRamps(record,datum,bottom,api,frame);
   const {light}=api;
   // Two longitudinal galleries, four sets of five surveyed parts, then
   // the oval terminal hall. There is no fifth tower on the April plan.
@@ -395,7 +499,7 @@ function general(record,datum,bottom,api,frame) {
     }
     const wall=i===end ? ivory : role===0 ? '#eacca3' :
       role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : '#62646a';
-    const roof=role===0 ? galleryDeck : h;
+    const roof=(role===0 || i===1) ? galleryDeck : h;
     api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
       const {w,panel,ledge,xy}=face;
@@ -464,7 +568,7 @@ function general(record,datum,bottom,api,frame) {
           if (!light) panel(x,x+.17,0,3.67,ivory,.09);
         }
         ledge(0,w,3.57,3.77,ivory,.75,ash);
-        panel(0,w,3.8,h,gold,.05);
+        panel(0,w,3.8,galleryDeck,gold,.05);
       } else if (role===4 && j===3) {
         panel(0,w,h-1.45,h-.86,ash,.04);
         doors(face,w/2,2.86,0,3.1,light);

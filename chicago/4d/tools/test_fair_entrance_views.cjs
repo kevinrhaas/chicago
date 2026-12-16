@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --terraces, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -170,6 +170,29 @@ const galleries = {
   ]
 };
 
+// T-4389. Forecourts, upper walks and the Federal pylons after dusk.
+const terraces = {
+  '1893': [
+    galleries['1893'][4],
+    ['mines_mining',4527.57,-11765.13,192,18,'portal'],
+    ['mines_mining',4494.10,-11783.56,157,19,'loggia'],
+    ['horticulture',4392.6,-11383.4,270,21,'entrance'],
+    ['horticulture',4368,-11313,270,10,'wing']
+  ],
+  '1933': [
+    galleries['1933'][1],
+    ['federal_building',2024,-2740,90.2,2.8,'across',30.4],
+    ['hall_of_religion',1985,-3486,93,10,'drive'],
+    ['hall_of_religion',1993,-3518,43,11,'arch'],
+    ['hall_of_religion',2046,-3503,302,22,'east'],
+    ['general_exhibits',1951,-3224.28,268.5,4,'incline'],
+    ['general_exhibits',1910.45,-3225.29,92,-12,'landing',null,'general_exhibits:arcade'],
+    ['general_exhibits',1924,-3263,110,-1,'upper',null,'general_exhibits:terrace:2'],
+    galleries['1933'][6],
+    ['adler_planetarium',2329.4,-2281.88,89.22,-9,'mosaic',45]
+  ]
+};
+
 // T-4374–4376. A named pose uses its Go to destination and optional walk surface.
 // The two Gibbs views exercise both faces of the corner independently.
 const blocks = {
@@ -235,10 +258,11 @@ async function capture({pose, save}) {
 
   // Several buildings share each mesh. Only compare samples that the
   // actual visitor picker assigns to the requested building.
-  const hedge=pose[5]==='pool' && id==='electrical_court' ? 'hedge:court'
+  const furnishing=pose[5]==='pool' && id==='electrical_court' ? 'hedge:court'
+    : pose[5]==='mosaic' && id==='adler_planetarium' ? 'pool'
     : pose[5]==='esplanade' && id==='adler_planetarium' ? 'hedge' : null;
   const samples = [];
-  if (!hedge) for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
+  if (!furnishing) for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
     const hit = contextCity.pickAt({x,y}, camera);
     if (hit?.id === id) samples.push(4*(Math.floor((1+y)*h/2)*w + Math.floor((1+x)*w/2)));
   }
@@ -248,13 +272,13 @@ async function capture({pose, save}) {
     ferris_wheel:'ferris-wheel-1893',
     sky_ride_1933:'sky-ride-1933'
   }[id] ?? id;
-  const prefix = 'context:fair:' + (hedge ? 'furnishing:'+hedge : building);
+  const prefix = 'context:fair:' + (furnishing ? 'furnishing:'+furnishing : building);
   const meshes = contextCity.group.children.filter(m => {
     if (!m.visible) return false;
     if (id.startsWith('south_1893_')) return m.name.startsWith('context:south-1893:');
     if (id.startsWith('downtown_1893_')) return m.name.startsWith('context:downtown-1893:');
     if (id.startsWith('east_57th_storefront_massing:')) return m.name === 'context:fair:shops_57th_1893';
-    return (!hedge && m.name.startsWith('context:fair:district:')) || m.name === prefix ||
+    return (!furnishing && m.name.startsWith('context:fair:district:')) || m.name === prefix ||
       m.name.startsWith(prefix + ':');
   });
   const auto = renderer.shadowMap.autoUpdate;
@@ -269,15 +293,15 @@ async function capture({pose, save}) {
     camera.fov=originalFov;
     camera.updateProjectionMatrix();
   }
-  // Plantings do not participate in picking. Require a visible change
-  // across the frame when only the hedge instances are removed.
-  if (hedge) {
+  // Furnishings do not participate in picking. Require a visible change
+  // across the frame when only the target instances are removed.
+  if (furnishing) {
     let pixels=0;
     for (let i=0;i<before.length;i+=4) {
       if (Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+
           Math.abs(before[i+2]-after[i+2])>48) pixels++;
     }
-    if (pixels<w*h*.001) throw Error('No visible hedge at '+id+' ('+pixels+' pixels)');
+    if (pixels<w*h*.001) throw Error('No visible furnishing at '+id+' ('+pixels+' pixels)');
     return {png,pixels};
   }
   const changed = samples.filter(i => Math.abs(before[i]-after[i]) +
@@ -288,7 +312,7 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks};
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks,'--terraces':terraces};
   const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
   const group = args.find(arg=>Object.hasOwn(groups,arg));
   const sites = group ? groups[group] : Object.fromEntries(['1893','1933','1893_downtown'].map(year=>{
@@ -340,7 +364,7 @@ async function run() {
         const name = [year,profile,pose[0],pose[5],night && 'night'].filter(Boolean).join('-');
         const {png, hits, visible, pixels} = await page.evaluate(capture, {pose, save:!!out});
         if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
-        if (pixels) console.log(name, pixels, 'visible hedge pixels');
+        if (pixels) console.log(name, pixels, 'visible furnishing pixels');
         else console.log(name, hits, 'picked and', visible, 'visible of 9');
         if (visible < 3) blocked.push(name);
       }

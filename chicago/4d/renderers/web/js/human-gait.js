@@ -321,7 +321,8 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const sole = ok ? Math.max(0, minY) : 0;
     return {
       sole, length: ok ? maxZ - minZ : null,
-      heel: new THREE.Vector3(A.x, sole, ok ? minZ + 0.015 : A.z - 0.06),
+      // T-4393. Pivot at the back edge so the pitched heel stays above ground.
+      heel: new THREE.Vector3(A.x, sole, ok ? minZ : A.z - 0.06),
       ball: new THREE.Vector3(B.x, sole, B.z),
       toe: new THREE.Vector3(B.x, sole, ok ? maxZ - 0.01 : B.z + 0.07),
     };
@@ -509,12 +510,21 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
 
   const groundAnkle = (s) => leg[s].shape.sole + leg[s].ankleUp;
 
+  // T-4393. Blended foot and toe weights put the sole contact patch
+  // 3.5 mm past the ball pivot. Release its support as the toes lift.
+  const soleRise = bend => 0.0035 * Math.sin(bend);
+
   /** A planted foot at cycle `c`: heel rocker, flat, then up over the ball. */
   function stancePose(s, c, pose) {
     const f = feet[s];
     let pitch = 0;
     if (c < ev.footFlat) pitch = ev.strikeDeg * DEG * (1 - smooth(c / ev.footFlat));
-    else if (c > ev.heelOff) { const t = clamp((c - ev.heelOff) / (ev.stance - ev.heelOff), 0, 1); pitch = ev.toeOffDeg * DEG * t * t; }
+    else if (c > ev.heelOff) {
+      // T-4393. Start the heel rise earlier in the roll to reduce angular
+      // speed at release, keeping the same contact times and toe-off angle.
+      const t = clamp((c - ev.heelOff) / (ev.stance - ev.heelOff), 0, 1);
+      pitch = ev.toeOffDeg * DEG * t * t * (1 + 0.7 * (1 - run) * (1 - t));
+    }
     // T-3904: the shoe's heading is planted in the world too. Holding only the ankle
     // while retaining a body-relative yaw turned the sole with every change of heading.
     v1.copy(f.facing).applyQuaternion(sceneQInv);
@@ -524,6 +534,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     v2.y = groundAnkle(s);
     rolled(s, v2, pitch, yaw, pose.A);
     pose.pitch = pitch; pose.yaw = yaw; pose.toe = pitch < 0 ? -pitch : 0;
+    pose.A.y += soleRise(pose.toe);
     return pose;
   }
 
@@ -555,7 +566,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const f = feet[s], L = leg[s], A = pose.A;
     const st0 = f.st ?? ev.stance, u = clamp((c - st0) / (1 - st0), 0, 1);
     const m = smooth((u - f.u0) / Math.max(1e-3, 1 - f.u0));
-    const fkPitch = swingFK(s, c, A);
+    // T-4393. Ease the knee and ankle out of push-off together, catching
+    // up by 40% of swing. Keep a partial first step on its sampled curve.
+    const walk = f.u0 === 0 ? 1 - run : 0;
+    const fkPitch = swingFK(s, c - 0.18 * walk * (c - st0) * (1 - smooth(u / 0.4)), A);
     const H = hipNow(s, vh);
     landing(s, land).add(v1.set(pelvisPos.x, rest.pelvis.p.y, pelvisPos.z));
     (f.land ??= new THREE.Vector3()).copy(land);
@@ -575,15 +589,21 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       vh2.y += (atContact - H.y) * run * (1 - smooth((u - 0.72) / 0.28));
     }
     A.add(H).addScaledVector(f.e0, 1 - m).add(v1.copy(land).sub(vh2).sub(endFk).multiplyScalar(m));
-    const pitch = fkPitch + f.pitch0 * (1 - m) + (ev.strikeDeg * DEG - endPitch) * m;
+    A.y -= soleRise(f.toe0) * smooth((u - f.u0) / 0.12) * (1 - m);
+    let pitch = fkPitch + f.pitch0 * (1 - m) + (ev.strikeDeg * DEG - endPitch) * m;
     const yawEnd = L.side * GAIT.toeOutDeg * DEG;
     pose.yaw = f.yaw0 + (yawEnd - f.yaw0) * smooth(u * 1.5);
     pose.toe = f.toe0 * (1 - smooth(u / 0.3));
+    // The walking shoe rolls back to level from toe-off. Avoid a second
+    // dip when the knee flexes fastest, especially on short legs.
+    const release = ev.toeOffDeg * DEG * (1 - smooth(u / 0.6));
+    pitch += Math.max(0, release - pitch) * walk;
     pose.pitch = pitch;
     // Never through the ground: the heel, the ball's sole and the toe tip (bent up by
     // what is left of the push-off) stay above it, eased in after toe-off and out before
     // the heel strikes so the clearance never jumps.
-    const ease = smooth(u / 0.15) * (1 - smooth((u - 0.82) / 0.14));
+    const descend = 0.74 + 0.08 * run;
+    const ease = smooth(u / 0.15) * (1 - smooth((u - descend) / (0.96 - descend)));
     if (ease > 0) {
       // T-3520, T-4379. First lift the toes, then the ankle. Invert the
       // height after pitch, y cos(p) + z sin(p), for the ball and bent

@@ -88,7 +88,7 @@ const CARRY_THUMB = Object.freeze([['01', [0.6, 0, 0.8]], ['02', [0.98, -0.15, 0
 const BRIM = Object.freeze({ side: 55 * DEG, cone: 10 * DEG, band: 0.35, gap: 0.003, below: 0.002 });
 // The hand at a brim: how much its fingers point up and how much in toward the crown, the
 // palm's tilt down from facing the head, and the fingers' curl.
-const BRIM_HAND = Object.freeze({ up: 0.85, in: 0.25, palmDown: 0.2, curl: 0.18 });
+const BRIM_HAND = Object.freeze({ up: 0.85, in: 0.45, palmDown: 0.2, curl: 0.18 });
 // T-3553 (the owner, 2026-12-04: "the way they hold a broom with their hands looks wildly
 // unnatural ... everyone in general there is a problem with their hands"): a hand closed round a
 // handle is a power grip. The handle lies across the palm from the heel of the hand below the little
@@ -1217,6 +1217,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   const wdir = new THREE.Vector3(), handDir = new THREE.Vector3(), palmDir = new THREE.Vector3();
   // A clasp opens over about a step when setting off.
   const releaseSeconds = 0.55;
+  const greetSeconds = 1.7, liftSeconds = 0.65;
   let lastState = null, standingHands = 0;
 
   function choosePose() {
@@ -1250,8 +1251,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         palm: new THREE.Vector3(0, 0.15, -1), curl: 0.4 };
     }
     if (name === 'hips') {
-      return { wrist: new THREE.Vector3(sx * (L.hipHalf + 0.095), L.pelvisY + 0.07, -0.005), pole: new THREE.Vector3(sx, -0.1, -0.75),
-        fingers: new THREE.Vector3(-sx * 0.15, -0.75, 0.62), palm: new THREE.Vector3(-sx, 0, 0), curl: 0.35 };
+      // Lay the fingers along the front of the hip instead of hooking
+      // them through the waist. Allow for a smaller hand on a child.
+      const pad = clamp(0.6 * L.handLen, 0.095, 0.12);
+      return { wrist: new THREE.Vector3(sx * (L.hipHalf + pad), L.pelvisY + 0.07, 0.032), pole: new THREE.Vector3(sx, -0.1, -0.75),
+        fingers: new THREE.Vector3(0, -0.67, 0.81), palm: new THREE.Vector3(-sx, 0, 0), curl: 0.19 };
     }
     return null;
   }
@@ -1464,18 +1468,36 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         poseHold -= dt;
         if (poseHold <= 0 && greet < 0 && !heldPose) choosePose();
         poseW = Math.min(1, poseW + dt / 0.9);
+        // A visitor coming up in front is greeted, once in a while.
+        greetCool -= dt;
+        if (viewer && root && greet < 0 && greetCool <= 0) {
+          const v = viewer.clone().sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
+          const flat = Math.hypot(v.x, v.z), yaw = Math.atan2(v.x, v.z);
+          if (flat < 4.2 && flat > 0.9 && Math.abs(yaw) < 55 * DEG) { api.greet(); greetCool = between(40, 70); }
+        }
       }
+
+      // T-4393. Unwind the standing pose before lifting to the brim, then
+      // reverse the same path to settle back into the pose. The left hand
+      // initially opens with the right, easing to a stop beside the coat
+      // instead of dropping the fingers into its skirts.
+      if (greet >= 0) greet += dt;
+      const lift = greet < 0 ? 0 : Math.min(greet, greetSeconds - greet) / liftSeconds;
+      const release = smooth(lift / 0.5), poseShare = 1 - release;
+      const backShare = 1 - 0.4 * release * (2 - release);
       const share = smooth(standingHands), wIn = smooth(poseW) * share, wOut = share - wIn;
+      const rearClasp = (pose === 'behind' ? wIn : 0) + (prevPose === 'behind' ? wOut : 0);
       // T-3553: the armpit tuck let go as far as the hands are held behind the back.
       if (pitOpen.length) {
-        const behindW = (1 - still) * ((pose === 'behind' ? wIn : 0) + (prevPose === 'behind' ? wOut : 0));
+        const behindW = backShare * (1 - still) * rearClasp;
         for (const m of pitOpen) m.morphTargetInfluences[m.morphTargetDictionary[PIT_OPEN_MORPH]] = Math.min(1, Math.max(0, behindW));
       }
       if (share > 0) {
         const out = skirt && cloth && (pose === 'behind' || prevPose === 'behind') ? behindOut(cloth) : 0;
         for (const s of SIDES) {
-          if ((greet >= 0 && s === 'r') || s === hold?.side) continue;
-          for (const [name, w0] of [[prevPose, wOut], [pose, wIn]]) {
+          if (s === hold?.side) continue;
+          for (const [name, weight] of [[prevPose, wOut], [pose, wIn]]) {
+            const w0 = weight * (s === 'r' ? poseShare : name === 'behind' ? backShare : 1);
             const t = poseTargets(name, s), w = w0 * (1 - still);
             if (!t || !(w > 1e-3)) continue;
             // Open the elbows before crossing the hip. As the reach gains
@@ -1490,41 +1512,39 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             if (behind && out > 0) t.wrist.z -= out;
             reach(s, toWorldPos(t.wrist), toWorldDir(t.pole), w);
             bones[`lowerarm_${s}`].updateMatrixWorld(true);
-            orientHand(s, toWorldDir(t.fingers), toWorldDir(t.palm), w * (clasp ? 0.8 : behind ? 0.87 : 0.9));
+            // Let the palm follow the forearm as it rounds the hip.
+            const turn = behind && s === 'r' ? w * poseShare : w;
+            orientHand(s, toWorldDir(t.fingers), toWorldDir(t.palm), turn * (clasp ? 0.8 : behind ? 0.87 : 0.9));
             if (clasp || behind) unTwist(s, w);
             curl(s, t.curl, w, 0, clasp ? 'clasp' : 'loose');
           }
-        }
-      }
-      if (standing) {
-        // A visitor coming up in front is greeted, once in a while.
-        greetCool -= dt;
-        if (viewer && root && greet < 0 && greetCool <= 0) {
-          const v = viewer.clone().sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
-          const flat = Math.hypot(v.x, v.z), yaw = Math.atan2(v.x, v.z);
-          if (flat < 4.2 && flat > 0.9 && Math.abs(yaw) < 55 * DEG) { api.greet(); greetCool = between(40, 70); }
         }
       }
       // T-3490: the talking hand. The forearm comes up before the body to the height of the
       // waistcoat's pockets, the palm half up and turned in, and beats with the talk: a slow
       // sway with a quicker small one over it, as a man's hand goes when he tells something.
       talkW += ((talking && standing ? 1 : 0) - talkW) * (1 - Math.exp(-3.2 * dt));
-      if (talkW > 1e-3 && !(greet >= 0 && talkSide === 'r')) {
+      const talkShare = talkSide === 'r' ? poseShare : 1;
+      if (talkW > 1e-3 && talkShare > 0) {
         const s = talkSide, sx = s === 'l' ? 1 : -1;
         const beat = Math.sin(time * 2.1) * 0.035 + Math.sin(time * 5.3 + 1.1) * 0.018;
         const wrist = new THREE.Vector3(sx * (L.hipHalf + 0.02 + Math.sin(time * 1.3) * 0.02), L.pelvisY + 0.2 + beat,
           0.26 + Math.sin(time * 1.7 + 0.4) * 0.03);
-        const w = smooth(talkW);
+        const w = smooth(talkW) * talkShare;
         reach(s, toWorldPos(wrist), toWorldDir(new THREE.Vector3(sx, -0.7, -0.35)), w);
         bones[`lowerarm_${s}`].updateMatrixWorld(true);
         orientHand(s, toWorldDir(new THREE.Vector3(-sx * 0.25, 0.12 + beat, 1)), toWorldDir(new THREE.Vector3(-sx * 0.55, 0.8, 0)), w * 0.9);
-        curl(s, 0.2, w);
+        curl(s, 0.2, w, 0, 'loose');
+        unTwist(s, w);
       }
       // The greeting: the right fingertips up to the hat's brim, or the brow bareheaded,
       // held a beat, and down.
       if (greet >= 0) {
-        greet += dt;
-        const T = 1.7, w = greet < 0.5 ? smooth(greet / 0.5) : greet < 1.0 ? 1 : smooth((T - greet) / 0.7);
+        // Leave time to clear the back before lifting. A free hand
+        // can rise immediately. Turn the palm in beside the face.
+        const delay = 0.25 * rearClasp;
+        const w = smooth((lift - delay) / (1 - delay)), turn = smooth((lift - 0.5) / 0.5);
+        const pole = toWorldDir(new THREE.Vector3(-0.5, -1, 0.18));
         const hat = hatBrim();
         if (hat) {
           // T-3515: a worn hat is touched at its brim from outside and under it: the
@@ -1544,24 +1564,24 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             : touch.clone().addScaledVector(fingers, -L.handLen * 0.95);
           // Where a brim turns up or a cocked hat's side flares, step the hand out from it.
           wrist.addScaledVector(out, clear(wrist, fingers, palm, across));
-          reach('r', wrist, toWorldDir(new THREE.Vector3(-0.9, -0.35, 0.25)), w);
+          reach('r', wrist, pole, w);
           bones.lowerarm_r.updateMatrixWorld(true);
-          orientHand('r', fingers, palm, w);
-          curl('r', BRIM_HAND.curl, w);
+          orientHand('r', fingers, palm, turn);
+          curl('r', BRIM_HAND.curl, w, 0, 'loose');
         } else {
           // Bareheaded, the touch is at the right corner of the brow, beside the eye, so the
           // hand comes up beside the face, never across it: the wrist a hand's length below
-          // and outside it, fingers up and forward to it, palm in.
-          const fingers = new THREE.Vector3(0.22, 0.88, 0.42).normalize();
-          const touch = L.brow.clone().add(new THREE.Vector3(-0.072, 0.01, -0.005));
+          // and outside it, fingers up toward the temple, palm in.
+          const fingers = new THREE.Vector3(0.42, 0.85, -0.38).normalize();
+          const touch = L.brow.clone().add(new THREE.Vector3(-0.098, 0.01, 0.008));
           const wrist = touch.addScaledVector(fingers, -L.handLen * 0.95);
-          reach('r', toWorldPos(wrist), toWorldDir(new THREE.Vector3(-0.9, -0.35, 0.25)), w);
+          reach('r', toWorldPos(wrist), pole, w);
           bones.lowerarm_r.updateMatrixWorld(true);
-          orientHand('r', toWorldDir(fingers), toWorldDir(new THREE.Vector3(1, 0.1, -0.3)), w);
-          curl('r', 0.18, w);
+          orientHand('r', toWorldDir(fingers), toWorldDir(new THREE.Vector3(1, 0.1, -0.3)), turn);
+          curl('r', 0.18, w, 0, 'loose');
         }
-        // The rest of the right arm comes back from wherever its pose had it.
-        if (greet >= T) greet = -1;
+        unTwist('r', w);
+        if (greet >= greetSeconds) greet = -1;
       }
       // T-3481: the carrying arm, held out a little from the skirt with what it carries.
       if (hold) {
