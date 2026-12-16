@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3925, ts: '2026-12-16T19:57:49.343Z', date: 'Dec 16, 2026, 1:57 PM CT', title: 'A more natural tip of the hat', kind: 'improvement',
+    items: [
+      'Watch a walker uncurl their fingers and lift a hand from behind their back to greet you.',
+      'Smiles reach the eyes sooner, and people hold your gaze as they nod.',
+      'Walkers roll onto their toes more smoothly, and Frances’s jacket folds more softly at the shoulder.',
+    ] },
   { v: 3924, ts: '2026-12-16T19:41:48.466Z', date: 'Dec 16, 2026, 1:41 PM CT', title: 'Fair gardens, terrace walks and illuminated towers', kind: 'improvement',
     items: [
       'In 1893, look for carved entrances, patterned gallery screens and new planting at the Woman’s, Mines and Horticultural buildings.',
