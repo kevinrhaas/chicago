@@ -1,5 +1,7 @@
 # The Home and Industrial Arts group
 
+For the updated model, see [Common Brick and Armco-Ferro in their first season](HOMES-NEXT.md).
+
 T-4199 covers four exteriors near Leif Eriksen Drive, between the [lagoon](LAGOON.md) and the [south grounds](SOUTH.md). The group plan on printed page 225 of the [1933 Official Guide](https://archive.org/details/officialguideboo00centu), PDF leaf 239, places the Florida house and the glass pavilion on the water side of the drive. Across the road, the main entrance of Home Planning Hall faces the houses. Johns-Manville stands farther north on the same side as the hall.
 
 The April insurance map labels several outlines “From Plans”. The model keeps the registered building outlines and records these exteriors as reconstructions under `L-1933-exhibition-districts`. The [Official View Book](https://archive.org/details/officialviewbook00cent) explains on PDF leaf 11 that the volume includes artists’ drawings and coloured photographs. Its illustrations help identify architectural features and colour contrasts. Exact paint shades and the condition of the buildings on July 1 remain uncertain.

@@ -1,5 +1,7 @@
 # On the three lagoon bridges, July 1, 1933
 
+For the updated model, see [Science Bridge shops on the upper plan](SHOPS-NEXT.md).
+
 Follow the [North Bridge](BURNHAM.md#north-bridge) toward Adler, cross [Science Bridge and the Venetian Bridge](LAGOON.md#science-and-venetian-bridges), then look back along the water at each landing. The bridge axes, walking heights, public access and shop footprints are unchanged.
 
 ## What the views establish

@@ -1,5 +1,7 @@
 # Federal Building and Court of States, 1933
 
+For the updated model, see [The Hall of States terraces and south arch](HALLS-NEXT.md).
+
 From the mainland, look across the lagoon at the three white pylons. The dark blue entrance and shallow gold dome belonged to the Federal Building. The two rows of color behind the low wings faced the garden inside the Court of States.
 
 ## Two heights for the Hall of States

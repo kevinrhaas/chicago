@@ -1,4 +1,4 @@
-// Lohr, Fair Management, pp. 172 and 232–233. A car comes off the haul
+// Lohr, Fair Management, pp. 173 and 232–233. A car comes off the haul
 // rope, rounds the back of the tower on rigid rails and takes the other
 // span. The dwell and acceleration times are inferred. See SKY-SERVICE.md.
 const topSpeed=500*.3048/60;

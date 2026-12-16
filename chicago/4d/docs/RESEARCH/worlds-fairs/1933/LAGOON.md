@@ -1,5 +1,7 @@
 # The 1933 lagoon and Midway
 
+For the updated model, see [Science Bridge shops on the upper plan](SHOPS-NEXT.md).
+
 This district covers 65 structures or groups in 244 parts, including the estimated outline of the Sinclair rock display and three show fronts adjoining Carter. It includes both Sky Ride towers, the Federal and States buildings, the island exhibition halls and children's grounds, General Exhibits, the 23rd Street gate, the Midway and the Lincoln Group. The existing Hall of Science keeps its own model.
 
 ## Evidence
@@ -79,7 +81,7 @@ The [side view](https://www.worldfairs.info/imagesforum/innovations/chicago1933/
 
 The [crossing survey](../../../../data/traces/century_progress_1933/lagoon_bridges.json) uses pixels on [April Sanborn image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) for Science Bridge and on [image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3) and image 2 for the curve around the south end of the lagoon. Each point uses its own sheet offset before projection. The short extensions at either end meet dry paving. The open west end of Science Bridge allows the bank walk to pass the Hall of Science annex.
 
-The [Official Guide, printed pp. 123–124](https://archive.org/details/officialguideboo00centu/page/123/mode/1up) distinguishes the shops along a curved terrace at Science Bridge from the Twenty-third Street shops on the plaza and bridge. The Venetian crossing uses the guide’s 19-foot frontage and display windows along four shaded stretches on the plan. Their limits are approximate at the join. Individual shops, goods, finishes, heights, rails and piers are inferred. The Science Bridge terrace and ramp remain unresolved.
+The [Official Guide, printed pp. 123–124](https://archive.org/details/officialguideboo00centu/page/123/mode/1up) distinguishes the shops along a curved terrace at Science Bridge from the Twenty-third Street shops on the plaza and bridge. The Venetian crossing uses the guide’s 19-foot frontage and display windows along four shaded stretches on the plan. Their limits are approximate at the join. Individual shops, goods, finishes, heights, rails and piers are inferred. The [north terrace reconstruction](SHOPS-NEXT.md) follows the upper plan on p. 198. The grades and landing geometry remain estimates.
 
 ## Federal Building
 

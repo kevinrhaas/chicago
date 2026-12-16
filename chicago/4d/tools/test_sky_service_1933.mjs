@@ -61,6 +61,38 @@ for(const tier of ['full','light']) {
     for(const [,x,y] of doc.fair_furnishings)assert.ok(Math.hypot(x-e,y-n)>1.5);
     assert.equal(cars.filter(c=>c.stop===stop).length,1);
   }
+  // Check both decks from inside the real car. A solid end plate behind
+  // painted glass used to obscure the view along the ropes.
+  const cab=rockets[0];
+  cab.updateMatrixWorld(true);
+  const ray=(from,direction,far)=>new THREE.Raycaster(
+    new THREE.Vector3(...from).applyMatrix4(cab.matrixWorld),
+    new THREE.Vector3(...direction).transformDirection(cab.matrixWorld),0,far);
+  for(const height of [-4.07,-2.02])for(const sign of [-1,1]) {
+    const end=ray([sign*3.16,height,.28],[sign,0,0],1.2);
+    assert.equal(end.intersectObject(cab).length,0,'clear end light');
+    assert.ok(end.intersectObject(windows).length,'wraparound glazing');
+    const side=ray([1.32,height,.82*sign],[0,0,sign],1.1);
+    assert.equal(side.intersectObject(cab).length,0,'clear side light');
+    assert.ok(side.intersectObject(windows).length,'side sash glass');
+  }
+  // The shoulder of the metal roof rolls down at each end.
+  const roofAt=x=>ray([x,1,1],[0,-1,0],4).intersectObject(cab)[0];
+  const centre=roofAt(2.41),edge=roofAt(3.59);
+  assert.ok(centre && edge && edge.distance>centre.distance+.16);
+  // Only the photographed example carries the name on its lower panels.
+  const inkCount=mesh=>{
+    const pos=mesh.geometry.attributes.position, colors=mesh.geometry.attributes.color;
+    const ink=new THREE.Color(0x272729);
+    let count=0;
+    for(let j=0;j<pos.count;j++) {
+      if(pos.getY(j)<-4.72 && Math.abs(pos.getZ(j))>1.56 &&
+         Math.abs(ink.r-colors.getX(j))<1e-6)count++;
+    }
+    return count;
+  };
+  assert.ok(inkCount(cab)>150);
+  assert.ok(rockets.slice(1).every(mesh=>inkCount(mesh)===0));
   const first=cars[0];
   assert.equal(first.stop,stops[0]);
   assert.equal(first.nextStop,stops[1]);

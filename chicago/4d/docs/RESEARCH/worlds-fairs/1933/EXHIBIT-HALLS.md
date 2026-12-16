@@ -1,5 +1,7 @@
 # The Court of States, General Exhibits and the Garden of Comfort
 
+For the updated model, see [The Hall of States terraces and south arch](HALLS-NEXT.md).
+
 T-4199. The four entries remain part of the [lagoon district](LAGOON.md). Their street elevations use the same traced rings and height limits as the rest of the district. Underlying plan readings are in [lagoon.json](../../../../data/traces/fairgrounds/1933/lagoon.json). The April insurance plan and the published views have different purposes. The plan gives building envelopes. The photographs constrain visible shapes. The colour illustrations suggest finishes, but may show intended arrangements before final construction.
 
 ## General Exhibits
