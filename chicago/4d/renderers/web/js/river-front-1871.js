@@ -9,8 +9,8 @@
  * posts along its edge and fender piles against it, derricks, and freight, lumber and barrels
  * piled on the docks and the yards behind them, drays standing among them. This module draws:
  *
- *  * DOCKS. Every quay bay (doc.walk_decks kind `quay`) takes a crib face from its deck down to the
- *    water, a capping log on its edge, snubbing posts along it and fender piles against it.
+ *  * DOCKS. Each quay bay (doc.walk_decks kind `quay`) has a crib or an open pile front
+ *    under its capping timber, with snubbing posts along its edge.
  *  * GOODS AND GEAR, from data/context/1871/river_front_1871.json (tools/build_river_front_1871.py):
  *    derricks on the docks, freight piled on the quay decks (crates, barrels, sacks, bales), goods
  *    on South Water Street's walks, and in the dock yards behind the quays more freight, lumber
@@ -95,13 +95,13 @@ class Buf {
   }
   /** A box in a frame: o its foot's centre (world x, y, z), u the unit along its width (xz),
    *  s the unit outward (xz); w along u, d along s, h up. `skipBack` leaves out the face on -s. */
-  box(o, u, s, w, h, d, col, skipBack = true) {
+  box(o, u, s, w, h, d, col, skipBack = true, top = col) {
     const P = (a, y, b) => [o[0] + u[0] * a + s[0] * b, o[1] + y, o[2] + u[1] * a + s[1] * b];
     const x = w / 2, z = d / 2;
     const up = [0, 1, 0], out = [s[0], 0, s[1]], back = [-s[0], 0, -s[1]], rt = [u[0], 0, u[1]], lt = [-u[0], 0, -u[1]];
     const ends = this.endKind ?? this.kind;
     // the top of a piece is flagged (kind + 8): its pattern takes no tier courses
-    this.quad(P(-x, h, -z), P(x, h, -z), P(x, h, z), P(-x, h, z), up, col, this.kind ? this.kind + 8 : 0);
+    this.quad(P(-x, h, -z), P(x, h, -z), P(x, h, z), P(-x, h, z), up, top, this.kind ? this.kind + 8 : 0);
     this.quad(P(-x, 0, z), P(x, 0, z), P(x, h, z), P(-x, h, z), out, col);
     this.quad(P(x, 0, -z), P(x, 0, z), P(x, h, z), P(x, h, -z), rt, col, ends);
     this.quad(P(-x, 0, -z), P(-x, 0, z), P(-x, h, z), P(-x, h, -z), lt, col, ends);
@@ -471,41 +471,72 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
   const census = { quays: 0, posts: 0, piles: 0, derricks: 0, goods: 0, yard: 0, triangles: 0 };
   const light = detail === 'light', sides = detail === 'full' ? 6 : 5;
   const quays = decks.filter((q) => q.kind === 'quay' && Array.isArray(q.pts) && q.pts.length === 4);
-  // the docks: a crib face down to the water, a capping log, snubbing posts and fender piles
+  // the docks: open or crib faces below capping logs, snubbing posts and fender piles
   const deckY = (q) => Number(q.y) || 3.32;
   for (const q of quays) {
+    // T-4388: city_1871_emit reverses one bank's polygon to keep winding.
+    // Its last edge can be the land edge, including on the lumber slips.
     const [p0, p1, p2, p3] = q.pts;
+    const reversed = q.land_edge?.some(([e, n]) => p3[0] === e && p3[1] === n);
     const y = deckY(q);
-    // the water edge runs p3 -> p2 (the land edge is p0 -> p1)
-    const a = p3, b = p2;
+    const a = reversed ? p0 : p3, b = reversed ? p1 : p2;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len < 2) continue;
+    if (len < 0.4) continue;
     const u = [(b[0] - a[0]) / len, -(b[1] - a[1]) / len];
-    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], land = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], land = reversed ? p3 : p0;
     let s = [-u[1], u[0]];
     if (s[0] * (mid[0] - land[0]) - s[1] * (mid[1] - land[1]) < 0) s = [-s[0], -s[1]];
     const buf = cellOf(mid[0], mid[1]).docks;
     const o = [mid[0], 0, -mid[1]];
     const bottom = WATER_Y - 0.6;
-    // the crib's face: squared logs laid one on another, their seams a course apart
-    buf.panel([o[0], bottom, o[2]], u, s, 0, 0, len, y - bottom - 0.05, 0.02, C.crib);
-    for (let yy = 0.5; yy < y - bottom - 0.3; yy += 0.5) buf.panel([o[0], bottom, o[2]], u, s, 0, yy, len, 0.05, 0.035, C.cribSeam);
-    // the capping log along its edge
-    buf.box([o[0] - s[0] * 0.15, y - 0.12, o[2] - s[1] * 0.15], u, s, len, 0.3, 0.4, C.cap);
-    // snubbing posts, one every ten metres or so along the edge
-    const posts = Math.max(1, Math.round(len / 10));
+    // Carbutt 53 and Copelin & Melander 71 show daylight between piles,
+    // with diagonal timbers on the South Branch. Keep solid crib fronts
+    // too. The choice of bay and all sizes are inferred (QUAYS.md).
+    const seed = Math.round(mid[0] * 13771 + mid[1] * 9413);
+    const r = rnd(seed);
+    const open = len >= 9 && !q.slip && r() < .57;
+    const at = (t, h, out) => [o[0] + u[0] * t + s[0] * out, h, o[2] + u[1] * t + s[1] * out];
+    const tone = (c, k) => c.map(v => v * k);
+    const timber = tone(C.crib, .82 + .52 * r());
+    if (!open) {
+      // Separate courses, dark at the waterline. Put the seam and log
+      // in one plane so they don't flicker from the opposite bank.
+      const courses = light ? 4 : 8, rise = (y - bottom - .12) / courses;
+      const foot = at(0, bottom, 0), grain = rnd(seed ^ 0x482c5a);
+      for (let k = 0; k < courses; k++) {
+        const joint = light || !k ? 0 : .035;
+        if (joint) buf.panel(foot, u, s, 0, k * rise, len, joint, .02, C.cribSeam);
+        const dry = bottom + k * rise > WATER_Y ? 1 : .55;
+        buf.panel(foot, u, s, 0, k * rise + joint, len, rise - joint, .02, tone(timber, dry * (.77 + .5 * grain())));
+      }
+    } else {
+      // The deck GLB already has the inner piles. An outer stringer
+      // carries the capping log over them, with timber braces below.
+      const h = y - .46, w = len / 2;
+      buf.box(at(0, h, -.15), u, s, len, .34, .32, timber, false);
+      buf.quad(at(-w, h, -.31), at(w, h, -.31), at(w, h, .01), at(-w, h, .01), [0, -1, 0], C.cribSeam);
+    }
+    // Back face visible from the walk. A paler sawn top catches the light.
+    buf.box(at(0, y - .12, -.15), u, s, len, .3, .4, timber, false, C.cap);
+    const posts = len >= 2 ? Math.max(1, Math.round(len / 10)) : 0;
     for (let k = 0; k < posts; k++) {
-      const t = -len / 2 + (k + 0.5) * len / posts;
-      const c = [o[0] + u[0] * t - s[0] * 0.55, y, o[2] + u[1] * t - s[1] * 0.55];
-      buf.box(c, u, s, 0.34, 0.95, 0.34, C.post, false);
+      const t = -len / 2 + (k + .5) * len / posts;
+      buf.box(at(t, y, -.55), u, s, .34, .65 + .35 * r(), .34, C.post, false, C.cap);
       census.posts++;
     }
-    // fender piles against the face, every five metres
-    if (!light) {
-      const piles = Math.max(1, Math.round(len / 5));
-      for (let k = 0; k <= piles; k++) {
-        const t = -len / 2 + k * len / piles;
-        buf.box([o[0] + u[0] * t + s[0] * 0.18, bottom, o[2] + u[1] * t + s[1] * 0.18], u, s, 0.3, y - bottom + 0.25, 0.3, C.pile, false);
+    if (!light && len >= 2) {
+      // Inset the end fenders by half a step. Two adjacent bays
+      // would otherwise draw coincident faces along their full height.
+      const piles = Math.max(1, Math.round(len / (open ? 3.7 : 5)));
+      const step = len / piles, reverse = r() > .5;
+      for (let k = 0; k < piles; k++) {
+        const t = -len / 2 + (k + .5) * step;
+        const top = y + .18 + r() * .3;
+        buf.box(at(t, bottom, .18), u, s, .3, top - bottom, .3, tone(C.pile, .8 + r() * .6), false, C.cap);
+        if (open && k % 2 === 0 && k + 1 < piles) {
+          const low = reverse ? t + step : t, high = reverse ? t : t + step;
+          buf.beam(at(low, WATER_Y + .48, -.02), at(high, y - .53, -.02), .18, C.cap);
+        }
         census.piles++;
       }
     }
