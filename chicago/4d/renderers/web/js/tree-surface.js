@@ -365,6 +365,10 @@ if (uChiLeafFlutter > 0.5) {
     float twist = end*side*chiFlutter*(.34+.22*end);
     transformed.y += twist - wilt*(.021+.009*abs(side)) - .014*film;
     chiFlutter *= end;
+  } else if (uv.x>=0. && uv.x<=1. && uv.y>1./3.) {
+    // Deciduous rows of the spray atlas. Both lower corners ride
+    // the wood. The exposed tips can flutter independently.
+    chiFlutter *= smoothstep(.20,.82,fract(uv.y*6.));
   }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
     * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));

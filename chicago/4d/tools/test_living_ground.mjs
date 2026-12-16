@@ -14,12 +14,13 @@ register('data:text/javascript,' + encodeURIComponent(`
   export async function load(url,ctx,next) {
     const result = await next(url,ctx);
     if (url !== '${new URL('js/flora.js',web).href}') return result;
-    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid,shrubGeometry,maybeHead};'};
+    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid,shrubGeometry,maybeHead,forbGeometry,rosetteGeometry};'};
   }
 `),import.meta.url);
-const { tuftGeometry, placeGraminoid, shrubGeometry, maybeHead } = await import('../renderers/web/js/flora.js');
+const { tuftGeometry, placeGraminoid, shrubGeometry, maybeHead, forbGeometry, rosetteGeometry } = await import('../renderers/web/js/flora.js');
 const { matFamily, swardFamily } = await import('../renderers/web/js/flora-sward.js');
 
+const { Vector3 } = await import('three');
 let originalShoots;
 for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6]]) {
   const g = tuftGeometry(n,steps,fans);
@@ -27,6 +28,17 @@ for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6
   assert(g.index.count/3 <= budget);
   assert(g.index.array.every(i => i < position.count));
   for (const attr of [position,normal,aDir,aSide]) assert(attr.array.every(Number.isFinite));
+  // Face winding drives gl_FrontFacing in the double-sided leaf shader.
+  // Reconstruct each physical edge from the centre and its width offset.
+  const point = i => new Vector3().fromBufferAttribute(position,i)
+    .add(new Vector3().fromBufferAttribute(aSide,i));
+  const face = i => new Vector3().fromBufferAttribute(normal,i);
+  for (let i = 0; i < g.index.count; i += 3) {
+    const [a,b,c] = g.index.array.subarray(i,i+3);
+    const actual = point(b).sub(point(a)).cross(point(c).sub(point(a)));
+    assert(actual.dot(face(a).add(face(b)).add(face(c))) > 0,
+      `Reversed face ${i/3} on ${n} blades`);
+  }
   // A runner carries pairs of blades. Their centres at the soil
   // cannot all meet at one hub, nor escape the clump footprint.
   const centre = i => [position.getX(i), position.getY(i), position.getZ(i)];
@@ -66,6 +78,33 @@ for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6
   // The cheaper passes omit detail but retain the original roots and tips.
   originalShoots ??= shoots;
   assert.deepEqual(shoots, originalShoots.slice(0,4*fans));
+  g.dispose();
+}
+
+// A rolled stem tapers about the axis that carries the heads. Leaves
+// emerge on that axis, with older lower leaves arching down first.
+for (const make of [forbGeometry,rosetteGeometry]) for (const steps of [1,2,3]) {
+  const g = make(steps);
+  const { position, normal, aDir, aSide } = g.attributes;
+  const p = i => new Vector3().fromBufferAttribute(position,i);
+  const n = i => new Vector3().fromBufferAttribute(normal,i);
+  for (const i of [0,4]) {
+    assert(p(i).add(p(i+1)).length() < 1e-6);
+    assert(p(i+2).add(p(i+3)).distanceTo(new Vector3(0,2,0)) < 1e-6);
+    assert(p(i+2).distanceTo(p(i+3)) < p(i).distanceTo(p(i+1)));
+    const face = p(i+1).sub(p(i)).cross(p(i+2).sub(p(i))).normalize();
+    for (const j of [i,i+1,i+2,i+3]) assert(n(j).dot(face) > .5 && n(j).dot(face) < .99);
+  }
+  if (make === forbGeometry) {
+    const width = steps === 1 ? 2 : 3;
+    const rises = [];
+    for (let i=8; i<position.count; i+=width*(steps+1)) {
+      const base = p(i).lerp(p(i+width-1),.5);
+      assert(Math.hypot(base.x,base.z)<1e-6 && aSide.getW(i)===1 && aDir.getW(i)===0);
+      rises.push(p(i+width*steps).y-base.y);
+    }
+    assert(rises.at(-1)>rises[0]);
+  }
   g.dispose();
 }
 

@@ -58,6 +58,40 @@ for(const [family,id] of ['ulmus_americana','populus_deltoides','quercus_alba','
   }
 }
 
+// Summer supports stay on the same sockets as the crown thins.
+for (const speciesId of ['populus_deltoides','quercus_alba','acer_saccharinum']) {
+  const spec={speciesId,form:'gallery',h:[16,16]};
+  const tree=buildTreeTemplate(spec,713,'mid');
+  const {skeleton}=tree;
+  const sparse=buildTreeTemplate(spec,713,'mid',{skeleton,leafCover:.42});
+  assert.deepEqual(sparse.wood.attributes.position.array,tree.wood.attributes.position.array);
+  const {uv,position,aFlex}=tree.leaves.attributes;
+  const wood=tree.wood.attributes;
+  const sockets=new Map();
+  const key=(x,y,z)=>[x,y,z].map(n=>n.toFixed(4)).join('/');
+  for(let i=0;i<wood.position.count;i++) {
+    const p=wood.position;
+    sockets.set(key(p.getX(i),p.getY(i),p.getZ(i)),wood.aFlex.getX(i));
+  }
+  const masks=new Set();
+  let joined=0;
+  for(let i=0;i<position.count;i+=4) {
+    const u=uv.getX(i)*4;
+    masks.add(Math.floor(u)%2);
+    // A single shoot starts at the twig. Dense tiles enclose it.
+    if (Math.floor(u)%2) continue;
+    const f=(Math.floor(u)+.5-u)/(uv.getX(i+1)*4-u);
+    const pt=['getX','getY','getZ'].map(k=>position[k](i)*(1-f)+position[k](i+1)*f);
+    const flex=sockets.get(key(...pt));
+    if (flex===undefined) continue;
+    assert(Math.abs(flex-aFlex.getX(i))<1e-5);
+    joined++;
+  }
+  assert.equal(masks.size,2,speciesId+' keeps both open and dense shoots');
+  assert(joined>5,speciesId+' leaf bases ride the supporting twigs');
+  for (const t of [tree,sparse]) { t.wood.dispose(); t.leaves.dispose(); }
+}
+
 // Derive every pair from the existing planting records. An unrelated
 // planting of the same species must never acquire a shore identity.
 {

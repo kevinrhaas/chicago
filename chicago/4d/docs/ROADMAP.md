@@ -1,3 +1,12 @@
+## Foliage from the cabins to the fairs (T-4387, 16 December 2026)
+
+Compare the July 1835 crown above the cabin roof with its autumn
+outline. Watch how the grass catches the light below it. Follow a
+street elm from a distance to the tips of its branches, then compare
+the stems and petals in the fair planters at both detail settings.
+The next useful reference is the same mature tree photographed from
+several angles in leaf and after leaf fall.
+
 ## Moving around an elm (T-4381, 16 December 2026)
 
 Compare a walk under the street trees with a rising view in autumn
