@@ -159,16 +159,52 @@ export function drawMidwayRide(record,datum,bottom,api) {
       rail(pos(left,y),pos(right,y),z+1.03+slope*left,z+.61+slope*right,brass,.06);
       rail(pos(left,y),pos(right,y),z+.59+slope*left,z+.33+slope*right,body,.13);
     }
-    const lip=lindy?1.52:1.89, depth=lindy?.54:.24;
-    for(const side of [-1,1]) for(const sideY of [-.77,.77]) {
-      const x=side*(half-.052), floor=z+slope*x;
-      post(pos(x,sideY),floor+.24,floor+lip+(lindy?0:.21),.042,metal);
+    // In the street view the light bands curve inward below the bulb
+    // arches. Join each pair of curved bows to the car body on both
+    // sides. The lower bend is steeper than the arched roof above it.
+    function bow(side,y) {
+      const segments=light?3:7;
+      const pointOn=(i,u,d)=>{
+        const t=Math.PI*i/(2*segments);
+        const x=side*(.53+(.81-u)*Math.cos(t));
+        return point(x,y+d,1.45-(1.26-u)*Math.sin(t));
+      };
+      for(let i=0;i<segments;i++) {
+        const j=i+1, a=pointOn(i,0,0), b=pointOn(j,0,0);
+        const c=pointOn(j,.072,0), d=pointOn(i,.072,0);
+        // In Light the back row uses a single outward-facing sheet.
+        const facing=light && y<0 ? -side : side;
+        if(facing===1) quad(a,d,c,b,ivory);
+        else quad(a,b,c,d,ivory);
+        if(light) continue;
+        const e=pointOn(i,0,-.085), f=pointOn(j,0,-.085);
+        const g=pointOn(j,.072,-.085), k=pointOn(i,.072,-.085);
+        if(side===1) {
+          quad(e,f,g,k,metal);
+          quad(a,b,f,e,blue);
+          quad(d,k,g,c,blue);
+        } else {
+          quad(k,g,f,e,metal);
+          quad(e,f,b,a,blue);
+          quad(c,g,k,d,blue);
+        }
+      }
     }
-    const m=light?(lindy?4:2):lindy?12:5;
+    const lip=lindy?1.52:1.71, depth=lindy?.54:.42;
+    for(const side of [-1,1]) {
+      if (lindy) {
+        bow(side,.858);
+        bow(side,-.759);
+      } else for(const sideY of [-.77,.77]) {
+        const x=side*(half-.052), floor=z+slope*x;
+        post(pos(x,sideY),floor+.24,floor+lip+depth-.022,.042,metal);
+      }
+    }
+    const m=light?(lindy?6:2):lindy?12:6;
     const roof=(i,y,d=0)=>{
       const x=2*i/m-1;
-      const bow=lindy?1-x*x:x*x;
-      return point(half*x,y,lip+depth*bow+d);
+      const curve=lindy?1-x*x:x*x;
+      return point(half*x,y,lip+depth*curve+d);
     };
     for(let i=0;i<m;i++) {
       const j=i+1;
@@ -179,7 +215,16 @@ export function drawMidwayRide(record,datum,bottom,api) {
       }
       quad(roof(i,.86,-.19),roof(j,.86,-.19),roof(j,.86),roof(i,.86),lindy?blue:body);
       quad(roof(j,-.86,-.12),roof(i,-.86,-.12),roof(i,-.86),roof(j,-.86),brass);
-      if(lindy || i===0) bulb(...roof(i+.5,.875,-.092),.065);
+      if(lindy) bulb(...roof(i+.5,.875,-.092),.065);
+      else if(i===m/2) {
+        // The light dots at Bozo hang beneath the hollows of the
+        // scalloped edges between each adjacent pair of supports.
+        post(pos(0,.852),z+lip-.29,z+lip-.05,.027,metal);
+        bulb(...point(0,.852,lip-.336),.085);
+      }
+      if (!light && !lindy) {
+        quad(roof(i,.873,-.191),roof(j,.873,-.191),roof(j,.873,-.143),roof(i,.873,-.143),brass);
+      }
       if(!light && (i===0 || j===m)) {
         const k=i===0?i:j, y=i===0?-.86:.86;
         quad(roof(k,y,-.055),roof(k,-y,-.055),roof(k,-y),roof(k,y),metal);
@@ -191,10 +236,18 @@ export function drawMidwayRide(record,datum,bottom,api) {
   for(let i=0;i<cars;i++) car((i+.5)*tau/cars,i);
 
   if(lindy) {
-    post(center,h-.06,h+1.69,.45,metal);
-    const cap=Array.from({length:12},(_,i)=>polar(1.18,tau*i/12));
-    peak(cap,at(h+1.68),center,at(h+2.06),ivory);
-    bulb(center,h+2.17,.14);
+    // The postcard shows a pale circular brow behind the nearer cars,
+    // with a dark horizontal opening and a raised fitting over the hub.
+    const segments=light?8:16;
+    const ringAt=r=>Array.from({length:segments},(_,i)=>polar(r,-tau*i/segments));
+    post(center,h-.06,h+1.44,.45,metal);
+    block(ringAt(1.06),h+1.36,h+1.53,blue,ivory);
+    block(ringAt(.92),h+1.53,h+2.02,ink);
+    const cap=ringAt(1.14);
+    block(cap,h+2.02,h+2.14,ivory);
+    peak(cap,at(h+2.14),center,at(h+2.29),ivory);
+    post(center,h+2.26,h+2.48,.125,blue);
+    bulb(center,h+2.55,.13);
   } else {
     const hut=[[-2,1.46],[2,1.46],[2,-1.46],[-2,-1.46]].map(([x,y])=>xy(x,y-radius));
     block(hut,h-.06,h+2.3,ivory,dark);

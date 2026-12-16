@@ -254,47 +254,96 @@ export function createCustom(building, ground, confidence, detail, access) {
     });
   } else if (building.id === 'travel_and_transport') {
     const [drum, north, south, high, link] = parts;
+    // The color schedule on p. 221 of the 1933 guide gives the families.
+    // Hues and the division of red and blue between panels are estimates.
+    const green=0x76a69a, gold=0xd2a65a, silver=0xd4d6d2, blue=0x466983;
     for (const wing of [north, south]) {
       const h = wing.height_m;
-      prism(wing.pts, -1, h, stone, metal);
-      sides(wing.pts, (w, band) => {
+      prism(wing.pts, -1, h, blue, silver);
+      sides(wing.pts, (w, band, edge, xy) => {
         if (w < 49) return;
-        for (const level of [0, h * .5]) {
-          band(.1, w - .1, 0, .05, level + .35, level + 4.5, glass);
-          band(.1, w - .1, -.05, .65, level + 4.3, level + 4.8, cream);
-          if (!light) band(.1, w - .1, .57, .12, level + 4.43, level + 4.56, red);
+        // Guide p. 46 does not identify the side. Keep the old rear
+        // elevation and use the photographed treatment on the public side.
+        const count=Math.ceil(w/(edge===0 || !light ? 7 : 13));
+        if(edge!==0){
+          for(const level of [0,h*.5]){
+            band(.1,w-.1,0,.05,level+.35,level+4.5,glass);
+            band(.1,w-.1,-.05,.65,level+4.3,level+4.8,cream);
+            if(!light) band(.1,w-.1,.57,.12,level+4.43,level+4.56,red);
+          }
+          for(let i=0;i<=count;i++){
+            const t=w*i/count;
+            band(t-.24,t+.24,-.1,.36,-.55,h,cream);
+          }
+          return;
         }
-        const count = Math.ceil(w / (light ? 13 : 7));
-        for (let i = 0; i <= count; i++) {
-          const t = w * i / count;
-          band(t - .24, t + .24, -.1, .62, -.55, h, cream);
+        // Four light courses above three. Drop the lower ribbon toward
+        // the plinths and sweep the upper one farther out over the braces.
+        band(.12,w-.12,0,.05,2.98,h-.53,glass);
+        for(const [y,d,rows] of [[2.65,.78,3],[7.27,1.18,4]]){
+          const rim=[[.14,.02],[.14+d*.14,d*.50],[.14+d*.5,d*.87],[.14+d,d],
+            [w-.14-d,d],[w-.14-d*.5,d*.87],[w-.14-d*.14,d*.50],[w-.14,.02]];
+          const pts=rim.map(([t,z])=>xy(t,z));
+          prism(pts,y,y+rows*.235-.075,cream,silver);
+          for(let j=2;j<pts.length;j++){
+            vertex(pts[0],y,trim); vertex(pts[j-1],y,trim); vertex(pts[j],y,trim);
+          }
+          for(let j=1;j<rows;j++){
+            const z=y+j*.235-.075;
+            for(let k=1;k<rim.length;k++){
+              const p=rim[k-1], q=rim[k];
+              const a=xy(p[0],p[1]+.034), b=xy(q[0],q[1]+.034);
+              vertex(a,z,red); vertex(b,z,red); vertex(b,z+.075,red);
+              vertex(a,z,red); vertex(b,z+.075,red); vertex(a,z+.075,red);
+            }
+          }
+        }
+        for(let i=1;i<count;i++){
+          const t=w*i/count;
+          band(t-.69,t+.69,.02,.21,-.55,.71,trim);
+          band(t-.89,t+.89,.02,.27,.71,.99,cream);
+          // Raked supports stand on separate feet and meet the upper shelf.
+          const first=positions.length;
+          band(t-.19,t+.19,.03,.15,.99,7.33,cream);
+          const [e,n]=xy(t,0), [x,m]=xy(t,.64);
+          for(let j=first;j<positions.length;j+=3){
+            const fraction=(positions[j+1]-base-.99)/(7.33-.99);
+            positions[j]+=(x-e)*fraction;
+            positions[j+2]-=(m-n)*fraction;
+          }
+          band(t-.58,t+.58,0,.70,8.08,h,stone);
+          band(t-.96,t+.96,0,.46,8.12,h-.045,cream);
+          if(!light){
+            band(t-1.32,t+1.32,0,.21,8.16,h-.09,stone);
+            band(t-.11,t+.11,0,.96,7.04,7.28,trim);
+          }
         }
       });
     }
-    prism(high.pts, -1, high.height_m * 2 / 3, stone, metal);
-    prism(link.pts, -.6, link.height_m, cream, metal);
+    prism(high.pts, -1, high.height_m * 2 / 3, red, silver);
+    prism(link.pts, -.6, link.height_m, blue, silver);
     const [a, b, c, d] = high.pts;
     const mid = (p, q) => [(p[0] + q[0]) * .5, (p[1] + q[1]) * .5];
     const ridge = [mid(a, d), mid(b, c)];
     const top = high.height_m, eaves = top * 2 / 3;
     for (const [u, v, r, s] of [[a, b, ...ridge], [c, d, ridge[1], ridge[0]]]) {
-      vertex(u, eaves, metal); vertex(v, eaves, metal); vertex(s, top, metal);
-      vertex(u, eaves, metal); vertex(s, top, metal); vertex(r, top, metal);
+      vertex(u, eaves, silver); vertex(v, eaves, silver); vertex(s, top, silver);
+      vertex(u, eaves, silver); vertex(s, top, silver); vertex(r, top, silver);
     }
     for (const [u, v, r] of [[b, c, ridge[1]], [d, a, ridge[0]]]) {
-      vertex(u, eaves, stone); vertex(v, eaves, stone); vertex(r, top, stone);
+      vertex(u, eaves, red); vertex(v, eaves, red); vertex(r, top, red);
     }
     // Twelve double-fin supports and cables frame the suspended, shallow roof.
     const h = drum.height_m;
     const ring = r => drum.pts.map(p => scale(p, r));
-    prism(drum.pts, -1, h * .15, cream, metal);
-    prism(ring(.93), h * .14, h * .82, stone, metal);
-    prism(ring(.92), h * .81, h * .87, glass, metal);
-    prism(ring(.91), h * .865, h * .89, stone, metal);
+    prism(drum.pts, -1, h * .15, gold, silver);
+    prism(ring(.93), h * .14, h * .82, green, silver);
+    prism(ring(.92), h * .81, h * .87, glass, silver);
+    prism(ring(.91), h * .865, h * .89, green, silver);
     for (let i = 0; i < drum.pts.length; i++) {
-      vertex(scale(drum.pts[i], .91), h * .89, metal);
-      vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, metal);
-      vertex(center, h, metal);
+      vertex(scale(drum.pts[i], .91), h * .89, silver);
+      vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
+      vertex(center, h, silver);
     }
     function cable(p, y, q, z, radius=.13, tint=trim) {
       const start = new THREE.Vector3(p[0], y, -p[1]), end = new THREE.Vector3(q[0], z, -q[1]);
@@ -330,24 +379,43 @@ export function createCustom(building, ground, confidence, detail, access) {
         return;
       }
       const entry = i % 9 === 0 && i !== 27;
-      band(.5, w - .5, -5, 4.7, h * .12, h * .79, entry ? trim : metal);
+      band(.5, w - .5, -5, 4.7, h * .12, h * .79, entry ? trim : green);
       if (entry) {
-        // Fan of light and individual rods, Keystone-Mast KU views of
-        // the dome. Terminate on the sill beneath the upper lights.
+        // Official Guide pp. 45 and 47. The outer blades meet the jambs.
+        // The old grille ran every blade straight to the head of the window.
         const ray=(x,y,z,tint)=>vertex(xy(x,z),y,tint);
-        const bottom=10.1, top=h*.717;
-        for (let k=-5;k<=5;k++) {
-          const a=w/2+k*.106, b=w/2+k*.478;
+        const cx=w/2, bottom=10.1, head=h*.69, span=cx-1.55;
+        band(1.47,w-1.47,-.35,.12,bottom,head,0x86adbc);
+        const ends=[[0,head],[span*.68,head],[span,20.4],[span,16],[span,13.6],[span,11.95]];
+        for(let k=-5;k<=5;k++){
+          const [x,y]=ends[Math.abs(k)], tip=cx+Math.sign(k)*x;
+          // Folded metal blades. The semicircular plate hides their roots.
           for(const side of [-1,1]){
-            const tint=side<0 ? cream : ochre;
-            const v=side*.176;
-            ray(a,bottom,-.135,tint);
-            ray(side<0 ? b : b+v,top,side<0 ? -.135 : -.254,tint);
-            ray(side<0 ? b+v : b,top,side<0 ? -.254 : -.135,tint);
+            const l=side<0 ? -1 : 0, r=l+1, tint=side<0 ? 0x4c5657 : silver;
+            const foot=t=>ray(cx+t*.052,bottom,t ? -.217 : -.04,tint);
+            const end=t=>ray(tip+t*.14,y,t ? -.217 : -.04,tint);
+            foot(l); foot(r); end(r);
+            foot(l); end(r); end(l);
           }
         }
-        band(1.21,w-1.21,1.18,.16,4.07,4.53,ochre);
+        const arc=(angle,r,tint)=>ray(cx+r*Math.cos(angle),bottom+r*Math.sin(angle),.015,tint);
+        for(let k=0;k<16;k++){
+          const l=k*Math.PI/16, r=(k+1)*Math.PI/16;
+          ray(cx,bottom,.08,gold); arc(l,1.17,gold); arc(r,1.17,gold);
+          arc(l,1.17,trim); arc(l,1.31,trim); arc(r,1.31,trim);
+          arc(l,1.17,trim); arc(r,1.31,trim); arc(r,1.17,trim);
+        }
+        band(1.49,w-1.49,-.37,.17,head,h*.72,trim);
+        for(const y of [head,h*.72]) band(1.47,w-1.47,-.23,.2,y-.065,y+.065,silver);
+        for(let k=0;k<4;k++){
+          const a=cx-span+k*span/2, b=a+span/2;
+          cable(xy(a,-.13),head,xy(b,-.13),h*.72,.073,silver);
+          cable(xy(b,-.13),head,xy(a,-.13),h*.72,.073,silver);
+        }
+        band(1.21,w-1.21,1.18,.16,4.07,4.53,gold);
         band(1.21,w-1.21,1.33,.06,4.34,4.47,metal);
+        for(const [x,d] of [[1.39,.08],[w-1.39,.08],[w-1.39,1.19],
+                             [1.39,.08],[w-1.39,1.19],[1.39,1.19]]) ray(x,4.08,d,trim);
         if(!light){
           for(let k=1;k<12;k++){
             const x=1.4+k*(w-2.8)/12;
@@ -362,15 +430,55 @@ export function createCustom(building, ground, confidence, detail, access) {
         band(1.39, w - 1.39, 0, .08, .08, 5.52, glass);
         band(1.39, w - 1.39, -.09, 1.33, 4.08, 4.49, cream);
         band(1.43, w - 1.43, -.44, .22, 5.49, 8.5, glass);
-        for (let k = 1; k < 4; k++) {
-          const t = 1.39 + k * (w - 2.78) / 4;
-          band(t - .075, t + .075, .04, .13, .1, 4.14, ochre);
+        // Interpret the existing four door bays below a common transom.
+        // Keep the rails clear of the walking capsule at the threshold.
+        band(1.43,w-1.43,.06,.13,2.37,2.53,gold);
+        band(1.43,w-1.43,.05,.1,.065,.3,trim);
+        for(let k=1;k<4;k++){
+          const t=1.39+k*(w-2.78)/4;
+          band(t-.075,t+.075,.04,.13,.1,4.14,gold);
+          if(!light && k!==2) for(const dx of [-.125,.125]){
+            const x=t+dx;
+            band(x-.024,x+.024,.13,.052,.85,1.28,silver);
+            for(const y of [.85,1.24]) band(x-.024,x+.024,.07,.085,y,y+.04,silver);
+          }
         }
-        band(1.43, w - 1.43, -.47, .4, 8.41, 10.1, cream);
+        // The dark band below the fan carries pale vertical bars and
+        // a stepped crown. A pair of striped fins flank the projection.
+        band(1.43,w-1.43,-.47,.8,8.41,9.5,blue);
+        band(1.46,w-1.46,-.47,.66,9.5,bottom,cream);
+        for(let k=1;k<14;k++){
+          const x=1.48+k*(w-2.96)/14;
+          band(x-.034,x+.034,.29,.097,8.44,9.47,silver);
+        }
+        for(const side of [-1,1]){
+          const x=cx+side*(cx-.96);
+          // Two nested pale stripes, as in the low-angle guide photograph.
+          const profile=[[.25,12.2],[.88,11.2],[1.29,8],[1.29,4.07]];
+          for(let j=1;j<profile.length;j++){
+            const [d,y]=profile[j-1], [e,z]=profile[j];
+            const at=(u,t,v,tint)=>ray(x+u,v,t,tint);
+            for(const [l,r,tint] of [[-.51,-.30,blue],[-.30,-.22,cream],
+                                      [-.22,.22,blue],[.22,.30,cream],[.30,.51,blue]]){
+              at(l,e,z,tint); at(r,e,z,tint); at(r,d,y,tint);
+              at(l,e,z,tint); at(r,d,y,tint); at(l,d,y,tint);
+            }
+            for(const sign of [-1,1]){
+              const u=sign*.51, a=sign<0 ? 0 : e, b=sign<0 ? e : 0;
+              const c=sign<0 ? d : 0, f=sign<0 ? 0 : d;
+              at(u,a,z,green); at(u,b,z,green); at(u,c,y,green);
+              at(u,a,z,green); at(u,c,y,green); at(u,f,y,green);
+            }
+          }
+          // Close the upper face and the underside without duplicating the cheeks.
+          const l=x-.51, r=x+.51;
+          for(const [u,d] of [[l,0],[l,.25],[r,.25],[l,0],[r,.25],[r,0]]) ray(u,12.2,d,green);
+          for(const [u,d] of [[l,0],[r,0],[r,1.29],[l,0],[r,1.29],[l,1.29]]) ray(u,4.07,d,trim);
+        }
         band(1.43, w - 1.43, -.4, .21, h * .72, h * .775, glass);
       }
       for (const t of [1, w - 1]) {
-        band(t - .56, t + .56, -5.2, 5.2, .02, h * .83, cream);
+        band(t - .56, t + .56, -5.2, 5.235, .02, h * .83, cream);
         if (!light) band(t - .18, t + .18, -.01, .14, 1, h * .82, ochre);
       }
       const here = mid(drum.pts[i], drum.pts[i + 1]);

@@ -1,0 +1,76 @@
+{
+  "adler_planetarium": {
+    "adler-plan": {
+      "title": "Adler Planetarium floor plans · 1933",
+      "holder": "Philip Fox via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/adlerplanetariumfloorplan1933.jpg",
+      "caption": "Find the west entrance and stair. The lower flight's relationship to the fairground grade is uncertain."
+    },
+    "adler-day": {
+      "title": "Adler Planetarium by day · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg",
+      "caption": "Trace the outline of the dome and the entrance at the end of the reflecting pools."
+    },
+    "adler-night": {
+      "title": "Adler Planetarium at night · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumnight.jpg",
+      "caption": "Compare the two door banks. The date of the illuminated sign is uncertain."
+    }
+  },
+  "avenue_of_flags_booths": {"24": "The avenue view shows the pole spacing and pennants. It does not resolve the individual booths."},
+  "hall_of_science_1933": {
+    "28": "Compare the tower with the low rostrum in the Court of Honor.",
+    "29": "Count the tall fins on the northern approach.",
+    "124": "The upper night view shows bands of light reflected across the lagoon.",
+    "uic-44": "Look at the frame of the Arcturus display facing the hall. Its July 1 program is unknown.",
+    "uic-45": "Use the opening ceremony view to check which side of the board faced the lagoon."
+  },
+  "administration_1933": {"30": "Look for the entrance and roofline on the east front at the foot of the page."},
+  "general_motors": {
+    "keystone-gm": {
+      "title": "The General Motors Building, A Century of Progress · 1933",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "url": "https://calisphere.org/item/ark:/13030/kt967nc4nf/",
+      "caption": "The inscription here differs from the south entrance in the guide. Compare the position of the tower."
+    },
+    "viewbook-38": {
+      "title": "General Motors · Official View Book, scan 38",
+      "holder": "A Century of Progress via Internet Archive",
+      "url": "https://archive.org/details/officialviewbook00cent/page/n38/mode/1up",
+      "caption": "Compare the illustrated entrance with the glazing and curved return in the guide photograph."
+    }
+  },
+  "travel_and_transport": {
+    "52": "Compare the central fan and stepped shoulders on the drum.",
+    "53": "Look along the canopy edge at the repeated supports below the roof.",
+    "54": "Follow the diagonal lattice over the fan and the striped return at the entrance.",
+    "234": "The plan labels the east bus stop and south entrance. The heading lists exterior colors."
+  },
+  "chrysler_motors": {"59": "Compare the upper corner and long horizontal wall at the bottom of the page."},
+  "maya_temple": {"69": "The Nunnery at Uxmal appears at the foot of the page. Compare its steps and upper relief."},
+  "general_houses": {"81": "The All Steel House at upper left shows the low canopy and grouped windows."},
+  "armco_ferro_house": {"81": "The Ferro Enamel House is at the top centre. Compare the dark roof edge and window groups."},
+  "design_for_living": {"81": "At upper right, follow the projecting upper floor over the entrance."},
+  "house_of_tomorrow": {"81": "Look at the glazed drum and the outside stairs in the large central photograph."},
+  "sample_residence_a": {"81": "Masonite House appears below Tomorrow. Look at the tree in front of the long ground floor."},
+  "sample_residence_b": {"81": "Compare the roof and sunroom of Rostone House at lower right."},
+  "sample_residence_c": {"81": "Look for the pitched roof of the Lumber Industries House at lower left."},
+  "common_brick_house": {"81": "The bottom centre picture shows the deep rounded balconies above the stairs."},
+  "stransteel_house": {"81": "Find the Good Housekeeping House in the right column. Compare the length of the main floor with the roof terrace."},
+  "japanese_pavilion": {"102": "The Japanese pavilion at upper right has broad eaves over a low wall."},
+  "federal_building": {"124": "The lower night view shows the towers and the colored panels on the lower wings."},
+  "sky_ride_1933": {"131": "This night view shows the two illuminated towers, cable lines and station roofs. Turn the page sideways."},
+  "flying_turns_entrance": {"loc-2017658565": "At the left of the picture, compare the sign height and small hoods on the Flying Turns fascia."},
+  "bozo_1933": {"loc-2017658565": "Look below the canopy for the scallops and hanging lights."},
+  "lindy_loop_1933": {
+    "loc-2017658565": "Follow the bright hoops around the cars at the right of the street.",
+    "loc-2025665694": "Compare the center of the circular ride with its outer cars."
+  },
+  "midway_funhouse": {"loc-2025665694": "Find the fan above the Duke Mills show and trace the strips running out to the rim."},
+  "edwards_rancho": {"145": "The Adobe House at centre left has projecting roof beams. Its identification with this stand is tentative."},
+  "blue_ribbon_restaurant": {"145": "The Pabst Blue Ribbon Casino at lower left shows the curved sign above the windows."},
+  "heidelberg_1933": {"145": "Compare the painted arch and small gate of Old Heidelberg Inn at lower right."},
+  "hall_of_religion": {"158": "Compare the illuminated upper walls with the dark foreground planting."}
+}

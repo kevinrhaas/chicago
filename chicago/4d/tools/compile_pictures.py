@@ -67,6 +67,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = ROOT.parent / "prairie_1904_v1"
@@ -746,6 +747,54 @@ def add_exposition(doc, images, sources):
         raise ValueError("Every registered 1893 plate needs a unique viewpoint decision")
 
 
+def add_reference_views(doc, scene, names):
+    """Public reading links. Keep external sources separate from stored plates and cameras."""
+    rows = load_json(ROOT / f"data/traces/fairgrounds/{scene}/reference-views.json")
+    doc["fairReferences"] = {}
+    for sid, pages in rows.items():
+        if sid not in names or not pages:
+            raise ValueError(f"Unknown or empty {scene} reference subject {sid}")
+        references = []
+        for key, entry in pages.items():
+            caption = entry.get("caption") if isinstance(entry, dict) else entry
+            if not isinstance(caption, str) or not caption.strip():
+                raise ValueError(f"Missing {scene} comparison for {sid} on {key}")
+            years = [int(scene), int(scene)]
+            if isinstance(entry, dict):
+                # Individually credited, dated views outside the numbered guide series.
+                if not re.fullmatch(r"[a-z]+-[a-z0-9]+", key) or not all(
+                        isinstance(entry.get(k), str) and entry[k].strip()
+                        for k in ("url", "title", "holder")):
+                    raise ValueError(f"Incomplete reference {scene} {sid} {key}")
+                url, title, holder = entry["url"], entry["title"], entry["holder"]
+                link = urlsplit(url)
+                if link.scheme != "https" or link.netloc not in {
+                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org"}:
+                    raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
+            elif re.fullmatch(r"loc-[0-9]{10}", key):
+                url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
+                title = f"Photographs and prints · Item {key[4:]}"
+                holder = "Library of Congress"
+            elif scene == "1933" and key in ("uic-44", "uic-45"):
+                url = f"https://collections.carli.illinois.edu/digital/collection/uic_cop/id/{key[4:]}"
+                title = f"A Century of Progress · UIC {key[4:]}"
+                holder = "University of Illinois Chicago Library"
+                years = [1933, 1934]
+            elif not re.fullmatch(r"[1-9][0-9]*", key) or int(key) > (115 if scene == "1893" else 235):
+                raise ValueError(f"Invalid {scene} reference for {sid} on {key}")
+            elif scene == "1893":
+                url = f"https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_{key}"
+                title = f"Official Views of the World’s Columbian Exposition · Plate {key}"
+                holder = "Project Gutenberg"
+            else:
+                url = f"https://archive.org/details/officialguideboo00centu/page/n{key}/mode/1up"
+                title = f"A Century of Progress, Official Guide · Scan {key}"
+                holder = "University of Illinois Urbana-Champaign via Internet Archive"
+            references.append(dict(id=f"source-{scene}-{key}", title=title, url=url, holder=holder,
+                                   caption=caption, years=years))
+        doc["fairReferences"][sid] = references
+
+
 def add_fair_pictures(out, scene):
     """Scene positions for fair exteriors that have no individual house placement."""
     doc = out[scene]
@@ -755,6 +804,7 @@ def add_fair_pictures(out, scene):
     # These freestanding landmarks use a centre rather than a district polygon.
     centred = {site["id"]: site for site in (context["fair_landmark"], *context.get("fair_basin", {}).get("sites", []))}
     names.update({sid: site["label"] for sid, site in centred.items()})
+    add_reference_views(doc, scene, names)
     base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}

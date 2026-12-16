@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1511,
+  "count": 1513,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96562,7 +96562,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-13",
+      "recorded": "2026-12-15",
       "revised": null,
       "fields": [
         {
@@ -96579,7 +96579,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work."
+          "text": "The window subdivisions, plaster tones, drum panels and rib profile follow the proportions in the drawing. Each elevation repeats the visible bays. The crests and pennants are schematic reconstructions from the plates. The bronze groups and interiors remain open work. The thickness, hidden ends and repetition of the sash bars across the arch are estimates."
         },
         {
           "label": "How to resolve",
@@ -96587,11 +96587,12 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-13."
+          "text": "2026-12-15."
         }
       ],
       "work_refs": [
-        "T-4110"
+        "T-4110",
+        "T-4350"
       ]
     },
     {
@@ -96600,7 +96601,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-13",
+      "recorded": "2026-12-15",
       "revised": null,
       "fields": [
         {
@@ -96617,7 +96618,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. The north approach is shortened to fit the mapped space. The stepped end caps are estimates from the 1932 photographs and fair guide. There is no access to the roofs. The walk uses the reconstructed tread heights. The incline, riser spacing and edge protection follow the shortened approach. The guide describes coloured rare-gas lighting. The colour changes along the ribs and the simulated pools of light are estimates. The planter layouts, vines, shade structures, courtyard reflections and flag movement approximate the summer views."
+          "text": "The steps in the western roofline, tone of the paint, ribs, openings, north pylons, relief and crown are approximate. The terrace stands on the preview grade. The north approach is shortened to fit the mapped space. The stepped end caps are estimates from the 1932 photographs and fair guide. There is no access to the roofs. The walk uses the reconstructed tread heights. The incline, riser spacing and edge protection follow the shortened approach. The guide describes coloured rare-gas lighting. The colour changes along the ribs and the simulated pools of light are estimates. The planter layouts, vines, shade structures, courtyard reflections and flag movement approximate the summer views. The reconstructed faces of the board follow the photographs. Its scale, supports, colors, setback and rail openings are approximate. The July 1 program is unknown."
         },
         {
           "label": "How to resolve",
@@ -96629,7 +96630,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-13."
+          "text": "2026-12-15."
         }
       ],
       "work_refs": [
@@ -96638,7 +96639,8 @@
         "T-4213",
         "T-4216",
         "T-4249",
-        "T-4255"
+        "T-4255",
+        "T-4350"
       ]
     },
     {
@@ -96694,11 +96696,11 @@
         },
         {
           "label": "Evidence",
-          "text": "Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See the research notes on worlds fairs and the 1893 data. Shepp’s photographs on pages 351 and 381 and Official Views plates 74, 76 and 78 show the entrances to California, Indiana, Brazil, Venezuela and Guatemala. The Cairo parade slide, Midway Types, the Jarvis stereograph and the Laird & Lee views show shop shades, displays and concession fronts. See the individual comparisons in the project's notes on midway views."
+          "text": "Union News indexed plan, John J. Flinn's Official Guide and the Chicago Tribune's June 18 description of the Ferris Wheel. See the research notes on worlds fairs and the 1893 data. Shepp’s photographs on pages 351 and 381 and Official Views plates 74, 76 and 78 show the entrances to California, Indiana, Brazil, Venezuela and Guatemala. The Cairo parade slide, Midway Types, the Jarvis stereograph and the Laird & Lee views show shop shades, displays and concession fronts. See the individual comparisons in the project's notes on midway views. The north entrance photograph at the Library of Congress, item 2016650685, and Official Views plates 46 and 52–55 show the Fisheries entrances, Café de la Marine and Ho-o-den."
         },
         {
           "label": "What is reconstructed",
-          "text": "Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The cars are stationary. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates. The 57 revised approaches place the visitor on the adjoining paving or landing, using the modeled wall and the space a walker needs to stand. These offsets, the depths of the five pavilions’ arches and doorways, the use of the same treatment on opposite faces, closed doors, hardware, glass patterns, colors and relief are estimates. In Cairo the numbered Raphael & Benyakar shades follow a photograph. The positions, drape, colors and July 1 arrangement are inferred. The bays, merchandise, counters and thresholds in the Japanese, Indian and Turkish displays, the depth of the Irish towers, canopy placement, stonework and Hagenbeck signs and trim are reconstructed from available views. Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See the pavilion studies (the project's notes on national pavilions) for the limits of the façade and camera reconstructions."
+          "text": "Map line widths and registration limit the accuracy of setbacks. Some corners follow the dry side of the terrain mask. Window spacing, colours, roof profiles, minor heights and the precise fork around the wheel are interpretive. The Ferris Wheel ride (the FERRIS WHEEL md#taking the ride file) compresses two turns into 100 seconds. The stops, piece of work hours, hinges, threshold and car interior are estimates. Several small records represent a group of closely spaced stalls or sheds. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. See the district notes for relevant plates. The 57 revised approaches place the visitor on the adjoining paving or landing, using the modeled wall and the space a walker needs to stand. These offsets, the depths of the five pavilions’ arches and doorways, the use of the same treatment on opposite faces, closed doors, hardware, glass patterns, colors and relief are estimates. In Cairo the numbered Raphael & Benyakar shades follow a photograph. The positions, drape, colors and July 1 arrangement are inferred. The bays, merchandise, counters and thresholds in the Japanese, Indian and Turkish displays, the depth of the Irish towers, canopy placement, stonework and Hagenbeck signs and trim are reconstructed from available views. The spacing of the skylights, brackets, screen bars, low plants, gallery rail and tied canvas is estimated. The views do not establish the July 1 arrangement of the shades. Plate 72 of *Official Views* shows layered tree crowns, facing benches and capped lamps outside Germany and Spain. The Union News plan sets the pavilion lots. The heights and spacing of the trees, positions of individual seats and lamps, and turns of the paths outside the photograph are estimates. See the pavilion studies (the project's notes on national pavilions) for the limits of the façade and camera reconstructions."
         },
         {
           "label": "How to resolve",
@@ -96715,7 +96717,9 @@
         "T-4225",
         "T-4226",
         "T-4333",
-        "T-4340"
+        "T-4340",
+        "T-4350",
+        "T-4351"
       ]
     },
     {
@@ -96733,11 +96737,11 @@
         },
         {
           "label": "Evidence",
-          "text": "April 1933 Sanborn exhibition map, the official visitor guide and the Kaufmann and Fabry panorama. See the research notes on worlds fairs and the 1933 data. The Official Guide, pages 67–72 and 225, and Official View Book leaf 47 show the model homes and exhibits. The Official Guide, pages 125, 133, 185 and 217–218, the Official View Book leaf 34 and photographs of the Midway and Streets of Paris inform the concessions. See the project's notes on midway views."
+          "text": "April 1933 Sanborn exhibition map, the official visitor guide and the Kaufmann and Fabry panorama. See the research notes on worlds fairs and the 1933 data. The Official Guide, pages 67–72 and 225, and Official View Book leaf 47 show the model homes and exhibits. The Official Guide, pages 125, 133, 185 and 217–218, the Official View Book leaf 34 and photographs of the Midway and Streets of Paris inform the concessions. See the project's notes on midway views. Library of Congress items 2017658565 and 2025665694 show the Midway. The Sky Ride entrance print, tower views and panoramas are listed in the project's notes on skyline views. The guide, Kaufmann & Fabry views of Adler, the illustrated View Book and the Keystone-Mast General Motors view inform the three entrance studies in the fair handover."
         },
         {
           "label": "What is reconstructed",
-          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1."
+          "text": "The pre-opening map includes proposed buildings. Collectively mapped stalls, approximate heights, colours, simplified roofs and window bands describe the composition of the grounds. Tower details, cable curves and stationary car positions are reconstructions. These are outdoor exteriors. The promenade widths, entrance courts, 1.8 m footways at the walls, paving joints, edging and surface finishes are interpretations of open space on the plans. See the six district surveys for individual limits. The district photograph registers identify observed types. Plant species, repeated placements, lamp profiles, stand finishes, flag shapes and small fittings are estimates. The North Bridge follows the southern wooden span on sheet 1. Its flat deck, timber supports, rail pattern, colors and extensions to the paved walks are inferred. The same limits apply to Science Bridge and the curved Venetian Bridge. The guide gives a 19-foot frontage for shops on the latter. The booth divisions, displays and finishes are estimates. Guide photographs inform the Administration entrance, Federal fluting, Sears crown and raised approach, Electrical pylons, Havoline scale, General Motors signs and Maya stair and relief bands. Colors, depths, lettering and the position of the Sears garden are inferred. Individual carvings remain unresolved. The museum stairs, model houses, exhibit courts, national and religious pavilions, historical replicas, dining rooms, gardens, Midway scenery and transport pageant combine the plans with 1933 photographs and illustrations. Angles, partly hidden elevations, lettering, decorative towers, signs, lighting, seat rows and plantings are approximate. The illustrated views do not establish the finished appearance. The entrance towers, Midway shop fronts, Carter’s scenic figures, Dance Ship deck fittings and Lincoln Group finishes rely on partial views. The Sinclair display uses an estimated outline around four stationary animal models. See the district notes for relevant plates. The walking viewpoints, sign depths, surface grain and paint colors are estimated. Carter’s painted portrait is a new AI illustration based on the subject and format of the small posters. The original artwork remains unidentified. The Sinclair sign and the miniature tavern use comparison photographs published in 1934. The TIME portraits come from U.S. public-domain covers. The Fortune paintings are new AI illustrations of the documented subjects. Panel dimensions, brushwork, gloss, colors, terrace levels and the number and positions of tables are estimates. The street basin follows the illustrated proportions. The Dairy Building uses the season guide’s 76-foot tower and 48-foot drum over the April plan. The General Exhibits fins and terrace edges are inferred from two different angles. The five display tracks, two canopies and trains beside Travel and Transport follow the April plan and Newberry photographs. The train positions, lengths and detail are estimates. Exterior stair runs, edge heights and the setback behind the Jehol columns allow passage over the drawn treads. Their dimensions are estimated. Wind direction and gusts are simulated. Vessel profiles, raised ornament, flowers and clipped crowns are garden interpretations. The paving and wall finishes use modern surface scans for texture. The 1933 guide photographs constrain ten revised viewpoints and details of the museums, model homes, national pavilions, island exhibits, historical group and GM. Camera lenses, monument and sign depths, joinery, planting details and concealed faces are estimates. See the project's notes on night for inferred light colours and placement, beam directions, the height and backing of Firestone’s sign, and the timing of the water and light changes. The outside passage west of General Exhibits follows open ground. Public access, walk widths, radii and individual curb returns remain estimates. The five shuttle calls are documented. The piers, boat positions, eight stationary auto-liners, boarding areas and railings reconstruct the service. The Flying Turns course, cable profiles, new house sites, exhibition machinery, signs and night lighting are interpretations. See the walking audit, exhibit review and transport notes for the dated evidence and exclusions. At the exhibition homes, room displays suggest what a visitor could see through the windows. The furnishings, their arrangement, the blinds, terrace rails, reflectance, colors, frames and hardware are reconstructed. Border lengths, shrub species and spacing are estimates from the planting visible on guide page 72. The identification of the Sloane house and Cypress Lodge remains tentative. The café assignments, bay divisions, service equipment, glazing, trim, door setbacks and liner reception are estimates. The village arcade uses inferred counters and textiles. The Edwards identification in the photograph is provisional. Beam ends, awnings, food, crockery, game layouts, prizes, piece of work windows and sign supports interpret views that do not establish exact dimensions or stock on July 1. The height of the Flying Turns sign follows the street photo. The higher view disagrees. Ride fixtures, piece of work stock, colors and recesses are estimates. The Sky Ride uses a similar queue on both banks. The entrance photograph does not settle the date, station or exact dimensions. Adler’s case, fluting and drum recesses use estimated dimensions. The upper sign and a possible lower stair are withheld pending date and grade evidence. The Travel and Transport lattice, repeated fan details, choice of wing and paint colors are estimates, as are the glazing and curved return at General Motors. The guide controls the south entrance where views differ."
         },
         {
           "label": "How to resolve",
@@ -96770,7 +96774,9 @@
         "T-4252",
         "T-4253",
         "T-4334",
-        "T-4340"
+        "T-4340",
+        "T-4350",
+        "T-4356"
       ]
     },
     {
@@ -96890,7 +96896,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-14",
+      "recorded": "2026-12-15",
       "revised": null,
       "fields": [
         {
@@ -96899,11 +96905,11 @@
         },
         {
           "label": "Evidence",
-          "text": "The 1893 Union News plan and Flinn’s Official Guide give the plans and principal dimensions. Jackson’s views and the Official Views plates show the elevations. The linked photographs, camera controls and discussion are in the research notes on worlds fairs."
+          "text": "The 1893 Union News plan and Flinn’s Official Guide give the plans and principal dimensions. Jackson’s views and the Official Views plates show the elevations. The linked photographs, camera controls and discussion are in the research notes on worlds fairs. Jackson’s north entrance view, the Electricity photograph and Official Views plates 3, 5 and 28 show side lights, hoods and the inner vault. Official Views plates 22, 25, 59 and 60 and the Werner and Jackson views of the Golden Door show the gallery columns, roof outlines, stairs and projecting balconies."
         },
         {
           "label": "What is reconstructed",
-          "text": "The registered outlines come from an illustrated map. Hidden returns, depths, ornament, statue forms, fabric, glass and colours are estimates. The reference photographs show particular sides. A flag or finial can rise above a mapped roof without changing the walking plan. The cropped views leave uncertainty in camera height, lens and shift."
+          "text": "The registered outlines come from an illustrated map. Hidden returns, depths, ornament, statue forms, fabric, glass and colours are estimates. The reference photographs show particular sides. A flag or finial can rise above a mapped roof without changing the walking plan. The cropped views leave uncertainty in camera height, lens and shift. The side lights use photographic proportions. Setbacks, hardware, rear lattice, coffer depth, colors and the closed position of doors are inferred. The Machinery Hall gallery depth, kiosk returns, stair count, relief patterns and western repetitions are estimates. The Golden Door north stair mirrors the south. Its south bench is visible in a photograph but its presence on July 1 is uncertain. Low gables replace the two southern corner domes at Fine Arts. The northern caps remain uncertain."
         },
         {
           "label": "How to resolve",
@@ -96911,11 +96917,13 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-14."
+          "text": "2026-12-15."
         }
       ],
       "work_refs": [
-        "T-4203"
+        "T-4203",
+        "T-4350",
+        "T-4356"
       ]
     },
     {
@@ -96924,7 +96932,7 @@
       "section": "per_subject",
       "subjects": [],
       "covers": [],
-      "recorded": "2026-12-14",
+      "recorded": "2026-12-15",
       "revised": null,
       "fields": [
         {
@@ -96933,11 +96941,11 @@
         },
         {
           "label": "Evidence",
-          "text": "The Union News plan and Flinn locate the concessions. The Midway entrance survey links each camera with its period view, including Buel, Conkey, the Field Museum and the Official Views. The registered concession and the photograph constrain different scales."
+          "text": "The Union News plan and Flinn locate the concessions. The Midway entrance survey links each camera with its period view, including Buel, Conkey, the Field Museum and the Official Views. The registered concession and the photograph constrain different scales. Official Views plates 91, 92, 105 and 111, Newberry 8739 and the street photograph in the project's notes on plaisance views show the station and concession fronts."
         },
         {
           "label": "What is reconstructed",
-          "text": "Relative placement of booth and gate, pier widths, heights, colours, ornament, paving, canopy positions, rear wings and sight lines into the courts. The photographs of the fair are evidence of the exhibits arranged by its organizers. They do not establish how the places represented looked outside the fair."
+          "text": "Relative placement of booth and gate, pier widths, heights, colours, ornament, paving, canopy positions, rear wings and sight lines into the courts. The photographs of the fair are evidence of the exhibits arranged by its organizers. They do not establish how the places represented looked outside the fair. The lattice spacing, truss depths, piece of work windows, flag colors, framed central counter, globe and sign placement reflect the visible fronts. The hidden walls, exact booth depths and July 1 notices remain uncertain."
         },
         {
           "label": "How to resolve",
@@ -96945,11 +96953,12 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-14."
+          "text": "2026-12-15."
         }
       ],
       "work_refs": [
-        "T-4205"
+        "T-4205",
+        "T-4350"
       ]
     },
     {
@@ -97336,11 +97345,11 @@
         },
         {
           "label": "Evidence",
-          "text": "Sanborn volume 3 sheets 20, 27, 28 and 35, surveyed in 1911 and corrected to June 1950, together with the 1932 and September 1933 Chicago telephone directories. See the research notes on worlds fairs."
+          "text": "Sanborn volume 3 sheets 20, 27, 28 and 35, surveyed in 1911 and corrected to June 1950, together with the 1932 and September 1933 Chicago telephone directories. See the research notes on worlds fairs. The Koss panorama and contemporary tower views inform the Mather and Carbide and Carbon profiles."
         },
         {
           "label": "What is reconstructed",
-          "text": "Continuous occupation between surveys, finishes, windows, alley elevations and garden paths remain estimates. Seven trees follow earlier planting positions. The later aerial and street photographs suggest a sparse canopy. They cannot identify individual trees in 1933."
+          "text": "Continuous occupation between surveys, finishes, windows, alley elevations and garden paths remain estimates. Seven trees follow earlier planting positions. The later aerial and street photographs suggest a sparse canopy. They cannot identify individual trees in 1933. The widths of the upper stages and the material colors of the distant towers are estimates."
         },
         {
           "label": "How to resolve",
@@ -97353,7 +97362,8 @@
       ],
       "work_refs": [
         "T-4272",
-        "T-4274"
+        "T-4274",
+        "T-4350"
       ]
     },
     {
@@ -97493,6 +97503,40 @@
       ]
     },
     {
+      "id": "L-distant-sprays",
+      "title": "Leaf groups seen across a street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Show two leafy sprays angled around a common ridge when a broadleaf tree is too far away to draw its twigs. Draw isolated elm groups partway toward a neighbouring group when the supporting twig drops out."
+        },
+        {
+          "label": "Evidence",
+          "text": "The elm photographs discussed in “The 1904 parkway elms grown on the open-grown American elm's vase” show the gaps between the arms. They do not resolve the locations of individual leaf groups."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The grouping, tilt and overlap of leaves. The pair of sprays represents part of a crown. No tree location, species record or date changes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare the outline against street photographs from different directions and distances. See also “The height of a branch within a crown”."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4345"
+      ]
+    },
+    {
       "id": "L-1893-fair-people",
       "title": "Visitors and staff on a summer outing",
       "section": "per_subject",
@@ -97524,6 +97568,40 @@
       ],
       "work_refs": [
         "T-4347"
+      ]
+    },
+    {
+      "id": "L-walk-views-4352",
+      "title": "What catches a passerby's eye",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-15",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give a few nearby walkers time to look at the river, read a sign, watch the Wheel, admire a Basin monument or look at a garden. Allow a brief nod between passersby and occasional nods in conversation."
+        },
+        {
+          "label": "Evidence",
+          "text": "The existing walks, rendered signboards, water and plantings bound the views. The Ferris Wheel, Columbian Fountain and Statue of the Republic use their modelled positions in the 1893 fair plan. See the fair visitor notes (the project's notes on fair people)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The timing, attention and gestures are imagined. A glance implies no relationship or documented visit. Residents use their existing pauses. A fair visitor may stop on the same promenade for a few seconds."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Prefer a dated account of a particular walk or meeting where one exists."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-15."
+        }
+      ],
+      "work_refs": [
+        "T-4352"
       ]
     },
     {

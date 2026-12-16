@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,6 +60,52 @@ const midways = {
   ],
 };
 
+// T-4350. Seven approaches plus the three Court side elevations in
+// Jackson Park. A sixth field distinguishes views of the same building.
+const districts = {
+  '1893': [
+    ['administration_building_1893',4755.85,-12026,246.16,17],
+    ['agriculture_hall',5079.52,-11980.39,156.56,14],
+    ['electricity_building',4747.95,-11935.44,337.8,14],
+    ['manufactures_liberal_arts',4773.52,-11625.27,66.95,38],
+    ['fisheries',4640.88,-10978.39,157.75,13],
+    ['foreign_japan',4485.09,-11216.42,0,8],
+    ['marine_cafe',4538.73,-11040.39,337.8,10],
+    ['midway_30',4108.92,-11069.7,0,10],
+    ['midway_11',2862.64,-11125.4,180,12],
+    ['ferris_wheel',3202.36,-11084,180,17]
+  ],
+  '1933': [
+    ['hall_of_science_1933',1970.9,-2884,180,10,'north'],
+    ['hall_of_science_1933',1998.2,-2899,212,2,'terrace'],
+    ['hall_of_science_1933',2014,-3033,257,13,'court'],
+    ['flying_turns_entrance',2213.67,-4381.68,69.8,6],
+    ['midway_funhouse',2154.50,-4350.97,257.8,9],
+    ['lindy_loop_1933',2169.2,-4341.1,144.4,7.8],
+    ['sky_ride_1933',1878,-2893,239,9,'west'],
+    ['sky_ride_1933',2404,-2916,58,8,'east'],
+    ['sky_ride_1933',2420,-2982,0,38,'boarding'],
+    // Remain on the ground but use a narrow lens to resolve the distant crowns.
+    ['loop_1933',2464,-2288,328.4,2.8,'carbide',3],
+    ['loop_1933',2464,-2288,329.1,2.8,'mather',3]
+  ]
+};
+
+// T-4356. Keep dry walking positions at the photographed facades.
+const landmarks = {
+  '1893': [
+    ['machinery_hall',4857.24,-12074.98,156.21,22.62],
+    ['transportation_building',4438.85,-11805.13,285.66,17],
+    ['palace_fine_arts',4540,-10773,4,19,'gallery'],
+    ['palace_fine_arts',4564,-10772,349,25,'corner']
+  ],
+  '1933': [
+    ['adler_planetarium',2532,-2278.9,89,11],
+    ['travel_and_transport',2591.5,-5718.75,260.8,27],
+    ['general_motors',2528,-5418,12,17]
+  ]
+};
+
 async function capture({pose, save}) {
   const [id, local_e, local_n, yaw_deg, pitch_deg] = pose;
   const { walker, camera, renderer, scene3d, contextCity, terrain } = window.__chicago4d;
@@ -71,6 +117,11 @@ async function capture({pose, save}) {
       Math.abs(camera.position.y-groundY-WALK.eyeHeight) > .01 ||
       Math.abs(terrain.surfaceHeight(e,n)-groundY) > .01) throw Error('Invalid camera footing at ' + id);
 
+  const originalFov=camera.fov;
+  if (pose[6]) {
+    camera.fov=pose[6];
+    camera.updateProjectionMatrix();
+  }
   renderer.setRenderTarget(null);
   const gl = renderer.getContext();
   const { drawingBufferWidth:w, drawingBufferHeight:h } = gl;
@@ -91,9 +142,16 @@ async function capture({pose, save}) {
     const hit = contextCity.pickAt({x,y}, camera);
     if (hit?.id === id) samples.push(4*(Math.floor((1+y)*h/2)*w + Math.floor((1+x)*w/2)));
   }
+  const building = {
+    administration_building_1893:'administration-building-1893',
+    hall_of_science_1933:'hall-of-science-1933',
+    ferris_wheel:'ferris-wheel-1893',
+    sky_ride_1933:'sky-ride-1933'
+  }[id] ?? id;
+  const prefix = 'context:fair:' + building;
   const meshes = contextCity.group.children.filter(m => m.visible &&
-    (m.name.startsWith('context:fair:district:') || m.name === 'context:fair:' + id ||
-     m.name === 'context:fair:' + id + ':glazing'));
+    (m.name.startsWith('context:fair:district:') || m.name === prefix ||
+     m.name.startsWith(prefix + ':')));
   const auto = renderer.shadowMap.autoUpdate;
   let after;
   try {
@@ -103,6 +161,8 @@ async function capture({pose, save}) {
   } finally {
     for (const mesh of meshes) mesh.visible = true;
     renderer.shadowMap.autoUpdate = auto;
+    camera.fov=originalFov;
+    camera.updateProjectionMatrix();
   }
   const changed = samples.filter(i => Math.abs(before[i]-after[i]) +
     Math.abs(before[i+1]-after[i+1]) + Math.abs(before[i+2]-after[i+2]) > 48);
@@ -111,9 +171,11 @@ async function capture({pose, save}) {
 
 async function run() {
   const [, , root, ...args] = process.argv;
-  const filters = args.filter(arg => arg !== '--published' && arg !== '--midways');
-  const sites = args.includes('--midways') ? midways : {
-    '1893':[...pavilions,...midways['1893']], '1933':[...homes,...midways['1933']]
+  const night = args.includes('--night');
+  const filters = args.filter(arg => !['--published','--midways','--districts','--landmarks','--night'].includes(arg));
+  const sites = args.includes('--landmarks') ? landmarks : args.includes('--midways') ? midways : args.includes('--districts') ? districts : {
+    '1893':[...pavilions,...midways['1893'],...districts['1893'],...landmarks['1893']],
+    '1933':[...homes,...midways['1933'],...districts['1933'],...landmarks['1933']]
   };
   for (const key of filters) {
     assert.ok(Object.hasOwn(sites,key) || Object.values(sites).flat().some(p=>p[0]===key), 'Unknown site ' + key);
@@ -129,6 +191,7 @@ async function run() {
     executablePath: process.env.PW_EXECUTABLE || process.env.CHROMIUM || undefined,
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']
   });
+  const blocked = [];
   try {
     for (const [year,group] of Object.entries(sites)) {
       const poses = group.filter(([id])=>!filters.length || filters.includes(year) || filters.includes(id));
@@ -149,16 +212,22 @@ async function run() {
         window.__chicago4d.setAnimationHold(true);
         return window.__chicago4d.scene.id;
       }), year);
+      if (night) assert.equal(await page.evaluate(async () => {
+        const clock = window.__chicago4d.timeOfDay;
+        await clock.set('21:30', {transient:true});
+        return clock.current.hhmm;
+      }), '21:30');
       for (const pose of poses) {
-        const name = year + '-' + profile + '-' + pose[0];
+        const name = [year,profile,pose[0],pose[5],night && 'night'].filter(Boolean).join('-');
         const {png, hits, visible} = await page.evaluate(capture, {pose, save:!!out});
         if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
         console.log(name, hits, 'picked and', visible, 'visible of 9');
-        assert.ok(visible >= 3, 'Insufficient visible samples at ' + name);
+        if (visible < 3) blocked.push(name);
       }
       await page.close();
       assert.deepEqual(errors, []);
     }
+    assert.deepEqual(blocked, [], 'Insufficient visible samples at ' + blocked.join(', '));
   } finally {
     await browser.close();
   }

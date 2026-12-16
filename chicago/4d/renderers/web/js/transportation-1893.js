@@ -594,61 +594,179 @@ export function drawTransportation(record, datum, bottom, { light, strip, vertex
   }
 
   flag(0,mid,lantern.height_m-.22,58.14,3.1,true);
-  // Twin domed kiosks beside the portal.
+  // Werner, A Magnificent Bit of Decoration. The balcony turns a
+  // diagonal corner over the relief, with a separate arched face above it.
+  // Mirror the south stair on the north side indicated by Jackson.
   for(const side of [-1,1]) {
-    const x=side*17.92;
-    const l=side<0?-21.17:11.06, r=side<0?-11.06:21.17;
-    block(l,r,.57,aisle+.06,base,spring,gold);
-    block(x-3.46,x+3.46,.31,aisle,4.68,6.02,gilt);
-    block(x-1.45,x+1.45,2.62,6.85,6.02,8.59,shade);
-    // Arcaded balcony, splayed capitals and a projecting fascia.
-    for (const offset of [-1.65,-.675,.675,1.65]) {
-      const u=x+offset;
-      post(u,1.32,.103,6.02,7.62,trim);
-      course(u,1.32,7.4,7.65,.13,.218,brass,light?4:6);
+    const x=side*18.44, z=3.07;
+    function solid(l,r,...args) {
+      if(side<0) block(-r,-l,...args);
+      else block(l,r,...args);
     }
-    function kioskArch(at,u,r,R,z,t,n) {
-      arch(at,u,7.62,r,R,z,t,gilt,brass,n);
-      const rim=i=>at(u-R*cos(pi*i/n),7.62+R*sin(pi*i/n),z);
-      for(let i=0;i<n;i++) {
-        face(gold,rim(i),rim(i+1),at(u-R*cos(pi*(i+1)/n),8.55,z),at(u-R*cos(pi*i/n),8.55,z));
+    const l=side<0?-20.14:11.06, r=side<0?-11.06:20.14;
+    solid(11.06,20.14,1.52,aisle+.06,base,4.82,gold);
+    panel(l+.24,r-.24,1.41,1.04,4.39,brass);
+    panel(l+.46,r-.46,1.35,1.26,4.2,gilt);
+    panel(l,r,1.34,.46,.94,brass);
+    panel(l,r,1.27,.74,.92,gilt);
+    procession((l+r)/2,1.28,side,1.39,true);
+
+    // Three decorated panels visible from the approach. Close the
+    // underside as well since the balcony projects past its supports.
+    const rim=[[13.41,.26],[19.49,.26],[21.55,2.32],[21.55,5.46],[13.41,5.46]];
+    for(let i=0;i<rim.length;i++) {
+      const a=rim[i],b=rim[(i+1)%rim.length];
+      const w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const dx=(b[0]-a[0])/w,dz=(b[1]-a[1])/w;
+      function at(u,y,t) {
+        const d=side<0?w-u:u;
+        return [side*(a[0]+dx*d+dz*t),y,a[1]+dz*d-dx*t];
+      }
+      band(at,0,w,0,4.82,6.25,gilt);
+      face(gilt,at(0,6.25,0),at(w,6.25,0),[x,6.25,z]);
+      face(shade,at(w,4.82,0),at(0,4.82,0),[x,4.82,z]);
+      if(i>=3) continue;
+      band(at,.095,w-.095,.034,4.95,6.12,brass);
+      band(at,.16,w-.16,.061,5.03,6.04,buff);
+      if(!light) {
+        const count=i===0?7:3,pitch=(w-.35)/count;
+        for(let j=0;j<count;j++) {
+          const u=.175+(j+.5)*pitch;
+          // Approximate the curling ornament with pairs of leaves.
+          for(const sign of [-1,1]) {
+            const p=(a,b,t)=>at(u+sign*a*pitch,5.53+sign*b,t);
+            face(brass,p(-.45,.07,.066),p(-.12,-.29,.083),
+              p(.48,-.08,.07),p(.1,.13,.108));
+            face(gilt,p(-.32,-.04,.116),p(-.08,-.2,.111),
+              p(.38,-.09,.115),p(.07,.015,.13));
+            face(gilt,p(.06,.004,.14),p(.37,.17,.111),p(.06,.39,.1));
+          }
+        }
       }
     }
-    for(const offset of [-1.1625,0,1.1625]) {
-      const R=offset ? .4875 : .675;
-      kioskArch(front,x+offset,R-.107,R,1.28,light?1.28:1.64,light?4:6);
+    // Two brackets on the entrance front and one around the corner.
+    for(const [offset,across] of [[14.66,false],[18.33,false],[3.04,true]]) {
+      const p=(u,y,t)=>across ? [side*(20.14+t),y,offset+side*u] :
+        [side*offset+u,y,1.52-t];
+      for(const sign of [-1,1]) {
+        const u=.15*sign;
+        const points=[p(u,4.23,0),p(u,4.82,1.18),p(u,4.82,0)];
+        face(brass,...(sign>0?points:points.reverse()));
+      }
+      face(gold,p(-.15,4.23,0),p(.15,4.23,0),p(.15,4.82,1.18),p(-.15,4.82,1.18));
     }
-    panel(x-3.38,x+3.38,.262,4.77,5.93,brass);
-    panel(x-3.27,x+3.27,.228,4.86,5.83,buff);
+
+    // A row of separate arches on a polygonal drum. Keep the column
+    // centres and springs on the same vertices, including the returns.
+    block(x-1.48,x+1.48,3.86,5.44,6.25,8.86,shade);
+    const d=1.65, w=d*Math.tan(pi/8), n=light?4:6;
+    for(let i=-2;i<=2;i++) {
+      const t=i*pi/4;
+      const at=(u,y,r)=>[x+u*cos(t)+r*sin(t),y,z+u*sin(t)-r*cos(t)];
+      for(const u of i===2 ? [-w,w] : [-w]) {
+        const [a,,b]=at(u,0,d);
+        post(a,b,.104,6.25,7.78,trim,light?4:6);
+        course(a,b,7.56,7.8,.12,.232,brass,light?4:6);
+      }
+      arch(at,0,7.78,w-.107,w,d,light?d:d-.185,gilt,brass,n);
+      const rim=j=>at(-w*cos(pi*j/n),7.78+w*sin(pi*j/n),d);
+      for(let j=0;j<n;j++) {
+        const a=rim(j),b=rim(j+1);
+        face(gold,a,b,[b[0],8.86,b[2]],[a[0],8.86,a[2]]);
+      }
+    }
+    block(x-2.42,x+2.42,.65,5.49,8.86,9.03,bronze);
+    block(x-2.46,x+2.46,.61,5.53,9.03,9.17,gilt);
+    dome(x,z,9.17,1.62,1.82,gold,light?8:16,light?2:4);
     if(!light) {
-      for(let j=-4;j<=4;j++) {
-        diamond(x+j*.716,5.33,.155,.359,.42,brass);
-        diamond(x+j*.716,5.33,.12,.27,.24,gilt);
-      }
-      for(const s of [-1,1]) {
-        const at=(u,v,r)=>[x+s*r,v,2.91+s*u];
-        for(const u of [-.8,.8]) kioskArch(at,u,.676,.8,1.65,1.4,4);
-        band(at,-2.5,2.5,3.5,4.77,5.93,brass);
-        band(at,-2.4,2.4,3.54,4.86,5.83,buff);
-        for(let j=-2;j<=2;j++) {
-          const u=j*.91;
-          face(gilt,at(u-.42,5.35,3.58),at(u,4.96,3.58),at(u+.42,5.35,3.58),at(u,5.74,3.58));
+      // Anchor each rib to its two neighbouring dome facets.
+      for(let i=0;i<16;i++) {
+        function rib(j,s) {
+          const a=j*pi/10,t=(i-.5)*pi/8,r=1.82*cos(a);
+          const crest=s===0, h=9.17+1.62*sin(a)+(crest?.044*sin(a):0);
+          const v=crest?r+.044*cos(a):r-.046*Math.tan(pi/16);
+          return [x+v*sin(t)+s*.046*cos(t),h,z-v*cos(t)+s*.046*sin(t)];
         }
-        for(const i of [0,1]) {
-          const z=2.91+i*1.6;
-          post(x+s*1.6,z,.117,6.02,7.64,trim);
-          course(x+s*1.6,z,7.4,7.65,.134,.255,brass,6);
+        for(let j=0;j<4;j++) for(const s of [-1,0])
+          face(gilt,rib(j,s),rib(j,s+1),rib(j+1,s+1),rib(j+1,s));
+      }
+    }
+    post(x,z,.096,10.72,11.25,brass);
+    dome(x,z,11.2,.17,.17,gilt,6,1);
+
+    // The oblique photographs show the decorated return behind the
+    // canopy. Only the southern opening clearly resolves the cross bars.
+    const jamb=(u,v,t)=>[side*(surround+t),v,5.8+side*u];
+    band(jamb,-.71,.71,.05,10.93,12.47,brass);
+    band(jamb,-.58,.58,.08,11.05,12.34,shadow);
+    if(side<0) {
+      band(jamb,-.043,.043,.109,11.05,12.34,gilt);
+      band(jamb,-.58,.58,.109,11.65,11.74,gilt);
+    }
+    if(!light) {
+      const returned=(u,v,t)=>[side*(surround+t),v,3.45+side*u];
+      for(let j=0;j<3;j++) {
+        const h=12.07+j*2.51;
+        for(let i=0;i<12;i++) {
+          const p=(a,r,t)=>returned(r*cos(a*pi/6),h+r*sin(a*pi/6),t);
+          face(brass,p(i,.89,.055),p(i,1.16,.055),p(i+1,1.16,.055),p(i+1,.89,.055));
+          face(gilt,p(i,.35,.076),p(i+.5,1.12,.11),p(i+1,.35,.076));
         }
       }
     }
-    block(x-2.25,x+2.25,.65,5.16,8.55,8.96,gilt);
-    dome(x,2.95,8.96,1.46,1.57,gold,light?8:12,light?2:4);
-    post(x,2.95,.096,10.32,10.94,brass);
-    panel(l+.24,r-.24,.46,1.04,4.39,brass);
-    panel(l+.46,r-.46,.4,1.26,4.2,gilt);
-    panel(l,r,.39,.46,.94,brass);
-    panel(l,r,.32,.74,.92,gilt);
-    procession((l+r)/2,.33,side,1.39,true);
+
+    // Side flight and panelled screens. These meet the lower sill
+    // inside the solid hall footprint. Collision stays on the public walk.
+    const rise=3.11/16;
+    for(let j=0;j<16;j++) {
+      const u=1.11+j*.315,y=(j+1)*rise;
+      panel(side*27.45-1.34,side*27.45+1.34,u,j?y-rise:base,y,stone);
+      horizontal(side*27.45-1.34,side*27.45+1.34,light?u:u-.024,u+.315,y,trim);
+      if(!light) panel(side*27.45-1.34,side*27.45+1.34,u-.024,y-.046,y,buff);
+    }
+    solid(20.14,29.19,6.15,aisle,base,3.11,buff);
+    solid(20.14,25.71,2.29,6.15,base,4.23,gold);
+    for(const u of [25.91,28.99]) {
+      solid(u-.2,u+.2,1.06,6.15,base,4.23,gilt);
+      solid(u-.234,u+.234,1,1.58,4.23,4.39,brass);
+      solid(u-.25,u+.25,.97,1.61,4.39,4.48,trim);
+      solid(u-.22,u+.22,1.59,6.15,4.23,4.31,gilt);
+      // Continue the recessed strips down both faces of the stair cheek.
+      if(!light) for(const s of [-1,1]) {
+        const at=(z,y,t)=>[side*u+s*t,y,3.81+s*z];
+        band(at,-2.27,2.27,.227,.61,4.11,brass);
+        for(let j=-7;j<=7;j++) {
+          const a=.296*j;
+          band(at,a-.115,a+.115,.258,1.71,3.56,buff);
+          face(gilt,at(a-.14,3.83,.26),at(a,3.61,.26),
+            at(a+.14,3.83,.26),at(a,4.05,.26));
+        }
+      }
+    }
+    // The first bay above the landing has two substantial uprights
+    // with spreading capitals under the frieze in the Werner photograph.
+    for(const s of [-1,1]) {
+      const u=16.65+pitch*(.5+s*.433/3);
+      solid(u-.185,u+.185,aisle-.415,aisle-.058,3.11,8.19,stone);
+      course(side*u,aisle-.25,8.13,8.5,.22,.429,brass,8);
+    }
+    // The bench is visible beside the south stair in Werner. Its cast
+    // supports and timber slats are approximate. No matching north view.
+    if(side<0) {
+      for(const u of [23.08,24.69]) {
+        for(const d of [1.62,1.96]) solid(u-.046,u+.046,d-.048,d+.048,base,.42,bronze);
+        solid(u-.044,u+.044,1.99,2.08,.42,.94,bronze);
+      }
+      solid(22.85,24.92,1.53,2.06,.42,.48,umber);
+      for(const h of [.54,.68,.82]) solid(22.85,24.92,1.91,2,h,h+.112,umber);
+    }
+    const m=side*22.925;
+    panel(m-2.66,m+2.66,2.24,.61,4.11,brass);
+    for(let j=-8;j<=8;j++) panel(m+j*.309-.114,m+j*.309+.114,2.19,1.71,3.56,buff);
+    if(!light) for(let j=-4;j<=4;j++) {
+      diamond(m+j*.58,1.16,2.19,.24,.4,gilt);
+      diamond(m+j*.58,3.84,2.19,.24,.17,gilt);
+    }
   }
   // The plate reads TRANSPORTATION EXHIBIT. Short strokes are cheaper
   // here than a separate texture or material for the one inscription.

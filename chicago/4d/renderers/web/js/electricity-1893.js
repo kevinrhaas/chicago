@@ -333,27 +333,81 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
     }
   }
 
+  // In the oblique entrance print the two jamb windows sit well
+  // behind a pair of corbels and a segmental hood. The setback is
+  // estimated. Stop at the face of the deeper structural pier.
+  function jambWindow(f,s) {
+    const mid=s*14.71, x=s*14.37, lo=10.14, hi=13.72;
+    const l=mid-2.54,r=mid+2.54, left=x-1,right=x+1;
+    f.block(l,left,.74,1.49,2.52,15.22,ivory);
+    f.block(right,r,.74,1.49,2.52,15.22,ivory);
+    f.panel(left,right,.74,2.52,lo,ivory);
+    f.panel(left,right,.74,hi,15.22,ivory);
+    f.window(left,right,1.39,lo,hi);
+    f.block(x-1.29,x+1.29,.31,1.48,lo-.16,lo+.08,trim,trim,true);
+    f.block(x-1.32,x+1.32,.35,1.48,hi-.04,14.14,stone,stone,true);
+    hood(f,x,14.09,.31);
+    for(const t of signs) {
+      const u=x+t;
+      f.block(u-.11,u+.11,.47,.82,lo+.08,hi,stone);
+      if(light) continue;
+      f.block(u-.16,u+.16,.28,.78,hi-.52,hi-.15,relief);
+      f.block(u-.2,u+.2,.23,.78,hi-.2,hi,trim);
+      f.block(u-.073,u+.073,.29,.76,hi-.88,hi-.47,stone);
+      f.panel(u-.08,u+.08,.2,hi-.13,hi-.07,relief);
+    }
+    f.panel(left,right,1.31,lo+.71,lo+.82,stone);
+    if(!light) {
+      // Plate 28. A short tilted sash rises above the lower rail in
+      // the right window. Its projection and the opposite one are inferred.
+      const leaf=(u,t,d=0)=>f.p(x+u,lo+.77+.52*t,1.26-.52*t-d);
+      face(metal,leaf(-.86,0),leaf(.86,0),leaf(.86,1),leaf(-.86,1));
+      for(const u of [-.84,-.28,.28,.84])
+        face(stone,leaf(u-.029,0,.024),leaf(u+.029,0,.024),leaf(u+.029,1,.024),leaf(u-.029,1,.024));
+      f.panel(left,right,.71,lo+1.28,lo+1.34,relief);
+      f.panel(left,right,1.32,hi-.39,hi-.29,relief);
+      f.panel(x-1.25,x+1.25,.294,lo-.084,lo,stone);
+      f.panel(x-1.31,x+1.31,.29,14.01,14.1,trim);
+    }
+  }
+
   function hemicycle() {
     const f=south, spring=18.15, radius=9.25, back=3.4, steps=light?12:24;
     f.block(-radius,radius,0,13,floor,.12,stone);
     const wallPoint=i=>[-radius*Math.cos(i*pi/8),back+radius*Math.sin(i*pi/8)];
     for(let i=0;i<8;i++) {
       const g=facade(wallPoint(i),wallPoint(i+1)), span=g.size;
-      g.panel(0,span,0,.1,spring,shadow);
-      g.window(.58,span-.58,-.06,.24,7.3,true);
-      g.window(.63,span-.63,-.06,9.14,13.56);
+      // Deep openings follow the eight chords of the hemicycle.
+      // Narrow the upper windows slightly under the curved hoods.
+      for (const [margin,lo,hi,d,door] of [[.58,.17,7.3,.93,true],[.63,9.14,13.56,.46,false]]) {
+        const a=margin,b=span-margin;
+        g.panel(0,a,0,lo,hi,shadow);
+        g.panel(b,span,0,lo,hi,shadow);
+        face(recess,g.p(a,lo,0),g.p(a,lo,d),g.p(a,hi,d),g.p(a,hi,0));
+        face(recess,g.p(b,lo,d),g.p(b,lo,0),g.p(b,hi,0),g.p(b,hi,d));
+        face(stone,g.p(a,lo,0),g.p(b,lo,0),g.p(b,lo,d),g.p(a,lo,d));
+        face(shadow,g.p(a,hi,d),g.p(b,hi,d),g.p(b,hi,0),g.p(a,hi,0));
+        g.window(a,b,d,lo,hi,door);
+        if(!light && door) {
+          g.block(a,b,d-.14,d+.03,3.5,3.7,bronze);
+          g.panel(span/2-.045,span/2+.045,d-.1,lo,hi,bronze);
+        }
+      }
+      g.panel(0,span,0,.12,.17,stone);
+      g.panel(0,span,0,7.3,9.14,shadow);
+      g.panel(0,span,0,13.56,spring,shadow);
       g.panel(.45,span-.45,-.15,13.62,13.94,stone);
       g.panel(0,span,-.15,7.61,8.43,relief);
       g.panel(0,span,-.11,15.31,16.74,recess);
       g.panel(0,span,-.19,16.74,17.15,relief);
+      hood(g,span/2,13.94,-.15);
       if (!light) {
         g.block(0,.56,-.27,.04,.12,15.28,relief);
-        hood(g,span/2,13.99,-.24);
         for(const u of [.65,span-.65]) {
           g.block(u-.09,u+.09,-.18,.03,8.94,13.65,stone);
           g.block(u-.18,u+.18,-.22,.03,13.24,13.56,ivory);
         }
-        for(const h of [9.05,10.71,12.64]) g.panel(.59,span-.59,-.15,h,h+.12,relief);
+        for(const h of [9.05,10.71,12.64]) g.panel(.59,span-.59,h<9.14?-.15:.39,h,h+.12,relief);
         g.panel(.57,span-.57,-.19,8.8,9.13,ivory);
         g.panel(0,span,-.16,16.48,16.65,relief);
         g.panel(0,span,-.21,8.29,8.53,stone);
@@ -445,7 +499,7 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       const outer=s>0?9.25:-17.25, end=outer+8;
       // Stop the jamb between the plinth and the frieze to avoid coincident faces.
       f.block(outer,end,1.49,9.7,light?floor:2.52,light?20.66:15.22,ivory);
-      f.block(14.71*s-2.54,14.71*s+2.54,.74,1.49,2.52,15.22,ivory);
+      jambWindow(f,s);
       f.block(outer,end,.08,9.9,floor,2.52,stone);
       f.block(outer,end,.13,9.9,15.22,17.6,stone);
       f.block(outer,end,.04,1.4,15.61,15.94,trim);
@@ -458,16 +512,6 @@ export function drawElectricity(record, datum, bottom, { light, strip, vertex, s
       f.panel(outer,end,.012,16.31,16.63,relief);
       f.panel(outer,end,.09,17.13,17.54,relief);
       f.panel(outer,end,.01,18.13,18.44,stone);
-      f.window(s*14.37-1,s*14.37+1,.63,10.14,13.72);
-      f.panel(s*14.37-1.32,s*14.37+1.32,.56,13.73,14.14,stone);
-      if (light) f.pediment(14.37*s,.51,14.16,1.36,.64);
-      else {
-        const x=14.37*s;
-        hood(f,x,14.09,.49);
-        for(const t of signs) f.block(x+t-.1,x+t+.1,.47,.77,10.11,13.81,stone);
-        for(const h of [11.01,12.73]) f.panel(x-1,x+1,.59,h,h+.12,relief);
-        f.panel(x-1.18,x+1.18,.43,10.01,10.24,trim);
-      }
       for(const x of [10.06*s,11.4*s]) {
         spindle(x,.86,2.52,15.22,.62,.49,trim,light?6:12);
         f.block(x-.65,x+.65,.09,1.55,2.45,2.79,trim);

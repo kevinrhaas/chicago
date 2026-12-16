@@ -180,7 +180,9 @@ export function photosTab(doc, id, sceneYear) {
   if (!doc || typeof doc !== 'object' || !doc.by_structure) return null;
   const list = Array.isArray(doc.by_structure[id]) ? doc.by_structure[id] : [];
   const held = list.filter((p) => p.held && storeUrl(doc, p.held.t));
-  const shown = [], links = [];
+  // Guide pages can cover several structures. Keep them out of the
+  // numbered gallery so the held pictures and their spots stay in sync.
+  const shown = [], links = [...(doc.fairReferences?.[id] ?? [])];
   held.forEach((p, at) => { if (creditOf(p)) shown.push({ ...p, at }); else links.push(p); });
   for (const p of list) if (!held.includes(p)) links.push(p);
   const best = chooseBest(shown, Number(sceneYear)).sort(byDate);

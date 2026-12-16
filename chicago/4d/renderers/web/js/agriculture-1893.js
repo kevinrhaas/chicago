@@ -294,6 +294,45 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
       }
     }
   }
+  // Jackson's north entrance. The crossbar in the broad central
+  // opening meets the projecting sills under the two side lights.
+  function northScreens(x,span) {
+    const r=span*.341, lintel=8.56, sill=3.6;
+    const lightAxis=.66*span;
+    opening(x-r,x+r,6.71,.36,lintel);
+    box(x-r-.36,x+r+.36,6.31,6.84,lintel,9.08,stone,true);
+    box(x-r,x+r,6.38,6.74,sill-.15,sill+.15,stone,true);
+    for(const s of [-1,1]) {
+      const stile=x+s*span*.137;
+      box(stile-.109,stile+.109,6.45,6.72,.36,lintel,stone);
+      const jamb=x+s*r;
+      box(jamb-.14,jamb+.14,6.36,6.84,.36,lintel,wall);
+      const u=x+s*lightAxis;
+      // The photograph is dark below the sill. Keep this panel back
+      // in shadow. The framed upper opening is much narrower.
+      panel(u-1.4,u+1.4,6.84,.36,sill,'#544b42');
+      panel(u-1.26,u+1.26,6.79,.6,sill-.34,'#443a33');
+      opening(u-1.01,u+1.01,6.78,sill,lintel);
+      for(const k of [-1,1]) {
+        const t=u+1.16*k;
+        box(t-.17,t+.17,6.33,6.88,sill,lintel,stone);
+        box(t-.21,t+.21,6.21,6.84,sill-.45,sill-.12,stone,true);
+        if(!light) {
+          box(t-.23,t+.23,6.18,6.85,sill+.12,sill+.24,edge,true);
+          box(t-.21,t+.21,6.24,6.85,lintel-.19,lintel,edge,true);
+        }
+      }
+      box(u-1.51,u+1.51,6.13,6.85,sill-.15,sill+.15,wall,true);
+      box(u-1.47,u+1.47,6.29,6.84,lintel,9.14,stone,true);
+      gable(u,9.15,1.81,.93,6.24,false);
+      if(!light) {
+        panel(u-.918,u+.918,6.74,sill+.39,lintel-.28,dark);
+        panel(u-.82,u+.82,6.71,sill+.5,lintel-.39,'#605548');
+        panel(u-1.37,u+1.37,6.26,8.92,9.05,edge);
+        panel(u-1.43,u+1.43,6.1,sill+.06,sill+.14,edge);
+      }
+    }
+  }
   function portico(x,w,main) {
     const low=main ?23.83:18.15, high=main?29.4:23.02;
     const span=main?9.76:7.03;
@@ -302,7 +341,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     // standards, leaving two narrow recessed bays beside the portico.
     const offset=main?17.42:10.62, pair=main?2.54:1.48;
     box(x-w,x+w,1.34,7.12,15.56,main?23.4:22.65,wall,true);
-    panel(x-w,x+w,6.9,base,15.58,dark);
+    panel(x-w,x+w,6.9,base,15.58,main?'#877661':dark);
     for(const s of [-1,1]) {
       const u=x+s*offset, v=w-offset;
       box(u-v,u+v,1.86,7.19,base,low,wall);
@@ -351,8 +390,7 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         }
       }
     }
-    // The four fluted shafts frame three entrance doors, the middle one
-    // wider, under a second pediment on the main pavilion.
+    // The four shafts stand in front of the deeply shaded entrance screen.
     for(const s of [-1,-.37,.37,1]) {
       column(x+s*span,1.54,.36,15.6,.762,true);
       if(main) {
@@ -361,7 +399,8 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
         figure(t,19.44,.68,3.82);
       }
     }
-    for(const j of [-1,0,1]) {
+    if(main) northScreens(x,span);
+    else for(const j of [-1,0,1]) {
       const u=x+j*.686*span, r=span*(j?.16:.341);
       opening(u-r,u+r,6.66,.35,8.56);
       panel(u-r-.42,u+r+.42,6.51,8.53,8.92,shadow);
@@ -377,11 +416,12 @@ export function drawAgriculture(record, datum, bottom, { light, strip, vertex, s
     }
     box(x-width,x+width,.33,2.34,15.59,18.13,wall,true);
     panel(x-width,x+width,.21,16.51,17.62,shadow);
-    if(!light) {
-      garland(x-width,x+width,17.33,.18,13);
+    if(!light) garland(x-width,x+width,17.33,.18,13);
+    if(main || !light) {
       const rad=span*.372;
-      for(let j=0;j<14;j++) {
-        const p=(i,r)=>[x-r*cos(i*Math.PI/14),9.12+r*sin(i*Math.PI/14),6.37];
+      const segments=light?8:14;
+      for(let j=0;j<segments;j++) {
+        const p=(i,r)=>[x-r*cos(i*Math.PI/segments),9.12+r*sin(i*Math.PI/segments),6.37];
         face(shadow,p(j,rad),p(j+1,rad),p(j+1,rad+.33),p(j,rad+.33));
         face('#252a2e',[x,9.12,6.37],p(j+1,rad),p(j,rad));
       }

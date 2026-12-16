@@ -40,6 +40,28 @@ In [Official Views, plate 3](https://www.gutenberg.org/files/22847/22847-h/image
 
 **Liberties.** The model places the outer shaft axes 1.95 m inside each main pavilion and centres the smaller arches between shafts. Those offsets, the shared corner shafts, ornament profiles, flag colours, glazing contrast and repetition on other faces are reconstructions. The dark strips climbing the roof hips in [plate 1](https://www.gutenberg.org/files/22847/22847-h/images/001.jpg) and [plate 21](https://www.gutenberg.org/files/22847/22847-h/images/021.jpg) appear to carry railings. The walk widths, rail spacing and dark terminals at the lantern are estimated. The [engineering section and second view](COURT-SECTIONS.md) revise the earlier summit and eave positions. The painted lunettes and inscriptions remain unresolved.
 
+## Four entrances from the walk (T-4350)
+
+Choose a position below with the camera at the visitor's usual eye height. The bearing is clockwise from north. Positive pitch looks up. These are inspection positions on dry ground. The historic tripod locations, viewpoints behind foreground objects and lens settings are uncertain.
+
+| Building | East (m) | North (m) | Bearing | Pitch | Look for |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Administration | 4755.85 | −12026.00 | 246.16° | 17° | The vertical sash bars continue across the spring of the entrance arch. |
+| Agriculture | 5079.52 | −11980.39 | 156.56° | 14° | The central horizontal rail lines up with the projecting sills to either side. |
+| Electricity | 4747.95 | −11935.44 | 337.80° | 14° | The eight faces around the niche have deeper doorways below the upper windows. Turn toward each outer pier to see the smaller window under a curved hood. |
+| Manufactures | 4773.52 | −11625.27 | 66.95° | 38° | Follow the panels along the vault of the west entrance, then lower the view to the gallery rail. |
+
+### Measurements and limits
+
+The crops below use pixels measured from the upper left of the unscaled scans. Coordinates within a crop start at its own upper left.
+
+- **Administration.** In the 4615 × 3590 scan of [plate 23](https://www.gutenberg.org/files/22847/22847-h/images/023.jpg), take an 800 × 555 crop at (1640, 1990). The two clearer right uprights near columns 455 and 507 continue into the arch above the broad rail near row 330. Their separation is about 52 pixels over an opening about 320 pixels wide. In the model the interval is 2.40 m across 15.24 m. The lamp and column obscure much of the center. Repeating the spacing, setting the glass 1.44 m behind the rotunda face, and showing the doors closed with dark panels and metal fittings are estimates.
+- **Agriculture.** In the 3298 × 4175 [Jackson north entrance](<https://commons.wikimedia.org/wiki/File:Agricultural_Building,_Main_North_Entrance,_William_Henry_Jackson,_1893_(cropped).jpg>), take a 955 × 674 crop at (1195, 2390). The columns center near 240 and 690. The uprights behind them center near 394 and 562. The ratio of those intervals is about 0.373. A section through the model 5 m above grade gives 0.371 in both settings. The photograph foreshortens the more distant uprights, so this is a check on proportions. The dark fields under the bracketed sills at row 438 remain indistinct. Panel finish, depth and glazing pattern there are estimates.
+- **Electricity.** In the 4535 × 3625 scan of [plate 28](https://www.gutenberg.org/files/22847/22847-h/images/028.jpg), take a 386 × 503 crop at (2580, 1510). The right jamb light has a sill at about row 402, a short divided sash near row 370 and a segmental hood above the brackets. The [oblique entrance photograph](<https://commons.wikimedia.org/wiki/File:Electricity_Building_%283409425521%29.jpg>) shows the openings behind the arch. The tilt of the sash, its repetition on the opposite side and the 0.93 m lower and 0.46 m upper recesses around the niche are inferred.
+- **Manufactures.** In the 4575 × 3595 scan of [plate 5](https://www.gutenberg.org/files/22847/22847-h/images/005.jpg), a 631 × 680 crop at (1850, 1190) shows a diagonal pattern beneath the inner round lights. [Plate 3](https://www.gutenberg.org/files/22847/22847-h/images/003.jpg) shows a similar band above the west doors and panels receding into the vault. The lattice spacing, two rows of coffers on the corner returns, three at the main entrance and the 0.13 m coffer depth are estimates. Light shades the panel faces and simplifies the rail. Full models the continuous bevels and open lattice.
+
 ## Repeat the checks
+
+Run `node tools/test_honor_views_1893.mjs` to check the entrance sections, gallery rail, glazing and coffer depths in Full and Light.
 
 From the 4D directory, run `node tools/test_court_elevations_1893.mjs` for measurements of the five meshes from outside the buildings. Run `python3 tools/compile_pictures.py` followed by `node tools/test_fair_districts.mjs` to check the standing views against the terrain, walking collisions and the clickable building in Full and Light.
