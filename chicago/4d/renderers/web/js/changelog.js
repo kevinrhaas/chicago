@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3923, ts: '2026-12-16T19:21:27.347Z', date: 'Dec 16, 2026, 1:21 PM CT', title: 'Follow the branches of a distant tree', kind: 'improvement',
+    items: [
+      'Look down an 1871 street to see trunks beneath the distant crowns.',
+      'Watch the forks emerge between small groups of leaves as elms and oaks thin in autumn.',
+    ] },
   { v: 3922, ts: '2026-12-16T18:27:52.287Z', date: 'Dec 16, 2026, 12:27 PM CT', title: 'New street views and pavilion details in 1893', kind: 'feature',
     items: [
       'Walk Indiana Avenue to Carleton Flats, see the rebuilt Haven School and find the Venetian Building on Washington Street.',
