@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3898, ts: '2026-12-16T03:03:22.915Z', date: 'Dec 15, 2026, 9:03 PM CT', title: 'Four views across the 1893 lagoons', kind: 'improvement',
+    items: [
+      'Look up at the glass dome of Horticulture and the shell above the Mines and Mining entrance.',
+      'Spot the open windows and planted urns at the Woman’s Building and the paired screens at the Palace of Fine Arts.',
+    ] },
   { v: 3897, ts: '2026-12-16T02:49:28.240Z', date: 'Dec 15, 2026, 8:49 PM CT', title: 'Walking Lake Street and Prairie Avenue', kind: 'improvement',
     items: [
       'In 1871, the town finds the nearest walkers faster. The same people follow the same streets.',
