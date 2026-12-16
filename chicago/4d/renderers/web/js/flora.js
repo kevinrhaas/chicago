@@ -7566,16 +7566,17 @@ function vigourTone(vig) {
   return 0.86 + 0.28 * (1 - vig);
 }
 
-function tint(sp, u, v) {
+// T-4381. All five placement routines pass RGB scalars to push before
+// dealing another slot. Reuse the three doubles across a moving pass.
+// Sample the patch once per plant, at the same point in its RNG stream.
+const slotTint = new Float64Array(3);
+function tint(sp, u, v, tone) {
   // Two greens per species, plus a small tonal jitter: the bar photographs show
   // several distinct greens within a metre, and one flat green reads as carpet.
   const t = u * u;
   const k = 0.82 + v * 0.40;
-  return [
-    (sp.base[0] * (1 - t) + sp.alt[0] * t) * k,
-    (sp.base[1] * (1 - t) + sp.alt[1] * t) * k,
-    (sp.base[2] * (1 - t) + sp.alt[2] * t) * k,
-  ];
+  for (let i=0;i<3;i++) slotTint[i]=(sp.base[i]*(1-t)+sp.alt[i]*t)*k*tone;
+  return slotTint;
 }
 
 function placeGraminoid(set, sp, e, y, n, rng, verge = false) {
@@ -7595,20 +7596,22 @@ function placeGraminoid(set, sp, e, y, n, rng, verge = false) {
   // splaying 1.1 m against a recorded 0.5-0.9.
   const spread = (sp.width ? mid(sp.width) : h * sp.shape.spread) * (0.78 + rng() * 0.5);
   const tone = patchOf(e, n) * vigourTone(vig);
-  const c = tint(sp, rng(), rng()).map((x) => x * tone);
+  const c = tint(sp, rng(), rng(), tone);
   // A minority of dead thatch from last year's growth, at the base of the
   // clump. Kept a minority on purpose: a straw-coloured sward is October. Still
   // 7 % over the field, but gathered into the thin stands (0 % at full vigour,
   // 14 % at none), which is where litter shows through a July canopy.
   const dry = rng() < 0.14 * (1 - vig);
-  const col = dry
-    ? [c[0] * 0.6 + sp.dry[0] * 0.5, c[1] * 0.6 + sp.dry[1] * 0.45, c[2] * 0.6 + sp.dry[2] * 0.5]
-    : c;
+  if (dry) {
+    c[0] = c[0] * 0.6 + sp.dry[0] * 0.5;
+    c[1] = c[1] * 0.6 + sp.dry[1] * 0.45;
+    c[2] = c[2] * 0.6 + sp.dry[2] * 0.5;
+  }
   // The height is returned, and it is the height the HEAD must be hung off:
   // a zero says the cap was reached and nothing was drawn here, so nothing may
   // be hung off it either.
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread,
-    sp.shape.arch * (0.7 + rng() * 0.7), col[0], col[1], col[2], sp.conf, 0, 0, 0,
+    sp.shape.arch * (0.7 + rng() * 0.7), c[0], c[1], c[2], sp.conf, 0, 0, 0,
     (sp.sward ?? matFamily(sp)) + (verge ? .25 : 0)) ? h : 0;
 }
 
@@ -7623,7 +7626,7 @@ function placeCard(set, sp, zone, e, y, n, rng, tone = patchOf(e, n) * vigourTon
   // The stand's tone, not its height (T-1825): the mid ring's OUTER edge is the
   // boundary the sward's reach is read off (part 11), so the cards' heights
   // stay exactly as drawn and only the near tufts stand taller or lower.
-  const c = tint(sp, rng(), rng()).map((x) => x * tone);
+  const c = tint(sp, rng(), rng(), tone);
   // Mid-distance clumps carry a little of the zone's own mean, so the sea reads
   // as one community rather than as a spray of unrelated colours.
   const m = zone.matColor;
@@ -7650,7 +7653,7 @@ function placeFarCard(set, sp, zone, e, y, n, rng, band) {
   const plantH = sp.height[0] + (sp.height[1] - sp.height[0]) * u;
   const h = plantH * band.lift;
   const w = band.wide[0] + (band.wide[1] - band.wide[0]) * rng();
-  const c = tint(sp, rng(), rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng(), rng(), patchOf(e, n));
   const m = zone.matColor;
   // The PLANT's height is returned, not the card's. `band.lift` widens and
   // lifts an aggregate so it reads as several metres of matrix rather than one
@@ -7680,7 +7683,7 @@ function placeForb(set, sp, e, y, n, rng) {
   const spread = rosette
     ? THREE.MathUtils.clamp((sp.width ? mid(sp.width) * 0.5 : h * 0.18), 0.05, 0.55)
     : THREE.MathUtils.clamp(sp.width ? mid(sp.width) * 0.45 : h * 0.26, 0.07, 0.40);
-  const c = tint(sp, rng() * 0.6, rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng() * 0.6, rng(), patchOf(e, n));
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread, 0.1 + rng() * 0.2,
     c[0], c[1], c[2], sp.conf, 0, 0, 0, foliageFamily(sp.id)) ? h : 0;
 }
@@ -7711,7 +7714,7 @@ function placeShrub(set, sp, e, y, n, rng) {
   const h = sp.height[0] + (sp.height[1] - sp.height[0]) * rng();
   const spread = THREE.MathUtils.clamp(
     sp.width ? mid(sp.width) * 0.5 : h * 0.45, 0.30, 1.75);
-  const c = tint(sp, rng() * 0.6, rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng() * 0.6, rng(), patchOf(e, n));
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread, 0.04 + rng() * 0.08,
     c[0], c[1], c[2], sp.conf, 0, 0, 0, foliageFamily(sp.id)) ? h : 0;
 }
@@ -7747,6 +7750,7 @@ function maybeHead(heads, sp, e, y, n, rng, plantH, ring) {
   const tilt = sp.head.tilt;
   const top = plantH * sp.head.frac;
   const reach = PEDUNCLE[sp.head.kind] ?? 1.5;
+  const scape = FORB_FORMS.has(sp.form) && sp.form !== 'shrub_low';
   for (let i = 0; i < many; i++) {
     const size = sp.head.size[0] + (sp.head.size[1] - sp.head.size[0]) * rng();
     const lean = tilt[0] + (tilt[1] - tilt[0]) * rng();
@@ -7786,7 +7790,7 @@ function maybeHead(heads, sp, e, y, n, rng, plantH, ring) {
       foot,
       // Only a forb has a single scape. Pass the height of this joint
       // in the head's unused atlas slot so it can lean with that scape.
-      FORB_FORMS.has(sp.form) && sp.form !== 'shrub_low' ? foot : 0,
+      scape ? foot : 0,
     )) {
       // T-0214. The set is full and this plant loses the rest of its
       // inflorescences. Say how many, so the shortfall is a number with a name

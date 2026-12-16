@@ -13391,11 +13391,11 @@ for (const [label, viewport, touch] of [
       + `per texel (want ±${want.reachM} m over ${want.mapSize}² = `
       + `${(want.texelM * 100).toFixed(1)} cm)`);
 
-    // Use the declared view of the log wing from the same intersection.
-    // On macOS Chromium at 12:30, lake_market averages the shadow edges
-    // down to a worst cell of 3 on mobile. The adjacent sauganash_wing
-    // view resolves 5 on mobile and 11 on desktop with the same 48² grid.
-    // Both the unchanged-reach control and restoration measured zero.
+    // T-4381. Keep the declared log-wing view and 48² calibration.
+    // Auto at 12:30 is overcast. On mobile its strongest edge varied
+    // between 3 and 4 even on dev, and read 3 with the revised canopy.
+    // Measure direct sunlight with constant weather on both sides of
+    // the pair. Leave the visitor's saved preferences untouched.
     const shadowPose = await page.evaluate(() => {
       const anchor = window.__chicago4d.scene.anchors.find((a) => a.id === 'sauganash_wing');
       if (!anchor || ![anchor.local_e, anchor.local_n, anchor.yaw_deg].every(Number.isFinite)) {
@@ -13404,12 +13404,26 @@ for (const [label, viewport, touch] of [
       return { local_e: anchor.local_e, local_n: anchor.local_n, yaw_deg: anchor.yaw_deg,
         pitch_deg: 0, altitude_m: null };
     });
-    await page.evaluate((pose) => {
-      window.__chicago4d.walker.teleport(pose);
-      window.__chicago4d.step();
+    const priorSky = await page.evaluate((pose) => {
+      const a = window.__chicago4d, s = a.hud.settings;
+      const prior = { weather:s.weather, weatherCloud:s.weatherCloud,
+        weatherPrecip:s.weatherPrecip, key:a.weather.current.key };
+      Object.assign(s, { weather:'manual', weatherCloud:'clear', weatherPrecip:'none' });
+      a.weather.refresh();
+      a.walker.teleport(pose);
+      a.step();
+      a.setAnimationHold(true);
+      return prior;
     }, shadowPose);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+    check(`${label}: shadow reach is measured in direct sun`, await page.evaluate(() => {
+      const w = window.__chicago4d.weather.current;
+      return w.cloud === 'clear' && w.precip === 'none';
+    }));
     const reachFull = await settledBaseline(page, ROAD_AID_GRID, 'shadow reach');
+    const heldReach = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
+    const heldDelta = signatureDistance(reachFull, heldReach);
+    check(`${label}: holding the shadow reach keeps the same frame`,
+      heldDelta.mean <= .1 && heldDelta.worst <= 3, JSON.stringify(heldDelta));
     const woundBack = await page.evaluate(() => window.__chicago4d.world.setShadowReach(60));
     const reachOld = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
     const dReach = signatureDistance(reachFull, reachOld);
@@ -13417,7 +13431,14 @@ for (const [label, viewport, touch] of [
       (m) => window.__chicago4d.world.setShadowReach(m), want.reachM);
     const reachBack = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
     const dReachBack = signatureDistance(reachFull, reachBack);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    const restoredSky = await page.evaluate(({ key, ...settings }) => {
+      const a = window.__chicago4d;
+      Object.assign(a.hud.settings, settings);
+      a.weather.refresh();
+      a.setAnimationHold(false);
+      return a.weather.current.key === key;
+    }, priorSky);
+    check(`${label}: the shadow pair restores the walk's weather`, restoredSky);
     await letGoPairPeople(page);
 
     check(`${label}: the shadow reach reaches the render`,
