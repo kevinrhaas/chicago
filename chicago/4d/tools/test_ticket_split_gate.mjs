@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 let failures = 0;
 const check = (label, ok, detail = '') => {
   console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${label}${!ok && detail ? `\n        ${detail}` : ''}`);
@@ -59,7 +59,7 @@ ${gate ? GATE : ''}`;
 
 const STUB = `import { existsSync } from 'node:fs';
 import path from 'node:path';
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = import.meta.dirname;
 if (existsSync(path.join(here, 'GATE_RED'))) { console.log('test_house_1729: view a differs'); process.exit(1); }
 console.log('test_house_1729: every view matches');
 `;

@@ -45,7 +45,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 // `split` asks GitHub for open pull requests on its parent (T-1344), and `claim` for the
 // open pull requests carrying its ticket (T-2138); the gate never does.
 const NO_PULLS = path.join(mkdtempSync(path.join(tmpdir(), 'c4d-pulls-')), 'none.json');

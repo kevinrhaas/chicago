@@ -269,7 +269,7 @@ def drawn_people():
         inst = json.loads(path.read_text())
         if inst.get('person_id'):
             d = out.setdefault(inst['person_id'], {'scene': str(inst['scene']), 'drawn_as': []})
-            d['drawn_as'].append(str(path.relative_to(ROOT)))
+            d['drawn_as'].append(path.relative_to(ROOT).as_posix())
             d.setdefault('scenes', set()).add(str(inst['scene']))
             d.setdefault('bodies', []).append((inst.get('appearance') or {}).get('asset_id'))
     loops = json.loads((ROOT / 'data/transport/driven/loops.json').read_text())
@@ -416,7 +416,7 @@ def persons():
     for pid, drawn in sorted(drawn_people().items()):
         person, file = person_record(pid, drawn['scene'])
         year = int(drawn['scene'])
-        rec = {'scene': drawn['scene'], 'record': f"{RESIDENTS[drawn['scene']].relative_to(ROOT)}/{file}", 'drawn_as': drawn['drawn_as'],
+        rec = {'scene': drawn['scene'], 'record': f"{RESIDENTS[drawn['scene']].relative_to(ROOT).as_posix()}/{file}", 'drawn_as': drawn['drawn_as'],
                'photo_pool': photo_pool(person, drawn['scene'])}
         born = person.get('born') or {}
         band = person.get('age_band') or {}
@@ -436,7 +436,7 @@ def persons():
         if fit.exists():
             f = json.loads(fit.read_text())
             rec['face'] = {k: f[k] for k in ('grade', 'sources', 'basis', 'values', 'liberty', 'not_modelled', 'card') if f.get(k) is not None}
-            rec['face']['fit'] = str(fit.relative_to(ROOT))
+            rec['face']['fit'] = fit.relative_to(ROOT).as_posix()
             # T-3553: the face traced onto its portrait beyond the axes (tools/trace_portrait_face.py),
             # only on the fit it was traced on.
             trace = TRACES / f'{pid}.json'
@@ -446,7 +446,7 @@ def persons():
                     raise SystemExit(f'{trace.relative_to(ROOT)} was traced on another fit: run tools/trace_portrait_face.py again')
                 if t['unit_m'] != 1e-5:
                     raise SystemExit(f'{trace.relative_to(ROOT)}: unit_m must be the kit delta unit')
-                rec['face']['trace'] = {'file': str(trace.relative_to(ROOT)), 'vertices': t['vertices'], 'delta': t['delta']}
+                rec['face']['trace'] = {'file': trace.relative_to(ROOT).as_posix(), 'vertices': t['vertices'], 'delta': t['delta']}
         # T-3553: their own skin sheet (tools/bake_likeness_skin.py), on the fit it was baked on.
         skin = SKINS / f'{pid}.json'
         if skin.exists():
@@ -456,11 +456,11 @@ def persons():
                 raise SystemExit(f'{skin.relative_to(ROOT)}: no texture baked, or no fitted face to wear it: run tools/bake_likeness_skin.py')
             if k['fit_values_sha256'] != hashlib.sha256(json.dumps(rec['face']['values'], sort_keys=True).encode()).hexdigest():
                 raise SystemExit(f'{skin.relative_to(ROOT)} was baked on another fit: run tools/bake_likeness_skin.py again')
-            rec['skin'] = {'map': str((ROOT / t['file']).relative_to(WEB)), 'size_px': t['size_px'],
+            rec['skin'] = {'map': (ROOT / t['file']).relative_to(WEB).as_posix(), 'size_px': t['size_px'],
                            'rects': [{'uv': r['uv'], 'px': r['px']} for r in t['rects']], 'mask': t['mask'],
                            'tint': t['tint'], 'gain': k.get('gain', 1),
                            'grade': k['grade'], 'sources': [k['source']], 'liberty': k.get('liberty'),
-                           'record': str(skin.relative_to(ROOT))}
+                           'record': skin.relative_to(ROOT).as_posix()}
             if k.get('spectacles'):
                 rec['skin']['spectacles'] = k['spectacles']
             g = t.get('grow') or {}
@@ -486,14 +486,14 @@ def persons():
                 sm = json.loads(smile.read_text())
                 if sm['unit_m'] != DELTA_UNIT_M:
                     raise SystemExit(f'{smile.relative_to(ROOT)}: unit_m must be the kit delta unit')
-                rec['skin']['smile'] = {'file': str(smile.relative_to(ROOT)), 'vertices': sm['vertices'], 'delta': sm['delta']}
+                rec['skin']['smile'] = {'file': smile.relative_to(ROOT).as_posix(), 'vertices': sm['vertices'], 'delta': sm['delta']}
             if t.get('front'):
                 # ...and its front picture as a picture, which the renderer shows from the front where
                 # the sheet took another picture (renderers/web/js/human-skin.js FRONT_VIEW).
                 front = ROOT / t['front']['file']
                 if hashlib.sha256(front.read_bytes()).hexdigest() != t['front']['sha256']:
                     raise SystemExit(f'{front.relative_to(ROOT)} is not the front picture {skin.relative_to(ROOT)} was baked with: run tools/bake_likeness_skin.py again')
-                rec['skin']['front'] = {'map': str(front.relative_to(WEB)), **{k: t['front'][k] for k in ('size_px', 'colour_px', 'shown_px', 'kind_px', 'u', 'v', 'toward')}}
+                rec['skin']['front'] = {'map': front.relative_to(WEB).as_posix(), **{k: t['front'][k] for k in ('size_px', 'colour_px', 'shown_px', 'kind_px', 'u', 'v', 'toward')}}
             if t.get('eyes'):
                 # ...and its own irises (two squares of the sheet) and the colour of its eyes' whites.
                 rec['skin']['eyes'] = {'px': t['eyes']['px'], 'size': t['eyes']['size'], 'white_srgb': t['eyes']['white_srgb']}
@@ -509,7 +509,7 @@ def persons():
             rec['looks'] = {k: lk[k] for k in ('complexion', 'hair', 'eyes', 'stature', 'height_scale', 'build', 'heritage', 'basis',
                                                'reference', 'grade', 'liberty', 'drawn_age') if lk.get(k) is not None}
             rec['looks']['heritage'] = {'origin': lk['heritage']['origin']}
-            rec['looks']['file'] = str(looks.relative_to(ROOT))
+            rec['looks']['file'] = looks.relative_to(ROOT).as_posix()
             if in_set and own_table(drawn) and in_set[2] and rec['looks'].get('basis') in (None, in_set[2]):
                 # The set's one basis, said once at the head of the scene's table (humans.js).
                 rec['looks'].pop('basis', None)

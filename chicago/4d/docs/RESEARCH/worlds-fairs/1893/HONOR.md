@@ -19,7 +19,7 @@ Flinn’s [1893 Official Guide](https://archive.org/details/officialguidetow00fl
 | Peristyle, Music Hall and Casino | 41–42, 166 | The pair of matched buildings and 96 columns. The central arch rises 20 feet above the promenade. The guide quotes both 39 and 40 feet for the pedestal. This model uses 39. Page 166 places the 150-foot height at the top of the sculpture above lake level. The sculptural group includes the quadriga above the arch. |
 | Agriculture and the colonnade | 47–49 | The 130-foot central dome, four 96-foot domes and assembly hall between the two exhibition halls. The map and guide disagree on annex dimensions. |
 | Electricity | 66, 68 | 68½-foot walls, 114-foot nave and transept, four 169-foot towers and subordinate lanterns. |
-| Forestry | 76–77 | Low veranda, bark-clad columns and tanbark roof. The model uses a two-level, timber-colored silhouette. |
+| Forestry | 76–77 | Low veranda, bark-clad columns and tanbark roof. The [veranda walk](FORESTRY-VIEWS.md) follows the clustered trunks beneath the screened gables. |
 | Machinery and its plant | 84–86 | Three arched spans, ivory plaster and towers along the Court. Heights are estimated from the view on page 86. |
 | Manufactures and Liberal Arts | 91–93 | 66-foot walls, 97-foot corner pavilions, 132-foot central pavilions and a 245.6-foot roof. The [1892 engineering section](COURT-SECTIONS.md) supersedes the guide’s roof figures in the model. |
 | Mines and Mining | 103–104 | Raised clerestory and corner pavilions, with heights estimated from the illustration. |

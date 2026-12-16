@@ -5,7 +5,7 @@
 // span of every year's days, and the activities the person card offers ("Tend garden" among them).
 import fs from 'node:fs';
 import path from 'node:path';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(import.meta.dirname, '..');
 const T = await import(path.join(root, 'renderers/web/js/human-tasks.js'));
 const props = fs.readFileSync(path.join(root, 'renderers/web/js/task-props.js'), 'utf8');
 const fail = [];

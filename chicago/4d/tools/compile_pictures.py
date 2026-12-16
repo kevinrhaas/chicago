@@ -767,10 +767,31 @@ def add_reference_views(doc, scene, names):
                         for k in ("url", "title", "holder")):
                     raise ValueError(f"Incomplete reference {scene} {sid} {key}")
                 url, title, holder = entry["url"], entry["title"], entry["holder"]
+                # A later view can document surviving fabric. Preserve the date
+                # of the evidence separately from the date of the scene.
+                if "years" in entry:
+                    years = entry["years"]
+                    if not (isinstance(years, list) and len(years) == 2 and
+                            all(type(y) is int for y in years) and 1800 <= years[0] <= years[1] <= 2100):
+                        raise ValueError(f"Invalid dating for {scene} {sid} {key}")
                 link = urlsplit(url)
                 if link.scheme != "https" or link.netloc not in {
                         "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org"}:
                     raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
+            elif scene == "1893" and re.fullmatch(r"shepp-[0-9]{3}", key):
+                page = int(key[6:])
+                if page not in range(349, 446, 2):
+                    raise ValueError(f"Invalid Shepp page for {sid} on {key}")
+                title = f"Shepp’s World’s Fair Photographed · Page {page}"
+                holder = "James W. and Daniel B. Shepp via Internet Archive"
+                url = f"https://archive.org/download/sheppsworldsfair00shep_0/page/{page}.jpg"
+            elif scene == "1933" and re.fullmatch(r"viewbook-[1-9][0-9]?", key):
+                scan = int(key[9:])
+                if not 4 <= scan <= 69:
+                    raise ValueError(f"Invalid Official View Book scan for {sid} on {key}")
+                title = f"A Century of Progress, Official View Book · Scan {scan}"
+                holder = "A Century of Progress via Internet Archive"
+                url = f"https://archive.org/details/officialviewbook00cent/page/n{scan}/mode/1up"
             elif re.fullmatch(r"loc-[0-9]{10}", key):
                 url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
                 title = f"Photographs and prints · Item {key[4:]}"
@@ -804,7 +825,12 @@ def add_fair_pictures(out, scene):
     # These freestanding landmarks use a centre rather than a district polygon.
     centred = {site["id"]: site for site in (context["fair_landmark"], *context.get("fair_basin", {}).get("sites", []))}
     names.update({sid: site["label"] for sid, site in centred.items()})
-    add_reference_views(doc, scene, names)
+    # Bridge records have axes, not district polygons. They support reading
+    # links independently of the camera and footprint checks for held plates.
+    bridge_ids = {b["id"] for b in context.get("lagoon_bridges", [])}
+    if context.get("north_bridge"):
+        bridge_ids.add(context["north_bridge"]["id"])
+    add_reference_views(doc, scene, names.keys() | bridge_ids)
     base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
     if not doc.get("image_store"):
         doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}

@@ -26,7 +26,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const SH = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+const SH = path.resolve(import.meta.dirname,
                         '..', '..', '..', '.github', 'steward', 'merge-ready.sh');
 
 let failures = 0;
@@ -268,7 +268,7 @@ console.log('merge-ready.sh — merges what GitHub calls clean, and nothing else
  * The first draft of this workflow had `schedule` and `workflow_run` and would
  * have merged nothing, ever, while looking entirely reasonable in review. */
 {
-  const wf = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+  const wf = path.resolve(import.meta.dirname,
                           '..', '..', '..', '.github', 'workflows',
                           'chicago-4d-merge-ready.yml');
   const y = readFileSync(wf, 'utf8')
@@ -299,7 +299,7 @@ console.log('merge-ready.sh — merges what GitHub calls clean, and nothing else
  * Third time this GitHub default has bitten in one day: polecat-platform #165
  * aborted a janitor sweep on it, and pr-lap.sh's `PRS=$(...)` is its mirror. */
 {
-  const wf = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+  const wf = path.resolve(import.meta.dirname,
                           '..', '..', '..', '.github', 'workflows',
                           'chicago-4d-merge-ready.yml');
   const y = readFileSync(wf, 'utf8');

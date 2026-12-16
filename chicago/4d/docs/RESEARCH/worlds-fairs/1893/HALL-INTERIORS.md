@@ -36,7 +36,7 @@ This is a review of the current geometry and existing photographic controls. Sev
 | Illinois | Plate 47 and Arnold’s view support the dome and pediments. The lantern reads low and the east shore needs its own registration check. |
 | Government | Plate 54 and Flinn p. 115 constrain the rectangular iron and glass hall. Flag arrangements, drum openings and landscape colours need further comparison. |
 | Choral Hall | Plate 42 shows a temple front. The current dome and projecting masses still lack a complete order, pediment and approach. |
-| Forestry | The mapped volume preserves the long hall. It still needs a separate bark-column veranda and tanbark surface study. |
+| Forestry | The [bark-column veranda](FORESTRY-VIEWS.md) is open on all four sides. The timber hall behind it remains closed. |
 | Peristyle | Plates 12–14 and Flinn pp. 41–42 support the colonnade and chariot. The existing lettering, arch soffits and sculptural silhouettes remain interpretations. |
 | Merchant Tailors | The portico mass is registered near Fisheries. The classical porch and stair proportions remain unresolved. |
 

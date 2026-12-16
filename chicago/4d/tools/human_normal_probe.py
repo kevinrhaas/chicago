@@ -2,7 +2,7 @@
 """UNEXECUTED BPy mesh adapter prototype. Explicit isolated-CI experiment only.
 No bpy import; callers supply a real Mesh only after the ordinary custom setter.
 """
-import collections,hashlib,json,math
+import collections,hashlib,json,math,tempfile
 from pathlib import Path
 from human_normal_probe_math import Refused,S,distance,prototype_transaction
 class CornerAdapter:
@@ -42,7 +42,7 @@ def experiment(mesh,converted_point_normals,source_ids,receipt_path,context=None
  The existing caller MUST still run its unchanged raw1e-3 readback guard.
  """
  path=Path(receipt_path).resolve()
- if not path.is_relative_to(Path('/tmp')):raise Refused('experiment receipts must remain under /tmp')
+ if not path.is_relative_to(Path(tempfile.gettempdir()).resolve()):raise Refused('experiment receipts must remain under the temporary directory')
  if len(source_ids)!=len(mesh.vertices)or len(converted_point_normals)!=len(mesh.vertices):raise Refused('source/normal vertex count mismatch')
  if any(not isinstance(v,int)or isinstance(v,bool)or v<0 for v in source_ids):raise Refused('invalid source IDs')
  adapter=CornerAdapter(mesh);adapter.update();original=adapter.read_codes();before_vectors=adapter.read_normals();baseline=adapter.invariant_digest()

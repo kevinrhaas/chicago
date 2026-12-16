@@ -19,7 +19,7 @@
  * any crashed tab gave on a 2 s sample was 3,417). Writes <out>/pc-32bit-<stamp>.json and
  * prints one line per run. Exit 1 if any run failed.
  *
- * It starts the 32-bit Chrome itself when nothing answers on --port: the per-user install at
+ * It requires an unused --port and starts the per-user 32-bit Chrome at
  * %LOCALAPPDATA%\Google\Chrome\Application\chrome.exe (Google's installer with
  * ap=stable-arch_x86), its own profile under %LOCALAPPDATA%\chicago-32bit-profile, and it
  * refuses a chrome.exe whose PE header is not i386.
@@ -98,11 +98,10 @@ async function main() {
   if (!fs.existsSync(CHROME)) { console.error(`no Chrome at ${CHROME}; install the 32-bit edition (docs/RELEASE-CHECK.md)`); process.exit(2); }
   const machine = peMachine(CHROME);
   if (machine !== 0x14c) { console.error(`${CHROME} is not the 32-bit edition (PE machine 0x${machine.toString(16)})`); process.exit(2); }
-  if (!await answering()) {
-    spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run',
-      '--no-default-browser-check', '--window-size=1600,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
-    for (let i = 0; i < 30 && !await answering(); i += 1) await sleep(1000);
-  }
+  if (await answering()) { console.error(`port ${PORT} already has a browser; use a free --port`); process.exit(2); }
+  spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run',
+    '--enable-automation', '--no-default-browser-check', '--window-size=1600,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
+  for (let attempt = 0; attempt < 30 && !await answering(); attempt += 1) await sleep(1000);
   const version = await answering();
   if (!version) { console.error(`nothing answers on port ${PORT}`); process.exit(2); }
   const { chromium } = await loadPlaywright();
@@ -113,7 +112,7 @@ async function main() {
   try {
     for (const [k, year] of RUNS.entries()) {
       const page = await ctx.newPage();
-      for (const p of ctx.pages()) if (p !== page) await p.close().catch(() => {});
+      if (!await page.evaluate(() => navigator.webdriver)) throw new Error('Chrome did not start in automation mode');
       const cdp = await ctx.newCDPSession(page);
       await cdp.send('Network.enable');
       await cdp.send('Network.clearBrowserCache');
@@ -134,17 +133,19 @@ async function main() {
         if (s?.ready) { r.ready = true; r.readyS = Math.round((Date.now() - t0) / 1000); break; }
       }
       if (r.ready && !crashed) {
-        await page.evaluate(async () => {
-          const w = window.__chicago4d.welcome;
-          const end = Date.now() + 120_000;
-          while (w && w.state !== 'world' && Date.now() < end) { if (w.state === 'welcome') w.enter('spawn'); await new Promise((q) => setTimeout(q, 200)); }
-        }).catch(() => {});
-        await sleep(30_000);
-        r.app = await page.evaluate(() => {
+        r.entered = await page.waitForFunction(() => {
+          const welcome = window.__chicago4d?.welcome;
+          if (welcome?.state === 'welcome') welcome.enter('spawn');
+          return welcome?.state === 'world';
+        }, null, { timeout: 120_000, polling: 200 }).then(() => true, () => false);
+        if (r.entered) await sleep(30_000);
+        r.app = await Promise.race([page.evaluate(() => {
           const a = window.__chicago4d;
-          return { cls: a.device?.cls, why: a.device?.why, bitness: a.device?.signals?.bitness, heapLimitMB: a.device?.signals?.heapLimitMB,
+          return { scene: a.scene?.id, state: a.welcome?.state, contextLost: a.renderer?.getContext().isContextLost(),
+            jobThreads: a.jobs?.workers, lowMemory: a.lowMemory,
+            cls: a.device?.cls, why: a.device?.why, bitness: a.device?.signals?.bitness, heapLimitMB: a.device?.signals?.heapLimitMB,
             transcoderThreads: a.ktx2?.workers, transcoderHeapMaxMB: a.ktx2?.transcoderHeapMaxMB ?? null };
-        }).catch(() => null);
+        }).catch(() => null), sleep(20_000).then(() => null)]);
       }
       r.crashed = crashed;
       const mine = sampler.samples.filter((s) => s.at >= t0);
@@ -153,6 +154,11 @@ async function main() {
       const fails = [];
       if (crashed) fails.push(r.unresponsive ? 'tab unresponsive' : 'tab crashed');
       if (!r.ready && !crashed) fails.push('not ready in 10 min');
+      if (r.ready && !crashed && !r.entered) fails.push('did not enter the world');
+      if (r.entered && !r.app) fails.push('no post-entry reading');
+      if (r.app && (r.app.state !== 'world' || String(r.app.scene) !== year)) fails.push(`expected ${year} world, got ${r.app.scene} ${r.app.state}`);
+      if (r.app && r.app.contextLost !== false) fails.push('WebGL context lost or absent');
+      if (!r.vmPeakMB) fails.push('no renderer memory samples');
       if (errors.length) fails.push(`${errors.length} page error(s)`);
       if (r.app && r.app.bitness !== '32') fails.push(`page read bitness ${r.app.bitness}, not 32`);
       r.verdict = fails.length ? `FAIL: ${fails.join('; ')}` : (r.vmPeakMB > THIN_MB ? `PASS, THIN (virtual ${r.vmPeakMB} MB > ${THIN_MB})` : 'PASS');
@@ -163,6 +169,7 @@ async function main() {
     }
   } finally {
     sampler.stop();
+    await browser.newBrowserCDPSession().then(session => session.send('Browser.close')).catch(() => {});
     await browser.close().catch(() => {});
   }
   const file = path.join(OUT, `pc-32bit-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);

@@ -278,6 +278,10 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Verandas, exhibition halls and the pageant (15 December 2026)
+
+T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) now links at least one view for 177 of 347 sites.
+
 ## Six exhibition buildings (15 December 2026)
 
 T-4356 revisits the Machinery Hall gallery, the Golden Door, the Palace of Fine Arts, Adler Planetarium, Travel and Transport and General Motors. The [six comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings) identify the observed features and the depths, colors and hidden faces that remain estimates.
