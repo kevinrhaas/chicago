@@ -161,9 +161,10 @@ export function plantGround(group, groundAt, confidence, level, name) {
           color=vec3(.094,.047,.023)*(.85+.18*sin(v*16.+u));
           alpha=.86;
         } else {
-          if(petal.g>.5 && petal.g<1.5) halfSpan*=max(.12,1.-.49*u); // cottonwood
-          if(petal.g>1.5 && petal.g<2.5) halfSpan*=.82+.18*cos(16.*u+.81*v); // oak
-          if(petal.g>2.5 && petal.g<3.5) halfSpan*=.76+.24*cos(9.*u-2.*away); // maple
+          float family=petal.g<0. ? -1.-petal.g : petal.g;
+          if(family>.5 && family<1.5) halfSpan*=max(.12,1.-.49*u); // cottonwood
+          if(family>1.5 && family<2.5) halfSpan*=.82+.18*cos(16.*u+.81*v); // oak
+          if(family>2.5 && family<3.5) halfSpan*=.76+.24*cos(9.*u-2.*away); // maple
           float spot=.5+.23*sin(11.*u+19.*rank+5.*v)+.27*cos(7.*v-4.*u+2.*sin(u*8.));
           halfSpan-=.32*age*smoothstep(.56,.96,spot);
           halfSpan+=.036*sin(39.*u+6.*v+17.*rank);
@@ -260,11 +261,12 @@ export function plantGround(group, groundAt, confidence, level, name) {
           }
           // Old leaves remain in pockets over spring and summer. Each
           // autumn more occupy the stable sites as the canopy sheds.
-          float share=petal.r>0.? .53 : petal.a<0.? .16 : .18+.55*groundFall;
+          // Leave overwintered scraps in hollows as the snow retreats.
+          float share=petal.r>0.? .53 : petal.a<0.? .16 : .18+.55*groundFall+.28*hollow*patchBare;
           float cluster=share*k*(.36+1.28*pocket);
           float keep=1.-smoothstep(cluster,cluster+.055,rand.y+.055);
           if(keep>.0) {
-            float aspect=petal.r>0. ? .81 : (petal.a<0. || petal.g>3.5) ? .22 : .61;
+            float aspect=petal.r>0. ? .81 : (petal.a<0. || petal.g>3.5 || petal.g< -4.5) ? .22 : .61;
             float scale=3.18+2.13*fract(11.3*rand.x+7.*rand.y);
             vec4 scrap=fallenBlade(p*vec2(scale,scale/aspect),rand.x);
             diffuseColor=mix(diffuseColor,vec4(scrap.rgb*light,.92),
@@ -276,6 +278,32 @@ export function plantGround(group, groundAt, confidence, level, name) {
               (1.-smoothstep(.68,1.,chip))*k*snowFree);
           }
         }
+        // T-4381. Seat the flutes in broken soil. Short, tapering rootlets
+        // split off the high ridges, with shade on one edge. Keep the relief
+        // inside the patch and off paved streets (negative stock in green).
+        if (stock>0. && petal.g<0.) {
+          float rim=1.-smoothstep(.66,.98,r);
+          float grit=sin(221.*patchUv.x+3.*sin(87.*patchUv.y))*cos(149.*patchUv.y+turn);
+          float reachRoot=max(.001,stock);
+          float u=r/reachRoot;
+          float arc=2.*bearing+.22*sin(turn+3.8*r)+.12*sin(11.*r+turn);
+          float t=cos(arc);
+          float branch=t+.31*sin(turn*5.)*max(0.,u-1.48);
+          float crossRoot=min(abs(t),1.64*abs(branch));
+          float width=.025+.19*(1.-smoothstep(1.01,2.42,u));
+          float scale=max(.009,fwidth(t));
+          float line=1.-smoothstep(width-scale,width+scale,crossRoot);
+          float contact=1.-smoothstep(1.30,2.13+.32*ridge+.19*grit,u);
+          float tail=rim*(1.-smoothstep(1.7,2.89+.19*sin(5.*turn),u));
+          float exposed=line*tail*(1.-contact)*snowFree;
+          vec3 fibre=vec3(.092,.061,.034)*(.65+.28*grit+.28*sign(t));
+          float baseLight=(.13+.87*day)*(1.-.42*damp);
+          diffuseColor.rgb=mix(diffuseColor.rgb,fibre*baseLight,exposed);
+          vec3 humus=vec3(.085,.051,.026)*baseLight*(.77+.26*grit+.19*sin(30.*turn+28.*r));
+          diffuseColor.rgb=mix(diffuseColor.rgb,humus,contact*snowFree);
+          diffuseColor.a=max(diffuseColor.a,.87*exposed);
+          diffuseColor.a=max(diffuseColor.a,min(1.,contact*1.42)*rim*snowFree);
+        }
         }
         diffuseColor.a*=reach;
         #include <color_fragment>
@@ -284,6 +312,8 @@ export function plantGround(group, groundAt, confidence, level, name) {
   confidence?.patch(material);
   const mesh=new THREE.Mesh(geometry,material);
   mesh.name=name+'-root-shade';
+  // Resolve the soil and litter after the translucent terrain tint.
+  mesh.renderOrder=3;
   mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.visible=false;
   group.add(mesh);
   let near=[];
@@ -298,7 +328,11 @@ export function plantGround(group, groundAt, confidence, level, name) {
       const bed=cultivated(spec);
       const width=Math.min(3,Math.max(.32,s.h*(bed ? .81 : .46)));
       const foot=s.v?.rootFoot;
-      const radius=foot ? foot.radius*s.h/s.v.H : 0;
+      // Match the width jitter of the planted instance, including a tree
+      // whose recorded crown width sets a different scale from its height.
+      const radialScale=foot && s.crownW && s.v.R
+        ? s.crownW/(2*s.v.R)*(.96+s.pick*.04) : foot ? s.h/s.v.H*(.92+.16*s.pick) : 0;
+      const radius=foot ? foot.radius*radialScale : 0;
       const angle=foot ? foot.bearing-crownYaw(s,s.v.bearing)-Math.PI/4 : 0;
       const cos=Math.cos(angle), sin=Math.sin(angle);
       // Work only in soil. Do not heave up the paving around a street
@@ -342,7 +376,8 @@ export function plantGround(group, groundAt, confidence, level, name) {
         const x=s.x+u*cos-v*sin, z=s.z+v*cos+u*sin;
         const dy=groundAt(x,-z)-y0;
         position.setXYZ(i,x,s.y+.005+mound(x,z)+Math.max(-.25,Math.min(.25,dy)),z);
-        petals.setXYZW(i,red || -2*radius/width,green,bed ? -blue : blue,phase);
+        petals.setXYZW(i,red || -2*radius/width,
+          foot && !dye && name==='timber' ? -1-family : green,bed ? -blue : blue,phase);
         _confidence.setX(i,spec.conf??.5);
       }
       for(let k=0;k<fallen;k++) {

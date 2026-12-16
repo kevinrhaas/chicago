@@ -103,6 +103,23 @@ for (const detail of ['light', 'full']) {
     metres+=walk(line.slice(0,-1).reverse(),name);
   }
 
+  // T-4383. Close views of photographed details from outside the buildings.
+  // Keep these independent of the registered historic camera positions.
+  const approaches = [
+    ['cold_storage_house',4246,-12036,180,30],
+    ['forestry_building',5529.15,-12282.95,141.99,14],
+    ['dairy_1893',5447.4,-12334.4,48.6,14],
+    ['anthropology',5468,-12352,140,22],
+    ['us_government',4665,-11234.5,67.8,19],
+  ];
+  for (const [id,e,n,yaw,pitch] of approaches) {
+    stand(e,n,id);
+    camera.position.set(s.e,s.groundY+1.65,-s.n);
+    camera.rotation.set(pitch*Math.PI/180,-yaw*Math.PI/180,0,'YXZ');
+    camera.updateMatrixWorld();
+    assert.equal(city.pickAt({x:0,y:0},camera)?.id,id,detail+' approach to '+id);
+  }
+
   let spots=0;
   const gallery=new Set(['fair-1893-agriculture']);
   const comparisons=new Map([

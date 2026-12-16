@@ -1,3 +1,17 @@
+## Passenger views at the 1933 fair (T-4382, 16 December 2026)
+
+Check the separation of the Sky Ride floors against a measured section
+when one becomes available. A future Daggett attendant should reach the
+push bar throughout the turn. Check the view down the rickshaw shafts
+before placing a runner in front of the seated visitor.
+
+## Moving around an elm (T-4381, 16 December 2026)
+
+Compare a walk under the street trees with a rising view in autumn
+and a low view of bare branches in winter. Check for isolated clumps
+and doubled branches between the outermost views. Keep physical
+phone timing and thermal performance on the field review list.
+
 ## Vegetation across six landscapes (T-4366, 15 December 2026)
 
 Review the same tree from the street and from above when changing crown
@@ -18,6 +32,10 @@ The first authored 1871 landmark uses the same door, lighting and walking
 code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
+
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Extended residential detail to the surrounding neighborhoods, refined downtown shop trim and gave existing garden plots seasonal forms. The [source notes](RESEARCH/streets-1871/README.md) distinguish the details seen in period views from their inferred placement on other blocks.
 
 ## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
 

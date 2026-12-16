@@ -113,6 +113,106 @@ console.log('PASS broadleaf forks, wind continuity, terminal blades, reduced tre
   console.log('PASS attached, staggered elm branches', {total,flat,rising,falling});
 }
 
+// T-4381. Track the root of each textured spray at both levels.
+// Its U midpoint lies on the twig even when the tile crop is asymmetric.
+{
+  const elm = {speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',
+    h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  const vein = ({position:p,uv},i) => {
+    const u = uv.getX(i), mid = (Math.floor(u*4)+.5)/4;
+    return read(p,i).lerp(read(p,i+1),(mid-u)/(uv.getX(i+1)-u));
+  };
+  for (const seed of [0,713]) {
+    const near = buildTreeTemplate(elm,seed,'near');
+    const {skeleton} = near;
+    const live = skeleton.clumps.filter(c=>!c.spent);
+    const a = near.leaves.attributes, p = a.position, flex = a.aFlex;
+    assert.equal(p.count,live.length*8);
+    assert.equal(near.leaves.index.count,live.length*12,'two shoots in four triangles');
+    let split=0, staggered=0;
+    const primary = [];
+    for (let i=0;i<p.count;i+=8) {
+      const base = vein(a,i), tip = vein(a,i+2);
+      assert(base.distanceTo(new Vector3(...live[i/8].at))<1e-5);
+      const joint = vein(a,i+4), end = vein(a,i+6);
+      const edge = read(p,i+2).sub(read(p,i));
+      const f = joint.clone().sub(base).dot(edge)/edge.lengthSq();
+      assert(f>.20 && f<.42 && base.clone().addScaledVector(edge,f).distanceTo(joint)<1e-5,
+        'the fork leaves the twisted face on its centre vein');
+      const motion = flex.getX(i)*(1-f)+flex.getX(i+2)*f;
+      assert(Math.abs(flex.getX(i+4)-motion)<1e-5,'secondary shoot inherits its joint motion');
+      if (Math.abs(tip.y-end.y)>.1*tip.distanceTo(base)) staggered++;
+      const dir = tip.sub(base).normalize();
+      if (dir.dot(end.sub(joint).normalize())<.91) split++;
+      primary.push({base,dir});
+    }
+    assert(split>.94*live.length && staggered>.74*live.length,'forks diverge in space and height');
+    const mid = buildTreeTemplate(elm,seed,'mid',{skeleton});
+    const b = mid.leaves.attributes;
+    const summerWood = mid.wood.attributes;
+    // Even the slender secondary arms carry visible buds. Their ends used
+    // to vanish above the 1871 street while the blue-sky gaps stayed open.
+    let connected=0;
+    for (const arm of skeleton.branches) {
+      if (arm.order!==2 || arm.rad[0]>=.045 || !(arm.socket?.parent.rad[0]>=.045)) continue;
+      const tip = new Vector3(...arm.pts.at(-1));
+      let distance=Infinity;
+      for (let j=0;j<summerWood.position.count;j++) {
+        distance=Math.min(distance,read(summerWood.position,j).distanceTo(tip));
+      }
+      assert(distance<.022,'the mid crown keeps the tip of a thin arm');
+      connected++;
+    }
+    assert(connected>0);
+    let k=0;
+    for (let i=0;i<b.position.count;i+=4) {
+      const base=vein(b,i);
+      while (k<primary.length && base.distanceTo(primary[k].base)>1e-5) k++;
+      assert(k<primary.length,'mid shoot grows on the same bud');
+      if (live[k].shell) {
+        let dist=Infinity, nearest=-1;
+        for (let j=0;j<summerWood.position.count;j++) {
+          const d=read(summerWood.position,j).distanceTo(base);
+          if (d<dist) {dist=d; nearest=j;}
+        }
+        if (dist<.021) assert(Math.abs(summerWood.aFlex.getX(nearest)-b.aFlex.getX(i))<.002,
+          'a supported dome bud must move with its twig');
+      }
+      assert(vein(b,i+2).sub(base).normalize().dot(primary[k++].dir)>.9999,
+        'mid retains the direction of each surviving primary shoot');
+    }
+    // Read the mid triangle mesh back, including its decimated secondaries.
+    // The first ring of each sprout must be centred on the actual chord.
+    const bare=buildTreeTemplate(elm,seed,'mid',{skeleton,leafCover:0});
+    const wood=bare.wood.attributes.position;
+    const segments=new Map();
+    let offset=0;
+    for (const b of skeleton.winter.branches) {
+      if (b.fringe) continue;
+      segments.set(b,offset);
+      offset+=Math.ceil((b.pts.length-1)/2)*2*([6,4,3][b.order]+1);
+    }
+    const roots=[];
+    let tapered=0;
+    for (let j=offset;j<wood.count;j+=8) {
+      roots.push(centre(wood,j));
+      if (read(wood,j+4).equals(read(wood,j+5))) tapered++;
+    }
+    assert(tapered>roots.length*.3,'winter shoots taper even on incomplete levels');
+    for (const [shoot] of skeleton.winter.fringe) {
+      if (!shoot.socket) continue;
+      const {parent,k,f}=shoot.socket;
+      const step=Math.floor(k/2);
+      const j=segments.get(parent)+step*8;
+      const t=(k+f-step*2)/Math.min(2,parent.pts.length-1-step*2);
+      const at=centre(wood,j).lerp(centre(wood,j+4),t);
+      assert(roots.some(p=>p.distanceTo(at)<1e-5),'bare bud seated on reduced wood');
+    }
+    retire(bare); retire(mid); retire(near);
+  }
+  console.log('PASS rooted and staggered summer sprays, site continuity and winter taper');
+}
+
 // T-4345. On a walk around the tree at least one side of each reduced
 // leaf group should stay in view. Read the indexed faces, including the
 // winding that the shaders use, rather than the smoothed lighting normals.
@@ -139,6 +239,11 @@ for (const speciesId of ['ulmus_americana_vase','ulmus_americana','populus_delto
             speciesId+' '+lod+' loses both sides to an edge-on view');
         }
       }
+      let varied=0;
+      for (let k=0;k<uv.count;k+=4) {
+        if (Math.abs(uv.getY(k)-uv.getY(k+3))>.0001) varied++;
+      }
+      assert(varied>.8*uv.count/4,'paired masks vary across each ridge');
       for (let k=0;k<uv.count;k++) assert(uv.getX(k)>2 && uv.getX(k)<3,'paired atlas coordinates');
       retire(tree);
     }

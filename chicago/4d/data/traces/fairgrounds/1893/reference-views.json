@@ -1,7 +1,7 @@
 {
   "manufactures_liberal_arts": {
     "2": "Compare the northern arch and the long window rows on either side.",
-    "3": "Trace the inner arch of the west entrance above the bridge.",
+    "3": "Look above the bridge for the lower arch inside the west entrance and the band of ornament above it.",
     "5": "Compare the southwest corner pavilion with the lower arcade.",
     "56": "Use the break in the trees to check how much of the high roof was visible.",
     "shepp-035": "Follow the basin frontage beyond the bridge at left.",
@@ -44,7 +44,7 @@
   },
   "electricity_building": {
     "28": "Look over the fountain at the recessed central arch.",
-    "29": "Compare the height and spacing of the towers along the front.",
+    "29": "Compare the three-part windows above the single columns and the five arches below the restaurant awning.",
     "shepp-051": "Trace the roof divisions between the towers in the near foreground.",
     "shepp-223": "Compare the towers with their reflection across the basin.",
     "shepp-225": "Check the high internal roof framing and scale of the exhibition stands."
@@ -284,6 +284,24 @@
   "puck": {"shepp-271": "Compare the corner columns, blank side wall and roof ornaments."},
   "white_star": {"shepp-273": "Compare the two levels of the raised pavilion with the Woman’s Building behind."},
   "womans_building": {
+    "woman-portal": {
+      "title": "Transept Portal, Woman’s Building",
+      "holder": "Field Museum Library via Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Transept_Portal,_Woman%27s_Building_(3573567014).jpg",
+      "caption": "Compare the divided fanlights above the doors and the scalloped band below the pediment."
+    },
+    "woman-loggia": {
+      "title": "East Loggia, Woman’s Building",
+      "holder": "C. D. Arnold via Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/World_Columbian_Exposition_1893_Views_by_CD_Arnold_0038.jpg",
+      "caption": "Look past the square pier to the open gallery and the steps at its far end."
+    },
+    "woman-lagoon": {
+      "title": "Woman’s Building from the lagoon",
+      "holder": "William Henry Jackson via Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Woman%27s_Building,_William_Henry_Jackson,_1893.jpg",
+      "caption": "Compare the trees on the bank with the open roof gardens at both ends."
+    },
     "shepp-273": "Follow the roofline beyond the smaller White Star pavilion.",
     "shepp-277": "Check the approach from the 59th Street entrance and the curve of the bridge.",
     "shepp-279": "Compare the low terrace with the central and end pavilions."

@@ -20,7 +20,8 @@ const {createFairDistricts}=await import('../renderers/web/js/fair-districts.js'
 const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json',import.meta.url)));
 const field=await loadHeightfield((await read('scenes/1933')).terrain_epoch);
 const doc=await read('context/1933');
-const site=doc.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='sky_ride_1933');
+const sites=doc.fair_districts.flatMap(d=>d.buildings);
+const site=sites.find(b=>b.id==='sky_ride_1933');
 const centres=site.parts.map(({pts})=>new Vector3(
   pts.reduce((sum,[e])=>sum+e,0)/pts.length,
   Math.min(...pts.map(([e,n])=>field.sample(e,n))),
@@ -31,6 +32,44 @@ const up=new Vector3(0,1,0);
 const span=centres[1].clone().sub(centres[0]).dot(east);
 const close=(a,b,tolerance=.002)=>assert.ok(Math.abs(a-b)<tolerance,[a,b].join(' vs '));
 close(span,559.314);
+
+// T-4384. Cast from the promenade toward the actual facades in isolation.
+// Other district meshes must not mask a missing pane or close a railing.
+const {facadeFrame}=await import('../renderers/web/js/exhibition-facades-1933.js');
+for (const tier of ['light','full']) {
+  for (const id of ['general_exhibits','federal_building']) {
+    const hall=sites.find(b=>b.id===id);
+    const layer=await createFairDistricts([{year:'1933',buildings:[hall]}],field.sample,null,tier);
+    assert.equal(layer.pieces.length,1);
+    const {piece}=layer.pieces[0];
+    if (id==='general_exhibits') {
+      const base=layer.footprints[2].top-hall.parts[2].height_m;
+      const across=h=>new Raycaster(new Vector3(1960,base+h,3197.5),
+        new Vector3(-1,0,0),0,4).intersectObject(piece)[0];
+      close(across(3.24).distance,1.845); // overhanging shade
+      close(across(4.31).distance,3.015); // parapet
+      for (const h of [4.60,4.853]) close(across(h).distance,3.095);
+      for (const h of [4.47,4.72]) assert.equal(across(h),undefined,'open terrace rail');
+    } else {
+      const base=Math.max(...hall.parts.flatMap(b=>b.pts).map(p=>field.sample(...p)));
+      const gate=facadeFrame(0,{})(...hall.parts[3].pts.slice(2,4));
+      const center=gate.w*.68;
+      function projection(dx,h) {
+        const [e,n]=gate.xy(center+dx,8);
+        const [x,y]=gate.xy(center+dx);
+        const ray=new Raycaster(new Vector3(e,base+h,-n),new Vector3(x-e,0,n-y).normalize());
+        return 8-ray.intersectObject(piece)[0].distance;
+      }
+      close(projection(4,2),.12); // side light
+      close(projection(4.57,2),.29); // projecting mullion
+      close(projection(2.77,2),.71); // gold reveal
+      close(projection(1.97,8.52),.33);
+      close(projection(3.23,8.52),tier==='full'?.18:.055);
+    }
+    piece.geometry.dispose();
+    piece.material.dispose();
+  }
+}
 
 for (const tier of ['light','full']) {
   const layer=await createFairDistricts([{year:'1933',buildings:[site]}],field.sample,null,tier);

@@ -2547,7 +2547,7 @@ export class HumanActor {
       const rest = this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age);
       const still = this.posture && POSTURES[this.posture.kind]?.still ? this.posture.w : 0;
       const naturalBlink = this.life?.bound ? this.life.blink : t < 0.15 ? Math.sin((t / 0.15) * Math.PI) : 0;
-      const blink = this.emotion.composeBlink(naturalBlink, rest);
+      const blink = this.emotion.composeBlink(naturalBlink, rest + (this.life?.bound && !b.oneShot ? this.life.lidFollow : 0));
       const w = still > 0 ? Math.max(still, blink) : blink;
       this.applyFace({ ...this.expression, eyeBlinkLeft: w, eyeBlinkRight: w });
       this.counters.faced++;

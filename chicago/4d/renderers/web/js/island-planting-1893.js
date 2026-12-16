@@ -4,7 +4,7 @@ const {sin,cos,PI}=Math;
 const turn=2*PI;
 const gold=PI*(3-Math.sqrt(5));
 const reeds=['#809144','#617836','#94a54d','#638337','#b1ac5b'];
-const leaves=['#829e55','#99ac65','#6e9546','#74935e','#adc183'];
+const leaves=['#7c9a59','#9caf75','#719359','#75906d','#a9ba84'];
 const shade=['#445e34','#53703f','#5e8144','#3b5b38','#6e8845'];
 
 // Unequal clumps of upright and bowed blades. Darker, tightly packed
@@ -16,7 +16,10 @@ export function rushes(light,close,{tri,quad,taper}) {
     const radius=.36*Math.sqrt(group/6);
     const c=cos(b),s=sin(b);
     const x=.77*radius*cos(a)+.094*c, z=.77*radius*sin(a)+.094*s;
-    const lift=.85+.17*sin(i*7.4)-radius*.69;
+    // The central blades are stiffer. Older blades on the outer
+    // edge turn over, with the crease at a different height on each.
+    const folded=group>3 && i%3===1;
+    const lift=.85+.17*sin(i*7.4)-radius*.69-(folded?.21:0);
     const reach=.1+radius*(.96+.25*cos(i*1.6));
     const width=close?.018+.006*sin(i*5):.056;
     const point=(t,w)=>{
@@ -27,9 +30,14 @@ export function rushes(light,close,{tri,quad,taper}) {
     };
     const tip=point(1,0);
     if(close) {
-      const l=point(.54,-1),r=point(.54,1);
+      const joint=(folded?.74:.49)+.091*sin(i*1.7);
+      const l=point(joint,-1),r=point(joint,1);
+      if(folded) {
+        l[1]+=.18;
+        r[1]+=.18;
+      }
       quad(point(0,-.58),point(0,.58),r,l,shade[(i+group)%5]);
-      tri(l,r,tip,reeds[i%5]);
+      tri(l,r,tip,folded?'#ac9e57':reeds[i%5]);
     } else tri(point(0,-.65),point(0,.65),tip,reeds[i%5]);
   }
   if (!close) return;
@@ -56,60 +64,71 @@ export function willows(light,close,{tri,quad,taper}) {
     // Keep a compact shadow core around the stem. Stagger its lower
     // fringe and leave the wood exposed below the outer shoots.
     const spread=.21+.052*cos(i*5);
-    const sides=close?7:3;
+    const sides=close?6:3;
     const shoulder=(j,t)=>{
       const b=a+turn*(j%sides)/sides;
-      const d=spread*(.88+.19*cos(3*b+t));
-      return [x*(1-.13*t)+d*cos(b),h-.22*t+.063*sin(5*b+2*t),z*(1-.13*t)+d*sin(b)];
+      const d=spread*((close?.69:.91)+.14*cos(4*b+t));
+      return [x*(1-.13*t)+d*cos(b),h-.166*t+.038*sin(5*b+2*t),z*(1-.13*t)+d*sin(b)];
     };
     for(let j=0;j<sides;j++) {
-      const u=shoulder(j,0),v=shoulder(j+1,0),l=shoulder(j,1),m=shoulder(j+1,1);
-      tri(u,v,[x,h+.1,z],leaves[(i+j+1)%5]);
-      quad(l,m,v,u,shade[(i+j)%4]);
-      tri(l,m,[x*.59,h*.42,z*.59],'#334b30');
+      const u=shoulder(j,0),v=shoulder(j+1,0);
+      tri(u,v,[x,h+.054,z],shade[(i+j+1)%5]);
+      if(close) {
+        const l=shoulder(j,1),m=shoulder(j+1,1);
+        quad(l,m,v,u,shade[(i+j)%4]);
+        tri(l,m,[x*.59,h*.42,z*.59],'#334b30');
+      } else tri(u,v,[x*.59,h*.42,z*.59],'#334b30');
     }
 
-    // Flex the stems outwards first, then down. A longer outer sweep
-    // breaks up the water side without mirroring the sheltered bank.
-    const sprays=close?(light?11:15):6;
+    // Plate 57 shows light upright tips above darker hanging skirts.
+    // Keep the first nine shoots in every tier, so the silhouette holds.
+    const sprays=close?(light?11:15):9;
     for(let j=0;j<sprays;j++) {
       const b=gold*j+a,u=cos(b),v=sin(b);
-      const y=h+.092-.18*j/sprays;
-      const fall=Math.min(y-.207,.12+.23*r+.072*sin(b*4));
-      const reach=spread*(1.16+.16*u+.14*cos(b*5));
+      const upright=(3*i+j)%7===0;
+      const y=h+(upright?0:.045)-.146*((j*7)%15)/14;
+      const fall=upright?-.053:Math.min(y-.208,.13+.24*r+.069*sin(b*4));
+      const reach=spread*(1.16+.16*u+.14*cos(b*5))*(upright?.7:1);
       const path=(t,w)=>{
         const d=reach*t*(1.83-.83*t);
         return [x+u*d-v*w,y+.093*sin(t*PI)-fall*t*t,z+v*d+u*w];
       };
       if(!close) {
-        const l=path(.46,-.094), m=path(.46,.094);
-        tri([...path(0,0),0,0],[...l,-1,.46],[...m,1,.46],leaves[(i+j)%5]);
-        const tip=path(1,0);
-        tip[1]-=.09;
-        tri([...l,-1,.46],[...tip,0,1],[...m,1,.46],j%2?leaves[(i+j+2)%5]:shade[(i+j+1)%5]);
+        // Each broad blade stands in for an entire spray. Root it
+        // at the same point on the stem and tilt it across the rib.
+        const w=.102+.026*sin(i+4*j);
+        const tint=upright||j%3?leaves:shade;
+        const blade=(t,side)=>{
+          const p=path(t,w*side);
+          p[1]+=t*(upright?.045:-.109)+.065*side*cos(3*b);
+          return [...p,side,t];
+        };
+        quad(blade(0,-1),blade(0,1),blade(1,1),blade(1,-1),tint[(i+j)%5]);
         continue;
       }
-      // Blade coordinates carry the tapered edge, rib and vein detail
-      // into the shared seasonal material and its shadow pass.
-      const segments=light?3:4;
+      // Alternate the leaves along the actual wood segments so the
+      // petioles stay attached even at sharp bends. Spacing is wider
+      // on the two-segment twigs, with an extra leaf on every other one.
+      const segments=light?2:3;
       for(let k=0;k<segments;k++) {
         const f=k/segments,g=(k+1)/segments;
         quad(path(f,-.004),path(f,.004),path(g,.004),path(g,-.004),'#757440');
-      }
-      for(let k=1;k<=segments;k++) {
-        const f=k/segments;
-        const base=path(f,0);
-        for(const side of [-1,1]) {
-          const phase=b*5+k*1.5+side;
-          const yaw=b+side*(.73+.48*cos(phase))+.21*f;
+        const p=path(f,0),q=path(g,0);
+        const count=light&&j%2===0?4:3;
+        for(let l=1;l<=count;l++) {
+          const index=k*count+l, side=index%2?-1:1;
+          const t=index/(segments*count);
+          const phase=b*5+index*1.47;
+          const yaw=b+side*(.91+.36*cos(phase))+.21*t;
           const dx=cos(yaw), dz=sin(yaw);
-          const length=.089+.034*sin(phase);
-          const drop=.048+.097*f+.035*cos(phase);
-          const width=.020+.005*sin(phase*3);
-          const blade=(t,w)=>[base[0]+dx*length*t-dz*w*width,
-            base[1]-drop*t+w*width*sin(phase),base[2]+dz*length*t+dx*w*width,w,t];
-          quad(blade(0,-1),blade(0,1),blade(1,1),blade(1,-1),
-            leaves[(i+j+2*k+side)%5]);
+          const length=.101+.032*sin(phase);
+          const drop=.046+.091*t+.028*cos(phase)-(upright?.13:0);
+          const width=.018+.004*sin(phase*3);
+          const base=p.map((val,axis)=>val+(q[axis]-val)*l/count);
+          const blade=(v,w)=>[base[0]+dx*length*v-dz*w*width,
+            base[1]-drop*v+w*width*sin(phase),base[2]+dz*length*v+dx*w*width,w,v];
+          const tone=t<.38&&!upright?shade:leaves;
+          quad(blade(0,-1),blade(0,1),blade(1,1),blade(1,-1),tone[(i+j+index)%5]);
         }
       }
     }

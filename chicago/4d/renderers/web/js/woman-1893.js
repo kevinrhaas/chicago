@@ -80,8 +80,16 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     panel(a,b,z,y,y+.12,sill);
     panel(a,b,z,y+h-.12,y+h,trim);
     const dx=(b-a)/n;
+    if (y===belt) {
+      // The upper gallery sees the inside and top of the parapet too.
+      panel(b,a,z+.21,y+h-.12,y+h,sill);
+      panel(b,a,z+.21,y,y+.12,stone);
+      lid(a,b,z,z+.21,y+h,trim);
+      lid(a,b,z,z+.21,y+.12,sill);
+    }
     for (let j=0;j<n;j++) {
       const x=a+dx*(j+.5), r=dx*.26;
+      if (y===belt) panel(x+r*.8,x-r*.8,z+.125,y+.12,y+h-.12,wall);
       if (light) panel(x-r,x+r,z,y+.12,y+h-.12,wall);
       else {
         const p=(u,t)=>[x+u*r,y+h*t,z];
@@ -208,12 +216,13 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       }
     }
     railings(l,r,f-.16,belt,.93,light?27:54);
-    panel(r,l,f-.10,belt+.78,belt+.92,sill);
-    panel(r,l,f-.10,belt,belt+.14,stone);
+
     for (let i=0;i<=9;i++) {
       const x=l+i*pitch+(i===0?.42:i===9?-.42:0);
       panel(x-.22,x+.22,f-.19,belt,belt+1.08,trim);
-      urn(x,f-.19,belt+1.08);
+      panel(x+.22,x-.22,f+.07,belt,belt+1.08,wall);
+      lid(x-.22,x+.22,f-.19,f+.07,belt+1.08,trim);
+      urn(x,f-.06,belt+1.08);
     }
     ledge(l,r,5.73,8.2,13.55,eave,trim);
     panel(l,r,5.71,14.11,14.28,shade);
@@ -229,10 +238,43 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       for (const a of [-1,1])
         bead(l,y+.62*h,l+a*.49,y+.48*h,.12,z-.06,sill);
     }
-    for (let i=0;i<12;i++) {
-      const a=-6+i;
-      bead(a,13.97,a+.5,13.74,.071,z,shade);
-      bead(a+.5,13.74,a+1,13.97,.071,z,shade);
+  }
+  // The Field Museum's Transept Portal. Double doors sit below divided fanlights.
+  // A band of leaded diamonds catches the light inside the upper loggia.
+  function portal(x,t) {
+    const z=t-.08, pane='#96a19e', wood='#49382f';
+    panel(x-1.12,x+1.12,z,1.31,5.16,dark);
+    panel(x-1.02,x+1.02,z-.02,3.90,5.06,pane);
+    const n=light?6:10;
+    const at=(i,r)=>[x-r*cos(i*PI/n),5.16+.82*r*sin(i*PI/n),z];
+    for (let i=0;i<n;i++) {
+      face(pane,at(i+1,1.02),at(i,1.02),[x,5.16,z]);
+      face(dark,at(i,1.02),at(i+1,1.02),at(i+1,1.12),at(i,1.12));
+    }
+    panel(x-1.14,x+1.14,z-.04,5.06,5.21,dark);
+    panel(x-1.16,x+1.16,z-.05,3.78,3.92,dark);
+    panel(x-.048,x+.048,z-.06,1.31,6.03,dark);
+    panel(x-.94,x+.94,z,8.03,12.18,dark);
+    for (const sign of [-1,1]) {
+      const u=x+.533*sign, v=x+.44*sign;
+      panel(u-.46,u+.46,z-.02,1.39,3.76,wood);
+      panel(v-.36,v+.36,z-.02,9.56,11.08,pane);
+      if (light) continue;
+      for (const y of [1.55,2.65]) {
+        panel(u-.36,u+.36,z-.04,y,y+.94,dark);
+        panel(u-.31,u+.31,z-.06,y+.05,y+.89,shadow);
+      }
+      oval(x+sign*.14,2.48,z-.05,.058,.068,sill);
+      for (const k of [-1,1]) {
+        const bar=v+k*.22;
+        panel(bar-.018,bar+.018,z-.04,9.56,11.08,dark);
+        for (let i=0;i<4;i++) {
+          const y=9.56+i*.38;
+          bead(v,y,bar,y+.19,.032,z-.05,dark);
+          bead(bar,y+.19,v,y+.38,.032,z-.05,dark);
+        }
+      }
+      panel(v-.36,v+.36,z-.04,11.08,11.18,wood);
     }
   }
   function central() {
@@ -249,12 +291,7 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       const clear=pitch/2-.226*1.49;
       stair?.(xy,{left:x-clear,right:x+clear,end:t-.17,treads});
       arch(x,pitch/2,spring,7.75,f,t,light?7:13);
-      roundLight(x,t-.074,1.38,5.24,1.10,.88);
-      opening(x-1.08,x+1.08,t-.10,1.34,3.88,'#756653',true);
-      panel(x-1.16,x+1.16,t-.15,3.81,3.99,sill);
-      panel(x-.058,x+.058,t-.17,1.29,6.08,shadow);
-      opening(x-.95,x+.95,t-.09,8.03,12.41);
-      if (!light) panel(x-.069,x+.069,t-.13,8.02,12.44,stone);
+      portal(x,t);
     }
     for (const x of [-1.5,-.5,.5,1.5].map(i=>i*pitch)) {
       column(x,f+.23,1.3,spring,.226);
@@ -262,7 +299,13 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       box(x-.45,x+.45,3.55,4.46,belt,belt+.92,wall);
       if (!light) {
         for (const s of [-1,1]) oval(x+s*.22,spring-.17,f-.18,.14,.145,trim);
-        oval(x,spring+1.4,f-.09,.23,.24,stone);
+        if (Math.abs(x)<pitch) {
+          oval(x,spring+1.30,f-.09,.36,.36,stone,10);
+          oval(x,spring+1.30,f-.18,.27,.27,trim,10);
+        }
+        stem(x,3.99,belt+.92,belt+1.08,.35,.28,sill,8);
+        panel(x-.32,x+.32,3.53,belt+.13,belt+.8,stone);
+        panel(x-.25,x+.25,3.51,belt+.20,belt+.73,trim);
       }
     }
     for (const sign of [-1,1]) {
@@ -270,7 +313,18 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       ledge(l,r,f,t,base,7.73,wall);
       strip(xy(sign*4.425,sign<0?f:t),xy(sign*4.425,sign<0?t:f),datum+1.25,datum+spring,stone);
       const center=sign*(end-1.18);
-      box(center-1.18,center+1.18,3.48,8.15,base,13.39,wall);
+      // Arnold's East Loggia looks past the square returns all the way
+      // down the terrace. Keep the cross passage clear above the first floor.
+      const left=center-1.18,right=center+1.18;
+      box(left,right,3.48,8.15,base,7.61,wall);
+      for (const [a,b] of [[3.48,4.64],[7.37,t]]) {
+        box(left,right,a,b,belt,13.20,wall);
+        box(left-.07,right+.07,a-.07,b+.07,belt,belt+.88,sill);
+        if (!light) {
+          box(left-.14,right+.14,a-.13,b+.13,belt+.88,belt+1.04,trim);
+          box(left-.12,right+.12,a-.11,b+.11,12.88,13.19,trim);
+        }
+      }
       for (const k of [-1,1]) {
         const x=center+k*.66;
         ledge(x-.31,x+.31,3.28,3.58,1.28,13.25,trim);
@@ -293,11 +347,19 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       if (s<0) face(portico.roof,a,b,c,d); else face(portico.roof,b,a,d,c);
     }
     oval(0,peak+.27,3.19,.38,.51,trim,9);
+    // The portal photograph shows a scalloped frieze between the two
+    // projecting caps. Carry its rhythm across the smaller screen too.
+    swags(-6,6,3.14,14,12);
+    for (let i=-6;i<=6;i++) oval(i,14.02,3.07,.09,.115,trim,light?4:7);
     if (!light) {
       relief(3.145);
       for (let j=-15;j<=15;j++) {
         const x=j*.54;
         panel(x-.109,x+.109,3.117,14.41,14.62,trim);
+      }
+      for (let i=-6;i<=6;i++) {
+        const x=i*1.19;
+        if (i) oval(x,peak-.343*Math.abs(x)+.23,3.24,.107,.14,trim);
       }
       for (const i of [-1.5,-.5,.5,1.5]) {
         for (const k of [-1,1]) {
@@ -328,9 +390,20 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     if (!narrow) {
       for (let i=0;i<count;i++) {
         const x=l+(i+.5)*step, u=x-step*.41,w=x+step*.41;
-        panel(u,w,z+1.6,low,low+.44,stone);
-        oval(x,low+.64,z+1.66,step*.47,.48,garden,light?4:7);
-        if (!light) oval(x-.18,low+.84,z+1.48,step*.29,.47,'#758457',7);
+        if (light) {
+          panel(u,w,z+1.6,eave-.09,low+.44,stone);
+          oval(x,low+.64,z+1.66,step*.47,.48,garden,4);
+        } else {
+          box(u,w,z+1.56,z+2.36,eave-.09,low+.44,stone);
+          lid(u+.06,w-.06,z+1.6,z+2.32,low+.46,shadow);
+          // Varied, low clumps keep the long view through the roof screens.
+          for (const j of [-1,0,1]) {
+            const p=x+j*step*.24;
+            const leaf=k=>[p+step*.19*sin(k*PI/3),low+.46,z+1.96-.34*cos(k*PI/3)];
+            for (let k=0;k<6;k++)
+              face((j+k)%2?garden:'#758457',leaf(k),leaf(k+1),[p+.08,low+.91+.14*sin(2*p),z+1.99]);
+          }
+        }
       }
     }
   }
@@ -365,8 +438,15 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     inset(-.82,.82,8.04,12.48,.108,dark);
     inset(-.79,.79,10.72,10.81,.13,sill);
     inset(-1.32,1.32,12.81,13.13,.16,trim);
+    // The East Loggia plate shows three shallow risers at the far door.
+    for (let i=0;i<3;i++) {
+      const y=belt+.11*i, d=.94-.26*i;
+      inset(-1.28,1.28,y,y+.11,d,shade);
+      face(sill,jamb(-1.28,y+.11,d),jamb(1.28,y+.11,d),
+        jamb(1.28,y+.11,d-.27),jamb(-1.28,y+.11,d-.27));
+    }
     if (!light) {
-      for (const y of [8.26,9.29]) {
+      for (const y of [8.46,9.49]) {
         inset(-.64,.64,y,y+.89,.15,shadow);
         inset(-.56,.56,y+.07,y+.82,.17,dark);
       }
@@ -375,6 +455,30 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
         inset(x-.025,x+.025,10.86,12.45,.15,sash);
       }
       inset(-.79,.79,11.59,11.64,.16,sash);
+    }
+  }
+  // Jackson's south lagoon photograph shows hanging cloth in the five
+  // wide openings. Set the shade behind the screen on the long elevation.
+  function gardenShade(x) {
+    const l=x-6.48,r=x+6.48;
+    for (const [f,t,y,h] of [[1.53,4.81,17.25,17.87],[4.81,8.1,17.87,17.25]]) {
+      face('#c5a984',[l,y,f],[r,y,f],[r,h,t],[l,h,t]);
+      face(shade,[l,h,t],[r,h,t],[r,y,f],[l,y,f]);
+    }
+    for (const i of [l,r]) for (const d of [1.64,7.98])
+      stem(i,d,eave-.1,17.3,.079,.079,shadow,4);
+    const step=(r-l)/5, n=light?2:5;
+    for (let j=0;j<5;j++) {
+      const dip=.32+.18*(j===2?2:1)+.12*sin(x+j);
+      const fold=(k,t)=> {
+        const u=k/n,v=u*(1-u)*4;
+        return [l+(j+u)*step,17.25-t*(.14+dip*v),1.53-.18*v*t];
+      };
+      for (let i=0;i<n;i++) {
+        face('#ae8460',fold(i,1),fold(i+1,1),fold(i+1,0),fold(i,0));
+        if (!light)
+          face(sill,fold(i,1.18),fold(i+1,1.18),fold(i+1,1),fold(i,1));
+      }
     }
   }
   function pavilion(s,lagoon) {
@@ -411,14 +515,17 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     ledge(l,r,.22,1.21,base,.68,stone);
     ledge(l,r,.14,1.24,7.56,belt,trim);
     ledge(l,r,.03,1.41,14.04,eave,trim);
-    panel(l,r,.08,13.29,13.56,sill);
+    ledge(l,r,.08,.57,13.29,13.56,sill);
     panel(l,r,.05,14.11,14.28,shade);
-    gardenScreen(l+.42,x-6.48,.29,4,true);
+    gardenScreen(l+.42,x-6.48,.29,5,true);
     gardenScreen(x-6.48,x+6.48,.29,5,false);
-    gardenScreen(x+6.48,r-.42,.29,4,true);
+    gardenScreen(x+6.48,r-.42,.29,5,true);
+    gardenShade(x);
     for (const k of [-1,1]) {
       const u=x+k*6.48;
       ledge(u-.85,u+.85,.16,1.75,eave,rail,wall);
+      panel(u-.57,u+.57,.13,eave+.61,rail-.51,shade);
+      panel(u-.48,u+.48,.10,eave+.74,rail-.61,sill);
     }
     if (!light) swags(l+.75,r-.75,.12,13.9,21);
   }
@@ -433,22 +540,6 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
         const u=x-sign*11.37;
         box(u-.21,u+.21,dz-.21,dz+.21,eave-.09,eave+.91,trim);
         if (dz<21) box(u-.12,u+.12,dz,dz+4.91,eave+.54,eave+.72,wall);
-      }
-      // Low shades behind the open colonnades, drawn as pitched cloth.
-      const a=x-6.02,b=x+6.02;
-      const awning=(f,t,y,h)=>{
-        face('#c5a984',[a,y,f],[b,y,f],[b,h,t],[a,h,t]);
-        face(shade,[a,h,t],[b,h,t],[b,y,f],[a,y,f]);
-      };
-      awning(1.61,4.9,16.96,17.77);
-      awning(4.9,8.2,17.77,16.96);
-      for (const i of [-1,1]) for (const d of [1.81,8.04])
-        stem(x+i*5.86,d,eave-.1,17.06,.098,.098,shadow,4);
-      if (!light) {
-        for (let i=0;i<6;i++) {
-          const u=x+(i-2.5)*1.92;
-          panel(u-.92,u+.92,1.64,16.69,17.02,sill);
-        }
       }
     }
   }

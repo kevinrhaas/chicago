@@ -63,6 +63,20 @@ for(const detail of ['full','light']) {
       const half=Math.hypot(pts[0][0]-pts[7][0],pts[0][1]-pts[7][1])/2;
       for(const j of [-1,0,1])
         view(pts[7],pts[0],0,j<0?.46:.16,12.3-half+j*3.34,10.25);
+      // Jackson's lagoon view. Five open bays on the south roof reveal
+      // the scalloped cloth. The four intermediate piers stand in front.
+      const center=12.05-half, pitch=12.96/5;
+      for(let j=-2;j<=2;j++)view(pts[7],pts[0],0,1.43,center+j*pitch,17.01);
+      for(let j=-1.5;j<2;j++)view(pts[7],pts[0],0,.41,center+j*pitch,17.01);
+      // Arnold's East Loggia. Sight along the upper walk from the middle
+      // of the portico to both end doors, clear of the square returns.
+      const [e,n]=pts[7], [u,v]=pts[0];
+      const axis=new THREE.Vector3(u-e,0,n-v).normalize();
+      const eye=new THREE.Vector3((u+e)/2+axis.z*6.22,ground()+10.15,-(n+v)/2-axis.x*6.22);
+      for(const s of [-1,1]) {
+        const [door]=new THREE.Raycaster(eye,axis.clone().multiplyScalar(s)).intersectObject(piece);
+        assert.ok(door && Math.abs(door.distance-(half-24.24))<.16,detail+' upper loggia to door '+s);
+      }
     }
     if(id==='horticulture') {
       const ring=b.parts[7].pts;

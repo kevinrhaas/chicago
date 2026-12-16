@@ -1,8 +1,10 @@
 # Riding the Century of Progress
 
+[Passenger views and reconstruction notes](RIDING-VIEWS.md)
+
 The [Brother Crawford study](SKY-EVIDENCE.md) shows the revised Sky Ride cars. Earlier ride views below record the previous window frames and suspension.
 
-[Open the 1933 fair](https://dev.chicago.polecat.live/4d/dev/1933/). In **Go to → Stops**, search for **Sky Ride** and choose **Mainland**. On foot at the entrance, press **R** or use **Interact**. Choose **Board** if the car is there, or **Wait and board** to advance the service to an arrival. The ride starts after the loading interval.
+[Open the 1933 fair](https://dev.chicago.polecat.live/4d/dev/1933/). In **Go to → Stops**, search for **Sky Ride** and choose **Mainland**. On foot at the entrance, press **R** or use **Interact**. Choose **Lower deck** or **Upper deck**. If the car is away, **Wait and board** advances the service to an arrival on the selected deck. The ride starts after the loading interval.
 
 Look around from your seat. **V** or the view control cycles through the passenger, trailing and overhead views. **Get off at next stop** requests a landing. **Cancel stop** keeps you aboard. You can also choose **Get off** while stopped. At the far tower the exit returns you to the public approach.
 

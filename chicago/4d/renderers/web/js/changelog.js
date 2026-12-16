@@ -1,4 +1,43 @@
 export const CHANGELOG = [ // newest first
+  { v: 3918, ts: '2026-12-16T16:25:26.950Z', date: 'Dec 16, 2026, 10:25 AM CT', title: 'Choose a deck on the 1933 Sky Ride', kind: 'feature',
+    items: [
+      'At either tower, choose the upper or lower deck and ride across the lagoon beside other fairgoers.',
+      'Look for drivers behind the Greyhound windscreens, tapered launch decks, and roller chair wheels that steer through the turns.',
+    ] },
+  { v: 3917, ts: '2026-12-16T15:01:53.783Z', date: 'Dec 16, 2026, 9:01 AM CT', title: 'A steadier glance and a softer step', kind: 'improvement',
+    items: [
+      'People keep their eyes on you as they nod, and their eyelids follow a downward glance.',
+      'Little fingers now sit in line with the palm when people rest their hands behind their backs.',
+      'Watch a walker’s knee bend as the foot lands and the fingers loosen as the arm swings.',
+      'Frances’s jacket lies closer to her lace collar, and Mary’s white cuffs curve around her wrists.',
+    ] },
+  { v: 3916, ts: '2026-12-16T14:48:44.562Z', date: 'Dec 16, 2026, 8:48 AM CT', title: 'Closer views of five fair buildings and their gardens', kind: 'improvement',
+    items: [
+      'In 1893, follow the trees to the Woman’s Building and look into the arcades at Manufactures and Electricity.',
+      'In 1933, compare the Federal entrance and General Exhibits terraces with period views.',
+      'Follow the clipped hedges around the Electrical Court fountain and beside Adler’s pools.',
+    ] },
+  { v: 3915, ts: '2026-12-16T14:28:33.406Z', date: 'Dec 16, 2026, 8:28 AM CT', title: 'A closer look at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk under the Forestry veranda and look up at its timber screens. Nearby, see the Dairy café railings and open Anthropology vents.',
+      'Look for recessed windows at Cold Storage and curved scrolls on the Government Building. Willow shoots now bend over the lagoon.',
+    ] },
+  { v: 3914, ts: '2026-12-16T13:58:56.110Z', date: 'Dec 16, 2026, 7:58 AM CT', title: 'Follow an elm from the skyline down to its roots', kind: 'improvement',
+    items: [
+      'Walk around the elms to see branches turn and dip at different heights. Look for snow on bent limbs.',
+      'Watch prairie flowers rise above the grass and petals fall onto the soil in fair planters.',
+    ] },
+  { v: 3913, ts: '2026-12-16T13:34:09.939Z', date: 'Dec 16, 2026, 7:34 AM CT', title: 'A closer look at Chicago’s streets in 1871', kind: 'improvement',
+    items: [
+      'Walk beyond the tour stops to see detailed doors, windows and porches on nearby homes.',
+      'Look up for paired cornice brackets and small attic windows above the downtown shopfronts.',
+      'Garden beds show clusters of flowers in summer and bare hedge branches in winter.',
+    ] },
+  { v: 3912, ts: '2026-12-16T13:09:56.376Z', date: 'Dec 16, 2026, 7:09 AM CT', title: 'Around the north lagoon in 1893', kind: 'improvement',
+    items: [
+      'Look for paired windows below the Fisheries dome, carved window surrounds at Illinois and curved braces along the Marine Café gallery.',
+      'Follow the planted edge of the Japanese pavilion, see cupped roses on Wooded Island and walk past feathered palms in the Court of Honor.',
+    ] },
   { v: 3911, ts: '2026-12-16T13:00:52.784Z', date: 'Dec 16, 2026, 7:00 AM CT', title: 'Both fairs take less space offline', kind: 'improvement',
     items: [
       'Save the 1893 or 1933 fair on your device with a smaller download. The paths and buildings are unchanged.',

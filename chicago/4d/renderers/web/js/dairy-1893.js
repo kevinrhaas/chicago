@@ -180,51 +180,94 @@ export function drawDairy(record, datum, bottom, { light, vertex, strip, slab, s
   }
   function upstairs(f,x,w) {
     const half=w*.347,l=x-half,r=x+half,y=4.667,h=6.146;
-    f.panel(l-.091,r+.091,y-.068,h+.081,shadow,-.036);
-    f.panel(l,r,y,h,glass,-.057);
+    // Arnold 58. At the café end the right jambs cast broad shadows.
+    // Carry the opening back through the plaster to the three sash lights.
+    const inset=.227;
+    f.panel(x-w/2,l,4.13,6.528,cream);
+    f.panel(r,x+w/2,4.13,6.528,cream);
+    f.panel(l,r,4.13,y-.023,cream);
+    f.panel(l,r,h+.039,6.528,cream);
+    face(masonry,f.p(l,y-.023),f.p(l,y-.023,inset),f.p(l,h+.039,inset),f.p(l,h+.039));
+    face(stone,f.p(r,y-.023,inset),f.p(r,y-.023),f.p(r,h+.039),f.p(r,h+.039,inset));
+    face(reveal,f.p(l,h+.039,-.092),f.p(l,h+.039,inset),f.p(r,h+.039,inset),f.p(r,h+.039,-.092));
+    f.panel(l,r,y-.023,h+.039,shadow,inset);
+    f.panel(l,r,y,h,glass,inset-.057);
     for(let i=0;i<3;i++) {
       const a=l+i*2*half/3,b=a+2*half/3;
-      f.sash(a+.027,b-.027,y+.011,h-.405,-.077);
-      f.panel(a+.027,b-.027,h-.397,h-.022,glazing,-.082);
-      if(i) f.panel(a-.037,a+.037,y,h,frame,-.101);
+      f.sash(a+.027,b-.027,y+.011,h-.405,inset-.077);
+      f.panel(a+.027,b-.027,h-.397,h-.022,glazing,inset-.082);
+      if(i) f.panel(a-.037,a+.037,y,h,frame,inset-.101);
       if(!light) {
         // Small diamond transoms are clear on Arnold's western elevation.
         for(let j=0;j<2;j++) {
           const u=a+(b-a)*j/2,v=(a+b)/2+(b-a)*j/2;
           for(const s of signs) {
             const A=s<0?h-.413:h-.011, B=s<0?h-.011:h-.413;
-            face(frame,f.p(u,A-.025,-.104),f.p(v,B-.025,-.104),f.p(v,B+.025,-.104),f.p(u,A+.025,-.104));
+            face(frame,f.p(u,A-.025,inset-.104),f.p(v,B-.025,inset-.104),f.p(v,B+.025,inset-.104),f.p(u,A+.025,inset-.104));
           }
         }
       }
     }
-    f.panel(l,r,h-.431,h-.372,frame,-.119);
-    f.box(l-.119,r+.119,-.183,.069,y-.188,y-.023,lintel);
+    f.panel(l,r,h-.431,h-.372,frame,inset-.119);
+    f.box(l-.119,r+.119,-.183,inset,y-.188,y-.023,lintel);
     f.panel(l-.119,r+.119,h+.039,h+.141,lintel,-.092);
   }
   function balcony(f,x,w) {
     const l=x-w*.394,r=x+w*.394;
-    const n=light?9:24;
-    f.box(l,r,-.067,.107,4.109,4.218,trim);
-    f.box(l,r,-.061,.104,4.982,5.063,frame);
+    // The first bay facing the camera has about thirty thin pale
+    // uprights. Recess the railing and leave the cafe visible behind it.
+    const n=light?16:30, half=light?.029:.019;
+    f.box(l,r,-.067,.184,4.109,4.218,trim);
+    f.box(l,r,.029,.145,4.982,5.053,tan,trim);
     for(let i=0;i<n;i++) {
-      const u=l+(i+.49)*(r-l)/n;
-      f.panel(u-.022,u+.022,4.185,4.987,i%3 ? frame : reveal,-.025);
-      if(!light) f.panel(u+.022,u-.022,4.185,4.987,frame,-.025);
+      const u=l+(i+.5)*(r-l)/n;
+      f.panel(u-half,u+half,4.218,4.982,light?tan:stone,.064);
+      if(!light) {
+        const back=f.p(u,4.218,.103),top=f.p(u,4.982,.103);
+        face(frame,f.p(u+half,4.218,.064),back,top,f.p(u+half,4.982,.064));
+        face(reveal,back,f.p(u-half,4.218,.064),f.p(u-half,4.982,.064),top);
+      }
     }
-
     f.box(x-w/2,l,.001,.54,4.13,6.53,cream);
     f.box(r,x+w/2,.001,.54,4.13,6.53,cream);
+    // Short angled shoulders at the head of each opening.
+    for(const side of signs) {
+      const u=side<0?l:r,v=u-side*.074;
+      const a=f.p(u,6.14,.001), b=f.p(v,6.493,.001);
+      const c=f.p(v,6.493,.54), d=f.p(u,6.14,.54);
+      if(side<0) {
+        face(cream,a,b,f.p(u,6.493,.001));
+        face(masonry,a,d,c,b);
+      } else {
+        face(cream,b,a,f.p(u,6.493,.001));
+        face(masonry,b,c,d,a);
+      }
+    }
   }
-  function downpipe(f,u) {
+  function downpipe(f,u,short) {
     const [x,z]=f.uv(u,-.126);
     tube(x,z,.052,.06,6.572,pipe);
     const pt=(u0,y,t)=>f.p(u+u0,y,t);
-    face(pipe,pt(-.054,6.491,-.183),pt(.054,6.491,-.183),pt(.054,6.893,-.93),pt(-.054,6.893,-.93));
+    const knee=s=>pt(s*.054,6.491,-.173), eaves=s=>pt(s*.054,6.825,-.696);
+    face(pipe,knee(-1),knee(1),eaves(1),eaves(-1));
     for (const s of signs) {
-      const a=pt(s*.054,6.494,-.183), b=pt(s*.054,6.89,-.93);
-      const c=pt(s*.054,6.994,-.89), d=pt(s*.054,6.598,-.089);
+      const a=knee(s), b=eaves(s);
+      const c=pt(s*.054,6.918,-.621), d=pt(s*.054,6.598,-.089);
       if (s<0) face(iron,a,b,c,d); else face(iron,d,c,b,a);
+    }
+    if(short) {
+      // The four pipes on the short café front have a short branch
+      // immediately below the gallery, visible against the spandrels.
+      const a=pt(.015,3.463,-.154),b=pt(.091,3.419,-.154);
+      const c=pt(.274,3.741,-.154),d=pt(.198,3.785,-.154);
+      face(pipe,a,b,c,d);
+      if(!light) {
+        const l=pt(.015,3.463,-.085),r=pt(.091,3.419,-.085);
+        const v=pt(.274,3.741,-.085),w=pt(.198,3.785,-.085);
+        face(iron,b,r,v,c);
+        face(pipe,l,a,d,w);
+        face(shadow,d,c,v,w);
+      }
     }
     if(!light) for(const h of [.61,3.88,6.471]) tube(x,z,.071,h,h+.058,iron);
   }
@@ -239,8 +282,6 @@ export function drawDairy(record, datum, bottom, { light, vertex, strip, slab, s
       const x=center+s*2*zBay;
       archedBay(f,x,zBay,true);
       stairs(f,x,zBay*.301,.927);
-      const u=s<0?0:4*zBay;
-      f.panel(u,u+zBay,4.13,6.539,cream);
       upstairs(f,x,zBay);
       const edge=center+s*(1.5*zBay-.019), mid=center+s*r;
       const a=Math.min(edge,mid), b=Math.max(edge,mid);
@@ -308,11 +349,8 @@ export function drawDairy(record, datum, bottom, { light, vertex, strip, slab, s
       if(short?door:i===3||i===9) stairs(f,x,bay*.299,short ? 1.995 : (turn ? 1.546 : 1.195));
       const open=short?turn:turn?i<2:i>=count-2;
       if(open) balcony(f,x,bay);
-      else {
-        f.panel(x-bay/2,x+bay/2,4.13,6.528,cream);
-        upstairs(f,x,bay);
-      }
-      if(i>0 && (short || i%2===1)) downpipe(f,i*bay);
+      else upstairs(f,x,bay);
+      if(i>0 && (short || i%2===1)) downpipe(f,i*bay,short);
     }
     f.panel(0,count*bay,.087,.237,masonry,-.013);
     f.panel(0,count*bay,.485,.538,joint,-.024);
