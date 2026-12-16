@@ -122,11 +122,14 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   // taller half-round windows. The large opening is split in three lights.
   function arcade(a,b,count) {
     const {length,xy,panel,band,face,graded,window,arch}=frame(a,b);
-    const z=2.2, back=light?2.26:3.055;
+    const z=2.2, back=light?2.26:3.055, depth=5.82;
     const pitch=length/count, r=pitch*.383, spring=12.956;
     const head=16.39, crown=cap-1.06;
     graded([length,head,z],[length,crown,z],[0,crown,z],[0,head,z],wall,sill);
     panel(0,length,z,5.483,7.128,wall);
+    // Plate 3, south of the west gateway. Pale rear piers divide paired
+    // lights well behind the front arcade, also visible at an oblique view.
+    panel(0,length,depth,low,5.53,shadow);
     band(0,length,z-.411,z+.114,crown-.446,crown,trim);
     panel(0,length,z-.272,crown,cap,stone);
     panel(0,length,z-.213,6.072,6.354,trim);
@@ -150,8 +153,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
           panel(Math.min(u,u+d*.24),Math.max(u,u+d*.24),z,7.128,spring,trim);
           const front=d<0?z:back, rear=d<0?back:z;
           face(stone,[u,7.128,front],[u,7.128,rear],[u,spring,rear],[u,spring,front]);
-          graded([u,low,d<0?z:5.82],[u,low,d<0?5.82:z],[u,4.57,d<0?5.82:z],[u,4.57,d<0?z:5.82],
-            d<0?sill:recess,d<0?recess:sill);
+          panel(u-.237,u+.237,z-.16,4.38,4.57,stone);
         }
       }
       // Window plane continues behind the arch. The masonry masks the
@@ -166,17 +168,20 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       }
       // Recess the ground arcade. Its shallow arch has a broader radius
       // than the round head above. A pier remains at every bay boundary.
-      const depth=light?2.284:5.82;
-      panel(l,t,depth,low,5.53,dark);
+      graded([l,low,z],[l,low,depth],[l,4.57,depth],[l,4.57,z],sill,recess);
+      graded([t,low,depth],[t,low,z],[t,4.57,z],[t,4.57,depth],recess,sill);
+      window(l+.14,t-.14,depth-.045,.091,4.86,false,'#394346');
+      panel(x-.476,x+.476,depth-.181,low,4.86,sill);
       if (!light) {
-        window(l+.231,t-.231,depth-.045,.14,4.31,true,'#685e50');
+        panel(l+.11,t-.11,depth-.112,3.273,3.438,stone);
+        panel(x-.565,x+.565,depth-.217,low,.433,stone);
       }
       const arcs=light?2:6;
       for (let i=0;i<arcs;i++) {
         const at=(j,d)=>[l+2*r*j/arcs,4.57+2.3*(j/arcs)*(1-j/arcs),d];
         const a=at(i,z),b=at(i+1,z);
         face(wall,a,b,[b[0],5.483,z],[a[0],5.483,z]);
-        if (!light) graded(a,at(i,depth),at(i+1,depth),b,sill,recess);
+        graded(a,at(i,depth),at(i+1,depth),b,sill,recess);
       }
       if (j && !light) {
         panel(k-.511,k+.511,z-.292,crown+.08,cap-.117,trim);
@@ -230,12 +235,13 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
   function galleryRail(f,l,r,back) {
     const {band,face,panel}=f;
     const d=back-.48, lo=5.81, hi=6.48;
-    band(l,r,d-.09,back-.17,lo-.12,lo,stone);
-    band(l,r,d-.08,back-.16,hi,hi+.13,trim);
     if (light) {
-      panel(l,r,d,lo,hi,shadow);
+      panel(l,r,d,lo-.12,hi,shadow);
+      panel(l,r,d-.08,hi,hi+.13,trim);
       return;
     }
+    band(l,r,d-.09,back-.17,lo-.12,lo,stone);
+    band(l,r,d-.08,back-.16,hi,hi+.13,trim);
     const count=Math.round((r-l)/.67);
     const step=(r-l)/count;
     for(let j=0;j<count;j++) {
@@ -243,6 +249,108 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       face(stone,[a,lo,d],[a+.09,lo,d],[b,hi,d],[b-.09,hi,d]);
       face(sill,[b-.09,lo,d-.037],[b,lo,d-.037],[a+.09,hi,d-.037],[a,hi,d-.037]);
       panel(a+.5*step-.066,a+.5*step+.066,d-.064,6.08,6.21,trim);
+    }
+  }
+
+  // In plate 3 the arch over the inner glazing springs much lower
+  // than the vault. Separate its reveal from the open rail and bring
+  // the supporting piers forward, leaving a view through the doors.
+  function innerBays(f,l,t,back,y,corner) {
+    const {panel,band,block,face,graded,window}=f;
+    const count=corner?2:3, pitch=(t-l)/count, radius=pitch*.5-.306;
+    const front=back-.486, glass=back-.066, spring=corner?8.81:11.47;
+    const n=light?4:8, crest=spring+radius;
+    const top=y-.748, transom=3.51;
+    for (let i=0;i<count;i++) {
+      const a=l+i*pitch, b=a+pitch, x=(a+b)/2;
+      if (corner) window(a+.162,b-.162,back-.124,.18,5.31,true,'#675842');
+      galleryRail(f,a+.306,b-.306,back);
+      window(a+.29,b-.29,glass,5.79,crest+.025,false,'#484f4f');
+      panel(x-.064,x+.064,glass-.078,6.59,crest-.037,sill);
+      if (i) {
+        block(a-.306,a+.306,front,back,.024,spring,stone);
+        panel(a-.409,a+.409,front-.071,spring-.267,spring+.056,trim);
+        if (!light) {
+          block(a-.398,a+.398,front-.095,front,low,.667,sill);
+          band(a-.447,a+.447,front-.123,front,spring-.185,spring,trim);
+          panel(a-.316,a+.316,front-.024,spring-.513,spring-.269,shadow);
+          for (let j=-1;j<=1;j++) {
+            const u=a+j*.183;
+            graded([u,spring-.51,front-.056],[u+.08,spring-.39,front-.118],
+              [u,spring-.27,front-.163],[u-.08,spring-.39,front-.118],sill,trim);
+          }
+        }
+      }
+      // The plate shows narrow uprights reaching the lintel and
+      // transom lights above the door heads. Keep the central door open.
+      if (!corner) {
+        panel(a+.296,b-.296,glass,transom,5.31,'#393e3b');
+        for (const d of sides) {
+          const u=x+d*.929;
+          panel(u-.071,u+.071,glass-.167,light ? .024 : transom,5.31,sill);
+          if (!light) {
+            block(u-.079,u+.079,glass-.214,glass-.03,.024,transom,stone);
+            panel(u-.139,u+.139,glass-.24,.024,.4,shadow);
+          }
+        }
+      }
+      if (!light) {
+        panel(x-.055,x+.055,glass-.129,transom,5.31,sill);
+        const key=(u,h,d)=>[x+u,crest+h,front-d];
+        graded(key(-.109,-.04,.09),key(.109,-.04,.09),
+          key(.235,.51,.296),key(-.235,.51,.296),stone,trim);
+      }
+      for (let j=0;j<n;j++) {
+        const at=(k,w,d)=>[x-(radius+w)*cos(PI*k/n),spring+(radius+w)*sin(PI*k/n),d];
+        const p=at(j,.306,front),q=at(j+1,.306,front);
+        const u=at(j,0,front),v=at(j+1,0,front);
+        face(stone,u,v,q,p);
+        face(sill,p,q,[q[0],top,front],[p[0],top,front]);
+        graded(u,at(j,0,glass),at(j+1,0,glass),v,sill,recess);
+      }
+      if (!corner && !light) {
+        // Paired hanging swags between the key and the next pier.
+        for (const d of sides) {
+          const at=(j,h,z)=>{
+            const v=d<0?1-j/6:j/6;
+            return [x+d*(.177+v*(pitch*.5-.25)),crest+.389+v*(1.72*v-1.243)+h,front-z];
+          };
+          for(let j=0;j<6;j++) {
+            face(shadow,at(j,-.104,.062),at(j+1,-.104,.062),at(j+1,0,.228),at(j,0,.228));
+            face(stone,at(j,0,.228),at(j+1,0,.228),at(j+1,.097,.124),at(j,.097,.124));
+          }
+        }
+        if (i) {
+          graded([a,crest+.05,front-.17],[a+.19,crest+.97,front-.11],
+            [a,crest+1.31,front-.34],[a-.19,crest+.97,front-.11],sill,trim);
+        }
+      }
+    }
+    for (const x of [l+.153,t-.153]) {
+      if (light) panel(x-.153,x+.153,front,.024,spring,stone);
+      else {
+        block(x-.153,x+.153,front,glass,.024,spring,stone);
+        panel(x-.216,x+.216,front-.067,spring-.267,spring+.056,trim);
+      }
+    }
+    panel(l,t,glass-.141,spring-.068,spring+.052,stone);
+    if (light) panel(l,t,glass-.184,transom-.058,transom+.082,stone);
+    else band(l,t,glass-.225,glass,transom-.058,transom+.082,stone);
+    band(l,t,front-.064,back,5.31,5.707,sill);
+    panel(l,t,front-.114,5.63,5.778,trim);
+    band(l,t,front-.058,back,top-.102,top+.034,stone);
+    if (!corner) {
+      panel(l,t,front-.04,crest+1.01,crest+1.337,stone);
+      panel(l,t,front-.05,top-.536,top-.302,trim);
+      if (!light) {
+        panel(l,t,front-.026,crest+1.34,top-.54,wall);
+        for (let j=1;j<count;j++) {
+          const u=l+j*pitch;
+          panel(u-.29,u+.29,front-.116,crest+1.38,top-.61,sill);
+          graded([u,crest+1.46,front-.13],[u+.211,top-1.46,front-.151],
+            [u,top-.727,front-.169],[u-.211,top-1.46,front-.122],stone,trim);
+        }
+      }
     }
   }
 
@@ -306,36 +414,7 @@ export function drawManufactures(record,datum,bottom,{light,strip,vertex,slab}) 
       }
     }
     if (!side) {
-      const n=corner?2:3;
-      for (let i=0;i<n;i++) {
-        const a=l+2*r*i/n, b=l+2*r*(i+1)/n;
-        if (corner) window(a+.162,b-.162,back-.124,.18,5.31,true,'#947658');
-        galleryRail(f,a+.162,b-.162,back);
-        // Plates 2 and 5 show a second tier of round arches under
-        // the painted half-moon at the rear of the entrance vault.
-        const radius=(b-a)*.5-.19, base=y-radius-1, m=light?4:6;
-        window(a+.162,b-.162,back-.124,5.79,y-.975,false,'#454f50');
-        if (i) panel(a-.19,a+.19,back-.246,.13,base,sill);
-        if (!light) {
-          const u=(a+b)*.5;
-          panel(u-.072,u+.072,back-.192,5.79,y-1.034,sill);
-          panel(u-.171,u+.171,back-.286,y-1.17,y-.74,stone);
-          if (i) {
-            panel(a-.348,a+.348,back-.287,base-.36,base+.083,stone);
-            panel(a-.394,a+.394,back-.321,base-.13,base+.069,trim);
-          }
-        }
-        for(let j=0;j<m;j++) {
-          const arc=(v,w)=>[(a+b)*.5-(radius+w)*cos(v*PI/m),base+(radius+w)*sin(v*PI/m),back-.246];
-          const p=arc(j,.19),q=arc(j+1,.19);
-          face(stone,arc(j,0),arc(j+1,0),q,p);
-          face(shadow,p,q,[q[0],y-.726,q[2]],[p[0],y-.726,p[2]]);
-        }
-      }
-      const rail=y-r/n-.81;
-      panel(l,t,back-.31,rail-.116,rail+.034,sill);
-      panel(l,t,back-.23,5.312,5.791,sill);
-      panel(l,t,back-.23,y-.99,y-.726,sill);
+      innerBays(f,l,t,back,y,corner);
     } else {
       window(l+.349,t-.349,back-.078,.185,5.442,true,'#947658');
       window(l+.349,t-.349,back-.078,5.963,h-.27,false,'#4b5452');

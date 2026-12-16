@@ -64,7 +64,16 @@ function leafSheet() {
   return [texture(fill,128),texture(new Uint8Array(pixels.buffer),256)];
 }
 
-function plant(shrub,shoots,light,column) {
+// Newberry 417261. The Electrical Court sites are tangent to a 14 m
+// circle at 18 degree intervals, with larger breaks for the approaches.
+// Fit only those sites. Keep both the soil and the close sprays on the arc.
+const court={east:2362.945,north:-3181.09,radius:14,span:TAU/20,depth:.82};
+function courtSite(e,n,a,depth) {
+  return depth===court.depth &&
+    Math.hypot(e-court.east-court.radius*sin(a),n-court.north-court.radius*cos(a))<.02;
+}
+
+function plant(shrub,shoots,light,column,arc) {
   const P=[],U=[],C=[],I=[],rand=sequence(shrub?1933:438);
   // Dark wood and shaded undersides lead to warmer, sunlit new tips.
   function panel(a,b,c,d,k,m,tile=0,tone=0) {
@@ -85,13 +94,27 @@ function plant(shrub,shoots,light,column) {
       [[0,.548,.59],[.05,.44,.37],[.08,.41,.19],[.11,.45,.23],[.33,.5,.51],[.69,.48,.72],[.86,.425,1.09],[.91,.30,1.39],[.935,0,1.43]]) {
       const pts=[];
       for(let i=0;i<steps;i++) {
-        const a=TAU*i/steps;
-        const R=r*(.98+.13*rand()+.09*sin(a*5));
-        const Y=y*(.93+.08*rand()+.03*sin(a*3));
-        if(shrub) pts.push([R*cos(a),Y,R*sin(a)]);
-        else {
-          const j=i<9?i:17-i;
-          pts.push([(j/8-.5)*(.99+.008*rand()),y*(.97+.055*rand()),(i<9?1:-1)*r*(.97+.045*rand())]);
+        if(shrub) {
+          const a=TAU*i/steps;
+          const R=r*(.98+.13*rand()+.09*sin(a*5));
+          const Y=y*(.93+.08*rand()+.03*sin(a*3));
+          pts.push([R*cos(a),Y,R*sin(a)]);
+        } else if(arc) {
+          // Reuse the eight existing panels on either side. Clip the crown
+          // level and overlap the cap by a centimetre inside the next bush.
+          const u=(i<9?i:17-i)/8-.5;
+          const angle=u*(court.span+.02/court.radius);
+          const radius=court.radius+(i<9?-1:1)*r*court.depth;
+          pts.push([radius*sin(angle)/(court.span*court.radius),
+            y*(1+.012*sin(u*15)),(court.radius-radius*cos(angle))/court.depth]);
+        } else {
+          // Adler's clipped borders continue past every pool crossbar.
+          // Fit the ends to the modeled pitch instead of shrinking
+          // each section. Both shoulders meet at the same crest.
+          const j=i<9?i:17-i, end=j===0||j===8;
+          const lift=end?y:r===0?y*(1+.016*sin(j*4)):y*(.98+.04*rand());
+          const reach=end?r:r*(.97+.045*rand());
+          pts.push([j/8-.5,lift,(i<9?1:-1)*reach]);
         }
       }
       if(rings.length) {
@@ -161,13 +184,18 @@ function plant(shrub,shoots,light,column) {
       } else if(shrub) {
         const r=(.635+.054*sin(5*a))*Math.sqrt(1-((y-.46)/.54)**2);
         shoot(r*sin(a),y,r*cos(a),a+.72*rand()-.36,.12+.9*y+rand()*.49,size,tone);
-      } else if(!(i%11)) {
-        const side=i%2?1:-1;
+      } else if(!(i%22)) {
+        const side=i%44?1:-1;
         shoot(side*.49,y,rand()-.5,side*TAU/4,.24+rand()*1.07,size,tone);
-      } else if(i%3) {
+      } else if(i%3&&i%11) {
         const side=i%2?1:-1;
         shoot(rand()-.5,y,side*(.505-.059*y*y),side>0?0:Math.PI,.26+rand()*1.1,size,tone);
-      } else shoot(rand()-.5,.91+(rand()-.5)*.1,(rand()-.5)*.85,a,.21+rand()*.93,size,tone);
+      } else {
+        // A fine fringe stands above the clipped face in the daylight
+        // esplanade photograph. Redirect alternate end sprays to the rim.
+        const z=i%11?(rand()-.5)*.82:(i%4<2?.36:-.36);
+        shoot(rand()-.5,.915+(rand()-.5)*.09,z,a,.42+rand()*.85,size,tone);
+      }
     }
     // Unclipped new growth around the soil edge.
     for(let i=0;!column&&i<(light?13:25);i++) {
@@ -225,13 +253,16 @@ export function createHedges(rows,ground,confidence,detail,topiary=[]) {
     return mat;
   });
   const up=new T.Vector3(0,1,0),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3();
-  for(const kind of ['hedge','shrub','topiary']) for(const shoots of [false,true]) {
+  for(const kind of ['hedge','shrub','topiary','court']) for(const shoots of [false,true]) {
     const shrub=kind==='shrub',column=kind==='topiary',items=[];
-    if(column&&!shoots) continue;
+    const arc=kind==='court';
+    if((column&&!shoots)||(arc&&shoots)) continue;
     for(const [type,e,n,h,yaw,,w,d,bed] of column?topiary:rows) {
-      if(kind!==type) continue;
+      if((arc?'hedge':kind)!==type) continue;
       const rand=sequence(Math.floor(e*71+n*391)),swap=!column&&w<d;
-      const width=shrub?h:swap?d:w,depth=shrub?h:swap?w:d;
+      const curved=type==='hedge'&&courtSite(e,n,yaw*TAU/360,d);
+      if(!shoots&&curved!==arc) continue;
+      const width=curved?court.span*court.radius:shrub?h:swap?d:w,depth=shrub?h:swap?w:d;
       // Rotate the low clipped borders slightly. The tall screens stay
       // aligned with their trellises.
       const turn=shrub ? TAU*rand() : column&&h<1 ? .18*sin(e+n) : 0;
@@ -240,17 +271,22 @@ export function createHedges(rows,ground,confidence,detail,topiary=[]) {
       const lanes=shoots&&kind==='hedge'?Math.max(1,Math.round(depth/1.26)):1;
       for(let j=0;j<lanes;j++) for(let i=0;i<parts;i++) {
         const x=width*((i+.5)/parts-.5),z=depth*((j+.5)/lanes-.5);
-        const E=e+x*cos(a)+z*sin(a),N=n-x*sin(a)+z*cos(a),base=bed??ground(E,N);
-        const v=.65+.56*rand();
+        const tangent=curved?a+x/court.radius:a;
+        const E=curved?court.east+court.radius*sin(tangent):e+x*cos(a)+z*sin(a);
+        const N=curved?court.north+court.radius*cos(tangent):n-x*sin(a)+z*cos(a);
+        const base=bed??ground(E,N),v=.65+.56*rand();
+        const tint=curved?new T.Color(.49+.16*v,.61+.12*rand(),.61+.16*v)
+          :new T.Color(v,.78+.295*rand(),1.85-v*.88);
+        // A half-turn on a curved core would bow it away from the pool.
+        const flip=!arc&&rand()>=.5;
         items.push({e:E,n:N,reach:column?(light?31:56):shoots?(light?17:32):(light?115:175)+width/2,
-          tint:new T.Color(v,.78+.295*rand(),1.85-v*.88),
-          matrix:new T.Matrix4().compose(p.set(E,base-.012,-N),
-            q.setFromAxisAngle(up,-a-(rand()<.5?0:Math.PI)),s.set(width/parts,h*(shoots&&!column?.96+.08*rand():1),depth/lanes))});
+          tint, matrix:new T.Matrix4().compose(p.set(E,base-.012,-N),
+            q.setFromAxisAngle(up,-tangent-(flip?Math.PI:0)),s.set(width/parts,h*(shoots&&!column?.96+.08*rand():1),depth/lanes))});
       }
     }
     if(!items.length) continue;
-    const mesh=new T.InstancedMesh(plant(shrub,shoots,light,column),mats[+shoots],items.length);
-    mesh.name='context:fair:furnishing:'+kind+(shoots?':shoots':'');
+    const mesh=new T.InstancedMesh(plant(shrub,shoots,light,column,arc),mats[+shoots],items.length);
+    mesh.name='context:fair:furnishing:'+(arc?'hedge:court':kind)+(shoots?':shoots':'');
     mesh.receiveShadow=true;mesh.castShadow=!shoots&&!light;
     const write=(j,t)=>{mesh.setMatrixAt(j,t.matrix);mesh.setColorAt(j,t.tint);};
     items.forEach((t,i)=>write(i,t));

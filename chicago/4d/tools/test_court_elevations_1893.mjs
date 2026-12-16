@@ -89,6 +89,18 @@ function electricity(mesh, site) {
   for (const x of [-.94,.94]) near(lantern.depth(x,33.85), 4.5, .3, 'Electricity lantern arch');
 
   const north = elevation(mesh, d, a);
+  // Plate 29. The restaurant screens sit behind five arches, with
+  // single columns and divided fanlights on the adjoining wings.
+  for (let i=-2;i<=2;i++) {
+    const x=6.9*i;
+    assert.ok(north.depth(x,4)-north.depth(x+2.87,4)>3,'restaurant arcade');
+  }
+  for (const side of [-1,1]) for (const bay of [20.74,27.72,34.7]) {
+    const x=side*bay;
+    assert.ok(north.depth(x+1,4)-north.depth(x,4)>.75,'lagoon column');
+    for (const dx of [-.96,.96])
+      assert.ok(north.depth(x,11.6)-north.depth(x+dx,11.6)>.1,'three-part fanlight');
+  }
   assert.ok(north.depth(1.2,21) - north.depth(1.2,22.3) > .15, 'Electricity lunette transom');
   // Sight down onto the canvas at two depths. Both rays would hit
   // the same arcade cornice if the awning vanished.
@@ -165,7 +177,22 @@ function manufactures(mesh, site) {
       near(depth(x+s*.85,37.6,35), .3, .28, 'Manufactures raised eagle wing ' + part);
     }
     assert.ok(depth(0,9,35) - depth(8.4,9,35) > 7, 'Manufactures vaulted entrance ' + part);
+    // Plate 3. Look past the upper rail into a recessed round light,
+    // above its head at the plaster field, then below at the transom.
+    const glass=depth(.49,11.97);
+    near(glass-depth(1.91,11.97),.42,.03,'Manufactures inner arch reveal');
+    near(glass-depth(.49,14.9),.42,.03,'Manufactures frieze above arches');
+    assert.ok(depth(.49,4.15)-depth(.49,3.51)>.16,'Manufactures door transom');
+    assert.ok(depth(.49,1.65)>11,'Manufactures hall visible through doorway');
   }
+  // First run south from the west gate. Read a bay near the middle,
+  // away from corner returns, to catch a flattened Light arcade.
+  const arcade=elevation(mesh,site.parts[8].pts[1],site.parts[4].pts[1]);
+  const middle=-10; // the corner pavilion takes the last 20 m of the run
+  const pane=arcade.depth(middle+1.2,2);
+  near(pane,5.78,.05,'Manufactures ground glazing');
+  near(pane-arcade.depth(middle,2),.136,.025,'Manufactures ground pier');
+  near(pane-arcade.depth(middle,5.36),3.58,.05,'Manufactures arcade reveal');
 }
 
 // Model summits include finials and standards above the mapped roof heights.
