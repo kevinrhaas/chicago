@@ -91,7 +91,7 @@ export function createClothPool({ tier = 'full', workerUrl = new URL('./human-cl
      * result onto `gltf`, the page's parse of the same bytes. True when it did; false when
      * the page must work the source itself (nothing on `gltf` has changed then).
      */
-    async run(bytes, gltf, { base = '', sceneId = null } = {}) {
+    async run(bytes, gltf, { base = '', sceneId = null, bake = null } = {}) {
       if (broken) return false;
       let w = idle.pop() ?? null;
       if (w) clearTimeout(w.idleTimer);
@@ -102,11 +102,19 @@ export function createClothPool({ tier = 'full', workerUrl = new URL('./human-cl
         const c = (data) => resolve(data);
         c.worker = w;
         calls.set(id, c);
-        try { w.postMessage({ id, bytes, base, sceneId, map }, [bytes]); } catch (err) { calls.delete(id); resolve({ id, ok: false, error: String(err) }); }
+        try { w.postMessage({ id, bytes, base, sceneId, map, crowdRun: bake?.run }, [bytes]); } catch (err) { calls.delete(id); resolve({ id, ok: false, error: String(err) }); }
       });
       if (all.has(w)) { idle.push(w); w.idleTimer = setTimeout(() => retire(w), IDLE_S * 1000); }
       if (reply.ok) {
-        try { applyCloth(gltf, reply.delta); stats.carried++; stats.ms += reply.ms ?? 0; return true; } catch (err) { reply.error = String(err?.message ?? err); }
+        try {
+          applyCloth(gltf, reply.delta);
+          if (bake && reply.baked) {
+            if (reply.baked.error) stats.lastBakeError = reply.baked.error;
+            else Object.assign(bake, reply.baked);
+          }
+          stats.carried++; stats.ms += reply.ms ?? 0;
+          return true;
+        } catch (err) { reply.error = String(err?.message ?? err); }
       }
       stats.fellBack++;
       stats.lastError = reply.error ?? null;

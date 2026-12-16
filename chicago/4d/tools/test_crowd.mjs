@@ -637,6 +637,43 @@ for (const fail of [false, true]) {
   layer.dispose();
 }
 
+// T-4370: an open promenade has no doorway to hide an end-of-lap fade.
+// Follow a real fair visitor through both turns and repeated source reads.
+{
+  const { createFairPeople } = await import('../renderers/web/js/fair-people-1893.js');
+  const fair = createFairPeople(() => 9.25);
+  const walks = fair.outdoors({ e: 3199, n: -11086 }, 10000, 1000).filter(o => o.path);
+  const length = o => Math.hypot(o.path[1][0] - o.path[0][0], o.path[1][1] - o.path[0][1]);
+  const woman = walks.filter(o => o.asset_id === 'glessner_frances_m_1904').sort((a, b) => length(a) - length(b))[0];
+  const [[e, n], [x, y]] = woman.path;
+  for (const moving of [false, true]) {
+    const humans = { actors: [], assets: { acquire: () => new Promise(() => {}), release() {} }, shown: true };
+    const layer = crowd.createCrowd({ humans, scene: '1893', tier: 'full' });
+    layer.addSource({ outdoors: (...args) => fair.outdoors(...args).filter(o => o.person === woman.person) });
+    const camera = { position: new THREE.Vector3() };
+    const dt = 1 / 30;
+    let previous, gap = 0, minWeight = 1, start = false, end = false;
+    for (let frame = 0; frame < (2.5 * length(woman) / woman.pace + 4) / dt; frame++) {
+      camera.position.set(e + (moving ? 7 * Math.sin(frame * dt / 4) : 0), 1.6, -n - 8);
+      layer.update(dt, camera);
+      if (frame < 30) continue;
+      const [p] = layer.near(e, n, 100);
+      const [s] = layer.sample(1);
+      assert.equal(p?.key, woman.person);
+      minWeight = Math.min(minWeight, s.wm + s.wf, p.fade);
+      if (previous) gap = Math.max(gap, Math.hypot(p.e - previous.e, p.n - previous.n));
+      start ||= Math.hypot(p.e - e, p.n - n) < 0.05;
+      end ||= Math.hypot(p.e - x, p.n - y) < 0.05;
+      previous = p;
+    }
+    ok(start && end && minWeight >= 0.99 && gap <= woman.pace * dt + 0.001,
+      JSON.stringify({ visitor: woman.person, moving, start, end, minWeight, gap }));
+    layer.dispose();
+  }
+  ok(walks.length === 237 && walks.every(o => o.returnPath?.[0] === o.path[1] && o.returnPath[1] === o.path[0]),
+    'every fair walk returns on its own surveyed stretch');
+}
+
 // ── T-3553 (owner, 2026-11-29, the flowers jaunt: people "just appear ... they should walk out the
 // front door"): in and out by the door, on from a figure let go, and everyone in place at a cut ──
 {

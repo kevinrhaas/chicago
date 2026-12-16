@@ -148,6 +148,17 @@ The upload check compares the two answers across the 255 and 65,535
 boundaries, including a run without multi-draw. A cold arrival can still
 pause for other work. The display's refresh rate is not the town's frame rate.
 
+## Preparing shared bodies on Full (T-4359)
+
+On Full, the worker that fits a shared body's clothing can prepare its
+geometry and animation texture too. The page applies the measured colours.
+A separate short-lived worker parses the appearance table and returns up
+to 32 records per message. Shared model parses start in separate tasks.
+If the worker cannot carry a material or the pieces differ, the page builds
+the same body in steps, including its garment binding. The existing task
+queue still chooses which ready body goes next. The immediate view, the
+distant cards and the frame budget still need a hardware comparison.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s

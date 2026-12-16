@@ -56,6 +56,14 @@ Keep the draws and their exact IDs. Compare cold arrival and a turn from
 Glessner House with the same visible scene and test the answers against
 the ray cast. T-4325 still tracks the time to see the people at full detail.
 
+## Preparing shared bodies on Full (T-4359)
+
+Compare the worker and page paths for cold arrivals on the same street.
+Track first visible body, last arrival, nearest rig wait, missing people,
+cloth, card pixels and actual presented frames. Check unsupported silver
+materials and changes of detail while sources are in flight. T-4325 stays
+open for the sustained scene budget and validation on the target devices.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 Keep the straight crossings and competing arrivals in the gate. Track time
