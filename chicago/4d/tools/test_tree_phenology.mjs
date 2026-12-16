@@ -336,3 +336,44 @@ console.log('PASS clipped evergreen leaf masks without opaque green wood, all LO
   retire(first,last,middle,repeat);
 }
 console.log('PASS staggered opening, shedding and local autumn colour on one dated elm');
+
+// T-4381. Let the real calendar change both coverage and scale. A small
+// April spray and the same long July spray must start on the same wood.
+// The fixture exercises each calendar without asserting any planting date.
+for (const year of [1812,1835,1871,1893,1904,1933]) {
+  const elm = {...spec('ulmus_americana_vase'), form:'gallery', h:[18,18]};
+  for (const lod of ['near','mid']) {
+    let skeleton, summer;
+    for (const [name,md] of [['summer','07-15'],['spring','04-25'],['fall','10-15'],['winter','02-15']]) {
+      const season = seasonCrown(name,year+'-'+md);
+      const t = buildTreeTemplate(elm,year,lod,{skeleton,season,...datedTreeCrown(elm,year,season)});
+      skeleton = t.skeleton;
+      const {position,uv} = t.leaves.attributes;
+      if (name==='winter') {
+        assert.equal(position.count,3,'only the empty leaf batch remains');
+        assert(skeleton.winter.fringe.length>0);
+      } else {
+        const sites = [];
+        for (let i=0;i<position.count;i+=lod==='near' ? 8 : 4) {
+          const u=uv.getX(i), centre=(Math.floor(u*4)+.5)/4;
+          const p = new THREE.Vector3().fromBufferAttribute(position,i);
+          const q = new THREE.Vector3().fromBufferAttribute(position,i+1);
+          sites.push(p.lerp(q,(centre-u)/(uv.getX(i+1)-u)));
+        }
+        if (name==='summer') summer=sites;
+        else {
+          assert(sites.length>0 && sites.length<summer.length);
+          let k=0;
+          for (const site of sites) {
+            while (k<summer.length && site.distanceTo(summer[k])>1e-5) k++;
+            assert(k<summer.length && site.distanceTo(summer[k])<=1e-5,
+              season.date+' '+lod+' bud stays on its summer twig');
+            k++;
+          }
+        }
+      }
+      retire(t);
+    }
+  }
+}
+console.log('PASS elm bud positions through six seasonal calendars');

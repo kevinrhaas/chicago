@@ -133,7 +133,7 @@ const meanY = (l, P) => l.reduce((s, g) => s + P[g * 3 + 1], 0) / l.length;
 
 
 /** Trims refined, by piece name, at the levels in REFINE_LODS. */
-export const REFINE = /(lapels|revers|collar|stock|neckcloth|neckband|strap|frills?|four_in_hand_tie|waistcoat[a-z_0-9]*?)(_lod\d+)?$/;
+export const REFINE = /(lapels|revers|collar|stock|neckcloth|neckband|strap|frills?|white_cuffs|four_in_hand_tie|waistcoat[a-z_0-9]*?)(_lod\d+)?$/;
 export const REFINE_LODS = /_lod0$/;
 /** Edge relaxing before subdividing (Taubin pairs along the outline, in the cloth's plane). */
 export const OUTLINE_ITERS = 10;
@@ -638,6 +638,56 @@ function evenShoulders(coat, J) {
   }
   si.needsUpdate = true; sw.needsUpdate = true;
   return active.length;
+}
+
+// T-4379. The shirtwaist is a separate piece. Dropping the arms pulled
+// the jacket's opening outwards at the clavicles and folded its revers
+// through the jacket. Move both edges together, keeping the lace tucked
+// inside the opening, and leave room for the thickness of the folded edge.
+function fitJacketFront(coat, revers) {
+  const J = bindJoints(coat), neck = J.neck_01;
+  if (!neck || !J.upperarm_l || !J.upperarm_r) return;
+  const half = Math.abs(J.upperarm_l[0] - J.upperarm_r[0]) / 2;
+  if (!(half > 0)) return;
+  const { skinIndex: si, skinWeight: sw } = coat.geometry.attributes;
+  const bones = coat.skeleton.bones;
+  for (const mesh of [coat, revers]) {
+    const W = weldMeshes([mesh]);
+    for (let g = 0; g < W.G; g++) {
+      const i = g * 3, x = W.P[i], y = W.P[i + 1] - neck[1], z = W.P[i + 2] - neck[2];
+      const span = Math.abs(x) / half;
+      if (span >= 0.84) continue;
+      // A 12 mm overlap at the corner of the V, fading across the shoulder.
+      const r = Math.hypot((span - 0.39) / 0.30, (y - 0.006) / 0.09, (z - 0.06) / 0.075);
+      const overlap = Math.max(0, 1 - r * r);
+      W.P[i] -= Math.sign(x) * 0.012 * overlap * overlap;
+      if (mesh === revers) {
+        const roll = THREE.MathUtils.smoothstep(y, -0.21, -0.06);
+        W.P[i + 1] += 0.0025 * roll;
+        W.P[i + 2] += 0.003 * roll;
+        continue;
+      }
+      // In the chest panel the clavicle carries the seam. Return the
+      // weight to the arm gradually before the sleeve starts.
+      const blend = (1 - THREE.MathUtils.smoothstep(span, 0.46, 0.84))
+        * THREE.MathUtils.smoothstep(y, -0.20, -0.10);
+      if (!blend) continue;
+      for (const [, v] of W.members[g]) {
+        let arm = -1, cl = -1;
+        for (let k = 0; k < 4; k++) {
+          const name = bones[si.getComponent(v, k)]?.name;
+          if (name?.startsWith('upperarm_')) arm = k;
+          if (name?.startsWith('clavicle_')) cl = k;
+        }
+        if (arm < 0 || cl < 0) continue;
+        const transfer = sw.getComponent(v, arm) * blend;
+        sw.setComponent(v, arm, sw.getComponent(v, arm) - transfer);
+        sw.setComponent(v, cl, sw.getComponent(v, cl) + transfer);
+      }
+    }
+    writeBack(W, graphNormals(W.P, W.tris, W.G));
+  }
+  sw.needsUpdate = true;
 }
 
 /** A lapel lies on the chest: drawn, the peaks of a frock coat's reached up over the top of the
@@ -1335,6 +1385,10 @@ export function* refineTrimsSteps(root) {
     const lod = (/_lod(\d+)$/.exec(piece.name) ?? [0, 0])[1], sfx = (m) => (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod;
     const on = skinned.find((m) => pr.on.test(m.name) && sfx(m)); if (!on) continue;
     yield;
+    if (/_lady_jacket_revers_lod[01]$/.test(piece.name)) {
+      fitJacketFront(on, piece);
+      yield;
+    }
     (report.pressed ??= []).push({ mesh: piece.name, points: weightsFrom(piece, on) });
   }
   root.userData.chicagoTrim = report;

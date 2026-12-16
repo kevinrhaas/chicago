@@ -52,8 +52,80 @@ for(const kind of ['planter','flowerbed']) for(const light of [true,false]) {
     }
     if(flag) upper++; else lower++;
   }
-  assert(upper>0 && 3*upper===2*lower,'two guides on each five-petalled flower');
+  if(kind==='planter') {
+    assert(upper>0 && 3*upper===2*lower,'two guides on each five-petalled flower');
+  } else {
+    // Both triangles at a petal's base meet the same stem. Group by
+    // position so a guide on a rose cannot mask a missing one elsewhere.
+    const p=petals.attributes.position, heads=new Map();
+    for(let i=0;i<uv.count;i++) {
+      if(uv.getY(i)!==-5) continue;
+      const key=[p.getX(i),p.getY(i),p.getZ(i)].join();
+      if(!heads.has(key)) heads.set(key,{bases:0,guides:0});
+      const head=heads.get(key);
+      head.bases++;
+      if(uv.getX(i)>6) head.guides++;
+    }
+    let single=0, double=0;
+    for(const {bases,guides} of heads.values()) {
+      if(bases===10) {
+        assert.equal(guides,4,'two upper petals on a single bloom');
+        single++;
+      } else {
+        assert.equal(bases,light?18:20,'a second whorl of four or five petals');
+        assert.equal(guides,0,'no geranium markings on double roses');
+        double++;
+      }
+    }
+    assert(single>0 && double>0,'both forms in the bed');
+    const faces=light?2:6;
+    assert.equal(upper,2*faces*single);
+    assert.equal(lower,3*faces*single+(5*faces+(light?8:10))*double);
+  }
   body.dispose(); petals?.dispose();
+}
+
+// T-4381. The radial origin of every geranium must touch a shoot,
+// including the long runners below the lip. A leaf whose limbus hides
+// a gap between petiole and veins would fail when it droops in heat.
+function geraniumJoints(g) {
+  const {position:p,fairPlant:part,gardenLeaf:uv}=g.attributes;
+  const sockets=new Map(), stems=[];
+  for (let i=0;i<p.count;i++) {
+    if (part.getX(i)!==1) continue;
+    if (uv.getY(i)===-1) stems.push(i);
+    if (uv.getX(i)===4 && uv.getY(i)===3) {
+      const point=[p.getX(i),p.getY(i),p.getZ(i)];
+      sockets.set(point.join(),point);
+    }
+  }
+  assert(sockets.size>120);
+  for (const [x,y,z] of sockets.values()) {
+    assert(stems.some(i=>Math.hypot(p.getX(i)-x,p.getY(i)-y,p.getZ(i)-z)<.0042),
+      'geranium has an attached leaf stalk');
+  }
+}
+
+// A dropped petal must follow its actual soil triangle, never a flat
+// plane through the bowl. Measure every vertex above that support.
+function petalsOnSoil(g,isPetal) {
+  const {position:p,fairPlant:part}=g.attributes;
+  const petals=[], soil=[];
+  for(let i=0;i<p.count;i+=3) {
+    if (part.getX(i)!==0) continue;
+    const tri=[i,i+1,i+2].map(j=>[p.getX(j),p.getY(j),p.getZ(j)]);
+    if (isPetal(i)) petals.push(...tri);
+    else soil.push(tri);
+  }
+  assert(petals.length>=72);
+  for(const [x,y,z] of petals) assert(soil.some(([[a,b,c],[d,e,f],[h,k,l]])=>{
+    const det=(f-l)*(a-h)+(h-d)*(c-l);
+    if (Math.abs(det)<1e-9) return false;
+    const u=((f-l)*(x-h)+(h-d)*(z-l))/det;
+    const v=((l-c)*(x-h)+(a-h)*(z-l))/det;
+    const w=1-u-v, gap=y-(u*b+v*e+w*k);
+    return Math.min(u,v,w)>-1e-5 && gap>.0008 && gap<.0041;
+  }),'fallen petal intersects or floats over its soil');
 }
 
 // The soil surface is inset in the 1893 urn and survives bedding removal.
@@ -61,6 +133,8 @@ for(const kind of ['planter','flowerbed']) for(const light of [true,false]) {
 for (const light of [true,false]) {
   const {body}=fairFlowers('urn',null,light,true);
   const {position:p,fairPlant:part}=body.attributes;
+  geraniumJoints(body);
+  if (!light) petalsOnSoil(body,i=>body.attributes.gardenLeaf.getY(i)<-15);
   const relief=new Set();
   for(let i=0;i<p.count;i++) {
     if(part.getX(i)!==0 || p.getY(i)<.598 || Math.hypot(p.getX(i),p.getZ(i))>.29) continue;
@@ -77,9 +151,13 @@ const pots=createFairFlowers([['planter',0,0,1,0,'#c94647'],
   ['flowerbed',1900,-3380,.4,0,'#ddb8aa',1,.5]],()=>0,null,'full');
 const pot=pots.meshes.find(m=>m.name.endsWith(':clay')).geometry;
 const {position,uv,garden}=pot.attributes;
+petalsOnSoil(pot,i=>garden.getY(i)===6);
 const rims=new Map(),plain=new Map(), wear=new Set();
+let ephemera=0, pollen=0;
 for (let i=0;i<position.count;i+=3) {
   if (garden.getZ(i)>0) {
+    if (garden.getY(i)===5) ephemera++;
+    if (garden.getY(i)===4) pollen++;
     for (let j=i;j<i+3;j++) {
       assert.equal(Math.floor(garden.getW(j)/262144),63,'spent capsule and trumpet age together');
     }
@@ -90,6 +168,8 @@ for (let i=0;i<position.count;i+=3) {
     wear.add(w);
   }
 }
+assert(pollen>0 && 5*ephemera===8*pollen,
+  'the five filaments and three style faces shed with the five anthers');
 assert(wear.size>100,'age varies between petunia leaves');
 for(let i=0;i<position.count;i++) {
   const key=[position.getX(i),position.getY(i),position.getZ(i)].join();
@@ -111,4 +191,4 @@ assert(tepalBases.size>0 && [...tepalBases.values()].every(n=>n===12),
   'six tepals with two faces at the base of each');
 for (const mesh of pots.meshes) { mesh.geometry.dispose(); mesh.dispose(); }
 pots.meshes[0].material.dispose();
-console.log('PASS fixed rose calyx, closed hip, urn soil, geranium guides, petunia capsules and gladiolus tepals');
+console.log('PASS rose calyx, hip, attached geranium leaves, soil petals, geranium guides, spent petunias and gladiolus tepals');

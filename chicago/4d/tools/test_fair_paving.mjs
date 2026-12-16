@@ -5,6 +5,7 @@ import {pavingData} from '../renderers/web/js/paving-data.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { register } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
@@ -44,8 +45,24 @@ for (const m of sample) { m.geometry.dispose(); m.material.dispose(); }
 
 for (const year of ['1893','1933']) {
   const doc=JSON.parse(await readFile(new URL('../data/context/'+year+'.json',import.meta.url)));
+  // T-4377: render the compact 1893 layers in both modes. Compare the
+  // resulting vertices and faces to the original text layers below.
+  let delivered=doc;
+  if (year==='1893') {
+    const input=JSON.stringify(doc.fair_walks);
+    const packed=execFileSync('python3',['-c',`
+import json, sys
+from pack_paving import pack_walk
+print(json.dumps([pack_walk(layer) for layer in json.load(sys.stdin)]))
+`],{cwd:new URL('./',import.meta.url),input,maxBuffer:8*1024*1024});
+    assert.ok(packed.length<Buffer.byteLength(input),'packed 1893 layers must save bytes');
+    delivered={...doc,fair_walks:JSON.parse(packed)};
+    for (const [i,layer] of delivered.fair_walks.entries()) {
+      assert.deepEqual(pavingData(layer),pavingData(doc.fair_walks[i]));
+    }
+  }
   for (const detail of ['light','full']) {
-    const walks=fairWalks(doc,ground,confidence,detail);
+    const walks=fairWalks(delivered,ground,confidence,detail);
     assert.equal(walks.length,doc.fair_walks.length);
     for (const [index,{geometry,material}] of walks.entries()) {
       const {finish}=doc.fair_walks[index];

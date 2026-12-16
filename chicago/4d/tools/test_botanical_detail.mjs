@@ -396,7 +396,7 @@ console.log('PASS reversible fortnight, dry spell, canopy competition and water 
     for(const [lod,coarse] of [['near',false],['mid',false],['mid',true],['far',false]]) {
       const tree = lod==='near' ? near : buildTreeTemplate(spec,seed,lod,{skeleton,coarse});
       const p = tree.leaves.attributes.position;
-      const stride = lod==='near' ? 6 : 4;
+      const stride = 4; // each near fork now has two independently twisted sprays
       assert(p.count>0 && p.count%stride===0);
       let curved = 0;
       for(let i=0;i<p.count;i+=stride) {

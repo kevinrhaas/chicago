@@ -57,6 +57,23 @@ for (const detail of ['full', 'light']) {
   for (const id of ['womans_building', 'palace_fine_arts', 'foreign_sweden', 'inlet_soda']) {
     assert.ok(footprints.some(f => f.id.startsWith(id + ':')), 'missing boundary for ' + id);
   }
+  // T-4384. Plate 45 has a clear approach between two planted wings.
+  const east=city.doc.fair_furnishings.filter(([,e,n])=>
+    e>4326 && e<4352 && n>-11160 && n<-11040);
+  const trees=east.filter(([k])=>k==='deciduous');
+  const bank=east.filter(([k])=>k==='shrub');
+  for (const side of [-1,1]) {
+    const wing=([,,n])=>side*(n+11097.2)>18;
+    assert.ok(trees.filter(wing).length>=4,'trees flank the peaked shelters');
+    assert.ok(bank.filter(wing).length>=6,'planting along each bank');
+  }
+  for (const [kind,e,n,h] of [...trees,...bank]) {
+    assert.ok(dry(e,n),'plant root on dry ground');
+    const radius=h*(kind==='shrub'?.5:.35);
+    assert.ok(Math.abs(n+11097.2)>3+radius,'clear six-metre entrance');
+    assert.ok(Math.abs(e-4336.6)>5+radius,'clear ten-metre quay');
+    if (kind==='deciduous') assert.ok(h<7,'tree below upper windows');
+  }
   const camera = new THREE.PerspectiveCamera(65, 1, .1, 5000);
   const walker = createWalker({ camera, terrain, spawn: start });
   walker.setContextFootprints((e, n) => city.footprintsNear(e, n));

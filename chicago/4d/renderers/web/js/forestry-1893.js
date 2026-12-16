@@ -48,10 +48,11 @@ export function drawForestry(record,datum,bottom,{light,vertex,strip,slab,decks,
     const long=i%2===0, w=long?L:W, bays=long?33:13;
     const at=[plan,(x,z)=>plan(L-z,x),(x,z)=>plan(L-x,W-z),(x,z)=>plan(z,W-x)][i];
     const panel=(l,r,z,y,h,tint)=>strip(at(l,z),at(r,z),datum+y,datum+h,tint);
-    function timber(x,y,u,h,z,half,tint) {
+    function timber(x,y,u,h,z,half,tint,both=true) {
       const span=Math.hypot(u-x,h-y), dx=half*(h-y)/span, dy=half*(u-x)/span;
       const face=[ [x+dx,y-dy],[u+dx,h-dy],[u-dx,h+dy],[x-dx,y+dy] ];
-      for(const j of [0,1,2,0,2,3,2,1,0,3,2,0])vertex(at(face[j][0],z),datum+face[j][1],tint);
+      for(const j of [0,1,2,0,2,3])vertex(at(face[j][0],z),datum+face[j][1],tint);
+      if(both)for(const j of [2,1,0,3,2,0])vertex(at(face[j][0],z),datum+face[j][1],tint);
     }
     strip(at(0,0),at(w,0),bottom,datum+floor,walnut);
     panel(0,w,0,eave-.28,eave,walnut);
@@ -105,9 +106,19 @@ export function drawForestry(record,datum,bottom,{light,vertex,strip,slab,decks,
         timber(m,3.43,m+s*.51,3.92,z-.03,.058,pine);
         const u=m+s*.94;
         for(const dir of [-1,1])timber(u-.62,5-.6*dir,u+.62,5+.6*dir,z+.04*dir,.05,pine);
-        if(!light) {
+        if(!light || !long) {
           timber(u-.64,5,u+.64,5,z-.08,.046,pine);
           timber(u,4.36,u,5.64,z-.09,.046,pine);
+        }
+        if(!long && !light) {
+          // Small solid lozenges cover the spoke joints in the end view.
+          for(const side of [-1,1]) {
+            vertex(at(u,z-.11),datum+5-.18*side,oak);
+            vertex(at(u+.17*side,z-.11),datum+5,oak);
+            vertex(at(u-.17*side,z-.11),datum+5,oak);
+          }
+        }
+        if(!light) {
           for(const dx of [-.7,.7])timber(u+dx,4.04,u+dx,5.86,z+.1,.036,oak);
         }
       }
@@ -160,8 +171,21 @@ export function drawForestry(record,datum,bottom,{light,vertex,strip,slab,decks,
     for(let j=0;j<count;j++) {
       const x=offset+(long?j:j+1)*span;
       panel(x+.095,x+span-.095,depth-.03,shoulder+.18,spring-.21,long?glass:walnut);
-      for(const s of [-1,1])timber(x+.16,s>0?shoulder+.18:spring-.21,x+span-.16,
-        s>0?spring-.21:shoulder+.18,depth-.06,.061,pine);
+      if(long) {
+        for(const s of [-1,1])timber(x+.16,s>0?shoulder+.18:spring-.21,x+span-.16,
+          s>0?spring-.21:shoulder+.18,depth-.06,.061,pine);
+      } else {
+        // The end photograph shows a mullion between two crossed screens
+        // in each frame, with a pronounced dark line below the sill.
+        const lo=shoulder+.18, top=spring-.21;
+        for(const u of [x+.1,x+span/2,x+span-.1])panel(u-.064,u+.064,depth-.14,lo,top,pine);
+        for(const y of [lo,top])panel(x,x+span,depth-.17,y-.063,y+.063,pine);
+        panel(x,x+span,depth-.13,lo-.14,lo-.062,shade);
+        for(const u of [x,x+span/2]) {
+          timber(u+.13,lo,u+span/2-.13,top,depth-.06,.039,pine,false);
+          timber(u+.13,top,u+span/2-.13,lo,depth-.09,.039,pine,false);
+        }
+      }
     }
     if(long) {
       strip(at(offset,hip),at(hi,hip),datum+spring,datum+ridge,tan[0],at(hi,W/2),at(offset,W/2));
@@ -174,11 +198,51 @@ export function drawForestry(record,datum,bottom,{light,vertex,strip,slab,decks,
         for(const k of [0,1])timber(x,spring+k*.63,r,spring+(1-k)*.63,hip,.046,walnut);
       }
     } else {
-      vertex(at(hip,end),datum+spring,oak);
-      vertex(at(w-hip,end),datum+spring,oak);
-      vertex(at(w/2,end),datum+ridge,oak);
+      // Picturesque World's Fair. Vertical bark strips meet the sloping
+      // bargeboards. A short open truss and pendant frame the gable peak.
+      const mid=w/2, half=mid-hip, n=light?24:60;
+      const roof=x=>ridge-Math.abs(mid-x)*(ridge-spring)/half;
+      // Each strip shares the edge of its neighbour. Keep the slight
+      // relief inside the frame and taper to a single point at each lip.
+      const batten=j=>at(mid+half*j/n,end-(j%2?.024:0));
+      const top=j=>datum+ridge-Math.abs(j)*(ridge-spring)/n;
+      for(let j=-n;j<n;j++) {
+        const l=batten(j), r=batten(j+1);
+        const tint=[pine,tan[0],oak,tan[1]][(j+n)%4];
+        if(j<n-1) {
+          vertex(l,datum+spring,tint);
+          vertex(r,datum+spring,tint);
+          vertex(r,top(j+1),tint);
+        }
+        if(j>-n) {
+          vertex(l,datum+spring,tint);
+          vertex(r,top(j+1),tint);
+          vertex(l,top(j),tint);
+        }
+      }
+      const chord=ridge-.96;
+      panel(mid-2.72,mid+2.72,end-.16,chord-.063,chord+.063,pine);
+      panel(mid-.07,mid+.07,end-.19,chord-.34,ridge,pine);
+      panel(hip,w-hip,end-.08,spring-.054,spring+.054,walnut);
       for(const s of [-1,1]) {
-        const lip=w/2+s*(w/2-hip);
+        for(const j of [0,1,2]) {
+          const x=mid+s*j*.85, u=x+s*.85;
+          timber(x,chord,u,roof(u),end-.1,.055,pine,false);
+          if(j)panel(x-.046,x+.046,end-.14,chord-.18,roof(x),pine);
+        }
+        if(!light) {
+          // The colored plate resolves a double diamond in the middle.
+          for(const r of [.23,.39]) {
+            const x=mid+s*r, y=spring+1.02;
+            for(const k of [-1,1])timber(mid,y+k*r*1.38,x,y,end-.066+.01*k,.028,walnut,false);
+          }
+          // Exposed ends of the rafters beneath the roof trim.
+          for(let j=1;j<=15;j++) {
+            const x=mid+s*half*j/16;
+            panel(x-.05,x+.05,end-.155,roof(x)-.22,roof(x),walnut);
+          }
+        }
+        const lip=mid+s*half;
         timber(lip,spring,w/2,ridge,end-.08,.126,pine);
         for(let j=0;j<12;j++) {
           const x=k=>lip+(w/2-lip)*k/12, y=k=>spring+(ridge-spring)*k/12;

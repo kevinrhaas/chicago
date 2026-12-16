@@ -96,7 +96,9 @@ export function fairFlowers(kind,tint,light,close) {
       last=next;
     }
     stoneVertices=body.p.length/3;
-    potSoil(last.map(([p])=>p),.614,close,(a,b,c,k)=>tri(a,b,c,0x60432a,...k));
+    const fallen=p=>[...p.slice(0,4),p[4]-17];
+    potSoil(last.map(([p])=>p),.614,close,(a,b,c,k)=>tri(a,b,c,0x60432a,...k),
+      light ? null : (a,b,c)=>tri(fallen(a),fallen(b),fallen(c),0xcb4935,.53,.79,.94));
   }
 
   function tub() {
@@ -153,19 +155,25 @@ export function fairFlowers(kind,tint,light,close) {
   function leaf(p,a,r,lift,col,detail,shade=1) {
     const v=(t,s,h)=>at(p,a,r*t,r*(lift*t+h),s*r);
     const soft=close&&!light;
-    const n=detail?27:soft?15:close?10:6;
-    const roll=.11*sin(a*11+31*p[1]);
+    // The bedding shares the scalloped margin shader at both detail
+    // levels. Spend fewer triangles on its rim to allow a second whorl.
+    const n=bed?(light?8:12):detail?24:soft?15:close?10:6;
+    const roll=.22*sin(a*11+31*p[1]), age=.5+.5*cos(17*a+41*p[0]-18*p[2]);
+    const cant=.13*sin(11*a+23*p[1]);
     const rim=(j,f)=>{
       const t=turn*j/n;
-      const l=soft?1.046+.046*sin(t*4+a):j%2?1:.791;
-      const q=v(.31+f*.77*l*cos(t),.91*l*f*sin(t),
-        .29*f-.29*f*f*(1+cos(t))+.066*f+.101*sin(3*t)*f+roll*sin(t)*f+.036*sin(7*t+a)*f*f);
-      // Radial leaf coordinates, separate from rectangular sprig UVs.
-      if (close && !light) q.push(f*cos(t),3+f*sin(t));
+      // Broader distal lobes, asymmetrical shoulders and a basal notch
+      // around the stalk. Older trailing blades curl down at the margin.
+      const l=close?1.061+.065*sin(4*t+a):j%2?1:.791;
+      const x=f*l*(.31+.85*cos(t)), side=f*l*sin(t)*(.88+cant*cos(t));
+      const cup=f*(.28-.23*f)+f*f*(.15-.39*age-.18*cos(t));
+      const q=v(x,side,cup+side*roll+f*(.096*sin(3*t+cant)+.054*sin(7*t+a)));
+      if (bed) q[1]=Math.max(.025,q[1]);
+      if (close) q.push(f*cos(t),3+f*sin(t));
       return q;
     };
-    const mid=v(.28,0,0);
-    if (close && !light) mid.push(0,3);
+    const mid=v(0,0,0);
+    if (close) mid.push(0,3);
     // Reuse rim points so veins and lobes curve smoothly. The radial
     // coordinates in the material trace the raised ribs onto the blade.
     const border=Array.from({length:n},(_,i)=>rim(i,1));
@@ -182,7 +190,7 @@ export function fairFlowers(kind,tint,light,close) {
   }
   // Petals spread over an inclined receptacle. Some heads face the path,
   // others the sky. Keep an ochre eye and a dark throat even in Light.
-  function bloom(center,a,r,tilt,col,detail) {
+  function bloom(center,a,r,tilt,col,detail,double=false) {
     corolla=center;
     const sx=cos(tilt),sy=sin(tilt), t0=rand()*turn;
     function v(t,w,h,side=0) {
@@ -190,7 +198,8 @@ export function fairFlowers(kind,tint,light,close) {
       return at(center,a,r*(x*sx+h*sy),r*(h*sx-x*sy),r*z);
     }
     // Slightly cupped and newly opened florets among mature umbels.
-    const openness = close ? .64+.36*Math.sin(t0*2.5)**2 : 1;
+    // A few rolled florets open among the petals on the same umbel.
+    const openness = close ? .36+.64*(1-Math.abs(cos(t0*2.5))**8) : 1;
     r *= openness;
     const n=5;
     // The upper pair of a geranium straddles the uphill axis of its
@@ -206,13 +215,14 @@ export function fairFlowers(kind,tint,light,close) {
       // The two upper petals extend past the three lower ones. A cupped
       // surface rolls over near its rim. The outer vertices deliberately
       // extend past the rounded margin cut by the shared depth/colour shader.
-      const upper=i<2;
+      const upper=!double && i<2;
       const span=(upper?1.093:.927)+.047*sin(13*t);
-      const width=(upper?.469:.391)+.034*cos(8*t);
+      const width=(double?.554:upper?.469:.391)+.034*cos(8*t);
       const turnBack=(upper?1.12:1.65)+.47*cos(t0+3*t);
       function blade(x,y) {
         const curl=Math.max(0,y-.67);
-        const h=rise*y+.101*x*x+.109*x*y*sin(4*t)-turnBack*curl*curl;
+        const h=rise*y+.101*x*x+.109*x*y*sin(4*t)-turnBack*curl*curl
+          +.13*curl*sin(7*x+2*t)+.19*(1-openness)*x*x;
         const pos=v(t,span*y,h,width*x+.078*y*y*cos(5*t));
         // The extra band identifies the upper pair's nectar guides.
         // Keep the two tissue flags outside the local [-2,2] span.
@@ -241,6 +251,23 @@ export function fairFlowers(kind,tint,light,close) {
       }
     }
     if (!close) { corolla=null; return; }
+    // Flinn lists tea roses for July. Mix open heads with cupped
+    // doubles, keeping the second whorl on the same seasonal centre.
+    if (double) {
+      const count=detail?5:4;
+      for (let i=0;i<count;i++) {
+        const t=roll+(i+.5)*turn/count;
+        const height=.55+.24*(1-openness)+.069*sin(5*t+t0+i);
+        const inner=(x,y)=>{
+          const p=v(t,.43*y-.08*x*x,height*y+.053*x*x,.31*x+.17*y*y);
+          p.push(x,y-5);
+          return p;
+        };
+        const base=inner(0,0), tip=inner(0,1.11);
+        tri(base,inner(-1.75,.63),tip,col,.36,.77,1.28);
+        tri(base,tip,inner(1.75,.63),col,.36,1.28,.96);
+      }
+    }
     // Keep the pollen yellow in the beds, independent of petal tint.
     if (bed) target=body;
     const count=detail?5:3;
@@ -282,7 +309,14 @@ export function fairFlowers(kind,tint,light,close) {
         part=1;
         continue;
       }
-      stem(base,end,.008);
+      // Let the weight of the umbel pull a bowed branch away from
+      // its root. Preserve the original sequence of flowering nodes.
+      if (light) stem(base,end,.008);
+      else {
+        const bend=at(origin,a,.058+.5*length,.5*(.591+end[1])+.036,.024*cos(i*7));
+        stem(base,bend,.008);
+        stem(bend,end,.0055);
+      }
       for (let j=0;j<(light?3:5);j++) {
         const t=a+j*2.41;
         const u=at(end,t,.048+rand()*.039,-.036+rand()*.044);
@@ -339,12 +373,12 @@ export function fairFlowers(kind,tint,light,close) {
   function core(x,z,rx,rz,h,a,col) {
     // Gather the lower branches onto small rooted stools. Let the
     // foliage overhang the shaded foot instead of cutting straight down.
-    const sides=bed?7:5;
+    const sides=bed?(close?6:7):5;
     const ring=(q,y)=>Array.from({length:sides},(_,i)=>{
       const t=i*turn/sides+a, k=q*(.86+.18*rand());
       return [x+k*rx*cos(t),h*(y+.114*rand()*y),z+k*rz*sin(t)];
     });
-    const low=ring(bed?.876:.245,0), mid=ring(bed?1:.89,.38), top=ring(bed?.83:.74,.743);
+    const low=ring(bed?.64:.245,0), mid=ring(bed?1:.89,.38), top=ring(bed?.83:.74,.743);
     for(let i=0;i<sides;i++) {
       const j=(i+1)%sides;
       if (bed) part=0; // fixed lower skirt below the shoots
@@ -424,28 +458,39 @@ export function fairFlowers(kind,tint,light,close) {
       const x=(i-(n-1)*.5)*5.68/n, z=(j-(m-1)*.5)*2.2/m;
       core(x,z,4.7/n,1.555/m,.234+rand()*.071,i+j,pick(greens));
     }
-    const nx=close?(light?13:17):10, nz=close?(light?5:7):4;
-    for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) {
-      const x=((i+.5+rand()*.552-.276)/nx-.5)*W*.96;
-      const z=((j+.5+rand()*.552-.276)/nz-.5)*D*.952;
-      const y=.143+rand()*.087,a=rand()*turn;
-      const base=[x,y,z], tip=at(base,a,.097,.217+rand()*.118);
-      const flower=season(i*nz+j);
+    // Use the same first forty shoots from the walk to the far bank.
+    // A low-discrepancy sequence lets each tier fill the gaps between
+    // earlier plants. Bend the canopy into low drifts as in Official
+    // Views 55, retaining the rectangular beds and their assigned tints.
+    const heads=close?(light?65:119):40;
+    for(let i=0;i<heads;i++) {
+      seed=Math.imul(i+1,0x9e3779b1)>>>0;
+      const x=((.5+i*.754877666)%1-.5)*W*.934;
+      const z=((.5+i*.569840291)%1-.5)*D*.92;
+      const drift=sin(3*x+z)*cos(5*z-x);
+      const a=rand()*turn, h=.414+rand()*.113+.064*drift;
+      const base=[x,0,z], tip=at(base,a,.061+rand()*.056,h);
+      const double=drift+rand()>.66;
+      const radius=.069+rand()*.039, tilt=.27+rand()*.79;
+      const flower=season(i);
+      // Keep the lower shoot supporting its leaves after bloom ends.
+      const joint=f=>base.map((v,j)=>v+f*(tip[j]-v));
+      const leaves=light?2:3, fork=close?joint(.51+(leaves-1)*.134):base;
+      if (close) stem(base,fork,.008);
       part=flower;
-      stem(base,tip,.008);
-      part=1;
-      if (close) {
-        const leaves=light?2:3;
-        for(let k=0;k<leaves;k++) {
-          const t=a+2.39*k;
-          leaf(at(base,t,.055,.064+k*.033),t,.124+rand()*.057,.39-rand()*.42,pick(greens),false);
-        }
-      }
-      part=flower;
+      stem(fork,tip,close?.0055:.008);
       target=petals;
-      bloom(tip,a,close?.073+rand()*.045:.141,.36+rand()*.83,0xffffff,close&&!light);
+      bloom(tip,a,close?radius:radius*1.47,tilt,0xffffff,close&&!light,double);
       target=body;
       part=1;
+      if (close) {
+        for(let k=0;k<leaves;k++) {
+          // Centre each folded leaf on the shoot, darkest at its foot.
+          const t=a+2.39*k, f=.51+k*.134, r=.124+rand()*.057;
+          const lift=.45-rand()*.62;
+          leaf(joint(f),t,r,lift,pick(greens),false,.68+k*.18);
+        }
+      }
     }
     if (close) {
       const n=light?35:57;
@@ -456,10 +501,12 @@ export function fairFlowers(kind,tint,light,close) {
         const size=.125+rand()*.074, lift=-.3-rand()*.419, tone=pick(greens);
         // A low fringe grows out of the bedding at different angles.
         // Leave gaps of soil between it and the turf.
-        leaf(p,a,size,lift,tone,false,.82);
+        const joint=at(p,a,.28*size,.28*size*lift);
+        stem(at(p,a,-.134,-p[1]),joint,.0035);
+        leaf(joint,a,size,lift,tone,false,.82);
         if(!light) {
           const low=at(p,a,.097,.127-p[1]+.024*sin(i*3));
-          stem(p,low,.0025);
+          stem(joint,low,.0025);
           leaf(low,a+.94*sin(i*2),size*.72,-.33,tone,false,.78);
         }
       }
@@ -495,7 +542,9 @@ export function fairFlowers(kind,tint,light,close) {
         const d=bins[k+u+64*v]-y;
         if (d>.016) shade+=Math.min(1,29*d)*Math.max(0,1-2*d);
       }
-      const value=1-.075*shade;
+      // Preserve bounced light beneath the skirt. Shoots hanging below
+      // the rim have little sky exposure but are open to the paving.
+      const value=1-(y<.63?.038:.063)*shade;
       c[i]*=value; c[i+1]*=value; c[i+2]*=value;
     }
   }

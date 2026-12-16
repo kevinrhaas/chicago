@@ -83,6 +83,7 @@ assert.deepEqual(EXPRESSION_NAMES, ['smile', 'laugh', 'surprise', 'mad', 'scared
 // Public expression commands cannot inherit Object prototype properties as poses.
 {
   const expression = createHumanExpression({ id: 'invalid-commands', pool: poolOf() });
+  assert.equal(expression.composeBlink(1, -.001), 1, 'looking up still gives exact lid contact');
   expression.set('smile', { intensity: .5, transition_s: 0 });
   const before = expression.snapshot();
   for (const name of ['unknown', 'constructor', '__proto__', 'toString']) {

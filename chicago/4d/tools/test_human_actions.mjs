@@ -296,6 +296,32 @@ function checkFingers(skin, s, label) {
   assert.equal(handCrossings(ring, little), 0, `${label}: ${s} little finger outside ring finger`);
   return thumb;
 }
+// T-4379. A rear clasp used to push John's little knuckle 6 mm
+// out of the hand. Check the posed skin beside its middle joint, away
+// from the web where the two fingers naturally meet.
+for (const lod of [0, 1, 2]) {
+  const r = await rig('glessner_john_j_1904', lod, 'idle'), id = 'hands';
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene });
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  const roots = ['l', 'r'].map(s => r.bone(`pinky_01_${s}`).position.clone());
+  for (const pose of ['rest', 'behind']) {
+    acts.hold(pose);
+    for (let i = 0; i < 10; i++) step(r, life, acts, 0.1, { state: 'standing', root: r.root });
+    for (const [i, s] of ['l', 'r'].entries()) {
+      const label = `John ${pose} LOD${lod} ${s}`;
+      checkFingers(skin, s, label);
+      const points = f => new Set(handTriangles(skin, n => n.startsWith(f + '_') && n.endsWith('_' + s)).flat());
+      const joint = world(r.bone(`pinky_02_${s}`)), ring = points('ring');
+      let gap = Infinity;
+      for (const p of points('pinky')) if (p.distanceTo(joint) < 0.012) {
+        for (const q of ring) gap = Math.min(gap, p.distanceTo(q));
+      }
+      assert(gap < 0.003, `${label}: little finger beside ring finger (${(gap * 1000).toFixed(1)} mm)`);
+      assert(r.bone(`pinky_01_${s}`).position.distanceTo(roots[i]) < 0.003, `${label}: little knuckle stays on hand`);
+    }
+  }
+}
 // The smallest hands have thicker fingers relative to their length,
 // and the coarsest skin can fold across a gap that clears up close.
 for (const asset of ['bardwell_otis_1835', 'child_toddler_1812']) for (const lod of [0, 1, 2, 3]) {
@@ -319,6 +345,9 @@ for (const asset of ['glessner_frances_m_1904', 'child_toddler_1812']) for (cons
   r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
   assert(skin, `${label}: skin mesh found`);
   for (let i = 0; i < 120; i++) step(r, life, acts, 1 / 120, { state: 'standing', root: r.root });
+  checkClasp(r, skin, label);
+}
+function checkClasp(r, skin, label) {
   const hand = s => handTriangles(skin, n => /^(hand|index|middle|ring|pinky|thumb)_/.test(n) && n.endsWith('_' + s));
   const lHand = hand('l'), rHand = hand('r');
   assert.equal(handCrossings(lHand, rHand), 0, `${label}: the two hands stay outside each other`);
@@ -338,6 +367,47 @@ for (const asset of ['glessner_frances_m_1904', 'child_toddler_1812']) for (cons
     assert(curl > 40 && curl < 70, `${label}: ${s} fingers rest in a loose curl (${curl.toFixed(1)} deg)`);
   }
   console.log(`${label}: hands ${(gap * 1000).toFixed(1)} mm apart, fingers curled and clear: PASS`);
+}
+
+// T-4379. A loose hanging hand used to fold the thumb web. Reaching
+// behind brought the wrists to the same depth and crossed both palms.
+for (const [asset, skirt] of [['bardwell_otis_1835', false], ['glessner_frances_m_1904', true], ['child_toddler_1812', false]]) {
+  for (const lod of [0, 3]) {
+    const r = await rig(asset, lod, 'idle'), id = 'hands';
+    const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene, skirt });
+    const label = `${asset} reaching behind LOD${lod}`, opts = { state: 'standing', root: r.root };
+    let skin;
+    r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+    assert(skin, label);
+    for (let i = 0; i < 120; i++) step(r, life, acts, 1 / 120, opts);
+    for (const s of ['l', 'r']) {
+      const thumb = checkFingers(skin, s, label), palm = handTriangles(skin, n => n === `hand_${s}`);
+      assert(palm.length && !handCrossings(thumb, palm), `${label}: ${s} resting thumb clear of palm`);
+    }
+    acts.setPose('behind');
+    for (let i = 1; i <= 120; i++) {
+      step(r, life, acts, 1 / 120, opts);
+      if (i === 54) for (const s of ['l', 'r']) {
+        const x = Math.abs(figure(r, world(r.bone(`hand_${s}`))).x);
+        const hip = Math.abs(figure(r, world(r.bone(`thigh_${s}`))).x);
+        assert(x > 2 * hip, `${label}: ${s} wrist arcs outside the hip`);
+      }
+    }
+    checkClasp(r, skin, label);
+    // Leaving the clasp once jumped a hand from behind the body to
+    // the walking swing on the very first frame. Check the whole release.
+    const gait = standInGait();
+    const wrists = () => ['l', 'r'].map(s => world(r.bone(`hand_${s}`)));
+    let previous = wrists();
+    for (let i = 0; i < 90; i++) {
+      gait.step(1 / 120);
+      step(r, life, acts, 1 / 120, { state: 'walking', root: r.root, gait: gait.g });
+      const next = wrists();
+      assert(next.every((w, j) => w.distanceTo(previous[j]) < 0.035), `${label}: no skipped reach on frame ${i}`);
+      previous = next;
+    }
+    assert.equal(acts.pose, 'rest', `${label}: both arms handed back to the swing`);
+  }
 }
 
 // T-3481: a woman carrying a market basket by the hand. The dress names the hold in the GLB's
@@ -569,6 +639,32 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
     assert(thumb < 0.05, `gait: the ${s} thumb lies beside the index (${(thumb * 100).toFixed(1)} cm from its middle joint)`);
     console.log(`gait: ${s} hand curled ${ix.toFixed(0)}..${px.toFixed(0)} deg, fingers ${(base * 100).toFixed(1)} → ${(tips * 100).toFixed(1)} cm, thumb ${(thumb * 100).toFixed(1)} cm from the index: PASS`);
   }
+}
+{
+  // T-4379. A free hand gathers on the forward swing and loosens coming
+  // back. The index leads the little finger around the two reversals.
+  const { r, life, acts, opts } = await gaitWalk('bardwell_otis_1835');
+  for (const s of ['l', 'r']) {
+    const P = n => world(r.bone(`${n}_${s}`));
+    const angles = phase => {
+      opts.gait.phase = (phase + (s === 'l' ? 0 : 0.5)) % 1;
+      step(r, life, acts, 0, opts);
+      const palm = P('middle_01').sub(P('hand'));
+      return ['index', 'pinky'].map(f => palm.angleTo(P(f + '_03').sub(P(f + '_02'))) * 180 / Math.PI);
+    };
+    const back = angles(0), forward = angles(0.25), front = angles(0.5), returning = angles(0.75);
+    assert(forward.every((angle, i) => angle > returning[i] + 4 && angle < 60 && returning[i] > 25),
+      `gait: ${s} fingers flex with the forearm swing`);
+    assert(front[1] - front[0] > back[1] - back[0] + 2, `gait: ${s} index leads the little finger`);
+  }
+  // The closing step crosses 0.3 m/s. It used to snap the arms back to full swing.
+  opts.gait.phase = 0;
+  const slowing = speed => {
+    opts.gait.speedNow = speed;
+    step(r, life, acts, 0, opts);
+    return arm(r, 'l').wrist;
+  };
+  assert(slowing(0.301).distanceTo(slowing(0.299)) < 0.002, 'gait: continuous arm swing as the pedestrian slows');
 }
 {
   // A woman in a full skirt swings about half as far, and her hands stay out of the bell.

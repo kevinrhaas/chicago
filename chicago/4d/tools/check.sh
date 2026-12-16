@@ -614,6 +614,14 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
   node tools/test_tree_motion.mjs
 step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
   node tools/test_lots_1871_wind.mjs
+step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
+  node tools/test_photo_shops_1871.mjs
+step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
+  node tools/test_photo_plantings_1871.mjs
+step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" \
+  node tools/test_neighbourhood_fronts_1871.mjs
+step "1871 house entrances and window treatments from period views (T-4380)" \
+  node tools/test_photo_homes_1871.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs

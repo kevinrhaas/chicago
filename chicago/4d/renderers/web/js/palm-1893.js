@@ -19,8 +19,8 @@ export function drawPalm1893(light,near,{tri,quad,taper,fronds}) {
       const pt=(t,v)=>p(t*width(v),v,width(v)+d);
       quad(pt(l,y),pt(l,h),pt(r,h),pt(r,y),color);
     }
-    panel(-1,1,0,.205,0,near?dark:wood[side]);
     if(near){
+      panel(-1,1,0,.194,0,dark);
       const step=.146/levels;
       for(let k=0;k<levels;k++) {
         const y=.02+k*step;
@@ -47,14 +47,20 @@ export function drawPalm1893(light,near,{tri,quad,taper,fronds}) {
         }
       }
       panel(-1,1,.003,.019,.005,edge);
-      panel(-1,1,.166,.191,.005,edge);
-      panel(-1,1,.188,.196,.006,dark);
+      panel(-1,1,.166,.188,.005,edge);
+      panel(-1,1,.188,.194,.005,dark);
+    } else {
+      // Preserve the dark rail across the lawn without overlapping faces.
+      panel(-1,1,0,.166,0,wood[side]);
+      panel(-1,1,.166,.194,0,dark);
     }
     const profile=(r,y,t,h,color)=>quad(p(-r,y,r),p(-t,h,t),p(t,h,t),p(r,y,r),color);
-    profile(.124,.194,.125,near ? .206 : .211,edge);
+    // In plate 22 the rim catches light even on the shaded side.
+    profile(near ? .124 : width(.194),.194,.125,near ? .206 : .211,near ? edge : cap);
     if(near){
-      profile(.125,.206,.121,.211,'#d2b48d');
-      profile(.121,.211,.101,.211,cap);
+      profile(width(.194),.194,.124,.194,dark);
+      profile(.125,.206,.121,.211,cap);
+      profile(.121,.211,.101,.211,'#d2b48d');
       profile(.101,.211,.101,.192,dark);
     }
   }
@@ -152,11 +158,14 @@ export function drawPalm1893(light,near,{tri,quad,taper,fronds}) {
       const transverse=s*cos(tilt)-lift*sin(tilt);
       const normal=s*sin(tilt)+lift*cos(tilt);
       const fall=.176+.315*(1-youth)+.054*noise;
+      const w=(light ? .0107 : .00635)*(.78+.22*sin(PI*v))*(1+.168*noise);
       const shape=(b,u=0,f=0)=>{
         const along=b*advance*blade+u, up=b*normal*blade+f;
-        return atAngle(d+C*along-S*up,y+S*along+C*up-fall*blade*b*b,b*transverse*blade);
+        const xyz=atAngle(d+C*along-S*up,y+S*along+C*up-fall*blade*b*b,b*transverse*blade);
+        // The shared blade shader follows each leaflet from its attached
+        // base to its free end. Heat curls the tips without lifting the bases.
+        return [...xyz,.76*u/w,b];
       };
-      const w=(light ? .0107 : .00635)*(.78+.22*sin(PI*v))*(1+.168*noise);
       const root=shape(0), left=shape(.35,-w),right=shape(.35,w),tip=shape(1);
       const shade=(j+2*i+(s>0?1:0))%green.length;
       if(light) {
@@ -164,8 +173,10 @@ export function drawPalm1893(light,near,{tri,quad,taper,fronds}) {
         tri(right,left,tip,green[shade]);
       } else {
         const ridge=shape(.42,0,.0026);
-        quad(root,left,tip,ridge,green[shade]);
-        quad(root,ridge,tip,right,(s*noise>.19?pale:deep)[shade]);
+        // quad splits on its first and third corners. Cross each half
+        // from margin to ridge so the two faces meet on the raised fold.
+        quad(left,tip,ridge,root,green[shade]);
+        quad(right,root,ridge,tip,(s*noise>.19?pale:deep)[shade]);
       }
     }
   }

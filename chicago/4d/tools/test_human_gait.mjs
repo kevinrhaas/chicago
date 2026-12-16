@@ -80,7 +80,7 @@ for (const phase of [0, 0.24, 0.51, 0.93]) {
 }
 
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */
-async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false } = {}) {
+async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false, hz = 60 } = {}) {
   let gltf = await load(asset, lod);
   const root = new THREE.Group(); root.position.set(3, 0.2, -2); root.rotation.y = 0.4; root.add(gltf.scene);
   gltf.scene.scale.setScalar(scale);
@@ -108,10 +108,10 @@ async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = n
   };
   pickSoles();
   const v = new THREE.Vector3();
-  const dt = 1 / 60;
+  const dt = 1 / hz;
   const log = [];
   let state = 'standing', walked = 0, vRun = 0;
-  for (let f = 0; f < 60 * (seconds + 3); f++) {
+  for (let f = 0; f < hz * (seconds + 3); f++) {
     const t = f * dt;
     state = t > 0.4 && t < 0.4 + seconds ? 'walking' : 'standing';
     let moved = 0;
@@ -431,6 +431,45 @@ for (const [label, speed, lo, hi] of [['jog', 2.6, 75, 115], ['run', 3.6, 85, 12
   judgeRun(`Otis Bardwell, ${label}`, await walk('bardwell_otis_1835', { profile: { sex: 'male', age: 30, height: 1.75 }, speed, accel: 0.35 }), { speed, height: 1.75, swingLo: lo, swingHi: hi });
 }
 judgeRun('child_boy_1812 (8), run', await walk('child_boy_1812', { profile: { sex: 'male', age: 8 }, speed: 3.0, accel: 0.35 }), { speed: 3.0, height: 1.25, swingLo: 70, swingHi: 130, cadenceHi: 250 });  // a child's quick short steps
+
+// T-4379. A planted foot could pass every slip test while the knee snapped
+// straight before heel strike. Measure the actual bones, including both sides
+// of every plant and push-off, on a 120 Hz clock.
+for (const [asset, profile, speed] of [
+  ['glessner_john_j_1904', { age: 61 }, null],
+  ['reynolds_mary_1904_maid', { age: 25, skirt: true }, null],
+  ['child_girl_1812', { age: 8, sex: 'female' }, null],
+  ['child_toddler_1812', { age: 3 }, null],
+  ['private_first_infantry_1812', { age: 35 }, null],
+  ['bardwell_otis_1835', { age: 30 }, 3.6],
+]) {
+  const { log } = await walk(asset, { profile, speed, seconds: 4, hz: 120 });
+  const steady = log.filter(r => r.state === 'walking' && r.weight === 1 && r.t > 2);
+  let knee = 0, hip = 0, landing = 0, strikes = 0;
+  for (let i = 1; i < steady.length; i++) {
+    const a = steady[i - 1], b = steady[i];
+    hip = Math.max(hip, Math.abs(b.pelvis - a.pelvis));
+    for (const s of ['l', 'r']) {
+      knee = Math.max(knee, Math.abs(b.knee[s] - a.knee[s]));
+      if (a.snap.stance[s] || !b.snap.stance[s]) continue;
+      strikes++;
+      landing = Math.max(landing, Math.abs(b.foot[s].y - a.foot[s].y));
+    }
+  }
+  assert.ok(strikes >= 4, `${asset}: exercise repeated heel strikes`);
+  assert.ok(knee < (speed ? 14 : 7), `${asset}: knee snapped ${knee.toFixed(1)} degrees`);
+  assert.ok(hip < (speed ? 0.010 : 0.005), `${asset}: pelvis jumped ${(1000 * hip).toFixed(1)} mm`);
+  assert.ok(landing < (speed ? 0.012 : 0.004), `${asset}: ankle dropped ${(1000 * landing).toFixed(1)} mm on landing`);
+  // Mary is in early swing here and the private is about to land.
+  // Both the airborne ankle and the supporting hip must carry into the stop.
+  const last = log.findLastIndex(r => r.state === 'walking');
+  const close = log[last + 1], prev = log[last];
+  assert.ok(Math.abs(close.pelvis - prev.pelvis) < 0.005, `${asset}: pelvis jumped on the closing step`);
+  for (const s of ['l', 'r']) {
+    assert.ok(Math.abs(close.foot[s].y - prev.foot[s].y) < 0.012, `${asset}: ankle jumped on stopping`);
+  }
+  console.log(`${asset} at 120 Hz, worst step between frames: knee ${knee.toFixed(1)} deg, pelvis ${(1000 * hip).toFixed(1)} mm, ankle at contact ${(1000 * landing).toFixed(1)} mm: PASS`);
+}
 
 // Deterministic.
 {

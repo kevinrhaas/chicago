@@ -10,7 +10,7 @@
       "title": "Adler Planetarium by day · Kaufmann & Fabry",
       "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
       "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg",
-      "caption": "Trace the outline of the dome and the entrance at the end of the reflecting pools."
+      "caption": "Follow the two unbroken hedge lines past the lamps to the entrance below the dome."
     },
     "adler-night": {
       "title": "Adler Planetarium at night · Kaufmann & Fabry",
@@ -84,7 +84,12 @@
   "common_brick_house": {"81": "The bottom centre picture shows the deep rounded balconies above the stairs."},
   "stransteel_house": {"81": "Find the Good Housekeeping House in the right column. Compare the length of the main floor with the roof terrace."},
   "japanese_pavilion": {"102": "The Japanese pavilion at upper right has broad eaves over a low wall."},
+  "electrical_court": {
+    "teich-417261": "Follow the curve of the clipped hedge around the fountain. The postcard does not establish the exact positions of the openings."
+  },
   "federal_building": {
+    "94": "Compare the dark vertical grooves with the pale outer edges of the pylons.",
+    "96": "Look across the lagoon for the steps in the roof below the gold dome.",
     "124": "The lower night view shows the towers and the colored panels on the lower wings.",
     "viewbook-58": "Compare the tower group with the two lower wings across the water."
   },
@@ -133,7 +138,10 @@
   "firestone_1933": {"viewbook-21": "Look for the long red sign above the low roof at lower left."},
   "sears_roebuck": {"viewbook-21": "Compare the pale projecting tower with the long horizontal frontage at upper left."},
   "christian_science_pavilion": {"viewbook-22": "Compare the porch and broad roofline at upper left."},
-  "general_exhibits": {"viewbook-24": "Compare the high entrance canopy with the repeated storefronts."},
+  "general_exhibits": {
+    "108": "Find the open rail above the long strip of shade to the right of the first tower.",
+    "viewbook-24": "Compare the high entrance canopy with the repeated storefronts."
+  },
   "czechoslovak_pavilion": {"viewbook-25": "Compare the lettering with the height of the projecting upper wall at upper right."},
   "italian_pavilion": {"viewbook-25": "Compare the height of the tower with the low exhibition wing at upper left."},
   "swedish_pavilion": {"viewbook-25": "Look below the large name on the yellow wall for the two entrance banks."},

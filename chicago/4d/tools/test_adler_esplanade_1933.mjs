@@ -31,6 +31,13 @@ for(let i=1;i<12;i++){
   const a=pools[i-1],b=pools[i];
   assert.ok(Math.abs(Math.hypot(a[1]-b[1],a[2]-b[2])-a[6])<.001);
 }
+// Cast through the permanent foliage alone. Close-up leaf cards can hide
+// daylight between panels until someone takes a few steps back.
+function clippedHeight(mesh,e,n) {
+  const ray=new THREE.Raycaster(new THREE.Vector3(e,100,-n),new THREE.Vector3(0,-1,0));
+  const hit=ray.intersectObject(mesh,false)[0];
+  return hit ? hit.point.y-field.sample(e,n) : 0;
+}
 const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
 for(const tier of ['light','full']){
   const fair=furnishFair(rows,field.sample,null,tier,'1933',null,
@@ -44,6 +51,32 @@ for(const tier of ['light','full']){
     assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
     assert.ok(m.instanceMatrix.array.every(Number.isFinite));
   }
+  // Each of the four clipped borders continues past eleven crossbars.
+  const hedge=fair.meshes.find(m=>m.name.endsWith(':hedge'));
+  assert.equal(hedge.count,48);
+  const joints=rows.filter(([k,x])=>k==='hedge'&&x<pools.at(-1)[1]-1);
+  assert.equal(joints.length,44);
+  for (const [,e,n,h,,,w] of joints) {
+    const x=e+(w/2-.005)*Math.cos(theta),y=n+(w/2-.005)*Math.sin(theta);
+    assert.ok(clippedHeight(hedge,x,y)>.8*h,'gap at the Adler pool joint '+e+','+n);
+  }
+
+  // The Electrical Court has eight hedge joins around its fountain.
+  // Four breaks in the planting give access to the pool.
+  const border=doc.fair_furnishings.filter(([k,e,n])=>
+    k==='hedge'&&Math.hypot(e-2362.945,n+3181.09)<15);
+  const planting=createHedges(border,field.sample,null,tier);
+  const arc=planting.meshes.find(m=>m.name.endsWith(':court'));
+  assert.equal(arc.count,12);
+  const height=(angle,r=14)=>clippedHeight(arc,
+    2362.945+r*Math.sin(angle*Math.PI/180),-3181.09+r*Math.cos(angle*Math.PI/180));
+  for (const angle of [-29,26,44,62,118,136,154,209]) {
+    assert.ok(height(angle)>.5,'gap in the circular hedge at '+angle);
+    assert.equal(height(angle,14.5),0,'tangent sticks out at '+angle);
+  }
+  for (const angle of [0,90,180,270]) for (const offset of [-5,0,5])
+    assert.equal(height(angle+offset),0,'blocked approach at '+angle);
+
   const shader={...THREE.ShaderLib.standard,uniforms:{}};
   water.material.onBeforeCompile(shader);
   assert.match(shader.fragmentShader,/adlerFlake/);
@@ -66,5 +99,5 @@ for(const tier of ['light','full']){
     for(let i=0;i<100;i++)walker.update(.05,move);
     assert.ok(walker.state.n<n-3.49 && walker.state.n>n-4.2,'near edge should stop the walker');
   }
-  console.log(tier,'Both Adler walks clear, all twelve water surfaces and collisions checked');
+  console.log(tier,'Both Adler walks, twelve pools, four borders and Electrical Court arcs checked');
 }

@@ -102,6 +102,15 @@ assert.equal(plantGround(new THREE.Group(),null,null,'full','test'),null);
   const { rootFoot, wood } = tree;
   const p=wood.attributes.position;
   const ends=Array.from({length:16},(_,i)=>p.getY(i+17));
+  const toes=new Set();
+  for(let i=0;i<34;i++) {
+    assert.equal(wood.attributes.aFlex.getX(i),0,'wind must not lift the root plate');
+    if(i<16) {
+      assert(p.getY(i)<.061,'sink the whole outer ring below grade');
+      toes.add(Math.round(100*Math.hypot(p.getX(i),p.getZ(i))));
+    }
+  }
+  assert(toes.size>4,'root tips must run out to different distances');
   assert.equal(ends.filter(y=>y<.2).length,4);
   for(let i=0;i<16;i++) {
     if(ends[i]>=.2) continue;
@@ -118,6 +127,7 @@ assert.equal(plantGround(new THREE.Group(),null,null,'full','test'),null);
     if (name==='timber') assert(delta>.04 && delta<.065);
     else assert(Math.abs(delta)<1e-6);
     assert(petals.getX(16)<0);
+    assert.equal(petals.getY(16)<0,name==='timber','keep surface roots off the paving');
     const corner=point(position,10);
     assert(Math.abs(Math.cos(Math.atan2(corner.z-stem.z,corner.x-stem.x)
       -rootFoot.bearing+cottonwood.yaw)-1)<1e-5);

@@ -1461,12 +1461,19 @@ function winterElm(sk, rnd) {
         Math.max(W.twigR, rEnd * 0.8), level + 1, lateral);
     }
   };
-  const sprout = (w, az) => {
+  const sprout = (w, az, socket) => {
     const group = [];
-    const theta = (W.angle[0] + rnd() * (W.angle[1] - W.angle[0])) * D;
-    twig(group, w.at, az + (rnd() - 0.5) * 1.2, theta, W.rootL[0] + rnd() * (W.rootL[1] - W.rootL[0]),
-      Math.max(W.twigR, Math.min(w.r * 0.6, 0.02)), 0);
-    groups.push(group);
+    // The first shoot continues the carrying limb before each fork
+    // turns skyward. Older, flatter arms spread their tips wider.
+    const parentPitch = Math.acos(Math.max(0,w.dir[1]));
+    const theta = (.55*W.angle[0] + rnd()*(W.angle[1]-W.angle[0]))*D + .44*parentPitch;
+    const a = Math.atan2(w.dir[2]+Math.sin(az),w.dir[0]+Math.cos(az));
+    twig(group, w.at, a+(rnd()-.5)*1.6, theta, W.rootL[0] + rnd() * (W.rootL[1] - W.rootL[0]),
+      Math.max(W.twigR, Math.min(w.r * 0.72, 0.024)), 0);
+    if (group.length) {
+      group[0].socket = socket;
+      groups.push(group);
+    }
   };
   const tip = (b) => {
     const n = b.pts.length - 1;
@@ -1495,18 +1502,16 @@ function winterElm(sk, rnd) {
       const seg = t * (run.pts.length - 1);
       const j = Math.min(run.pts.length - 2, Math.floor(seg));
       const f = seg - j;
-      sprout({ at: add(run.pts[j], mul(sub(run.pts[j + 1], run.pts[j]), f)), r: lerp(run.rad[j], run.rad[j + 1], f) }, bearing(b));
+      sprout({ at: attachment(null,run,j,f), dir: norm(sub(run.pts[j+1],run.pts[j])),
+        r: lerp(run.rad[j],run.rad[j+1],f) }, bearing(b), {parent:run,k:j,f});
     }
   }
   return { ...sk, branches: [...kept, ...groups.flat()], fringe: groups };
 }
 
-/** The winter elm's fringe at the near ring, sprout by sprout (a sprout is drawn whole or
- *  not at all, so no twig floats free of its fork), taken evenly round the crown within
- *  `budget` triangles: each twig as `segs` three-sided strokes, its forks to `depth`, held
- *  to `floor` metres. (T-1934 drew the mid and far rings' fringe as three-sided spikes;
- *  T-3429 draws those rings as round wood, ELM_BARE_MID and ELM_BARE_FAR.) */
-const ELM_FRINGE = { near: { segs: 2, depth: 3, floor: 0 } };
+// Spend the near budget on every arm before adding the fine ends.
+// Selecting entire sprays left bare cuts beside tufts of vertical twigs.
+const ELM_FRINGE = { near: { segs: 2, floor: .007 } };
 
 /**
  * T-3429 — THE BARE ELM IS ROUND WOOD AT THE MID RING. T-1934 spent part of a bare elm's
@@ -1531,43 +1536,50 @@ const ELM_BARE_MID = { minRad: 0, floor: 0.009, segs: 1, perClump: 3.0, perClump
  *  twig (each rooted on drawn wood), then every fork of those, and so on, in an order taken
  *  evenly round the crown, while `budget` triangles last. A twig is drawn only when the
  *  twig it forks from was, so none floats; each tapers from its parent's tip radius. */
-function drawFringeTubes(buf, groups, budget, { floor, segs }, barkTile, tint, flexOf, rnd) {
+function drawFringeTubes(buf, groups, budget, { floor, segs }, barkTile, tint, flexOf, rnd, socket) {
   // A twig's parent: the last twig one level up before it in its group (winterElm pushes
   // a twig and then its forks, depth first).
-  const items = [];
-  groups.forEach((g, gi) => {
+  const rows = [];
+  for (const group of groups) {
     const last = [];
-    g.forEach((b, i) => {
-      last[b.level] = i;
-      items.push({ gi, i, b, parent: b.level > 0 ? last[b.level - 1] : -1, key: rnd() });
-    });
-  });
-  const drawn = groups.map(() => new Map());
-  const maxLevel = items.reduce((m, it) => Math.max(m, it.b.level), 0);
-  for (let level = 0; level <= maxLevel && budget > 0; level++) {
-    const row = items.filter((it) => it.b.level === level).sort((x, y) => x.key - y.key);
-    for (const it of row) {
-      if (level > 0 && !drawn[it.gi].has(it.parent)) continue;
-      const b = it.b;
-      const n = Math.min(segs, b.pts.length - 1);
-      if (n < 1 || budget < n * 6) continue;
-      const pts = [];
-      const rad = [];
-      for (let k = 0; k <= n; k++) {
-        const j = Math.round((k / n) * (b.pts.length - 1));
-        pts.push(b.pts[j]);
-        rad.push(Math.max(floor, b.rad[j]));
-      }
-      if (n===1 && b.sideBud) {
-        const parent = groups[it.gi][it.parent];
-        pts[0] = mul(add(drawn[it.gi].get(it.parent),parent.pts.at(-1)),.5);
-      }
-      tube(buf, { ...b, pts, rad }, 3, barkTile, tint, flexOf);
-      budget -= n * 6;
-      drawn[it.gi].set(it.i,pts[0]);
+    for (const b of group) {
+      const level = b.level;
+      const item = { b, parent:last[level-1], key:rnd(), pointTip:true };
+      last[level] = item;
+      (rows[level] ??= []).push(item);
     }
   }
-  return budget;
+  // Reserve three triangles for a tip. When a child grows from it,
+  // restore the full end ring to support that child. A budget that
+  // runs out halfway through a level never leaves an open cylinder.
+  const shoots = [];
+  for (const row of rows) {
+    row.sort((x,y)=>x.key-y.key);
+    for (const item of row) {
+      const { b, parent } = item;
+      if (parent && !parent.pts) continue;
+      const extend = parent?.pointTip && !b.sideBud;
+      const cost = 6*segs - (extend ? 0 : 3);
+      if (budget<cost) continue;
+      budget -= cost;
+      if (extend) parent.pointTip = false;
+      const start = b.socket ? socket(b) : b.pts[0];
+      if (segs===1) {
+        // The discarded elbow can sit well away from a short chord.
+        const seat = b.sideBud ? mul(add(parent.pts[0],parent.pts[1]),.5) : start;
+        item.pts = [seat,b.pts.at(-1)];
+        item.rad = [b.rad[0],b.rad.at(-1)];
+      } else {
+        item.pts = [start,b.pts[1],b.pts[2]];
+        item.rad = b.rad;
+      }
+      shoots.push(item);
+    }
+  }
+  for (const {pts,rad,pointTip} of shoots) {
+    const radii = rad.map((r,i)=>pointTip && i===rad.length-1 ? 0 : Math.max(floor,r));
+    tube(buf, { pts, rad:radii, pointTip, order:3 }, 3, barkTile, tint, flexOf);
+  }
 }
 
 /** T-3429 — a bare elm at the far ring (44 m out to the ring's end, which winter draws in:
@@ -1621,32 +1633,6 @@ function seatedBranches(buf, sk, drawnWood, budget, { floor, seat }, barkTile, t
   return budget;
 }
 
-function drawFringe(buf, groups, budget, { segs, depth, floor }, barkTile, tint, flexOf, rnd) {
-  const order = groups.map((g, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  for (const gi of order) {
-    const twigs = groups[gi].filter((b) => b.level <= depth);
-    const cost = twigs.reduce((c, b) => c + Math.min(segs, b.pts.length - 1) * 6, 0);
-    if (cost > budget) continue;
-    for (const b of twigs) {
-      const n = Math.min(segs, b.pts.length - 1);
-      const pts = [];
-      const rad = [];
-      for (let i = 0; i <= n; i++) {
-        const k = Math.round((i / n) * (b.pts.length - 1));
-        pts.push(b.pts[k]);
-        rad.push(Math.max(floor, b.rad[k]));
-      }
-      tube(buf, { ...b, pts, rad }, 3, barkTile, tint, flexOf);
-    }
-    budget -= cost;
-  }
-  return budget;
-}
-
 // `distant` (T-2808): the trunk alone, three-sided, under a crown of a few masses.
 const SIDES ={ near: [10, 7, 5, 3], mid: [6, 4, 3, 0], far: [4, 3, 0, 0], distant: [3, 0, 0, 0] };
 
@@ -1687,7 +1673,7 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   const count = 16, step = 2 * Math.PI / count;
   const peak = Math.floor(rnd()*4);
   const knots = Array.from({length: 4}, () => ({
-    turn: (rnd()-.5)*.24, length: .51+.49*rnd(), curl: (rnd()-.5)*.16,
+    turn: (rnd()-.5)*.29, length: .51+.49*rnd(), curl: (rnd()-.5)*.19,
   }));
   const rise = top.p[1] - ground;
   const extent = Math.max(0, Math.min(limit, 3.8 * radius) - radius * 1.28);
@@ -1700,16 +1686,19 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       const slot = (s-peak+count+2)%count;
       const knot = knots[Math.floor(slot/4)], offset = slot%4-2;
       const valley = offset === -2;
+      // Bend and narrow each tip. The two shoulders run out at different
+      // distances, so the line where they meet the dirt isn't a straight bar.
       const twist = knot.turn + (2-row)*knot.curl;
-      const a = bearing - s*step + (valley ? 0 : twist + offset*(.25-.092*row));
-      const strength = valley ? .01 : knot.length*(offset ? .60+.045*row : 1);
+      const a = bearing - s*step + (valley ? 0 : twist + offset*(.304-.089*row));
+      const shoulder = .84-.09*row+offset*knot.turn*.64;
+      const strength = valley ? .01 : knot.length*(offset ? shoulder : 1);
       if (row === 1) crests.push(strength);
       // Bury the trough between the toes before the last ring. The
       // longer roots lie nearly level before they disappear below grade.
-      const y = ground + (row === 0 ? -.055 - .12*extent*strength
-        : row === 1 ? Math.min(.26*rise, radius*(.55*strength-.12))
-        : Math.min(.70*rise, radius*(.41+.74*strength)));
-      const d = radius * [1.28, 1.12, 1.02][row] + extent * strength * [1, .63, .045][row];
+      const y = ground + (row === 0 ? -.14 - .09*extent*strength
+        : row === 1 ? Math.min(.26*rise, radius*(valley ? -.24 : .52*strength-.10))
+        : Math.min(.70*rise, radius*(.32+.84*strength)));
+      const d = radius * [1.16, 1.055, 1.01][row] + extent * strength * [1, .45, .075][row];
       const base = mul(top.p, y / top.p[1]);
       const p = add(base, [Math.cos(a) * d, 0, Math.sin(a) * d]);
       // Clamp the actual toe, not the reach measured from a leaning bole.
@@ -1729,7 +1718,8 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
       const valley = (1 - crests[j]) * (i === 1 ? .29 : .1);
       const occlusion = (.39 + .18 * i + .07 * normal[1]) * (1 - valley);
       buf.vert(p, normal, mul(tint, occlusion),
-        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i + .048 * crests[j]), flexOf(p));
+        atlasUV(BARK_GRID, barkTile, s / count, .04 + .15 * i + .048 * crests[j]),
+        i === 2 ? flexOf(p) : 0);
     }
   }
   // Stitch the three rings to the trunk's next ring. Referencing that ring
@@ -1737,7 +1727,17 @@ function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   for (let i = 0; i < rows.length; i++) {
     const n = i === 2 ? sides : count;
     const a = start + i * (count + 1), b = a + count + 1;
-    joinRings(buf, a, count, b, n);
+    // Across a hollow, run the diagonal into the shorter side of
+    // the root. This avoids a wide planar skirt spanning adjacent roots.
+    if (i===2) joinRings(buf, a, count, b, n);
+    else for (let j=0;j<count;j++) {
+      const u=a+j, v=b+j;
+      if (crests[j]>crests[(j+1)%count]) {
+        buf.tri(u,u+1,v); buf.tri(u+1,v+1,v);
+      } else {
+        buf.tri(u,u+1,v+1); buf.tri(u,v+1,v);
+      }
+    }
   }
 }
 
@@ -2046,13 +2046,19 @@ function card(buf, at, dir, size, tile, colour, outward, flex, rnd, facing = nul
     // Keep the paired maple sockets opposite but let one leaflet rise.
     const tilt = .23 + .19*Math.sin(7*seat[0]+11*seat[2]);
     const spread = broad==='willow' ? .38 : broad==='elm' ? .70 : .86;
+    // The two lateral pairs turn about the shoot. Vary this angle
+    // along a branch so a row of shoots cannot form a common plane.
+    const turn = .52 + .58*Math.sin(11*tip[1]-6*tip[2]);
     for (const hand of [-1,1]) {
       // Opposite leaves on a maple. Stagger the others along the shoot.
       const f = maple ? .54 : hand < 0 ? .21 : .69;
       const root = add(seat,mul(sub(tip,seat),f));
-      const dir = norm(add(add(axis,mul(right,spread*hand)),[0,down+tilt*hand,0]));
-      const edge = norm(cross(dir,add(face,mul(right,hand*.84))));
-      quad(root,edge,w*.66,h*.68,dir,lerp(startFlex,endFlex,f));
+      const angle = maple ? 0 : hand*turn*.55;
+      const flank = add(mul(right,Math.cos(angle)),mul(face,Math.sin(angle)));
+      const dir = norm(add(add(axis,mul(flank,spread*hand)),[0,down+tilt*hand,0]));
+      const edge = norm(cross(dir,add(face,mul(right,hand*(.6+turn*.53)))));
+      const reach = (broad==='elm' ? .89 : .67)*(1+hand*tilt*.38);
+      quad(root,edge,w*reach,h*reach,dir,lerp(startFlex,endFlex,f));
     }
     if (fork) {
       lamina(buf,buf.sprays.blade,tip,axis,right,outward,h,roll,down,colour,endFlex);
@@ -2154,17 +2160,23 @@ function thinElm(buf,buds) {
 
 // T-4345. Gather the leaves around a ridge through the cluster. Each
 // side recedes independently, so a view along one still sees the other.
-function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=false) {
+function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=false, support=null) {
   if (!(size>0)) return;
-  const a = Math.atan2(outward[2],outward[0]) + (rnd()-.5)*1.6;
+  const skew = (rnd()<.5 ? -1 : 1)*(.08+.16*rnd());
+  const hand = Math.sign(skew);
+  // On an outer branch, put the ridge toward the nearest inner
+  // cluster so both shoots stay attached when we omit the twig.
+  const aim = support ? norm(sub(support,at)) : outward;
+  const a = Math.atan2(aim[2],aim[0]) + (rnd()-.5)*(support ? .54 : 1.6);
   const front = norm([Math.cos(a), .15+.28*outward[1], Math.sin(a)]);
   const across = norm(cross([0,1,0],front));
   const up = cross(front,across);
-  const tilt = .7*dot(dir,across) + (rnd()-.5)*1.45;
+  const tilt = support ? hand*(.24+aim[1])*.55 + (rnd()-.5)*.78
+    : .7*dot(dir,across) + (rnd()-.5)*1.45;
   const run = norm(add(up,mul(across,tilt)));
   const side = cross(run,front);
   const width = size*(.92+.18*rnd());
-  const height = size*(willow ? .83 : .61+.14*rnd());
+  const height = size*(willow ? .83 : .51+.22*rnd());
   const depth = width*(.86+.35*rnd());
   const k = buf.count;
   const vertex = (x,y,z,s,t) => {
@@ -2176,57 +2188,75 @@ function crownTuft(buf, at, dir, size, tile, colour, outward, flex, rnd, willow=
     uv[0] += 2;
     buf.vert(p,n,colour,uv,flex+.07*(1+y/height));
   };
-  vertex(-width,(rnd()-.5)*height*.98,-depth*.74,.99,.5);
-  vertex(0,-height,depth*.26,.01,.01);
-  vertex(0,height,depth*.26,.01,.99);
-  vertex(width,(rnd()-.5)*height*.98,-depth*.74,.99,.5);
+  // Alternate longer and shorter shoots around the ridge. Their tip
+  // heights and mask offsets vary separately, so the two faces no
+  // longer read as the same leaf silhouette reflected in a crease.
+  const wing = (sign) => {
+    const reach = 1+sign*skew;
+    vertex(sign*width*reach,(rnd()-.5)*height*1.19,depth*(.26-reach),.99,.39+.22*rnd());
+  };
+  wing(-1);
+  // Sample inside the leafy part of the tile at the join. Two clear
+  // atlas margins here leave an empty stripe across the shared stem.
+  vertex(0,-height,depth*.26,.21,.01);
+  vertex(0,height,depth*.26,.21,.99);
+  wing(1);
   buf.tri(k,k+1,k+2);
   buf.tri(k+2,k+1,k+3);
 }
 
-// Follow the actual twig. In the street view a shoot twists between
-// successive leaf pairs and bends at its tip. The close view carries
-// two diverging woody shoots with individual terminal blades.
+// T-4381. At street distance the four triangles at each bud make
+// two distinct shoots, just as in the close crown with woody forks.
+// The second follows the first for a short way, then turns out and
+// down. Mid keeps the longer one, complete with its twist.
 function elmCards(buf,c,lod,{outward,colour,flex},scale,sun,mass,rnd,share=1) {
   const size = c.r*scale*(.95 + rnd()*.56);
   const axis = norm(add(c.dir,mul(randUnit(rnd),.55)));
   const side = norm(cross(axis,randUnit(rnd)));
+  const tile = rnd()<(c.hang || c.shell ? .13 : .51) ? mass : sun;
+  const hand = rnd()<.5 ? -1 : 1;
+  const pitch = c.hang ? -.35 : .31;
+  const forkDir = norm(add(add(axis,mul(side,hand*(.85+.45*rnd()))),[0,pitch,0]));
   if (buf.sprays) {
-    let fork;
-    for (const sign of [-1,1]) {
-      const d = norm(add(add(axis,mul(side,sign*.78)),[0,sign*.32,0]));
-      fork = card(buf,c.at,d,size,sun,colour,outward,flex,rnd,null,c.seat ?? c.at,fork);
-    }
+    const fork = card(buf,c.at,axis,size,tile,colour,outward,flex,rnd,null,c.seat ?? c.at);
+    card(buf,c.at,forkDir,size,sun,colour,outward,flex,rnd,null,c.seat ?? c.at,fork);
     return;
   }
-  const tile = (!c.hang && !c.shell && rnd()<.38) ? mass : sun;
-  const [u,v,lo,hi] = LEAF_CROP[tile];
-  const h = size*(lod==='near' ? 1.45 : 1.19)/Math.sqrt(share);
+  const h = size*(tile===mass ? 1.05 : 1.24)/Math.sqrt(share);
   const w = h*(.80 + rnd()*.38);
-  const across = norm(cross(side,axis));
-  // Spread a longer turn over the near spray's two sections. At mid,
-  // forcing that turn through a single diagonal gave a hard fan edge.
-  const twist = (rnd()<.5 ? -1 : 1)*(lod==='mid' ? .38 + rnd()*.35 : .75 + rnd()*.51);
-  const layers = lod==='near' ? 2 : 1;
-  const facing = dot(cross(side,axis),outward)<0 ? -1 : 1;
-  for (let i=0;i<=layers;i++) {
-    const t = i/layers;
-    const angle = twist*t;
-    const edge = add(mul(side,Math.cos(angle)),mul(across,Math.sin(angle)));
-    const at = add(c.at,mul(axis,h*t));
-    const bow = h*t*t*twist*.18;
-    for (let j=0;j<3;j++) at[j]+=bow*across[j];
-    at[1] -= h*t*t*(c.hang ? .18 : .08);
-    const face = cross(edge,axis);
-    const n = norm(add(mul(outward,facing),mul(face,.43)));
+  const shoot = (root,dir,edge,reach,mask,twist,anchor,joint) => {
+    const [u,v,lo,hi] = LEAF_CROP[mask];
+    const face = cross(edge,dir);
+    const end = add(mul(edge,Math.cos(twist)),mul(face,Math.sin(twist)));
+    const tip = add(root,mul(dir,h*reach));
+    tip[1]-=h*reach*(c.hang ? .2 : .08);
     const k = buf.count;
-    for (const a of [u,v]) {
-      const pos = add(at,mul(edge,(a-.5)*w));
-      // Opposite edges leave the centre at different elevations.
-      pos[1] += (a-.5)*w*twist*.39*(t-.34);
-      buf.vert(pos,n,colour,atlasUV(LEAF_GRID,tile,a,lerp(lo,hi,t)),flex+t*.14);
+    const facing = dot(face,outward)<0 ? -1 : 1;
+    for (const top of [false,true]) {
+      const across = top ? end : edge;
+      const n = norm(add(mul(outward,facing),mul(cross(across,dir),.43)));
+      for (const a of [u,v]) {
+        const pos = add(top ? tip : root,mul(across,(a-.5)*w*reach));
+        buf.vert(pos,n,colour,atlasUV(LEAF_GRID,mask,a,top ? hi : lo),anchor+(top ? .14 : 0));
+      }
     }
-    if (i) { buf.tri(k-2,k-1,k); buf.tri(k,k-1,k+1); }
+    buf.tri(k,k+1,k+2);
+    buf.tri(k+2,k+1,k+3);
+    // The centre vein crosses the first triangle at this height.
+    // Interpolate on that triangle, including the wind weight, so
+    // even a tightly twisted spray has no gap at the fork.
+    if (joint) {
+      const left = add(root,mul(edge,(u-.5)*w));
+      const upper = add(tip,mul(end,(u-.5)*w));
+      return add(root,mul(sub(upper,left),joint));
+    }
+  };
+  const twist = hand*(.43+.46*rnd());
+  const joint = lod==='near' ? .22+.18*rnd() : 0;
+  const at = shoot(c.at,axis,side,1,tile,twist,flex,joint);
+  if (joint) {
+    const edge = norm(cross(forkDir,add(side,mul(cross(side,axis),hand*.46))));
+    shoot(at,forkDir,edge,.74+.19*rnd(),sun,-hand*(.48+.61*rnd()),flex+joint*.14);
   }
 }
 /** The share of an elm's clumps each level draws (T-3017); `coarse`, the
@@ -2368,6 +2398,20 @@ function releaseCrown(sk, arch, seed, joints) {
       if (room>0) q[1] += dy*room/(room+Math.abs(dy));
       return q;
     });
+    // Round abrupt changes of direction within the existing nodes.
+    // The neighbouring lengths weight the local tangent, keeping short
+    // internodes short. Children and buds are seated AFTER this pass.
+    if (b.order && b.order<=2 && joints && b.pts.length>2) {
+      const pull = .52 - .23*arch.twist;
+      const last = b.pts.length-1;
+      b.pts = b.pts.map((p,i,pts)=>{
+        if (!i || i===last) return p;
+        const a=pts[i-1], c=pts[i+1];
+        const left=len(sub(p,a)), right=len(sub(p,c));
+        const chord=add(a,mul(sub(c,a),left/Math.max(1e-6,left+right)));
+        return add(p,mul(sub(chord,p),pull));
+      });
+    }
     // A few shaded terminal twigs die back on older trees. Use their
     // actual sockets to lose just the distal buds, consistently all year.
     if (joints && b.order===3 && maturity>.32 && arch.leaf!=='needle' && arch.leaf!=='scale') {
@@ -2547,7 +2591,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const drawnWood = [];
   // After skipping nodes, the point of a fork lies on the chord we
   // actually draw, including on the opposite side of a winter street.
-  const chords = sk.elm && stride>1 ? new Map() : null;
+  const chords = (sk.elm && stride>1) || bareMid ? new Map() : null;
   function socket(b) {
     const link = b.socket, parent = chords?.get(link?.parent);
     if (!parent) return b.pts[0];
@@ -2594,10 +2638,11 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // Spend part of the mid foliage budget on the actual secondary
       // branches. Keep the arc through the middle of each long shoot.
       if (sk.elm && !wintry && lod==='mid' && b.order===2
-          && chords.has(b.socket?.parent) && b.rad[0]>(coarse ? .032 : .021)) {
+          && chords.has(b.socket?.parent)) {
         const i = b.pts.length>>1;
-        tube(wood,{pts:[socket(b),b.pts[i],b.pts.at(-1)],rad:[b.rad[0],b.rad[i],0],pointTip:true},
-          3,barkTile,barkUpper,flexOf);
+        const arc = {pts:[socket(b),b.pts[i],b.pts.at(-1)],rad:[Math.max(.032,b.rad[0]),Math.max(.024,b.rad[i]),.016]};
+        tube(wood,arc,3,barkTile,barkUpper,flexOf);
+        drawnWood.push(arc);
       }
       continue;
     }
@@ -2607,7 +2652,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // The coarser shrub stands on the same single supporting cane
     // as before. Its tip stays in the crown, never partway up a pole.
     let drawnB = arch.cane && k>1 ? decimate(b, 7) : k > 1 ? decimate(b, k) : b;
-    if (chords && b.order<=1) chords.set(b,{pts:drawnB.pts,step:k});
+    if (chords && (b.order<=1 || bareMid)) chords.set(b,{pts:drawnB.pts,step:k});
     if (chords && b.socket) drawnB.pts[0] = socket(b);
     // Carry the same bark rings through the fork. The leader starts
     // inside the bole for coarse views. At arm's length that overlap
@@ -2717,6 +2762,19 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     return rank < leafCover && !c.spent;
   });
   const elmShare = !sk.elm ? {near:1,mid:.50} : coarse ? ELM_SHARE_COARSE : ELM_SHARE;
+  // A dome bud sits on an upright twig omitted at mid distance. Keep a
+  // tapered stem from the wood that actually survives decimation. Derive
+  // these from the whole summer scaffold so they persist through leaf fall.
+  if (sk.elm && lod==='mid' && !wintry && !spec.dead && leafCover>0) {
+    const nearest = woodIndex(drawnWood,Math.max(1,sk.R*.4));
+    for (const c of sk.clumps) {
+      if (!c.shell || c.spent || mulberry32(leafSeeds.get(c))()>elmShare.mid) continue;
+      const foot = nearest(c.at);
+      if (!foot || foot.gap<.18) continue;
+      const radius = Math.min(.052,.034+.009*foot.gap);
+      tube(wood,{pts:[foot.at,c.at],rad:[radius,.019]},3,barkTile,barkUpper,flexOf);
+    }
+  }
   if (!clumps.length) {
     if (rooted && !wintry && sk.clumps.length && sides[3] && !spec.evergreen) {
       terminalForks(wood, sk, arch, seed, barkTile, barkUpper, flexOf);
@@ -2731,7 +2789,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         // winter wood the main pass drew.
         const budget = Math.floor(sk.clumps.length * (coarse ? ELM_BARE_MID.perClumpCoarse : ELM_BARE_MID.perClump))
           - wood.idx.length / 3;
-        drawFringeTubes(wood, wsk.fringe, budget, ELM_BARE_MID, barkTile, barkUpper, flexOf, brnd);
+        drawFringeTubes(wood, wsk.fringe, budget, ELM_BARE_MID, barkTile, barkUpper, flexOf, brnd, socket);
       } else if (wintry && lod === 'far') {
         // T-3429: the branches seated on the limbs as drawn, stoutest first, no fringe.
         const budget = Math.max(ELM_BARE_FAR.min, Math.floor(sk.clumps.length * ELM_BARE_FAR.perClump)) - wood.idx.length / 3;
@@ -2744,7 +2802,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         if (wintry && ELM_FRINGE[lod]) {
           // (less the one empty leaf triangle a bare template still carries)
           if (lod === 'near') left = sk.clumps.length * 4 * elmShare.near + woodTris(sk.branches) - woodTris(wsk.branches) - 1;
-          drawFringe(wood, wsk.fringe, left, ELM_FRINGE[lod], barkTile, barkUpper, flexOf, brnd);
+          drawFringeTubes(wood, wsk.fringe, left, ELM_FRINGE[lod], barkTile, barkUpper, flexOf, brnd, socket);
         }
       }
     }
@@ -2759,9 +2817,10 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const limit = Math.max(1,count-Math.ceil(Math.max(0,extraWoodTris)/2));
     const groups = elmGroups(sk.clumps,limit);
     for (const g of groups) g.reach = len(sub(centre,g.at));
+    groups.sort((a,b)=>a.reach-b.reach);
     const open = new Set(clumps);
     coarseBuds = [];
-    const size = sk.R*(far ? .56 : .78);
+    const size = sk.R*(far ? .55 : .63);
     for (const g of groups) {
       // Build the whole form before shedding any leaf groups, so that
       // losing one group never moves another.
@@ -2776,13 +2835,14 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       let support = centre;
       let gap = g.reach;
       for (const other of groups) {
-        if (other.reach>=g.reach) continue;
-        const d = len(sub(other.at,g.at));
-        if (d<gap) { gap=d; support=other.at; }
+        if (other===g) break;
+        const d = len(sub(other.anchor,g.at));
+        if (d<gap) { gap=d; support=other.anchor; }
       }
-      const pull = gap > g.r*.42 ? Math.min(.52,1-g.r*.42/gap) : 0;
-      const at = add(g.at,mul(sub(support,g.at),pull));
-      crownTuft(leaves,at,g.dir,g.r*leafScale,clumpTile,colour,outward,flex,lrnd);
+      const pull = gap > g.r*.53 ? Math.min(.53,1-g.r*.53/gap) : 0;
+      g.anchor = add(g.at,mul(sub(support,g.at),pull));
+      crownTuft(leaves,g.anchor,g.dir,g.r*leafScale,clumpTile,colour,outward,flex,lrnd,false,
+        gap>g.r*.33 ? support : null);
     }
   } else if (lod === 'far' || lod === 'distant') {
     // The crown as a few broad masses: clumps binned by bearing and height,
@@ -2843,8 +2903,13 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       const scale = phase?.fresh
         ? leafScale*(1+.54*(exposure(c.seat ?? c.at)-.5)*(1-leafScale)) : leafScale;
       if (leaves.elm) {
-        if (lod === 'mid' && lrnd() > elmShare.mid) continue;
-        elmCards(leaves, c, lod, shade(c.at), scale, sunTile, clumpTile, lrnd, elmShare[lod]);
+        // Select buds independently of the stream that orients each
+        // shoot. Reuse its near tilt and mask on the surviving half.
+        const rank = lrnd();
+        if (lod === 'mid' && rank > elmShare.mid) continue;
+        const light = shade(c.at);
+        if (sk.elm && lod==='mid') light.flex = flexOf(c.at);
+        elmCards(leaves, c, lod, light, scale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;
       }
       if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;

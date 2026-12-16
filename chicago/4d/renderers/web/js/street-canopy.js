@@ -185,21 +185,52 @@ function crownAtlas(templates, woodMat, leafMat) {
   return { map, colour, dimensions: new THREE.Vector3(span,centre,templates.length) };
 }
 
-// Use the same local basis as the projection. Quantise the view in
-// tree space so a rotated instance keeps its own gaps and lean.
+// T-4381. Turn the plane continuously, then interpolate the two
+// neighbouring silhouettes in the tree's own frame. At the pole the
+// single overhead image needs the inverse of the plane's rotation.
+const VIEW_PARS = 'varying vec4 chiViews; varying vec2 chiPole;\n';
 const PROJECT = `
 vec3 chiToEye = uCanopyEye - (modelMatrix * instanceMatrix * vec4(0.,uCanopySize.y,0.,1.)).xyz;
 vec3 chiLocal = normalize(chiToEye * mat3(modelMatrix * instanceMatrix));
-float chiStep = 6.28318530718 / ${SIDES}.;
-float chiView = mod(floor(atan(chiLocal.x,chiLocal.z+1e-7)/chiStep+.5),${SIDES}.);
-float chiRow = step(.382683,chiLocal.y) + step(.92388,chiLocal.y);
-if (chiRow > 1.5) chiView = 0.;
-float chiAngle = chiView * chiStep;
-float chiElev = chiRow * .78539816339;
+float chiAngle = atan(chiLocal.x,chiLocal.z+1e-7);
+float chiElev = asin(clamp(chiLocal.y,0.,1.));
+float chiView = mod(chiAngle * ${SIDES}. / 6.28318530718,${SIDES}.);
+float chiHeight = chiElev / .78539816339;
+float chiRow = min(1.,floor(chiHeight));
 vec3 chiRight = vec3(cos(chiAngle),0.,-sin(chiAngle));
 vec3 chiUp = vec3(-sin(chiAngle)*sin(chiElev),cos(chiElev),-cos(chiAngle)*sin(chiElev));
 transformed = vec3(0.,uCanopySize.y,0.) + uCanopySize.x * (position.x*chiRight + position.y*chiUp);
-vMapUv = (uv + vec2(chiView+chiRow*${SIDES}.,floor(aCanopy*.25))) / vec2(${VIEWS}.,uCanopySize.z);
+vec2 chiDims = vec2(${VIEWS}.,uCanopySize.z);
+float chiTree = floor(aCanopy*.25);
+float chiLeft = mod(floor(chiView),${SIDES}.);
+vMapUv = (uv + vec2(chiLeft+chiRow*${SIDES}.,chiTree)) / chiDims;
+chiViews = vec4(smoothstep(0.,1.,vec2(fract(chiView),chiHeight-chiRow)),
+  (mod(chiLeft+1.,${SIDES}.)-chiLeft)/chiDims.x,chiRow);
+vec2 chiTop = mat2(chiRight.x,-chiRight.z,chiRight.z,chiRight.x)*(uv-.5);
+chiPole = (vec2(${VIEWS}.-.5,chiTree+.5)+chiTop)/chiDims;
+`;
+
+const SAMPLE_VIEWS = `
+  vec2 chiPx = vMapUv * vec2(textureSize(map,0));
+  vec2 chiDx = dFdx(chiPx), chiDy = dFdy(chiPx);
+  float chiMip = .5*log2(clamp(max(dot(chiDx,chiDx),dot(chiDy,chiDy)),1.,16.));
+  vec2 chiNext = vec2(chiViews.z,0.);
+  vec4 chiTreeTint = chiBlend(textureLod(map,vMapUv,chiMip),textureLod(map,vMapUv+chiNext,chiMip),chiViews.x);
+  if (chiViews.y>0.) {
+    vec4 high;
+    if (chiViews.w<.5) {
+      vec2 above = vMapUv+vec2(${SIDES}./${VIEWS}.,0.);
+      high = chiBlend(textureLod(map,above,chiMip),textureLod(map,above+chiNext,chiMip),chiViews.x);
+    } else {
+      // Rotated square corners extend past the overhead tile. Discard
+      // their contribution before they can pick up another variant.
+      vec2 cell = chiPole*vec2(textureSize(map,0))/${TILE}.;
+      vec2 local = cell-vec2(${VIEWS}.-.5,floor(vMapUv.y*float(textureSize(map,0).y)/${TILE}.)+.5);
+      high = max(abs(local.x),abs(local.y))<.49 ? textureLod(map,chiPole,chiMip) : vec4(0.);
+    }
+    chiTreeTint = chiBlend(chiTreeTint,high,chiViews.y);
+  }
+  diffuseColor *= chiTreeTint;
 `;
 
 /**
@@ -263,7 +294,7 @@ function patchCanopy(material, uniforms, { leaves, depth = false }) {
     prior.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms, { uCanopyLeaves: { value: leaves ? 1 : 0 } });
     const project = uniforms.uCanopySize;
-    let v = PARS + (project ? 'uniform vec3 uCanopySize;\n' : '') + shader.vertexShader;
+    let v = PARS + (project ? VIEW_PARS + 'uniform vec3 uCanopySize;\n' : '') + shader.vertexShader;
     if (!depth && v.includes('#include <color_vertex>')) {
       v = v.replace('#include <color_vertex>', `#include <color_vertex>
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
@@ -277,11 +308,16 @@ ${HIDE}`);
     shader.vertexShader = v;
     // Past mip two the atlas would bleed a neighbouring tree or view
     // into this one. Sample the linear RGBA mask at a bounded footprint.
-    if (project) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      vec2 chiAtlasPx = vMapUv * vec2(textureSize(map,0));
-      vec2 chiDx = dFdx(chiAtlasPx), chiDy = dFdy(chiAtlasPx);
-      float chiMip = .5*log2(clamp(max(dot(chiDx,chiDx),dot(chiDy,chiDy)),1.,16.));
-      diffuseColor *= textureLod(map,vMapUv,chiMip);`);
+    // Thin bare twigs have 145/255 coverage. Linear interpolation with
+    // empty space would erase both drawings halfway through every turn.
+    if (project) shader.fragmentShader = VIEW_PARS + `
+      vec4 chiBlend(vec4 a, vec4 b, float t) {
+        vec2 weight = vec2(a.a*(1.-t),b.a*t);
+        vec3 tint = (a.rgb*weight.x+b.rgb*weight.y)/max(.00001,weight.x+weight.y);
+        return vec4(tint,sqrt(dot(weight,vec2(a.a,b.a))));
+      }
+    ` +
+      shader.fragmentShader.replace('#include <map_fragment>', SAMPLE_VIEWS);
   };
   material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${uniforms.uCanopySize ? 'atlas' : ''}${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
   material.needsUpdate = true;

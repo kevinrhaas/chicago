@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From a server rooted at chicago/4d, or at site/ with /4d/ and --published:
 // SMOKE_VIEWPORT=mobile FAIR_SHOTS=/tmp/homes node tools/test_fair_entrance_views.cjs http://localhost:8000/
-// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --blocks, --night, a year or building IDs to inspect a subset.
+// Omit FAIR_SHOTS to skip writing PNGs. Append --midways, --districts, --landmarks, --exhibits, --frontages, --galleries, --blocks, --night, a year or building IDs to inspect a subset.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -149,6 +149,27 @@ const frontages = {
   ]
 };
 
+// T-4384. The lagoon-side restaurant, loggias and exhibition entrances.
+const galleries = {
+  '1893': [
+    ['manufactures_liberal_arts',4761.66,-11643.36,48.03,17,'arch'],
+    ['manufactures_liberal_arts',4789.20,-11654.47,107.91,13,'arcade'],
+    ['electricity_building',4650.83,-11707.57,157.8,18,'restaurant'],
+    ['electricity_building',4625.97,-11719.83,157.8,20,'lagoon'],
+    ['womans_building',4333,-11100,270,20,'portal'],
+    ['womans_building',4336.6,-11140,252,25,'garden']
+  ],
+  '1933': [
+    ['federal_building',2327,-2736,102.6,14,'portal'],
+    ['federal_building',2310,-2745,85,24,'pylons'],
+    ['general_exhibits',1966,-3191.7,235,12,'terrace'],
+    ['general_exhibits',1973,-3211,253,10,'canopy'],
+    ['general_exhibits',1965.01,-3233.58,326.56,28.55,'ribs'],
+    ['electrical_court',2369,-3171,112,-8,'pool'],
+    ['adler_planetarium',2326,-2281.93,89.22,-3,'esplanade']
+  ]
+};
+
 // T-4374–4376. A named pose uses its Go to destination and optional walk surface.
 // The two Gibbs views exercise both faces of the corner independently.
 const blocks = {
@@ -214,8 +235,10 @@ async function capture({pose, save}) {
 
   // Several buildings share each mesh. Only compare samples that the
   // actual visitor picker assigns to the requested building.
+  const hedge=pose[5]==='pool' && id==='electrical_court' ? 'hedge:court'
+    : pose[5]==='esplanade' && id==='adler_planetarium' ? 'hedge' : null;
   const samples = [];
-  for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
+  if (!hedge) for (const x of [-.14, 0, .14]) for (const y of [-.1, 0, .1]) {
     const hit = contextCity.pickAt({x,y}, camera);
     if (hit?.id === id) samples.push(4*(Math.floor((1+y)*h/2)*w + Math.floor((1+x)*w/2)));
   }
@@ -225,13 +248,13 @@ async function capture({pose, save}) {
     ferris_wheel:'ferris-wheel-1893',
     sky_ride_1933:'sky-ride-1933'
   }[id] ?? id;
-  const prefix = 'context:fair:' + building;
+  const prefix = 'context:fair:' + (hedge ? 'furnishing:'+hedge : building);
   const meshes = contextCity.group.children.filter(m => {
     if (!m.visible) return false;
     if (id.startsWith('south_1893_')) return m.name.startsWith('context:south-1893:');
     if (id.startsWith('downtown_1893_')) return m.name.startsWith('context:downtown-1893:');
     if (id.startsWith('east_57th_storefront_massing:')) return m.name === 'context:fair:shops_57th_1893';
-    return m.name.startsWith('context:fair:district:') || m.name === prefix ||
+    return (!hedge && m.name.startsWith('context:fair:district:')) || m.name === prefix ||
       m.name.startsWith(prefix + ':');
   });
   const auto = renderer.shadowMap.autoUpdate;
@@ -246,6 +269,17 @@ async function capture({pose, save}) {
     camera.fov=originalFov;
     camera.updateProjectionMatrix();
   }
+  // Plantings do not participate in picking. Require a visible change
+  // across the frame when only the hedge instances are removed.
+  if (hedge) {
+    let pixels=0;
+    for (let i=0;i<before.length;i+=4) {
+      if (Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+
+          Math.abs(before[i+2]-after[i+2])>48) pixels++;
+    }
+    if (pixels<w*h*.001) throw Error('No visible hedge at '+id+' ('+pixels+' pixels)');
+    return {png,pixels};
+  }
   const changed = samples.filter(i => Math.abs(before[i]-after[i]) +
     Math.abs(before[i+1]-after[i+1]) + Math.abs(before[i+2]-after[i+2]) > 48);
   return {png, hits:samples.length, visible:changed.length};
@@ -254,7 +288,7 @@ async function capture({pose, save}) {
 async function run() {
   const [, , root, ...args] = process.argv;
   const night = args.includes('--night');
-  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--blocks':blocks};
+  const groups = {'--midways':midways,'--districts':districts,'--landmarks':landmarks,'--exhibits':exhibits,'--frontages':frontages,'--galleries':galleries,'--blocks':blocks};
   const filters = args.filter(arg => !['--published','--night'].includes(arg) && !Object.hasOwn(groups,arg));
   const group = args.find(arg=>Object.hasOwn(groups,arg));
   const sites = group ? groups[group] : Object.fromEntries(['1893','1933','1893_downtown'].map(year=>{
@@ -304,9 +338,10 @@ async function run() {
       }), '21:30');
       for (const pose of poses) {
         const name = [year,profile,pose[0],pose[5],night && 'night'].filter(Boolean).join('-');
-        const {png, hits, visible} = await page.evaluate(capture, {pose, save:!!out});
+        const {png, hits, visible, pixels} = await page.evaluate(capture, {pose, save:!!out});
         if (out) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(png, 'base64'));
-        console.log(name, hits, 'picked and', visible, 'visible of 9');
+        if (pixels) console.log(name, pixels, 'visible hedge pixels');
+        else console.log(name, hits, 'picked and', visible, 'visible of 9');
         if (visible < 3) blocked.push(name);
       }
       await page.close();
