@@ -129,11 +129,13 @@ export function bridgeHouses(frames, light) {
   // view. Rewrite the instance buffer only when the visible set changes.
   const bound = new THREE.Sphere(new THREE.Vector3(), 3.4);
   const shown = [];
-  mesh.selectHouses = (frustum) => {
+  // The original house stays in the bridge GLB at every distance. Only
+  // submit these thin boards, sash bars and trim in the near tier.
+  mesh.selectHouses = (frustum, eye, reach) => {
     let count = 0, changed = false;
     for (const frame of frames) {
       bound.center.setFromMatrixPosition(frame).y += 1.75;
-      if (!frustum.intersectsSphere(bound)) continue;
+      if (bound.center.distanceToSquared(eye) > reach * reach || !frustum.intersectsSphere(bound)) continue;
       if (shown[count] !== frame) {
         mesh.setMatrixAt(count, frame);
         shown[count] = frame;

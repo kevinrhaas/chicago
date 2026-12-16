@@ -83,14 +83,20 @@ for (const light of [false,true]) test('one fixed batch, bounded geometry and vi
   };
   assert(has(.48,2.1,-1.262),'street door');
   assert(has(.5,1.523,1.2575),'sash middle rail');
+  const eye = new THREE.Vector3().setFromMatrixPosition(frames[2]);
+  const visible = {intersectsSphere: () => true};
+  mesh.selectHouses(visible, eye.clone().setY(900), 430);
+  assert.equal(mesh.count,0,'distant overview keeps the original GLB without tiny details');
+  mesh.selectHouses(visible, eye, 430);
+  assert(mesh.count > 0 && mesh.count < frames.length,'only nearby houses need trim');
   const select = n => mesh.selectHouses({intersectsSphere: s =>
-    s.center.distanceTo(new THREE.Vector3().setFromMatrixPosition(frames[n])) < 3});
+    s.center.distanceTo(new THREE.Vector3().setFromMatrixPosition(frames[n])) < 3}, eye.setFromMatrixPosition(frames[n]), 430);
   select(2);
   assert.equal(mesh.count,1);
   const rev = mesh.instanceMatrix.version;
   select(2);
   assert.equal(mesh.instanceMatrix.version,rev);
-  mesh.selectHouses({intersectsSphere:()=>false});
+  mesh.selectHouses({intersectsSphere:()=>false}, eye, 430);
   assert.equal(mesh.visible,false);
   select(0);
   assert.equal(mesh.visible,true);
