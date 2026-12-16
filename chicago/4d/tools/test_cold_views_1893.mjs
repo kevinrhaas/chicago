@@ -61,6 +61,18 @@ for(const detail of ['full','light']) {
       assert.ok(depth(x,31)<3,'missing dome');
     }
   }
+  // Projecting hoods over the recessed groups on both faces of
+  // each corner, with the pier faces forward of the dark openings.
+  for(let i=0;i<4;i++) {
+    const {length,depth}=wall(i);
+    for(const m of [3.5,length-3.5]) {
+      for(const j of [-1,0,1]) {
+        assert.ok(depth(m+j*1.26,17)>.33,'recessed light');
+        assert.ok(depth(m+j*1.26,18)<.02,'hood');
+      }
+      for(const j of [-1.5,-.5,.5,1.5]) assert.ok(depth(m+j*1.26,17)<.07,'pier');
+    }
+  }
   const {length,depth,from}=wall(2);
   for(let i=0;i<4;i++) {
     const down=up.clone().negate();

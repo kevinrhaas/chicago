@@ -323,10 +323,23 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
     f.box(u-2.31,u+2.31,.32,4.92,14.04,18.76,stone);
     f.bullseye(u,16.94,.16,1.19);
     f.box(u-2.31,u+2.31,.11,4.98,18.27,19.02,ivory);
-    const a=ring(x,z,1.63,1.63,light?8:12),b=ring(x,z,1.29,1.29,a.length);
-    band(a,b,19.03,20.49,copper);
-    peak(b.map(u=>at(...u)),datum+20.49,at(x,z),datum+21.48,roof);
-    mast(x,z,.076,21.26,25.39,gold);
+    // Brooklyn Museum, north elevation. Each dark cupola rests on a
+    // smaller square block and a bright lip above the circular light.
+    f.box(u-1.39,u+1.39,1.1,3.88,19.02,19.73,warm);
+    const n=light?8:12;
+    const edge=ring(x,z,1.58,1.58,n), skirt=ring(x,z,1.44,1.44,n);
+    const shoulder=ring(x,z,1.07,1.07,n), crown=ring(x,z,.53,.53,n);
+    band(edge,skirt,19.69,19.99,ivory);
+    band(skirt,shoulder,19.99,20.89,copper);
+    band(shoulder,crown,20.89,21.34,copper);
+    peak(crown.map(u=>at(...u)),datum+21.34,at(x,z),datum+21.48,roof);
+    if(!light) for(let i=0;i<n;i+=2) {
+      const a=2*pi*i/n;
+      const rib=(r,h,d)=>[x+r*Math.cos(a)-d*Math.sin(a),h,z+r*Math.sin(a)+d*Math.cos(a)];
+      face(ivory,rib(1.46,19.99,-.067),rib(1.46,19.99,.067),rib(1.09,20.89,.056),rib(1.09,20.89,-.056));
+      face(ivory,rib(1.09,20.89,-.056),rib(1.09,20.89,.056),rib(.55,21.34,.04),rib(.55,21.34,-.04));
+    }
+    mast(x,z,.076,21.37,25.39,gold);
   }
   function shortFront(f) {
     const r=shortHalf-.26;
@@ -337,28 +350,67 @@ export function drawGovernment(record, datum, bottom, { light, strip, vertex, sl
       towerlet(f,s*(r-2.36));
       towerlet(f,s*8.11);
     }
-    f.box(-6.21,6.21,.34,2.19,12.89,17.7,stone);
-    const centers=[-4.24,0,4.24];
-    for(const u of centers) {
-      f.glazed(u-1.69,u+1.69,1.64,.36,6.02,true);
-      f.arch(u,1.6,6.01,1.63,shadow,warm,.23);
+    f.box(-6.21,6.21,.34,2.19,14.82,17.7,stone);
+    f.glazed(-1.69,1.69,1.64,.36,5.47,true);
+    f.glazed(-1.69,1.69,1.63,5.51,7.59);
+    f.panel(-1.75,1.75,1.55,5.29,5.62,warm);
+    for(const s of signs) {
+      f.box(s*4.79-1.06,s*4.79+1.06,.38,1.9,floor,14.83,ivory);
+      f.box(s*2.74-1.05,s*2.74+1.05,.36,1.89,floor,7.82,stone);
+      f.panel(s*2.74-.77,s*2.74+.77,.31,1.07,7.24,warm);
+      f.panel(s*2.74-.65,s*2.74+.65,.29,1.22,7.12,stone);
     }
-    for(const s of signs) f.box(s*4.79-1.06,s*4.79+1.06,.38,1.9,floor,13.74,ivory);
-    f.arch(0,.32,10.66,3.65,pane,ivory,.31);
-    f.panel(-3.64,3.64,.45,7.83,10.65,black);
-    f.panel(-3.73,3.73,.29,10.48,10.79,warm);
-    f.panel(-3.66,3.66,.24,7.61,8.1,rim);
-    if (!light) for (const s of signs) {
+    // Set the opening behind a barrel vault, leaving the ornamental
+    // arch and the balcony above the doorway in front of its shadow.
+    const steps=light?6:12, radius=3.65, spring=10.66;
+    const vault=(i,d)=>f.p(radius*Math.cos(pi*i/steps),spring+radius*Math.sin(pi*i/steps),d);
+    for(let i=0;i<steps;i++) {
+      const a=vault(i,.33), b=vault(i+1,.33);
+      face(i%2?warm:shade,a,b,vault(i+1,1.66),vault(i,1.66));
+      face(stone,b,a,[a[0],14.82,a[2]],[b[0],14.82,b[2]]);
+    }
+    f.arch(0,.27,spring,radius,null,ivory,.31,steps);
+    f.arch(0,1.65,spring,radius,black,shadow,.12,steps);
+    f.panel(-radius,radius,1.65,7.83,spring,black);
+    f.panel(-radius,radius,1.55,10.48,10.79,warm);
+    f.box(-3.74,3.74,.18,1.75,7.56,8.1,rim);
+    face(shade,f.p(-3.74,7.56,1.75),f.p(3.74,7.56,1.75),f.p(3.74,7.56,.18),f.p(-3.74,7.56,.18));
+    for(const s of signs) {
+      const x=s*radius;
+      const a=s<0?.33:1.65, b=s<0?1.65:.33;
+      face(shade,f.p(x,7.9,a),f.p(x,7.9,b),f.p(x,spring,b),f.p(x,spring,a));
+      f.panel(x-.15,x+.15,.25,8,spring,ivory);
+    }
+    for (const s of signs) {
       const x=s*4.78;
       f.bullseye(x,5.09,.23,.79);
       f.glazed(x-.72,x+.72,.22,1.06,3.43);
       f.glazed(x-.73,x+.73,.22,8.26,11.47);
       f.arch(x,.21,11.47,.73,pane);
     }
-    for(let j=-1;j<=1;j++) f.panel(j*1.65-.11,j*1.65+.11,.24,8,13.75,stone);
     f.box(-6.42,6.42,.13,2.88,15.56,16.31,ivory);
-    f.box(-1.31,1.31,.39,2.86,17.6,18.42,rim);
-    eagle(f,0,18.41,.77);
+    // The raised eagle divides two curved scrolls above a panelled attic.
+    f.box(-6.26,6.26,.17,2.46,17.53,17.88,ivory);
+    for(const s of signs) {
+      const point=(i,y,d)=>f.p(s*(.49+3.47*i),y,d);
+      const crest=(i,d,offset=0)=>point(i,19.4-1.54*i*i+offset,d);
+      const n=light?3:6;
+      for(let j=0;j<n;j++) {
+        const a=(s<0?j+1:j)/n, b=a+s/n;
+        face(warm,point(a,17.84,.49),point(b,17.84,.49),crest(b,.49),crest(a,.49));
+        face(ivory,crest(a,.28),crest(b,.28),crest(b,.28,.27),crest(a,.28,.27));
+        face(rim,crest(a,.28,.27),crest(b,.28,.27),crest(b,2.59,.27),crest(a,2.59,.27));
+      }
+      if(!light) {
+        f.arch(s*.98,.24,19.03,.29,shade,ivory,.15,6,true);
+        for(const x of [s*1.67,s*4.47]) {
+          f.panel(x-1.16,x+1.16,.28,16.46,17.46,shade);
+          f.panel(x-1.06,x+1.06,.24,16.59,17.4,stone);
+        }
+      }
+    }
+    f.box(-.55,.55,.1,2.86,17.59,19.82,rim);
+    eagle(f,0,19.81,.77);
   }
 
   // At the original survey height the lantern is 55 px low in Werner’s
