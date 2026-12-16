@@ -19,7 +19,7 @@
  *            and sinking a few centimetres along its length as a clipped privet does, darker
  *            toward its foot (HEDGE_PROFILE, 154 triangles); past NEAR it is the old box.
  *   items    privies, sheds, woodpiles, coops, cow sheds, pig pens, pumps, barrels, clothes
- *            lines, wagons, drays, buggies, carriages, handcarts, bushes, benches: each kind a
+ *            lines, wagons, drays, buggies, carriages, handcarts, benches: each kind a
  *            small procedural model built here, drawn instanced near the eye; past NEAR it is
  *            its bounding box in its colour, one draw for every kind. T-4007 adds the homes and glass
  *            behind the fronts: rear cottages, shanties (also on the Sands, in rows of their own),
@@ -27,9 +27,9 @@
  *            a 12-triangle box beyond).
  *   grounds  the alley's dirt lane, the walk to the door (planks or stone flags), the kitchen
  *            garden's dug rows, worn earth by the back door, the hens' run, flower beds: flat
- *            instanced quads on the ground, each texture repeated at its own size.
- *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out quads whose
- *            pictures change with the Season (none in winter, the bushes bare).
+ *            instanced quads and ovals on the ground, each textured at its own size.
+ *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out cards whose
+ *            pictures change with the Season. Bushes stay branched out to FAR.
  *
  * COST. Nothing is drawn past FAR; the instances are dealt again from a 100 m cell index only
  * when the eye has moved REDEAL_M, so a frame costs the draws (about twenty-five) and nothing
@@ -99,7 +99,7 @@ const FAR_BOX = {
   [K.rain_barrel]: [.6, .9, .6, [.45, .36, .26]], [K.wagon]: [1.7, 1.4, 4.2, [.42, .46, .5]],
   [K.dray]: [1.6, 1.1, 5.0, [.45, .38, .3]], [K.buggy]: [1.6, 1.6, 4.0, [.2, .2, .2]],
   [K.carriage]: [1.8, 2.1, 4.8, [.16, .15, .14]], [K.handcart]: [1.1, .9, 1.9, [.5, .42, .32]],
-  [K.shrub]: [1.3, 1.6, 1.3, [.3, .4, .24]], [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
+  [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
   [K.hitching_post]: [.2, 1.1, .2, [.2, .2, .2]], [K.barrels]: [1.6, 1.0, 1.2, [.48, .38, .27]],
   [K.bench]: [1.5, .9, .5, [.5, .42, .32]], [K.clothes_line]: [.12, 2.2, .12, [.55, .48, .4]],
   // T-4007: the homes behind the fronts and the glass houses (their far form a box, as the rest).
@@ -215,6 +215,13 @@ function groundPicture(kind) {
   } else if (kind === 'bed') {
     g.fillStyle = '#4a3828'; g.fillRect(0, 0, S, S);
     speckle(1800, ['#5a4532', '#3a2a1c', '#634c37']);
+    // Turned lip where the spade cut the turf. One tile fills the whole oval.
+    const rim = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    rim.addColorStop(0, 'rgba(25,19,14,.58)');
+    rim.addColorStop(.85, 'rgba(25,19,14,.15)');
+    rim.addColorStop(.96, 'rgba(127,98,66,.55)');
+    rim.addColorStop(1, 'rgba(25,19,14,.8)');
+    g.fillStyle = rim; g.fillRect(0, 0, S, S);
   } else if (kind === 'plank') {
     const n = 8;
     for (let i = 0; i < n; i++) {         // planks laid across the walk
@@ -274,16 +281,22 @@ function plantPicture(kind, season) {
     }
   } else if (kind === 'flowers') {
     if (season === 'winter') return null;
-    const blooms = season === 'spring' ? ['#e04a5a', '#f2d24a', '#f4f0e8', '#c45ac8']
-      : season === 'summer' ? ['#e23a3a', '#f08a2a', '#f4f0e8', '#e86aa8', '#b04ac0', '#f2d24a']
-        : ['#c8782a', '#a8487a', '#e0b23a', '#8a4ab0'];
-    for (let x = 0; x < W; x += 9 + rnd() * 7) {
-      const top = H * (season === 'spring' ? .55 : .25) + rnd() * H * .25;
-      stalk(x, H, top, '#4d7a32', 2);
-      for (let k = 0; k < 3; k++) leaf(x + (rnd() - .5) * 12, top + (H - top) * rnd(), 6, greens[(rnd() * 5) | 0]);
+    const blooms = season === 'spring' ? ['#e04a5a', '#f2d24a', '#f4f0e8']
+      : season === 'summer' ? ['#da4844', '#fcf5e5', '#ee8b34']
+        : ['#c8782a', '#a8487a', '#e0b23a'];
+    // Group colour by plant. Let the outside stems fall away at both ends.
+    for (let x = 34; x < W - 34; x += 21 + rnd() * 12) {
+      const top = H * ((season === 'spring' ? .43 : .13) + rnd() * .25 + 1.7 * (x / W - .5) ** 2);
+      stalk(x, H, top, '#4d7a32', 5);
+      for (let k = 0; k < 12; k++) {
+        const t = Math.sqrt(rnd());
+        const spread = 1 - .35 * t ** 3;
+        leaf(W / 2 + (x - W / 2) * spread + (rnd() - .5) * 35 * t,
+          top + (H - top) * t, 9 + 10 * t, greens[(rnd() * 5) | 0]);
+      }
       if (season !== 'fall' || rnd() < .7) {
-        const pigment = blooms[(rnd() * blooms.length) | 0], size=6+rnd()*4;
-        const stage=.68+.32*Math.sin(x*7.2);
+        const pigment = blooms[Math.floor(x / W * blooms.length)], size=18+rnd()*7;
+        const stage=.88+.12*Math.sin(x*7.2);
         for(let j=0;j<8;j++) {
           const a=j*Math.PI/4+x;
           g.fillStyle=pigment; g.globalAlpha=.76+.24*Math.cos(a);
@@ -295,19 +308,59 @@ function plantPicture(kind, season) {
       }
     }
   } else if (kind === 'shrub') {
-    const cx = W / 2, cols = season === 'fall' ? ['#9a7a34', '#b08a3a', '#7e6a30', '#6a7a3a'] : season === 'spring' ? ['#5c8a3a', '#6a9a44', '#4d7a32'] : greens;
-    for (let k = 0; k < 9; k++) stalk(cx + (rnd() - .5) * 80, H, H * (.1 + rnd() * .3), '#4a3a2a', 3);
-    if (season !== 'winter') {
-      for (let k = 0; k < 260; k++) {
-        const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
-        leaf(cx + Math.cos(a) * r * W * .38, H * .52 + Math.sin(a) * r * H * .44, 9 + rnd() * 6, cols[(rnd() * cols.length) | 0]);
+    // Carbutt's Park Row has low, full masses by the stairs and taller
+    // irregular uprights. Paint both on one sheet. Keep the same skeleton
+    // through leaf fall. See RESEARCH/streets-1871/PLANTINGS.md.
+    const cols = season === 'fall' ? ['#705b32', '#866f32', '#ad8438', '#bd9438', '#b5a647']
+      : season === 'spring' ? ['#385528', '#46672a', '#568037', '#77a947', '#9cbb57']
+        : ['#25391f', '#344e21', '#48682b', '#5c8036', '#7b9842'];
+    for (let form = 0; form < 2; form++) {
+      seed = 9247 + form * 121;
+      const center = W * (.25 + .5 * form), tips = [];
+      const twig = (x, y, u, v, w) => {
+        g.strokeStyle = w > 2 ? '#4c3a29' : '#64503b';
+        g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke();
+      };
+      for (let stem = -4; stem <= 4; stem++) {
+        const reach = stem * (form ? 19 : 22);
+        const x = center + reach * .56, y = H - 28 - rnd() * 37;
+        twig(center + reach * .12, H, x, y, 3);
+        const u = center + reach + (rnd() - .5) * 15;
+        const v = 26 + Math.abs(stem) * (form ? 19 : 8) + rnd() * 53;
+        twig(x, y, u, v, 2.6);
+        tips.push([u, v]);
+        for (let k = 1; k <= 6; k++) {
+          const t = k / 7;
+          const j = x + (u - x) * t, l = y + (v - y) * t;
+          const a = j + (k % 2 ? 1 : -1) * (8 + rnd() * 12);
+          const b = l - 6 - rnd() * 20;
+          twig(j, l, a, b, 1.7);
+          tips.push([a, b]);
+        }
       }
-      if (season === 'spring') for (let k = 0; k < 26; k++) { g.fillStyle = ['#b48ad0', '#f4f0f0'][(rnd() * 2) | 0]; g.beginPath(); g.ellipse(cx + (rnd() - .5) * W * .6, H * (.15 + rnd() * .5), 8, 14, 0, 0, Math.PI * 2); g.fill(); }
-    } else {
-      for (let k = 0; k < 40; k++) stalk(cx + (rnd() - .5) * 200, H * (.3 + rnd() * .5), H * (.05 + rnd() * .3), '#5a4a3a', 1.5);
+      if (season === 'winter') continue;
+      for (const [x, y] of tips) {
+        if (season === 'fall' && rnd() < .28) continue;
+        for (let i = 0; i < 13; i++) {
+          const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 19;
+          const j = x + Math.cos(a) * r, l = y + Math.sin(a) * r;
+          const light = Math.min(4, Math.floor((1 - l / H) * 2.5 + rnd() * 2.5));
+          leaf(j, l, 3 + rnd() * 5, cols[light]);
+        }
+        if (season === 'spring' && y < H / 2 && rnd() < .48) {
+          for (let i = 0; i < 18; i++) {
+            const t = rnd();
+            leaf(x + (rnd() - .5) * (5 + 11 * t), y + 20 * t - 16, 2 + rnd() * 2,
+              form ? (t > .45 ? '#b697c2' : '#dabee4') : (t > .45 ? '#d1cfbc' : '#f6f3e2'));
+          }
+        }
+      }
     }
   }
-  return tex(c);
+  // The bottom of a stem must not wrap onto the sky at the card's top.
+  const map = tex(c);
+  map.wrapT = THREE.ClampToEdgeWrapping;
+  return map;
 }
 
 function woodPicture() {
@@ -320,6 +373,26 @@ function woodPicture() {
     g.fillStyle = grey(v); g.fillRect(i * S / n, 0, S / n, S);
     g.fillStyle = grey(90, .5); g.fillRect(i * S / n, 0, 2, S);
     for (let k = 0; k < 60; k++) { g.fillStyle = grey(v - 40 + rnd() * 30, .3); g.fillRect(i * S / n + rnd() * S / n, rnd() * S, 1, 6 + rnd() * 20); }
+  }
+  return tex(c);
+}
+
+// Bare clipped switches, layered across the same runs in winter.
+function twigPicture() {
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  seed = 447;
+  for (let i = 0; i < 86; i++) {
+    const x = rnd() * S, dx = (rnd() - .5) * 74;
+    g.strokeStyle = ['#5d5345', '#7a6a57', '#56463b', '#695442'][i % 4];
+    g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x, S); g.lineTo(x + dx, rnd() * 25); g.stroke();
+    g.lineWidth = 1.5;
+    for (let j = 1; j <= 5; j++) {
+      const y = S - j * 39, u = x + dx * j * 39 / S;
+      g.beginPath(); g.moveTo(u, y);
+      g.lineTo(u + (rnd() - .5) * 63, y - 25 - rnd() * 34); g.stroke();
+    }
   }
   return tex(c);
 }
@@ -631,7 +704,7 @@ function itemModels() {
   return m;
 }
 
-/** Three cut-out planes crossing at the centre: a bush. */
+/** Radial planes for the woody shrubs and smaller flowering clumps. */
 function crossGeometry(w, h, n = 3) {
   const list = [];
   for (let k = 0; k < n; k++) {
@@ -819,16 +892,17 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const solid = add(instanced(box.clone(), solidMat, 4096, { rep: true }));
   solid.name = 'lots-far';
   const leafMap = leafPicture();
-  const hedgeMat = keep(repeatedMaterial({ map: leafMap }, 'hedge'), .8);
+  const hedgeMat = keep(repeatedMaterial({ map: leafMap, alphaTest: .4 }, 'hedge'), .8);
   const hedge = add(instanced(box.clone(), hedgeMat, 1024, { rep: true }));      // past NEAR
   hedge.name = 'lots-hedge';
-  const hedgeNearMat = keep(hedgeMaterial({ map: leafMap }, 'hedge-near'), .8);
+  const hedgeNearMat = keep(hedgeMaterial({ map: leafMap, alphaTest: .4 }, 'hedge-near'), .8);
   const hedgeNear = add(instanced(hedgeGeometry(), hedgeNearMat, 512, { rep: true }));
   hedgeNear.name = 'lots-hedge-near';
   const groundMesh = {};
   for (const [code, gdef] of Object.entries(GROUND)) {
     const m = keep(repeatedMaterial({ map: groundPicture(gdef.tex), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 - +code }, `ground-${gdef.tex}`), 1);
-    groundMesh[code] = add(instanced(flat.clone(), m, 2048, { rep: true }));
+    const soil = +code === G.flower_bed ? new THREE.CircleGeometry(.5, 16).rotateX(-Math.PI / 2) : flat.clone();
+    groundMesh[code] = add(instanced(soil, m, 2048, { rep: true }));
     groundMesh[code].name = `lots-ground-${gdef.tex}`;
     groundMesh[code].receiveShadow = true;
   }
@@ -849,7 +923,9 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   for (const kind of ['crops', 'flowers', 'shrub']) {
     plantMat[kind] = keep(repeatedMaterial({ map: plantPicture(kind, 'fall'), alphaTest: .45, side: THREE.DoubleSide }, `plant-${kind}`), .5);
     patchGardenWind(plantMat[kind], { leaves: true, flutter: plantFlutter });
-    const geo = windPlantGeometry(kind === 'shrub' ? crossGeometry(1.5, 1.7) : quad.clone(), PLANT_TIP[kind]);
+    const shape = kind === 'shrub' ? crossGeometry(1.3, 1.7)
+      : kind === 'flowers' ? crossGeometry(1, 1, 2) : quad.clone();
+    const geo = windPlantGeometry(shape, PLANT_TIP[kind]);
     plantMesh[kind] = add(instanced(geo, plantMat[kind], 2048, { rep: true }));
     plantMesh[kind].name = `lots-plant-${kind}`;
   }
@@ -904,7 +980,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     for (const c of near) {
       for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; if (d.pat === 'hedge') { want(hedge); want(hedgeNear); } else want(fenceMesh[d.pat]); if (t === F.iron) want(solid); }
       for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
-      for (const i of c.g) { const k = GA[i * GRD]; want(groundMesh[k]); if (k === G.garden) want(plantMesh.crops, 1 + GA[i * GRD + 6] / .7); if (k === G.flower_bed) want(plantMesh.flowers, 3); }
+      for (const i of c.g) {
+        const o = i * GRD, k = GA[o];
+        want(groundMesh[k]);
+        if (k === G.garden) want(plantMesh.crops, 1 + GA[o + 6] / .7);
+        // Distant beds have soil only. Do not allocate their flower matrices.
+        if (k === G.flower_bed && (GA[o + 1] - e) ** 2 + (GA[o + 2] - n) ** 2 <= plant2) want(plantMesh.flowers, 9);
+      }
     }
     for (const [mesh, k] of need) grow(mesh, k);
     let burnt = 0;
@@ -926,10 +1008,11 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         // returns meet the front without a notch); beyond, the box. Winter: the bare twigs' tone.
         const close = me * me + mn * mn < near2, mesh = close ? hedgeNear : hedge;
         const Lh = close ? L + .3 : L;
-        if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, .9, .7, .62 * k, .52 * k, .46 * k, Lh / 2.5, .4); continue; }
         const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
+        if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, .7, k, k, k, Lh / 2, 1); continue; }
         const tone = .92 + .16 * (((Math.sin(ax * 7.7 + an * 5.3) * 24634.6345) % 1 + 1) % 1);   // one hedge greener than the next
-        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone, d.rgb[1] * k * tone, d.rgb[2] * k * tone,
+        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone * (season === 'fall' ? 1.5 : 1),
+          d.rgb[1] * k * tone * (season === 'fall' ? .82 : 1), d.rgb[2] * k * tone,
           Lh / 2.5, close ? hh / 2 : hh / 2.5);
         continue;
       }
@@ -947,9 +1030,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const k = fs ? CHAR : 1;
       const tint = .86 + .14 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
       if (kind === K.shrub) {
-        if (d2 > plant2) { const fb = FAR_BOX[kind]; W(solid).push(x, y, -z, rot, fb[0] * .8, fb[1] * .8, fb[2] * .8, fb[3][0] * k, fb[3][1] * k, fb[3][2] * k); continue; }
-        const s = .8 + .4 * tint;
-        W(plantMesh.shrub).push(x, y, -z, rot, s, s, s, k * tint, k * tint, k * tint);
+        // Carry the same six triangles to FAR instead of a twelve-triangle
+        // green box. Signed half repeats select either end of the shrub sheet.
+        const upright = v & 1;
+        const size = .9 + .1 * Math.abs(Math.sin(x + z));
+        const tall = (upright ? 1.2 : .78) + (v >> 1) * .16;
+        W(plantMesh.shrub).push(x, y, -z, rot + Math.sin(x * 3 + z), size, tall, size,
+          k * tint, k * tint, k * tint, upright ? -.5 : .5);
         continue;
       }
       if (kind === K.clothes_line) {
@@ -980,7 +1067,8 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       if (fs === 2 && kind === G.walk_plank) { burnt++; continue; }
       const k = fs === 2 ? .35 : fs ? .6 : 1;
       const gd = GROUND[kind];
-      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, w / gd.tile[0], l / gd.tile[1]);
+      const bed = kind === G.flower_bed;
+      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, bed ? 1 : w / gd.tile[0], bed ? 1 : l / gd.tile[1]);
       if (fs || season === 'winter' || d2 > plant2) continue;
       // The rows: across the lot (along its x), every 0.7 m, a hand in from each end.
       const cs = Math.cos(rot), sn = Math.sin(rot);
@@ -995,11 +1083,19 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
           const t = .85 + .15 * Math.sin(r * 2.1 + x);
           W(plantMesh.crops).push(px, y + .02, pz, rot, w - .4, h * (.75 + .35 * Math.abs(Math.sin(r * 1.7 + z))), 1, t, t, t, (w - .4) / 1.6, 1);
         }
-      } else if (kind === G.flower_bed) {
-        for (let r = 0; r < 3; r++) {
-          const along = -l / 2 + l * (r + .5) / 3, lx = -w / 2 + .15, lz = -along;
+      } else if (bed) {
+        // Six short clumps around the edge and three taller ones in the
+        // middle. Viewed from the side the bed still has colour and volume.
+        const phase = Math.sin(x * 2.1 + z);
+        for (let r = 0; r < 9; r++) {
+          const inner = r >= 6, a = phase + r * Math.PI / 3;
+          const lx = inner ? (r - 7) * w * .13 : Math.sin(a) * w * .24;
+          const lz = inner ? 0 : Math.cos(a) * l * .24;
+          const size = Math.min(.65 + .09 * Math.cos(8 * a), Math.min(w, l) * .49);
+          const height = (inner ? .64 : .41) + .09 * Math.sin(z + r * 2.1);
+          const turn = rot + a + .15 * Math.sin(r);
           const px = x + cs * lx + sn * lz, pz = -z - sn * lx + cs * lz;
-          W(plantMesh.flowers).push(px, y + .03, pz, rot, w - .3, .45, 1, 1, 1, 1, (w - .3) / .9, 1);
+          W(plantMesh.flowers).push(px, y + gd.lift, pz, turn, size, height, size, 1, 1, 1, r % 2 ? -1 : 1);
         }
       }
     }
@@ -1016,7 +1112,10 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     stats.drawn = drawn; stats.drawCalls = calls; stats.triangles = Math.round(tris);
   }
 
+  let bareHedge;
   function setPlants(s) {
+    if (s === 'winter') bareHedge ??= twigPicture();
+    hedgeMat.map = hedgeNearMat.map = s === 'winter' ? bareHedge : leafMap;
     for (const kind of ['crops', 'flowers', 'shrub']) {
       plantPictures[s] ??= {};
       if (!(kind in plantPictures[s])) plantPictures[s][kind] = plantPicture(kind, s);

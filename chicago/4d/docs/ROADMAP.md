@@ -26,6 +26,10 @@ code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
 
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Extended residential detail to the surrounding neighborhoods, refined downtown shop trim and gave existing garden plots seasonal forms. The [source notes](RESEARCH/streets-1871/README.md) distinguish the details seen in period views from their inferred placement on other blocks.
+
 ## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
 
 Start at the Hall of Science, then walk to the Sky Ride. Watch for people

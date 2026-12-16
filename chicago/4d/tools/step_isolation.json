@@ -7586,6 +7586,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_neighbourhood_fronts_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_no_conflict_markers.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7706,6 +7710,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_homes_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_hunt.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7719,6 +7727,14 @@
       "wrote_ignored": []
     },
     "tools/test_photo_people.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_plantings_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_photo_shops_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

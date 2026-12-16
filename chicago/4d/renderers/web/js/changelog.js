@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3913, ts: '2026-12-16T13:34:09.939Z', date: 'Dec 16, 2026, 7:34 AM CT', title: 'A closer look at Chicago’s streets in 1871', kind: 'improvement',
+    items: [
+      'Walk beyond the tour stops to see detailed doors, windows and porches on nearby homes.',
+      'Look up for paired cornice brackets and small attic windows above the downtown shopfronts.',
+      'Garden beds show clusters of flowers in summer and bare hedge branches in winter.',
+    ] },
   { v: 3912, ts: '2026-12-16T13:09:56.376Z', date: 'Dec 16, 2026, 7:09 AM CT', title: 'Around the north lagoon in 1893', kind: 'improvement',
     items: [
       'Look for paired windows below the Fisheries dome, carved window surrounds at Illinois and curved braces along the Marine Café gallery.',

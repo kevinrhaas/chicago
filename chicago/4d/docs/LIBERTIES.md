@@ -50764,3 +50764,11 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare dated shop leases, finish schedules, sections, structural drawings and a survey tying the terrace to the bridge and the two lagoon walks.
 **Ticket:** T-4357.
 **Recorded:** 2026-12-16.
+
+### L-1871-neighbourhood-fronts — House fronts, shop trim and gardens
+**Decision:** Use details visible in period Chicago street views on related building types and in established garden plots. Carry residential detail beyond the tour stops as the visitor walks.
+**Evidence:** Carbutt views of Wabash Avenue, Park Row, Tremont House and Crosby’s Opera House, the Pine Street view in the Dennis collection and the additional prints in the [street notes](RESEARCH/streets-1871/README.md).
+**What is reconstructed:** The distribution, dimensions and colors of shutters, porch trim, balconies, attic lights and cornice brackets are inferred. Individual shrubs, hedge spacing, flower colors and the shapes of beds are illustrative. The photographed streets do not establish these details at every address.
+**How to resolve:** Compare dated elevations and garden plans with photographs identified to individual lots, using the existing house and shop identifiers to replace generic choices.
+**Ticket:** T-4380.
+**Recorded:** 2026-12-16.
