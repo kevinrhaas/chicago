@@ -144,6 +144,8 @@ export function createDriveView({ now = () => (globalThis.performance?.now?.() ?
   let reach = 1;
   return {
     get view() { return view; },
+    // The bearing used to place the trailing eye as it rounds a bend.
+    get followBearing() { return follow; },
     /** The next view; the eye glides there from where it is. */
     cycle() {
       view = nextDriveView(view, views);
@@ -159,7 +161,7 @@ export function createDriveView({ now = () => (globalThis.performance?.now?.() ?
     },
     /** Glide back to the seat's own eye (getting off: the way down starts from the seat). */
     toSeat() { if (view !== 'helm') { view = 'helm'; changed = true; } return view; },
-    place(seat, pose, { floor = () => -Infinity, pitch = 0, chase = null } = {}) {
+    place(seat, pose, { floor = () => -Infinity, pitch = 0, chase = null, chaseAngle = 0 } = {}) {
       const t = now();
       const dt = lastT === null ? 0 : clamp(t - lastT, 0, 0.1);
       lastT = t;
@@ -167,7 +169,7 @@ export function createDriveView({ now = () => (globalThis.performance?.now?.() ?
       follow = follow === null ? bearing : (follow + turn(follow, bearing) * (1 - Math.exp(-FOLLOW_RATE * dt)) + 360) % 360;
       const target = view === 'helm' ? { e: seat.e, n: seat.n, y: seat.y, pitch: 0 }
         : view === 'chase' && chase ? { e: chase.e, n: chase.n, y: chase.y, pitch: Number.isFinite(chase.pitch) ? chase.pitch : 0 }
-          : viewEye(view, { ...pose, bearing: follow }, { floor, land });
+          : viewEye(view, { ...pose, bearing: follow + (view === 'chase' ? chaseAngle : 0) }, { floor, land });
       // T-4170: on land, never in a wall: drawn in at once, eased back out (WALL_EASE_M_S)
       if (land && view !== 'helm' && wallTest && Number.isFinite(pose?.e) && Number.isFinite(pose?.n)) {
         const want = wallReach(pose, target);

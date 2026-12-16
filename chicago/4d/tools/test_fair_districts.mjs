@@ -70,6 +70,11 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     const instances=()=>details.reduce((sum,m)=>sum+m.count,0);
     const all=instances();
     city.group.updateMatrixWorld(true);
+    if(sceneId==='1933') for(const mesh of city.group.children){
+      if(mesh.name.startsWith('context:fair:district:')){
+        assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite),mesh.name);
+      }
+    }
     if (sceneId==='1893') {
       const {checkWheel}=await import('./check_ferris_wheel_1893.mjs');
       checkWheel(city,scene,terrain);

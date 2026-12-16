@@ -690,7 +690,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
      * some grass.
      */
     teleport({ local_e = state.e, local_n = state.n, yaw_deg = null,
-               altitude_m = null, pitch_deg = null } = {}) {
+               altitude_m = null, pitch_deg = null, platformY = null } = {}) {
       turn = null;
       // A guided turn also calls teleport every frame, without moving the eye.
       const oldE = state.e, oldN = state.n, oldY = state.eyeY;
@@ -708,6 +708,12 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         state.pitch = 0;
       }
       // T-3887: an arrival below the street (a tunnel's floor) says which floor it means.
+      // An explicit platform arrival chooses between two walkable levels.
+      // surfaceAt still requires a real deck underfoot.
+      if (Number.isFinite(platformY)) {
+        state.groundY = platformY;
+        state.eyeY = platformY + WALK.eyeHeight;
+      }
       const below = subsurface?.arrive?.(state.e, state.n);
       if (Number.isFinite(below)) state.groundY = below;
       state.groundY = surfaceAt(state.e, state.n);
@@ -868,14 +874,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     },
 
     /** Write the camera. The ONLY place the camera transform is authored. */
-    apply() {
+    apply(ridePitch = 0, rideRoll = 0) {
       let eye = state.eyeY + state.bob + (state.flying ? 0 : state.stepEase);
       // T-3887: in a low bore the eye stoops (or sits) under its crown; eyeY stays the stature.
       const cap = !state.flying && subsurface?.eyeCap ? subsurface.eyeCap(state.e, state.n, state.groundY) : null;
       if (Number.isFinite(cap)) eye = Math.min(eye, state.groundY + cap);
       enuToWorld(state.e, state.n, eye, world);
       camera.position.copy(world);
-      euler.set(state.pitch, state.yaw, 0, 'YXZ');
+      euler.set(state.pitch + ridePitch, state.yaw, rideRoll, 'YXZ');
       camera.quaternion.setFromEuler(euler);
     },
 

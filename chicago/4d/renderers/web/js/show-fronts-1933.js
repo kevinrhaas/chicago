@@ -39,11 +39,20 @@ export function showEntrance(f,datum,bottom,api,top,wall,left,right,head,depth,l
 
 // Cut the lower light of each front window around a little pass-through.
 // A metal tray sits on the counter just below the opening.
-export function ticketWindow(g,datum,api,lintel,trim) {
+export function ticketWindow(g,datum,api,lintel,trim,centre=false,centreTop=1.604) {
   const {w,xy,panel,ledge}=g, mid=w/2;
   const a=mid-.112,b=mid+.112,lo=1.049,hi=1.247,d=.014;
   for(const [l,r] of [[.017,a],[b,w-.017]])panel(l,r,lo,hi,'#364c56',d);
-  panel(.017,w-.017,hi,lintel,'#364c56',d);
+  // Raise the sash above the tray. Carter has a narrow centre
+  // light between two posts. The other offices have a single
+  // mullion, with the left light open to the cashier.
+  const left=centre ? mid-.164 : .049, right=centre ? mid+.164 : mid-.022;
+  const top=centre ? centreTop : lintel-.062;
+  for(const [l,r] of [[.017,left],[right,w-.017]])
+    panel(l,r,hi,lintel,'#364c56',d);
+  panel(left,right,hi,1.314,'#364c56',d);
+  panel(left,right,top,lintel,'#364c56',d);
+  ledge(left,right,top,top+.031,trim,.042,blue);
   panel(a,b,lo,hi,'#171820',-.132);
   api.strip(xy(a,d),xy(a,-.132),datum+lo,datum+hi,'#81969e');
   api.strip(xy(b,-.132),xy(b,d),datum+lo,datum+hi,'#81969e');
@@ -53,8 +62,8 @@ export function ticketWindow(g,datum,api,lintel,trim) {
   }
   ledge(a-.034,b+.034,hi,hi+.037,trim,.044,blue);
   for(const x of [a-.017,b+.017])ledge(x-.017,x+.017,lo,hi,trim,.044,blue);
+  ledge(a-.05,b+.05,lo-.012,lo+.009,'#d4d6d2',.134,'#81969e');
   if(!api.light) {
-    ledge(a-.05,b+.05,lo-.012,lo+.009,'#d4d6d2',.134,'#81969e');
     for(const x of [a-.017,b+.017])panel(x-.005,x+.005,lo+.008,hi,'#bfc8c5',.049);
   }
 }
@@ -153,9 +162,18 @@ export function drawShows(record,datum,bottom,api) {
         g.ledge(0,b,.971,1.049,cream,.123,blue);
         g.ledge(0,b,lintel,cap,gold,.071,blue);
       }
-      // Close the reverse of the booth where it now faces the recess.
-      strip(pts[5],pts[0],bottom,datum+cap,blue);
-      slab(pts,datum+cap,blue);
+      // Set the back board inside the recess, giving the cashier
+      // space to bend an elbow behind the tray. Ripley's projecting
+      // booth already has returns running back to the wall.
+      const left=xy(x-r,out-.113),right=xy(x+r,out-.113);
+      if(!out) {
+        strip(left,pts[0],bottom,datum+cap,blue);
+        strip(pts[5],right,bottom,datum+cap,blue);
+      }
+      strip(right,left,bottom,datum+cap,blue);
+      strip(left,right,bottom,datum+cap,'#352c29');
+      slab([left,...pts,right],datum+.018,'#604834');
+      slab([left,...pts,right],datum+cap,blue);
       if(small) {
         ledge(x-r-.048,x+r+.048,cap+.09,cap+.148,'#b7924e',out+.652,blue);
         ledge(x-r+.024,x+r-.024,cap+.148,cap+.234,blue,out+.593);

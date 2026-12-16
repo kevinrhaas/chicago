@@ -4124,6 +4124,1550 @@
         ],
         "note": "Centrelines follow the southern branch of the lakeside turning road. The northern inlet bridges remain archive geometry."
       }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_state",
+      "properties": {
+        "id": "south_side_l_state",
+        "name": "South State Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            857.629,
+            -2024.443
+          ],
+          [
+            859.242,
+            -2135.0
+          ],
+          [
+            866.385,
+            -2948.249
+          ],
+          [
+            866.81,
+            -3199.833
+          ],
+          [
+            872.406,
+            -3743.7
+          ],
+          [
+            878.181,
+            -4568.374
+          ],
+          [
+            892.933,
+            -5384.228
+          ],
+          [
+            901.455,
+            -6184.782
+          ],
+          [
+            904.793,
+            -6996.729
+          ],
+          [
+            907.496,
+            -7128.895
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_wabash",
+      "properties": {
+        "id": "south_side_l_wabash",
+        "name": "South Wabash Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            988.627,
+            -2025.539
+          ],
+          [
+            990.24,
+            -2136.096
+          ],
+          [
+            1001.199,
+            -2949.377
+          ],
+          [
+            1005.439,
+            -3200.993
+          ],
+          [
+            1009.763,
+            -3744.85
+          ],
+          [
+            1016.81,
+            -4569.533
+          ],
+          [
+            1029.019,
+            -5385.366
+          ],
+          [
+            1037.541,
+            -6185.921
+          ],
+          [
+            1040.879,
+            -6997.868
+          ],
+          [
+            1042.31,
+            -7130.023
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_12",
+      "properties": {
+        "id": "south_side_l_12",
+        "name": "Roosevelt Road west of Illinois Central",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          88
+        ],
+        "joins": "roosevelt_west_grid"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -2137
+          ],
+          [
+            899,
+            -2137
+          ],
+          [
+            947,
+            -2137
+          ],
+          [
+            984.66,
+            -2139.163
+          ],
+          [
+            1041.15,
+            -2147.4
+          ],
+          [
+            1097.64,
+            -2155.637
+          ],
+          [
+            1135.3,
+            -2157.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_13",
+      "properties": {
+        "id": "south_side_l_13",
+        "name": "East 13th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          243
+        ],
+        "joins": "south_side_11"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            860.99,
+            -2334
+          ],
+          [
+            902,
+            -2334
+          ],
+          [
+            950,
+            -2334
+          ],
+          [
+            987.86,
+            -2334.811
+          ],
+          [
+            1044.65,
+            -2337.9
+          ],
+          [
+            1101.44,
+            -2340.989
+          ],
+          [
+            1139.3,
+            -2341.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_14",
+      "properties": {
+        "id": "south_side_l_14",
+        "name": "East 14th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          398
+        ],
+        "joins": "south_side_12"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -2531
+          ],
+          [
+            903,
+            -2531
+          ],
+          [
+            951,
+            -2531
+          ],
+          [
+            988.66,
+            -2532.123
+          ],
+          [
+            1045.15,
+            -2536.4
+          ],
+          [
+            1101.64,
+            -2540.677
+          ],
+          [
+            1139.3,
+            -2541.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_16",
+      "properties": {
+        "id": "south_side_l_16",
+        "name": "East 16th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          726
+        ],
+        "joins": "south_side_14",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 67,
+          "connection": "western bearing only"
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -2949.728
+          ],
+          [
+            906,
+            -2948
+          ],
+          [
+            954,
+            -2948
+          ],
+          [
+            985.46,
+            -2949.019
+          ],
+          [
+            1032.65,
+            -2952.9
+          ],
+          [
+            1079.84,
+            -2956.781
+          ],
+          [
+            1111.3,
+            -2957.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_18",
+      "properties": {
+        "id": "south_side_l_18",
+        "name": "East 18th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          924
+        ],
+        "joins": "prairie_context_1904_row_66",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 66,
+          "connection": "western bearing only"
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3200.761
+          ],
+          [
+            908,
+            -3199
+          ],
+          [
+            956,
+            -3199
+          ],
+          [
+            993.061,
+            -3200.259
+          ],
+          [
+            1048.651,
+            -3205.054
+          ],
+          [
+            1104.242,
+            -3209.848
+          ],
+          [
+            1141.3028023365803,
+            -3211.1074425999404
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_20",
+      "properties": {
+        "id": "south_side_l_20",
+        "name": "East 20th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          1127
+        ],
+        "joins": "prairie_context_1904_row_64",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 64,
+          "connection": "western bearing only"
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3458.78
+          ],
+          [
+            909,
+            -3457
+          ],
+          [
+            957,
+            -3457
+          ],
+          [
+            994.796,
+            -3459.036
+          ],
+          [
+            1051.491,
+            -3466.79
+          ],
+          [
+            1108.185,
+            -3474.543
+          ],
+          [
+            1145.9810695072813,
+            -3476.5790668735012
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_21",
+      "properties": {
+        "id": "south_side_l_21",
+        "name": "East 21st Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          1235
+        ],
+        "joins": "prairie_context_1904_row_62",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 62,
+          "connection": "western bearing only"
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3595.78
+          ],
+          [
+            909,
+            -3594
+          ],
+          [
+            957,
+            -3594
+          ],
+          [
+            995.272,
+            -3595.837
+          ],
+          [
+            1052.681,
+            -3602.832
+          ],
+          [
+            1110.089,
+            -3609.827
+          ],
+          [
+            1148.361603433861,
+            -3611.6641710516774
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_22",
+      "properties": {
+        "id": "south_side_l_22",
+        "name": "Cermak Road (East 22nd Street)",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          72
+        ],
+        "joins": "cermak_roosevelt_west",
+        "reused_alignment": {
+          "file": "data/context/1904.json",
+          "row_index_zero_based": 60,
+          "connection": "western bearing only"
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3744.781
+          ],
+          [
+            909,
+            -3743
+          ],
+          [
+            957,
+            -3743
+          ],
+          [
+            995.06,
+            -3744.539
+          ],
+          [
+            1052.15,
+            -3750.4
+          ],
+          [
+            1109.24,
+            -3756.261
+          ],
+          [
+            1147.3,
+            -3757.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_23",
+      "properties": {
+        "id": "south_side_l_23",
+        "name": "East 23rd Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          236
+        ],
+        "joins": "east_23rd_west_grid"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3951
+          ],
+          [
+            911,
+            -3951
+          ],
+          [
+            959,
+            -3951
+          ],
+          [
+            998.26,
+            -3947.547
+          ],
+          [
+            1057.15,
+            -3934.4
+          ],
+          [
+            1116.04,
+            -3921.253
+          ],
+          [
+            1155.3,
+            -3917.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_24",
+      "properties": {
+        "id": "south_side_l_24",
+        "name": "East 24th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          402
+        ],
+        "joins": "south_side_15"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -4162
+          ],
+          [
+            912,
+            -4162
+          ],
+          [
+            960,
+            -4162
+          ],
+          [
+            991.06,
+            -4162.395
+          ],
+          [
+            1037.65,
+            -4163.9
+          ],
+          [
+            1084.24,
+            -4165.405
+          ],
+          [
+            1115.3,
+            -4165.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_25",
+      "properties": {
+        "id": "south_side_l_25",
+        "name": "East 25th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          568
+        ],
+        "joins": "south_side_16"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -4373
+          ],
+          [
+            913,
+            -4373
+          ],
+          [
+            961,
+            -4373
+          ],
+          [
+            1115.3,
+            -4373.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_26",
+      "properties": {
+        "id": "south_side_l_26",
+        "name": "East 26th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          722
+        ],
+        "joins": "south_side_17"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -4569
+          ],
+          [
+            914,
+            -4569
+          ],
+          [
+            962,
+            -4569
+          ],
+          [
+            1115.3,
+            -4569.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_state_rail",
+      "properties": {
+        "id": "south_side_l_state_rail",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          921
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            882.767,
+            -4822
+          ],
+          [
+            916,
+            -4822
+          ],
+          [
+            964,
+            -4822
+          ],
+          [
+            1160.921,
+            -4822
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_29",
+      "properties": {
+        "id": "south_side_l_29",
+        "name": "East 29th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          1043
+        ],
+        "joins": "south_side_19"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -4977
+          ],
+          [
+            918,
+            -4977
+          ],
+          [
+            966,
+            -4977
+          ],
+          [
+            995.06,
+            -4977.499
+          ],
+          [
+            1038.65,
+            -4979.4
+          ],
+          [
+            1082.24,
+            -4981.301
+          ],
+          [
+            1111.3,
+            -4981.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_30",
+      "properties": {
+        "id": "south_side_l_30",
+        "name": "East 30th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          7,
+          1255
+        ],
+        "joins": "south_side_20"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -5246
+          ],
+          [
+            920,
+            -5246
+          ],
+          [
+            968,
+            -5246
+          ],
+          [
+            996.66,
+            -5245.563
+          ],
+          [
+            1039.65,
+            -5243.9
+          ],
+          [
+            1082.64,
+            -5242.237
+          ],
+          [
+            1111.3,
+            -5241.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_31",
+      "properties": {
+        "id": "south_side_l_31",
+        "name": "East 31st Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          82
+        ],
+        "joins": "south_side_21"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -5382
+          ],
+          [
+            921,
+            -5382
+          ],
+          [
+            969,
+            -5382
+          ],
+          [
+            998.26,
+            -5381.563
+          ],
+          [
+            1042.15,
+            -5379.9
+          ],
+          [
+            1086.04,
+            -5378.237
+          ],
+          [
+            1115.3,
+            -5377.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_32",
+      "properties": {
+        "id": "south_side_l_32",
+        "name": "East 32nd Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          240
+        ],
+        "joins": "south_side_22"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -5583
+          ],
+          [
+            923,
+            -5583
+          ],
+          [
+            971,
+            -5583
+          ],
+          [
+            1115.3,
+            -5585.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_33",
+      "properties": {
+        "id": "south_side_l_33",
+        "name": "East 33rd Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          404
+        ],
+        "joins": "south_side_23"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -5791
+          ],
+          [
+            926,
+            -5791
+          ],
+          [
+            974,
+            -5791
+          ],
+          [
+            1115.3,
+            -5793.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_34",
+      "properties": {
+        "id": "south_side_l_34",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          558
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -5987
+          ],
+          [
+            928,
+            -5987
+          ],
+          [
+            976,
+            -5987
+          ],
+          [
+            1175.265,
+            -5987
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_35",
+      "properties": {
+        "id": "south_side_l_35",
+        "name": "East 35th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          712
+        ],
+        "joins": "south_side_24"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -6183
+          ],
+          [
+            930,
+            -6183
+          ],
+          [
+            978,
+            -6183
+          ],
+          [
+            1005.46,
+            -6184.539
+          ],
+          [
+            1046.65,
+            -6190.4
+          ],
+          [
+            1087.84,
+            -6196.261
+          ],
+          [
+            1115.3,
+            -6197.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_south_a",
+      "properties": {
+        "id": "south_side_l_south_a",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          842
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            902.126,
+            -6348
+          ],
+          [
+            931,
+            -6348
+          ],
+          [
+            979,
+            -6348
+          ],
+          [
+            1177.84,
+            -6348
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_south_b",
+      "properties": {
+        "id": "south_side_l_south_b",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          916
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            902.512,
+            -6442
+          ],
+          [
+            932,
+            -6442
+          ],
+          [
+            980,
+            -6442
+          ],
+          [
+            1178.507,
+            -6442
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_37",
+      "properties": {
+        "id": "south_side_l_37",
+        "name": "East 37th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          1035
+        ],
+        "joins": "south_side_25"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -6593
+          ],
+          [
+            934,
+            -6593
+          ],
+          [
+            982,
+            -6593
+          ],
+          [
+            1115.3,
+            -6593.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_south_c",
+      "properties": {
+        "id": "south_side_l_south_c",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          1113
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            903.54,
+            -6692
+          ],
+          [
+            935,
+            -6692
+          ],
+          [
+            983,
+            -6692
+          ],
+          [
+            1180.28,
+            -6692
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_38",
+      "properties": {
+        "id": "south_side_l_38",
+        "name": "East 38th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          8,
+          1193
+        ],
+        "joins": "south_side_26"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -6794
+          ],
+          [
+            937,
+            -6794
+          ],
+          [
+            985,
+            -6794
+          ],
+          [
+            1115.3,
+            -6793.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_39",
+      "properties": {
+        "id": "south_side_l_39",
+        "name": "East 39th Street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          9,
+          73
+        ],
+        "joins": "south_side_27"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -6997
+          ],
+          [
+            939,
+            -6997
+          ],
+          [
+            987,
+            -6997
+          ],
+          [
+            1012.66,
+            -6997.499
+          ],
+          [
+            1051.15,
+            -6999.4
+          ],
+          [
+            1089.64,
+            -7001.301
+          ],
+          [
+            1115.3,
+            -7001.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_15",
+      "properties": {
+        "id": "south_side_l_15",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          577
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -2757.639
+          ],
+          [
+            864.711,
+            -2757.639
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_17",
+      "properties": {
+        "id": "south_side_l_17",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          828
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3076.539
+          ],
+          [
+            866.602,
+            -3076.539
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south_side_l_19",
+      "properties": {
+        "id": "south_side_l_19",
+        "name": "South Side cross street",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1933-07",
+        "alignment_confidence": "inferred",
+        "sources": [
+          "us_lake_survey_chicago_harbor_july_1933"
+        ],
+        "checked_in_1933": [],
+        "note": "July chart street edges and station crossings tied to the adjoining survey grid. Widths and bends are reconstructed.",
+        "chart_tile_4_row": [
+          6,
+          1032
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            808,
+            -3335.725
+          ],
+          [
+            868.208,
+            -3335.725
+          ]
+        ]
+      }
     }
   ]
 }

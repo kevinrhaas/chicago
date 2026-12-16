@@ -11,7 +11,7 @@ export function resolve(s,c,next){
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`),import.meta.url);
-const {Vector3,Raycaster,PerspectiveCamera,MathUtils}=await import('three');
+const {Vector3,Matrix4,Raycaster,PerspectiveCamera,MathUtils}=await import('three');
 const {createWalker,WALK}=await import('../renderers/web/js/walker.js');
 const {createFairDistricts}=await import('../renderers/web/js/fair-districts.js');
 const data=JSON.parse(await readFile(new URL('../data/context/1933.json',import.meta.url)));
@@ -20,7 +20,7 @@ const ids=['flying_turns_entrance','midway_funhouse','lindy_loop_1933','bozo_193
 const buildings=ids.map(id=>sites.find(b=>b.id===id));
 const datum=1.72,GLASS=6,BULB=7;
 for(const detail of ['light','full']) {
-  const {pieces,footprints,decks}=await createFairDistricts([{year:'1933',buildings}],()=>datum,null,detail);
+  const {pieces,footprints,decks,services}=await createFairDistricts([{year:'1933',buildings}],()=>datum,null,detail);
   const meshes=pieces.map(p=>p.piece), ray=new Raycaster();
   assert.deepEqual(footprints.map(fp=>fp.pts),buildings.flatMap(b=>b.parts.map(part=>part.pts)));
   const terrain={walkHeight:()=>datum,surfaceHeight:()=>datum,isWater:()=>false};
@@ -28,7 +28,7 @@ for(const detail of ['light','full']) {
   const walker=createWalker({camera,terrain,footprints,decks});
   const idle={forward:0,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
   const count=Array(4).fill(0);
-  const lamps=[];
+
   for(const {piece,pick} of pieces) {
     const {position,normal,aFairFinish}=piece.geometry.attributes;
     assert.ok(position.array.every(Number.isFinite));
@@ -36,9 +36,7 @@ for(const detail of ['light','full']) {
       const k=ids.indexOf(pick(j/3).id);
       count[k]++;
       assert.ok(new Vector3().fromBufferAttribute(normal,j).length()>.99,ids[k]+' collapsed face '+j/3);
-      if(k>=2 && (aFairFinish.getX(j)>>4)===BULB) {
-        lamps.push([k,new Vector3().fromBufferAttribute(position,j)]);
-      }
+
     }
   }
 
@@ -76,7 +74,8 @@ for(const detail of ['light','full']) {
     }
     function counter(z,stop) {
       for(const x of [-.595,.595]) {
-        const pane=hit(x,1.62), slot=hit(x,1.14), edge=hit(x+.13,1.14);
+        // Sample glass beside the open cashier sash. Keep the slot ray centred.
+        const pane=hit(x+.27,1.62), slot=hit(x,1.14), edge=hit(x+.13,1.14);
         assert.equal(pane.layer,GLASS);
         assert.ok(Math.abs(pane.offset-z)<.02);
         assert.ok(slot.offset<z-.12 && slot.offset>z-.14);
@@ -98,51 +97,40 @@ for(const detail of ['light','full']) {
   assert.ok(mills.hit(0,7.6).offset>.2,'raised fan rib');
   assert.ok(end.hit(0,3.85).offset>.35,'lamp above Flying Turns eave');
   assert.ok(turns.hit(-12.96,3.85).offset>.55,'lamp above street eave');
-  // Inspect a single open-sided Lindy car from just inside the rail. The
-  // bow should turn inward as it descends to the seat. Probe either side.
-  function ring(i) {
-    const [platform,entry]=buildings[i].parts;
-    const points=platform.pts.map(([e,n])=>new Vector3(e,datum,-n));
-    const center=points[0].clone().lerp(points[points.length/2],.5);
-    const radius=points[0].distanceTo(center);
-    const across=points[0].clone().sub(points[1]).normalize();
-    const out=new Vector3(-across.z,0,across.x);
-    return {center,across,out,radius,h:entry.height_m};
-  }
-  const {center,across,out,radius,h}=ring(2);
-  const t=Math.PI/10;
-  const radial=out.clone().multiplyScalar(Math.cos(t)).addScaledVector(across,Math.sin(t));
-  const tangent=across.clone().multiplyScalar(Math.cos(t)).addScaledVector(out,-Math.sin(t));
-  function bowAt(x,y) {
-    const eye=center.clone().addScaledVector(radial,radius-.58).addScaledVector(tangent,x);
-    eye.y+=h+.12+y;
-    ray.set(eye,radial.clone().negate());
-    return first(ids[2]).distance;
-  }
-  for (const side of [-1,1]) {
-    const upper=bowAt(side*1.29,1.35), lower=bowAt(side*.9,.39);
-    assert.ok(Math.abs(upper-1.142)<.01 && Math.abs(lower-1.142)<.01,'paired curved supports');
-  }
-  // Check that each lamp row follows the ride. At Bozo there is one
-  // pendant below each low point of the scallops. At Lindy the lamps
-  // rise and fall across the arch. Exclude the hub and ramp lamps.
+  // The cars are now moving instances. Test each bow in its own
+  // frame and check both rows of vehicles independently of their phase.
   for(const i of [2,3]) {
-    const {center,across,out,radius,h}=ring(i);
-    const cars=i===2?10:28;
-    const rows=Array.from({length:cars},()=>[]);
-    for(const [k,p] of lamps) {
-      if(k!==i) continue;
-      const v=p.clone().sub(center);
-      const a=v.dot(across), b=v.dot(out);
-      if(Math.abs(Math.hypot(a,b)-radius+1.7)>.25) continue;
-      const angle=Math.atan2(a,b)/(2*Math.PI);
-      const car=Math.floor((angle+1)*cars)%cars;
-      rows[car].push(v.y-h);
-    }
-    for(const row of rows) {
+    const coaches=services.find(({record})=>record.id===ids[i]).meshes
+      .filter(m=>m.name==='context:fair:midway:'+ids[i]);
+    assert.equal(coaches.reduce((n,m)=>n+m.count,0),i===2?10:28);
+    for(const car of coaches) {
+      const {position,normal,aFairFinish}=car.geometry.attributes;
+      assert.ok(position.array.every(Number.isFinite));
+      const row=[];
+      for(let j=0;j<position.count;j+=3){
+        assert.ok(new Vector3().fromBufferAttribute(normal,j).length()>.99);
+        if((aFairFinish.getX(j)>>4)===BULB && position.getZ(j)>.8) row.push(position.getY(j));
+      }
       assert.ok(row.length>0,'missing light at '+ids[i]);
       if(i===2)assert.ok(Math.max(...row)-Math.min(...row)>.36,'lamp arch');
       else assert.ok(Math.max(...row)-Math.min(...row)<.2,'one pendant per canopy');
+      for(let j=0;j<car.count;j++){
+        const mat=new Matrix4();
+        car.getMatrixAt(j,mat);
+        assert.ok(mat.elements.every(Number.isFinite));
+        if(i!==2)continue;
+        const inward=new Vector3(0,0,-1).transformDirection(mat);
+        function bowAt(x,y) {
+          ray.set(new Vector3(x,y,2).applyMatrix4(mat),inward);
+          const hit=ray.intersectObject(car)[0];
+          assert.equal(hit?.instanceId,j,'own support');
+          return hit.distance;
+        }
+        for(const side of [-1,1]){
+          const upper=bowAt(side*1.29,1.35),lower=bowAt(side*.9,.39);
+          assert.ok(Math.abs(upper-1.142)<.01 && Math.abs(lower-1.142)<.01,'paired curved supports');
+        }
+      }
     }
   }
   // The photograph was taken above the Midway. Use the same camera as
