@@ -56,6 +56,25 @@ for(const [id,path] of Object.entries(routes)) {
     // Probe from the Midway. The Donegal shelters have a roof, an open
     // serving space above a solid counter and a matching walking barrier.
     if(id==='midway_37'){
+      // The Donegal garden has two raised borders flanking an open lawn.
+      // Check their profiles from the walk, independently of leaf count.
+      const surface=(e,n)=>{
+        const [hit]=new THREE.Raycaster(en([e,n],1.4),down,0,1.4).intersectObject(piece);
+        assert.ok(hit && pick(hit.faceIndex).id===id,'garden surface '+[e,n]);
+        return hit.point.y-1.718;
+      };
+      for(const east of [3829.5,3834]){
+        let plants=0, highest=0;
+        for(let i=0;i<40;i++){
+          const north=-11066+i*.25;
+          const height=surface(east,north);
+          if(height>.3)plants++;
+          highest=Math.max(highest,height);
+          assert.ok(height<1,'low garden border');
+          assert.ok(Math.abs(surface(3831.7,north)-.2)<.01,'lawn between borders');
+        }
+        assert.ok(plants>=20 && highest>.7,'continuous planting at '+east+' in '+detail);
+      }
       for(const e of [3823.52,3828.14]){
         const cast=(y,dir=down)=>new THREE.Raycaster(en([e,-11082.32],y),dir)
           .intersectObject(piece)[0];

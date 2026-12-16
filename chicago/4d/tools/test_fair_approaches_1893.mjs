@@ -111,6 +111,17 @@ for (const detail of ['light', 'full']) {
     ['dairy_1893',5447.4,-12334.4,48.6,14],
     ['anthropology',5468,-12352,140,22],
     ['us_government',4665,-11234.5,67.8,19],
+    // T-4385. Midway courts and shopfronts seen from the public walks.
+    ['midway_7',3021.89,-11148.79,89.61,16],
+    ['midway_7',3026.39,-11148.76,89.61,15],
+    ['midway_18',3296.1,-11042.5,180,24],
+    ['midway_20',3484.72,-11115.8,180,13],
+    ['midway_24',3700.27,-11090.51,329.41,14.46],
+    ['midway_24',3693.2,-11096,0,26],
+    ['midway_37',3825.85,-11096,0,10],
+    ['midway_37',3826,-11067,58,-7],
+    ['midway_29',3881.5,-11098,0,16],
+    ['midway_29',3896.75,-11088,319,42],
   ];
   for (const [id,e,n,yaw,pitch] of approaches) {
     stand(e,n,id);

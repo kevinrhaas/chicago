@@ -46,6 +46,13 @@ async function checkShops(site,light) {
       assert.equal(pick(hit.faceIndex).id,site.id);
     }
     if(index===3) {
+      // Plate 171. Recessed panes, projecting sills and the crescent on the sign.
+      for(const x of [18.2,20.7,23.3,25.58]){
+        sight(x+.28,6.1,1.29,1.31);
+        sight(x,6.1,1.21,1.23);
+        sight(x+.28,5.55,1.06,1.09);
+      }
+      sight(11.55,4.71,.49,.516);
       for(const x of [12.46,15.32,24.67,27.52]){
         sight(x,1.13,.53,.58);
         sight(x,1.64,2.1,2.16);

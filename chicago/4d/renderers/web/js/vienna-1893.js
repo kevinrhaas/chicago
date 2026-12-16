@@ -608,7 +608,8 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     const t=plaster[v%plaster.length];
     const roof=[tile,cap,'#b46042','#a54b34',rust][v%5];
     walls(l,r,z,b,low,h,t);
-    ground(f,l,r,z,v,court);
+    // Kind 3 has a custom gable, roof stacks and uncovered shop window.
+    ground(f,l,r,z,v,court && kind!==3);
     windows(f,l,r,z,h,v,h>8.11?2:1,true);
     // The clerestory on the south side is conjectural. Break the blind
     // rear into occupied strips without repeating the court shopfronts.
@@ -618,9 +619,9 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
       for (let j=0;j<3;j++) g.window(g.L*(j+.5)/3,-.048,1.273,j===1 ? .04 : .978,2.796,j===1);
     }
     const rise=high-h;
-    if (kind===0) {
+    if (kind===0 || kind===3) {
       hip(l,r,z-.148,b,h,high,.341,roof,true);
-      if (!light) {
+      if (!light && kind===0) {
         const x=mid+width*.192,u=z+(b-z)*.202;
         const y=h+rise*.328;
         box(x-.642,x+.642,u,u+(b-z)*.202,y,y+.766,t);
@@ -671,6 +672,117 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
       }
     }
   }
+  // Plate 109, east court. The oval between the shop and casement
+  // windows reads THONETS / BENT-WOOD / FURNITURE. The upper and lower
+  // lines follow the rim. Keep this legible when the scrolls simplify.
+  function thonetBill(f,x,y) {
+    const {face,stroke}=f, n=light?16:32;
+    const p=(i,r,z)=>[x+.69*r*cos(i*2*PI/n),y+.438*r*sin(i*2*PI/n),z];
+    for(let i=0;i<n;i++) {
+      face(i<n/2?brass:oak,p(i,1,.728),p(i,1.13,.79),p(i+1,1.13,.79),p(i+1,1,.728));
+      face(paper,[x,y,.728],p(i,1,.728),p(i+1,1,.728));
+      if(!light)face(ridge,p(i,.935,.718),p(i,.98,.718),p(i+1,.98,.718),p(i+1,.935,.718));
+    }
+    function row(text,width,lift,curve) {
+      const bend=([u,v,z])=>[u,v+curve*(u-x)**2,z];
+      lettering((t,...points)=>face(t,...points.map(bend)),text,x,y+lift,.696,width,.117,soot);
+    }
+    row('THONETS',.748,.149,-.586);
+    row('BENT-WOOD',.99,-.062,0);
+    row('FURNITURE',.882,-.273,.454);
+    for(const d of sides) {
+      flourish(f,x+d*.935,y+.061,.752,.19,.245,d);
+      stroke(x+d*.476,y+.334,x+d*.851,y+.584,.788,.04,oak);
+      stroke(x+d*.543,y-.349,x+d*.901,y-.547,.78,.043,oak);
+      if(!light) {
+        flourish(f,x+d*.671,y+.462,.758,.156,.127,-d);
+        flourish(f,x+d*.545,y-.481,.756,.156,.114,d);
+        for(let j=0;j<5;j++) {
+          const u=x+d*.936,v=y-.3,t=.25+j*.63;
+          stroke(u,v,u+d*.188*cos(t),v-.233*sin(t),.754,.047,green);
+        }
+      }
+    }
+  }
+
+  function furnitureShop(f,x) {
+    const {box,face,panel,stroke,window}=f;
+    const stucco=plaster[3];
+    // A shallow curve over the broad shop window. The striped awning
+    // belongs to the next shop, leaving the painted sign uncovered.
+    box(x-1.65,x+1.65,.837,1.511,low,7.823,stucco);
+    panel(x-1.084,x+1.084,.77,.356,2.107,oak);
+    window(x,.748,1.941,.462,2.018);
+    for(const d of sides) {
+      const u=x+d*1.464;
+      panel(u-.184,u+.184,.804,low,6.683,ashlar[2]);
+      if(!light)for(let i=1;i<21;i++)panel(u-.181,u+.181,.789,i*.315,i*.315+.021,chalk);
+      panel(x+d*.408-.042,x+d*.408+.042,.722,.456,2.045,oak);
+    }
+    box(x-1.132,x+1.132,.671,.859,.294,.382,chalk);
+    const arch=(i,r)=>[x+r*1.085*cos(i*PI/10),2.106+.241*r*sin(i*PI/10),.758];
+    for(let i=0;i<10;i++) {
+      face(shadow,[x,2.106,.758],arch(i,.905),arch(i+1,.905));
+      face(beam,arch(i,.905),arch(i,1),arch(i+1,1),arch(i+1,.905));
+    }
+    thonetBill(f,x,3.098);
+    // Open casement and recessed loading door below a projecting hood.
+    box(x-.593,x+.593,.697,.855,5.096,5.194,cap);
+    panel(x-.531,x+.531,.778,3.794,5.092,oak);
+    panel(x-.466,x+.466,.759,3.876,5.016,soot);
+    for(const d of sides) {
+      const a=x+d*.453,b=x+d*.548;
+      const edge=(t,h)=>[a+t*(b-a),h,.738-t*.379];
+      const pane=(l,r,y,h,col)=>{
+        const u=edge(l,y),v=edge(r,y),p=edge(r,h),q=edge(l,h);
+        face(col,u,v,p,q);
+        face(col,q,p,v,u);
+      };
+      if(light)pane(0,1,3.883,5.014,'#636567');
+      else {
+        const bars=[3.876,4.268,4.634,4.971];
+        for(const [i,y] of bars.entries()) {
+          pane(0,.94,y,y+.049,oak);
+          if(i) pane(0,.94,bars[i-1]+.049,y,'#636567');
+        }
+        pane(.94,1.04,3.87,5.024,beam);
+      }
+      const u=x+d*.984;
+      panel(u-.502,u+.502,.792,6.666,7.775,cap);
+      panel(u-.421,u+.421,.762,6.749,7.687,chalk);
+    }
+    panel(x-.529,x+.529,.778,6.632,8.392,oak);
+    panel(x-.463,x+.463,.755,6.689,8.271,shadow);
+    panel(x-.029,x+.029,.722,6.687,8.287,beam);
+    box(x-1.687,x+1.687,.702,.885,6.564,6.659,cap);
+    box(x-.585,x+.585,.279,.872,6.557,6.666,oak);
+    box(x-.783,x+.783,.201,.853,8.348,8.409,oak);
+    face(cap,[x-.783,8.409,.201],[x+.783,8.409,.201],[x+.619,8.541,.84],[x-.619,8.541,.84]);
+    // The rounded shoulders end in a short straight neck and a
+    // triangular cap. The image leaves the return depth uncertain.
+    const edge=[[7.823,1.65],[8.492,1.576],[9.035,1.45],[9.537,1.251],
+      [9.958,.966],[10.166,.846],[10.775,.846]];
+    for(let j=1;j<edge.length;j++) {
+      const [y,a]=edge[j-1],[h,b]=edge[j];
+      face(stucco,[x-a,y,.837],[x+a,y,.837],[x+b,h,.837],[x-b,h,.837]);
+      for(const d of sides) {
+        stroke(x+d*(a-.064),y,x+d*(b-.064),h,.776,.145,cap);
+        const side=(u,v)=>[[x+d*u,v,.837],[x+d*u,v,1.511+Math.max(0,v-8.489)*1.57]];
+        const [l,r]=side(a,y),[q,p]=side(b,h);
+        if(d>0) face(ash,l,r,p,q);
+        else face(ash,r,l,q,p);
+      }
+    }
+    box(x-1.041,x+1.041,.623,5.244,10.717,10.858,cap);
+    face(chalk,[x-.993,10.858,.77],[x+.993,10.858,.77],[x,12.045,.77]);
+    f.hip(x-1.021,x+1.021,.823,6.905,10.857,12.029,.06,cap);
+    for(const d of sides) {
+      f.chimney(x+d*1.516,4.372,10.284,12.817,ash);
+      stroke(x+d*.986,10.852,x,12.045,.731,.148,oak);
+      if(!light)stroke(x+d*.674,10.943,x,11.795,.696,.051,cap);
+    }
+  }
+
   function eastCourt() {
     const [a,b,c,d]=east.pts;
     const front=frame(c,d,b),end=front.L-.063,start=end-8.583;
@@ -698,7 +810,7 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     lettering(front.face,'OLD VIENNA',end-12.871,2.355,.034,5.644,.689,soot,'roman');
 
     const g=frame(d,a,c);
-    shop(g,9.486,16.736,14.261,8.489,12.68,6,true,2);
+    shop(g,9.486,16.736,14.261,8.489,12.68,6,true,3);
     shop(g,16.749,g.L-.072,14.261,8.076,12.23,3,true,1);
     const x=10.794,z=1.397;
     g.top(x,z,low,3.643,1.142,1.142,plaster[4]);
@@ -711,21 +823,8 @@ export function drawVienna(record,datum,bottom,{light,vertex,strip}) {
     g.top(x,z,8.819,9.138,1.289,1.311,oak);
     cupola(g,x,z,9.135,1.268);
     // The narrow west-facing gable and its projecting neighbour.
-    const u=14.242;
-    g.box(u-1.65,u+1.65,.837,1.511,3.078,8.514,plaster[3]);
-    for (const d of sides) {
-      g.panel(u+d*1.514-.074,u+d*1.514+.074,.771,3.081,8.57,cap);
-      g.top(21.041+d*1.026,2.847,9.228,11.984,.049,.021,brass,5);
-    }
-    g.window(u,.778,.923,4.346,5.683,false,!light);
-    g.window(u,.775,1.029,6.814,8.079,false,!light);
-    g.box(u-.881,u+.881,.37,1.015,8.118,8.272,oak);
-    g.box(u-1.698,u+1.698,.776,1.473,5.88,6.048,cap);
-    g.face(plaster[3],[u-1.65,8.514,.837],[u+1.65,8.514,.837],[u+.914,11.25,.837],[u-.914,11.25,.837]);
-    g.face(plaster[3],[u-.914,11.25,.837],[u+.914,11.25,.837],[u,12.045,.837]);
-    g.stroke(u-.986,11.24,u,12.093,.779,.137,oak);
-    g.stroke(u+.986,11.24,u,12.093,.779,.137,oak);
-    g.box(u-1.041,u+1.041,.751,1.556,11.102,11.26,cap);
+    furnitureShop(g,14.242);
+    for(const d of sides)g.top(21.041+d*1.026,2.847,9.228,11.984,.049,.021,brass,5);
     const v=20.797;
     g.box(v-2.074,v+2.074,.484,1.582,3.211,8.448,plaster[0]);
     g.box(v-2.151,v+2.151,.401,1.601,5.472,5.698,ridge);
