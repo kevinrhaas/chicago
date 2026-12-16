@@ -1014,13 +1014,13 @@ fi
 # T-4208: compact the published reconstruction tables by the same rule.
 # Cover the bark texture and calendar code by dropping indentation from
 # the planting and yard inventories. Keep the geometry-specific pass below.
-# T-4088: compact only the published interior records. Keep the baked room atlas separate.
+# T-4364: include the separate 1893 downtown context alongside the fairgrounds.
 python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
+  "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
-  "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" \
-  "$SITE/data/context/1893.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
+  "$SITE/data/context/1893.json" "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
 for source in map(Path, sys.argv[1:]):

@@ -416,10 +416,25 @@ function general(record,datum,bottom,api,frame) {
   }
 }
 
-// States court. The View Book describes thirty participating states. The
-// allocation along the four mapped wings is an estimate. The coloured
-// plaques deliberately omit lettering, state seals and individual devices.
-const colours=[wine,marine,'#658098',teal,marine,'#93454b','#536b97','#c88f43'];
+// States court. The View Book describes thirty participating states.
+// Leaves 58 and 59 show divided panels and diagonals. Keep the fields
+// in left-to-right order on each mapped court wall. The order at the
+// turns is an estimate. Omit lettering, seals and individual devices.
+const courtFields=[
+  // North, with the arch just before the solid red field.
+  {9:[[marine,'diagonal'],[marine],[teal,'half'],[wine,'diagonal'],
+      [wine],[marine],[marine,'half'],[teal]]},
+  {7:[[wine,'chevron'],[marine],[wine,'stripe'],[ivory]],
+   0:[[ivory],[marine]]},
+  // South, from the tip of the V towards the Federal Building.
+  {10:[[marine,'stripe'],[teal]],
+   9:[[marine],[wine],[teal],[marine],[wine,'half'],[marine],[wine]]},
+  {10:[[marine,'half'],[wine,'stripe'],[marine],[wine,'diagonal'],
+       [teal,'half'],[marine,'stripe'],[marine,'diagonal']]}
+];
+// Leaf 58. The terrace stands about one sixth of the elevation
+// above the garden. Preserve the existing grade and the .70 m projection.
+const terrace=3.42;
 
 // A pole slopes into the court. Construct the fabric in short, progressively
 // deeper folds from its sloped hoist so that the banners remain legible from
@@ -428,19 +443,21 @@ function banner(face,x,h,tint,datum,api) {
   const {xy}=face;
   const {vertex,strip,light}=api;
   const foot=datum+h-3.42;
-  const point=(z,d)=>xy(x+d,.22+z*.89);
-  face.ledge(x-.11,x+.11,h-3.54,h-3.29,gold,.3,ash);
+  // Mount the bracket on the shield face, clear of the raised rim.
+  const mount=.51;
+  const point=(z,d)=>xy(x+d,mount+z*.89);
+  face.ledge(x-.11,x+.11,h-3.54,h-3.29,gold,.56,ash);
   strip(point(0,-.043),point(0,.043),foot,foot+3.34,silver,
     point(3.34,.043),point(3.34,-.043));
   // Crossed faces keep the shafts visible looking along a row of flags.
-  const pole=z=>[xy(x,.18+z*.89),xy(x,.26+z*.89)];
+  const pole=z=>[xy(x,mount-.04+z*.89),xy(x,mount+.04+z*.89)];
   strip(...pole(0),foot,foot+3.34,ash,...pole(3.34).reverse());
   if (api.flags) return api.flags.fly(point(3.24,0),foot+3.24,2.08,1.04,tint,{foot:point(2.2,0)});
   const folds=light ? 3 : 6;
   const edge=(u,y)=>{
     const dz=3.24-y*1.04;
     const wave=Math.sin(u*Math.PI*2)*u;
-    const loc=xy(x+2.08*u,.22+dz*.89+.56*wave+.21*u);
+    const loc=xy(x+2.08*u,mount+dz*.89+.56*wave+.21*u);
     return [loc,foot+dz-.34*u*u+.13*wave];
   };
   for (let i=0;i<folds;i++) {
@@ -450,29 +467,40 @@ function banner(face,x,h,tint,datum,api) {
   }
 }
 
-function stateBay(face,x,width,h,k,datum,api) {
+function stateBay(face,x,width,h,field,datum,api) {
   const {panel,ledge,xy}=face;
-  const tint=colours[k%colours.length], half=Math.min(width*.385,3.15);
-  const base=6.35;
-  ledge(x-half,x+half,base,h-.42,tint,.11,'#866540');
-  for (const side of [-1,1]) {
-    const axis=x+side*half;
-    panel(axis-.065,axis+.065,base,h-.42,gold,.14);
-    if (!api.light) {
-      const border=x+side*(half+.12);
-      ledge(border-.065,border+.065,1.72,h-.31,'#f9d893',.21,'#ac885e');
+  const [tint,pattern]=field;
+  const half=width*.436, base=terrace+3.28, top=h-.42;
+  ledge(x-half,x+half,base,top,tint,.11,'#866540');
+  // Divided and diagonal fields are painted flush with the panel. These
+  // are colour masses from the illustrations, without invented devices.
+  if(pattern==='stripe' || pattern==='chevron') {
+    const u=half*(pattern==='stripe' ? .43 : .78);
+    panel(x-u,x+u,base,top,ivory,.124);
+  }
+  if(pattern==='half') panel(x-half,x+half,base,(base+top)/2,ivory,.124);
+  if(pattern==='diagonal' || pattern==='chevron') {
+    const p=u=>xy(x+u*half,.133);
+    if(pattern==='chevron') {
+      api.vertex(p(-1),datum+top,marine);
+      api.vertex(p(0),datum+top-6.68,marine);
+      api.vertex(p(1),datum+top,marine);
+    } else {
+      api.strip(p(-1),p(-.69),datum+base,datum+top,ivory,p(1),p(.69));
     }
   }
-  if (k%5===3 || k%5===0) {
-    for (const side of [-1,1]) {
-      const axis=x+side*half*.64;
-      panel(axis-.18,axis+.18,base,h-.45,ivory,.15);
+  for (const side of [-1,1]) {
+    const axis=x+side*half;
+    panel(axis-.065,axis+.065,base,top,gold,.14);
+    if (!api.light) {
+      const border=x+side*(half+.12);
+      ledge(border-.065,border+.065,terrace,h-.31,'#f9d893',.21,'#ac885e');
     }
   }
   // Molded shield with a rim and sides. Keep the centre blank.
   const shape=[[-1,.76],[1,.76],[.94,-.18],[.65,-.68],[0,-1.16],[-.65,-.68],[-.94,-.18]];
   const ring=(z,r)=>shape.map(([u,v])=>[xy(x+u*r,z),datum+h-3.44+r*v]);
-  let prev=ring(.12,1.43);
+  let prev=ring(.14,1.43);
   for (const [z,r,col] of [[.28,1.43,'#b07930'],[.36,1.31,gold],[.36,1.09,gold],[.29,1,'#cd7921']]) {
     const edge=ring(z,r);
     for (let i=0;i<edge.length;i++) {
@@ -484,51 +512,76 @@ function stateBay(face,x,width,h,k,datum,api) {
   for (let i=1;i<prev.length-1;i++) {
     for (const j of [0,i+1,i]) api.vertex(...prev[j],'#f3c657');
   }
-  doors(face,x,2.44,1.72,5.62,api.light);
-  panel(x-1.85,x+1.85,0,1.21,dark,.05);
-  ledge(x-1.49,x+1.49,5.62,5.91,silver,.41,ash);
+  // Two dark openings flanking a pale pier in the court illustration.
+  // The terrace is exterior relief within the existing frontage.
+  const door=width*.16, pier=.23;
+  const head=terrace+2.67;
+  ledge(x-pier,x+pier,terrace,head,ivory,.236,ash);
+  for(const side of [-1,1]) {
+    const middle=x+side*(pier+door/2);
+    const a=middle-door/2,b=middle+door/2;
+    panel(a,b,terrace,head,dark,.045);
+    panel(a+.09,b-.09,terrace+.29,head-.23,'#364c56',.067);
+    const jamb=middle+side*(door/2+.089);
+    ledge(jamb-.089,jamb+.089,terrace,head,ivory,.218,ash);
+    if(!api.light) {
+      panel(a,b,head-.51,head-.43,silver,.091);
+      const u=x+side*(pier+.22);
+      ledge(u-.025,u+.025,terrace+.87,terrace+1.22,gold,.123);
+    }
+  }
+  const lintel=door+pier+.2;
+  ledge(x-lintel,x+lintel,head,head+.18,ivory,.29,ash);
+
+  // Below the terrace, the dark openings occupy most of each bay.
+  const span=width*.36;
+  panel(x-span,x+span,.11,2.43,dark,.06);
+  ledge(x-width/2,x-span,0,2.43,ivory,.49,ash);
+  ledge(x+span,x+width/2,0,2.43,ivory,.49,ash);
   if (!api.light) {
-    ledge(x-1.43,x-1.26,1.72,5.62,ivory,.29,ash);
-    ledge(x+1.26,x+1.43,1.72,5.62,ivory,.29,ash);
-    panel(x-.07,x+.07,0,1.25,ivory,.09);
-    panel(x-1.22,x+1.22,4.51,4.62,silver,.11);
+    panel(x-span,x+span,2.32,2.43,'#151d32',.087);
     ledge(x-half,x+half,base-.19,base,gold,.29,'#b07930');
+    panel(x-width/2,x+width/2,terrace-.11,terrace-.03,'#fff8dd',.705);
   }
   banner(face,x,h,tint,datum,api);
 }
 
 function triumphalArch(face,x,r,datum,api) {
   const {xy,panel,ledge}=face;
+  // Leaf 58 shows a curved shadow inside each opening. The image
+  // does not establish a grille. Keep a dark back behind the soffit.
   const spring=10.62;
-  panel(x-r,x+r,1.72,spring,dark,.093);
+  const throat=r-.51;
+  const shade='#192236', recess='#3f5262';
+  panel(x-throat,x+throat,terrace,spring,recess,.054);
   const steps=api.light ? 12 : 28;
   const arc=(i,radius,d)=>{
     const a=i*Math.PI/steps;
     return [xy(x+radius*Math.cos(a),d),datum+spring+radius*Math.sin(a)];
   };
   for (let i=0;i<steps;i++) {
-    const a=arc(i,r,.093),b=arc(i+1,r,.093),c=arc(i+1,r,.43),d=arc(i,r,.43);
-    const e=arc(i+1,r+.36,.43),f=arc(i,r+.36,.43);
-    api.vertex(xy(x,.093),datum+spring,dark);
-    api.vertex(...a,dark);
-    api.vertex(...b,dark);
-    for (const p of [a,b,c,a,c,d]) api.vertex(...p,ash);
+    const a=arc(i,throat,.054),b=arc(i+1,throat,.054);
+    const c=arc(i+1,r,.58),d=arc(i,r,.58);
+    const e=arc(i+1,r+.24,.58),f=arc(i,r+.24,.58);
+    api.vertex(xy(x,.054),datum+spring,recess);
+    api.vertex(...a,recess);
+    api.vertex(...b,recess);
+    for (const p of [a,d,c,a,c,b]) api.vertex(...p,shade);
     for (const p of [d,f,e,d,e,c]) api.vertex(...p,gold);
   }
   for (const side of [-1,1]) {
-    const jamb=x+side*(r+.18);
-    ledge(jamb-.18,jamb+.18,1.72,spring,gold,.43,ash);
-    panel(x+side*1.31-.06,x+side*1.31+.06,1.72,spring,silver,.115);
+    const jamb=x+side*(r+.12);
+    ledge(jamb-.12,jamb+.12,terrace,spring,gold,.58,ash);
+    const outer=xy(x+side*r,.58),inner=xy(x+side*throat,.054);
+    const [left,right]=side>0 ? [inner,outer] : [outer,inner];
+    api.strip(left,right,datum+terrace,datum+spring,shade);
   }
-  panel(x-r,x+r,5.28,5.46,silver,.12);
 }
 
 function states(record,datum,bottom,api,frame) {
   // The 28-foot roof and 65-foot court elevation come from different
   // sources. See FEDERAL.md and the dimension schedule on guide p. 210.
-  const walls=[{9:8},{0:2,7:4},{9:7,10:2},{10:7}];
   const h=65*.3048;
-  let k=0;
   for (const [i,part] of record.parts.entries()) {
     const {pts,height_m:roof}=part;
     api.slab(pts,datum+roof,part.roof);
@@ -538,7 +591,8 @@ function states(record,datum,bottom,api,frame) {
       api.strip(xy(0),xy(w),bottom,datum+roof,ivory);
       if ((i===0 && j===10) || (i===1 && j===6)) return; // Sanborn seam
       if ((i===0 && j===7) || (i===3 && j===8)) return; // Federal Building joins
-      const count=walls[i][j];
+      const fields=courtFields[i][j];
+      const count=fields?.length;
       const end=(i===1 && j===1) || (i===2 && j===0);
       if (count || end) {
         // Turn the raised band back along the end walls. Keep the gap
@@ -560,22 +614,22 @@ function states(record,datum,bottom,api,frame) {
         api.strip(xy(u,-.81),xy(u,-3.1),datum+roof,datum+h-.52,ash,
           xy(u,-1.1),xy(u,-.81));
       }
-      ledge(0,w,1.26,1.72,ivory,.7,ash);
-      panel(0,w,1.22,1.29,ash,.71);
+      ledge(0,w,2.43,terrace,ivory,.7,ash);
+      panel(0,w,2.44,2.52,ash,.71);
       const opening=i===0 || i===3;
       const pitch=w/(count+(opening ? 1.45 : 0));
       let start=0;
       for (let n=0;n<count;n++) {
         if (opening && n===Math.floor(count/2)) {
           const span=1.45*pitch;
+          ledge(start,start+span,0,2.43,ivory,.49,ash);
           triumphalArch(face,start+span/2,Math.min(4.62,span*.41),datum,api);
           start+=span;
         }
-        stateBay(face,start+pitch/2,pitch,h,k++,datum,api);
+        stateBay(face,start+pitch/2,pitch,h,fields[n],datum,api);
         if (!api.light) {
           const p=start+.11;
-          ledge(p,p+.2,1.72,h-.4,'#ffe199',.18,ash);
-          panel(start,start+pitch,1.71,1.81,'#fff8dd',.705);
+          ledge(p,p+.2,terrace,h-.4,'#ffe199',.18,ash);
         }
         start+=pitch;
       }

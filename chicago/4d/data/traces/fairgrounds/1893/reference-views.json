@@ -59,8 +59,14 @@
     "59": "Compare the length of the waterfront with the central dome.",
     "60": "Count the eleven shafts below the paired grilles on the south gallery."
   },
-  "state_new_york": {"64": "Look above the cornice for the rooftop pavilions."},
-  "state_pennsylvania": {"65": "Compare the clock tower with the width of the entrance."},
+  "state_new_york": {
+    "64": "Look above the cornice for the rooftop pavilions.",
+    "shepp-411": "Compare the rooftop pavilions with the tall windows and projecting cornice."
+  },
+  "state_pennsylvania": {
+    "65": "Compare the clock tower with the width of the entrance.",
+    "shepp-417": "Compare the central tower with the low arcades and entrance projections."
+  },
   "life_saving": {"67": "Find the station beside the lighthouse and follow the small boats to the slips."},
   "lighthouse": {"67": "Compare the lantern, gallery and base with the station beside it."},
   "la_rabida_convent": {"84": "Trace the low enclosure around the convent at the water’s edge."},
@@ -81,5 +87,112 @@
     "109": "Look toward the wheel from inside the court."
   },
   "midway_5": {"110": "Compare the entrance structure with the elevated railway behind it."},
-  "midway_11": {"111": "Check the globe and the notices on either side of the gate."}
+  "midway_11": {"111": "Check the globe and the notices on either side of the gate."},
+  "state_arkansas": {"shepp-349": "Follow the open arcade around the corner and compare its arches with the upper windows."},
+  "state_california": {"shepp-351": "Count the openings in each wing and compare the two belfries with the shallow dome."},
+  "state_colorado": {"shepp-363": "Compare the tall pointed tower caps with the three arches below them."},
+  "state_connecticut": {"shepp-365": "Look through the columns of the two-storey portico to the dark entrance."},
+  "state_delaware": {"shepp-367": "Follow the deep porch around the corner beneath the stacked gables."},
+  "state_florida": {"shepp-369": "Compare the long low walls and corner turrets of the Fort Marion replica."},
+  "state_idaho": {"shepp-371": "Count the arches and compare the two broad projecting roof edges."},
+  "illinois_building": {"shepp-375": "Compare the height of the dome with the low wings across the water."},
+  "state_indiana": {"shepp-381": "Find the contrasting half-timbered gables between the two steep towers."},
+  "state_iowa": {"shepp-383": "Follow the long porch to its polygonal end and conical roof."},
+  "state_kansas": {"shepp-385": "Compare the open drum of the cupola with the broad arched entrance below."},
+  "state_kentucky": {"shepp-387": "Count the tall portico columns and compare the window heights on the return."},
+  "state_louisiana": {"shepp-389": "Follow the two storeys of galleries past the tall porch posts."},
+  "state_maine": {"shepp-391": "Look at the steep roof between the round bays and the central lookout."},
+  "state_maryland": {"shepp-393": "Compare the two-storey portico with the setback of the side windows."},
+  "state_massachusetts": {"shepp-395": "Follow the stepped gable to the projecting entrance and slender cupola."},
+  "state_michigan": {"shepp-397": "Trace the tower stages and the low roof over the veranda."},
+  "state_minnesota": {"shepp-399": "Compare the corner bays with the lower portico and central balcony."},
+  "state_missouri": {"shepp-401": "Compare the shallow central dome with the smaller corner cupolas."},
+  "state_montana": {"shepp-403": "Look above the open entrance arch for the elk on the parapet."},
+  "state_nebraska": {"shepp-405": "Follow the long portico between the projecting end walls."},
+  "state_new_hampshire": {"shepp-407": "Trace the deep eaves of the gable above the two levels of railing."},
+  "state_new_jersey": {"shepp-409": "Compare the beveled porch corner with the three roof dormers."},
+  "state_north_dakota": {"shepp-413": "Look for the projecting bays and crossed rails of the upper veranda."},
+  "state_ohio": {"shepp-415": "Look past the foreground monument toward the curved portico and columns."},
+  "state_rhode_island": {"shepp-423": "Follow the balustrade across the rounded portico and compare the column spacing."},
+  "state_south_dakota": {"shepp-425": "Compare the curved balcony and its lettering with the arched entrances below."},
+  "state_joint_territorial": {"shepp-427": "Compare the long veranda with the high central roof garden."},
+  "state_texas": {"shepp-429": "Look for the deep upper arcade and the projecting roof of the tower."},
+  "state_utah": {"shepp-431": "Compare the curved upper colonnade and the freestanding gate at the left."},
+  "state_vermont": {"shepp-433": "Look between the neighboring buildings for the low porch and projecting entrance."},
+  "state_virginia": {"shepp-435": "Count the tall piazza posts and the roof dormers of the Mount Vernon replica."},
+  "state_washington": {"shepp-437": "Look through the trees for the heavy timber posts and long porch."},
+  "state_west_virginia": {"shepp-443": "Compare the raised central gable with the porch and paired upper windows."},
+  "state_wisconsin": {"shepp-445": "Trace the changes in roof height above the stepped entrance and veranda."},
+  "cold_storage_house": {
+    "cold-front": {
+      "title": "Cold Storage Building · Elevation drawing",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragebldg.jpg",
+      "holder": "Chicagology",
+      "caption": "Compare the stepped entrance, concentric arches and paired side bays."
+    },
+    "cold-bays": {
+      "title": "Cold Storage Building fire · July 10, 1893",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragefire4.jpg",
+      "holder": "Chicagology",
+      "caption": "This later photograph shows twenty arcade windows between the corner pavilions. Only the standing architecture informs the July 1 view."
+    },
+    "cold-cupola": {
+      "title": "Cold Storage Building fire · July 10, 1893",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragefire2.jpg",
+      "holder": "Chicagology",
+      "caption": "In this later view, look for the open cupola columns and three windows below the cornice."
+    }
+  },
+  "forestry_building": {
+    "forestry-hall": {
+      "title": "Forestry Building · Hall photograph",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/forestrybldg.jpg",
+      "holder": "Chicagology",
+      "caption": "Count the thirteen openings and compare the paired star screens. The exact date is unknown."
+    },
+    "forestry-plan": {
+      "title": "Forestry Building · Ground plan",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/groundplanforestrybuilding.jpg",
+      "holder": "Chicagology",
+      "caption": "Follow the east vestibule to the central crossing."
+    },
+    "forestry-roof": {
+      "title": "Picturesque World’s Fair · 1894 publication",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/columbian/forestrybuildingcolor.jpg",
+      "holder": "Chicagology",
+      "caption": "Compare the short gable with the wide tanbark roof in this later publication.",
+      "years": [
+        1894,
+        1894
+      ]
+    },
+    "flinn-76": {
+      "title": "Official Guide · Page 76",
+      "url": "https://archive.org/download/officialguidetow00flin/page/76.jpg",
+      "holder": "John J. Flinn via Internet Archive",
+      "caption": "Look for the long screened clerestory and both gable masts from Lake Michigan."
+    }
+  },
+  "foreign_canada": {
+    "directory-166": {
+      "title": "Official Directory · Plate opposite page 108",
+      "url": "https://archive.org/details/officialdirector00worl/page/n166/mode/1up",
+      "holder": "W. B. Conkey Company via Internet Archive",
+      "caption": "In the lower photograph, compare the three doors beneath the circular bay with the panels around the drum."
+    },
+    "flinn-132": {
+      "title": "Official Guide · Page 132",
+      "url": "https://archive.org/details/officialguidetow00flin/page/132/mode/1up",
+      "holder": "John J. Flinn via Internet Archive",
+      "caption": "Follow the veranda around the corner and compare the windows beneath the circular lookout."
+    }
+  },
+  "foreign_brazil": {
+    "directory-166": {
+      "title": "Official Directory · Plate opposite page 108",
+      "url": "https://archive.org/details/officialdirector00worl/page/n166/mode/1up",
+      "holder": "W. B. Conkey Company via Internet Archive",
+      "caption": "In the upper photograph, count the paired columns and smaller arched openings beside the center."
+    }
+  }
 }

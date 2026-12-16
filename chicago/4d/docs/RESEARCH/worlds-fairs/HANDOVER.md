@@ -4,6 +4,20 @@ December 15, 2026
 
 Keep the next passes on the fairgrounds. Use each fair’s ten-stop Jaunt to check the view from a visitor’s position before adding more buildings. For the streets and rail yards west of the 1933 fair, see the [South Side survey and its limits](../century_progress_1933_context.md).
 
+## Verandas, exhibition halls and the pageant
+
+For T-4364 follow the veranda around [Forestry](1893/FORESTRY-VIEWS.md), compare the three doors below the [Canada Pavilion](1893/CANADA-VIEWS.md) tower and look up at the intact [Cold Storage House](1893/COLD-STORAGE-VIEWS.md). In 1933, compare the divided panels at the [States Building](1933/STATES-VIEWS.md), the stepped tower of the [Glass Block Building](1933/GLASS-BLOCK-VIEWS.md) and the view from the audience to the lake at [Wings of a Century](1933/PAGEANT-VIEWS.md).
+
+Serve the published site on port 8000. From the 4D source directory run the 14 camera checks at both viewport sizes and repeat the eight 1933 views in the evening.
+
+```sh
+for size in desktop mobile
+do
+  SMOKE_VIEWPORT=$size node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --exhibits
+done
+SMOKE_VIEWPORT=desktop node tools/test_fair_entrance_views.cjs http://localhost:8000/4d/ --published --exhibits --night 1933
+```
+
 ## Six exhibition buildings
 
 T-4356 compares [Machinery Hall](1893/MACHINERY-VIEWS.md), [the Golden Door](1893/GOLDEN-VIEWS.md) and [the Palace of Fine Arts](1893/PALACE-VIEWS.md) with the 1893 views. In 1933 follow the west approach to [Adler](1933/ADLER-VIEWS.md), the east doors of [Travel and Transport](1933/TRAVEL-VIEWS.md) and the south front of [General Motors](1933/MOTORS-VIEWS.md).
@@ -71,6 +85,10 @@ Use the [Midway viewing guide](MIDWAY-VIEWS.md) for T-4340. It brings together t
 ## At the fair entrances
 
 Check [the pavilion and home views](ENTRANCE-VIEWS.md) after changes to a display or door. See the [1893 endpoint register](1893/ENTRANCE-WALKS.md) before changing a wall or a step, and [the 1933 home group](1933/MODEL-HOMES.md) for the location and identification of the houses.
+
+## Wooded Island and the 1893 grounds
+
+T-4362. Walk to E 4480 N −11397 on Wooded Island and face west to Horticulture. Inspect the layered banks from the lagoon. [Planting evidence, camera positions and five changes at path edges](1893/WOODED-ISLAND-PLANTING.md) distinguish the observed outlines from the estimated tree forms. Check the five remaining trees in courts, terraces and edging against evidence for tree pits before moving them.
 
 ## Jackson Park water and walking routes
 
