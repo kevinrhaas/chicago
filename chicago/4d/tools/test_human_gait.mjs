@@ -471,6 +471,30 @@ for (const [asset, profile, speed] of [
   console.log(`${asset} at 120 Hz, worst step between frames: knee ${knee.toFixed(1)} deg, pelvis ${(1000 * hip).toFixed(1)} mm, ankle at contact ${(1000 * landing).toFixed(1)} mm: PASS`);
 }
 
+// T-4393. At 30 Hz the shoe could whip down and back between two samples.
+// Measure the ankle-to-ball line in world space and the skinned sole through push-off.
+for (const [asset, age] of [['child_toddler_1904', 3], ['child_boy_1812', 8], ['mahoney_patrick_1835', 35]]) {
+  const { log } = await walk(asset, { profile: { age }, seconds: 4, hz: 30 });
+  const steady = log.filter(r => r.state === 'walking' && r.weight === 1 && r.t > 1.5);
+  let rotation = 0, lowest = Infinity;
+  for (const s of ['l', 'r']) {
+    let previous = null, contacts = 0;
+    for (const r of steady) {
+      const d = r.ball[s].clone().sub(r.foot[s]);
+      const pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180 / Math.PI;
+      if (previous !== null) rotation = Math.max(rotation, Math.abs(pitch - previous));
+      previous = pitch;
+      const c = (r.phase + (s === 'l' ? 0 : 0.5)) % 1;
+      if (c < 0.1 && Number.isFinite(r.low[s])) contacts++;
+      lowest = Math.min(lowest, r.low[s]);
+    }
+    assert.ok(contacts >= 2, `${asset}: sample both heel strikes`);
+  }
+  console.log(`${asset} at 30 Hz, max pitch change ${rotation.toFixed(1)} deg, lowest sole ${(lowest * 1000).toFixed(1)} mm`);
+  assert.ok(rotation < 17, `${asset}: shoe rotated ${rotation.toFixed(1)} degrees in one walking frame`);
+  assert.ok(lowest > -0.001, `${asset}: sole sank ${(-1000 * lowest).toFixed(1)} mm`);
+}
+
 // Deterministic.
 {
   const a = await walk('glessner_john_j_1904', { profile: { sex: 'male', age: 61 }, seconds: 2 });

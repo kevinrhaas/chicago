@@ -469,6 +469,12 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
       assert(sourceSkin.geometry.index.array.some(i => nearKnee(sourceBind, i, knee)), `${tag}: export has skin on the knee`);
       assert(!body.geometry.index.array.some(i => nearKnee(B, i, knee)), `${tag}: hidden knee skin survives the cull`);
     }
+    // T-4393. Count pairs of adjacent coat faces folded over 120°
+    // near the shoulder at each of the four sampled walking poses.
+    if (lod <= 1) {
+      const folds = pitFolds(after, /_lady_jacket_body_lod[01]$/);
+      assert(folds !== null && folds <= 80, `${tag}: ${folds} sharp folds across both sleeve heads (previously 184)`);
+    }
     note = `collar top ${(under * 1000).toFixed(1)} mm under the chin`;
   }
   if (/reynolds_mary_1904_maid/.test(asset)) {

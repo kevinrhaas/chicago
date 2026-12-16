@@ -170,6 +170,14 @@ export const TRUNK = Object.freeze({
 export const RUN_LEAN = Object.freeze({ at25: 8, at60: 15 });
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 
+// T-4393: A short dip, then a longer return. The head leads the neck by 60 ms,
+// with both hinges slowing to rest at the bottom and the end of the nod.
+function nodCurve(t) {
+  if (t <= 0 || t >= .84) return 0;
+  const w = t < .36 ? t / .36 : (.84 - t) / .48;
+  return w * w * (3 - 2 * w);
+}
+
 /** One natural blink, 0..1..0 over its duration: a fast close and a slower open. */
 function blinkCurve(t, dur = 0.2) {
   if (t < 0 || t >= dur) return 0;
@@ -382,6 +390,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   let time = rand() * 100;
   const breathRate = between(0.21, 0.26); // breaths a second standing, about 13-16 a minute
   const swayPhase = [rand() * 6.28, rand() * 6.28, rand() * 6.28];
+  const effort = S(), sway = S();
+  let breathPhase = null;
   const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S(), tracking: S(), inverseRange: S() };
   let gazeTarget = { yaw: 0, pitch: -4 * DEG }, gazeHold = between(0.5, 2), gazeKind = 'ahead';
   let micro = { yaw: 0, pitch: 0 }, microNext = between(0.3, 0.9);
@@ -460,6 +470,10 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const gw = gait ? clamp(fin(gait.weight), 0, 1) : 0;
       const pYaw = gait ? fin(gait.pelvisYaw) * gw : 0, pRoll = gait ? fin(gait.pelvisRoll) * gw : 0, bob = gait ? fin(gait.bob) * gw : 0;
       const speed = gait ? fin(gait.speed, 1.25) : 0;
+      if (breathPhase === null) {
+        effort.x = mode.breath; sway.x = mode.sway;
+        breathPhase = time * 2 * Math.PI * breathRate * effort.x;
+      }
       time += dt;
       lookedAtVisitor += dt;
       rebase();
@@ -521,11 +535,14 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const side = spring(weight.side, mode.weight ? weightTarget.side : 0, 1.3, dt) * own; // +1: weight on the RIGHT leg
       const wYaw = spring(weight.yaw, mode.weight ? weightTarget.yaw : 0, 1.1, dt) * own;
 
-      // Breathing and sway.
-      const rate = breathRate * mode.breath;
-      const ph = time * 2 * Math.PI * rate;
+      // Keep the same breath when setting off or coming to rest. Multiplying
+      // the whole elapsed clock by a new rate could drop the shoulders from
+      // full inhale to full exhale in one frame. Only advance by this tick.
+      const depth = spring(effort, mode.breath, 7, dt);
+      breathPhase += dt * 2 * Math.PI * breathRate * depth;
+      const ph = breathPhase;
       const breath = (Math.sin(ph) + 0.18 * Math.sin(2 * ph + 0.6)) * calm; // a quicker in, a longer out
-      const sw = mode.sway * calm;
+      const sw = spring(sway, mode.sway, 10, dt) * calm;
       const swayRoll = sw * (0.35 * Math.sin(time * 0.37 + swayPhase[0]) + 0.2 * Math.sin(time * 0.71 + swayPhase[1])) * DEG;
       const swayPitch = sw * (0.3 * Math.sin(time * 0.29 + swayPhase[2]) + 0.15 * Math.sin(time * 0.83 + swayPhase[0])) * DEG;
 
@@ -585,10 +602,18 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // The spine counters the hips so the shoulders sit level; the chest breathes. The
       // walk's lean is a forward (negative) pitch, mostly low in the back.
       turn('spine_01', -wYaw * 0.4, swayPitch * 0.4 - trunkLean * 0.45, -tip * 0.45 + swayRoll * 0.3 + rollBack * 0.45);
-      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * mode.breath + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
+      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
       turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - trunkLean * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2);
-      let nod = 0;
-      if (nodT >= 0) { nodT += dt; nod = nodT < 0.9 ? Math.sin(nodT / 0.9 * Math.PI) * 9 * DEG : 0; if (nodT >= 0.9) nodT = -1; }
+      let neckDip = 0, headDip = 0;
+      if (nodT >= 0) {
+        nodT += dt;
+        // A smaller acknowledgement on the move leaves the eyes room to
+        // keep looking up through the stride without hitting their stops.
+        const dip = (9 - 3 * gw) * DEG;
+        headDip = dip * .6 * nodCurve(nodT);
+        neckDip = dip * .4 * nodCurve(nodT - .06);
+        if (nodT >= .9) nodT = -1;
+      }
       // The head is held level against the chest's breath, the hips and the sway. On the
       // gait layer's walk it is held steady in the world: it takes out the pelvis's turn and
       // roll that the thorax left, the trunk's lean, and pitches down as the body rises so
@@ -596,11 +621,11 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack);
       const steadyPitch = -(breath * 1.1 * DEG + swayPitch) - posturePitch + trunkLean - Math.atan2(bob, TRUNK.fixation_m);
       const headTurn = (headYaw - torso - twist - pYaw) * calm;
-      turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - nod * 0.4) * calm, steadyRoll * 0.5 * calm);
-      turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - nod * 0.6) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
+      turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - neckDip) * calm, steadyRoll * 0.5 * calm);
+      turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - headDip) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The shoulders lift with each breath.
-      turn('clavicle_l', 0, 0, -breath * 0.8 * DEG * mode.breath);
-      turn('clavicle_r', 0, 0, breath * 0.8 * DEG * mode.breath);
+      turn('clavicle_l', 0, 0, -breath * 0.8 * DEG * depth);
+      turn('clavicle_r', 0, 0, breath * 0.8 * DEG * depth);
 
       // T-3553: a held posture over all of it: the legs folded and the pelvis brought down to
       // where the planted leg (or the knees, or the seat) holds it; the spine and the look.

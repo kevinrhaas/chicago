@@ -36,6 +36,7 @@ export const RUN_FRAMES = 8;
 export const RUN_M_S = 3.4;
 
 const DRAW_ORDER = [/garment_outer/, /headwear/, /garment_upper/, /^accessory/, /garment_lower/, /footwear/, /^hair/, /^skin/];
+const layerLift = (entry) => (DRAW_ORDER.length - entry.priority) * LAYER_LIFT_M;
 const priorityOf = (name) => { const i = DRAW_ORDER.findIndex((re) => re.test(name ?? '')); return i < 0 ? 4 : i; };
 const regionOf = (name) => (/^skin/.test(name ?? '') ? 1 : /^hair/.test(name ?? '') ? 2 : 0);
 
@@ -173,8 +174,11 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
       return gait?.bound ? gait : null;
     } catch { return null; } // A non-contract skeleton still draws its own clip.
   };
+  // The rig ages follow test_human_gait.mjs so a toddler gets child proportions.
+  const asset = root.userData.chicago4d_human?.asset_id ?? '';
+  const age = /toddler/.test(asset) ? 3 : /^(child_|potawatomi_(boy|girl)_)/.test(asset) ? 8 : 32;
   // T-3816: preserve the independent run bake, including its initial gait state.
-  const gait = run && makeGait('crowd-run', 32);
+  const gait = run && makeGait('crowd-run', age);
   const runFrames = gait ? RUN_FRAMES : 0;
   const frames = WALK_FRAMES + 1 + runFrames;
   const vatW = Math.min(count * frames, 2048);
@@ -188,6 +192,17 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   // T-4367. Remember the back of each shoe in the same samples as the
   // walk. A middle body shares its gait, but not the step it is standing on.
   const heels = new Float32Array(WALK_FRAMES * 2).fill(Infinity);
+  // T-4393. The shader's outward layer offset points down at the sole.
+  // Raise every layer together in the animation texture so skin stays
+  // covered. Taper up the shin and leave the rest normals unchanged.
+  const footwear = meshes.find(({ material }) => material.name?.startsWith('footwear'));
+  const stand = new Float32Array(count);
+  if (footwear) {
+    const sole = layerLift(footwear);
+    for (let r = 0; r < count; r++) {
+      stand[r] = sole * (1 - THREE.MathUtils.smoothstep(repPos[r * 3 + 1], 0.12, 0.35));
+    }
+  }
   function* writeFrame(f) {
     if (shoulderFrames) v.setFromMatrixPosition(shoulder.matrixWorld).toArray(shoulderFrames, f * 3);
     for (let r = 0; r < count; r++) {
@@ -198,7 +213,7 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
         heels[i] = Math.min(heels[i], v.z);
       }
       const o = (f * count + r) * 4;
-      data[o] = THREE.DataUtils.toHalfFloat(v.x); data[o + 1] = THREE.DataUtils.toHalfFloat(v.y);
+      data[o] = THREE.DataUtils.toHalfFloat(v.x); data[o + 1] = THREE.DataUtils.toHalfFloat(v.y + stand[r]);
       data[o + 2] = THREE.DataUtils.toHalfFloat(v.z); data[o + 3] = THREE.DataUtils.toHalfFloat(1);
       if (f === WALK_FRAMES) { rest[r * 3] = v.x; rest[r * 3 + 1] = v.y; rest[r * 3 + 2] = v.z; }
     }
@@ -208,9 +223,6 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
   let walkStride = Number.isFinite(clipSpeed) && clipSpeed > 0 ? clipSpeed * walkSeconds : STRIDE_M;
   // T-4289: the raw adult walk covers only 0.72 m per cycle. Bake the same
   // procedural walk and hanging cloth used up close, once on the shared clone.
-  // The rig ages follow test_human_gait.mjs so a toddler gets child proportions.
-  const asset = root.userData.chicago4d_human?.asset_id ?? '';
-  const age = /toddler/.test(asset) ? 3 : /^(child_|potawatomi_(boy|girl)_)/.test(asset) ? 8 : 32;
   yield;
   const walking = makeGait('crowd-walk', age);
   let walkOrigin = 0;
@@ -318,7 +330,7 @@ export function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Ma
     if (avg) c.multiply(new THREE.Color().setRGB(avg[0], avg[1], avg[2], THREE.LinearSRGBColorSpace));
     colour[r * 3] = c.r; colour[r * 3 + 1] = c.g; colour[r * 3 + 2] = c.b;
     region[r] = entry.region;
-    lift[r] = (DRAW_ORDER.length - entry.priority) * LAYER_LIFT_M;
+    lift[r] = layerLift(entry);
     if (entry.region === 1 && !skinBase) skinBase = [c.r, c.g, c.b];
     const k = entry.region === 0 ? rank.get(m.name ?? '') : undefined;
     if (k != null) {

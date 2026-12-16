@@ -210,6 +210,19 @@ for (const [asset, lod] of [['settler_1812', 0], ['lady_1812', 1], ['child_boy_1
   x.dispose(); y.dispose();
 }
 
+// T-4393: The mouth leads a smile and the eyes lead surprise. Measure
+// fractions of each channel's own excursion, across both frame rates.
+for (const hz of [30, 120]) for (const name of ['smile', 'surprise']) {
+  const x = createHumanExpression();
+  x.set(name, { transition_s: .4, intensity: 1 });
+  const half = () => { for (let i = 0; i < hz / 5; i++) x.apply(1 / hz, { near: true }); return x.snapshot(); };
+  const mid = half(), end = half();
+  assert(Math.abs(end.blend - 1) < 1e-12);
+  if (name === 'smile') assert(mid.weights[3] / end.weights[3] > .55 && mid.weights[2] / end.weights[2] < .45);
+  else assert(mid.lid / end.lid > .55 && mid.weights[0] / end.weights[0] > .55 && mid.jaw_deg / end.jaw_deg < .45);
+  x.dispose();
+}
+
 // Pictured chiSmile remains last, follows on LOD changes, and is suppressed by a commanded
 // sad face. A voice and the direct still API retain their authority over the jaw.
 {
@@ -220,6 +233,18 @@ for (const [asset, lod] of [['settler_1812', 0], ['lady_1812', 1], ['child_boy_1
   f.skin.geometry = g; f.skin.updateMorphTargets(); f.skin.morphTargetDictionary = { ...originalNames, chiSmile: g.userData.chiSmile }; f.mouth.bind(f.root);
   const x = createHumanExpression({ scene: f.root, pool: poolOf() });
   for (let i = 0; i < 60; i++) f.mouth.apply(1 / 60, { facing: true }); assert(f.mouth.snapshot().smile > MOUTH.attention_smile * .9);
+  // T-4393: Fade the wide mouth continuously into and out of a portrait smile.
+  const width = () => f.skin.morphTargetInfluences[f.skin.morphTargetDictionary.chiExprWidth];
+  x.set('scared', { transition_s: 0, intensity: 1 }); x.apply(0, { near: true, distance: 1 });
+  assert(width() > .8);
+  for (const name of ['smile', 'scared']) {
+    x.set(name, { transition_s: .4, intensity: 1 });
+    for (let i = 0; i < 49; i++) {
+      const before = width(); x.apply(1 / 120, { near: true, distance: 1 });
+      assert(Math.abs(width() - before) < .04, `portrait mouth snaps entering ${name} at frame ${i}`);
+    }
+    assert.equal(width(), name === 'smile' ? 0 : .85);
+  }
   x.set('sad', { transition_s: 0 }); x.apply(0, { near: true, distance: 1 });
   assert.equal(f.skin.morphTargetDictionary.chiSmile, f.skin.geometry.morphAttributes.position.length - 1);
   assert.equal(f.mouth.snapshot().smile, 0, 'the automatic greeting cannot grin through sadness');
