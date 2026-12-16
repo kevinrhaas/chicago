@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3919, ts: '2026-12-16T17:15:46.271Z', date: 'Dec 16, 2026, 11:15 AM CT', title: 'Look through the branches above the cabins', kind: 'improvement',
+    items: [
+      'Follow smaller sprays of leaves back to their twigs and watch the outline of a distant elm change as you walk.',
+      'Look for overlapping grass blades on the prairie and the curled rims of petunias at the fair.',
+    ] },
   { v: 3918, ts: '2026-12-16T16:25:26.950Z', date: 'Dec 16, 2026, 10:25 AM CT', title: 'Choose a deck on the 1933 Sky Ride', kind: 'feature',
     items: [
       'At either tower, choose the upper or lower deck and ride across the lagoon beside other fairgoers.',
