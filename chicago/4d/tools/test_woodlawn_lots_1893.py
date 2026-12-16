@@ -5,6 +5,8 @@ from shapely import STRtree
 from shapely.geometry import Point, Polygon
 
 from fair_neighbors_1893 import ROOT, read, plan, rectangle
+from woodlawn_addresses_1893 import address_checks
+from woodlawn_yards_1893 import rear_lots, service_lanes
 from woodlawn_lots_1893 import StreetSurvey, survey_rows
 
 
@@ -25,16 +27,27 @@ def test_lots():
         assert row[:3] == [*position(float(site['offset_m'])), bearing]
         assert row[3] == site['kind']
         assert row[5:7] == [float(site['width_m']), float(site['depth_m'])]
-        assert row[9:] == [site['number'] if site['locator'] else None,
+        assert row[9:13] == [site['number'] if site['locator'] else None,
                            int(site['stories']), site['profile'], site['number']]
         assert district['faces'][row[8]]['sheet'] == int(site['sheet'])
 
+    checks = address_checks()
+    for i, row in enumerate(measured):
+        route = 'oglesby_south' if i < 6 else records[i-6]['route']
+        citation = checks.get((route,row[12]))
+        assert row[13:] == ([list(citation)] if citation else [])
+    assert sum(len(row)>13 for row in measured) == 42
+
+    yards = district['yards']
+    assert yards == list(rear_lots(grid))
+    assert Counter(r[6] for r in yards) == {'frame': 47, 'shed': 42, 'brick': 4}
     walls = [rectangle(e,n,w,d,a) for e,n,a,_,_,w,d,*_ in rows]
+    walls.extend(rectangle(e,n,w,d,a) for e,n,a,w,d,*_ in yards)
     walls.extend(plan(h) for h in district['hotel']['parts'])
     walls.extend(plan(district[k]) for k in ('epworth','thomas','ingram','worlds_inn'))
     lots = STRtree(walls)
-    for i, wall in enumerate(walls[:len(rows)]):
-        assert list(lots.query(wall, predicate='intersects')) == [i], rows[i]
+    for i, wall in enumerate(walls[:len(rows)+len(yards)]):
+        assert list(lots.query(wall, predicate='intersects')) == [i], wall
 
     # Test the final paving after union, clipping and centimetre rounding.
     # Follow the actual model's offset doorway back toward the street.
@@ -56,7 +69,15 @@ def test_lots():
             assert paved.query(p, predicate='intersects').size, (row,p)
             assert not lots.query(p, predicate='intersects').size, (row,p)
             distance += .35
-    print(f'{len(rows)} street buildings, {len(measured)} paved approaches, 165 period numbers')
+    # Follow each alley to both street edges and clear the backs of every lot.
+    for (x,y),(u,v) in service_lanes(grid):
+        for i in range(5,96):
+            p = Point(x+(u-x)*i/100,y+(v-y)*i/100)
+            assert not lots.query(p.buffer(1.5),predicate='intersects').size, p
+            assert paved.query(p,predicate='intersects').size, p
+    for wall in walls[len(rows):len(rows)+len(yards)]:
+        assert not paved.query(wall.buffer(-.02),predicate='intersects').size, wall
+    print(f'{len(rows)} street buildings, {len(measured)} paved approaches, 165 Blue Book and 42 Lakeside numbers, {len(yards)} rear buildings')
 
 
 if __name__ == '__main__':

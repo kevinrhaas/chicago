@@ -1,14 +1,3 @@
-## Ride controls and 1904 stories (15 December 2026)
-
-Interact lists the current ride’s actions before nearby people and places.
-On a stopped coach, the ride bar also offers the reins and, when the route
-is clear, the option to let the driver continue. Check both from the box
-on Prairie Avenue, including a camera view behind the carriage.
-
-In 1904, check both story choices with May Howe and switch reading ages
-during “A society wedding”. The words heard should follow the paragraphs
-on the card.
-
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body
@@ -49,6 +38,17 @@ the same population. The visitor's current conversation keeps its place.
 Turning can reclaim slots behind the viewer once their distant images are
 ready. Balanced and Light keep their limits. Use `tools/qa_crowd_walk.mjs`
 to repeat the walk across devices.
+
+## Ride controls and 1904 stories (15 December 2026)
+
+Interact lists the current ride’s actions before nearby people and places.
+On a stopped coach, the ride bar also offers the reins and, when the route
+is clear, the option to let the driver continue. Check both from the box
+on Prairie Avenue, including a camera view behind the carriage.
+
+In 1904, check both story choices with May Howe and switch reading ages
+during “A society wedding”. The words heard should follow the paragraphs
+on the card.
 
 ## Life along the shop windows (15 December 2026)
 

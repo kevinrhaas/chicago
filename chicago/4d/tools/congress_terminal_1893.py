@@ -18,10 +18,14 @@ def congress_terminal(land_box, water, road_bands):
     return dict(
         id='congress_alley_elevated_terminal', label='Congress Street · Alley Elevated',
         e=east, n=north, length_m=length, platform_m=platform, floor_m=6.48,
+        # South Side roster, lower end of the 46–48 ft coach range.
+        train=dict(coaches=3, coach_length_m=14.02, coach_width_m=2.64, coach_height_m=3.81),
         confidence='reconstructed',
         source_ids=['rm_1892_chicago_ne', 'rand_mcnally_1893_alley_elevated',
-                    'tribune_1892_congress_terminal', 'chicago_l_congress_terminal'],
+                    'tribune_1892_congress_terminal', 'chicago_l_congress_terminal',
+                    'chicago_l_south_side_wood'],
         note='Five cents bought a ride from Congress Street to the fair in Jackson Park. '
              'The 1892 Tribune describes the climb past the ticket window and up to the platform. '
-             'The stairs, shop fronts, signs and dimensions are reconstructed. The opening dates of '
+             'A Baldwin steam engine and wooden coaches illustrate an arrival. Train length, colours, '
+             'stairs, shop fronts, signs and station dimensions are inferred. The opening dates of '
              'the extra fair platform and the station house over the street remain uncertain.')

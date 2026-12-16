@@ -14,10 +14,12 @@ from central_elevators_1893 import central_elevators
 from south_streets_1893 import south_nodes, south_streets, SOUTH_SOURCES
 from south_station_1893 import south_station
 from south_fronts_1893 import south_fronts
+from sixteenth_1893 import sixteenth_fronts
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
 from prairie_houses_1893 import compile_prairie
+from prairie_yards_1893 import prairie_yards
 from prairie_streets_1893 import prairie_streets, prairie_walks, PRAIRIE_SOURCES
 
 
@@ -129,8 +131,11 @@ def compile_context(streets, mask, heightfield, massing):
     fronts = compile_fronts(streets, land_box, water, road_bands)
     sources.extend(source for front in fronts for source in front['source_ids'])
     southern = south_fronts(south_nodes(batches.values()), land_box, water, road_bands, fronts, terminal)
+    southern.extend(sixteenth_fronts(batches.values(), land_box, water, road_bands, southern))
     sources.extend(source for site in southern for source in site['source_ids'])
     sources.extend(source for house in houses for source in house['source_ids'])
+    yards = prairie_yards(land_box, water, road_bands, houses)
+    sources.extend(s for yard in yards for s in yard['source_ids'])
     return {
         'id': SCENE, 'kind': 'fair_neighborhood', 'date': '1893-07-01', 'terrain_epoch': EPOCH,
         'source_ids': list(dict.fromkeys(sources)),
@@ -138,6 +143,7 @@ def compile_context(streets, mask, heightfield, massing):
         'congress_terminal': terminal,
         'downtown_transit': transit,
         'prairie_houses': houses,
+        'prairie_yards': yards,
         'prairie_walks': prairie_walks(),
         'downtown_fronts': fronts,
         'south_fronts': southern,

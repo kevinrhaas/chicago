@@ -31,6 +31,16 @@ def report(*rows, **opts):
 
 
 class ContextReuse(unittest.TestCase):
+    def test_robinson_readings_link_only_to_compiled_july_envelopes(self):
+        rows = reuse.query(years=(1904,), outside=True, medium=True, pre1893_plan=True, rows=20)["sample"]
+        reuse.annotate_plans(rows, reuse.read(reuse.ROOT / "data/context/1893_downtown.json"))
+        indexed = {r["id"]: r["review"] for r in rows}
+        groups = {63: 0, 68: 0, 70: 0, 71: 0, 72: 2, 75: 18, 76: 8}
+        self.assertEqual({key: len(r["context_ids"]) for key, r in indexed.items()},
+                         {f"context1904:r10:{k}": v for k, v in groups.items()})
+        self.assertEqual(len({sid for r in indexed.values() for sid in r["context_ids"]}), 28)
+        self.assertEqual(indexed["context1904:r10:71"]["reading"], "railway")
+
     def test_plans_touching_and_rotated(self):
         plans = reuse.rectangles([part(4), part(9), part(9.5), part(9.5, 90)])
         labels, spared = reuse.exposure(FIRE, plans)

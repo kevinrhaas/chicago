@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3889, ts: '2026-12-16T00:49:25.035Z', date: 'Dec 15, 2026, 6:49 PM CT', title: 'From Woodlawn alleys to the lagoon in 1893', kind: 'feature',
+    items: [
+      'Explore a hundred Prairie carriage houses and the homes and warehouse on Sixteenth Street.',
+      'See fifty more downtown storefronts, cable cars and a steam train at Congress Street.',
+      'Find Woodlawn addresses from the city directory, walk the back lanes and cross to the eight towers of the Marine Café.',
+    ] },
+  { v: 3888, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A July outing at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk the Midway and the Court of Honor alongside summer visitors and families.',
+      'Look for ticket attendants at the wheel, aprons at the café entrances and street cleaners sweeping the walks.',
+    ] },
+  { v: 3887, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A steadier stride on busy streets', kind: 'improvement',
+    items: [
+      'In Full detail, watch a pedestrian walk away. Their feet keep time with their steps as they rejoin the crowd.',
+      'The first groups of pedestrians load in smaller batches as you enter a street.',
+    ] },
   { v: 3886, ts: '2026-12-15T22:18:36.020Z', date: 'Dec 15, 2026, 4:18 PM CT', title: 'Look closer at the Grand Basin', kind: 'improvement',
     items: [
       'Three new photo stops lead to the Republic, Columbian Fountain and Lion Fountain.',

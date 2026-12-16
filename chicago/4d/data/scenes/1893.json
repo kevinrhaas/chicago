@@ -145,6 +145,15 @@
       "local_n": -12017,
       "yaw_deg": 137,
       "pitch_deg": 6
+    },
+    {
+      "id": "woodlawn_alley",
+      "label": "Between Sheridan and Oglesby south of 64th",
+      "short": "Woodlawn alley",
+      "local_e": 3587.2,
+      "local_n": -12054,
+      "yaw_deg": 161,
+      "pitch_deg": 8
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

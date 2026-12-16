@@ -151,6 +151,56 @@ class StructureRegistryTests(unittest.TestCase):
         self.assertEqual(lost["reason"], "demolition_year_or_later")
         self.assertTrue(lost["demolition"]["source"])
 
+    def test_survival_and_context_are_separate_from_asset_eligibility(self):
+        from cross_year_sites import sites
+
+        def query(day, scene=None):
+            dates = {scene: day} if scene else self.registry["scenes"]
+            rows = R.select(self.registry, day, scene=scene)
+            return {r["id"]: r for r in sites(rows, dt.date.fromisoformat(day), dates)}
+
+        july = query("1893-07-01")
+        self.assertEqual(len(july), len({r["id"] for r in self.rows}))
+        placements = [p for r in july.values() for p in r["placements"]]
+        self.assertEqual(len(placements), 140)
+        loans = [p for p in placements if p["kind"] == "borrowed_exterior"]
+        self.assertEqual(len(loans), 133)
+        self.assertEqual(len({p["fallback"] for p in loans if p["fallback"]}), 52)
+        for p in loans:
+            self.assertTrue(any(r["asset"] == p["asset"] and r["phase"] == p["model_reuse"]["phase"]
+                                for r in july[p["id"]]["phases"]))
+        self.assertEqual(july["house_1608_prairie"]["placements"][0]["fallback"], "prairie_1893_address_1608")
+        self.assertIsNone(july["house_1601_indiana"]["placements"][0]["fallback"])
+        self.assertEqual(july["sears_meeker_house_1815_prairie"]["placements"][0]["kind"], "reconstruction")
+        for earlier, later in (("plymouth_congregational_church_1871", "south_1893_st_marys"),
+                               ("central_elevator_b_1871", "central_elevator_b_1893")):
+            row = july[earlier]
+            self.assertEqual(row["placements"][0]["id"], later)
+            self.assertEqual(row["phases"][0]["status"], "same building, check appearance")
+            self.assertFalse(row["phases"][0]["eligible"])
+        self.assertEqual(july["haven_school_1871"]["phases"][0]["status"], "lost")
+        self.assertFalse(july["haven_school_1871"]["placements"])
+        held = [row for row in july.values() if row["review"] and row["review"]["status"] == "review"]
+        self.assertGreaterEqual(len(held), 10)
+        self.assertTrue(all(not row["placements"] for row in held))
+        self.assertTrue(all(not p["placements"] for p in query("1893-07-01", "1893").values()))
+        other_day = query("1893-07-02")
+        self.assertIsNone(other_day["ic_round_house_1871"]["review"])
+        self.assertFalse(other_day["central_elevator_b_1871"]["placements"])
+        later = query("1933-07-01")
+        self.assertEqual(later["pullman_house_1729_prairie"]["review"]["status"], "gone")
+        self.assertFalse(later["pullman_house_1729_prairie"]["placements"])
+        self.assertEqual(later["goodman_house_1612_prairie"]["placements"][0]["kind"], "reviewed_exterior")
+
+    def test_site_query_shows_new_registration_without_moving_the_source_phase(self):
+        out = io.StringIO()
+        with patch.object(R, "build_registry", return_value=self.registry), contextlib.redirect_stdout(out):
+            R.main(["--scene", "1893_downtown", "--sites", "--id", "central_elevator_b_1871"])
+        row, = json.loads(out.getvalue())["sites"]
+        self.assertEqual(row["phases"][0]["selected_scenes"], ["1871"])
+        self.assertAlmostEqual(row["phases"][0]["local_e"], 1580.17, places=2)
+        self.assertAlmostEqual(row["placements"][0]["local_e"], 1461.96, places=2)
+
     def test_cli_names_reasons_without_mutating_records(self):
         out = io.StringIO()
         with patch.object(R, "build_registry", return_value=dict(self.registry)), contextlib.redirect_stdout(out):

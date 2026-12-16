@@ -1,14 +1,3 @@
-## Interact aboard and story playback in 1904 (15 December 2026)
-
-Ride actions use the same controls and movement checks as the vehicle’s
-own menu. The boarding test exercises stopping Hans’s brougham, climbing
-up and setting off with either the reins or the driver.
-
-In Chrome on macOS, May Howe’s 8–10 wedding story and her life story
-started with a local English voice. Switching to 11+ started her recorded
-wedding story. Closing the card stopped playback. Devices without a local
-English voice still need a matching recording. Physical phones are untested.
-
 ## Heights of broadleaf branches (15 December 2026)
 
 T-4341 varies the elevation of limbs and shoots and follows their sockets into
@@ -150,6 +139,17 @@ The test Mac stayed at the base allowance in ordinary 1871 runs. Supplying
 fast frame readings to the same layer in Chromium reached 32 rigs with
 no missed handoff in the sample. This proves the allocation path. Sustained
 upper levels on a faster physical machine remain to be measured.
+
+## Interact aboard and story playback in 1904 (15 December 2026)
+
+Ride actions use the same controls and movement checks as the vehicle’s
+own menu. The boarding test exercises stopping Hans’s brougham, climbing
+up and setting off with either the reins or the driver.
+
+In Chrome on macOS, May Howe’s 8–10 wedding story and her life story
+started with a local English voice. Switching to 11+ started her recorded
+wedding story. Closing the card stopped playback. Devices without a local
+English voice still need a matching recording. Physical phones are untested.
 
 ## Window shopping and passing conversations (15 December 2026)
 

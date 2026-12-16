@@ -22,13 +22,40 @@ This evidence supports the scene year. It does not establish that every tenant w
 
 ## Atlas and directories
 
-Of 445 fronts, 64 come from the guide register. Another 60 have names in the [secondary register](directory.csv). These include buildings labeled on the atlas and individual businesses tied to historic street numbers. The other 321 have generic street labels. The reconstruction uses the following independent controls.
+Of 457 fronts, 64 come from the guide register. Another 110 have names in the [secondary register](directory.csv). These include buildings labeled on the atlas and individual businesses tied to historic street numbers. The other 283 have generic street labels. The reconstruction uses the following independent controls.
 
 * The [Greeley–Carlson atlas of 1891–1892](https://dc.library.northwestern.edu/items/bb118ea9-6fbc-4fe5-a335-f68710ed5c8f), courtesy of Northwestern University Libraries, shows numbered lots, alleys, storey marks and some named buildings. Sections 34 and 32 cover Dearborn to State. Sections 5 and 9 continue east. This earlier street evidence was accessible for all the study blocks. No downtown Sanborn sheet was verified for this pass.
-* The [1893 Blue Book](https://archive.org/details/chicagobluebooko1893chic) lists public halls and buildings, then individual commercial addresses under the Ladies’ Shopping Guide. The [1892 telephone directory](https://archive.org/details/chicagotelephone1892chic) independently locates firms and hotels. In total 43 of the named records use a directory. The dated directories help locate a business within a block. Their entries may refer to tenants on upper floors. No resident or subscriber list is reproduced.
+* The [1893 Blue Book](https://archive.org/details/chicagobluebooko1893chic) lists public halls and buildings, then individual commercial addresses under the Ladies’ Shopping Guide. The [1892 telephone directory](https://archive.org/details/chicagotelephone1892chic) independently locates firms and hotels. In total 92 of the named records use a directory. The dated directories help locate a business within a block. Their entries may refer to tenants on upper floors. No resident or subscriber list is reproduced.
 * The Blue Book places McVicker’s at 78–84 Madison. It lists Ayer’s at 166–172 State and Traynor at 182. On Wabash the guide gives a longer range for Kimball Hall than the Blue Book. The hall uses the guide dimensions. The telephone directory locates Mandel Brothers at 123 State and Lyon & Healy at the Monroe corner and 162 State. All are pre-renumbering addresses.
 * At Jackson, the atlas depicts only the northern part of the Monadnock block. The guide describes a 420 by 70 ft, sixteen-storey building extending through to Van Buren, dated 1891–93. The model fits that exterior to the registered block. Its southern state of completion is inferred. The [building history](https://chicagology.com/goldenage/goldenage131/) also separates the 1891 and 1893 halves. The model simplifies the two elevations and makes no claim about occupation of the southern offices by July 1.
 * At Congress, the guide’s first entry on p. 64 places the eleven-storey Auditorium Extension on the southwest corner of Michigan. The earlier Michigan Avenue Hotel is excluded. See the [1892 reports](https://chicagology.com/goldenage/goldenage232/) and the guide’s account of the four-storey south wing. The hotel follows the last registered Michigan segment beyond Congress. The tunnel and any later expansion remain unmodeled.
+
+## Four avenue walks
+
+The new readings cover 49 directory matches and one engine house marked on the atlas. The row on Michigan between McCormick and the Dearborn Block fills a gap in the earlier reconstruction. Section 5, block 10 shows four and five storeys on narrow lots. This row stops at Randolph. The Dearborn Park site south of Randolph remains open.
+
+On State, the three blocks south of Randolph show how different kinds of evidence fit together. The guide depicts Central Music Hall, the older Field store and its steel extension. The atlas divides the west side between Washington and Madison at an alley. North of that alley the phone directory places Morse, Gossage and Fish at 100, 108 and 114. It places the Boston Store at 118–120 immediately south of the alley. South of Madison the four numbers at 138–144 are grouped under Frank Brothers. Across the street the Blue Book helps distinguish a glove shop at 157 from its neighbors. At 245–247, Thayer & Jackson shares part of the Spaulding address range. Only the adjacent shop is modeled separately.
+
+The following line numbers refer to the Internet Archive OCR text identified by SHA-256 in the [telephone](../../../../../data/sources/chicago_telephone_1892_downtown.json) and [Blue Book](../../../../../data/sources/blue_book_1893_downtown_addresses.json) records. The directory labels and historic numbers are in [directory.csv](directory.csv). Within each row the readings run approximately north to south.
+
+| Avenue | Telephone directory lines | Blue Book lines |
+| --- | --- | --- |
+| Dearborn | 60407, 30586, 73374, 56530, 77671, 56851, 71633 and 63657 | The engine house comes from section 34, block 16, lot 7 |
+| State | 69968, 69856, 69091, 85145, 71239 and 78441, 61076, 62341, 62339, 62320, 62345, 62340, 77402, 65569, 66431, 57605, 64392, 61363, 56532 and 70408, 77547 | 8627, 148025, 149940–149941 |
+| Wabash | 71382, 61254, 76513, 59322 and 62528, 68964, 64360, 68914 and 58948, 80341, 70917, 77184 | 148975–148976, 147964–147969, 147683, 148167, 147055–147059, 149851–149853 |
+| Michigan | 58208, 78863, 69500 and 58248, 70441, 67965 | — |
+
+Several addresses have two subscribers and some may represent upstairs offices. These keep address labels where a single tenant would be misleading. Only listings explicitly naming Michigan Avenue were used for the new Michigan readings. The 1892 directory predates the scene by seventeen months. All secondary matches retain conjectural confidence.
+
+## Reading the elevations
+
+The illustrated views give broad groups of openings and changes in height. The following details in [the renderer](../../../../../renderers/web/js/downtown-elevations-1893.js) are interpretations of the illustrations. The windows within each group, depth of projections, placement of brackets and dimensions of decorative caps remain approximate.
+
+* View 23 shows the narrow vertical divisions at Owings and the long ranks of windows at the Great Northern. Adams Express farther north has a granite arch over its entrance.
+* View 55 supplies the close round heads at the Leader on State and the grouped lights and cornice breaks at Revell on Wabash.
+* View 65 shows eight tall arches in the hotel extension, the five larger openings and corner caps on Studebaker and the asymmetrical gable of the Chicago Club. The main storey heights use the guide readings. The highest decorative points above the plain roof are estimated at 3.1 m on Studebaker and 4.81 m on the Club.
+* View 125 separates Central Music Hall’s end pavilions from the more elaborate roof of Field’s older store. The steel addition on Wabash uses larger groups of windows with fewer main piers.
+* The engine house door, brass pulls, splayed shop cases and merchandise are plausible street-level details. The directories support the trades. The books, upright instruments, fabric bolts, clocks and bottles have no verified arrangement on July 1. Light detail retains the main silhouette, signs and arches, omitting small shop fittings.
 
 ## Registration and liberties
 
@@ -53,4 +80,4 @@ node tools/test_downtown_fronts_1893.mjs
 node tools/test_downtown_transit_1893.mjs
 ```
 
-The compiler checks every plan against terrain bounds, mapped water, the full street bands and neighboring lots in its block. The renderer test checks Full and Light geometry, confidence, heights, material coordinates, map footprints, and a pick on all 445 roofs. Separate rays check the Congress approach and the State intersections at Randolph and Monroe. The [transport check](TRANSIT.md) walks 5,014 m along both sides of State and Wabash with the integrated districts and streetcars loaded.
+The compiler checks every plan against terrain bounds, mapped water, the full street bands and neighboring lots in its block. The renderer test checks Full and Light geometry, confidence, heights, material coordinates, map footprints, and a pick on all 457 roofs. Street-level rays check the engine house, the Thayer & Jackson displays, the Adams Express arch and the upper stages on Michigan and State. Separate rays check the Congress approach and the State intersections at Randolph and Monroe. The [transport check](TRANSIT.md) walks 5,014 m along both sides of State and Wabash with the integrated districts and streetcars loaded.

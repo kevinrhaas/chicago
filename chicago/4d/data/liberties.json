@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1512,
+  "count": 1511,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -77931,6 +77931,10 @@
         {
           "label": "Recorded",
           "text": "2026-11-16."
+        },
+        {
+          "label": "Story voices in 1904 (2026-12-15)",
+          "text": "If a complete recording matches the displayed reading level, the teller uses it. Otherwise an installed English device voice can read the same words. Its accent and delivery give no evidence of how the teller sounded."
         }
       ],
       "work_refs": [
@@ -95217,6 +95221,10 @@
         {
           "label": "Recorded",
           "text": "2026-12-11."
+        },
+        {
+          "label": "Life story voices in 1904 (2026-12-15)",
+          "text": "An installed English device voice can read a life story that lacks a complete matching recording. The accent and delivery belong to the device. The words and their reconstruction notices are unchanged."
         }
       ],
       "work_refs": [
@@ -97525,34 +97533,6 @@
       "work_refs": [
         "T-4347"
       ]
-    },
-    {
-      "id": "L-device-story-reader",
-      "title": "An English reader for 1904 stories",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-15",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "When a 1904 story lacks a complete recording of the displayed words, an installed English device voice can read them."
-        },
-        {
-          "label": "Limits",
-          "text": "The accent and delivery belong to the device. They convey no evidence about how a Chicago resident sounded. The text and its reconstruction notices are unchanged."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Supply recordings of every paragraph in the matching reading level and character voice. The player selects a complete recording first."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-15."
-        }
-      ],
-      "work_refs": []
     },
     {
       "id": "L-kinzie-house-1812-2497",
