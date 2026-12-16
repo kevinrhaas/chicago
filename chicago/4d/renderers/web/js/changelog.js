@@ -1,4 +1,11 @@
 export const CHANGELOG = [ // newest first
+  { v: 3917, ts: '2026-12-16T15:01:53.783Z', date: 'Dec 16, 2026, 9:01 AM CT', title: 'A steadier glance and a softer step', kind: 'improvement',
+    items: [
+      'People keep their eyes on you as they nod, and their eyelids follow a downward glance.',
+      'Little fingers now sit in line with the palm when people rest their hands behind their backs.',
+      'Watch a walker’s knee bend as the foot lands and the fingers loosen as the arm swings.',
+      'Frances’s jacket lies closer to her lace collar, and Mary’s white cuffs curve around her wrists.',
+    ] },
   { v: 3916, ts: '2026-12-16T14:48:44.562Z', date: 'Dec 16, 2026, 8:48 AM CT', title: 'Closer views of five fair buildings and their gardens', kind: 'improvement',
     items: [
       'In 1893, follow the trees to the Woman’s Building and look into the arcades at Manufactures and Electricity.',
