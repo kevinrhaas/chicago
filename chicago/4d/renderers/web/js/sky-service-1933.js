@@ -4,6 +4,8 @@
 const topSpeed=500*.3048/60;
 const ramp=10, dwell=24;
 export const fleet=10, track=11.6, tail=10.5, panels=20;
+// Local finished floor heights below the running rope, shared with the coachwork.
+export const lowerFloor=-5.58, upperFloor=-3.185;
 export const trackHeight=219*.3048;
 export const cableDrop=t=>4*1.25*t*(1-t);
 
@@ -19,7 +21,7 @@ export function skyService(west,east,span,ground,place) {
       e,n,y:ground(e,n),yaw_deg:(Math.atan2(de,dn)*180/Math.PI+(i?360:540))%360};
   });
   const cars=Array.from({length:fleet},(_,i)=>({
-    id:'sky_rocket_'+(i+1), name:'Sky Ride · Rocket '+(i+1), word:'Sky Ride car',
+    id:'sky_rocket_'+(i+1), name:i===0?'Sky Ride · Brother Crawford':'Sky Ride · Rocket '+(i+1), word:'Sky Ride car',
     halfWidth:1.55, height:5.25, seated:true, body:{length:7.8}
   }));
   let clock=0;
@@ -51,7 +53,7 @@ export function skyService(west,east,span,ground,place) {
       // the eye in the broad side light, clear of the inclined mullion.
       car.e=e+1.32*fe+.82*fn;
       car.n=n+1.32*fn-.82*fe;
-      car.y=z-5.58;
+      car.y=z+lowerFloor;
       car.body.e=e; car.body.n=n; car.body.y=car.y;
       car.travel=(Math.atan2(fe,fn)*180/Math.PI+360)%360;
       car.heading=(car.travel+90)%360;
@@ -61,7 +63,7 @@ export function skyService(west,east,span,ground,place) {
     }
   }
   update();
-  return {stops,cars:()=>cars,update,
+  return {upperDeck:upperFloor-lowerFloor,stops,cars:()=>cars,update,
     hold(id,on) {
       if(!on) holds.delete(id);
       // Keep dispatch spacing when a step-on or step-off animation

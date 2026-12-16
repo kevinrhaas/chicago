@@ -88,7 +88,10 @@ for(const detail of ['full','light']){
     if(ride.aboard)assert.ok(carried);
   }
   const input={forward:0,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
-  for (const place of places) {
+  const towers=places.filter(p=>p.id.startsWith('stop:1933:sky_'));
+  assert.equal(towers.length,2);
+  // Ride upstairs first, then reboard downstairs to check that the view resets.
+  for (const [place,upper] of [...towers.map(p=>[p,true]),...places.map(p=>[p,false])]) {
     const start=stops.find(s=>'stop:1933:'+s.id===place.id);
     const resolved=dest.resolve(place);
     assert.ok(resolved);
@@ -103,12 +106,22 @@ for(const detail of ['full','light']){
     }
     ride.aim(state.e,state.n,{groundY:state.groundY});
     assert.equal(ride.target?.id,place.id);
-    const board=acts.act(ride.thing,'board');
+    const menu=ride.thing.actions.off;
+    assert.deepEqual(menu.map(a=>a.id),towers.includes(place)?['board','board-upper']:['board']);
+    if (towers.includes(place)) {
+      assert.match(menu[0].label,/Lower deck$/);
+      assert.match(menu[1].label,/Upper deck$/);
+    }
+    const board=acts.act(ride.thing,upper?'board-upper':'board');
     assert.ok(board.ok && ride.aboard,place.id);
     const carId=ride.aboard.id;
     for(let i=0;i<80&&ride.thing.running;i++)tick(.1);
     const seat=source.seat(carId);
     assert.equal(seat?.stop?.id,start.id);
+    if (towers.includes(place)) {
+      assert.match(ride.aboard.name,upper?/Upper deck$/:/Lower deck$/);
+      assert.ok(Math.abs(seat.y-seat.body.y-(upper?2.395:0))<.001);
+    }
     assert.ok(!ride.stepping);
     assert.equal(ride.stopInfo.button,'Get off');
     assert.equal(ride.landingStop.id,start.id);

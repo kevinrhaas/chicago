@@ -1,5 +1,7 @@
 # Roller chairs and rickshaws, July 1933
 
+[Passenger views and reconstruction notes](RIDING-VIEWS.md)
+
 The two Daggett hires give a seated view of the fair at walking speed. In the
 Stops list choose **Roller chair · Avenue of Flags** or **Rickshaw · Court of
 States**. Board at either end. A hire waits until someone takes it. Request

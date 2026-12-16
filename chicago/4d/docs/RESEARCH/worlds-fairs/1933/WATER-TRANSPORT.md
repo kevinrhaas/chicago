@@ -1,5 +1,7 @@
 # Lagoon traffic on the 1933 fairgrounds
 
+[Passenger views and reconstruction notes](RIDING-VIEWS.md)
+
 ## What the 1933 evidence establishes
 
 The scene date is July 1, 1933. The [official guide, printed p. 195](https://archive.org/details/officialguideboo00centu/page/n208/mode/1up) names the five shuttle calls in the first five rows below. It gives 15 cents per stop, afternoon and evening lagoon round trips, and gondola hire at $2 per person per hour with a 50-cent minimum for 15 minutes. [Page 144](https://archive.org/details/officialguideboo00centu/page/144/mode/1up) describes colorful launches and Venetian gondolas. These records support the seasonal service. The fleet size, mooring assignments and timetable for July 1 remain unknown.

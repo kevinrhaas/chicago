@@ -1,3 +1,10 @@
+## Passenger views at the 1933 fair (T-4382, 16 December 2026)
+
+Check the separation of the Sky Ride floors against a measured section
+when one becomes available. A future Daggett attendant should reach the
+push bar throughout the turn. Check the view down the rickshaw shafts
+before placing a runner in front of the seated visitor.
+
 ## Vegetation across six landscapes (T-4366, 15 December 2026)
 
 Review the same tree from the street and from above when changing crown
