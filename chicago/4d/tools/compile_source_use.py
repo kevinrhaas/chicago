@@ -101,10 +101,7 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-# T-4086: the 1893 court sections and two accounts of Crosby's Opera House
-# bring the complete catalogue to 468,475 raw bytes. Allow the next 4 KB
-# increment. The compressed first-open limit stays at 120 KB.
-INDEX_BUDGET = 472_000
+INDEX_BUDGET = 468_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -542,7 +539,10 @@ class Compiler:
             # Full, unabridged citation/link/limits live beside the edges, fetched on demand.
             index.append(dict(source_id=sid, citation=self.say(citation['citation']), type=source.get('type'),
                               date=source.get('date'), tier=source.get('tier'), use=uses[0] if uses else 'unused',
-                              counts=counts, has_archive_link=bool(source.get('archived_url'))))
+                              counts=counts))
+            # A missing flag means false. Keep the actual links in the detail records.
+            if source.get('archived_url'):
+                index[-1]['has_archive_link'] = True
             outputs[f'{sid}.json'] = packed(self.reader_detail(citation, uses, edges))
         outputs['index.json'] = packed({'schema_version': 1, 'scene': '1835', 'sources': index})
         size = len(outputs['index.json'].encode())

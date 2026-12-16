@@ -79,18 +79,48 @@ const retained = [
   ...[1600,1619,1637,2003,2120].map(n => 'prairie_1893_address_'+n),
 ];
 
-function checkShells(city, houses, expected) {
+// Pick every recessed carriage entrance
+// from the lane side to check batching, winding, plan and grade together.
+function checkYards(city,terrain) {
+  const rows=city.doc.prairie_yards, camera=new THREE.PerspectiveCamera(60,1,.1,20);
+  const pieces=city.group.children.filter(m=>m.name.startsWith('prairie-yards-1893:'));
+  assert.equal(pieces.length,7);
+  assert.equal(rows.length,107);
+  assert.equal(new Set(rows.map(y=>y.id)).size,rows.length);
+  for(const row of rows) {
+    const {id,e,n,rotation_deg,pts,kind}=row;
+    assert.equal(city.fairRecord(id).sidecar.name,row.label);
+    const nearby=city.footprintsNear(e,n);
+    if(kind==='lane') {
+      assert.ok(!nearby.some(f=>f.id===id));
+      continue;
+    }
+    const wall=nearby.find(f=>f.id===id);
+    assert.deepEqual(wall.pts,pts);
+    const angle=rotation_deg*Math.PI/180;
+    const bay=row.width>12 ? -row.width/4 : 0;
+    const x=e+Math.cos(angle)*(bay+.3), z=-n-Math.sin(angle)*(bay+.3);
+    const y=terrain.surfaceHeight(e,n)+1.8;
+    camera.position.set(x+2.5*Math.sin(angle),y,z+2.5*Math.cos(angle));
+    camera.lookAt(x,y,z);
+    camera.updateMatrixWorld();
+    assert.equal(city.pickAt({x:0,y:0},camera)?.id,id);
+  }
+}
+
+function checkShells(city, houses, expected, terrain) {
   // A successful loan must suppress the generated geometry, route wall,
   // map record and pick target together, including address-only aliases.
   const meshes = city.group.children.filter(m => m.name.startsWith('prairie-1893:'));
   assert.deepEqual(meshes.map(m => m.name.slice('prairie-1893:'.length)).sort(),[...expected].sort());
   assert.deepEqual(city.doc.prairie_houses.map(m => m.id).sort(),[...expected].sort());
-  assert.equal(city.doc.downtown_fronts.length,445);
-  assert.equal(city.doc.south_fronts.length,547);
+  assert.equal(city.doc.downtown_fronts.length,457);
+  assert.equal(city.doc.south_fronts.length,583);
   // Congress terminal, Central Station, grain elevators and the Auditorium.
   const other = 2+4+city.doc.central_elevators.length+city.doc.background_massing.masses.length;
-  assert.equal(city.census.buildings,445+547+other+expected.length);
+  assert.equal(city.census.buildings,457+583+100+other+expected.length);
   city.group.updateMatrixWorld(true);
+  checkYards(city,terrain);
   const camera = new THREE.PerspectiveCamera(60,1,.1,80);
   for (const h of houses) {
     const remains = expected.includes(h.id);
@@ -176,7 +206,7 @@ async function test() {
   assert.deepEqual(houses.filter(h => !placed.has(h.id)).map(h => h.id).sort(),[...retained].sort());
   for (const detail of ['full','light']) {
     const city = await makeDistrict(loaded,detail);
-    checkShells(city,houses,retained);
+    checkShells(city,houses,retained,loaded.terrain);
     if (process.argv.includes('--stairs')) {
       const { walkStairs } = await import('./test_prairie_model_stairs.mjs');
       await walkStairs(loaded,city);
@@ -200,7 +230,7 @@ async function test() {
   assert.deepEqual(trial.filter(r => r.structure==='house_1619_indiana'),
     [{structure:'house_1619_indiana',floor:{fixture:true}}]);
   const fallback = await makeDistrict({...loaded,registry:copy},'light',new Set(['house_1608_prairie']));
-  checkShells(fallback,houses,[...retained,'house_1609_prairie','prairie_1893_address_1608']);
+  checkShells(fallback,houses,[...retained,'house_1609_prairie','prairie_1893_address_1608'],loaded.terrain);
   fallback.dispose();
   console.log('137 structures picked, 52 duplicate shells suppressed, 6 retained, 2 failure fallbacks restored');
 }

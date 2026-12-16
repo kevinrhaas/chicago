@@ -6190,6 +6190,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_context_reuse_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crash_guard.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7394,6 +7398,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_marine_cafe_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_masonry_surfaces.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7695,6 +7703,10 @@
       "wrote_ignored": []
     },
     "tools/test_prairie_loans.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_prairie_loans.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8022,6 +8034,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_structure_registry.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_structure_timeline.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8311,6 +8327,10 @@
       "wrote_ignored": []
     },
     "tools/test_wooded_island_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_woodlawn_addresses_1893.py": {
       "wrote": [],
       "wrote_ignored": []
     },

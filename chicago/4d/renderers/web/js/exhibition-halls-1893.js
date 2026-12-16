@@ -27,6 +27,7 @@ import { drawLifeStation, drawLighthouse } from './north-inlet-1893.js';
 import { drawJapan } from './japan-1893.js';
 import { drawCairo } from './cairo-1893.js';
 import { drawMarineCafe } from './marine-cafe-1893.js';
+import { drawPolishCafe } from './polish-cafe-1893.js';
 import { drawJava } from './java-1893.js';
 import { midwayFronts } from './midway-fronts-1893.js';
 import { drawVienna } from './vienna-1893.js';
@@ -81,6 +82,7 @@ export const halls = new Map([
   ...americanPavilions,
   ['midway_18', drawCairo],
   ['marine_cafe', drawMarineCafe],
+  ['polish_cafe', drawPolishCafe],
   ['midway_24', drawJava],
   ...midwayFronts,
   ['midway_7', drawVienna],

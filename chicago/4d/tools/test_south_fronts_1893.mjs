@@ -62,7 +62,12 @@ function measure(fronts,detail) {
     const {e,n,id}=record;
     const footprint=footprints[i];
     assert.equal(footprint.id,id);
-    assert.deepEqual(footprint.pts,record.pts);
+    if(['south_1893_sixteenth_4','south_1893_sixteenth_6'].includes(id)) {
+      assert.equal(footprint.pts.length,8);
+      assert.deepEqual([footprint.pts[0],...footprint.pts.slice(5)],record.pts);
+      const [a,b,c,d]=footprint.pts.slice(1);
+      assert.ok(b[1]<a[1]-1.25&&c[1]<d[1]-1.25,'missing bay in the walk boundary');
+    } else assert.deepEqual(footprint.pts,record.pts);
     const roof=hit([e,160,-n],[0,-1,0]);
     assert.ok(roof,'missing roof '+id);
     assert.equal(pieces.find(({piece})=>piece===roof.object).pick(roof.faceIndex),record);
@@ -103,6 +108,17 @@ const {south_fronts:fronts}=JSON.parse(await readFile(new URL('../data/context/1
 assert.ok(fronts.length>0);
 assert.equal(new Set(fronts.map(r=>r.id)).size,fronts.length);
 const full=measure(fronts,'full'),light=measure(fronts,'light');
+for(const {hit} of [full,light]) {
+  for(const [number,fraction] of [[6,1/3],[4,2/3]]) {
+    const {pts:[[a,b],[x,y]]}=fronts.find(row=>row.id==='south_1893_sixteenth_'+number);
+    const e=a+fraction*(x-a),n=b+fraction*(y-b);
+    // Check the paired projections both at street level and upstairs.
+    for(const level of [4.6,12]) {
+      const wall=hit([e,level,3-n],[0,0,-1]);
+      assert.ok(Math.abs(wall.point.z+n-1.34)<.03);
+    }
+  }
+}
 assert.deepEqual(full.footprints,light.footprints);
 assert.ok(light.triangles<full.triangles);
 console.log('1893 South Michigan, Wabash and State:',fronts.length,'fronts,',full.triangles,'Full and',light.triangles,'Light triangles');

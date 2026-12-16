@@ -1,0 +1,25 @@
+{
+  "id": "lakeside_1892_woodlawn",
+  "type": "book",
+  "citation": "Lakeside annual directory of the city of Chicago, 1892.",
+  "author": "Chicago Directory Company",
+  "date": "1892",
+  "describes_date": "1892",
+  "repository": "Newberry Library",
+  "url": "https://collections.newberry.org/asset-management/2KXJ8ZSLUHGRD",
+  "locator": "Alphabetical directory. See docs/RESEARCH/worlds-fairs/1893/woodlawn_address_checks.csv for one-based PDF leaves and positions in points from the top left.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1892. Only street address facts and locators transcribed.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the Newberry scans at each cited position. OCR serves as an index. PDF SHA-256 6e8fd4b3650e511a48fefc70fb458fccf189a82b02e320d8f535ab39c566a8d9. See docs/RESEARCH/worlds-fairs/1893/WOODLAWN-ADDRESSES.md.",
+  "what_it_supplies": [
+    "Street numbers on Woodlawn Park and Hyde Park avenues listed before the exposition"
+  ],
+  "what_it_does_not_supply": [
+    "Proof that specific 1895 buildings stood on July 1, 1893",
+    "Occupancy or business use on that date",
+    "Architectural form, setbacks or dimensions"
+  ]
+}

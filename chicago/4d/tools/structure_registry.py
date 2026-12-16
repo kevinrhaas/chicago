@@ -4,6 +4,7 @@
     python3 tools/structure_registry.py
     python3 tools/structure_registry.py --date 1893-07-01 --bounds 1000 -4000 1700 -2200 --eligible-only
     python3 tools/structure_registry.py --scene 1933 --id glessner_house
+    python3 tools/structure_registry.py --scene 1893_downtown --sites --id pullman_house_1729_prairie
 
 A date query proposes candidates. Only an explicit scene query applies that
 scene's membership and version choices. Neither operation edits a scene.
@@ -279,6 +280,7 @@ def main(argv=None):
     parser.add_argument("--bounds", type=float, nargs=4, metavar=("WEST", "SOUTH", "EAST", "NORTH"))
     parser.add_argument("--id", dest="sid", help="inspect this structure including its other phases")
     parser.add_argument("--eligible-only", action="store_true", help="omit excluded rows from a query")
+    parser.add_argument("--sites", action="store_true", help="group by ID with dated reviews and compiled placements")
     args = parser.parse_args(argv)
     registry = build_registry()
     rows = registry["phases"]
@@ -293,15 +295,20 @@ def main(argv=None):
         except ValueError as error:
             parser.error(str(error))
         registry["query"] = {"date": target.isoformat(), "scene": args.scene, "bounds": args.bounds}
-    elif args.bounds or args.eligible_only:
-        parser.error("--bounds and --eligible-only need --date or --scene")
+    elif args.bounds or args.eligible_only or args.sites:
+        parser.error("--bounds, --sites and --eligible-only need --date or --scene")
     if args.sid is not None:
         rows = [row for row in rows if row["id"] == args.sid]
         if not rows:
             parser.error(f"unknown structure {args.sid!r}")
     if args.eligible_only:
         rows = [row for row in rows if row["eligible"]]
-    registry["phases"] = rows
+    if args.sites:
+        from cross_year_sites import sites
+        scenes = registry["scenes"] if args.scene is None else {args.scene: target.isoformat()}
+        registry = {"query": registry["query"], "sites": sites(rows, target, scenes)}
+    else:
+        registry["phases"] = rows
     print(json.dumps(registry, ensure_ascii=False, indent=2, allow_nan=False))
 
 

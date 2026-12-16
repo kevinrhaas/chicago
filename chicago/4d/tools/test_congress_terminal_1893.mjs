@@ -45,6 +45,36 @@ for(const detail of ['full','light']) {
   station.updateMatrixWorld();
   // Walk surfaces coincide with the physical steps, including both right turns.
   const down = new THREE.Vector3(0,-1,0);
+  const train=city.group.getObjectByName(station.name+':train');
+  const spec=city.doc.congress_terminal.train;
+  assert.deepEqual(spec,{coaches:3,coach_length_m:14.02,coach_width_m:2.64,coach_height_m:3.81});
+  assert.ok(train && train.geometry.index.count/3<15000);
+  train.updateMatrixWorld();
+  const pos=train.geometry.attributes.position;
+  assert.ok(pos.array.every(Number.isFinite));
+  const axles=[new Set(),new Set()];
+  for(let i=0;i<pos.count;i++) {
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    assert.ok(y>=-.001 && z>1.54 && z<platform_m && Math.abs(x)<1.5,'rolling stock leaves track');
+    if(x>=1.13)assert.ok(y<3.47,'train intersects canopy crossbeam');
+    if(y<.001) {
+      assert.ok(Math.abs(Math.abs(x)-.718)<.064,'wheel off rail');
+      axles[x<0?0:1].add(z);
+    }
+  }
+  for(const [i,row] of axles.entries()) {
+    assert.equal(row.size,4+4*spec.coaches,'Forney and trailer wheelsets');
+    for(const z of row) {
+      const origin=train.position.clone().add(new THREE.Vector3(i?.718:-.718,.1,z));
+      const rail=new THREE.Raycaster(origin,down).intersectObject(station)[0];
+      assert.ok(Math.abs(rail?.point.y-train.position.y)<.001,'wheel leaves rail head');
+    }
+  }
+  for(let j=0;j<spec.coaches;j++) {
+    const origin=train.position.clone().add(new THREE.Vector3(0,5,18+j*14.46));
+    const roof=new THREE.Raycaster(origin,down).intersectObject(train)[0];
+    assert.ok(Math.abs(roof?.point.y-train.position.y-spec.coach_height_m)<.001,'coach height');
+  }
   for(const d of decks) {
     const [a,b]=[d.pts[0],d.pts[2]];
     const ray=new THREE.Raycaster(new THREE.Vector3((a[0]+b[0])/2,d.y+1.7,-(a[1]+b[1])/2),down);
@@ -69,5 +99,5 @@ for(const detail of ['full','light']) {
     const expected = x===3.12 ? floor_m : z===8.3 ? 3.42 : 0;
     assert.ok(Math.abs(state.groundY-field.sample(e,n)-expected)<.1);
   }
-  console.log(detail+' Congress Street to platform and back, '+station.geometry.index.count/3+' triangles');
+  console.log(detail+' Congress Street to platform and back, '+station.geometry.index.count/3+' station + '+train.geometry.index.count/3+' train triangles');
 }

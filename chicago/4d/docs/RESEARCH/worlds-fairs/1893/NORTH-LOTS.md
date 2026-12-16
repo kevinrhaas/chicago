@@ -1,10 +1,12 @@
 # Hyde Park between 57th Street and the Midway
 
+The numbers below count the original Blue Book street-list matches. The [1892 directory review](WOODLAWN-ADDRESSES.md) supplies additional address evidence for some blank locators. The [rear buildings](REAR-LOTS.md) have their own survey.
+
 On Madison Avenue walk south from 57th past the paired masonry dwellings at 5727–49. Beyond 58th the east side changes to mostly frame houses with gaps between them. Compare the open lots on Woodlawn Avenue with the close spacing on Monroe. These differences follow individual block readings from the 1895 Sanborn survey. The evidence for July 1, 1893 varies even between adjoining doors.
 
 ## What the records establish
 
-[north_lots.csv](north_lots.csv) contains 142 residential frontages, including separately numbered entrances to shared buildings. Of these, 76 street numbers also appear in the 1893 *Chicago Blue Book*. The remaining 66 rows have a blank `locator`. Their numbers identify sites in the later atlas and should remain hidden in the 1893 view. Even a matching number establishes only an address in the register. It cannot date the mapped building, prove that the occupants stayed through July or confirm that the envelope was unchanged.
+[north_lots.csv](north_lots.csv) contains 142 residential frontages, including separately numbered entrances to shared buildings. Of these, 76 street numbers also appear in the 1893 *Chicago Blue Book*. The remaining 66 rows have a blank `locator`. Their numbers identify sites in the later atlas and remain hidden in the 1893 labels unless independently matched in the directory. Even a matching number establishes only an address in the register. It cannot date the mapped building, prove that the occupants stayed through July or confirm that the envelope was unchanged.
 
 | Avenue, both sides from 57th to 59th | Sanborn sheets | Frontages | 1893 address matches | Blue Book street list |
 | --- | --- | ---: | ---: | --- |

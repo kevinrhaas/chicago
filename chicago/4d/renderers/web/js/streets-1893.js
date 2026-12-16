@@ -2,6 +2,7 @@
 // Only the local plans and approaches determine where buildings go.
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
+import { yardBuildings } from './woodlawn-yards-1893.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
 import { drawHotel, hotelApproach } from './hotel-1893.js';
 import { ingramHotel } from './ingram-hotel-1893.js';
@@ -28,7 +29,8 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   const p=new THREE.Vector3(), scale=new THREE.Vector3();
 
   function insert(row) {
-    const [e,n,angle,kind,variant,w,d,h,face,address,stories,profile='',mapNumber]=row;
+    const [e,n,angle,kind,variant,w,d,h,face,blueBook,stories,profile='',mapNumber,citation]=row;
+    const address=blueBook ?? (citation?mapNumber:null);
     const [width,depth,label]=forms[kind];
     const levels=stories ?? (h>=12?4:h>=9?3:h>=5?2:1);
     const nominal=[0,3.65,7,10.5,13.4][levels];
@@ -38,12 +40,14 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     const {street,sheet}=plan.faces[face];
     const place=address ? address+' '+street : street;
     const sources=sheet ? ['raymond_whitcomb_jackson_park_1893','sanborn_1895_woodlawn_volume16'] : plan.source_ids;
-    if (sheet && address) sources.push('chicago_blue_book_1893');
+    if (blueBook) sources.push('chicago_blue_book_1893');
+    if (citation) sources.push(citation[0]);
     const record={
       id:'neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100),
       label:label+' · '+place, source_ids:sources, confidence:'reconstructed',
       note:sheet
-        ? (address ? 'This address appears in the 1893 Chicago Blue Book. '
+        ? (citation ? 'This address appears in the '+citation[1]+'. The building present in July 1893 is uncertain. '
+          : blueBook ? 'This address appears in the 1893 Chicago Blue Book. '
           : 'The 1895 map gives '+mapNumber+' '+street+'. Its presence in July 1893 is uncertain. ')
           +'The footprint and storeys follow the later Sanborn plan, sheet '+sheet+'. The exterior and setbacks are estimates.'
         : 'Period records guide the character of this block on '+place+'. The individual lot, height and finish are estimates.',
@@ -66,6 +70,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
     footprints.push(footprint);
   }
   plan.rows.forEach(insert);
+  yardBuildings(plan.yards,ground,material,light,pieces,footprints,corners);
   const updateVendome=vendomeHotel(doc,ground,confidence,light,pieces,footprints,decks);
   const updateShops=shopFronts(shops,ground,material,light,pieces,footprints,decks);
 
