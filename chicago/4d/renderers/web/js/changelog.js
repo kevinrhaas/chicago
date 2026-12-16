@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3906, ts: '2026-12-16T06:12:07.513Z', date: 'Dec 16, 2026, 12:12 AM CT', title: 'Watch the season turn on a single branch', kind: 'improvement',
+    items: [
+      'Look for green leaves among the gold on October elms, bent prairie grass and seed capsules in the fair planters.',
+    ] },
+  { v: 3905, ts: '2026-12-16T06:12:07.513Z', date: 'Dec 16, 2026, 12:12 AM CT', title: 'Walk past six fair entrances', kind: 'improvement',
+    items: [
+      'In 1893, follow the arches at Fisheries, look up at the Ho-o-den gable and approach the Illinois dome from the south.',
+      'In 1933, follow the red balconies at the Hall of Science, walk between the flower show trellises and look up at Chrysler’s stepped towers.',
+      'Open Photos to compare the buildings with period prints and photographs.',
+    ] },
   { v: 3904, ts: '2026-12-16T05:41:24.436Z', date: 'Dec 15, 2026, 11:41 PM CT', title: 'Walk with the 1933 fair crowds', kind: 'improvement',
     items: [
       'Watch visitors circle the Hall of Science court, look up at the Sky Ride and queue for the Midway shows.',
