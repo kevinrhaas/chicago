@@ -1016,6 +1016,7 @@ fi
 # the planting and yard inventories. Keep the geometry-specific pass below.
 # T-4364: include the separate 1893 downtown context alongside the fairgrounds.
 python3 - "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
+  "$SITE/data/context/1871/residents.json" "$SITE/data/context/1871/occupancy.json" \
   "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
