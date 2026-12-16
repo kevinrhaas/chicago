@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 3896, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Walk into Crosby’s Opera House in 1871', kind: 'feature',
+    items: [
+      'Enter from Washington Street and follow the aisle past 350 upholstered chairs.',
+      'Follow the walnut and maple stripes to the stage, or see the gold carpet medallions from the circle.',
+      'Look across the auditorium from a box or climb the steps onto the stage.',
+    ] },
+  { v: 3895, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Ride controls come first in Interact', kind: 'fix',
+    items: [
+      'While aboard, open Interact for your ride’s actions first. People and places nearby stay on the list.',
+      'On a stopped coach, take the reins or ask the driver to continue from the ride bar.',
+      'In 1904, an English voice on your device can read stories that have no recording for your reading age.',
+    ] },
   { v: 3894, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Look closer at six fair buildings', kind: 'improvement',
     items: [
       'Follow the galleries at Machinery Hall and the Palace of Fine Arts, then look up at the Golden Door in 1893.',
