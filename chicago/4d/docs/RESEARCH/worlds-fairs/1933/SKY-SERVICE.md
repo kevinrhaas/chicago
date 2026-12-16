@@ -1,5 +1,7 @@
 # Riding the Sky Ride
 
+[Passenger views and reconstruction notes](RIDING-VIEWS.md)
+
 Search **Go to** for **Sky Ride · Mainland** or **Sky Ride · Northerly Island**. Each point faces the raised SKYRIDE letters at the foot of a lift. Use **Interact** to board or wait for the next car. The transfer goes to a seat on the lower deck. The bench faces out across the fair, so look to the side to watch the opposite bank approach. Request **Get off** during the ride to leave at the next stop. Remaining on board carries the visitor back.
 
 | Public entrance | East, m | North, m | Initial direction of travel | Seated view |

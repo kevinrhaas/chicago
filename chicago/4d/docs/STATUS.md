@@ -1,3 +1,11 @@
+## Riding at the 1933 fair (16 December 2026)
+
+T-4382 offers both Sky Ride decks at both entrances. The cars carry
+small groups of seated visitors. Greyhound cabs have drivers, lagoon
+boats have fitted decks and the roller chair steers through its turns.
+The visitors stay aboard and the lift transfer remains abbreviated.
+[Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
+
 ## Foliage at walking distance (16 December 2026)
 
 T-4387 carries small leaf clusters on tapered twigs above the cabins.
