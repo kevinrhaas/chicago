@@ -170,8 +170,10 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
         vertex(q,datum+y,pale); vertex(t,datum+k,pale); vertex(profile(n)[1],datum+spring,pale);
         vertex(p,datum+y,pale); vertex(profile(n)[0],datum+spring,pale); vertex(s,datum+k,pale);
       }
-      for (let j=0;j<21;j++) {
-        const a=j/21,b=a+.0019;
+      // Plate 43 shows intermediate sash bars between the arcade piers.
+      const bars=front && !light?42:21;
+      for (let j=0;j<bars;j++) {
+        const a=j/bars,b=a+(j%2 && bars===42 ? .0009 : .0019);
         strip(mix(p,q,a),mix(p,q,b),datum+y+.036,datum+k+.036,iron,mix(s,t,b),mix(s,t,a));
       }
     }
@@ -244,7 +246,12 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   function crystal() {
     const pts=dome.pts, count=pts.length, summit=dome.height_m;
     const center=pts.reduce((v,p)=>[v[0]+p[0]/count,v[1]+p[1]/count],[0,0]);
-    const courses=light?7:12;
+    // Official Views 43 and 57 show a dark shoulder below the lantern,
+    // broad decorated meridians and much finer vertical bars. Approximate
+    // the visible seven tiers of lights plus the solid shoulder in Full.
+    const courses=light?7:8;
+    const panes=light?2:11;
+    const glints=['#abc0bc','#c1d4ce','#bad0ce','#dce6db'];
     const at=(i,t,r)=>mix(center,mix(pts[i],pts[(i+1)%count],t),r);
     function ring(y,h,r,s,color) {
       for (let i=0;i<count;i++) {
@@ -260,17 +267,37 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       const lo=.899*cos(start), hi=.899*cos(end);
       const a=13.27+16.787*sin(start), b=13.27+16.787*sin(end);
       for (let i=0;i<count;i++) {
-        const tint=glass[(i*3+(j===2?1:0))%4];
-        strip(at(i,0,lo),at(i,1,lo),datum+a,datum+b,tint,at(i,1,hi),at(i,0,hi));
-        const ribs=light?2:6;
-        for (let k=0;k<ribs;k++) {
-          const u=k/ribs, v=u+(k ? .011 : .059);
-          strip(at(i,u,lo+.003),at(i,v,lo+.003),datum+a+.034,datum+b+.034,
-            k?iron:zinc,at(i,v,hi+.003),at(i,u,hi+.003));
+        const shoulder=j===courses-1;
+        // Graduate each pane group in the batch's vertex colours. The
+        // photographs constrain contrast but not the hue of the glass.
+        const base=glass[(3*i+j)%4], head=glints[(i+2*j)%4];
+        const p=at(i,0,lo), q=at(i,1,lo), s=at(i,0,hi), t=at(i,1,hi);
+        if (shoulder) strip(p,q,datum+a,datum+b,zinc,t,s);
+        else {
+          vertex(p,datum+a,base); vertex(q,datum+a,base); vertex(t,datum+b,head);
+          vertex(p,datum+a,base); vertex(t,datum+b,head); vertex(s,datum+b,head);
+          for (let k=1;k<panes;k++) {
+            const u=k/panes, v=u+(light ? .011 : .008);
+            strip(at(i,u,lo+.002),at(i,v,lo+.002),datum+a+.028,datum+b+.028,
+              zinc,at(i,v,hi+.002),at(i,u,hi+.002));
+          }
         }
-        if (!light) {
-          strip(at(i,0,lo+.004),at(i,1,lo+.004),datum+a+.041,datum+a+.162,iron,
-            at(i,1,lo+.004+(hi-lo)*.052),at(i,0,lo+.004+(hi-lo)*.052));
+        if (light) {
+          strip(at(i,0,lo+.003),at(i,.059,lo+.003),datum+a+.034,datum+b+.034,
+            iron,at(i,.059,hi+.003),at(i,0,hi+.003));
+        } else {
+          // Two sloping faces give the main rib a lit arris. Seat the
+          // crossbar along the chord so it stays above steep and flat panes.
+          const rib=(k,r,y)=>vertex(at(i,k*.028,r+(k===1 ? .006 : .003)),
+            datum+y+(k===1 ? .15 : .06),k===1?pale:zinc);
+          for (let u=0;u<2;u++) {
+            const v=u+1;
+            rib(u,lo,a); rib(v,lo,a); rib(v,hi,b);
+            rib(u,lo,a); rib(v,hi,b); rib(u,hi,b);
+          }
+          const edge=lo+.003+(hi-lo)*.047;
+          strip(at(i,0,lo+.003),at(i,1,lo+.003),datum+a+.046,datum+a+.046+(b-a)*.047,
+            zinc,at(i,1,edge),at(i,0,edge));
         }
       }
     }
@@ -278,6 +305,7 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     ring(13.27+16.787*sin(1.288),30.226,r,.247,zinc);
     ring(30.226,30.773,.247,.203,iron);
     ring(30.773,32.179,.203,.203,dark);
+    ring(31.205,31.306,.204,.204,pale);
     ring(32.179,32.368,.203,.209,iron);
     ring(32.368,32.659,.209,.209,zinc);
     ring(32.659,33.966,.209,.093,zinc);

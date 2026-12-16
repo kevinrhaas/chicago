@@ -221,6 +221,30 @@ check('the cache is keyed by renderer and build, and a stale key is a miss', () 
   storage.setItem(dp.PROFILE_KEY, '{not json');
   assert.equal(dp.readCached(storage, key), null);
 });
+await checkAsync('only a repeat in the same document and build can skip opening a WebGL context', async () => {
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  let probes = 0;
+  const documentFor = renderer => ({ createElement() {
+    probes++;
+    return { getContext: () => ({ getExtension: () => null, getSupportedExtensions: () => [],
+      RENDERER: 1, getParameter: k => k === 1 ? renderer : null }) };
+  } });
+  const opts = { build: 'first', doc: documentFor('SwiftShader'), storage, nav: {}, win: {} };
+  await dp.profileDevice(opts);
+  assert.equal((await dp.profileDevice(opts)).cached, true);
+  assert.equal(probes, 1);
+  assert.equal((await dp.profileDevice({ ...opts, doc: documentFor('SwiftShader 2') })).cached, false);
+  assert.equal(probes, 2);
+  opts.build = 'second';
+  await dp.profileDevice(opts);
+  assert.equal(probes, 3);
+  store.clear();
+  assert.equal((await dp.profileDevice(opts)).cached, false);
+  assert.equal(probes, 4);
+  assert.equal((await dp.profileDevice({ ...opts, search: '?device=strong' })).forced, 'strong');
+  assert.equal(probes, 5);
+});
 await checkAsync('with no WebGL2 at all the profile says so, is weak, and never throws', async () => {
   const store = new Map();
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };

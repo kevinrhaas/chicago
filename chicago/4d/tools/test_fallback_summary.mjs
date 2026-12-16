@@ -30,11 +30,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
-const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const JS = path.join(APP, 'renderers/web/js');
-const { cardOpening } = await import(path.join(JS, 'popup.js'));
-const { displayName } = await import(path.join(JS, 'display-name.js'));
-const { visitorTextProblems, fallbackSummary, fallbackAddress, cardTitle } = await import(path.join(JS, 'fallback-summary.js'));
+const APP = path.resolve(import.meta.dirname, '..');
+const JS = new URL('../renderers/web/js/', import.meta.url);
+const { cardOpening } = await import(new URL('popup.js', JS));
+const { displayName } = await import(new URL('display-name.js', JS));
+const { visitorTextProblems, fallbackSummary, fallbackAddress, cardTitle } = await import(new URL('fallback-summary.js', JS));
 
 const fails = [];
 const fail = (m) => fails.push(m);
@@ -126,7 +126,7 @@ for (const [range, built, want] of [
   const got = when(range, built);
   if (got !== want) fail(`range ${JSON.stringify(range)} built ${JSON.stringify(built)}: "${got}", want "${want}"`);
 }
-const { rangeWords } = await import(path.join(JS, 'range-words.js'));
+const { rangeWords } = await import(new URL('range-words.js', JS));
 for (const [range, want] of [
   [{ from: '1887-12-01', to: '1946-08-31', from_is: 'began', to_is: 'ended' }, '1887 – 1946'],
   [{ from: '1904-07-01', to: '1911-12-31', to_is: 'seen' }, 'still in 1911'],
@@ -180,8 +180,8 @@ else {
 // paragraph; a fact taken off the record takes its sentence with it; and over every sidecar, each
 // added sentence is clean, names nothing (a capitalised word, a year) its record does not carry,
 // and the paragraph keeps to the front page's length.
-const { overviewMore, sentenceCount, buildTalkProblems, FRONT_PAGE } = await import(path.join(JS, 'fallback-summary.js'));
-const { sourceTitle } = await import(path.join(JS, 'inspect-sources.js'));
+const { overviewMore, sentenceCount, buildTalkProblems, FRONT_PAGE } = await import(new URL('fallback-summary.js', JS));
+const { sourceTitle } = await import(new URL('inspect-sources.js', JS));
 const paragraph = (s) => {
   const o = cardOpening(s, displayName(s, s.id));
   const more = overviewMore(s, { lead: o.lead, head: `${o.title} ${o.address}`, sourceTitle });

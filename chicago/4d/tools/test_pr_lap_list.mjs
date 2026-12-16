@@ -30,7 +30,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const LAP = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+const LAP = path.resolve(import.meta.dirname,
                          '..', '..', '..', '.github', 'steward', 'pr-lap.sh');
 
 let failures = 0;

@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { wasmMemoryLimits, reservedMB, threadReservedMB, MODULE_MAX_MB } from './wasm_room.mjs';
-import { reservationPeak } from './measure_browser_room.mjs';
+import { judge, reservationPeak } from './measure_browser_room.mjs';
+import { warmBeforeDraw } from '../renderers/web/js/program-warm.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT4D = path.resolve(HERE, '..');
@@ -58,6 +59,29 @@ check('the Basis transcoder asks for 2,048 MB, and capWasmMemory brings it to 25
   assert.equal(after.initialMB, before.initialMB);
   assert.equal(capped.byteLength, bytes.length, 'same length: the gate matches a fetched module to its capped copy by size');
   assert.ok(WebAssembly.validate(new Uint8Array(capped)), 'the capped module still validates');
+  const narrowMax = Number(ktx2.match(/export const TRANSCODER_HEAP_32_MB = (\d+);/)[1]);
+  assert.equal(narrowMax, 96);
+  const narrow = capWasmMemory(capped, narrowMax);
+  assert.equal(wasmMemoryLimits(new Uint8Array(narrow)).maxMB, narrowMax);
+  assert.equal(wasmMemoryLimits(new Uint8Array(narrow)).initialMB, before.initialMB);
+  assert.ok(WebAssembly.validate(narrow));
+  assert.equal(wasmMemoryLimits(new Uint8Array(capped)).maxMB, MODULE_MAX_MB);
+});
+
+check('the 32-bit gate checks the actual Basis heap and job pool, not just the reported texture settings', () => {
+  const reading = {
+    ready: true, entered: true, errors: [],
+    app: { bitness: '32', cls: 'weak', why: '32-bit', lowMemory: true,
+      ktx2: { enabled: true, workers: 1, heapMaxMB: 96 }, jobs: { workers: 1 } },
+    fetched: [{ url: '/basis_transcoder.wasm?v=1', bytes: 123, maxMB: 2048 }],
+    ledger: { modules: [{ where: 'thread', bytes: 123, maxMB: 96 }], memories: [] },
+  };
+  assert.deepEqual(judge(reading).fails, []);
+  reading.ledger.modules[0].maxMB = 256;
+  assert.match(judge(reading).fails.join('; '), /Basis.*256 MB/);
+  reading.ledger.modules[0].maxMB = 96;
+  reading.app.jobs.workers = 2;
+  assert.match(judge(reading).fails.join('; '), /2 job threads/);
 });
 
 check('every shipped WebAssembly module asks for at most 256 MB, or names the loader that caps it', () => {
@@ -141,6 +165,43 @@ check('the PR gate requires the 32-bit browser room, and the promotion runs it b
   const doc = read(path.join(ROOT4D, 'docs/RELEASE-CHECK.md'));
   assert.match(doc, /pc_32bit_check\.mjs/);
 });
+
+// Simulate slow parallel links on Bill's PC. Every stand-in must get the fire
+// lights, and all links must settle before the warmup resolves.
+{
+  const meshes = Array.from({ length: 7 }, () => ({ isMesh: true, material: { clone: () => ({}) } }));
+  const scene = { traverse(cb) { meshes.forEach(cb); }, traverseVisible() {} };
+  const properties = new Map(), light = { isLight: true };
+  let inFlight = 0, peak = 0;
+  const renderer = {
+    extensions: { has: () => true },
+    properties: { get(m) { if (!properties.has(m)) properties.set(m, {}); return properties.get(m); } },
+    compile(piece, camera, target) {
+      const lights = [], materials = new Set();
+      target.traverseVisible(l => lights.push(l));
+      piece.traverse(o => {
+        if (!lights.includes(light)) return;
+        materials.add(o.material);
+        peak = Math.max(peak, ++inFlight);
+        let polls = 0;
+        this.properties.get(o.material).currentProgram = { isReady() {
+          if (++polls === 4) inFlight--;
+          return polls >= 4;
+        } };
+      });
+      return materials;
+    },
+  };
+  const warm = warmBeforeDraw(renderer, { scene, camera: {} });
+  await warm.prewarmLights([light], { width: 2 });
+  warm.dispose();
+  check('1871 warms the fire on copies, two slow links at a time', () => {
+    assert.equal(properties.size, meshes.length);
+    assert.ok(meshes.every(o => !properties.has(o.material)));
+    assert.equal(peak, 2);
+    assert.equal(inFlight, 0);
+  });
+}
 
 console.log(`browser room: ${checks.length} checks passed`);
 for (const c of checks) console.log(`  ok  ${c}`);

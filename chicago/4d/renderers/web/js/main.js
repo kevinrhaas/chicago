@@ -195,7 +195,7 @@ import { createHouseErrands } from './house-errands.js';
 import { blockLoop, footprintCentre, walkDoing, BLOCK_WAYS } from './block-walk.js';
 import { createNightLights } from './night-lights.js';
 import { createFigureLight } from './figure-light.js';
-import { initKTX2, ktx2State, loadCompressed, countSheet, setTranscoderThreads } from './ktx2.js';
+import { initKTX2, ktx2State, loadCompressed, countSheet } from './ktx2.js';
 import { jobsState, limitJobWorkers } from './jobs/pool.js';
 import { roomAdvice, readBitness } from './browser-room.js';
 import { createGardens } from './gardens.js';
@@ -2316,7 +2316,8 @@ async function boot() {
    * houses' textures were transcoded on four threads beside four job threads. A memory-saving
    * device runs two of each: the same work, a little slower, eight engines' room handed back.
    */
-  const lowMemWorkers = lowMem ? LOW_MEMORY_WORKERS : null;
+  const browser32 = (await readBitness()).bitness === '32';
+  const lowMemWorkers = browser32 ? 1 : lowMem ? LOW_MEMORY_WORKERS : null;
   if (lowMemWorkers) limitJobWorkers(lowMemWorkers);
   // T-3542: the horses' pictures are what keeping the teams on a phone costs it (six maps,
   // about 22 MB): on a memory-saving device each is redrawn at 512 px (1024 on a computer)
@@ -2545,10 +2546,7 @@ async function boot() {
   // T-2582: GPU-compressed library sheets. One KTX2 loader, detected once against
   // this renderer before any layer loads (ktx2.js); the `light` texture tier drops
   // each sheet's top mip. `?ktx2=0` keeps every sheet on its image path.
-  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers });
-  // T-4132: the 32-bit edition of Chrome decodes textures on one thread (ktx2.js
-  // setTranscoderThreads); the answer comes long before the first texture is asked for.
-  void readBitness().then((b) => { if (b?.bitness === '32') setTranscoderThreads(1); });
+  initKTX2(renderer, { textures: device.choice?.textures, disabled: params.get('ktx2') === '0', workers: lowMemWorkers, browser32 });
   api.ktx2 = ktx2State;
   // T-2599: whether procedural geometry is being built on workers, and how much.
   api.jobs = jobsState;
@@ -9902,7 +9900,7 @@ async function boot() {
     const url = new URL(`sidecars/${loaded.scene.id ?? YEAR}/people.json`, bases.dataBase);
     // Downtown reuses model assets without importing their 1904 residents.
     // Anonymous fair roles do not supply a resident directory.
-    const contextOnly = (loaded.scene.id === '1893_downtown' || loaded.scene.id === '1933' ||
+    const contextOnly = (isFairScene(loaded.scene.id) ||
       (Array.isArray(loaded.scene.structure_ids) && loaded.scene.structure_ids.length === 0))
       && !draws('residents') && !draws('humans');
     let known = people ? true : false, asked = !!people || contextOnly, loading = null;
@@ -12458,7 +12456,7 @@ async function boot() {
       const fireLights = [0, 1].map(() => { const l = new THREE.PointLight(0xff8a3a, 0, 420, 2); l.castShadow = false; return l; });
       // T-3869 added the fire's glow: one directional light, no shadow (city-fire.js). It counts too.
       const glow = new THREE.DirectionalLight(0xff7e3a, 0); glow.castShadow = false; fireLights.push(glow);
-      void api.programWarm.prewarmLights?.(fireLights);
+      void api.programWarm.prewarmLights?.(fireLights, { width: browser32 ? linkWidth : 0 });
     }, 8000);
   }
   // T-2555. Whether the camera moved in the frame just drawn — position or

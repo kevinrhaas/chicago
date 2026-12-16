@@ -236,10 +236,10 @@ def build(record):
         ring, inside = _BODY_TONES[key]
         bodies[glb.name[:-len('.lod0.glb')]] = {'gain': [round(float(x), 4) for x in ring / ref_ring / head],
                                                 'tone_rgb': [round(float(x), 4) for x in inside]}
-    texture = {'file': str(SHEET.relative_to(ROOT)), 'size_px': [cols * tile, rows * tile], 'sha256': sha(out.getvalue()),
+    texture = {'file': SHEET.relative_to(ROOT).as_posix(), 'size_px': [cols * tile, rows * tile], 'sha256': sha(out.getvalue()),
                'built_with': built_with(record), 'faces': listed, 'bodies': bodies, 'person_tone': person_tone(bodies),
                'complexions': complexions(),
-               'reference': {'file': str(REFERENCE.relative_to(ROOT)), 'meets_rgb': [round(float(x), 4) for x in ref_ring]}}
+               'reference': {'file': REFERENCE.relative_to(ROOT).as_posix(), 'meets_rgb': [round(float(x), 4) for x in ref_ring]}}
     return out.getvalue(), texture, sheet
 
 
@@ -280,7 +280,7 @@ def kit_block(record=None):
     if not t:
         return None
     r = record['rule']
-    return {'map': str((ROOT / t['file']).relative_to(WEB)), 'size_px': t['size_px'], 'tile_px': record['tile_px'], 'cols': record['cols'],
+    return {'map': (ROOT / t['file']).relative_to(WEB).as_posix(), 'size_px': t['size_px'], 'tile_px': record['tile_px'], 'cols': record['cols'],
             'box': box_uv(record), 'mask': {k: record['mask'][k] for k in ('centre', 'half', 'round', 'feather')},
             'ages': r['ages'], 'lines': r['lines'], 'younger_likelier': r['younger_likelier'], 'nearer_tone_likelier': r['nearer_tone_likelier'], 'never_darker_than': r['never_darker_than'],
             'light_only_for': r['light_only_for'], 'seed': r['seed'], 'liberty': record['liberty'],
@@ -342,13 +342,13 @@ def ingest(record, pairs):
         cut.save(out, 'PNG', optimize=True)
         row = {'pack': f['pack'], 'entry': {'path': entry, 'size': len(raw), 'crc32': zlib.crc32(raw) & 0xffffffff, 'sha256': sha(raw),
                                             'image': {'width': im.size[0], 'height': im.size[1], 'mode': im.mode}, 'kept_in_repo': False},
-               'cut': {'file': str(out.relative_to(AUTHORED)), 'box_px': record['box_px'], 'of_map_px': record['map_px'], 'sha256': sha(out.read_bytes()),
+               'cut': {'file': out.relative_to(AUTHORED).as_posix(), 'box_px': record['box_px'], 'of_map_px': record['map_px'], 'sha256': sha(out.read_bytes()),
                        'change': cut_change(im.size[0], record)}}
         if f.get('material'):
             mh = root / f['material']
             kept = AUTHORED / 'materials' / mh.name
             kept.write_bytes(mh.read_bytes())
-            row['material'] = {'path': f['material'], 'sha256': sha(mh.read_bytes()), 'kept_in_repo': str(kept.relative_to(AUTHORED)) + ' (unchanged)'}
+            row['material'] = {'path': f['material'], 'sha256': sha(mh.read_bytes()), 'kept_in_repo': kept.relative_to(AUTHORED).as_posix() + ' (unchanged)'}
             row['license'] = 'CC0-1.0'
             row['license_evidence'] = EVIDENCE_MATERIAL
             if 'explicitly released as CC0' not in mh.read_text(errors='replace'):
@@ -368,7 +368,7 @@ def ingest(record, pairs):
             # between two statements about one asset, and is recorded with why CC0 is still read.
             mh = next((root / pathlib.Path(entry).parent).glob('*.mhmat'), None)
             lines = [l.strip() for l in mh.read_text(errors='replace').splitlines() if LICENCE_LINE.search(l)] if mh else []
-            row['pack_material'] = {'path': str(mh.relative_to(root)) if mh else None, 'sha256': sha(mh.read_bytes()) if mh else None,
+            row['pack_material'] = {'path': mh.relative_to(root).as_posix() if mh else None, 'sha256': sha(mh.read_bytes()) if mh else None,
                                     'kept_in_repo': False, 'licence_lines': lines}
             if lines:
                 if not f.get('licence_note'):
@@ -385,7 +385,7 @@ def ingest(record, pairs):
                     (AUTHORED / 'evidence').mkdir(exist_ok=True)
                     kept_ev = AUTHORED / 'evidence' / pathlib.Path(ev['path']).name
                     kept_ev.write_bytes(raw_ev)
-                    row['licence_note_evidence'] = {**ev, 'sha256': sha(raw_ev), 'kept_in_repo': str(kept_ev.relative_to(AUTHORED)) + ' (unchanged)'}
+                    row['licence_note_evidence'] = {**ev, 'sha256': sha(raw_ev), 'kept_in_repo': kept_ev.relative_to(AUTHORED).as_posix() + ' (unchanged)'}
         source['faces'][f['id']] = row
         print('cut', f['id'], out.stat().st_size)
     # Each pack's own record of what it holds, kept unchanged and pinned: the count of skins rests on them.
@@ -421,7 +421,7 @@ def check(record):
     # The record names the files this tool reads, and pins SOURCE.json as --ingest wrote it:
     # what that file alone holds of an atlas (its size and CRC-32 in the pack, the licence
     # lines of its material file) has nothing else here to be compared with.
-    if record.get('sources') != str(SOURCE.relative_to(ROOT)):
+    if record.get('sources') != SOURCE.relative_to(ROOT).as_posix():
         bad.append(f"the record's `sources` is not {SOURCE.relative_to(ROOT)}, the file this tool reads")
     if record.get('source_sha256') != (sha(SOURCE.read_bytes()) if SOURCE.exists() else None):
         bad.append(f"{SOURCE.relative_to(ROOT)} is not the one --ingest wrote (the record's `source_sha256` pins it): it is written from the unpacked packs by --ingest, not by hand and not by building the sheet")
@@ -537,7 +537,7 @@ def check(record):
         bad.append(f'SOURCE.json `not_used` does not say {out} skins are left out: run --ingest')
     licences = (ROOT / 'assets/LICENSES.md').read_text()
     for p in sorted(AUTHORED.rglob('*')) + [SHEET]:
-        if p.is_file() and str(p.relative_to(ROOT / 'assets')) not in licences:
+        if p.is_file() and p.relative_to(ROOT / 'assets').as_posix() not in licences:
             bad.append(f'assets/LICENSES.md does not list {p.relative_to(ROOT / "assets")}')
     # The register's row for each face names the atlas it was cut from and CC0, and its section the count.
     for f in record['faces']:
@@ -569,9 +569,9 @@ def check(record):
     else:
         tile, cols = record['tile_px'], record['cols']
         # The app loads the sheet the record names (through the kit): the one measured here.
-        if t.get('file') != str(SHEET.relative_to(ROOT)):
+        if t.get('file') != SHEET.relative_to(ROOT).as_posix():
             bad.append(f'the record names another sheet than {SHEET.relative_to(ROOT)}, the one this tool writes and measures')
-        if (t.get('reference') or {}).get('file') != str(REFERENCE.relative_to(ROOT)):
+        if (t.get('reference') or {}).get('file') != REFERENCE.relative_to(ROOT).as_posix():
             bad.append(f'the record names another reference skin than {REFERENCE.relative_to(ROOT)}, the one this tool brings the faces to')
         if not SHEET.exists() or sha(SHEET.read_bytes()) != t['sha256']:
             bad.append(f'{SHEET.relative_to(ROOT)} is not the bytes the record names: run tools/face_library.py')
@@ -1030,7 +1030,7 @@ def _self_test_in(root, real, Image, contextlib, os, shutil):
 
     m = record['mask']
     skin_js = 'renderers/web/js/human-skin.js'
-    sheet_row = str(SHEET.relative_to(ROOT / 'assets'))
+    sheet_row = SHEET.relative_to(ROOT / 'assets').as_posix()
     hashed = next(k for k, v in PACKS.items() if v['archive_sha256'])
 
     cut = AUTHORED / 'faces' / f'{ids[2]}.png'

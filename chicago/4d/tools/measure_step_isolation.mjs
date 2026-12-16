@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-const APP = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const APP = path.resolve(import.meta.dirname, '..');
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: APP, encoding: 'utf8' }).trim();
 const OUT = path.join(APP, 'tools', 'step_isolation.json');
 const PROBE = path.join(APP, 'tools', 'isolation_probe');
@@ -361,7 +361,7 @@ function selfTest() {
 // ONLY RUN THE CLI WHEN THIS FILE IS THE ENTRY POINT. audit_step_isolation.mjs imports
 // the two readers below, and without this guard that import executed this file's argument
 // parsing and exited — the audit's own self-test printed this file's instead.
-const isEntry = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isEntry = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 const arg = isEntry ? process.argv[2] : null;
 if (isEntry) {
 if (arg === '--build') process.exit(build());

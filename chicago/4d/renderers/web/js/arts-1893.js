@@ -409,6 +409,20 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
     for(let i=0;i<=bays;i++) {
       const x=i*pitch;
       box(Math.max(0,x-.29),Math.min(w,x+.29),.24,1.13,sill,head,wall);
+      // The capped standards stand over the broad piers. Keep plate
+      // 60's twelve bays and the open rail under each pair of grilles.
+      if(i%3===0) {
+        const u=Math.min(w-.37,Math.max(.37,x));
+        if(light) {
+          ring(u,.64,12.88,14.78,.088,.061,4,dark);
+          panel(u-.21,u+.21,.53,14.74,14.87,dark);
+        } else {
+          ring(u,.64,12.88,13.19,.32,.11,6,dark);
+          ring(u,.64,13.19,14.68,.081,.059,5,dark);
+          ring(u,.64,14.68,14.84,.068,.213,5,dark);
+          ring(u,.64,14.84,14.93,.213,.027,5,bronze);
+        }
+      }
       if(i===bays)break;
       const mid=x+pitch/2;
       panel(mid-.065,mid+.065,.36,sill,head,stone);
@@ -421,6 +435,8 @@ export function drawArts(record, datum, bottom, { light, strip, vertex, slab, st
         beam(mid,sill,u,head,.064,.41,trim);
         beam(mid,head,u,sill,.064,.43,trim);
         if(!light) {
+          const c=(mid+u)/2, h=(sill+head)/2;
+          face(trim,[c-.115,h,.38],[c,h-.115,.38],[c+.115,h,.38],[c,h+.115,.38]);
           const v=s<0?a:b;
           beam(mid,.59,v,1.41,.034,.94,dark);
           beam(mid,1.41,v,.59,.034,.96,dark);

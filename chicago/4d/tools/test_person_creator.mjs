@@ -22,7 +22,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { createRequire, registerHooks } from 'node:module';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(import.meta.dirname, '..');
 const web = path.join(root, 'renderers/web');
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };

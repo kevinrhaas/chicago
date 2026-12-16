@@ -743,7 +743,11 @@ function orderRuns(records) {
 /* -------------------------------------------------------------------------- */
 
 async function getJSON(url, hashes = null, key = null) {
-  const res = await fetch(url, { cache: 'no-cache' });
+  let res = await fetch(url, { cache: 'no-cache' });
+  if ([502, 503, 504].includes(res.status) && !res.headers.has('Retry-After')) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    res = await fetch(url, { cache: 'no-cache' });
+  }
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
   if (!hashes) return res.json();
   // T-2711: read as bytes, so the yards' prebuild can be held to these records.
