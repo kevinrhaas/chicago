@@ -55,7 +55,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const SH = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+const SH = path.resolve(import.meta.dirname,
                         '..', '..', '..', '.github', 'steward', 'pr-rest.sh');
 
 let failures = 0;

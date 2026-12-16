@@ -347,7 +347,7 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
   const windowAt = shop && ((actor) => off() ? null : shop(actor));
   const wearers = people.filter((p) => p?.asset_id && p.person);
   const paths = new Map();          // person key -> { sig, lane, path }
-  const railOf = new Map();         // chain -> Uint8Array: its walks across a railway every RAIL_STEP_M (1)
+  const railOf = new Map();         // chain -> samples: unknown (0), railway (1), clear (2)
   const railCells = new Map();      // RAIL_CELL_M cell -> 1 if a railway's clearance may reach into it, else 0
   // Most streets are nowhere near the tracks. Ask once for a block of
   // cells, then keep the point-by-point test near a railway.
@@ -369,20 +369,21 @@ export function createTownCrowd({ streets = [], hour = () => null, date = () => 
     }
     return near === 1 && !!rail(e, n, 0);
   }
-  /** Whether either walk of chain `c`, `s` metres along, is in a railway's clearance (read once a chain). */
+  /** Sample each crossing once, only as far along the street as a walker goes. */
   function railAlong(c, s) {
     if (!rail) return false;
     let a = railOf.get(c);
     if (!a) {
-      const k = Math.ceil(c.len / RAIL_STEP_M) + 1, side = c.width / 2 + Math.max(0.3, c.walk / 2);
-      a = new Uint8Array(k);
-      for (let i = 0; i < k; i++) {
-        const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
-        a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 0;
-      }
+      a = new Uint8Array(Math.ceil(c.len / RAIL_STEP_M) + 1);
       railOf.set(c, a);
     }
-    return a[Math.max(0, Math.min(a.length - 1, Math.round(s / RAIL_STEP_M)))] === 1;
+    const i = Math.max(0, Math.min(a.length - 1, Math.round(s / RAIL_STEP_M)));
+    if (!a[i]) {
+      const side = c.width / 2 + Math.max(0.3, c.walk / 2);
+      const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
+      a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 2;
+    }
+    return a[i] === 1;
   }
   /** Whether a walk's lane keeps out of every railway's clearance, read along it every RAIL_STEP_M. */
   function laneClear(ln) {

@@ -32,7 +32,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const TICKET = path.join(HERE, 'ticket.mjs');
 const STEWARD = path.resolve(HERE, '..', '..', '..', '.github', 'steward');
 const LAP = path.join(STEWARD, 'pr-lap.sh');

@@ -2,8 +2,27 @@
 """Original dimensional fiber/pores/pits, no external imagery or photomeasurement."""
 import numpy as np,json,io,hashlib,math
 from scipy.special import erf
-from PIL import Image
+from PIL import Image, PngImagePlugin
+import zlib
 from pathlib import Path
+
+def save_tile(array, destination):
+ image=Image.fromarray(array)
+ if 'zlib-ng' not in Image.core.zlib_version:
+  image.save(destination,compress_level=9)
+  return
+ chunks=PngImagePlugin.getchunks(image,compress_level=9)
+ filtered=zlib.decompress(b''.join(data for name,data,crc in chunks if name==b'IDAT'))
+ encoder=zlib.compressobj(9,zlib.DEFLATED,15,9,zlib.Z_FILTERED)
+ compressed=encoder.compress(filtered)+encoder.flush()
+ with destination.open('wb') as output:
+  output.write(b'\x89PNG\r\n\x1a\n')
+  for name,data,crc in chunks:
+   if name!=b'IDAT':
+    PngImagePlugin.putchunk(output,name,data)
+   elif compressed:
+    PngImagePlugin.putchunk(output,name,compressed)
+    compressed=None
 
 def gaussian_cell(delta,width,cell):
  # Exact cell average of exp(-2*(distance/width)^2), periodic delta supplied.
@@ -44,6 +63,6 @@ def make_tiles(recipe,output):
   srgb=np.where(albedo<=.0031308,albedo*12.92,1.055*albedo**(1/2.4)-.055);color=np.repeat(np.round(srgb*255).astype('uint8')[:,:,None],3,axis=2);nn=np.round((normal*.5+.5)*255).astype('uint8');orm=np.stack([np.full_like(field,255),np.round(rough*255),np.full_like(field,255 if family=='iron'else 0)],2).astype('uint8')
   hashes={}
   for kind,array in [('color',color),('normal',nn),('orm',orm)]:
-   f=output/(family+'_'+kind+'.png');Image.fromarray(array).save(f,compress_level=9);hashes[kind]=hashlib.sha256(f.read_bytes()).hexdigest()
+   f=output/(family+'_'+kind+'.png');save_tile(array,f);hashes[kind]=hashlib.sha256(f.read_bytes()).hexdigest()
   reports[family]={'pixels':[w,h],'tile_m':[sx,sy],'px_per_m':[w/sx,h/sy],'decoded_RGBA8_mips_bytes_estimate':w*h*4*4/3*3,'mean_linear_albedo':float(albedo.mean()),'height_range_m':[float(height.min()),float(height.max())],'map_sha256':hashes,'flat_chart_uv':[2/w,2/h],'flat_chart_scope':'neutral4x4 atbaselevel; highermips/forcedLOD maybleedsurroundingpattern, no allmipsflatguarantee','bandlimit':{'fundamental':ff,'second_harmonic':hf}if family!='iron'else{'pits':'exactGaussianpixelcellaverageXY'},'note':'original analytic fibers/pores/pits; unmeasured optical design, no sourcephoto'}
  return reports

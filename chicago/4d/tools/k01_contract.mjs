@@ -41,7 +41,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const APP = path.resolve(HERE, '..');
 const CONTRACT = 'data/components/prairie_1904/k01_contract.json';
 const BASELINE = 'data/components/prairie_1904/glessner_baseline.json';
@@ -775,7 +775,7 @@ async function selfTest() {
   console.log('k01_contract self-test: all passed');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const mode = process.argv[2] || '--check';
   if (mode === '--measure') await measure();
   else if (mode === '--measure-asset') await measureAsset(process.argv[3]);

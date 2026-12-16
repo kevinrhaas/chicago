@@ -78,7 +78,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, realpathSync } fr
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const APP = path.resolve(HERE, '..');
 const TICKETS = path.join(APP, 'tickets');
 

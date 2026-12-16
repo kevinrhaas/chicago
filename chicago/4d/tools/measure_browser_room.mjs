@@ -61,7 +61,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spoofDevice } from './chromebook_emulation.mjs';
 import { wasmMemoryLimits, reservedMB, threadReservedMB, MODULE_MAX_MB, THREAD_MB, RESERVE_CAP_MB } from './wasm_room.mjs';
 
@@ -242,7 +242,7 @@ async function loadPlaywright() {
   let ns;
   try { ns = await import('playwright'); } catch {
     const r = (process.env.NODE_PATH || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
-    ns = await import(path.join(r, 'playwright', 'index.js'));
+    ns = await import(pathToFileURL(path.join(r, 'playwright', 'index.js')).href);
   }
   return ns.chromium ? ns : ns.default;
 }
@@ -399,7 +399,9 @@ export function judge(r, ceiling) {
     if (a.cls !== 'weak') fails.push(`routing: booted as ${a.cls}, not weak (device-profile.js)`);
     if (!/32-bit/.test(a.why || '')) fails.push(`routing: the reason does not name a 32-bit browser: ${a.why}`);
     if (a.lowMemory !== true) fails.push('routing: the memory diet is off');
-    if (a.ktx2?.enabled && a.ktx2.workers !== 1) fails.push(`routing: ${a.ktx2.workers} transcoder threads, not 1 (ktx2.js setTranscoderThreads)`);
+    if (a.ktx2?.enabled && a.ktx2.workers !== 1) fails.push(`routing: ${a.ktx2.workers} transcoder threads, not 1 (ktx2.js initKTX2)`);
+    if (a.ktx2?.heapMaxMB != null && a.ktx2.heapMaxMB > 96) fails.push(`routing: ${a.ktx2.heapMaxMB} MB transcoder heap exceeds the 32-bit limit of 96 MB`);
+    if (a.jobs?.workers > 1) fails.push(`routing: ${a.jobs.workers} job threads, expected at most 1`);
   }
   const L = r.ledger || { threads: [], modules: [], memories: [] };
   const big = [...L.modules.filter((m) => !m.imported || m.where === 'thread'), ...L.memories]
@@ -409,10 +411,14 @@ export function judge(r, ceiling) {
       + ` declares a ${m.maxMB} MB heap; a 32-bit tab sets that aside (up to ${RESERVE_CAP_MB} MB) when it starts. Cap it at ${MODULE_MAX_MB} (ktx2.js capWasmMemory).`);
   }
   for (const f of r.fetched.filter((x) => (x.maxMB ?? 0) > MODULE_MAX_MB)) {
-    const capped = L.modules.some((m) => m.bytes === f.bytes && (m.maxMB ?? 0) <= MODULE_MAX_MB);
-    if (!capped && !big.some((m) => m.bytes === f.bytes)) {
+    const capped = L.modules.filter((m) => m.bytes === f.bytes && m.maxMB != null && m.maxMB <= MODULE_MAX_MB);
+    if (!capped.length && !big.some((m) => m.bytes === f.bytes)) {
       fails.push(`room: ${f.url} declares a ${f.maxMB} MB heap and was never seen capped before use (a thread fetching its own module?)`);
-    } else if (capped) notes.push(`${f.url} ships a ${f.maxMB} MB heap and is capped to ${MODULE_MAX_MB} before use`);
+    } else if (capped.length) {
+      const maximum = Math.max(...capped.map((module) => module.maxMB));
+      if (/basis_transcoder\.wasm(?:[?#]|$)/.test(f.url) && maximum > 96) fails.push(`room: the Basis transcoder actually started with a ${maximum} MB heap, over 96 MB`);
+      notes.push(`${f.url} ships a ${f.maxMB} MB heap and is capped to ${maximum} MB before use`);
+    }
   }
   if (ceiling && r.reserved) {
     if (r.reserved.peakMB > ceiling.reserved_mb) {

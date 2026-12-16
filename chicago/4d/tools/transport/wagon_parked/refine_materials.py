@@ -18,7 +18,8 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
     raw=args.parent.read_bytes(); need(sha(raw)==PARENT_SHA,'Exact parent required')
-    config=json.loads(args.parameters.read_text())
+    recipe=args.parameters.read_bytes().replace(b'\r\n',b'\n')
+    config=json.loads(recipe)
     args.output.mkdir(exist_ok=False)
     size=struct.unpack_from('<I',raw,12)[0]
     g=json.loads(raw[20:20+size]); original=copy.deepcopy(g)
@@ -42,7 +43,7 @@ def main():
     for key in ['accessors','nodes','skins','animations','scenes']:
         need(g.get(key)==original.get(key),'Protected '+key+' changed')
     need(bytes(binary[:len(oldbin)])==oldbin,'Protected old binary changed')
-    g['extras']['finish_variant']={'id':'parked_weathered_v1','scope':'Original optical reconstruction; no photographic or period-finish acceptance', 'parent_sha256':PARENT_SHA,'recipe_sha256':sha(args.parameters.read_bytes())}
+    g['extras']['finish_variant']={'id':'parked_weathered_v1','scope':'Original optical reconstruction; no photographic or period-finish acceptance', 'parent_sha256':PARENT_SHA,'recipe_sha256':sha(recipe)}
     binary.extend(b'\0'*((-len(binary))%4));g['buffers'][0]['byteLength']=len(binary)
     head=json.dumps(g,separators=(',',':')).encode();head+=b' '*((-len(head))%4)
     out=struct.pack('<III',0x46546c67,2,28+len(head)+len(binary))+struct.pack('<II',len(head),0x4e4f534a)+head+struct.pack('<II',len(binary),0x004e4942)+binary

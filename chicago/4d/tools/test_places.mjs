@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { writePlaces } from './write_places.mjs';
 import { checkMatterPak } from '../renderers/web/portal/places-preflight.js';
 import { placeRecord, walkGrid } from '../renderers/web/js/places.js';
@@ -103,7 +104,7 @@ assert.equal(movedBench.floor[10], null, 'the new footprint blocks movement');
 assert.equal(arrangementWalk.previewLayout({ hiddenIds: ['bench'], stops }).floor[3], 0);
 assert.equal(terrain.previewLayout({ stops }).available, false, 'legacy packages cannot simulate a draft layout');
 
-execFileSync('python3', ['-B', new URL('./test_matterpak_scan.py', import.meta.url).pathname], { stdio: 'inherit' });
+execFileSync('python3', ['-B', fileURLToPath(new URL('./test_matterpak_scan.py', import.meta.url))], { stdio: 'inherit' });
 
 const wine = new URL('../places/packages/wine-store/', import.meta.url);
 const readWine = (name) => JSON.parse(readFileSync(new URL(name, wine), 'utf8'));

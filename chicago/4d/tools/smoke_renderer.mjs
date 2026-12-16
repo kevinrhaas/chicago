@@ -121,7 +121,7 @@ import fs from 'node:fs';
 import { createAudioReplay, standInNarrationIndex } from './audio_smoke_replay.mjs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The critic harness's PNG reader and its CIE L*, so a road's contrast is
 // measured on the same scale as everything else this project quotes.
@@ -147,7 +147,7 @@ async function loadPlaywright() {
   } catch {
     const root = (process.env.NODE_PATH
       || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
-    ns = await import(path.join(root, 'playwright', 'index.js'));
+    ns = await import(pathToFileURL(path.join(root, 'playwright', 'index.js')).href);
   }
   // playwright is CommonJS; imported as ESM its exports land under .default
   return ns.chromium ? ns : ns.default;
@@ -3034,39 +3034,6 @@ for (const [label, viewport, touch] of [
     if (stageOn(1)) {
     inStageWork = true;
 
-    // --- the frame is multisampled, phone included (T-0157) ----------------
-    // `main.js` booted with `antialias: !coarse` from Milestone 0, so a touch
-    // device drew the whole town with no multisampling and its edges flipped
-    // whole. Measured at 390×780 on the published mirror by
-    // `tools/measure_phone_aa.mjs`: switching MSAA on takes every one of the 149
-    // pixels that were swapping surface outright under a 2 mm nudge — 25 aerial,
-    // 124 at Lake and Market — to ZERO, and the worst per-pixel movement from
-    // 105/140 to 28/37.
-    //
-    // This is asserted on the live CONTEXT rather than on a pixel count, and the
-    // measurement is why: the flicker COUNT goes UP when MSAA is switched on
-    // (1,056 → 2,482 aerial), because a partial resample touches more pixels
-    // than a whole flip does. Any gate written on the count would have to be
-    // written backwards.
-    //
-    // `antialias` is a context-creation attribute with no runtime handle, which
-    // is exactly what makes it worth a gate: the only way to lose it is a reboot
-    // with the flag off, and not one other check in this file would notice.
-    // `getContextAttributes()` alone will not do — it echoes what was ASKED for.
-    // `SAMPLES` is what the framebuffer actually has.
-    const multisample = await page.evaluate(() => {
-      const gl = window.__chicago4d.renderer.getContext();
-      return {
-        asked: gl.getContextAttributes().antialias,
-        samples: gl.getParameter(gl.SAMPLES),
-        coarse: window.matchMedia('(pointer: coarse)').matches,
-      };
-    });
-    check(`${label}: the frame is multisampled — the town's edges are resolved on a phone too`,
-      multisample.asked === true && multisample.samples >= 2,
-      `antialias=${multisample.asked} SAMPLES=${multisample.samples} `
-      + `pointer:coarse=${multisample.coarse}`);
-
     // --- the device profile chose this boot's defaults (T-2559) -------------
     // The owner, 2026-10-16: tap the device's own resources. device-profile.js
     // reads the platform, benchmarks a real GPU for at most a second, and picks a
@@ -3145,6 +3112,72 @@ for (const [label, viewport, touch] of [
         `${JSON.stringify({ ...got, stored: got.stored ? 'cached!' : null })}${ferrors.length ? ` errors: ${ferrors.join('; ')}` : ''}`);
     }
 
+    // --- the frame is multisampled, phone included (T-0157) ----------------
+    // `main.js` booted with `antialias: !coarse` from Milestone 0, so a touch
+    // device drew the whole town with no multisampling and its edges flipped
+    // whole. Measured at 390×780 on the published mirror by
+    // `tools/measure_phone_aa.mjs`: switching MSAA on takes every one of the 149
+    // pixels that were swapping surface outright under a 2 mm nudge — 25 aerial,
+    // 124 at Lake and Market — to ZERO, and the worst per-pixel movement from
+    // 105/140 to 28/37.
+    //
+    // This is asserted on the live CONTEXT rather than on a pixel count, and the
+    // measurement is why: the flicker COUNT goes UP when MSAA is switched on
+    // (1,056 → 2,482 aerial), because a partial resample touches more pixels
+    // than a whole flip does. Any gate written on the count would have to be
+    // written backwards.
+    //
+    // `antialias` is a context-creation attribute with no runtime handle, which
+    // is exactly what makes it worth a gate: the only way to lose it is a reboot
+    // with the flag off, and not one other check in this file would notice.
+    // `getContextAttributes()` alone will not do — it echoes what was ASKED for.
+    // `SAMPLES` is what the framebuffer actually has.
+    // T-3736: a weak desktop's Auto deliberately chooses Fast without MSAA.
+    // Check that default on the real context, then exercise the same full
+    // multisampling and Adaptive assertions on a separate visitor's settings.
+    let graphicsPage = page, graphicsContext = null;
+    const graphicsErrors = [];
+    if (!touch && await page.evaluate(() => window.__chicago4d.device.cls === 'weak')) {
+      // Scale starts at 1 until the first paced frame. Let the visitor's
+      // settings take effect before measuring the resting frame.
+      await page.waitForFunction(() => window.__chicago4d.governor.scale === 0.67,
+        null, { timeout: 10_000, polling: 100 }).catch(() => {});
+      const auto = await page.evaluate(() => {
+        const a = window.__chicago4d, gl = a.renderer.getContext();
+        return { weak: a.device.weakDesktop, asked: gl.getContextAttributes().antialias,
+          samples: gl.getParameter(gl.SAMPLES), ...a.governor };
+      });
+      check(`${label}: weak desktop Auto draws Fast without multisampling (T-3736)`,
+        auto.weak === true && auto.asked === false && auto.samples === 0 && auto.fast === true
+          && auto.mode === 'adaptive' && auto.moving === false && auto.scale === 0.67
+          && auto.pace === 1 && auto.fps === 60 && auto.shadowEvery === 2,
+        JSON.stringify(auto));
+      graphicsContext = await browser.newContext({ viewport, hasTouch: false, deviceScaleFactor: 1 });
+      graphicsPage = await graphicsContext.newPage();
+      graphicsPage.on('pageerror', e => graphicsErrors.push(String(e)));
+      await graphicsPage.addInitScript(() => {
+        localStorage.setItem('chicago4d.settings', JSON.stringify({ antialias: 'on', pacing: 'adaptive' }));
+      });
+      await graphicsPage.goto(base, { waitUntil: 'domcontentloaded' });
+      await bootReady(graphicsPage);
+      await graphicsPage.evaluate(() => {
+        const w = window.__chicago4d.welcome;
+        if (w?.state === 'welcome') w.enter('spawn');
+      });
+    }
+    const multisample = await graphicsPage.evaluate(() => {
+      const gl = window.__chicago4d.renderer.getContext();
+      return {
+        asked: gl.getContextAttributes().antialias,
+        samples: gl.getParameter(gl.SAMPLES),
+        coarse: window.matchMedia('(pointer: coarse)').matches,
+      };
+    });
+    check(`${label}: the frame is multisampled — the town's edges are resolved on a phone too`,
+      multisample.asked === true && multisample.samples >= 2,
+      `antialias=${multisample.asked} SAMPLES=${multisample.samples} `
+      + `pointer:coarse=${multisample.coarse}`);
+
     // --- the frame governor says what it is doing, and rests at the ceiling (T-2555)
     // The governor draws a MOVING frame at fewer pixels, or paced to 30, on a
     // device that cannot hold 60, and is neutral the moment the camera rests.
@@ -3152,7 +3185,7 @@ for (const [label, viewport, touch] of [
     // Sharpness ceiling with a shadow every frame, that Fixed and Adaptive both
     // reach the page and the Settings line, and that Settings' Frame pacing is
     // there with both choices.
-    const governor = await page.evaluate(async () => {
+    const governor = await graphicsPage.evaluate(async () => {
       const a = window.__chicago4d;
       const still = () => new Promise((r) => setTimeout(r, 400));
       await still();
@@ -3200,6 +3233,12 @@ for (const [label, viewport, touch] of [
       governor.fast?.on === true && governor.fast.shadowEvery === 2 && governor.fast.back === true
         && /standing and 55 % moving, the shadow every other frame/.test(governor.fast.line || ''),
       JSON.stringify(governor.fast));
+    if (graphicsContext) {
+      check(`${label}: explicit desktop graphics choices produce no page errors`,
+        graphicsErrors.length === 0, graphicsErrors.join('; '));
+      await graphicsContext.close();
+      await page.bringToFront();
+    }
 
     // --- the scene-detail ladder is a ladder, and every rung says what it is
     // --- for (T-0135, the owner's ruling of 2026-09-21) ---------------------

@@ -65,7 +65,7 @@ for (const row of rows1904) {
 }
 assert(routeFor(rows1904[2].route).maxCurvature > Math.tan(8 * Math.PI / 180) / rows1904[2].wheelbase_m, 'the clockwise round needs more than the old 8° of lock');
 // The lock is the coach's own: its front wheels clear the body at 16°, and the check bites at 25°.
-const brougham = new URL(`../renderers/web/${rows1904[0].vehicle_file}`, import.meta.url).pathname;
+const brougham = new URL(`../renderers/web/${rows1904[0].vehicle_file}`, import.meta.url);
 assert(frontWheelsClear(brougham, 16) && !frontWheelsClear(brougham, 25), 'front-wheel lock read off the brougham');
 const rows3 = rows1904.filter(r => !r.on_call);
 const zones = conflictZones(rows3.map(row => ({ id: row.id, row, route: routeFor(row.route) })));
