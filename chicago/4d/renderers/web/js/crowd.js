@@ -1144,13 +1144,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (scene === '1893' && p.sightAt) p.interest ??= hash01(`interest:${o.person}`);
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
+        // T-4370: a two-point promenade can be on either leg when read again.
+        p.returnPath = o.returnPath ? (p.route === o.returnPath ? o.path : o.returnPath) : null;
         // T-3553: listed again while walking their last lap out: on with their laps.
         p.ending = false; p.gone = false;
         if (!p.route) {
-          // New: placed along it at a cut; between cuts, from its start (out of the building).
+          // An open walk starts along its lane. Doorways start at the door between cuts.
           setRoute(p, o.path);
-          p.s = routeCut ? p.phase * p.cum[p.cum.length - 1] : 0;
-        } else if (p.route !== o.path) {
+          p.s = routeCut || p.returnPath ? p.phase * p.cum[p.cum.length - 1] : 0;
+        } else if (p.route !== o.path && p.route !== o.returnPath) {
           // A new stretch for one drawn: taken at the end of the lap they are on.
           // T-3553: one walking as their figure takes it at the end of the lap, as one drawn here does.
           if (routeCut && p.walker) giveBack(p);
@@ -1422,7 +1424,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   /** T-3816: a path to walk one way, again and again: its points and the ground covered to each. */
   function setRoute(p, path) {
-    p.route = path; p.spacing = null;
+    p.route = path; p.spacing = null; p.pivot = 0;
     const cum = new Float32Array(path.length);
     for (let i = 1; i < path.length; i++) cum[i] = cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
     p.cum = cum; p.leg = 0; p.from = null; p.to = null; p.y = null; p.s = 0; p.sAt = null;
@@ -1440,10 +1442,18 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const step = p.sAt == null ? 0 : Math.max(0, t - p.sAt);
     p.sAt = t;
     const was = solid && step > 0 && Number.isFinite(p.e) ? { s: p.s, e: p.e, n: p.n, leg: p.leg } : null;
-    p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
+    // The feet keep stepping through a half turn. Hold the root at the
+    // endpoint until the same angular limits as the drawn body allow it away.
+    if (p.pivot > 0) p.pivot = Math.max(0, p.pivot - Math.min(TURN_DEG_S * step, TURN_FRAME_DEG));
+    else p.s = (Number.isFinite(p.s) ? p.s : 0) + step * p.pace;
     if (p.s >= len) {
       if (p.ending) { p.s = len; p.gone = true; }
-      else {
+      else if (p.returnPath && !p.nextRoute) {
+        // T-4370: the reverse of a single segment has the same cumulative
+        // length. Keep the person, gait phase, height and spacing intact.
+        [p.route, p.returnPath] = [p.returnPath, p.route];
+        p.s = 0; p.leg = 0; p.pivot = 180;
+      } else {
         p.s -= len; p.spacing = null;
         if (p.nextRoute) { const at = p.s; setRoute(p, p.nextRoute); p.nextRoute = null; p.s = at; p.sAt = t; len = p.cum[p.cum.length - 1]; }
         if (!(len > 1)) { p.walk = 0; p.loopFade = 0; return; }
@@ -1467,7 +1477,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     if (was && !p.gone && was.s < s && intoSolid(p, was.e, was.n, b[0] - a[0], b[1] - a[1])) {
       p.s = was.s; p.e = was.e; p.n = was.n; p.leg = was.leg; p.walk = 0;
     }
-    const edge = Math.min(p.s, len - p.s);
+    if (p.returnPath && !p.ending) { p.loopFade = 1; return; }
+    const edge = p.returnPath ? len - p.s : Math.min(p.s, len - p.s);
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
@@ -1858,7 +1869,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
             if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
-              if (p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
+              if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
             } else {
               if (p.built || p.going || p.fading || p.lead || p.to || !(p.v >= 1)) continue;
               if (!Number.isFinite(y)) y = heightAt(p.e, p.n);

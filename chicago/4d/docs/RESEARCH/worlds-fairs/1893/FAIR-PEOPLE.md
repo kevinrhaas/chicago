@@ -13,6 +13,10 @@ For a quick look, approach the wheel from the north at 9:15 in the morning. An a
 
 The fair samples 237 individual walks, nine pairs at rest (six with a child) and twenty staff posts. Five are at admissions, four watch entrances, one attends the wheel, six serve refreshments and four sweep. Distances and the existing detail limits determine how many are actually drawn. The 7:30 a.m. to 11 p.m. window, the daytime sample of concession and service staff from 9 a.m. to 6 p.m., and fewer parties and northern walks from 6 p.m. approximate the rhythm of a visit. Individual shifts, demographics, colors and poses are conjectural. There is no simulated sale, queue, opening of an attraction or claim that every booth was staffed.
 
+The short walks end in the open. At each end a visitor turns and walks back
+over the same stretch, keeping their clothes and place in view (T-4370).
+This return is an animation choice. No source records individual itineraries.
+
 The shared wardrobe supplies sack coats, hats, waistcoats, long skirts, blouses, aprons and children’s clothes. The 1904 labels identify reusable digital costumes. Some cuts and accessories may be later than 1893. Each figure has an anonymous fair key and no resident card. Check close views of staff against dated photographs and concession payrolls before identifying anyone or assigning a uniform.
 
 The routes use shortened, offset portions of the Honor, Midway and North walk traces. Their coordinates are local east and north in metres. The comments in fair-people-1893.js name the parent walks. Follow the rail, booth or canopy edge when adjusting a post. Recheck both tiers with node tools/test_fair_districts.mjs after compiling pictures. It probes each walk at intervals of at most 43 cm for dry ground, level and collision, checks the schedule and wardrobe and verifies that the working poses and accessories follow a change of detail. Inspect the same positions in the app as well. Small furnishings may lack a walking collision.

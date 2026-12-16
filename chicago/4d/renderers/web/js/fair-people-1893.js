@@ -317,18 +317,19 @@ export function createFairPeople(hour) {
     add('companion-'+i,'visitor',i%3===0 ? outing[(i+3)%outing.length] : children[i%2],
       {e:e+1.12*Math.cos(a),n:n-1.12*Math.sin(a),heading_deg:h-13});
   });
-  // The crowd engine owns stride, animation, spacing and the fade at
-  // either end. Keep each path object stable between reads.
+  // The cropped ends are in the open. Give each visitor the same two
+  // points in reverse for the walk back. Keep both paths stable on reread.
   lanes.forEach(([e,n,x,y],i) => {
     const length = Math.hypot(x-e,y-n);
     const parts = Math.ceil(length/85);
     for(let j=0;j<parts;j++){
       const point = t => [e+(x-e)*t/parts,n+(y-n)*t/parts];
-      const [east,north] = point(j);
+      const path = [point(j),point(j+1)];
+      const [east,north] = path[0];
       const k = i*7+j*5;
       add('walk-'+i+'-'+j,'visitor',outing[k%outing.length],
         {e:east,n:north,heading_deg:Math.atan2(x-e,y-n)*180/Math.PI},
-        {activity:'walk', kind:'stroll', sightAt:fairSight, path:[point(j),point(j+1)], pace:.93+(k%9)*.048, ends_m:2.2, north: n > -11000 || (n > -11600 && e > 4330)});
+        {activity:'walk', kind:'stroll', sightAt:fairSight, path, returnPath:[path[1],path[0]], pace:.93+(k%9)*.048, north: n > -11000 || (n > -11600 && e > 4330)});
     }
   });
   return {
