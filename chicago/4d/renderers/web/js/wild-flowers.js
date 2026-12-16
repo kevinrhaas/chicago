@@ -7,7 +7,11 @@ export const WILD_PETAL_VERTEX = /* glsl */`
     float cohort = fract(dot(chiInst.xz,vec2(.361,.247)) + .31*aFlora.w);
     // Winter carries last year's spent heads, never January buds.
     float day = uChiPlantDay < 95. ? uChiPlantDay+365. : uChiPlantDay;
-    float phase = day + 52.*(cohort-.5) - 4.*(aSide.w-7.);
+    // A whole patch can open early, while flowers on the same stalk
+    // still differ. Only the viewing date changes. No seed moves.
+    float patchTime = sin(dot(chiInst.xz,vec2(1.23,.57))
+      + 2.*sin(dot(chiInst.xz,vec2(-.36,1.11))));
+    float phase = day + 27.*(cohort-.5) + 13.*patchTime - 4.*(aSide.w-7.);
     float opened = smoothstep(154.,176.,phase);
     float spent = smoothstep(201.,243.,phase);
     vWildStage = vec2(opened,spent);
@@ -20,7 +24,10 @@ export const WILD_PETAL_VERTEX = /* glsl */`
       // and cone stay put, with no animation driven by camera position.
       float roll = sin(6.283185*cohort);
       float flank = dot(aDir.zw,vec2(roll,cos(6.283185*cohort)));
-      transformed.y += tip*(.40*(1.-opened)-.24*spent + (.08+.16*spent)*flank);
+      float ripple = sin(flank*31. + 8.*cohort);
+      transformed.y += tip*(.40*(1.-opened)-.24*spent + (.08+.16*spent)*flank
+        + ripple*(.046+.058*spent));
+      transformed.xz *= 1.+.12*tip*ripple;
     }
     #ifdef USE_COLOR
       vColor.rgb = mix(vColor.rgb,vec3(.16,.22,.044),.81*(1.-opened));

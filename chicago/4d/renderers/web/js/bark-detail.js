@@ -12,21 +12,22 @@ export function patchBark(material, grain) {
   material.onBeforeCompile = (shader, renderer) => {
     prior.call(material,shader,renderer);
     Object.assign(shader.uniforms, { barkGrain: { value: grain },
-      barkRain: WET_UNIFORMS.chiWetP, barkSnow: seasonUniforms.uChiBranchSnow,
+      barkRain: WET_UNIFORMS.chiWetP,
       barkIce: seasonUniforms.uChiGlaze });
-    shader.vertexShader = 'varying vec3 stemLocal; varying float chiPetal;\n' +
+    shader.vertexShader = '#define CHI_BARK_LOAD\nvarying vec3 stemLocal; varying float chiPetal, chiBarkLoad;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
         stemLocal = position;
+        chiBarkLoad = 0.;
         // Only petals use the texel beside tile 5's centre. Test at
         // vertices, so a bark triangle crossing that texel never lights.
         chiPetal = float(all(lessThan(abs(uv-vec2(.375+1./2048.,.25)),vec2(.00001))));
       `);
     shader.fragmentShader = `
-      varying vec3 stemLocal; varying float chiPetal;
+      varying vec3 stemLocal; varying float chiPetal, chiBarkLoad;
       uniform sampler2D barkGrain;
       uniform vec4 barkRain;
-      uniform float barkSnow, barkIce;
+      uniform float barkIce;
     ` + shader.fragmentShader.replace('#include <normal_fragment_maps>', `
       vec3 barkSmooth = normal;
       #include <normal_fragment_maps>
@@ -87,9 +88,10 @@ export function patchBark(material, grain) {
           // roots. Reuse the bark samples so the edge breaks up along
           // fissures and stays fixed as the light moves.
           float toe = smoothstep(.125,.29,length(stemLocal.xz))*closeWood*rough;
-          float height = stemLocal.y + .14*(ridge-.5) + .09*(stain-.5);
-          float earth = 1.-smoothstep(.19,.29+.09*up,height);
-          vec3 crust = vec3(.19,.13,.065)*(.32+ridge+.44*stain);
+          float soilNoise = sin(93.*stemLocal.x+8.*stain)*cos(107.*stemLocal.z+11.*ridge);
+          float height = stemLocal.y + .22*(ridge-.5) + .15*(stain-.5) + .043*soilNoise;
+          float earth = 1.-smoothstep(.21,.33+.09*up,height);
+          vec3 crust = vec3(.114,.066,.033)*(.32+ridge+.44*stain+.26*soilNoise);
           colour = mix(colour,crust,earth*toe);
         }
         // Water remains darkest in fissures. Exposed high points catch
@@ -101,7 +103,10 @@ export function patchBark(material, grain) {
         // The first powder sits on ridges and the upper sides of limbs.
         // Fissures and the shelter of the bole remain visible underneath.
         float crust = smoothstep(.15,.83,ridge+up*.47-.16*wet);
-        colour = mix(colour,vec3(.72,.78,.83),barkSnow*up*(.41+.59*crust));
+        // Keep deposited powder in register with the bending field, even
+        // across adjacent limbs of separately instanced trees.
+        float deposit = min(1.,chiBarkLoad*(.61+.72*crust));
+        colour = mix(colour,vec3(.72,.78,.83),deposit*up);
         diffuseColor.rgb = mix(diffuseColor.rgb,colour,nearWood*(.32+.68*age));
         roughnessFactor = clamp(roughnessFactor-nearWood*(.28*wet+.13*ridge+.40*ice),.25,1.);
       }

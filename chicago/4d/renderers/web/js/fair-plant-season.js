@@ -6,7 +6,7 @@ import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.j
 // Fill a turned pot with a low, broken mound. The perimeter is the actual
 // inner rim so there is no bright crack when the bedding is removed. Keep
 // the relief fixed all year and independent of the random flower stream.
-export function potSoil(rim, height, detail, face) {
+export function potSoil(rim, height, detail, face, petal) {
   const n = rim.length, centre = [.018,height,-.032];
   const inner = rim.map(([x,,z],i) => {
     const r = .62+.11*Math.sin(i*13.8);
@@ -19,6 +19,21 @@ export function potSoil(rim, height, detail, face) {
     face(rim[i],inner[i],inner[j],[.42,k,v]);
     face(rim[i],inner[j],rim[j],[.42,v,.42]);
     face(inner[i],centre,inner[j],[k,.81,v]);
+    // A dropped petal rests on a single soil triangle. Interpolate
+    // its exact incline, raising only the lip and the central fold.
+    if (petal && i%5===2) {
+      const start=.11+.27*(1+Math.sin(8*i)), length=.18+.055*Math.cos(i);
+      const at=(t,x,y)=>{
+        const mix=start+length*t, side=(x+1)*.5;
+        const pos=rim[i].map((a,k)=>(a*side+rim[j][k]*(1-side))*(1-mix)+inner[j][k]*mix);
+        pos[1]+=y;
+        return [...pos,x,t];
+      };
+      const foot=at(0,0,.0009), left=at(.54,-1,.001), right=at(.54,1,.0017);
+      const fold=at(.61,.02,.003), tip=at(1,.18,.004);
+      petal(foot,left,fold); petal(foot,fold,right);
+      petal(left,tip,fold); petal(fold,tip,right);
+    }
   }
 }
 
@@ -69,9 +84,15 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     // the shoot when the corolla is spent, until the bedding comes out.
     vec2 encoded = ${offset};
     bool capsule = encoded.y>=63.*262144.;
+    ${blades||hedge?'':`
+    if (garden.y>5.5) fairUv=(uv-vec2(.25,.5))/vec2(.121,.21)-vec2(0.,17.);
+    `}
     // Collapse whole flowers (including centres) in both colour and shadow passes.
     float rank = fract(dot(instanceMatrix[3].xz, vec2(.581,.793)));
-    if (bedding && fairBeds<.1+.76*rank) {
+    // Fallen petals lie still. Clear them with their own vessel.
+    if (fairUv.y < -15.) {
+      if (fairDay<167.+17.*rank || fairBeds<.1+.76*rank || fairSnow>.5) transformed=vec3(0.);
+    } else if (bedding && fairBeds<.1+.76*rank) {
       transformed=vec3(0.);
     } else if (fairPart.x>1.5 && (fairWinter>.5 || fairFresh>.5 || fairSnow>.5 ||
         (!capsule && fairPart.x>2.5 && (fairFall>.5 || fairBloom<rank*.82)))) {
@@ -84,7 +105,9 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       }
       if (encoded.x>0.) {
         ${blades||hedge?'':`
-        if (garden.y>1.5) {
+        if (garden.y>4.5) {
+          fairUv=vec2(0.,-2.);
+        } else if (garden.y>1.5) {
           fairUv=(uv-vec2(.25,.5))/vec2(.121,.21);
           fairUv.y-=garden.y<2.5 ? 5. : garden.y<3.5 ? 13. : 9.;
         }`}
@@ -94,7 +117,8 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
         float cohort = fract(floor(encoded.y/1024.)/256.);
         float advance = capsule ? 0. : floor(encoded.y/262144.)-32.;
         float day = fairDay + advance + (fract(cohort+rank)-.5)*59. - (fairPart.x<2.5 ? 11. : 0.);
-        float bud = 1.-smoothstep(143.,171.,day);
+        // Keep spent and just-opened neighbours in the summer flush.
+        float bud = 1.-smoothstep(143.,178.,day);
         float wilt = smoothstep(202.,242.,day);
         float seed = smoothstep(233.,274.,day);
         float reach = length(local);
@@ -140,7 +164,10 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     // The packed blade plane is local to a single petal. Cut each
     // rounded tip separately, even where it overlaps its neighbour.
     float shedding=max(.0,fairPetal.y-1.);
-    if (fairUv.y < -11.) {
+    if (fairUv.y < -15.) {
+      vec2 p=fairUv+vec2(0.,17.);
+      if (abs(p.x)>.82*sin(3.141593*p.y)) discard;
+    } else if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float a=atan(p.y,p.x+.00001);
       float edge=.898+.085*cos(5.*a)+.013*sin(15.*a)+.009*cos(23.*a);
@@ -158,6 +185,8 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float y=max(0.,p.y-.59)/(cap-.59);
       if (p.x*p.x+y*y>width*width) discard;
       if (shedding>.0 && p.y>mix(1.06,.0,shedding)+.09*sin(17.*p.x)*shedding) discard;
+    } else if (fairUv.y < -1.5) {
+      if (shedding>.1) discard;
     } else if (fairUv.y>1.5) {
       vec2 p=fairUv-vec2(0.,3.);
       float a=atan(p.y,p.x+.00001);
@@ -188,7 +217,9 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
   `+shader.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     ${margin}
-    if (fairUv.y < -11.) {
+    if (fairUv.y < -15.) {
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.32,.24),.23+.77*fairFall);
+    } else if (fairUv.y < -11.) {
       vec2 p=fairUv+vec2(0.,13.);
       float r=length(p), a=atan(p.y,p.x+.00001);
       // Five main veins fork at the lip of the petunia trumpet. Keep
@@ -247,10 +278,12 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.32,.83,.52),fairHeat*dryRim);
     } else if (fairUv.y>=0.) {
       float x=abs(fairUv.x), t=fairUv.y;
-      float rib=1.-smoothstep(.0,.045,x);
-      float veins=1.-smoothstep(.008,.08,abs(fract(6.*t-1.2*x+.5)-.5));
+      float rib=1.-smoothstep(.0,.063-.042*t,x);
+      float rachis=7.*t-(1.45+.65*t)*x+.52*x*x+.43*step(.0,fairUv.x);
+      float veins=(1.-smoothstep(.008,.09,abs(fract(rachis+.5)-.5)))*(1.-.78*x);
       float detail=1.-smoothstep(.018,.13,fwidth(t));
-      diffuseColor.rgb *= (.58+.5*t+.11*x+detail*(.18*rib+.13*veins));
+      diffuseColor.rgb *= (.69+.34*t+.07*x+detail*(.34*rib+.21*veins));
+      diffuseColor.rgb *= mix(vec3(.97,1.02,.91),vec3(1.31,.94,.69),fairPetal.w*fairPetal.w*.65);
       float worn=smoothstep(.67,1.,t+.23*x+.067*sin(32.*t+9.*x));
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.46,.76,.45),worn*max(fairHeat,fairFall));
     }
@@ -291,7 +324,18 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     if (fairUv.y>=.0) {
       vec3 outward=normalize(vNormal)*faceDirection;
       vec3 sky=mat3(viewMatrix)*vec3(0.,1.,0.);
-      normal=normalize(outward+sky*.64);
+      // Give broad blades a slightly raised midrib and side veins.
+      // In grazing views the screen footprint damps the perturbation.
+      vec2 p=fairUv;
+      if (p.y>1.5) p-=vec2(0.,3.);
+      vec2 dx=dFdx(p), dy=dFdy(p);
+      vec3 along=dFdx(vViewPosition)*dy.y-dFdy(vViewPosition)*dx.y;
+      along*=sign(dx.x*dy.y-dx.y*dy.x)/max(1.e-8,length(along));
+      float wave=sin(42.*p.y-11.*abs(p.x)+4.*p.x*p.x);
+      float fold=.2*sign(p.x)*exp(-10.*abs(p.x))+.056*wave;
+      if (fairUv.y>1.5) fold=.16*sin(9.*atan(p.y,p.x+.00001))+.032*wave;
+      float detail=1.-smoothstep(.035,.18,max(length(dx),length(dy)));
+      normal=normalize(outward+sky*.48+along*fold*detail);
     }
     if (fairDew>.001 && (fairUv.y>=0. || fairUv.y < -3.)) {
       // Minute beads on upward-facing tissue. They only tighten the
@@ -312,9 +356,10 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float membrane=fairPetal.z*(1.-fairPetal.x)*max(.0,1.-fairPetal.y);
       float through=max(0.,-dot(normal,directionalLights[0].direction));
       outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.152,.095,.079)*through*membrane;
-      if (fairUv.y>1.5) {
-        float edge=smoothstep(.36,.93,length(fairUv-vec2(0.,3.)));
-        outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.039,.063,.024)*through*edge;
+      if (fairUv.y>=.0) {
+        float r=fairUv.y>1.5 ? length(fairUv-vec2(0.,3.)) : abs(fairUv.x);
+        float edge=smoothstep(.18,.91,r);
+        outgoingLight += diffuseColor.rgb*directionalLights[0].color*vec3(.081,.098,.042)*through*(.23+.77*edge);
       }
     #endif
     #include <opaque_fragment>

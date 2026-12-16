@@ -1,3 +1,16 @@
+## Branches, prairie and planters (16 December 2026)
+
+T-4381 carries the turn of an elm shoot from the close fork through
+the middle distance. The outermost street trees now blend adjacent
+views as the camera moves. The silhouette can still soften at a turn.
+Snow on nearby bark follows the same load as the bending wood.
+The soil covers the ends of the woodland roots.
+
+The prairie has staggered shoots and spring flower stalks. Geraniums,
+roses and petunias keep their existing planting and flowering dates.
+Individual flowers open and fade unevenly. The nearby fair planters
+catch shed petals. See L-seasonal-shoots for the reconstruction limits.
+
 ## Seasonal growth from the ground to the skyline (15 December 2026)
 
 T-4366 estimates shelter from the summer branches. It varies bud timing,

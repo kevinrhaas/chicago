@@ -155,20 +155,22 @@ export function swardAtlas() {
       // Low tillers share a handful of offset crowns. Vary the bearing
       // inside each group so their overlapping tips separate in silhouette.
       const crown = (j % 9 + .5)/9;
-      const x = basal ? crown + .064*(rand()-.5) : .24 + .52*rand();
-      const target = .06 + .88*rand();
-      const lean = (target-x)*(basal ? .32 : .84)
-        + (basal ? .105*Math.sin(crown*19.) : 0.);
+      const x = .09 + .82*crown + .074*(rand()-.5);
+      // T-4381. Shoots from a shared runner bow together, with a few
+      // crossings. Avoid a fan converging on the centre of every tile.
+      const drift = .23*Math.sin(crown*12.6 + i*2.4);
+      // Keep drooping tips inside the tile to avoid a clipped end.
+      const lean = Math.max(.046-x, Math.min(.954-x, drift + (rand()-.5)*(basal ? .34 : .41)));
       const old = j < (basal ? 15 : 6);
       const length = (old ? .23 : .48) + rand() * (old ? .24 : .5);
-      const fall = old ? .44 : (basal ? .17 : .6) * Math.abs(lean);
-      const half = (.005 + .012 * rand()) * (basal ? .59 : .86);
+      const fall = old ? .56 : (basal ? .47 : .72) * Math.abs(lean);
+      const half = (.005 + .011 * rand()) * (basal ? .59 : .74);
       const light = Math.round(87 + 117 * rand());
       const roll = Math.floor(rand() * 255);
       const bend = (rand() - .5) * (basal ? .43 : .21);
       const point = (t, side) => [
-        x + lean * t * t + bend * t * (1-t) + side * half * (1 - t*t),
-        1 - length * (t + t*(1-t)*.74 - fall*t*t),
+        x + lean*t*t + bend*t*(1-t) + side*half*(1-t*t),
+        1 - length*(t + t*(1-t)*.74 - fall*t*t*t),
       ];
       for (const side of [-1, 1]) {
         ctx.beginPath();
