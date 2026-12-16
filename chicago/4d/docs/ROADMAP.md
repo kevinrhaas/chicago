@@ -1,3 +1,10 @@
+## Moving around an elm (T-4381, 16 December 2026)
+
+Compare a walk under the street trees with a rising view in autumn
+and a low view of bare branches in winter. Check for isolated clumps
+and doubled branches between the outermost views. Keep physical
+phone timing and thermal performance on the field review list.
+
 ## Vegetation across six landscapes (T-4366, 15 December 2026)
 
 Review the same tree from the street and from above when changing crown

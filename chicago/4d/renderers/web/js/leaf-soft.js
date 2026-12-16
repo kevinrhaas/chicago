@@ -47,7 +47,15 @@ if (uv.x > 1.5) {
 #endif`);
     shader.fragmentShader = varying + shader.fragmentShader.replace('#include <map_fragment>', `
 #include <map_fragment>
-if (max(abs(chiTuft.x),abs(chiTuft.y))>.49) discard;`);
+if (max(abs(chiTuft.x),abs(chiTuft.y))>.49) discard;
+// Erode the two straight diagonals of a folded spray in its own
+// coordinates. The same clefts pass light in both shadow cameras.
+if (chiTuft.x>-.36 && abs(chiTuft.y)>.08) {
+  float shoulder=.395-.45*chiTuft.x;
+  float nick=.5+.28*sin(47.*chiTuft.x+9.*chiTuft.y)+.22*sin(27.*chiTuft.y-17.*chiTuft.x);
+  if (abs(chiTuft.y)>shoulder-.12*nick) discard;
+}
+`);
   };
   material.customProgramCacheKey = () => key+'|tufts';
 }
@@ -175,7 +183,7 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
   // own shade. The atlas's tile v runs from the twig's foot (0) to the spray's tip (1).
   float chiLsV = vMapUv.x < 0. ? vMapUv.y : fract(vMapUv.y * ${LEAF_ROWS.toFixed(1)});
   float exposed = smoothstep(.04,.88,chiLsV);
-  diffuseColor.rgb *= mix(.46,1.11,exposed);
+  diffuseColor.rgb *= mix(.46,1.08,exposed);
   ${!lowSpec ? `// Younger tips are lighter. During the turn some interior
   // leaves retain chlorophyll while exposed margins go russet.
   float rank = ${relief ? 'vMapUv.x<-.5 ? chiBladeId :' : ''} fract(vMapUv.x*4.);
@@ -201,6 +209,11 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
       chiVeinHeight += .17*bumpScale*sampledDiffuseColor.r;
     #endif
     chiTissue = .67+.39*blade+.19*edge;
+    // A gap at the margin exposes the sky. A dark overlapping blade
+    // receives cooler fill and transmits less of the sun's beam.
+    float overlap = smoothstep(.28,.93,sampledDiffuseColor.a)*(1.-blade);
+    chiMembrane *= 1.-.29*overlap;
+    diffuseColor.rgb *= mix(vec3(1.),vec3(.77,.86,.95),overlap);
   }` : ''}
   diffuseColor.rgb *= mix(vec3(.83,.94,.89),vec3(1.11,1.04,.94),blade);
 #endif
@@ -244,7 +257,10 @@ if (chiCanopySnow > .0) {
   diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.74,.80,.85),cover);
   chiMembrane *= 1.-cover;
 }
-roughnessFactor = clamp(.89-.24*chiMembrane,.47,.96);
+// A distant pixel collects many blades pointing in different directions.
+// Broaden highlights there instead of lighting an entire spray as a mirror.
+float chiMany = smoothstep(36.,1225.,dot(vViewPosition,vViewPosition));
+roughnessFactor = mix(clamp(.89-.24*chiMembrane,.47,.96),.94,chiMany);
 // In the dated 1871 dry spell, dust settles on sky-facing tissue
 // and washes away on wet leaves. The fire mask removes burnt foliage.
 if (chiCanopyDust>0.) {

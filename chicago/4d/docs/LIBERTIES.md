@@ -50722,12 +50722,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 
 ### L-seasonal-shoots — Sunlit boughs and spent flowers
 
-**Decision:** Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Use a set of views of the same model for the outermost street trees.
+**Decision:** Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Blend neighbouring views of the same model for the outermost street trees. Vary the height and turn of paired shoots, the snow that catches on limbs and the opening of individual flowers.
 **Evidence:** The planting records set the species, sites and seasons. The street pictures discussed in L-elm-vase-3017 show the branching outline. The drought dates follow the weather record described in L-1871-dry-grass-4140.
 **What is reconstructed:** The light reaching a shoot, its age and colour, the shape of a particular root, the soil relief, leaf damage and the state of a flower on a given day are illustrative. The distant outlines simplify branches and gaps. The 1812 and 1835 shoreline groves retain their existing shared reconstruction.
 **How to resolve:** Compare dated close views of each planting and photographs of the same trees from different directions where available.
-**Ticket:** T-4366.
-**Recorded:** 2026-12-15.
+**Ticket:** T-4366, T-4381.
+**Recorded:** 2026-12-16.
 
 ### L-1933-fair-transit — A ride across the fair
 

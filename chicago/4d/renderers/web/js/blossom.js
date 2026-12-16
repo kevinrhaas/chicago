@@ -41,6 +41,10 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
     // buds and papery bracts on the very same day.
     const lag = count===1 ? 0 : .5*Math.cos(phase+2.4*j) + .5 - spread;
     const unfolding = Math.max(.12, Math.min(1, open-.37*lag*(1-spent)));
+    // The oldest cups have reflexed guard petals while late buds on
+    // neighbouring shoots are still rolled. The season controls actual
+    // shedding, so no extra flower opens before or after its window.
+    const weathered = rose ? Math.max(0,-phase)**5 * open * (1-spent) : 0;
     const dry = Math.max(0, Math.min(1, spent-1.2*lag*spent*(1-spent)));
     const petals = rose ? 13 : head ? 4 : 5;
     const base = put(a,b,h,rose ? .34 : .68);
@@ -75,11 +79,20 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
           // The outer lip turns back first. Carry its bend into the
           // normal so grazing light distinguishes the lip from the cup.
           fold = Math.max(0, (t-.62)/.38) * open * layer;
-          const edge = fold * (.88+.27*twist+.24*side);
-          sweep += side*(.25+.47*inner)+.31*inner*t*t;
-          curl += .15*inner*t*t + .061*twist*t - .24*edge*edge;
-          gain *= (.91+.08*twist+.1*t-.24*inner) * (1-.26*dry*edge);
-          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.64-.84*t);
+          const edge = fold * (.84+.23*twist+.26*side+.14*weathered);
+          // Cup the two shoulders at different heights. Where one side
+          // rolls over the next, darken the tucked margin. A side-lit
+          // bloom shows the same crease below its silhouette.
+          const seam = Math.sin(7*angle+phase);
+          const raised = side*seam*t;
+          const rim = Math.sin(12*side+angle*4);
+          sweep += side*(.3+.53*inner)+(.37*inner+.11*seam)*t*t;
+          curl += .19*inner*t*t + .043*twist*t - .19*edge*edge
+            + .23*raised + fold*(.061*rim-.16*weathered);
+          gain *= (.85+.09*twist+.22*t-.23*inner+.32*raised+.11*fold*rim)
+            * (1-.26*dry*edge-.18*weathered*fold);
+          fold += .36*raised+.22*weathered*layer*t;
+          t += (1-open)*t*(1.55-2.04*t)+inner*t*(.64-.84*t)+.09*weathered*layer*t;
         } else {
           // A crease runs up the showy sepals. Let alternating margins
           // buckle as the umbel dries, without shrinking a hydrangea.
@@ -142,7 +155,7 @@ export function blossom(shape, centre, axis, radius, rank, vertex, triangle, two
       face(left,right,sepal(0,.99-open,.23+.37*open));
       if (open>.67) {
         const stalk = (w,l,h) => put(l*c-w*s,l*s+w*c,h,1,true);
-        const len=.48+.073*Math.sin(3*t+phase);
+        const len=.56+.089*Math.sin(3*t+phase);
         const pollen=stalk(0,.21,len);
         face(stalk(-.027,0,0),stalk(.027,0,0),pollen);
         face(stalk(-.067,.232,len+.06),stalk(.062,.232,len+.072),pollen);

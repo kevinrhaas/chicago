@@ -87,7 +87,10 @@ ${lowSpec ? '' : `
     reflectedLight.indirectDiffuse += fogColor*halo*(.56*uLeafSky)*chiBladeWeight
       * clamp(directionalLights[0].color,vec3(0.),vec3(1.));
   #endif
-  reflectedLight.directSpecular *= mix(1.,gl_FrontFacing ? 1. : .43,chiBladeWeight);
+  float chiSpray = smoothstep(36.,1225.,dot(vViewPosition,vViewPosition));
+  float chiGloss = (gl_FrontFacing ? 1. : .43)*(1.-.54*chiSpray);
+  reflectedLight.directSpecular *= mix(1.,chiGloss,chiBladeWeight);
+  reflectedLight.indirectSpecular *= 1.-.46*chiSpray*chiBladeWeight;
 `}
 `);
   };

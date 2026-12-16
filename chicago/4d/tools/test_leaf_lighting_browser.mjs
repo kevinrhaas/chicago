@@ -36,7 +36,7 @@ try {
     const { patchTreeWind } = await import('/js/tree-surface.js');
     const { LEAF_SKY } = await import('/js/time-of-day.js');
     const { buildTreeTemplate } = await import('/js/tree-model.js');
-    const { TreeInstances } = await import('/js/tree-instances.js');
+    const { TreeInstances, stemOf } = await import('/js/tree-instances.js');
     const geometry = [];
     const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
     const identical = (a, b) => ['wood', 'leaves'].every(k =>
@@ -101,6 +101,36 @@ try {
         renderer.readRenderTargetPixels(target,0,0,64,64,data);
         const lit=data.filter((v,i)=>i%4===1 && v>0).length;
         if (lit<20 || lit>1800) throw Error('missing or solid street crown '+JSON.stringify({leafCover,x,y,z,lit}));
+      }
+      // T-4381. Straddle every former bearing switch, the wrap and both
+      // elevation switches. Compare the actual rendered silhouette. An
+      // infinitesimal eye movement must not replace an entire branch.
+      const turn=stemOf(spec,0,0,1).turn;
+      const sample=(angle,el)=>{
+        const a=angle+turn, r=780;
+        eye.position.set(r*Math.sin(a),11+r*Math.tan(el),r*Math.cos(a));
+        eye.lookAt(0,11,0);
+        canopy.update(eye.position);
+        renderer.render(sky,eye);
+        renderer.readRenderTargetPixels(target,0,0,64,64,data);
+        const mask=data.filter((v,i)=>i%4===1).map(v=>Number(v>0));
+        if(mask.reduce((a,b)=>a+b,0)<20) throw Error('empty atlas during orbit');
+        return mask;
+      };
+      const compare=(a,b)=>{
+        const changed=a.reduce((n,v,i)=>n+(v!==b[i]),0);
+        if (changed>6) throw Error('discontinuous street crown: '+changed+' changed pixels');
+      };
+      const step=Math.PI/4, delta=.0001;
+      for(let i=0;i<8;i++) {
+        const angle=(i+.5)*step;
+        compare(sample(angle-delta,0),sample(angle+delta,0));
+      }
+      compare(sample(-delta,0),sample(delta,0));
+      for (const elevation of [.5,1,1.5]) {
+        // Correct for the instance width jitter in the local view vector.
+        const angle=Math.atan(Math.tan(step*elevation)*(.92+.16*stemOf(spec,0,0,1).pick));
+        compare(sample(.2,angle-delta),sample(.2,angle+delta));
       }
       canopy.dispose();
       for (const t of [far,distant]) { t.leaves.dispose(); t.wood.dispose(); }

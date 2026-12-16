@@ -36,7 +36,8 @@ try {
     const {NEAR_FETCH_GLSL}=await import('/js/flora-gpu-near.js');
     const {foliageAtlas}=await import('/js/foliage-atlas.js');
     const {applySeasonLook,patchFoliage,FOLIAGE}=await import('/js/season.js');
-    const atlas=foliageAtlas();
+    const {swardAtlas}=await import('/js/flora-sward.js');
+    const atlas=foliageAtlas(),sward=swardAtlas();
     const renderer=new THREE.WebGLRenderer();renderer.setSize(96,96);
     const target=new THREE.WebGLRenderTarget(96,96);
     const scene=new THREE.Scene();scene.background=new THREE.Color(0);
@@ -45,7 +46,7 @@ try {
     const camera=new THREE.PerspectiveCamera(48,1,.1,30);camera.position.set(2,1.8,3);camera.lookAt(0,.65,0);
     const uniforms={uChiTime:{value:0},uChiWind:{value:new THREE.Vector2(.82,.57)},uChiSway:{value:.15},
       uChiWaveK:{value:1},uChiSun:{value:new THREE.Vector3(4,5,3).normalize()},
-      uChiSunCol:{value:new THREE.Vector3(.9,.8,.7)},uChiSky:{value:new THREE.Vector3(.025,.03,.04)},uChiFoliage:{value:atlas}};
+      uChiSunCol:{value:new THREE.Vector3(.9,.8,.7)},uChiSky:{value:new THREE.Vector3(.025,.03,.04)},uChiFoliage:{value:atlas},uChiSward:{value:sward}};
     const tex=values=>{
       const t=new THREE.DataTexture(new Float32Array(values),1,1,THREE.RGBAFormat,THREE.FloatType);
       t.needsUpdate=true;return t;
@@ -94,6 +95,66 @@ try {
       grass.push([top(cpu),top(gpu)]);
     }
     for(const o of [cpu,gpu]){o.geometry.dispose();o.material.dispose();}source.dispose();
+    // Test the actual root, blade, and runner geometry, including
+    // species/edge packing in the fetched placement word and the atlas.
+    const patches=[];
+    for (const family of [0,.25,2,3,5]) {
+      const tuft=flora.tuftGeometry(7,3,9),a=mesh(tuft),b=mesh(tuft,{gpu:true});
+      a.geometry.attributes.aChiFamily.setX(0,family);
+      fetchTextures[0].image.data[3]=22+(family+2)/16;
+      fetchTextures[0].needsUpdate=true;
+      const frames=[];
+      for (const [season,mm] of [['summer','07'],['winter','01'],['summer','07']]) {
+        applySeasonLook(season,'1835-'+mm+'-15');
+        const x=read(a),y=read(b);
+        const delta=x.pixels.reduce((sum,v,i)=>sum+Math.abs(v-y.pixels[i]),0)/x.pixels.length;
+        frames.push({lit:x.lit,energy:x.energy,delta});
+      }
+      patches.push({family,frames});
+      for(const o of [a,b]){o.geometry.dispose();o.material.dispose();}tuft.dispose();
+    }
+    // Project two small markers with the production shader. One sits
+    // partway up a forb stem and one on the foot of its tilted head.
+    // Their centroids should move together at different gust phases.
+    function marker(head) {
+      const rise=.78, g=new THREE.PlaneGeometry(.26,.26);
+      if (!head) g.translate(0,rise,0);
+      g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(12).fill(1),3));
+      for(const key of ['aDir','aSide'])g.setAttribute(key,new THREE.Float32BufferAttribute(new Float32Array(16),4));
+      if (head) for(let i=0;i<4;i++)g.attributes.aSide.setW(i,-2);
+      const o=mesh(g);g.dispose();
+      o.geometry.attributes.aFlora.setXYZW(0,1,1,0,0);
+      if (head) {
+        o.setMatrixAt(0,new THREE.Matrix4().makeRotationZ(.61).setPosition(0,rise,0));
+        o.geometry.attributes.aChiFamily.setX(0,rise);
+      }
+      return o;
+    }
+    function centre(o) {
+      const {pixels,lit}=read(o);
+      let x=0,y=0;
+      for(let i=0;i<pixels.length;i+=4)if(pixels[i]+pixels[i+1]+pixels[i+2]>3){
+        x+=i/4%96;y+=Math.floor(i/384);
+      }
+      return [x/lit,y/lit];
+    }
+    const stalk=marker(false),foot=marker(true),joints=[];
+    for (const [season,month] of [['summer','07'],['winter','01']]) {
+      applySeasonLook(season,'1835-'+month+'-15');
+      for(const time of [1,4]) {
+        uniforms.uChiTime.value=time;
+        const [x,y]=centre(stalk),[u,v]=centre(foot);
+        joints.push({x,y,error:Math.hypot(x-u,y-v)});
+      }
+    }
+    for(const o of [stalk,foot]){o.geometry.dispose();o.material.dispose();}
+    uniforms.uChiTime.value=9;
+    const stages=flora.forbGeometry(3),herb=mesh(stages),bolt=[];
+    for(const [season,day] of [['spring','04-15'],['spring','05-29'],['summer','07-15']]) {
+      applySeasonLook(season,'1835-'+day);
+      bolt.push(top(herb));
+    }
+    herb.geometry.dispose();herb.material.dispose();stages.dispose();
     const surfaces=[];
     for(const [name,source,billboard] of [['forb',flora.forbGeometry(3),false],['card',flora.cardGeometry(7),true]]) {
       const o=mesh(source,{billboard}),counts={};
@@ -131,14 +192,25 @@ try {
     const earth=read(soil).lit;
     cover.dispose();
     const runnable=renderer.info.programs.every(p=>p.diagnostics?.runnable!==false);
-    for(const t of fetchTextures)t.dispose();atlas.dispose();target.dispose();renderer.dispose();applySeasonLook('summer');
-    return {parity,grass,surfaces,shrubs,heads,earth,runnable};
+    for(const t of fetchTextures)t.dispose();atlas.dispose();sward.dispose();target.dispose();renderer.dispose();applySeasonLook('summer');
+    return {parity,grass,patches,joints,bolt,surfaces,shrubs,heads,earth,runnable};
   });
   assert(result.runnable&&!errors.length,errors.join('\n'));
   const [july,january,again]=result.grass;
   assert.deepEqual(july,again);
   assert(january[0]>0 && july[0]>january[0],JSON.stringify(result.grass));
   assert(result.grass.every(([a,b])=>Math.abs(a-b)<=1));
+  for(const {frames} of result.patches) {
+    assert.deepEqual(frames[0],frames[2]);
+    assert(frames.every(f=>f.lit>0&&f.delta<.1),JSON.stringify(frames));
+    assert(frames[0].lit>frames[1].lit,JSON.stringify(frames));
+  }
+  assert(result.patches[0].frames[0].lit>result.patches[1].frames[0].lit,'Grass retreats along a worn verge');
+  assert(result.joints.every(j=>j.error<1),JSON.stringify(result.joints));
+  assert(Math.abs(result.joints[0].x-result.joints[2].x)+Math.abs(result.joints[0].y-result.joints[2].y)>1,
+    'Seasonal lean must actually move the joint');
+  const [april,may,summer]=result.bolt;
+  assert(april>0 && may>april && Math.abs(may-summer)<=1,JSON.stringify(result.bolt));
   assert(result.earth>20,JSON.stringify(result.earth));
   for(const r of result.parity)assert(r.cpuLit>30&&r.gpuLit>30&&r.delta<.1,JSON.stringify(r));
   for(const r of result.surfaces)assert(Object.values(r.counts).every(n=>n>0),JSON.stringify(r));

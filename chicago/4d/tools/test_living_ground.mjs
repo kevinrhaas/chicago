@@ -14,31 +14,76 @@ register('data:text/javascript,' + encodeURIComponent(`
   export async function load(url,ctx,next) {
     const result = await next(url,ctx);
     if (url !== '${new URL('js/flora.js',web).href}') return result;
-    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid,shrubGeometry};'};
+    return {...result, source: result.source + '\\nexport {tuftGeometry,placeGraminoid,shrubGeometry,maybeHead};'};
   }
 `),import.meta.url);
-const { tuftGeometry, placeGraminoid, shrubGeometry } = await import('../renderers/web/js/flora.js');
+const { tuftGeometry, placeGraminoid, shrubGeometry, maybeHead } = await import('../renderers/web/js/flora.js');
 const { matFamily, swardFamily } = await import('../renderers/web/js/flora-sward.js');
 
+let originalShoots;
 for (const [n, steps, fans, budget] of [[7,3,9,60],[6,2,4,26],[3,1,3,9],[2,1,2,6]]) {
   const g = tuftGeometry(n,steps,fans);
   const { position, normal, aDir, aSide } = g.attributes;
   assert(g.index.count/3 <= budget);
   assert(g.index.array.every(i => i < position.count));
   for (const attr of [position,normal,aDir,aSide]) assert(attr.array.every(Number.isFinite));
+  // A runner carries pairs of blades. Their centres at the soil
+  // cannot all meet at one hub, nor escape the clump footprint.
+  const centre = i => [position.getX(i), position.getY(i), position.getZ(i)];
+  const starts = new Set();
+  let bent = false, drooping = false;
+  for (let b = 0; b < n; b++) {
+    const i = b*2*(steps+1);
+    const [x,y,z] = centre(i);
+    assert.equal(y,0);
+    assert(Math.hypot(x,z) < .235);
+    if (b % 2) assert.deepEqual(centre(i),centre(i-2*(steps+1)));
+    starts.add(x+','+z);
+    if (steps > 1) {
+      const [mx,my,mz] = centre(i+2*(steps-1));
+      const [tx,ty,tz] = centre(i+2*steps);
+      bent ||= Math.abs((mx-x)*(tz-z)-(mz-z)*(tx-x)) > .002;
+      drooping ||= my > ty;
+    }
+  }
+  assert.equal(starts.size, Math.ceil(n/2));
+  if (steps > 1) assert(bent);
+  if (steps === 3) assert(drooping);
+  const shoots = [];
   let roots = 0;
   for (let i = 0; i < position.count; i++) {
     if (aSide.getW(i) < 3.05) continue;
     const v = aDir.getW(i);
     assert(v >= 0 && v <= 1);
     assert(position.getY(i) >= 0 && position.getY(i) <= 1);
+    if (v === 0 || v === 1) shoots.push(centre(i));
     if (v === 0) {
       assert.equal(position.getY(i),0);
       roots++;
     }
   }
   assert.equal(roots,fans*2);
+  // The cheaper passes omit detail but retain the original roots and tips.
+  originalShoots ??= shoots;
+  assert.deepEqual(shoots, originalShoots.slice(0,4*fans));
   g.dispose();
+}
+
+// Head rotations happen around a joint on the parent scape. The shader
+// needs its height for every head on a forb, including lateral branches.
+for (const form of ['forb_daisy','forb_basal_scape','shrub_low','grass_arching']) {
+  const pushed = [];
+  const heads = {ray:{ring(){},push(...args){pushed.push(args);return true;}}};
+  const sp = {form,role: form==='grass_arching' ? 'matrix' : 'forb',
+    head:{kind:'ray',count:[2,2],color:[1,.8,.3],size:[.07,.07],tilt:[.32,.32],frac:.9,band:.3}};
+  maybeHead(heads,sp,1,2,3,()=>.15,.9,[30,2,0,0]);
+  assert.equal(pushed.length,sp.role==='matrix'?1:2);
+  for (const args of pushed) {
+    const rise = args[13];
+    assert(rise > 0 && rise <= .9);
+    assert.equal(args[1],2+rise);
+    assert.equal(args[14],form.startsWith('forb_') ? rise : 0);
+  }
 }
 
 // The dormant position is stored in the three otherwise unused spray

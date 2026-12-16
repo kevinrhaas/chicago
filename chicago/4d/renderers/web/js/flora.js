@@ -7784,6 +7784,9 @@ function maybeHead(heads, sp, e, y, n, rng, plantH, ring) {
       // inflorescences ring its stem instead of all leaning one way.
       a,
       foot,
+      // Only a forb has a single scape. Pass the height of this joint
+      // in the head's unused atlas slot so it can lean with that scape.
+      FORB_FORMS.has(sp.form) && sp.form !== 'shrub_low' ? foot : 0,
     )) {
       // T-0214. The set is full and this plant loses the rest of its
       // inflorescences. Say how many, so the shortfall is a number with a name
@@ -7958,14 +7961,24 @@ function cardShade(t) { return 0.22 + 0.62 * t; }
 function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
   const g = emptyGeo();
   const rng = rngFrom(0x1835f10a);
+  // Give each pair of leaves a shared tiller within the recorded clump.
+  // The first stands on the culm, the others run along a short, uneven
+  // rhizome. Keep this independent of the seeded lengths and sunflecks.
+  const shoot = rngFrom(0xbc120d);
+  let rootX = 0, rootZ = 0;
   for (let b = 0; b < blades; b++) {
+    if (b && b % 2 === 0) {
+      rootX = (b % 4 ? 1 : -1) * (.07+.14*shoot());
+      rootZ = .19*(shoot()-.5);
+    }
     const segments = steps;
     // Half the blades are basal. They sprawl outward at a low angle, which is
     // where ground cover is cheapest to buy: a leaf lying over the soil hides
     // far more of it per triangle than one standing up in the air, and a real
     // grass clump is mostly leaf near the ground anyway.
     const basal = b < Math.round(blades / 2);
-    const phi = (b / blades) * Math.PI * 2 + rng() * 0.9;
+    const phi = Math.floor(b/2)*2.4 + (b%2)*Math.PI + rng()*.9;
+    const bend = (shoot()-.5)*.57;
     const dx = Math.sin(phi);
     const dz = Math.cos(phi);
     // Lengths biased short: many leaves, few culms.
@@ -7978,7 +7991,8 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
     // tip reaches, so the lit leaves are scattered through the depth of the
     // stand instead of banded across the top of it. Nothing shades the topmost
     // leaves of a canopy, which is why fleckTop is essentially 1.
-    const uTip = Math.min(1, (len * (1 - lean * 0.62)) / 0.92);
+    const sag = basal ? .78 : .59;
+    const uTip = Math.min(1, (len * (1 - lean * sag)) / 0.92);
     const fleck = rng() < CANOPY.fleckFloor + (CANOPY.fleckTop - CANOPY.fleckFloor) * uTip
       ? CANOPY.fleckGain[0] + (CANOPY.fleckGain[1] - CANOPY.fleckGain[0]) * rng()
       : 0;
@@ -7996,21 +8010,28 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
       // A grass leaf ARCHES: it rises, slows, and its tip falls away. Without
       // the droop term the tuft is a spray of straight straps and reads as a
       // yucca, which is what the first pass looked like.
-      const y = len * (t - lean * 0.62 * t * t);
-      const out = lean*t*t;
-      const cx = dx * out;
-      const cz = dz * out;
+      // Basal blades can crest before the last joint. Each blade also
+      // turns across its own bearing on the way to its tip.
+      const y = len * (t - lean * sag * t*t*t);
+      const out = lean * t*t;
+      const cross = bend*t*(1-t);
+      const cx = rootX + dx*out + dz*cross;
+      const cz = rootZ + dz*out - dx*cross;
       // The blade's own frame at this station: tangent along it, width across
       // it, normal off its face — the normal is DERIVED from the arch instead
       // of asserted, so the vertical base of a blade presents a vertical face
       // and its drooping tip presents its face to the sky, which is what puts
       // a 70-degree sun on the top of the sward and nothing on its floor.
-      const tx = dx * 2 * lean * t;
-      const ty = len * (1 - 1.24 * lean * t);
-      const tz = dz * 2 * lean * t;
-      let wx = dz;
-      let wy = 0;
-      let wz = -dx;
+      const tx = dx * 2 * lean * t + dz*bend*(1-2*t);
+      const ty = len * (1 - 3*sag*lean*t*t);
+      const tz = dz * 2 * lean * t - dx*bend*(1-2*t);
+      // Remove the component along the bent tangent before rolling.
+      const slope = (dz*tx-dx*tz)/(tx*tx+ty*ty+tz*tz);
+      let wx = dz - slope*tx;
+      let wy = -slope*ty;
+      let wz = -dx - slope*tz;
+      const wl = Math.hypot(wx,wy,wz);
+      wx /= wl; wy /= wl; wz /= wl;
       let nx = -dx * ty;
       let ny = dx * tx + dz * tz;
       let nz = -dz * ty;
@@ -8048,31 +8069,37 @@ function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
       prev = [a, c];
     }
   }
-  // Lower, outgoing fans shelter the roots. Steeper ones reach into the
-  // canopy. All point in a fixed direction in the tuft's own frame, so the
-  // highlights follow the sun and a turn of the head never turns a leaf.
+  // Cross the lower mats with upright groups. Their offset root lines
+  // have different widths and lean across one another, breaking up the
+  // regular star of equal spokes around a shared station.
   const rand = rngFrom(0xa71835);
+  // Independent of ribbon count so the carry retains the same shoots.
+  const runner = rngFrom(0x4be9a4);
   for (let i = 0; i < shoots; i++) {
     const phi = i * 2.399963 + .45 * rand();
     const x = Math.sin(phi), z = Math.cos(phi);
     const low = i % 2 === 0;
     const h = low ? .36 + .19*rand() : .61 + .28*rand();
     const radius = low ? .66 + .23*rand() : .14 + .22*rand();
-    const w = (low ? .74 : .52) + .15*rand();
-    const tilt = rand()*.22 - .11;
+    const w = (low ? .55 : .39) + .25*rand();
+    const tilt = rand()*.58 - .29;
+    const along = low ? -.29+.37*runner() : .21*(runner()-.5);
+    const offset = .39*(runner()-.5);
+    const twist = .29*(runner()-.5);
     const stepsUp = i < 3 && steps === 3 ? 2 : 1;
     const kind = 3.125 + (i % 4) / 16;
     for (let j = 0; j <= stepsUp; j++) {
       const t = j / stepsUp;
-      const out = .08 + radius*t*t;
-      const y = h * t * (1 + .42*(1-t));
+      const out = along + radius*t*t;
+      const y = h * t * (1 + (low ? 1.15 : .42)*(1-t));
       const slope = (.28+1.35*t) * radius;
       const norm = Math.hypot(h,slope);
       const k = .27 + .64*y;
       const start = g.n;
       for (const side of [-1,1]) {
-        const across = side*w*(.45+.55*t) + tilt*t;
-        const v = vert(g, x*out+z*across, y, z*out-x*across,
+        const across = offset + side*w*(.79+.21*t) + tilt*t;
+        const rise = y*(1+side*twist*t);
+        const v = vert(g, x*out+z*across, rise, z*out-x*across,
           -x*h/norm, slope/norm, -z*h/norm, k,k,k,x,z);
         botany(g,v, .5+.5*side, t,kind);
       }
@@ -8735,14 +8762,14 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `
-uniform float uChiPlantDay;
+uniform float uChiPlantDay, uChiSpring;
 varying vec2 vWildStage;
 uniform float uBladeDry, uBladeSnow;
 uniform float uBladeWilt;
 ${PASSAGE_GLSL}
 uniform vec4 uBladeWeather;
 attribute vec4 aDir;        // xy blade azimuth, zw local botanical UV
-attribute float aChiFamily; // atlas row selected from the species id
+attribute float aChiFamily; // leaf atlas row, sward family, or head joint height
 varying vec3 vChiBotany;
 varying float vChiFamily;
 attribute vec4 aSide;       // xyz offset in metres or dormant twig, w surface kind
@@ -8780,6 +8807,8 @@ float chiGust = (0.62 + 0.38 * sin(chiPh * 0.31 + 1.7)) * chiTownGust(chiInst);
 // derivative together so the fine glint follows each bent blade.
 float chiRipples = sin(chiPh*2.0+dot(chiInst.xz,vec2(2.3,1.1))
   + (aSide.w > 2.5 && aSide.w < 3.5 ? dot(aDir.xy,vec2(2.4,1.7)) : 0.));
+// A distant forb and its support card share the same tilt as a near scape.
+bool scape = aSide.w == 0. || aSide.w == 1. || aSide.w == 4.;
 float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
 {
   float cy = cos(aFlora.w), sy = sin(aFlora.w);
@@ -8810,10 +8839,11 @@ float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
   } else {
     // Inverse transpose of the arch, species scale, yaw and wind shear.
     // This changes light on the folded leaf; its outline and motion stay put.
-    objectNormal.y -= 2.0*aFlora.z*t*dt*dot(objectNormal.xz,aDir.xy);
+    float archScale = aSide.w == 1. ? aDir.w*aDir.w : 1.;
+    objectNormal.y -= 2.0*aFlora.z*t*dt*archScale*dot(objectNormal.xz,aDir.xy);
     objectNormal /= speciesScale;
     objectNormal.xz = vec2(objectNormal.x*cy+objectNormal.z*sy,-objectNormal.x*sy+objectNormal.z*cy);
-    objectNormal.y -= 2.0*t*chiPlantWind*dt*dot(objectNormal.xz,uChiWind);
+    if (!scape) objectNormal.y -= 2.0*t*chiPlantWind*dt*dot(objectNormal.xz,uChiWind);
   }
   `}
 }
@@ -8907,22 +8937,33 @@ ${WILD_PETAL_VERTEX}
   // phase) is still uniform on [0,1), so the expected coverage is unchanged.
   vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);
   // Arch each blade outward along its own azimuth, in nominal space.
-  transformed.xz += aDir.xy * (aFlora.z * chiT * chiT);
+  // Keep a forb leaf on the scape at its own base (local t = 0).
+  float arch = aSide.w == 1. ? chiT*aDir.w : chiT;
+  transformed.xz += aDir.xy * (aFlora.z * arch * arch);
   // Scale: height from the record, spread from the archetype's own proportions.
   transformed.y *= aFlora.x;
   transformed.xz *= aFlora.y;
   if (!chiShoot) transformed += aSide.xyz;
+  // Before flowering, the leaves lie closer to the crown and each
+  // stem bolts in its own week. Heads are withheld during this pass.
+  if (uChiSpring > .5 && (aSide.w == 0. || aSide.w == 1.)) {
+    float start = 79.+23.*vChiDither;
+    float growth = .24+.76*smoothstep(start,start+49.,uChiPlantDay);
+    transformed.y *= growth;
+    objectNormal.y /= growth;
+  }
   // Reuse the same stand on individual ribbons and on basal sprays.
   // A tuft stands on its original station and leaves space for others
   // as its older blades lie down. Leave the separate seed stalk alone.
   float stand = .5;
   float weave = .5;
+  float swath = 0.;
   float family = floor(aChiFamily);
   float verge = fract(aChiFamily)*4.;
   if (aSide.w >= 3. && aSide.w < 3.5) {
     weave = fract(vChiDither+dot(aDir.xy,vec2(.71,.84)));
-    stand = clamp(.24 + .27*sin(dot(chiInst.xz,vec2(1.29,-.62))
-      + sin(dot(chiInst.xz,vec2(.86,2.12)))) + .42*vChiDither
+    swath = sin(dot(chiInst.xz,vec2(1.29,-.62)) + sin(dot(chiInst.xz,vec2(.86,2.12))));
+    stand = clamp(.24 + .34*swath + .42*vChiDither
       + .22*smoothstep(.18,1.2,aFlora.x),0.,1.);
   }
   if (aSide.w > 3.05 && aSide.w < 3.5) {
@@ -8936,16 +8977,22 @@ ${WILD_PETAL_VERTEX}
       float sand = float(family == 4.);
       float wet = float(family == 1. || family == 2.);
       float shortGrass = float(family == 5.);
-      float spread = .52 + .094*shortGrass + .07*wet - .19*sand;
+      // Rank growth and open stretches have different footprints. A
+      // worn margin can still be crossed by tips, never by new roots.
+      float spread = .50 + .073*shortGrass + .07*wet - .19*sand + .1*swath;
       float reach = max(0.,spread-.62*aFlora.y);
-      transformed.xz += position.xz*low*reach;
-      transformed.xz *= (1.16-.35*stand)*(1.-.39*verge);
-      // Each fan catches a different amount of light. A sheltered fan
+      transformed.xz += position.xz*(low+.38*(1.-low))*reach;
+      // Tall groups stand at different points along the runner. Low
+      // blades cross its axis so the clump has no obvious radial hub.
+      transformed.xz += (1.-low)*vec2(.53*weave-.265,.16*aDir.x)
+        * min(.42,spread);
+      transformed.xz *= (1.08-.2*stand)*(1.-.51*verge);
+      // Each shoot catches a different amount of light. A sheltered shoot
       // beneath a broad neighbour reaches up from the otherwise open skirt.
       float lift = dot(aDir.xy,vec2(cos(aFlora.w),sin(aFlora.w)));
-      transformed.y *= min(1.09,.69+.39*stand+.11*wet)
-        * (1.+low*(.17+.42*lift));
-      // Crossing fans share the root but seldom share a bearing at the
+      transformed.y *= min(1.06,.57+.55*stand+.14*wet)
+        * (1.+low*(.12+.31*lift)) * (.64+.54*weave);
+      // Crossing shoots seldom share a bearing at the
       // tip. A low leaf turns outward across an opening beside a taller one.
       transformed.xz *= 1.-.12*low*lift + low*.21*(weave-.5);
       transformed.xz += vec2(-aDir.y,aDir.x)*(weave-.5)*aDir.w*aDir.w
@@ -8974,13 +9021,8 @@ ${WILD_PETAL_VERTEX}
     // The basal skirt mats against the soil ahead of the taller culms.
     // Clover and knotweed die back to the crown. Litter already lies flat.
     if (vChiFamily != 6.) {
-      transformed.y *= 1.-chiRest*(family < 0. ? .91 : .24+.54*low);
-      transformed.xz *= 1.-chiRest*(family < 0. ? .73 : .21*low);
-      if (low > .5) {
-        // Snow buries the outer basal leaves first. Keep visible tips on
-        // some crowns without stretching a flat fan across a white patch.
-        transformed *= 1.-smoothstep(weave,weave+.58,uBladeSnow);
-      }
+      transformed.y *= 1.-chiRest*(family < 0. ? .91 : .52+.31*low-.28*stand);
+      transformed.xz *= 1.-chiRest*(family < 0. ? .73 : .13+.38*low);
     }
     // The buried fraction is also shielded from wind and passing feet.
     chiT = min(chiT,max(0.,transformed.y)/max(aFlora.x,.001));
@@ -9024,14 +9066,41 @@ ${WILD_PETAL_VERTEX}
       vColor.rgb *= mix(vec3(1.),vec3(1.27,.95,.68),lay);
     #endif
   }
+  // Neighboring tillers lie over together. The permanent lean belongs
+  // to this patch of ground, independently of the live breeze below.
+  if (aSide.w >= 3. && aSide.w < 3.5 && family >= 0. && vChiFamily != 6.) {
+    vec2 lay = vec2(.47+.35*swath,swath-.35) * (1.-.57*verge)
+      * (.33+.51*chiRest+.22*weave) * (family == 2. ? .42 : 1.);
+    transformed.xz += lay*transformed.y;
+    objectNormal.y -= dot(lay,objectNormal.xz);
+    // Low leaves dry first. Old stems collect in last year's windrows.
+    #ifdef USE_COLOR
+      float old = smoothstep(.59,.91, .62*weave+.38*(1.-stand)+.17*chiRest);
+      vColor.rgb *= mix(vec3(1.),vec3(1.54,.94,.59),old);
+    #endif
+  }
   // Wind, in world space, after the plant has been turned: a travelling wave
   // across the field plus a slow gust, both fixed at the base and free at the
   // tip. This is the "wind-combed" reading the sources give the wet prairie.
   // The factor 1/join in the woody anchor above also applies to the
   // wind shear so the twig cannot pull away from a moving leader.
   if (aSide.w == -1. || chiShoot) chiPlantWind *= max(1.,length(aDir.xy));
-  transformed.xz += uChiWind
+  // A two-vertex scape tilts as a whole. Each head starts on the same
+  // line at its stored joint, even under wind or a winter load. Its own
+  // peduncle can sway above it. Instance matrices carry pure rotations
+  // and translations, so a row-vector product inverts the local tilt.
+  if (!scape) transformed.xz += uChiWind
     * (chiPlantWind * chiT * chiT * aFlora.x);
+  if (scape || ((aSide.w > 4.5 || aSide.w == -2.) && aChiFamily > 0.)) {
+    vec2 rake = vec2(vChiDither-.37,fract(5.7*vChiDither)-.5)
+      * (.19+.43*chiRest) + uChiWind*chiPlantWind;
+    if (scape) {
+      transformed.xz += rake*transformed.y;
+      objectNormal.y -= dot(objectNormal.xz,rake);
+    } else {
+      transformed += (vec3(rake.x,0.,rake.y)*mat3(instanceMatrix))*aChiFamily;
+    }
+  }
   `}
   // Bend grass blades, leaving the stalk of an independently
   // instanced flower in contact with the flower.
@@ -9043,6 +9112,10 @@ ${WILD_PETAL_VERTEX}
       transformed += pressure;
     }
     transformed.y -= load*chiT*chiT*max(0.,transformed.y);
+    // Sink the base into variable snow cover. A buried blade meets
+    // the snow surface where its arch crosses it, even on level ground.
+    float depth = uBladeSnow*(.009+.051*(1.-stand)+.009*weave);
+    transformed.y -= depth;
   }
   // A mat has leafy stems only. Suppress the individual grass culms.
   if (aChiFamily < -.5 && aSide.w == 3.) transformed = vec3(0.);
@@ -9218,10 +9291,13 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float chiPixel = min(0.16, 0.35 * fwidth(bladeX));
   for (int i = 0; i < 3; i++) {
     float j = float(i);
-    float top = i == 1 ? 1.0 : (i == 0 ? 0.89 : 0.76);
+    // One tall blade retains the recorded extent. Neighbours vary
+    // across the patch without changing shape as the camera turns.
+    float turn = fract(vChiDither*3.71+j*.38);
+    float top = i == 1 ? 1.0 : .71+.23*turn;
     float t = vChiBotany.y / top;
     float centre = (j + 0.5) / 3.0
-      + 0.085 * sin(t * 3.14159 + j * 2.1) * t * t;
+      + .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;
     float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)
       * smoothstep(0.0, 0.08, t);
     float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);
@@ -9367,7 +9443,7 @@ if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBota
       shader.vertexShader = gpuNear.glsl + v;
     };
   }
-  mat.customProgramCacheKey = () => `flora-botanical-7-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
+  mat.customProgramCacheKey = () => `flora-botanical-8-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
   mat.needsUpdate = true;
   return mat;
 }
