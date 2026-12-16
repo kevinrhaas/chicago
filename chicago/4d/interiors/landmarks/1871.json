@@ -1,0 +1,13 @@
+{
+ "schema": "interior-landmarks/1",
+ "year": 1871,
+ "note": "The 1871 landmarks a visitor can walk into: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, and its plan (interiors/landmarks/<file>). Written by tools/build_landmark_interiors_1871.mjs.",
+ "landmarks": [
+  {
+   "id": "crosbys_opera_house_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "plan": "crosbys_opera_house_1871.plan.json"
+  }
+ ]
+}

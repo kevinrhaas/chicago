@@ -348,6 +348,10 @@ export function probeLayout(plan) {
     if (X.n * Y.n * Z.n <= PROBE_MAX) break;
     sp *= 1.05;
   }
+  // With a wide landmark, the spacing can exceed the entrance hall's width.
+  // An odd count puts a column of probes on the centreline. Otherwise both
+  // nearest columns at Crosby's are in shops, leaving the hall's meter at zero.
+  if (plan.kit === 'landmark' && X.n > 2 && X.n % 2 === 0) X.n--;
   const res = [X.n, Y.n, Z.n], min = [X.a, Y.a, Z.a], max = [X.b, Y.b, Z.b];
   const count = res[0] * res[1] * res[2];
   const room = new Int16Array(count).fill(-1);
@@ -577,7 +581,9 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       // T-4096: a visitor who lights a room's lamps, or puts them out, is obeyed over the rule
       for (let i = 0; i < rooms.length; i++) {
         const asked = bake.lampsSet.get(rooms[i].id);
-        lit[i] = lampsIn[i].length && (asked ?? luminance(dayOnly[i]) < luminance(lampOnly[i])) ? 1 : 0;
+        // The auditorium's house lights are lit for a visit even in daylight.
+        const house = lampsIn[i].some((l) => l.tags.includes('house_lights'));
+        lit[i] = lampsIn[i].length && (asked ?? (house || luminance(dayOnly[i]) < luminance(lampOnly[i]))) ? 1 : 0;
       }
       yield;
       const bounce = bounceOf(links, surface, rooms.map((_, i) => dayFlux[i].map((v, c) => v + (lit[i] ? lampFlux[i][c] : 0))));

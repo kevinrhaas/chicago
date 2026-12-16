@@ -1102,6 +1102,7 @@ export function createHud({
       }
     }
     paintViewKey(state.view ?? null, stopKey);
+    paintRideActions(state.rideActions ?? []);
     banner.dataset.kind = state.kind ?? 'travel';
     banner.removeAttribute('hidden');
   }
@@ -1149,6 +1150,28 @@ export function createHud({
     viewKey.querySelector('.tb-view-word').textContent = view.label ?? '';
     viewKey.title = view.title ?? view.label ?? '';
     viewKey.setAttribute('aria-label', view.title ?? view.label ?? '');
+  }
+
+  // Keep the same buttons across the tracker's periodic repaints so a press or keyboard
+  // focus survives. Other travel modes clear the row.
+  let rideKeys = null, rideActions = [];
+  function paintRideActions(actions) {
+    const same = actions.length === rideActions.length && actions.every((a, i) => a.id === rideActions[i].id && a.label === rideActions[i].label);
+    rideActions = actions;
+    if (same) return;
+    if (!rideKeys) {
+      rideKeys = doc.createElement('div');
+      rideKeys.className = 'tb-actions';
+      banner.append(rideKeys);
+    }
+    rideKeys.replaceChildren(...actions.map(({ label }, i) => {
+      const key = doc.createElement('button');
+      key.type = 'button';
+      key.className = 'tb-view';
+      key.textContent = label;
+      key.addEventListener('click', () => rideActions[i]?.press());
+      return key;
+    }));
   }
 
   // ---- Go to ---------------------------------------------------------------
