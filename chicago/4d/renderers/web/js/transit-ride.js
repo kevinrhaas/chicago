@@ -90,10 +90,13 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
   let stepping = null;   // getting off: { seat, spot, level, begun } while the eye steps down
   let target = null;     // the car Board would take now: { source, car }
 
-  const boardLabel = () => `${target?.car?.waiting ? 'Wait and board' : 'Board'} the ${target?.car?.word ?? 'train'}`;
-  const board = {
-    id: 'board', iconName: 'enter',
-    get label() { return boardLabel(); },
+  const boardAction = (upper) => ({
+    id: upper ? 'board-upper' : 'board', iconName: 'enter',
+    get label() {
+      const verb = target?.car?.waiting ? 'Wait and board' : 'Board';
+      return target?.car?.upperDeck ? verb + (upper ? ' · Upper deck' : ' · Lower deck')
+        : verb + ' the ' + (target?.car?.word ?? 'train');
+    },
     get to() { return riding ? 'on' : 'off'; }, said: '',
     refuse: () => {
       if (!target) return 'Nothing to board here';
@@ -101,8 +104,9 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       return null;
     },
     // T-3553: the step lasts while the eye walks on (at once under reduced motion)
-    steps: [{ label: 'Stepping aboard', run: (t) => { if (t === 0) start(); }, until: () => !ride.stepping, timeout: 6 }],
-  };
+    steps: [{ label: 'Stepping aboard', run: (t) => { if (t === 0) start(upper); }, until: () => !ride.stepping, timeout: 6 }],
+  });
+  const board = boardAction(false), upstairs = boardAction(true);
   // A fair passenger can signal at any time, but may only step onto
   // a designated landing. The request stays with this particular car.
   const request = {
@@ -125,14 +129,15 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     steps: [{ label: 'Stepping down', run: (t) => { if (t === 0) leave('off'); }, until: () => !ride.stepping, timeout: 6 }],
   };
   const thing = { id: 'transit:board', name: 'Train', kind: 'transit', states: ['off', 'on'], state: 'off',
-    at: null, reach: BOARD_REACH_M + 1.5, actions: { off: [board],
+    at: null, reach: BOARD_REACH_M + 1.5, actions: {
+      get off() { return target?.car?.upperDeck ? [board, upstairs] : [board]; },
       get on() { return [riding?.kind === 'fair' && !riding.last?.stop ? request : alight]; }
     } };
 
-  function start() {
+  function start(upper) {
     if (!target) return false;
     const { source } = target;
-    const car = source.prepare ? source.prepare(target.car) : target.car;
+    const car = source.prepare ? source.prepare(target.car, {upper}) : target.car;
     if (!car) { say('No departure available here'); return false; }
     if (boardWay.moves && (car.transfer || target.car.waiting)) transfer();
     riding = { source, id: car.id, name: car.name, word: car.word, kind: car.kind, lastHeading: null, last: null, u: car.boardU ?? null, travel: null, stepOn: boardWay.moves && !car.transfer };

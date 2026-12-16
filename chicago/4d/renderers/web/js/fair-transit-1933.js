@@ -34,7 +34,7 @@ export function fairTransit1933(services, reduce = reducedMotion) {
       const car=at(point);
       // Offer the fixed stop even when the car is away. The ray for a
       // click can also hit the actual car alongside it.
-      offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,
+      offers.push({id,kind:'fair',word:car?.word ?? word,name:stop.name,station:point,waiting:!car,upperDeck:!!point.line.upperDeck,
         e:stop.e,n:stop.n,y:stop.y ?? car?.y ?? 0,length:1,width:0,height:2,yaw:0,speed:0,
         hit:car && {e:car.body?.e ?? car.e,n:car.body?.n ?? car.n,y:car.y,
           yaw:Math.PI-(car.travel ?? car.heading)/degrees, height:car.height ?? 3,
@@ -43,7 +43,7 @@ export function fairTransit1933(services, reduce = reducedMotion) {
     return offers;
   }
 
-  function prepare(offer) {
+  function prepare(offer,{upper=false}={}) {
     const {line,stop} = offer.station;
     let car=at(offer.station);
     if (!car) {
@@ -54,17 +54,20 @@ export function fairTransit1933(services, reduce = reducedMotion) {
       car=at(offer.station);
     }
     if (!car) return null;
-    active={line,id:car.id};
+    // Deck choice belongs to this passenger only. Keep the car origin on
+    // the lower floor for chase views, station picking and the next trip.
+    active={line,id:car.id,rise:upper && line.upperDeck || 0};
     line.hold(car.id,true);
     line.riding?.(car.id,true);
-    return {...car,kind:'fair',transfer:transfer(car,stop)};
+    const name=line.upperDeck ? car.name+(active.rise?' · Upper deck':' · Lower deck') : car.name;
+    return {...car,name,kind:'fair',transfer:transfer(car,stop)};
   }
   function seat(id) {
     if (id !== active?.id) return null;
     const car=active.line.cars().find(c=>c.id===id);
     if (!car) return null;
     const stop=car.stop && parked(car,car.stop) ? car.stop : null;
-    return {...car,stop,transfer:stop && transfer(car,stop),
+    return {...car,stop,y:car.y+active.rise,transfer:stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
   }
   function release(id) {
