@@ -457,7 +457,7 @@ float goodsLine(float t, float pitch, float hw) {
   return material;
 }
 
-export function buildRiverFront({ decks = [], props = null, detail = 'full', confidence = null } = {}) {
+export function buildRiverFront({ terrain, decks = [], props = null, detail = 'full', confidence = null } = {}) {
   const cells = new Map();
   const cellOf = (e, n) => {
     const key = `${Math.floor(e / CELL_M)},${Math.floor(n / CELL_M)}`;
@@ -535,7 +535,17 @@ export function buildRiverFront({ decks = [], props = null, detail = 'full', con
         buf.box(at(t, bottom, .18), u, s, .3, top - bottom, .3, tone(C.pile, .8 + r() * .6), false, C.cap);
         if (open && k % 2 === 0 && k + 1 < piles) {
           const low = reverse ? t + step : t, high = reverse ? t : t + step;
-          buf.beam(at(low, WATER_Y + .48, -.02), at(high, y - .53, -.02), .18, C.cap);
+          // The bank can rise above the water between the piles. Seat the
+          // whole brace above it, with both ends inside the fender timbers.
+          const head = y - .53;
+          let foot = WATER_Y + .48;
+          if (terrain) {
+            for (const f of [0, .5, 1]) {
+              const p = at(low + (high - low) * f, 0, .09);
+              foot = Math.max(foot, terrain.surfaceHeight(p[0], -p[2]) + .26);
+            }
+          }
+          if (foot < head - .55) buf.beam(at(low, foot, .18), at(high, head, .18), .18, C.cap);
         }
         census.piles++;
       }

@@ -74,3 +74,21 @@ test('Docks keep the cell batch and phone release policy, with fire ranges only 
   assert.equal(v0, 0);
   assert.equal(v1+1, cargo.geometry.attributes.position.count);
 });
+
+test('Braces land above a sloping bank and stay off a bank up to the deck', () => {
+  const q = quays.find(q => q.id === 'quay_main_stem_03_left_01');
+  function braces(height) {
+    const terrain = { surfaceHeight: () => height };
+    const { normal, position } = buildRiverFront({ decks: [q], terrain }).meshes[0].geometry.attributes;
+    const ys = [];
+    for (let i = 0; i < normal.count; i++) {
+      const y = Math.abs(normal.getY(i));
+      if (y > .01 && y < .99) ys.push(position.getY(i));
+    }
+    return ys;
+  }
+  const low = braces(0), raised = braces(1.4);
+  assert(raised.length && raised.length === low.length);
+  assert(Math.min(...low) < 1 && Math.min(...raised) > 1.4);
+  assert.equal(braces(q.y).length, 0);
+});

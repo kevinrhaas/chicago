@@ -1555,7 +1555,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
   let riverFront=null;
   if (doc.scene==='1871') try {
-    riverFront=buildRiverFront({decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
+    riverFront=buildRiverFront({terrain,decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
     for (const material of riverFront.materials) materials.add(material);
     for (const mesh of riverFront.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.riverFront=riverFront.census;

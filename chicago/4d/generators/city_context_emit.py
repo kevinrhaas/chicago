@@ -939,6 +939,47 @@ def hoist_beam(m, side, x, w, d, h, fam, top):
 GABLE_WINDOW = {"half_w": .65, "y": (.35, 2.05), "out_m": .03}
 
 
+# T-4388. Whitefield's Rush Street sheet, especially the masonry block at
+# lower right, and Carbutt 188, behind the ships. The pilaster strips and
+# raised ends belong to a type, not an identification of any of these lots.
+WORKS_VIEWS = {"aic_198675_carbutt_river_from_rush_street_bridge",
+               "loc_pga_08309_whitefield_rush_street_bridge_1861"}
+
+
+def works_front(m, t, levels, far):
+    """Give the brick works a raised roof edge and deep bays at the loading front."""
+    w, d, h = t["width_m"], t["depth_m"], t["eave_m"]
+    bays = t["front_bays"]
+    bay = w / bays
+    # The end walls rise above the low roof. The same silhouette on both
+    # tiers keeps the skyline in place as a block changes distance.
+    for x in (-w / 2 + .15, w / 2 - .15):
+        m.box(x-.15, x+.15, h+.18, h+.69, -d/2, d/2, "brick_wall", "stone_trim")
+    if far:
+        return
+
+    # Vertical brickwork catches the light along each pier. Keep the
+    # entrance leaves clear (the broadest take .70 of their bay) and
+    # stop under the existing corbel table. No new materials or draws.
+    for i in range(bays + 1):
+        x = -w / 2 + i * bay
+        left = max(-w/2, x - .22)
+        right = min(w/2, x + .22)
+        m.box(left, right, .30, h-.50, -d/2-.15, -d/2, "brick_wall", back=False, cap=False)
+        m.box(left, right, h-.78, h-.50, -d/2-.25, -d/2-.15,
+              "brick_trim", bottom=True, back=False)
+    # A projecting sill at each loft door, below the original hoist beam.
+    # bay_kind counts from opposite ends on the two elevations.
+    x = -w/2 + (bays//2 + .5) * bay
+    for side, sign in ((0, -1), (1, 1)):
+        for floor in range(1, t["storeys"]):
+            if bay_kind(t, side, floor, bays//2, bays) != "hoist":
+                continue
+            cx, y = -sign * x, levels[floor]
+            z0, z1 = sorted((sign*d/2, sign*(d/2+.34)))
+            m.box(cx-.32*bay, cx+.32*bay, y-.16, y, z0, z1, "stone_trim", bottom=True)
+
+
 def build_mesh(t, slots, far=False, ring=False):
     m = Mesh(slots)
     w, d, h, rise = (t[k] for k in ("width_m", "depth_m", "eave_m", "rise_m"))
@@ -991,6 +1032,8 @@ def build_mesh(t, slots, far=False, ring=False):
             m.box(-w/2-.02, w/2+.02, h-.5, h-.2, -d/2-.14, d/2+.14, f"{fam}_wall", f"{fam}_wall", bottom=True)
         m.box(-w/2-.2, w/2+.2, h-.2, h+.18, -d/2-.2, d/2+.2, f"{fam}_trim", "dark", bottom=True)
         coping = h - .5
+        if t.get("warehouse") or t.get("factory"):
+            works_front(m, t, levels, far)
         if not far:
             m.box(-w/2+.28,w/2-.28,h+.18,h+.21,-d/2+.28,d/2-.28,"dark")
     elif roof == "gable":
@@ -1291,7 +1334,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument("--check",action="store_true"); args=ap.parse_args()
     recipe=json.loads(RECIPE.read_text())
     records = {}
-    citation_ids = sorted(set(recipe.get("citation_sources", recipe["sources"])) | set(recipe["sources"]))
+    citation_ids = sorted(set(recipe.get("citation_sources", recipe["sources"])) | set(recipe["sources"]) | WORKS_VIEWS)
     for source_id in citation_ids:
         source=ROOT/"data/sources"/f"{source_id}.json"
         if not source.exists():

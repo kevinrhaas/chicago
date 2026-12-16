@@ -295,6 +295,26 @@ def south_water_row(site, out):
     return count
 
 
+def water_edge(q):
+    """The river edge, in the same along-bank order as the recorded land edge.
+
+    Decks wind around their footprint. On the opposite bank the first
+    pair of points is the river edge, not the approach (T-4388).
+    """
+    a, b, c, d = q["pts"]
+    land = tuple(q["land_edge"])
+    if land == (a, b):
+        return d, c
+    if land == (d, c):
+        return a, b
+    raise ValueError(f"unrecognized quay land edge: {q['id']}")
+
+
+def water_mid(q):
+    a, b = water_edge(q)
+    return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+
+
 def bank_warehouses(site, out):
     """Warehouses on the dry ground behind the quays, their loading fronts to the water."""
     count = 0
@@ -304,7 +324,7 @@ def bank_warehouses(site, out):
         near.add(b, b["e"], b["e"], b["n"], b["n"])
     for q in quays:
         (p0, p1) = q["land_edge"]
-        mid_w = ((q["pts"][2][0] + q["pts"][3][0]) / 2, (q["pts"][2][1] + q["pts"][3][1]) / 2)
+        mid_w = water_mid(q)
         L = math.dist(p0, p1)
         if L < 8 or max(abs(p0[0]), abs(p0[1])) > CORE:
             continue
@@ -362,7 +382,7 @@ def dress(site, rows):
     g = Grid(60.)
     for q in quays:
         a, b = q["land_edge"]
-        water = ((q["pts"][2][0] + q["pts"][3][0]) / 2, (q["pts"][2][1] + q["pts"][3][1]) / 2)
+        water = water_mid(q)
         g.add((a, b, water), min(a[0], b[0]) - 40, max(a[0], b[0]) + 40, min(a[1], b[1]) - 40, max(a[1], b[1]) + 40)
     out = {}
     for b in rows:
@@ -452,8 +472,8 @@ def spots_and_props(site, rows, dressed, new_rows):
     quays = [d for d in site.doc["walk_decks"] if d["kind"] == "quay"]
     for i, q in enumerate(quays):
         r = rng(q["id"] + ":dock")
-        p0, p1, p2, p3 = q["pts"]
-        a, b = p3, p2
+        p0, p1 = q["land_edge"]
+        a, b = water_edge(q)
         L = math.dist(a, b)
         if L < 4:
             continue
@@ -504,7 +524,7 @@ def yard(site, quays, spots, props):
             continue
         ue, un = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
         ne, nn = -un, ue
-        water = ((q["pts"][2][0] + q["pts"][3][0]) / 2, (q["pts"][2][1] + q["pts"][3][1]) / 2)
+        water = water_mid(q)
         mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
         if (water[0] - mid[0]) * ne + (water[1] - mid[1]) * nn > 0:
             ne, nn = -ne, -nn
