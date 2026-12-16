@@ -196,7 +196,29 @@ function verifyCompactRecord(rel) {
   return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
 }
 const compactInteriors = /^(?:interiors\/(?:landmarks|library|furniture)\/.+|data\/context\/1871\/(?:residents|occupancy))\.json$/;
+const fairContext = 'data/context/1893.json';
+const paving = existsSync(path.join(REPO, fairContext))
+  ? await import('../renderers/web/js/paving-data.js') : null;
 const TRANSFORMED = [
+  { re: /^data\/context\/1893\.json$/,
+    what: 'T-4377: the 1893 fair ships with delta-encoded paving like 1933',
+    gate: 'Decode with the walk reader and compare the full context, including vertex and triangle order',
+    verify: rel => {
+      if (!paving) return rel + ': missing source for packed fair context';
+      const source = JSON.parse(readFileSync(path.join(REPO, rel), 'utf8'));
+      const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+      for (const layer of shipped.fair_walks) {
+        if ('en_cm' in layer || 'triangles' in layer ||
+            typeof layer.delta_cm !== 'string' || typeof layer.delta_triangles !== 'string')
+          return rel + ': expected only packed coordinates and indices for ' + layer.finish;
+        const {coords, indices} = paving.pavingData(layer);
+        layer.en_cm = coords.join(' ');
+        layer.triangles = indices.join(' ');
+        delete layer.delta_cm;
+        delete layer.delta_triangles;
+      }
+      return isDeepStrictEqual(source, shipped) ? null : rel + ': decoded fair context differs from source';
+    } },
   ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
     what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
     gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
@@ -305,7 +327,7 @@ const TRANSFORMED = [
       return isDeepStrictEqual(JSON.parse(readFileSync(src, 'utf8')),
         JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'))) ? null : rel + ': street narration differs from source';
     } },
-  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
+  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
     what: 'T-4189, T-4202, T-4175, T-4364: fair and downtown context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
     gate: 'Every published field, including the order of each list, must equal its authored value',
     verify: verifyCompactRecord },
@@ -484,6 +506,21 @@ const walk = (dir, base = '') => {
 
 
 const problems = packedHeightfields?.verifyPackedHeightfields(REPO, SITE) ?? [];
+if (paving && !existsSync(path.join(SITE, fairContext)))
+  problems.push(fairContext + ': packed fair context is missing');
+
+// T-4377: the ordinary mirror comparison below also checks the contents of
+// each retained catalogue. Check membership here to catch an over-broad prune.
+if (existsSync(path.join(REPO, 'assets/humans/web/photo_faces'))) {
+  for (const library of ['pilot', 'children', 'historical']) {
+    for (const file of ['runtime.json', 'review.json', 'recipe.json']) {
+      const rel = 'data/humans/web/photo_faces/' + library + '/' + file;
+      const required = file === 'runtime.json' || (library === 'historical' && file === 'review.json');
+      if (existsSync(path.join(SITE, rel)) !== required)
+        problems.push(rel + (required ? ': missing visitor catalogue' : ': authoring file in published mirror'));
+    }
+  }
+}
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
   problems.push('Published audio catalogue is missing');
 
