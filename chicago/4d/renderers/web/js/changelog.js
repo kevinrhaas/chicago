@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 3910, ts: '2026-12-16T11:11:58.104Z', date: 'Dec 16, 2026, 5:11 AM CT', title: 'A walk back along the fair promenade', kind: 'fix',
+    items: [
+      'At the 1893 fair, visitors turn and walk back at open path ends without fading away or reappearing across the promenade.',
+    ] },
+  { v: 3909, ts: '2026-12-16T11:11:58.104Z', date: 'Dec 16, 2026, 5:11 AM CT', title: 'Crowds arriving on a busy street', kind: 'improvement',
+    items: [
+      'On Full, more of the work of preparing a new pedestrian happens in the background as you walk.',
+    ] },
   { v: 3908, ts: '2026-12-16T07:28:58.780Z', date: 'Dec 16, 2026, 1:28 AM CT', title: 'Walk the Science Bridge shops', kind: 'feature',
     items: [
       'Climb to the shop windows above the lagoon and walk through the Hall of States arch.',

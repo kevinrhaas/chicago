@@ -65,7 +65,7 @@ async function setup() {
     return { name: 'chicago_blank_pictures' };
   });
   kit = {
-    THREE, loader, ...delta,
+    THREE, loader, ...delta, menswear,
     drapeGarmentsSteps: drape.drapeGarmentsSteps, settleOnBodySteps: drape.settleOnBodySteps, bindLayersSteps: drape.bindLayersSteps,
     cullHiddenSteps: drape.cullHiddenSteps, fairOuterSteps: fair.fairOuterSteps, refineTrimsSteps: trim.refineTrimsSteps,
     layOverSteps: layover.layOverSteps, tuckPitsSteps: pits.tuckPitsSteps, dressCollars: collar.dressCollars, fitCoats: coat.fitCoats,
@@ -118,7 +118,25 @@ self.onmessage = async ({ data }) => {
     const before = k.clothBefore(gltf);
     dress(gltf, sceneId, k);
     const { delta, transfer } = k.takeCloth(gltf, before);
-    self.postMessage({ id, ok: true, delta, ms: performance.now() - t0 }, transfer);
+    const ms = performance.now() - t0;
+    // T-4359. Snapshot the unaltered cloth delta first. The page and the
+    // shared bake each add the tie and sack coat to their own fitted parse.
+    // A missing optional module must never discard successful clothing work.
+    let baked = null;
+    if (typeof data.crowdRun === 'boolean') {
+      const start = performance.now();
+      try {
+        const { packCrowdBody } = await load(new URL('./crowd-body.js', self.location.href).href);
+        k.menswear.splitLapelSilk(gltf.scene);
+        k.menswear.cutSackSkirts(gltf.scene);
+        const result = packCrowdBody(gltf, data.crowdRun);
+        if (result) {
+          baked = { packet: result.packet, ms: performance.now() - start };
+          transfer.push(...result.transfer);
+        }
+      } catch (error) { baked = { error: String(error?.message ?? error) }; }
+    }
+    self.postMessage({ id, ok: true, delta, ms, baked }, transfer);
   } catch (err) {
     self.postMessage({ id, ok: false, error: String(err?.message ?? err) });
   }
