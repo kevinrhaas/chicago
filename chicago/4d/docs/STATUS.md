@@ -51,6 +51,20 @@ Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
 
+## A shoulder bundle at different distances (T-4361, 15 December 2026)
+
+The shared walker now carries a bundle on the same shoulder joint as the
+close figure. The pose bake records the right upper arm for each frame.
+A walker between frames blends those positions along with the body. A
+figure without that joint keeps the height-based attachment. The main
+calico shape has the close bundle’s dimensions and offset. The knot still
+belongs to the close model. The distant arm does not have a separate
+carrying pose.
+
+The crossing test checks that the attachment moves less than 5 cm relative
+to the walker at each change of detail. It also checks a runner, a standing
+carrier and a body without a skeleton. Foot contact on steps remains open.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 In Full detail, a moving route walker refreshes a held pose after 1/75 s

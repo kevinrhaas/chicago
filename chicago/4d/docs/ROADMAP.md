@@ -5,6 +5,14 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## Following a carried load (T-4361, 15 December 2026)
+
+The close shoulder and the shared body used different attachment points.
+Keep the joint samples with the pose data, including when moving a bake
+to another thread. Test both directions of the distance change and keep
+the load visible throughout the fade. T-4318 still covers hand placement,
+arm poses and clothing where the load touches the figure.
+
 ## Walking while a street loads (T-4346, 15 December 2026)
 
 Keep the straight crossings and competing arrivals in the gate. Track time

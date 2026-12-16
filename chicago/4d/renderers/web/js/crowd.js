@@ -207,7 +207,7 @@ export const SOLID_AHEAD_M = 0.6;
 export const LOADS = Object.freeze({
   // T-3553: colours are sRGB (as a picture's); a bundle is the calico the same walker carries as
   // a whole figure near (stage-props.js GOODS.bundle), never the near-white a linear reading made it.
-  bundle: Object.freeze({ size: Object.freeze([0.42, 0.34, 0.36]), at: Object.freeze([0.2, 0.86, -0.02]), colours: Object.freeze([[0.541, 0.353, 0.282]]) }),
+  bundle: Object.freeze({ size: Object.freeze([0.48, 0.34, 0.42]), at: Object.freeze([0.2, 0.86, -0.02]), colours: Object.freeze([[0.541, 0.353, 0.282]]) }),
   bed: Object.freeze({ size: Object.freeze([0.95, 0.36, 0.36]), at: Object.freeze([0, 0.83, -0.24]), colours: Object.freeze([[0.78, 0.74, 0.66], [0.6, 0.52, 0.44], [0.66, 0.56, 0.5]]) }),
   trunk: Object.freeze({ size: Object.freeze([0.5, 0.42, 0.8]), at: Object.freeze([0.15, 0, -1.3]), colours: Object.freeze([[0.3, 0.2, 0.13], [0.22, 0.16, 0.12], [0.42, 0.3, 0.18]]) }),
   // T-4172 (L9): the river front's and the drays' hauls, as the hand carries them near (human-tasks.js
@@ -626,7 +626,12 @@ function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), ru
   const vatH = Math.ceil((count * frames) / vatW);
   const data = new Uint16Array(vatW * vatH * 4);
   const rest = new Float32Array(count * 3);
+  // T-4361. The close bundle rests on upperarm_r. Record that joint alongside the
+  // poses already baked for the shared body, before the private clone goes away.
+  const shoulder = root.getObjectByName('upperarm_r');
+  const shoulderFrames = shoulder?.isBone ? new Float32Array(frames * 3) : null;
   function* writeFrame(f) {
+    if (shoulderFrames) v.setFromMatrixPosition(shoulder.matrixWorld).toArray(shoulderFrames, f * 3);
     for (let r = 0; r < count; r++) {
       if ((r & 255) === 0) yield;
       placeOf(reps[r].entry, reps[r].index, v);
@@ -778,7 +783,7 @@ function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), ru
   vat.generateMipmaps = false;
   vat.needsUpdate = true;
   return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, walkStride, walkOrigin, vatBytes: data.byteLength, runFrames, runStride,
-    slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
+    shoulderFrames, slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
 }
 
 /** The vertex half of the animation texture, for any lit or unlit material. */
@@ -1760,7 +1765,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       : kind === 'keg' ? new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), 8)
       // a sack: a stuffed cloth, round-ended, lying along the shoulder
       : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, 2, 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
-      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, h / 2, 0)
+      // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
+      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, 0.12, -0.16)
         : kind === 'trunk' ? trunkGeometry(w, h, d)
           : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
@@ -2324,6 +2330,18 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.lag = 0;
         // Keep the incoming clip on this footfall while its model streams in.
         if (p.walker && !p.walker.standing) p.walker.actor.phase = p.cycle;
+        // The bundle follows the same pose across the mesh-to-card fade.
+        const shoulder = p.load === 'bundle' ? b.body.shoulderFrames : null;
+        let fa = WALK_FRAMES, ft = 0;
+        if (p.walk && (p.wm > 0 || shoulder)) {
+          if (running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
+          else {
+            // Keep the actual heel-strike phase on the person. Only the
+            // sampled texture starts a little after the left heel strike.
+            const f = ((p.cycle + 1 - b.body.walkOrigin) % 1) * WALK_FRAMES;
+            fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f);
+          }
+        }
         // T-3553: past the middle tier's cap, one who would be a middle body is a card, not nobody.
         let wf = p.wf;
         if (p.wm > 0 && !(b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
@@ -2333,14 +2351,6 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
           m4.compose(w3, q, s3);
           b.mesh.setMatrixAt(i, m4);
-          let fa = WALK_FRAMES, ft = 0;
-          if (p.walk && running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
-          else if (p.walk) {
-            // Keep the actual heel-strike phase on the person. Only the
-            // sampled texture starts a little after the left heel strike.
-            const f = ((p.cycle + 1 - b.body.walkOrigin) % 1) * WALK_FRAMES;
-            fa = Math.floor(f) % WALK_FRAMES; ft = f - Math.floor(f);
-          }
           b.attrs.a.setXYZW(i, fa, i, ft, p.wm);
           const sk = p.look.skin, hr = p.look.hair;
           b.attrs.skin.setXYZW(i, sk[0], sk[1], sk[2], p.look.cloth);
@@ -2366,12 +2376,20 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const l = loadMesh(p.load);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
-            const hr = (p.hd * Math.PI) / 180, fe = Math.sin(hr), fn = Math.cos(hr);
-            const right = sp.at[0], ahead = sp.at[2];
-            const bob = p.load === 'trunk' ? 0 : 0.025 * Math.sin(p.cycle * Math.PI * 4);
-            const le = p.e + fe * ahead + fn * right, ln = p.n + fn * ahead - fe * right;
-            loadP.set(le, p.yd + sp.at[1] * hgt + bob, -ln);
             loadQ.setFromAxisAngle(up, yaw);
+            if (shoulder) {
+              // Match the pose blend in vatVertex. The close walker puts
+              // the tie 5 cm above the scaled joint, in world metres.
+              const next = !p.walk ? fa : running ? WALK_FRAMES + 1 + (fa - WALK_FRAMES) % RUN_FRAMES : (fa + 1) % WALK_FRAMES;
+              loadP.fromArray(shoulder, 3 * fa).lerp(w3.fromArray(shoulder, 3 * next), ft).multiplyScalar(sc).applyQuaternion(loadQ);
+              loadP.x += p.e; loadP.y += p.yd + 0.05; loadP.z -= p.n;
+            } else {
+              const hr = (p.hd * Math.PI) / 180, fe = Math.sin(hr), fn = Math.cos(hr);
+              const right = sp.at[0], ahead = sp.at[2];
+              const bob = p.load === 'trunk' ? 0 : 0.025 * Math.sin(p.cycle * Math.PI * 4);
+              const le = p.e + fe * ahead + fn * right, ln = p.n + fn * ahead - fe * right;
+              loadP.set(le, p.yd + sp.at[1] * hgt + bob, -ln);
+            }
             l.mesh.setMatrixAt(j, m4.compose(loadP, loadQ, loadS));
             const cs = sp.colours[p.loadHue ??= Math.floor(hash01(`load:${p.key}`) * sp.colours.length)];
             loadC.setRGB(cs[0], cs[1], cs[2], THREE.SRGBColorSpace);
