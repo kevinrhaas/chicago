@@ -18,7 +18,8 @@ def check():
     nodes = south_nodes(scene['batches'])
     rows = scene['south_fronts']
     sites = {r['id'].removeprefix('south_1893_'): r for r in rows}
-    assert len(sites) == len(rows) == 583
+    assert len(sites) == len(rows) == 639
+    assert len([key for key in sites if not key.startswith('indiana_')]) == 583
     sixteenth = [r for k, r in sites.items() if k.startswith('sixteenth_')]
     assert len(sixteenth) == 36
     houses = [sites[f'sixteenth_{i}'] for i in range(54, 0, -2)]

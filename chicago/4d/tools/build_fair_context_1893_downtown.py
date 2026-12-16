@@ -15,6 +15,7 @@ from south_streets_1893 import south_nodes, south_streets, SOUTH_SOURCES
 from south_station_1893 import south_station
 from south_fronts_1893 import south_fronts
 from sixteenth_1893 import sixteenth_fronts
+from south_additions_1893 import south_additions
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
@@ -132,6 +133,7 @@ def compile_context(streets, mask, heightfield, massing):
     sources.extend(source for front in fronts for source in front['source_ids'])
     southern = south_fronts(south_nodes(batches.values()), land_box, water, road_bands, fronts, terminal)
     southern.extend(sixteenth_fronts(batches.values(), land_box, water, road_bands, southern))
+    southern.extend(south_additions(batches.values(), land_box, water, road_bands, southern))
     sources.extend(source for site in southern for source in site['source_ids'])
     sources.extend(source for house in houses for source in house['source_ids'])
     yards = prairie_yards(land_box, water, road_bands, houses)

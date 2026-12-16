@@ -410,6 +410,21 @@ function store(g,front,h,style,light,variant) {
     }
   }
   // A flush false front and rolled duck shade fit between the lot lines.
+  if (style.attached) {
+    // A brick parapet and paired party piers frame the timber displays.
+    panel(0,top,length,h-top,.038,style.wall);
+    for (const edge of [0,length-.144]) {
+      course(edge,.067,.144,h-.067,.141,style.wall,true);
+      course(edge,.063,.144,.242,.16,BASE,true);
+      course(edge,top-.082,.144,.139,.158,style.trim,true);
+    }
+    course(0,top+.073,length,.368,.074,style.paint);
+    course(0,h-.098,length,.098,.169,style.trim,true);
+    if (!light) for(let k=0;k<18;k++) {
+      course((k+.17)*length/18,h-.215,.66*length/18,.113,.119,style.wall,true);
+    }
+    return;
+  }
   panel(0,top,length,h-top,.038,style.paint);
   panel(.124,top+.089,length-.248,.408,.049,SHADE);
   course(0,h-.146,length,.146,.18,style.trim,true);
@@ -516,7 +531,8 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0,profile='') {
   const attic=profile==='brick-attic' || profile==='brick-row-attic';
   const attached=profile==='frame-row' || profile==='brick-row' ||
     profile==='brick-row-step' || profile==='brick-row-attic';
-  const wood=stall || (dwelling && (projected || profile==='frame' || profile==='frame-row' || (!profile && v!==3)));
+  const wood=(stall && !attached) || (hotel && profile==='frame') ||
+    (dwelling && (projected || profile==='frame' || profile==='frame-row' || (!profile && v!==3)));
   const porch=dwelling && wood;
   const pitched=dwelling && !attic && profile!=='brick-row';
   const style={
@@ -531,7 +547,7 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0,profile='') {
   const front=d/2-(shop ? 1.187 : stall ? .18 : stairs+.094);
   const rear=-d/2+(stall ? .083 : .297);
   // Keep every projection, including its trim, inside the measured lot.
-  const half=w/2-(stall ? .087 : projected ? .937 : attached ? .006 : .293), width=2*half;
+  const half=w/2-(attached ? .006 : stall ? .087 : projected ? .937 : .293), width=2*half;
   const cut=shop?1.443:0;
   const a=[-half,front], b=[half,front], c=[half,rear], e=[-half,rear];
   const plan=!shop?[a,b,c,e]:direction>0?
@@ -672,7 +688,12 @@ export function drawNeighbor(g,light,type,w,d,h,variant=0,profile='') {
   }
   if (hotel) {
     // Centred entrance and a dressed ground floor on a wider lodging block.
-    head.panel(0,floor,width,band,.011,'#b8ae95');
+    if (wood) {
+      if (!light) for(let y=floor+.144;y<h-.52;y+=.181) {
+        head.panel(0,y,width,.012,.008,'#867864');
+      }
+      for(const u of [0,width-.153]) head.course(u,floor,.153,h-floor-.48,.06,style.trim,true);
+    } else head.panel(0,floor,width,band,.011,'#b8ae95');
     head.course(0,floor+band-.172,width,.172,.174,style.trim);
     const bays=width<10 ? 3 : width<16 ? 5 : 7;
     const span=width/bays;

@@ -7,7 +7,14 @@ The 1892 *Lakeside annual directory of the city of Chicago* lists **42 of the 19
 | North of the Midway | 66 | 19 | 47 |
 | South of the Midway, excluding the first Oglesby survey | 125 | 22 | 103 |
 | Oglesby 6405, 6407 and 6409 | 3 | 1 | 2 |
-| Total | 194 | 42 | 152 |
+| First survey subtotal | 194 | 42 | 152 |
+| Cottage Grove, east side | 12 | 2 | 10 |
+| Ellis, west side north of the Midway | 2 | 2 | 0 |
+| Ellis south of the Midway | 61 | 2 | 59 |
+| Woodlawn Avenue south of the Midway | 42 | 5 | 37 |
+| Total | 311 | 53 | 258 |
+
+The [Ellis and Cottage Grove](HYDE-LOTS.md) and [Woodlawn Avenue](WOODLAWN-LOTS.md) surveys added 142 frontages. After 25 new Blue Book matches, the directory confirmed eleven more. The 1892 line for 6410 Woodlawn breaks before “av.”, which continues on the next line of the same column on leaf 659. Several apparent matches at 5801 Cottage Grove actually read 801. The numbers from these lines stay out of the 1893 labels.
 
 A listing supports the existence of an address before the fair. It cannot establish the occupants, business use or even the survival of the building on July 1, 1893. The shapes and materials still come from the later 1895 Sanborn survey. Omitted addresses might have been occupied. The six buildings with multiple numbers retain their common envelopes and no single door label.
 
@@ -21,7 +28,7 @@ With PyMuPDF installed, run this optional search from the project root.
 python3 tools/woodlawn_addresses_1893.py /path/to/1892.pdf > /tmp/leads.csv
 ```
 
-The script searches the alphabetical listings on leaves 48–844. It joins broken words and tests common OCR substitutions to find possible matches. Running it on the cited PDF with PyMuPDF 2.2 produced 173 candidates, including all 42 accepted positions. Examine the scan at each candidate. Read across line breaks within the same column. Confirm both the entire number and the avenue. In particular, distinguish Sheridan Avenue from Sherman and South Halsted. Use the contemporary names Sheridan and Oglesby south of the Midway where the atlas also gives Kimbark and Monroe. The build reads the reviewed CSV and needs neither PyMuPDF nor the PDF.
+The script searches the alphabetical listings on leaves 48–844. It joins broken words and tests common OCR substitutions to find possible matches. Running it on the cited PDF with PyMuPDF 2.2 produced 262 candidates, including all 53 accepted positions. Examine the scan at each candidate. Read across line breaks within the same column. Confirm both the entire number and the avenue. In particular, distinguish Sheridan Avenue from Sherman and South Halsted. Use the contemporary names Sheridan and Oglesby south of the Midway where the atlas also gives Kimbark and Monroe. The build reads the reviewed CSV and needs neither PyMuPDF nor the PDF.
 
 ## Checks against other evidence
 

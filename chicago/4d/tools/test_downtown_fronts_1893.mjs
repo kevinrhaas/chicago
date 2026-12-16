@@ -12,10 +12,10 @@ const THREE=await import('three');
 const {createDowntownFronts}=await import('../renderers/web/js/downtown-fronts-1893.js');
 const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json',import.meta.url)));
 const {downtown_fronts:fronts}=await read('context/1893_downtown');
-assert.equal(fronts.length,457);
+assert.equal(fronts.length,470);
 const keyed=fronts.filter(r=>r.confidence==='reconstructed');
-assert.equal(keyed.length,64);
-assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,174);
+assert.equal(keyed.length,66);
+assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,222);
 assert.equal(new Set(fronts.map(s=>s.id)).size,fronts.length);
 const byId=id=>fronts.find(r=>r.id==='downtown_1893_'+id);
 assert.equal(byId('masonic').height_m,92.659);
@@ -33,8 +33,23 @@ assert.ok(byId('mandel').source_ids.includes('chicago_telephone_1892_downtown'))
 assert.ok(byId('reeves').source_ids.includes('blue_book_1893_downtown_addresses'));
 assert.deepEqual(byId('leiter').faces,[0,2,3]);
 const telephone='chicago_telephone_1892_downtown', blueBook='blue_book_1893_downtown_addresses';
-assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,92);
+assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,138);
+for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
+  const record=byId(key);
+  assert.equal(record.confidence,'reconstructed');
+  assert.deepEqual(record.faces,[1,2]);
+  assert.equal(record.stories,floors);
+  assert.ok(Math.abs(record.height_m-feet*.3048)<.001);
+  assert.equal(record.guide_pages,'159–160');
+}
+assert.ok(byId('standard_oil').source_ids.includes(telephone));
+for(const row of [['spies','porter','george','love','reid_murdoch','cheese','davis','inderrieden','ingram','webber','felix','standard_oil','beach','mauran','dennehy','udell','loyal'],
+  ['magee','boynton','kieckhefer','howe_scale','tansill','burley','seeberger','hibbard','hsb_block','stamping','mccormick_lake'],
+  ['dietz','raynolds','woodrough','wilkins','morton','mcneil'],['monheimer','ruprecht','central_restaurant','dyche','gould']]) {
+  for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).e<byId(row[i]).e,row[i]);
+}
 for(const [key,side,source] of [['boston',1,telephone],['thayer',3,blueBook],['sewing',1,blueBook],
+  ['spies',2,telephone],['bliss',2,telephone],['stamping',0,telephone],['quan',1,telephone],
   ['koelling',3,telephone],['manufacturers',3,telephone],['coble',1,telephone],['heroy',1,telephone]]) {
   const r=byId(key);
   assert.equal(r.confidence,'conjectural',key);
@@ -43,7 +58,7 @@ for(const [key,side,source] of [['boston',1,telephone],['thayer',3,blueBook],['s
 }
 assert.equal(byId('engine_house').stories,3);
 for(const row of [['morse','gossage','fish','boston','dairy_kitchen'],
-  ['meriden','rawson','freund','gloves','alaska'],['mccormick_lake','coble','morrill','dearborn_block']]) {
+  ['meriden','rawson','freund','gloves','alaska'],['loyal','quan','sherman','mccormick_lake','coble','morrill','dearborn_block']]) {
   for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).n>byId(row[i]).n,row[i]);
 }
 for(const id of new Set(fronts.flatMap(s=>s.source_ids))) {
@@ -89,6 +104,14 @@ for(const detail of ['full','light']) {
     assert.equal(tile.pick(hit.faceIndex).id,r.id);
     return 2.5-hit.distance;
   }
+  if(detail==='full') {
+    assert.ok(frontage('cheese',2,.114,.8)>.6);
+    assert.ok(frontage('davis',2,1/6,3.7)>1.3);
+  }
+  assert.ok(frontage('loyal',1,1/3,12)>.29);
+  assert.ok(frontage('standard_oil',2,.5,11)>.29);
+  assert.ok(frontage('tremont',2,.5,27)>.26);
+  for(const y of [11,28])assert.ok(frontage('fair_store',0,.442,y)>.4);
   const books=frontage('thayer',3,1/6,1.21);
   const door=frontage('thayer',3,1/2,1.21);
   if(detail==='full')assert.ok(books-door>.2);

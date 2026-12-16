@@ -11781,14 +11781,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_0_n_2_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_spies",
+      "label": "Joseph Spies & Co.",
+      "note": "Atlas section 34, block 16. Joseph Spies & Co. at 101 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 744.913,
@@ -11814,19 +11815,20 @@
       "faces": [
         2
       ],
-      "stories": 3,
-      "height_m": 12.19,
-      "style": "brick"
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "stone"
     },
     {
-      "id": "downtown_1893_front_0_0_n_3_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_porter",
+      "label": "Porter Bros. Co.",
+      "note": "Atlas section 34, block 16. Porter Bros. Co. at 97–99 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 753.207,
@@ -11857,14 +11859,15 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_0_0_n_4_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_george",
+      "label": "M. George & Co.",
+      "note": "Atlas section 34, block 16. M. George & Co. at 95 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 762.476,
@@ -11890,8 +11893,8 @@
       "faces": [
         2
       ],
-      "stories": 4,
-      "height_m": 15.92,
+      "stories": 3,
+      "height_m": 12.19,
       "style": "brick"
     },
     {
@@ -11933,14 +11936,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_0_n_6_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_love",
+      "label": "C. F. Love & Co.",
+      "note": "Atlas section 34, block 16. C. F. Love & Co. at 89 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 783.943,
@@ -11971,14 +11975,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_0_s_2_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_magee",
+      "label": "Magee Furnace Co.",
+      "note": "Atlas section 34, block 16. Magee Furnace Co. at 86 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 739.44,
@@ -12009,14 +12014,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_0_0_s_3_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_boynton",
+      "label": "Richardson & Boynton Co.",
+      "note": "Atlas section 34, block 16. Richardson & Boynton Co. at 84 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 748.49,
@@ -12085,14 +12091,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_0_s_5_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 34, block 16. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_kieckhefer",
+      "label": "Kieckhefer, Bartling & Co.",
+      "note": "Atlas section 34, block 16. Kieckhefer, Bartling & Co. at 78–80 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 773.26,
@@ -12433,14 +12440,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_1_e_5_0",
-      "label": "State commercial frontage",
-      "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_dyche",
+      "label": "D. R. Dyche & Co.",
+      "note": "Atlas section 34, block 36. D. R. Dyche & Co. at 65 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 796.669,
@@ -12472,30 +12480,31 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_0_1_n_2_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_manila",
+      "label": "75–77 Lake",
+      "note": "Atlas section 34, block 36. Chicago Manila Paper Works at 75–77 Lake and Cribben, Sexton & Co. at 75. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 777.796,
-      "n": -138.77,
+      "e": 779.202,
+      "n": -138.78,
       "pts": [
         [
           774.935,
           -148.618
         ],
         [
-          780.855,
-          -148.652
+          783.663,
+          -148.668
         ],
         [
-          780.669,
-          -128.942
+          783.486,
+          -128.968
         ],
         [
           774.729,
@@ -12510,6 +12519,45 @@
       "style": "mansard"
     },
     {
+      "id": "downtown_1893_monheimer",
+      "label": "Monheimer & Co.",
+      "note": "Atlas section 34, block 36. Monheimer & Co. at 85–87 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 749.345,
+      "n": -235.208,
+      "pts": [
+        [
+          745.764,
+          -245.168
+        ],
+        [
+          753.224,
+          -245.083
+        ],
+        [
+          752.941,
+          -225.273
+        ],
+        [
+          745.455,
+          -225.332
+        ]
+      ],
+      "faces": [
+        0
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "stone"
+    },
+    {
       "id": "downtown_1893_front_0_1_s_2_1",
       "label": "Randolph commercial frontage",
       "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
@@ -12520,24 +12568,24 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 751.346,
-      "n": -235.189,
+      "e": 756.88,
+      "n": -235.136,
       "pts": [
         [
-          746.998,
-          -245.154
+          753.442,
+          -245.081
         ],
         [
-          755.986,
-          -245.052
+          760.589,
+          -244.999
         ],
         [
-          755.712,
-          -225.251
+          760.331,
+          -225.215
         ],
         [
-          746.693,
-          -225.322
+          753.16,
+          -225.271
         ]
       ],
       "faces": [
@@ -12548,34 +12596,35 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_0_1_s_3_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_ruprecht",
+      "label": "John Ruprecht & Co.",
+      "note": "Atlas section 34, block 36. John Ruprecht & Co. at 77–79 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 758.724,
-      "n": -235.118,
+      "e": 766.561,
+      "n": -235.043,
       "pts": [
         [
-          756.204,
-          -245.049
+          760.807,
+          -244.997
         ],
         [
-          761.51,
-          -244.989
+          772.557,
+          -244.863
         ],
         [
-          761.255,
-          -225.208
+          772.34,
+          -225.121
         ],
         [
-          755.931,
-          -225.249
+          760.549,
+          -225.213
         ]
       ],
       "faces": [
@@ -12586,60 +12635,23 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_1_s_4_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_central_restaurant",
+      "label": "73–75 Randolph",
+      "note": "Atlas section 34, block 36. Central Restaurant at 75 Randolph and Sharp & Smith at 73. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 768.405,
-      "n": -235.025,
+      "e": 779.222,
+      "n": -234.921,
       "pts": [
         [
-          761.728,
-          -244.986
-        ],
-        [
-          775.319,
-          -244.832
-        ],
-        [
-          775.111,
-          -225.099
-        ],
-        [
-          761.473,
-          -225.206
-        ]
-      ],
-      "faces": [
-        0
-      ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "stone"
-    },
-    {
-      "id": "downtown_1893_front_0_1_s_5_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 36. Street position, height and facade are approximate. July occupancy is uncertain.",
-      "confidence": "conjectural",
-      "source_ids": [
-        "rand_mcnally_1893_downtown_views",
-        "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
-      ],
-      "guide_pages": "",
-      "e": 780.606,
-      "n": -234.908,
-      "pts": [
-        [
-          775.537,
-          -244.829
+          772.775,
+          -244.861
         ],
         [
           785.869,
@@ -12650,8 +12662,8 @@
           -225.016
         ],
         [
-          775.329,
-          -225.097
+          772.558,
+          -225.119
         ]
       ],
       "faces": [
@@ -12659,7 +12671,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "brick"
+      "style": "stone"
     },
     {
       "id": "downtown_1893_mccormick_block",
@@ -12971,14 +12983,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_0_2_n_2_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 37. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_elison",
+      "label": "Elison, Flersheim & Co.",
+      "note": "Atlas section 34, block 37. Elison, Flersheim & Co. at 84 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 755.209,
@@ -13009,30 +13022,31 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_2_n_3_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 37. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_brunswick_co",
+      "label": "The Brunswick Co.",
+      "note": "Atlas section 34, block 37. The Brunswick Co. at 80–82 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 764.342,
-      "n": -277.063,
+      "e": 763.421,
+      "n": -277.08,
       "pts": [
         [
           758.582,
           -287.07
         ],
         [
-          770.378,
-          -286.813
+          768.53,
+          -286.853
         ],
         [
-          770.088,
-          -267.075
+          768.246,
+          -267.105
         ],
         [
           758.334,
@@ -13042,39 +13056,40 @@
       "faces": [
         2
       ],
-      "stories": 5,
-      "height_m": 19.65,
+      "stories": 4,
+      "height_m": 15.92,
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_0_2_n_4_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 34, block 37. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_bliss",
+      "label": "Bliss, Bullard & Gormley",
+      "note": "Atlas section 34, block 37. Bliss, Bullard & Gormley at 78 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 774.953,
-      "n": -276.86,
+      "e": 772.647,
+      "n": -276.904,
       "pts": [
         [
-          770.597,
-          -286.808
+          768.748,
+          -286.849
         ],
         [
-          779.62,
-          -286.611
+          776.847,
+          -286.672
         ],
         [
-          779.296,
-          -266.924
+          776.533,
+          -266.969
         ],
         [
-          770.305,
-          -267.072
+          768.464,
+          -267.102
         ]
       ],
       "faces": [
@@ -13085,7 +13100,46 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_0_2_n_5_1",
+      "id": "downtown_1893_kranz_randolph",
+      "label": "John Kranz",
+      "note": "Atlas section 34, block 37. John Kranz at 74 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 779.566,
+      "n": -276.772,
+      "pts": [
+        [
+          777.066,
+          -286.667
+        ],
+        [
+          782.392,
+          -286.551
+        ],
+        [
+          782.058,
+          -266.878
+        ],
+        [
+          776.751,
+          -266.966
+        ]
+      ],
+      "faces": [
+        2
+      ],
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "stone"
+    },
+    {
+      "id": "downtown_1893_front_0_2_n_7_1",
       "label": "Randolph commercial frontage",
       "note": "Atlas section 34, block 37. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
@@ -13095,24 +13149,24 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 783.717,
-      "n": -276.692,
+      "e": 787.869,
+      "n": -276.613,
       "pts": [
         [
-          779.838,
-          -286.607
+          785.383,
+          -286.486
         ],
         [
-          787.937,
-          -286.43
+          790.71,
+          -286.369
         ],
         [
-          787.583,
-          -266.787
+          790.346,
+          -266.742
         ],
         [
-          779.514,
-          -266.92
+          785.039,
+          -266.829
         ]
       ],
       "faces": [
@@ -13120,7 +13174,7 @@
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone"
+      "style": "brick"
     },
     {
       "id": "downtown_1893_surety",
@@ -17116,14 +17170,55 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_1_0_w_0_0",
-      "label": "State commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_standard_oil",
+      "label": "Standard Oil Building",
+      "note": "The brick and iron office and wholesale house was remodeled in 1889. The directory lists Standard Oil at 5 Wabash. The footprint and detailing are approximate.",
+      "confidence": "reconstructed",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "159–160",
+      "e": 952.069,
+      "n": -17.381,
+      "pts": [
+        [
+          946.229,
+          -38.101
+        ],
+        [
+          958.101,
+          -38.629
+        ],
+        [
+          957.79,
+          3.453
+        ],
+        [
+          946.161,
+          4.045
+        ]
+      ],
+      "faces": [
+        1,
+        2
+      ],
+      "stories": 5,
+      "height_m": 19.812,
+      "style": "brick"
+    },
+    {
+      "id": "downtown_1893_reid_murdoch",
+      "label": "Reid, Murdoch & Co.",
+      "note": "Atlas section 5, block 8. Reid, Murdoch & Co. at 3 State and the South Water corner. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 849.471,
@@ -17194,7 +17289,7 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_e_0_0",
+      "id": "downtown_1893_front_1_0_e_0_1",
       "label": "Wabash commercial frontage",
       "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
@@ -17204,8 +17299,8 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 947.263,
-      "n": -22.597,
+      "e": 947.308,
+      "n": -43.612,
       "pts": [
         [
           936.471,
@@ -17216,21 +17311,20 @@
           -49.422
         ],
         [
-          957.79,
-          3.453
+          958.101,
+          -38.738
         ],
         [
-          936.635,
-          4.531
+          936.504,
+          -37.779
         ]
       ],
       "faces": [
-        1,
-        2
+        1
       ],
       "stories": 4,
       "height_m": 15.92,
-      "style": "stone"
+      "style": "brick"
     },
     {
       "id": "downtown_1893_ceylon",
@@ -17269,33 +17363,34 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "stone"
+      "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_1_0_n_1_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_cheese",
+      "label": "Chicago Cheese Co.",
+      "note": "Atlas section 5, block 8. Chicago Cheese Co. at 73 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 863.244,
-      "n": -1.692,
+      "e": 863.836,
+      "n": -1.721,
       "pts": [
         [
           860.61,
           -11.495
         ],
         [
-          865.108,
-          -11.711
+          866.298,
+          -11.767
         ],
         [
-          865.858,
-          8.137
+          867.036,
+          8.077
         ],
         [
           861.403,
@@ -17310,34 +17405,35 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_n_2_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_davis",
+      "label": "Davis Bros.",
+      "note": "Atlas section 5, block 8. Davis Bros. at 71 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 869.734,
-      "n": -2.013,
+      "e": 871.51,
+      "n": -2.101,
       "pts": [
         [
-          865.323,
-          -11.721
+          866.513,
+          -11.778
         ],
         [
-          873.438,
-          -12.109
+          875.818,
+          -12.223
         ],
         [
-          874.108,
-          7.716
+          876.465,
+          7.596
         ],
         [
-          866.071,
-          8.126
+          867.25,
+          8.066
         ]
       ],
       "faces": [
@@ -17358,12 +17454,12 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 880.392,
-      "n": -2.539,
+      "e": 881.577,
+      "n": -2.598,
       "pts": [
         [
-          873.654,
-          -12.12
+          876.034,
+          -12.234
         ],
         [
           886.529,
@@ -17374,8 +17470,8 @@
           7.056
         ],
         [
-          874.322,
-          7.706
+          876.679,
+          7.585
         ]
       ],
       "faces": [
@@ -17386,14 +17482,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_1_0_n_4_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_inderrieden",
+      "label": "J. B. Inderrieden & Bro.",
+      "note": "Atlas section 5, block 8. J. B. Inderrieden & Bro. at 65 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 891.644,
@@ -17424,14 +17521,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_n_5_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_ingram",
+      "label": "W. W. Ingram",
+      "note": "Atlas section 5, block 8. W. W. Ingram at 61–63 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 903.486,
@@ -17472,20 +17570,20 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 918.291,
-      "n": -4.412,
+      "e": 917.107,
+      "n": -4.353,
       "pts": [
         [
           910.547,
           -13.886
         ],
         [
-          925.802,
-          -14.616
+          923.422,
+          -14.502
         ],
         [
-          925.967,
-          5.074
+          923.61,
+          5.194
         ],
         [
           910.859,
@@ -17500,34 +17598,35 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_n_7_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_webber",
+      "label": "C. M. Webber & Co.",
+      "note": "Atlas section 5, block 8. C. M. Webber & Co. at 57 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 931.297,
-      "n": -5.055,
+      "e": 928.36,
+      "n": -4.909,
       "pts": [
         [
-          926.018,
-          -14.627
+          923.638,
+          -14.513
         ],
         [
-          936.466,
-          -15.127
+          932.943,
+          -14.958
         ],
         [
-          936.528,
-          4.536
+          933.039,
+          4.714
         ],
         [
-          926.181,
-          5.063
+          923.823,
+          5.183
         ]
       ],
       "faces": [
@@ -17536,6 +17635,45 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "mansard"
+    },
+    {
+      "id": "downtown_1893_felix",
+      "label": "Felix & Marston",
+      "note": "Atlas section 5, block 8. Felix & Marston at 55 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 937.834,
+      "n": -5.377,
+      "pts": [
+        [
+          933.158,
+          -14.968
+        ],
+        [
+          942.463,
+          -15.414
+        ],
+        [
+          942.468,
+          4.233
+        ],
+        [
+          933.252,
+          4.703
+        ]
+      ],
+      "faces": [
+        2
+      ],
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "brick"
     },
     {
       "id": "downtown_1893_front_1_0_s_1_1",
@@ -17652,30 +17790,31 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_1_0_s_4_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_howe_scale",
+      "label": "48–50 Lake",
+      "note": "Atlas section 5, block 8. Borden, Selleck & Co. and Howe Scale Co. at 48–50 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 888.603,
-      "n": -99.506,
+      "e": 892.942,
+      "n": -99.658,
       "pts": [
         [
           884.105,
           -109.238
         ],
         [
-          892.601,
-          -109.524
+          901.324,
+          -109.818
         ],
         [
-          893.065,
-          -89.754
+          901.707,
+          -90.069
         ],
         [
           884.646,
@@ -17690,52 +17829,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_s_5_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_tansill",
+      "label": "46 Lake",
+      "note": "Atlas section 5, block 8. R. W. Tansill Co. and H. L. Green & Co. at 46 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
-      ],
-      "guide_pages": "",
-      "e": 897.285,
-      "n": -99.81,
-      "pts": [
-        [
-          892.827,
-          -109.532
-        ],
-        [
-          901.324,
-          -109.818
-        ],
-        [
-          901.707,
-          -90.069
-        ],
-        [
-          893.288,
-          -89.762
-        ]
-      ],
-      "faces": [
-        0
-      ],
-      "stories": 5,
-      "height_m": 19.65,
-      "style": "brick"
-    },
-    {
-      "id": "downtown_1893_front_1_0_s_6_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
-      "confidence": "conjectural",
-      "source_ids": [
-        "rand_mcnally_1893_downtown_views",
-        "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 906.587,
@@ -17763,33 +17865,34 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "stone"
+      "style": "brick"
     },
     {
-      "id": "downtown_1893_front_1_0_s_7_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_burley",
+      "label": "Burley, Tyrrell & Co.",
+      "note": "Atlas section 5, block 8. Burley, Tyrrell & Co. at 42–44 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 915.89,
-      "n": -100.463,
+      "e": 918.989,
+      "n": -100.571,
       "pts": [
         [
           911.518,
           -110.161
         ],
         [
-          920.014,
-          -110.448
+          926.244,
+          -110.657
         ],
         [
-          920.225,
-          -90.745
+          926.398,
+          -90.97
         ],
         [
           911.807,
@@ -17801,63 +17904,26 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "mansard"
+      "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_0_s_8_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_seeberger",
+      "label": "A. F. Seeberger & Co.",
+      "note": "Atlas section 5, block 8. A. F. Seeberger & Co. at 38–40 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 925.812,
-      "n": -100.811,
+      "e": 931.369,
+      "n": -101.006,
       "pts": [
         [
-          920.24,
-          -110.455
-        ],
-        [
-          931.228,
-          -110.825
-        ],
-        [
-          931.336,
-          -91.15
-        ],
-        [
-          920.449,
-          -90.753
-        ]
-      ],
-      "faces": [
-        0
-      ],
-      "stories": 5,
-      "height_m": 19.65,
-      "style": "brick"
-    },
-    {
-      "id": "downtown_1893_front_1_0_s_9_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 8. Street position, height and facade are approximate. July occupancy is uncertain.",
-      "confidence": "conjectural",
-      "source_ids": [
-        "rand_mcnally_1893_downtown_views",
-        "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
-      ],
-      "guide_pages": "",
-      "e": 933.851,
-      "n": -101.094,
-      "pts": [
-        [
-          931.454,
-          -110.833
+          926.47,
+          -110.665
         ],
         [
           936.164,
@@ -17868,8 +17934,8 @@
           -91.329
         ],
         [
-          931.56,
-          -91.159
+          926.622,
+          -90.978
         ]
       ],
       "faces": [
@@ -17877,7 +17943,7 @@
       ],
       "stories": 5,
       "height_m": 19.65,
-      "style": "stone"
+      "style": "mansard"
     },
     {
       "id": "downtown_1893_masonic",
@@ -18036,6 +18102,45 @@
       "style": "brick"
     },
     {
+      "id": "downtown_1893_best_russell",
+      "label": "Best & Russell Co.",
+      "note": "Atlas section 5, block 9. Best & Russell Co. at 57 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 858.657,
+      "n": -140.597,
+      "pts": [
+        [
+          855.243,
+          -150.409
+        ],
+        [
+          862.128,
+          -150.615
+        ],
+        [
+          862.073,
+          -130.79
+        ],
+        [
+          855.187,
+          -130.574
+        ]
+      ],
+      "faces": [
+        2
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "mansard"
+    },
+    {
       "id": "downtown_1893_front_1_1_n_2_1",
       "label": "Lake commercial frontage",
       "note": "Atlas section 5, block 9. Street position, height and facade are approximate. July occupancy is uncertain.",
@@ -18046,24 +18151,24 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 862.84,
-      "n": -140.726,
+      "e": 865.991,
+      "n": -140.822,
       "pts": [
         [
-          858.567,
-          -150.508
+          862.348,
+          -150.622
         ],
         [
-          867.169,
-          -150.767
+          869.69,
+          -150.842
         ],
         [
-          867.114,
-          -130.949
+          869.634,
+          -131.028
         ],
         [
-          858.512,
-          -130.679
+          862.293,
+          -130.797
         ]
       ],
       "faces": [
@@ -18074,34 +18179,35 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_1_1_n_3_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 9. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_markley",
+      "label": "53 Lake",
+      "note": "Atlas section 5, block 9. Markley at 53 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 871.662,
-      "n": -140.996,
+      "e": 874.183,
+      "n": -141.074,
       "pts": [
         [
-          867.389,
-          -150.773
+          869.91,
+          -150.849
         ],
         [
-          875.991,
-          -151.031
+          878.512,
+          -151.107
         ],
         [
-          875.936,
-          -131.225
+          878.457,
+          -131.304
         ],
         [
-          867.334,
-          -130.955
+          869.854,
+          -131.035
         ]
       ],
       "faces": [
@@ -18112,34 +18218,35 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_1_n_4_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 9. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_dallemand",
+      "label": "Dallemand & Co.",
+      "note": "Atlas section 5, block 9. Dallemand & Co. at 51 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 880.484,
-      "n": -141.267,
+      "e": 882.374,
+      "n": -141.325,
       "pts": [
         [
-          876.211,
-          -151.038
+          878.732,
+          -151.114
         ],
         [
-          884.813,
-          -151.296
+          886.073,
+          -151.334
         ],
         [
-          884.758,
-          -131.502
+          886.018,
+          -131.542
         ],
         [
-          876.156,
-          -131.232
+          878.676,
+          -131.311
         ]
       ],
       "faces": [
@@ -18160,12 +18267,12 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 889.936,
-      "n": -141.557,
+      "e": 890.566,
+      "n": -141.576,
       "pts": [
         [
-          885.033,
-          -151.303
+          886.293,
+          -151.341
         ],
         [
           894.895,
@@ -18176,8 +18283,8 @@
           -131.818
         ],
         [
-          884.978,
-          -131.509
+          886.238,
+          -131.548
         ]
       ],
       "faces": [
@@ -18686,14 +18793,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_1_2_n_2_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 5, block 13. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_western_news",
+      "label": "Western News Co.",
+      "note": "Atlas section 5, block 13. Western News Co. at 44 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 906.526,
@@ -22692,14 +22800,54 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_2_0_w_0_0",
-      "label": "Wabash commercial frontage",
-      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
-      "confidence": "conjectural",
+      "id": "downtown_1893_loyal",
+      "label": "Loyal Hotel Building",
+      "note": "The 1873 brick hotel had a restaurant and a 50 ft Michigan Avenue frontage. The footprint and detailing are approximate.",
+      "confidence": "reconstructed",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
         "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "159–160",
+      "e": 1082.291,
+      "n": -7.01,
+      "pts": [
+        [
+          1064.711,
+          -14.155
+        ],
+        [
+          1100.637,
+          -14.633
+        ],
+        [
+          1099.871,
+          0.049
+        ],
+        [
+          1064.101,
+          0.721
+        ]
+      ],
+      "faces": [
+        1,
+        2
+      ],
+      "stories": 6,
+      "height_m": 25.908,
+      "style": "brick"
+    },
+    {
+      "id": "downtown_1893_beach",
+      "label": "4–6 Wabash",
+      "note": "Atlas section 5, block 7. Beach, Wells & Co. at 4 Wabash and Kinsella Glass Co. at 6. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 990.724,
@@ -22729,6 +22877,236 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "brick"
+    },
+    {
+      "id": "downtown_1893_quan",
+      "label": "W. J. Quan & Co.",
+      "note": "Atlas section 5, block 7. W. J. Quan & Co. at 49–51 Michigan Avenue. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 1090.126,
+      "n": -19.925,
+      "pts": [
+        [
+          1079.583,
+          -24.645
+        ],
+        [
+          1101.17,
+          -24.85
+        ],
+        [
+          1100.668,
+          -15.238
+        ],
+        [
+          1079.142,
+          -14.956
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "mansard"
+    },
+    {
+      "id": "downtown_1893_front_2_0_e_2_1",
+      "label": "Michigan commercial frontage",
+      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "",
+      "e": 1090.582,
+      "n": -29.242,
+      "pts": [
+        [
+          1079.983,
+          -33.449
+        ],
+        [
+          1101.625,
+          -33.586
+        ],
+        [
+          1101.181,
+          -25.065
+        ],
+        [
+          1079.593,
+          -24.862
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "brick"
+    },
+    {
+      "id": "downtown_1893_sherman",
+      "label": "Sherman, Marr & Higgins",
+      "note": "Atlas section 5, block 7. Sherman, Marr & Higgins at 55 Michigan Avenue. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 1090.982,
+      "n": -37.464,
+      "pts": [
+        [
+          1080.334,
+          -41.153
+        ],
+        [
+          1102.024,
+          -41.229
+        ],
+        [
+          1101.636,
+          -33.801
+        ],
+        [
+          1079.993,
+          -33.666
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 4,
+      "height_m": 15.92,
+      "style": "stone"
+    },
+    {
+      "id": "downtown_1893_front_2_0_e_4_1",
+      "label": "Michigan commercial frontage",
+      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "",
+      "e": 1091.384,
+      "n": -45.686,
+      "pts": [
+        [
+          1080.734,
+          -49.958
+        ],
+        [
+          1102.48,
+          -49.964
+        ],
+        [
+          1102.035,
+          -41.444
+        ],
+        [
+          1080.344,
+          -41.37
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "brick"
+    },
+    {
+      "id": "downtown_1893_front_2_0_e_5_1",
+      "label": "Michigan commercial frontage",
+      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "",
+      "e": 1092.026,
+      "n": -58.846,
+      "pts": [
+        [
+          1081.535,
+          -67.567
+        ],
+        [
+          1103.391,
+          -67.435
+        ],
+        [
+          1102.491,
+          -50.179
+        ],
+        [
+          1080.744,
+          -50.174
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "stone"
+    },
+    {
+      "id": "downtown_1893_front_2_0_e_6_1",
+      "label": "Michigan commercial frontage",
+      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "",
+      "e": 1092.668,
+      "n": -71.996,
+      "pts": [
+        [
+          1081.935,
+          -76.371
+        ],
+        [
+          1103.847,
+          -76.171
+        ],
+        [
+          1103.402,
+          -67.65
+        ],
+        [
+          1081.545,
+          -67.783
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "mansard"
     },
     {
       "id": "downtown_1893_front_2_0_n_1_1",
@@ -22769,30 +23147,31 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_2_0_n_2_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_mauran",
+      "label": "Mauran, Pincoff & Co.",
+      "note": "Atlas section 5, block 7. Mauran, Pincoff & Co. at 43 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1012.213,
-      "n": -8.292,
+      "e": 1012.817,
+      "n": -8.301,
       "pts": [
         [
           1007.727,
           -18.208
         ],
         [
-          1017.21,
-          -18.318
+          1018.423,
+          -18.332
         ],
         [
-          1016.677,
-          1.611
+          1017.883,
+          1.588
         ],
         [
           1007.248,
@@ -22817,12 +23196,12 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 1022.49,
-      "n": -8.447,
+      "e": 1023.096,
+      "n": -8.457,
       "pts": [
         [
-          1017.428,
-          -18.32
+          1018.641,
+          -18.334
         ],
         [
           1028.124,
@@ -22833,8 +23212,8 @@
           1.407
         ],
         [
-          1016.893,
-          1.607
+          1018.099,
+          1.584
         ]
       ],
       "faces": [
@@ -22845,14 +23224,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_2_0_n_4_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_dennehy",
+      "label": "Charles Dennehy",
+      "note": "Atlas section 5, block 7. Charles Dennehy at 39 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1034.58,
@@ -22921,14 +23301,15 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_2_0_n_6_1",
-      "label": "South Water commercial frontage",
-      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_udell",
+      "label": "S. R. Udell & Co.",
+      "note": "Atlas section 5, block 7. S. R. Udell & Co. at 35 South Water. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1058.765,
@@ -22957,6 +23338,83 @@
       "stories": 4,
       "height_m": 15.92,
       "style": "mansard"
+    },
+    {
+      "id": "downtown_1893_hsb_block",
+      "label": "H. S. B. & Co.’s Block",
+      "note": "Atlas section 5, block 7. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "guide_pages": "",
+      "e": 1045.566,
+      "n": -100.304,
+      "pts": [
+        [
+          1031.108,
+          -110.475
+        ],
+        [
+          1060.753,
+          -109.859
+        ],
+        [
+          1059.992,
+          -90.215
+        ],
+        [
+          1030.511,
+          -90.626
+        ]
+      ],
+      "faces": [
+        0
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "mansard"
+    },
+    {
+      "id": "downtown_1893_stamping",
+      "label": "Chicago Stamping Co.",
+      "note": "Atlas section 5, block 7. Chicago Stamping Co. at 10–14 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 1075.988,
+      "n": -99.775,
+      "pts": [
+        [
+          1067.199,
+          -109.725
+        ],
+        [
+          1085.643,
+          -109.342
+        ],
+        [
+          1084.745,
+          -89.869
+        ],
+        [
+          1066.403,
+          -90.125
+        ]
+      ],
+      "faces": [
+        0
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "stone"
     },
     {
       "id": "downtown_1893_fairbank",
@@ -23382,14 +23840,15 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_2_1_n_1_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_dietz",
+      "label": "R. E. Dietz Co.",
+      "note": "Atlas section 5, block 10. R. E. Dietz Co. at 25 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1010.681,
@@ -23430,20 +23889,20 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 1021.328,
-      "n": -142.875,
+      "e": 1020.701,
+      "n": -142.89,
       "pts": [
         [
           1016.455,
           -152.885
         ],
         [
-          1026.255,
-          -152.644
+          1025.002,
+          -152.674
         ],
         [
-          1026.2,
-          -132.864
+          1024.947,
+          -132.895
         ],
         [
           1016.4,
@@ -23458,34 +23917,35 @@
       "style": "stone"
     },
     {
-      "id": "downtown_1893_front_2_1_n_3_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_raynolds",
+      "label": "C. T. Raynolds & Co.",
+      "note": "Atlas section 5, block 10. C. T. Raynolds & Co. at 21 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1031.347,
-      "n": -142.627,
+      "e": 1029.468,
+      "n": -142.674,
       "pts": [
         [
-          1026.475,
-          -152.638
+          1025.222,
+          -152.669
         ],
         [
-          1036.275,
-          -152.397
+          1033.77,
+          -152.459
         ],
         [
-          1036.22,
-          -132.617
+          1033.715,
+          -132.679
         ],
         [
-          1026.42,
-          -132.858
+          1025.167,
+          -132.889
         ]
       ],
       "faces": [
@@ -23496,34 +23956,35 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_2_1_n_4_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_woodrough",
+      "label": "19 Lake",
+      "note": "Atlas section 5, block 10. Woodrough & Hanchette Co. and American Screw Co. at 19 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1041.994,
-      "n": -142.366,
+      "e": 1038.863,
+      "n": -142.443,
       "pts": [
         [
-          1036.495,
-          -152.392
+          1033.99,
+          -152.454
         ],
         [
-          1047.548,
-          -152.12
+          1043.79,
+          -152.213
         ],
         [
-          1047.493,
-          -132.34
+          1043.736,
+          -132.433
         ],
         [
-          1036.44,
-          -132.612
+          1033.935,
+          -132.674
         ]
       ],
       "faces": [
@@ -23544,24 +24005,24 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 1053.893,
-      "n": -142.073,
+      "e": 1047.631,
+      "n": -142.228,
       "pts": [
         [
-          1047.768,
-          -152.115
+          1044.01,
+          -152.207
         ],
         [
-          1060.073,
-          -151.812
+          1051.306,
+          -152.028
         ],
         [
-          1060.019,
-          -132.032
+          1051.251,
+          -132.248
         ],
         [
-          1047.713,
-          -132.335
+          1043.956,
+          -132.427
         ]
       ],
       "faces": [
@@ -23572,45 +24033,85 @@
       "style": "mansard"
     },
     {
-      "id": "downtown_1893_front_2_1_n_7_1",
-      "label": "Lake commercial frontage",
-      "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_wilkins",
+      "label": "S. G. Wilkins & Co.",
+      "note": "Atlas section 5, block 10. S. G. Wilkins & Co. at 15 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
-      "e": 1078.944,
-      "n": -141.457,
+      "e": 1055.772,
+      "n": -142.027,
       "pts": [
         [
-          1072.819,
-          -151.499
+          1051.526,
+          -152.022
         ],
         [
-          1085.124,
-          -151.196
+          1060.073,
+          -151.812
         ],
         [
-          1085.07,
-          -131.416
+          1060.019,
+          -132.032
         ],
         [
-          1072.764,
-          -131.719
+          1051.471,
+          -132.242
         ]
       ],
       "faces": [
         2
       ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "stone"
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "brick"
     },
     {
-      "id": "downtown_1893_front_2_1_n_8_1",
+      "id": "downtown_1893_morton",
+      "label": "Morton, Joy & Co.",
+      "note": "Atlas section 5, block 10. Morton, Joy & Co. at 13 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 1070.177,
+      "n": -141.673,
+      "pts": [
+        [
+          1064.051,
+          -151.714
+        ],
+        [
+          1076.356,
+          -151.412
+        ],
+        [
+          1076.302,
+          -131.632
+        ],
+        [
+          1063.997,
+          -131.935
+        ]
+      ],
+      "faces": [
+        2
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "brick"
+    },
+    {
+      "id": "downtown_1893_front_2_1_n_9_1",
       "label": "Lake commercial frontage",
       "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
@@ -23620,12 +24121,51 @@
         "greeley_carlson_1891_92_volume_1"
       ],
       "guide_pages": "",
-      "e": 1095.853,
-      "n": -141.042,
+      "e": 1083.954,
+      "n": -141.335,
       "pts": [
         [
-          1085.344,
-          -151.191
+          1076.576,
+          -151.407
+        ],
+        [
+          1091.387,
+          -151.042
+        ],
+        [
+          1091.333,
+          -131.263
+        ],
+        [
+          1076.522,
+          -131.627
+        ]
+      ],
+      "faces": [
+        2
+      ],
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "stone"
+    },
+    {
+      "id": "downtown_1893_mcneil",
+      "label": "McNeil & Higgins Co.",
+      "note": "Atlas section 5, block 10. McNeil & Higgins Co. at 3–5 Lake. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "confidence": "conjectural",
+      "source_ids": [
+        "rand_mcnally_1893_downtown_views",
+        "rm_1892_chicago_ne",
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "guide_pages": "",
+      "e": 1098.985,
+      "n": -140.965,
+      "pts": [
+        [
+          1091.607,
+          -151.037
         ],
         [
           1106.417,
@@ -23636,17 +24176,17 @@
           -130.893
         ],
         [
-          1085.29,
-          -131.411
+          1091.553,
+          -131.257
         ]
       ],
       "faces": [
         1,
         2
       ],
-      "stories": 4,
-      "height_m": 15.92,
-      "style": "brick"
+      "stories": 5,
+      "height_m": 19.65,
+      "style": "mansard"
     },
     {
       "id": "downtown_1893_front_2_1_s_1_1",
@@ -23687,14 +24227,15 @@
       "style": "brick"
     },
     {
-      "id": "downtown_1893_front_2_1_s_2_1",
-      "label": "Randolph commercial frontage",
-      "note": "Atlas section 5, block 10. Street position, height and facade are approximate. July occupancy is uncertain.",
+      "id": "downtown_1893_gould",
+      "label": "John S. Gould & Co.",
+      "note": "Atlas section 5, block 10. John S. Gould & Co. at 19–21 Randolph. Street position, height and facade are approximate. July occupancy is uncertain.",
       "confidence": "conjectural",
       "source_ids": [
         "rand_mcnally_1893_downtown_views",
         "rm_1892_chicago_ne",
-        "greeley_carlson_1891_92_volume_1"
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
       ],
       "guide_pages": "",
       "e": 1040.374,
@@ -49102,6 +49643,2035 @@
       "stories": 6,
       "height_m": 22.05,
       "style": "brick"
+    },
+    {
+      "id": "south_1893_indiana_pumps",
+      "label": "Fourteenth Street pumping station",
+      "confidence": "reconstructed",
+      "e": 1231.517,
+      "n": -2468.107,
+      "pts": [
+        [
+          1209.415,
+          -2486.047
+        ],
+        [
+          1253.374,
+          -2486.346
+        ],
+        [
+          1253.62,
+          -2450.167
+        ],
+        [
+          1209.661,
+          -2449.868
+        ]
+      ],
+      "faces": [
+        0
+      ],
+      "kind": "industry",
+      "stories": 2,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_1893_downtown_views"
+      ],
+      "note": "Atlas section 13. The 1893 guide gives two floors, cut stone and red brick. The atlas labels the parcel only. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_corner",
+      "label": "Indiana Avenue at Fourteenth Street",
+      "confidence": "reconstructed",
+      "e": 1230.038,
+      "n": -2534.339,
+      "pts": [
+        [
+          1205.216,
+          -2541.38
+        ],
+        [
+          1254.761,
+          -2541.717
+        ],
+        [
+          1254.859,
+          -2527.297
+        ],
+        [
+          1205.314,
+          -2526.96
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "industry",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1406",
+      "label": "1406 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1245.691,
+      "n": -2545.485,
+      "pts": [
+        [
+          1236.629,
+          -2548.154
+        ],
+        [
+          1254.716,
+          -2548.277
+        ],
+        [
+          1254.753,
+          -2542.817
+        ],
+        [
+          1236.666,
+          -2542.694
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1408",
+      "label": "Indiana Avenue · lot 25",
+      "confidence": "reconstructed",
+      "e": 1243.359,
+      "n": -2553.309,
+      "pts": [
+        [
+          1234.812,
+          -2555.821
+        ],
+        [
+          1251.871,
+          -2555.937
+        ],
+        [
+          1251.906,
+          -2550.798
+        ],
+        [
+          1234.847,
+          -2550.682
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1410",
+      "label": "1410 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1243.733,
+      "n": -2563.152,
+      "pts": [
+        [
+          1236.071,
+          -2565.27
+        ],
+        [
+          1251.366,
+          -2565.374
+        ],
+        [
+          1251.395,
+          -2561.034
+        ],
+        [
+          1236.101,
+          -2560.93
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1412",
+      "label": "1412 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1244.204,
+      "n": -2569.635,
+      "pts": [
+        [
+          1236.76,
+          -2571.995
+        ],
+        [
+          1251.614,
+          -2572.096
+        ],
+        [
+          1251.647,
+          -2567.276
+        ],
+        [
+          1236.793,
+          -2567.175
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1416",
+      "label": "1416 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1245.395,
+      "n": -2578.204,
+      "pts": [
+        [
+          1236.699,
+          -2580.955
+        ],
+        [
+          1254.052,
+          -2581.073
+        ],
+        [
+          1254.09,
+          -2575.453
+        ],
+        [
+          1236.738,
+          -2575.335
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1418",
+      "label": "1418 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1243.945,
+      "n": -2586.034,
+      "pts": [
+        [
+          1233.702,
+          -2589.415
+        ],
+        [
+          1254.141,
+          -2589.554
+        ],
+        [
+          1254.188,
+          -2582.654
+        ],
+        [
+          1233.749,
+          -2582.515
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_luke",
+      "label": "St Luke’s Hospital · 1430 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1247.873,
+      "n": -2613.742,
+      "pts": [
+        [
+          1241.311,
+          -2637.788
+        ],
+        [
+          1254.107,
+          -2637.875
+        ],
+        [
+          1254.434,
+          -2589.696
+        ],
+        [
+          1241.639,
+          -2589.609
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "hospital",
+      "stories": 5,
+      "height_m": 18.5,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_1893_downtown_views",
+        "chicago_telephone_1892_downtown",
+        "moses_kirkland_history_of_chicago_v2"
+      ],
+      "note": "Atlas section 13. The guide lists St Luke’s at 1420–34. The 1885 hospital replaced an earlier building here. The two heights follow the later complex on the atlas. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_ward",
+      "label": "St Luke’s Hospital · west wing",
+      "confidence": "reconstructed",
+      "e": 1212.574,
+      "n": -2605.501,
+      "pts": [
+        [
+          1205.112,
+          -2621.541
+        ],
+        [
+          1219.818,
+          -2621.641
+        ],
+        [
+          1220.037,
+          -2589.462
+        ],
+        [
+          1205.331,
+          -2589.362
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "hospital",
+      "stories": 6,
+      "height_m": 22.05,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_1893_downtown_views",
+        "chicago_telephone_1892_downtown",
+        "moses_kirkland_history_of_chicago_v2"
+      ],
+      "note": "Atlas section 13. The guide lists St Luke’s at 1420–34. The 1885 hospital replaced an earlier building here. The two heights follow the later complex on the atlas. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_link",
+      "label": "St Luke’s Hospital · connecting range",
+      "confidence": "reconstructed",
+      "e": 1230.68,
+      "n": -2612.744,
+      "pts": [
+        [
+          1219.958,
+          -2621.642
+        ],
+        [
+          1241.28,
+          -2621.787
+        ],
+        [
+          1241.402,
+          -2603.847
+        ],
+        [
+          1220.08,
+          -2603.702
+        ]
+      ],
+      "faces": [
+        0
+      ],
+      "kind": "hospital",
+      "stories": 6,
+      "height_m": 22.05,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "rand_mcnally_1893_downtown_views",
+        "chicago_telephone_1892_downtown",
+        "moses_kirkland_history_of_chicago_v2"
+      ],
+      "note": "Atlas section 13. The guide lists St Luke’s at 1420–34. The 1885 hospital replaced an earlier building here. The two heights follow the later complex on the atlas. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1436",
+      "label": "1436 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1246.431,
+      "n": -2641.892,
+      "pts": [
+        [
+          1240.531,
+          -2644.342
+        ],
+        [
+          1252.298,
+          -2644.422
+        ],
+        [
+          1252.332,
+          -2639.443
+        ],
+        [
+          1240.565,
+          -2639.362
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1438",
+      "label": "Indiana Avenue · lot 32",
+      "confidence": "reconstructed",
+      "e": 1245.128,
+      "n": -2649.803,
+      "pts": [
+        [
+          1237.977,
+          -2652.485
+        ],
+        [
+          1252.242,
+          -2652.582
+        ],
+        [
+          1252.28,
+          -2647.122
+        ],
+        [
+          1238.014,
+          -2647.025
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1440",
+      "label": "1440 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1236.981,
+      "n": -2658.868,
+      "pts": [
+        [
+          1222.185,
+          -2661.658
+        ],
+        [
+          1251.738,
+          -2661.859
+        ],
+        [
+          1251.778,
+          -2656.079
+        ],
+        [
+          1222.224,
+          -2655.878
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1442",
+      "label": "Indiana Avenue · lot 33",
+      "confidence": "reconstructed",
+      "e": 1236.941,
+      "n": -2664.868,
+      "pts": [
+        [
+          1222.144,
+          -2667.738
+        ],
+        [
+          1251.697,
+          -2667.939
+        ],
+        [
+          1251.737,
+          -2661.999
+        ],
+        [
+          1222.184,
+          -2661.798
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1444",
+      "label": "1444 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1247.099,
+      "n": -2673.418,
+      "pts": [
+        [
+          1242.523,
+          -2675.717
+        ],
+        [
+          1251.644,
+          -2675.779
+        ],
+        [
+          1251.675,
+          -2671.119
+        ],
+        [
+          1242.554,
+          -2671.057
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1448",
+      "label": "1448 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1245.577,
+      "n": -2681.088,
+      "pts": [
+        [
+          1240.266,
+          -2683.381
+        ],
+        [
+          1250.856,
+          -2683.454
+        ],
+        [
+          1250.888,
+          -2678.794
+        ],
+        [
+          1240.297,
+          -2678.722
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_paper",
+      "label": "Wholesale paper · Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1229.008,
+      "n": -2696.415,
+      "pts": [
+        [
+          1204.393,
+          -2705.538
+        ],
+        [
+          1253.497,
+          -2705.872
+        ],
+        [
+          1253.623,
+          -2687.292
+        ],
+        [
+          1204.519,
+          -2686.958
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "industry",
+      "stories": 4,
+      "height_m": 14.95,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "note": "Atlas section 13. The 1892 telephone directory gives 1450 and 1452–56 for the same paper merchant. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1458",
+      "label": "1458 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1240.156,
+      "n": -2710.732,
+      "pts": [
+        [
+          1231.38,
+          -2714.522
+        ],
+        [
+          1248.88,
+          -2714.641
+        ],
+        [
+          1248.932,
+          -2706.941
+        ],
+        [
+          1231.433,
+          -2706.822
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1462",
+      "label": "1462 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1240.066,
+      "n": -2724.011,
+      "pts": [
+        [
+          1229.828,
+          -2726.671
+        ],
+        [
+          1250.267,
+          -2726.811
+        ],
+        [
+          1250.304,
+          -2721.351
+        ],
+        [
+          1229.865,
+          -2721.212
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1466",
+      "label": "1466 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1244.53,
+      "n": -2737.641,
+      "pts": [
+        [
+          1236.054,
+          -2740.634
+        ],
+        [
+          1252.965,
+          -2740.749
+        ],
+        [
+          1253.007,
+          -2734.649
+        ],
+        [
+          1236.095,
+          -2734.534
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1468",
+      "label": "1468 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1241.829,
+      "n": -2745.783,
+      "pts": [
+        [
+          1230.711,
+          -2748.118
+        ],
+        [
+          1252.914,
+          -2748.269
+        ],
+        [
+          1252.947,
+          -2743.449
+        ],
+        [
+          1230.744,
+          -2743.298
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1470",
+      "label": "Indiana Avenue · lot 5",
+      "confidence": "reconstructed",
+      "e": 1240.683,
+      "n": -2752.176,
+      "pts": [
+        [
+          1228.306,
+          -2755.942
+        ],
+        [
+          1253.008,
+          -2756.11
+        ],
+        [
+          1253.06,
+          -2748.41
+        ],
+        [
+          1228.358,
+          -2748.242
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 4,
+      "height_m": 14.95,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1474",
+      "label": "1474 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1244.962,
+      "n": -2760.606,
+      "pts": [
+        [
+          1236.779,
+          -2763.68
+        ],
+        [
+          1253.103,
+          -2763.791
+        ],
+        [
+          1253.145,
+          -2757.531
+        ],
+        [
+          1236.822,
+          -2757.42
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 3,
+      "height_m": 11.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1500",
+      "label": "1500 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1244.535,
+      "n": -2769.322,
+      "pts": [
+        [
+          1236.724,
+          -2771.839
+        ],
+        [
+          1252.312,
+          -2771.945
+        ],
+        [
+          1252.347,
+          -2766.806
+        ],
+        [
+          1236.759,
+          -2766.7
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1508",
+      "label": "1508 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1246.139,
+      "n": -2792.934,
+      "pts": [
+        [
+          1242.005,
+          -2795.076
+        ],
+        [
+          1250.243,
+          -2795.132
+        ],
+        [
+          1250.273,
+          -2790.792
+        ],
+        [
+          1242.034,
+          -2790.736
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1512",
+      "label": "1512 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1242.251,
+      "n": -2802.668,
+      "pts": [
+        [
+          1236.349,
+          -2805.278
+        ],
+        [
+          1248.116,
+          -2805.358
+        ],
+        [
+          1248.152,
+          -2800.058
+        ],
+        [
+          1236.385,
+          -2799.978
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_ice",
+      "label": "Ice house · 1522 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1214.087,
+      "n": -2836.877,
+      "pts": [
+        [
+          1203.759,
+          -2863.457
+        ],
+        [
+          1224.052,
+          -2863.595
+        ],
+        [
+          1224.415,
+          -2810.297
+        ],
+        [
+          1204.122,
+          -2810.158
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "industry",
+      "stories": 1,
+      "height_m": 9.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "note": "Atlas section 13. The directory locates an ice dealer at 1522. The ice house stood at the rear. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1522",
+      "label": "1522 Indiana Avenue · street building",
+      "confidence": "reconstructed",
+      "e": 1249.874,
+      "n": -2848.881,
+      "pts": [
+        [
+          1247.063,
+          -2850.952
+        ],
+        [
+          1252.656,
+          -2850.99
+        ],
+        [
+          1252.685,
+          -2846.81
+        ],
+        [
+          1247.092,
+          -2846.772
+        ]
+      ],
+      "faces": [
+        1
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "chicago_telephone_1892_downtown"
+      ],
+      "note": "Atlas section 13. The directory locates an ice dealer at 1522. The ice house stood at the rear. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear25",
+      "label": "Block 15 · rear of lot 25",
+      "confidence": "reconstructed",
+      "e": 1212.715,
+      "n": -2552.381,
+      "pts": [
+        [
+          1207.031,
+          -2555.472
+        ],
+        [
+          1218.357,
+          -2555.549
+        ],
+        [
+          1218.4,
+          -2549.29
+        ],
+        [
+          1207.074,
+          -2549.212
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear24",
+      "label": "Block 15 · rear of lot 24",
+      "confidence": "reconstructed",
+      "e": 1210.296,
+      "n": -2562.284,
+      "pts": [
+        [
+          1206.378,
+          -2565.068
+        ],
+        [
+          1214.176,
+          -2565.121
+        ],
+        [
+          1214.214,
+          -2559.501
+        ],
+        [
+          1206.416,
+          -2559.448
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear22",
+      "label": "Block 15 · rear of lot 22",
+      "confidence": "reconstructed",
+      "e": 1211.735,
+      "n": -2577.655,
+      "pts": [
+        [
+          1206.418,
+          -2580.749
+        ],
+        [
+          1217.009,
+          -2580.821
+        ],
+        [
+          1217.052,
+          -2574.561
+        ],
+        [
+          1206.461,
+          -2574.489
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear21",
+      "label": "Block 15 · rear of lot 21",
+      "confidence": "reconstructed",
+      "e": 1210.65,
+      "n": -2585.808,
+      "pts": [
+        [
+          1205.037,
+          -2589.22
+        ],
+        [
+          1216.216,
+          -2589.296
+        ],
+        [
+          1216.263,
+          -2582.396
+        ],
+        [
+          1205.084,
+          -2582.32
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear32",
+      "label": "Rear building near 1436 Indiana",
+      "confidence": "reconstructed",
+      "e": 1214.633,
+      "n": -2648.636,
+      "pts": [
+        [
+          1204.614,
+          -2651.458
+        ],
+        [
+          1224.612,
+          -2651.594
+        ],
+        [
+          1224.652,
+          -2645.814
+        ],
+        [
+          1204.653,
+          -2645.678
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear34",
+      "label": "Block 15 · rear of lot 34",
+      "confidence": "reconstructed",
+      "e": 1213.114,
+      "n": -2677.427,
+      "pts": [
+        [
+          1204.386,
+          -2684.897
+        ],
+        [
+          1221.739,
+          -2685.015
+        ],
+        [
+          1221.841,
+          -2669.956
+        ],
+        [
+          1204.489,
+          -2669.838
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "industry",
+      "stories": 5,
+      "height_m": 18.5,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1458",
+      "label": "Rear building behind 1458 Indiana",
+      "confidence": "reconstructed",
+      "e": 1213.78,
+      "n": -2709.272,
+      "pts": [
+        [
+          1204.491,
+          -2712.739
+        ],
+        [
+          1223.02,
+          -2712.865
+        ],
+        [
+          1223.068,
+          -2705.805
+        ],
+        [
+          1204.539,
+          -2705.679
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1462",
+      "label": "Rear building behind 1462 Indiana",
+      "confidence": "reconstructed",
+      "e": 1212.063,
+      "n": -2723.901,
+      "pts": [
+        [
+          1204.396,
+          -2726.658
+        ],
+        [
+          1219.691,
+          -2726.762
+        ],
+        [
+          1219.729,
+          -2721.143
+        ],
+        [
+          1204.434,
+          -2721.039
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1464",
+      "label": "Block 20 · rear of lot 2",
+      "confidence": "reconstructed",
+      "e": 1214.378,
+      "n": -2729.356,
+      "pts": [
+        [
+          1205.978,
+          -2731.789
+        ],
+        [
+          1222.743,
+          -2731.903
+        ],
+        [
+          1222.777,
+          -2726.923
+        ],
+        [
+          1206.012,
+          -2726.809
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1466",
+      "label": "Rear building behind 1466 Indiana",
+      "confidence": "reconstructed",
+      "e": 1210.871,
+      "n": -2736.932,
+      "pts": [
+        [
+          1205.927,
+          -2739.309
+        ],
+        [
+          1215.783,
+          -2739.376
+        ],
+        [
+          1215.816,
+          -2734.556
+        ],
+        [
+          1205.96,
+          -2734.489
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1468",
+      "label": "Rear building behind 1468 Indiana",
+      "confidence": "reconstructed",
+      "e": 1213.972,
+      "n": -2745.754,
+      "pts": [
+        [
+          1205.867,
+          -2748.109
+        ],
+        [
+          1222.044,
+          -2748.219
+        ],
+        [
+          1222.077,
+          -2743.399
+        ],
+        [
+          1205.9,
+          -2743.289
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1470",
+      "label": "Block 20 · rear of lot 5",
+      "confidence": "reconstructed",
+      "e": 1211.134,
+      "n": -2752.295,
+      "pts": [
+        [
+          1205.673,
+          -2754.988
+        ],
+        [
+          1216.558,
+          -2755.062
+        ],
+        [
+          1216.595,
+          -2749.602
+        ],
+        [
+          1205.711,
+          -2749.528
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1474",
+      "label": "Rear building behind 1474 Indiana",
+      "confidence": "reconstructed",
+      "e": 1220.704,
+      "n": -2761.001,
+      "pts": [
+        [
+          1215.318,
+          -2763.534
+        ],
+        [
+          1226.055,
+          -2763.607
+        ],
+        [
+          1226.09,
+          -2758.467
+        ],
+        [
+          1215.353,
+          -2758.394
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1500",
+      "label": "Rear building behind 1500 Indiana",
+      "confidence": "reconstructed",
+      "e": 1211.024,
+      "n": -2768.534,
+      "pts": [
+        [
+          1205.707,
+          -2771.628
+        ],
+        [
+          1216.298,
+          -2771.7
+        ],
+        [
+          1216.341,
+          -2765.441
+        ],
+        [
+          1205.75,
+          -2765.368
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1508",
+      "label": "Rear building behind 1508 Indiana",
+      "confidence": "reconstructed",
+      "e": 1233.273,
+      "n": -2793.407,
+      "pts": [
+        [
+          1229.355,
+          -2796.11
+        ],
+        [
+          1237.153,
+          -2796.163
+        ],
+        [
+          1237.19,
+          -2790.703
+        ],
+        [
+          1229.392,
+          -2790.65
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_rear1512",
+      "label": "Rear building behind 1512 Indiana",
+      "confidence": "reconstructed",
+      "e": 1218.949,
+      "n": -2802.829,
+      "pts": [
+        [
+          1204.0,
+          -2806.498
+        ],
+        [
+          1233.847,
+          -2806.701
+        ],
+        [
+          1233.899,
+          -2799.161
+        ],
+        [
+          1204.051,
+          -2798.958
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "outbuilding",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 13. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_shops",
+      "label": "Illinois Central repair shops",
+      "confidence": "reconstructed",
+      "e": 1286.089,
+      "n": -2673.123,
+      "pts": [
+        [
+          1275.303,
+          -2702.18
+        ],
+        [
+          1296.478,
+          -2702.324
+        ],
+        [
+          1296.874,
+          -2644.066
+        ],
+        [
+          1275.7,
+          -2643.922
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "industry",
+      "stories": 1,
+      "height_m": 6.7,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. The atlas shows this railway building before the new Central Station opened. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_office",
+      "label": "Illinois Central offices",
+      "confidence": "reconstructed",
+      "e": 1320.905,
+      "n": -2676.56,
+      "pts": [
+        [
+          1315.754,
+          -2698.615
+        ],
+        [
+          1325.756,
+          -2698.684
+        ],
+        [
+          1326.057,
+          -2654.505
+        ],
+        [
+          1316.054,
+          -2654.437
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "office",
+      "stories": 1,
+      "height_m": 4.4,
+      "style": "brick",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. The atlas shows this railway building before the new Central Station opened. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_oil",
+      "label": "Illinois Central oil house",
+      "confidence": "reconstructed",
+      "e": 1329.65,
+      "n": -2709.18,
+      "pts": [
+        [
+          1318.298,
+          -2713.513
+        ],
+        [
+          1340.943,
+          -2713.667
+        ],
+        [
+          1341.003,
+          -2704.847
+        ],
+        [
+          1318.358,
+          -2704.693
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "industry",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. The atlas shows this railway building before the new Central Station opened. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1475",
+      "label": "1475 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.623,
+      "n": -2761.181,
+      "pts": [
+        [
+          1277.383,
+          -2763.796
+        ],
+        [
+          1287.827,
+          -2763.867
+        ],
+        [
+          1287.863,
+          -2758.567
+        ],
+        [
+          1277.419,
+          -2758.496
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1477",
+      "label": "1477 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.497,
+      "n": -2768.941,
+      "pts": [
+        [
+          1277.185,
+          -2771.315
+        ],
+        [
+          1287.776,
+          -2771.387
+        ],
+        [
+          1287.809,
+          -2766.567
+        ],
+        [
+          1277.218,
+          -2766.495
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1505",
+      "label": "1505 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1289.52,
+      "n": -2784.509,
+      "pts": [
+        [
+          1284.429,
+          -2786.884
+        ],
+        [
+          1294.579,
+          -2786.953
+        ],
+        [
+          1294.612,
+          -2782.134
+        ],
+        [
+          1284.462,
+          -2782.064
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1509",
+      "label": "1509 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.382,
+      "n": -2796.62,
+      "pts": [
+        [
+          1277.144,
+          -2798.995
+        ],
+        [
+          1287.587,
+          -2799.066
+        ],
+        [
+          1287.62,
+          -2794.246
+        ],
+        [
+          1277.176,
+          -2794.175
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1511",
+      "label": "1511 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.328,
+      "n": -2804.541,
+      "pts": [
+        [
+          1276.795,
+          -2806.993
+        ],
+        [
+          1287.827,
+          -2807.068
+        ],
+        [
+          1287.861,
+          -2802.088
+        ],
+        [
+          1276.829,
+          -2802.013
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 2,
+      "height_m": 7.85,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1515",
+      "label": "1515 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1281.225,
+      "n": -2815.413,
+      "pts": [
+        [
+          1276.866,
+          -2818.194
+        ],
+        [
+          1285.546,
+          -2818.253
+        ],
+        [
+          1285.584,
+          -2812.633
+        ],
+        [
+          1276.904,
+          -2812.574
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1517",
+      "label": "1517 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.939,
+      "n": -2822.865,
+      "pts": [
+        [
+          1276.522,
+          -2825.551
+        ],
+        [
+          1289.318,
+          -2825.639
+        ],
+        [
+          1289.355,
+          -2820.179
+        ],
+        [
+          1276.559,
+          -2820.092
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
+    },
+    {
+      "id": "south_1893_indiana_1519",
+      "label": "1519 Indiana Avenue",
+      "confidence": "reconstructed",
+      "e": 1282.882,
+      "n": -2831.104,
+      "pts": [
+        [
+          1276.764,
+          -2833.233
+        ],
+        [
+          1288.971,
+          -2833.316
+        ],
+        [
+          1289.001,
+          -2828.976
+        ],
+        [
+          1276.793,
+          -2828.893
+        ]
+      ],
+      "faces": [
+        3
+      ],
+      "kind": "house",
+      "stories": 1,
+      "height_m": 4.3,
+      "style": "frame",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1"
+      ],
+      "note": "Atlas section 14. Atlas lot and storey marks guide the model. July survival and the exterior are estimates."
     }
   ],
   "south_station": {

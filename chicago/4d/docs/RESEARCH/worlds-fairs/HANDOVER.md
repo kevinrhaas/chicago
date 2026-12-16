@@ -78,6 +78,8 @@ For the Grand Basin, **Go to → Photos** now includes the Republic and both the
 
 ## From Congress to Prairie Avenue
 
+Look south from **Loyal Hotel** at Michigan and South Water. From **St Luke’s Hospital**, walk [Indiana Avenue](1893/downtown/INDIANA.md) north to the pumping station. The hospital shown in 1893 follows the complex of 1885. Any survival of earlier hospital fabric remains open.
+
 The downtown scene now connects the [Auditorium](1893/downtown/AUDITORIUM.md) to [Prairie Avenue](1893/PRAIRIE-AVENUE.md). Follow the [southern streets](1893/downtown/SOUTH-FRONTS.md) past St Mary’s and [Central Station](1893/downtown/SOUTH-STATION.md). Continue to Prairie Avenue to see four buildings with dated models, 133 additional exteriors reconstructed from the 1904 collection and six remaining simpler fronts. Inspect offers 22 period views across 29 properties. The camera settings stay in the scene for which they were measured.
 
 Use **Cable cars** to check the [State Street shop fronts](1893/downtown/FRONTAGES.md) and the clearance between the [trains and walks](1893/downtown/TRANSIT.md). Visit [Sixteenth Street](1893/downtown/SIXTEENTH.md), then look north from **Prairie alley** along the [carriage houses](1893/downtown/PRAIRIE-YARDS.md). The train at [Congress](1893/downtown/CONGRESS-TERMINAL.md) is a stationary reconstruction.
@@ -86,7 +88,9 @@ Start a reuse pass with the [registry](../../STRUCTURE-REGISTRY.md) and [street 
 
 ## From Woodlawn to the north state grounds
 
-Follow the [Woodlawn rear lanes](1893/REAR-LOTS.md) from 64th and inspect 6407 Oglesby for one of [42 directory matches](1893/WOODLAWN-ADDRESSES.md). At the [Marine Café](1893/MARINE-CAFE.md), compare the four round towers with the square towers from the crossing. Keep the Tea House and Fisheries approaches open when testing the guide dimensions.
+Walk [Woodlawn Avenue](1893/WOODLAWN-LOTS.md) south from 62nd, then compare the [brick shop rows on Cottage Grove](1893/HYDE-LOTS.md). Choose **New York State** for the terrace and **French Pavilion** for the arches. Check the sources in [State Houses One](1893/STATE-HOUSES-ONE.md) and [Europe](1893/EUROPE.md) before extending either building.
+
+Follow the [Woodlawn rear lanes](1893/REAR-LOTS.md) from 64th and inspect 6407 Oglesby for one of [53 directory matches](1893/WOODLAWN-ADDRESSES.md). At the [Marine Café](1893/MARINE-CAFE.md), compare the four round towers with the square towers from the crossing. Keep the Tea House and Fisheries approaches open when testing the guide dimensions.
 
 [The Intramural line](1893/INTRAMURAL.md) follows the July railway at fair scale. Its elevational clearances are reconstructed. The 36 state and territorial buildings now have separate exterior studies. Their source notes are grouped by model in the six State Houses files under 1893. The [Ferris Wheel](1893/FERRIS-WHEEL.md) has a new whole-wheel camera and a separate pedestrian approach. Compare [the 57th Street corner](1893/STONY-ISLAND-MASSING.md) and the [Vendome](1893/VENDOME.md) before reusing those profiles in Woodlawn.
 

@@ -21,8 +21,9 @@ const bands=[
   ['house',7.5,14.5,[7,10.5],['','frame','frame-bay','frame-row','brick','brick-row','brick-attic','brick-row-attic']],
   ['flat',8.2,17,[7,10.5,13.4],['','brick','brick-row','brick-row-step','brick-attic','brick-row-attic']],
   ['hotel',13.4,21,[7,10.5,13.4],['']],
+  ['hotel',13.4,21,[7],['frame']],
   ['shop',9,18,[7,10.5,13.4],['']],
-  ['store',7.5,18,[3.65],['']],
+  ['store',7.5,18,[3.65],['','brick-row']],
 ];
 const max=[0,0,0], tiers=[false,true,'far'];
 const a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3();
@@ -158,6 +159,10 @@ for (const detail of ['full','light']) {
   for (const [id,row] of lots) {
     const profile=row[11];
     if (!profile) continue;
+    if (row[3]==='store') {
+      assert.ok(!steps.has(id),'store entrance at grade');
+      continue;
+    }
     const low=row[3]==='cottage' && profile.startsWith('frame');
     assert.equal(steps.get(id),row[3]==='flat'?6:low?2:3,id);
   }
