@@ -82,9 +82,27 @@
       "local_n": -1772,
       "yaw_deg": 147,
       "pitch_deg": 12
+    },
+    {
+      "id": "state_cable",
+      "label": "On State Street beside the cable tracks",
+      "short": "Cable cars",
+      "local_e": 832,
+      "local_n": -747,
+      "yaw_deg": 315,
+      "pitch_deg": -2
+    },
+    {
+      "id": "prairie_alley",
+      "label": "Carriage houses between 20th and 21st streets",
+      "short": "Prairie alley",
+      "local_e": 1473.55,
+      "local_n": -3594,
+      "yaw_deg": 358,
+      "pitch_deg": 5
     }
   ],
-  "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie stops face west.",
+  "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",
   "structure_versions": {
     "glessner_house": "pre-v4"
   }

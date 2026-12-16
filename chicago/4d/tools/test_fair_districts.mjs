@@ -35,7 +35,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
     } finally { globalThis.fetch = original; }
     assert.equal(city.doc.fair_districts.length,3);
     const sites = city.doc.fair_districts.flatMap(d=>d.buildings);
-    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+6+5+2 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
+    const count = sites.length + 1 + (city.doc.neighborhood ? city.doc.neighborhood.rows.length+city.doc.neighborhood.yards.length+6+5+2 : 0) + (city.doc.background_massing?.masses?.length ?? 0);
     // The parking tower and reused city exteriors are separate from the
     // traced district buildings. Count them once, including in Light.
     const earlier = city.doc.reused_structure_ids ?? [];
@@ -161,6 +161,18 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
         assert.ok(dry(e,n));
         assert.ok(ids.has('neighbor_1893_'+Math.round(e*100)+'_'+Math.round(-n*100)));
       }
+      for (const [e,n,,,,,kind,sheet] of neighborhood.yards) {
+        const id='yard_1893_'+Math.round(e*100)+'_'+Math.round(-n*100);
+        assert.ok(dry(e,n) && ids.has(id));
+        eye.position.set(e,55,-n);
+        eye.updateMatrixWorld();
+        const hit=city.pickAt({x:0,y:0},eye);
+        assert.equal(hit?.id,id);
+        const {name,research_note}=hit.record.sidecar;
+        assert.ok(name.startsWith(kind==='shed'?'Outbuilding':kind==='brick'?'Brick stable':'Frame stable'));
+        assert.ok(research_note.includes('sheet '+sheet+' shows'));
+        assert.match(research_note,/July 1893 is uncertain/);
+      }
       // The nine wooden shop fronts and four returns keep their own
       // geometry and pick records when neighboring houses change detail.
       const shops=city.doc.background_massing;
@@ -177,7 +189,7 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
       for (const k of [1,2]) assert.ok(ids.has(shops.id+':shed'+k));
       // Two corners, a mid-block house and a documented address. Force
       // swaps between near and far instances, then check each pick again.
-      const samples=[0,1,60,neighborhood.rows.length-1,0];
+      const samples=[0,1,2,60,neighborhood.rows.length-1,0];
       for (const index of samples) {
         const [e,n]=neighborhood.rows[index];
         for (const height of [450,55]) {
@@ -194,6 +206,10 @@ for (const [sceneId, jaunt] of [['1893','columbian-exposition-fairgrounds'], ['1
           if (address) {
             assert.ok(name.includes(address));
             assert.ok(position_sources.includes('chicago_blue_book_1893'));
+          } else if (index===2) {
+            assert.match(name,/6407 Oglesby/);
+            assert.match(research_note,/1892 Lakeside directory, PDF leaf/);
+            assert.ok(position_sources.includes('lakeside_1892_woodlawn'));
           } else if (index===1) {
             assert.ok(!name.includes('6405'));
             assert.match(research_note,/1895 map gives 6405 Oglesby.*July 1893 is uncertain/);

@@ -539,7 +539,10 @@ class Compiler:
             # Full, unabridged citation/link/limits live beside the edges, fetched on demand.
             index.append(dict(source_id=sid, citation=self.say(citation['citation']), type=source.get('type'),
                               date=source.get('date'), tier=source.get('tier'), use=uses[0] if uses else 'unused',
-                              counts=counts, has_archive_link=bool(source.get('archived_url'))))
+                              counts=counts))
+            # A missing flag means false. Keep the actual links in the detail records.
+            if source.get('archived_url'):
+                index[-1]['has_archive_link'] = True
             outputs[f'{sid}.json'] = packed(self.reader_detail(citation, uses, edges))
         outputs['index.json'] = packed({'schema_version': 1, 'scene': '1835', 'sources': index})
         size = len(outputs['index.json'].encode())

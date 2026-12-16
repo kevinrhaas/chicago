@@ -2,6 +2,7 @@
 // The 1892 Tribune view looks southeast into the stub. The track runs
 // south (+z), with the ticket stairs in the building on its east (+x).
 import * as THREE from 'three';
+import { alleyTrain } from './alley-train-1893.js';
 import { sculpture } from './basin-mesh.js';
 import { lettering } from './fair-signs-1893.js';
 
@@ -65,6 +66,10 @@ export function createCongressTerminal(site, ground, confidence, detail) {
   for(let x=-1.7;x<4.8;x+=.68) box([x,bed-.14,0],[.08,1.03,.09],iron);
   for(const x of [-.76,.76]) beam([x,bed+1.02,.45],[x,bed+.3,1.54],.095);
   box([0,bed+.94,.38],[2.6,.36,.36],'#803628');
+
+  // Horizontal end rails above the deep, stiffened fascia in the Tribune view.
+  for(const x of [-1.46,-.73,0,.73,1.46])box([x,bed+.71,.062],[.067,1.22,.078],iron);
+  for(const y of [.52,.8,1.08,1.32])box([0,bed+y,.062],[3,.053,.066],iron);
 
   // Wood side platform and its humped roof. The east rail breaks for the stair.
   box([3.13,floor-.19,end/2],[3.26,.38,end],board);
@@ -140,7 +145,14 @@ export function createCongressTerminal(site, ground, confidence, detail) {
   box([11.66,8.44,.97],[3.6,4.94,.74],'#c59970');
   box([12.6,10.94,9.8],[15.68,.23,18.4],iron);
   box([7.31,10.19,8.3],[5.1,1.44,3],'#c59970');
-  for(const x of [9.45,13.87]) box([x,5.28,.52],[.104,2.82,.12],iron);
+  for(const x of [9.45,13.87]) {
+    box([x,3.35,.52],[.18,6.7,.22],oak);
+    box([x,.59,.44],[.33,1.18,.37],trim);
+    box([x,5.31,.38],[.39,.17,.51],trim);
+  }
+  box([11.66,5.68,.62],[3.6,.61,.21],glass);
+  for(let i=-3;i<=3;i++)box([11.66+i*.57,5.68,.49],[.06,.61,.08],oak);
+  box([11.66,6.04,.45],[4.77,.16,.52],trim);
   for(const x of [10.89,12.43]) {
     box([x,8.68,.49],[1.29,2.25,.24],trim);
     box([x,8.68,.32],[1.07,2,.13],glass);
@@ -155,7 +167,12 @@ export function createCongressTerminal(site, ground, confidence, detail) {
     for(let j=0;j<bays;j++) {
       const x=a+(j+.5)*w/bays;
       const overStair=a>0 && x>9.1 && x<14.16;
-      if(!overStair) {
+      if(a<0) {
+        box([x,1.03,.54],[1.17,1.94,.16],oak);
+        box([x,1.03,.43],[.97,1.78,.08],glass);
+        box([x,2.06,.45],[1.36,.17,.38],trim);
+        box([x,1.03,.35],[.074,1.8,.09],oak);
+      } else if(!overStair) {
         box([x,1.89,.52],[1.97,3.73,.19],oak);
         box([x,1.98,.39],[1.77,3.04,.1],glass);
         box([x,3.02,.31],[1.85,.13,.1],board);
@@ -164,11 +181,14 @@ export function createCongressTerminal(site, ground, confidence, detail) {
         if(full) box([x,1.76,.28],[.077,2.59,.1],board);
       }
       for(const y of [5.48,h-2.22]) {
-        if(overStair && y<6) continue;
+        if(overStair) continue;
         box([x,y,.51],[1.21,2.16,.22],trim);
         box([x,y,.36],[.99,1.94,.086],glass);
         box([x,y,.29],[1,.062,.065],oak);
         box([x,y-1.11,.38],[1.4,.15,.51],trim);
+        if(a<0) {
+          for(const s of [-1,1])beam([x+.71*s,y+1.14,.26],[x,y+1.47,.26],.09,trim);
+        }
         if(full) {
           box([x,y,.3],[.063,1.96,.067],oak);
           box([x,y+1.16,.36],[1.43,.14,.54],trim);
@@ -183,5 +203,12 @@ export function createCongressTerminal(site, ground, confidence, detail) {
   piece.position.set(e,base,-n);
   piece.castShadow=piece.receiveShadow=full;
   pieces.push({piece,pick:()=>site});
+  if(site.train) {
+    const train=new THREE.Mesh(alleyTrain(site.train,full),material);
+    train.name=piece.name+':train';
+    train.position.set(e,base+bed+.415,-n);
+    train.castShadow=train.receiveShadow=full;
+    pieces.push({piece:train,pick:()=>site});
+  }
   return {pieces,footprints,decks,buildings:2};
 }

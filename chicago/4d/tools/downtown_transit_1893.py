@@ -14,8 +14,9 @@ def compile_transit(streets, land_box, water):
     sites = []
 
     def site(key, kind, label, e, n, note, **data):
+        references = SOURCES + ['cable_car_chicago_city'] if kind == 'cable' else SOURCES
         sites.append(dict(id='downtown_1893_'+key, kind=kind, label=label, e=e, n=n,
-                          note=note, confidence='reconstructed', source_ids=SOURCES, **data))
+                          note=note, confidence='reconstructed', source_ids=references, **data))
 
     def check_land(area):
         if not land_box.covers(area) or water.intersects(area):
@@ -33,7 +34,7 @@ def compile_transit(streets, land_box, water):
         check_land(box(e-7, b-4, e+7, b))
         site(name.lower()+'_bridge', 'bridge', name+' Street swing bridge', e,
              round((near+far)/2, 2), 'The 1893 river view identifies this pivotal crossing. '
-             'Span, truss profile and closed position reconstructed.', start=a, end=b, approach=n,
+             'Trusses, keeper shelter, pivot fenders and closed position reconstructed.', start=a, end=b, approach=n,
              lights=name == 'State')
 
     e = round(math.fsum(row[0] for row in rows['South Water'][:2])/2, 2)
@@ -42,11 +43,11 @@ def compile_transit(streets, land_box, water):
         raise ValueError('Market quay requires an open berth')
     site('market_quay', 'quay', 'South Water Street market wharf', e, 52,
          'Market access from the river and steam tugs are described in 1893. '
-         'Quay, crates and passing tug are illustrative. No named berth or ship is asserted.')
+         'Quay, fruit boat, cargo and passing tug are illustrative. No named berth or ship is asserted.')
 
-    def railway(key, label, path, kind, note):
+    def railway(key, label, path, kind, note, **details):
         check_land(LineString(path).buffer(5))
-        site(key, kind, label, *path[len(path)//2], note, path=path)
+        site(key, kind, label, *path[len(path)//2], note, path=path, **details)
 
     # Printed pp. 44–45. Retain the through tracks at the southern edge of the study.
     for i, (key, label, turn) in enumerate([
@@ -59,7 +60,9 @@ def compile_transit(streets, land_box, water):
         west = [rows[s][i] for s in reversed(turn)]
         railway(key+'_cable', label, stem+east+west+stem[::-1], 'cable',
                 'Surface cable route from the 1893 guide. Street sequence documented. '
-                'Track spacing, curves and stationary grip car reconstructed.')
+                'Track spacing, curves, car designs and choice of trailers are illustrative.',
+                trailer_count=1 if key == 'state' else 2,
+                trailer_destination='ARCHER AVE.' if key == 'state' else 'JACKSON PARK')
 
     traces = json.loads(TRACES.read_text(encoding='utf-8'))
     crest = next(f for f in traces['features'] if f['id'] == 'lake_park_pilot_rail_crest_edge')

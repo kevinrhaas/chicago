@@ -90,8 +90,9 @@ for(const detail of ['full','light']) {
       const [,a,b,c]=site.parts[0].pts;
       // Facing inland from the lagoon, x runs along the dining terrace.
       const face=(x,z)=>a.map((v,j)=>v+(1-z/21.87)*(b[j]-v)+(11+x)/38.11*(c[j]-b[j]));
-      for(const x of [-2.05,0,2.05]) {
-        for(const h of [2.935,5.436]) {
+      for(const h of [2.935,5.436]) {
+        const middle=h<3 ? [0] : [-.685,.685];
+        for(const x of [-2.05,...middle,2.05]) {
           const z=depth(face,x,h);
           assert.ok(z>.085&&z<.13,'suspended fitting '+z);
         }
