@@ -45,6 +45,17 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
     vertex(p,datum+y,tint,u,0);vertex(q,datum+h,tint,v,1);vertex(p,datum+h,tint,u,1);
   }
 
+  // Photograph 2160 shows a dark opening behind each projecting sash.
+  // Use two neighbouring lights of one course of the shared glass atlas.
+  // The narrow openings on the piers have only one light across.
+  function lights(x,w,z,y,h,narrow,foot=z) {
+    const a=xy(x-w,foot), b=xy(x+w,foot), c=xy(x+w,z), d=xy(x-w,z);
+    const l=1/256,r=(narrow?37:74)/256;
+    vertex(a,datum+y,sash,l,161/256);vertex(b,datum+y,sash,r,161/256);
+    vertex(c,datum+h,sash,r,199/256);vertex(a,datum+y,sash,l,161/256);
+    vertex(c,datum+h,sash,r,199/256);vertex(d,datum+h,sash,l,199/256);
+  }
+
   // Three windows appear above the two end doors, four above the
   // central door. The single holes in the flagstaff piers have no light
   // above them. Several of the upper lights pivot out in the photograph.
@@ -52,11 +63,48 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
     const y=upper?(narrow?9.47:7.85):(narrow?3.36:2.54);
     const h=upper?(narrow?12.36:11.28):(narrow?5.78:6.05);
     const w=narrow?.373:.62, f=setback;
-    pane(x-w,x+w,f-.078,y,h,sash);
-    if(upper&&!narrow)pane(x-w,x+w,f-.08,11.67,12.82,sash);
+    if(upper) {
+      const z=f-.078, level=narrow?10.76:9.72;
+      if(!narrow)lights(x,w,z,11.67,12.82,false);
+      if(tilt) {
+        // Two estimated opening angles, both turning the same sash
+        // around its top rail. The reveal stays the same height.
+        const angle=narrow||Math.cos(2*x)<0?1.12:.83;
+        const hinge=level+.21, back=f-.145, base=hinge-.74;
+        const lip=hinge-.74*Math.cos(angle),foot=back-.74*Math.sin(angle);
+        lights(x,w,z,y,base,narrow);
+        lights(x,w,z,hinge,h,narrow);
+        panel(x-w,x+w,f-.012,base-.085,hinge+.085,dark);
+        panel(x-w,x+w,f-.13,base-.047,base+.012,iron);
+        lights(x,w,back,lip,hinge,narrow,foot);
+        if(!light)face(iron,[x-w,back,hinge],[x-w,z,hinge],
+          [x+w,z,hinge],[x+w,back,hinge]);
+        face(iron,[x-w,back,hinge],[x+w,back,hinge],[x+w,foot,lip],[x-w,foot,lip]);
+        panel(x-w,x+w,foot-.012,lip-.042,lip+.021,iron);
+        if(!light) {
+          // Stiles turn with the sash. The fine central bar stays clear
+          // of the glass so it also reads from the walk below.
+          for(const offset of (narrow?[-w,w]:[-w,0,w])) {
+            const u=x+offset;
+            face(steel,[u-.021,back,hinge-.025],[u+.021,back,hinge-.025],
+              [u+.021,foot,lip-.025],[u-.021,foot,lip-.025]);
+          }
+        }
+      } else {
+        lights(x,w,z,y,level,narrow);
+        lights(x,w,z,level,h,narrow);
+        panel(x-w,x+w,f-.133,level-.043,level+.053,iron);
+      }
+    } else pane(x-w,x+w,f-.078,y,h,sash);
     const highest=upper&&!narrow?12.82:h;
-    panel(x-w-.08,x+w+.08,f-.17,y-.114,y+.046,white);
+    const sill=f-(upper?.239:.17);
+    panel(x-w-.08,x+w+.08,sill,y-.114,y+.046,white);
     if(!light) {
+      if(upper) {
+        const l=x-w-.08, r=x+w+.08;
+        face(shade,[l,sill,y-.114],[l,f,y-.114],[r,f,y-.114],[r,sill,y-.114]);
+        face(white,[l,sill,y+.046],[r,sill,y+.046],[r,f,y+.046],[l,f,y+.046]);
+      }
       panel(x-w-.073,x+w+.073,f-.134,highest-.064,highest+.06,shade);
       for(const s of signs) {
         const edge=x+s*w;
@@ -64,17 +112,7 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
         strip(xy(edge,s<0?f-.165:f-.079),xy(edge,s<0?f-.079:f-.165),datum+y,datum+highest,stone);
       }
       if(upper&&!narrow)panel(x-w-.04,x+w+.04,f-.164,11.31,11.61,wall);
-      panel(x-.022,x+.022,f-.115,y,h,iron);
-    }
-    if(upper) {
-      const level=narrow?10.76:9.72;
-      panel(x-w,x+w,f-.133,level-.043,level+.053,iron);
-      if (tilt){
-        const a=[x-w,f-.635,level-.29],b=[x+w,f-.635,level-.29];
-        const c=[x+w,f-.145,level],d=[x-w,f-.145,level];
-        face(steel,a,b,c,d);face(iron,d,c,b,a);
-        panel(x-w,x+w,f-.645,level-.34,level-.266,iron);
-      }
+      if(!upper)panel(x-.022,x+.022,f-.115,y,h,iron);
     }
   }
 
@@ -88,11 +126,24 @@ export function drawAnthropology(record, datum, bottom, {light, strip, slab, ver
     panel(x-width,x+width,f-.055,16.38,16.48,shade);
     const u=x+(corner?.41:0),z=f-.87;
     for (const h of [12.99,16.32]) {
-      const left=[u-.81,f-.08,h],right=[u+.81,f-.08,h];
-      const tip=[u,z-.06,h-.07];
-      face(iron,left,tip,right);face(shade,right,tip,left);
-      const a=[u-.04,z,h],b=[u-.04,f-.11,h-.55],c=[u-.04,f-.11,h];
-      face(iron,a,b,c);face(iron,c,b,a);
+      // The upper bracket spreads to both sides of the bare staff.
+      // Leave daylight between the arms, as in the near corner of 2160.
+      if(h>15) {
+        for(const s of signs) {
+          const outer=[u+s*.81,f-.08,h],inner=[u+s*.65,f-.08,h];
+          const tip=[u+s*.05,z-.06,h-.07],heel=[u,z+.04,h-.07];
+          face(iron,outer,tip,heel,inner);face(iron,inner,heel,tip,outer);
+        }
+      } else {
+        const left=[u-.16,f-.08,h],right=[u+.16,f-.08,h];
+        const tip=[u,z-.06,h-.07];
+        face(iron,left,tip,right);face(shade,right,tip,left);
+      }
+      // Light shows through the triangular iron knees below the staffs.
+      const a=[u,z,h],b=[u,f-.11,h-.6],c=[u,f-.11,h];
+      const d=[u,z+.21,h],e=[u,f-.19,h-.365],g=[u,f-.19,h];
+      face(iron,a,b,e,d);face(iron,d,e,b,a);
+      face(iron,b,c,g,e);face(iron,e,g,c,b);
       if(!light) {
         block(u-.72,u+.72,f-.161,f,h-.076,h+.062,iron);
         block(u-.069,u+.069,z-.11,f-.09,h-.069,h+.067,iron);

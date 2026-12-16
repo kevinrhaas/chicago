@@ -26,6 +26,7 @@ const VIADUCT_ORDER=10.5;
 export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
+import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
 import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
@@ -1413,7 +1414,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronMeshes=apronMeshes.length;
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
-  let fronts=null;
+  let fronts=null, neighbourhood=null, fireActive=false;
   let closeups=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
@@ -1545,6 +1546,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.shopWindows=shopWindows(directoryFrames);
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
+    if (doc.scene==='1871') {
+      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:definition.fronts,materials:frontMaterials,rooms});
+      out.census.neighbourhood=neighbourhood.census;
+    }
   }
   await pause();
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
@@ -1569,7 +1574,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3863: `fn(cell)` true hides that cell's detailed fronts (the burnt district after the fire),
   // read once a cell until it is set again; null shows them all as before.
   let detailHide=null;
-  out.hideDetail=fn=>{ detailHide=typeof fn==='function'?fn:null; for (const cell of fronts?.cells??[]) cell.burnt=undefined; };
+  out.hideDetail=fn=>{
+    detailHide=typeof fn==='function'?fn:null;
+    if (detailHide) neighbourhood?.clear();
+    for (const cell of fronts?.cells??[]) cell.burnt=undefined;
+  };
   out.update=(_dt,camera)=>{
     if (!camera) return;
     camera.updateMatrixWorld();
@@ -1614,6 +1623,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           if (show && frustum.intersectsObject(mesh)) { detailTriangles+=mesh.userData.triangles; detailMeshes++; }
         }
       }
+      if (neighbourhood && !fireActive && !detailHide) {
+        const extra=neighbourhood.update(camera,detail,frustum);
+        detailTriangles+=extra.triangles; detailMeshes+=extra.draws;
+      }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
     if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
@@ -1646,7 +1659,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   };
   out.treeStems=()=>treeStems;
   /** T-3885: the far boards the fire has been through are gone (`test(e, n)`; null: all up). */
-  out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
+  out.setSignsBurnt=test=>{
+    fireActive=typeof test==='function';
+    if (fireActive) neighbourhood?.clear();
+    const gone=farSigns?.setBurnt(fireActive?test:null) ?? 0;
+    if (out.census.farSigns) out.census.farSigns.burnt=gone;
+    return gone;
+  };
   // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
   out.snowKind=mesh=>snowKind(mesh);
   // T-4007: who occupied each shop, block and works (data/context/1871/occupancy.json).
@@ -1727,6 +1746,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    neighbourhood?.dispose();
     closeups?.dispose(); closeups=null;
     roomsLoading.then(rooms=>rooms?.dispose());
     for (const mesh of meshes) mesh.dispose?.();

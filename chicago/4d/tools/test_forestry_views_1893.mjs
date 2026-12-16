@@ -68,7 +68,16 @@ for(const detail of ['full','light']) {
       assert.ok(surface(m-.94,5)<.9,'crossed screen');
       if(j>0&&j<bays-1)assert.ok(surface(m,2)>4.8,'recess behind the posts');
     }
-    if(i%2)assert.ok(surface(w/2,15)>10,'raised short gable');
+    if(i%2) {
+      assert.ok(surface(w/2,15)>10,'raised short gable');
+      const span=w*.32/5;
+      for(const k of [-1,0,1]) {
+        const x=w/2+k*span, y=12.55;
+        for(const dir of [-1,1])
+          assert.ok(surface(x+dir*.63,y)-surface(x,y)>.085,'projecting central mullion');
+        assert.ok(surface(x,y)-surface(x,11.91)>.026,'projecting frame');
+      }
+    }
     circuit.push(point(3,3));
     walk([point(w/2,-1),point(w/2,3)]);
   }

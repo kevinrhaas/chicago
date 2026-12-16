@@ -6,6 +6,19 @@ boats have fitted decks and the roller chair steers through its turns.
 The visitors stay aboard and the lift transfer remains abbreviated.
 [Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
 
+## Branches, prairie and planters (16 December 2026)
+
+T-4381 carries the turn of an elm shoot from the close fork through
+the middle distance. The outermost street trees now blend adjacent
+views as the camera moves. The silhouette can still soften at a turn.
+Snow on nearby bark follows the same load as the bending wood.
+The soil covers the ends of the woodland roots.
+
+The prairie has staggered shoots and spring flower stalks. Geraniums,
+roses and petunias keep their existing planting and flowering dates.
+Individual flowers open and fade unevenly. The nearby fair planters
+catch shed petals. See L-seasonal-shoots for the reconstruction limits.
+
 ## Seasonal growth from the ground to the skyline (15 December 2026)
 
 T-4366 estimates shelter from the summer branches. It varies bud timing,
@@ -97,6 +110,10 @@ and the fine structure of the branches belong to closer views.
 Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
+
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Nearby 1871 homes outside the tour stops now receive detailed fronts as the visitor walks. The city reuses its collision index and releases the geometry behind the walker. Generic masonry shops and existing garden plots draw on the [period street views](RESEARCH/streets-1871/README.md).
 
 ## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
 

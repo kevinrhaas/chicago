@@ -801,6 +801,11 @@ def add_reference_views(doc, scene, names):
                 title = f"A Century of Progress · UIC {key[4:]}"
                 holder = "University of Illinois Chicago Library"
                 years = [1932, 1932] if key in ("uic-1131", "uic-1133") else [1933, 1934]
+            elif scene == "1933" and key == "teich-417261":
+                url = "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417261"
+                title = "Circular Court of the Electrical Building · COP133"
+                holder = "Newberry Library, Curt Teich Postcard Archives"
+                years = [1933, 1934]  # The card does not distinguish the two seasons.
             elif scene == "1933" and key == "teich-416852":
                 url = "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416852"
                 title = "Entrance to Horticultural Building · COP1148"

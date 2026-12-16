@@ -319,6 +319,9 @@ if (chiWall > 0.5) {
   // field in world metres keeps nearby twigs under a common load.
   float snowLoad = branchSnow * (.85+.22*sin(chiW.x*1.13+chiW.y*.78)
                           +.13*sin(chiW.z*1.47-chiW.y*.61));
+  #ifdef CHI_BARK_LOAD
+    chiBarkLoad = snowLoad;
+  #endif
   float load = .052*branchRain.x + .105*snowLoad + .041*branchDry;
   transformed.y -= load*twig*chiFlex;
   if (uBranchVisit.w != 0.) {

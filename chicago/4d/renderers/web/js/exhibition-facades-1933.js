@@ -418,15 +418,27 @@ export function drawFederal(record,datum,bottom,api) {
       return [c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)];
     });
     around(corners,(a,b,j)=>{
-      const {xy,w}=frame(a,b), steps=light ? 2 : 4, n=8*steps;
+      // Eight deep gold flutes face the dome. The aerial shows a much
+      // narrower run of pale ribs on each side of the outer ridge.
+      const {xy,w}=frame(a,b), steps=light ? 2 : 4;
+      const n=j===1 ? 8*steps : 3*steps+5;
+      const fraction=k=>k<=3*steps ? .16*k/(3*steps) : .16+.84*(k-3*steps)/5;
+      const along=k=>j===1 ? k/n : j===0 ? fraction(k) : 1-fraction(n-k);
       // The outer arris is high. The two shoulders fall toward the
       // near-level concave edge above the gold return.
       const rim=t=>at(h-(j===1 ? 1.86+.25*Math.sin(Math.PI*t)
         : 1.86*(1-Math.pow(j===0 ? 1-t : t,2.65))));
-      const edge=t=>xy(w*t,-(j===1 ? .22 : .043)*Math.sin(8*t*Math.PI)**2);
+      const edge=t=> {
+        const offset=j===0 ? t : 1-t;
+        const depth=j===1 ? .27*Math.sin(8*t*Math.PI)**2
+          : .085*Math.sin(3*Math.PI*Math.min(1,offset/.16))**2;
+        return xy(w*t,-depth);
+      };
       for (let k=0;k<n;k++) {
-        const t=k/n, u=(k+1)/n, p=edge(t), q=edge(u);
-        const paint=j===1 ? (k%steps<steps/2 ? '#906125' : gold) : (j ? ivory : stone);
+        const t=along(k), u=along(k+1), p=edge(t), q=edge(u);
+        const rib=j===0 ? k : n-1-k;
+        const paint=j===1 ? (k%steps<steps/2 ? '#906125' : gold)
+          : rib<3*steps ? (rib%steps<steps/2 ? '#d8d4c9' : ivory) : stone;
         const lo=at(record.parts[0].height_m-.05);
         vertex(p,lo,paint); vertex(q,lo,paint); vertex(q,rim(u),paint);
         vertex(p,lo,paint); vertex(q,rim(u),paint); vertex(p,rim(t),paint);
@@ -439,7 +451,13 @@ export function drawFederal(record,datum,bottom,api) {
   // sixteen-sided ring fixes the centre and span of the circular part.
   function dome() {
     const {pts,height_m:h,base_m:base}=rotunda;
-    const course=(r,y)=>[pts.map(p=>mix(axis,p,r)),at(y)];
+    // Bisect the circular arcs in Full without moving the survey points.
+    const circle=light ? pts : pts.flatMap((p,i)=>{
+      const q=pts[(i+1)%pts.length], mid=mix(p,q,.5);
+      const radius=point=>Math.hypot(point[0]-axis[0],point[1]-axis[1]);
+      return [p,mix(axis,mid,(radius(p)+radius(q))/(2*radius(mid)))];
+    });
+    const course=(r,y)=>[circle.map(p=>mix(axis,p,r)),at(y)];
     function join([a,low],[b,high],paint) {
       for(let i=0;i<a.length;i++) {
         const next=(i+1)%a.length;
@@ -447,28 +465,35 @@ export function drawFederal(record,datum,bottom,api) {
       }
     }
     const baseRing=pts.filter((p,i)=>i%2===0).map(p=>mix(axis,p,1.28));
-    around(baseRing,(a,b)=>{
+    around(baseRing,(a,b,j)=>{
       const {w,ledge,panel}=frame(a,b);
       strip(a,b,at(base),at(16.67),blue);
       ledge(0,w,12.96,13.39,silver,.27,ash);
-      panel(0,w,13.42,16.49,ink,.04);
+      panel(0,w,13.39,16.5,'#182f58',.04);
+      // Five square-ended projections support the court side in the
+      // aerial. Above them, fine joints divide a continuous blue band.
       for (let i=0;i<5;i++) {
-        const x=w*i/5;
-        ledge(x,x+.19,13.39,16.55,blue,.18,shade);
+        const x=w*(i+.5)/5;
+        if (j===1) {
+          ledge(x-.49,x+.49,base,12.96,stone,1.68,ash);
+          ledge(x-.53,x+.53,12.96,13.14,silver,1.76,ash);
+        }
+        if (!light && i>0) panel(i*w/5-.045,i*w/5+.045,13.39,16.5,blue,.071);
       }
       ledge(0,w,16.5,16.74,silver,.28,ash);
     });
     slab(baseRing,at(16.67),ink);
-    const rings=[[1.11,16.67],[1.11,16.97],[1.06,17.03],[1.06,17.4],[1,17.5]];
-    let prev=course(...rings[0]);
-    for (const [r,y] of rings.slice(1)) {
-      const row=course(r,y);
-      join(prev,row,r===1 ? gold : brass);
-      prev=row;
+    // Three broad, independently shaded steps under the dome.
+    let prev=course(1.14,16.67);
+    for (const [r,y] of [[1.14,17.04],[1.09,17.48],[1.04,17.92]]) {
+      const face=course(r,y), shelf=course(r-.05,y);
+      join(prev,face,brass);
+      join(face,shelf,gold);
+      prev=shelf;
     }
-    const n=light ? 5 : 10;
+    const n=light ? 5 : 8;
     for (let k=1;k<=n;k++) {
-      const a=Math.PI*.5*(1-k/n), row=course(Math.sin(a)*.98+.02,17.5+(h-17.5)*Math.cos(a));
+      const a=Math.PI*.5*(1-k/n), row=course(Math.sin(a)*.97+.02,17.92+(h-17.92)*Math.cos(a));
       join(prev,row,gold);
       prev=row;
     }
@@ -494,19 +519,47 @@ export function drawFederal(record,datum,bottom,api) {
 
   function gate(face,h) {
     const {xy,w,panel,ledge}=face, c=w*.68;
-    ledge(c-5.94,c+5.94,3.71,h-.18,ink,.055,shade);
+    // The guide's west elevation and the illustrated portal give the
+    // proportions of the dark sidelights and the framed upper panels.
+    // End the two gold uprights at the head of the four transom bars.
+    const head=6.33;
+    ledge(c-5.94,c+5.94,3.71,h-.4,ink,.055,shade);
     doors(face,c,5.14);
+    ledge(c-5.99,c+5.99,h-.65,h-.4,stone,.41,ash);
+    ledge(c-5.98,c+5.98,head-.17,head,stone,.37,ash);
     for (const side of [-1,1]) {
       const jamb=c+side*2.84;
-      ledge(jamb-.23,jamb+.23,.04,h-.4,brass,.53,bronze);
-      for (let k=0;k<4;k++) {
-        const x=c+side*(3.65+.68*k);
-        ledge(x-.074,x+.074,3.9,h-.53,silver,.26,bronze);
+      ledge(jamb-.27,jamb+.27,.04,head-.17,gold,.71,brass);
+      const field=c+side*4.57;
+      panel(field-1.46,field+1.46,.18,3.7,glass,.12);
+      panel(field-1.46,field+1.46,4.08,head-.17,glass,.12);
+      ledge(field-1.46,field+1.46,.18,.34,ash,.3,bronze);
+      ledge(field-1.46,field+1.46,1.13,1.23,silver,.23,bronze);
+      ledge(field-.07,field+.07,.34,head-.17,silver,.29,bronze);
+      const edge=c+side*6;
+      ledge(edge-.09,edge+.09,.04,h-.4,stone,.42,ash);
+      // Clustered, raised silver reeds flank the central disk. The
+      // panels outside the reeds remain plain where the relief is unclear.
+      for (let k=0;k<3;k++) {
+        const x=c+side*(1.97+.43*k);
+        ledge(x-.077,x+.077,head,h-.65,silver,.33,bronze);
+      }
+      if (!light) {
+        for (const dx of [-.19,0,.19])
+          panel(jamb+dx-.022,jamb+dx+.022,.05,head-.17,brass,.74);
+        for (const dx of [-1.31,1.31])
+          ledge(field+dx-.04,field+dx+.04,head+.14,h-.81,ash,.18,bronze);
+        for (const y of [head+.14,h-.91])
+          ledge(field-1.27,field+1.27,y,y+.10,ash,.18,bronze);
       }
       // Two masts on the brow, as seen in the aerial. Only the striped
       // flag can be identified. The second keeps a plain dark field.
       const x=c+side*5.36, pole=xy(x,.63), top=at(22.21);
-      ledge(x-.29,x+.29,3.7,4.4,ivory,.97,ash);
+      ledge(x-.29,x+.29,4.08,4.4,ivory,.97,ash);
+      if (!light) {
+        for (const dx of [-.24,0,.24])
+          ledge(x+dx-.076,x+dx+.076,4.4,4.75,stone,1.02,ash);
+      }
       strip(xy(x-.056,.63),xy(x+.056,.63),at(4.4),top,silver);
       strip(xy(x,.57),xy(x,.69),at(4.4),top,ash);
       api.flags?.fly(pole,top-.14,3.38,1.78,side===1 ? ivory : blue,{sheet:side===1 ? 1 : 0});

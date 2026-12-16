@@ -76,6 +76,12 @@ function geometry(root = .08) {
       if (!folds.has(p)) folds.set(p,[]);
       folds.get(p).push(xyz.length/3);
     }
+    // Occlude the lower nodes inside the pot while leaving the outer
+    // runners open to skylight. The turn of one blade stays legible.
+    if (root===.559 && p.length===5) {
+      const light=Math.max((p[1]-root)*2.81,Math.hypot(p[0],p[2])*2.6);
+      shade*=.59+.43*Math.min(1,light);
+    }
     xyz.push(p[0],p[1],p[2]); rgb.push(c.r*shade,c.g*shade,c.b*shade);
     // A six-value point supplies the flower plane and surface kind.
     // The same UVs sample the fine grain of the existing texture.
@@ -83,7 +89,7 @@ function geometry(root = .08) {
     // Carry the blade coordinates of folded leaves in the same slots.
     if (p.length===5) garden.push(p[3]-2,p[4]);
     else petalOffset(garden,p,corolla,advance);
-    const part = flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
+    const part = p[5]===6 ? 0 : flower || (bloom ? 3 : thin || tint === stem || greens.includes(tint) ? 1 : 0);
     fairPlant.push(part, Math.min(1, Math.abs(p[1]-root)/(1-root)));
     if(p.length===6) uv.push(.25+.121*p[3],.5+.21*p[4]);
     else if(p.length===5) uv.push(.75+.23*p[3],.04+.92*p[4]);
@@ -136,7 +142,9 @@ function vessel(g,urn,near,light) {
     [.565,.318],[.581,.329],[.59,.325],[.59,.287],[.55,.281]
   ]) : (urn?[[0,.22],[.12,.22],[.14,.13],[.29,.12],[.48,.33],[.58,.366]]:
     [[0,.21],[.47,.29],[.51,.32],[.58,.32]]);
-  const n=near?(light?32:64):10;
+  // Three segments per flute leave room for a second leaf shoulder
+  // and an extra growing node without raising the pot's face budget.
+  const n=near?(light?32:48):10;
   let prev;
   for(const [y,r] of profile) {
     const ring=Array.from({length:n},(_,i)=>{
@@ -153,7 +161,8 @@ function vessel(g,urn,near,light) {
     }
     prev=ring;
   }
-  potSoil(prev,.571,near&&!light,(a,b,c,k)=>tri(a,b,c,soil,k));
+  potSoil(prev,.571,near&&!light,(a,b,c,k)=>tri(a,b,c,soil,k),
+    (a,b,c)=>tri([...a,6],[...b,6],[...c,6],'#ffdab5',[.71,.95,1.1],.91));
   if(!near || light) return;
   // Repeated raised leaves, each with a central ridge between two facets.
   for(let i=0;i<16;i++) {
@@ -188,8 +197,8 @@ function stalk(g,a,b,r,taper=1) {
   for(let i=0;i<3;i++) g.quad(ring(a,i),ring(a,i+1),ring(b,i+1),ring(b,i),stem);
 }
 
-const greens=['#437738','#608737','#789840','#416937','#90a94c'];
-function leaf(g,p,t,length,width,lift,tint,detail) {
+const greens=['#45743a','#608737','#6e913f','#436a38','#829d45'];
+function leaf(g,p,t,length,width,lift,tint,detail,shoulder=false) {
   const start=[...p,0,0];
   // Each blade cups and twists about its own midrib. The two halves
   // share a curved spine so face smoothing never rounds the silhouette.
@@ -197,17 +206,22 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
   // blade. Its angle, colour and missing edge stay together in the wind.
   const wear=.5+.5*Math.sin(p[0]*111+p[2]*67+t*4.3), tissue=1+.48*wear;
   const roll=Math.sin(t*7+p[1]*13);
-  const tip=[...radial(p,t+.13*roll,length,lift+width*(.8-1.67*wear)),0,1];
+  // Carry the curling tip into the spine instead of kinking only
+  // the last segment. Each side twists around the attached midrib.
+  const spineAt=f=>[...radial(p,t+.16*f*roll,length*f,
+    lift*f+width*((.59-.21*roll)*Math.sin(Math.PI*f)+(.73-1.69*wear)*f*f)),0,f];
+  const tip=spineAt(1);
   if(detail) {
     let last=start, edges=[start,start];
     for(let i=1;i<=4;i++) {
       const f=i/5, arc=Math.sin(Math.PI*f);
-      const spine=[...radial(p,t+.115*arc*roll,length*f,lift*f+width*(.39-.18*roll)*arc),0,f];
+      const spine=spineAt(f);
       const next=[];
       for(const s of [-1,1]) {
         const side=s>0?1:0, shade=1+s*.08*roll;
-        const w=arc**.64*(1.14-.28*f)*(1+.08*roll*s);
-        const edge=[...radial(spine,t+s*Math.PI/2,width*w,width*w*(-.31+.42*f*roll*s)),s*w,f];
+        const w=arc**.62*(1.21-.23*f);
+        const rim=.078*Math.sin(13*f+s*t)-.41*wear*f+.57*(f-.19)*roll*s;
+        const edge=[...radial(spine,t+.16*f*roll+s*Math.PI/2,width*w*(1+.1*roll*s),width*w*(.16+rim)),s*w,f];
         next.push(edge);
         if(i===1) g.tri(start,edge,spine,tint,[.43,.63,.74],0,tissue);
         else g.quad(last,edges[side],edge,spine,tint,[.89*shade,.82*shade,shade,1.07],0,tissue);
@@ -217,9 +231,18 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
     }
     return;
   }
-  const mid=[...radial(p,t,length*.48,lift*.58+width*(.39-.18*roll)),0,.48];
+  const mid=spineAt(.48);
   for(const s of [-1,1]) {
-    const side=t+s*Math.PI/2, shade=s>0?1.08:.87;
+    const side=t+s*Math.PI/2, shade=1+.11*s*roll;
+    if (shoulder) {
+      const flank=(f,w)=>[...radial(spineAt(f),side+.16*f*roll,width*w,
+        width*(.22-.43*f*wear+.56*roll*s*f)),s*w,f];
+      const a=flank(.32,1.06), b=flank(.71,1.01);
+      g.tri(start,a,mid,tint,[.46,.79*shade,.92],0,tissue);
+      g.tri(mid,a,b,tint,[.92,.79*shade,1.01*shade],0,tissue);
+      g.tri(mid,b,tip,tint,[.92,1.01*shade,1.18],0,tissue);
+      continue;
+    }
     // A generous corner lets the fragment outline round the shoulders
     // of the four-triangle leaves between flowers.
     const edge=[...radial(mid,side,width*1.82,width*(.79*roll*s-.31)),s*1.82,.48];
@@ -257,12 +280,15 @@ function bloom(g,p,r,t,tilt,form,light) {
     for(let i=0;i<10;i++) throat.push(tube(turn+tau*i/10,.171,.206));
     for(let i=0;i<segments;i++) {
       const a=turn+tau*i/segments;
-      lip.push(tube(a,.455+.025*Math.cos(5*a),rise));
+      lip.push(tube(a,.456+.025*Math.cos(5*(a-turn)),rise+.045*Math.cos(3*a-t)));
       for(let j=0;j<2;j++) {
         const u=a+j*Math.PI/segments;
         const fold=Math.cos(5*(u-turn)), bend=Math.sin(2*u+t);
-        rim.push(tube(u,.972+.075*fold+.027*bend,
-          rise+.051-.147*fold+.093*bend+.047*Math.cos(11*u)+.9*(1-open)));
+        // Unfold the lobes independently around the throat. The lip
+        // extends beyond its shader outline even on the smaller lobes.
+        const twist=.052*Math.sin(3*u+turn);
+        rim.push(tube(u+twist,1.036+.071*fold+.024*bend,
+          rise+.051-.147*fold+.13*bend+.081*Math.cos(11*u)+.9*(1-open)));
       }
     }
     for(let i=0;i<10;i++) {
@@ -292,7 +318,8 @@ function bloom(g,p,r,t,tilt,form,light) {
         const u=turn+tau*i/segments;
         const h=.45+.043*Math.sin(i*3);
         const filament=pt(u+.14,.128,h);
-        g.tri(pt(u,.115,.226),pt(u+.39,.114,.226),filament,'#ffe899',1.3,0,1);
+        // Tissue 5 drops with the anthers. The ovary below survives.
+        g.tri(pt(u,.115,.226),pt(u+.39,.114,.226),filament,'#ffe899',1.3,0,5);
         // A single triangular support encloses the rounded pollen sacs.
         const anther=(x,y)=>[...pt(u+.14+.39*x,.128+.017*y,h+.048*y),x,y,4];
         g.tri(anther(-1.8,-1),anther(1.8,-1),anther(0,2),'#ffb011',[1.2,.94,1.56],0,1);
@@ -302,9 +329,9 @@ function bloom(g,p,r,t,tilt,form,light) {
     }
     // One longer style ends in a pale, two-lobed stigma.
     const top=pt(t,.023,.57);
-    g.tri(pt(t,.034,.063),pt(t+Math.PI,.034,.063),top,'#eff49b',1.15,0,1);
+    g.tri(pt(t,.034,.063),pt(t+Math.PI,.034,.063),top,'#eff49b',1.15,0,5);
     for(const a of [t,t+Math.PI]) {
-      g.tri(top,pt(a,.068,.626),pt(a+1.17,.047,.651),'#fffccc',1.31,0,1);
+      g.tri(top,pt(a,.068,.626),pt(a+1.17,.047,.651),'#fffccc',1.31,0,5);
     }
     g.endFlower();
     return;
@@ -382,12 +409,19 @@ function bloom(g,p,r,t,tilt,form,light) {
 // Sepals rise around the rolled corolla. The whole bud responds to one season tag.
 function bud(g,p,t,r,form) {
   g.beginFlower(p,form);
-  const tip=radial(p,t,.35*r,1.36*r);
+  const tip=radial(p,t,.42*r,1.36*r);
   const ring=Array.from({length:5},(_,i)=>radial(radial(p,t,.19*r),t+i*tau/5,.46*r,.63*r));
+  const rolled=form==='petunia' && ring.map((_,i)=>radial(radial(p,t,.29*r),
+    t+i*tau/5+.48,.31*r,(1.12+.071*Math.cos(i*4+t))*r));
   for(let i=0;i<5;i++) {
-    const a=ring[i], b=ring[(i+1)%5];
+    const j=(i+1)%5, a=ring[i], b=ring[j];
     g.tri(p,a,b,greens[1],[.57,.89,1.08],0,1);
-    g.tri(a,tip,b,'#f9ecd5',[.79,1.19,.83],.82,1);
+    if (rolled) {
+      // A twisted rim closes over the upper half of an unopened lateral.
+      g.tri(a,b,rolled[i],'#e6cabd',[.62,.86,.92],.79,1);
+      g.tri(b,rolled[j],rolled[i],'#ffe8cd',[.86,1.03,.92],.87,1);
+      g.tri(rolled[i],tip,rolled[j],'#fff4dc',[.92,1.28,1.03],.92,1);
+    } else g.tri(a,tip,b,'#f9ecd5',[.79,1.19,.83],.82,1);
     g.tri(p,radial(a,t+i*tau/5,.057*r,.24*r),b,greens[0],[.53,1.34,.79],0,1);
   }
   g.endFlower();
@@ -407,20 +441,24 @@ function potModel(urn,near,light) {
     const tip=radial(p,t+.59*lean,.038+.074*rng()+.078*load,.413-.23*spread**3+.06*rng()-.104*load);
     if(near) {
       const bend=radial(blend(p,tip,.55),t+1.68,.052*Math.cos(7*t),.022+.032*load);
+      const neck=radial(blend(bend,tip,.64),t+.47*lean,-.021,.036*load);
       if(light) stalk(g,p,tip,.005,.48);
       else {
         stalk(g,p,bend,.005,.76);
-        stalk(g,bend,tip,.0038,.57);
+        stalk(g,bend,neck,.0038,.82);
+        stalk(g,neck,tip,.00312,.68);
       }
       const leaves=light?6:8;
       for(let j=0;j<leaves;j++) {
         const f=(j+.7)/(leaves+.18+.32*load);
-        const base=light?blend(p,tip,f):f<.55?blend(p,bend,f/.55):blend(bend,tip,(f-.55)/.45);
+        const upper=(f-.55)/.45;
+        const base=light?blend(p,tip,f):f<.55?blend(p,bend,f/.55):
+          upper<.64?blend(bend,neck,upper/.64):blend(neck,tip,(upper-.64)/.36);
         const len=(.079+.073*rng())*(1-.37*f**3), lift=.083*rng()-.041-.024*load+.032*f;
         // Smaller tilted leaves at the tip, broad shaded ones lower down.
         const angle=t+j*2.4+.43*Math.sin(i+7*j);
         leaf(g,base,angle,len,len*(.33+.081*Math.cos(5*angle)),lift,
-          greens[(i+j)%5],!light&&(j>4||(i>17&&j>=2)));
+          greens[(i+j)%5],!light&&(j>4||(i>17&&j>=2)),!light);
         if(!light && j===5 && i%4===1) {
           // A lateral emerges at a leaf node.
           const end=radial(base,t+1.32,.098,.062);
@@ -437,13 +475,13 @@ function potModel(urn,near,light) {
   // Flowering runners roll over the edge of the bowl and hang down.
   if(near) for(let i=0;i<6;i++) {
     const t=i*tau/6+.28*rng(), r=urn?.397:.35;
-    const start=radial(center,t,r*.65,.05), bend=radial(center,t,r,.074);
+    const start=radial(center,t,r*.60,-.008), bend=radial(center,t,r,.074);
     const drop=.174+.172*rng();
     stalk(g,start,bend,.006);
     let p=bend;
     for(let j=0;j<8;j++) {
-      const a=t+(j%2?1.18:-1.18);
-      leaf(g,p,a,.106,.044,-.04,greens[(i+j)%5],!light && j%2===0);
+      const a=t+(j%2?1.18:-1.18)+.43*Math.sin(j*5+t);
+      leaf(g,p,a,.108-.023*j/8,.044,-.039+.028*Math.cos(t+j*7),greens[(i+j)%5],!light && j%2===0,!light);
       if(j===1 || j===5) {
         const bud=radial(p,t,.047);
         stalk(g,p,bud,.004);

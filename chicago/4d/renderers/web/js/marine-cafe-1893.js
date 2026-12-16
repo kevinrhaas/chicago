@@ -263,6 +263,32 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
     }
   }
   diningRoom();
+  // Plate 52 shows pointed brackets against the pale tower faces,
+  // with a deeper, banded block at the corner. The spacing and the
+  // stepped profile below the fascia are estimates.
+  const profile=[[8.1,-2.16],[8.18,-2.3,oak],[8.28,-2.28,shadow],
+    [8.53,-2.39,oak],[8.61,-2.45,shadow],[8.83,-2.415,dark]];
+  function bracket(x) {
+    const l=x-.092,r=x+.092;
+    const top=light?8.77:8.83;
+    face(dark,[l,-2.415,top],[r,-2.415,top],[x,-2.415,9.13]);
+    if(light) {
+      face(oak,[l,-2.16,8.1],[r,-2.16,8.1],[r,-2.415,top],[l,-2.415,top]);
+      return;
+    }
+    for(let i=1;i<profile.length;i++) {
+      const [a,f]=profile[i-1],[b,t,tint]=profile[i];
+      face(tint,[l,f,a],[r,f,a],[r,t,b],[l,t,b]);
+      // Omit the hidden back and close the tapered foot with triangles.
+      face(oak,[r,f,a],[r,-2.16,b],[r,t,b]);
+      face(oak,[l,f,a],[l,t,b],[l,-2.16,b]);
+      if(i>1) {
+        face(oak,[r,f,a],[r,-2.16,a],[r,-2.16,b]);
+        face(oak,[l,f,a],[l,-2.16,b],[l,-2.16,a]);
+      }
+    }
+  }
+
   // The four square towers share a three-storey central block.
   turn();
   box(-core-.12,core+.12,-core-.12,core+.12,8.48,8.66,timber);
@@ -271,8 +297,14 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
   for(const x of signs) for(const z of signs) {
     const u=x*tower,v=z*tower;
     ring(u,v,4,[[8.47,2.16],[8.72,2.39,oak],[8.88,2.39,timber],
-      [10.36,2.39,plaster],[10.42,2.43,timber]]);
+      [10.27,2.39,plaster],[10.42,2.43,dark]]);
     spire(u,v,4,10.42,2.81,18.75,slate);
+    const a=x*core,b=z*core,r=.124;
+    face(oak,[a-r,b-r,8.04],[a-r,b+r,8.04],[a+r,b+r,8.04],[a+r,b-r,8.04]);
+    ring(a,b,4,light
+      ? [[8.04,r],[8.67,.29,oak],[8.83,.22,dark]]
+      : [[8.04,r],[8.16,.182,oak],[8.23,.155,shadow],[8.55,.26,oak],
+        [8.61,.29,shadow],[8.83,.22,dark]]);
     for(const s of signs) {
       turn(s===1?(x>0?pi/2:-pi/2):(z>0?pi:0),u,v);
       for(let i=-1;i<=1;i++) {
@@ -280,12 +312,7 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
         panel(x-.35,x+.35,-2.42,9.69,10.36,oak);
         panel(x-.269,x+.269,-2.45,9.76,10.33,bone);
       }
-      if(!light) for(let k=-5;k<=5;k++) {
-        const x=k*.401;
-        box(x-.086,x+.086,-2.29,-2.12,8.12,8.73,oak,true);
-        box(x-.114,x+.114,-2.44,-2.26,8.47,8.79,timber,true);
-        panel(x-.086,x+.086,-2.31,8.19,8.27,shadow);
-      }
+      for(let k=-4;k<=4;k++) bracket(k*.44);
     }
     turn();
   }
@@ -366,12 +393,24 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
       }
     }
   }
-  function pier(x,z) {
+  function pier(x,z,arcade=false) {
     box(x-.076,x+.076,z-.076,z+.076,floor,eave,timber);
-    if(!light) {
-      box(x-.124,x+.124,z-.124,z+.124,floor,floor+.22,shadow);
-      for(const y of [upper,eave]) for(const s of signs)
-        strut(x,y-.8,x+s*.44,y-.21,z,.066,oak);
+    if(!light) box(x-.124,x+.124,z-.124,z+.124,floor,floor+.22,shadow);
+    // The open return in plate 52 has curved knees below the balcony
+    // and straight diagonal braces under the roof. Keep the steps clear.
+    if(!light||arcade) for(const s of signs) {
+      strut(x,eave-.8,x+s*.44,eave-.16,z,.066,oak);
+      if(arcade) {
+        // A quarter ellipse from the post into the underside of the beam.
+        const point=(t,r)=>[x+s*(.49-r*Math.cos(t)),z,upper-.92+r*1.5*Math.sin(t)];
+        const count=light?2:4;
+        for(let i=0;i<count;i++) {
+          const a=pi*i/(2*count),b=pi*(i+1)/(2*count);
+          const p=point(a,.45),q=point(a,.53),r=point(b,.53),t=point(b,.45);
+          if(s>0||!light) face(oak,p,t,r,q);
+          if(s<0||!light) face(oak,q,r,t,p);
+        }
+      } else strut(x,upper-.8,x+s*.44,upper-.21,z,.066,oak);
     }
     wall([x-.09,z],[x+.09,z]);
   }
@@ -483,7 +522,7 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
       const left=Math.min(s*opening,s*bay), right=Math.max(s*opening,s*bay);
       if(m) {
         const middle=(left+right)/2;
-        pier(middle,z+.1);
+        pier(middle,z+.1,true);
         rail(left,middle,z+.067,upper,true);
         rail(middle,right,z+.067,upper,true);
       } else {
@@ -495,14 +534,15 @@ export function drawMarineCafe(record,datum,bottom,{light,strip,vertex,stair,dec
         const x=l+(r-l)*j/4;
         if(!light) box(x-.042,x+.042,z+.02,z+.13,floor,floor+.98,oak);
       }
-      pier(entry*s,z+.1);
-      pier(opening*s,z+.1);
+      pier(entry*s,z+.1,m===1);
+      pier(opening*s,z+.1,m===1);
     }
     for(const [l,r] of [[-opening,-entry],[-entry,0],[0,entry],[entry,opening]]) {
       rail(l,r,z+.076,upper,true);
     }
     box(-.079,.079,z+.02,z+.18,upper,eave,oak);
     if(m) {
+      for(const s of signs) strut(0,eave-.8,s*.44,eave-.16,z+.1,.066,oak);
       // The straight return has small suspended fittings between the
       // braces on both levels. No light or operating state is assumed.
       const side=(opening+entry)/2;

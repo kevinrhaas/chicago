@@ -33,6 +33,8 @@ function doors({panel},x,w,low,high,light) {
   }
 }
 
+const galleryDeck=3.91;
+
 // General Exhibits. See GENERAL-EXHIBITS.md. The view along the street (Guide p. 99) puts the
 // fluting at the left of each tall blade. From the south (p. 97) it is
 // at the right. Both faces meet the narrow dark eastern return.
@@ -42,7 +44,7 @@ function tower(part,datum,bottom,api,frame,number) {
   const front=frame(pts[2],pts[1]);
   const {xy,w,panel,ledge}=front;
   const ink='#212537';
-  const terrace=3.91, soffit=5.56;
+  const terrace=galleryDeck, soffit=5.56;
   // The survey gives the base of the terrace as short chords. Ease the
   // balcony edge between their ends. The wall at grade stays on the map.
   const skirt=3.59;
@@ -80,10 +82,14 @@ function tower(part,datum,bottom,api,frame,number) {
   for(const x of [endOfRail+.26,endOfRail+.77]) {
     ledge(x-.204,x+.204,1.24,soffit,ivory,.159,silver);
     if(!light) {
-      for(const y of [1.81,2.48,3.91,4.58,5.25]) ledge(x-.21,x+.21,y,y+.029,ash,.17);
       ledge(x-.022,x+.022,1.24,2.91,silver,.178);
       ledge(x-.022,x+.022,3.62,soffit,silver,.178);
     }
+  }
+  // The View Book shows horizontal ties bridging the two slim uprights.
+  for (const y of [1.81,2.48,3.91,4.58,5.25]) {
+    if (light) panel(endOfRail+.04,endOfRail+.99,y,y+.055,silver,.208);
+    else ledge(endOfRail+.04,endOfRail+.99,y,y+.055,silver,.208,ash);
   }
   // The title and the hall numerals come from the American Asphalt Paint Co.
   // perspective. The guide close-up crops the doors out of the frame.
@@ -327,6 +333,54 @@ function tower(part,datum,bottom,api,frame,number) {
   shell(api,pole,datum+terrace,datum+h,silver,silver);
 }
 
+// The low north return on the street photograph (Guide p. 99) has daylight
+// between the rail and the terrace wall. The View Book and the American
+// Asphalt Paint drawing show the rail turning the clipped corner. Keep the
+// top rail at the surveyed 16 feet and match the entrance landing below.
+function galleryEdge(pts,j,face,h,datum,api,frame) {
+  const {w,xy}=face;
+  // Offset the same mitres for the shelter, parapet and both rails. Only
+  // the first three sides belong to the street and garden frontages.
+  const [nx,ny]=xy(0,1).map((v,i)=>v-pts[j][i]);
+  function turn(a,b) {
+    // The offset along the wall is the tangent of half the turn angle.
+    const n=frame(a,b).xy(0,1).map((v,i)=>v-a[i]);
+    return (nx*n[1]-ny*n[0])/(1+nx*n[0]+ny*n[1]);
+  }
+  const left=j===0?0:turn(pts[j-1],pts[j]);
+  const right=j===2?0:turn(pts[j+1],pts[j+2]);
+  function section(out) {
+    return [xy(left*out,out),xy(w+right*out,out)];
+  }
+  // Sweep a closed profile along the face. Order the vertices from the
+  // underside, up the outer lip and back to the wall.
+  function trim(profile) {
+    const rings=profile.map(([out,y])=>[...section(out),datum+y]);
+    for (const [i,[a,b,low]] of rings.entries()) {
+      const [d,c,high]=rings[(i+1)%rings.length];
+      api.strip(a,b,low,high,profile[i][2],c,d);
+    }
+    // Close the two free ends without leaving internal partitions at seams.
+    if(j!==1) {
+      const tip=j===0?0:1;
+      for(let i=2;i<rings.length;i++) {
+        for(const t of (tip?[0,i,i-1]:[0,i-1,i])) api.vertex(rings[t][tip],rings[t][2],ash);
+      }
+    }
+  }
+  trim([[0,3.35,'#69808a'],[1.21,3.18,ivory],[1.21,3.28,'#62707d'],[0,3.61,ash]]);
+  trim([[-.17,galleryDeck-.01,ash],[.04,galleryDeck-.01,gold],[.04,4.36,ivory],[-.17,4.36,ash]]);
+  for(const y of [4.62,h]) trim([[-.1,y-.046,dark],[-.04,y-.046,dark],[-.04,y,marine],[-.1,y,dark]]);
+  const posts=frame(xy(0,-.11),xy(w,-.11));
+  const intervals=Math.ceil(w/2);
+  for(let i=0;i<=intervals;i++) {
+    // The posts meet both rails just inside the wall.
+    const x=.06+(w-.12)*i/intervals;
+    if (api.light) posts.panel(x-.028,x+.028,4.35,h-.02,dark,.08);
+    else posts.ledge(x-.028,x+.028,4.35,h-.02,dark,.08);
+  }
+}
+
 function general(record,datum,bottom,api,frame) {
   const {light}=api;
   // Two longitudinal galleries, four sets of five surveyed parts, then
@@ -341,11 +395,12 @@ function general(record,datum,bottom,api,frame) {
     }
     const wall=i===end ? ivory : role===0 ? '#eacca3' :
       role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : '#62646a';
-    api.slab(pts,datum+h,part.roof);
+    const roof=role===0 ? galleryDeck : h;
+    api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
       const {w,panel,ledge,xy}=face;
       // Mapped outlines include both windings. Always close the exterior.
-      api.strip(xy(0),xy(w),bottom,datum+h,wall);
+      api.strip(xy(0),xy(w),bottom,datum+roof,wall);
       if (i===end) {
         panel(0,w,h-1.34,h-.57,marine,.065);
         panel(0,w,h-.55,h,ivory,.085);
@@ -363,10 +418,7 @@ function general(record,datum,bottom,api,frame) {
       } else if (role===0 && j<3) {
         // Low sill and terrace rail turn the clipped entrance corner.
         panel(0,w,0,.31,ash,.05);
-        ledge(0,w,3.4,3.56,ivory,.84,ash);
-        panel(0,w,h-1,h-.27,gold,.09);
-        panel(0,w,h-.27,h,marine,.08);
-        panel(0,w,h-.08,h,ivory,.13);
+        galleryEdge(pts,j,face,h,datum,api,frame);
         const bays=Math.max(1,Math.round(w/4.9));
         for (let k=0;k<bays;k++) {
           const x=w*(k+.5)/bays;
@@ -387,14 +439,19 @@ function general(record,datum,bottom,api,frame) {
             ledge(x-half,x+half,.36,.48,silver,.185);
             ledge(x-half,x+half,2.5,2.56,silver,.123);
           }
-          if(!light) {
-            panel(x-half,x+half,h-.85,h-.43,'#39474b',.101);
-            for(const off of [-.5,0,.5]) {
-              const rail=x+off*half;
-              panel(rail-.038,rail+.038,h-.88,h-.4,gold,.12);
-            }
-          }
         }
+      } else if (role===1 && j===0) {
+        // A framed double opening in the red wall behind the terrace.
+        // The opening location and door leaf widths are estimates.
+        const middle=w*.43;
+        doors(face,middle,2.28,galleryDeck,galleryDeck+2.12,light);
+        for (const dx of [-1.22,1.14]) {
+          ledge(middle+dx,middle+dx+.08,galleryDeck,galleryDeck+2.12,ivory,.14);
+        }
+        ledge(middle-1.22,middle+1.22,galleryDeck+2.12,galleryDeck+2.22,ivory,.14);
+        ledge(0,w,galleryDeck+2.25,h-.17,dark,.23);
+        ledge(0,.45,galleryDeck,galleryDeck+2.25,dark,.23);
+        panel(0,w,h-.17,h,silver,.12);
       } else if (role===1 && w>10) {
         panel(0,w,h-1.8,h-.17,'#342d38',.085);
         panel(0,w,h-.17,h,silver,.12);
