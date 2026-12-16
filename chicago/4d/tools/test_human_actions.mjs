@@ -369,6 +369,46 @@ function checkClasp(r, skin, label) {
   console.log(`${label}: hands ${(gap * 1000).toFixed(1)} mm apart, fingers curled and clear: PASS`);
 }
 
+// T-4393. A greeting used to drop the active pose for one frame on
+// each end, jumping from the small of the back or a conversational beat.
+for (const [asset, pose] of [['glessner_john_j_1904', 'behind'], ['bardwell_otis_1835', 'talk'], ['glessner_john_j_1904', 'hips']]) {
+  const r = await rig(asset, 0, 'idle'), id = 'hands';
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene });
+  const opts = { state: 'standing', root: r.root }, label = `${asset} greeting from ${pose}`;
+  const wrist = r.bone('hand_r'), finger = r.bone('middle_03_r');
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  acts.hold(pose === 'talk' ? 'rest' : pose);
+  acts.setTalk(pose === 'talk');
+  for (let i = 0; i < 20; i++) step(r, life, acts, 0.1, opts);
+  const rightSkin = () => handTriangles(skin, n => /^(hand|index|middle|ring|pinky|thumb)_.*r$/.test(n));
+  if (pose === 'hips') {
+    const waist = handTriangles(skin, n => /^(pelvis|spine|thigh)/.test(n));
+    assert(waist.length && !handCrossings(rightSkin(), waist), `${label}: fingers stay outside waist`);
+  }
+  const start = world(wrist), leftWrist = r.bone('hand_l');
+  let left = world(leftWrist), hand = start, tip = world(finger), turn = wrist.getWorldQuaternion(new THREE.Quaternion());
+  acts.greet();
+  for (let i = 1; i <= 216; i++) {
+    step(r, life, acts, 1 / 120, opts);
+    const next = world(wrist), end = world(finger), q = wrist.getWorldQuaternion(new THREE.Quaternion());
+    assert(next.distanceTo(hand) < 0.045 && end.distanceTo(tip) < 0.065, `${label}: continuous reach at frame ${i}`);
+    assert(q.angleTo(turn) < Math.PI / 18, `${label}: palm turns smoothly at frame ${i}`);
+    const other = world(leftWrist);
+    assert(other.distanceTo(left) < 0.025, `${label}: left hand releases smoothly at frame ${i}`);
+    hand = next; tip = end; turn = q; left = other;
+    if (i === 96) {
+      assert(hand.y > start.y + 0.25, `${label}: hand lifted`);
+      const thumb = checkFingers(skin, 'r', label), palm = handTriangles(skin, n => n === 'hand_r');
+      assert(palm.length && !handCrossings(thumb, palm), `${label}: thumb clear of palm`);
+      const head = handTriangles(skin, n => n === 'head');
+      assert(head.length && !handCrossings(rightSkin(), head), `${label}: hand clear of face`);
+    }
+  }
+  if (pose === 'behind') checkClasp(r, skin, label);
+  else assert(hand.distanceTo(start) < (pose === 'talk' ? 0.12 : 0.03), `${label}: hand returns`);
+}
+
 // T-4379. A loose hanging hand used to fold the thumb web. Reaching
 // behind brought the wrists to the same depth and crossed both palms.
 for (const [asset, skirt] of [['bardwell_otis_1835', false], ['glessner_frances_m_1904', true], ['child_toddler_1812', false]]) {

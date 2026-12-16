@@ -26,13 +26,25 @@ const median = a => {
 };
 
 function soleTravel(b, file) {
-  const shoes = [];
+  const { normal, aLift, aRegion } = b.geometry.attributes;
+  const shoes = [], skin = [];
   for (let i = 0; i < b.reps; i++) {
     if (b.slots[b.slotOf[i]]?.material.startsWith('footwear')) shoes.push(i);
+    if (aRegion.getX(i) === 1) skin.push(i);
   }
   assert(shoes.length, file + ' has no surviving shoe points');
   const point = (k, i, d) => THREE.DataUtils.fromHalfFloat(b.vat.image.data[4 * (k * b.reps + i) + d]);
   const floor = Array.from({ length: WALK_FRAMES }, (_, k) => Math.min(...shoes.map(i => point(k, i, 1))));
+  // T-4393. Include the actual outward layer lift. The downward-facing
+  // outsole can be below ground even with a perfectly planted ankle.
+  // In flight neither foot has to support the body. Skin must still
+  // stay above the soles, including a toddler's hands during a run.
+  for (let k = 0; k < WALK_FRAMES + 1 + b.runFrames; k++) {
+    const height = i => point(k, i, 1) + normal.getY(i) * aLift.getX(i);
+    const ground = Math.min(...shoes.map(height));
+    if (k <= WALK_FRAMES) assert(ground > -0.002 && ground < 0.01, `${file} frame ${k} supporting sole ${(ground * 1000).toFixed(1)} mm`);
+    assert(skin.every(i => height(i) > ground), `${file} frame ${k} exposed skin below sole`);
+  }
   const drifts = [];
   for (let k = 0; k < WALK_FRAMES; k++) {
     const next = (k + 1) % WALK_FRAMES;
