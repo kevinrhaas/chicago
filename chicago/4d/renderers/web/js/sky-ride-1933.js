@@ -6,7 +6,7 @@ import { skyService, fleet, panels, track, tail, trackHeight, cableDrop } from '
  * proportions and observation decks follow the Kaufmann & Fabry view.
  * Crossed stays and the lattice over the tracks follow the profile in
  * the 1933 Official Guide, p. 120, credited to Robinson & Steinman.
- * The track and equipment follow Lohr, Fair Management pp. 172 and 232–233, and
+ * The track and equipment follow Lohr, Fair Management pp. 173 and 232–233, and
  * Newberry cards 415525 and 417608. See LAGOON.md for uncertainties. */
 import * as THREE from 'three';
 
@@ -22,7 +22,7 @@ export function createCustom(building, ground, confidence, detail) {
   const positions = [], colors = [], color = new THREE.Color();
   let local=false;
   const steel = 0x4a5662, pale = 0x98a3ae, cable = 0x373e47;
-  const trim = 0xf4edd7, red = 0xb32f29, glass = 0x26405a;
+  const trim = 0xf4edd7, glass = 0x26405a;
 
   // Local axes along the ride, across it and up. Each strut has its own
   // cross-section, so the open steelwork stays visible from the lagoon.
@@ -368,49 +368,256 @@ export function createCustom(building, ground, confidence, detail) {
   returnWay(0,west.base,-1);
   returnWay(span,east.base,1);
 
-  const windowHalf=.57;
-  // The broadside view shows a doorway on each level, a belt between
-  // the two window ribbons and a sharply folded, symmetrical end panel.
-  function rocket(x, y, z, number) {
-    const mid = z - 3.045, silver = 0xbfc7c9, dark = 0x26323c;
-    // Short bogie above the roof, clear of the two side braces.
-    for (const s of [-1,1]) {
-      // Four wheels per truck, one on each of the four ropes.
-      const q=x+s*1.64;
-      box(q,y,z+.27,.32,2.81,.18,steel);
-      box(q,y,z+.11,.39,.46,.37,steel);
-      for (const dy of ropes) {
-        if (light) box(q,y+dy,z+.262,.42,.17,.42,cable);
-        else {
-          const rim=i=>[q+.19*Math.cos(i*Math.PI/4),y+dy,z+.242+.19*Math.sin(i*Math.PI/4)];
-          for (let j=0;j<8;j++) beam(rim(j),rim(j+1),.11,.11,cable);
-          box(q,y+dy,z+.242,.21,.22,.21,pale);
+  // A wraparound end window follows the nose from the waist to the roof.
+  // Work in metres from the centre of the dark corrugated belt.
+  const mid=-3.045, sill=.52, head=1.55, sideX=3.25, sideY=1.52;
+  const shellPaint=0xd7d7cb, bead=0xb1b8b8, reveal=0x505756;
+  const belt=0x77382d, rib=0x955344, ink=0x272729;
+  const roof=2.625;
+  // Half profile across a folded end. Inclined window posts spread
+  // from the narrow number plate to the shoulders at the eaves.
+  const breadth=h=>.515+1.005*Math.max(0,(Math.abs(h)-sill)/(roof-sill));
+  // Roll both shoulders back at the eaves. The bottom deck needs a
+  // continuous floor to the end of the bench, so only the roof rolls back.
+  function shoulder(h) {
+    const k=Math.max(0,(h-head)/(roof-head));
+    return sideX-.49*(1-Math.sqrt(Math.max(0,1-k*k)));
+  }
+  function tip(s,h,u,offset=0) {
+    const k=Math.max(0,(Math.abs(h)-head)/(roof-head));
+    const reach=shoulder(h)+.65*Math.sqrt(Math.max(0,1-k*k));
+    return [s*(reach+offset),s*u*breadth(h),mid+h];
+  }
+  const corner=(s,h,u,out=0)=>[s*shoulder(h),s*u*(sideY+out),mid+h];
+  function quad(a,b,c,d,tint) {
+    color.setHex(tint);
+    point(...a);point(...b);point(...c);
+    if(c.some((v,i)=>Math.abs(v-d[i])>1e-6)){
+      point(...a);point(...c);point(...d);
+    }
+  }
+  function wrap(s,h,k,tint,offset=0) {
+    const edge=(a,b)=>tip(s,a,b,offset);
+    quad(edge(h,-1),edge(h,1),edge(k,1),edge(k,-1),tint);
+    for(const u of [-1,1]){
+      const side=(level,f)=>corner(s,level,u,offset).map((v,i)=>v+(edge(level,u)[i]-v)*f);
+      const strips=!light && Math.abs(h)>=head ? 5 : 1;
+      for(let i=0;i<strips;i++){
+        const a=i/strips,b=(i+1)/strips;
+        quad(side(h,a),side(h,b),side(k,b),side(k,a),Math.abs(h)>=head ? shellPaint : tint);
+      }
+    }
+  }
+  function panes() {
+    for(const t of [-1,1]){
+      const lo=t*sill,hi=t*head;
+      for(const s of [-1,1]){
+        const pane=(x,h)=>[x,s*1.495,mid+h];
+        quad(pane(-sideX,lo),pane(sideX,lo),pane(sideX,hi),pane(-sideX,hi),glass);
+        wrap(s,lo,hi,glass);
+      }
+    }
+  }
+  function coachwork(number) {
+    const paint=signWriter(mid,{light,vertex:([x,y],h,tint)=>{
+      color.set(tint);
+      point(x,y,h);
+    }});
+    for(const s of [-1,1]) {
+      // Smooth cheeks and the fluted skirt meet at the belt. The
+      // broadside doorway interrupts the ribs on each of the two decks.
+      const y=s*sideY;
+      const across=(a,b,h,k,out,tint)=>quad([a,y+s*out,mid+h],[b,y+s*out,mid+h],
+        [b,y+s*out,mid+k],[a,y+s*out,mid+k],tint);
+      wrap(s,-sill,sill,belt);
+      across(-sideX,sideX,-sill,sill,0,belt);
+      for(const t of [-1,1]) {
+        const h=t*(sill+head)/2;
+        // Continuous body panels above and below the two ribbons of light.
+
+        const steps=light ? 7 : 18;
+        let prev=t*head;
+        for(let j=1;j<=steps;j++){
+          const end=t*(head+(roof-head)*Math.sin(Math.PI*j/(steps*2)));
+          quad(corner(-1,prev,-s),corner(1,prev,s),corner(1,end,s),corner(-1,end,-s),shellPaint);
+          wrap(s,prev,end,t>0 ? shellPaint : reveal);
+          if(!light){
+            // Flutes on the cheeks follow the bend into the roof.
+            for(const u of [-1,1]){
+              const line=h=>corner(s,h,u,.01).map((v,i)=>v*.46+tip(s,h,u,.009)[i]*.54);
+              beam(line(prev),line(end),.014,.016,bead);
+            }
+          }
+          if(!light)for(const u of [-1,1]) {
+            beam(tip(s,prev,u,.012),tip(s,end,u,.012),.027,.03,bead);
+          }
+          prev=end;
+        }
+        for(const level of [t*sill,t*head]) {
+          box(0,y,mid+level,6.52,.077,.057,trim);
+          beam(tip(s,level,-1),tip(s,level,1),.06,.053,trim);
+          for(const u of [-1,1])beam(tip(s,level,u),corner(s,level,u),.06,.055,trim);
+        }
+        for(const u of [-1,1]){
+          const lower=t*sill,upper=t*head;
+          beam(tip(s,lower,u),tip(s,upper,u),.101,.077,trim);
+          beam(corner(s,lower,u),corner(s,upper,u),.095,.085,trim);
+          // Slim raked braces each side of the central sliding pair.
+          beam([u*2.09,y,mid+h-.515],[u*1.74,y,mid+h+.515],.055,.052,trim);
+          if(!light)box(u*2.68,y,mid+h,.027,.046,head-sill,bead);
+        }
+        beam(tip(s,t*sill,0),tip(s,t*head,0),.05,.055,bead);
+        for(const x of [-.61,0,.61])box(x,y,mid+h,x===0 ? .042 : .061,.081,head-sill,trim);
+        for(const x of [-.61,.61]){
+          box(x,y+s*.019,mid+t*2.025,.042,.043,.96,bead);
+          if(!light)box(x*.16,y+s*.069,mid+t*.29,.033,.071,.218,steel);
+        }
+        box(0,y+s*.014,mid+t*2.04,1.168,.045,.957,shellPaint);
+        box(0,y+s*.042,mid+t*2.035,.028,.021,.948,reveal);
+        if(!light) {
+          for(const x of [-2.7,-1.57,1.57,2.7]){
+            box(x,y+s*.006,mid+t*2.08,.012,.015,.971,bead);
+          }
+          box(0,y+s*.015,mid+t*2.518,2*shoulder(t*2.518)-.02,.028,.03,bead);
+          box(0,y+s*.035,mid+t*2.535,1.23,.113,.058,steel);
         }
       }
-      beam([x+s*1.64,y,z+.1],[x+s*1.25,y,mid+2.59],.22,.24,dark);
+      // The belt turns around the entire end. Keep the central plates
+      // clear for the doors, hardware and roundel.
+      const count=light ? 9 : 17;
+      for(let j=0;j<count;j++){
+        const h=-.477+j*.954/(count-1);
+        for(const u of [-1,1]){
+          across(u*.61,u*sideX,h-.013,h+.014,.014,rib);
+          const a=corner(s,h,u,.014),b=tip(s,h,u,.017);
+          quad([a[0],a[1],a[2]-.013],[b[0],b[1],b[2]-.013],
+            [b[0],b[1],b[2]+.014],[a[0],a[1],a[2]+.014],rib);
+        }
+      }
+      box(0,y+s*.02,mid,1.185,.046,1.015,belt);
+      box(0,y+s*.045,mid,.025,.026,1.025,ink);
+      if(!light) {
+        for(const x of [-.61,.61])box(x,y+s*.037,mid,.034,.055,1.023,bead);
+        for(const edge of [-1,1]){
+          box(edge*.286,y+s*.067,mid+.407,.072,.068,.082,steel);
+          for(let i=-2;i<=2;i++)box(edge*2.885,y+s*.041,mid+i*.063,.635,.042,.048,ink);
+        }
+        box(0,y+s*.06,mid+.282,1.18,.047,.042,bead);
+      }
+      // The underside shows paired dark recesses with bright metal lips.
+      // Their function and return depth cannot be read in the photograph.
+      const recess=(u,h,out)=>[tip(s,h,0,out)[0],s*u,mid+h];
+      for(const side of [-1,1]){
+        const at=(h,out,inside)=>recess(side*(inside ? .042 : .698+.21*(h+2.36)),h,out);
+        for(const [h,k] of [[-2.32,-2.19],[-2.19,-2.03],[-2.03,-1.89],[-1.89,-1.75]]){
+          quad(at(h,.016,true),at(h,.016,false),at(k,.016,false),at(k,.016,true),ink);
+          beam(at(h,.044,true),at(k,.044,true),.034,.04,bead);
+          beam(at(h,.044,false),at(k,.044,false),.034,.04,bead);
+        }
+        for(const h of [-2.32,-2.03,-1.75])
+          beam(at(h,.045,true),at(h,.045,false),.105,.04,bead);
+      }
+      if(number===1) {
+        // The bottom-door joint separates the two words. The strokes
+        // sit on the enamel, with a small stand-off to clear the seams.
+        const side={xy:(u,out)=>[-s*u,s*(sideY+out)]};
+        const style={width:2.82,gap:.061,radius:.089,depth:.049,inlay:true};
+        paint(side,'BROTHER',-3.057,-2.307,.517,ink,style);
+        paint(side,'CRAWFORD',.156,-2.307,.517,ink,style);
+      }
     }
-    box(x,y,z+.31,3.72,.33,.16,pale);
-    box(x,y,z+.453,.59,.22,.157,steel);
-    // Lohr describes outward benches on both floors. Leave the central
-    // entrances clear and place the transparent sashes in a separate draw.
+  }
+
+  function rocket(x,y,z,number) {
+    const silver=0xbfc7c9, dark=0x26323c;
+    // Lohr p. 173 gives each wheel a running rope. The inverted
+    // triangles and low saddle follow Brother Crawford and the car 6
+    // photograph. Link lengths and the section of the sheaves are inferred.
+    function drawTruck() {
+      const axle=.252, halfSpan=1.09;
+      function wheel(cx,cy) {
+        // The running circle is 200 mm in radius on 105 mm track ropes.
+        // The broad tread covers the lateral offset at the rigid returns.
+        const sectors=light?8:12;
+        const ring=(offset,radius)=>Array.from({length:sectors},(_,i)=>{
+          const a=i*2*Math.PI/sectors;
+          return new THREE.Vector3(cx+radius*Math.cos(a),cy+offset,axle+radius*Math.sin(a));
+        });
+        const tyre=ring(-.098,.2), outer=ring(.098,.2);
+        function band(from,to,tint) {
+          color.setHex(tint);
+          for(let i=0;i<sectors;i++) {
+            const j=(i+1)%sectors;
+            face([from[i],to[i],to[j],from[j]],0,1,2,3);
+          }
+        }
+        band(tyre,outer,dark);
+        for(const side of [-1,1]) {
+          let rim=side<0?tyre:outer;
+          if(!light) {
+            const web=ring(side*.098,.165), boss=ring(side*.077,.077);
+            const wall=(a,b,tint)=>side<0?band(b,a,tint):band(a,b,tint);
+            wall(rim,web,pale);
+            wall(web,boss,cable);
+            rim=ring(side*.116,.059);
+            wall(boss,rim,steel);
+          }
+          color.setHex(light?steel:silver);
+          for(let j=1;j<sectors-1;j++)
+            face(rim,0,side<0?j:j+1,side<0?j+1:j);
+        }
+      }
+      for(const end of [-1,1]) {
+        const cx=end*halfSpan;
+        box(cx,0,axle,.066,2.79,.066,dark);
+        for(const offset of ropes)wheel(cx,offset);
+        // Journal boxes flank the slotted track. The links descend
+        // between the shoes, never through the running ropes.
+        for(const s of [-1,1]) {
+          box(cx,s*.46,axle,.235,.17,.21,steel);
+          beam([cx,s*.46,axle],[end*.076,s*.46,-.227],.103,.132,dark,true);
+          if(!light) {
+            box(cx,s*.559,axle,.096,.048,.096,silver);
+            beam([cx,s*.515,axle+.017],[end*.076,s*.515,-.21],.016,.037,pale);
+            box(cx,s*1.399,axle,.12,.056,.116,pale);
+          }
+        }
+      }
+      box(0,0,.312,2.44,.263,.15,steel);
+      // Haul line at +.58 m. Model the coupling, not its operation.
+      box(0,0,.424,.38,.182,.15,dark);
+      box(0,0,.503,.59,.224,.066,pale);
+      // A transverse pin carries the car at the apex of both V links.
+      box(0,0,-.231,.115,1.24,.118,steel);
+      box(0,0,-.386,.49,2.05,.084,dark);
+      for (const s of [-1,1]) {
+        box(0,s*.46,-.275,.289,.181,.218,steel);
+        box(0,s*.46,-.39,1.17,.238,.098,pale);
+        if(!light) {
+          box(0,s*.614,-.23,.133,.064,.13,silver);
+          for(const edge of [-1,1]){
+            beam([edge*.086,s*.46,-.19],[edge*.405,s*.46,-.36],.093,.062,steel);
+            box(edge*.495,s*.46,-.332,.062,.077,.035,dark);
+          }
+        }
+      }
+    }
+    drawTruck();
+
+    coachwork(number);
+    box(x,y,mid+roof-.04,2*shoulder(roof),3.04,.08,shellPaint);
+    box(x,y,mid-roof+.045,6.5,3.04,.09,reveal);
+    // Aluminium roof sheets and narrow standing seams above the cabin.
+    for(const edge of [-1,1]){
+      box(0,edge*1.497,mid+roof,2*shoulder(roof),.056,.039,bead);
+      if(!light)for(const j of [-2.57,-1.85,-.68,.68,1.85,2.57])
+        box(j,edge*.775,mid+roof+.008,.017,1.48,.023,bead);
+    }
+    // Both decks share the lengthwise outward-facing seats.
     box(x,y,mid-.20,6.5,3.02,.12,pale);
     for (const t of [-1,1]) {
       const floor=mid+(t>0?-.14:-2.535);
       for(const s of [-1,1]) {
-        if(t>0) {
-          box(x,y+s*1.48,mid,6.5,.1,1.04,red);
-          if(!light) {
-            // The night broadside shows a short bar and two escutcheons
-            // in the centre bay, and a paired door on the lower deck.
-            box(x,y+s*1.557,mid+.175,1.2,.081,.055,silver);
-            for(const edge of [-1,1]) {
-              box(x+edge*.25,y+s*1.548,mid+.318,.108,.073,.13,dark);
-              box(x+edge*.081,y+s*1.56,mid-1.81,.052,.063,.28,dark);
-            }
-            box(x,y+s*1.53,mid-2.095,.045,.08,.875,trim);
-          }
-        }
-        box(x,y+s*1.47,mid+t*2.12,6.5,.1,.92,silver);
         const bay=x+1.89*s;
         box(bay,y,floor+.61,2.44,.105,.86,0x64382a);
         for(const side of [-1,1]){
@@ -420,71 +627,23 @@ export function createCustom(building, ground, confidence, detail) {
         }
         if(!light) {
           box(bay,y,floor+1.07,2.49,.105,.08,pale);
-          // Shallow pressed aluminium seams below the lights and on
-          // the curved roof skirt. Leave the centre door unbroken.
-          for(const level of [1.78,2.44])
-            for(const side of [-1,1])
-              box(bay,y+side*1.524,mid+level*t,2.48,.032,.023,pale);
           const ceiling=t>0?mid+2.535:mid-.26;
           for(const edge of [-1,1])box(bay+1.21*edge,y,(floor+ceiling)/2,.065,.065,ceiling-floor,pale);
         }
       }
-      box(x,y,mid+t*2.58,6.52,3.1,.09,trim);
     }
     for (const s of [-1,1]) {
-      const side = y+s*1.53;
-      for (const t of [-1,1]) {
-        const level = mid+t*(.52+windowHalf);
-        for (const edge of [-1,1]) {
-          box(x,side,level+edge*windowHalf,6.5,.095,.068,trim);
-          beam([x+edge*2.12,side,level-windowHalf],
-            [x+edge*1.61,side,level+windowHalf],.092,.08,trim);
-        }
-        for (const j of [-3.16,-.62,.62,3.16]) box(x+j,side,level,.085,.1,2*windowHalf+.03,trim);
-        if (!light) {
-          box(x,side,level,.05,.1,2*windowHalf+.02,trim);
-          for (const j of [-.62,.62]) box(x+j,side,mid+t*2.09,.061,.073,.86,trim);
-        }
+      const pt=(a,b)=>[x+s*3.929,y+a*s,mid+b];
+      const rim=i=>pt(.298*Math.cos(i*Math.PI/10),.298*Math.sin(i*Math.PI/10));
+      for(let j=0;j<20;j++){
+        const a=rim(j),b=rim(j+1);
+        beam(a,b,.039,.042,trim);
+        color.setHex(ink);
+        for(const [u,v,w] of [pt(0,0),a,b])point(u-s*.013,v,w);
       }
-      // Fold each end over the longitudinal axis. The centre projects
-      // furthest at the belt. The two smaller windows taper towards it.
-      const tip = (h,w,d=0) => new THREE.Vector3(x+s*(3.25+.65*(1-Math.abs(h)/2.625)+d), y+w*s, mid+h);
-      function end(h,k,w,v,tint,d=0) {
-        color.setHex(tint);
-        const panel = [tip(h,-w,d),tip(h,w,d),tip(k,v,d),tip(k,-v,d)];
-        face(h<k ? panel : panel.reverse(),0,1,2,3);
-      }
-      for (const t of [-1,1]) {
-        end(0,t*.52,1.52,1.52,red);
-        end(t*.52,t*2.625,1.52,1.52,silver);
-        end(t*.61,t*1.46,.51,.99,glass,.035);
-        if (!light) {
-          beam(tip(t*.58,0,.07).toArray(),tip(t*1.47,0,.07).toArray(),.084,.07,trim);
-          for(const h of [.61,1.46]) {
-            const w=h===.61?.51:.99;
-            beam(tip(t*h,-w,.055).toArray(),tip(t*h,w,.055).toArray(),.048,.05,pale);
-          }
-        }
-        for (const u of [-1,1]) {
-          const a=tip(0,u*1.52), b=tip(t*2.625,u*1.52), c=tip(0,u*1.52);
-          c.x=x+s*3.25;
-          color.setHex(steel);
-          face([a,b,c],0,u === t ? 2 : 1,u === t ? 1 : 2);
-          if (!light) beam(tip(t*.52,u*.42,.05).toArray(),
-            tip(t*2.58,u*1.5,.05).toArray(),.092,.082,trim);
-        }
-      }
-      if (!light) {
-        for (const h of [-.26,-.13,0,.13,.26]) for (const i of [-1,1])
-          box(x+i*2.71,side,mid+h,.77,.09,.064,dark);
-        // Circled car number on the belt. The front view identifies 6.
-        const pt = (a,b) => [x+s*(3.93-.2476*Math.abs(b)),y+a*s,mid+b];
-        for (let j=0; j<12; j++) {
-          const rim = i=>pt(.298*Math.cos(i*Math.PI/6),.298*Math.sin(i*Math.PI/6));
-          beam(rim(j),rim(j+1),.041,.041,trim);
-        }
+      // The photograph does not identify the number of Brother Crawford.
+      if(number!==1 && !light){
         const strokes = {
-          1:[[-.08,.09],[0,.16],[0,-.16]],
           2:[[-.09,.09],[-.035,.16],[.04,.16],[.096,.1],[.095,.047],[-.09,-.15],[.1,-.15]],
           3:[[-.09,.15],[.09,.15],[-.016,.02],[.06,.003],[.103,-.065],[.074,-.135],[0,-.16],[-.088,-.12]],
           4:[[.067,-.17],[.067,.17],[-.106,-.04],[.12,-.04]],
@@ -592,12 +751,7 @@ export function createCustom(building, ground, confidence, detail) {
   const glaze=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,
     transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
   glaze.forceSinglePass=true;
-  color.setHex(glass);
-  for (const s of [-1,1]) for(const t of [-1,1]) {
-    const panel=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
-      new THREE.Vector3(i*3.23,s*1.49,-3.045+t*(.52+windowHalf)+j*windowHalf));
-    face(panel,0,1,2,3);
-  }
+  panes();
   const windows=finish(':glazing',glaze,fleet);
   windows.castShadow=false;
   windows.boundingSphere=new THREE.Sphere(new THREE.Vector3((west.e+east.e)/2,west.base+trackHeight,-(west.n+east.n)/2),span/2+40);

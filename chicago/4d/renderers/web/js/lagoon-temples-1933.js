@@ -548,31 +548,54 @@ function religion(record,datum,bottom,api) {
     const f=frame(a,b),{w,ledge,panel}=f;
     ledge(0,w,low-.21,low,ivory,.12);
     if (i===6) {
-      // Nearly blank assembly hall, with three red suspended panels
-      // directly above the dark glazed entrance.
-      for (const z of [low-.72,low-2.14]) panel(0,w,z,z+.17,red,.045);
-      const x=w*.34;
-      panel(x,x+9,0,3.08,glass,.06);
+      // Guide plate after p. 66. Four proud stiles extend above three
+      // red panels. The clerestory occupies the next bay to the right.
+      const x=w*.29, pitch=2.26, stop=x+3*pitch;
+      for (const z of [low-.72,low-2.14]) {
+        panel(0,x,z,z+.17,red,.045);
+        panel(stop,stop+1.9,z,z+.17,red,.045);
+      }
+      panel(x,stop,0,2.54,'#364c56',.06);
+      ledge(x-.14,stop+.14,2.54,2.68,'#453a31',.39);
       for (let j=0;j<3;j++) {
-        const start=x+j*3;
-        panel(start,start+.14,0,3.08,blue,.1);
-        ledge(start,start+3,3.08,low,red,.24,oxblood);
-        ledge(start,start+.23,3.08,low,oxblood,.38,red);
+        const mid=x+(j+.5)*pitch;
+        ledge(mid-pitch*.5,mid+pitch*.5,2.68,low,red,.22,oxblood);
+        // Dark inset squares are legible, their devices are not.
+        panel(mid-.44,mid+.44,4.59,5.58,oxblood,.24);
+        panel(mid-.37,mid+.37,4.66,5.51,'#a8271e',.26);
+        for (const side of [-1,1]) {
+          const u=mid+.54*side;
+          panel(u-.51,u+.51,.19,2.43,glass,.079);
+          if (light) continue;
+          panel(u-.51,u+.51,1.95,2.43,'#617c83',.091);
+          panel(u-.51,u+.51,1.9,1.95,'#453a31',.096);
+          const pull=mid+.14*side;
+          ledge(pull-.024,pull+.024,.87,1.26,'#c89c4e',.17);
+        }
       }
+      for (let j=0;j<=3;j++) {
+        const u=x+j*pitch;
+        ledge(u-.103,u+.103,2.68,low+.37,oxblood,.38,red);
+        panel(u-.061,u+.061,2.69,low+.37,'#bf3225',.4);
+        panel(u-.06,u+.06,0,2.54,'#453a31',.11);
+      }
+      ribbon(f,stop+3.2,w-4.65,4.72);
+      for (const u of [w-2.38,w-1.62]) lancet(f,u,.28,1.02,2.14);
     } else if (i===5) {
-      // Dark arched entrance on the drive, Kaufmann & Fabry panorama.
-      const mid=w/2, r=1.68;
-      panel(mid-r,mid+r,0,3.88,shadow,.05);
-      const edge=t=>[f.xy(mid-r*Math.cos(t),.05),datum+3.88+1.97*Math.sin(t)];
-      for (let j=0;j<10;j++) {
-        const [p,y]=edge(j*Math.PI/10),[q,z]=edge((j+1)*Math.PI/10);
-        vertex(f.xy(mid,.05),datum+3.88,shadow);
-        vertex(q,z,shadow);
-        vertex(p,y,shadow);
+      // Kaufmann & Fabry shows a flattened head and light transom
+      // within the drive arch. The inner leaves are reconstructed.
+      const mid=w/2, r=1.73;
+      panel(mid-r,mid+r,0,4.47,shadow,.05);
+      api.strip(f.xy(mid-r,.05),f.xy(mid+r,.05),datum+4.47,datum+5.93,
+        shadow,f.xy(mid+.88,.05),f.xy(mid-.88,.05));
+      panel(mid-.62,mid+.62,2.83,5.77,glass,.064);
+      panel(mid-.04,mid+.04,2.83,5.77,ivory,.084);
+      for (const sign of [-1,1]) {
+        const u=mid+sign*.68;
+        panel(u-.64,u+.64,0,2.61,glass,.07);
+        if (!light) panel(u-.64,u+.64,.08,.24,'#453a31',.09);
       }
-      panel(mid-1.4,mid+1.4,0,2.68,glass,.07);
-      panel(mid-.05,mid+.05,0,2.68,ivory,.09);
-      ledge(mid-2.1,mid+2.1,2.68,2.89,ivory,.94);
+      ledge(mid-1.57,mid+1.57,2.61,2.88,ivory,.61);
     } else if (i===1) ribbon(f,1.5,w*.6,4.44);
     else if (i===2 || i===4) {
       const n=i===2 ? 13:5;
@@ -604,37 +627,56 @@ function religion(record,datum,bottom,api) {
   });
   const [x,n]=centre(tower.pts);
   const square=r=>[[x-r,n-r],[x+r,n-r],[x+r,n+r],[x-r,n+r]];
-  const h=tower.height_m, shaft=65*.3048, crown=shaft-3.25;
-  wall(tower.pts,base,low,white,ivory);
+  const h=tower.height_m, shaft=65*.3048, crown=shaft-2.79;
+  // The gold panel course in View Book leaf 23 has vertical dividers
+  // capped by small points. Group the ornament in the mapped facets.
+  wall(tower.pts,base,low,white);
   around(tower.pts,(a,b)=>{
-    const {w,panel}=frame(a,b);
-    panel(.11,w-.11,.96,3.38,glass,.048);
+    const {w,panel,ledge}=frame(a,b);
+    panel(.1,w-.1,.96,3.38,glass,.048);
+    ledge(.06,w-.06,.85,.96,ivory,.105);
     panel(0,w,3.42,5.86,gold,.038);
+    ledge(.03,w-.03,5.86,5.99,'#e6ac67',.095);
     if (!light) {
-      panel(.13,w-.13,3.66,5.56,'#e6ac67',.045);
-      panel(.13,w-.13,4.85,4.94,gold,.051);
-      panel(w*.5-.035,w*.5+.035,.96,3.38,blue,.059);
+      panel(.13,w-.13,3.66,5.56,'#e6ac67',.062);
+      panel(.1,w-.1,2.89,3.38,'#617c83',.073);
+      panel(.1,w-.1,2.83,2.89,blue,.081);
+      panel(w*.5-.035,w*.5+.035,.96,3.38,blue,.093);
+      ledge(.015,.105,3.42,6.17,'#a38462',.13);
     }
   });
-  // The upper shaft is square in the photograph on p. 147, above the
-  // round footprint drawn on the April plan. Three fins turn each corner.
-  const shaftPlan=square(2.48);
+  // Keep the traced axis and the two published tower heights. The
+  // lantern's dark seams are much narrower than the illuminated blades
+  // in Scacheri's photograph. Each corner band turns the corner once.
+  const r=2.67, shaftPlan=square(r);
   wall(shaftPlan,low,shaft,white,ivory);
+  // Close the projecting corners over the rounded ground floor.
+  const [sw,se,ne,nw]=shaftPlan;
+  api.strip(nw,ne,datum+low,datum+low,'#a7a393',se,sw);
   around(shaftPlan,(a,b)=>{
     const f=frame(a,b);
-    for (const t of [.35,.65]) lancet(f,f.w*t,.58,low+.42,crown-.84);
-    for (let j=0;j<3;j++) {
-      const z=crown-.58+j*.3;
-      for (const x of [-.33,f.w-1]) f.ledge(x,x+1.33,z,z+.17,oxblood,.33,oxblood);
+    for (const t of [.389,.611]) {
+      const u=f.w*t;
+      lancet(f,u,.355,low+1.1,crown-1.83);
+      f.ledge(u-.23,u+.23,low+.98,low+1.1,ivory,.11);
     }
-    f.panel(0,f.w,crown+.34,shaft,'#726a5f',.04);
+    for (let j=0;j<3;j++) {
+      const z=crown-.82+j*.33;
+      const band=[f.xy(-.37,.37),f.xy(.72,.37),f.xy(.72),
+        f.xy(0),f.xy(0,-.72),f.xy(-.37,-.72)];
+      wall(band,z,z+.145,oxblood,red);
+      for (const [p,q,u,v] of [[0,1,2,3],[0,3,4,5]])
+        api.strip(band[v],band[u],datum+z,datum+z,oxblood,band[q],band[p]);
+    }
+    f.panel(0,f.w,crown,shaft,'#726a5f',.04);
     for (let j=0;j<8;j++) {
       const x=j*f.w/8;
-      f.ledge(x,x+.38,crown+.34,shaft,ivory,.145,'#a7a393');
+      f.ledge(x+.042,x+f.w/8-.042,crown,shaft,ivory,.165,'#a7a393');
     }
   });
-  // The view book shows a scarlet, stepped pinnacle above the louvres.
-  for (const [r,s,t] of [[1.28,0,.39],[.75,.39,.65],[.24,.65,1]]) {
+  // The three stages of the pinnacle taper to a thin dark silhouette
+  // above the lit lantern at night. The guide plate supplies the red.
+  for (const [r,s,t] of [[1.06,0,.45],[.55,.45,.66],[.16,.66,1]]) {
     const y=shaft+(h-shaft)*s, top=shaft+(h-shaft)*t;
     const pts=square(r);
     wall(pts,y,top,red,oxblood);
@@ -642,37 +684,83 @@ function religion(record,datum,bottom,api) {
   }
 }
 
-// Official View Book leaf 23. The deep rectangular entry has two slender
-// blades between solid jambs. Everything stays within the exhibit outline.
+// View Book leaf 23, inset. The porch spans about 420 of 740 image
+// units across the drive front. Its lower wings have corner windows.
+// The plan fixes the outer limits. Setbacks and the back are estimates.
 function monitor(record,datum,bottom,api) {
   const {frame,wall}=joinery(datum,api);
   const {pts,height_m:h}=record.parts[0];
   const [a,b,c,d]=pts, base=bottom-datum;
-  const innerA=mix(a,b,.2),innerD=mix(d,c,.2);
-  const stone='#eee0b8',glass='#617c83',shade='#af925d';
-  wall([innerA,b,c,innerD],base,h-.77,stone,'#9e977e');
-  for (const [p,q,n] of [[b,innerA,2],[innerD,c,2],[c,b,3]]) {
-    const f=frame(p,q);
-    for (let i=0;i<n;i++) {
-      const x=(i+.5)*f.w/n;
-      f.panel(x-.92,x+.92,.82,h-1.62,glass,.05);
-      for (let j=0;j<6;j++) f.panel(x-.92,x+.92,.82+j*.58,.89+j*.58,blue,.067);
-      if (!api.light) f.panel(x-.03,x+.03,.82,h-1.62,blue,.075);
+  const stone='#f4e3bb', shade='#d5b176', bronze='#453a31', brass='#c89c4e';
+  const cap='#74563a', plinth='#57473b', roof='#9e977e';
+  const at=(u,v)=>mix(mix(a,d,u),mix(b,c,u),v);
+  const rect=(l,r,v,j)=>[at(l,v),at(r,v),at(r,j),at(l,j)];
+  const left=.22, right=.78, step=.067, back=.21;
+  const [nw,sw]=[at(0,step),at(1,step)];
+  const wingTop=h-.84, head=h-.45;
+  const outline=[nw,at(left,step),at(left,back),at(right,back),at(right,step),sw,c,b];
+  wall(outline,base,.32,plinth);
+  wall(outline,.32,wingTop-.09,stone);
+  wall(outline,wingTop-.09,wingTop,cap,roof);
+
+  // The cap stands above both lower roofs. Its soffit shades the
+  // gold wall and dark central door visible between the two blades.
+  const porch=rect(left,right,0,back);
+  api.strip(porch[2],porch[3],datum+wingTop,datum+head,stone);
+  wall(porch,head,h-.08,stone);
+  wall(porch,h-.08,h,cap,roof);
+  api.strip(porch[3],porch[2],datum+head,datum+head,'#ad8046',porch[1],porch[0]);
+  wall(porch,base,.11,plinth,'#746557');
+  const inside=frame(porch[3],porch[2]), mid=inside.w*.5;
+  inside.panel(0,inside.w,.11,head,shade,.025);
+  inside.panel(0,inside.w,1.9,head,'#99703e',.04);
+  inside.ledge(mid-1.06,mid+1.06,.11,head-.47,bronze,.13);
+  for (const x of [mid-.49,mid+.49]) {
+    inside.panel(x-.45,x+.45,.29,2.49,'#364c56',.15);
+    inside.panel(x-.45,x+.45,2.59,head-.59,'#3c5461',.15);
+    if (!api.light) {
+      inside.panel(x-.45,x+.45,.11,.29,brass,.16);
+      const pull=mid+(x-mid)*.3;
+      inside.ledge(pull-.024,pull+.024,.95,1.38,brass,.23);
     }
   }
-  const rear=frame(innerA,innerD);
-  rear.panel(0,rear.w,0,h-.25,shade,.025);
-  rear.panel(rear.w*.41,rear.w*.59,0,h-.25,glass,.045);
-  for (const t of [.41,.5,.59]) rear.panel(rear.w*t-.16,rear.w*t+.16,0,h-.25,blue,.06);
-  rear.panel(rear.w*.41,rear.w*.59,2.6,2.75,blue,.07);
-  const front=frame(a,d);
-  const corner=(t,v)=>mix(mix(a,d,t),mix(innerA,innerD,t),v);
-  for (const [l,r] of [[0,.032],[.325,.345],[.655,.675],[.968,1]]) {
-    wall([corner(l,0),corner(r,0),corner(r,1),corner(l,1)],base,h-.25,stone);
+  for (const u of [left,right-.02])
+    wall(rect(u,u+.02,0,back),.11,head,stone);
+  for (const u of [left+(right-left)/3,right-(right-left)/3]) {
+    wall(rect(u-.01,u+.01,.006,.05),.11,head,ivory);
+    if (!api.light) for (const x of [u-.01,u+.008])
+      wall(rect(x,x+.002,.001,.006),.11,head,cap);
   }
-  wall([a,d,innerD,innerA],h-.25,h,ivory,stone);
-  front.panel(0,front.w,h-.085,h,wood,.02);
-  api.strip(innerA,innerD,datum+h-.25,datum+h-.25,shade,d,a);
+
+  // Six lights stacked vertically. The bars continue across the
+  // corner post. The side walls also have separate windows farther back.
+  const lo=.73, hi=3.63, pitch=(hi-lo)/6;
+  function sash(p,q) {
+    const f=frame(p,q), w=f.w;
+    f.panel(0,w,lo,hi,'#617c83',.026);
+    for (let i=0;i<=6;i++) {
+      const y=lo+pitch*i;
+      if (i<6 && !api.light)
+        f.panel(.04,w-.04,y+.02,y+pitch-.02,i<3?'#567188':'#738e9c',.038);
+      f.panel(0,w,y-.026,y+.026,bronze,.06);
+    }
+    for (const x of [0,w-.054]) f.panel(x,x+.054,lo-.03,hi+.03,bronze,.075);
+    if (!api.light) f.ledge(0,w,lo-.094,lo-.03,cap,.1);
+  }
+  // Miter the two vertical rails at each turn.
+  const face=frame(nw,sw), north=frame(b,nw);
+  for (const [p,q] of [[face.xy(face.w,.075),frame(sw,c).xy(0,.075)],
+      [north.xy(north.w,.075),face.xy(0,.075)]])
+    api.strip(p,q,datum+lo-.03,datum+hi+.03,bronze);
+  sash(nw,mix(nw,sw,.07));
+  sash(mix(nw,sw,.93),sw);
+  for (const [p,q,reverse] of [[sw,c,false],[b,nw,true]]) {
+    const bay=(u,v)=>sash(mix(p,q,reverse?1-v:u),mix(p,q,reverse?1-u:v));
+    bay(0,.105);
+    bay(.27,.46);
+    bay(.73,.87);
+  }
+  for (const t of [.2,.5,.8]) sash(mix(c,b,t-.082),mix(c,b,t+.082));
 }
 
 export function drawTemple(record,datum,bottom,api) {

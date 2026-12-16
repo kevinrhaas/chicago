@@ -50755,3 +50755,12 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **How to resolve:** Compare dated films of specific courts and entrances with gate counts and concession logs for July 1.
 **Ticket:** T-4365.
 **Recorded:** 2026-12-15.
+
+### L-1933-july-elevations — Exhibition fronts and terrace access
+
+**Decision:** Revise the Sky Ride car profile and suspension. Open the upper shop walk and the Hall of States terraces. Refine the Italian Pavilion, Dairy Building, Hall of Religion, Christian Science Monitor pavilion and the Armco-Ferro and Common Brick houses.
+**Evidence:** The 1933 Official Guide and View Book, April Sanborn, contemporary photographs and the 2005 National Park Service Armco-Ferro report. The individual comparisons and page numbers are in docs/RESEARCH/worlds-fairs/1933/JULY-ELEVATIONS.md.
+**What is reconstructed:** A supplied photograph shows BROTHER CRAWFORD on a Sky Ride car. Its date, dispatch number and reverse inscription are unknown. One modeled car bears the name on both sides. See SKY-EVIDENCE.md for aluminum construction and palette evidence. The booth divisions, shop names, stock, grades, stairs and landing heights are estimates. Colors, the Italian sign height, decorative profiles, house finishes and window depths use the cited views as guides. The Hall of Religion tower retains its mapped axis pending a coordinated check of the terrace.
+**How to resolve:** Compare dated shop leases, finish schedules, sections, structural drawings and a survey tying the terrace to the bridge and the two lagoon walks.
+**Ticket:** T-4357.
+**Recorded:** 2026-12-16.

@@ -126,7 +126,10 @@ for (const detail of ['full', 'light']) {
       const top=ray.intersectObject(hall,false)[0];
       assert.ok(top && Math.abs(top.point.y-y)<.002,d.id+' surface');
     }
-    const walls=routes.footprints.filter(f=>f.id.startsWith('hall_of_science_1933:') && f.walls);
+    const hallWalls=routes.footprints.filter(f=>f.id.startsWith('hall_of_science_1933:') && f.walls);
+    const walls=hallWalls.filter(f=>f.id!=='hall_of_science_1933:2');
+    const annex=hallWalls.find(f=>f.id==='hall_of_science_1933:2');
+    assert.equal(annex.walls.length,8);
     assert.deepEqual(walls.map(f=>f.walls.length),[2,1,1,2]);
     const centre=([x,y],[e,n])=>[(x+e)/2,(y+n)/2];
     // Include the central seam between two wedges and long sprint frames.
@@ -167,6 +170,51 @@ for (const detail of ['full', 'light']) {
     walker.teleport({yaw_deg:0});
     for (let i=0;i<60;i++) walker.update(.1,{...move,sprint:true});
     assert.ok(walker.state.n>-2896,'back down to ground');
+  }
+
+  // Science Bridge booths, Official Guide p. 198. Both access grades
+  // and the public strip are physically continuous at walking height.
+  {
+    const shop=city.group.getObjectByName('context:fair:north-terrace-1933');
+    const v=shop.geometry.attributes.position;
+    assert.ok(v.array.every(Number.isFinite));
+    assert.ok(v.count/3 < (detail==='light' ? 2700 : 5500));
+    console.log(detail,'North Terrace',v.count/3,'triangles');
+    const decks=city.decks.filter(d=>d.kind==='shop-terrace');
+    assert.equal(decks.length,27);
+    for (const d of decks) {
+      assert.ok(d.noFall);
+      const [e,n]=d.pts.reduce(([x,y],[a,b])=>[x+a/4,y+b/4],[0,0]);
+      const y=walker.surfaceAt(e,n);
+      const ray=new THREE.Raycaster(new THREE.Vector3(e,y+.11,-n),new THREE.Vector3(0,-1,0));
+      const top=ray.intersectObject(shop,false)[0];
+      assert.ok(top && Math.abs(top.point.y-y)<.002,d.id+' surface');
+    }
+    const p=city.doc.fair_landmark.footprints.find(p=>p.id==='annex').pts;
+    const [e,n]=p[6],length=Math.hypot(e-p[0][0],n-p[0][1]);
+    const u=(p[0][0]-e)/length,w=(p[0][1]-n)/length;
+    const at=(x,z)=>[e+x*u+z*w,n+x*w-z*u];
+    for (const sign of [-1,1]){
+      // A sprint into the shop window or the outer parapet must stop.
+      const [se,sn]=at(33,2.15);
+      walker.teleport({local_e:se,local_n:sn,yaw_deg:Math.atan2(w*sign,-u*sign)*180/Math.PI});
+      for(let i=0;i<6;i++) walker.update(.1,{...move,sprint:true});
+      const travel=Math.hypot(walker.state.e-se,walker.state.n-sn);
+      assert.ok(travel>1 && travel<2 && walker.state.groundY===decks[1].y);
+      const [x,y]=at(sign>0?-1:length+1,2.15);
+      const [tx,ty]=at(sign>0?length+1:-1,2.15);
+      walker.teleport({local_e:x,local_n:y,yaw_deg:Math.atan2(tx-x,ty-y)*180/Math.PI});
+      const dist=()=>Math.hypot(tx-walker.state.e,ty-walker.state.n);
+      let steps=0;
+      while (dist()>.2){
+        const old=walker.state.groundY, before=dist();
+        walker.update(.05,move);
+        const rise=Math.abs(walker.state.groundY-old);
+        assert.ok(rise<.21 && before-dist()>.01,'North Terrace '+walker.state.e+','+walker.state.n);
+        if (rise>.12) steps++;
+      }
+      assert.equal(steps,24);
+    }
   }
 
   // Turn in place at each bend, continuing from the last step.

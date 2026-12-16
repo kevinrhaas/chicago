@@ -293,8 +293,8 @@ const TRANSFORMED = [
       return isDeepStrictEqual(JSON.parse(readFileSync(src, 'utf8')),
         JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'))) ? null : rel + ': street narration differs from source';
     } },
-  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893|1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
-    what: 'T-4189, T-4202, T-4175, T-4364: fair and downtown context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
+  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|transport\/parked\/horse-sevket-sidecar|context\/(?:1893|1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
+    what: 'T-4189, T-4202, T-4175, T-4364, T-4357: parked horse sidecar, fair and downtown context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
     gate: 'Every published field, including the order of each list, must equal its authored value',
     verify: rel => {
       const src = path.join(REPO, rel);

@@ -1,5 +1,7 @@
 # Foods, Dairy and the Illinois Host House in July 1933
 
+For the updated model, see [Dairy Building relief and east windows](ISLAND-NEXT.md).
+
 The two Northerly Island exhibits faced the lagoon. The Illinois Host House stood on the mainland, across the Avenue of Flags from Administration. The three exteriors share a study because their photographs show how the fair architects contrasted high, largely unbroken walls with deep shade over the entrances.
 
 ## Evidence used

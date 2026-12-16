@@ -58,7 +58,7 @@ The flutes wrap around the end of a slab. Compare the dark return, pole and hook
 |---|---|
 | ![Historical view](https://kevinrhaas.github.io/chicago-images/fair-1933/files/guide-dairy-exhibit.jpg) | ![Reconstruction](comparisons/guide-dairy-exhibit.jpg) |
 
-The guide gives a 76-foot tower and a 48-foot building. These heights reduced the error across nine points from 94 to 18 pixels. The right edge of the drum still sits about 41 pixels high.
+The guide gives a 76-foot tower and a 48-foot building. These heights reduced the error across nine points from 94 to 18 pixels. The right edge of the drum was then about 41 pixels high. The [revised cornice](ISLAND-EXHIBITS.md) brings that corner within about five pixels and the nine-point error down to 11 pixels. The [relief and balcony study](ISLAND-NEXT.md) uses the same height.
 
 [Source and credit](<https://archive.org/details/officialguideboo00centu/page/n85/mode/1up>) · Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.
 

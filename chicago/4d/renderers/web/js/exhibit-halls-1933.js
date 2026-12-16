@@ -541,7 +541,7 @@ function stateBay(face,x,width,h,field,datum,api) {
   if (!api.light) {
     panel(x-span,x+span,2.32,2.43,'#151d32',.087);
     ledge(x-half,x+half,base-.19,base,gold,.29,'#b07930');
-    panel(x-width/2,x+width/2,terrace-.11,terrace-.03,'#fff8dd',.705);
+    panel(x-width/2,x+width/2,terrace-.29,terrace-.21,'#fff8dd',.705);
   }
   banner(face,x,h,tint,datum,api);
 }
@@ -578,10 +578,120 @@ function triumphalArch(face,x,r,datum,api) {
   }
 }
 
+// The western end of each tall wall turns towards the Federal Building.
+// Both sheets show a semicircular nose at the seam, about 40 pixels across.
+// Carry this contour up from the 28-foot roof. Keep it off the ground path.
+function westReturn(face,north,roof,h,datum,api) {
+  const {xy,w}=face;
+  const r=3.05, count=api.light ? 9 : 18;
+  const point=(s,d)=>xy(north ? s : w-s,-d);
+  const arc=Array.from({length:count+1},(_,i)=>{
+    const a=i*Math.PI/count;
+    // Keep the curved end seated on the traced roof. The arc itself
+    // was straightened in the ground outlines at both map joints.
+    return point(1+r*(1-Math.sin(a)),r-r*Math.cos(a));
+  });
+  const pts=[point(w,0),...arc,point(w,2*r)];
+  if (north) pts.reverse();
+  pts.forEach((p,i)=>{
+    const q=pts[(i+1)%pts.length];
+    api.strip(p,q,datum+roof,datum+h-.38,ivory);
+    api.strip(p,q,datum+h-.38,datum+h,gold);
+  });
+  api.slab(pts,datum+h,ash);
+}
+
+// The south through route lies between two separate mapped wings. The
+// rendered vault spans the gap with no wall, floor or collision across it.
+function southPortal(record,datum,api,frame,h) {
+  const a=record.parts[2].pts[9], b=record.parts[3].pts[0];
+  const {xy,w,ledge}=frame(a,b), r=w/2, spring=10.62;
+  const n=api.light ? 14 : 30;
+  const lo=datum+spring, top=datum+h;
+  const arch=(i,d)=>{
+    const angle=i*Math.PI/n;
+    return [xy(r-r*Math.cos(angle),d),lo+r*Math.sin(angle)];
+  };
+  for(let i=0;i<n;i++){
+    const [a,ya]=arch(i,.02), [b,yb]=arch(i+1,.02);
+    const [c]=arch(i+1,-.81), [d]=arch(i,-.81);
+    for(const [p,q,y,z] of [[a,b,ya,yb],[c,d,yb,ya]]){
+      for(const [pt,Y] of [[p,y],[q,z],[q,top-.38],[p,y],[q,top-.38],[p,top-.38]]){
+        api.vertex(pt,Y,ivory);
+      }
+    }
+    for(const [pt,Y] of [[a,ya],[d,ya],[c,yb],[a,ya],[c,yb],[b,yb]]){
+      api.vertex(pt,Y,ash);
+    }
+  }
+  // Return the arch into both piers above the roof.
+  for(const x of [0,w])api.strip(xy(x,.02),xy(x,-.81),datum+record.parts[2].height_m,lo,ivory);
+  ledge(0,w,h-.38,h,gold,.32,'#b07930');
+  api.strip(xy(w,-.81),xy(0,-.81),top-.38,top,ash);
+  api.slab([xy(0),xy(w),xy(w,-.81),xy(0,-.81)],top,ash);
+}
+
+// The illustrated footway in front of the paired doors is elevated above
+// dark basement openings. The heights and stair positions are interpreted.
+// Join the long runs at the miters. Keep the east and south passages open.
+function courtWalk(record,datum,bottom,api,frame) {
+  const at=(i,j)=>{
+    const pts=record.parts[i].pts, a=pts[j], b=pts[(j+1)%pts.length];
+    return i<2 ? frame(a,b) : frame(b,a);
+  };
+  const y=datum+terrace;
+  const path=[[at(0,9),at(1,7),at(1,0)],[at(2,10),at(2,9)],[at(3,10)]];
+  const deck=(pts,z,id)=>{
+    api.slab(pts,z,'#e5d7bb');
+    api.decks.push({pts,y:z,id:'states_building:'+id,kind:'step'});
+  };
+  for(const [i,run] of path.entries()){
+    // Walk 170 runs within six metres of the northern sill. Keep
+    // the stair feet inside that margin, clear of the promenade.
+    const depth=i===0 ? 1.32 : 2.28, tread=i===0 ? .25 : .30;
+    // The two wall ends at the map seam differ by one millimetre.
+    const edge=run.map(({xy,w})=>[xy(0,depth),xy(w,depth)]);
+    for(let j=1;j<run.length;j++){
+      const tip=run[j].xy(0);
+      const sum=edge[j-1][1].map((z,k)=>z+edge[j][0][k]-2*tip[k]);
+      const scale=2*depth*depth/(sum[0]*sum[0]+sum[1]*sum[1]);
+      edge[j-1][1]=edge[j][0]=sum.map((z,k)=>tip[k]+z*scale);
+    }
+    for(const [j,{xy,w}] of run.entries()){
+      const [left,right]=edge[j];
+      const key=i+':'+j;
+      deck([left,right,xy(w),xy(0)],y,'terrace:'+key);
+      // Extend the walk past the 70 cm fascia. Keep the basement
+      // windows visible below the projecting slab and its shadow line.
+      api.slab([left,xy(0),xy(w),right],y-.18,ash);
+      if(!j) api.strip(xy(0),left,y-.18,y,ivory);
+      if(j===run.length-1) api.strip(right,xy(w),y-.18,y,ivory);
+      api.strip(left,right,y-.18,y-.1,ash);
+      api.strip(left,right,y-.1,y,ivory);
+      const bays=Math.round(w/9);
+      const x=w*(Math.floor(bays/2)+.5)/bays;
+      const half=2.4, steps=18, rise=terrace/steps;
+      for(let t=1;t<=steps;t++){
+        const z=datum+t*rise, out=depth+(steps+1-t)*tread;
+        const a=xy(x-half,out), b=xy(x+half,out);
+        const c=xy(x+half,out-tread), d=xy(x-half,out-tread);
+        api.strip(a,b,t===1 ? bottom : z-rise,z-.037,ash);
+        api.strip(a,b,z-.037,z,ivory);
+        api.strip(b,c,bottom,z,ivory);
+        api.strip(d,a,bottom,z,ivory);
+        deck([a,b,c,d],z,'stairs:'+key+':'+t);
+      }
+      api.strip(xy(x+half,depth),xy(x-half,depth),bottom,y-.18,ash);
+    }
+  }
+}
+
 function states(record,datum,bottom,api,frame) {
   // The 28-foot roof and 65-foot court elevation come from different
   // sources. See FEDERAL.md and the dimension schedule on guide p. 210.
   const h=65*.3048;
+  southPortal(record,datum,api,frame,h);
+  courtWalk(record,datum,bottom,api,frame);
   for (const [i,part] of record.parts.entries()) {
     const {pts,height_m:roof}=part;
     api.slab(pts,datum+roof,part.roof);
@@ -591,6 +701,10 @@ function states(record,datum,bottom,api,frame) {
       api.strip(xy(0),xy(w),bottom,datum+roof,ivory);
       if ((i===0 && j===10) || (i===1 && j===6)) return; // Sanborn seam
       if ((i===0 && j===7) || (i===3 && j===8)) return; // Federal Building joins
+      if ((i===0 && j===8) || (i===3 && j===9)) {
+        westReturn(face,i===0,roof,h,datum,api);
+        return;
+      }
       const fields=courtFields[i][j];
       const count=fields?.length;
       const end=(i===1 && j===1) || (i===2 && j===0);
@@ -614,7 +728,7 @@ function states(record,datum,bottom,api,frame) {
         api.strip(xy(u,-.81),xy(u,-3.1),datum+roof,datum+h-.52,ash,
           xy(u,-1.1),xy(u,-.81));
       }
-      ledge(0,w,2.43,terrace,ivory,.7,ash);
+      ledge(0,w,2.43,terrace-.19,ivory,.7,ash);
       panel(0,w,2.44,2.52,ash,.71);
       const opening=i===0 || i===3;
       const pitch=w/(count+(opening ? 1.45 : 0));
