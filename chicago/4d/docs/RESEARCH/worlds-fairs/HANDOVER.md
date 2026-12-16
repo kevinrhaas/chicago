@@ -60,6 +60,10 @@ Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
 
+## Gardens and the north lagoon in 1893
+
+For T-4373 walk from the south wing of the Hō-ō-den to the rose beds. Across the lagoon, compare the openings beneath the Fisheries roof, the café gallery brackets and the Illinois window groups. Finish beside a palm tub in the Court of Honor. The [photographs and camera positions](1893/LAGOON-GARDENS.md) distinguish the features visible in period views from estimates. Look for a closer view of the Fisheries drum before revising the bay count.
+
 ## Four lagoon fronts in 1893
 
 T-4358. From Wooded Island look west to the glazing of Horticulture, then south to the shell above Mines and Mining. Farther north, compare the open sashes at the Woman’s Building and the screens across the south galleries at Fine Arts. [Photographs, sightlines and estimates](1893/LAGOON-ELEVATIONS.md) give the views to check. The district batches still use opaque glass. Verify the side and rear ornament independently before extending the photographed patterns further.

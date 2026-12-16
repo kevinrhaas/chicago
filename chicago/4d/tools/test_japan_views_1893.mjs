@@ -43,8 +43,23 @@ for(const detail of ['full','light']) {
       w,depth,
       roof:(x,z)=>first(point(x,12,z),point(x,0,z)),
       east:(x,y,s=1)=>first(point(x,y,s*(depth+1)),point(x,y,0)),
-      gable:(z,y)=>first(point(w+1,y,z),point(0,y,z))
+      gable:(z,y)=>first(point(w+1,y,z),point(0,y,z)),
+      brace:(z,y)=>first(point(w-.37,y,z),point(0,y,z))
     };
+  }
+  // Plate 55. The planting turns the corner below the two braced posts.
+  const wing=frame(3);
+  for(let i=0;i<15;i++) {
+    const hit=wing.gable((wing.depth-.64)*(2*i/14-1),.10);
+    assert.ok(hit.distance>1 && hit.distance<1.37,'east planting '+hit.distance);
+  }
+  for(const j of [1,2]){
+    const post=(wing.depth-.47)*(2*j/3-1);
+    for(const k of [-1,1]){
+      const hit=wing.brace(post+k*.245,.44);
+      assert.ok(Math.abs(hit.distance-.059)<.003,'brace '+hit.distance);
+      assert.equal(hit.color,'774b35');
+    }
   }
   const hall=frame(1);
   const close=(a,b,label,tol=.005)=>assert.ok(Math.abs(a-b)<tol,label+' '+a);
