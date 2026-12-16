@@ -17,8 +17,13 @@ def test_lots():
     district = doc['neighborhood']
     rows = district['rows']
     records = list(survey_rows())
-    assert Counter((s['route'].split('_')[-1], bool(s['locator'])) for s in records) == {
+    first = records[:353]
+    assert Counter((s['route'].split('_')[-1], bool(s['locator'])) for s in first) == {
         ('north', True): 76, ('north', False): 66, ('south', True): 86, ('south', False): 125}
+    extra = records[len(first):]
+    assert Counter(site['route'] for site in extra) == {
+        'cottage_grove': 12, 'ellis_north': 2, 'ellis_south': 61, 'woodlawn_south': 67}
+    assert sum(bool(site['locator']) for site in extra) == 25
     measured = [r for r in rows if district['faces'][r[8]].get('sheet')]
     assert len(measured) == len(records) + 6
     assert [r[9] for r in measured[:6]] == ['6403', None, None, None, '6411', '6417']
@@ -36,7 +41,7 @@ def test_lots():
         route = 'oglesby_south' if i < 6 else records[i-6]['route']
         citation = checks.get((route,row[12]))
         assert row[13:] == ([list(citation)] if citation else [])
-    assert sum(len(row)>13 for row in measured) == 42
+    assert sum(len(row)>13 for row in measured) == 53
 
     yards = district['yards']
     assert yards == list(rear_lots(grid))
@@ -62,6 +67,8 @@ def test_lots():
         e,n,a,kind,v,w,d = row[:7]
         offset = float(records[i-6]['offset_m']) if i>=6 else (28.3,30.6,30.6,30.6,29,33.5)[i]
         shift = (-1 if v%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
+        if kind=='store' and v%2:
+            shift = (-1 if v==1 else 1)*(3.744-.886)*w/7.5
         x,y = sin(radians(a)),cos(radians(a))
         distance = d/2+.15
         while distance < offset-streets['width_m']/2-.5:
@@ -77,7 +84,7 @@ def test_lots():
             assert paved.query(p,predicate='intersects').size, p
     for wall in walls[len(rows):len(rows)+len(yards)]:
         assert not paved.query(wall.buffer(-.02),predicate='intersects').size, wall
-    print(f'{len(rows)} street buildings, {len(measured)} paved approaches, 165 Blue Book and 42 Lakeside numbers, {len(yards)} rear buildings')
+    print(f'{len(rows)} street buildings, {len(measured)} paved approaches, 190 Blue Book and 53 Lakeside numbers, {len(yards)} rear buildings')
 
 
 if __name__ == '__main__':

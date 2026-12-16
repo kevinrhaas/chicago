@@ -154,6 +154,33 @@
       "local_n": -12054,
       "yaw_deg": 161,
       "pitch_deg": 8
+    },
+    {
+      "id": "new_york_terrace",
+      "label": "The terrace of the New York State Building",
+      "short": "New York State",
+      "local_e": 4530.75,
+      "local_n": -10598.42,
+      "yaw_deg": 359.6,
+      "pitch_deg": 22
+    },
+    {
+      "id": "france_portico",
+      "label": "Looking across the approach to the French Pavilion",
+      "short": "French Pavilion",
+      "local_e": 4725.32,
+      "local_n": -10597.55,
+      "yaw_deg": 204.9,
+      "pitch_deg": 13
+    },
+    {
+      "id": "woodlawn_62nd",
+      "label": "Woodlawn Avenue south of 62nd Street",
+      "short": "Woodlawn Avenue",
+      "local_e": 3388,
+      "local_n": -11672,
+      "yaw_deg": 138,
+      "pitch_deg": 5
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

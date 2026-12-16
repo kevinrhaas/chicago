@@ -377,6 +377,144 @@ function alleyFront({w,panel,box},record,light) {
   }
 }
 
+// The two hip roofs, glazed ridges and tall stack near Fourteenth in
+// Rand McNally view 89. The station key on page 90 describes the walls.
+function pumpingRoofs({w,depth,face,box,panel},h,light) {
+  const pitch=depth/2, l=6.1, r=w-l;
+  for(const z of [pitch/2,1.5*pitch]) {
+    const a=z-pitch/2,b=z+pitch/2, y=h+4.35;
+    face(slate,[0,h,a],[w,h,a],[r,y,z-1.24],[l,y,z-1.24]);
+    face(slate,[w,h,a],[w,h,b],[r,y,z+1.24],[r,y,z-1.24]);
+    face(slate,[w,h,b],[0,h,b],[l,y,z+1.24],[r,y,z+1.24]);
+    face(slate,[0,h,b],[0,h,a],[l,y,z-1.24],[l,y,z+1.24]);
+    box(l,r,y,y+1.45,z-1.24,z+1.24,wood,true);
+    for(let j=0;j<23;j++) {
+      const x=l+(r-l)*(j+.5)/23;
+      panel(x-.49,x+.49,y+.2,y+1.34,z-1.26,iron);
+      panel(x+.49,x-.49,y+.2,y+1.34,z+1.26,iron);
+      if(!light)box(x-.12,x+.12,y+1.13,y+1.47,z-1.49,z-1.23,trim);
+    }
+    box(l-.23,r+.23,y+1.44,y+1.74,z-1.55,z+1.55,iron,true);
+  }
+  const chimney=h+21, x=w*.14, z=pitch*.89;
+  box(x-1.22,x+1.22,h-.12,chimney,z-1.22,z+1.22,brick[0],true);
+  for(const dh of [0,1.38])box(x-1.39,x+1.39,chimney-dh-.45,chimney-dh,z-1.39,z+1.39,terra,true);
+  return chimney;
+}
+
+function pumpingWall({w,box,arch,panel},h,light) {
+  const bays=Math.round(w/3.85);
+  box(0,w,.03,.86,-.13,0,stone[2]);
+  box(0,w,5.83,6.11,-.23,0,trim);
+  box(0,w,h-.44,h,-.37,0,stone[0]);
+  for(let i=0;i<bays;i++) {
+    const x=(i+.5)*w/bays;
+    for(const bottom of [1.05,6.61]) {
+      arch(x,1.08,bottom,bottom+3.86,-.052,iron);
+      panel(x-.89,x+.89,bottom+.06,bottom+2.79,-.08,'#7f8d89',0);
+      if(!light) {
+        box(x-1.22,x+1.22,bottom-.16,bottom,-.22,0,trim);
+        box(x-.055,x+.055,bottom,bottom+3.84,-.105,0,stone[4]);
+      }
+    }
+    if(i&&!light)box(x-w/bays/2-.23,x-w/bays/2+.23,.86,h-.44,-.14,0,brick[0]);
+  }
+}
+
+// Paired ward windows on the exposed walls. The narrower main entrance
+// and ashlar trim are estimates for the replacement hospital of 1885.
+function hospitalWall(f,record,entry,light) {
+  const {w,panel,box,arch}=f, h=record.height_m, step=h/record.stories;
+  const bays=entry?11:Math.max(3,Math.round(w/4.25));
+  const span=w/bays;
+  box(.04,w-.04,.02,.76,-.14,0,stone[1]);
+  box(.04,w-.04,h-.45,h,-.4,0,trim);
+  for(let i=0;i<bays;i++) {
+    const x=(i+.5)*span;
+    if(i)box(x-span/2-.19,x-span/2+.19,.76,h-.45,-.19,0,brick[0]);
+    for(let j=0;j<record.stories;j++) {
+      if(entry&&i===5&&j<2)continue;
+      const t=j*step+.98;
+      for(const s of [-1,1]) {
+        const c=x+s*span*.175,u=span*.132;
+        if(j===record.stories-1)arch(c,u,t,t+1.96+u,-.04,iron);
+        panel(c-u,c+u,t,t+1.96,-.072,'#97a2a3',0);
+        if(!light)box(c-u-.05,c+u+.05,t+1.98,t+2.11,-.13,0,terra);
+      }
+      if(!light)box(x-span*.35,x+span*.35,t-.13,t,-.27,0,stone[3]);
+    }
+  }
+  if(!entry)return;
+  const x=w/2;
+  box(x-2.58,x+2.58,0,7.32,-.52,0,brick[0]);
+  arch(x,1.55,.05,4.74,-.59,iron);
+  for(const s of [-1,1]) {
+    const u=x+1.94*s;
+    box(u-.25,u+.25,.04,4.03,-.97,-.52,stone[2]);
+    box(u-.37,u+.37,3.87,4.12,-1.1,-.52,trim);
+    const c=x+s*.63;
+    panel(c-.6,c+.6,.11,3,-.69,'#795537',2);
+  }
+  box(x-2.71,x+2.71,5.02,5.24,-1.32,-.52,trim);
+  box(x-2.71,x+2.71,6.63,6.85,-.78,-.52,trim);
+  lettering(f.face,'ST LUKES HOSPITAL',x,5.68,-.56,4.65,.5,trim,'roman');
+}
+
+// Main 638 in the 1892 directory. Infer wagon doors and paired sash
+// from the paper trade, leaving the occupant and signage open for July.
+function paperFront({w,panel,box,arch},h,light) {
+  const span=w/5;
+  for(let i=0;i<5;i++) {
+    const x=(i+.5)*span;
+    if(i)box(x-span/2-.19,x-span/2+.19,0,h-.42,-.14,0,brick[2]);
+    if(i===2) {
+      arch(x,.99,.04,3.65,-.09,iron);
+      panel(x-.9,x+.9,.06,2.68,-.12,wood,2);
+    } else {
+      box(x-1.5,x+1.5,3.41,3.71,-.37,0,stone[4]);
+      for(const s of [-1,1]) {
+        const c=x+s*.655;
+        panel(c-.637,c+.637,.12,3.43,-.085,wood);
+        if(!light)for(const y of [.52,2.98])panel(c-.56,c+.56,y,y+.08,-.108,iron);
+      }
+    }
+    for(let k=1;k<4;k++) {
+      const y=h*k/4+.91;
+      for(const s of [-1,1]) {
+        const c=x+s*.61;
+        panel(c-.51,c+.51,y,y+1.95,-.06,'#8f9796',0);
+      }
+      if(!light)box(x-1.22,x+1.22,y-.13,y,-.21,0,stone[3]);
+    }
+  }
+  box(.04,w-.04,h-.48,h,-.25,0,terra);
+  box(w*.42,w*.58,h-.49,h,-.84,-.25,wood);
+  if(!light)box(w*.49,w*.51,h-1.04,h-.48,-.73,-.65,iron,true);
+}
+
+function worksWall({w,panel,box,arch},h,ice,light) {
+  const bays=Math.round(w/(ice?11:5.4)), span=w/bays;
+  if(ice&&!light)for(let x=.23;x<w;x+=.46)panel(x-.018,x+.018,.1,h-.26,-.025,stone[4]);
+  for(let i=0;i<bays;i++) {
+    const c=(i+.5)*span;
+    const door=ice||i%4===1;
+    if(!ice)arch(c,1.78,door?.09:1.32,5.99,-.07,iron);
+    if(door) {
+      box(c-2,c+2,4.28,4.49,-.47,0,wood);
+      for(const side of [-1,1]) {
+        const x=c+side*.83;
+        panel(x-.81,x+.81,.09,4.28,-.095,ice?wood:'#535c51');
+        for(const y of [.56,3.82])panel(x-.76,x+.76,y,y+.115,-.13,iron);
+      }
+    } else {
+      for(const s of [-1,1])panel(c+.74*s-.68,c+.74*s+.68,1.39,4.21,-.1,'#82969b',0);
+    }
+    if(ice)box(c-.61,c+.61,h-1.78,h-1.07,-.13,0,iron);
+    else if(i)box(c-span/2-.29,c-span/2+.29,.06,h,-.25,0,brick[0]);
+  }
+  box(.01,w-.01,h-.43,h,-.31,0,ice?wood:stone[3]);
+}
+
 function draw(record,base,light,vertex) {
   const {pts,faces,id,kind,style,height_m:h}=record;
   const key=id.slice('south_1893_'.length);
@@ -385,6 +523,7 @@ function draw(record,base,light,vertex) {
   const variant=Math.abs(Math.round(record.e*5+record.n*3))%5;
   const church=kind==='church',drum=key.startsWith('panorama_');
   const tint={
+    indiana_pumps:brick[0],indiana_luke:brick[2],indiana_link:brick[2],indiana_ward:brick[2],
     manual_training:brick[0],kimball:brick[2],bordeaux:brick[1],martinette:'#663b2d',
     stamford:'#d1af89',imperial:'#b98a6b',grace_episcopal:stone[3],st_marys:stone[1],
     wabash_methodist:brick[0],libby_prison:brick[2],
@@ -395,11 +534,15 @@ function draw(record,base,light,vertex) {
     const f=i===primary?front:frame(pts,i,vertex);
     const {w,panel,box}=f;
     panel(0,w,base,wall,0,key==='st_marys'&&!faces.includes(i)?brick[2]:tint);
-    if(church&&(faces.includes(i)||i%2!==primary%2)) {
+    if(key==='indiana_pumps')pumpingWall(f,h,light);
+    else if(key==='indiana_paper'&&i===primary)paperFront(f,h,light);
+    else if(kind==='hospital')hospitalWall(f,record,key==='indiana_luke'&&i===primary,light);
+    else if((key==='indiana_shops'||key==='indiana_ice')&&i%2===1)worksWall(f,h,key==='indiana_ice',light);
+    else if(church&&(faces.includes(i)||i%2!==primary%2)) {
       const spire=churchWall(f,record,i===primary,base,tint);
       if(spire)top=Math.max(top,spire);
     } else if(faces.includes(i)) {
-      if(kind==='coach')alleyFront(f,record,light);
+      if(kind==='coach'||kind==='outbuilding')alleyFront(f,record,light);
       else if(drum||key==='brown_exhibit') {
         const u=Math.min(w*.14,2.1),y=drum?2.89:5.35;
         panel(w/2-u,w/2+u,.08,y,-.14,wood,2);
@@ -415,7 +558,7 @@ function draw(record,base,light,vertex) {
         libbyWall(f,base);
         if(record.sign)signBand(f,record.sign,4.8,-1.07);
       } else streetWall(f,record,i===primary,light,tint,base,variant);
-    } else if(key==='sixteenth_warehouse') {
+    } else if(key==='sixteenth_warehouse'||key==='indiana_paper') {
       const count=Math.round(w/3.45),pitch=w/count,step=h/record.stories;
       box(.04,w-.04,h-.34,h,-.22,0,terra);
       for(let j=0;j<count;j++) {
@@ -432,12 +575,13 @@ function draw(record,base,light,vertex) {
         panel(x-.55,x+.55,y,y+1.52,-.044,'#887765',0);
     }
   }
-  if(drum) {
+  if(key==='indiana_pumps')top=pumpingRoofs(front,h,light);
+  else if(drum) {
     const {w,depth:d,face}=front;
     face(slate,[0,4,0],[w,4,0],[w,4,d],[0,4,d]);
     panorama(front,h,light);
   } else {
-    const profile=key==='manual_training'?'hip':key==='veterans'?'mansard':style==='frame'?'gable':style;
+    const profile=key==='indiana_ice'||key==='indiana_shops'?'hip':key==='manual_training'?'hip':key==='veterans'?'mansard':style==='frame'?'gable':style;
     top=Math.max(top,roof(front,h,profile,tint,church));
     if(key==='kimball')top=Math.max(top,carriageClock(front,frame(pts,(primary+1)%4,vertex),h));
   }

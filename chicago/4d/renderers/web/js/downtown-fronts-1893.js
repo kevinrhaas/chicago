@@ -12,6 +12,10 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
+  reid_murdoch:'REID MURDOCH & CO.', quan:'W. J. QUAN & CO.',
+  loyal:'LOYAL HOTEL', standard_oil:'STANDARD OIL', stock_exchange:'STOCK EXCHANGE',
+  porter:'PORTER BROS.', cheese:'CHICAGO CHEESE CO.', davis:'DAVIS BROS.',
+  ingram:'W. W. INGRAM', magee:'MAGEE FURNACE CO.', western_news:'WESTERN NEWS CO.',
   boston:'BOSTON STORE', frank:'FRANK BROTHERS', gossage:'CHARLES GOSSAGE & CO.',
   berry:'BERRY’S BAZAAR', fish:'JOSEPH FISH & CO.', alaska:'ALASKA FUR CO.',
   thayer:'THAYER & JACKSON', optical:'MCINTOSH BATTERY & OPTICAL CO.',
@@ -59,7 +63,34 @@ function openingAtlas() {
   return map;
 }
 
-function elevation(record, index, base, light, vertex, eave) {
+function roofRise({style,height_m}) {
+  if(!['mansard','pavilions','palmer','temple','music','memorial'].includes(style))return 0;
+  return Math.min(height_m*.16,style==='temple'?8:style==='memorial'?9:4);
+}
+
+// The compiler leaves a narrow seam between lots. Where two service
+// walls coincide across that seam, omit the lights hidden by the neighbor.
+// Compare both ends so that a short return can't blank out a long wall.
+function serviceWalls(fronts) {
+  const ends=new Map();
+  for(const record of fronts) {
+    record.pts.forEach((p,i)=>{
+      if(record.faces.includes(i))return;
+      const x=Math.floor(p[0]);
+      if(!ends.has(x))ends.set(x,[]);
+      ends.get(x).push({a:p,b:record.pts[(i+1)%4],record});
+    });
+  }
+  return (a,b)=>{
+    const x=Math.floor(b[0]);
+    for(let j=x-1;j<=x+1;j++)for(const wall of ends.get(j)??[]) {
+      if(length(b,wall.a)<.35&&length(a,wall.b)<.35)return wall.record.height_m-roofRise(wall.record);
+    }
+    return 0;
+  };
+}
+
+function elevation(record, index, base, light, vertex, eave, adjacent) {
   const {pts,style,height_m:height,stories}=record;
   const key=record.id.slice('downtown_1893_'.length);
   const a=pts[index], b=pts[(index+1)%4], w=length(a,b);
@@ -98,8 +129,11 @@ function elevation(record, index, base, light, vertex, eave) {
   const step=(eave-shops-.45)/Math.max(1,floors-1);
   if(!publicSide) {
     // Fire walls and small rear lights, rather than repeated shopfronts.
-    if(!light) for(let x=3.1;x<w-1.6;x+=5.7) for(let j=1;j<floors;j++) {
+    if(light)return;
+    const hidden=adjacent(a,b);
+    for(let x=3.1;x<w-1.6;x+=5.7) for(let j=1;j<floors;j++) {
       const y=shops+step*(j-1);
+      if(y+step*.78<=hidden)continue;
       panel(x-.65,x+.65,-.027,y+.42,y+step*.78,'#85949a',0);
     }
     return;
@@ -136,15 +170,16 @@ function elevation(record, index, base, light, vertex, eave) {
     if(!central&&!(archDoor&&i===middle)) {
       const left=x-display,right=x+display;
       const inset=door&&!light&&!!signs[key]&&!temple;
+      const displayCase=!door&&shopWindow(ctx,i,left,right);
       if(inset)shopDoor(ctx,left,right);
-      else if(door||!shopWindow(ctx,i,left,right))
+      else if(!displayCase)
         panel(left,right,-.056,door?.06:.47,shops-1,'#afc3c7',door?2:1);
       if(!light) {
         ledge(left-.055,right+.055,-.24,shops-1.12,shops-.97,accent);
         if(!door)ledge(left-.08,right+.08,-.22,.32,.51,stone);
         ledge(i*pitch+.035,i*pitch+pitch*.117,-.19,.26,shops-.21,pierColor);
       }
-      if(!door&&n>=5&&(style==='palmer'||style==='pavilions'||style==='stone'||style==='mansard')) {
+      if(!door&&!(index===2&&displayCase)&&n>=5&&(style==='palmer'||style==='pavilions'||style==='stone'||style==='mansard')) {
         // Rolled and lowered canvas break up the continuous glass.
         const y=shops-1.04;
         const cloth=style==='pavilions'?'#9e6440':style==='palmer'?'#425d50':'#816347';
@@ -277,11 +312,11 @@ function roundRoof(vertex,[e,n],rows,segments) {
 }
 
 export function createDowntownFronts(fronts, ground, confidence, detail) {
+  const adjacent=detail==='light'?null:serviceWalls(fronts);
   return createFrontTiles(fronts, ground, confidence, detail, 'downtown', (record,base,light,vertex,lid)=>{
     const {pts,e,n,height_m:height}=record;
     const style=record.style;
-    const pitched=['mansard','pavilions','palmer','temple','music','memorial'].includes(style);
-    const rise=pitched?Math.min(height*.16,style==='temple'?8:style==='memorial'?9:4):0;
+    const rise=roofRise(record);
     const eave=style==='cyclorama'?5.6:height-rise;
     // Share roof corners even where the block is slightly skewed.
     const rim=pts.map((p,i)=>{
@@ -289,7 +324,7 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
       return p.map((r,j)=>r+rise*.47*((next[j]-r)/length(next,p)+(prev[j]-r)/length(prev,p)));
     });
     for(let i=0;i<4;i++) {
-      elevation(record,i,base,light,vertex,eave);
+      elevation(record,i,base,light,vertex,eave,adjacent);
       const j=(i+1)%4;
       if(rise)for(const [p,h] of [[pts[i],eave],[pts[j],eave],[rim[j],height],
         [pts[i],eave],[rim[j],height],[rim[i],height]])vertex(p,h,slate);

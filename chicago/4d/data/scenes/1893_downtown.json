@@ -100,6 +100,24 @@
       "local_n": -3594,
       "yaw_deg": 358,
       "pitch_deg": 5
+    },
+    {
+      "id": "indiana_hospital",
+      "label": "St Luke’s Hospital on Indiana Avenue",
+      "short": "St Luke’s Hospital",
+      "local_e": 1266.4,
+      "local_n": -2581.7,
+      "yaw_deg": 211,
+      "pitch_deg": 16
+    },
+    {
+      "id": "south_water_michigan",
+      "label": "Loyal Hotel at Michigan and South Water",
+      "short": "Loyal Hotel",
+      "local_e": 1112,
+      "local_n": 14,
+      "yaw_deg": 228,
+      "pitch_deg": 15
     }
   ],
   "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",

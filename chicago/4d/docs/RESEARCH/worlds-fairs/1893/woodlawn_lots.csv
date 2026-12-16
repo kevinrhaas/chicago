@@ -1,0 +1,68 @@
+route,side,cross,along_m,offset_m,width_m,depth_m,kind,stories,number,sheet,locator,note,profile
+woodlawn_south,E,62nd_st_west,160.0,29.1,4.8,21.5,house,3,6109,30,,Three-storey masonry dwellings with lower rear wings.,brick-row
+woodlawn_south,E,62nd_st_west,155.1,29.1,4.7,21.5,house,3,6111,30,,Three-storey masonry dwellings with lower rear wings.,brick-row
+woodlawn_south,E,62nd_st_west,150.0,29.1,5.3,21.5,house,3,6113,30,,Three-storey masonry dwellings with lower rear wings.,brick-row
+woodlawn_south,E,62nd_st_west,142.5,27.0,8.2,19.0,house,2,6115,30,,Half-storey above second floor.,frame
+woodlawn_south,E,62nd_st_west,82.1,24.2,7.8,24.6,house,2,6137,30,,Attached masonry dwellings.,brick-row
+woodlawn_south,E,62nd_st_west,74.3,24.2,7.6,24.6,house,2,6139,30,,Attached masonry dwellings.,brick-row
+woodlawn_south,E,62nd_st_west,51.9,24.9,6.1,22.5,house,2,6147,30,,Attached masonry dwellings.,brick-row
+woodlawn_south,E,62nd_st_west,44.4,24.9,8.5,22.5,house,2,6149,30,,Attached masonry dwellings.,brick-row
+woodlawn_south,E,62nd_st_west,-19.2,25.0,8.4,21.2,house,2,6205,30,"Blue Book p. 788, OCR line 146579",Frame dwelling.,frame
+woodlawn_south,E,62nd_st_west,-44.2,22.1,9.9,15.8,cottage,1,6211,30,"Blue Book p. 788, OCR line 146580",Half-storey above first floor. Two floors at rear.,frame
+woodlawn_south,E,62nd_st_west,-58.0,21.5,7.8,12.3,house,2,6217,30,,Frame dwelling with projection.,frame-bay
+woodlawn_south,E,62nd_st_west,-72.2,25.2,7.2,21.0,house,2,6221,30,"Blue Book p. 788, OCR line 146581",Half-storey above second floor. Paired dwellings.,frame-row
+woodlawn_south,E,62nd_st_west,-79.4,25.2,6.9,21.0,house,2,6223,30,"Blue Book p. 788, OCR line 146582",Half-storey above second floor. Paired dwellings.,frame-row
+woodlawn_south,E,62nd_st_west,-90.1,24.2,10.3,17.9,house,2,6229,30,,Frame dwelling with projection.,frame-bay
+woodlawn_south,E,62nd_st_west,-120.0,24.6,9.0,12.2,house,2,6235,30,"Blue Book p. 788, OCR line 146583",Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,164.6,17.5,7.9,15.9,flat,4,6307,43,,Flats attached to the corner commercial range.,brick-row
+woodlawn_south,E,64th_st_west,155.3,22.2,7.2,21.5,flat,3,6311,43,,Three-storey masonry flats.,brick
+woodlawn_south,E,64th_st_west,144.2,20.5,6.8,12.1,house,2,6315,43,"Blue Book p. 788, OCR line 146584",Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,130.0,23.8,8.0,14.1,cottage,1,6321,43,"Blue Book p. 788, OCR line 146585",Half-storey above first floor.,frame
+woodlawn_south,E,64th_st_west,118.0,25.0,7.5,17.2,house,2,6325,43,"Blue Book p. 788, OCR line 146586",Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,109.3,24.0,7.6,14.6,house,2,6327,43,"Blue Book p. 788, OCR line 146588",Frame dwelling.,frame
+woodlawn_south,E,64th_st_west,98.4,26.6,8.4,16.2,house,2,6329,43,"Blue Book p. 788, OCR line 146589",Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,84.1,27.0,7.6,25.1,flat,3,6335,43,,Attached masonry flats.,brick-row
+woodlawn_south,E,64th_st_west,76.3,27.0,7.6,25.1,flat,3,6337,43,,Attached masonry flats.,brick-row
+woodlawn_south,E,64th_st_west,67.6,24.5,8.6,14.7,house,2,6341,43,"Blue Book p. 788, OCR line 146592",Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,-93.1,26.2,7.9,14.4,house,2,6427,43,,Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,-127.0,29.5,13.1,19.3,house,2,6437,43,,Frame dwelling with projection.,frame-bay
+woodlawn_south,E,64th_st_west,-169.4,29.9,8.0,15.9,house,2,6451,43,,Masonry dwelling.,brick
+woodlawn_south,E,66th_st_west,60.0,27.1,6.8,23.4,flat,3,6543,57,,Three-storey masonry flats.,brick
+woodlawn_south,E,66th_st_west,51.9,25.2,8.1,20.8,flat,3,6545,57,,Attached masonry flats.,brick-row
+woodlawn_south,E,66th_st_west,43.7,24.7,7.9,21.5,flat,3,6547,57,,Attached masonry flats.,brick-row
+woodlawn_south,E,66th_st_west,35.3,24.3,8.5,21.5,flat,3,6553,57,,Attached masonry flats.,brick-row
+woodlawn_south,E,66th_st_west,-95.0,24.1,11.1,12.0,house,2,6627,57,"Blue Book p. 788, OCR line 146593",Half-storey above second floor.,frame-bay
+woodlawn_south,E,66th_st_west,-142.4,24.5,8.9,16.6,house,2,6641,57,"Blue Book p. 788, OCR line 146594",Half-storey above second floor.,frame
+woodlawn_south,W,61st_st_west,75.3,28.6,14.7,30.6,flat,3,6034,20,,Flats sharing one number. Rear sheds excluded.,brick
+woodlawn_south,W,62nd_st_west,172.4,22.9,6.9,14.0,house,2,6104,29,"Blue Book p. 788, OCR line 146595",Frame dwelling.,frame
+woodlawn_south,W,62nd_st_west,160.9,27.3,11.0,19.2,house,2,6106,29,,Half-storey above second floor.,frame-bay
+woodlawn_south,W,62nd_st_west,147.9,26.7,6.5,20.6,house,2,6114,29,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,62nd_st_west,141.2,26.7,6.6,20.6,house,2,6116,29,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,62nd_st_west,132.9,26.8,5.8,19.9,house,2,6118,29,,Masonry dwelling.,brick
+woodlawn_south,W,62nd_st_west,126.6,26.9,5.9,20.0,house,2,6120,29,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,62nd_st_west,120.8,26.9,5.3,20.0,house,2,6122,29,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,62nd_st_west,114.8,26.8,4.9,19.8,house,2,6124,29,,Masonry dwelling.,brick
+woodlawn_south,W,62nd_st_west,51.8,29.7,18.3,19.7,house,3,6144,29,,Masonry dwelling with verandas. Blue Book lists 6146 instead.,brick
+woodlawn_south,W,62nd_st_west,-17.1,22.7,10.4,18.2,house,2,6200,29,"Blue Book p. 788, OCR line 146599",Brick first floor. Upper floor finish approximated.,brick
+woodlawn_south,W,62nd_st_west,-49.4,23.4,9.3,16.1,house,2,6212,29,"Blue Book p. 788, OCR line 146601",Frame dwelling with projection.,frame-bay
+woodlawn_south,W,62nd_st_west,-68.5,20.7,6.3,15.2,cottage,1,6218,29,,One floor with attic.,frame
+woodlawn_south,W,62nd_st_west,-77.9,22.3,11.1,22.0,house,2,6222,29,,Half-storey above second floor.,brick
+woodlawn_south,W,62nd_st_west,-92.3,21.1,8.4,15.6,house,2,6226,29,,Frame dwelling with projection.,frame-bay
+woodlawn_south,W,62nd_st_west,-105.0,22.6,8.2,19.7,house,2,6230,29,"Blue Book p. 788, OCR line 146602",Frame dwelling.,frame
+woodlawn_south,W,62nd_st_west,-124.3,23.6,15.6,20.2,cottage,1,6240,29,"Blue Book p. 788, OCR line 146605",Single floor. Rear glass roof omitted.,frame
+woodlawn_south,W,62nd_st_west,-143.3,23.8,11.2,15.3,house,2,6246,29,"Blue Book p. 788, OCR line 146606",Frame dwelling.,frame
+woodlawn_south,W,64th_st_west,131.2,26.9,8.3,15.6,house,2,6320,43,"Blue Book p. 788, OCR line 146608",Frame dwelling with projection.,frame-bay
+woodlawn_south,W,64th_st_west,116.7,26.9,8.1,15.6,house,2,6324,43,"Blue Book p. 788, OCR line 146609",Frame dwelling.,frame
+woodlawn_south,W,64th_st_west,-57.3,17.8,9.9,12.9,house,2,6410,43,,Frame dwelling with projection.,frame-bay
+woodlawn_south,W,64th_st_west,-74.8,18.0,7.4,13.6,cottage,1,6420,43,,Single floor.,frame
+woodlawn_south,W,64th_st_west,-90.8,20.7,8.8,19.1,house,2,6424,43,,Frame dwelling with projection.,frame-bay
+woodlawn_south,W,64th_st_west,-105.4,20.0,7.0,18.7,house,2,6430,43,"Blue Book p. 788, OCR line 146610",Frame dwelling.,frame
+woodlawn_south,W,64th_st_west,-121.0,17.8,7.7,16.5,house,2,6434,43,,Mixed construction. Frame body with masonry frontage.,frame-bay
+woodlawn_south,W,64th_st_west,-137.0,19.3,7.8,13.4,house,2,6448,43,,Frame dwelling.,frame
+woodlawn_south,W,64th_st_west,-151.6,19.7,7.7,11.6,house,2,6450,43,"Blue Book p. 788, OCR line 146612",Frame dwelling.,frame
+woodlawn_south,W,64th_st_west,-182.8,20.3,9.0,10.2,house,2,6454,43,"Blue Book p. 788, OCR line 146613",Sheet reads 6554. Inferred 6454 from adjacent numbers and the register.,frame-bay
+woodlawn_south,W,66th_st_west,178.8,19.7,5.3,20.5,house,2,6504,57,"Blue Book p. 788, OCR line 146617",Dwelling beside branch school.,brick-row
+woodlawn_south,W,66th_st_west,173.0,19.7,6.1,20.5,house,2,6506,57,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,66th_st_west,166.9,19.7,5.7,20.5,house,2,6508,57,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,66th_st_west,144.6,20.6,7.5,20.0,house,2,6516,57,,Attached masonry dwellings.,brick-row
+woodlawn_south,W,66th_st_west,137.0,20.6,7.3,20.0,house,2,6518,57,,Attached masonry dwellings.,brick-row

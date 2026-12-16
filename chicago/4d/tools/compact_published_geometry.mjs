@@ -7,6 +7,16 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
+  // T-4353. Leave room for the new blocks by compacting street and transport
+  // geometry in the mirror. Keep the source files and number spellings intact.
+  ['data/context/1871/streets_1870_west.json', ['segments']],
+  ['data/context/1871/streets_1870_south.json', ['segments']],
+  ['data/context/1904.json', ['buildings', 'streets', 'trees']],
+  ['data/street_furniture/1871.signs.json', ['rows']],
+  ['data/transport/parked/horse-sevket-sidecar.json', ['contacts']],
+  ['data/transport/driven/loops.json', ['rows']],
+  ['data/transport/riding/saddle_horses.json', ['rows']],
+  ['data/boats/vessels_1835.json', ['vessels', 'routes']],
   ['data/context/1871/plan.json', ['map_control', 'streets', 'bridges']],
   ['data/transport/horse_railways_1871.json', ['services', 'rails']],
   ['data/boats/vessels_1871.json', ['routes', 'vessels']],

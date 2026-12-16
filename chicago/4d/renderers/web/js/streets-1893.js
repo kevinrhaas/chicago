@@ -16,7 +16,7 @@ import { tagFairCloth } from './fair-wind-1893.js';
 
 const forms = {
   cottage:[7.2,12.6,'Cottage'], house:[7.5,14.5,'House'], flat:[8.2,17,'Flats'],
-  hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'],
+  store:[7.5,18,'Store'], hotel:[13.4,21,'Lodging house'], shop:[9,18,'Shops and flats'],
 };
 
 export function streetFronts(doc,ground,detail,confidence,corners) {

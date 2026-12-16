@@ -212,7 +212,12 @@ def compile_neighbors(doc, water, field):
         walls.append(poly)
         occupied.setdefault((int(e//40),int(n//40)),[]).append(poly)
         shift = (-1 if variant%2 else 1)*.29*(8.2-.586)*w/8.2 if kind=='flat' else 0
-        garden(f'{route}/{number}',position,w,setback,shift)
+        if kind == 'store':
+            # The scaled store model puts the door at the centre or .886 m
+            # from the edge of the display, inside the shared brick pier.
+            shift = (0, -1, 0, 1)[variant]*((7.5-.012)/2-.886)*w/7.5
+        else:
+            garden(f'{route}/{number}',position,w,setback,shift)
         sidewalks.append(rectangle(*position(half+2.8+setback/2, shift),
                                    1.22,setback+.1,bearing))
     if conflicts:

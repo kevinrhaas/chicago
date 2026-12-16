@@ -19,6 +19,10 @@ SURVEY = ROOT / 'docs/RESEARCH/worlds-fairs/1893'
 INTERVALS = {
     **{(avenue+'_north', side): ('59th_st', '57th_st')
        for avenue in ('woodlawn','kimbark','monroe','madison','washington') for side in 'EW'},
+    ('cottage_grove','E'): ('59th_st','57th_st'),
+    ('ellis_north','W'): ('59th_st','57th_st'),
+    **{('ellis_south', side): ('65th_st_west','60th_st') for side in 'EW'},
+    **{('woodlawn_south', side): ('67th_st_west','60th_st') for side in 'EW'},
     **{('oglesby_south', side): ('66th_st_west','60th_st') for side in 'EW'},
     ('sheridan_south','E'): ('66th_st_west','61st_st_west'),
     ('sheridan_south','W'): ('66th_st_west','60th_st'),
@@ -30,7 +34,7 @@ INTERVALS = {
 
 
 def survey_rows():
-    for district in ('north', 'south'):
+    for district in ('north', 'south', 'hyde', 'woodlawn'):
         with (SURVEY / (district+'_lots.csv')).open(encoding='utf-8',newline='') as f:
             yield from csv.DictReader(f)
 

@@ -143,7 +143,7 @@ def compile_fronts(streets, land_box, water, road_bands):
             extra = []
             if row['key'] in {'boylston','kimball','dickey','inter_ocean','first_national','hartford','monadnock'}:
                 extra.append(BLUE_BOOK)
-            if row['key'] == 'adams_express':
+            if row['key'] in {'adams_express','standard_oil'}:
                 extra.append(PHONE)
             add(row['key'], _lots(row,width,depth), row['label'], floors, height, row['style'],
                 row['reading']+' The footprint and detailing are approximate.', row['pages'], True, extra)

@@ -30,6 +30,7 @@ function blocks(batches) {
   for (let j=1; j<ns.length; j++) {
     result.push([x(ns[j-1]),ns[j-1],x(ns[j]),ns[j],key,name]);
   }
+  result.push(...rows.filter(r=>r[4]==='south_indiana'));
   return result;
 }
 
@@ -176,7 +177,9 @@ export function createSouthWalks(doc,ground,confidence,detail) {
     const site = {
       id, label:name+' sidewalks', e:(e+u)/2,n:(n+v)/2, confidence:'reconstructed',
       source_ids:['rand_mcnally_1893_downtown_views','picturesque_chicago_1892_prairie_avenue'],
-      note:'The guide shows tree-lined sidewalks near Twelfth Street. The paving, lamps, curb positions and planting intervals are estimates.',
+      note:key==='south_indiana'
+        ? 'Walks between Fourteenth and Sixteenth follow the registered avenue. Their paving, width and lamp positions are estimates.'
+        : 'The guide shows tree-lined sidewalks near Twelfth Street. The paving, lamps, curb positions and planting intervals are estimates.',
     };
     out.pieces.push({piece,pick:()=>site});
   }
