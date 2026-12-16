@@ -83,6 +83,14 @@ export function patchBark(material, grain) {
           vec3 crustose = mix(vec3(.25,.265,.195),vec3(.133,.15,.097),smoothstep(.76,.82,islands));
           colour = mix(colour,crustose,.48*lichen*closeWood*rough);
           colour = mix(colour,vec3(.043,.077,.019)*(.49+1.4*ridge),moss*.79*closeWood*rough);
+          // Soil clings higher on the upward-facing toes of mature
+          // roots. Reuse the bark samples so the edge breaks up along
+          // fissures and stays fixed as the light moves.
+          float toe = smoothstep(.125,.29,length(stemLocal.xz))*closeWood*rough;
+          float height = stemLocal.y + .14*(ridge-.5) + .09*(stain-.5);
+          float earth = 1.-smoothstep(.19,.29+.09*up,height);
+          vec3 crust = vec3(.19,.13,.065)*(.32+ridge+.44*stain);
+          colour = mix(colour,crust,earth*toe);
         }
         // Water remains darkest in fissures. Exposed high points catch
         // highlights, with a smoother glaze under freezing rain.

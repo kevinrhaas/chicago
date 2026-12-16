@@ -197,13 +197,21 @@ export function patchLeafSoft(material, { lowSpec = false } = {}) {
   // separately drawn blades' rib network and the shadow cutout intact.
   if (vMapUv.x >= 0.) {
     chiVeinHeight = .0013*sampledDiffuseColor.a + .0021*blade;
+    #ifdef USE_BUMPMAP
+      chiVeinHeight += .17*bumpScale*sampledDiffuseColor.r;
+    #endif
     chiTissue = .67+.39*blade+.19*edge;
   }` : ''}
   diffuseColor.rgb *= mix(vec3(.83,.94,.89),vec3(1.11,1.04,.94),blade);
 #endif
 }
 ${at}`).replace('#include <normal_fragment_maps>', `
-#include <normal_fragment_maps>
+// The grown tree's bump map and albedo share the same atlas and UVs.
+// Differentiate the existing colour sample with the veins below. This
+// skips three texture reads and the bogus edge texel on handmade blades.
+${relief ? `#if !defined(USE_BUMPMAP) || !defined(USE_MAP)
+  #include <normal_fragment_maps>
+#endif` : '#include <normal_fragment_maps>'}
 ${relief ? `
 #ifdef USE_MAP
   // Screen-space height derivatives in metres. Compute before the

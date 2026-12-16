@@ -356,7 +356,11 @@ if (uChiLeafFlutter > 0.5) {
     // Heat softens the unsupported blade first. Preserve the petiole,
     // with each half curling slightly toward the midrib as the tip sags.
     float wilt = branchWilt * end * (.48+.52*chiFlex);
-    transformed.y += end*side*chiFlutter*.34 - wilt*(.021+.009*abs(side));
+    // Collect rain on a blade from rib to margin. Let the wetter tip
+    // nod under its own load as the wind lifts the upturned side.
+    float film = branchRain.x*end*end*(.55+.45*sin(83.*bladePhase));
+    float twist = end*side*chiFlutter*(.34+.22*end);
+    transformed.y += twist - wilt*(.021+.009*abs(side)) - .014*film;
     chiFlutter *= end;
   }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)

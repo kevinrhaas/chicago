@@ -3,6 +3,25 @@ import { WET_UNIFORMS } from './rain-wet.js';
 import { seasonUniforms } from './season.js';
 import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
+// Fill a turned pot with a low, broken mound. The perimeter is the actual
+// inner rim so there is no bright crack when the bedding is removed. Keep
+// the relief fixed all year and independent of the random flower stream.
+export function potSoil(rim, height, detail, face) {
+  const n = rim.length, centre = [.018,height,-.032];
+  const inner = rim.map(([x,,z],i) => {
+    const r = .62+.11*Math.sin(i*13.8);
+    return [r*x, height-.007+.008*Math.sin(i*7.9), r*z];
+  });
+  for (let i=0;i<n;i++) {
+    const j=(i+1)%n;
+    if (!detail) { face(rim[i],centre,rim[j],[.51,1,.51]); continue; }
+    const k=.87+.2*Math.cos(i*4.8), v=.87+.2*Math.cos(j*4.8);
+    face(rim[i],inner[i],inner[j],[.42,k,v]);
+    face(rim[i],inner[j],rim[j],[.42,v,.42]);
+    face(inner[i],centre,inner[j],[k,.81,v]);
+  }
+}
+
 // Pack XYZ displacement from the floret centre and a cohort into two
 // floats on the existing garden attribute. A 10-bit signed coordinate
 // covers ±.5 local units. Preserve zero offsets exactly at the stem join.
@@ -46,17 +65,23 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
     // within the tender bedding. Clear both flags before contouring.
     float upper = fairUv.x>2. ? 1. : 0.;
     fairUv.x-=4.*upper;
+    // Packed day code 63 marks a petunia. The seed capsule stays on
+    // the shoot when the corolla is spent, until the bedding comes out.
+    vec2 encoded = ${offset};
+    bool capsule = encoded.y>=63.*262144.;
     // Collapse whole flowers (including centres) in both colour and shadow passes.
     float rank = fract(dot(instanceMatrix[3].xz, vec2(.581,.793)));
     if (bedding && fairBeds<.1+.76*rank) {
       transformed=vec3(0.);
     } else if (fairPart.x>1.5 && (fairWinter>.5 || fairFresh>.5 || fairSnow>.5 ||
-        (fairPart.x>2.5 && (fairFall>.5 || fairBloom<rank*.82)))) {
+        (!capsule && fairPart.x>2.5 && (fairFall>.5 || fairBloom<rank*.82)))) {
       transformed = vec3(0.);
     } else if (fairPart.x > .0 && fairSnow < .5) {
       float headLag=0.;
-      vec2 encoded = ${offset};
-      if (encoded.x<0.) fairUv = encoded+vec2(2.,0.);
+      if (encoded.x<0.) {
+        fairUv = encoded+vec2(2.,0.);
+        ${blades||hedge?'':'fairPetal.w=(garden.y-1.)/.48;'}
+      }
       if (encoded.x>0.) {
         ${blades||hedge?'':`
         if (garden.y>1.5) {
@@ -67,14 +92,17 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
         // Stagger flowering within each cluster as well as between planters.
         // The autumn cohort flowers later. Retain a smaller, dry receptacle.
         float cohort = fract(floor(encoded.y/1024.)/256.);
-        float advance = floor(encoded.y/262144.)-32.;
+        float advance = capsule ? 0. : floor(encoded.y/262144.)-32.;
         float day = fairDay + advance + (fract(cohort+rank)-.5)*59. - (fairPart.x<2.5 ? 11. : 0.);
         float bud = 1.-smoothstep(143.,171.,day);
         float wilt = smoothstep(202.,242.,day);
         float seed = smoothstep(233.,274.,day);
         float reach = length(local);
-        transformed.xz -= local.xz*(.68*bud+.21*wilt+.54*seed);
-        transformed.y += reach*(.61*bud-.41*wilt)*(1.-seed)-local.y*.62*seed;
+        // Keep the capsule full as the trumpet dries. All vertices at
+        // the throat share the transform, including the green calyx.
+        float mature = capsule ? seed : 0.;
+        transformed.xz -= local.xz*(.68*bud+.21*wilt+.54*seed-.58*mature);
+        transformed.y += reach*(.61*bud-.41*wilt)*(1.-seed)-local.y*(.62*seed-.79*mature);
         // Heat bends open corollas first. Their outer lips wither sooner
         // than the receptacle. Neither deformation displaces the stem.
         float lip = 0.;
@@ -95,7 +123,9 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       // Blade coordinates start at the petiole, including palmate leaves.
       if (fairUv.y>=0.) {
         float blade = fairUv.y>1.5 ? length(fairUv-vec2(0.,3.)) : fairUv.y;
-        transformed.y -= .029*fairHeat*blade*blade;
+        float wilt = max(fairHeat,.73*fairFall);
+        float edge = fairUv.y>1.5 ? 0. : abs(fairUv.x);
+        transformed.y -= wilt*((.019+.04*fairPetal.w)*blade*blade+.009*edge*edge);
       }
       vec3 gardenP = (instanceMatrix * vec4(position,1.)).xyz;
       float phase = dot(gardenP.xz,vec2(1.4,.9))-headLag;
@@ -138,7 +168,12 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       if (length(p)>edge) discard;
     } else if (fairUv.y>=0. && fairUv.y<=1.5) {
       float t=fairUv.y;
-      float outline=.92*pow(max(.0,sin(3.141593*t)),.69)+.031*sin(t*76.);
+      float outline=.92*pow(max(.0,sin(3.141593*t)),.69)+.016*sin(t*56.);
+      // A small minority of leaves have a bite on one shoulder.
+      if (fairPetal.w>.88) {
+        float nick=length(vec2(fairUv.x-.87,2.7*(t-.47-(fairPetal.w-.9))));
+        if (nick<.195) discard;
+      }
       if (abs(fairUv.x)>outline) discard;
     }
   `;
@@ -216,11 +251,14 @@ export function fairPlantSeason(shader, { blades = false, hedge = false, shadow 
       float veins=1.-smoothstep(.008,.08,abs(fract(6.*t-1.2*x+.5)-.5));
       float detail=1.-smoothstep(.018,.13,fwidth(t));
       diffuseColor.rgb *= (.58+.5*t+.11*x+detail*(.18*rib+.13*veins));
+      float worn=smoothstep(.67,1.,t+.23*x+.067*sin(32.*t+9.*x));
+      diffuseColor.rgb*=mix(vec3(1.),vec3(1.46,.76,.45),worn*max(fairHeat,fairFall));
     }
     if (fairPart.x > .5) {
       if (fairPart.x < 1.5) {
         diffuseColor.rgb *= vec3(1.) + fairFresh * vec3(.18,.24,.02);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.22,.135,.039),fairFall*.47);
+        float wear = fairUv.y>=0. && fairUv.y<=1.5 ? .23+.55*fairPetal.w : .47;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.22,.135,.039),fairFall*wear);
       }
       if (fairPart.x>1.5) {
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.204,.042),fairPetal.x*.64);

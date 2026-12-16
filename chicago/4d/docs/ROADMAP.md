@@ -1,3 +1,10 @@
+## Vegetation across six landscapes (T-4366, 15 December 2026)
+
+Review the same tree from the street and from above when changing crown
+detail. Compare the 1812 cottonwood, 1835 prairie, 1871 elm, 1893 urn,
+1904 roses and 1933 petunias in the monthly calendar. Follow up on a
+physical phone, especially distant branches during a turn in winter.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body

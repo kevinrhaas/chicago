@@ -2,6 +2,7 @@
 // single draw per forest. Every sample follows the planter's surface, and
 // all of the pattern coordinates are anchored to the plant, never the eye.
 import * as THREE from 'three';
+import { crownYaw } from './crown-exposure.js';
 import { LEAF_SKY } from './time-of-day.js';
 import { uGustClock, uTownWind } from './wind-gust.js';
 import { WET_UNIFORMS } from './rain-wet.js';
@@ -16,6 +17,12 @@ const fallen = 3;
 // Tip and heel lie on a central crease. Two lifted margins, one rolled
 // farther than the other, separate from the soil at a grazing angle.
 const blade = [[-1,0],[-.45,1],[.42,.94],[1,0],[.52,-.94],[-.42,-1]];
+// Some seasonal looks withhold the bloom. A rose stool keeps its soil.
+function cultivated(spec) {
+  return spec.form==='yard_shrub' && (!!spec.bloom || spec.speciesId==='rosa_garden'
+    || spec.speciesId==='hydrangea_arborescens');
+}
+
 const leafFamilies = { populus:1, quercus:2, acer:3, salix:4 };
 
 export function plantGround(group, groundAt, confidence, level, name) {
@@ -28,6 +35,9 @@ export function plantGround(group, groundAt, confidence, level, name) {
     if (z===1 && x===1) {
       const c=gridSize-1;
       gridIndices.push(a,b,c, b,b+1,c, b+1,a+1,c, a+1,a,c);
+    } else if (x===z) {
+      // Run both outer diagonals down the slope of the mound.
+      gridIndices.push(a,b,b+1, a,b+1,a+1);
     } else gridIndices.push(a,b,a+1, b,b+1,a+1);
   }
   // Two phased leaves (or petals) and one drip, in the same ground draw.
@@ -143,7 +153,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
           // A pinched heel and a nick in the open, papery lip.
           halfSpan*=max(.16,.76+.39*u);
           halfSpan-=.16*smoothstep(.42,.84,u)*(1.-smoothstep(.01,.19,away));
-          color=petal.rgb*(.74+.22*u+.11*cos(14.*v-2.*u));
+          color=abs(petal.rgb)*(.74+.22*u+.11*cos(14.*v-2.*u));
           alpha=groundBloom;
         } else if(petal.a<0.) {
           // An evergreen sheds narrow, split bark scales in every season.
@@ -184,9 +194,15 @@ export function plantGround(group, groundAt, confidence, level, name) {
         float k=1.-smoothstep(.1,1.,r);
         // Soil between the root ridges traps water. Irregular lobes
         // keep the contact patch from reading as a circular decal.
-        float turn=atan(patchUv.y,patchUv.x+.00001)+abs(petal.a);
-        float ridge=pow(.5+.5*cos(5.*turn+.83*sin(3.*turn+4.*r)),3.);
-        float foot=1.-smoothstep(.06,.32+.24*ridge,r);
+        float bearing=atan(patchUv.y,patchUv.x+.00001);
+        float turn=bearing+abs(petal.a);
+        // A negative red channel on the ground grid marks the radius
+        // of a real root stock in patch units. The grid diagonals turn
+        // with its four principal ridges. Positive is still petal dye.
+        float stock=max(0.,-petal.r);
+        float ridge=stock>0. ? pow(.5-.5*cos(4.*bearing
+          +.42*sin(turn+4.*r)),3.) : pow(.5+.5*cos(5.*turn+.83*sin(3.*turn+4.*r)),3.);
+        float foot=1.-smoothstep(.06,min(.96,.32+.24*ridge+stock),r);
         float damp=driftRain.x*(1.-.68*ridge);
         float canopy=petal.a<0.?1.:1.-max(patchBare,groundSnow);
         // Filtered light is an estimate of canopy tint. The opaque
@@ -203,7 +219,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
         if (snowFree>.0) {
           // A cell stays close to leaf scale under a small tree. The
           // offsets and rotated frame avoid regular rows across the lawn.
-          float density=petal.r>0.?11.:max(5.,petal.b*4.9);
+          float density=petal.r>0.?11.:max(5.,abs(petal.b)*4.9);
           vec2 uv0=patchUv*mat2(.8,.6,-.6,.8)*density+abs(petal.a);
           vec3 h=fract(floor(uv0).xyx*vec3(.1031,.1030,.0973));
           h+=dot(h,h.yzx+33.33);
@@ -212,15 +228,30 @@ export function plantGround(group, groundAt, confidence, level, name) {
           vec2 p=fract(uv0)-.5+(offset-.5)*.34;
           float a=fract(rand.x*13.49+rand.y*2.36)*6.283;
           p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-          float hollow=foot*(1.-ridge)*(1.-.86*patchDry)*(.69+.31*damp);
+          float hollow=max(foot,.68*k)*(1.-ridge)*(1.-.86*patchDry)*(.69+.31*damp);
           vec2 moss=uv0*2.35;
           float pocket=.52+.26*sin(moss.x+sin(moss.y))+.22*cos(moss.y-.71*moss.x);
-          float green=smoothstep(.46,.9,pocket+.15*cos(6.*moss.y+4.*moss.x));
+          // Exposed earth along the buttresses or in a cultivated bed.
+          // Small clods, light-catching edges and fine drying fissures
+          // follow the same coordinates as the trapped litter.
+          float bed=petal.b<0.?1.:0.;
+          if (stock>0. || bed>0.) {
+            float bare=1.-smoothstep(.22,min(.96,.48+.32*ridge+stock+.17*bed),r-.15*(pocket-.5));
+            float grain=fract(rand.x*17.3+rand.y*11.9);
+            float clod=(grain-.5)*(1.-smoothstep(.04,.33,length(p)));
+            float seam=abs(p.y+.06*sin(p.x*21.+grain*5.)+.24*p.x);
+            float crack=(1.-smoothstep(.01,.056,seam))*(1.-smoothstep(.05,.35,abs(p.x)))
+              *step(.53,grain)*(.36+.64*patchDry);
+            vec3 loam=vec3(.075,.042,.018)*(.49+.77*pocket+.62*clod-.45*crack);
+            diffuseColor=mix(diffuseColor,vec4(loam*(.17+.83*day)*(1.-.59*damp),.90),
+              bare*snowFree);
+          }
+          float green=smoothstep(.36,.8,pocket+.15*cos(6.*moss.y+4.*moss.x));
           hollow*=smoothstep(.06,.22,r);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.021,.052,.011)*day,
             .66*green*hollow*snowFree*(.48+.52*canopy));
           float light=(.17+.83*day)*(1.-.47*damp);
-          if (rand.x<.17*k && petal.r==0.) {
+          if (rand.x<.17*k && petal.r<=0.) {
             // Weathered fork and broken side spur.
             float twig=abs(p.y+.14*abs(p.x))*33.+1.85*abs(p.x);
             float spur=abs(p.y-(.45+rand.y)*(p.x+.07))*42.+5.3*abs(p.x-.04)+step(.48,rand.y);
@@ -239,7 +270,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
             diffuseColor=mix(diffuseColor,vec4(scrap.rgb*light,.92),
               keep*scrap.a*snowFree);
           }
-          if(petal.r==0. && rand.y>.68 && r<.58) {
+          if(petal.r<=0. && rand.y>.68 && r<.58) {
             float chip=abs(p.y+.10*p.x+.02*sin(27.*p.x))*16.+p.x*p.x*14.+.23*sin(88.*p.y);
             diffuseColor=mix(diffuseColor,vec4(vec3(.074,.045,.022)*light,.8),
               (1.-smoothstep(.68,1.,chip))*k*snowFree);
@@ -262,7 +293,22 @@ export function plantGround(group, groundAt, confidence, level, name) {
     for(const {s} of near) {
       if(s.parked||s.bare) continue;
       const spec=s.kind.spec;
-      const width=Math.min(3,Math.max(.32,s.h*.46));
+      // The same planted site remains worked soil after the last petal
+      // falls. Pots and raised plants never enter this ground pass.
+      const bed=cultivated(spec);
+      const width=Math.min(3,Math.max(.32,s.h*(bed ? .81 : .46)));
+      const foot=s.v?.rootFoot;
+      const radius=foot ? foot.radius*s.h/s.v.H : 0;
+      const angle=foot ? foot.bearing-crownYaw(s,s.v.bearing)-Math.PI/4 : 0;
+      const cos=Math.cos(angle), sin=Math.sin(angle);
+      // Work only in soil. Do not heave up the paving around a street
+      // tree. The square tent is linear along the grid diagonals. Give
+      // resting leaves and falling rain the very same landing surface.
+      const rise=name==='timber' ? Math.min(.063,.17*radius) : bed ? .012 : 0;
+      const mound=(x,z)=>{
+        const dx=x-s.x,dz=z-s.z;
+        return rise*Math.max(0,1-2*Math.max(Math.abs(dx*cos+dz*sin),Math.abs(dz*cos-dx*sin))/width);
+      };
       const inBloom=seasonUniforms.uChiBloom.value>0 && !seasonUniforms.uChiSpringView.value && !seasonUniforms.uChiLitter.value;
       const rgb=inBloom ? spec.bloom?.rgb : null;
       const dye=rgb?new THREE.Color().setRGB(...rgb.map(c=>c/255), THREE.SRGBColorSpace):null;
@@ -272,6 +318,8 @@ export function plantGround(group, groundAt, confidence, level, name) {
       const family=leafFamilies[spec.speciesId?.split('_')[0]] ?? 0;
       // Only an actual bloom uses the colour channels. On trees the
       // same slots carry the leaf family and the ground patch width.
+      // The ground grid alone negates blue to mark a cultivated site,
+      // without changing the dye on a falling or a resting petal.
       const red=dye ? Math.max(.001,dye.r) : 0, green=dye?.g??family, blue=dye?.b??width;
       const size=dye ? (spec.bloom.size_m?.[0]??.075)*(spec.bloom.shape==='cup' ? .22 : .12)
         : Math.min(.06,Math.max(.016,s.h*.026));
@@ -281,7 +329,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
         const turn=phase+k*2.399963;
         const radius=width*(.18+.20*Math.abs(Math.sin(turn)));
         const x=s.x+radius*Math.cos(turn), z=s.z+radius*Math.sin(turn);
-        const landing=s.y+.009+Math.max(-.32,Math.min(.32,groundAt(x,-z)-y0));
+        const landing=s.y+.009+mound(x,z)+Math.max(-.32,Math.min(.32,groundAt(x,-z)-y0));
         for(let i=b+4*k;i<b+4*k+4;i++) {
           position.setXYZ(i,x,landing,z);
           petals.setXYZW(i,s.h*(.54+.065*k),dye ? -Math.max(.001,dye.r) : 0,dye?.g??0,
@@ -290,10 +338,11 @@ export function plantGround(group, groundAt, confidence, level, name) {
         }
       }
       for(let i=count*stride;i<count*stride+gridSize;i++) {
-        const x=s.x+width*uv.getX(i), z=s.z+width*uv.getY(i);
+        const u=width*uv.getX(i), v=width*uv.getY(i);
+        const x=s.x+u*cos-v*sin, z=s.z+v*cos+u*sin;
         const dy=groundAt(x,-z)-y0;
-        position.setXYZ(i,x,s.y+.005+Math.max(-.25,Math.min(.25,dy)),z);
-        petals.setXYZW(i,red,green,blue,phase);
+        position.setXYZ(i,x,s.y+.005+mound(x,z)+Math.max(-.25,Math.min(.25,dy)),z);
+        petals.setXYZW(i,red || -2*radius/width,green,bed ? -blue : blue,phase);
         _confidence.setX(i,spec.conf??.5);
       }
       for(let k=0;k<fallen;k++) {
@@ -313,7 +362,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
           const dy=groundAt(x,-z)-y0;
           low=Math.min(low,dy); high=Math.max(high,dy);
           const i=start+j;
-          position.setXYZ(i,x,s.y+.007+lift+dy,z);
+          position.setXYZ(i,x,s.y+.007+mound(x,z)+lift+dy,z);
           petals.setXYZW(i,red,green,blue,seed);
           _confidence.setX(i,spec.conf??.5);
         }
@@ -333,7 +382,7 @@ export function plantGround(group, groundAt, confidence, level, name) {
     begin(){near=[];},
     consider(s,d2){
       if(d2>400 || s.h<.3 || s.kind.spec.form?.startsWith('vine') || s.kind.spec.dead || s.raised) return;
-      if(s.h<2 && !s.kind.spec.bloom)return;
+      if(s.h<2 && !s.kind.spec.bloom && !cultivated(s.kind.spec))return;
       near.push({s,d2});
     },
     finish(){near.sort((a,b)=>a.d2-b.d2);draw();},

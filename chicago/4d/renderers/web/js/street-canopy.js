@@ -29,6 +29,7 @@
  */
 import * as THREE from 'three';
 import { stemOf } from './tree-instances.js';
+import { patchLeafLight } from './leaf-light.js';
 import { patchLeafSoft, patchTufts } from './leaf-soft.js';
 
 /** The `far` crowns' cells (metres), and how far the eye moves before the far set is refilled. */
@@ -38,7 +39,7 @@ const FAR_STEP_M = 8;
 const BARE_EVERY_MS = 900;
 /**
  * How far from the eye the outer trees are drawn at all, and from where on as a crown's mass of
- * eight faces (`blob`) instead of the `distant` crown's 24 or so, per Sharpness (metres). Measured
+ * two faces (`blob`) instead of the `distant` crown's 24 or so, per Sharpness (metres). Measured
  * T-3885 against the ceilings in main.js (Full 3.63M, Balanced 2.75M, Light 1.305M triangles; the
  * busiest 1871 stand, LaSalle and Madison, read 2.29M Full and 1.17M Light before): the city's
  * 71,000 as `distant` crowns were 1.7M, more than Light's whole ceiling. A crown 1.5 km off is a
@@ -90,35 +91,122 @@ class OuterTree {
   get yard() { return (this.c.v[this.k] % this.c.sc) >= this.c.yc; }
 }
 
-/** A crown's mass: eight faces spanning the template's own box (a bare crown's a little inside its wood's). */
-function blobGeometry(template, stateAttr) {
-  const leaves = template.levels.distant.leaves;
-  const bare = !leaves || !(leaves.index ? leaves.index.count : leaves.attributes.position?.count);
-  const src = bare ? template.levels.distant.wood : leaves;
-  let box = src.boundingBox;
-  if (!box && src.attributes.position?.array?.length) { src.computeBoundingBox(); box = src.boundingBox; }
-  if (!box && src.boundingSphere) box = src.boundingSphere.getBoundingBox(new THREE.Box3());
-  if (!box) box = new THREE.Box3(new THREE.Vector3(-5, 6, -5), new THREE.Vector3(5, 20, 5));
-  const c = box.getCenter(new THREE.Vector3()), h = box.getSize(new THREE.Vector3()).multiplyScalar(bare ? 0.36 : 0.46);
-  const y0 = bare ? c.y : box.min.y + (box.max.y - box.min.y) * 0.52;
-  const P = [[c.x + h.x, y0, c.z], [c.x - h.x, y0, c.z], [c.x, y0, c.z + h.z], [c.x, y0, c.z - h.z],
-    [c.x, box.max.y - (bare ? h.y * 0.3 : 0), c.z], [c.x, box.min.y + (box.max.y - box.min.y) * (bare ? 0.45 : 0.28), c.z]];
-  const F = [[4, 0, 3], [4, 3, 1], [4, 1, 2], [4, 2, 0], [5, 3, 0], [5, 1, 3], [5, 2, 1], [5, 0, 2]];
-  const pos = new Float32Array(F.length * 9);
-  F.forEach((f, i) => f.forEach((p, j) => pos.set(P[p], i * 9 + j * 3)));
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.computeVertexNormals();
-  g.setAttribute('aCanopy', stateAttr);
-  g.computeBoundingBox(); g.computeBoundingSphere();
-  return g;
+// The last ring is only a few pixels high. Bake a small view atlas of
+// each variant's actual far crown, including its winter scaffold. Eight
+// bearings at street level, eight from above and one directly overhead.
+// No WebGL readback, per-frame bake or texture per instance.
+const SIDES = 8, VIEWS = 2*SIDES+1, TILE = 32;
+const inLeaf = g => (g?.index?.count ?? g?.attributes.position?.count ?? 0) > 3;
+
+function crownAtlas(templates, woodMat, leafMat) {
+  const width = VIEWS*TILE;
+  const data = new Uint8Array(width*TILE*templates.length*4);
+  const centre = templates[0].H*.56;
+  let radius = centre;
+  for (const {levels} of templates) {
+    for (const g of [levels.far.wood,levels.far.leaves]) {
+      const p = g.attributes.position;
+      for (let i=0;i<p.count;i++)
+        radius = Math.max(radius, Math.hypot(p.getX(i),p.getY(i)-centre,p.getZ(i)));
+    }
+  }
+  // A four-texel margin stays transparent through mip two.
+  const span = radius*2*TILE/(TILE-8);
+  // Orthographic projection. Sample the wood's edges too, since a thin
+  // twig is generally narrower than a texel. Leave gaps between arms.
+  function paint(g, row, view, wood) {
+    const a = view*2*Math.PI/SIDES;
+    const el = Math.floor(view/SIDES)*Math.PI/4;
+    const c = Math.cos(a), s = Math.sin(a), u = Math.cos(el), v = Math.sin(el);
+    const p = g.attributes.position, idx = g.index;
+    const x = new Float32Array(p.count), y = new Float32Array(p.count);
+    for (let i=0;i<p.count;i++) {
+      const X=p.getX(i), Z=p.getZ(i);
+      x[i] = TILE*(.5+(X*c-Z*s)/span);
+      y[i] = TILE*(.5+((p.getY(i)-centre)*u-(X*s+Z*c)*v)/span);
+    }
+    const base = (row*TILE*width + view*TILE)*4;
+    for (let k=0;k<(idx?.count ?? p.count);k+=3) {
+      const i=idx ? idx.getX(k) : k, j=idx ? idx.getX(k+1) : k+1, l=idx ? idx.getX(k+2) : k+2;
+      const ax=x[i], ay=y[i], bx=x[j], by=y[j], cx=x[l], cy=y[l];
+      if (wood) {
+        const n = Math.ceil(Math.max(Math.abs(ax-bx),Math.abs(ay-by)));
+        for (let t=0;t<n;t++) {
+          const at = base+4*(Math.floor(ax+(bx-ax)*t/n) + width*Math.floor(ay+(by-ay)*t/n));
+          data[at+3] = 145;
+        }
+        continue;
+      }
+      const det = (bx-ax)*(cy-ay)-(cx-ax)*(by-ay);
+      if (Math.abs(det)<.01) continue;
+      const right=Math.max(ax,bx,cx), top=Math.max(ay,by,cy);
+      for (let r=Math.floor(Math.min(ay,by,cy));r<top;r++) {
+        for (let q=Math.floor(Math.min(ax,bx,cx));q<right;q++) {
+          const dx=q+.5-ax, dy=r+.5-ay;
+          const m=(dx*(cy-ay)-dy*(cx-ax))/det, n=((bx-ax)*dy-(by-ay)*dx)/det;
+          // The atlas spray thins before the tip and along the fold.
+          if (m<.045 || n<.045 || m+n>.955) continue;
+          const at=base+4*(q+r*width);
+          data[at+3]=Math.min(255,data[at+3]+185);
+        }
+      }
+    }
+  }
+  templates.forEach(({levels},row) => {
+    const {wood,leaves} = levels.far;
+    for (let view=0;view<VIEWS;view++) {
+      paint(wood,row,view,true);
+      if (inLeaf(leaves)) paint(leaves,row,view,false);
+    }
+  });
+  // Keep stems brown in a sparse crown, even if one variant is already
+  // bare and another still carries its last leaves. Store the variation
+  // relative to a shared material colour to retain dark tones in RGBA8.
+  const bark = mapColour(woodMat,true), leaf = mapColour(leafMat,false);
+  const colour = new THREE.Color(0.001,0.001,0.001);
+  const colours = templates.map(({levels:{far:{wood,leaves}}}) => {
+    const stem = massColour(bark,wood);
+    const crown = inLeaf(leaves) ? massColour(leaf,leaves) : stem;
+    for (const k of ['r','g','b']) colour[k]=Math.max(colour[k],stem[k],crown[k]);
+    return {stem,crown};
+  });
+  for (let i=0;i<data.length;i+=4) {
+    const {stem,crown} = colours[Math.floor(i/(width*TILE*4))];
+    const tint = data[i+3]===145 ? stem : crown;
+    data[i]=255*tint.r/colour.r;
+    data[i+1]=255*tint.g/colour.g;
+    data[i+2]=255*tint.b/colour.b;
+  }
+  const map = new THREE.DataTexture(data,width,TILE*templates.length);
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return { map, colour, dimensions: new THREE.Vector3(span,centre,templates.length) };
 }
+
+// Use the same local basis as the projection. Quantise the view in
+// tree space so a rotated instance keeps its own gaps and lean.
+const PROJECT = `
+vec3 chiToEye = uCanopyEye - (modelMatrix * instanceMatrix * vec4(0.,uCanopySize.y,0.,1.)).xyz;
+vec3 chiLocal = normalize(chiToEye * mat3(modelMatrix * instanceMatrix));
+float chiStep = 6.28318530718 / ${SIDES}.;
+float chiView = mod(floor(atan(chiLocal.x,chiLocal.z+1e-7)/chiStep+.5),${SIDES}.);
+float chiRow = step(.382683,chiLocal.y) + step(.92388,chiLocal.y);
+if (chiRow > 1.5) chiView = 0.;
+float chiAngle = chiView * chiStep;
+float chiElev = chiRow * .78539816339;
+vec3 chiRight = vec3(cos(chiAngle),0.,-sin(chiAngle));
+vec3 chiUp = vec3(-sin(chiAngle)*sin(chiElev),cos(chiElev),-cos(chiAngle)*sin(chiElev));
+transformed = vec3(0.,uCanopySize.y,0.) + uCanopySize.x * (position.x*chiRight + position.y*chiUp);
+vMapUv = (uv + vec2(chiView+chiRow*${SIDES}.,floor(aCanopy*.25))) / vec2(${VIEWS}.,uCanopySize.z);
+`;
 
 /**
  * A crown's colour seen from far off: its map's mean (where the map is drawn into a canvas; a
  * compressed or missing one falls back) by its vertex colours' mean, so the Season's tint carries.
  */
-function massColour(material, geometry, bare) {
+function mapColour(material, bare) {
   const out = bare ? new THREE.Color(0.36, 0.31, 0.26) : new THREE.Color(0.3, 0.4, 0.17);
   try {
     const img = material?.map?.image;
@@ -134,16 +222,20 @@ function massColour(material, geometry, bare) {
       if (a > 4) out.setRGB(r / a / 255, g / a / 255, b / a / 255, THREE.SRGBColorSpace);
     }
   } catch { /* the fallback stands */ }
+  if (material?.color) out.multiply(material.color);
+  // The mass lacks the usual leaf transmission. Keep its existing gain.
+  if (!bare) out.multiplyScalar(1.5);
+  return out;
+}
+
+function massColour(base,geometry) {
+  const out = base.clone();
   const col = geometry?.attributes?.color;
   if (col?.array?.length) {
     let r = 0, g = 0, b = 0;
     for (let i = 0; i < col.count; i++) { r += col.getX(i); g += col.getY(i); b += col.getZ(i); }
     out.r *= r / col.count; out.g *= g / col.count; out.b *= b / col.count;
   }
-  if (material?.color) out.multiply(material.color);
-  // Lit as eight flat faces it reads darker than the crown it stands for (its leaves are lit through
-  // and from every side): judged against the `distant` crown at the hand-off, half again lighter.
-  if (!bare) out.multiplyScalar(1.5);
   return out;
 }
 
@@ -170,7 +262,8 @@ function patchCanopy(material, uniforms, { leaves, depth = false }) {
   material.onBeforeCompile = (shader, renderer) => {
     prior.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms, { uCanopyLeaves: { value: leaves ? 1 : 0 } });
-    let v = PARS + shader.vertexShader;
+    const project = uniforms.uCanopySize;
+    let v = PARS + (project ? 'uniform vec3 uCanopySize;\n' : '') + shader.vertexShader;
     if (!depth && v.includes('#include <color_vertex>')) {
       v = v.replace('#include <color_vertex>', `#include <color_vertex>
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
@@ -179,10 +272,18 @@ vColor.rgb *= mix(vec3(1.0), uCanopyBare, mod(aCanopy, 2.0) * (1.0 - uCanopyLeav
     }
     v = v.replace('#include <begin_vertex>', `#include <begin_vertex>
 ${STATE}
+${project ? PROJECT : ''}
 ${HIDE}`);
     shader.vertexShader = v;
+    // Past mip two the atlas would bleed a neighbouring tree or view
+    // into this one. Sample the linear RGBA mask at a bounded footprint.
+    if (project) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      vec2 chiAtlasPx = vMapUv * vec2(textureSize(map,0));
+      vec2 chiDx = dFdx(chiAtlasPx), chiDy = dFdy(chiAtlasPx);
+      float chiMip = .5*log2(clamp(max(dot(chiDx,chiDx),dot(chiDy,chiDy)),1.,16.));
+      diffuseColor *= textureLod(map,vMapUv,chiMip);`);
   };
-  material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
+  material.customProgramCacheKey = () => `${priorKey}|street-canopy-t3885-${uniforms.uCanopySize ? 'atlas' : ''}${leaves ? 'l' : 'w'}${depth ? 'd' : ''}`;
   material.needsUpdate = true;
   return material;
 }
@@ -196,7 +297,7 @@ ${HIDE}`);
  *   rings       { far } metres: where the `far` crown gives way to the `distant`
  *   confidence  the Confidence view (its patch), or null
  *   castShadow  the `far` crowns cast (the sun's box reaches 240 m)
- *   lowSpec     the phone's tier: no relief map on the leaf
+ *   lowSpec     the phone's tier: simpler pigments and edges
  *   problems    where a failure is said
  */
 export function createStreetCanopy({ rows, spec, templates, materials, rings, reach = 1e9, blobM = 1e9, confidence = null,
@@ -229,12 +330,17 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
         alphaTest: leaves ? leafMat.alphaTest : 0, side: leaves ? THREE.DoubleSide : THREE.FrontSide });
     } else {
       m = new THREE.MeshStandardMaterial({ vertexColors: true, map: base.map, roughness: base.roughness, metalness: 0,
-        side: base.side, alphaTest: base.alphaTest, bumpMap: leaves && !lowSpec ? base.bumpMap : null, bumpScale: base.bumpScale });
+        side: base.side, alphaTest: base.alphaTest });
       m.name = `${base.name}-canopy`;
     }
     confidence?.patch(m);
     if (leaves) patchTufts(m);
-    if (leaves && !depth) patchLeafSoft(m, { lowSpec });   // T-4147, as the grown trees' own leaves
+    if (leaves && !depth) {
+      // Far crowns inherit the sky and shadowed backlight of the nearby
+      // leaves. Their veins are subpixel. Skip the three bump-map reads.
+      patchLeafLight(m, { lowSpec: true, mask: 'chiMembrane' });
+      patchLeafSoft(m, { lowSpec });
+    }
     patchCanopy(m, band, { leaves, depth });
     own.add(m);
     return m;
@@ -244,17 +350,27 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
       woodDepth: make(woodMat, false, bandFar, true), leavesDepth: make(leafMat, true, bandFar, true) },
     distant: { leaves: make(leafMat, true, bandDistant) },
   };
-  {
-    const leaves = templates[0].levels.distant.leaves;
-    const bare = !leaves || !(leaves.index ? leaves.index.count : leaves.attributes.position?.count);
-    const mat = new THREE.MeshStandardMaterial({ color: massColour(bare ? woodMat : leafMat,
-      bare ? templates[0].levels.distant.wood : leaves, bare), roughness: 1, metalness: 0 });
+  // A bare template carries a single, zero-area leaf triangle. When
+  // that is all that remains, draw its winter branches in both outer rings.
+  const atlas = reachFor>blobAt || templates.some(t=>!inLeaf(t.levels.distant.leaves))
+    ? crownAtlas(templates,woodMat,leafMat) : null;
+  const silhouette = band => {
+    const mat = new THREE.MeshStandardMaterial({ color: atlas.colour, map: atlas.map,
+      alphaTest: .30, roughness: 1, metalness: 0 });
     mat.name = 'street-canopy-blob';
     confidence?.patch(mat);
-    patchCanopy(mat, bandBlob, { leaves: true });
+    patchCanopy(mat, { ...band, uCanopySize: { value:atlas.dimensions } }, { leaves:true });
     own.add(mat);
-    mats.blob = mat;
-  }
+    return mat;
+  };
+  const plane = set => {
+    const g = new THREE.PlaneGeometry();
+    // An upper crown lit from the sky, independent of the view angle.
+    for (let i=0;i<4;i++) g.attributes.normal.setXYZ(i,0,1,0);
+    g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(4).fill(spec.conf ?? .5),1));
+    g.setAttribute('aCanopy',set.stateAttr);
+    return g;
+  };
 
   // Each tree's matrix, by the rule the core's wood stands a stem with (tree-instances.js stemOf).
   const sink = spec.sinkM ?? 0.2;
@@ -271,6 +387,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   items.forEach((it, k) => {
     const { r } = it;
     rowOf[k] = it.i; variantOf[k] = it.v;
+    state[k] = 4*it.v;  // low two bits remain the fire and pool flags
     const x = r.e, z = -r.n, y = r.y ?? 0;
     const s = stemOf(spec, x, z, r.scale);
     const k0 = s.h / templates[it.v].H;
@@ -430,13 +547,15 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
     }
     if (blobFrom > rings.far) {
       const dist = makeSet('distant', run.start, run.count, blobFrom, DISTANT_CELL_M, DISTANT_STEP_M);
-      addMesh(dist, withState(templates[v].levels.distant.leaves, dist.stateAttr), mats.distant.leaves,
+      const g = templates[v].levels.distant.leaves;
+      const bare = !inLeaf(g);
+      addMesh(dist, bare ? plane(dist) : withState(g, dist.stateAttr), bare ? silhouette(bandDistant) : mats.distant.leaves,
         'street-canopy-distant-leaves', run.start, run.count, false);
     }
   }
   if (reachM > blobFrom) {
     const set = makeSet('blob', 0, N, reachM, DISTANT_CELL_M, DISTANT_STEP_M);
-    addMesh(set, blobGeometry(templates[0], set.stateAttr), mats.blob, 'street-canopy-blob', 0, N, false);
+    addMesh(set, plane(set), silhouette(bandBlob), 'street-canopy-blob', 0, N, false);
   }
 
   const fill = (set, eye) => {
@@ -560,6 +679,7 @@ export function createStreetCanopy({ rows, spec, templates, materials, rings, re
   const dispose = () => {
     if (bareTimer) clearTimeout(bareTimer);
     for (const set of sets) for (const mesh of set.meshes) { group.remove(mesh); mesh.geometry.dispose(); mesh.dispose?.(); }
+    atlas?.map.dispose();
     for (const mat of own) mat.dispose();
     group.clear();
   };

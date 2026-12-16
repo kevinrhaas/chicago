@@ -3,7 +3,7 @@
  * positions, dimensions and accent colours remain the furnishing rows'.
  * Pots on p. 125 show one setting. The turned rims and relief are studies. */
 import * as THREE from 'three';
-import { fairPlantSeason, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
+import { potSoil, fairPlantSeason, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 import { patchLeafLight } from './leaf-light.js';
 
 const tau=2*Math.PI;
@@ -113,7 +113,7 @@ function geometry(root = .08) {
       corolla=p;
       flower = rank++ % 3 ? 3 : 2;
       // Approximate relative flushes within the fair's planting window.
-      advance = form==='peony' ? 21 : form==='rose' ? 6 : form==='trumpet' ? -7 : form==='dahlia' ? -17 : 0;
+      advance = form==='petunia' ? 31 : form==='peony' ? 21 : form==='rose' ? 6 : form==='trumpet' ? -7 : form==='dahlia' ? -17 : 0;
     },
     endFlower(){ corolla=null; flower = 0; }};
 
@@ -153,7 +153,7 @@ function vessel(g,urn,near,light) {
     }
     prev=ring;
   }
-  for(let i=0;i<n;i++) tri(prev[i],[0,.575,0],prev[(i+1)%n],soil);
+  potSoil(prev,.571,near&&!light,(a,b,c,k)=>tri(a,b,c,soil,k));
   if(!near || light) return;
   // Repeated raised leaves, each with a central ridge between two facets.
   for(let i=0;i<16;i++) {
@@ -177,11 +177,14 @@ function vessel(g,urn,near,light) {
 
 // A narrow stalk with a triangular section. The second perpendicular
 // axis keeps the cross section open even on pendant, sideways shoots.
-function stalk(g,a,b,r) {
+function stalk(g,a,b,r,taper=1) {
   const dir=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a)).normalize();
   const u=dir.clone().cross(Math.abs(dir.x)<.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1)).normalize();
   const v=dir.clone().cross(u).toArray(), side=u.toArray();
-  const ring=(p,i)=>move(move(p,side,r*Math.cos(i*tau/3)),v,r*Math.sin(i*tau/3));
+  const ring=(p,i)=>{
+    const w=p===a?r:r*taper;
+    return move(move(p,side,w*Math.cos(i*tau/3)),v,w*Math.sin(i*tau/3));
+  };
   for(let i=0;i<3;i++) g.quad(ring(a,i),ring(a,i+1),ring(b,i+1),ring(b,i),stem);
 }
 
@@ -190,34 +193,38 @@ function leaf(g,p,t,length,width,lift,tint,detail) {
   const start=[...p,0,0];
   // Each blade cups and twists about its own midrib. The two halves
   // share a curved spine so face smoothing never rounds the silhouette.
-  const roll=Math.sin(t*7+p[1]*13), tip=[...radial(p,t,length,lift),0,1];
+  // A fractional tissue code carries one stable wear value across the
+  // blade. Its angle, colour and missing edge stay together in the wind.
+  const wear=.5+.5*Math.sin(p[0]*111+p[2]*67+t*4.3), tissue=1+.48*wear;
+  const roll=Math.sin(t*7+p[1]*13);
+  const tip=[...radial(p,t+.13*roll,length,lift+width*(.8-1.67*wear)),0,1];
   if(detail) {
     let last=start, edges=[start,start];
     for(let i=1;i<=4;i++) {
       const f=i/5, arc=Math.sin(Math.PI*f);
-      const spine=[...radial(p,t+.115*arc*roll,length*f,lift*f+width*.6*arc),0,f];
+      const spine=[...radial(p,t+.115*arc*roll,length*f,lift*f+width*(.39-.18*roll)*arc),0,f];
       const next=[];
       for(const s of [-1,1]) {
         const side=s>0?1:0, shade=1+s*.08*roll;
         const w=arc**.64*(1.14-.28*f)*(1+.08*roll*s);
         const edge=[...radial(spine,t+s*Math.PI/2,width*w,width*w*(-.31+.42*f*roll*s)),s*w,f];
         next.push(edge);
-        if(i===1) g.tri(start,edge,spine,tint,[.43,.63,.74],0,1);
-        else g.quad(last,edges[side],edge,spine,tint,[.89*shade,.82*shade,shade,1.07],0,1);
-        if(i===4) g.tri(spine,edge,tip,tint,[1.07,shade,1.19],0,1);
+        if(i===1) g.tri(start,edge,spine,tint,[.43,.63,.74],0,tissue);
+        else g.quad(last,edges[side],edge,spine,tint,[.89*shade,.82*shade,shade,1.07],0,tissue);
+        if(i===4) g.tri(spine,edge,tip,tint,[1.07,shade,1.19],0,tissue);
       }
       last=spine; edges=next;
     }
     return;
   }
-  const mid=[...radial(p,t,length*.48,lift*.58+width*.6),0,.48];
+  const mid=[...radial(p,t,length*.48,lift*.58+width*(.39-.18*roll)),0,.48];
   for(const s of [-1,1]) {
     const side=t+s*Math.PI/2, shade=s>0?1.08:.87;
     // A generous corner lets the fragment outline round the shoulders
     // of the four-triangle leaves between flowers.
-    const edge=[...radial(mid,side,width*1.82,-width*.35),s*1.82,.48];
-    g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,1);
-    g.tri(mid,edge,tip,tint,shade,0,1);
+    const edge=[...radial(mid,side,width*1.82,width*(.79*roll*s-.31)),s*1.82,.48];
+    g.tri(start,edge,mid,tint,[.47,shade*.94,shade],0,tissue);
+    g.tri(mid,edge,tip,tint,shade,0,tissue);
   }
 }
 
@@ -358,6 +365,13 @@ function bloom(g,p,r,t,tilt,form,light) {
       g.tri(p,pt(a+.34,.107,.33),joint,'#fff1c9',1.23,0,1);
       g.tri(joint,pt(a-.17,.29,.54),pt(a+.13,.27,.58),'#ffb531',1.46,0,1);
     }
+  } else if(form==='petunia') {
+    // Close the same fruit below the simpler, light-tier petals.
+    for(let i=0;i<3;i++) {
+      const a=pt(i*tau/3,.17,.18), b=pt((i+1)*tau/3,.17,.18);
+      g.tri(p,a,b,greens[1],.83,0,1);
+      g.tri(a,pt(0,0,.32),b,'#945e43',.92,0,1);
+    }
   } else if(!rose) for(let i=0;i<6;i++) {
     const a=i*tau/6, b=(i+1)*tau/6;
     g.tri(pt(a,.226,.165),pt(b,.226,.165),pt(0,0,.298),'#ffcf58',1.12,0,1);
@@ -366,8 +380,8 @@ function bloom(g,p,r,t,tilt,form,light) {
 }
 
 // Sepals rise around the rolled corolla. The whole bud responds to one season tag.
-function bud(g,p,t,r) {
-  g.beginFlower(p);
+function bud(g,p,t,r,form) {
+  g.beginFlower(p,form);
   const tip=radial(p,t,.35*r,1.36*r);
   const ring=Array.from({length:5},(_,i)=>radial(radial(p,t,.19*r),t+i*tau/5,.46*r,.63*r));
   for(let i=0;i<5;i++) {
@@ -385,29 +399,36 @@ function potModel(urn,near,light) {
   const center=[0,.559,0], count=near?(light?18:25):12;
   for(let i=0;i<count;i++) {
     const t=i*2.39996, spread=Math.sqrt((i+.5)/count);
-    const p=radial(center,t,spread*.275), tip=radial(p,t,.03+.08*rng(),.405-.23*spread**3+.04*rng());
+    // Lower spreading shoots alternate with longer, upright ones.
+    // Extend the last internode sideways so spent capsules sit just
+    // outside the leaves instead of a line of identical vertical pegs.
+    const lean=Math.sin(t*5.3+.4), load=.5+.5*Math.cos(i*3.67);
+    const p=radial(center,t,spread*.275);
+    const tip=radial(p,t+.59*lean,.038+.074*rng()+.078*load,.413-.23*spread**3+.06*rng()-.104*load);
     if(near) {
-      const bend=radial(blend(p,tip,.55),t+1.68,.042*Math.cos(7*t),.013);
-      if(light) stalk(g,p,tip,.005);
+      const bend=radial(blend(p,tip,.55),t+1.68,.052*Math.cos(7*t),.022+.032*load);
+      if(light) stalk(g,p,tip,.005,.48);
       else {
-        stalk(g,p,bend,.005);
-        stalk(g,bend,tip,.0038);
+        stalk(g,p,bend,.005,.76);
+        stalk(g,bend,tip,.0038,.57);
       }
       const leaves=light?6:8;
       for(let j=0;j<leaves;j++) {
-        const f=(j+.7)/(leaves+(light?1.68:.97));
+        const f=(j+.7)/(leaves+.18+.32*load);
         const base=light?blend(p,tip,f):f<.55?blend(p,bend,f/.55):blend(bend,tip,(f-.55)/.45);
-        const len=.084+.071*rng(), lift=.061*rng()-.026;
-        // Leaves within the plant keep their simpler folds.
-        leaf(g,base,t+j*2.4,len,.048,lift,greens[(i+j)%5],!light&&(j>4||i>17));
+        const len=(.079+.073*rng())*(1-.37*f**3), lift=.083*rng()-.041-.024*load+.032*f;
+        // Smaller tilted leaves at the tip, broad shaded ones lower down.
+        const angle=t+j*2.4+.43*Math.sin(i+7*j);
+        leaf(g,base,angle,len,len*(.33+.081*Math.cos(5*angle)),lift,
+          greens[(i+j)%5],!light&&(j>4||(i>17&&j>=2)));
         if(!light && j===5 && i%4===1) {
           // A lateral emerges at a leaf node.
           const end=radial(base,t+1.32,.098,.062);
-          stalk(g,base,end,.003);
-          bud(g,end,t+1.32,.033);
+          stalk(g,base,end,.003,.67);
+          bud(g,end,t+1.32,.023,'petunia');
         }
       }
-      bloom(g,tip,.047+rng()*.024,t,.1+spread*1.1,'petunia',light);
+      bloom(g,tip,.047+rng()*.024,t+.48*lean,.12+spread*.81+.63*load,'petunia',light);
     } else {
       leaf(g,p,t+.87,.21,.134,tip[1]-.581,greens[i%5],false);
       simpleHead(g,tip,.074);

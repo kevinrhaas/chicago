@@ -50720,6 +50720,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4352.
 **Recorded:** 2026-12-15.
 
+### L-seasonal-shoots — Sunlit boughs and spent flowers
+
+**Decision:** Give different parts of a tree different days to open and shed. Show roots rising from soil, prairie grass bending in patches, older rose canes and seed capsules among the spent petunias. Use a set of views of the same model for the outermost street trees.
+**Evidence:** The planting records set the species, sites and seasons. The street pictures discussed in L-elm-vase-3017 show the branching outline. The drought dates follow the weather record described in L-1871-dry-grass-4140.
+**What is reconstructed:** The light reaching a shoot, its age and colour, the shape of a particular root, the soil relief, leaf damage and the state of a flower on a given day are illustrative. The distant outlines simplify branches and gaps. The 1812 and 1835 shoreline groves retain their existing shared reconstruction.
+**How to resolve:** Compare dated close views of each planting and photographs of the same trees from different directions where available.
+**Ticket:** T-4366.
+**Recorded:** 2026-12-15.
+
 ### L-1933-fair-transit — A ride across the fair
 
 **Decision:** Let visitors board at specific stations and get off at the next stop. Show the Greyhound, Illinois Central, South Side Elevated, Cermak transfer, Sky Ride, lagoon boats, chair rentals, miniature railroad and Midway rides in motion.
