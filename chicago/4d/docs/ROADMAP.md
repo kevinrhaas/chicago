@@ -5,6 +5,14 @@ when one becomes available. A future Daggett attendant should reach the
 push bar throughout the turn. Check the view down the rickshaw shafts
 before placing a runner in front of the seated visitor.
 
+## Open crowns along the street (T-4391, 16 December 2026)
+
+Follow the 1871 elms from the skyline toward the street in spring.
+Turn across the line of trees and compare the visible trunks before
+and after the branches come into view. Sparse groups can still lose
+a twig at shallow angles. Check those views alongside the fuller
+summer canopy when changing how much detail the distance permits.
+
 ## Foliage from the cabins to the fairs (T-4387, 16 December 2026)
 
 Compare the July 1835 crown above the cabin roof with its autumn

@@ -357,3 +357,52 @@ console.log('PASS attached distant oak supports after autumn leaf fall');
   retire(tree);
 }
 console.log('PASS pendant elm shoot seated within the far triangle budget');
+
+// T-4391. Estimate the painted crown, excluding the clear corners
+// around each distant tuft. From 36 directions a tree crossing the
+// mid to far boundary should keep most of its lateral spread.
+for (const speciesId of ['quercus_alba','salix_nigra','populus_deltoides','acer_saccharinum']) {
+  const spec = {speciesId,arch:speciesId,form:'gallery',h:[20,20],dbh:[.45,.7],lean:.05,spreadK:.85};
+  const edge = (t,coarse) => {
+    const p = t.leaves.attributes.position, points=[];
+    for (let i=0;i<p.count;i+=4) {
+      const ridge = read(p,i+1).lerp(read(p,i+2),.5);
+      for (let k=i;k<i+4;k++) points.push(read(p,k).lerp(ridge,coarse ? .38 : 0));
+    }
+    return bearings.map(eye=>points.reduce((max,v)=>Math.max(max,v.dot(eye)),-Infinity));
+  };
+  const seeds = [0,1,3,5,713];
+  const drift = {far:0,distant:0};
+  for (const seed of seeds) {
+    const mid = buildTreeTemplate(spec,seed,'mid');
+    const reference = edge(mid,false);
+    for (const lod of ['far','distant']) {
+      const t = buildTreeTemplate(spec,seed,lod,{skeleton:mid.skeleton});
+      // Include clear corners. The river census measures the entire
+      // mesh, even where the texture has faded to transparent.
+      const p=t.leaves.attributes.position, {off,R}=mid.skeleton;
+      for (let i=0;i<p.count;i+=4) {
+        for (const j of [i,i+3]) {
+          const reach=Math.hypot(p.getX(j)-off[0],p.getZ(j)-off[2]);
+          assert(reach<1.45*R,speciesId+' '+lod+' extends beyond the crown');
+        }
+      }
+      // The oak formerly stopped at one stem, the willow at four.
+      // Each stem used three eight-vertex spans and every end ring
+      // is now spent on a visible fork within the old triangle cap.
+      if (seed===713 && lod==='distant' && ['quercus_alba','salix_nigra'].includes(speciesId)) {
+        const oak = speciesId==='quercus_alba';
+        assert(t.wood.attributes.position.count>24*(oak ? 1 : 4),'summer crown needs supporting wood');
+        assert((t.wood.index.count+t.leaves.index.count)/3<=(oak ? 42 : 98));
+      }
+      edge(t,true).forEach((d,i)=>drift[lod]+=Math.abs(d-reference[i]));
+      retire(t);
+    }
+    retire(mid);
+  }
+  for (const [lod,total] of Object.entries(drift)) {
+    const metres=total/(bearings.length*seeds.length);
+    assert(metres<1.5,speciesId+' '+lod+' mean crown shift '+metres+' m');
+  }
+}
+console.log('PASS distant broadleaf spread around the middle crown');

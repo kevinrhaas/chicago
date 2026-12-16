@@ -115,6 +115,39 @@ assert.equal(blob.geometry.index.count/3,2,'one quad per skyline crown');
 const image = blob.material.map.image;
 assert.equal(image.width,17*32);
 assert.equal(image.height,kept.length*32);
+// T-4391. Between the two rings, the skyline plane carries just the
+// projected wood. Read the actual endpoints given to the vertex shader.
+const shader = {uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,
+  fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+blob.material.onBeforeCompile(shader);
+assert.equal(shader.uniforms.uCanopyBand.value.x,120);
+assert.equal(shader.uniforms.uCanopyWoodEnd.value,500);
+const limbs=shader.uniforms.uCanopyLimbs.value;
+assert.equal(limbs.length,12*kept.length,'six spans per variant independent of tree count');
+for(let v=0;v<kept.length;v++) {
+  const p=kept[v].levels.distant.wood.attributes.position;
+  const xyz=i=>new THREE.Vector3().fromBufferAttribute(p,i);
+  const row=limbs.slice(12*v,12*(v+1));
+  for(let i=0;i<row.length;i+=2) {
+    const start=row[i], end=row[i+1];
+    if (!start.w) continue;
+    // Each endpoint stays on a true three-sided ring at its own radius.
+    const ring=(e,j)=>{
+      const c=new THREE.Vector3(e.x,e.y,e.z);
+      return [0,1,2].every(k=>Math.abs(xyz(j+k).distanceTo(c)-e.w)<1e-5);
+    };
+    let found=false;
+    for(let j=0;j+7<p.count;j+=8) if (ring(start,j) && ring(end,j+4)) found=true;
+    assert(found,'projected limb must match the retained wood');
+  }
+  assert(row[0].w>.1 && Math.abs(row[0].y)<1e-4,'the lower trunk reaches grade');
+  const shades=new Set();
+  for(let y=v*32;y<(v+1)*32;y++) for(let x=0;x<32;x++) {
+    const j=(y*image.width+x)*4;
+    if (image.data[j+3]===255) shades.add(image.data[j+1]);
+  }
+  assert(shades.size>5,'each sky silhouette has lit and shaded foliage');
+}
 const tile = (v,i) => {
   const out=[];
   for(let y=0;y<32;y++) for(let x=0;x<32;x++)
