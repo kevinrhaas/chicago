@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3914, ts: '2026-12-16T13:58:56.110Z', date: 'Dec 16, 2026, 7:58 AM CT', title: 'Follow an elm from the skyline down to its roots', kind: 'improvement',
+    items: [
+      'Walk around the elms to see branches turn and dip at different heights. Look for snow on bent limbs.',
+      'Watch prairie flowers rise above the grass and petals fall onto the soil in fair planters.',
+    ] },
   { v: 3913, ts: '2026-12-16T13:34:09.939Z', date: 'Dec 16, 2026, 7:34 AM CT', title: 'A closer look at Chicago’s streets in 1871', kind: 'improvement',
     items: [
       'Walk beyond the tour stops to see detailed doors, windows and porches on nearby homes.',
