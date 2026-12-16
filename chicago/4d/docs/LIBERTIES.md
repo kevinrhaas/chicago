@@ -50775,6 +50775,15 @@ The [Federal Building entrance](RESEARCH/worlds-fairs/1933/FEDERAL-VIEWS.md), [G
 **Ticket:** T-4380.
 **Recorded:** 2026-12-16.
 
+### L-1933-riding-views — Seats, operators and the fittings of fair vehicles
+
+**Decision:** Offer a seat on either Sky Ride deck. Add groups of seated passengers, Greyhound drivers and finer fittings on the road, on the lagoon and along the promenades.
+**Evidence:** Lohr's Fair Management p. 173, the Official Guide pp. 56 and 143–144, the Midway photograph and the Daggett rental and race photographs. See docs/RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md.
+**What is reconstructed:** The entrance menu stands in for the lift transfer. The floor separation follows the model. The number, clothing, poses and placement of passengers are illustrative. They stay aboard between trips. The drivers, controls, upholstery, wheel details, waterline paint and boat fittings are estimates. The chair and rickshaw still travel without visible attendants.
+**How to resolve:** Check measured car sections, interior photographs and dated company uniform and vehicle records.
+**Ticket:** T-4382.
+**Recorded:** 2026-12-16.
+
 ### L-1893-midway-courts — Shopfronts and the Donegal garden
 **Decision:** Use photographed details within the existing Midway lots. Keep the view between the Donegal cottages open across two low borders and a strip of lawn.
 
