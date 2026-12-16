@@ -3,7 +3,7 @@ import { applyFairFinish } from './fair-materials-1933.js';
 /** Paul Cret's Hall of Science. The plan and heights come from the fair context
  * compiler. See docs/RESEARCH/worlds-fairs/1933/HALL-OF-SCIENCE.md for the
  * distinction between mapped walls and the relief suggested by the photographs.
- * A single opaque mesh keeps the same silhouette in Full and Light. */
+ * The annex and main Hall share a silhouette in Full and Light. */
 import * as THREE from 'three';
 
 const ivory = 0xf9f2e3, stone = 0xc8bda9, roof = 0xb1aa99;
@@ -823,7 +823,180 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
     }
   }
 
+  // Printed pp. 123 and 198 put two runs of booths on the North Terrace,
+  // above the annex. Page 201 shows a different passage at street level.
+  // Keep both access grades on the mapped annex to clear the bank walk.
+  function northTerrace(part, base) {
+    const p = part.pts, [e, n] = p[6];
+    const length = Math.hypot(p[0][0] - e, p[0][1] - n);
+    const u = (p[0][0] - e) / length, v = (p[0][1] - n) / length;
+    const at = (x, d) => [e + x*u + d*v, n + x*v - d*u];
+    const depth = 4.3, ramp = 22, run = .36, mid = 1.8, count = 24;
+    const finish = length - run*count - mid;
+    const high = base + spec.terrace_height_m;
+    const side = (x, z, x1, z1) => [at(x,z),at(x,z1),at(x1,z1),at(x1,z)];
+    const rail = .23;
+    const inside = [at(length,depth), ...p.slice(1,6), at(0,depth)];
+    // Leave the through lane open at the ends. Keep the shop walls,
+    // inner wing and full outside parapet solid on the same mapped part.
+    const walls = [{a:p[6], b:p[0], half:rail}];
+    inside.forEach((a,i) => walls.push({a, b:inside[(i+1)%inside.length], half:.15}));
+    walk?.walls.set(part, walls);
+    prism(inside, base - 1, high, ivory, stone);
+
+    // Tops and walking heights use exactly the same edge stations.
+    function slice(label, a, b, ha, hb) {
+      const pts = side(a,0,b,depth);
+      const interpolate = (x, y) => ha + (hb-ha) * ((x-e)*u + (y-n)*v - a)/(b-a);
+      walk?.decks.push({id:spec.id + ':north-shops:' + label, kind:'shop-terrace',
+        pts, y:hb, heightAt:ha===hb ? undefined : interpolate, noFall:true});
+      if (ha === hb) {
+        prism(pts, base - .6, ha, ivory, stone);
+      } else {
+        for (const i of [0,1,2,0,2,3]) vertex(pts[i], i<2 ? ha : hb, stone);
+        for (const i of [0,3,2,0,2,1]) {
+          vertex(pts[i>0&&i<3?3:0], [base-.6,base-.6,hb,ha][i], ivory);
+        }
+      }
+    }
+    slice('incline', 0, ramp, base, high);
+    slice('walk', ramp, finish, high, high);
+    const half = count/2, drop = spec.terrace_height_m/count;
+    for (let i=0; i<count; i++) {
+      const a = finish + i*run + (i>=half ? mid : 0);
+      const y = high - (i+1)*drop;
+      slice(i, a, a+run, y, y);
+      if (i+1===half) slice('landing', a+run, a+run+mid, y, y);
+      if (!light) prism(side(a+run-.053,.15,a+run,depth-.15), y-.025, y+.004, steel);
+    }
+    // Sloped copings continue above both stair flights.
+    function coping(a, b, y, end, d, h, thick, width, tint) {
+      const pts=side(a,d-width/2,b,d+width/2);
+      const corner = i => vertex(pts[i%4], ((i%4)<2 ? y : end)+h+(i>=4 ? thick : 0), tint);
+      for (const i of [4,5,6,4,6,7,0,3,2,0,2,1]) corner(i);
+      for(let i=0; i<4; i++){
+        const j=(i+1)%4;
+        for(const k of [i,j,j+4,i,j+4,i+4])corner(k);
+      }
+    }
+    const landing = finish+half*run, level = high - drop*half;
+    for(const [a,b,y,end] of [[0,ramp,base,high],[ramp,finish,high,high],
+       [finish,landing,high,level],[landing,landing+mid,level,level],[landing+mid,length,level,base]]){
+      coping(a,b,y,end,.12,-.23,1.12,.22,ivory);
+      coping(a,b,y,end,.12,.89,.08,.28,blue);
+      coping(a,b,y,end,.12,.97,.067,.3,silver);
+      if (a!==ramp) {
+        coping(a,b,y,end,depth-.10,.92,.07,.075,steel);
+        const spans=Math.ceil((b-a)/(light ? 3.4 : 2));
+        for(let i=0; i<spans; i++){
+          const x=a+i*(b-a)/spans, top=y+(end-y)*(x-a)/(b-a);
+          prism(side(x,depth-.13,x+.052,depth-.07),top-.2,top+.92,steel);
+        }
+      }
+    }
+    // The two low returns close the inside of the ramp and the flight.
+    for (const [a,b] of [[0,ramp],[finish,length]]) {
+      const face = facade(at(b,depth),at(a,depth));
+      face.block(0,b-a,.05,.12,high-.12,high+.87,ivory);
+      face.block(0,b-a,.09,.23,high+.87,high+.98,steel);
+      face.panel(0,b-a,.01,high-.44,high-.3,blue);
+    }
+    const deck = facade(at(finish,0),at(ramp,0));
+    const span=finish-ramp;
+    deck.panel(0,span,.024,high-.66,high-.34,blue);
+    deck.panel(0,span,.028,base+.13,base+.37,stone);
+    for(let i=0; i<3; i++) entrance(deck,(i-1)*span/3,6.35,base,blue);
+
+    // The guide's two booth runs are separated by the head of an
+    // internal stair. The public entrances to this exterior study are
+    // the western incline and eastern flight. Bay divisions are inferred.
+    const gap = 4.0, bay = (span-gap)/5;
+    const join = ramp+2*bay;
+    const entry = facade(at(join+gap,depth),at(join,depth));
+    prism(side(join,depth+.03,join+gap,7.65),high-.04,high+3.2,cream,roof);
+    entrance(entry,0,2.95,high,blue);
+    const paint = signWriter(high,{light,vertex:(p,y,color) =>
+      vertex(p,y,typeof color==='string' ? parseInt(color.slice(1),16) : color)});
+    const trades = ['DRUGS','JEWELRY','SOUVENIRS','NOVELTIES','PIPES'];
+    for (let i=0; i<trades.length; i++) {
+      const a = ramp+bay*i+(i>=2 ? gap : 0), b=a+bay;
+      const d=depth+.20;
+      const face=facade(at(b,d),at(a,d));
+      const trim = [blue,0x235957,red,blue,0x633c35][i];
+      const lean = i%2 ? -1 : 1, door = (bay/2-1.22)*lean;
+      const display = -lean, width = bay-2.64;
+      prism(side(a,d,b,7.65),high-.04,high+3.62,cream,roof);
+      // Painted returns, framed transoms and shelf behind the window line.
+      face.panel(0,bay,.012,high+.14,high+2.69,dark);
+      face.block(0,bay,.243,.29,high,high+.17,shade);
+      face.panel(display,width,.03,high+.3,high+2.51,glass);
+      face.panel(display,width,.04,high+1.89,high+2.42,sky);
+      face.block(display,width,.29,.31,high+.14,high+.55,trim);
+      face.block(display,width,.32,.32,high+.55,high+.617,ivory);
+      face.panel(door,1.43,.034,high+.24,high+2.58,steel);
+      for(const x of [door-.323,door+.323]) {
+        face.panel(x,.578,.059,high+.34,high+2.26,glass);
+        face.panel(x,.578,.073,high+.34,high+.75,trim);
+        if (!light) face.block(x+(door-x)*.68,.041,.135,.08,high+.89,high+1.28,silver);
+      }
+      for (const x of [-bay/2+.14,lean*(bay/2-2.2),bay/2-.14]) {
+        face.block(x,.284,.38,.4,high+.16,high+2.78,ivory);
+        face.panel(x,.086,.39,high+.16,high+2.78,trim);
+      }
+      for (let j=-2; j<=2; j++) {
+        face.block(display+width*j/4,.058,.295,.065,high+.619,high+2.61,silver);
+      }
+      face.block(display,width,.301,.078,high+1.88,high+1.936,silver);
+      face.canopy(0,bay,.98,high+2.66,.14,ivory);
+      face.block(0,bay,.841,.86,high+2.795,high+3.56,trim);
+      face.block(0,bay,.93,.96,high+3.54,high+3.68,bright);
+      const label=trades[i], advance=label.length*.46;
+      const sign = {xy:(x,offset) => face.xy(x,.840+offset)};
+      paint(sign,label,-advance/2,2.957,.443,ivory,{width:advance,gap:.112,depth:.036});
+      if (!light) {
+        // Stock behind the mullions, in separate groups in each window.
+        for(let k=0; k<4; k++) {
+          const x=display+width*((k+.5)/4-.5);
+          if (i===0) {
+            for (let l=-1; l<=1; l++){
+              const mid=x+l*.25,h=l ? .88 : 1.03;
+              face.block(mid,.154,.213,.122,high+.616,high+h,l ? 0x436f56 : 0x85512f);
+              face.block(mid,.091,.188,.073,high+h,high+h+.076,cream);
+              face.panel(mid,.117,.219,high+.67,high+.803,cream);
+            }
+          } else if (i===1) {
+            face.block(x,.67,.214,.14,high+.615,high+.824,dark);
+            face.panel(x,.57,.22,high+.718,high+.786,0xe6b94b);
+          } else if (i===2) {
+            // A stack of postcard folders and an upright display copy.
+            face.block(x,.76,.215,.16,high+.617,high+.733,cream);
+            face.block(x,.58,.151,.06,high+.733,high+1.15,ivory);
+            face.panel(x,.52,.155,high+.81,high+1.116,sky);
+            face.panel(x,.52,.158,high+.81,high+.86,blue);
+            for (let j=0; j<4; j++) {
+              const tower=(j+1)%4;
+              face.panel(x+(j-1.5)*.109,.085,.161,high+.86,high+.94+tower*.044,
+                tower===3 ? trim : bright);
+            }
+          } else if (i===4) {
+            face.block(x,.86,.2,.13,high+.617,high+.765,dark);
+            for (const dx of [-.23,.13]) {
+              face.block(x+dx,.117,.218,.116,high+.766,high+.93,0x8e5336);
+              face.block(x+dx+.136,.222,.177,.044,high+.779,high+.81,0x292822);
+            }
+          } else {
+            for (let l=0;l<3;l++){
+              const h=high+.618+.107*l;
+              face.block(x,.78-l*.13,.245,.17,h,h+.103,[trim,stone,cream][(l+k)%3]);
+            }
+          }
+        }
+      }
+    }
+  }
+
   for (const part of spec.footprints) {
+    if (part.id === 'annex') continue;
     const { pts, id, height_m } = part;
     const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
     const top = base + height_m;
@@ -839,17 +1012,29 @@ export function createHallOfScience(spec, ground, confidence, detail, walk) {
       if (id === 'rostrum') arcturus(pts, top);
     }
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
-    new Float32Array(positions.length / 3).fill(1), 1));
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
-  applyFairFinish(geometry, material, spec.id);
-  confidence?.patch(material);
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'context:fair:hall-of-science-1933';
-  mesh.castShadow = mesh.receiveShadow = true;
-  return [mesh];
+  function assemble(name) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
+      new Float32Array(positions.length / 3).fill(1), 1));
+    geometry.computeVertexNormals();
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
+    applyFairFinish(geometry, material, spec.id);
+    confidence?.patch(material);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  }
+  const meshes = [assemble('context:fair:hall-of-science-1933')];
+  const annex = spec.footprints.find(p => p.id==='annex');
+  if (annex) {
+    positions.length = colors.length = 0;
+    // The inland end holds the approach grade. The lowest survey point
+    // belongs to the corner where the bank descends to the water.
+    northTerrace(annex, ground(...annex.pts[6]));
+    meshes.push(assemble('context:fair:north-terrace-1933'));
+  }
+  return meshes;
 }

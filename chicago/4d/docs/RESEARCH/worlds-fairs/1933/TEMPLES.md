@@ -1,5 +1,7 @@
 # Four lagoon exteriors at the 1933 fair
 
+For the updated model, see [Hall of Religion and Monitor elevations](TEMPLES-NEXT.md).
+
 The [lagoon survey](../../../../data/traces/fairgrounds/1933/lagoon.json) places the buildings on the west side of the lagoon. [Sanborn image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) shows the Chinese Lama Temple and Japanese Pavilion near Sixteenth Street, with the newspaper pavilion and Hall of Religion farther south. The map dates to April 1933. The Japanese Pavilion and Hall of Religion carry the qualification “From plans.”
 
 The [exterior renderer](../../../../renderers/web/js/lagoon-temples-1933.js) uses those outlines in both Full and Light. The district still handles selection and solid footprints. The [Jehol stairs and veranda](STAIRS.md) are walkable. Doors, glazed panels and recessed entrances are exterior details. The four buildings have no accessible interiors.

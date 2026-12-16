@@ -1,5 +1,7 @@
 # Hall of Science and Court of Honor
 
+For the updated model, see [Science Bridge shops on the upper plan](SHOPS-NEXT.md).
+
 ## Plan and entrance
 
 [Sanborn, April 1933, image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) shows the Hall between the mainland drive and the lagoon. The pixels in `data/traces/century_progress_1933/hall_of_science.json` refer to the upper left of the 6,342 × 7,605 scan. The compiler adds the mosaic offset and uses the same similarity transform as the shoreline. The registration has a 1.49 m landmark RMS error. Intersections and corners within the line width are approximate.
@@ -18,7 +20,7 @@ The separate [Official Book of the Fair, an Introduction](https://archive.org/de
 
 ## Reproduction
 
-Run `python3 tools/build_fair_context_1933.py --check` from the 4D root. The compiler verifies a connected plan on dry ground and a four-metre-wide clear walk through the court stand. The same footprint rings feed rendering, route heights, the map and walker collision. The complete Hall is one context mesh. Its scene-specific renderer loads only when the context names this building.
+Run `python3 tools/build_fair_context_1933.py --check` from the 4D root. The compiler verifies a connected plan on dry ground and a four-metre-wide clear walk through the court stand. The same footprint rings feed rendering, route heights, the map and walker collision. The Hall now uses two context meshes, including the [upper booth terrace](SHOPS-NEXT.md). Its scene-specific renderer loads only when the context names this building.
 
 Run `node tools/test_hall_of_science_1933.mjs` for both detail tiers. The test loads the committed heightfield and context, checks the tower and entrance view, walks around the north wing to the Jaunt stop and tests both court walls. It also compares the entrance walk surfaces against the rendered mesh, climbs and descends each sector and the centre seam, and tests the well parapet at a sprint.
 

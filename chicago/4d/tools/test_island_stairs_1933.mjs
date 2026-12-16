@@ -26,6 +26,7 @@ const cases=[
   ['maya_temple',1,20,3.658,2],
   ['chinese_lama_temple',4,7,1.2192,.67],
   ['house_of_tomorrow',1,16,3.048,1.1],
+  ['states_building',6,18,3.42,.85],
   ['dairy_exhibit',1,16,2.72,.85],
   ['italian_pavilion',1,9,1.44,.58],
   ['swedish_pavilion',1,4,.64,.62],
@@ -46,7 +47,8 @@ for(const tier of ['full','light']) for(const [id,flights,count,height,extra] of
  const walker=createWalker({camera,terrain,decks,spawn:scene.spawn});
  walker.setContextFootprints(()=>footprints);
  const {state}=walker, here=()=>[state.e,state.n];
- const stair=decks.filter(d=>d.kind==='step' && !d.id.endsWith(':return'));
+ const stair=decks.filter(d=>d.kind==='step' && !d.id.endsWith(':return') &&
+   (id!=='states_building'||!d.id.includes(':terrace:')));
  assert.equal(stair.length,flights*count,id);
  for (const {pts,y,id} of decks) {
   const [e,n]=mid(pts);
@@ -89,7 +91,7 @@ for(const tier of ['full','light']) for(const [id,flights,count,height,extra] of
    }
    continue;
   }
-  const lanes=id==='maya_temple'?8:1;
+  const lanes=id==='maya_temple'?8:id==='states_building'?5:1;
   for(let lane=0;lane<lanes;lane++) for(const sprint of [false,true]) {
    const q=id==='house_of_tomorrow' ? .32 : (lane+.5)/lanes;
    const [a,b,c,d]=treads[0].pts;
@@ -103,15 +105,16 @@ for(const tier of ['full','light']) for(const [id,flights,count,height,extra] of
    walker.teleport({local_e:start[0],local_n:start[1],yaw_deg:Math.atan2(u[0],u[1])*180/Math.PI});
    assert(close(state.groundY,datum,.02),label+' ground '+state.groundY+' vs '+datum);
    assert(dist(here(),start)<.01,label+' approach obstructed');
+   const limit=id==='states_building'?175:100; // Allow for eighteen treads.
    for(const forward of [1,-1]) {
     let i=0;
-    while ((forward>0?dist(here(),start)<target:dist(here(),start)>(sprint ? .57 : .075)) && i++<100) {
+    while ((forward>0?dist(here(),start)<target:dist(here(),start)>(sprint ? .57 : .075)) && i++<limit) {
      const z=state.groundY;
      walker.update(sprint ? .05 : .022,{...move,sprint,forward});
      const delta=(state.groundY-z)*forward;
      assert(delta>=-.031&&delta<=(sprint ? .75 : .20),label+' height jump '+delta+' '+here());
     }
-    assert(i<100,label+' blocked '+here()+' z '+(state.groundY-datum)+' target '+target+' reached '+dist(here(),start));
+    assert(i<limit,label+' blocked '+here()+' z '+(state.groundY-datum)+' target '+target+' reached '+dist(here(),start));
     assert(close(state.groundY-datum,forward>0?height:0,.035),label+' height '+(state.groundY-datum));
     if(forward===1 && id==='house_of_tomorrow') {
      for(const dir of [1,-1]) for(let i=0;i<70;i++) {

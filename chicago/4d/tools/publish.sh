@@ -1016,6 +1016,8 @@ fi
 # the planting and yard inventories. Keep the geometry-specific pass below.
 # T-4364: include the separate 1893 downtown context alongside the fairgrounds.
 # T-4371: remove indentation from the published street narration tables.
+# Leave horse-sevket-sidecar.json to compact_published_geometry.mjs. Its
+# contacts pass verifies the canonical bytes before changing whitespace.
 python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/context/1871/residents.json" "$SITE/data/context/1871/occupancy.json" \

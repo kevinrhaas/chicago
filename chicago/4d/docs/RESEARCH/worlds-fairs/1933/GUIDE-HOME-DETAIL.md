@@ -1,5 +1,7 @@
 # The exhibit houses from the front walk
 
+For the updated model, see [Common Brick and Armco-Ferro in their first season](HOMES-NEXT.md).
+
 T-4334 covers nine of the eleven guide houses and the nearby Cypress Lodge. The [model home study](MODEL-HOMES.md) identifies the plots and the limits of the Sanborn outlines. Florida and the House of Tomorrow have separate models.
 
 ## Evidence at the entrance

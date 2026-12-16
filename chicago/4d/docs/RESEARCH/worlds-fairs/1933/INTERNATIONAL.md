@@ -1,5 +1,7 @@
 # Three national pavilions on the Avenue of Flags
 
+For the updated model, see [The Italian Pavilion from both sides](INTERNATIONAL-NEXT.md).
+
 Sweden and Czechoslovakia stand on the west side of the avenue. Italy faces them from the east. The [April Sanborn plan, scan 1](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) marks all three **From Plans**. The reconstruction keeps the seven traced parts and uses the photographs to distinguish the fronts from the service walls. The architectural details and the profiles of the approach stairs are estimates. The July 1 scene does not depict the later arrival of Balbo’s aircraft.
 
 ## Sweden
@@ -22,7 +24,7 @@ The guide photograph and the [opposing view reproduced by Chicagology](https://c
 
 The opposing view shows two flagstaffs, a device on the central stripe of the nearer flag and low planting along the wings. The model uses the Kingdom of Italy tricolour with the Savoy shield on both staffs. The print does not resolve a crown. The staffs stand about 18 m from the stair axis to either side. Their height, cloth dimensions and positions are estimated. Wind in the walk determines how much of the sign the cloth obscures. The model uses 51 groups of foliage to suggest two stretches of hedge. The number of individual plants, species, bed edges and finish are unknown.
 
-The View Book gives the tower as **150 feet**. This would be more than four times the mapped height of the hall. In the two views the top appears about twice the height of the portal. The present sign rises to an estimated 72 feet above grade, using the 36-foot hall as a visual scale. Neither the sign height nor its dimensions appear on the Sanborn plan. A measured elevation could resolve the discrepancy.
+The View Book gives the tower as **150 feet**. This would be more than four times the mapped height of the hall. In the two views the top appears about twice the height of the portal. The first reconstruction used the 36-foot hall to estimate 72 feet. The [two-view study](INTERNATIONAL-NEXT.md) places the top closer to 75 feet. Neither the sign height nor its dimensions appear on the Sanborn plan. A measured elevation could resolve the discrepancy.
 
 ## Repeating the comparison
 
