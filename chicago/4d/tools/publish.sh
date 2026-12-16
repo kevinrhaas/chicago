@@ -972,6 +972,10 @@ for (const f of fs.existsSync(process.argv[1]) ? walk(process.argv[1]) : [])
 ' "$SITE/data/humans/instances"
 if [ -d assets/humans/web ]; then
   cp -a assets/humans/web/. "$SITE/data/humans/web/"
+  # T-4377: the walk reads all three runtime catalogues and uses the historical
+  # review for the reference cards. Keep only these five workshop files off-site.
+  faces="$SITE/data/humans/web/photo_faces"
+  rm -f "$faces"/{pilot,children,historical}/recipe.json "$faces"/{pilot,children}/review.json
   # T-3451: a figure that nothing in the town draws (no instance, pose binding,
   # animation or renderer line names its asset) stays in the repository; a record
   # that places it publishes it. The wardrobe catalogue was built before any of its
@@ -1020,7 +1024,7 @@ python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
-  "$SITE/data/context/1893.json" "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
+  "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'
 import json, sys
 from pathlib import Path
 for source in map(Path, sys.argv[1:]):
@@ -1028,6 +1032,20 @@ for source in map(Path, sys.argv[1:]):
         value = json.loads(file.read_text())
         file.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n')
 COMPACT_PEOPLE
+
+# T-4377: keep the 1893 authoring coordinates in plain text. Only the mirror
+# uses the 1933 paving encoding, read back by check_published through pavingData.
+python3 - "$SITE/data/context/1893.json" <<'PACK_PAVING'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, 'tools')
+from pack_paving import pack_walk
+
+file = Path(sys.argv[1])
+context = json.loads(file.read_text())
+context['fair_walks'] = [pack_walk(layer) for layer in context['fair_walks']]
+file.write_text(json.dumps(context, ensure_ascii=False, separators=(',', ':')) + '\n')
+PACK_PAVING
 
 # The animal layer (ROADMAP K51). Same argument as the residents above, and it
 # was open longer: 139 records across ten habitat zones, every one graded to
