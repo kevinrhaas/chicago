@@ -151,6 +151,7 @@ import { createTownCrowd, porchPosts, furniturePosts, POST_R } from './town-crow
 import { createDepotCrowd } from './depot-crowd-1871.js';
 import { createBallCrowd, tierDecks as ballTierDecks } from './ball-crowd-1871.js';
 import { createHumanDuties } from './human-duties.js';
+import { createWalkViews } from './walk-views.js';
 import { createHumanDays, createDayRouter, clearWayOf, standOutOf, JAUNT_LOCALS } from './human-days.js';
 import * as humanTasks from './human-tasks.js';
 import { createJauntHosts } from './jaunt-hosts.js';
@@ -5312,6 +5313,9 @@ async function boot() {
     })() : null;
     api.days = createHumanDays({ humans: api.humans, three: THREE, hour: sunHour, date: () => world.sunDate ?? null,
       doors, interactions, inside, spawn, away: fireAway,
+      walkViews: createWalkViews({ scene: daysScene, signs: signage.signs, plants: plantDiscs,
+        isWater: (e, n) => terrain.isWater(e, n), clear: dayClear,
+        engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) }),
       // T-3553: a 1904 household takes turns out of its door, three at a time (prairie_people.py
       // OUT_AT_ONCE); a talk at its hour calls no fourth out of it.
       householdOut: String(YEAR) === '1904' ? 3 : Infinity,
@@ -10260,11 +10264,39 @@ async function boot() {
     }
     return out;
   }
+  let ferrisActions = null;
+  if (daysScene === '1893' && draws('context')) {
+    const { createFerrisRide, mountFerris } = await import('./ferris-ride-1893.js');
+    let city, controller;
+    const wheel = () => {
+      if (city !== contextCity) {
+        city = contextCity;
+        controller = city?.group?.getObjectByName('context:fair:ferris-wheel-1893')?.userData.ferris;
+      }
+      return controller;
+    };
+    const ride = api.ferrisRide = createFerrisRide({wheel,walker,hour:sunHour,eyeHeight:()=>WALK.eyeHeight});
+    ferrisActions = mountFerris({ride,hud,column:document.getElementById('quick-column'),
+      canUse: () => viewIsOwn() && !navigation.fullOpen && !popup.openId,
+      menuOpen: () => nearbyMenu?.active});
+    window.addEventListener('keydown',event=>{
+      if (event.key !== 'Escape' || !ride.active || event.defaultPrevented || nearbyMenu?.active
+          || popup.openId || navigation.fullOpen || hud.panelOpen() || isTyping(event.target) || document.querySelector('dialog[open]') || !viewIsOwn()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      ride.cancel();
+      ferrisActions.paint();
+    },true);
+  }
   function personRows(entry) {
     let thing = (entry.thing && interactions.get(entry.thing.id) === entry.thing ? entry.thing : null) ?? personThing(entry.actor);
     // Their own thing answers nothing here (it follows another drawing of them): talk to this one.
     if (!thing || !nearbyActions(thing).length) thing = talkThing(entry) ?? thing;
     const rows = [];
+    if ((entry.actor ?? thing?.actor)?.id === 'stander:fair1893-ferris-north') {
+      const offer = ferrisActions?.row();
+      if (offer) rows.push(offer);
+    }
     const opens = (thing?.actor ?? entry.actor)?.instance?.interaction?.opens;
     if (thing?.actor && ['role_card', 'resident_card'].includes(opens)) rows.push(examineRow(() => api.humans.select({ actor: thing.actor })));
     else if (entry.found) rows.push(examineRow(() => inspectHit(entry.found, 'hand')));
@@ -10484,6 +10516,8 @@ async function boot() {
         : aboard.id === 'train:aboard' ? 'train' : 'wagon';
       rows.push({ ...row, detail: aboard.rideName || aboard.name, icon: row.icon === 'chore' ? icon : row.icon });
     }
+    const ferris = ferrisActions?.row();
+    if (ferris) rows.push(ferris);
     // T-3978: a train, a horse car or an omnibus going by: Board (or, aboard, Get off) leads, a
     // press away, since it will not wait.
     if (transit) for (const action of interactions.actionsOf(transit)) {
@@ -12014,6 +12048,12 @@ async function boot() {
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
     api.trainRide?.drive(intent);
+    if (api.ferrisRide?.active) {
+      const near = api.ferrisRide.nearWheel();
+      if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {
+        api.ferrisRide.cancel({land:near && !intent.flying});
+      } else intent.forward = intent.strafe = 0;
+    }
     const walkSteps = Math.max(1, Math.ceil(frameDt / 0.05));
     const walkDt = frameDt / walkSteps;
     if (!gateOpen) for (let i = 0; i < walkSteps; i++) {
@@ -12058,6 +12098,7 @@ async function boot() {
     if (api.riding?.hold(walker, WALK)) visitorCarried = true;
     // T-3945 ride: a moving train carries the eye too (it is placed after the trains move, below).
     if (api.trainRide?.carried) visitorCarried = true;
+    if (api.ferrisRide?.update(visualDt)) visitorCarried = true;
     // T-3553: carried, the shadow box rides with the visitor (world.js setCarried).
     world.setCarried?.(visitorCarried);
     // T-3575: in a headset, the reference space follows the walker (controls/xr.js).
@@ -12149,6 +12190,7 @@ async function boot() {
     if ((interactPaintAt += elapsed) >= .25) {
       interactPaintAt = 0;
       tickNearby();
+      ferrisActions?.paint();
       if (interactKey.refresh() && !interactHinted) interactHinted = hints.show('interact') || hints.seen('interact');
       // Kevin 2026-12-07: the picked person's name card is marked, unless the setting says not.
       api.nameCards?.setPicked?.(['card', 'both'].includes(hud.settings.pickMark ?? 'card') ? interactKey.selected?.actor ?? null : null);

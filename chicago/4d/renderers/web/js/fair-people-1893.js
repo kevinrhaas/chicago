@@ -269,6 +269,27 @@ const aprons = [
 ];
 const children = [['child_boy_1904','field_henry'],['child_girl_1904','glessner_elizabeth']];
 
+// T-4352. Sight lines from the Wheel passages and open Basin terraces.
+// Centres from ferris_wheel and fair_basin in data/context/1893.json.
+// Look up toward a passing car or a figure, without leaving the lane.
+const wheel = { e: 3202.36, n: -11110.866, height: 25 };
+const fountain = { e: 4836.317, n: -11993.331, height: 7 };
+const republic = { e: 5187.147, n: -11846.803, height: 16 };
+function fairSight({ e, n, heading }) {
+  const h = heading * Math.PI / 180;
+  for (const q of [wheel, fountain, republic]) {
+    const de = q.e - e, dn = q.n - n;
+    const d = Math.hypot(de, dn);
+    if (d > (q === wheel ? 48 : 95)) continue;
+    // Keep to the passages beside the Wheel and the water side of
+    // Agriculture. Let a sight already behind a visitor pass.
+    if (q === wheel && Math.abs(dn) < 22) continue;
+    if (q === republic && n < -11922) continue;
+    if (de * Math.sin(h) + dn * Math.cos(h) >= -0.12 * d) return q;
+  }
+  return null;
+}
+
 export function createFairPeople(hour) {
   const people = [];
   function add(key, role, [asset_id, dress], at, detail = {}) {
@@ -307,7 +328,7 @@ export function createFairPeople(hour) {
       const k = i*7+j*5;
       add('walk-'+i+'-'+j,'visitor',outing[k%outing.length],
         {e:east,n:north,heading_deg:Math.atan2(x-e,y-n)*180/Math.PI},
-        {activity:'walk', path:[point(j),point(j+1)], pace:.93+(k%9)*.048, ends_m:2.2, north: n > -11000 || (n > -11600 && e > 4330)});
+        {activity:'walk', kind:'stroll', sightAt:fairSight, path:[point(j),point(j+1)], pace:.93+(k%9)*.048, ends_m:2.2, north: n > -11000 || (n > -11600 && e > 4330)});
     }
   });
   return {

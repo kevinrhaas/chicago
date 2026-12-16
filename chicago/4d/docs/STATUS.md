@@ -1,3 +1,16 @@
+## Distant broadleaf crowns (15 December 2026)
+
+T-4345 puts a separate leaf silhouette on each face of a distant spray.
+The two faces share an edge and turn in different directions. At the
+same triangle count this covers more surface area. Device frame times
+and the effect on battery life are unverified. The most distant street
+canopy still switches to a solid mass in the haze.
+
+Run `node tools/test_tree_forms_t4286.mjs` for 36 horizontal views of
+each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
+for the colour and shadow masks. See L-distant-sprays for the limits
+of the reconstruction.
+
 ## Heights of broadleaf branches (15 December 2026)
 
 T-4341 varies the elevation of limbs and shoots and follows their sockets into
@@ -50,6 +63,14 @@ and the fine structure of the branches belong to closer views.
 Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
+
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Residents on ordinary walks in 1812 and 1835 can look toward the river.
+An 1835 sign or a 1904 garden can catch the eye. Walkers may exchange
+a nod. The original route survives the change to a detailed figure, even
+at its far end. At the 1893 fair, a passing visitor can look up at the
+Ferris Wheel or stop to admire the fountain or the Republic.
 
 ## Walking while a street loads (T-4346, 15 December 2026)
 
