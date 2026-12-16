@@ -31,7 +31,7 @@ walk, turn away and return. The same trim should appear on each visit.
 | South | 961 | −2517 | core_0076_018_n_02, spacing between houses |
 | Wabash | 981.65 | −598 | Face east toward the villa, gate and garden |
 | DeKoven | −316.5 | −2047.8 | Face north across the flower bed, then switch to winter |
-| Downtown | 699.9 | −562.4 | Face east and look up at the shop cornices |
+| Downtown | 1030.61 | −251.93 | Face south, look up 17° above the striped awnings at the paired brackets and attic lights |
 
 The original tour rings and Michigan Avenue keep their detailed fronts.
 Beyond them, the walker draws one nearby 25 m square per frame from the
@@ -39,3 +39,13 @@ existing building index. Light, Balanced and Full retain up to 24, 42 and
 64 nearby houses respectively. An 8 m margin keeps a boundary from toggling
 on a short step back. High flight and fire playback release the temporary
 geometry. The fixed fronts retain their existing fire handling.
+
+## Observations
+
+At the North, West and South stands, the July walkthrough settled at
+36, 24 and 23 nearby detailed houses on Full, and 9, 11 and 6 on Light.
+The North Side batch went from 36 to zero during fire playback at noon
+on 9 October, then returned to 36 after leaving playback. At DeKoven
+the paired flower beds disappear under the snow in winter. The winter
+shrubs show branches. These readings were taken in Chromium at 1280 × 800
+and in a 390 × 780 phone viewport for the Light pass.
