@@ -10,14 +10,47 @@ The Union News survey supplies the ground outlines and orientation. The elevatio
 
 Paint, planting, concealed sides, small ornaments, exact letters, flags, stair counts and short path connections are reconstructions. Doors remain closed. No interiors were added.
 
+## A closer look at three photographed fronts
+
+The readings below use `shepp_1893_fair_photographs` and `werner_1894_fair_photographs`. The latter volume records the fair after the fact. Neither volume gives an exposure date for these views. The photographs guide the architecture. They cannot settle the position of a flag, a particular door leaf or the precise colors on July 1.
+
+### California
+
+Compare the corner at the left of [Shepp’s view, p. 351](https://archive.org/download/sheppsworldsfair00shep_0/page/351.jpg) with the larger corner in [Werner, p. 233](https://archive.org/download/aas8217.0001.001.umich.edu/page/233.jpg). Two tiers of openings rise above the three straight slots on the long wall. A horizontal bar crosses each opening below its rounded head. The end wall has three smaller arched heads. Both nearby corner roofs in these photographs are domed. The wing grilles have two rows of crosses below the spring line.
+
+The four corner towers now have hollow chambers with arched reveals on all four sides. Compare the changing view through adjoining openings as you round the corner. Werner mentions mission bells in the towers. The single hanging bell near each upper wing opening, its scale, the 34 cm reveals and the repetition at the far end are estimates. Both detail settings retain the two rows of crosses. Light draws fewer vertical divisions.
+
+### Indiana
+
+[Shepp, p. 381](https://archive.org/download/sheppsworldsfair00shep_0/page/381.jpg) and [Werner, p. 247](https://archive.org/download/aas8217.0001.001.umich.edu/page/247.jpg) show the divisions of the upper windows and the deep, stepped corbels below the tower gallery. The [Jarvis stereo pair](https://tile.loc.gov/storage-services/service/pnp/stereo/1s40000/1s46000/1s46500/1s46593v.jpg) shows the dormer pinnacles from the end. The two small windows beside the tower gable have square heads and a horizontal dividing bar. The model uses paired and triple sashes along the veranda. Full draws three projecting courses on each bracket. Light keeps the outer slope.
+
+The portal towers look close in height in the stereo pair. The registered high eastern spire follows the 150 ft reading above. The photographs do not resolve the discrepancy with Cameron’s 120 ft or establish a separate elevation for every mark on the plan. The difference in the modeled tower heights remains provisional.
+
+### Virginia
+
+Look along the shaded porch in [Shepp, p. 435](https://archive.org/download/sheppsworldsfair00shep_0/page/435.jpg). Two shuttered windows on either side of the pedimented door precede narrower openings reaching the floor. The model interprets these as side doors. At the right end of the building the half-round window head sits above two shorter side lights. The end facing away from the camera repeats that group. The profile of the sill and the radial glazing bars are inferred.
+
+[Werner, p. 245](https://archive.org/download/aas8217.0001.001.umich.edu/page/245.jpg) records the rail around the roof of the portico. It returns to the house at both ends. Its post spacing, the recessed faces on the eight square columns, the chimney caps and the closed doors are reconstructions.
+
+### Visitor views
+
+These positions are on mapped paving at walking height. They are useful for comparing details with the plates. They do not reproduce the original camera registrations. Coordinates are local metres, heading is degrees clockwise from north and pitch is degrees above horizontal.
+
+| View | East | North | Heading | Pitch |
+| --- | ---: | ---: | ---: | ---: |
+| California corner towers and wing | 4271 | −10934 | 296.57 | 22 |
+| Indiana western portal | 4279.85 | −10839.89 | 109.88 | 22 |
+| Virginia porch and roof | 4576.5 | −10483 | 334 | 9 |
+| Virginia doorway | 4562 | −10473.5 | 4.58 | 11 |
+
 ## Verification
 
-Run `node tools/test_state_houses_two_1893.mjs` in the 4D directory. The isolated test uses the 1893 heightfield, compiled paving, nearby district footprints, actual Three.js batches and the walker. It checks a pickable roof, valid normals, wind data where present, the drawn tread heights, approach paving, ascent, stopping before the door and returning to grade on all eleven stair flights in both tiers. This does not measure browser or phone performance.
+Run `node tools/test_state_houses_two_1893.mjs` in the 4D directory. The isolated test uses the 1893 heightfield, compiled paving, nearby district footprints, actual Three.js batches and the walker. It checks a pickable roof, valid normals, wind data where present, the drawn tread heights, approach paving, ascent, stopping before the door and returning to grade on all eleven stair flights in both tiers. Additional rays check the open bell chambers along both axes, the hanging bells, the Indiana window and bracket profiles and the Virginia doors, porch rail and side lights. This does not measure browser or phone performance.
 
 | Building | Full triangles | Light triangles | Flights |
 |---|---:|---:|---:|
-| California | 14,628 | 5,876 | 4 |
+| California | 15,182 | 7,404 | 4 |
 | Florida | 9,562 | 3,197 | 1 |
-| Indiana | 13,788 | 7,236 | 4 |
+| Indiana | 15,028 | 7,210 | 4 |
 | Missouri | 10,095 | 4,301 | 1 |
-| Virginia | 3,556 | 1,476 | 1 |
+| Virginia | 5,442 | 2,436 | 1 |

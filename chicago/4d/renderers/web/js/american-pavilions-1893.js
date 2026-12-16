@@ -379,6 +379,19 @@ function drawColombia(...args) {
   }
 }
 
+// A projecting semicircular moulding. Close the underside so a visitor
+// on the steps can see the return between the two rings.
+function archivolt(face,light,x,y,r,t,z,back) {
+  const n=light?8:16;
+  const at=(i,a,d)=>[x+a*Math.cos(i*pi/n),y+a*Math.sin(i*pi/n),d];
+  for(let i=0;i<n;i++) {
+    const p=at(i,r,z),q=at(i+1,r,z),u=at(i,r+t,z),v=at(i+1,r+t,z);
+    face(white,p,u,v,q);
+    face(shade,p,q,at(i+1,r,back),at(i,r,back));
+    face(stone,u,at(i,r+t,back),at(i+1,r+t,back),v);
+  }
+}
+
 // Arnold plate 76. Recessed door panels, reliefs in the fanlights,
 // marble-coloured piers with dark green and gold swags on both wings.
 function drawVenezuela(...args) {
@@ -391,13 +404,14 @@ function drawVenezuela(...args) {
   const central=[pts[4],pts[5],pts[10],pts[11]];
   walls(central,6.42,9.84,cream,iron);
   const dome=middle(central);
-  // Plate 76 fixes the shallow silhouette. The Directory (p. 145)
-  // describes iron and glass. The number of glazing bars is inferred.
-  const spring=oval(dome,6.5,9.53,light?10:24);
-  const courses=[[1,9.84],[.89,10.71,glass],[.64,11.45,glass],
-    [.31,11.93,glass],[.08,12.05,iron]];
+  // Plate 76 and the opposite Field Museum view both show the glass
+  // rising well above the crest. The Directory (p. 145) describes
+  // the ironwork. The lengths and number of glazing bars are inferred.
+  const spring=oval(dome,6.5,9.53,light?12:24);
+  const courses=[[1,9.84],[.89,11.31,glass],[.88,11.37,iron],
+    [.64,12.54,glass],[.62,12.6,iron],[.31,13.31,glass],[.08,13.48,iron]];
   loft(spring,...courses);
-  if(!light) for(let k=0;k<spring.length;k++) {
+  for(let k=0;k<spring.length;k++) {
     const {face,w}=frame(k,spring);
     const a=spring[k], b=spring[(k+1)%spring.length];
     const dx=dome[0]-a[0], dz=dome[1]-a[1], u=(b[0]-a[0])/w, v=(b[1]-a[1])/w;
@@ -408,37 +422,61 @@ function drawVenezuela(...args) {
       face(iron,rib(lo,-1),rib(lo,1),rib(hi,1),rib(hi,-1));
     }
   }
-  finial(dome,12.05,.36);
+  // The stepped foot, round knop and pointed tip are distinct at the
+  // top of plate 76. The moulding profile is reconstructed.
+  loft(oval(dome,.39,.39,light?6:12),[1,13.48],[1,13.61,stone],
+    [.54,13.72,iron],[.54,13.91,iron],[.93,14.12,iron],
+    [1,14.31,brass],[.42,14.39,iron],[0,14.82,iron]);
+  // Shepp p. 485 and the Field Museum views show the curved end
+  // profile and a continuous horizontal ridge on each side wing.
   for(const s of signs) {
-    const {xy}=frame(s<0?2:6);
-    const roof=[xy(-4.39,0),xy(4.39,0),xy(4.39,10),xy(-4.39,10)];
-    loft(roof,[1,6.42],[.93,7.19,iron],[.74,7.89,zinc],[.44,8.21,zinc]);
+    const {face,w}=frame(s<0?1:7);
+    const run=frame(s<0?2:6).w, n=light?8:16;
+    const edge=(i,d,lift=0)=>[-w*.49*Math.cos(i*pi/n),6.42+lift+1.79*Math.sin(i*pi/n),d];
+    for(let k=0;k<n;k++) {
+      const a=edge(k,.04),b=edge(k+1,.04);
+      face(zinc,a,b,edge(k+1,run),edge(k,run));
+      face(iron,[0,6.42,.04],b,a);
+      if(!light) for(const z of row(5,run)) {
+        const d=z+run/2;
+        face(iron,edge(k,d-.027,.018),edge(k+1,d-.027,.018),
+          edge(k+1,d+.027,.018),edge(k,d+.027,.018));
+      }
+    }
     flag(frame(4).xy(s*5.72,.96),9.83,2.43,[yellow,blue,red]);
   }
   for(let i=0;i<pts.length;i++) {
-    const {w,cornice,pane,pier,face,panel}=frame(i);
+    const {w,cornice,pane,pier,face,panel,rosette}=frame(i);
     cornice(.79,.2,stone);
     if(i===4||i===10) continue;
     cornice(6.18,.24);
     const front=i===2||i===6;
-    const n=Math.max(1,Math.round(w/3));
-    const gap=(w-.6)/n;
     if(!front) {
+      const n=Math.max(1,Math.round(w/3));
       for(const x of row(n,w)) pane(x,1.41,1.71,4.48);
       continue;
     }
-    for(let j=0;j<=n;j++) {
-      const x=(j-n/2)*gap;
-      pier(x,.18,1.12,5.91);
-      panel(x-.1,x+.1,-.29,5.17,5.54,brass);
-      if(j===n) continue;
-      const at=(t,h)=>[x+t*gap,5.23-3.37*t*(1-t)+h,-.34];
-      const pieces=light?5:12;
-      for(let k=0;k<pieces;k++) {
-        const a=k/pieces,b=(k+1)/pieces;
-        face(k%2?green:iron,at(a,0),at(b,0),at(b,.22),at(a,.22));
+    // Three pendants per wing, with half festoons at the returns.
+    for(const side of signs) pier(side*(w/2-.26),.21,1.12,5.91);
+    const gap=(w-.86)/3;
+    for(const x of [-gap,0,gap]) {
+      pier(x,.21,1.12,5.91);
+      for(const dx of [-.135,0,.135]) panel(x+dx-.022,x+dx+.022,-.29,1.22,4.84,deep);
+      panel(x-.26,x+.26,-.31,5.14,5.57,brass);
+      rosette(x,5.39,.29,-.32);
+      for(const sign of signs) {
+        const at=(t,h)=>[x+sign*gap*.5*t,5.17-.86*t*(2-t)+h,-.36];
+        const pieces=light?3:7;
+        for(let k=0;k<pieces;k++) {
+          const a=(sign>0?k:k+1)/pieces,b=(sign>0?k+1:k)/pieces;
+          face(k%2?green:iron,at(a,0),at(b,0),at(b,.2),at(a,.2));
+        }
       }
-      face(green,[x,2.67,-.35],[x+.15,5.38,-.35],[x-.15,5.38,-.35]);
+      const leaves=light?5:11;
+      for(let j=0;j<leaves;j++) {
+        const y=5.14-2.32*j/leaves,d=.22-.16*j/leaves;
+        face(j%2?green:iron,[x,y-3.1/leaves,-.41],[x+d,y,-.38],[x-d,y,-.38]);
+      }
     }
   }
   for(let i=0;i<4;i++) {
@@ -450,40 +488,80 @@ function drawVenezuela(...args) {
       continue;
     }
     steps(11.8,.99,6);
+    // Plate 76 shows a row of pointed leaves against the glazing.
+    ledge(-w/2,w/2,-.33,9.61,9.83,stone);
+    for(const x of row(36,w-.2)) {
+      face(green,[x-.18,9.83,-.13],[x+.18,9.83,-.13],[x,10.24,-.08]);
+      if(!light) face(brass,[x-.11,9.83,-.14],[x+.11,9.83,-.14],[x,10.13,-.11]);
+    }
     for(const x of [-6.04,-2.3,2.3,6.04]) {
       pier(x,.41,1.01,8.73);
-      panel(x-.36,x+.36,-.29,7.81,8.47,green);
-      if(!light) {
-        for(const dx of [-.23,0,.23])
-          face(brass,[x,7.82,-.31],[x+dx+.08,8.48,-.31],[x+dx-.08,8.48,-.31]);
-        // The four front piers in plate 76 carry pendants of leaves
-        // below the cartouches. Keep their relief against the pier.
-        ledge(x-.44,x+.44,-.34,7.69,7.78,white,-.25);
-        rosette(x,6.83,.32,-.29);
-        for(let j=0;j<8;j++) {
-          const y=6.51-j*.215,d=.36-.03*j;
-          face(j%2?green:iron,[x,y-.3,-.33],[x+d,y,-.28],
-            [x,y-.08,-.35],[x-d,y,-.28]);
-        }
+      ledge(x-.47,x+.47,-.38,7.62,7.76,stone,-.25);
+      ledge(x-.54,x+.54,-.42,8.52,8.73,white,-.25);
+      panel(x-.36,x+.36,-.29,7.77,8.51,green);
+      for(const sign of signs) {
+        const u=x+sign*.28;
+        rosette(u,8.32,.18,-.32);
+        face(stone,[x,7.77,-.36],[u+.09,8.22,-.31],[u-.09,8.22,-.31]);
+      }
+      if(!light) for(const dx of [-.23,0,.23])
+        face(brass,[x,7.82,-.31],[x+dx+.08,8.48,-.31],[x+dx-.08,8.48,-.31]);
+      // The four front piers in plate 76 carry pendants of leaves
+      // below the cartouches. Keep their relief against the pier.
+      rosette(x,6.83,.32,-.29);
+      const count=light?4:8;
+      for(let j=0;j<count;j++) {
+        const y=6.51-j*1.72/count,d=.36-.24*j/count;
+        face(j%2?green:iron,[x,y-2.4/count,-.33],[x+d,y,-.28],
+          [x,y-.64/count,-.35],[x-d,y,-.28]);
       }
     }
     for(const x of [-4.18,0,4.18]) {
-      const r=x?1.36:1.78;
-      arch(x,6.31,r,shade);
-      arch(x,6.31,r-.14,white,-.12);
-      const num=light?10:22;
-      for(let k=0;k<num;k++) {
-        const p=(i,r)=>[x+r*Math.cos(2*pi*i/num),6.56+r*Math.sin(2*pi*i/num),-.18];
-        face(k%2?green:iron,p(k,.69),p(k,.83),p(k+1,.83),p(k+1,.69));
-        if(x!==0 && !light) face(green,p(k,.83),p(k+.7,.94),p(k+1,.83));
+      const r=x?1.36:1.78, jamb=x?.84:1.26;
+      // Frame each rectangular opening independently below the
+      // concentric mouldings. The narrow flutes stop at the impost.
+      for(const sign of signs) {
+        const u=x+sign*(jamb+.28);
+        ledge(u-.108,u+.108,-.216,1,5.84,stone);
+        ledge(u-.157,u+.157,-.296,5.84,6.04,white);
+        if(!light) for(const t of [-.05,.05]) panel(u+t-.014,u+t+.014,-.23,1.14,5.8,shade);
+        rosette(u,5.62,.16,-.237);
+      }
+      ledge(x-jamb-.14,x+jamb+.14,-.18,5.21,5.29,stone);
+      arch(x,6.14,r,shade);
+      arch(x,6.14,r-.14,white,-.12);
+      archivolt(face,light,x,6.14,r-.12,.115,-.246,-.063);
+      archivolt(face,light,x,6.14,r+.07,.13,-.19,0);
+      // Scrollwork below the eaves, repeated over each of the three bays.
+      rosette(x,9.21,.205,-.06);
+      for(const sign of signs) for(let j=0;j<6;j++) {
+        const u=x+sign*(.2+j*.166), y=9.22+.063*Math.cos((j+2)*pi/3);
+        face(green,[u,y-.092,-.097],[u+.131,y,-.084],[u,y+.085,-.1],[u-.13,y,-.084]);
       }
       if(x===0) {
-        relief('VENEZUELA',0,6.31,-.174,3.32,.32,1.12);
-        face(brass,[-.47,6.29,-.16],[0,6,-.16],[.47,6.29,-.16]);
-        panel(-.47,.47,-.16,6.29,7.12,brass);
-        panel(-.38,.38,-.18,6.32,6.69,blue);
-        panel(-.38,0,-.18,6.69,7.05,red);
-      } else if(!light) relief(x<0?'COLON':'BOLIVAR',x,6.44,-.163,1.17,.23);
+        relief('VENEZUELA',0,6.23,-.174,3.32,.32,1.12);
+        face(brass,[-.38,6.22,-.16],[0,5.96,-.16],[.38,6.22,-.16]);
+        panel(-.38,.38,-.16,6.22,6.95,brass);
+        panel(-.31,.31,-.18,6.23,6.56,blue);
+        panel(-.31,0,-.18,6.56,6.88,red);
+        // The two sprays diverge around the shield. Individual stars
+        // and the small figures within the arms remain schematic.
+        for(const sign of signs) for(let j=0;j<7;j++) {
+          const u=sign*(.23+.32*Math.sin((j+1)*pi/10)),y=6.01+j*.134;
+          const a=[u,y-.1,-.205], b=[u+sign*.226,y+.156,-.18], c=[u,y+.192,-.202];
+          if(sign>0) face(green,a,b,c); else face(green,c,b,a);
+        }
+        if(!light) for(let j=-3;j<=3;j++)
+          rosette(.94*Math.sin(.28*j),6.23+.94*Math.cos(.28*j),.079,-.176);
+      } else {
+        const num=light?12:24;
+        const p=(k,r)=>[x+r*Math.cos(2*pi*k/num),6.45+r*Math.sin(2*pi*k/num),-.18];
+        for(let k=0;k<num;k++) {
+          face(k%2?green:iron,p(k,.69),p(k,.83),p(k+1,.83),p(k+1,.69));
+          if(!light) face(green,p(k,.83),p(k+.73,.901),p(k+1,.83));
+        }
+        relief(x<0?'COLON':'BOLIVAR',x,6.34,-.163,1.17,.23);
+      }
     }
   }
 }
@@ -491,7 +569,7 @@ function drawVenezuela(...args) {
 // Guatemala's four corner domes surround an open cloister, not a fifth
 // central tower. Shepp describes brown stucco, green and gilded details.
 function drawGuatemala(...args) {
-  const {pts,base,light,floor,walls,loft,frame,flag,finial}=shop(...args);
+  const {pts,base,light,floor,walls,loft,frame,flag}=shop(...args);
   const plaster='#c7a17a',green='#476450',cap='#ac8462';
   const [x,z]=middle(pts);
   // The Directory (p. 127) gives a square 33 ft cloister. Follow the
@@ -527,38 +605,86 @@ function drawGuatemala(...args) {
     }
   }
   for(let i=0;i<4;i++) {
-    const {w,xy,pane,arch,pier,panel,steps,ledge,relief,rosette}=frame(i);
+    const {w,xy,pane,arch,pier,panel,steps,ledge,relief,rosette,face}=frame(i);
     const end=w/2-7.7;
     const j=(i+1)%4, a=pts[i],b=pts[j];
     floor([a,b,court[j],court[i]],10.63,zinc);
     for(const h of [.85,7.51,10.25]) ledge(-end,end,-.21,h,h+.26,stone);
     for(const s of signs) {
-      for(const x of [5.24,7.55]) pane(x*s,1.21,1.74,4.67);
-      for(const x of [4.92,6.68,8.45]) pane(x*s,1.01,8.12,9.18);
+      if(i===1) {
+        // Shepp p. 467 shows one divided sash below a blind lunette
+        // on each return of the entrance, with a low screen above.
+        const c=s*(end+3.94)/2;
+        pane(c,2.04,1.89,4.58,'rect');
+        panel(c-.071,c+.071,-.153,1.86,4.6,white);
+        ledge(c-1.19,c+1.19,-.21,4.58,4.72,stone);
+        arch(c,4.72,1.02,plaster);
+        archivolt(face,light,c,4.72,1.02,.13,-.19,0);
+        for(const dx of [-.46,.46]) arch(c+dx,4.72,.4,cap,-.094);
+        rosette(c,5.32,.24,-.135);
+        for(const h of [6.21,7.14,8.43,9.95]) panel(c-2.38,c+2.38,-.09,h,h+.098,stone);
+        for(const t of row(4,4.6)) arch(c+t,7.76,.42,green);
+        for(const t of row(2,4.75)) {
+          pane(c+t,1.32,8.61,9.18);
+          panel(c+t-.06,c+t+.06,-.141,8.6,9.22,stone);
+        }
+      } else {
+        for(const x of [5.24,7.55]) pane(x*s,1.21,1.74,4.67);
+        for(const x of [4.92,6.68,8.45]) pane(x*s,1.01,8.12,9.18);
+      }
       pier(3.41*s,.38,1.12,8.81,stone);
       panel(3.41*s-.13,3.41*s+.13,-.29,2.18,7.41,green);
     }
     if(i===1) {
       steps(5.3,1.12,7);
-      // The second view shows the square surround projecting around
-      // the round head and the field of the inscription.
-      for(const s of signs) {
-        const x=s*2.72;
-        ledge(x-.17,x+.17,-.18,1.12,7.05,stone);
-        ledge(x-.25,x+.25,-.26,1.12,1.55,cap);
-        ledge(x-.25,x+.25,-.26,4.59,4.76,cap);
-        if(!light) {
-          panel(x-.069,x+.069,-.194,1.61,4.53,green);
-          rosette(s*2.28,6.48,.32,-.07);
-          rosette(x,5.57,.14,-.19);
+      // The square porch projects above the entrance arch. Keep the
+      // stair's full width between the two pairs of outer pilasters.
+      for(const sign of signs) {
+        const x=sign*3.19;
+        ledge(x-.53,x+.53,-.69,1.12,7.03,plaster);
+        for(const dx of [-.27,.27]) {
+          const u=x+dx;
+          ledge(u-.173,u+.173,-.77,1.12,6.84,stone,-.68);
+          panel(u-.095,u+.095,-.792,1.73,6.33,cap);
+          if(!light) for(const y of row(9,4.41))
+            rosette(u,4.05+y,.101,-.81);
         }
+        for(const h of [1.12,6.62]) ledge(x-.54,x+.54,-.854,h,h+.36,white,-.69);
+        rosette(x,6.41,.23,-.79);
+        rosette(x,7.74,.38,-.78);
+        const impost=sign*2.51;
+        ledge(impost-.34,impost+.34,-.54,4.56,4.76,white);
       }
-      ledge(-3.21,3.21,-.29,7.04,8.16,stone);
-      relief('GUATEMALA',0,7.36,-.32,4.41,.48);
-      ledge(-3.89,3.89,-.37,8.59,8.88,white);
-      arch(0,8.86,1.6,stone,-.25);
-      arch(0,8.86,1.25,cap,-.3);
-      rosette(0,9.33,.84,-.33);
+      archivolt(face,light,0,4.76,2.22,.19,-.47,-.04);
+      ledge(-.18,.18,-.53,6.94,7.21,white,-.43);
+      ledge(-3.72,3.72,-.74,7,8.54,stone);
+      ledge(-3.8,3.8,-.82,7,7.21,white,-.74);
+      relief('GUATEMALA',0,7.524,-.808,4.41,.48);
+      for(const t of row(light?16:26,7.68))
+        ledge(t-.079,t+.079,-.995,8.32,8.61,white,-.73);
+      ledge(-4,4,-1.08,8.59,8.88,white);
+      // Scrolled shoulders carry a fluted shell and an oval shield.
+      for(const sign of signs) {
+        const at=(t,h)=>[sign*(.36+t*2.98),8.9+1.34*(1-t)**2+h,-.72];
+        for(let k=0;k<9;k++) {
+          const a=(k+(sign<0?1:0))/9,b=(k+(sign>0?1:0))/9;
+          const root=t=>[sign*(.36+t*2.98),8.88,-.72];
+          face(stone,root(a),root(b),at(b,0),at(a,0));
+          face(white,at(a,0),at(b,0),at(b,.115),at(a,.115));
+        }
+        rosette(sign*1.05,9.32,.29,-.76);
+      }
+      const point=(i,x,y,d)=>[x*Math.cos(pi*i/12),9.64+y*Math.sin(pi*i/12),d];
+      const tip=j=>point(j,j%2?.99:1.15,j%2?.99:1.15,-.78);
+      for(let k=0;k<12;k++) face(k%2?white:stone,[0,9.64,-.832],tip(k),tip(k+1));
+      for(let k=0;k<24;k++) {
+        face(stone,[0,9.62,-.86],point(k,.69,.75,-.86),point(k+1,.69,.75,-.86));
+        face(white,point(k,.69,.75,-.89),point(k,.8,.82,-.87),
+          point(k+1,.8,.82,-.87),point(k+1,.69,.75,-.89));
+      }
+      rosette(0,9.61,.5,-.887);
+      for(const t of row(31,w-15.4))
+        face(stone,[t-.26,10.63,-.058],[t+.26,10.63,-.058],[t,10.92,-.023]);
     } else for(const p of [-1.31,1.31]) pane(p,1.57,1.9,5.12);
 
     // Chamfer the four corners above the square plinth. The steep facets
@@ -567,33 +693,52 @@ function drawGuatemala(...args) {
     const tower=[a,xy(r,0),xy(r,7.7),xy(l,7.7)];
     walls(tower,10.63,12.64,plaster,cap);
     for(const k of [0,3]) {
-      const {pane,pier,panel,ledge,rosette}=frame(k,tower);
+      const {pane,pier,panel,ledge,rosette,face}=frame(k,tower);
       for(const s of signs) {
         pier(s*3.42,.34,.92,12.15,stone);
-        panel(s*3.42-.14,s*3.42+.14,-.29,2.21,10.81,green);
-        rosette(s*3.42,11.24,.31,-.29);
+        const c=s*3.42;
+        for(const y of [1.6,6.87,11.54]) {
+          panel(c-.293,c+.293,-.28,y-.28,y+.28,cap);
+          rosette(c,y,.28,-.315);
+        }
+        for(const [y,h] of [[4.42,1.76],[9.13,1.36]]) {
+          face(green,[c,y-h,-.29],[c+.104,y,-.29],[c,y+h,-.29],[c-.104,y,-.29]);
+          if(!light) for(const j of [-2,-1,0,1,2]) rosette(c,y+.32*h*j,.145,-.31);
+        }
       }
       for(const h of [.85,6.91,11.89,12.34]) ledge(-3.85,3.85,-.31,h,h+.21,stone);
-      pane(0,1.91,1.95,5.02,'rect');
-      pane(0,2.07,8.05,9.98);
-      panel(-.079,.079,-.12,8.05,9.94,stone);
+      for(const h of [2,6.48,7.62,11.12]) panel(-3.07,3.07,-.059,h,h+.106,stone);
+      pane(0,1.91,2.26,5.02,'rect');
+      pane(0,2.07,8.05,9.74);
+      ledge(-1.24,1.24,-.22,9.68,9.77,white);
+      archivolt(face,light,0,9.74,1.055,.13,-.183,0);
+      panel(-.079,.079,-.184,8.05,9.69,stone);
+      ledge(-3.97,3.97,-.493,12.47,12.655,white,-.31);
     }
     const p=middle(tower);
     const dome=oval(p,3.93,3.93,8);
     loft(dome,[1,12.64],[.82,13.55,green],[.85,13.78,brass],
       [.68,14.88,cap],[.43,15.66,cap],[.17,16.04,brass]);
-    if(!light) for(let k=0;k<8;k++) {
+    // The two falling swags follow each sloping roof facet, visible
+    // as nested rings in plate 78 even at the far end of the pond.
+    for(let k=0;k<8;k++) {
       const {w,face}=frame(k,dome);
       const at=(t,h)=>{
-        const y=14.77-1.8*t*(1-t)+h, scale=.85-.17*(y-13.78)/1.1;
-        return [(t-.5)*w*scale,y,3.93*Math.cos(pi/8)*(1-scale)-.03];
+        const y=14.755-1.72*t*(1-t)+h;
+        const scale=y<14.88?.85-.17*(y-13.78)/1.1:.68-.25*(y-14.88)/.78;
+        return [(t-.5)*w*scale,y,3.93*Math.cos(pi/8)*(1-scale)-.055];
       };
-      for(let j=0;j<6;j++) {
-        const a=j/6,b=(j+1)/6;
-        face(brass,at(a,0),at(b,0),at(b,.11),at(a,.11));
+      const n=light?3:6;
+      for(let j=0;j<n;j++) {
+        const a=j/n,b=(j+1)/n;
+        face(stone,at(a,0),at(b,0),at(b,.105),at(a,.105));
+        face(brass,at(a,.59),at(b,.59),at(b,.705),at(a,.705));
       }
     }
-    finial(p,16,.27);
+    loft(oval(p,.427,.427,light?6:10),[.68,16.04],[1,16.14,stone],
+      [.62,16.34,white],[.88,16.47,brass],[.62,16.71,brass],[0,16.82,stone]);
+    // Two slender unflagged poles show behind the front pair in plate 78.
+    if(i===0||i===3) walls(oval(p,.055,.055,4),16.64,19.91,deep,brass);
     if(i===2) flag(p,16.08,2.88,[sky,cream,sky],{vertical:true,bands:1});
     if(i===1) flag(p,16.08,2.88,[red,cream],{canton:blue,bands:13});
   }
@@ -636,7 +781,7 @@ function drawBrazil(...args) {
     doors:[[0,westRadius]], arched:true
   });
   for(let i=0;i<pts.length;i++) {
-    const {w,xy,panel,pier,pane,cornice,pediment,steps,rosette,ledge}=frame(i);
+    const {w,xy,panel,pier,pane,cornice,pediment,steps,rosette,ledge,face}=frame(i);
     const front=[1,8,13,20].includes(i);
     const bay=front?(w-1.98):w-.59;
     cornice(1.31,.22,stone);
@@ -645,10 +790,48 @@ function drawBrazil(...args) {
     if(w<2.3) continue;
     if(front) {
       pediment(0,w/2-.35,12.89,2.12);
-      rosette(0,13.81,.65,-.34);
+      // Plate 74 resolves the date on the escutcheon at the west
+      // apex. Only that face is legible. Frame the inclined cornices
+      // and carry the scrolls over the ridge of all four arms.
+      const peak=w/2-.35;
+      for(const sign of signs) {
+        const u=sign*peak;
+        const a=[0,14.97,-.42],b=[u,12.85,-.42],c=[u,13.02,-.42],d=[0,15.14,-.42];
+        if(sign>0) face(white,a,b,c,d); else face(white,d,c,b,a);
+        const e=[0,15.14,.34],f=[u,13.02,.34];
+        if(sign>0) face(stone,d,c,f,e); else face(stone,e,f,c,d);
+        rosette(sign*.72,14.44,.31,-.43);
+        for(let j=1;j<=4;j++) {
+          const t=j*.175, x=sign*peak*t, y=14.45-2.12*t;
+          panel(x-.096,x+.096,-.36,y-.083,y+.082,shade);
+        }
+      }
+      const ovalPoint=(k,r,d)=>[.58*r*Math.cos(k*pi/8),14.03+.64*r*Math.sin(k*pi/8),d];
+      for(let k=0;k<16;k++) {
+        face(white,[0,14.03,-.43],ovalPoint(k,1,-.43),ovalPoint(k+1,1,-.43));
+        face(stone,ovalPoint(k,1,-.43),ovalPoint(k,1.21,-.515),
+          ovalPoint(k+1,1.21,-.515),ovalPoint(k+1,1,-.43));
+      }
+      if(i===1) lettering(face,'1893',0,13.91,-.45,.74,.244,deep,'roman');
+      else rosette(0,14.03,.416,-.46);
+      finial(xy(0,-.035),15.09,.236);
       const r=bay*.202;
       for(const y of [1.53,7.48]) {
         if(i!==1||y>2) pane(0,2*r,y,y+3.21);
+        if(y>2) {
+          archivolt(face,light,0,y+3.21,r+.016,.091,-.197,-.06);
+          // Large rectangular panes under the three dark heads.
+          for(const [x,half] of [[0,r],[-.366*bay,.111*bay],[.366*bay,.111*bay]]) {
+            const n=x===0?4:2;
+            for(let j=1;j<n;j++) {
+              const u=x-half+2*half*j/n;
+              panel(u-.019,u+.019,-.133,y,y+3.21,white);
+            }
+            panel(x-half,x+half,-.148,y+1.94,y+1.99,white);
+          }
+          ledge(-bay/2,bay/2,-.28,y+.45,y+.552,white);
+          for(const t of row(light?14:22,bay)) panel(t-.044,t+.044,-.173,y-.04,y+.45,stone);
+        }
         for(const sign of signs) {
           const sideLight=sign*.366*bay;
           pane(sideLight,.222*bay,y,y+3.21);
@@ -685,7 +868,9 @@ function drawBrazil(...args) {
             [1.07,8.31,stone],[.94,8.44,white],[.87,11.55,white],
             [1.39,11.91,stone],[1.39,12.31,white]);
         }
+        ledge(x-.52,x+.52,-.51,12.11,12.39,stone);
         pier(x,.42,12.75,13.85,white);
+        ledge(x-.49,x+.49,-.34,13.74,13.98,white);
         finial(p,13.85,.21);
         if(!light) flag(p,14.13,1.16,['#315940'],{tip:0});
       }
@@ -696,12 +881,27 @@ function drawBrazil(...args) {
         const width=Math.min(1.54,bay/n*.73);
         for(const y of [1.95,7.49]) pane(x,width,y,y+3.16,Math.abs(x)<.1?'arch':'rect');
       }
-      if(!light) pier(-w/2+.14,.139,1.55,12.28);
+      // Paired shafts punctuate the returns in the Directory view.
+      // Leave a narrow pier on the short chamfers between the arms.
+      for(const sign of signs) {
+        const x=sign*(w/2-.17);
+        if(w<3.4) {
+          pier(x,.139,1.55,12.28);
+          continue;
+        }
+        const shaft=oval(xy(x,-.146),.168,.168,light?4:8);
+        if(light) walls(shaft,4.13,12.22,white,stone);
+        else loft(shaft,[1.29,4.13],[1.29,4.29,stone],[1,4.4,white],
+          [.92,11.84,white],[1.44,12.03,stone],[1.44,12.24,white]);
+        ledge(x-.201,x+.201,-.317,1.5,4.14,stone);
+        ledge(x-.24,x+.24,-.372,12.18,12.43,white);
+      }
     }
     for(const y of front?[6.82]:[6.82,12.77]) {
-      panel(-bay/2,bay/2,-.17,y+.55,y+.68,white);
-      const n=Math.ceil(bay/(light?.55:.31));
-      for(const x of row(n,bay)) panel(x-.054,x+.054,-.14,y,y+.56,stone);
+      const width=y>12?w-.17:bay;
+      panel(-width/2,width/2,-.17,y+.55,y+.68,white);
+      const n=Math.ceil(width/(light?.55:.31));
+      for(const x of row(n,width)) panel(x-.054,x+.054,-.14,y,y+.56,stone);
     }
     if(!light) for(const x of row(Math.floor(w/.53),w))
       panel(x-.114,x+.114,-.138,12.03,12.24,white);
@@ -715,11 +915,24 @@ function drawBrazil(...args) {
   for(let k=0;k<drum.length;k++) {
     const {w,panel,face}=frame(k,drum);
     panel(-w*.38,w*.38,-.04,15.05,16.17,shade);
-    if(light) continue;
-    panel(-w*.33,w*.33,-.063,15.16,16.08,stone);
+    if(!light) panel(-w*.33,w*.33,-.063,15.16,16.08,stone);
     const arc=[[1.03,16.99],[.95,19.01],[.75,20.93],[.44,22.18],[.22,22.52]];
     const rib=(i,s)=>[s*.044,arc[i][1],(1-arc[i][0])*5.47*Math.cos(pi/drum.length)-.043];
     for(let j=0;j<4;j++) face(iron,rib(j,-1),rib(j,1),rib(j+1,1),rib(j+1,-1));
+    // Four raised oval surrounds between the ribs, each sloping with
+    // the first two courses of the dome. Keep their faces above the lead.
+    if(k%(drum.length/4)===0) {
+      const at=(j,r,d)=>{
+        const y=19.04+r*.81*Math.sin(pi*j/8);
+        const z=(y<19.01?.08*(y-16.99)/2.02-.03:.05+.2*(y-19.01)/1.92);
+        return [r*.578*Math.cos(pi*j/8),y,5.47*Math.cos(pi/drum.length)*z-d];
+      };
+      for(let j=0;j<16;j++) {
+        face(iron,at(j,0,.13),at(j,1,.13),at(j+1,1,.13));
+        face(white,at(j,1,.13),at(j,1.23,.26),at(j+1,1.23,.26),at(j+1,1,.13));
+        face(stone,at(j,1.23,.26),at(j,1.23,0),at(j+1,1.23,0),at(j+1,1.23,.26));
+      }
+    }
   }
   walls(oval(centre,.08,.08,4),23.85,28.26,deep,brass);
   finial(centre,28.19,.115);
@@ -731,9 +944,39 @@ function drawBrazil(...args) {
     const base=oval(p,1.92,1.92,8),top=oval(p,1.53,1.53,8);
     loft(base,[1,12.75],[1,14.52,stone],[.88,15.12,white],[.88,15.42,stone]);
     for(const point of top) walls(oval(point,.121,.121,4),15.42,17.9,white);
+    for(let k=0;k<8;k++) {
+      const {w,face,panel}=frame(k,top);
+      // Two small lobes per open bay, springing from a pendant at
+      // the centre. Preserve the daylight between the eight posts.
+      const n=light?4:8;
+      const edge=(i,c,z)=>[c-w*.25*Math.cos(i*pi/n),17.31+.302*Math.sin(i*pi/n),z];
+      for(const sign of signs) {
+        const x=w*.25*sign;
+        for(let j=0;j<n;j++) {
+          const a=edge(j,x,-.064),b=edge(j+1,x,-.064);
+          const l=[a[0],17.88,-.064],r=[b[0],17.88,-.064];
+          face(white,a,b,r,l);
+          face(shade,a,edge(j,x,.039),edge(j+1,x,.039),b);
+          if(!light) face(stone,[b[0],17.88,.039],edge(j+1,x,.039),
+            edge(j,x,.039),[a[0],17.88,.039]);
+        }
+      }
+      face(stone,[0,17.09,-.08],[.079,17.53,-.08],[-.079,17.53,-.08]);
+      panel(-w/2,w/2,-.07,15.71,15.78,stone);
+      if(!light) for(const t of row(4,w)) panel(t-.028,t+.028,-.055,15.42,15.71,white);
+      if(k%2===0) {
+        const {face}=frame(k,base);
+        const rim=(j,r,d)=>[.294*r*Math.cos(pi*j/6),13.99+.374*r*Math.sin(pi*j/6),d];
+        for(let j=0;j<12;j++) {
+          face(iron,[0,13.99,-.05],rim(j,1,-.05),rim(j+1,1,-.05));
+          face(white,rim(j,1,-.05),rim(j,1.39,-.14),rim(j+1,1.39,-.14),rim(j+1,1,-.05));
+        }
+      }
+    }
     loft(top,[1.11,17.86],[1.16,18.23,stone],[1,18.38,white],[.82,19.16,lead],
       [.49,19.77,lead],[.16,19.94,lead]);
     finial(p,19.94,.22);
+    flag(p,20.42,1.41,['#315940'],{tip:0});
   }
 }
 
