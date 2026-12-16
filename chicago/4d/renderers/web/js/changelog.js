@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3903, ts: '2026-12-16T05:18:33.669Z', date: 'Dec 15, 2026, 11:18 PM CT', title: 'Closer-fitting collars and more relaxed hands on the street', kind: 'improvement',
+    items: [
+      'Frances now rests one hand over the other without poking her fingertips through her cuff.',
+      'John’s collar meets his lapels, and Patrick’s red scarf lies over his shirt.',
+      'Loose hair trails a walk, and a trailing shoe stays on the upper step longer.',
+    ] },
   { v: 3902, ts: '2026-12-16T04:57:22.945Z', date: 'Dec 15, 2026, 10:57 PM CT', title: 'Ride the 1933 fair', kind: 'feature',
     items: [
       'Open Go to and choose Stops. Board a Greyhound bus, electric train, launch, gondola, Sky Ride car or Midway ride.',
