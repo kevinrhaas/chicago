@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3916, ts: '2026-12-16T14:48:44.562Z', date: 'Dec 16, 2026, 8:48 AM CT', title: 'Closer views of five fair buildings and their gardens', kind: 'improvement',
+    items: [
+      'In 1893, follow the trees to the Woman’s Building and look into the arcades at Manufactures and Electricity.',
+      'In 1933, compare the Federal entrance and General Exhibits terraces with period views.',
+      'Follow the clipped hedges around the Electrical Court fountain and beside Adler’s pools.',
+    ] },
   { v: 3915, ts: '2026-12-16T14:28:33.406Z', date: 'Dec 16, 2026, 8:28 AM CT', title: 'A closer look at the 1893 fair', kind: 'improvement',
     items: [
       'Walk under the Forestry veranda and look up at its timber screens. Nearby, see the Dairy café railings and open Anthropology vents.',
