@@ -26,6 +26,8 @@ ${entries.length-gaps.length} of ${entries.length} sites have at least one refer
     const external=row.references.map(r=>{
       const key=r.id.slice(('source-'+year+'-').length);
       const label=/^\d+$/.test(key) ? (year==='1893'?'Plate ':'Scan ')+key :
+        key.startsWith('shepp-') ? 'Shepp '+key.slice(6) :
+        key.startsWith('viewbook-') ? 'View Book '+key.slice(9) :
         /^(loc|uic)-/.test(key) ? key.toUpperCase() : r.title;
       return link(label,r.source);
     });

@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3899, ts: '2026-12-16T03:50:16.241Z', date: 'Dec 15, 2026, 9:50 PM CT', title: 'More room to explore Prairie Avenue in 32-bit Chrome', kind: 'fix',
+    items: [
+      'Loading the neighborhood now reserves less memory, leaving more room to open the map and inspect Glessner House.',
+      'Fences and yards now get a second chance to load if the server is briefly unavailable.',
+      'In 1871, pedestrians check railway crossings as needed, and 32-bit Chrome spreads preparation for the fire across more frames.',
+    ] },
   { v: 3898, ts: '2026-12-16T03:03:22.915Z', date: 'Dec 15, 2026, 9:03 PM CT', title: 'Four views across the 1893 lagoons', kind: 'improvement',
     items: [
       'Look up at the glass dome of Horticulture and the shell above the Mines and Mining entrance.',

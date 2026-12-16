@@ -8,7 +8,7 @@ Each gallery number opens the original catalogue record. External sources open t
 
 ## 1893
 
-61 of 211 sites have at least one reference. 150 still need a linked view.
+98 of 211 sites have at least one reference. 113 still need a linked view.
 
 | Site | Gallery sources | External sources | Data key |
 | --- | --- | --- | --- |
@@ -21,16 +21,16 @@ Each gallery number opens the original catalogue record. External sources open t
 | Algeria and Tunis | — | — | `midway_16` |
 | American Indian Village exhibit | — | — | `midway_1` |
 | Anthropological Building | [1](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2160.jpg>) | — | `anthropology` |
-| Arkansas Building | — | — | `state_arkansas` |
+| Arkansas Building | — | [Shepp 349](<https://archive.org/download/sheppsworldsfair00shep_0/page/349.jpg>) | `state_arkansas` |
 | Army Hospital | — | — | `army_hospital` |
 | Australian Squatters’ Hut | — | — | `australian_squatters_hut` |
 | Banquet Hall | — | — | `banquet_hall` |
 | Blue Grotto of Capri | — | — | `midway_3` |
-| Brazil Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_74>) | — | `foreign_brazil` |
+| Brazil Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_74>) | [Official Directory · Plate opposite page 108](<https://archive.org/details/officialdirector00worl/page/n166/mode/1up>) | `foreign_brazil` |
 | Building by the Wooded Island bridge | — | — | `wooded_island_booth` |
 | Café de la Marine | — | [Plate 46](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_46>) · [Plate 52](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_52>) | `marine_cafe` |
-| California Building | — | — | `state_california` |
-| Canada Pavilion | — | — | `foreign_canada` |
+| California Building | — | [Shepp 351](<https://archive.org/download/sheppsworldsfair00shep_0/page/351.jpg>) | `state_california` |
+| Canada Pavilion | — | [Official Directory · Plate opposite page 108](<https://archive.org/details/officialdirector00worl/page/n166/mode/1up>) · [Official Guide · Page 132](<https://archive.org/details/officialguidetow00flin/page/132/mode/1up>) | `foreign_canada` |
 | Car Shops | — | — | `car_shops` |
 | Carpenter Shop | — | — | `carpenter_shop` |
 | Casino | — | — | `exposition_casino` |
@@ -41,19 +41,19 @@ Each gallery number opens the original catalogue record. External sources open t
 | Choral Hall | — | [Plate 42](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_42>) | `choral_hall` |
 | Cliff Dwellers exhibit | — | [Plate 90](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_90>) | `cliff_dwellers` |
 | Coal Shed | — | — | `coal_shed` |
-| Cold Storage House | — | — | `cold_storage_house` |
+| Cold Storage House | — | [Cold Storage Building · Elevation drawing](<https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragebldg.jpg>) · [Cold Storage Building fire · July 10, 1893](<https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragefire4.jpg>) · [Cold Storage Building fire · July 10, 1893](<https://chicagology.com/wp-content/themes/revolution-20/columbian/coldstoragefire2.jpg>) | `cold_storage_house` |
 | Colombia Pavilion | — | — | `foreign_colombia` |
 | Colonnade and Assembly Hall | — | [Plate 20](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_20>) | `agricultural_colonnade` |
-| Colorado Building | — | — | `state_colorado` |
+| Colorado Building | — | [Shepp 363](<https://archive.org/download/sheppsworldsfair00shep_0/page/363.jpg>) | `state_colorado` |
 | Columbian Fountain | [1](<https://commons.wikimedia.org/wiki/File:MacMonnies%27_Fountain,_From_The_South,_William_Henry_Jackson,_1893.jpg>) · [2](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_24>) | — | `grand_basin_columbia` |
-| Connecticut Building | — | — | `state_connecticut` |
+| Connecticut Building | — | [Shepp 365](<https://archive.org/download/sheppsworldsfair00shep_0/page/365.jpg>) | `state_connecticut` |
 | Convent of La Rábida | — | [Plate 84](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_84>) | `la_rabida_convent` |
 | Costa Rica Pavilion | — | — | `foreign_costa_rica` |
 | Crane Company Store | — | — | `crane_store` |
 | Dahomey Village exhibit | — | [Plate 110](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_110>) | `midway_5` |
 | Dairy barns | — | — | `dairy_barns` |
 | Dairy Building | [1](<https://commons.wikimedia.org/wiki/File:World_Columbian_Exposition_1893_Views_by_CD_Arnold_0058.jpg>) | — | `dairy_1893` |
-| Delaware Building | — | — | `state_delaware` |
+| Delaware Building | — | [Shepp 367](<https://archive.org/download/sheppsworldsfair00shep_0/page/367.jpg>) | `state_delaware` |
 | Diamond Match Company | — | — | `midway_32` |
 | Distillery | — | — | `south_distillery` |
 | Ducker Hospital | — | — | `ducker_hospital` |
@@ -69,8 +69,8 @@ Each gallery number opens the original catalogue record. External sources open t
 | Fire and Guard Station by Agriculture | — | — | `agriculture_fire_guard` |
 | Fire and Guard Station by the Government Building | — | — | `fire_guard` |
 | Fish and Fisheries Building | — | [Plate 46](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_46>) · [Plate 53](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_53>) · [LOC-2016650685](<https://www.loc.gov/pictures/item/2016650685/>) | `fisheries` |
-| Florida Building | — | — | `state_florida` |
-| Forestry Building | — | — | `forestry_building` |
+| Florida Building | — | [Shepp 369](<https://archive.org/download/sheppsworldsfair00shep_0/page/369.jpg>) | `state_florida` |
+| Forestry Building | — | [Forestry Building · Hall photograph](<https://chicagology.com/wp-content/themes/revolution-20/columbian/forestrybldg.jpg>) · [Forestry Building · Ground plan](<https://chicagology.com/wp-content/themes/revolution-20/columbian/groundplanforestrybuilding.jpg>) · [Picturesque World’s Fair · 1894 publication](<https://chicagology.com/wp-content/themes/revolution-20/columbian/forestrybuildingcolor.jpg>) · [Official Guide · Page 76](<https://archive.org/download/officialguidetow00flin/page/76.jpg>) | `forestry_building` |
 | France Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_73>) | — | `foreign_france` |
 | French Cider Press | — | — | `midway_13` |
 | French Colonies exhibit | — | — | `french_colonies` |
@@ -88,14 +88,14 @@ Each gallery number opens the original catalogue record. External sources open t
 | Horticultural Building | [1](<https://commons.wikimedia.org/wiki/File:Horticultural_Building_From_Wooded_Island_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_43.jpg>) | — | `horticulture` |
 | Hungarian National Orpheum | — | — | `midway_14` |
 | Hygeia Cooling Plant | — | — | `hygeia_cooling_plant` |
-| Idaho Building | — | — | `state_idaho` |
-| Illinois Building | [1](<https://commons.wikimedia.org/wiki/File:World_Columbian_Exposition_1893_Views_by_CD_Arnold_0072_(cropped).jpg>) | — | `illinois_building` |
+| Idaho Building | — | [Shepp 371](<https://archive.org/download/sheppsworldsfair00shep_0/page/371.jpg>) | `state_idaho` |
+| Illinois Building | [1](<https://commons.wikimedia.org/wiki/File:World_Columbian_Exposition_1893_Views_by_CD_Arnold_0072_(cropped).jpg>) | [Shepp 375](<https://archive.org/download/sheppsworldsfair00shep_0/page/375.jpg>) | `illinois_building` |
 | Indian Bazaar | — | — | `midway_42` |
 | Indian School Exhibit | — | — | `exposition_indian_school` |
-| Indiana Building | — | — | `state_indiana` |
+| Indiana Building | — | [Shepp 381](<https://archive.org/download/sheppsworldsfair00shep_0/page/381.jpg>) | `state_indiana` |
 | International Dress and Costume Company | — | [Plate 92](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_92>) | `midway_30` |
 | Intramural Railway Power House | — | — | `rail_power_house` |
-| Iowa Building | — | — | `state_iowa` |
+| Iowa Building | — | [Shepp 383](<https://archive.org/download/sheppsworldsfair00shep_0/page/383.jpg>) | `state_iowa` |
 | Irish Industries | — | [Plate 93](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_93>) | `midway_34` |
 | Irish Village | — | [Plate 95](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_95>) | `midway_37` |
 | Izaak Walton’s House | — | — | `walton` |
@@ -104,9 +104,9 @@ Each gallery number opens the original catalogue record. External sources open t
 | Japanese Bazaar | — | — | `midway_25` |
 | Japanese Tea House | — | [Plate 49](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_49>) · [Plate 50](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_50>) | `japanese_tea_house` |
 | Javanese and South Sea exhibits | [1](<https://commons.wikimedia.org/wiki/File:Entrance_to_the_Java_Village,_looking_southeast_on_the_Midway_Plaisance.jpg>) | — | `midway_24` |
-| Joint Territorial Building | — | — | `state_joint_territorial` |
-| Kansas Building | — | — | `state_kansas` |
-| Kentucky Building | — | — | `state_kentucky` |
+| Joint Territorial Building | — | [Shepp 427](<https://archive.org/download/sheppsworldsfair00shep_0/page/427.jpg>) | `state_joint_territorial` |
+| Kansas Building | — | [Shepp 385](<https://archive.org/download/sheppsworldsfair00shep_0/page/385.jpg>) | `state_kansas` |
+| Kentucky Building | — | [Shepp 387](<https://archive.org/download/sheppsworldsfair00shep_0/page/387.jpg>) | `state_kentucky` |
 | Kitchens | — | — | `kitchens` |
 | Krupp Pavilion | — | [Plate 87](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_87>) | `krupp_exhibit` |
 | Lakefront Music Stand | — | — | `lakefront_music_stand` |
@@ -116,36 +116,36 @@ Each gallery number opens the original catalogue record. External sources open t
 | Life-Saving Station | — | [Plate 67](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_67>) | `life_saving` |
 | Lighthouse Exhibit | — | [Plate 67](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_67>) | `lighthouse` |
 | Lion Fountain and Obelisk | [1](<https://commons.wikimedia.org/wiki/File:View_North_and_Colennade_Obelisk,_William_Henry_Jackson,_1893.jpg>) | — | `grand_basin_lion_fountain` |
-| Louisiana Building | — | — | `state_louisiana` |
+| Louisiana Building | — | [Shepp 389](<https://archive.org/download/sheppsworldsfair00shep_0/page/389.jpg>) | `state_louisiana` |
 | Machine Shop and Boiler House | — | — | `machinery_boiler_house` |
 | Machinery Annex | — | — | `machinery_annex` |
 | Machinery Hall | [1](<https://commons.wikimedia.org/wiki/File:S03_06_01_016_image_2228.jpg>) | [Plate 22](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_22>) · [Plate 25](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_25>) | `machinery_hall` |
 | Machinery Hall Pump House | — | — | `machinery_pump` |
-| Maine Building | — | — | `state_maine` |
+| Maine Building | — | [Shepp 391](<https://archive.org/download/sheppsworldsfair00shep_0/page/391.jpg>) | `state_maine` |
 | Manufactures and Liberal Arts Building | [1](<https://commons.wikimedia.org/wiki/File:Manufactures_And_Liberal_Arts_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_1_%28cropped%29.jpg>) | [Plate 2](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_2>) · [Plate 3](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_3>) · [Plate 5](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_5>) · [Plate 56](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_56>) | `manufactures_liberal_arts` |
-| Maryland Building | — | — | `state_maryland` |
-| Massachusetts Building | — | — | `state_massachusetts` |
+| Maryland Building | — | [Shepp 393](<https://archive.org/download/sheppsworldsfair00shep_0/page/393.jpg>) | `state_maryland` |
+| Massachusetts Building | — | [Shepp 395](<https://archive.org/download/sheppsworldsfair00shep_0/page/395.jpg>) | `state_massachusetts` |
 | Merchant Tailors’ Exhibit | — | [Plate 58](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_58>) | `merchant_tailors` |
 | Merck & Co. | — | — | `merck` |
-| Michigan Building | — | — | `state_michigan` |
+| Michigan Building | — | [Shepp 397](<https://archive.org/download/sheppsworldsfair00shep_0/page/397.jpg>) | `state_michigan` |
 | Mines and Mining Building | [1](<https://commons.wikimedia.org/wiki/File:Mines_Building--From_The_North_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_34_(cropped).jpg>) | — | `mines_mining` |
-| Minnesota Building | — | — | `state_minnesota` |
-| Missouri Building | — | — | `state_missouri` |
-| Montana Building | — | — | `state_montana` |
+| Minnesota Building | — | [Shepp 399](<https://archive.org/download/sheppsworldsfair00shep_0/page/399.jpg>) | `state_minnesota` |
+| Missouri Building | — | [Shepp 401](<https://archive.org/download/sheppsworldsfair00shep_0/page/401.jpg>) | `state_missouri` |
+| Montana Building | — | [Shepp 403](<https://archive.org/download/sheppsworldsfair00shep_0/page/403.jpg>) | `state_montana` |
 | Moorish Palace | — | — | `midway_19` |
 | Music Hall | — | — | `exposition_music_hall` |
 | Naval Observatory | — | — | `naval_observatory` |
-| Nebraska Building | — | — | `state_nebraska` |
+| Nebraska Building | — | [Shepp 405](<https://archive.org/download/sheppsworldsfair00shep_0/page/405.jpg>) | `state_nebraska` |
 | New England Clam Bake | — | — | `clam_bake` |
-| New Hampshire Building | — | — | `state_new_hampshire` |
-| New Jersey Building | — | — | `state_new_jersey` |
+| New Hampshire Building | — | [Shepp 407](<https://archive.org/download/sheppsworldsfair00shep_0/page/407.jpg>) | `state_new_hampshire` |
+| New Jersey Building | — | [Shepp 409](<https://archive.org/download/sheppsworldsfair00shep_0/page/409.jpg>) | `state_new_jersey` |
 | New South Wales Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75>) | — | `foreign_new_south_wales` |
-| New York Building | — | [Plate 64](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_64>) | `state_new_york` |
+| New York Building | — | [Plate 64](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_64>) · [Shepp 411](<https://archive.org/download/sheppsworldsfair00shep_0/page/411.jpg>) | `state_new_york` |
 | Nicaragua site | — | — | `foreign_nicaragua` |
-| North Dakota Building | — | — | `state_north_dakota` |
+| North Dakota Building | — | [Shepp 413](<https://archive.org/download/sheppsworldsfair00shep_0/page/413.jpg>) | `state_north_dakota` |
 | North Electric Fountain | — | — | `grand_basin_north` |
 | Norway Pavilion | — | — | `foreign_norway` |
-| Ohio Building | — | — | `state_ohio` |
+| Ohio Building | — | [Shepp 415](<https://archive.org/download/sheppsworldsfair00shep_0/page/415.jpg>) | `state_ohio` |
 | Oil House | — | — | `terminal_oil_house` |
 | Oil Industries | — | — | `oil_industries` |
 | Oil Tank Vault | — | — | `oil_tank_vault` |
@@ -157,7 +157,7 @@ Each gallery number opens the original catalogue record. External sources open t
 | Pavilion north of Music Hall | — | — | `south_lakefront_pavilion` |
 | Pavilion north of the music stand | — | — | `music_stand_north` |
 | Pavilion south of the music stand | — | — | `music_stand_south` |
-| Pennsylvania Building | — | [Plate 65](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_65>) | `state_pennsylvania` |
+| Pennsylvania Building | — | [Plate 65](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_65>) · [Shepp 417](<https://archive.org/download/sheppsworldsfair00shep_0/page/417.jpg>) | `state_pennsylvania` |
 | Pennsylvania Railroad Exhibit | — | — | `pennsylvania_railroad_exhibit` |
 | Peristyle and Water Gate | — | [Plate 12](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_12>) · [Plate 13](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_13>) | `peristyle` |
 | Persian concession | — | — | `midway_39` |
@@ -165,7 +165,7 @@ Each gallery number opens the original catalogue record. External sources open t
 | Polish Café | — | — | `polish_cafe` |
 | Public Comfort Building near the bicycle court | — | — | `comfort_bicycle` |
 | Puck Building | — | — | `puck` |
-| Rhode Island Building | — | — | `state_rhode_island` |
+| Rhode Island Building | — | [Shepp 423](<https://archive.org/download/sheppsworldsfair00shep_0/page/423.jpg>) | `state_rhode_island` |
 | Ruins of Yucatan exhibit | — | — | `ruins_of_yucatan` |
 | Saw Mill | — | — | `saw_mill` |
 | Scales Office | — | — | `terminal_scales_office` |
@@ -175,7 +175,7 @@ Each gallery number opens the original catalogue record. External sources open t
 | Small building beside Texas | — | — | `north_small_pavilion` |
 | Smith, Crimp & Eastman’s Shop | — | — | `smith_crimp_eastman` |
 | Soda Pavilion at North Inlet | — | — | `inlet_soda` |
-| South Dakota Building | — | — | `state_south_dakota` |
+| South Dakota Building | — | [Shepp 425](<https://archive.org/download/sheppsworldsfair00shep_0/page/425.jpg>) | `state_south_dakota` |
 | South Electric Fountain | — | — | `grand_basin_south` |
 | South Pump House | — | — | `dwelling_south` |
 | Spain Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_72>) | — | `foreign_spain` |
@@ -194,7 +194,7 @@ Each gallery number opens the original catalogue record. External sources open t
 | Sweden Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_75>) | — | `foreign_sweden` |
 | Swedish Restaurant | — | — | `swedish_restaurant` |
 | Terminal Railway Station | — | [Plate 36](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_36>) | `fair_railway_terminal` |
-| Texas Building | — | — | `state_texas` |
+| Texas Building | — | [Shepp 429](<https://archive.org/download/sheppsworldsfair00shep_0/page/429.jpg>) | `state_texas` |
 | Transportation Annex | — | — | `transportation_annex` |
 | Transportation Building | [1](<https://commons.wikimedia.org/wiki/File:The_Golden_Door,_Transportation_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_41.jpg>) | [Plate 39](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_39>) · [A Magnificent Bit of Decoration · The Columbian Gallery](<https://upload.wikimedia.org/wikipedia/commons/1/1a/A_Magnificent_Bit_of_Decoration_(3410234736).jpg>) · [Golden Door of Transportation Building · William Henry Jackson](<https://upload.wikimedia.org/wikipedia/commons/2/20/Transportation_Building,_Golden_Door,_William_Henry_Jackson,_1893.jpg>) | `transportation_building` |
 | Turkey Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_77>) | — | `foreign_turkey` |
@@ -202,31 +202,31 @@ Each gallery number opens the original catalogue record. External sources open t
 | U.S. Bonded Warehouse A | — | — | `bonded_warehouse_a` |
 | U.S. Wind Engine and Pump Company | — | — | `wind_engine_exhibit` |
 | United States Government Building | [1](<https://commons.wikimedia.org/wiki/File:The_United_States_Government_Building_%283573566878%29.jpg>) | — | `us_government` |
-| Utah Building | — | — | `state_utah` |
+| Utah Building | — | [Shepp 431](<https://archive.org/download/sheppsworldsfair00shep_0/page/431.jpg>) | `state_utah` |
 | Van Houten and Zoon Pavilion | — | — | `van_houten_pavilion` |
 | Venezuela Pavilion | [1](<https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_76>) | — | `foreign_venezuela` |
 | Venice and Murano Glass | — | — | `midway_28` |
-| Vermont Building | — | — | `state_vermont` |
+| Vermont Building | — | [Shepp 433](<https://archive.org/download/sheppsworldsfair00shep_0/page/433.jpg>) | `state_vermont` |
 | Vienna Café | — | — | `midway_41` |
 | Vienna Restaurant and Natatorium | — | — | `midway_23` |
-| Virginia Building | — | — | `state_virginia` |
+| Virginia Building | — | [Shepp 435](<https://archive.org/download/sheppsworldsfair00shep_0/page/435.jpg>) | `state_virginia` |
 | Walter M. Lowney Pavilion | — | — | `lowney_pavilion` |
 | Warehouse B | — | — | `warehouse_b` |
 | Warehouse C | — | — | `warehouse_c` |
-| Washington Building | — | — | `state_washington` |
+| Washington Building | — | [Shepp 437](<https://archive.org/download/sheppsworldsfair00shep_0/page/437.jpg>) | `state_washington` |
 | Weather Bureau | — | — | `weather_bureau` |
-| West Virginia Building | — | — | `state_west_virginia` |
+| West Virginia Building | — | [Shepp 443](<https://archive.org/download/sheppsworldsfair00shep_0/page/443.jpg>) | `state_west_virginia` |
 | Westinghouse Company Office | — | — | `shop_office` |
 | Westinghouse Company Storehouse | — | — | `westinghouse_storehouse` |
 | White Star Line | — | — | `white_star` |
-| Wisconsin Building | — | — | `state_wisconsin` |
+| Wisconsin Building | — | [Shepp 445](<https://archive.org/download/sheppsworldsfair00shep_0/page/445.jpg>) | `state_wisconsin` |
 | Woman’s Building | [1](<https://commons.wikimedia.org/wiki/File:Woman%27S_Building_%E2%80%94_Official_Views_Of_The_World%27s_Columbian_Exposition_%E2%80%94_45.jpg>) | — | `womans_building` |
 | Workingman’s Home | — | — | `midway_36` |
 | Zoopraxiscope lecture hall | — | — | `midway_38` |
 
 ## 1933
 
-62 of 136 sites have at least one reference. 74 still need a linked view.
+79 of 136 sites have at least one reference. 57 still need a linked view.
 
 | Site | Gallery sources | External sources | Data key |
 | --- | --- | --- | --- |
@@ -234,24 +234,24 @@ Each gallery number opens the original catalogue record. External sources open t
 | 1917–1921 South Indiana Avenue · motor service building | — | — | `indiana_service_1933` |
 | 213–217 East 18th Street · flats | — | — | `e18th_flats_1933` |
 | 221–237 East Cullerton Street · factory | — | — | `cullerton_block_1933` |
-| 23rd Street entrance | [1](<https://www.loc.gov/pictures/item/2007663370/>) | — | `gate_23rd_1933` |
+| 23rd Street entrance | [1](<https://www.loc.gov/pictures/item/2007663370/>) | [View Book 52](<https://archive.org/details/officialviewbook00cent/page/n52/mode/1up>) | `gate_23rd_1933` |
 | 31st Street entrance, north booth | — | — | `entrance_31st_north` |
 | 31st Street entrance, south booth | — | — | `entrance_31st_south` |
 | 320 East 21st Street · Calumet Avenue factory | — | — | `calumet_factory_1933` |
-| Adler Planetarium and Astronomical Museum | [1](<https://archive.org/details/officialguideboo00centu/page/n50/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Adler_Planetarium_-_January_1930.jpg>) | [Adler Planetarium floor plans · 1933](<https://chicagology.com/wp-content/themes/revolution-20/century/adlerplanetariumfloorplan1933.jpg>) · [Adler Planetarium by day · Kaufmann & Fabry](<https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg>) · [Adler Planetarium at night · Kaufmann & Fabry](<https://chicagology.com/wp-content/themes/revolution-20/century/planetariumnight.jpg>) | `adler_planetarium` |
+| Adler Planetarium and Astronomical Museum | [1](<https://archive.org/details/officialguideboo00centu/page/n50/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Adler_Planetarium_-_January_1930.jpg>) | [Adler Planetarium floor plans · 1933](<https://chicagology.com/wp-content/themes/revolution-20/century/adlerplanetariumfloorplan1933.jpg>) · [Adler Planetarium by day · Kaufmann & Fabry](<https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg>) · [Adler Planetarium at night · Kaufmann & Fabry](<https://chicagology.com/wp-content/themes/revolution-20/century/planetariumnight.jpg>) · [View Book 40](<https://archive.org/details/officialviewbook00cent/page/n40/mode/1up>) | `adler_planetarium` |
 | Administration Building | — | [Scan 30](<https://archive.org/details/officialguideboo00centu/page/n30/mode/1up>) | `administration_1933` |
 | Air Show Building | — | — | `air_show` |
-| American Radiator and Standard Sanitary exhibit | — | — | `american_radiator` |
+| American Radiator and Standard Sanitary exhibit | — | [View Book 21](<https://archive.org/details/officialviewbook00cent/page/n21/mode/1up>) | `american_radiator` |
 | Armco-Ferro Enamel House | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `armco_ferro_house` |
 | Avenue of Flags booths | — | [Scan 24](<https://archive.org/details/officialguideboo00centu/page/n24/mode/1up>) | `avenue_of_flags_booths` |
 | Bendix Lama Temple | [1](<https://archive.org/details/officialguideboo00centu/page/n74/mode/1up>) | — | `chinese_lama_temple` |
-| Blue Ribbon Restaurant | — | [Scan 145](<https://archive.org/details/officialguideboo00centu/page/n145/mode/1up>) | `blue_ribbon_restaurant` |
+| Blue Ribbon Restaurant | — | [Scan 145](<https://archive.org/details/officialguideboo00centu/page/n145/mode/1up>) · [View Book 23](<https://archive.org/details/officialviewbook00cent/page/n23/mode/1up>) | `blue_ribbon_restaurant` |
 | Booth near the Morocco plot | — | — | `midway_morocco_stand` |
 | Booths by the Lincoln Group | [1](<https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg>) | — | `lincoln_drive_booths` |
 | Bozo | [1](<https://chicagology.com/centuryprogress/1933fair13/>) | [LOC-2017658565](<https://www.loc.gov/pictures/item/2017658565/>) | `bozo_1933` |
 | Carpenter and electrical shop | — | — | `exhibits_carpenter_electric_shop` |
 | Carter’s Mystery Show | [1](<https://chicagology.com/centuryprogress/1933fair13/>) · [2](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520>) | — | `carters_mystery_show` |
-| Christian Science Monitor Pavilion | — | — | `christian_science_pavilion` |
+| Christian Science Monitor Pavilion | — | [View Book 22](<https://archive.org/details/officialviewbook00cent/page/n22/mode/1up>) | `christian_science_pavilion` |
 | Chrysler Motors Building | — | [Scan 59](<https://archive.org/details/officialguideboo00centu/page/n59/mode/1up>) | `chrysler_motors` |
 | Clif Wilson’s Snake Show and Ripley’s Odditorium | [1](<https://chicagology.com/centuryprogress/1933fair13/>) · [2](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520>) | — | `midway_show_fronts` |
 | Comfort station beside the rail displays | — | — | `rail_display_toilets` |
@@ -259,8 +259,8 @@ Each gallery number opens the original catalogue record. External sources open t
 | Comfort station near the model homes | — | — | `planning_toilets` |
 | Common Brick Manufacturers’ House | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `common_brick_house` |
 | Concession north of Christian Science | — | — | `leif_eriksen_concession` |
-| Czechoslovakian Pavilion | — | — | `czechoslovak_pavilion` |
-| Dairy Building | [1](<https://archive.org/details/officialguideboo00centu/page/n85/mode/1up>) | — | `dairy_exhibit` |
+| Czechoslovakian Pavilion | — | [View Book 25](<https://archive.org/details/officialviewbook00cent/page/n25/mode/1up>) | `czechoslovak_pavilion` |
+| Dairy Building | [1](<https://archive.org/details/officialguideboo00centu/page/n85/mode/1up>) | [View Book 64](<https://archive.org/details/officialviewbook00cent/page/n64/mode/1up>) | `dairy_exhibit` |
 | Design for Living | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `design_for_living` |
 | Domestic Animals Building | — | — | `domestic_animals` |
 | Duke Mills attraction | — | [LOC-2025665694](<https://www.loc.gov/pictures/item/2025665694/>) | `midway_funhouse` |
@@ -270,36 +270,36 @@ Each gallery number opens the original catalogue record. External sources open t
 | Electrical Group shoreline booths | — | — | `radio_booths` |
 | Electrical Group, Radio and Communications | [1](<https://archive.org/details/officialguideboo00centu/page/n63/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_(NBY_415892).jpg>) | — | `electrical_radio` |
 | Enchanted Island | [1](<https://archive.org/details/officialguideboo00centu/page/n133/mode/1up>) | — | `enchanted_island` |
-| Field Museum of Natural History | [1](<https://archive.org/details/officialguideboo00centu/page/n50/mode/1up>) · [2](<https://www.loc.gov/pictures/item/2007663371/>) | — | `field_museum_natural_history` |
+| Field Museum of Natural History | [1](<https://archive.org/details/officialguideboo00centu/page/n50/mode/1up>) · [2](<https://www.loc.gov/pictures/item/2007663371/>) | [View Book 62](<https://archive.org/details/officialviewbook00cent/page/n62/mode/1up>) | `field_museum_natural_history` |
 | Fire station and garage by General Exhibits | — | — | `exhibits_fire_station` |
 | Fire station storehouse | — | — | `fire_house_store` |
-| Firestone Factory and Exhibition Building | [1](<https://archive.org/details/officialguideboo00centu/page/n111/mode/1up>) | — | `firestone_1933` |
+| Firestone Factory and Exhibition Building | [1](<https://archive.org/details/officialguideboo00centu/page/n111/mode/1up>) | [View Book 21](<https://archive.org/details/officialviewbook00cent/page/n21/mode/1up>) | `firestone_1933` |
 | Firestone garden arcade | — | — | `firestone_arcade` |
 | Fisher’s Restaurant | — | — | `fishers_restaurant` |
 | Florida Tropical House | [1](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | — | `florida_tropical_house` |
 | Flying Turns entrance | [1](<https://chicagology.com/centuryprogress/1933fair13/>) | [LOC-2017658565](<https://www.loc.gov/pictures/item/2017658565/>) | `flying_turns_entrance` |
-| Foods and Agricultural Building | [1](<https://archive.org/details/officialguideboo00centu/page/n84/mode/1up>) | — | `foods_agriculture` |
+| Foods and Agricultural Building | [1](<https://archive.org/details/officialguideboo00centu/page/n84/mode/1up>) | [View Book 63](<https://archive.org/details/officialviewbook00cent/page/n63/mode/1up>) | `foods_agriculture` |
 | Fort Dearborn pageant building | — | — | `fort_pageant` |
 | Fort Dearborn replica | [1](<https://archive.org/details/officialguideboo00centu/page/n139/mode/1up>) | — | `fort_dearborn_1933` |
 | Gallery south of General Exhibits | — | — | `general_exhibits_link` |
 | Garden of Comfort kiosks | — | — | `radiator_booths` |
-| General Exhibits Building | [1](<https://archive.org/details/officialguideboo00centu/page/n106/mode/1up>) | — | `general_exhibits` |
+| General Exhibits Building | [1](<https://archive.org/details/officialguideboo00centu/page/n106/mode/1up>) | [View Book 24](<https://archive.org/details/officialviewbook00cent/page/n24/mode/1up>) | `general_exhibits` |
 | General Houses, Inc., House | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `general_houses` |
-| General Motors Building | [1](<https://archive.org/details/officialguideboo00centu/page/n58/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg>) | [The General Motors Building, A Century of Progress · 1933](<https://calisphere.org/item/ark:/13030/kt967nc4nf/>) · [General Motors · Official View Book, scan 38](<https://archive.org/details/officialviewbook00cent/page/n38/mode/1up>) | `general_motors` |
+| General Motors Building | [1](<https://archive.org/details/officialguideboo00centu/page/n58/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg>) | [The General Motors Building, A Century of Progress · 1933](<https://calisphere.org/item/ark:/13030/kt967nc4nf/>) · [View Book 38](<https://archive.org/details/officialviewbook00cent/page/n38/mode/1up>) | `general_motors` |
 | Good Housekeeping–Stransteel House | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `stransteel_house` |
 | Grandstand comfort station, north end | — | — | `pageant_toilets_north` |
 | Grandstand comfort station, south end | — | — | `pageant_toilets_south` |
-| Hall of Religion | [1](<https://archive.org/details/officialguideboo00centu/page/n158/mode/1up>) | [Scan 158](<https://archive.org/details/officialguideboo00centu/page/n158/mode/1up>) | `hall_of_religion` |
-| Hall of Science | [1](<https://archive.org/details/officialguideboo00centu/page/n29/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Hall_Of_Science-North_Entrance_(NBY_416377).jpg>) | [Scan 28](<https://archive.org/details/officialguideboo00centu/page/n28/mode/1up>) · [Scan 29](<https://archive.org/details/officialguideboo00centu/page/n29/mode/1up>) · [Scan 124](<https://archive.org/details/officialguideboo00centu/page/n124/mode/1up>) · [UIC-44](<https://collections.carli.illinois.edu/digital/collection/uic_cop/id/44>) · [UIC-45](<https://collections.carli.illinois.edu/digital/collection/uic_cop/id/45>) | `hall_of_science_1933` |
-| Havoline Thermometer | [1](<https://archive.org/details/officialguideboo00centu/page/n112/mode/1up>) · [2](<https://www.loc.gov/pictures/item/2007663370/>) | — | `havoline_thermometer` |
-| Home Planning Hall | [1](<https://archive.org/details/officialguideboo00centu/page/n76/mode/1up>) | — | `home_planning_hall` |
-| Horticultural Building | — | — | `horticultural_1933` |
-| House of Tomorrow | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `house_of_tomorrow` |
+| Hall of Religion | [1](<https://archive.org/details/officialguideboo00centu/page/n158/mode/1up>) | [Scan 158](<https://archive.org/details/officialguideboo00centu/page/n158/mode/1up>) · [View Book 22](<https://archive.org/details/officialviewbook00cent/page/n22/mode/1up>) | `hall_of_religion` |
+| Hall of Science | [1](<https://archive.org/details/officialguideboo00centu/page/n29/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Hall_Of_Science-North_Entrance_(NBY_416377).jpg>) | [Scan 28](<https://archive.org/details/officialguideboo00centu/page/n28/mode/1up>) · [Scan 29](<https://archive.org/details/officialguideboo00centu/page/n29/mode/1up>) · [Scan 124](<https://archive.org/details/officialguideboo00centu/page/n124/mode/1up>) · [UIC-44](<https://collections.carli.illinois.edu/digital/collection/uic_cop/id/44>) · [UIC-45](<https://collections.carli.illinois.edu/digital/collection/uic_cop/id/45>) · [View Book 19](<https://archive.org/details/officialviewbook00cent/page/n19/mode/1up>) · [View Book 20](<https://archive.org/details/officialviewbook00cent/page/n20/mode/1up>) | `hall_of_science_1933` |
+| Havoline Thermometer | [1](<https://archive.org/details/officialguideboo00centu/page/n112/mode/1up>) · [2](<https://www.loc.gov/pictures/item/2007663370/>) | [View Book 27](<https://archive.org/details/officialviewbook00cent/page/n27/mode/1up>) | `havoline_thermometer` |
+| Home Planning Hall | [1](<https://archive.org/details/officialguideboo00centu/page/n76/mode/1up>) | [View Book 45](<https://archive.org/details/officialviewbook00cent/page/n45/mode/1up>) | `home_planning_hall` |
+| Horticultural Building | — | [View Book 51](<https://archive.org/details/officialviewbook00cent/page/n51/mode/1up>) | `horticultural_1933` |
+| House of Tomorrow | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) · [View Book 45](<https://archive.org/details/officialviewbook00cent/page/n45/mode/1up>) | `house_of_tomorrow` |
 | Illinois Host House | [1](<https://archive.org/details/officialguideboo00centu/page/n99/mode/1up>) | — | `illinois_host_house` |
-| Italian Pavilion | [1](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | — | `italian_pavilion` |
+| Italian Pavilion | [1](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | [View Book 25](<https://archive.org/details/officialviewbook00cent/page/n25/mode/1up>) | `italian_pavilion` |
 | Japanese Pavilion | — | [Scan 102](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | `japanese_pavilion` |
-| John G. Shedd Aquarium | [1](<https://archive.org/details/officialguideboo00centu/page/n51/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg>) | — | `john_g_shedd_aquarium` |
-| Johns-Manville exhibit | — | — | `johns_manville` |
+| John G. Shedd Aquarium | [1](<https://archive.org/details/officialguideboo00centu/page/n51/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg>) | [View Book 62](<https://archive.org/details/officialviewbook00cent/page/n62/mode/1up>) | `john_g_shedd_aquarium` |
+| Johns-Manville exhibit | — | [View Book 46](<https://archive.org/details/officialviewbook00cent/page/n46/mode/1up>) | `johns_manville` |
 | Kiosk at Carlson’s Amusements | — | — | `carlsons_kiosk` |
 | Kiosk beside the Pal-Waukee site | — | — | `palwaukee_kiosk` |
 | Kiosk on Leif Eriksen Drive | — | — | `south_road_kiosk` |
@@ -314,16 +314,16 @@ Each gallery number opens the original catalogue record. External sources open t
 | Midway washrooms | — | — | `midway_washrooms` |
 | Miniature village | [1](<https://commons.wikimedia.org/wiki/File:Midget_Village,_Chicago_Worlds_Fair_(NBY_417393).jpg>) · [2](<https://commons.wikimedia.org/wiki/File:Midget_Village_(NBY_415868).jpg>) · [3](<https://archive.org/details/officialpicture0chic/page/n29/mode/1up>) · [4](<https://chicagology.com/centuryprogress/1933fair13/>) · [5](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520>) · [6](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416634>) | — | `midway_miniature_village` |
 | North beach dressing rooms | — | — | `north_beach_dressing_rooms` |
-| North Bridge | — | — | `north_bridge_1933` |
+| North Bridge | — | [View Book 14](<https://archive.org/details/officialviewbook00cent/page/n14/mode/1up>) | `north_bridge_1933` |
 | North Entrance comfort rooms | — | — | `north_entrance_comfort_rooms` |
 | North Entrance concession | — | — | `north_entrance_rest` |
 | North Entrance ticket booths | — | — | `north_entrance_booths` |
 | Office by the Sky Ride | — | — | `sky_ride_office` |
-| Old Heidelberg Restaurant | — | [Scan 145](<https://archive.org/details/officialguideboo00centu/page/n145/mode/1up>) | `heidelberg_1933` |
-| Oriental Village | — | — | `oriental_village_1933` |
-| Owens-Illinois Glass Block Building | — | — | `owens_illinois_glass` |
-| Pageant stage, north wing | — | — | `pageant_stage_north` |
-| Pageant stage, south wing | — | — | `pageant_stage_south` |
+| Old Heidelberg Restaurant | — | [Scan 145](<https://archive.org/details/officialguideboo00centu/page/n145/mode/1up>) · [View Book 23](<https://archive.org/details/officialviewbook00cent/page/n23/mode/1up>) | `heidelberg_1933` |
+| Oriental Village | — | [View Book 33](<https://archive.org/details/officialviewbook00cent/page/n33/mode/1up>) | `oriental_village_1933` |
+| Owens-Illinois Glass Block Building | — | [View Book 46](<https://archive.org/details/officialviewbook00cent/page/n46/mode/1up>) | `owens_illinois_glass` |
+| Pageant stage, north wing | — | [View Book 42](<https://archive.org/details/officialviewbook00cent/page/n42/mode/1up>) | `pageant_stage_north` |
+| Pageant stage, south wing | — | [View Book 42](<https://archive.org/details/officialviewbook00cent/page/n42/mode/1up>) | `pageant_stage_south` |
 | Press and Publishers Club | — | — | `press_publishers_club` |
 | Railroad Exhibition | [1](<https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg>) · [2](<https://commons.wikimedia.org/wiki/File:The_Royal_Scot,_The_Burlington,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2768).jpg>) · [3](<https://commons.wikimedia.org/wiki/File:Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2837).jpg>) · [4](<https://commons.wikimedia.org/wiki/File:The_Aristocrat_Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2851).jpg>) | — | `travel_rail_exhibit_1933` |
 | Receiving shed | — | — | `receiving_shed` |
@@ -331,11 +331,11 @@ Each gallery number opens the original catalogue record. External sources open t
 | Restaurant near the diorama | — | — | `lagoon_lunch_room` |
 | Rostone House | — | [Scan 81](<https://archive.org/details/officialguideboo00centu/page/n81/mode/1up>) | `sample_residence_b` |
 | Rutledge Tavern | [1](<https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_%22_A_Century_Of_Progress.%22_(NBY_416716).jpg>) | — | `rutledge_tavern_1933` |
-| Science Bridge | — | — | `science_bridge_1933` |
-| Sears, Roebuck Building | [1](<https://archive.org/details/officialguideboo00centu/page/n110/mode/1up>) | — | `sears_roebuck` |
+| Science Bridge | — | [View Book 14](<https://archive.org/details/officialviewbook00cent/page/n14/mode/1up>) · [16th Street Bridge from the Court of the Hall of Science](<https://calisphere.org/item/ark:/13030/kt8489p94c/>) · [Looking east from the Sky Ride tower](<https://calisphere.org/item/ark:/13030/kt3g5012xd/>) | `science_bridge_1933` |
+| Sears, Roebuck Building | [1](<https://archive.org/details/officialguideboo00centu/page/n110/mode/1up>) | [View Book 21](<https://archive.org/details/officialviewbook00cent/page/n21/mode/1up>) | `sears_roebuck` |
 | Sinclair Oil exhibit | [1](<https://archive.org/details/officialpicture0chic/page/n18/mode/1up>) · [2](<https://chicagology.com/centuryprogress/1933fair46/>) | — | `sinclair_exhibit` |
-| Sky Ride | [1](<https://www.loc.gov/pictures/item/2007663371/>) | [Scan 131](<https://archive.org/details/officialguideboo00centu/page/n131/mode/1up>) | `sky_ride_1933` |
-| Soldier Field | [1](<https://www.loc.gov/pictures/item/2007663371/>) | — | `soldier_field` |
+| Sky Ride | [1](<https://www.loc.gov/pictures/item/2007663371/>) | [Scan 131](<https://archive.org/details/officialguideboo00centu/page/n131/mode/1up>) · [View Book 14](<https://archive.org/details/officialviewbook00cent/page/n14/mode/1up>) | `sky_ride_1933` |
+| Soldier Field | [1](<https://www.loc.gov/pictures/item/2007663371/>) | [View Book 62](<https://archive.org/details/officialviewbook00cent/page/n62/mode/1up>) | `soldier_field` |
 | South concession stand 1 | — | — | `south_concession_1` |
 | South concession stand 2 | — | — | `south_concession_2` |
 | South concession stand 3 | — | — | `south_concession_3` |
@@ -347,22 +347,22 @@ Each gallery number opens the original catalogue record. External sources open t
 | Southern Cypress Manufacturers’ Lodge (probable) | — | — | `sample_residence_d` |
 | St. Joseph’s Home (former Soldiers’ Home) | — | — | `soldiers_home_1933` |
 | Stand near Streets of Paris | — | — | `paris_adjacent_stand` |
-| States Building | — | — | `states_building` |
-| Streets of Paris | [1](<https://www.loc.gov/pictures/item/2007663370/>) | — | `streets_paris` |
+| States Building | — | [View Book 57](<https://archive.org/details/officialviewbook00cent/page/n57/mode/1up>) · [View Book 58](<https://archive.org/details/officialviewbook00cent/page/n58/mode/1up>) · [Scan 96](<https://archive.org/details/officialguideboo00centu/page/n96/mode/1up>) | `states_building` |
+| Streets of Paris | [1](<https://www.loc.gov/pictures/item/2007663370/>) | [View Book 34](<https://archive.org/details/officialviewbook00cent/page/n34/mode/1up>) | `streets_paris` |
 | Structure north of the Belgium plot | — | — | `midway_belgium_stand` |
-| Swedish Pavilion | [1](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | — | `swedish_pavilion` |
+| Swedish Pavilion | [1](<https://archive.org/details/officialguideboo00centu/page/n102/mode/1up>) | [View Book 25](<https://archive.org/details/officialviewbook00cent/page/n25/mode/1up>) | `swedish_pavilion` |
 | The Dance Ship | [1](<https://chicagology.com/centuryprogress/1933fair13/>) · [2](<https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520>) | — | `dance_ship_1933` |
-| Time-Fortune Building | [1](<https://archive.org/details/officialguideboo00centu/page/n113/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_417708).jpg>) · [3](<https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_416249).jpg>) · [4](<https://commons.wikimedia.org/wiki/File:Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_(NBY_415892).jpg>) · [5](<https://archive.org/details/officialpicture0chic/page/n17/mode/1up>) | — | `time_fortune_1933` |
+| Time-Fortune Building | [1](<https://archive.org/details/officialguideboo00centu/page/n113/mode/1up>) · [2](<https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_417708).jpg>) · [3](<https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_416249).jpg>) · [4](<https://commons.wikimedia.org/wiki/File:Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_(NBY_415892).jpg>) · [5](<https://archive.org/details/officialpicture0chic/page/n17/mode/1up>) | [View Book 21](<https://archive.org/details/officialviewbook00cent/page/n21/mode/1up>) | `time_fortune_1933` |
 | Transformer house by the poultry grounds | — | — | `south_transformer` |
 | Travel and Transport Building | [1](<https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg>) · [2](<https://commons.wikimedia.org/wiki/File:The_Royal_Scot,_The_Burlington,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2768).jpg>) · [3](<https://commons.wikimedia.org/wiki/File:Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2837).jpg>) · [4](<https://commons.wikimedia.org/wiki/File:The_Aristocrat_Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2851).jpg>) | [Scan 52](<https://archive.org/details/officialguideboo00centu/page/n52/mode/1up>) · [Scan 53](<https://archive.org/details/officialguideboo00centu/page/n53/mode/1up>) · [Scan 54](<https://archive.org/details/officialguideboo00centu/page/n54/mode/1up>) · [Scan 234](<https://archive.org/details/officialguideboo00centu/page/n234/mode/1up>) | `travel_and_transport` |
-| United States Government Building | [1](<https://archive.org/details/officialguideboo00centu/page/n96/mode/1up>) | [Scan 124](<https://archive.org/details/officialguideboo00centu/page/n124/mode/1up>) | `federal_building` |
-| Venetian Bridge | — | — | `venetian_bridge_1933` |
-| Victor Vienna Garden Cafe | — | — | `vienna_garden_cafe` |
+| United States Government Building | [1](<https://archive.org/details/officialguideboo00centu/page/n96/mode/1up>) | [Scan 124](<https://archive.org/details/officialguideboo00centu/page/n124/mode/1up>) · [View Book 58](<https://archive.org/details/officialviewbook00cent/page/n58/mode/1up>) | `federal_building` |
+| Venetian Bridge | — | [Approach to 23rd Street Bridge](<https://calisphere.org/item/ark:/13030/kt2b69p5km/>) | `venetian_bridge_1933` |
+| Victor Vienna Garden Cafe | — | [View Book 50](<https://archive.org/details/officialviewbook00cent/page/n50/mode/1up>) | `vienna_garden_cafe` |
 | W. & J. Sloane House (probable) | — | — | `home_planning_residence` |
 | Walgreen exhibit at 23rd Street | — | — | `walgreen_luncheonette` |
 | Washrooms at Carlson’s Amusements | — | — | `carlsons_amenities` |
 | Western Bank Note & Engraving · Indiana and Cullerton | — | — | `western_bank_note_1933` |
 | Wigwam, Lincoln Group | [1](<https://commons.wikimedia.org/wiki/File:Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago,_Century_Of_Progress,..._(NBY_417580).jpg>) · [2](<https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_%22_A_Century_Of_Progress.%22_(NBY_416716).jpg>) · [3](<https://commons.wikimedia.org/wiki/File:Replica_Of_The_Wigwam,_(A_Two-Fifths_Size_Model_Of_Original)_Historic_Convention_Hall_In_Which..._(NBY_417475).jpg>) · [4](<https://commons.wikimedia.org/wiki/File:The_Wigwam,_Lincoln_Group_(NBY_415272).jpg>) | — | `wigwam_1933` |
-| Wings of a Century grandstand | — | — | `pageant_grandstand` |
-| Wings of a Century stage | — | — | `pageant_stage` |
-| World a Million Years Ago | — | — | `diorama_world_million` |
+| Wings of a Century grandstand | — | [View Book 42](<https://archive.org/details/officialviewbook00cent/page/n42/mode/1up>) · [Wings of a Century · Catalogue dates 1930–1940](<https://calisphere.org/item/ark:/13030/kt9q2nc3xc/>) | `pageant_grandstand` |
+| Wings of a Century stage | — | [View Book 42](<https://archive.org/details/officialviewbook00cent/page/n42/mode/1up>) | `pageant_stage` |
+| World a Million Years Ago | — | [View Book 27](<https://archive.org/details/officialviewbook00cent/page/n27/mode/1up>) · [View Book 29](<https://archive.org/details/officialviewbook00cent/page/n29/mode/1up>) | `diorama_world_million` |
