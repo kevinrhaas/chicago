@@ -343,6 +343,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
    *  reach the band of heights y0..y1 (the visitor's feet to eye). Null: nobody is solid. */
   let bodiesNear = typeof bodies === 'function' ? bodies : null;
   let contextFootprints = null;
+  // T-4086: a held landmark's rooms take over at its entrance.
+  let skipFootprint = null;
   let contextFloor = null;
   let onTeleport = null;
   /**
@@ -575,6 +577,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       // Low railway posts may share their plan with a separate high
       // platform. Keep the post solid to visitors on the ground.
       if (fp.ground || (fp.clearAbove && state.groundY > fp.top) || overhead(fp.guardDeck,e,n)) continue;
+      if (skipFootprint?.(fp.id, e, n)) continue;
       if (fp.walls) { ({ e, n } = keepOffWalls(fp.walls, e, n)); continue; }
       const lane = laneAt(fp, e, n);
       if (lane) { ({ e, n } = keepInLane(lane, e, n)); continue; }
@@ -667,6 +670,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     /** T-3553: who is solid — `(e, n, y0, y1) => [{ e, n, r }]`, or null for nobody. */
     /** Spatially indexed context buildings, queried only around the current step. */
     setContextFootprints(fn) { contextFootprints = typeof fn === 'function' ? fn : null; },
+    /** T-4086: `(id, e, n) => boolean`, where room walls replace a landmark footprint, or null. */
+    setFootprintSkip(fn) { skipFootprint = typeof fn === 'function' ? fn : null; },
     /** Highest drawn context floor at (e,n), or null where none is present. */
     setContextFloor(fn) { contextFloor = typeof fn === 'function' ? fn : null; },
     /** T-3887: ground under the ground (see `subsurface` above); null removes it. */

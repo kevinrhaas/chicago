@@ -1,0 +1,262 @@
+// T-4086. Leslie's (10 November 1866) gives the tiers, paired columns, stack of boxes,
+// swags and cornice. The Tribune (29 September 1871) describes their new finishes, the
+// dome, six chandeliers and scarlet curtain. Unless specified, dimensions, patterns, shades and lamp
+// positions are reconstruction. See L-1871-crosbys-interior-4086 in docs/LIBERTIES.md.
+// Coordinates are those of tools/build_landmark_interiors_1871.mjs, in plan metres.
+import { PATTERN } from './crosby-patterns.mjs';
+
+const TAU = 2 * Math.PI;
+// Sheahan (March 1866) gives the diameter of the dome as 28 feet.
+const DOME = { z: 5.5, radius: 14 * 0.3048, jets: 24 };
+const BOX = { x: 10.4, z: 11, radius: 0.42, jets: 4 };
+const round = (x) => Math.round(x * 1000) / 1000;
+const around = (i, n, r) => [r * Math.cos(TAU * i / n), r * Math.sin(TAU * i / n)];
+
+/** The page's normal gas pendants, packed in rings at the dome and over each box.
+ * Keep the authored points through furnishing so the jets sit in the fittings. */
+export function crosbyLamps(plan) {
+  const lamps = [];
+  for (const room of plan.rooms) {
+    const y = plan.levels[room.level].floor_m;
+    const lamp = (x, z, h, house = false) => lamps.push({
+      id: 'gas_' + (lamps.length + 1), room: room.id, kind: 'gas_pendant', fixed: true,
+      at: [x, y + h, z].map(round), tags: house ? ['gas', 'house_lights'] : ['gas'],
+      grade: 'reconstructed', sources: [],
+    });
+    if (room.id === 'parquet') {
+      for (let i = 0; i < DOME.jets; i++) {
+        const [x, z] = around(i, DOME.jets, DOME.radius);
+        lamp(x, DOME.z + z, 15.88, true);
+      }
+    } else if (room.kind === 'opera_box') {
+      const cx = room.id.startsWith('box_w') ? BOX.x : -BOX.x;
+      for (let i = 0; i < BOX.jets; i++) {
+        const [x, z] = around(i, BOX.jets, BOX.radius);
+        lamp(cx + x, BOX.z + z, room.ceiling.height_m - 1.05, true);
+      }
+    } else if (room.id === 'parquet_circle' || room.kind === 'theatre_tier') {
+      for (const [x, z] of [[-11, 4], [11, 4], [-7, -5], [0, -5], [7, -5]]) lamp(x, z, room.ceiling.height_m - 0.7, true);
+    } else if (room.id === 'stage') {
+      for (const x of [-6, -2, 2, 6]) lamp(x, 14.3, 9.8, true);
+    } else {
+      const xs = room.polygon.map(([x]) => x), zs = room.polygon.map(([, z]) => z);
+      const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+      const h = room.ceiling.height_m - 0.8;
+      if (Math.max(...xs) - Math.min(...xs) > 20) for (const dx of [-8, 0, 8]) lamp(x + dx, z, h);
+      else if (Math.max(...zs) - Math.min(...zs) > 14) for (const dz of [-4, 4]) lamp(x, z + dz, h);
+      else lamp(x, z, h);
+    }
+  }
+  return lamps;
+}
+
+// Linear tints over the kit's undyed textile and white plaster. Vary the shade across
+// alternating pleats, since the metre-spaced light probes cannot resolve a fold.
+const IVORY = [255, 238, 210], GILT = [245, 137, 32], BRONZE = [108, 46, 12];
+const PLUSH = [145, 6, 10], REP = [210, 10, 15], SHADE = [65, 3, 5], IRON = [27, 20, 18];
+const CLOTH = new Set([PLUSH, REP, SHADE]);
+
+/** Emit into this room's own batches so the portal test hides the ornament too. */
+export function drawCrosbyDecor(B, plan, room, tags) {
+  const y = plan.levels[room.level].floor_m;
+  if (room.id !== 'parquet' && room.id !== 'stage' && room.kind !== 'opera_box') return;
+  // One planar facet, front in the direction of n. UVs are in metres on the
+  // facet's first edge and perpendicular to it, including on the sloping folds.
+  function face(tint, pts, n, pattern = tint === GILT ? PATTERN.gilding :
+    CLOTH.has(tint) ? PATTERN.rep : room.id === 'stage' ? PATTERN.scenery : PATTERN.plain) {
+    const [a, b, c] = pts;
+    const u = unit(sub(b, a));
+    const normal = unit(cross(u, sub(c, a)));
+    const v = unit(cross(normal, u));
+    // Keep the print in register across folds, scenery flats and dome facets.
+    const uv = pts.map(p => pattern === PATTERN.fresco ? [p[0], p[2]]
+      : (pattern === PATTERN.rep || pattern === PATTERN.scenery) && Math.abs(n[2]) > 0.5
+        ? [p[0], p[1]] : [dot(sub(p, a), u), dot(sub(p, a), v)]);
+    B.poly(CLOTH.has(tint) ? 'textile' : 'lime_plaster', room.level, pts, uv,
+      dot(normal, n) < 0 ? normal.map((t) => -t) : normal, tags.trim, tint, pattern);
+  }
+  if (room.id === 'stage') {
+    // A painted architectural flat, as on the stage in Leslie's. Its pattern
+    // in October 1871 is unknown. It stands flush against the upstage wall.
+    const back = Math.max(...room.polygon.map((p) => p[1]));
+    const n = [0, 0, -1], sage = [77, 116, 105], dark = [23, 46, 40];
+    const flat = (x0, x1, y0, y1, d, tint) => {
+      const z = back - d;
+      face(tint, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], n);
+    };
+    flat(-14, 14, 0, 17, 0.036, sage);
+    for (const [a, b, tint] of [[1.1, 2, dark], [2, 2.1, GILT], [9.3, 9.48, GILT],
+      [9.48, 10.25, dark], [10.25, 10.44, IVORY], [10.44, 10.6, GILT]]) flat(-14, 14, a, b, 0.04, tint);
+    for (let bay = -3; bay <= 3; bay++) {
+      const x = 4 * bay;
+      flat(x - 1.4, x + 1.4, 2.35, 6.6, 0.05, dark);
+      for (const s of [-1, 1]) {
+        const cx = x + 1.52 * s;
+        flat(cx - 0.12, cx + 0.12, 2.1, 6.6, 0.06, IVORY);
+        flat(cx - 0.032, cx + 0.032, 2.1, 6.6, 0.07, BRONZE);
+        for (const h of [2.1, 6.45]) flat(cx - 0.24, cx + 0.24, h, h + 0.16, 0.08, GILT);
+      }
+      const arch = (i, r) => [x + r * Math.cos(i * Math.PI / 16), 6.6 + r * Math.sin(i * Math.PI / 16), back - 0.055];
+      for (let i = 0; i < 16; i++) {
+        face(dark, [arch(i, 0), arch(i, 1.4), arch(i + 1, 1.4)], n);
+        for (const [a, b, tint] of [[1.4, 1.52, GILT], [1.52, 1.64, IVORY], [1.64, 1.71, BRONZE]]) {
+          face(tint, [arch(i, a), arch(i, b), arch(i + 1, b), arch(i + 1, a)], n);
+        }
+      }
+      for (let j = -1; j <= 1; j++) {
+        const cx = x + j * 1.2, z = back - 0.05;
+        face(GILT, [[cx - 0.48, 9.86, z], [cx, 10.12, z], [cx + 0.48, 9.86, z], [cx, 9.6, z]], n);
+      }
+    }
+    return;
+  }
+  // A moulding turned about a vertical axis. Each step names the finish of the
+  // strip from the previous point in the section to this one.
+  function turn(x, z, section, n, ivoryPattern) {
+    for (let i = 0; i < n; i++) {
+      const pt = (k, [h, r]) => {
+        const [a, b] = around(k, n, r);
+        return [x + a, h, z + b];
+      };
+      for (let j = 1; j < section.length; j++) {
+        const a = section[j - 1], b = section[j], [dx, dz] = around(i + 0.5, n, b[0] - a[0]);
+        face(b[2], [pt(i, a), pt(i + 1, a), pt(i + 1, b), pt(i, b)], [dx, a[1] - b[1], dz],
+          b[2] === IVORY ? ivoryPattern : undefined);
+      }
+    }
+  }
+  if (room.kind === 'opera_box') {
+    // A bronze drop with a bowl and four jets. The flames themselves are drawn by
+    // lamp-draw.mjs and follow the visitor's light switch.
+    const x = room.id.startsWith('box_w') ? BOX.x : -BOX.x, top = y + room.ceiling.height_m;
+    turn(x, BOX.z, [[top - 1.48, 0.035], [top - 1.29, 0.13, GILT], [top - 1.16, 0.49, BRONZE],
+      [top - 1.13, 0.49, GILT], [top - 1.1, 0.06, GILT], [top - 0.12, 0.04, BRONZE], [top, 0.18, GILT]], 12);
+    // The two uninterrupted crimson walls either side of the passage door.
+    for (const z of [9.02, 12.98]) {
+      const n = [0, 0, z < 11 ? 1 : -1], sign = Math.sign(x);
+      for (const [a, b, tint] of [[0.17, 0.24, GILT], [0.24, top - y - 0.3, PLUSH], [top - y - 0.3, top - y - 0.24, GILT]]) {
+        face(tint, [[9 * sign, y+a, z], [14 * sign, y+a, z], [14 * sign, y+b, z], [9 * sign, y+b, z]], n);
+      }
+    }
+    return;
+  }
+
+  // The dome sits within the hall's high coved ceiling. Concentric painted panels
+  // and silvered reflectors rise behind the ring of gas jets.
+  const z = DOME.z, scale = DOME.radius / 5.5;
+  turn(0, z, [[17.71, 0.06], [17.68, 0.8, GILT], [17.63, 1, BRONZE],
+    [17.62, 1.1, GILT], [17.0, 4.45, IVORY], [16.92, 4.55, GILT], [16.8, 4.9, PLUSH],
+    [16.7, 5, GILT], [16.07, 5.58, IVORY], [16.05, 5.76, GILT], [15.95, 5.8, BRONZE],
+    [15.95, 5.94, GILT], [16.14, 6, IVORY], [16.2, 6.16, GILT], [16.9, 6.16, IVORY]].map(([h, r, tint]) => [h, r * scale, tint]), 48, PATTERN.fresco);
+  for (let i = 0; i < 12; i++) {
+    const at = (k, r, h) => {
+      const [u, v] = around(k, 12, r * scale);
+      return [u, h, z + v];
+    };
+    face(GILT, [at(i - 0.05, 1, 17.6), at(i + 0.05, 1, 17.6), at(i + 0.02, 4.55, 16.89),
+      at(i - 0.02, 4.55, 16.89)], [0, -1, 0]);
+  }
+
+  // A long upper cord, a shorter lower cord and a run of pleats make one swag.
+  // The stage has the four-foot flounce reported in September 1871.
+  const front = [0, 0, -1];
+  const cloth = (tint, pts) => {
+    face(tint, pts, front);
+    face(tint === GILT ? BRONZE : SHADE, pts, [0, 0, 1]);
+  };
+  function swag(x0, x1, h, fall, depth, zz) {
+    const steps = 32;
+    const point = (i, f) => {
+      const t = i / steps, bow = 4 * t * (1 - t), fold = i % 2;
+      return [x0 + t * (x1 - x0), h - bow * fall * (0.6 + 0.4 * f) - depth * f,
+        zz - 0.22 * bow - 0.09 * fold - 0.06 * Math.sin(f * Math.PI)];
+    };
+    for (let i = 0; i < steps; i++) {
+      for (const [lo, hi, tint] of [[0, 0.6, i % 2 ? REP : PLUSH], [0.6, 0.65, GILT],
+        [0.65, 0.94, i % 2 ? PLUSH : SHADE], [0.94, 1, GILT]]) {
+        cloth(tint, [point(i, lo), point(i + 1, lo), point(i + 1, hi), point(i, hi)]);
+      }
+    }
+  }
+  const panel = (x0, x1, y0, y1, z, tint) =>
+    face(tint, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], front);
+  panel(-9, 9, 10.95, 15.45, 12.97, PLUSH);
+  for (let i = 0; i < 3; i++) {
+    swag(-9 + 6 * i, -3 + 6 * i, 15.1, 1.32, 2.45, 12.5);
+    swag(-9 + 6 * i, -3 + 6 * i, 12.52, 1.66, 3.05, 12.65);
+  }
+  for (const s of [-1, 1]) {
+    // Side legs: pulled back and tied on the box side, full above and below.
+    const leg = (i, w, h) => [s * (8.9 - w * i / 16), h, 12.61 - 0.16 * (i % 2)];
+    const lengths = [[1.1, 1.85], [1.18, 1.83], [4.6, 0.74], [4.8, 0.74], [11.8, 3.8]];
+    for (let i = 0; i < 16; i++) for (let j = 1; j < lengths.length; j++) {
+      const [y0, w0] = lengths[j - 1], [y1, w1] = lengths[j];
+      cloth(j % 2 ? GILT : i % 2 ? REP : PLUSH,
+        [leg(i, w0, y0), leg(i + 1, w0, y0), leg(i + 1, w1, y1), leg(i, w1, y1)]);
+    }
+    // The fluted pilasters between the tier fronts and the six box openings.
+    for (const cz of [9.22, 12.78]) {
+      const cx = s * 8.84;
+      turn(cx, cz, [[0, 0.39], [0.32, 0.39, IVORY], [0.44, 0.32, GILT], [3.74, 0.29, IVORY],
+        [3.88, 0.4, GILT], [4.12, 0.39, IVORY], [4.32, 0.27, GILT], [13.04, 0.235, IVORY],
+        [13.12, 0.29, GILT], [13.71, 0.44, IVORY], [13.8, 0.44, GILT], [14.1, 0.3, IVORY]], 16);
+      for (let j = 0; j < 12; j++) {
+        const [dx, dz] = around(j, 12, 1);
+        const pt = (a, h, r) => [cx + dx * r - dz * a, h, cz + dz * r + dx * a];
+        face(GILT, [pt(-0.018, 4.32, 0.272), pt(0.018, 4.32, 0.272), pt(0.018, 13.04, 0.238), pt(-0.018, 13.04, 0.238)], [dx, 0, dz]);
+      }
+    }
+  }
+  for (const [lo, hi, tint] of [[15.12, 15.22, GILT], [15.22, 15.74, IVORY], [15.74, 15.86, GILT]]) {
+    panel(-9, 9, lo, hi, 12.3, tint);
+  }
+  for (let i = 0; i < 36; i++) panel(-8.88 + i * 0.5, -8.62 + i * 0.5, 15.28, 15.66, 12.28, BRONZE);
+
+  // The circle fronts follow the actual void edges. Return the top and the
+  // underside into the wall, and lay crossed ironwork over the plaster panels.
+  for (const portal of plan.portals) {
+    if (portal.kind !== 'void' || !portal.rooms.includes('parquet')) continue;
+    const other = plan.rooms.find((r) => r.id !== 'parquet' && portal.rooms.includes(r.id));
+    const box = other.kind === 'opera_box';
+    if (!box && other.kind !== 'theatre_tier') continue;
+    const floor = plan.levels[other.level].floor_m;
+    const [[x0, z0], [x1, z1]] = portal.edge, w = Math.hypot(x1 - x0, z1 - z0);
+    const dx = (x1 - x0) / w, dz = (z1 - z0) / w;
+    const N = [dz, 0, -dx], P = (u, h, d) => [x0 + dx * u + dz * d, floor + h, z0 + dz * u - dx * d];
+    const strip = (l, r, h0, h1, d, tint) =>
+      face(tint, [P(l, h0, d), P(r, h0, d), P(r, h1, d), P(l, h1, d)], N);
+    for (const [lo, hi, tint] of [[0, 0.12, GILT], [0.12, 0.81, IVORY], [0.81, 0.88, GILT], [0.88, 0.95, BRONZE]]) {
+      strip(0, w, lo, hi, 0.12, tint);
+    }
+    face(BRONZE, [P(0, 0.95, 0), P(w, 0.95, 0), P(w, 0.95, 0.12), P(0, 0.95, 0.12)], [0, 1, 0]);
+    if (floor) {
+      strip(0, w, -0.23, 0, 0.12, IVORY);
+      strip(0, w, -0.30, -0.23, 0.12, GILT);
+      face(IVORY, [P(0, -0.3, 0), P(w, -0.3, 0), P(w, -0.3, 0.12), P(0, -0.3, 0.12)], [0, -1, 0]);
+    }
+    const n = Math.round(w / 0.45);
+    for (let j = 0; j < n; j++) {
+      const l = w * j / n, r = w*(j + 1) / n;
+      for (const [a, b, d] of [[l, r, 0.135], [r, l, 0.145]]) {
+        face(box ? GILT : IRON, [P(a - 0.032, 0.12, d), P(a + 0.032, 0.12, d), P(b + 0.032, 0.81, d), P(b - 0.032, 0.81, d)], N);
+      }
+    }
+    if (!box) continue;
+    // Gilded head to each of the boxes, the uppermost a round arch.
+    const crown = portal.head_m, rise = other.level === 2 ? 1.06 : 0.3;
+    const arch = (i, dh) => P(w * (1 - Math.cos(Math.PI * i / 16)) / 2, crown - rise * (1 - Math.sin(Math.PI * i / 16)) + dh, 0.1);
+    for (let i = 0; i < 16; i++) {
+      for (const [a, b, tint] of [[-0.13, 0, GILT], [0, 0.16, IVORY], [0.16, 0.22, GILT]]) {
+        face(tint, [arch(i, a), arch(i + 1, a), arch(i + 1, b), arch(i, b)], N);
+      }
+    }
+  }
+}
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => {
+  const len = Math.hypot(...a);
+  return a.map((v) => v / len);
+};

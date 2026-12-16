@@ -411,7 +411,12 @@ export function furnishPlan(plan, opts) {
 
   const report = { rooms: rooms.length, furnished: 0, fallback: [], unfurnished: [], dropped: [], missing: [] };
   const own = new Map(rooms.map((r) => [r.id, []]));
+  // T-4086: authored seats and platforms occupy their rooms already. A loose
+  // chair from the library (or the fallback) could block an aisle or sit below a stage.
+  const fixed = new Set(plan.seats?.map(s => s.room));
   for (const r of rooms) {
+    if (r.platform) fixed.add(r.id);
+    if (fixed.has(r.id)) continue;
     const li = layerIx.get(keyOf(r));
     if (li === undefined) continue;
     const kind = library.kinds[r.kind];
@@ -458,6 +463,7 @@ export function furnishPlan(plan, opts) {
   }
   for (const r of rooms) {
     const li = layerIx.get(keyOf(r));
+    if (fixed.has(r.id)) { report.furnished++; continue; }
     if (li !== undefined && !own.get(r.id).length) {
       const s = place(r, li, 'fallback', { piece: kit.fallback }, 0);
       if (s) { own.get(r.id).push(s); report.fallback.push(r.id); }
@@ -504,7 +510,7 @@ export function spreadLamps(plan, slots, ctx) {
   for (const l of plan.lamps ?? []) (byRoom.get(l.room) ?? byRoom.set(l.room, []).get(l.room)).push(l);
   for (const [rid, ls] of byRoom) {
     const r = ctx.byId.get(rid);
-    if (!r) { out.push(...ls.map((l) => ({ ...l }))); continue; }
+    if (!r || ls.every((l) => l.fixed)) { out.push(...ls.map((l) => ({ ...l }))); continue; }
     const mine = slots.filter((s) => s.room === rid);
     const placed = new Map();
     const kindOf = (l) => (l.kind === 'hearth_fire' ? 'hearth' : /pendant|chandelier|drop/.test(l.kind) ? 'hung'

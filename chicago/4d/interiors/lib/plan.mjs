@@ -121,6 +121,18 @@ export function validatePlan(plan, opts = {}) {
     // level's floor by its own `steps` (checked below with the portals they meet).
     const sunk = r.sunk_m ?? 0;
     if (r.sunk_m !== undefined && (!isNum(sunk) || sunk <= 0 || sunk > 2.0)) E(`${L}: sunk_m must be over 0 and at most 2 m`);
+    // A stage platform runs front to back. Both flights must fit between
+    // the centred boards and the side walls, leaving headroom on the deck.
+    if (r.platform !== undefined) {
+      const { half_width_m: half, height_m: h, tread_m: t, risers: n } = r.platform ?? {};
+      const xs = new Set(r.polygon.map(p => p[0])), zs = new Set(r.polygon.map(p => p[1]));
+      if (r.kind !== 'stage' || sunk || xs.size !== 2 || zs.size !== 2 || r.polygon.length !== 4 ||
+          ![half, h, t].every(isNum) || half <= 0 || !Number.isInteger(n) || n < 2 ||
+          t < TREAD[0] || t > TREAD[1] || h / n < RISER[0] || h / n > RISER[1] ||
+          half + (n - 1) * t > Math.min(-Math.min(...xs), Math.max(...xs)) || c.height_m - h < 2.1) {
+        E(`${L}: platform needs a rectangular stage, two flights that fit and standing height`);
+      }
+    }
     // T-4080: a double-height room rises through `spans_levels` storeys above its own
     const spans = r.spans_levels ?? 0;
     if (r.spans_levels !== undefined && (!Number.isInteger(spans) || spans < 1 || !levels[r.level + spans] || levels[r.level + spans].roof !== undefined)) {

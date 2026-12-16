@@ -39,6 +39,7 @@ import { instancesOf } from './models.mjs';
 import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
+import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -60,6 +61,17 @@ export function planFor(building, template, library) {
   if (housePlans(template)) return generateHousePlan(building, template, library);
   if (worksPlans(template)) return generateWorksPlan(building, template, library);
   return { ok: false, errors: [`no planner for kit ${template?.id}`] };
+}
+/** T-4086: an authored plan, as its file holds it, checked as a generated one is (plan.mjs). */
+export function authoredPlan(plan, building) {
+  const v = validatePlan(plan);
+  if (!v.ok) return { ok: false, errors: v.errors.map((e) => `authored plan ${plan?.building}: ${e}`) };
+  // A stale register and a new plan must never open the wrong building or cut through a neighbour.
+  if (building && (plan.building !== building.id || ['width_m', 'depth_m'].some((k) =>
+    building[k] != null && Math.abs(plan.footprint[k] - building[k]) > 0.001))) {
+    return { ok: false, errors: [`authored plan ${plan.building} does not fit ${building.id}`] };
+  }
+  return { ok: true, plan };
 }
 /** Whether a kit template has a planner at all. */
 export const enterable = (template) => !!template && !!(shopPlans(template) || housePlans(template) || worksPlans(template));
@@ -121,24 +133,28 @@ const inBox = (x, z, pts) => {
  * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
  * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
  * kits (T-4116, optional: { period, dressing, models, trades? }, the period, dressing and model kits,
- * and the trades table), business (T-4083, optional: business.mjs businessOf's answer) }.
+ * and the trades table), business (T-4083, optional: business.mjs businessOf's answer), authored (T-4086, optional plan in place of a template) }.
  * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null, business = null }) {
+export function prepareEntry({ building, template, library, kits = null, business = null, authored = null }) {
   const t0 = Date.now();
-  const g = planFor(building, template, library);
+  // T-4086: a landmark's rooms are authored (interiors/landmarks/<year>.json), checked, never generated
+  const g = authored ? authoredPlan(authored, building) : planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
   // T-4083: a shop block's rooms put to its business's use (its trade's furnishing and dressing)
-  if (business && kits?.trades && shopPlans(template)) g.plan = placeBusiness(g.plan, business, kits.trades, { kit: building.kit });
-  const form = formOf(template, building);
-  let bake = bakeWalk(g.plan, { template: form });
+  if (!authored && business && kits?.trades && shopPlans(template)) g.plan = placeBusiness(g.plan, business, kits.trades, { kit: building.kit });
+  const form = authored ? null : formOf(template, building);
+  // T-4086: authored landmarks may use a coarser grid. At a 5 cm pitch Crosby's has a million cells per level.
+  let bake = bakeWalk(g.plan, { template: form, ...(authored && g.plan.walk_cell_m > 0 ? { cell: g.plan.walk_cell_m } : {}) });
   if (!bake.doors.length) return { ok: false, building: building.id, errors: bake.notes };
   let furniture = null, inspect = null, people = null;
   if (kits?.period && kits?.dressing && kits?.models) {
     const f = furnishPlan(g.plan, { library, kit: kits.period, template: form, bake });
     const d = dressPlan(f.plan, { kit: kits.dressing, library, template: form, bake });
+    // T-4086: an authored plan's own seats (an opera house's rows), set after the rooms are furnished
+    if (authored && Array.isArray(g.plan.seats) && g.plan.seats.length) d.plan = { ...d.plan, slots: [...(d.plan.slots ?? []), ...g.plan.seats] };
     furniture = instancesOf(d.plan, kits.models);
     inspect = packInspect(d.plan);   // T-4096: what a look picks inside, and its card
     bake = holdDressing(bake, d.plan);
@@ -152,7 +168,8 @@ export function prepareEntry({ building, template, library, kits = null, busines
   packWalk(bake);
   // T-4069: one part per room, so the page draws only the rooms in view (cells.mjs)
   const mesh = assembleInterior({ plan: g.plan, template: form, finishes: finishesOf(library), cells: true });
-  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: stoopOf(form, building), furniture, inspect, people, ms: Date.now() - t0 };
+  return { ok: true, building: building.id, plan: g.plan, form, bake, mesh, stoop: form ? stoopOf(form, building) : (g.plan.stoop ?? []),
+    furniture, inspect, people, ms: Date.now() - t0 };
 }
 export { transferablesOf, contextFrame, toPlan, toWorld };
 
@@ -247,7 +264,20 @@ export function entryWalk(entry, frame, opts = {}) {
     const gx = bake.x0, gz = bake.z0, gX = gx + bake.columns * bake.cell, gZ = gz + bake.rows * bake.cell;
     return (x >= Math.min(gx, x0) - pad && x <= Math.max(gX, x1) + pad && z >= Math.min(gz, z0) - pad && z <= Math.max(gZ, z1) + pad);
   }
-  return { bake, frame, floorAt, clamp, passable, standAt, near, treadAt, arrive: base.arrive, arriveAt: base.arriveAt };
+  // The rooms sit just behind a landmark's reveals. Keep the outer façade solid except at a
+  // street door, where the walk (including the shut leaf) takes over before capsule push-out.
+  function withinShell(e, n) {
+    const [x, z] = toPlan(frame, e, n), fp = entry.plan.footprint;
+    if (Math.abs(x) <= fp.width_m / 2 && Math.abs(z) <= fp.depth_m / 2) return true;
+    return doorEdges.some(({ edge: [a, b] }, i) => {
+      const dx = x - a[0], dz = z - a[1], [nx, nz] = bake.doors[i].normal;
+      const out = dx * nx + dz * nz;
+      if (out < 0 || out > 1) return false;
+      const sx = b[0] - a[0], sz = b[1] - a[1], t = (dx * sx + dz * sz) / (sx * sx + sz * sz);
+      return t >= 0 && t <= 1;
+    });
+  }
+  return { bake, frame, floorAt, clamp, passable, standAt, near, treadAt, withinShell, arrive: base.arrive, arriveAt: base.arriveAt };
 }
 
 /**
