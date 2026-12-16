@@ -283,6 +283,63 @@ for (const [asset, lod, clip] of [['bardwell_otis_1835', 0, 'idle_natural_v1'], 
   }
 }
 
+// T-4367. Frances's fingers used to pass through the opposite hand and out the
+// far cuff. Check the posed skin, including the thumb web and the two closest
+// fingers, so simply pulling both hands apart cannot fix this test.
+function checkFingers(skin, s, label) {
+  const part = finger => handTriangles(skin, n => n.startsWith(finger + '_') && n.endsWith('_' + s));
+  const thumb = part('thumb'), index = part('index'), middle = part('middle'), ring = part('ring'), little = part('pinky');
+  assert(thumb.length && index.length && middle.length && ring.length && little.length, `${label}: ${s} hand skin found`);
+  assert.equal(handCrossings(thumb, index), 0, `${label}: ${s} thumb outside index`);
+  assert.equal(handCrossings(index, middle), 0, `${label}: ${s} index outside middle finger`);
+  assert.equal(handCrossings(middle, ring), 0, `${label}: ${s} middle finger outside ring finger`);
+  assert.equal(handCrossings(ring, little), 0, `${label}: ${s} little finger outside ring finger`);
+  return thumb;
+}
+// The smallest hands have thicker fingers relative to their length,
+// and the coarsest skin can fold across a gap that clears up close.
+for (const asset of ['bardwell_otis_1835', 'child_toddler_1812']) for (const lod of [0, 1, 2, 3]) {
+  const r = await rig(asset, lod, 'walk'), id = 'hands', label = `${asset} swinging hand LOD${lod}`;
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene, greeting: 'nod' });
+  const gait = { weight: 1, phase: 0.6, speed: 1.25, cadence: 1.8, stride: 1.38, pelvisYaw: 0, pelvisRoll: 0, bob: 0 };
+  for (let i = 0; i < 9; i++) step(r, life, acts, 1 / 30, { state: 'walking', root: r.root, gait });
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  assert(skin, label);
+  for (const s of ['l', 'r']) {
+    const thumb = checkFingers(skin, s, label), palm = handTriangles(skin, n => n === `hand_${s}`);
+    assert(palm.length && !handCrossings(thumb, palm), label);
+  }
+}
+for (const asset of ['glessner_frances_m_1904', 'child_toddler_1812']) for (const lod of [0, 1, 2, 3]) {
+  const r = await rig(asset, lod, 'idle'), id = 'hands';
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene, skirt: true, greeting: 'nod' });
+  const label = `${asset} clasp LOD${lod}`;
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  assert(skin, `${label}: skin mesh found`);
+  for (let i = 0; i < 120; i++) step(r, life, acts, 1 / 120, { state: 'standing', root: r.root });
+  const hand = s => handTriangles(skin, n => /^(hand|index|middle|ring|pinky|thumb)_/.test(n) && n.endsWith('_' + s));
+  const lHand = hand('l'), rHand = hand('r');
+  assert.equal(handCrossings(lHand, rHand), 0, `${label}: the two hands stay outside each other`);
+  const left = new Set(lHand.flat()), right = new Set(rHand.flat());
+  let gap = Infinity;
+  for (const a of left) for (const b of right) gap = Math.min(gap, a.distanceTo(b));
+  assert(gap < 0.012, `${label}: hands still meet (${(gap * 1000).toFixed(1)} mm)`);
+  for (const s of ['l', 'r']) {
+    const thumb = checkFingers(skin, s, label), palmSkin = handTriangles(skin, n => n === `hand_${s}`);
+    assert(palmSkin.length, `${label}: ${s} palm skin found`);
+    assert.equal(handCrossings(thumb, palmSkin), 0, `${label}: ${s} thumb outside palm`);
+    const P = n => world(r.bone(`${n}_${s}`));
+    const palm = P('middle_01').sub(P('hand'));
+    const bend = palm.angleTo(P('hand').sub(P('lowerarm'))) * 180 / Math.PI;
+    const curl = palm.angleTo(P('middle_03').sub(P('middle_02'))) * 180 / Math.PI;
+    assert(bend < 35, `${label}: ${s} wrist follows forearm (${bend.toFixed(1)} deg)`);
+    assert(curl > 40 && curl < 70, `${label}: ${s} fingers rest in a loose curl (${curl.toFixed(1)} deg)`);
+  }
+  console.log(`${label}: hands ${(gap * 1000).toFixed(1)} mm apart, fingers curled and clear: PASS`);
+}
+
 // T-3481: a woman carrying a market basket by the hand. The dress names the hold in the GLB's
 // extras; that arm is held there walking and standing (no swing, no pose), the fingers round the
 // handle, the basket clear of her skirt and off the ground, and the other arm still swings.
@@ -494,7 +551,12 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
   // used to add up to 0.74 of a fist, a claw), its fingers side by side, its knuckles up,
   // and the thumb laid beside the index rather than stuck out from the hand.
   const { r } = await gaitWalk('bardwell_otis_1835');
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  assert(skin, 'gait: actual hand skin found');
   for (const s of ['l', 'r']) {
+    const thumbSkin = checkFingers(skin, s, 'gait'), palmSkin = handTriangles(skin, n => n === `hand_${s}`);
+    assert(palmSkin.length && !handCrossings(thumbSkin, palmSkin), 'walking thumb stays out of the palm');
     const P = n => world(r.bone(`${n}_${s}`));
     const along = P('middle_01').sub(P('hand')).normalize();
     const bend = f => along.angleTo(P(`${f}_03`).sub(P(`${f}_02`))) * 180 / Math.PI;
@@ -595,6 +657,7 @@ const excursion = (rows, s) => { const v = rows.map(x => x[s].flex); return Math
     assert.equal(handCrossings(thumb, index), 0, `${s}: the carrying thumb stays outside the index skin`);
     assert.equal(handCrossings(thumb, palm), 0, `${s}: the carrying thumb stays outside the palm skin`);
     if (props.length) {
+      checkFingers(skin, s, 'basket');
       const handle = props.flatMap(m => handTriangles(m, () => true));
       assert(handle.length, 'actual carried handle triangles found');
       assert.equal(handCrossings(thumb, handle), 0, `${s}: the carrying thumb stays outside the handle`);

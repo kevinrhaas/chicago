@@ -791,7 +791,7 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
   // displacement (2 x 2 numbers: left, front) and their velocities; the pendulum; the pace.
   const X = new Float64Array(N_PANELS * 4), V = new Float64Array(N_PANELS * 4);
   const pend = { f: 0, l: 0, vf: 0, vl: 0 }, pace = { x: new Float64Array(1), v: new Float64Array(1) };
-  const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), has: 0 };
+  const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
   let mode = 'bell', seated = false;
   // Scratch, so a frame allocates nothing.
   const need = new Float64Array(N_PANELS * SAMPLES), sy = new Float64Array(SAMPLES), sX = new Float64Array(SAMPLES), sZ = new Float64Array(SAMPLES), sR = new Float64Array(SAMPLES);
@@ -880,6 +880,10 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       // K = now^-1 * swing' * twist * bind
       qK.copy(now).invert().multiply(qUp).multiply(qb).multiply(b.pelvisBindQ);
     }
+    applySway(b);
+  }
+
+  function applySway(b) {
     qa.setFromAxisAngle(b.Lf, -pend.f);
     qb.setFromAxisAngle(b.Fw, pend.l);
     qHang.copy(qK).multiply(qa).multiply(qb);
@@ -898,12 +902,15 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       tmp2.copy(vel).applyQuaternion(qW).applyQuaternion(qHangInv);
       vf = tmp2.dot(b.Fw);
       if (prev.has > 1) {
-        acc.subVectors(vel, prev.v).divideScalar(dt);
+        // T-4367. Each velocity belongs to the middle of its interval.
+        // Dividing by the latest frame alone exaggerates the tug on the
+        // cloth on the short frame after a long one.
+        acc.subVectors(vel, prev.v).divideScalar((prev.dt + dt) * 0.5);
         const m = acc.length(); if (m > PENDULUM.maxAccel) acc.multiplyScalar(PENDULUM.maxAccel / m);
         tmp2.copy(acc).applyQuaternion(qW).applyQuaternion(qHangInv);
         af = tmp2.dot(b.Fw); al = tmp2.dot(b.Lf);
       }
-      prev.v.copy(vel); prev.has = 2;
+      prev.v.copy(vel); prev.dt = dt; prev.has = 2;
     } else prev.has = 1;
     prev.p.copy(pw);
     const { omega, zeta, length } = PENDULUM, max = b.swingMax;
@@ -977,10 +984,12 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
     }
   }
 
-  /** Set the bones from the state (no time passes). */
+  /** Set the bones, advancing the cloth only on a timed frame. */
   function pose(dt) {
     const b = cur; if (!b) return;
     hangRotation(b);
+    // Only the swing changes during this step. Keep the pelvis rotation.
+    if (dt > 0) { motion(b, dt); applySway(b); }
     b.hang.quaternion.copy(qHang);
     const n = sampleLegs(b);
     measure(b, n); solve(b, n);
@@ -1055,8 +1064,6 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
     }
     if (mode === 'asset') return;
-    hangRotation(cur);
-    motion(cur, dt);
     pose(dt);
   }
 

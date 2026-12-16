@@ -181,6 +181,34 @@ export const TURN_FRAME_DEG = 14;
 export const KERB_RISE = 1.5;
 export const KERB_CREEP_M = 0.01;
 export const KERB_SNAP_M = 2;
+
+// The ground cache can span a whole tread. Only on a newly sampled
+// drop, locate the lip behind the walker, within half a shoe. A slope
+// or an old sample well behind both feet gives no support.
+function upperTread(p, h, heightAt) {
+  const drop = p.y - h;
+  if (!(drop > 0.05 && drop <= 0.25 && p.walk && p.wm > 0)) return null;
+  const de = p.ye - p.e, dn = p.yn - p.n, distance = Math.hypot(de, dn);
+  if (!(distance > 0 && distance < KERB_SNAP_M)) return null;
+  let lo = 0, hi = Math.min(0.55, distance);
+  for (let i = 0; i < 4; i++) {
+    const m = i ? (lo + hi) / 2 : hi;
+    const y = heightAt(p.e + de * m / distance, p.n + dn * m / distance);
+    if (Math.abs(y - p.y) < 0.02) hi = m;
+    else if (i && Math.abs(y - h) < 0.02) lo = m;
+    else return null;
+  }
+  return { y: p.y, back: (hi + lo) / 2 };
+}
+
+function heelLift(heels, f, mix, side, back, rise) {
+  const a = heels[f * 2 + side], b = heels[((f + 1) % WALK_FRAMES) * 2 + side];
+  if (!Number.isFinite(a + b)) return 0;
+  const z = a + (b - a) * mix;
+  // Let go over the heel roll, not in a single frame at the edge.
+  const t = Math.min(1, Math.max(0, (z + back - 0.025) / 0.15));
+  return rise * (1 - t * t * (3 - 2 * t));
+}
 /**
  * T-3553 (the owner, 2026-11-29, the Great Fire: "mid distance people materializing out of thin
  * air"; at the fire's edge: "watch people materialize and fade in and out in front of me ... they
@@ -630,11 +658,18 @@ function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), ru
   // poses already baked for the shared body, before the private clone goes away.
   const shoulder = root.getObjectByName('upperarm_r');
   const shoulderFrames = shoulder?.isBone ? new Float32Array(frames * 3) : null;
+  // T-4367. Remember the back of each shoe in the same samples as the
+  // walk. A middle body shares its gait, but not the step it is standing on.
+  const heels = new Float32Array(WALK_FRAMES * 2).fill(Infinity);
   function* writeFrame(f) {
     if (shoulderFrames) v.setFromMatrixPosition(shoulder.matrixWorld).toArray(shoulderFrames, f * 3);
     for (let r = 0; r < count; r++) {
       if ((r & 255) === 0) yield;
       placeOf(reps[r].entry, reps[r].index, v);
+      if (f < WALK_FRAMES && v.y < 0.35 && reps[r].entry.material.name?.startsWith('footwear')) {
+        const i = f * 2 + (repPos[r * 3] > 0 ? 1 : 0);
+        heels[i] = Math.min(heels[i], v.z);
+      }
       const o = (f * count + r) * 4;
       data[o] = THREE.DataUtils.toHalfFloat(v.x); data[o + 1] = THREE.DataUtils.toHalfFloat(v.y);
       data[o + 2] = THREE.DataUtils.toHalfFloat(v.z); data[o + 3] = THREE.DataUtils.toHalfFloat(1);
@@ -783,7 +818,7 @@ function* crowdBodySteps(gltf, { cell = CLUSTER_M.full, measured = new Map(), ru
   vat.generateMipmaps = false;
   vat.needsUpdate = true;
   return { geometry, vat, reps: count, triangles: tris.length / 3, height, walkSeconds, walkStride, walkOrigin, vatBytes: data.byteLength, runFrames, runStride,
-    shoulderFrames, slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
+    heels, shoulderFrames, slots: slotList, slotOf, skinBase: skinBase ?? [1, 1, 1] };
 }
 
 /** The vertex half of the animation texture, for any lit or unlit material. */
@@ -796,7 +831,7 @@ function vatVertex(shader, body, { instanced = true } = {}) {
     .replace('#include <common>', `#include <common>
 uniform highp sampler2D uVat; uniform float uVatW; uniform float uReps; uniform float uFrame;
 attribute float aRegion; attribute float aLift;
-${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; uniform highp sampler2D uDress;'
+${instanced ? 'attribute vec4 iA; attribute vec4 iSkin; attribute vec3 iHair; attribute vec2 iStep; uniform highp sampler2D uDress;'
     : 'attribute vec4 aMask; varying vec4 vCrowdMask;'}
 varying float vCrowdFade;
 vec3 crowdVat(float f) {
@@ -809,7 +844,11 @@ vec3 crowdVat(float f) {
       // a run's (T-3816, after the idle) is the one after round the run.
       ? `float crowdNext = iA.x < ${WALK_FRAMES - 0.5} ? mod(iA.x + 1.0, ${WALK_FRAMES}.0)
   : (iA.x < ${WALK_FRAMES + 0.5} ? iA.x : ${WALK_FRAMES + 1}.0 + mod(iA.x - ${WALK_FRAMES}.0, ${RUN_FRAMES}.0));
-vec3 transformed = mix(crowdVat(iA.x), crowdVat(crowdNext), iA.z) + normal * aLift; vCrowdFade = iA.w;`
+vec3 transformed = mix(crowdVat(iA.x), crowdVat(crowdNext), iA.z) + normal * aLift;
+// Keep each shoe together. Blend the knee into the original pose below the hip.
+float shoeLift = mix(iStep.x, iStep.y, smoothstep(-0.015, 0.015, position.x));
+transformed.y += shoeLift * (1.0 - smoothstep(0.18, 0.72, position.y));
+vCrowdFade = iA.w;`
       : 'vec3 transformed = crowdVat(uFrame) + normal * aLift; vCrowdFade = 1.0; vCrowdMask = aMask;')
     .replace('#include <color_vertex>', `#include <color_vertex>
 float crowdRegion = mod(aRegion, 4.0), crowdSlot = floor(aRegion / 4.0 + 0.01) - 1.0;
@@ -1322,10 +1361,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     geometry.index = b.body.geometry.index;
     const mk = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * n), n); a.setUsage(THREE.DynamicDrawUsage); return a; };
     // iSkin.w is the cloth's shade; iA.y the instance's row in its dress table (no gl_InstanceID).
-    b.attrs = { a: mk(4), skin: mk(4), hair: mk(3), m: mk(16), cap };
+    b.attrs = { a: mk(4), skin: mk(4), hair: mk(3), step: mk(2), m: mk(16), cap };
     geometry.setAttribute('iA', b.attrs.a);
     geometry.setAttribute('iSkin', b.attrs.skin);
     geometry.setAttribute('iHair', b.attrs.hair);
+    geometry.setAttribute('iStep', b.attrs.step);
     geometry.instanceCount = 0;
     // T-3553: each instance's own colours for the body's slots, one row an instance.
     const dress = new THREE.DataTexture(new Float32Array(CROWD_SLOTS * cap * 4), CROWD_SLOTS, cap, THREE.RGBAFormat, THREE.FloatType);
@@ -2302,6 +2342,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
           const h = heightAt(p.e, p.n);
+          p.tread = upperTread(p, h, heightAt);
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
         }
@@ -2313,6 +2354,13 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const moved = p.yd == null ? Infinity : Math.hypot(p.e - p.yde, p.n - p.ydn);
           if (Number.isFinite(standY) || !(moved < KERB_SNAP_M) || drawNo - (p.ydAt ?? -9) > 3) p.yd = p.y;
           else { const most = Math.max(moved * KERB_RISE, KERB_CREEP_M), d = p.y - p.yd; p.yd += Math.abs(d) <= most ? d : Math.sign(d) * most; }
+          if (p.tread) {
+            if (!p.walk || p.wm <= 0 || Number.isFinite(standY) || p.yPath != null || drawNo - p.ydAt > 3 || moved >= KERB_SNAP_M) p.tread = null;
+            else if (p.e !== p.ye || p.n !== p.yn) {
+              p.tread.back += moved;
+              if (p.tread.back > 0.65) p.tread = null;
+            }
+          }
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
@@ -2357,6 +2405,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const sk = p.look.skin, hr = p.look.hair;
           b.attrs.skin.setXYZW(i, sk[0], sk[1], sk[2], p.look.cloth);
           b.attrs.hair.setXYZ(i, hr[0], hr[1], hr[2]);
+          if (p.tread && fa < WALK_FRAMES) {
+            const back = p.tread.back / p.look.scale, rise = Math.max(0, p.tread.y - p.yd) / p.look.scale;
+            b.attrs.step.setXY(i, heelLift(b.body.heels, fa, ft, 0, back, rise), heelLift(b.body.heels, fa, ft, 1, back, rise));
+          } else b.attrs.step.setXY(i, 0, 0);
           const row = b.dress.image.data, o = i * CROWD_SLOTS * 4;
           if (p.look.slots) row.set(p.look.slots, o); else row.fill(0, o, o + CROWD_SLOTS * 4);
           nMid++;
@@ -2409,7 +2461,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       for (const b of bodies.values()) if (b.mesh) {
         b.mesh.instanceMatrix.needsUpdate = true;
         b.mesh.instanceMatrix.clearUpdateRanges?.(); b.mesh.instanceMatrix.addUpdateRange?.(0, b.mesh.count * 16);
-        for (const a of [b.attrs.a, b.attrs.skin, b.attrs.hair]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, b.mesh.count * a.itemSize); }
+        for (const a of [b.attrs.a, b.attrs.skin, b.attrs.hair, b.attrs.step]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, b.mesh.count * a.itemSize); }
         b.mesh.visible = b.mesh.count > 0;
         if (b.mesh.count > 0) b.dress.needsUpdate = true;
         tris += b.body.triangles * b.mesh.count;
