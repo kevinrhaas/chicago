@@ -19,6 +19,9 @@ python3 tools/test_south_streets_1893.py
 python3 tools/test_south_fronts_1893.py
 python3 tools/test_south_additions_1893.py
 for test in tools/test_*_1893.mjs tools/test_fair_districts.mjs; do
+  # The district harness supplies the Three.js loader, walker and terrain
+  # to checkFairPeople for both tiers. The module has no standalone runner.
+  if [[ "$test" == tools/test_fair_people_1893.mjs ]]; then continue; fi
   printf '\n%s\n' "$test"
   node "$test"
 done

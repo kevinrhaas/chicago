@@ -19,6 +19,18 @@ At this reading the project has 1,391 structure records and 1,392 phases. 628 pl
 * [The identity register](../../../../../data/traces/structure_lifetimes.json) supplies independent observations and bounded events. A date pair bounds one event. An exact loss day is reserved for an account that supplies it. A date within the loss interval requires review. An interval bridged by dated evidence of the same building still requires a review of the visible fabric. Register decisions for July apply only to this scene.
 * Six phase ranges cover the day without a same-year construction ambiguity. The Fort Dearborn monument has a year but no installation day in its record. It stays out. The Pullman conservatory and Wheeler coach house depend on assumptions about when additions accompanied their main houses. They also stay out.
 
+## Following a site after a building is lost
+
+Try the same query for `haven_school_1871`, `central_elevator_a_1871` and `central_elevator_b_1871`.
+
+```sh
+python3 tools/structure_registry.py --scene 1893_downtown --sites --id haven_school_1871
+```
+
+At Haven School the Board of Education records demolition in 1884 and the opening of a new school in September 1885. At the river, Elevator A burned in 1871 and was rebuilt in 1872. Their entries have empty `placements` lists. The separate `successor` field identifies the replacement, its construction year, its sources and its location in the selected scene. Elevator B survived the fire. Its later reconstruction appears in `placements` under the original identity.
+
+The [dated review](../../../../../data/traces/structure_history/1893.json) links each replacement to one record in the compiled city. A link applies only on the reviewed date and in the named scene. The query checks the referenced building and its evidence. It never borrows the lost structure’s model. St Luke’s Hospital remains under review because the records leave open how much earlier fabric remained.
+
 ## Prairie Avenue
 
 The scene references four earlier models by ID. They are Goodman, Shortall–Gregory, Glessner and Keith. The smaller pre-v4 Glessner exterior uses the original 1887 phase. A further 38 houses have enough independent identity evidence for reconstructed fronts. Earlier material includes Robinson’s 1886 atlas, The Land Owner, architect plates and the three numbered Prairie strips in [Rand McNally](https://archive.org/details/randmcnallycosbi00lawr/page/233/mode/1up). The timeline records the individual readings. At 1919 a substantial 1902 addition prevents reuse of the later outline. At 2013 the model is the replacement of 1894. The house at 2126 also postdates the scene.
@@ -31,7 +43,7 @@ The reduced models retain storey heights and roof families. Where evidence ident
 
 ## Streets and background buildings
 
-The optional `--streets` table records all 137 downtown segments. The three distances in metres measure start, midpoint and end against the closest line of the same name in each evidence class. An empty object means that survey supplied no matching name. The 1904 district grid is the source of the Prairie alignment, so a close fit there measures registration consistency. The separate regional grid often stops several blocks away. Neither series alone proves the street existed on the target date.
+The optional `--streets` table records all 141 downtown segments, including four returns west of Indiana Avenue. The three distances in metres measure start, midpoint and end against the closest line of the same name in each evidence class. An empty object means that survey supplied no matching name. The 1904 district grid is the source of the Prairie alignment, so a close fit there measures registration consistency. The separate regional grid often stops several blocks away. Neither series alone proves the street existed on the target date.
 
 The survey counts 58,932 background buildings and 10,032 street segments in 1871 and 6,181 background buildings and 81 street segments in 1904. Background models can inform scale and materials. A coordinate match cannot identify the same structure. The [drive to Prairie](PRAIRIE-STREETS.md) uses 32 new segments on nine streets. The tests compare the older route network with 182 later parcels and separately test the pedestrian walks. The [downtown frontage readings](FRONTAGES.md) separate atlas and directory names from estimates.
 

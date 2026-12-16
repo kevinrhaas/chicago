@@ -15,7 +15,7 @@ from south_streets_1893 import south_nodes, south_streets, SOUTH_SOURCES
 from south_station_1893 import south_station
 from south_fronts_1893 import south_fronts
 from sixteenth_1893 import sixteenth_fronts
-from south_additions_1893 import south_additions
+from south_additions_1893 import indiana_returns, south_additions
 from congress_terminal_1893 import congress_terminal
 from downtown_transit_1893 import compile_transit
 from downtown_fronts_1893 import compile_fronts
@@ -105,6 +105,7 @@ def compile_context(streets, mask, heightfield, massing):
         raise ValueError('A documented route was lost or a street name changed')
     extension = prairie_streets(streets)
     extension.extend(south_streets(streets, list(batches.values()) + extension))
+    extension.append(indiana_returns(extension))
     for batch in extension:
         batches[batch['id']] = batch
         for x, y, e, n, key, name in batch['rows']:

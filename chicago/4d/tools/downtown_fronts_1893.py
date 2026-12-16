@@ -49,6 +49,15 @@ def _lots(row, width, depth):
         d = depth
     x = 0 if 'E' in row['corner'] else width-w
     y = 0 if 'S' in row['corner'] else depth-d
+    # Section 5, block 14. The Venetian abuts the 90-foot Columbus Memorial.
+    if key == 'venetian':
+        x = 90*FT
+    # Section 9, block 6. The two Wabash buildings are separated by
+    # a two-storey storefront at no. 225. Keep both guide frontages.
+    if key == 'organ':
+        y = .42*depth
+    if key == 'casino':
+        y = .68*depth
     if key == 'richelieu':
         y = depth*160/387  # immediately south of Leland
     if key == 'unity':
@@ -141,7 +150,8 @@ def compile_fronts(streets, land_box, water, road_bands):
             floors = int(row['stories'])
             height = float(row['height_ft'])*FT if row['height_ft'] else 4.5+3.65*(floors-1)
             extra = []
-            if row['key'] in {'boylston','kimball','dickey','inter_ocean','first_national','hartford','monadnock'}:
+            if row['key'] in {'boylston','kimball','dickey','inter_ocean','first_national','hartford','monadnock',
+                              'venetian','organ'}:
                 extra.append(BLUE_BOOK)
             if row['key'] in {'adams_express','standard_oil'}:
                 extra.append(PHONE)

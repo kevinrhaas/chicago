@@ -18,6 +18,22 @@ The [Chicago Tribune, November 20, 1893, “Building Inspector Toolen Orders Dem
 
 The registration ties the 57th Street corner to the existing Stony Island route, reads the sheet's 50 ft scale bar, and follows the direction of the avenue. Extending the fit to the Midway gives 8.08 m of scale closure against the established fair context. This is an approximate neighborhood registration. The source read retains the original raster coordinates and file checksum. [Raymond & Whitcomb map corrected April 1, 1893](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html).
 
+## Matching the timber shopfronts
+
+The [large scan of HABS IL-1062, photograph 1](https://tile.loc.gov/storage-services/master/pnp/habshaer/il/il0000/il0095/photos/061344pu.tif) resolves details missing from the smaller print. At the nearest end the slender shafts rise from square feet, widen into square upper stiles, then carry fluted brackets that project under the cornice. The exposed fascia has two boards. The short spindles above the cornice swell low down and narrow at the neck. Six are visible on the right of the nearest gable. Look for the same framing and different window contents along 57th Street. The profiles, the colors and the transfer of this surviving joinery to every bay are reconstructions.
+
+The old photograph shows the surviving buildings seventy years after the fair. HABS describes buildings on **both** sides of the boulevard. The camera below tests the fit of that architectural pattern to the modeled south row. The side of the street in the photograph and the precise place of Robinson’s tripod remain uncertain. The comparison excludes the later pavement, signs of demolition, aerials and cars.
+
+For a repeatable comparison use the [1024 × 731 scan](https://tile.loc.gov/storage-services/service/pnp/habshaer/il/il0000/il0095/photos/061344pv.jpg), including the black border. A perspective fit of the repeated post bases, caps and gable peaks against the registered frontage gives a low comparison lens at east 4113.325 m, north −10605.867 m, 0.707 m above grade. Set clockwise yaw to 109.412°, pitch up to 5.986° and vertical field of view to 24.236°. The apparent camera height depends on the estimated ground level, heights and framing. This is a fit to a later architectural photograph. It does not establish July 1893 street levels.
+
+[The shop test](../../../../tools/test_gibbs_shops_1893.mjs) projects the tops of the first five post caps and five gables onto the scan. Measured from the upper left, the nearest cap is near (881, 45) and the first peak near (752, 71). The largest difference at these ten points is 12.3 pixels in both detail settings. The screen positions constrain the silhouette in this view only. They cannot verify obscured details or finish. Run `node tools/test_gibbs_shops_1893.mjs` from `chicago/4d` for this check and the street-level probes.
+
+## A walk past the windows
+
+At east 4172, north −10606, look south and 9° up at 202. Each single front light spans at most 4 ft 6 in. A narrow shop loses width at the display case and keeps its three-foot door recess. Move to east 4182, north −10623 and look northwest at yaw 298°, pitch 6°. The four return openings show more of the corner shop. A cut in the modeled clapboard siding leaves room for their display cases. The 0.414 m case depth and return window spacing are estimates. The reflection moves with the observer, using a shaded opaque back behind the goods in place of a transparent sheet across the front.
+
+The Tribune account above describes vending across the district. It specifically places the souvenir vendors seen in November near the **63rd and 64th Street entrances**. No surviving label identifies 202 or any other individual shop here. The mounted exhibition views, albums, jewelry stands, rows of jars, dishes and price cards illustrate possible summer trades. The 25-cent figure comes from the account. The hanging card, lettering and choice of shops selling meals are conjectural. The repeated sign on the Stony Island side refers to the same reconstructed tenant at 202.
+
 ## Other frontage leads
 
 The Sanborn margin refers the north side of 57th Street to volume 14. The southeast block east of the tracks has the dated shop group above. The lots west of the tracks and farther down Stony Island need a separate foundation date or matching photograph per candidate range.

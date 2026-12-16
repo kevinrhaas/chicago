@@ -28,6 +28,16 @@ The register stops these two inferences at the requested date. The [southern str
 * **First Baptist Church.** The [Tribune of July 15, 1874](https://chicagology.com/rebuilding/rebuilding028/) describes the previous day’s fire under First Baptist Church. [Andreas III, p. 811](https://archive.org/details/historyofchicago03andruoft/page/811/mode/1up) confirms the loss of the Wabash building. The later congregation at South Park and Thirty-first does not identify surviving fabric.
 * **Haven School.** The [1885 report, pp. 89–93](https://archive.org/details/annualreport18educgoog/page/n99/mode/1up) places demolition after the 1884 school year. The new four-storey school opened in September 1885 [according to p. 105](https://archive.org/details/annualreport18educgoog/page/n117/mode/1up). For 1893 use its [elevation](https://archive.org/details/annualreport18educgoog/page/n8/mode/1up), floor plans on pp. 90–92 and [atlas I, plate 13](https://iiif.dc.library.northwestern.edu/iiif/3/8a5bf8fb-685b-45d3-bc40-f2fa1302c5c2/full/2600,/0/default.jpg), block 18. [The 1894 report, p. 168](https://archive.org/details/annualreport101educgoog/page/n176/mode/1up) puts the elevated railway close to the windows.
 
+#### The replacement Haven School on Wabash
+
+The Board of Education’s [1885 report, pp. 104–105](https://archive.org/details/annualreport18educgoog/page/n116/mode/2up) lists the July 1884 contracts for an 84 × 132 ft steam-heated school with 24 rooms and 1,450 seats. It deducts the 1,008 seats of the demolished school. The July 1893 street scene uses the successor’s dimensions, with the short side facing Wabash.
+
+The [frontispiece](https://archive.org/download/annualreport18educgoog/page/n8.jpg), viewed a quarter turn clockwise, shows the offset arched doorway, school name, projecting glazed bay with a rounded hood, tall ribbed shaft, and two gables facing east and south. The [second-floor plan](https://archive.org/details/annualreport18educgoog/page/n101/mode/1up) labels the office above the main steps. The drawing guides the window groups on Wabash and the south return. Colours, the 18.4 m eave, stair count, north wall, back and roof behind the parapets are estimates.
+
+In the [block 18 detail](https://iiif.dc.library.northwestern.edu/iiif/3/8a5bf8fb-685b-45d3-bc40-f2fa1302c5c2/5325,8500,1260,1030/max/0/default.jpg) from the 1891–92 atlas, the front wall lies roughly 19 ft inside the Wabash property line by comparison with the adjoining 180 ft lot depth. The model uses 5.7 m. The atlas outline includes irregular projections and appears larger than the Board’s rectangle. The schoolyard is compressed to fit the adjacent street fronts, leaving at least 5.2 m clear on each side. The exact wall offsets remain open to review.
+
+From the east sidewalk, look west toward the school at east 1004.25, north −2751.70, bearing 283°, pitch 21°. Run `node tools/test_haven_school_1893.mjs` to check both gables, the office and shaft, and the walk from the west sidewalk up the steps and back in both detail modes.
+
 ### Ten unresolved building identities
 
 An institution may have moved, a lot may have changed uses or only part of a complex may remain. Leave the original building’s loss date open in these cases.

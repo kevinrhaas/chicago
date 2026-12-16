@@ -158,10 +158,49 @@
       "deck_m": null,
       "margin_m": 180,
       "inside_a_roof": null
+    },
+    {
+      "id": "venetian_washington",
+      "local_e": 870,
+      "local_n": -375,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.312,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 224,
+      "inside_a_roof": null
+    },
+    {
+      "id": "haven_school",
+      "local_e": 1004.25,
+      "local_n": -2751.7,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 356,
+      "inside_a_roof": null
+    },
+    {
+      "id": "carleton_flats",
+      "local_e": 1230,
+      "local_n": -3203,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 328,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 11,
+    "anchors": 14,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,

@@ -180,17 +180,42 @@ class StructureRegistryTests(unittest.TestCase):
             self.assertFalse(row["phases"][0]["eligible"])
         self.assertEqual(july["haven_school_1871"]["phases"][0]["status"], "lost")
         self.assertFalse(july["haven_school_1871"]["placements"])
+        for old, new, year in (("haven_school_1871", "south_1893_haven_school", 1885),
+                               ("central_elevator_a_1871", "central_elevator_a_1893", 1872)):
+            self.assertEqual(july[old]["review"]["status"], "gone")
+            self.assertFalse(july[old]["placements"])
+            successor = july[old]["successor"]
+            self.assertEqual((successor["id"], successor["built"]), (new, year))
+            self.assertEqual(successor["scene"], "1893_downtown")
+            self.assertNotIn("asset", successor)
+            self.assertIn("greeley_carlson_1891_92_volume_1", successor["sources"])
+        self.assertNotIn("successor", july["central_elevator_b_1871"])
+        self.assertNotIn("successor", july["st_lukes_hospital_1871"])
+        self.assertNotIn("successor", query("1893-07-01", "1893")["haven_school_1871"])
         held = [row for row in july.values() if row["review"] and row["review"]["status"] == "review"]
         self.assertGreaterEqual(len(held), 10)
         self.assertTrue(all(not row["placements"] for row in held))
         self.assertTrue(all(not p["placements"] for p in query("1893-07-01", "1893").values()))
         other_day = query("1893-07-02")
+        self.assertNotIn("successor", other_day["haven_school_1871"])
         self.assertIsNone(other_day["ic_round_house_1871"]["review"])
         self.assertFalse(other_day["central_elevator_b_1871"]["placements"])
         later = query("1933-07-01")
         self.assertEqual(later["pullman_house_1729_prairie"]["review"]["status"], "gone")
         self.assertFalse(later["pullman_house_1729_prairie"]["placements"])
         self.assertEqual(later["goodman_house_1612_prairie"]["placements"][0]["kind"], "reviewed_exterior")
+
+    def test_replacement_requires_a_distinct_dated_context_record(self):
+        from cross_year_sites import _successors
+        target = dt.date(1893, 7, 1)
+        scenes = {"1893_downtown": target.isoformat()}
+        link = dict(scene="1893_downtown", layer="south_fronts", id="south_1893_haven_school", built=1885)
+        review = dict(status="gone", sources=["chicago_board_education_1885"], successor=link)
+        for invalid in (dict(review, status="direct"), dict(review, sources=["unrelated"]),
+                        dict(review, successor=dict(link, built=1894)),
+                        dict(review, successor=dict(link, id="missing"))):
+            with self.assertRaises(ValueError):
+                _successors({"haven_school_1871": invalid}, scenes, target)
 
     def test_site_query_shows_new_registration_without_moving_the_source_phase(self):
         out = io.StringIO()

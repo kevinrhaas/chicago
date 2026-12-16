@@ -150,17 +150,18 @@ function california(...args) {
     }
     f.relief('CALIFORNIA',0,spring,front-.06,9.03,.85,4.57);
   }
-  function grille(f,x,r,y,h) {
+  function grille(f,x,r,y,h,tiers=1) {
     f.panel(x-r,x+r,-.03,y,h,glass);
     f.arch(x,h,r,glass,-.03);
-    const n=light?3:5,w=2*r/n;
+    const n=light?3:5,w=2*r/n,rise=(h-y)/tiers;
     for(let i=0;i<=n;i++) {
       const dx=r-i*w;
       const top=h+Math.sqrt(Math.max(0,r*r-dx*dx));
       f.panel(x+dx-.05,x+dx+.05,-.1,y,top,cream);
-      if(!light&&i>0) for(const s of sides)
-        diagonal(f,x+dx,s>0?y:h,w,s*(h-y),-.11);
+      if(i>0) for(let j=0;j<tiers;j++) for(const s of sides)
+        diagonal(f,x+dx,y+(s>0?j:j+1)*rise,w,s*rise,-.11);
     }
+    if(tiers===2) f.panel(x-r,x+r,-.118,(y+h)/2-.052,(y+h)/2+.052,ivory);
     for(const t of [y,h,h+r*.57]) {
       const d=t>h?r*.82:r;
       f.panel(x-d,x+d,-.118,t,t+.11,ivory);
@@ -174,11 +175,11 @@ function california(...args) {
     panel(-w/2,w/2,-.63,9.68,9.88,bronze);
     for(const dx of row(5,right-left)) {
       const x=dx+(left+right)/2;
-      grille(f,x,2.55,1,3.58);
+      grille(f,x,2.55,1,3.58,2);
       for(const u of [-1.2,0,1.2]) panel(x+u-.42,x+u+.42,-.05,7.94,9.67,iron);
     }
     // Uneven fired-tile seams along the pitched covering.
-    if(!light) for(const x of row(52,right-left)) {
+    if(!light) for(const x of row(34,right-left)) {
       const u=(left+right)/2+x;
       face(Math.sin(u)>0?ochre:'#834635',[u,9.9,-.63],[u+.08,9.9,-.63],
         [u+.08,11.32,7.2],[u,11.32,7.2]);
@@ -188,29 +189,64 @@ function california(...args) {
     const offset=(i===1||i===7?-1:1)*36;
     for(const x of row(5,39)) roundel(t,x+offset,12.63,.76,-.09,light?5:8);
   }
-  function bell(f,x,z,round) {
+  // Werner p. 233 shows the sky through both stages. The bands between
+  // the stages carry the stonework but leave the bell chambers hollow.
+  function belfry(t,z,y,head,r,top) {
+    const {panel,face}=t;
+    const a=4-z, spring=head-r, back=z+.34;
+    panel(-a,-r,z,y,top,stucco);
+    panel(r,a,z,y,top,stucco);
+    panel(-r,-a+.34,back,y,top,shade);
+    panel(a-.34,r,back,y,top,shade);
+    for(const s of sides) {
+      const l=s<0?z:back, b=s<0?back:z;
+      face(shade,[s*r,y,l],[s*r,y,b],[s*r,spring,b],[s*r,spring,l]);
+    }
+    const n=light?4:6;
+    const at=(i,d)=>[r*Math.cos(pi*i/n),spring+r*Math.sin(pi*i/n),d];
+    for(let i=0;i<n;i++) {
+      const p=at(i,z),q=at(i+1,z);
+      face(stucco,q,p,[p[0],top,z],[q[0],top,z]);
+      face(shade,p,q,at(i+1,back),at(i,back));
+      face(shade,at(i,back),at(i+1,back),[q[0],top,back],[p[0],top,back]);
+    }
+    // A narrow crosspiece separates the arched head from the opening.
+    panel(-r,r,z+.06,spring-.14,spring,cream);
+  }
+  function bell(f,x,z,flagged) {
     const {xy}=f;
     const loop=box(xy,x-4,x+4,z-4,z+4), c=xy(x,z);
-    walls(loop,base,12.62,stucco,cream);
-    loft(loop,[1.06,12.59],[1.06,12.92,cream],[.9,13,shade],
-      [.9,17.86,stucco],[.94,18.15,ivory],[.79,18.21,shade],[.79,21.65,stucco],[.86,21.9,ivory]);
+    walls(loop,base,12.62,stucco);
+    loft(loop,[1.06,12.59],[1.06,12.92,cream],[.9,13,shade]);
+    loft(loop,[.9,17.86],[.94,18.15,ivory],[.79,18.21,shade]);
+    loft(loop,[.79,21.65],[.86,21.9,ivory]);
+    for(const [a,h] of [[3.6,17.86],[3.16,21.65]])
+      soffit({datum,vertex},box(xy,x-a,x+a,z-a,z+a),h);
     for(let i=0;i<4;i++) {
       const t=frame(i,loop);
-      for(const [y,z] of [[14,.36],[18.25,.8]]) {
-        t.panel(-.96,.96,z,y,y+1.61,iron);
-        t.arch(0,y+1.61,.96,iron,z);
-        if(!light&&y>15) {
-          t.panel(-.14,.14,z-.04,y+1,y+2.56,bronze);
-          t.face(bronze,[-.6,y+.74,z-.05],[.6,y+.74,z-.05],[.29,y+1.8,z-.05],[-.29,y+1.8,z-.05]);
-        }
+      belfry(t,.4,13,16.81,.93,17.86);
+      belfry(t,.84,18.21,20.99,.79,21.65);
+      // The end windows have three arched heads. Only the long wall
+      // shows a lower sash and three straight slots. The other two
+      // faces below the cornice are inside the main hall.
+      if(i===0) for(const u of [-1,0,1]) {
+        t.panel(u-.37,u+.37,-.04,6.94,8.72,iron);
+        t.arch(u,8.72,.38,cream,-.045);
       }
-      for(const u of [-1,0,1]) t.panel(u-.19,u+.19,-.04,7.05,9.26,iron);
-      t.pane(0,1.51,1.45,3.66);
+      if(i===(x>0?1:3)) {
+        for(const u of [-1,0,1]) t.panel(u-.19,u+.19,-.04,7.05,9.26,iron);
+        t.pane(0,1.51,1.45,3.66,'rect');
+      }
     }
-    const ring=oval(xy,x,z,3.12,3.12,light?8:16);
-    if(round) loft(ring,[1,21.9],[.88,23.03,tile],[.62,23.68,tile],[.24,24,tile],[0,24.2,bronze]);
-    else loft(ring,[1,21.9],[.49,22.81,tile],[.33,23.79,tile],[0,24.34,bronze]);
-    if(round) banner(flag,c,24,3.31);
+    // Werner identifies the mission bells. Their dimensions and which
+    // bays held them are unclear. Hang one near the wing opening so
+    // that its flared mouth is visible from the promenade below.
+    const hanger=x+Math.sign(x)*2.25;
+    loft(oval(xy,hanger,z,.58,.58,light?4:6),[1,18.96],[.62,19.44,bronze],
+      [.5,19.9,bronze],[.14,20.05,bronze],[.14,21.66,iron]);
+    const ring=oval(xy,x,z,3.12,3.12,light?8:12);
+    loft(ring,[1,21.9],[.88,23.03,tile],[.62,23.68,tile],[.24,24,tile],[0,24.2,bronze]);
+    if(flagged) banner(flag,c,24,3.31);
     else walls(box(xy,x-.04,x+.04,z-.04,z+.04),24,28,bronze,bronze);
     finial(c,24,.34);
   }
@@ -250,8 +286,10 @@ function california(...args) {
       for(let k=0;k<4;k++) {
         const t=frame(k,loop);
         t.pane(0,1.35,12.67,14.9);
-        for(const x of [-.92,0,.92]) t.panel(x-.18,x+.18,-.04,6.17,8.24,iron);
-        roundel(t,0,2.1,.8,-.08);
+        if(k===0) {
+          for(const x of [-.92,0,.92]) t.panel(x-.18,x+.18,-.04,6.17,8.24,iron);
+          roundel(t,0,2.1,.8,-.08);
+        }
         for(const x of [-3,0,3]) {
           loft(box(t.xy,x-.33,x+.33,-.06,.59),[1,17.4],[1,18.85,cream],[0,19.43,ivory]);
         }
@@ -280,7 +318,10 @@ function california(...args) {
     const f=frame(i,lantern);
     for(const x of row(9,17.1)) {
       f.panel(x-.64,x+.64,-.061,14.94,17.85,iron);
-      f.arch(x,17.85,.64,glass);
+      // Behind the tiled skirt the lantern's nine round heads read as
+      // continuous dark slots. Omit the alternating stone wedges here.
+      const point=i=>[x+.64*Math.cos(i*pi/5),17.85+.64*Math.sin(i*pi/5),-.061];
+      for(let i=0;i<5;i++) f.face(glass,[x,17.85,-.061],point(i),point(i+1));
       f.panel(x-.8,x+.8,-.13,15.11,15.31,cream);
     }
   }
@@ -463,11 +504,12 @@ function indiana(...args) {
     }
   }
   function lancet(t,x,y,r,z,c) {
+    const count=light?3:4;
     const q=(sign,i,k)=>{
-      const b=pi*i/12;
+      const b=pi*i/(count*3);
       return [x+sign*k*r*(2*Math.cos(b)-1),y+k*r*2*Math.sin(b),z];
     };
-    for(const s of sides) for(let i=0;i<4;i++) {
+    for(const s of sides) for(let i=0;i<count;i++) {
       const j=s>0?i:i+1,h=s>0?i+1:i;
       t.face(c,[x,y,z],q(s,j,1),q(s,h,1));
       t.face(pale,q(s,j,1),q(s,j,1.24),q(s,h,1.24),q(s,h,1));
@@ -484,7 +526,15 @@ function indiana(...args) {
       face(roof,[l,b,z],[u,v,z],[u,v,z+1.74],[l,b,z+1.74]);
       face(ashlar,[u,v,z+1.74],[l,b,z+1.74],[x,y+h,z+1.74]);
       const m=x+s*r*.91;
-      panel(m-.075,m+.075,z-.09,y,y+h+.7,pale);
+      // Jarvis shows a pair of pinnacles flanking each pointed gable.
+      const tip=top+.28, cap=tip-.58;
+      panel(m-.075,m+.075,z-.09,y,cap,pale);
+      face(pale,[m-.12,cap,z-.1],[m+.12,cap,z-.1],[m,tip,z-.1]);
+      if(!light) {
+        panel(m-.13,m+.13,z-.12,cap-.13,cap,cream);
+        const edge=m+.075*s, a=s>0?cap:y, b=s>0?y:cap;
+        face(shade,[edge,a,z-.09],[edge,b,z-.09],[edge,b,z+.035],[edge,a,z+.035]);
+      }
     }
     lancet(t,x,y+h-.16,.71*r,z-.05,ashlar);
     panel(x-r*.69,x+r*.69,z-.046,y+.08,y+h-.29,iron);
@@ -503,7 +553,15 @@ function indiana(...args) {
         t.pane(0,2.42,.43,3.49,'door');
         t.arch(0,3.49,.76,glass);
       } else t.pane(x,.71*t.w/n,1,3.69,'rect');
-      t.pane(x,.73*t.w/n,5.34,7.78,'rect');
+      // The ribbon over the veranda alternates double and triple sashes.
+      const half=.365*t.w/n;
+      t.pane(x,2*half,5.34,7.78,'rect');
+      const panes=n>1&&half>.85?3:2;
+      for(let j=1;j<panes;j++) {
+        const m=x-half+j*2*half/panes;
+        t.panel(m-.054,m+.054,-.093,5.34,7.78,pale);
+      }
+      for(const y of [6.31,7.21]) t.panel(x-half,x+half,-.1,y,y+.085,pale);
       if(n>1) dormer(t,x,8.31,.81,.03,n===3&&Math.abs(x)<.1?2.48:1.81);
     }
     t.cornice(7.89,.21);
@@ -528,6 +586,7 @@ function indiana(...args) {
       if(t.w>14&&Math.abs(x)<2.18) continue;
       const r=.5*spacing-.113;
       t.ledge(x-r-.21,x-r,-.13,.43,4.46,pale,.24);
+      t.panel(x-r-.131,x-r-.079,-.14,.6,3.66,shade);
       if(!entry) {
         t.ledge(x-r,x+r,-.052,.43,1.05,ashlar,.14);
         panel(x-r,x+r,-.069,.96,1.11,pale);
@@ -567,12 +626,21 @@ function indiana(...args) {
         lancet(u,x,y,.2,-.04,iron);
         u.panel(x-.28,x+.28,-.09,y-1.15,y-1.02,pale);
       }
+      // Each bracket steps out under the gallery as in Shepp p. 381.
+      // Keep the silhouette on Light and model three courses on Full.
       for(const x of row(9,5.31)) {
-        u.face(pale,[x-.13,12.97,-.031],[x+.13,12.97,-.031],
-          [x+.18,14.32,-.87],[x-.18,14.32,-.87]);
-        if(!light) for(let j=0;j<4;j++) {
-          const y=13.07+.32*j;
-          u.panel(x-.142,x+.142,-.16-j*.21,y,y+.095,shade);
+        if(light) {
+          u.face(pale,[x-.13,12.97,-.031],[x+.13,12.97,-.031],
+            [x+.18,14.32,-.87],[x-.18,14.32,-.87]);
+        } else {
+          for(let j=0;j<3;j++) {
+            const y=12.97+.45*j, z=-.31-.28*j;
+            const v=x-.15, w=x+.15;
+            u.face(shade,[v,y,z],[v,y,z+.28],[w,y,z+.28],[w,y,z]);
+            u.panel(v,w,z,y,y+.45,pale);
+            u.face(ashlar,[v,y,z],[v,y+.45,z],[v,y,z+.28]);
+            u.face(ashlar,[w,y,z],[w,y,z+.28],[w,y+.45,z]);
+          }
         }
         u.panel(x-.041,x+.041,-.79,14.61,15.33,pale);
       }
@@ -580,7 +648,10 @@ function indiana(...args) {
       const p=u.xy(-2.67,-.22);
       loft(box(u.xy,-2.78,-2.56,-.33,-.11),[1,17.81],[1,18.73,pale],[0,19.12,roof]);
       if(!light) finial(p,19.02,.12);
-      for(const x of sides) u.pane(x*1.87,.63,15.83,16.78,'arch',-.28);
+      for(const x of sides) {
+        u.pane(x*1.87,.63,15.83,16.78,'rect',-.28);
+        u.panel(x*1.87-.31,x*1.87+.31,-.36,16.25,16.34,pale);
+      }
     }
     const v=frame(0,loop);
     // The survey edge marks the front of the arcade. Keep the flight's
@@ -620,7 +691,7 @@ function indiana(...args) {
       if(main)for(const sign of sides)window(1.07*sign,20.82,.57,2.25);
       for(const x of row(5,r*2))
         t.ledge(x-.107,x+.107,-.36,z-1.54,z-.62,pale);
-      loft(oval(t.xy,-r,0,main?.44:.27,main?.44:.27,6),
+      loft(oval(t.xy,-r,0,main?.44:.27,main?.44:.27,light?4:6),
         [1,z-.49],[1,z+.19,pale],[0,z+(main?3.06:1.54),slate]);
     }
     const p=oval(at,0,0,r*1.28,r*1.28,8);
@@ -767,12 +838,74 @@ function virginia(...args) {
     loft(post,[1.27,.34],[1.27,.52,trim],[1,.61,joint],[1,6.54,trim],
       [1.28,6.63,paint],[1.39,6.82,trim],[1.4,6.91,joint]);
     batch.walkEdges?.(parts[0],[...post,post[0]]);
-    f.panel(x-.12,x+.12,.17,.76,6.42,paint);
-    if(!light) f.panel(x-.1,x+.1,.16,.79,6.39,trim);
+    // The shadow inside each tall recessed panel is strongest just
+    // below its head. The capitals return onto both sides of the post.
+    f.panel(x-.129,x+.129,.17,.76,6.42,joint);
+    f.panel(x-.105,x+.105,.16,.79,6.37,trim);
+    if(!light) for(const k of [1,3]) {
+      const face=frame(k,post);
+      face.panel(-.126,.126,-.012,.76,6.42,joint);
+      face.panel(-.099,.099,-.02,.79,6.37,trim);
+    }
   }
-  f.panel(-a,a,.14,7.86,7.91,iron);
-  for(const x of row(light?24:65,w))
-    f.panel(x-.018,x+.018,.14,7.42,7.9,iron);
+  // Werner p. 245 describes the railing around the piazza. Return it
+  // as far as the house at either end of the colonnade.
+  for(const i of [0,1,3]) {
+    const t=frame(i,balcony), l=t.w/2-.09;
+    // The front rail owns both corner posts.
+    const start=i===1?-l+.04:-l, end=i===3?l-.04:l;
+    t.ledge(start,end,.06,7.93,8,iron,.135);
+    t.panel(start,end,.096,7.47,7.51,iron);
+    const n=i===0?7:1;
+    const posts=i===0?row(n+1,(n+1)*2*l/n):[i===1?l:-l];
+    for(const x of posts) {
+      t.ledge(x-.04,x+.04,.05,7.42,8.09,iron,.15);
+      if(!light) finial(t.xy(x,.1),8.06,.046);
+    }
+    for(const x of row(n,2*l)) for(const u of row(light?5:9,2*l/n))
+      t.panel(x+u-.017,x+u+.017,.093,7.48,7.94,iron);
+    if(!light) for(const x of row(i===0?76:8,t.w))
+      t.panel(x-.081,x+.081,-.02,7.12,7.27,joint);
+  }
+
+  function door(t,x,principal) {
+    const r=principal ? .69 : .48;
+    t.pane(x,r*2,.34,2.96,'door');
+    for(const s of sides) {
+      const u=x+s*(r+.087);
+      t.ledge(u-.087,u+.087,-.19,.34,2.96,trim);
+      t.panel(u-.05,u+.05,-.2,.47,2.79,joint);
+    }
+    if(principal) {
+      t.pediment(x,1.01,3.11,.49);
+      pulls(t,.34,light);
+    } else t.ledge(x-.72,x+.72,-.21,2.95,3.05,trim);
+  }
+
+  // The side elevation has a high half-round light between narrower
+  // straight-headed sashes. Frame the three over a shared stone sill.
+  function palladian(t) {
+    const y=1.52, h=4.09, r=.72;
+    t.pane(0,r*2,y,h,'arch');
+    for(const s of sides) {
+      t.pane(s*1.31,.76,y,h,'rect');
+      for(const dx of [.815,1.78]) {
+        const x=s*dx;
+        t.ledge(x-.081,x+.081,-.21,y,h,trim);
+        t.ledge(x-.14,x+.14,-.28,h-.17,h,trim);
+      }
+      const x=s*1.31;
+      t.ledge(x-.66,x+.66,-.27,h,h+.14,trim);
+      if(!light) for(const d of [.31,.62])
+        diagonal(t,0,h,d*s,Math.sqrt(r*r-d*d),-.116,trim,.025);
+    }
+    t.ledge(-1.96,1.96,-.26,y-.21,y-.065,trim);
+    t.panel(-r,r,-.17,h-.07,h,trim);
+    for(const x of [-1.31,0,1.31]) {
+      const half=x ? .38 : r;
+      t.panel(x-half,x+half,-.108,2.81,2.88,trim);
+    }
+  }
 
   function sash(t,x,y,h) {
     t.pane(x,1.05,y,h,'rect');
@@ -784,7 +917,13 @@ function virginia(...args) {
         t.panel(u-.18,u+.18,-.126,m,m+.042,iron);
       }
     }
-    t.panel(x-.52,x+.52,-.104,(y+h)/2,(y+h)/2+.069,trim);
+    for(const s of sides) {
+      const u=x+.5*s;
+      t.panel(u-.028,u+.028,-.104,y,h,trim);
+      if(!light) t.panel(x+.17*s-.012,x+.17*s+.012,-.084,y,h,paint);
+    }
+    t.panel(x-.472,x+.472,-.104,(y+h)/2,(y+h)/2+.069,trim);
+    t.ledge(x-.57,x+.57,-.18,y-.111,y-.044,trim);
   }
   for(let i=0;i<4;i++) {
     const t=frame(i,main);
@@ -793,12 +932,14 @@ function virginia(...args) {
       t.panel(-t.w/2,t.w/2,-.022,y,y+.024,joint);
     }
     if(!(i%2)) {
-      for(const x of row(9,w-1.2)) {
-        if(Math.abs(x)>.1) sash(t,x,1.12,3.18);
+      // Shepp p. 435. Beyond the two sashes to either side of
+      // the central pediment, two openings descend to the porch.
+      for(const [j,x] of row(9,w-1.2).entries()) {
+        if(j===4) door(t,x,true);
+        else if(i===0&&(j===1||j===7)) door(t,x,false);
+        else sash(t,x,1.12,3.18);
         sash(t,x,4.45,6.12);
       }
-      t.pane(0,1.38,.34,2.96,'door');
-      t.pediment(0,1.01,3.11,.49);
       for(const x of [-8,0,8]) {
         const v=frame(0,[t.xy(x-1,.06),t.xy(x+1,.06)]);
         v.ledge(-.83,.83,0,7.33,8.53,paint,1.75);
@@ -811,10 +952,7 @@ function virginia(...args) {
           else v.face(slate,q,p,m,r);
         }
       }
-    } else {
-      for(const x of [-1.58,0,1.58]) t.pane(x,1.06,1.2,4.08,Math.abs(x)<1?'arch':'rect');
-      t.pediment(0,1.95,4.87,.52);
-    }
+    } else palladian(t);
     t.cornice(7.17,.24);
   }
   const z=(depth+d)/2;
@@ -823,10 +961,13 @@ function virginia(...args) {
   for(const s of sides) {
     const x=s*7.19, brick='#865442';
     const loop=box(xy,x-.45,x+.45,z-.93,z+.93);
-    loft(loop,[1,8.12],[1,11.31,brick],[1.12,11.49,brick],[1.12,11.59,iron]);
+    loft(loop,[1,8.12],[1,11.84,brick],[1.12,11.97,brick],
+      [1.12,12.06,iron],[1,12.12,brick],[1,12.32,brick]);
+    for(const dz of [-.42,.42])
+      loft(box(xy,x-.34,x+.34,z+dz-.31,z+dz+.31),[1,12.32],[1,12.36,iron]);
     if(!light) for(let i=0;i<4;i++) {
       const t=frame(i,loop);
-      for(let j=0;j<9;j++) {
+      for(let j=0;j<15;j++) {
         const y=10.48+.09*j;
         t.panel(-t.w/2,t.w/2,-.013,y,y+.013,shade);
       }

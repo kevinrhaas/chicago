@@ -66,11 +66,36 @@ def _placements(scenes):
     return by_id
 
 
+def _successors(reviews, scenes, target):
+    """Resolve dated replacement models separately from the predecessor's placements."""
+    contexts = {}
+    result = {}
+    for key, review in reviews.items():
+        link = review.get('successor')
+        if not link or link['scene'] not in scenes:
+            continue
+        scene = link['scene']
+        if (review['status'] != 'gone' or link['built'] >= target.year
+                or scenes[scene] != target.isoformat() or link['id'] == key):
+            raise ValueError(f'Check replacement date and identity for {key}')
+        if scene not in contexts:
+            contexts[scene] = read(DATA / 'context' / f'{scene}.json')
+        context = contexts[scene]
+        matches = [s for s in context[link['layer']] if s['id'] == link['id']]
+        if (context['date'] != target.isoformat() or len(matches) != 1
+                or matches[0].get('structure_id') == key
+                or not set(matches[0]['source_ids']).intersection(review['sources'])):
+            raise ValueError(f'Check replacement evidence for {key} in {scene}')
+        result[key] = {**link, **_context(matches[0])}
+    return result
+
+
 def sites(rows, target, scenes):
     """Summarize registry.select decisions by identity without changing eligibility."""
     placements = _placements({key: day for key, day in scenes.items() if day == target.isoformat()})
     identities = reviewed_structures()
     reviews = evidence_for(target)
+    successors = _successors(reviews, scenes, target)
     fire = fire_records()
     result = {}
     for row in rows:
@@ -80,6 +105,10 @@ def sites(rows, target, scenes):
                                            demolition=row['demolition'], identity=identity,
                                            review=reviews.get(key), fire_1871=fire.get(key),
                                            placements=placements.get(key, []), phases=[]))
+        if key in successors:
+            if entry['placements']:
+                raise ValueError(f'Replaced structure {key} still placed on {target}')
+            entry['successor'] = successors[key]
         status = ('unknown range' if row['invalid_history'] else
                   classify(row['documented_range'], target, identity, fire.get(key), row['built']))
         fields = ('phase', 'version', 'eligible', 'reason', 'asset', 'documented_range', 'local_e',

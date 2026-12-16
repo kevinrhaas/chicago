@@ -14,8 +14,8 @@ const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json'
 const {downtown_fronts:fronts}=await read('context/1893_downtown');
 assert.equal(fronts.length,470);
 const keyed=fronts.filter(r=>r.confidence==='reconstructed');
-assert.equal(keyed.length,66);
-assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,222);
+assert.equal(keyed.length,69);
+assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,280);
 assert.equal(new Set(fronts.map(s=>s.id)).size,fronts.length);
 const byId=id=>fronts.find(r=>r.id==='downtown_1893_'+id);
 assert.equal(byId('masonic').height_m,92.659);
@@ -33,7 +33,7 @@ assert.ok(byId('mandel').source_ids.includes('chicago_telephone_1892_downtown'))
 assert.ok(byId('reeves').source_ids.includes('blue_book_1893_downtown_addresses'));
 assert.deepEqual(byId('leiter').faces,[0,2,3]);
 const telephone='chicago_telephone_1892_downtown', blueBook='blue_book_1893_downtown_addresses';
-assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,138);
+assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,196);
 for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
   const record=byId(key);
   assert.equal(record.confidence,'reconstructed');
@@ -43,12 +43,42 @@ for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
   assert.equal(record.guide_pages,'159–160');
 }
 assert.ok(byId('standard_oil').source_ids.includes(telephone));
-for(const row of [['spies','porter','george','love','reid_murdoch','cheese','davis','inderrieden','ingram','webber','felix','standard_oil','beach','mauran','dennehy','udell','loyal'],
+// Guide pages 30 and 150 give the full frontage, depth and height in feet.
+// The registered grid is skewed. Allow for its local scale and the seams.
+const edge=(row,side)=>{
+  const a=row.pts[side],b=row.pts[(side+1)%4];
+  return Math.hypot(b[0]-a[0],b[1]-a[1]);
+};
+for(const [key,side,width,depth,height,floors,pages] of [
+  ['venetian',2,50,110,181,12,'149–150 and 153'],
+  ['organ',1,80,125,95,7,'30–31'],
+  ['casino',1,54,70,90,5,'30–31']]) {
+  const row=byId(key);
+  assert.deepEqual(row.faces,[side]);
+  assert.equal(row.guide_pages,pages);
+  assert.equal(row.confidence,'reconstructed');
+  assert.equal(row.stories,floors);
+  assert.ok(Math.abs(row.height_m-height*.3048)<.001);
+  for(const [i,feet] of [[side,width],[side+1,depth]])
+    assert.ok(Math.abs((edge(row,i)+.22)/(feet*.3048)-1)<.04,key);
+}
+assert.ok(byId('venetian').source_ids.includes(blueBook));
+assert.ok(byId('organ').source_ids.includes(blueBook));
+assert.ok(byId('venetian').e>byId('columbus').e);
+assert.equal(byId('bank_note').stories,8);
+assert.equal(byId('bank_note').guide_pages,'54 and 153');
+for(const key of ['chapin','gunther'])assert.equal(byId(key).guide_pages,'76');
+assert.match(byId('chapin').note,/73 Monroe/);
+assert.match(byId('cobb').note,/132 Wabash/);
+for(const row of [['surety','waters','bayless'],['stanton','haskell','gross','st_mary_madison','jordan','bank_note'],
+  ['ingram_print','kelly','otis','national_library'],['spies','porter','george','love','reid_murdoch','cheese','davis','inderrieden','ingram','webber','felix','standard_oil','beach','mauran','dennehy','udell','loyal'],
   ['magee','boynton','kieckhefer','howe_scale','tansill','burley','seeberger','hibbard','hsb_block','stamping','mccormick_lake'],
   ['dietz','raynolds','woodrough','wilkins','morton','mcneil'],['monheimer','ruprecht','central_restaurant','dyche','gould']]) {
   for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).e<byId(row[i]).e,row[i]);
 }
-for(const [key,side,source] of [['boston',1,telephone],['thayer',3,blueBook],['sewing',1,blueBook],
+for(const [key,side,source] of [['errico',1,blueBook],['clemens',3,blueBook],['gunther',1,telephone],
+  ['chapin',0,telephone],['spiegel',3,telephone],['thurber',3,blueBook],['gross',2,telephone],
+  ['boston',1,telephone],['thayer',3,blueBook],['sewing',1,blueBook],
   ['spies',2,telephone],['bliss',2,telephone],['stamping',0,telephone],['quan',1,telephone],
   ['koelling',3,telephone],['manufacturers',3,telephone],['coble',1,telephone],['heroy',1,telephone]]) {
   const r=byId(key);
@@ -57,7 +87,10 @@ for(const [key,side,source] of [['boston',1,telephone],['thayer',3,blueBook],['s
   assert.match(r.note,/July occupancy is uncertain/);
 }
 assert.equal(byId('engine_house').stories,3);
-for(const row of [['morse','gossage','fish','boston','dairy_kitchen'],
+for(const row of [['reading','truax','peninsula','bohner','booksellers','drapery','schomacher','errico'],
+  ['crandall','sears','slack','continental','cobb','waterbury','parlor','carpets','mueller','thurber'],
+  ['holbrook','organ','casino','saddle'],['whitfield','wine','clark_cafe','bidwell','rattan','office_specialty','clemens'],
+  ['morse','gossage','fish','boston','dairy_kitchen'],
   ['meriden','rawson','freund','gloves','alaska'],['loyal','quan','sherman','mccormick_lake','coble','morrill','dearborn_block']]) {
   for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).n>byId(row[i]).n,row[i]);
 }
@@ -105,9 +138,20 @@ for(const detail of ['full','light']) {
     return 2.5-hit.distance;
   }
   if(detail==='full') {
+    // Full detail has projecting cases on both cross streets and avenues.
+    for(const [key,side] of [['chapin',0],['gunther',1],['spiegel',3],['bidwell',3],['thurber',3]]) {
+      assert.ok(frontage(key,side,1/6,1.1)>.3,key);
+      assert.ok(frontage(key,side,.5,1.1)<.2,key);
+    }
     assert.ok(frontage('cheese',2,.114,.8)>.6);
     assert.ok(frontage('davis',2,1/6,3.7)>1.3);
   }
+  const venetian=byId('venetian'), span=edge(venetian,2);
+  assert.ok(frontage('venetian',2,.5+1.285/span,1.83)>.47); // spiral shaft
+  assert.ok(frontage('venetian',2,.5,5.15)>.55); // pointed arch
+  assert.ok(frontage('venetian',2,.5,venetian.height_m-1)<.03); // north gable
+  assert.ok(frontage('organ',1,3.5/12,11.4)>.58); // projecting bay
+  assert.ok(frontage('casino',1,1/3,12)>.29);
   assert.ok(frontage('loyal',1,1/3,12)>.29);
   assert.ok(frontage('standard_oil',2,.5,11)>.29);
   assert.ok(frontage('tremont',2,.5,27)>.26);
