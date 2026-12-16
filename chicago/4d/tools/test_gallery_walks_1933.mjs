@@ -74,15 +74,27 @@ for (const detail of ['full', 'light']) {
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
   const {state}=walker;
   let metres=0;
-  for(const name of paths) {
-    const line=routes.find(r=>r.name===name)?.line;
+  // Start each incline between the numbered tower and its court. The
+  // first three turn south on top of the arcade and then east towards
+  // the next pavilion. The last ends at the oval hall.
+  const ramps=[
+    [[1951,-3230],[1951,-3224.28],[1910.45,-3225.29],[1911.64,-3263.05],[1941,-3262.85]],
+    [[1952.54,-3300],[1952.54,-3294.46],[1912.83,-3295.45],[1914.02,-3333.22],[1943,-3333.02]],
+    [[1954.14,-3370],[1954.14,-3364.64],[1915.21,-3365.61],[1916.4,-3403.38],[1946,-3403.18]],
+    [[1955.73,-3440],[1955.73,-3434.82],[1917.59,-3435.77],[1918,-3449]]
+  ];
+  const roof=city.decks.find(d=>d.id==='general_exhibits:arcade').y;
+  const walks=paths.map(name=>({name,line:routes.find(r=>r.name===name)?.line}));
+  ramps.forEach((line,i)=>walks.push({name:'General Exhibits ramp '+(i+1),line,ramp:true}));
+  for(const {name,line,ramp} of walks) {
     assert(line?.length>1,name);
     // Reverse the walk and change pace. Turn at the corners, without
     // teleporting to the other side of a wall or stepping over a pool.
     for(const sprint of [false,true]) {
       const [start,...points]=sprint?[...line].reverse():line;
       walker.teleport({local_e:start[0],local_n:start[1]});
-      for(const [e,n] of points) {
+      for(const point of points) {
+        const [e,n]=point;
         let left=Math.hypot(e-state.e,n-state.n);
         if(!sprint)metres+=left;
         const speed=sprint?WALK.sprintSpeed:WALK.speed;
@@ -94,9 +106,27 @@ for (const detail of ['full', 'light']) {
             name+' blocked at '+state.e+', '+state.n+' approaching '+[e,n]);
           left=after;
         }
+        if(ramp) {
+          const expected=line.indexOf(point)>=2 ? roof : field.sample(e,n);
+          assert(Math.abs(state.groundY-expected)<.002,name+' height at '+[e,n]+' is '+state.groundY);
+        }
       }
     }
   }
+  // A turn from the middle of an incline cannot take the visitor off
+  // its open rail. The tall cross hall also closes the upper approach.
+  const stopAt=(e,n,direction,limit)=>{
+    walker.teleport({local_e:e,local_n:n});
+    const y=state.groundY;
+    for(let i=0;i<12;i++)
+      walker.update(.05,{...move,sprint:true,yawDelta:(direction>0?0:Math.PI)-state.yaw});
+    assert(direction*(state.n-limit)<0 && direction*(state.n-n)>1,
+      'edge at '+[e,n]+' ended at '+[state.e,state.n]);
+    assert(Math.abs(state.groundY-y)<.07,'walked off upper approach');
+  };
+  stopAt(1930,-3224.8,-1,-3227);
+  stopAt(1910.45,-3225.29,1,-3223);
+  stopAt(1941,-3262.85,1,-3258.9);
   city.dispose();
-  console.log(detail,paths.length,'lagoon routes,',metres.toFixed(1),'metres walked both ways');
+  console.log(detail,walks.length,'lagoon routes,',metres.toFixed(1),'metres walked both ways');
 }

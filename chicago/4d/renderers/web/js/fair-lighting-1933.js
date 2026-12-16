@@ -19,7 +19,7 @@ export function stepFountain(dt) {
 }
 
 // The upper nibble of the material byte describes the kind of lighting.
-// 0 is unlit, 1 retains the existing vertical wood-grain flag. The diffuse
+// 0 is unlit. The vertex shader removes the wood-grain flag. The diffuse
 // coat includes the sign atlas, vertex pigment, brushwork and local dirt.
 // Apply the wash to that colour so the texture still reads after sunset.
 export const illuminations=/* glsl */`
@@ -38,7 +38,14 @@ if(uFairLight>0.) {
   float fan=abs(fract(dot(point.xz,vec2(.106,.119))+.5)-.5);
   float wash=(.29+.71*(1.-smoothstep(.0,spread,fan)))*
              (.32+.68*smoothstep(0.,1.9,h))/(1.+.032*h);
-  if(fixture==2.) {
+  if(fixture==1.) {
+    // Federal and States Buildings at Night, Official Guide leaf n124.
+    // The red is strongest just above the dome. Preserve the shadow
+    // between flutes and the cooler, pale ridges facing the lagoon.
+    float rise=1.-smoothstep(15.,46.,h);
+    light=vFairUv.z<.5 ? coat*vec3(1.,.94,1.06)*(.11+.13*rise)
+                       : coat*vec3(1.,.012,.008)*(.14+.50*rise);
+  } else if(fixture==2.) {
     light=coat*clear*(.016+.22*wash);
   } else if(fixture==3.) {
     // The coloured glass at the magazine building, with opaque leading.

@@ -10,6 +10,12 @@ The [aerial reproduced by Chicagology](https://chicagology.com/centuryprogress/1
 
 The model uses eight deep flutes along each inward face and three shallower grooves confined to the outer sixth of each white face beside the ridge. Counts and depths are estimates. The placement of the five projections on the court side and the width of each ledge are inferred. The uncertainty in tower spacing noted in the earlier study remains.
 
+## Pylon lights from the lagoon
+
+Compare the [white and gold finishes listed on p. 210](https://archive.org/details/officialguideboo00centu/page/n223/mode/1up) with the lower plate, [Federal and States Buildings at Night](https://archive.org/details/officialguideboo00centu/page/n124/mode/1up). Seen from the west, the two red bands above the dome are brightest at the bottom. The outer faces and both visible sides of the nearest pylon read white.
+
+The reconstruction lights the gold flutes red and the pale faces white as daylight fades. The third inward face is hidden in the plate and follows the other two by symmetry. The print gives no precise hue, brightness or switching times for July 1. The colored bands along the State exhibits and the broken lagoon reflection remain separate questions.
+
 ## The west doors
 
 The [Official View Book, leaf 59](https://archive.org/details/officialviewbook00cent/page/n58/mode/1up) shows the bright surround of the round ornament, a tall central opening and dark divisions in the panels beside it. Compare the [American Asphalt Paint illustration](https://chicagology.com/wp-content/themes/revolution-20/century/federalbuilding.jpg). Its gold uprights stop below the disk. Pale reeds flank the disk and crossbars span the entrance. The illustration exaggerates the tower height, so the study uses its pattern of trim alone.
@@ -20,5 +26,6 @@ Both detail levels give the side panels sills and dividing bars, end the gold up
 
 | View | East (m) | North (m) | Bearing | Pitch up |
 | --- | ---: | ---: | ---: | ---: |
+| Across the lagoon (guide-federal-building) | 2024 | −2740 | 90.2° | 2.8° |
 | Portal from the west plaza | 2327 | −2736 | 102.6° | 14° |
 | Towers above the entrance | 2310 | −2745 | 85° | 24° |

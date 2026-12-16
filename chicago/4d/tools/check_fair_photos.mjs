@@ -73,7 +73,7 @@ for (const sceneId of ['1893','1933']) {
       assert.ok(['www.loc.gov','www.gutenberg.org','archive.org','collections.carli.illinois.edu',
         'upload.wikimedia.org','chicagology.com','calisphere.org'].includes(link.hostname));
       if (link.hostname==='collections.carli.illinois.edu') {
-        const year = link.pathname.endsWith('/416852') ? [1933,1933] :
+        const year = /\/(416852|417028|417071|415152)$/.test(link.pathname) ? [1933,1933] :
           /\/(1131|1133)$/.test(link.pathname) ? [1932,1932] : [1933,1934];
         assert.deepEqual(ref.years,year,ref.id);
       }

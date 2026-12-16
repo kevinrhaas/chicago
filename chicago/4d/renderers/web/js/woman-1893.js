@@ -228,15 +228,152 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     panel(l,r,5.71,14.11,14.28,shade);
     if (!light) swags(l,r,5.67,13.9,24);
   }
-  function relief(z) {
-    // Small groups in shallow relief, stepped down under the rake.
-    for (let i=-5;i<=5;i++) {
-      const x=i*.98,h=2.06-.295*Math.abs(i), s=i<0?1:-1;
-      const y=eave+.11, l=x+s*h*.093;
-      face(trim,[x-.42,y,z],[x+.42,y,z],[l+.25,y+.74*h,z],[l-.25,y+.74*h,z]);
-      oval(l,y+.84*h,z-.04,.18,.135*h,trim);
-      for (const a of [-1,1])
-        bead(l,y+.62*h,l+a*.49,y+.48*h,.12,z-.06,sill);
+  // Arnold's view along the gallery shows the same flared, leafy capitals
+  // on the square returns as on the front, with a small swag below.
+  function capital(x,z,turn=0,flank=false) {
+    const at=(u,y,d)=>turn?[x+turn*d,y,z+turn*u]:[x+u,y,z-d];
+    const band=(w,y,d,r,h,t,color)=>
+      face(color,at(-w,y,d),at(w,y,d),at(r,h,t),at(-r,h,t));
+    // A pointed leaf folds forward along its spine.
+    function leaf(u,y,v,h,w,d) {
+      const root=at(u,y,d), tip=at(v,h,d+.06);
+      const side=k=>at((u+v)/2+k*w,y+.64*(h-y),d+.025);
+      const mid=at((u+v)/2,y+.47*(h-y),d+.155);
+      face(wall,root,mid,tip,side(-1));
+      face(trim,root,side(1),tip,mid);
+    }
+    band(.24,12.55,.01,.42,13.12,.10,stone);
+    if (flank) {
+      for (const s of [-1,0,1]) leaf(.13*s,12.54,.31*s,13.08,.118,.08);
+      return;
+    }
+    band(.41,13.065,.092,.45,13.11,.15,sill);
+    band(.45,13.11,.15,.45,13.20,.15,trim);
+    band(.27,12.49,0,.30,12.52,.07,stone);
+    band(.30,12.52,.07,.30,12.60,.07,sill);
+    for (const s of [-1,1]) {
+      leaf(0,12.60,s*.28,13.08,.092,.071);
+      if (light) continue;
+      leaf(.16*s,12.58,.33*s,12.92,.078,.078);
+      const ring=(i,r,d)=>at(.34*s+r*cos(i*PI/3),12.975+r*sin(i*PI/3),d);
+      for (let i=0;i<6;i++) {
+        face(trim,ring(i,.127,.13),ring(i+1,.127,.13),ring(i+1,.063,.19),ring(i,.063,.19));
+        face(shade,ring(i,.063,.19),ring(i+1,.063,.19),at(.34*s,12.975,.125));
+      }
+    }
+    if (light) return;
+    leaf(0,12.56,0,13.125,.105,.16);
+    if (turn) {
+      const swag=(i,h)=>at(.27*cos(i*PI/5),12.51+h-.19*sin(i*PI/5),.075);
+      for (let i=0;i<5;i++)
+        face(sill,swag(i+1,0),swag(i,0),swag(i,.065),swag(i+1,.065));
+    }
+  }
+  // The projecting folds in the portal relief peak at the centre. Break
+  // up the straight hems and vary their overlap as the groups recede.
+  function relief() {
+    const groups=[
+      [-5.27,.41,.73,.27],[-4.13,.67,.66,.12],[-3.05,1.01,.67,.25],
+      [-2.09,1.38,.59,.28],[-1.07,1.48,.50,-.14],[0,2.06,.52,.06],
+      [1.02,1.56,.57,.17],[2.02,1.23,.61,-.29],[2.98,1.08,.58,-.16],
+      [4.13,.77,.68,-.38],[5.28,.38,.78,-.34],
+    ];
+    for (const [x,h,w,lean] of groups) {
+      const y=eave+.055,z=3.12+.021*Math.abs(x),n=light?4:8;
+      // The central folds hang almost straight. At either end they bunch
+      // towards the rake, with a short, broad spread along the sill.
+      const pleat=(i,t)=>{
+        const k=i/n*2-1;
+        const curve=.105*(1-k*k)*sin(x*4+t);
+        const depth=.096*(1-k*k)+(i%2?.045:0);
+        const bend=4*t*(1-t);
+        const flare=1-.47*t-bend*(.23+.13*cos(x));
+        return [x+t*lean+w*(k*flare+curve)+.17*bend*sin(3*x),
+          y+t*h*(.50+.07*k),z-depth-.041*bend-t*.024];
+      };
+      const fold=(i,a,b)=>face(wall,pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b));
+      for (let i=0;i<n;i++) {
+        if (light) fold(i,0,1);
+        else { fold(i,0,.48); fold(i,.48,1); }
+      }
+      const u=x+lean;
+      const shoulder=s=>[u+.27*s,y+(.763-.04*s)*h,z-.084];
+      const middle=[u,y+.64*h,z-.22];
+      if (light) face(wall,pleat(0,1),pleat(n,1),middle);
+      else for (let i=0;i<n;i++) face(wall,pleat(i,1),pleat(i+1,1),middle);
+      face(sill,pleat(0,1),middle,shoulder(-1));
+      face(trim,middle,pleat(n,1),shoulder(1));
+      face(wall,shoulder(-1),middle,shoulder(1));
+      oval(u,y+.838*h,z-.148,.156,.12*h,trim,light?4:7);
+      if (!light) for (const s of [-1,1]) {
+        const elbow=u+s*.36, drop=y+h*(.51+.12*sin(5*x+s));
+        bead(u+s*.18,y+.70*h,elbow,drop,.17,z-.163,wall);
+        bead(elbow,drop,elbow+.17*s,drop+.21*sin(9*x+s),.117,z-.16,trim);
+      }
+    }
+  }
+  function pediment(back) {
+    const peak=17.69, slope=(peak-eave)/end;
+    face(stone,[-end,eave,3.29],[end,eave,3.29],[0,peak,3.29]);
+    face(wall,[end,eave,back],[-end,eave,back],[0,peak,back]);
+    relief();
+    // Cut a stepped profile across both raking cornices. Close the
+    // underside so the overhang is visible from the foot of the stair.
+    for (const s of [-1,1]) {
+      const edge=(u,h,z)=>[s*u,peak-u*slope+h,z];
+      // Mitre each profile at the top of the horizontal cornice.
+      const run=(h,z,k,t,color)=>{
+        const row=(a,d)=>{
+          const u=end+(a-.061)/slope;
+          return [edge(s<0?u:0,a,d),edge(s<0?0:u,a,d)];
+        };
+        const [a,b]=row(h,z),[c,d]=row(k,t);
+        face(color,a,b,d,c);
+      };
+      const a=edge(0,0,3.29),b=edge(end,0,3.29),c=edge(end,0,back),d=edge(0,0,back);
+      if (s<0) face(portico.roof,b,a,d,c); else face(portico.roof,a,b,c,d);
+      run(-.38,3.29,-.38,3.01,shade);
+      run(-.38,3.01,-.26,3.01,sill);
+      run(-.26,3.01,-.18,2.77,shade);
+      run(-.18,2.77,-.08,2.77,trim);
+      run(-.08,2.77,.055,2.88,stone);
+      run(.055,2.88,.055,3.30,wall);
+      run(.055,3.30,0,3.30,sill);
+      if (!light) {
+        for (let j=0;j<29;j++) {
+          const u=.05+j*.24;
+          const a=s<0?u+.127:u,b=s<0?u:u+.127;
+          face(trim,edge(a,-.52,3.106),edge(b,-.52,3.106),
+            edge(b,-.38,3.106),edge(a,-.38,3.106));
+        }
+        for (let i=1;i<=7;i++) {
+          const x=i*1.13;
+          oval(s*x,peak-slope*x+.134,3.018,.12,.135,sill);
+        }
+      }
+    }
+    // The crest in the Transept Portal plate has a broad scallop shell
+    // above a low rectangular base.
+    ledge(-.55,.55,2.84,3.27,peak-.085,peak+.27,stone);
+    const count=light?8:16;
+    const fan=i=>{
+      const a=(i/count-.5)*2.72;
+      return [.47*sin(a),peak+.38+.54*cos(a),i%2?2.85:3.04];
+    };
+    const root=[0,peak+.19,2.77];
+    for (let i=0;i<count;i++) {
+      face(i%2?trim:sill,root,fan(i+1),fan(i));
+      face(stone,root,fan(i),fan(i+1));
+    }
+    for (const s of [-1,1]) oval(.34*s,peak+.225,2.79,.205,.159,trim,light?4:7);
+    ledge(-end,end,2.75,3.32,14.65,eave+.061,trim);
+    ledge(-end,end,3.01,3.31,14.53,14.65,sill);
+    if (!light) {
+      panel(-end,end,3.112,14.32,14.53,shade);
+      for (let i=-35;i<=35;i++) {
+        const x=i*.24;
+        panel(x-.063,x+.063,3.054,14.32,14.53,trim);
+      }
     }
   }
   // The Field Museum's Transept Portal. Double doors sit below divided fanlights.
@@ -295,13 +432,36 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
     }
     for (const x of [-1.5,-.5,.5,1.5].map(i=>i*pitch)) {
       column(x,f+.23,1.3,spring,.226);
-      column(x,3.99,belt+.79,13.25,.222);
+      stem(x,3.99,belt+.91,12.65,.222,.182,trim);
+      stem(x,3.99,12.50,13.20,.19,.36,wall);
+      capital(x,3.797);
+      if (!light) {
+        for (const s of [-1,1]) capital(x+.193*s,3.99,s,true);
+        box(x-.41,x+.41,3.58,4.40,13.07,13.20,trim);
+        stem(x,3.99,12.46,12.55,.206,.243,sill);
+      }
       box(x-.45,x+.45,3.55,4.46,belt,belt+.92,wall);
       if (!light) {
-        for (const s of [-1,1]) oval(x+s*.22,spring-.17,f-.18,.14,.145,trim);
+        ledge(x-.35,x+.35,f-.127,f+.46,spring-.125,spring,trim);
+        for (const s of [-1,1]) {
+          oval(x+s*.22,spring-.17,f-.132,.14,.145,trim,8);
+          oval(x+s*.22,spring-.17,f-.197,.079,.08,stone);
+        }
         if (Math.abs(x)<pitch) {
           oval(x,spring+1.30,f-.09,.36,.36,stone,10);
           oval(x,spring+1.30,f-.18,.27,.27,trim,10);
+          // Sprays over the two spandrel roundels in the portal plate.
+          for (const s of [-1,1]) {
+            const at=(u,h,d)=>[x+s*u,spring+h,f-d];
+            for (let j=0;j<4;j++) {
+              const u=.09+j*.126, h=1.59-.039*j;
+              const root=at(u,h,.055),tip=at(u+.27,h+.23-.044*j,.068);
+              const mid=at(u+.14,h+.117-.021*j,.174);
+              const a=at(u+.11,h+.21-.021*j,.081),b=at(u+.18,h+.011-.021*j,.074);
+              face(sill,root,s<0?a:b,tip,mid);
+              face(trim,root,mid,tip,s<0?b:a);
+            }
+          }
         }
         stem(x,3.99,belt+.92,belt+1.08,.35,.28,sill,8);
         panel(x-.32,x+.32,3.53,belt+.13,belt+.8,stone);
@@ -320,55 +480,31 @@ export function drawWoman(record,datum,bottom,{light,strip,vertex,stair}) {
       for (const [a,b] of [[3.48,4.64],[7.37,t]]) {
         box(left,right,a,b,belt,13.20,wall);
         box(left-.07,right+.07,a-.07,b+.07,belt,belt+.88,sill);
+        capital(center-sign*1.18,(a+b)/2,-sign);
         if (!light) {
           box(left-.14,right+.14,a-.13,b+.13,belt+.88,belt+1.04,trim);
-          box(left-.12,right+.12,a-.11,b+.11,12.88,13.19,trim);
+          box(left-.12,right+.12,a-.11,b+.11,13.07,13.19,trim);
         }
       }
       for (const k of [-1,1]) {
         const x=center+k*.66;
-        ledge(x-.31,x+.31,3.28,3.58,1.28,13.25,trim);
-        for (const y of [1.18,7.32,8.64,12.95])
+        ledge(x-.31,x+.31,3.28,3.58,1.28,13.20,trim);
+        capital(x,3.24);
+        for (const y of [1.18,7.32,8.64])
           panel(x-.39,x+.39,3.22,y,y+.32,sill);
       }
     }
     ledge(-end,end,3.21,t,7.61,belt,trim);
     railings(-6.29,6.29,3.65,belt,.81,light?22:44);
     box(-end,end,3.23,t,13.20,eave,wall);
+    ledge(-end,end,3.09,3.245,13.21,13.36,trim);
     panel(-end,end,3.17,13.38,13.48,shade);
     panel(-end,end,3.16,14.26,14.41,shade);
-    const peak=17.69, back=3.34+length(portico.pts[1],portico.pts[2]);
-    face(stone,[-end,eave,3.29],[end,eave,3.29],[0,peak,3.29]);
-    face(wall,[end,eave,back],[-end,eave,back],[0,peak,back]);
-    for (const s of [-1,1]) {
-      const x=s*end;
-      bead(x,eave,0,peak,.37,3.1,trim);
-      const a=[x,eave,3.29],b=[0,peak,3.29],c=[0,peak,back],d=[x,eave,back];
-      if (s<0) face(portico.roof,a,b,c,d); else face(portico.roof,b,a,d,c);
-    }
-    oval(0,peak+.27,3.19,.38,.51,trim,9);
+    pediment(3.34+length(portico.pts[1],portico.pts[2]));
     // The portal photograph shows a scalloped frieze between the two
     // projecting caps. Carry its rhythm across the smaller screen too.
     swags(-6,6,3.14,14,12);
     for (let i=-6;i<=6;i++) oval(i,14.02,3.07,.09,.115,trim,light?4:7);
-    if (!light) {
-      relief(3.145);
-      for (let j=-15;j<=15;j++) {
-        const x=j*.54;
-        panel(x-.109,x+.109,3.117,14.41,14.62,trim);
-      }
-      for (let i=-6;i<=6;i++) {
-        const x=i*1.19;
-        if (i) oval(x,peak-.343*Math.abs(x)+.23,3.24,.107,.14,trim);
-      }
-      for (const i of [-1.5,-.5,.5,1.5]) {
-        for (const k of [-1,1]) {
-          const x=i*pitch+k*.186;
-          bead(x,12.89,x+k*.133,13.17,.111,3.53,sill);
-          oval(x+k*.096,13.12,3.47,.115,.11,trim);
-        }
-      }
-    }
   }
   // A light third-storey screen runs around both roof gardens. The wider
   // center bays have a rail and a shaded planting bed behind the posts.

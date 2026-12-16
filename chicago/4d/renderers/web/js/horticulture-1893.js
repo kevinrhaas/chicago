@@ -78,14 +78,86 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     for (let i=0;i<8;i++) face(pale,p(i,r*.642),p(i,r),p(i+1,r),p(i+1,r*.642));
   }
 
+  // Plate 43. The lagoon side has paired lights below a continuous
+  // impost, with the displays set back in the shade of the arcade.
+  function conservatoryBay(f,x,pitch,z,base,top,index) {
+    const {panel,band,face}=f;
+    const r=pitch*.386, l=x-r, t=x+r, spring=top-r-.151, back=z+.793;
+    panel(x-pitch/2,l,z,base,top,wall);
+    panel(t,x+pitch/2,z,base,top,wall);
+    panel(l,t,back,base,top,index%3===1?'#3d4548':'#3c413e');
+    face(stone,[l,base,z],[l,base,back],[l,spring,back],[l,spring,z]);
+    face(stone,[t,base,back],[t,base,z],[t,spring,z],[t,spring,back]);
+    band(l-.1,t+.1,z-.196,back,base-.154,base,white);
+    const n=light?4:8;
+    const arc=(i,d,depth)=>[x+d*cos(PI*i/n),spring+d*sin(PI*i/n),depth];
+    for (let i=0;i<n;i++) {
+      const a=arc(i,r,z), b=arc(i+1,r,z);
+      face(wall,b,a,[a[0],top,z],[b[0],top,z]);
+      face(shade,a,b,arc(i+1,r,back),arc(i,r,back));
+      if (!light) face(white,arc(i,r,z-.083),arc(i,r+.126,z-.083),
+        arc(i+1,r+.126,z-.083),arc(i+1,r,z-.083));
+    }
+    panel(l,t,z+.117,spring-.084,spring+.056,pale);
+    panel(x-.046,x+.046,z+.128,base,spring,pale);
+    if (!light) {
+      for (const d of sides) {
+        const u=x+d*r*.5;
+        panel(u-.023,u+.023,z+.141,base,spring,iron);
+      }
+      panel(l,t,z+.148,spring-.743,spring-.697,iron);
+    }
+
+    // A staggered display below the meeting rail. The individual pots
+    // and folded foliage are interpretations, not a planting inventory.
+    const k=(index+Math.floor(f.L))*PI*(3-Math.sqrt(5));
+    const u=x+.357*sin(k), floor=base+.318;
+    const height=1.467+.472*cos(k*2), count=light?5:9;
+    const soil=z+.466;
+    face('#92533a',[u-.223,base,soil],[u+.223,base,soil],
+      [u+.308,floor,soil],[u-.308,floor,soil]);
+    panel(u-.348,u+.348,soil-.035,floor-.072,floor,'#c8895e');
+    for (let i=0;i<count;i++) {
+      const a=i/(count-1)*2-1;
+      const dx=a*(1.045+.109*cos(k+i)), dy=height*(1-.617*a*a)*(.91+.18*sin(i*4+k));
+      const width=.083+.059*cos(i+k)**2, d=soil+.047+.109*sin(i*2+k);
+      const foot=[u,floor-.028,soil+.071], tip=[u+dx,floor+dy,d];
+      const p=[u+.49*dx,floor+.69*dy];
+      const b=[p[0]+width,p[1]-width*a,d+.081], c=[p[0]-width,p[1]+width*a,d+.081];
+      if (light) face('#779454',foot,b,tip,c);
+      else {
+        face(i%2?'#597841':'#446845',foot,b,tip);
+        face(i%2?'#92ac5c':'#749448',foot,tip,c);
+      }
+    }
+    if (index%3===1) return;
+    // The guide lists begonias among the July flowers. Offset the low
+    // flowering plants to the bright side of the taller foliage.
+    const side=u>x?-1:1, cx=x+side*.82, near=soil-.125;
+    face('#92533a',[cx-.17,base,near],[cx+.17,base,near],
+      [cx+.222,base+.246,near],[cx-.222,base+.246,near]);
+    const stem=[cx,base+.221,near-.02];
+    for (let j=-1;j<=1;j++) {
+      const a=cx+.294*j, b=base+.672+.142*sin(k+j*3.71);
+      face('#537738',stem,[a+.239,b-.212,near],[a,b,near],[a-.228,b-.152,near]);
+      const flower=(u,v,d=0)=>[a+u,b+v,near-.055-d];
+      const petals=index%2?'#edccb0':'#da7a60';
+      face(petals,flower(0,-.126),flower(.128,.024),flower(-.03,.122),flower(-.124,.022));
+      if (!light) face('#ffca76',flower(-.06,-.039,.022),flower(.064,-.049,.022),flower(0,.067,.022));
+    }
+  }
+
   // Low arcade with a relief frieze under the open parapet. Plate 43
   // gives six main lights on either side of the central door.
-  function gallery(f,l,r,z,n,h,rich) {
+  function gallery(f,l,r,z,n,h,rich,planted=false) {
     const {panel,band,post,face}=f;
     const pitch=(r-l)/n;
     const top=rich?6.468:h-1.198;
     const base=rich ? 2.173 : 1.943;
-    panel(l,r,z,low,h,wall);
+    if (planted) {
+      panel(l,r,z,low,base,wall);
+      panel(l,r,z,top,h,wall);
+    } else panel(l,r,z,low,h,wall);
     panel(l,r,z-.058,low,.687,stone);
     panel(l,r,z-.089,.682,.948,pale);
     panel(l,r,z-.154,base-.317,base-.196,pale);
@@ -100,7 +172,8 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     }
     for (let i=0;i<n;i++) {
       const x=l+(i+.5)*pitch;
-      window(f,x,pitch*.772,z-.108,base,top-.112,false,!light && rich);
+      if (planted) conservatoryBay(f,x,pitch,z,base,top,i);
+      else window(f,x,pitch*.772,z-.108,base,top-.112,false,!light && rich);
       if (i && rich) {
         const u=x-pitch/2;
         if (light) panel(u-.143,u+.143,z-.173,base-.18,top+.219,white);
@@ -144,7 +217,7 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     const [a,b,c,d]=part.pts, h=part.height_m;
     const f=frame(a,b), g=frame(c,d), w=len(a,d);
     const spring=front?7.715:6.895;
-    gallery(f,0,f.L,.293,21,spring,false);
+    gallery(f,0,f.L,.293,21,spring,false,front);
     gallery(g,0,g.L,.293,21,spring,false);
     for (const [l,r] of [[b,c],[d,a]]) {
       const u=frame(l,r);
@@ -428,15 +501,132 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     }
   }
 
-  function entrance(f) {
-    const {L,panel,band,block,post,face,pane}=f;
-    const mid=L/2, r=4.416, spring=6.87, l=mid-r, t=mid+r, back=5.153;
-    panel(l,t,back,low,spring+r+.11,dark);
-    for (let j=0;j<3;j++) {
-      const x=mid+(j-1)*2.516;
-      pane(x-1.14,x+1.14,back-.121,.049,3.02,true);
-      pane(x-1.14,x+1.14,back-.132,3.195,4.713);
+  // Jackson's East Entrance. Each pair of glazed leaves sits below a
+  // square-and-circle transom with four inward-bowed petals.
+  function doorPair(f,x,z) {
+    const {panel,face}=f, w=1.14, y=3.954;
+    panel(x-w,x+w,z,.063,4.713,'#3d4548');
+    for (const d of sides) {
+      const u=x+d*1.093;
+      panel(u-.058,u+.058,z-.064,.053,4.713,pale);
+      if (!light) {
+        const a=x+d*.536;
+        panel(a-.483,a+.483,z-.047,1.393,1.453,bronze);
+        panel(a-.483,a+.483,z-.047,2.144,2.181,shade);
+        for (let i=0;i<4;i++)
+          panel(a-.482,a+.482,z-.04,.459+i*.103,.499+i*.103,bronze);
+        f.block(a-.491,a+.491,z-.161,z-.035,1.06,1.14,'#826b4f');
+      }
     }
+    panel(x-.055,x+.055,z-.081,.067,3.052,pale);
+    panel(x-w,x+w,z-.071,.048,.392,shade);
+    f.band(x-w,x+w,z-.126,z+.019,3.006,3.196,pale);
+    const square=.415;
+    for (let i=0;i<4;i++) {
+      const c=cos(i*PI/2),s=sin(i*PI/2);
+      const a=(u,v)=>[x+c*u-s*v,y+s*u+c*v,z-.035];
+      const dx=i%2?.75:1.038, dy=i%2?1.038:.75;
+      face(shade,a(-square,square),a(square,square),a(square,square+.036),a(-square,square+.036));
+      face(shade,a(-.016,square),a(.016,square),a(.016,dy),a(-.016,dy));
+      face(shade,a(square,square-.023),a(dx,dy-.04),a(dx-.03,dy),a(square-.02,square));
+      if (!light) {
+        const curve=(j,r)=>a(r*cos(j*PI/8),r*sin(j*PI/8));
+        const petal=(j,r)=>a(square-r*sin(j*PI/8),square-r*cos(j*PI/8));
+        for (let j=0;j<4;j++) {
+          face(bronze,curve(j,.386),curve(j,square),curve(j+1,square),curve(j+1,.386));
+          face(shade,petal(j,square),petal(j,.386),petal(j+1,.386),petal(j+1,square));
+        }
+      }
+    }
+  }
+
+  function fanlight(f,mid,spring,r,back) {
+    const {face,band}=f, z=back-.158;
+    const p=(angle,r,d=z)=>[mid+r*cos(angle),spring+r*sin(angle),d];
+    const count=light?8:16;
+    band(mid-r,mid+r,z-.236,back,spring-.275,spring,pale);
+    for (let i=0;i<count;i++) {
+      const a=i*PI/count,b=(i+1)*PI/count;
+      // Glass beyond a solid relief, with a smaller concentric rail.
+      face(i%2?'#3d4548':'#3c413e',p(a,2.22),p(a,r-.264),p(b,r-.264),p(b,2.22));
+      const ridge=p((a+b)*.5,2.22,z-.142);
+      face(bronze,p(0,0,z-.12),p(a,2.22,z-.073),ridge);
+      face(shade,p(0,0,z-.12),ridge,p(b,2.22,z-.073));
+      const ring=(inner,outer,d,col)=>face(col,p(a,inner,d),p(a,outer,d),p(b,outer,d),p(b,inner,d));
+      ring(2.132,2.323,z-.151,bronze);
+      ring(r-.287,r-.119,z-.143,stone);
+      if (!light) ring(3.26,3.305,z-.06,shade);
+      if (i>0) {
+        face(bronze,p(a-.032,2.273,z-.135),p(a-.011,r-.249,z-.135),
+          p(a+.011,r-.249,z-.135),p(a+.032,2.273,z-.135));
+        if (!light) {
+          const [x,y]=p(a,2.629);
+          crest(f,x,y,z-.173,.158);
+        }
+      }
+    }
+  }
+
+  // Flinn p. 81 records rows of giant cacti either side of the approach.
+  // Show the ends of both rows in the returns behind the fair walk.
+  function cactus(f,x,z,h,side) {
+    const {post,xy}=f;
+    const n=light?6:10, earth='#533f2c', clay='#b9724e';
+    const ring=(u,r)=>Array.from({length:n},(_,i)=>xy(u+r*cos(i*2*PI/n),z+r*sin(i*2*PI/n)));
+    post(x,z,low,.528,.268,.388,clay,n);
+    post(x,z,.528,.633,.414,.414,'#ce8861',n);
+    slab(ring(x,.414),datum+.633,earth);
+    function stem(u,y,top,r) {
+      const green='#467353', tip='#7d9956';
+      post(u,z,y,top-r,r*.81,r,green,n);
+      peak(ring(u,r),datum+top-r,xy(u,z),datum+top,tip);
+      if (!light) {
+        for (let i=0;i<n;i++) {
+          const a=i*2*PI/n;
+          const rib=(d,k)=>xy(u+d*cos(a+k),z+d*sin(a+k));
+          strip(rib(.83*r,0),rib(.83*r,.128),datum+y,datum+top-r,
+            tip,rib(1.025*r,.128),rib(1.025*r,0));
+        }
+      }
+    }
+    stem(x,.633,h,.192);
+    for (const d of sides) {
+      const y=.633+(h-.633)*(d===side?.46:.29), branch=x+d*.313;
+      // Sweep the elbow from inside the main stem to the side shoot.
+      const start=ring(x+d*.075,.061), bend=ring(x+d*.244,.128), end=ring(branch,.108*.81);
+      for (let i=0;i<n;i++) {
+        const j=(i+1)%n;
+        strip(start[i],start[j],datum+y,datum+y+.135,'#467353',bend[j],bend[i]);
+        strip(bend[i],bend[j],datum+y+.135,datum+y+.262,'#467353',end[j],end[i]);
+      }
+      stem(branch,y+.262,h-(d===side?.365:.767),.108);
+    }
+  }
+
+  function entrance(f) {
+    const {L,panel,band,block,post,face}=f;
+    const mid=L/2, r=4.416, spring=6.87, l=mid-r, t=mid+r, back=5.153;
+    panel(l,t,back,low,spring,stone);
+    panel(l,t,back,spring,spring+r+.11,dark);
+    for (const d of sides) {
+      const u=mid+d*4.006;
+      block(u-.296,u+.296,back-.126,back,.261,4.718,pale);
+      if (!light) {
+        for (const [y,h] of [[.515,2.893],[3.28,4.573]]) {
+          panel(u-.227,u+.227,back-.178,y,h,shade);
+          panel(u-.173,u+.173,back-.201,y+.076,h-.076,stone);
+        }
+        for (const dx of [1.258,3.672]) {
+          const v=mid+d*dx;
+          for (const y of [.274,3.327]) {
+            panel(v-.082,v+.082,back-.172,y,y+(y>3?1.309:2.521),bronze);
+          }
+        }
+      }
+    }
+    for (let j=-1;j<=1;j++) doorPair(f,mid+j*2.516,back-.121);
+    fanlight(f,mid,spring,r,back);
+    band(l,t,1.144,back,low,.044,stone);
     band(l,t,back-.341,back,4.827,6.066,pale);
     const n=light?10:18;
     const arc=(a,r,z)=>[mid-r*cos(a),spring+r*sin(a),z];
@@ -450,11 +640,35 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
         const aa=a+.021, bb=b-.021;
         face(shade,arc(aa,r-.035,1.832),arc(aa,r-.035,3.582),
           arc(bb,r-.035,3.582),arc(bb,r-.035,1.832));
-        face(bronze,[mid,spring,back-.109],arc(b,r-.318,back-.109),arc(a,r-.318,back-.109));
+        face(white,arc(a,r+.255,1.081),arc(b,r+.255,1.081),
+          arc(b,r+.321,1.081),arc(a,r+.321,1.081));
+        face(shade,arc(aa,r-.036,1.443),arc(aa,r-.036,1.741),
+          arc(bb,r-.036,1.741),arc(bb,r-.036,1.443));
       }
     }
+    // Projecting key and festoons sit in front of the arch mouldings.
+    face(pale,[mid-.211,11.174,.874],[mid+.211,11.174,.874],
+      [mid+.392,12.102,.983],[mid-.392,12.102,.983]);
+    if (!light) crest(f,mid,11.733,.841,.267);
     for (const d of sides) {
       const x=mid+d*6.68;
+      const swag=(t,dy)=>[mid+d*(1.38+3.074*t),11.824-.802*sin(t*PI)+dy,.979];
+      const segments=light?4:8;
+      for (let j=0;j<segments;j++) {
+        const u=d===1?j/segments:(j+1)/segments, v=u+d/segments;
+        face(stone,swag(u,-.162),swag(v,-.162),swag(v,.083),swag(u,.083));
+        if (!light) {
+          const [a,b]=swag((u+v)/2,0);
+          crest(f,a,b,.901,.147);
+        }
+      }
+      if (!light) {
+        const u=mid+d*4.45;
+        crest(f,u,11.683,.938,.29);
+        for (let j=0;j<6;j++) {
+          crest(f,u+d*.219*sin(j*PI/5),11.32-.34*j,.969,.201-.009*j);
+        }
+      }
       block(x-1.739,x+1.739,1.13,6.02,low,12.132,wall);
       const edge=mid+d*r;
       panel(edge-.55,edge+.55,1.16,low,spring,pale);
@@ -464,6 +678,8 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       post(edge,1.443,6.355,6.808,.384,.599,pale,6);
       block(edge-.667,edge+.667,.829,2.32,6.77,7.071,white);
       sculpture(f,x,d);
+      cactus(f,mid+d*9.081,.473,2.751+d*.158,d);
+      cactus(f,mid+d*10.116,1.011,2.219-d*.119,-d);
       if (!light) {
         for (let j=1;j<13;j++) panel(x-1.683,x+1.683,1.101,j*.849,j*.849+.025,stone);
         // Ionic scrolls, paired rosettes, pendants and moulded plinth.
@@ -497,7 +713,15 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
         block(x-.138,x+.138,.897,1.108,13.514,13.723,white);
       }
       for (let j=0;j<9;j++) {
-        crest(f,mid+(j-4)*.856,5.438,4.675,.43);
+        const x=mid+(j-4)*.856;
+        crest(f,x,5.438,4.675,.238);
+        panel(x-.07,x+.07,4.598,5.271,5.788,stone);
+        if (j<8) {
+          for (let i=0;i<4;i++) {
+            const sweep=(k,dy)=>[x+.214*k,5.497-.276*sin(PI*k/4)+dy,4.631];
+            face(white,sweep(i,-.126),sweep(i+1,-.126),sweep(i+1,.051),sweep(i,.051));
+          }
+        }
       }
       inscription(f,'HORTICULTURE',mid,12.588,.964,10.745,.876);
       inscription(f,'1893',mid,14.339,.952,2.13,.648);
@@ -517,8 +741,8 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   const [a,b,c,d]=hall.pts;
   const f=frame(d,a), mid=f.L/2;
   const front=1.754, eave=11.66;
-  gallery(f,0,mid-8.284,front,6,eave,true);
-  gallery(f,mid+8.284,f.L-.016,front,6,eave,true);
+  gallery(f,0,mid-8.284,front,6,eave,true,true);
+  gallery(f,mid+8.284,f.L-.016,front,6,eave,true,true);
   entrance(f);
   for (const x of [9.68,f.L-9.68]) cupola(f,x,12.2);
   for (const x of [1.261,mid-10.06,mid+10.06,f.L-1.261]) {

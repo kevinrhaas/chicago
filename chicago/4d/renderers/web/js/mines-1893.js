@@ -105,14 +105,27 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
       face(white,p,q,h,l);
       face(wall,l,h,[h[0],top,front],[l[0],top,front]);
       face(stone,p,at(a,r,back),at(b,r,back),q);
+      if (principal) {
+        const f=(front+back)/2-.25, t=f+.5;
+        face(white,at(a,r-.21,f),at(b,r-.21,f),at(b,r,f),at(a,r,f));
+        face(stone,at(a,r-.21,f),at(a,r-.21,t),at(b,r-.21,t),at(b,r-.21,f));
+        face(wall,at(a,r,t),at(b,r,t),at(b,r-.21,t),at(a,r-.21,t));
+      }
       if (!light) {
         face(shadow,at(a,r+.19,front-.03),at(b,r+.19,front-.03),
           at(b,r+.27,front-.03),at(a,r+.27,front-.03));
         const t=a+(b-a)*.10, u=b-(b-a)*.10;
-        const count=principal?4:2;
+        // Three files across the loggia soffit in plate 35. A transverse
+        // arch interrupts the longer vault over the principal entrance.
+        const count=principal?4:back-front>3?3:2;
         for (let k=0;k<count;k++) {
           const f=front+(back-front)*(k+.10)/count, d=front+(back-front)*(k+.9)/count;
           face(shadow,at(t,r-.047,f),at(t,r-.047,d),at(u,r-.047,d),at(u,r-.047,f));
+          if (back-front>3) {
+            const l=t+(u-t)*.23, h=u-(u-t)*.23, inset=(d-f)*.24;
+            face(stone,at(l,r-.095,f+inset),at(l,r-.095,d-inset),
+              at(h,r-.095,d-inset),at(h,r-.095,f+inset));
+          }
         }
       }
     }
@@ -120,8 +133,10 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
       [x+.45,top,front-.09],[x-.45,top,front-.09]);
     for (const s of [-1,1]) {
       const p=x+s*(r+rim*.5);
-      if (s<0) strip(xy(x-r,front),xy(x-r,back),datum,datum+spring,stone);
-      else strip(xy(x+r,back),xy(x+r,front),datum,datum+spring,stone);
+      if (principal) {
+        const center=x+s*(r-.08);
+        block(center-.2,center+.2,front+.1,back,spring-.18,spring+.16,white);
+      }
       course(p-rim*.8,p+rim*.8,front-.14,front+.1,spring-.18,spring+.16,white);
       if (!light) {
         const offset=x+s*(r-.48);
@@ -130,20 +145,69 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
       }
     }
   }
-  function piercedRail(x,y,z,w,count) {
-    panel(x-w,x+w,z,y,y+.16,white);
-    panel(x-w,x+w,z,y+.86,y+1.04,white);
-    const dx=2*w/count;
-    for (let i=0;i<count;i++) {
-      const p=x-w+i*dx;
-      panel(p,p+.105,z,y+.16,y+.86,stone);
-      if (!light) {
-        stroke(p+.08,y+.17,p+dx-.04,y+.85,.09,z,white);
-        stroke(p+.08,y+.85,p+dx-.04,y+.17,.09,z-.012,white);
+  // Plate 35 resolves the pierced stonework into square panels. Four
+  // wheels sit either side of a projecting post over each single shaft.
+  function piercedRail(x,y,z,w) {
+    course(x-w,x+w,z-.06,z+.15,y,y+.16,stone);
+    course(x-w,x+w,z-.08,z+.15,y+.86,y+1.04,white);
+    const dx=(w-.38)/4;
+    for (const s of [-1,1]) {
+      const start=x+(s<0?-w+.19:.19);
+      panel(start,start+4*dx,z,y+.47,y+.55,white);
+      for (let i=0;i<4;i++) {
+        const l=start+i*dx, r=l+dx;
+        if (i) panel(l-.05,l+.05,z-.01,y+.16,y+.86,stone);
+        stroke(l,y+.16,r,y+.86,.094,z-.02,white);
+        stroke(l,y+.86,r,y+.16,.094,z-.03,white);
+        if (!light) panel(l+dx*.5-.045,l+dx*.5+.045,z-.04,y+.16,y+.86,white);
       }
     }
-    for (const p of [x-w,x,x+w]) panel(p-.19,p+.19,z-.03,y-.05,y+1.11,wall);
+    for (const p of [x-w,x,x+w]) {
+      course(p-.19,p+.19,z-.13,z+.18,y-.05,y+1.09,wall);
+      if (!light) course(p-.24,p+.24,z-.18,z+.2,y+1.01,y+1.15,white);
+    }
   }
+
+  const jambFields=[[1.87,1.24,3],[6.02,1.4,4]];
+  // Cut the carved panels into the masonry. Their deepest folds must
+  // stay behind the edge of the traversable stair and landing.
+  function jambReturn(s,r,spring) {
+    const x=s*r;
+    const point=(z,y,d)=>[x+s*(.21-d),y,z];
+    function surface(tint,a,b,c,d) {
+      if (s<0) face(tint,a,b,c,d);
+      else face(tint,c,b,a,d);
+    }
+    function field(l,h,y,t,d,tint) {
+      surface(tint,point(l,y,d),point(h,y,d),point(h,t,d),point(l,t,d));
+    }
+    // Two solid responds frame a recessed panel on the front half.
+    for (const [z,depth] of [[.99,1.38],[4.03,7.5]]) {
+      block(Math.min(x,x+s*.23),Math.max(x,x+s*.23),z,depth,base,spring,wall);
+    }
+    field(1.38,4.03,base,spring,0,stone);
+    field(1.54,3.87,1.49,spring-.64,.02,shadow);
+    field(1.61,3.8,1.58,spring-.74,.044,wall);
+    field(1.38,4.03,5.72,5.92,.17,stone);
+    if (light) return;
+    const center=2.705;
+    field(center-.07,center+.07,1.78,11.65,.066,stone);
+    for (const [start,step,count] of jambFields) {
+      // Folded leaves pick up light from the opening on one edge.
+      for (let i=0;i<count;i++) {
+        const y=start+i*step;
+        for (const u of [-1,1]) {
+          const a=point(center+u*.035,y,.075), b=point(center+u*1.02,y+step*.83,.075);
+          const ridge=point(center+u*.59,y+step*.46,.17);
+          const l=point(center+u*.47,y+step*.14,.075), h=point(center+u*.35,y+step*.73,.075);
+          for (const [p,q] of [[a,l],[l,b],[b,h],[h,a]])
+            if (u>0) surface(stone,p,q,ridge);
+            else surface(white,q,p,ridge);
+        }
+      }
+    }
+  }
+
   function portalDoors(r,z,side) {
     const pitch=2*r/3;
     for (let i=-1;i<=1;i++) {
@@ -156,12 +220,22 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     // Plate 35 shows the pierced gallery returning inside the main vault.
     const lip=z-(side?.45:1.1);
     course(-r,r,lip,z+.05,7.34,7.84,stone);
-    if (!side) piercedRail(0,7.84,lip,r,light?6:8);
-    face(white,[-2.1,7.84,z-.38],[2.1,7.84,z-.38],[0,8.95,z-.38]);
-    face(shadow,[-1.5,7.95,z-.40],[1.5,7.95,z-.40],[0,8.72,z-.40]);
+    if (!side) piercedRail(0,7.84,lip,r);
+    // From the north the door pediment interrupts the gallery rail
+    // (plate 34). Bring its cornice forward of the pierced screen.
+    const front=lip-.32;
+    course(-2.24,2.24,front,lip+.08,7.46,7.94,white);
+    face(white,[-2.1,7.94,front],[2.1,7.94,front],[0,9.12,front]);
+    face(shadow,[-1.58,8.03,front-.04],[1.58,8.03,front-.04],[0,8.91,front-.04]);
+    boss(0,8.47,front-.06,.28,.32,stone);
+    for (const u of [-1,1]) {
+      const x=u*2.1;
+      const l=u<0?lip+.08:front, h=u<0?front:lip+.08;
+      strip(xy(x,l),xy(x,h),datum+7.94,datum+9.12,stone,xy(0,h),xy(0,l));
+    }
     for (const u of [-1,1]) {
       const x=u*1.92;
-      turn(x,z-.34,light?4:8,[[.69,.28],[7.34,.24,wall]]);
+      turn(x,z-.34,light?4:8,[[.69,.28],[6.93,.24,wall],[7.14,.36,white],[7.34,.36,stone]]);
     }
   }
   // Official Views, pl. 34. The fan breaks the skyline over two curled
@@ -227,25 +301,44 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     const z=1, back=7.2;
     panel(-r-.08,r+.08,back,base,top,dark);
     panel(-r,r,back-.09,7.88,spring+r,'#3f4341');
-    for (const u of [-1,0,1]) {
-      const x=u*2.2;
-      panel(x-.11,x+.11,back-.18,7.88,spring+Math.sqrt(r*r-x*x),stone);
+    // Plate 34 shows three main lights. Two pale mullions flank a
+    // broad central pane with much darker glazing bars.
+    for (const u of [-1,1]) {
+      const x=u*1.78;
+      panel(x-.16,x+.16,back-.18,7.88,spring+Math.sqrt(r*r-x*x),stone);
+    }
+    if (!light) {
+      for (const x of [-3.2,0,3.2])
+        panel(x-.055,x+.055,back-.14,7.88,spring+Math.sqrt(r*r-x*x),dark);
+      for (const y of [10.94,14.16]) panel(-r,r,back-.15,y,y+.11,dark);
     }
     panel(-r,r,back-.19,spring-.14,spring+.16,stone);
     portalDoors(r,back-.23,side);
     vault(0,r,spring,top,z,back,true);
     for (const s of [-1,1]) {
-      const l=s<0?-width:r, h=s<0?-r:width, x=s*(width-2.64);
+      const inner=side?r:r+.23;
+      const l=s<0?-width:inner, h=s<0?-inner:width, x=s*(width-2.64);
       block(l,h,.99,7.5,base,top,wall);
+      if (!side) jambReturn(s,r,spring);
       const u=s*5.77;
       panel(u-1.07,u+1.07,.95,1.31,11.98,stone);
       panel(u-.86,u+.86,.92,1.48,11.83,wall);
       block(x-2.63,x+2.63,.61,1.09,base,22.29,wall);
       if (!light) {
         for (let t=1.04;t<18;t+=1.04) panel(x-2.62,x+2.62,.59,t,t+.048,shadow);
-        for (let t=2.3;t<11;t+=1.53) {
-          boss(u,t,.862,.43,.66,stone,6);
-          boss(u,t,.75,.18,.42,white,6);
+        // Paired sprigs wrap the jamb, with a crossband between fields.
+        panel(u-.88,u+.88,.83,5.72,5.92,stone);
+        for (const [start,step,count] of jambFields) {
+          for (let i=0;i<count;i++) {
+            const t=start+step*i;
+            boss(u,t+.38,.88,.29,.46,stone,6);
+            boss(u,t+.38,.77,.14,.28,white,6);
+            for (const f of [-1,1]) {
+              stroke(u,t,u+f*.55,t+.48,.13,.81,shadow);
+              stroke(u+f*.55,t+.48,u+f*.68,t+.97,.18,.8,stone);
+              stroke(u+f*.55,t+.48,u+f*.37,t+.91,.13,.79,white);
+            }
+          }
         }
       }
     }
@@ -307,13 +400,30 @@ export function drawMines(record, datum, bottom, {light, strip, vertex, stair}) 
     for (const s of [-1,1]) {
       const u=x+s*r/2;
       windowPane(u-1.41,u+1.41,back-.10,.66,5.54,true,'#786855');
-      windowPane(u-1.41,u+1.41,back-.12,5.74,7.17);
+      // A round light over each doorway is visible behind the column.
+      const n=light?5:9;
+      const at=(i,r,d=.26)=>[u-r*cos(PI*i/n),5.74+r*sin(PI*i/n),back-d];
+      for (let i=0;i<n;i++) {
+        const l=at(i,1.24), h=at(i+1,1.24);
+        const a=at(i,1.24,.1), b=at(i+1,1.24,.1);
+        face('#475252',b,a,[u,5.74,back-.1]);
+        face(shadow,l,a,b,h);
+        face(stone,l,h,at(i+1,1.42),at(i,1.42));
+        face(wall,at(i,1.42),at(i+1,1.42),at(i+1,1.42,0),at(i,1.42,0));
+      }
+      panel(u-1.41,u+1.41,back-.14,2.21,2.39,stone);
+      if (!light) {
+        panel(u-.05,u+.05,back-.14,2.39,5.54,wall);
+        panel(u-1.41,u+1.41,back-.19,4.82,4.95,wall);
+      }
       panel(u-1.84,u-1.53,back-.15,.69,7.26,stone);
       panel(u-1.53,u+1.5,back-.15,5.54,5.74,stone);
     }
     course(x-r,x+r,front-.12,back,7.14,7.83,wall);
-    piercedRail(x,7.8,front-.14,r,10);
-    turn(x,front+.35,light?5:9,[[.67,.39],[7.13,.31,white]]);
+    piercedRail(x,7.8,front-.14,r);
+    course(x-r,x+r,front-.25,front,7.13,7.29,white);
+    turn(x,front+.35,light?5:9,[[1,.45],[1.17,.35,stone],[6.62,.31,white],
+      [6.73,.4,stone],[6.91,.43,white]]);
     for (const y of [.63,6.8]) block(x-.48,x+.48,front-.13,front+.86,y,y+.38,stone);
     vault(x,r,spring,top,front,back);
     const treads=Array.from({length:4},(_,i)=>[.3+.6*i,.18*(i+1)]);

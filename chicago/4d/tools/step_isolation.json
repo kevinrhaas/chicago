@@ -6458,6 +6458,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_gallery_walks_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_gardens.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7403,6 +7407,10 @@
       "wrote_ignored": []
     },
     "tools/test_ktx2_texture_policy.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_lagoon_temples_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

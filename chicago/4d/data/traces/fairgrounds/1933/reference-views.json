@@ -10,7 +10,7 @@
       "title": "Adler Planetarium by day · Kaufmann & Fabry",
       "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
       "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg",
-      "caption": "Follow the two unbroken hedge lines past the lamps to the entrance below the dome."
+      "caption": "Look between the hedges for the pale snowflake and the dark branching pattern in the next pool."
     },
     "adler-night": {
       "title": "Adler Planetarium at night · Kaufmann & Fabry",
@@ -90,7 +90,7 @@
   "federal_building": {
     "94": "Compare the dark vertical grooves with the pale outer edges of the pylons.",
     "96": "Look across the lagoon for the steps in the roof below the gold dome.",
-    "124": "The lower night view shows the towers and the colored panels on the lower wings.",
+    "124": "In the lower night view, look for red light between the pale faces of the three towers.",
     "viewbook-58": "Compare the tower group with the two lower wings across the water."
   },
   "sky_ride_1933": {
@@ -114,6 +114,9 @@
     "viewbook-23": "Look at the height of the gable and clock above the approach at lower left."
   },
   "hall_of_religion": {
+    "teich-417028": "Look at the stepped arch around the entrance and the shrubs on each side.",
+    "teich-417071": "Trace the narrow windows behind the planting along the east terrace.",
+    "teich-415152": "Compare the seats on the boardwalk with the entrance beyond the stairs.",
     "158": "Compare the illuminated upper walls with the dark foreground planting.",
     "viewbook-22": "Compare the steeple and entrance with the low wings around the lawn."
   },

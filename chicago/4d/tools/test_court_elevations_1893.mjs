@@ -195,12 +195,47 @@ function manufactures(mesh, site) {
   near(pane-arcade.depth(middle,5.36),3.58,.05,'Manufactures arcade reveal');
 }
 
+function mines(mesh, site) {
+  const [a,,,d]=site.parts[0].pts;
+  const { depth, point }=elevation(mesh,d,a);
+  // Official Views 34. The small pediment stands ahead of the rail,
+  // between two open gallery bays. The vault shelters a deeper door.
+  near(depth(0,8.54),5.43,.07,'Mines inner pediment');
+  near(depth(3.28,8.35),5.85,.08,'Mines portal rail');
+  near(depth(0,2.1),6.97,.04,'Mines recessed entrance');
+  const right=point(1,0,0).sub(point(0,0,0)).normalize();
+  for (const s of [-1,1]) {
+    near(depth(.4,11.42)-depth(s*1.78,11.42),.09,.02,'Mines upper mullions');
+    // Plate 35. Shoot across the landing at both returned jambs.
+    const across=(z,y=4)=>new THREE.Raycaster(point(0,y,z),right.clone().multiplyScalar(s))
+      .intersectObject(mesh)[0].distance;
+    near(across(1.46)-across(1.2),.21,.03,'Mines inset jamb');
+    assert.ok(across(2.7,.72+1.65)>4.54,'Mines clear landing');
+    for (const x of [s*17.37,s*29.12]) {
+      near(depth(x,3),2.92,.08,'Mines single loggia column');
+      for (const offset of [-1.86,1.86]) {
+        // At eye height above the landing, see all the way to the door.
+        near(depth(x+offset,.72+1.65),6.01,.03,'Mines loggia stair clearance');
+        const fan=depth(x+offset,6.26);
+        near(fan,6.05,.03,'Mines transom light');
+        near(fan-depth(x+offset+1.17,6.26),.16,.03,'Mines fan rim');
+      }
+      near(depth(x,8.35),2.63,.04,'Mines gallery post');
+      near(depth(x+1.45,8.31),2.76,.05,'Mines horizontal spoke');
+      // Look through a triangular opening on each side of the post.
+      for (const sign of [-1,1])
+        assert.ok(depth(x+sign*.45,8.54)>5,'Mines pierced gallery');
+    }
+  }
+}
+
 // Model summits include finials and standards above the mapped roof heights.
 for (const [id, summit, inspect] of [
   ['administration_building_1893', 76.2, administration],
   ['electricity_building', 51.51, electricity],
   ['agriculture_hall', 46.13, agriculture],
   ['machinery_hall', 60, machinery],
+  ['mines_mining', 43.43, mines],
   ['manufactures_liberal_arts', 236.5 * .3048, manufactures],
 ]) {
   const site = [city.fair_landmark, ...sites].find(s => s.id === id);
@@ -234,7 +269,7 @@ for (const [id, summit, inspect] of [
     if (detail === 'full') full = triangles;
     else assert.ok(triangles < full, id + ' Light should simplify the mesh');
     // Administration is indexed and also has a local map transform.
-    // Measure the actual vertices in world space for all five halls.
+    // Measure the actual vertices in world space for all halls.
     const bounds = new THREE.Box3().setFromObject(mesh, true);
     near(bounds.min.y, grade, .2, label + ' foundation');
     near(bounds.max.y, grade+summit, .25, label + ' summit');

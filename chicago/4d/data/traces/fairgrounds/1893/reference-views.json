@@ -273,11 +273,15 @@
   "grand_basin_republic": {"shepp-025": "Compare the pedestal with the waterline and the crown against the Peristyle."},
   "grand_basin_columbia": {"shepp-031": "Compare the fountain basin and the rim of the pool with the steps behind."},
   "horticulture": {
+    "43": "Look across the water for the long glazed galleries on either side of the east entrance.",
+    "57": "Find the central dome between trees on Wooded Island.",
     "shepp-053": "Check the central dome against the shoreline and the smaller domes.",
     "shepp-247": "Trace the dome ribs behind the low pavilion roof.",
     "shepp-249": "Check the east entrance arch and glazing in this sideways view."
   },
   "mines_mining": {
+    "34": "Compare the shrubs along the lagoon with the open approach to the high arch.",
+    "35": "Behind the sailboat, look for the shadow of the entrance and the screens between arches.",
     "shepp-211": "Look for the recessed entrance arch and the planted edge of the approach.",
     "shepp-213": "Compare the crossing of the interior aisles with the gallery railing above."
   },
@@ -288,7 +292,7 @@
       "title": "Transept Portal, Woman’s Building",
       "holder": "Field Museum Library via Wikimedia Commons",
       "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Transept_Portal,_Woman%27s_Building_(3573567014).jpg",
-      "caption": "Compare the divided fanlights above the doors and the scalloped band below the pediment."
+      "caption": "Compare the stepped edges and carved crest of the pediment above the divided fanlights."
     },
     "woman-loggia": {
       "title": "East Loggia, Woman’s Building",
