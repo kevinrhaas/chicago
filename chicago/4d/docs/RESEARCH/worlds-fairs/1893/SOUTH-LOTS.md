@@ -1,5 +1,7 @@
 # Woodlawn Park south of the Midway
 
+The numbers below count the original Blue Book street-list matches. The [1892 directory review](WOODLAWN-ADDRESSES.md) supplies additional address evidence for some blank locators. The [rear buildings](REAR-LOTS.md) have their own survey.
+
 At the [Vendome Club Hotel](VENDOME.md), follow Oglesby south from 62nd. Frame dwellings at 6212 and 6214 stand just behind the hotel. The east side is open for much of the block, then eight closely spaced entrances line the approach to 63rd. Farther south, the long gaps around 6437 and 6457 contrast with the closely spaced houses on Sheridan one avenue west.
 
 ## Which addresses belong to the period?

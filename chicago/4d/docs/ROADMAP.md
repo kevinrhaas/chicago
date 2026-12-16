@@ -5,6 +5,13 @@ through its fade to a distant image. Full and Balanced preserve more detail in
 faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
 Light keeps its previous geometry and population limits.
 
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Watch an 1835 return walk, a passing pair and a visitor under the 1893
+Wheel when changing the crowd renderer. Keep glances within residents'
+existing rests and keep fairgoers clear of lane ends. Extend this only
+where there are walking routes and a visible attraction.
+
 ## Following a carried load (T-4361, 15 December 2026)
 
 The close shoulder and the shared body used different attachment points.

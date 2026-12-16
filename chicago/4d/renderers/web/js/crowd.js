@@ -1420,7 +1420,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
-        p.windowAt = o.windowAt ?? null;
+        p.sightAt = o.sightAt ?? null;
+        // Keep sightseeing independent of where a fair visitor starts on the lane.
+        if (scene === '1893' && p.sightAt) p.interest ??= hash01(`interest:${o.person}`);
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
         // T-3553: listed again while walking their last lap out: on with their laps.

@@ -23,6 +23,13 @@ export async function checkFairPeople({ walker, terrain, dry, detail, city }) {
   }
   const paths = people.filter(p => p.path);
   assert.equal(paths.length, 237);
+  assert.ok(people.filter(p => !p.path).every(p => !p.sightAt), 'leave workers and families in place');
+  const { sightAt } = paths[0];
+  assert.equal(sightAt({ e: 3195, n: -11083, heading: 90 })?.height, 25);
+  assert.equal(sightAt({ e: 3195, n: -11083, heading: 270 }), null, 'already past the Wheel');
+  assert.equal(sightAt({ e: 4803, n: -11965, heading: 180 })?.height, 7);
+  assert.equal(sightAt({ e: 5160, n: -11914, heading: 63 })?.height, 16);
+  assert.equal(sightAt({ e: 4480, n: -11392, heading: 180 }), null, 'no attraction on the island path');
   assert.equal(paths[0].path, all().find(p=>p.person === paths[0].person).path);
   assert.deepEqual(source.outdoors(eye, 35, 3), people.slice(0,3));
   assert.ok(source.outdoors(eye, 35, 60).length < 20);

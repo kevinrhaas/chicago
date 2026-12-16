@@ -3,6 +3,7 @@
 // One opaque material, one batch per block-sized tile. The faces that turn
 // a corner share a plan with the map, collision index and selection rays.
 import * as THREE from 'three';
+import { archedEntry, shopDoor, shopWindow, upperFront } from './downtown-elevations-1893.js';
 import { lettering } from './fair-signs-1893.js';
 
 const colors = {
@@ -11,6 +12,12 @@ const colors = {
   memorial:'#d4ae85', leiter:'#c2b8a1', pullman:'#99553f',
 };
 const signs = {
+  boston:'BOSTON STORE', frank:'FRANK BROTHERS', gossage:'CHARLES GOSSAGE & CO.',
+  berry:'BERRY’S BAZAAR', fish:'JOSEPH FISH & CO.', alaska:'ALASKA FUR CO.',
+  thayer:'THAYER & JACKSON', optical:'MCINTOSH BATTERY & OPTICAL CO.',
+  wine:'TO-KALON WINE CO.', shoninger:'B. SHONINGER CO.', rintelman:'A. H. RINTELMAN & CO.',
+  manufacturers:'MANUFACTURERS PIANO CO.', sewing:'STANDARD SEWING MACHINE CO.',
+  meriden:'MERIDEN BRITANNIA CO.', koelling:'KOELLING & KLAPPENBACH',
   commercial_hotel:'COMMERCIAL HOTEL', inter_ocean:'INTER OCEAN', first_national:'FIRST NATIONAL BANK',
   honore:'MARQUETTE HOTEL', auditorium_extension:'AUDITORIUM', hartford:'HARTFORD',
   owings:'OWINGS', great_northern:'GREAT NORTHERN HOTEL', adams_express:'ADAMS EXPRESS',
@@ -116,15 +123,22 @@ function elevation(record, index, base, light, vertex, eave) {
     ledge(.06,w-.06,-.16,eave-.78,eave-.62,accent);
     ledge(.04,w-.04,-.16,base,.31,accent);
   }
+  const ctx={key,index,w,shops,step,eave,height,floors,wall,light,face,panel,ledge};
+  const custom=upperFront(ctx);
+  const archDoor=key==='adams_express'||key==='engine_house';
+  if(archDoor)archedEntry(ctx);
   for(let i=0;i<n;i++) {
     const x=(i+.5)*pitch;
     const central=entrance&&Math.abs(i-middle)<=1;
     const display=(wide?.39:.365)*pitch;
     const door=i===middle||(!entrance&&n>12&&(i===2||i===n-3));
     const pierColor=memorial?bronze:style==='brick'?wall:shade;
-    if(!central) {
+    if(!central&&!(archDoor&&i===middle)) {
       const left=x-display,right=x+display;
-      panel(left,right,-.056,door?.06:.47,shops-1,'#afc3c7',door?2:1);
+      const inset=door&&!light&&!!signs[key]&&!temple;
+      if(inset)shopDoor(ctx,left,right);
+      else if(door||!shopWindow(ctx,i,left,right))
+        panel(left,right,-.056,door?.06:.47,shops-1,'#afc3c7',door?2:1);
       if(!light) {
         ledge(left-.055,right+.055,-.24,shops-1.12,shops-.97,accent);
         if(!door)ledge(left-.08,right+.08,-.22,.32,.51,stone);
@@ -143,7 +157,7 @@ function elevation(record, index, base, light, vertex, eave) {
           panel(u,v,deep,y+deep*.42-.12,y+deep*.42,textile);
         }
       }
-      if(door&&!light&&key!=='mcvickers') {
+      if(door&&!light&&key!=='mcvickers'&&!inset) {
         const y=shops-1.17;
         for(const sign of [-1,1]) {
           const u=x+sign*display;
@@ -154,11 +168,12 @@ function elevation(record, index, base, light, vertex, eave) {
         panel(left-.16,right+.16,-1.44,y-.41,y-.22,'#5b4937');
       }
     }
+    if(custom)continue;
     const bay=(memorial&&i%3===1)||(monadnock&&i>0&&i<n-1&&i%3!==1);
     const z=bay?(monadnock?-.74:-.51):-.052;
     if(bay)ledge(x-pitch*.375,x+pitch*.375,z+.05,shops,eave-.49,wall);
     for(let j=1;j<floors;j++) {
-      if(central&&j<=2) continue;
+      if((central&&j<=2)||(key==='adams_express'&&i===middle&&j===1))continue;
       const y=shops+(j-1)*step, r=pitch*(wide?.375:temple?.318:bay?.29:.247);
       const sill=y+.19*step, top=y+.86*step;
       const tint=(i*5+j)%7===0?'#928675':'#8ca2a5';
@@ -189,9 +204,10 @@ function elevation(record, index, base, light, vertex, eave) {
     }
   }
   if(!entrance&&signs[key]&&(index===3||index===1||!record.faces.some(i=>i%2))) {
-    const text=signs[key], span=Math.min(w-.88,text.length*.55+1);
-    panel((w-span)/2,(w+span)/2,-.288,shops-.98,shops-.19,bronze);
-    lettering(face,text,w/2,shops-.875,-.302,span-.52,.55,'#ffe2a2','roman');
+    const text=signs[key], span=archDoor?4.76:Math.min(w-.88,text.length*.55+1);
+    const y=archDoor?shops+.48:shops;
+    panel((w-span)/2,(w+span)/2,archDoor?-.36:-.288,y-.98,y-.19,bronze);
+    lettering(face,text,w/2,y-.875,archDoor?-.38:-.302,span-.52,.55,'#ffe2a2','roman');
   }
   if(key==='mcvickers'&&index===2) {
     // The 1893 guide mentions a light canopy over the broad Madison entrance.
@@ -221,7 +237,7 @@ function elevation(record, index, base, light, vertex, eave) {
       panel(mid+j*2.24-1.03,mid+j*2.24+1.03,-.42,.12,4.54,'#b49b74',2);
     lettering(face,'MASONIC TEMPLE',mid,5.16,-.44,9.54,.67,'#f6da8a','roman');
   }
-  if(temple||style==='music'||style==='pavilions'||memorial||style==='palmer') {
+  if(!custom&&(temple||style==='music'||style==='pavilions'||memorial||style==='palmer')) {
     if(temple) {
       for(const level of [3,17]) {
         const y=shops+(level-1)*step;
@@ -280,6 +296,9 @@ export function createDowntownFronts(fronts, ground, confidence, detail) {
     }
     lid(rim,style==='cyclorama'?eave:height,slate);
     let top=height;
+    if(record.id==='downtown_1893_chicago_club')top+=4.81;
+    if(record.id==='downtown_1893_studebaker')top+=3.1;
+    if(record.id==='downtown_1893_leader'||record.id==='downtown_1893_revell')top+=.84;
     if(style==='cyclorama') {
       // Plate 55 shows a radial roof with a small lantern above the circular hall on atlas section 9.
       const radius=length(pts[0],pts[3])*.48;

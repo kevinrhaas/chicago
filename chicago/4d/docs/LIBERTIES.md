@@ -50680,6 +50680,15 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Ticket:** T-4332.
 **Recorded:** 2026-12-15.
 
+### L-distant-sprays — Leaf groups seen across a street
+
+**Decision:** Show two leafy sprays angled around a common ridge when a broadleaf tree is too far away to draw its twigs. Draw isolated elm groups partway toward a neighbouring group when the supporting twig drops out.
+**Evidence:** The elm photographs discussed in L-elm-vase-3017 show the gaps between the arms. They do not resolve the locations of individual leaf groups.
+**What is reconstructed:** The grouping, tilt and overlap of leaves. The pair of sprays represents part of a crown. No tree location, species record or date changes.
+**How to resolve:** Compare the outline against street photographs from different directions and distances. See also L-elm-height.
+**Ticket:** T-4345.
+**Recorded:** 2026-12-15.
+
 ### L-1893-fair-people — Visitors and staff on a summer outing
 
 **Decision:** Scatter anonymous visitors along the fair walks and place attendants, servers and street cleaners by the entrances, refreshment stands and walks.
@@ -50687,4 +50696,13 @@ Plate 72 of *Official Views* shows layered tree crowns, facing benches and cappe
 **Limits:** The posts, number discs, staffing hours and individual clothes are conjectural. Reused summer costumes include approximations from 1904. The scene deliberately samples a small part of the public.
 **How to resolve:** Compare dated street photographs with booth assignments, uniform orders and concession payrolls.
 **Ticket:** T-4347.
+**Recorded:** 2026-12-15.
+
+### L-walk-views-4352 — What catches a passerby's eye
+
+**Decision:** Give a few nearby walkers time to look at the river, read a sign, watch the Wheel, admire a Basin monument or look at a garden. Allow a brief nod between passersby and occasional nods in conversation.
+**Evidence:** The existing walks, rendered signboards, water and plantings bound the views. The Ferris Wheel, Columbian Fountain and Statue of the Republic use their modelled positions in the 1893 fair plan. See the [fair visitor notes](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md).
+**What is reconstructed:** The timing, attention and gestures are imagined. A glance implies no relationship or documented visit. Residents use their existing pauses. A fair visitor may stop on the same promenade for a few seconds.
+**How to resolve:** Prefer a dated account of a particular walk or meeting where one exists.
+**Ticket:** T-4352.
 **Recorded:** 2026-12-15.
