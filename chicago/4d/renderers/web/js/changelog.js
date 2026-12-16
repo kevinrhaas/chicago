@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3904, ts: '2026-12-16T05:41:24.436Z', date: 'Dec 15, 2026, 11:41 PM CT', title: 'Walk with the 1933 fair crowds', kind: 'improvement',
+    items: [
+      'Watch visitors circle the Hall of Science court, look up at the Sky Ride and queue for the Midway shows.',
+      'Companions glance at one another, slow down to talk and turn back together.',
+    ] },
   { v: 3903, ts: '2026-12-16T05:18:33.669Z', date: 'Dec 15, 2026, 11:18 PM CT', title: 'Closer-fitting collars and more relaxed hands on the street', kind: 'improvement',
     items: [
       'Frances now rests one hand over the other without poking her fingertips through her cuff.',
