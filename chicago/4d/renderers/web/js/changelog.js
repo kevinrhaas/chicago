@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3902, ts: '2026-12-16T04:57:22.945Z', date: 'Dec 15, 2026, 10:57 PM CT', title: 'Ride the 1933 fair', kind: 'feature',
+    items: [
+      'Open Go to and choose Stops. Board a Greyhound bus, electric train, launch, gondola, Sky Ride car or Midway ride.',
+      'Look for summer visitors, ticket clerks, guides, café workers and sweepers along the fair walks and at the entrances.',
+    ] },
   { v: 3901, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Walk the Forestry veranda and compare six fair exhibits', kind: 'improvement',
     items: [
       'In 1893, walk among the bark-covered columns at Forestry and examine the Canada Pavilion and the intact Cold Storage House.',
