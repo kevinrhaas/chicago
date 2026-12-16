@@ -2,7 +2,7 @@
  * for the silhouettes. Flinn pp. 81–82 for the season's flowering plants.
  * The cultivars, stone profiles and colors are interpretive. */
 import * as THREE from 'three';
-import { petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
+import { potSoil, petalOffset, smoothFlowerFolds } from './fair-plant-season.js';
 
 const { cos, sin, PI }=Math;
 const turn=PI*2;
@@ -96,7 +96,7 @@ export function fairFlowers(kind,tint,light,close) {
       last=next;
     }
     stoneVertices=body.p.length/3;
-    for (let i=0;i<count;i++) tri(last[i][0],[0,.617,0],last[(i+1)%count][0],0x412d1c);
+    potSoil(last.map(([p])=>p),.614,close,(a,b,c,k)=>tri(a,b,c,0x60432a,...k));
   }
 
   function tub() {
@@ -135,7 +135,8 @@ export function fairFlowers(kind,tint,light,close) {
         tri(v(.15,1.9),v(.15,-1.9),v(1,0),color,.4,.49,1.3);
         continue;
       }
-      const parts=light?4:7;
+      // Redirect one strip on the inner, overlapping blades to soil relief.
+      const parts=(light?4:7)-(kind==='urn' && i<(light?12:23) ? 1 : 0);
       for(let j=0;j<parts;j++) {
         const x=j/parts,y=(j+1)/parts;
         for (const s of [-1,1]) {

@@ -1,3 +1,21 @@
+## Seasonal growth from the ground to the skyline (15 December 2026)
+
+T-4366 estimates shelter from the summer branches. It varies bud timing,
+leaf size, shade and autumn colour within a tree. Near leaves use the
+existing colour sample for surface relief. The last street ring projects
+the far model into 17 views per variant, including bare wood. The views
+are discrete, so gaps can still change at an angle boundary.
+
+The close trees have fluted roots. Soil rises in the woods and stays level
+at streets. The light tier omits ground patches. Grass bends in patches,
+roses carry woody canes and the fair planters have shaped soil. Petunias
+retain capsules as the petals drop. See L-seasonal-shoots for the limits.
+
+Run `SPECIMENS=1 WEATHER=none node tools/review_botanical_calendar.cjs`
+for all twelve months and six landscapes. Use `ELMS=avenue DISTANCES=4.8,8.5`
+without SPECIMENS for the street approaches. Physical phone frame times
+and battery cost remain unverified.
+
 ## Distant broadleaf crowns (15 December 2026)
 
 T-4345 puts a separate leaf silhouette on each face of a distant spray.
@@ -78,6 +96,13 @@ and the fine structure of the branches belong to closer views.
 Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
 Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
 touch viewport. Compare the gaps between arms as the trees recede.
+
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+The 1933 fair adds 594 walkers on 234 circuits and 36 visitors in attraction
+queues. Companions turn to talk. Sightseers pause to look up at landmarks.
+Both detail levels check full journeys and clearance from transit, furnishings,
+other visitors and staff. See [the visitor notes](RESEARCH/worlds-fairs/1933/VISITORS.md).
 
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
@@ -267,9 +292,13 @@ Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEA
 
 Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
 
+## Six fair entrances from the public walks (16 December 2026)
+
+T-4368 revises Fisheries, the Ho-o-den and Illinois. T-4369 revises the Hall of Science, Horticultural Building and Chrysler Motors. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) include photographs, measurements and repeatable camera positions. The [register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers 187 of 347 sites. The 98 new reference links include multiple comparisons and shared plates. Ten sites gained their first linked view. The exact Flower Show display on July 1 and finishes such as the color of the Chrysler glazing remain uncertain.
+
 ## Verandas, exhibition halls and the pageant (15 December 2026)
 
-T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) now links at least one view for 177 of 347 sites.
+T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) at that point linked at least one view for 177 of 347 sites.
 
 ## Six exhibition buildings (15 December 2026)
 

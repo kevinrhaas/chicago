@@ -3,27 +3,56 @@
     "2": "Compare the northern arch and the long window rows on either side.",
     "3": "Trace the inner arch of the west entrance above the bridge.",
     "5": "Compare the southwest corner pavilion with the lower arcade.",
-    "56": "Use the break in the trees to check how much of the high roof was visible."
+    "56": "Use the break in the trees to check how much of the high roof was visible.",
+    "shepp-035": "Follow the basin frontage beyond the bridge at left.",
+    "shepp-039": "Check the spring of the southwest arch and the bridge abutment beneath it.",
+    "shepp-041": "Compare the west arch with the round openings beside the bridge.",
+    "shepp-043": "Compare the high roof span with the height of the lower walls.",
+    "shepp-045": "This sideways view looks along the iron trusses towards the elevator.",
+    "shepp-057": "Locate the searchlight relative to the roof edge. Its operating schedule is uncertain.",
+    "shepp-063": "Trace the curve of the exposed ribs above the aisles."
   },
   "peristyle": {
     "12": "Follow the columns on either side of the central arch.",
-    "13": "Look at the horses above the arch and the depth of the soffit."
+    "13": "Look at the horses above the arch and the depth of the soffit.",
+    "shepp-027": "Compare the deep central arch with the lower columns beside it.",
+    "shepp-029": "Use this isolated view to check the spacing of the horses above the central arch."
   },
-  "agriculture_hall": {"18": "Compare the central entrance with the paired corner towers."},
-  "agricultural_colonnade": {"20": "Look across the obelisk toward the screen of columns."},
+  "agriculture_hall": {
+    "18": "Compare the central entrance with the paired corner towers.",
+    "shepp-047": "Look south over the basin to locate the entrances on either side of the dome.",
+    "shepp-147": "Follow the long front and compare its corner towers with the central dome.",
+    "shepp-149": "Check the arcades along the north front and the approach to the bridge."
+  },
+  "agricultural_colonnade": {
+    "20": "Look across the obelisk toward the screen of columns.",
+    "shepp-139": "Count the vertical divisions along the low screen behind the boats."
+  },
   "machinery_hall": {
     "22": "Follow the roof spans between the towers.",
-    "25": "Find the six decorated columns and central hood above the three arches."
+    "25": "Find the six decorated columns and central hood above the three arches.",
+    "shepp-181": "Compare the upper stages of the towers over the east entrance.",
+    "shepp-183": "Look at the depth of the north portico in this sideways print."
   },
   "administration_building_1893": {
     "25": "Compare the lower stage of the dome with Machinery Hall.",
-    "33": "Use the leafy foreground on Wooded Island to judge the distant dome."
+    "33": "Use the leafy foreground on Wooded Island to judge the distant dome.",
+    "shepp-023": "Follow the basin axis toward the dome between the two long facades.",
+    "shepp-033": "Check the stacked orders on the drum and the dark ribs between roof panels.",
+    "shepp-049": "Check the drum and the square corner pavilions from above.",
+    "shepp-145": "Compare the lower arches with the bridge parapet in the foreground."
   },
   "electricity_building": {
     "28": "Look over the fountain at the recessed central arch.",
-    "29": "Compare the height and spacing of the towers along the front."
+    "29": "Compare the height and spacing of the towers along the front.",
+    "shepp-051": "Trace the roof divisions between the towers in the near foreground.",
+    "shepp-223": "Compare the towers with their reflection across the basin.",
+    "shepp-225": "Check the high internal roof framing and scale of the exhibition stands."
   },
-  "fair_railway_terminal": {"36": "Compare the clock and the rhythm of the glazed station arches."},
+  "fair_railway_terminal": {
+    "36": "Compare the clock and the rhythm of the glazed station arches.",
+    "shepp-325": "Compare the sequence of high arches with the corner pavilions."
+  },
   "transportation_building": {
     "39": "Follow the arcade along the water to the projecting corner.",
     "door-werner": {
@@ -37,27 +66,41 @@
       "holder": "Ball State University via Wikimedia Commons",
       "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Transportation_Building,_Golden_Door,_William_Henry_Jackson,_1893.jpg",
       "caption": "Look for the octagonal kiosks on either side of the arch."
-    }
+    },
+    "shepp-201": "Compare the long horizontal gallery and roofline from across the water.",
+    "shepp-203": "Count the rings of the Golden Door and trace them to the ground.",
+    "shepp-205": "This sideways view shows the wide centre aisle and repeated roof frames."
   },
-  "choral_hall": {"42": "Compare the central portico with the blank walls on either side."},
+  "choral_hall": {
+    "42": "Compare the central portico with the blank walls on either side.",
+    "shepp-327": "Compare the deep shaded porch with the high windows of the short wall."
+  },
   "marine_cafe": {
     "46": "Find the pointed roofs between the trees and the approach bridge.",
-    "52": "Look at the gallery posts and the roofs over the water."
+    "52": "Look at the gallery posts and the roofs over the water.",
+    "shepp-335": "Compare the height of the conical roofs and the openings on the lower deck."
   },
   "japanese_tea_house": {
     "49": "Compare the low waterfront roof and the taller roof among the trees.",
-    "50": "Look beneath the eaves for the open sides of the pavilion."
+    "50": "Look beneath the eaves for the open sides of the pavilion.",
+    "shepp-245": "Look beneath the broad overhang at the edge of the tea garden."
   },
   "fisheries": {
     "46": "Compare the distant dome with the closer café roofline.",
     "53": "Look over the trees at the lantern and the smaller corner roofs.",
-    "loc-2016650685": "Compare the paired lights and wider central doors of the Fisheries north entrance."
+    "loc-2016650685": "Compare the paired lights and wider central doors of the Fisheries north entrance.",
+    "shepp-291": "Read the conical roof profiles and the differences in height across the group.",
+    "shepp-293": "Compare the carved bands of the south portal with the slender paired supports between openings."
   },
-  "foreign_japan": {"55": "Compare the porch floor and screen divisions at the Ho-o-den."},
+  "foreign_japan": {
+    "55": "Compare the porch floor and screen divisions at the Ho-o-den.",
+    "shepp-243": "Trace the central gable and the two covered passages over the pond. The bare trees do not represent July foliage."
+  },
   "merchant_tailors": {"58": "Count the steps beneath the pediment and deep columned porch."},
   "palace_fine_arts": {
     "59": "Compare the length of the waterfront with the central dome.",
-    "60": "Count the eleven shafts below the paired grilles on the south gallery."
+    "60": "Count the eleven shafts below the paired grilles on the south gallery.",
+    "shepp-299": "Compare the pediment and column spacing across the water."
   },
   "state_new_york": {
     "64": "Look above the cornice for the rooftop pavilions.",
@@ -69,22 +112,46 @@
   },
   "life_saving": {"67": "Find the station beside the lighthouse and follow the small boats to the slips."},
   "lighthouse": {"67": "Compare the lantern, gallery and base with the station beside it."},
-  "la_rabida_convent": {"84": "Trace the low enclosure around the convent at the water’s edge."},
+  "la_rabida_convent": {
+    "84": "Trace the low enclosure around the convent at the water’s edge.",
+    "shepp-309": "Compare the plain waterside wall and projecting belfry with the bank below."
+  },
   "krupp_exhibit": {"87": "Look at the tall gable and open framework on the exhibition building."},
-  "cliff_dwellers": {"90": "Compare the sloping rock face with the lower entrance structure."},
+  "cliff_dwellers": {
+    "90": "Compare the sloping rock face with the lower entrance structure.",
+    "shepp-319": "Look for the changes in slope above the low edge of the exhibit."
+  },
   "ferris_wheel": {
     "91": "Compare the fan of supports with the height of the wheel.",
-    "105": "Use the narrow western profile to check the cars and boarding platform."
+    "105": "Use the narrow western profile to check the cars and boarding platform.",
+    "shepp-503": "Look at the spokes and supports above the station and nearby roofs."
   },
   "midway_30": {"92": "Look at the central display, balconies and flagpoles."},
-  "midway_34": {"93": "Compare the gateway with the replica castle in the background."},
-  "midway_26": {"94": "Look at the programme boards and oval opening above the entrance."},
-  "midway_37": {"95": "Look below the two towers for the striped booths."},
-  "midway_21": {"100": "Compare the turrets, roof pitches and signs above the stalls."},
-  "midway_20": {"102": "Follow the hanging fabrics and round ornaments along the shopfront."},
+  "midway_34": {
+    "93": "Compare the gateway with the replica castle in the background.",
+    "shepp-487": "Look beyond the workshops at the top of the Blarney keep."
+  },
+  "midway_26": {
+    "94": "Look at the programme boards and oval opening above the entrance.",
+    "shepp-491": "Trace the broad roofline between the two end towers of the animal show."
+  },
+  "midway_37": {
+    "95": "Look below the two towers for the striped booths.",
+    "shepp-489": "Compare the thatch, upper windows and porch of the Donegal cottage."
+  },
+  "midway_21": {
+    "100": "Compare the turrets, roof pitches and signs above the stalls.",
+    "shepp-495": "Compare the round gateway opening with the flanking towers.",
+    "shepp-497": "Check the roof trusses and long railing above the inner seating."
+  },
+  "midway_20": {
+    "102": "Follow the hanging fabrics and round ornaments along the shopfront.",
+    "shepp-501": "This sideways interior view shows the hanging fixtures and carpet beneath the mosque windows."
+  },
   "midway_7": {
     "108": "Compare the stepped gables and painted façades.",
-    "109": "Look toward the wheel from inside the court."
+    "109": "Look toward the wheel from inside the court.",
+    "shepp-519": "Trace the corner rooflines and varying heights along the Austrian street."
   },
   "midway_5": {"110": "Compare the entrance structure with the elevated railway behind it."},
   "midway_11": {"111": "Check the globe and the notices on either side of the gate."},
@@ -95,7 +162,12 @@
   "state_delaware": {"shepp-367": "Follow the deep porch around the corner beneath the stacked gables."},
   "state_florida": {"shepp-369": "Compare the long low walls and corner turrets of the Fort Marion replica."},
   "state_idaho": {"shepp-371": "Count the arches and compare the two broad projecting roof edges."},
-  "illinois_building": {"shepp-375": "Compare the height of the dome with the low wings across the water."},
+  "illinois_building": {
+    "shepp-375": "Compare the height of the dome with the low wings across the water.",
+    "shepp-377": "Compare the tall door surrounds and cornice in the reception room. This is an interior view.",
+    "shepp-379": "Look up at the gallery above the agricultural display in the interior.",
+    "47": "Look for the lettering above the triple windows and the ribs beneath the lantern."
+  },
   "state_indiana": {"shepp-381": "Find the contrasting half-timbered gables between the two steep towers."},
   "state_iowa": {"shepp-383": "Follow the long porch to its polygonal end and conical roof."},
   "state_kansas": {"shepp-385": "Compare the open drum of the cupola with the broad arched entrance below."},
@@ -185,7 +257,8 @@
       "url": "https://archive.org/details/officialguidetow00flin/page/132/mode/1up",
       "holder": "John J. Flinn via Internet Archive",
       "caption": "Follow the veranda around the corner and compare the windows beneath the circular lookout."
-    }
+    },
+    "shepp-451": "Compare the corner view of the lookout with the open columned walk below."
   },
   "foreign_brazil": {
     "directory-166": {
@@ -193,6 +266,62 @@
       "url": "https://archive.org/details/officialdirector00worl/page/n166/mode/1up",
       "holder": "W. B. Conkey Company via Internet Archive",
       "caption": "In the upper photograph, count the paired columns and smaller arched openings beside the center."
-    }
-  }
+    },
+    "shepp-447": "Check the central dome and corner turrets from the water.",
+    "shepp-449": "Look for the shaded tables under the trees in the coffee garden."
+  },
+  "grand_basin_republic": {"shepp-025": "Compare the pedestal with the waterline and the crown against the Peristyle."},
+  "grand_basin_columbia": {"shepp-031": "Compare the fountain basin and the rim of the pool with the steps behind."},
+  "horticulture": {
+    "shepp-053": "Check the central dome against the shoreline and the smaller domes.",
+    "shepp-247": "Trace the dome ribs behind the low pavilion roof.",
+    "shepp-249": "Check the east entrance arch and glazing in this sideways view."
+  },
+  "mines_mining": {
+    "shepp-211": "Look for the recessed entrance arch and the planted edge of the approach.",
+    "shepp-213": "Compare the crossing of the interior aisles with the gallery railing above."
+  },
+  "puck": {"shepp-271": "Compare the corner columns, blank side wall and roof ornaments."},
+  "white_star": {"shepp-273": "Compare the two levels of the raised pavilion with the Woman’s Building behind."},
+  "womans_building": {
+    "shepp-273": "Follow the roofline beyond the smaller White Star pavilion.",
+    "shepp-277": "Check the approach from the 59th Street entrance and the curve of the bridge.",
+    "shepp-279": "Compare the low terrace with the central and end pavilions."
+  },
+  "us_government": {"shepp-301": "Trace the height of the dome relative to the long wings."},
+  "ruins_of_yucatan": {"shepp-321": "Check the split between the tall stone fragments and the reconstructed frontage."},
+  "foreign_ceylon": {"shepp-453": "Trace the change in pitch where the tower meets the broad low eaves."},
+  "foreign_colombia": {"shepp-455": "Compare the central doorway and paired high windows in the gable."},
+  "foreign_costa_rica": {"shepp-457": "Follow the high side windows to the pilasters at the corner."},
+  "foreign_france": {"shepp-459": "Compare the repeated end bays on either side of the trees."},
+  "foreign_germany": {
+    "shepp-461": "Check the outline of the spire and the gables in front of it.",
+    "shepp-463": "Check the upper openings above the arches in this interior view."
+  },
+  "foreign_great_britain": {"shepp-465": "Compare the patterned gables with the chimneys and the arched porch."},
+  "foreign_guatemala": {"shepp-467": "Trace the low linking wall between the two corner towers."},
+  "foreign_haiti": {"shepp-469": "Count the columns under the pediment and compare the lower side galleries."},
+  "foreign_east_india": {"shepp-471": "Compare the scalloped central arch with the smaller side arches."},
+  "foreign_new_south_wales": {
+    "shepp-473": "Look at the deep shade between the columns and the projecting cornice.",
+    "shepp-475": "Compare the height of the interior display tables with the windows above."
+  },
+  "foreign_norway": {"shepp-477": "Follow the steep roof ridges up to the projecting carved ends."},
+  "foreign_spain": {"shepp-479": "Check the depth of the doorway and the stepped parapet against the sky."},
+  "foreign_sweden": {"shepp-481": "Compare the tall central roof with the smaller corner towers."},
+  "foreign_turkey": {"shepp-483": "Look for the projecting roof beyond the smaller entrance shelter."},
+  "foreign_venezuela": {"shepp-485": "Look through the trees at the curved crest over the entrance."},
+  "midway_24": {"shepp-493": "Follow the thatched eaves, open shopfronts and fence along the approach."},
+  "midway_18": {"shepp-507": "Read the changes in height and width from one projecting balcony to the next."},
+  "midway_16": {
+    "shepp-515": "Compare the projecting central entrance and rows of upper openings on the Algerian theatre.",
+    "shepp-517": "Check the height and taper of the tower relative to the lower arcades."
+  },
+  "midway_8": {"shepp-521": "Look for the tall layered tower beside the domed theatre."},
+  "exposition_music_hall": {
+    "shepp-025": "Compare the roof statues and the pilasters at the left end of the Peristyle.",
+    "shepp-035": "Locate the short frontage at the far end of the long hall, beside the Peristyle."
+  },
+  "grand_basin_north": {"shepp-035": "Check the circular array of nozzles below the bridge at left. This view shows the fountain at rest."},
+  "exposition_casino": {"shepp-047": "Check the roof statues on the building at far left against the bridge and the Peristyle."}
 }

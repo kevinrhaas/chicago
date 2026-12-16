@@ -810,13 +810,27 @@ export function* bindLayersSteps(root) {
         for (const h of W.nb[g]) { const e = d + Math.hypot(W.P[g * 3] - W.P[h * 3], W.P[g * 3 + 1] - W.P[h * 3 + 1], W.P[g * 3 + 2] - W.P[h * 3 + 2]); if (e < dist[h]) { dist[h] = e; src[h] = src[g]; push(h, e); } }
       }
     } else for (const g of seeds) src[g] = g;
+    // At the shoulder the shirt is already weighted to the braces
+    // (layover's pressUnder). Binding it a second time to the edge of
+    // the open waistcoat pulls the sleeve through the strap as arms fall.
+    let shoulder = null;
+    if (/_shirt_full_sleeves_lod[01]$/.test(mesh.name) && root.userData.chicagoLayover?.braces?.length) {
+      const braces = skinned.find((m) => m.name === mesh.name.replace('_shirt_full_sleeves_lod', '_braces_lod'));
+      if (braces) {
+        const P = info.get(braces).P;
+        shoulder = -Infinity;
+        for (let i = 1; i < P.length; i += 3) shoulder = Math.max(shoulder, P[i]);
+      }
+    }
     const own = info.get(mesh), si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, names = [...boneIds.keys()];
     const local = new Map(mesh.skeleton.bones.map((b, i) => [b.name, i]));
     const full = sw.normalized ? 255 : 1;   // Uint8 normalized: quantised to whole steps summing to 255
     let points = 0;
     for (let g = 0; g < W.G; g++) {
       const s = src[g]; if (s < 0) continue;
-      const t = skin ? 1 : 1 - smoothstep(D[g] / BAND_M);
+      let t = skin ? 1 : 1 - smoothstep(D[g] / BAND_M);
+      if (shoulder !== null && /_waistcoat_open_lod/.test(fromCover[s].c.name))
+        t *= smoothstep((shoulder - W.P[g * 3 + 1]) / BAND_M - 1);
       if (t <= 0) continue;
       const cv = fromCover[s], j = from[s];
       points++;

@@ -92,6 +92,45 @@ for(const [level,budget] of [['full',38],['balanced',36]]) {
 }
 assert.equal(plantGround(new THREE.Group(),slope,null,'light','test'),null);
 assert.equal(plantGround(new THREE.Group(),null,null,'full','test'),null);
+// Tie the soil to the actual turned root plate. The troughs start below
+// grade, each crest has a shoulder to either side, and only the woodland
+// soil rises. A street planting may not deform the pavement.
+{
+  const { buildTreeTemplate } = await import('../renderers/web/js/tree-model.js');
+  const spec = { speciesId:'populus_deltoides', form:'gallery', h:[25,25], dbh:[.7,.7] };
+  const tree = buildTreeTemplate(spec,1335068046,'near',{ fullSprays:true,rootLimit:1.25 });
+  const { rootFoot, wood } = tree;
+  const p=wood.attributes.position;
+  const ends=Array.from({length:16},(_,i)=>p.getY(i+17));
+  assert.equal(ends.filter(y=>y<.2).length,4);
+  for(let i=0;i<16;i++) {
+    if(ends[i]>=.2) continue;
+    assert(ends[(i+2)%16]>ends[(i+1)%16] && ends[(i+2)%16]>ends[(i+3)%16]);
+    assert(ends[(i+1)%16]>.2 && ends[(i+3)%16]>.2);
+  }
+  const cottonwood={...stem,h:25,yaw:.72,v:{rootFoot,H:25},kind:{spec}};
+  const group=new THREE.Group();
+  for(const name of ['timber','street-trees']) {
+    const cover=plantGround(group,slope,null,'full',name);
+    place(cover,cottonwood);
+    const {position,petals}=group.children[0].geometry.attributes;
+    const delta=position.getY(16)-stem.y-.005;
+    if (name==='timber') assert(delta>.04 && delta<.065);
+    else assert(Math.abs(delta)<1e-6);
+    assert(petals.getX(16)<0);
+    const corner=point(position,10);
+    assert(Math.abs(Math.cos(Math.atan2(corner.z-stem.z,corner.x-stem.x)
+      -rootFoot.bearing+cottonwood.yaw)-1)<1e-5);
+    cover.dispose();
+  }
+  const bed=plantGround(group,slope,null,'full','front-yards');
+  const rose={...YARD_PLANTS.rose,form:'yard_shrub',bloom:null};
+  place(bed,{...stem,h:1,kind:{spec:rose}});
+  assert.equal(bed.triangles,38,'bare rose canes keep their worked soil');
+  assert(group.children[0].geometry.attributes.petals.getZ(16)<0);
+  bed.dispose();
+  tree.wood.dispose();tree.leaves.dispose();
+}
 // Newly planted exhibition turf has much less broken straw than prairie.
 const { grassGrainPixels }=await import('../renderers/web/js/grass-grain.js');
 const straw=shortLawn=>grassGrainPixels({surface:true,shortLawn})

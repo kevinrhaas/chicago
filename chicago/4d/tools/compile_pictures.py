@@ -780,7 +780,7 @@ def add_reference_views(doc, scene, names):
                     raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
             elif scene == "1893" and re.fullmatch(r"shepp-[0-9]{3}", key):
                 page = int(key[6:])
-                if page not in range(349, 446, 2):
+                if page not in range(23, 526, 2):
                     raise ValueError(f"Invalid Shepp page for {sid} on {key}")
                 title = f"Shepp’s World’s Fair Photographed · Page {page}"
                 holder = "James W. and Daniel B. Shepp via Internet Archive"
@@ -796,11 +796,15 @@ def add_reference_views(doc, scene, names):
                 url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
                 title = f"Photographs and prints · Item {key[4:]}"
                 holder = "Library of Congress"
-            elif scene == "1933" and key in ("uic-44", "uic-45"):
+            elif scene == "1933" and key in ("uic-44", "uic-45", "uic-50", "uic-1131", "uic-1133", "uic-1533"):
                 url = f"https://collections.carli.illinois.edu/digital/collection/uic_cop/id/{key[4:]}"
                 title = f"A Century of Progress · UIC {key[4:]}"
                 holder = "University of Illinois Chicago Library"
-                years = [1933, 1934]
+                years = [1932, 1932] if key in ("uic-1131", "uic-1133") else [1933, 1934]
+            elif scene == "1933" and key == "teich-416852":
+                url = "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416852"
+                title = "Entrance to Horticultural Building · COP1148"
+                holder = "Newberry Library, Curt Teich Postcard Archives"
             elif not re.fullmatch(r"[1-9][0-9]*", key) or int(key) > (115 if scene == "1893" else 235):
                 raise ValueError(f"Invalid {scene} reference for {sid} on {key}")
             elif scene == "1893":

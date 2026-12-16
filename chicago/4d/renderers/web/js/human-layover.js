@@ -105,6 +105,51 @@ function easeOut(W, move) {
   return ease;
 }
 
+/** T-4367: turn the upper edge over its stand. On a rebuilt white band the
+ * underdress rose above the edge, and the open red neckerchief left the shirt
+ * exposed at the shoulders when the arms came down. Keep the cut of the lower
+ * edge and roll the top toward the cloth below it. Work on welded rows so UV
+ * breaks in the stand cannot open as the head turns. */
+function seatNeckband(mesh, under, scarf) {
+  const W = weldMeshes([mesh]), { P, G } = W;
+  const loops = kit.loopsOf(W);
+  if (loops.length !== 2 || loops.some((l) => l.length < 8)) return;
+  const mean = (loop, d) => loop.reduce((s, g) => s + P[g * 3 + d], 0) / loop.length;
+  const [top, foot] = loops.sort((a, b) => mean(b, 1) - mean(a, 1));
+  const cx = mean(top, 0), cz = mean(top, 2), cy = mean(top, 1);
+  const position = kit.bindPositions(under), stand = [];
+  for (let i = 0; i < position.length; i += 3) {
+    const x = position[i] - cx, y = position[i + 1], z = position[i + 2] - cz;
+    const r = Math.hypot(x, z);
+    if (r > 0.03 && r < 0.12 && Math.abs(y - cy) < 0.024) stand.push({ x: x / r, y, z: z / r, r, weight: Math.exp((y - cy) / 0.004) });
+  }
+  const dt = kit.distanceFrom(W, top), df = kit.distanceFrom(W, foot);
+  for (let g = 0; g < G; g++) {
+    const i = g * 3, x = P[i] - cx, z = P[i + 2] - cz, r = Math.hypot(x, z);
+    if (!(r > 0 && Number.isFinite(dt[g] + df[g]))) continue;
+    const nx = x / r, nz = z / r;
+    // Blend nearby heights and radii so two adjacent points cannot jump
+    // between different facets of the stand.
+    let sy = 0, sr = 0, sum = 0;
+    for (const p of stand) {
+      const d = nx * p.x + nz * p.z - 0.96;
+      if (d <= 0) continue;
+      const weight = d * d * p.weight;
+      sy += weight * p.y; sr += weight * p.r; sum += weight;
+    }
+    if (!sum) continue;
+    const t = df[g] / (dt[g] + df[g]);
+    const sides = nx * nx;
+    const inwards = Math.max(0, Math.min(scarf ? 0.007 : 0.017, r - sr / sum - GAP_M));
+    const lift = Math.max(0, Math.min(scarf ? 0.005 : 0.014, sy / sum + 0.005 - P[i + 1]));
+    const dr = (scarf ? 0.011 * sides * (1 - t) : 0) - inwards * t * t;
+    P[i] += nx * dr;
+    P[i + 1] += lift * t * t + (scarf ? 0.005 * sides * (1 - t) : 0);
+    P[i + 2] += nz * dr;
+  }
+  writeBack(W, graphNormals(P, W.tris, G));
+}
+
 export function* layOverSteps(root) {
   const skinned = []; root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && o.geometry?.attributes?.position && o.geometry.index && o.visible !== false && overRank(o) >= 0 && opaque(o)) skinned.push(o); });
@@ -144,7 +189,11 @@ export function* layOverSteps(root) {
   // Riders and braces only: lifting a garment's own edge over the cloth under it (a waistcoat's
   // over a shirt) saws the edge where it crosses, so garments are left to bindLayers and cullHidden.
   const strap = (m) => overRank(m) >= 4.5 || BRACES.test(m.name ?? '');
-  const order = skinned.filter(strap).sort((a, b) => overRank(a) - overRank(b));
+  // A gathered strap already follows the bodice. Riding the collar or
+  // its own frill pulls the seam apart and turns out the folded edge.
+  const sewn = (m) => /_apron_straps_lod/.test(m.name) &&
+    skinned.some((u) => u.name === m.name.replace('_straps_lod', '_strap_frills_lod') && u.geometry.userData.chicagoRebuilt?.frills);
+  const order = skinned.filter((m) => strap(m) && !sewn(m)).sort((a, b) => overRank(a) - overRank(b));
   for (let pass = 0; pass < PASSES; pass++) {
     for (const mesh of order) {
       yield;
@@ -200,6 +249,13 @@ export function* layOverSteps(root) {
     const under = skinned.filter((u) => u !== mesh && overRank(u) < overRank(mesh));
     const n = under.length ? pressUnder(mesh, under) : 0;
     const b = report.braces?.find((r) => r.mesh === mesh.name); if (b) b.pressed = n;
+  }
+  for (const mesh of skinned) {
+    const scarf = /_neckerchief_red_lod[01]$/.test(mesh.name);
+    if (!scarf && !/_white_collar_lod[01]$/.test(mesh.name)) continue;
+    const name = mesh.name.replace(scarf ? /_neckerchief_red_lod/ : /_white_collar_lod/, scarf ? '_shirt_full_sleeves_lod' : '_maid_bodice_lod');
+    const under = skinned.find((m) => m.name === name);
+    if (under) { yield; seatNeckband(mesh, under, scarf); }
   }
   return report;
 }

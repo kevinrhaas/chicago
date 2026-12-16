@@ -1,3 +1,10 @@
+## Vegetation across six landscapes (T-4366, 15 December 2026)
+
+Review the same tree from the street and from above when changing crown
+detail. Compare the 1812 cottonwood, 1835 prairie, 1871 elm, 1893 urn,
+1904 roses and 1933 petunias in the monthly calendar. Follow up on a
+physical phone, especially distant branches during a turn in winter.
+
 ## Crowd detail on busy streets (15 December 2026)
 
 The shared crowd renderer now prioritizes people in view and keeps a 3D body
@@ -11,6 +18,12 @@ The first authored 1871 landmark uses the same door, lighting and walking
 code as generated interiors. Compare the tiers, boxes, stage and curtains
 against the 1866 engraving before closing T-4086. The gallery, studios and
 offices still await their separate T-4087 review.
+
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+Start at the Hall of Science, then walk to the Sky Ride. Watch for people
+looking up at the towers and companions turning to talk. The reconstructed
+queues stay in place. Boarding remains a separate action.
 
 ## What catches a walker’s eye (T-4352, 15 December 2026)
 
@@ -99,6 +112,10 @@ them continue on their errands. The new encounters use gestures alone.
 The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Six fair entrances (16 December 2026)
+
+The [entrance comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) leave three questions for a follow-up. Find a measured section through the Fisheries galleries, a July 1 schedule for the Horticultural Building flower displays and a dated view of the lettering around the north end of Chrysler Motors.
 
 ## Evidence for the exhibition grounds (15 December 2026)
 

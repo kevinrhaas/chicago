@@ -9,7 +9,7 @@ async function run() {
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
   try {
     for(const [year,book,gap,stored] of [
-      ['1893','marine_cafe/source-1893-52','grand_basin_north/overview','grand_basin_republic'],
+      ['1893','marine_cafe/source-1893-52','grand_basin_south/overview','grand_basin_republic'],
       ['1933','house_of_tomorrow/source-1933-81','pageant_toilets_north/overview','hall_of_science_1933']
     ]) {
       const page=await browser.newPage({viewport:{width:year==='1893'?1280:390,height:800}});
@@ -34,6 +34,15 @@ async function run() {
       await page.selectOption('#views',linked);
       assert.equal(await page.isVisible('#source'),true);
       assert.equal((await page.textContent('#reference')).startsWith('Source dated '),false);
+      const [view,link] = year==='1893'
+        ? ['grand_basin_north/source-1893-shepp-035','/page/35.jpg']
+        : ['horticultural_1933/source-1933-teich-416852','/nby_teich/id/416852'];
+      await page.selectOption('#views',view);
+      assert.ok((await page.getAttribute('#source','href')).endsWith(link));
+      if (year==='1933') {
+        await page.selectOption('#views','hall_of_science_1933/source-1933-uic-1131');
+        assert.ok((await page.textContent('#reference')).startsWith('Source dated 1932.'));
+      }
       await page.selectOption('#filter','gap');
       await page.selectOption('#views',gap);
       assert.equal(await page.isVisible('#source'),false);

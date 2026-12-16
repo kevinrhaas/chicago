@@ -932,6 +932,12 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
+  node tools/test_fair_people_1933.mjs
+step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
+  node tools/test_fair_strollers_1933.mjs
+step "1933 promenade routes and queues clear transit and service posts on Full (T-4365)" \
+  node tools/test_fair_strollers_1933.mjs --full
 step "Walking shoes on the shared crowd bodies hold the ground through a full cycle at three sizes and speeds (T-4289)" \
   node tools/test_crowd_stride.mjs
 step "Walking out and back on Full keeps the last displayed stride within five percent of the next pose (T-4318)" \
@@ -10127,6 +10133,19 @@ step "The Glass Block Building keeps the stepped shaft, glass courses and entran
   node tools/test_glass_views_1933.mjs
 step "Wings of a Century preserves the open stage, seat backs and staggered eaves (T-4364)" \
   node tools/test_pageant_views_1933.mjs
+
+step "Fisheries preserves the portal colonnade and open gallery arches (T-4368)" \
+  node tools/test_fisheries_views_1893.mjs
+step "The Ho-o-den keeps its east gable and covered links (T-4368)" \
+  node tools/test_japan_views_1893.mjs
+step "The Illinois Building keeps its stepped entrance, dome and lantern (T-4368)" \
+  node tools/test_illinois_views_1893.mjs
+step "The Hall of Science retains eleven balcony recesses and the court relief (T-4369)" \
+  node tools/test_science_court_views_1933.mjs
+step "The flower show entrance keeps the trellis walk and the photographed sign (T-4369)" \
+  node tools/test_horticulture_views_1933.mjs
+step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
+  node tools/test_chrysler_views_1933.mjs
 
 check_summary
 exit $CHECK_FAILED

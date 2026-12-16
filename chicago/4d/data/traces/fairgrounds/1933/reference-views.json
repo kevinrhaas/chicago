@@ -28,7 +28,10 @@
     "uic-44": "Look at the frame of the Arcturus display facing the hall. Its July 1 program is unknown.",
     "uic-45": "Use the opening ceremony view to check which side of the board faced the lagoon.",
     "viewbook-19": "Follow the colored panels between the tall fins on the north face.",
-    "viewbook-20": "Compare the height of the carillon tower with the long wings of the hall."
+    "viewbook-20": "Compare the height of the carillon tower with the long wings of the hall.",
+    "uic-50": "Compare the upper fins with the entrance and the open gap at the foot of the stairs.",
+    "uic-1131": "March 14, 1932. Check the stepped parapet from below. Later colors and signs cannot be inferred from this early photograph.",
+    "uic-1133": "March 28, 1932. Look at the shoulders of the entrance fins before the fair opened."
   },
   "administration_1933": {"30": "Look for the entrance and roofline on the east front at the foot of the page."},
   "general_motors": {
@@ -46,7 +49,27 @@
     "54": "Follow the diagonal lattice over the fan and the striped return at the entrance.",
     "234": "The plan labels the east bus stop and south entrance. The heading lists exterior colors."
   },
-  "chrysler_motors": {"59": "Compare the upper corner and long horizontal wall at the bottom of the page."},
+  "chrysler_motors": {
+    "59": "Compare the upper corner and long horizontal wall at the bottom of the page.",
+    "chrysler-north": {
+      "title": "Chrysler Motors Building from the fountains · June 20, 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt2k401308/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Look for the narrow vertical flutes between the broad tower faces and the upper step below the tallest blade."
+    },
+    "chrysler-exhibit": {
+      "title": "Chrysler Exhibit Building · 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt9m3nc3xq/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Follow the projecting roof of the low showroom beneath the tall pylons."
+    },
+    "chrysler-maya": {
+      "title": "Chrysler Exhibit from the Maya Temple · 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt1199p554/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Compare the relative heights of the blades beyond the tree and road."
+    }
+  },
   "maya_temple": {"69": "The Nunnery at Uxmal appears at the foot of the page. Compare its steps and upper relief."},
   "general_houses": {"81": "The All Steel House at upper left shows the low canopy and grouped windows."},
   "armco_ferro_house": {"81": "The Ferro Enamel House is at the top centre. Compare the dark roof edge and window groups."},
@@ -141,7 +164,12 @@
   "owens_illinois_glass": {"viewbook-46": "Look at the dark stripe splitting the shaft, its stepped outline and the cool wings to either side."},
   "johns_manville": {"viewbook-46": "Compare the dark grilles over the blue doors with the curved wall and lettering."},
   "vienna_garden_cafe": {"viewbook-50": "Compare the red vertical sign and the low horizontal roof in the lower left illustration."},
-  "horticultural_1933": {"viewbook-51": "Find the red frame between the two pairs of blue trellises facing the lagoon."},
+  "horticultural_1933": {
+    "teich-416852": "The card names the 1933 fair. Look at the Flower Show sign and the separate trellises framing the walk. The exact display date is unknown.",
+    "89": "Compare the rendering at the foot of printed page 80 with the photographed entrance.",
+    "uic-1533": "In this color drawing the trellises and wing lettering differ from the photographed entrance.",
+    "viewbook-51": "Find the red frame between the two pairs of blue trellises facing the lagoon."
+  },
   "gate_23rd_1933": {"viewbook-52": "Compare the gateway pylons with the rising approach across the railway."},
   "states_building": {
     "viewbook-57": "Compare the paired doors, shields, colored fields and terrace openings on the garden side.",

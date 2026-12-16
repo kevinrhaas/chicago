@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {register} from 'node:module';
 import {loadHeightfield} from './measure_anchors.mjs';
+import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
+import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
@@ -106,9 +108,26 @@ for(const child of children){
     assert.ok(Math.abs(Math.hypot(a-e,b-n)-.92)<.001,child.id);
   }
 }
+const circuits=new Map();
+for(const p of all.filter(p=>p.circuit)){
+  if(!circuits.has(p.path))circuits.set(p.path,[]);
+  circuits.get(p.path).push(p);
+}
+assert.ok(circuits.size>=230);
+for(const [path,group] of circuits){
+  assert.deepEqual(path[0],path.at(-1));
+  for(const [i,p] of group.entries()){
+    assert.equal(p.speed,group[0].speed);
+    assert.ok(Math.abs(p.phase-group[0].phase-i/group.length)<1e-8);
+  }
+}
+for(const r of [...fairUshers1933,...fairVendors1933])index([[r.e,r.n]],2.7,r.id);
 let count=0,metres=0;
 for(const p of all){
   if(p.stop)continue;
+  // A shared circuit has a single swept envelope. The motion test checks
+  // spacing between its occupants through the bends and stops.
+  if(p.circuit && circuits.get(p.path)[0]!==p)continue;
   const path=p.path??[[p.e,p.n]];
   if(p.path)assert.ok(p.speed>.7&&p.speed<1.5&&p.phase>=0&&p.phase<1&&path.length>1);
   const check=(e,n)=>{

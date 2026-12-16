@@ -51,6 +51,8 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const SIDES = ['l', 'r'];
 const FINGERS = ['index', 'middle', 'ring', 'pinky'];
 const CASCADE = Object.freeze({ index: 0.93, middle: 1, ring: 1.04, pinky: 1.08 });
+// T-4367. Extra spacing across small hands relative to the middle knuckle.
+const KNUCKLE_SPREAD = Object.freeze({ index: 0.25, middle: 0, ring: -1, pinky: -2 });
 // How a curl shares out along each finger: the knuckle, the middle joint and the last one.
 // A loose hand bends about as much at the knuckle as at the middle joint, and the last joint
 // half that; a hand bent mostly past the knuckle is a claw.
@@ -61,10 +63,15 @@ const KNUCKLE = 0.0025;
 // Its root bone goes only THUMB_ROOT of the way: turned all the way in from the model's flat
 // hand, the web at the root of the thumb folds through itself and tears.
 const THUMB_ROOT = 0.55;
+// T-4367. A swinging arm leaves the thumb web open and the two end
+// segments lying along the index, clear of the palm.
+const WALK_THUMB = [[0.85, -0.1, 0.75], [1, -0.1, 0], [0.85, 0.4, -0.1]];
 const THUMB = Object.freeze([['01', [0.8, 0.45, 0.4]], ['02', [0.92, 0.32, -0.12]], ['03', [0.85, 0.42, -0.15]]]);
 // T-3903: carrying folds the thumb beside the grip. Its middle segment stays on the
 // back of the handle before the tip curls toward it: the hanging thumb's palmward
 // arc passes through Christine's basket handle and her closed index finger.
+// A loose clasp (T-4367) needs the same open web so the thumb stays
+// alongside the index without folding through the palm.
 const CARRY_THUMB = Object.freeze([['01', [0.6, 0, 0.8]], ['02', [0.98, -0.15, 0.1]], ['03', [0.85, 0.4, -0.1]]]);
 // The greeting's touch of a worn hat (hatBrim): how far round from straight ahead toward the
 // right hand, and how wide a bearing the brim's edge is looked for in (radians); the lowest
@@ -282,6 +289,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       local[`hand_${s}`] = { along, palm, index, q0: found[`hand_${s}`].quaternion.clone() };
       // Where each finger's knuckle bone sits on the hand, to lift it from (shapeHand).
       for (const f of FINGERS) if (found[`${f}_01_${s}`]) local[`${f}_01_${s}`] = { rest: found[`${f}_01_${s}`].position.clone() };
+      if (found[`thumb_01_${s}`]) local[`hand_${s}`].thumbRest = found[`thumb_01_${s}`].position.clone();
       // The thumb's bones, each along to its child; the last, which has none, along its own
       // offset from its parent (the line of the bone before it).
       for (const [n, c] of [[`thumb_01_${s}`, `thumb_02_${s}`], [`thumb_02_${s}`, `thumb_03_${s}`]]) {
@@ -309,7 +317,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     L.brow = eyes.add(new THREE.Vector3(0, 0.055, 0.035));
     brim = null; tip = null; pads = null; grips = {};
     L.backZ = Math.min(at('pelvis').z, at('spine_03').z) - 0.13; // the small of the back's surface, roughly
-    L.frontZ = Math.max(at('pelvis').z, at('spine_03').z) + 0.19; // the front of a skirt and apron at the waist, roughly
+    // A smaller hand keeps the thumb further out. On a large hand the
+    // root slides forward as it comes to rest along the index.
+    L.longHand = clamp((L.handLen - 0.186) / 0.014, 0, 1);
+    L.frontZ = Math.max(at('pelvis').z, at('spine_03').z) + 1.3 * L.handLen; // clear the apron, within reach on a small body
     L.waistY = (at('pelvis').y + at('spine_03').y) / 2;
     // T-3553 (the owner, 2026-12-04, of a woman's hands clasped behind her: "this still seems like her
     // hand is slicing through"): the back of what she wears there, a jacket's skirts or a bodice's peplum
@@ -665,16 +676,17 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * add up (T-3496: the hanging hand's curl and the walk's together closed every walking
    * hand to 0.74, a claw).
    */
-  function curl(s, k, w = 1, g = 0) {
+  function curl(s, k, w = 1, g = 0, pose = null) {
     if (!(w > 1e-4)) return;
     const a = handAsk[s], t = Math.min(1, w);
-    a.curl += (k - a.curl) * t; a.grip += (g - a.grip) * t;
+    a.curl += (k - a.curl) * t; a.grip += (g - a.grip) * t; a.clasp += ((pose === 'clasp' ? 1 : 0) - a.clasp) * t;
+    a.walk += ((pose === 'walk' ? 1 : 0) - a.walk) * t;
   }
   /** T-3553: ask for side `s`'s hand closed round a handle (gripShape), blended by `w`. */
   const fistAsk = (s, w = 1) => { curl(s, 0.86, w, 1); thumbIn(s, 0.95, w); };
   /** Ask for side `s`'s thumb laid in along the index (0 as the clip has it .. 1), blended by `w`. */
   function thumbIn(s, k, w = 1) { if (w > 1e-4) handAsk[s].thumb += (k - handAsk[s].thumb) * Math.min(1, w); }
-  const handAsk = { l: { curl: 0, thumb: 0, grip: 0 }, r: { curl: 0, thumb: 0, grip: 0 } };
+  const handAsk = { l: { curl: 0, thumb: 0, grip: 0, clasp: 0, walk: 0 }, r: { curl: 0, thumb: 0, grip: 0, clasp: 0, walk: 0 } };
 
   /** Lay side `s`'s asked curl and thumb on its fingers, once, at the end of the frame. */
   function shapeHand(s) {
@@ -694,19 +706,35 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       // bends them about the figure's right, which is the same axis in a hanging hand).
       b.quaternion.multiply(qa.setFromAxisAngle(X_AXIS, local[`curl_${s}`] * deg * DEG));
     }
+    // Small hands have proportionally thicker fingers. Give the knuckles room
+    // in the front clasp, fading the correction with the pose.
+    const spread = (handAsk[s].clasp + handAsk[s].walk) * 0.055 * Math.max(0, 0.17 - L.handLen);
     // The knuckle. Skinned on a hinge, the back of the hand folds in where a finger bends
     // from it, and the knuckle is lost: a real one stands up as the finger bends (the head of
     // the hand bone comes out from under the skin). Lifting the finger's root toward the back
     // of the hand as it bends puts the knuckle back.
+    // Let the first metacarpal slide forward as the thumb opens, about
+    // two millimetres on an adult. The index moves with it across the hand.
+    const ax = local[`hand_${s}`], space = handAsk[s].walk * 0.002 * L.longHand;
+    if (ax.thumbRest) bones[`thumb_01_${s}`].position.copy(ax.thumbRest).addScaledVector(ax.along, space).addScaledVector(ax.index, space);
     for (const f of FINGERS) {
       const b = bones[`${f}_01_${s}`], rest = local[`${f}_01_${s}`]?.rest;
       if (!b || !rest) continue;
       let bend = Math.max(0, k) * FLEX[0][1] * CASCADE[f] * 60;   // degrees at the knuckle
       if (G?.fingers[f]) bend += (G.fingers[f]['01'] - bend) * g;
       b.position.copy(rest).addScaledVector(local[`hand_${s}`].palm, -KNUCKLE * bend / 30);
+      // A basket needs a narrow gap. During the swing the last two
+      // fingers separate a little more, up to 5 mm on the largest hands.
+      // Small hands already get that spread above. A fitted grip takes over.
+      if (f === 'index' && space) b.position.addScaledVector(ax.index, space);
+      if (spread || f === 'pinky') {
+        const open = 0.005 + 0.019 * handAsk[s].walk * clamp((L.handLen - 0.17) / 0.03, 0, 1);
+        const offset = KNUCKLE_SPREAD[f] * spread - (f === 'pinky' ? open * L.handLen : 0);
+        b.position.addScaledVector(local[`hand_${s}`].index, offset * (1 - g));
+      }
     }
     layThumb(s, handAsk[s].thumb, G ? g : 0);
-    handAsk[s].curl = 0; handAsk[s].thumb = 0; handAsk[s].grip = 0;
+    handAsk[s].curl = 0; handAsk[s].thumb = 0; handAsk[s].grip = 0; handAsk[s].clasp = 0; handAsk[s].walk = 0;
   }
 
   /**
@@ -722,9 +750,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     h.updateWorldMatrix(true, false);
     const hq = h.getWorldQuaternion(new THREE.Quaternion());
     const along = ax.along.clone().applyQuaternion(hq), palm = ax.palm.clone().applyQuaternion(hq), index = ax.index.clone().applyQuaternion(hq);
-    const own = s === hold?.side ? CARRY_THUMB : THUMB;
-    for (let j = 0; j < own.length; j++) {
-      const [seg, d0] = own[j], d1 = GRIP_THUMB[j][1];
+    const ask = handAsk[s], walk = ask.walk * L.longHand;
+    const folded = s === hold?.side ? 1 : ask.clasp + ask.walk * (1 - L.longHand);
+    for (let j = 0; j < THUMB.length; j++) {
+      const [seg, rest] = THUMB[j], d1 = GRIP_THUMB[j][1];
+      let d0 = rest;
+      if (folded >= 1) d0 = CARRY_THUMB[j][1];
+      else if (walk >= 1) d0 = WALK_THUMB[j];
+      else if (walk || folded) d0 = rest.map((v, m) => v + (CARRY_THUMB[j][1][m] - v) * folded + (WALK_THUMB[j][m] - v) * walk);
       // Round a handle, the power grip's thumb (blended by the grip's share `g`).
       const [a, p, i] = g > 0 ? d0.map((v, m) => v + (d1[m] - v) * g) : d0;
       const n = `thumb_${seg}_${s}`;
@@ -1164,9 +1197,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   function poseTargets(name, s) {
     const sx = s === 'l' ? 1 : -1; // +X is the figure's left
     if (skirt && name === 'clasp') {
-      // Hands loosely together in front at the waist, over the apron, the right over the left.
-      return { wrist: new THREE.Vector3(sx * 0.055, L.waistY - 0.05, L.frontZ + (s === 'r' ? 0.03 : 0.015)), pole: new THREE.Vector3(sx, -0.3, -0.3),
-        fingers: new THREE.Vector3(-sx * 0.85, -0.3, 0.2), palm: new THREE.Vector3(0, 0.1, -1), curl: s === 'r' ? 0.3 : 0.45 };
+      // T-4367. Stagger the wrists by a palm's depth. Let the fingers fall diagonally
+      // across the other hand, well short of the opposite cuff.
+      const over = s === 'r', H = L.handLen;
+      return { wrist: new THREE.Vector3(sx * H * 0.5, L.waistY - H * (over ? 0.03 : 0.06), L.frontZ + (over ? 0.24 * H : 0)), pole: new THREE.Vector3(sx, -0.3, -0.3),
+        fingers: new THREE.Vector3(-sx * (over ? 0.7 : 0.6), -0.68, 0.13), palm: new THREE.Vector3(0, 0.22, -1), curl: over ? 0.5 : 0.48 };
     }
     if (skirt && name === 'behind') {
       return { wrist: new THREE.Vector3(sx * 0.045, L.waistY - 0.01, Math.min(L.backZ - 0.06, L.backCloth - 0.035)), pole: BEHIND_POLE(sx),
@@ -1368,8 +1403,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
           orientHand(s, handDir, palmDir, gw);
           // Fingers loosely closed and the thumb in along the index, as a walking hand is
           // carried (the clip holds them open, which reads as a hand held out).
-          curl(s, A.curl + (RUN_ARM.curl - A.curl) * rr, gw);
-          thumbIn(s, 0.9, gw);
+          curl(s, A.curl + (RUN_ARM.curl - A.curl) * rr, gw, 0, 'walk');
+          thumbIn(s, 0.8 + 0.1 * clamp((L.handLen - 0.12) / 0.03, 0, 1), gw);
         }
       } else { gaitArm.l = 0; gaitArm.r = 0; }
 
@@ -1393,8 +1428,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
             if (name === 'behind' && out > 0) t.wrist.z -= out;
             reach(s, toWorldPos(t.wrist), toWorldDir(t.pole), w);
             bones[`lowerarm_${s}`].updateMatrixWorld(true);
-            orientHand(s, toWorldDir(t.fingers), toWorldDir(t.palm), w * 0.9);
-            curl(s, t.curl, w);
+            const clasp = name === 'clasp';
+            orientHand(s, toWorldDir(t.fingers), toWorldDir(t.palm), w * (clasp ? 0.8 : 0.9));
+            if (clasp) unTwist(s, w);
+            curl(s, t.curl, w, 0, name);
           }
         }
         // A visitor coming up in front is greeted, once in a while.

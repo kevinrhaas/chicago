@@ -32,7 +32,7 @@
  */
 
 import * as THREE from 'three';
-import { flowerStage } from './tree-phenology.js';
+import { datedLeafColour, flowerStage } from './tree-phenology.js';
 import { blossom } from './blossom.js';
 
 /** T-2784: the open plain's shrubs draw their stems with fewer sides at the
@@ -1436,7 +1436,7 @@ function winterElm(sk, rnd) {
   };
   const dirOf = (theta, az) => [Math.sin(theta) * Math.cos(az), Math.cos(theta), Math.sin(theta) * Math.sin(az)];
   // One twig: two strokes curling a little upward, then its forks off its tip.
-  const twig = (group, at, az, theta, L, r, level) => {
+  const twig = (group, at, az, theta, L, r, level, sideBud = false) => {
     // A twig stops short of the crown's top and its reach rather than bending along them.
     const room = Math.min(sk.H + 0.4 - at[1], lim - Math.hypot(at[0] - sk.off[0], at[2] - sk.off[2]) + 0.6);
     L = Math.min(L, room / Math.max(0.5, Math.cos(theta)));
@@ -1446,15 +1446,19 @@ function winterElm(sk, rnd) {
     const end = inCrown(add(mid, mul(dirOf(curl, az + (rnd() - 0.5) * 0.3), L * 0.5)));
     const rEnd = Math.max(W.twigR, r * 0.6);
     group.push({ pts: [at, mid, end], rad: [r, (r + rEnd) / 2, rEnd], order: 3, az, a0: theta, a1: curl, L,
-      fringe: true, level });
+      fringe: true, level, sideBud });
     if (level >= W.depth) return;
     const n = rnd() < 0.3 ? 3 : 2;
     for (let i = 0; i < n; i++) {
       // A V: one arm a little steeper than its parent, one a little wider, a third between.
       const side = i === 0 ? -1 : i === 1 ? 1 : (rnd() - 0.5) * 0.6;
       const cth = Math.min(W.angle[1] * 1.4 * D, Math.max(6 * D, curl + side * (6 + rnd() * 12) * D));
-      twig(group, end, az + side * (0.30 + rnd() * 0.45), cth, L * W.forkK * (0.85 + rnd() * 0.3),
-        Math.max(W.twigR, rEnd * 0.8), level + 1);
+      // One continuation and alternating side buds, rather than a star
+      // of equal-length shoots issuing from every tip.
+      const lateral = i===1 && Math.sin(at[0]*55+at[2]*19+level) > -.62;
+      const turn = side*(.30 + rnd()*.45) + (lateral ? .42*Math.cos(az*7) : 0);
+      twig(group, lateral ? mid : end, az+turn, cth, L*W.forkK*(.85+rnd()*.3)*(lateral ? .85 : 1),
+        Math.max(W.twigR, rEnd * 0.8), level + 1, lateral);
     }
   };
   const sprout = (w, az) => {
@@ -1538,7 +1542,7 @@ function drawFringeTubes(buf, groups, budget, { floor, segs }, barkTile, tint, f
       items.push({ gi, i, b, parent: b.level > 0 ? last[b.level - 1] : -1, key: rnd() });
     });
   });
-  const drawn = groups.map(() => new Set());
+  const drawn = groups.map(() => new Map());
   const maxLevel = items.reduce((m, it) => Math.max(m, it.b.level), 0);
   for (let level = 0; level <= maxLevel && budget > 0; level++) {
     const row = items.filter((it) => it.b.level === level).sort((x, y) => x.key - y.key);
@@ -1554,9 +1558,13 @@ function drawFringeTubes(buf, groups, budget, { floor, segs }, barkTile, tint, f
         pts.push(b.pts[j]);
         rad.push(Math.max(floor, b.rad[j]));
       }
+      if (n===1 && b.sideBud) {
+        const parent = groups[it.gi][it.parent];
+        pts[0] = mul(add(drawn[it.gi].get(it.parent),parent.pts.at(-1)),.5);
+      }
       tube(buf, { ...b, pts, rad }, 3, barkTile, tint, flexOf);
       budget -= n * 6;
-      drawn[it.gi].add(it.i);
+      drawn[it.gi].set(it.i,pts[0]);
     }
   }
   return budget;
@@ -1672,35 +1680,36 @@ let woodK = 1;
 function rootCollar(buf, flare, top, sides, barkTile, tint, flexOf) {
   const { radius, ground, limit, seed } = flare;
   const rnd = mulberry32(seed ^ 0x3bbd);
-  const count = 16;
-  const phase = rnd() * Math.PI * 2;
-  const lobes = 4 + (seed & 1);
-  const knots = Array.from({length: lobes}, (_, i) => ({
-    az: phase + (i + rnd() * .32) * 2 * Math.PI / lobes,
-    length: .62 + .38 * rnd(), curl: .24 * (rnd() - .5),
+  // Three samples across a root and one in the hollow. Uniform sampling
+  // used to catch a narrow crest in just one vertex, leaving a triangular
+  // fin from the trunk to the soil. Gather the shoulders towards that crest
+  // as they turn down into the ground, keeping the same 16 vertices.
+  const count = 16, step = 2 * Math.PI / count;
+  const peak = Math.floor(rnd()*4);
+  const knots = Array.from({length: 4}, () => ({
+    turn: (rnd()-.5)*.24, length: .51+.49*rnd(), curl: (rnd()-.5)*.16,
   }));
   const rise = top.p[1] - ground;
   const extent = Math.max(0, Math.min(limit, 3.8 * radius) - radius * 1.28);
   const bearing = Math.atan2(top.u[2], top.u[0]);
+  // Keep only this small frame once the batch releases its geometry.
+  buf.rootFoot = { bearing: bearing-peak*step, radius };
   const rows = [[], [], []], crests = [];
   for (let row = 0; row < rows.length; row++) {
     for (let s = 0; s < count; s++) {
-      // Looking down a vertical tangent, increasing U proceeds clockwise.
-      const a = bearing - s * 2 * Math.PI / count;
-      let strength = 0;
-      for (const k of knots) {
-        const c = Math.cos(a - k.az - k.curl * (2 - row));
-        strength += k.length * Math.max(0, c) ** (18 - 4 * row);
-      }
-      // Rounded shoulders rise above the hollows between roots. A long
-      // root stays exposed further out, while its neighbours sink quickly.
+      const slot = (s-peak+count+2)%count;
+      const knot = knots[Math.floor(slot/4)], offset = slot%4-2;
+      const valley = offset === -2;
+      const twist = knot.turn + (2-row)*knot.curl;
+      const a = bearing - s*step + (valley ? 0 : twist + offset*(.25-.092*row));
+      const strength = valley ? .01 : knot.length*(offset ? .60+.045*row : 1);
       if (row === 1) crests.push(strength);
-      // A long toe crosses a greater drop in soil across a hillside.
-      // Extend the buried margin with reach so the hem stays out of sight.
+      // Bury the trough between the toes before the last ring. The
+      // longer roots lie nearly level before they disappear below grade.
       const y = ground + (row === 0 ? -.055 - .12*extent*strength
-        : row === 1 ? Math.min(.26 * rise, radius * (.10 + .27 * strength))
-        : Math.min(.70 * rise, radius * (1.05 + .57 * strength)));
-      const d = radius * [1.28, 1.12, 1.02][row] + extent * strength * [1, .56, .10][row];
+        : row === 1 ? Math.min(.26*rise, radius*(.55*strength-.12))
+        : Math.min(.70*rise, radius*(.41+.74*strength)));
+      const d = radius * [1.28, 1.12, 1.02][row] + extent * strength * [1, .63, .045][row];
       const base = mul(top.p, y / top.p[1]);
       const p = add(base, [Math.cos(a) * d, 0, Math.sin(a) * d]);
       // Clamp the actual toe, not the reach measured from a leaning bole.
@@ -2096,10 +2105,51 @@ function elmGroups(clumps, count) {
       at=add(at,c.at);
       dir=add(dir,c.dir);
     }
-    groups.push({at:mul(at,1/row.length),dir:norm(dir),span:len(span)});
+    groups.push({at:mul(at,1/row.length),dir:norm(dir),span:len(span),row});
   }
   split(clumps.slice(),Math.min(count,clumps.length));
   return groups;
+}
+
+// Choose among complete summer groups. Prefer the ones that add
+// the most missing silhouette from several bearings, breaking ties
+// toward groups with more of their actual buds still open.
+function thinElm(buf,buds) {
+  const want = Math.ceil(buds.reduce((n,v)=>n+v,0));
+  if (want>=buds.length) return;
+  const edges = Array.from({length:12},(_,i)=> {
+    const x=Math.cos(i*Math.PI/6), z=Math.sin(i*Math.PI/6);
+    return buds.map((_,k)=>{
+      let edge=0;
+      for(let j=k*12;j<k*12+12;j+=3) edge=Math.max(edge,buf.pos[j]*x+buf.pos[j+2]*z);
+      return edge;
+    });
+  });
+  const extent=edges.map(()=>0);
+  const keep=new Set();
+  while(keep.size<want) {
+    let best=-1, gain=-1;
+    for (let j=0;j<buds.length;j++) {
+      if (!buds[j] || keep.has(j)) continue;
+      let score=0;
+      for (let i=0;i<edges.length;i++) score+=Math.max(0,edges[i][j]-extent[i]);
+      score=(score+.5)*(.65+buds[j]);
+      if (score>gain) { best=j; gain=score; }
+    }
+    if (best<0) break;
+    keep.add(best);
+    for (let i=0;i<edges.length;i++) extent[i]=Math.max(extent[i],edges[i][best]);
+  }
+  // All tufts use the same four-vertex topology.
+  for (const [a,stride] of [[buf.pos,12],[buf.nrm,12],[buf.col,12],[buf.uv,8],[buf.flex,4]]) {
+    let to=0;
+    for(let i=0;i<buds.length;i++) if(keep.has(i)) {
+      a.copyWithin(to,i*stride,(i+1)*stride);
+      to+=stride;
+    }
+    a.length=to;
+  }
+  buf.idx.length=keep.size*6;
 }
 
 // T-4345. Gather the leaves around a ridge through the cluster. Each
@@ -2400,6 +2450,32 @@ function branchSocket(buf, b, seed, pruned, tile, tint, flexOf) {
   }
 }
 
+// T-4366. Estimate sky obstruction once on the summer skeleton. Each column
+// stores its highest shoot, including shoots still in bud. Using the surviving
+// leaves here would reshuffle bud order as the viewer scrubs the calendar.
+// All levels sample this same field, including a far group's centre.
+const crownFields = new WeakMap();
+function crownField(sk) {
+  if (crownFields.has(sk)) return crownFields.get(sk);
+  const {off, baseY, R, crownH} = sk;
+  const unit = 1 / Math.max(.5, R);
+  const top = new Float32Array(81).fill(baseY);
+  const cell = x => Math.min(8, Math.max(0, Math.floor(4.5 + 4*x*unit)));
+  const index = p => cell(p[0]-off[0]) + 9*cell(p[2]-off[2]);
+  for (const c of sk.clumps) {
+    const k = index(c.at);
+    top[k] = Math.max(top[k], c.at[1]);
+  }
+  const bias = .38*unit / Math.max(.01, Math.hypot(off[0],off[2]));
+  const exposure = at => {
+    const depth = clamp01((top[index(at)]-at[1]) / (.42*crownH));
+    const flank = (at[0]-off[0])*off[0] + (at[2]-off[2])*off[2];
+    return clamp01(.36 + .42*(at[1]-baseY)/crownH + bias*flank - .48*depth);
+  };
+  crownFields.set(sk,exposure);
+  return exposure;
+}
+
 function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, leafCover = 1, leafScale = 1,
   coarse = false, fullSprays = false, rootLimit = 0, season = null } = {}) {
   if (spec.form === 'vine_drape') return buildVineTemplate(spec, seed, lod, { conf, leafCover, leafScale, season });
@@ -2483,6 +2559,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   // Distant wood sometimes stopped at the top of the bole. Keep
   // the leader and low shoulder even on a slender tree, paying for
   // their tapered tips out of the same triangle allocation.
+  let coarseBuds;
   const coarseElm = sk.elm && !spec.dead && (lod==='far' || lod==='distant') && !wintry;
   const bole = sk.branches[0];
   let extraWoodTris = 0;
@@ -2581,13 +2658,19 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const mottle = spec.mottle && Number.isFinite(spec.mottle.k) && spec.mottle.k > 0
     ? { dark: linearRGB(spec.mottle.dark), light: linearRGB(spec.mottle.light), k: Math.min(1, spec.mottle.k) } : null;
   const centre = [sk.off[0], sk.centreY, sk.off[2]];
+  const exposure = broadleaf ? crownField(sk) : null;
+  const phase = broadleaf ? datedLeafColour(season?.name, season?.date) : null;
+  const summer = phase?.turn && spec.summerPalette;
+  const greenDark = summer && linearRGB(summer.dark);
+  const greenLight = summer && linearRGB(summer.light);
   const shade = (at) => {
     const rel = sub(at, centre);
     const outward = norm(add(norm([rel[0], rel[1] * 0.6, rel[2]]), [0, 0.35, 0]));
     // Light across the crown: the cap and the sun side bright, the inside dark.
     const shell = clamp01(Math.hypot(rel[0], rel[2]) / Math.max(0.5, sk.envR(at)));
     const up = clamp01((at[1] - sk.baseY) / sk.crownH);
-    const lit = clamp01(0.20 + 0.45 * shell + 0.40 * up);
+    const sky = exposure ? exposure(at) : .5;
+    const lit = clamp01(0.20 + 0.45 * shell + 0.40 * up + (sky-.5)*.30);
     const tint = 0.86 + lrnd() * 0.26;
     // T-4179: a mottled crown (`spec.mottle`): each mass leans its own way toward a second
     // palette, so one spray drawn on many cards is not one colour repeated across the crown.
@@ -2595,6 +2678,26 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const d0 = m ? dark.map((v, j) => lerp(v, mottle.dark[j], m)) : dark;
     const l0 = m ? light.map((v, j) => lerp(v, mottle.light[j], m)) : light;
     const colour = d0.map((v, j) => lerp(v, l0[j], 0.25 + lit * 0.70) * lerp(0.72, 1, lit) * tint * LEAF_GAIN);
+    if (exposure) {
+      // A shaded pocket receives cooler light. The thinning canopy lets
+      // that fill back in. Keep the open side's transmitted light warm.
+      const pocket = (1-sky)*leafCover;
+      colour[0] *= 1-.24*pocket;
+      colour[1] *= 1-.13*pocket;
+      if (phase?.turn) {
+        // The street and yard trees already carry a dated palette. Recover
+        // some of their own summer green under late-turning boughs.
+        const delay = clamp01((.66-sky)*1.7) * (1-phase.turn**5);
+        if (summer) for (let j=0;j<3;j++) {
+          const green = lerp(greenDark[j],greenLight[j],.25+.7*lit)*tint*LEAF_GAIN;
+          colour[j] = lerp(colour[j],green*lerp(.65,1,lit),delay);
+        }
+        const bronze = phase.turn*clamp01((sky-.52)*2);
+        colour[0] *= 1+.35*bronze;
+        colour[1] *= 1-.25*bronze;
+        colour[2] *= 1-.30*bronze;
+      }
+    }
     return { outward, colour, flex: 0.45 + 0.4 * up };
   };
   // A season's crown (the 1904 Season setting): `leafCover` is the share of the
@@ -2605,7 +2708,13 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const leafSeeds = new Map();
   const clumps = sk.clumps.filter((c, i) => {
     leafSeeds.set(c, (seed ^ Math.imul(i + 1, 0x45d9f3b)) >>> 0);
-    return buds() < leafCover && !c.spent;
+    // The exposed side opens and sheds first. Modulate a fixed bud rank,
+    // never the random stream. Both endpoints remain exactly 0 and 1.
+    let rank = buds();
+    if (phase && (season.name === 'spring' || season.name === 'fall')) {
+      rank += (season.name === 'fall' ? 1 : -1) * (exposure(c.seat ?? c.at)-.5)*1.72*rank*(1-rank);
+    }
+    return rank < leafCover && !c.spent;
   });
   const elmShare = !sk.elm ? {near:1,mid:.50} : coarse ? ELM_SHARE_COARSE : ELM_SHARE;
   if (!clumps.length) {
@@ -2645,18 +2754,19 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     const far = lod==='far';
     // At the outermost level, up to 13 pairs of triangles replace
     // the old crossed masses. The wood takes its share first.
-    const spacing = Math.ceil(sk.clumps.length/13);
-    const samples = far ? sk.clumps.filter(c=>mulberry32(leafSeeds.get(c))()<=elmShare.far)
-      : sk.clumps.filter((c,i)=>i%spacing===0);
-    const limit = Math.max(1,samples.length-Math.ceil(Math.max(0,extraWoodTris)/2));
+    const count = far ? sk.clumps.reduce((n,c)=>n+(mulberry32(leafSeeds.get(c))()<=elmShare.far),0)
+      : Math.min(13,sk.clumps.length);
+    const limit = Math.max(1,count-Math.ceil(Math.max(0,extraWoodTris)/2));
     const groups = elmGroups(sk.clumps,limit);
     for (const g of groups) g.reach = len(sub(centre,g.at));
     const open = new Set(clumps);
+    coarseBuds = [];
     const size = sk.R*(far ? .56 : .78);
-    for (let i=0;i<groups.length;i++) {
-      const bud = samples[i] ?? sk.clumps[0];
-      if (!open.has(bud)) continue;
-      const g = groups[i];
+    for (const g of groups) {
+      // Build the whole form before shedding any leaf groups, so that
+      // losing one group never moves another.
+      coarseBuds.push(g.row.reduce((n,c)=>n+open.has(c),0)/g.row.length);
+      const bud = g.row[0];
       g.r = Math.min(size*1.18, size*.61 + g.span*.33);
       lrnd = mulberry32(leafSeeds.get(bud));
       const {outward,colour,flex} = shade(g.at);
@@ -2730,9 +2840,11 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     // size and the crown keeps most of its leaf area.
     for (const c of clumps) {
       lrnd = mulberry32(leafSeeds.get(c));
+      const scale = phase?.fresh
+        ? leafScale*(1+.54*(exposure(c.seat ?? c.at)-.5)*(1-leafScale)) : leafScale;
       if (leaves.elm) {
         if (lod === 'mid' && lrnd() > elmShare.mid) continue;
-        elmCards(leaves, c, lod, shade(c.at), leafScale, sunTile, clumpTile, lrnd, elmShare[lod]);
+        elmCards(leaves, c, lod, shade(c.at), scale, sunTile, clumpTile, lrnd, elmShare[lod]);
         continue;
       }
       if (lod === 'mid' && (leafSeeds.get(c) & 1)) continue;
@@ -2744,7 +2856,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         // Turned to face out of the crown, near square, so a card this size
         // reads as a spray from the street, not a blade seen edge-on.
         const facing = norm(add(outward, mul(randUnit(lrnd), 0.35)));
-        card(leaves, c.at, c.dir, c.r * 2.2 * leafScale * ks, clumpTile, colour, outward, flex, lrnd, facing);
+        card(leaves, c.at, c.dir, c.r * 2.2 * scale * ks, clumpTile, colour, outward, flex, lrnd, facing);
       } else {
         // Look up under a mature oak. Its largest clusters become
         // separate sprays as they unfold. Use summer size to select
@@ -2753,12 +2865,35 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
         let fork;
         for (let i = 0; i < 2; i++) {
           const jit = mul(randUnit(lrnd), leaves.sprays?.blade <= 3 ? 0 : c.r * 0.55 * ks);
-          fork = card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * leafScale * ks,
+          fork = card(leaves, add(c.at, jit), c.dir, c.r * 1.5 * scale * ks,
             i === 0 && !openOak ? clumpTile : sunTile, colour, outward, flex, lrnd, null, c.seat ?? c.at, fork);
         }
       }
     }
   }
+  // Keep the coarse sprays inside the lateral spread of this date's
+  // actual twigs, even when the sparse crown has only a few leaves.
+  // Fit along both axes to retain the longer reach on the lit side.
+  if (broadleaf && (lod==='far' || lod==='distant') && leaves.count>4) {
+    const p = leaves.pos;
+    for (const axis of [0,2]) {
+      let lo=Infinity, hi=-Infinity, min=Infinity, max=-Infinity;
+      for (const c of coarseBuds ? sk.clumps : clumps) {
+        const reach = c.r*leafScale*(sk.elm ? 1.48 : .92);
+        lo=Math.min(lo,c.at[axis]-reach);
+        hi=Math.max(hi,c.at[axis]+reach);
+      }
+      for (let i=axis;i<p.length;i+=3) {
+        min=Math.min(min,p[i]);
+        max=Math.max(max,p[i]);
+      }
+      const k=Math.max(.81,Math.min(1.26,(hi-lo)/Math.max(.01,max-min)));
+      const shift=Math.max(-sk.R*.2,Math.min(sk.R*.2,(lo+hi-min-max)*.5));
+      const at=(min+max)*.5;
+      for (let i=axis;i<p.length;i+=3) p[i]=at+shift+(p[i]-at)*k;
+    }
+  }
+  if (coarseBuds && leafCover<1 && leaves.count) thinElm(leaves,coarseBuds);
   // A crown still leafing out (a spring date: few clumps in leaf, and small) has not hidden the
   // twigs the coarse levels leave out to the leaf, so its sprays stood off the drawn wood on
   // nothing (the 2026-12-05 playtest, flying over 1904 Prairie on 15 April: "bare sticks with
@@ -2821,26 +2956,39 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
       // autumn rose hips remain fruit. A separate seed keeps other heads
       // and the branch skeleton fixed when this plant changes detail.
       const hip = bloom.shape === 'cup' && bloom.size_m[1] <= .03;
-      const stage = hip ? null : flowerStage(bloom.shape, season?.date, mulberry32(leafSeeds.get(c) ^ 0x582a)());
-      if (stage && stage.open>.45 && stage.spent<.5 && flowerTips.length<6) flowerTips.push(top);
-      if (lod === 'near' && stage) {
+      const stage = hip ? {open:1, spent:1} : flowerStage(bloom.shape, season?.date, mulberry32(leafSeeds.get(c) ^ 0x582a)());
+      const cup = bloom.shape === 'cup';
+      // Carry the heavy cup out over the cane as the petals unfurl.
+      // Keep insect landing points and both detail levels on the same tip.
+      const load = cup ? (hip ? .3 : stage.open*(1-.64*stage.spent)) : 0;
+      top[1] -= load*r*.53;
+      if (stage.open>.45 && stage.spent<.5 && flowerTips.length<6) flowerTips.push(top);
+      if (lod === 'near' || cup) {
         const rank = bloom.shape === 'head' ? .18+.82*stage.open : stage.open;
-        const petal = fc.map((v,i)=>lerp(v,[.58,.34,.13][i],.69*stage.spent));
+        const petal = hip ? fc : fc.map((v,i)=>lerp(v,[.58,.34,.13][i],.69*stage.spent));
         const uv = atlasUV(BARK_GRID, BARK_TILES.smooth, .5, .5);
         // A single adjacent texel tags the transparent tissue for patchBark.
         const petalUV = [uv[0]+1/2048, uv[1]];
-        const axis = norm(add(outward, [0, .4 + rank * .75 - stage.spent, 0]));
+        const axis = norm(add(outward, [0, .4 + rank * .75 - stage.spent - load*.91, 0]));
         // Outer buds may sit beyond the woody axis. Trace their stalk
         // back to its actual seat and through the base of the calyx.
         const seat = c.seat ?? c.at;
         const stalkFlex = flexOf(seat);
-        const neck = bloom.shape === 'cup' ? add(top,mul(axis,-.12*r)) : null;
-        const stem = neck ? {pts:[seat,neck,top],rad:[r*.051,r*.064,r*.086]}
+        // The closed hip is about a quarter of blossom width. The
+        // autumn recipe already measures fruit, not the original flower.
+        const radius = hip ? r*3.8 : r;
+        const neck = cup ? add(top,mul(axis,-.12*radius)) : null;
+        const stem = neck ? {pts:[seat,neck,top],rad:[radius*.051,radius*.041,radius*.061]}
           : {pts:[seat,top],rad:[r*.047,r*.065]};
-        tube(wood,stem,3,barkTile,mul(dark,4.5),p => p === seat ? stalkFlex : stalkFlex+.11);
-        blossom(bloom.shape, top, axis, r, rank,
-          (p,n,k,pollen) => wood.vert(p,n,pollen === 'sepal' ? mul(dark,4) : pollen ? [1.92,.97,.08] : mul(petal,k),pollen ? uv : petalUV,stalkFlex+.11),
-          (a,b,d) => wood.tri(a,b,d), true, stage.spent);
+        tube(wood,stem,3,barkTile,cup ? barkUpper : mul(dark,4.5),p => p === seat ? stalkFlex : stalkFlex+.11);
+        if (lod === 'mid' && !hip) {
+          // One supported cup replaces the three floating spheres.
+          blob(wood,top,r*(.35+.55*rank-.48*stage.spent),shaped.squash,petal,[5,3],stalkFlex+.11);
+        } else {
+          blossom(bloom.shape, top, axis, radius, rank,
+            (p,n,k,pollen) => wood.vert(p,n,pollen === 'sepal' ? mul(dark,4) : pollen ? [1.92,.97,.08] : mul(petal,k),pollen ? uv : petalUV,stalkFlex+.11),
+            (a,b,d) => wood.tri(a,b,d), true, stage.spent);
+        }
         // Consume the same sequence as the coarse rosette.
         for (let f=0; f<shaped.florets; f++) randUnit(brnd);
         continue;
@@ -2867,6 +3015,7 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
     height: sk.H,
     crownR: sk.R,
     trunkR: sk.dbh / 2,
+    rootFoot: wood.rootFoot,
     clumps: sk.clumps.length,
     flowerTips,
     skeleton: sk,

@@ -308,3 +308,31 @@ for (const level of ['full', 'balanced', 'light']) {
   } finally { for (const rig of builds) rig.dispose(); for (const mat of Object.values(mats)) mat.dispose(); }
 }
 console.log('PASS clipped evergreen leaf masks without opaque green wood, all LOD/tier paths, Cunningham summer/winter and fire/reset');
+
+// T-4366. On the same boughs, exposed buds open early and drop early.
+// Hold leaf size constant to compare the actual vertices as buds come
+// and go. A change of date cannot rotate or reassign surviving sprays.
+{
+  const elm = { ...spec('ulmus_americana_vase'), dark:0x9a7420, light:0xe8c45a,
+    summerPalette:{dark:0x345028,light:0x738c4b}, h:[20,20], form:'gallery' };
+  const make = (name, leafCover, skeleton) => buildTreeTemplate(elm, 7, 'near',
+    {skeleton, leafCover, season:{name,date:name==='fall' ? '1904-10-15' : '1904-04-15'}});
+  const first = make('spring',.45);
+  const last = make('fall',.45,first.skeleton);
+  const middle = make('fall',.8,first.skeleton);
+  const repeat = make('spring',.45,first.skeleton);
+  const a = vertices(first.leaves), b = vertices(last.leaves), c = vertices(middle.leaves);
+  assert([...b].every(key=>c.has(key)) && b.size<c.size);
+  assert([...a].some(key=>!b.has(key)) && [...b].some(key=>!a.has(key)));
+  const colors = last.leaves.attributes.color;
+  let green=0, gold=0;
+  for (let i=0;i<colors.count;i++) {
+    const r=colors.getX(i), g=colors.getY(i);
+    if (r>g*1.1) gold++;
+    if (g>r*1.1) green++;
+  }
+  assert(green>0 && gold>0,'both sheltered green and turned leaves on a single dated elm');
+  sameGeometry(first.leaves, repeat.leaves, 'returning to April restores the exact leaves');
+  retire(first,last,middle,repeat);
+}
+console.log('PASS staggered opening, shedding and local autumn colour on one dated elm');
