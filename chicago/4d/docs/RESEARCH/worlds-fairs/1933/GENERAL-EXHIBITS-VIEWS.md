@@ -29,6 +29,6 @@ Use a standing eye at 1.68 m. These are comparison positions chosen for the reco
 | Shade and open corner rails | 1966 | −3191.7 | 235° | 12° |
 | Ties above the first entrance | 1973 | −3211 | 253° | 10° |
 | Gallery across the garden | 1943 | −3174 | 162° | 7° |
-| First court, towards the incline | 1960 | −3234 | 281° | 4° |
+| First court, towards the incline | 1951 | −3224.28 | 268.5° | 4° |
 | First arcade landing, looking down the ramp | 1910.45 | −3225.29 | 92° | −12° |
 | Terrace of No. 2 | 1924 | −3263 | 110° | −1° |

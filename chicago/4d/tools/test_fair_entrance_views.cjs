@@ -185,7 +185,7 @@ const terraces = {
     ['hall_of_religion',1985,-3486,93,10,'drive'],
     ['hall_of_religion',1993,-3518,43,11,'arch'],
     ['hall_of_religion',2046,-3503,302,22,'east'],
-    ['general_exhibits',1960,-3234,281,4,'incline'],
+    ['general_exhibits',1951,-3224.28,268.5,4,'incline'],
     ['general_exhibits',1910.45,-3225.29,92,-12,'landing',null,'general_exhibits:arcade'],
     ['general_exhibits',1924,-3263,110,-1,'upper',null,'general_exhibits:terrace:2'],
     galleries['1933'][6],
