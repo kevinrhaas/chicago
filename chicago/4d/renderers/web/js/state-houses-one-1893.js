@@ -45,6 +45,26 @@ function house(args) {
       const at=j=>[x+r*Math.cos(2*pi*j/count),y+r*scale*Math.sin(2*pi*j/count),z];
       for(let j=0;j<count;j++) face(color,[x,y,z-.027],at(j),at(j+1));
     }
+    // A raised bead along a circular or elliptical moulding.
+    function bead(x,y,z,r,t,c,start=0,end=2*pi,aspect=1) {
+      const n=Math.ceil((end-start)*(light?3:5));
+      const at=(i,d,v)=>{
+        const a=start+i*(end-start)/n;
+        return [x+d*Math.cos(a),y+aspect*d*Math.sin(a),v];
+      };
+      for(let j=0;j<n;j++) {
+        face(c,at(j,r,z),at(j,r+t,z),at(j+1,r+t,z),at(j+1,r,z));
+        if(!light) face(buff,at(j,r,z+.09),at(j,r,z),at(j+1,r,z),at(j+1,r,z+.09));
+      }
+    }
+    // A small projecting mass for figurative carving and raised fruit.
+    function boss(x,y,z,rx,ry,rz,c) {
+      const a=Array.from({length:light?5:8},(_,i)=>{
+        const t=2*pi*i/(light?5:8);
+        return xy(x+rx*Math.cos(t),z+rz*Math.sin(t));
+      });
+      loft(a,[0.38,y-ry],[1,y-ry*.15,c],[.83,y+.52*ry,c],[0,y+ry,c]);
+    }
     function balusters(l,r,z,y,h) {
       const n=Math.max(2,Math.round((r-l)/(light?.72:.37)));
       panel(l,r,z-.06,y,y+.14,ashlar);
@@ -93,7 +113,7 @@ function house(args) {
       stair(xy,{left:-r,right:r,end,treads});
       return start;
     }
-    return {...f,column,block,disk,balusters,gable,course,bands,staff,flight};
+    return {...f,column,block,disk,bead,boss,balusters,gable,course,bands,staff,flight};
   }
 
   // A low hip with a ridge along the longer pair of sides.
@@ -284,18 +304,42 @@ function utah(...args) {
 // Cameron's proposed 150 ft eastern wing cannot be located on Union News.
 function texas(...args) {
   const {pts,facade,walls,loft,plinth,light}=house(args);
-  const main=facade(4), {xy,flight,face,panel,pane,column,disk,ledge}=main;
+  const main=facade(4), {xy,flight,face,panel,column,disk,ledge}=main;
   const y=1.16;
   plinth(y);
-  flight(2.98,7,y,.12,-1.03);
+  const nose=flight(2.98,7,y,.12,-1.03);
   const body=[xy(-4.43,.12),xy(4.43,.12),pts[6],xy(7.28,20.2),
     pts[10],pts[11],pts[12],pts[0],xy(-6.74,5.55)];
-  walls(body,y-.04,6.84,ashlar,ivory);
+  walls(body,y-.04,6.84,ashlar,ivory,{edge:0,landing:y,spring:4,
+    doors:[[0,1.055]],depth:.51,trim:ivory,arched:false});
   const upper=[xy(-4.43,1.16),xy(4.43,1.16),...body.slice(2)];
   walls(upper,6.84,12.53,ivory,terra);
   loft(upper,[1.01,12.45],[1.07,12.72,buff],[.75,14.68,terra]);
-  facade(0,body).bands(1.6,6.66,12,buff);
-  pane(0,2.11,y,4,'door',.05);
+  // Shepp p. 429. Rusticated courses, scrolled stair cheeks, oval
+  // lights with projecting hoods and a stepped archivolt over the door.
+  if(!light) for(const h of series(12,5.06)) {
+    const level=h+4.13;
+    panel(-4.43,-1.5,.102,level,level+.023,buff);
+    panel(1.5,4.43,.102,level,level+.023,buff);
+  }
+  for(const k of sides) ledge(k<0?-4.42:1.53,k<0?-1.53:4.42,-.075,1.96,2.09,ivory,.13);
+  for(const k of sides) {
+    const center=k*1.86, r=.37;
+    const cheek=rect(xy,center-r,center+r,nose,.13);
+    walls(cheek,-.09,.43,buff,ashlar);
+    const ends=[[nose,.47],[-2.81,.58],[-1.32,1.73],[-.14,1.95]];
+    for(let i=1;i<ends.length;i++) {
+      const [a,b]=ends[i-1], [c,d]=ends[i];
+      for(const sign of sides) {
+        const u=center+sign*r;
+        face(ashlar,[u,.42,a],[u,.42,c],[u,d,c],[u,b,a]);
+      }
+      face(ivory,[center-r,b,a],[center+r,b,a],[center+r,d,c],[center-r,d,c]);
+    }
+    ledge(center-r,center+r,nose,.4,.55,ivory,nose+.55);
+    ledge(center-.4,center+.4,-.66,.43,2.06,ashlar,.13);
+    main.boss(center,1.54,-.68,.29,.37,.18,buff);
+  }
   ledge(-1.84,1.84,-.35,4.06,4.29,ivory);
   for(const k of sides) {
     main.pier(k*1.36,.19,y,4.05);
@@ -303,13 +347,33 @@ function texas(...args) {
     for(const [r,c] of [[.71,buff],[.6,ivory],[.43,iron]])
       disk(x,4,-.29+r*.3,r,c,1.21);
     for(const t of [3,4.95]) panel(x-.46,x+.46,-.17,t,t+.11,ashlar);
-    main.rosette(x,5.23,.21,-.21);
+    main.bead(x,4,-.27,.42,.095,ivory,0,2*pi,1.21);
+    ledge(x-.68,x+.68,-.38,4.86,4.99,ivory,.13);
+    main.boss(x,4.68,-.37,.19,.23,.19,buff);
+    for(const s of sides) {
+      main.boss(x+s*.55,3.53,-.21,.14,.19,.13,ivory);
+      if(!light) main.bead(x+s*.54,4.21,-.235,.13,.06,buff);
+    }
+    main.rosette(x,3.05,.18,-.21);
   }
   main.arch(0,4.31,1.59,shadow,-.09);
   main.arch(0,4.31,1.33,ivory,-.155);
-  disk(0,4.94,-.25,.45,crimson);
+  for(const r of [.89,1.18,1.48]) main.bead(0,4.31,-.28,r,.09,ashlar,0,pi);
+  // Pale star and horned head in the photograph. The animal and
+  // carving profile are interpretations of the small relief.
+  disk(0,4.94,-.25,.45,buff);
   const ray=i=>[Math.sin(i*pi/5)*(i%2?.17:.42),4.94+Math.cos(i*pi/5)*(i%2?.17:.42),-.32];
   for(let i=0;i<10;i++) face(ivory,[0,4.94,-.34],ray(i+1),ray(i));
+  main.boss(0,5.83,-.41,.24,.35,.21,ashlar);
+  main.boss(0,5.56,-.49,.14,.15,.16,ivory);
+  for(const k of sides) {
+    const horn=[[k*.12,5.91,-.49],[k*.58,6.05,-.57],[k*.85,6.27,-.62],[k*.17,6.07,-.48]];
+    face(ivory,...(k>0?horn:horn.reverse()));
+    if(!light) {
+      main.boss(.14*k,5.88,-.59,.045,.036,.04,shadow);
+      main.bead(k*1.52,5.7,-.23,.14,.07,buff);
+    }
+  }
   for(const k of sides) for(const d of [1.54,1.94]) {
     const x=k*d;
     face(buff,[x-.12,6.06,0],[x+.12,6.06,0],[x+.12,6.56,-.49],[x-.12,6.56,-.49]);
@@ -324,12 +388,19 @@ function texas(...args) {
     for(let j=0;j<n;j++) {
       const a=spring(j),b=spring(j+1);
       face(ashlar,b,a,[a[0],10.82,.04],[b[0],10.82,.04]);
-      if(!light) face(buff,a,b,[b[0],b[1],1.18],[a[0],a[1],1.18]);
+      face(buff,a,b,[b[0],b[1],1.18],[a[0],a[1],1.18]);
     }
   }
-  for(const x of series(9,8.16)) column(x,.14,.132,6.85,10.21);
+  for(const x of series(9,8.16)) {
+    column(x,.14,.132,6.85,10.21);
+    column(x,.83,.132,6.85,10.21);
+  }
+  for(const x of series(4,3.95)) main.block(x,-.43,.126,6.85,7.74,ashlar);
   ledge(-4.48,4.48,-.13,10.72,12.18,ashlar,1.17);
-  if(!light) for(const x of series(9,7.83)) main.rosette(x,11.37,.41,-.185);
+  for(const x of series(9,7.83)) {
+    main.bead(x,11.37,-.18,.42,.065,buff);
+    main.rosette(x,11.37,.33,-.22);
+  }
   for(const k of sides) {
     main.pier(k*4.35,.16,6.84,12.03);
     ledge(k<0?-4.42:2.17,k<0?-2.17:4.42,-.07,6.8,7.56,ashlar,1.12);
@@ -359,8 +430,25 @@ function texas(...args) {
       porch.balusters(-w/2,w/2,.28,y,1.06);
       porch.course(6.22,.26);
     }
-    // Each tower carries three arched openings on each side.
-    const x=5.94*k, z=10.26;
+    // The Magic City, leaf 254, shows both roof profiles on the
+    // left of the main loggia. Only the opposite lantern rises clear.
+    if(k<0) {
+      const bay=rect(xy,-10.23,-4.11,10.08,20.03);
+      walls(bay,y-.04,12.47,ashlar,terra);
+      loft(bay,[1.02,12.45],[1.13,12.74,buff],[.23,14.43,terra]);
+      for(const i of [0,2,3]) {
+        const g=facade(i,bay);
+        g.course(12.09,.31);
+        g.cornice(6.65,.29);
+        for(const x of [-.65,.65]) g.pane(x,.73,8.11,10.58,'sash');
+        if(i===3) g.pane(0,1.52,y,4.29,'door');
+      }
+      const side=facade(body.length-1,upper);
+      for(const x of [-.51,.51]) side.pane(x,.79,7.62,10.17);
+      continue;
+    }
+    // Three arched openings on each side of the square lantern.
+    const x=5.94, z=10.26;
     const bell=rect(xy,x-2.38,x+2.38,z-2.38,z+2.38);
     walls(bell,y-.054,19.24,ivory);
     for(let j=0;j<4;j++) {
@@ -370,7 +458,7 @@ function texas(...args) {
       f.cornice(13.86,.19);
       for(const v of [-1.17,0,1.17]) f.pane(v,.86,15.2,17.49);
       f.ledge(-1.78,1.78,-.16,15.02,15.21,buff);
-      if(j===0||j===(k>0?1:3)) {
+      if(j===0||j===1) {
         f.bands(1.57,6.45,12,buff);
         for(const d of sides) f.pier(2.12*d,.129,6.91,13.8);
         if(j===0) for(const u of sides) f.pane(u*.65,.91,8.18,10.19);
@@ -382,8 +470,7 @@ function texas(...args) {
       }
     }
     loft(bell,[1.16,19.22],[1.19,19.5,bronze],[.94,19.79,terra],[0,21.336,terra]);
-    if(k>0) main.staff(x,z,21.24,3.35);
-    else main.block(x,z,.047,21.23,25.6,bronze);
+    main.staff(x,z,21.24,3.35);
   }
 }
 
@@ -400,7 +487,8 @@ function newYork(...args) {
   const entry=facade(0,hall);
   // Open loggia between the end bays, with recessed oak doors.
   walls([hall[0],xy(-7.04,6.47),xy(-7.04,10.55),xy(7.04,10.55),xy(7.04,6.47),
-    ...hall.slice(1)],y-.034,cornice,ivory,zinc);
+    ...hall.slice(1)],y-.034,cornice,ivory,zinc,{edge:2,landing:y,spring:7.17,arched:true,
+    doors:[[-4.87,1],[0,1.94],[4.87,1]],depth:.56,trim:ashlar});
   walls(rect(xy,-7.05,7.05,6.47,10.58),12.68,cornice-.04,ashlar,zinc);
   const half=width/2;
   walkEdges(parts[0],[xy(half,10.55),xy(half,nose),xy(half,3.54),
@@ -410,10 +498,6 @@ function newYork(...args) {
     column(x,6.31,.265,y,8.01);
     const p=rect(xy,x-.34,x+.34,5.97,6.65);
     walkEdges(parts[0],[...p,p[0]]);
-  }
-  for(const x of [-4.87,0,4.87]) {
-    entry.pane(x,x?2.01:3.9,y,7.17,'door',4.08);
-    entry.arch(x,7.17,x?1:1.94,iron,3.98);
   }
   for(const k of sides) {
     const x=k*4.88;
@@ -426,7 +510,35 @@ function newYork(...args) {
     entry.disk(x,10.28,-.27,.67,ashlar,.57);
     entry.ledge(x-.48,x+.48,-.39,9.76,9.98,ivory);
     front.balusters(k<0?-13:7.25,k<0?-7.25:12.4,k<0?2.61:3.66,y,1.26);
-    for(const d of [7.49,11.49]) {
+    // Entrance lions. The light silhouettes are visible at both ends
+    // of the stair in plate 64. Keep the entire stair width clear.
+    const lx=k*7.78;
+    const pedestal=rect(xy,lx-.71,lx+.71,-.36,2.82);
+    walls(pedestal,-.07,y+.14,ashlar,ivory);
+    front.ledge(lx-.74,lx+.74,-.42,y-.11,y+.17,ivory,2.91);
+    const lion=(dx,h,z,rx,ry,rz,c)=>front.boss(lx+dx*k,y+h,z,rx,ry,rz,c);
+    lion(0,1.08,1.35,.43,.47,.94,ashlar);
+    lion(0,1.04,1.99,.48,.59,.5,ivory);
+    for(const side of sides) {
+      for(const z of [.62,2.14]) {
+        const x=lx+.255*side;
+        loft(loop(xy,x,z,.198,light?4:6),[1,.31+y],[.69,.54+y,buff],[1.18,1.23+y,ivory]);
+        lion(.255*side,.31,z-.095,.191,.154,.29,ivory);
+      }
+    }
+    lion(0,1.44,.54,.545,.67,.58,buff);
+    lion(-.083,1.61,.24,.419,.412,.378,ivory);
+    lion(-.14,1.5,-.034,.241,.195,.228,ashlar);
+    if(!light) {
+      for(const side of sides) {
+        lion(.285*side,1.87,.25,.14,.17,.155,ashlar);
+        lion(.132*side-.106,1.7,-.103,.039,.041,.044,shadow);
+        for(let j=0;j<4;j++)
+          lion(side*(.33+j*.047),1.08+.18*j,.2+j*.043,.131,.175,.174,j%2?ivory:ashlar);
+      }
+      lion(-.157,1.563,-.239,.085,.071,.039,shadow);
+    }
+    for(const d of [9.38,11.87]) {
       const z=k<0?2.64:3.78;
       block(k*d,z,.5,y-.04,3.62,ashlar);
       loft(loop(xy,k*d,z,.35),[.92,3.62],[.33,3.95,bronze],[.19,5.63,iron],
@@ -444,8 +556,23 @@ function newYork(...args) {
     face(buff,a,b,crown(j+1,2.67,10.55),crown(j,2.67,10.55));
     face(j%2?ashlar:ivory,crown(j,2.64,6.26),crown(j,2.98,6.26),
       crown(j+1,2.98,6.26),crown(j+1,2.64,6.26));
+    face(buff,crown(j,2.64,6.26),crown(j+1,2.64,6.26),b,a);
   }
 
+  for(const k of sides) {
+    // The loggia entablature breaks around the central vault.
+    const a=k<0?-7:2.67, b=k<0?-2.67:7;
+    entry.ledge(a,b,-.29,8.43,9.21,ivory);
+    entry.ledge(a-.12,b+.12,-.48,9.16,9.37,ashlar);
+    entry.ledge(a-.16,b+.16,-.57,9.38,9.51,ivory);
+    entry.bead(k*4.88,10.73,-.26,1.09,.12,ivory);
+    if(!light) {
+      for(const x of series(4,3.2)) entry.rosette(x+k*4.84,8.83,.267,-.316);
+      for(const s of sides) entry.rosette(k*4.88+s*1.08,11.78,.192,-.19);
+    }
+    for(const x of [8.08,9.11]) topiary(front,k*x,5.48,y,true);
+  }
+  entry.bead(0,9.5,-.31,2.68,.102,ivory,0,pi);
   function awning(f,x,w,h,d) {
     const count=w<3?(light?3:5):Math.ceil(w/(light?.91:.48));
     for(let i=0;i<count;i++) {
@@ -475,7 +602,7 @@ function newYork(...args) {
         if(!light) awning(f,x,1.07,15.4,.73);
       }
     }
-    if(!light && i%2===0) {
+    if(!light && i===2) {
       // Garlands between the attic windows.
       for(const x of series(10,37.9)) for(let j=-3;j<=3;j++) {
         const u=x+j*.39;
@@ -495,6 +622,9 @@ function newYork(...args) {
     }
     if(i===0) {
       for(const k of sides) {
+        // Smaller paired swags between the striped attic openings.
+        for(const x of [2.66,5.29,7.12,9.4,11.14,13.53,15.36,17.61,19.46])
+          f.bead(k*x,15.41,-.17,.747,.185,ashlar,pi,2*pi,1.03);
         f.ledge(k<0?-half:7,k<0?-7:half,-.39,7.96,8.36,ashlar);
         f.pane(k*16.04,1.2,9.26,11.61);
         f.disk(k*16.04,10.88,-.17,.25,ivory);
@@ -506,17 +636,32 @@ function newYork(...args) {
       f.pane(x,1.85,9.64,12.37,'sash');
     }
   }
+  // The sculpted shield breaks the upper course over the keystone.
+  // Plate 64 shows a small portrait on the axis beneath it.
   entry.disk(0,14.91,-.25,1.32,shadow,1.2);
+  entry.bead(0,14.91,-.36,1.08,.155,ivory,0,2*pi,1.18);
   entry.disk(0,14.91,-.31,1.08,ashlar,1.18);
-  entry.rosette(0,14.91,.86,-.42);
-  if(!light) for(const k of sides) {
-    // Molded scrolls flank the shield above the vault.
-    for(let i=0;i<9;i++) {
-      const t=i/8,x=k*(.34+t*1.44),h=13.08+t*2.67;
-      entry.disk(x,h,-.23,.17+t*.17,i%2?ivory:buff);
+  entry.ledge(-.45,.45,-.58,12.27,12.58,ivory);
+  entry.boss(0,12.78,-.35,.39,.25,.22,ashlar);
+  entry.boss(0,13.11,-.39,.201,.249,.21,ivory);
+  for(const k of sides) {
+    const shield=[[0,14.1,6.04],[k*.61,14.57,6.04],[k*.67,15.6,6.04],[0,15.43,6.04]];
+    face(buff,...(k>0?shield:shield.reverse()));
+    if(!light) {
+      for(let j=0;j<6;j++) {
+        const x=k*(.36+j*.149),h=13.25+j*.081;
+        face(ashlar,[x,h,5.98],[x+.22*k,h+.34,5.88],[x+.19*k,h+.08,5.98]);
+      }
+      entry.bead(k*1.21,15.82,-.425,.19,.089,ivory);
     }
-    for(const offset of [1.28,3.68,6.08]) for(let j=-2;j<=2;j++)
-      entry.disk(k*(offset+j*.43),13.01+.12*j*j,-.24,.21,j%2?ivory:buff);
+    // Three hanging garlands on each side of the central portrait.
+    for(const x of [1.59,3.71,5.83]) {
+      entry.bead(k*x,13.25,-.344, .79,.179,buff,pi,2*pi,.72);
+      if(!light) for(let j=0;j<9;j++) {
+        const a=j*pi/8;
+        entry.boss(k*x+.868*Math.cos(a),13.26-.65*Math.sin(a),-.371,.161,.154,.128,j%2?ivory:ashlar);
+      }
+    }
   }
 
   for(const k of sides) {
@@ -549,6 +694,7 @@ function newYork(...args) {
     for(let i=0;i<4;i++) {
       const f=facade(i,tower);
       f.cornice(25.63,.14);
+      for(const s of sides) f.pier(s*2.55,.22,20.79,27.95,ashlar);
       f.course(28,.35);
       f.pane(0,2.46,22.42,25.63);
       f.ledge(-1.32,1.32,-.58,22.15,22.38,ashlar);
@@ -571,7 +717,8 @@ function pennsylvania(...args) {
   walkEdges(parts[0],[...pts.slice(8),...pts.slice(0,8)],
     [pts[7],xy(-3.715,nose),xy(-3.715,7.18),xy(3.715,7.18),xy(3.715,nose),pts[8]]);
   const hall=rect(xy,-11.57,11.57,7.18,29.79);
-  walls(hall,y-.03,roof,brick,zinc);
+  walls(hall,y-.03,roof,brick,zinc,{edge:0,landing:y,spring:4.86,arched:false,
+    doors:[[-3.345,1],[0,1],[3.345,1]],depth:.38,trim:ivory});
   for(let i=0;i<4;i++) {
     const g=facade(i,hall);
     g.course(12.12,.48);
@@ -580,9 +727,14 @@ function pennsylvania(...args) {
     g.bands(6.91,11.66,22,'#b97860');
     for(const x of series(7,g.w-3.07)) {
       const door=i===0&&Math.abs(x)<4;
-      g.pane(x,door?2:1.47,door?y:1.38,4.86,door?'door':'sash');
+      if(!door) g.pane(x,1.47,1.38,4.86,'sash');
       g.pane(x,1.61,7.31,10.76,'sash');
-      g.ledge(x-1,x+1,-.17,10.76,10.94,ivory);
+      // Flat arches in contrasting material with raised keystones.
+      g.face(ashlar,[x-.91,10.76,-.18],[x+.91,10.76,-.18],
+        [x+1.08,11.06,-.18],[x-1.08,11.06,-.18]);
+      g.face(ivory,[x-.118,10.71,-.206],[x+.118,10.71,-.206],
+        [x+.17,11.21,-.206],[x-.17,11.21,-.206]);
+      if(!light) g.ledge(x-.97,x+.97,-.237,7.14,7.31,ashlar);
       for(const k of sides) g.panel(x+k*.87-.05,x+k*.87+.05,-.12,7.31,10.8,ashlar);
     }
   }
@@ -620,8 +772,11 @@ function pennsylvania(...args) {
       walkEdges(parts[0],[...p,p[0]]);
     }
     // A globe on each side of the flight, clear of the outermost column.
-    loft(loop(xy,k*5.95,3.52,.14),[1,y],[1.44,1.14,iron],[.68,1.27,bronze],
-      [.68,4.18,iron],[1.31,4.28,bronze],[2.53,4.53,ivory],[1.83,4.92,ivory],[0,5.33,bronze]);
+    const post=loop(xy,k*5.95,3.52,.14);
+    loft(post,[1,y],[1.44,1.14,iron],[.68,1.27,bronze],[.58,3.92,iron],
+      [1.57,4.07,bronze],[1,4.21,iron],[2.08,4.49,ivory],[1.89,4.76,ivory],[.78,4.97,buff]);
+    for(const s of sides) f.block(k*5.95+s*.35,3.52,.039,4.09,5.32,iron);
+    loft(post,[.42,4.93],[.49,5.26,iron],[3.23,5.39,bronze],[2.84,5.47,iron],[.72,5.61,bronze],[0,5.83,iron]);
     block(k*11.61,5.23,1.43,6.43,7.38,ashlar);
     for(const a of [-1,0,1]) statue(k*11.61+a,5.21,7.38,a?1.79:3.25);
     block(k*3.42,1.29,.59,7.49,8.08,buff);
@@ -657,25 +812,45 @@ function pennsylvania(...args) {
   f.gable(4.1,7.72,2.1,3.31);
   f.disk(0,8.41,-.43,.57,buff);
   f.rosette(0,8.41,.49,-.48);
-  // Interpret the state arms as a raised shield between two supporters.
+  // Relief branches in the pediment, under the rearing supporters of
+  // the state arms. See Shepp p. 417 and Cameron p. 517.
+  f.bead(0,8.41,-.56,.43,.119,ivory);
+  for(const k of sides) {
+    for(let i=0;i<6;i++) {
+      const x=k*(.63+i*.294), y=8.15-i*.026;
+      f.boss(x,y,-.357,.205,.106,.089,buff);
+      if(!light) f.boss(x+.083*k,y+.197,-.351,.096,.151,.082,ashlar);
+    }
+  }
+  f.ledge(-3.99,3.99,-.195,6.48,6.67,ivory);
+  f.ledge(-3.99,3.99,-.234,7.46,7.57,ivory);
+  // The porch slab spans the columns but needs a ceiling underside.
+  face(buff,[-3.68,5.88,.045],[-3.68,5.88,7.19],[3.68,5.88,7.19],[3.68,5.88,.045]);
   f.ledge(-2.79,2.79,1.17,9.63,10.03,ashlar,3.95);
   f.disk(0,10.94,1.51,.99,buff,1.23);
   f.disk(0,10.94,1.41,.76,ashlar,1.14);
   f.rosette(0,10.98,.71,1.28);
   for(const k of sides) {
-    const x=k*1.68;
-    f.disk(x,10.83,1.54,.57,ivory,1.41);
-    f.disk(x+k*.27,11.87,1.45,.37,ashlar,1.34);
-    for(const t of sides) {
-      const u=x+t*.25;
-      face(ivory,[u-.1,10,1.4],[u+.1,10,1.4],[u+.18,10.84,1.36],[u-.12,10.86,1.36]);
-      const h=10.82+t*.22;
-      face(ashlar,[x-.1,h,1.31],[x+.1,h+.22,1.31],[.78*k,h+.42,1.29],[.67*k,h+.29,1.29]);
+    const muscle=(x,h,z,a,b,d,c)=>f.boss(k*x,h,z,a,b,d,c);
+    muscle(1.93,10.53,1.54,.404,.437,.36,ashlar);
+    muscle(1.68,10.91,1.54,.36,.488,.37,ashlar);
+    muscle(1.44,11.27,1.49,.4,.407,.32,ivory);
+    muscle(1.38,11.69,1.53,.254,.485,.23,ashlar);
+    muscle(1.166,12.016,1.49,.274,.229,.211,ivory);
+    muscle(.933,11.89,1.47,.19,.136,.148,buff);
+    const limb=(a,b,c,d,color)=>{
+      const points=[a,b,c,d].map(([u,v])=>[u*k,v,1.265]);
+      face(color,...(k>0?points:points.reverse()));
+    };
+    limb([1.209,12.15],[1.414,12.12],[1.44,12.37],[1.383,12.393],ashlar);
+    for(const j of [0,.299]) {
+      limb([1.67+j,9.98],[1.82+j,9.98],[2+j,10.53],[1.8+j,10.53],ivory);
+      limb([.617,11.15+j],[1.54,10.99+j],[1.453,11.16+j],[.68,11.29+j],ivory);
     }
+    limb([2.05,10.57],[2.72,10.11],[2.57,10.53],[2.045,10.87],buff);
   }
 
-  // Pressed brick behind the clock tower. Keep the clock faces on
-  // all four sides, with the hands fixed as in the southern view.
+  // Pressed brick behind the clock tower. The hands show scene time.
   const shaft=rect(xy,-5.19,5.19,3.3,13.46);
   walls(shaft,6.43,20.66,brick,zinc);
   const clock=rect(xy,-4.16,4.16,4.29,12.61);
@@ -691,6 +866,14 @@ function pennsylvania(...args) {
     g.bands(13.39,19.86,29,'#c37b5a');
     g.pane(0,1.87,15.15,18.47,'sash');
     g.ledge(-1.26,1.26,-.29,18.46,18.69,ashlar);
+    for(const x of series(light?3:6,1.56)) g.panel(x-.021,x+.021,-.158,15.16,18.47,ashlar);
+    for(const h of series(5,2.35)) g.panel(-.95,.95,-.17,16.81+h,16.85+h,ashlar);
+    g.ledge(-1.22,1.22,-.29,14.97,15.14,ivory);
+    g.balusters(-4.81,4.81,-.147,20.82,1.24);
+    for(const x of [-4.76,0,4.76]) {
+      g.block(x,.004,.216,20.78,22.06,ashlar);
+      finial(g.xy(x,.004),22.06,.202);
+    }
     for(const k of sides) g.pier(k*4.61,.24,12.5,20.13,buff);
     const c=facade(i,clock);
     c.cornice(22.31,.21);
@@ -699,11 +882,29 @@ function pennsylvania(...args) {
     c.disk(0,25.97,-.11,2.17,shadow);
     c.disk(0,25.97,-.18,2.01,ivory);
     c.disk(0,25.97,-.24,1.83,zinc);
+    // Plate 65 shows two rings, a wreath and a projecting central boss.
+    c.bead(0,25.97,-.304,1.32,.067,ashlar);
+    c.bead(0,25.97,-.315,1.887,.135,ivory);
+    c.bead(0,25.97,-.251,2.247,.14,buff,.88*pi,2.12*pi);
+    for(const k of sides) for(let j=0;j<(light?6:12);j++) {
+      const a=(j+.67)*1.876/(light?6:12);
+      const x=k*2.334*Math.sin(a), h=25.97-2.334*Math.cos(a);
+      const leaf=[[x-.07,h,-.275],[x+.07,h,-.274],
+        [x+.32*k*Math.sin(a),h-.34*Math.cos(a),-.392]];
+      if(a<pi/2) leaf.reverse();
+      c.face(ivory,...leaf);
+      if(!light) c.disk(x,h,-.31,.113,ashlar);
+    }
+    c.boss(0,25.97,-.416,.18,.18,.107,gold);
     const bar=(a,r,d,z,w,color)=>{
       const p=(v,t)=>[v*Math.sin(a)+t*Math.cos(a),25.97+v*Math.cos(a)-t*Math.sin(a),z];
       c.face(color,p(r,-w),p(r,w),p(d,w),p(d,-w));
     };
-    for(let j=0;j<12;j++) bar(j*pi/6,1.44,1.8,-.32,.072,ivory);
+    for(let j=0;j<12;j++) {
+      const a=j*pi/6;
+      bar(a,1.44,1.8,-.32,.072,ivory);
+      if(!light) for(let t=1;t<5;t++) bar(a+t*pi/30,1.74,1.83,-.324,.02,ashlar);
+    }
     // The opening scene is set at 10:30 local time.
     bar(pi,-.21,1.43,-.38,.077,gold);
     bar(-pi/4,-.19,1.08,-.41,.1,gold);
@@ -711,16 +912,34 @@ function pennsylvania(...args) {
     finial(c.xy(3.93,.16),30.46,.38);
     const d=facade(i,deck);
     d.cornice(34.01,.27);
+    d.ledge(-3.166,3.166,-.102,31.73,31.87,ashlar);
+    d.ledge(-3.166,3.166,-.102,33.49,33.64,ashlar);
+    for(const k of sides) d.pier(k*3,.17,31.52,33.98);
     finial(d.xy(2.93,.33),34.25,.35);
   }
   const z=8.44;
   const bell=loop(xy,0,z,3.11,8);
   for(let i=0;i<8;i++) {
     const bay=facade(i,bell);
-    bay.column(-bay.w/2,.21,.28,34.25,39.11);
-    bay.arch(0,37.68,.92,iron,.1);
-    bay.ledge(-bay.w/2,bay.w/2,-.16,38.54,39.21,ivory,.58);
+    // The bell is seen through the lantern. Model the void right
+    // through the octagon, with solid spandrels and a deep soffit.
+    const r=bay.w/2, n=light?6:12;
+    for(const k of sides) {
+      const a=k<0?-r:.79, b=k<0?-.79:r;
+      bay.ledge(a,b,-.004,34.25,38.57,ivory,.358);
+      bay.panel(b,a,.358,34.25,38.57,buff);
+    }
+    const at=(j,d)=>[.79*Math.cos(j*pi/n),37.68+.79*Math.sin(j*pi/n),d];
+    for(let j=0;j<n;j++) {
+      const a=at(j,0), b=at(j+1,0);
+      bay.face(ashlar,b,a,[a[0],38.61,0],[b[0],38.61,0]);
+      bay.face(shadow,b,at(j+1,.358),at(j,.358),a);
+      bay.face(buff,at(j,.358),at(j+1,.358),[b[0],38.61,.358],[a[0],38.61,.358]);
+    }
+    bay.ledge(-r,r,-.16,38.54,39.21,ivory,.58);
   }
+  // Suspend the bell from its headstock within the opening.
+  walls(rect(xy,-2.75,2.75,z-.127,z+.127),37.79,38.02,iron,iron);
   loft(loop(xy,0,z,.87),[1,35.17],[.64,35.52,bronze],[.55,36.37,bronze],[.19,37.12,gold],[.09,39.22,iron]);
   loft(bell,[1.15,39.16],[1.17,39.51,ashlar],[.82,42.15,slate],[.36,44.4,slate]);
   for(const p of loop(xy,0,z,.81)) walls(loop((x,d)=>[p[0]+x,p[1]+d],0,0,.12,4),44.4,46.58,ivory);
