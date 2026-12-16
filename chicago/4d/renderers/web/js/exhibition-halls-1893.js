@@ -45,6 +45,7 @@ import { drawAnthropology } from './anthropology-1893.js';
 import { drawStock } from './stock-1893.js';
 import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
+import { drawForestry } from './forestry-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -94,4 +95,5 @@ export const halls = new Map([
   ['stock_pavilion', drawStock],
   ...yardFacades,
   ['cold_storage_house', drawColdStorage],
+  ['forestry_building', drawForestry],
 ]);

@@ -10110,5 +10110,18 @@ step "The Travel and Transport entrance keeps the fan and its supporting lattice
 step "The General Motors south glazing stops below the roof at the curved return (T-4356)" \
   node tools/test_motors_views_1933.mjs
 
+step "The intact Cold Storage House keeps its arcade, cupola and concentric entrance (T-4364)" \
+  node tools/test_cold_views_1893.mjs
+step "The Canadian pavilion has its three front doors, end entrances and tower lights (T-4364)" \
+  node tools/test_canada_views_1893.mjs
+step "The Forestry Building retains its tree columns and walkable veranda (T-4364)" \
+  node tools/test_forestry_views_1893.mjs
+step "The States Building retains paired openings, divided fields and shield clearances (T-4364)" \
+  node tools/test_states_views_1933.mjs
+step "The Glass Block Building keeps the stepped shaft, glass courses and entrance canopy (T-4364)" \
+  node tools/test_glass_views_1933.mjs
+step "Wings of a Century preserves the open stage, seat backs and staggered eaves (T-4364)" \
+  node tools/test_pageant_views_1933.mjs
+
 check_summary
 exit $CHECK_FAILED

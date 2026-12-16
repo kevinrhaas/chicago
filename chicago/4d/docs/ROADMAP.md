@@ -58,6 +58,10 @@ The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade 
 it falls. The later view from Ouilmette's uses the same effect. The extent of the
 burn is conjectural, as recorded in L-1812-fort-grass.
 
+## Evidence for the exhibition grounds (15 December 2026)
+
+Next compare the Cold Storage tower dimensions with a measured section. Check which seating sections and scenery were in place for the July 1 pageant. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) lists the 170 sites still lacking a linked view.
+
 ## Dating the fair entrances (15 December 2026)
 
 After [the six building comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings), look for a dated installation record for the illuminated Adler sign. Compare the entrances in General Motors photographs by tower position before assigning the lettering to a wall.

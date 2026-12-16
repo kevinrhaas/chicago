@@ -190,8 +190,10 @@ async function start(){
     if(p.url) $('source').href=p.url;
     else $('source').removeAttribute('href');
     $('reference').hidden=kind==='plate';
+    const sourceYears=[...new Set(p.years ?? [])].join('–');
+    const period=sourceYears && sourceYears!==sceneId ? 'Source dated '+sourceYears+'. ' : '';
     $('reference').textContent=kind==='external'
-      ? p.title+' · '+p.caption+' Open the credited source below to compare the view.'
+      ? period+p.title+' · '+p.caption+' Open the credited source below to compare the view.'
       : 'No picture is linked to this site yet. Inspect each side and record what still needs a source.';
     const plate=new Image();
     plate.id='plate';

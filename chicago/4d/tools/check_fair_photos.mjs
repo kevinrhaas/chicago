@@ -76,9 +76,26 @@ for (const sceneId of ['1893','1933']) {
       records.get(sid).references.push({id:ref.id,source:ref.url,title:ref.title,compare:ref.caption});
     }
   }
+  if (sceneId==='1893') {
+    // Each state and territorial pavilion has its own exterior in Shepp.
+    const pages=new Set();
+    for(const [id,site] of records) {
+      if (!id.startsWith('state_') && id!=='illinois_building') continue;
+      const page=site.references.find(ref=>ref.id.startsWith('source-1893-shepp-'));
+      assert.ok(page,id+' missing Shepp exterior');
+      assert.ok(!pages.has(page.source),id+' duplicates a state exterior');
+      pages.add(page.source);
+    }
+    assert.equal(pages.size,37);
+    assert.deepEqual(pictures.fairReferences.forestry_building.find(x=>x.id.endsWith('forestry-roof')).years,[1894,1894]);
+  } else {
+    for(const id of ['north_bridge_1933','science_bridge_1933','venetian_bridge_1933'])
+      assert.ok(records.get(id).references.length,id+' has no linked view');
+    assert.deepEqual(pictures.fairReferences.pageant_grandstand.find(x=>x.id.endsWith('keystone-pageant')).years,[1930,1940]);
+  }
   const gapCount=rows.filter(r=>r.kind==='gap').length;
   const linkCount=rows.filter(r=>r.kind==='external').length;
-  const minima=sceneId==='1893' ? [49,61] : [39,62];
+  const minima=sceneId==='1893' ? [96,98] : [86,79];
   assert.ok(linkCount>=minima[0] && sites.length-gapCount>=minima[1],sceneId+' lost reference coverage');
   console.error(sceneId,linkCount,'external references,',gapCount,'sites without gallery plates or external references');
   const cameras = new Map();
