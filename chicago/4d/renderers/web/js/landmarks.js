@@ -32,6 +32,7 @@ import { openingParts, archOutline } from './landmark-openings.js';
 import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
 import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
+import { pondMaterial, POND } from './ponds-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -663,7 +664,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       const ys = [a, b, c].map(([e, n]) => held(hTop(e, n) + up + lift, hTop(e, n)) - lift);
       if (rise(a, b, c, ys) > 0) holding = false;
     }
-    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
+    if (!wetBank && kindLayer !== POND && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
       < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
       const y = (hs ? h(e, n) : hTop(e, n)) + up;   // T-4155: a cut piece lies in its triangle's plane
@@ -673,7 +674,8 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
       pos.push(e, held(y + lift, y - up), -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
         fs ? fs[e === a[0] && n === a[1] ? 0 : e === b[0] && n === b[1] ? 1 : 2] : Math.round(fadeAt(e, n) * 255));
-      lay.push(curLayer);
+      // T-4388: pond cells reuse the signed photo byte for distance to shore.
+      lay.push(curLayer === POND ? POND - Math.min(120, Math.round(16 * edgeDist(e, n, 8))) : curLayer);
     }
     curLayer = kindLayer;
   };
@@ -763,7 +765,9 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     // inside a feathered band the triangles are cut to a third of its width, so the fade is a ramp
     const near = feather + L / 2;
     const fraying = feather > 0 && L > feather / 3 && Math.min(edgeDist(a[0], a[1], near), edgeDist(b[0], b[1], near), edgeDist(c[0], c[1], near), edgeDist(m[0], m[1], near)) < near;
-    if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
+    // Sample the shallow margin closely. The center can use the usual long triangles.
+    const shoal = curLayer === POND && L > 3 && edgeDist(m[0], m[1], 4 + .67 * L) < 4 + .67 * L;
+    if (depth < 18 && (shoal || L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
       // halve along the longest edge
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
@@ -916,7 +920,8 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
     // scene, so the faded yard meets the grass through it rather than at a pale line
     const rgb = colourOfHex(kind.hex, kind.fade === false);
-    curLayer = groundPhotoLayer(poly.kind);
+    curLayer = doc.scene === '1871' && poly.kind === 'pond' ? POND
+      : doc.scene === '1871' && poly.kind === 'bridge' ? PHOTO_LAYER.boards : groundPhotoLayer(poly.kind);
     // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
     // yards' worn halo fades; the pens' floors on it do not)
     // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
@@ -930,6 +935,11 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     const seams = new Set(poly.seams ?? []);
     fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
       .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
+    if (curLayer === POND) {
+      // Use the traced banks, including Union Park's island. Bridges are not banks.
+      fadeEdges = [poly, ...g.polys.filter(p => p.kind === 'island')].flatMap(({ pts }) =>
+        pts.map((a, i) => [a, pts[(i + 1) % pts.length]]));
+    }
     indexEdges();
     const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
     const polyCut = cutBy;
@@ -1491,7 +1501,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
-  const groundMeshes = []; const groundGeos = []; let groundMat = null;
+  const groundMeshes = []; const groundGeos = []; let groundMat = null, pondMat = null;
   const lightCells = detail === 'light' && doc.scene === '1871'; const viewCells = [];   // T-4001
   if (soup.pos.length) {
     groundMat = groundMaterial(confidence, false, detail, doc.scene === '1871');
@@ -1504,7 +1514,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const cellM = lightCells ? GROUND_CELL_LIGHT_M : GROUND_CELL_M;
     for (let t = 0; t < tris; t++) {
       const o = t * 9;
-      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / cellM)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / cellM)}`;
+      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / cellM)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / cellM)}`
+        + (soup.lay[t * 3] <= POND ? ':pond' : '');
       let list = cells.get(key); if (!list) cells.set(key, list = []);
       list.push(t);
       if ((t & 4095) === 4095) yield;
@@ -1522,7 +1533,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       // T-4001: the fire never touches the grounds and their pick reads only triangles, so a
       // phone keeps just positions and indices once uploaded (upload-release.js)
       geo.userData.releaseKeep = ['position', 'index'];
-      const mesh = new THREE.Mesh(geo, groundMat);
+      const mat = key.endsWith(':pond') ? (pondMat ??= pondMaterial(terrain, confidence, detail)) : groundMat;
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.name = `grounds:${doc.scene}:${key}`;
       mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.renderOrder = GROUND_RENDER_ORDER;
@@ -1531,7 +1543,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       yield;
     }
   }
-  const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); } };
+  const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); pondMat?.dispose(); } };
   let waysMesh = null; let waysGeo = null; let waysMat = null;
   if (soup.wpos.length) {
     waysGeo = indexedGround(soup.wpos, soup.wcol, new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt));
