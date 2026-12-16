@@ -65,7 +65,9 @@ function district(year,...ids) {
           }
           if(early) {
             check(count[1] && count[2] && count[3] && count[4],'metal, beam or post missing');
-            check(count[5]===24*(tier==='light'?7:12)*6,'dome lights');
+            // Each of 24 ribs bounds six glazed courses in Light or seven
+            // in Full. The solid zinc shoulder above them has no glass.
+            check(count[5]===24*(tier==='light'?6:7)*6,'dome lights: '+count[5]);
             check(count[6]>0,'greenhouse wings');
           } else {
             check(count[6]>0 && count[7]>0,'glass or metal missing');
