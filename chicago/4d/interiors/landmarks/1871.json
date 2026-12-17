@@ -8,6 +8,24 @@
    "front": "S",
    "wall_m": 0.32,
    "plan": "crosbys_opera_house_1871.plan.json"
+  },
+  {
+   "id": "palmer_house_1871",
+   "front": "E",
+   "wall_m": 0.32,
+   "plan": "palmer_house_1871.plan.json"
+  },
+  {
+   "id": "sherman_house_1871",
+   "front": "E",
+   "wall_m": 0.32,
+   "plan": "sherman_house_1871.plan.json"
+  },
+  {
+   "id": "tremont_house_1871",
+   "front": "W",
+   "wall_m": 0.32,
+   "plan": "tremont_house_1871.plan.json"
   }
  ]
 }

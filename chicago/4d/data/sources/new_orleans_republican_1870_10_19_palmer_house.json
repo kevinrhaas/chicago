@@ -1,0 +1,27 @@
+{
+  "id": "new_orleans_republican_1870_10_19_palmer_house",
+  "type": "newspaper",
+  "citation": "'A New Hotel in Chicago.' New Orleans Republican, 19 October 1870.",
+  "author": "New Orleans Republican",
+  "date": "1870-10-19",
+  "describes_date": "1870-10",
+  "repository": "New Orleans Republican, transcription on Chicagology's Palmer House I & II page.",
+  "url": "https://chicagology.com/prefire/prefire061/",
+  "locator": "Palmer House I, under New Orleans Republican, October 19, 1870. The second paragraph of 'A New Hotel in Chicago' names the corner and lists the rooms by floor. The last paragraph mentions the elevator.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The 1870 US newspaper article is in the public domain. Only the facts are used. No transcription or imagery is reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the Chicagology transcription on 2026-12-16 for T-4088. The original newspaper page has not been checked.",
+  "note": "This is the first Palmer House, facing State Street at Quincy. Its opening arrangements are used as a guide a year later. The separately transcribed Chicago Tribune (27 September 1870, 'Opening of the Palmer House') reports the previous day's opening, confirming Andreas vol. 2 p. 509. Greene's No. 142 names the same corner. The later State and Monroe site is a different building.",
+  "what_it_supplies": [
+    "The street floor held the office, grand exchange, telegraph, railroad ticket office, news stand, reading and sitting room, barber shop and coat room.",
+    "Parlors, reception, dining and tea rooms were one flight above the office. The hotel also had an elevator.",
+    "The cafe, saloon, billiard room and baths were below street level."
+  ],
+  "what_it_does_not_supply": [
+    "A plan, dimensions, the order of rooms on a floor or the positions of doors and stairs.",
+    "Colors, furnishing arrangements or confirmation of the layout on 8 October 1871."
+  ]
+}

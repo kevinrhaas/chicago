@@ -222,43 +222,120 @@ function iowa(...args) {
   const monitor=box(-4.83,2.86,7.1,23.82);
   walls(monitor,12.45,13.6,stone);
   loft(monitor,[1.07,13.6],[.77,14.92,slate]);
-  for(const [i,n] of [[0,8],[2,4],[4,8]]) {
+  // Shepp p. 383. In the long Shelter wall the centre light of
+  // each group rises above its neighbours under a shallow arch. The
+  // middle light continues to grade beside the round tower.
+  function shelterBay(g,x,door) {
+    for(const k of [-1,0,1]) {
+      const u=x+k*1.14, entry=door&&k===0;
+      g.pane(u,1.01,entry?.035:.87,k?2.73:2.89,entry?'door':'flat',-.06);
+      if(!light&&!entry) g.ledge(u-.57,u+.57,-.214,.72,.83,stone);
+    }
+    for(const k of [-.57,.57]) g.ledge(x+k-.07,x+k+.07,-.202,.83,2.89,cream);
+    for(const side of sides) {
+      const edge=side*1.86;
+      const arc=t=>[x+t*edge,2.91-.26*t*t,-.21];
+      const outer=t=>[x+t*edge,3.12-.26*t*t,-.21];
+      const n=light?1:4;
+      for(let j=0;j<n;j++) {
+        const l=(side>0?j:j+1)/n,r=(side>0?j+1:j)/n;
+        g.face(buff,arc(l),arc(r),outer(r),outer(l));
+      }
+    }
+  }
+  for(const i of [0,2,4]) {
     const g=frame(i,east),r=g.w/2;
     rail(g,-r,r,-.236,3.91,stone);
-    for(const x of row(n,g.w)) {
-      if(i===2&&Math.abs(x)>5||i===0&&x>13||i===4&&x< -13) continue;
-      for(const s of sides) g.pane(x+.76*s,1.32,.77,2.81,'flat');
-      g.ledge(x-1.55,x+1.55,-.26,2.83,3.02,cream);
+    const count=i===2?2:5, span=i===2?9:27;
+    const offset=i===2?0:i===0?-1.5:1.5;
+    for(const x of row(count,span)) {
+      shelterBay(g,x+offset,i===0?x>9:i===4&&x< -9);
+    }
+    if(!light) for(const x of row(count*4,span)) {
+      const u=x+offset;
+      g.ledge(u-.06,u+.06,-.23,3.32,3.53,stone);
     }
     const q=[g.xy(-4,.52),g.xy(4,.52),g.xy(4,4.87),g.xy(-4,4.87)];
     walls(q,4.12,6.64,buff);
     loft(q,[1.07,6.64],[.66,8.04,zinc]);
     const top=frame(0,q);
-    for(const x of row(4,7.3)) top.pane(x,1.37,4.62,6.55,'flat');
+    for(const x of row(3,7.62)) {
+      top.pane(x,2.11,4.62,6.45,'flat');
+      top.panel(x-.059,x+.059,-.119,4.62,6.45,cream);
+    }
   }
   for(const i of [1,2,3]) {
     const g=frame(i,west);
     for(const x of row(5,g.w)) for(const y of [.77,3.93]) g.pane(x,2.19,y,y+1.81,'arch');
   }
+  // The old Shelter has open stone piers below the drum. Each square
+  // plinth steps in at about knee height beneath the narrower shaft.
+  const centre=xy(0,0),shaft=box(-.19,.19,-.19,.19);
+  function granitePier([e,n]) {
+    const q=shaft.map(([a,b])=>[e+a-centre[0],n+b-centre[1]]);
+    if(light) {
+      loft(q,[1.36,base],[1.36,.86,stone],[1,.94,buff],[1,3.27,cream],
+        [1.22,3.34,buff],[1.22,3.66,cream]);
+    } else {
+      loft(q,[1.45,base],[1.45,.16,stone],[1.32,.2,buff],[1.32,.82,'#b5a38b'],
+        [1.44,.84,stone],[1.44,.92,buff],[1,1,cream],[1,3.25,'#dac8a8'],
+        [1.26,3.33,buff],[1.26,3.66,cream]);
+    }
+  }
+  // Recess each sash behind the arched reveal. Fit the short pale
+  // rail between the jambs rather than wrapping it around the drum.
+  function shelterArch(g) {
+    const half=g.w/2, r=half*.79;
+    const sill=4.29, spring=6.95-r, inset=.23;
+    const glass='#3d4548',shadow='#635344';
+    const point=(a,z)=>[r*Math.cos(a),spring+r*Math.sin(a),z];
+    const n=light?6:10;
+    for(let i=0;i<n;i++) {
+      const a=pi*i/n, b=pi*(i+1)/n;
+      const l=point(a,0), m=point(b,0);
+      g.face(cream,l,[l[0],7.15,0],[m[0],7.15,0],m);
+      g.face(shadow,m,point(b,inset),point(a,inset),l);
+      g.face(glass,[0,spring,inset],point(a,inset),point(b,inset));
+    }
+    for(const side of sides) {
+      const x=side*r;
+      const [l,h]=side<0?[0,inset]:[inset,0];
+      g.face(shadow,[x,sill,l],[x,sill,h],[x,spring,h],[x,spring,l]);
+      g.panel(Math.min(side*half,x),Math.max(side*half,x),0,sill,7.15,cream);
+    }
+    g.panel(-r,r,inset,sill,spring,glass);
+    g.panel(-.028,.028,inset-.075,sill,6.95,ink);
+    g.face(stone,[-r,sill,0],[r,sill,0],[r,sill,inset],[-r,sill,inset]);
+    g.panel(-r,r,.024,sill,sill+.072,white);
+    // Keep the upper rail visible in profile on both turns of the walk.
+    g.ledge(-r,r,-.018,sill+.77,sill+.842,white,.072);
+    for(const x of row(light?6:11,2*r)) g.panel(x-.024,x+.024,.034,sill+.072,sill+.77,cream);
+    if(!light) g.ledge(-r-.05,r+.05,-.07,sill-.12,sill,buff,.046);
+  }
   for(const [x,z,r] of [[-9.21,2.43,3.47],[8.74,2.42,3.35],[44.42,5.36,4.41],[44.73,26.56,4.14]]) {
     const n=x>20?light?10:16:light?8:12;
     const q=oval(x,z,r,r,n);
     for(let i=0;i<n;i++) {
-      post(q[i],.21,base,3.66,cream);
+      if(x>20) granitePier(q[i]);
+      else post(q[i],.21,base,3.66,cream);
       const [e,north]=q[i];
       args[3].walkEdges?.(args[0].parts[0],[[e-.19,north],[e+.19,north]],[[e,north-.19],[e,north+.19]]);
       const g=frame(i,q);
-      if(x>20) g.pane(0,g.w*.64,4.66,6.14,'arch');
+      if(x>20) shelterArch(g);
       else {
         g.pane(0,g.w*.72,5.28,7.35,'flat');
         if(!light) g.pediment(0,g.w*.45,7.39,.63);
+        if(!light) rail(g,-g.w/2,g.w/2,-.063,4.1,buff);
       }
-      if(!light) rail(g,-g.w/2,g.w/2,-.063,4.1,buff);
     }
-    walls(q,3.64,7.65,cream);
+    if(x>20) {
+      loft(q,[1,3.64],[1,4.01,stone],[1.032,4.09,buff],[1,4.19,cream],[1,4.29,buff]);
+      loft(q,[1,7.15],[1.024,7.22,buff],[1.024,7.53,cream],[1.055,7.63,stone]);
+    } else walls(q,3.64,7.65,cream);
     soffit(args,q,3.64);
     floor(q,.031,stone);
-    loft(q,[1.07,7.58],[1.09,7.89,stone],[0,7.9+1.56*r,slate]);
+    if(x>20) loft(q,[1.055,7.63],[1.077,7.8,ink],[.88,8.51,slate],[0,7.9+1.56*r,slate]);
+    else loft(q,[1.07,7.58],[1.09,7.89,stone],[0,7.9+1.56*r,slate]);
     flag(xy(x,z),7.9+1.56*r,x>20?2.7:2.36,x>20?[red]:[white],{tip:0});
   }
   const porch=frame(0,west);

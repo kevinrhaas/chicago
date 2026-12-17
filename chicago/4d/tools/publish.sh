@@ -1022,6 +1022,8 @@ fi
 # T-4371: remove indentation from the published street narration tables.
 python3 - "$SITE/data/street/"*.json "$SITE/data/humans" "$SITE/data/sidecars" "$SITE"/data/residents_*/ \
   "$SITE/data/businesses" "$SITE/data/reading" "$SITE/data/signage" "$SITE/data/street_grid" "$SITE/data/back_yards" \
+  "$SITE/data/context/1871/residents.json" "$SITE/data/context/1871/occupancy.json" \
+  "$SITE/interiors/landmarks" "$SITE/interiors/library" "$SITE/interiors/furniture" \
   "$SITE/data/flora" "$SITE/data/yard/town_woodpiles.json" "$SITE/data/yard/town_trade_goods.json" \
   "$SITE/data/enclosures/"*.json "$SITE/data/gardens" "$SITE/data/reconstruction/"*.json \
   "$SITE/data/context/1893_downtown.json" "$SITE/data/context/1933.json" <<'COMPACT_PEOPLE'

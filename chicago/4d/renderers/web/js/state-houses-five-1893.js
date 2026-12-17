@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // State houses 16–19 and 24–26. See STATE-HOUSES-FIVE.md for the
 // individual elevations and for differences between map and photographs.
+import { lettering } from './fair-signs-1893.js';
 import { stateHouse } from './state-houses-one-1893.js';
 
 const white='#fffae9',stone='#e6d9c5',buff='#c2b097',shade='#988774';
@@ -230,6 +231,51 @@ function maryland(...args) {
 
 // Michigan faces the drive on its long axis. Leave the veranda open
 // under the tower and separate the two hipped roofs with a lower ridge.
+// Shepp p. 397. Both visible faces of the Michigan tower have a canted
+// three-light bay on each floor, with swags on the aprons and a round
+// opening below the projecting lookout. Repeat the profile on the returns.
+function michiganBay(s,d) {
+  const outline=[[-2.24,.02],[-.76,-.65],[.76,-.65],[2.24,.02]].map(([x,z])=>d.xy(x,z));
+  s.walls(outline,9.68,21.22,white,stone);
+  soffit(s,outline,9.68,buff);
+  for(const i of [0,1,2]) {
+    const f=s.facade(i,outline),r=f.w/2;
+    for(const y of [10.8,16.5]) {
+      f.pane(0,1.19,y,y+3.83,'sash');
+      f.panel(-.62,.62,-.118,y+1.82,y+1.93,white);
+      f.panel(-r,r,-.079,y-1.13,y-1.01,stone);
+      if(!s.light) {
+        f.ledge(-r,r,-.18,y-.16,y,stone);
+        if(y<16) {
+          f.panel(-.58,.58,-.04,y-.93,y-.24,stone);
+          f.panel(-.51,.51,-.064,y-.86,y-.31,white);
+          continue;
+        }
+        // The garland hangs under the sill between its two attachment points.
+        const p=(j,dy)=>[(j-4)*.143,y-.27-.64*Math.sin(j*Math.PI/8)+dy,-.053];
+        for(let j=0;j<8;j++) f.face(shade,p(j,0),p(j+1,0),p(j+1,.095),p(j,.095));
+      }
+    }
+  }
+  d.disk(0,20.8,-.706,.313,iron);
+  if(!s.light) d.bead(0,20.8,-.755,.313,.084,white);
+  // Curved knees at the corners. The gallery projects beyond the bay.
+  for(const k of sides) {
+    const x=k*3.23;
+    const pt=(t,u)=>[x+u,20.32+1.063*Math.sin(t),-1.04+1.04*Math.cos(t)];
+    const n=s.light?2:5;
+    for(let j=0;j<n;j++) {
+      const a=j*Math.PI/(2*n),b=(j+1)*Math.PI/(2*n);
+      d.face(shade,pt(a,-.14),pt(a,.14),pt(b,.14),pt(b,-.14));
+      for(const u of [-.14,.14]) {
+        const root=[x+u,21.38,0];
+        if(u<0)d.face(stone,root,pt(a,u),pt(b,u));
+        else d.face(stone,root,pt(b,u),pt(a,u));
+      }
+    }
+  }
+}
+
 function michigan(...args) {
   const s=stateHouse(args),f=s.facade(2),y=.99;
   const main=box(f,-16.75,16.75,3.65,26.06);
@@ -243,21 +289,49 @@ function michigan(...args) {
   for(const i of edges) {
     const d=s.facade(i,main),v=s.facade(i,roof);
     d.course(9.16,.28);
-    if(!s.light)d.bands(5.61,9.1,8);
+    if(!s.light) {
+      d.bands(5.61,9.1,8);
+      for(const x of row(i%2?11:19,d.w-.56)) {
+        for(const u of [x-.057,x+.057])
+          d.face(shade,[u,8.66,0],[u,9.16,-.34],[u,9.16,0]);
+        d.face(stone,[x-.057,8.66,0],[x+.057,8.66,0],[x+.057,9.16,-.34],[x-.057,9.16,-.34]);
+      }
+    }
     for(const x of row(i%2?7:11,d.w-2.86)) {
       if(!i&&!x)d.pane(0,2.74,y,4.39,'door');
       else sash(d,x,1.62,4.16);
-      sash(d,x,6.27,8.57);
+      if(i) sash(d,x,6.27,8.57);
     }
+    // Pairs beside the tower and a group of four beneath each dormer.
+    if(!i)for(const k of sides) {
+      for(const [centre,n] of [[6,2],[11.4,4]]) {
+        for(const a of row(n,(n-1)*1.21)) {
+          const x=k*centre+a;
+          d.pane(x,1.04,6.15,8.76,'sash');
+          d.panel(x-.55,x+.55,-.12,7.53,7.64,white);
+          if(!s.light)d.panel(x-.035,x+.035,-.115,6.16,7.53,white);
+        }
+      }
+    }
+    // The veranda has open lower bays with clipped corners,
+    // a solid band above the beam and a fine rail along the top.
+    const half=v.w/2-.21;
+    v.ledge(-half,half,.24,4.79,5.14,white,.73);
+    v.panel(-half,half,.21,5.41,5.95,stone);
+    v.panel(-half,half,.2,5.91,6,white);
+    v.panel(-half,half,.21,6.45,6.53,iron);
     for(const x of row(i%2?10:12,v.w-1.05)) {
       v.block(x,.55,.112,.96,5.12,stone);
       if(!s.light)for(const h of [1.41,4.74])v.block(x,.55,.192,h,h+.23,white);
+      v.panel(x-.038,x+.038,.22,5.98,6.48,iron);
+      for(const k of sides) {
+        const a=x+k*.1,b=x+k*.55;
+        const foot=[a,4.27,.431],tip=[b,4.8,.431],heel=[a,4.8,.431];
+        if(k>0)v.face(stone,foot,tip,heel);
+        else v.face(stone,foot,heel,tip);
+        if(!s.light)v.face(buff,foot,[a,4.27,.65],[b,4.8,.65],tip);
+      }
     }
-    for(const k of sides) {
-      const a=!i?1.77:0,b=v.w/2;
-      v.balusters(k>0?a:-b,k>0?b:-a,.42,1,.98);
-    }
-    v.balusters(-v.w/2,v.w/2,.28,5.4,.89);
   }
   for(const k of sides) {
     const side=box(f,k*10.31-6.55,k*10.31+6.55,3.55,26.2);
@@ -266,7 +340,12 @@ function michigan(...args) {
     for(let i=1;i<=n;i++)
       tiers.push([1-i*.49/n,9.27+i*5.53/n,i%2?slate:'#535e69']);
     s.loft(r,...tiers,[.27,16.76,slate]);
-    dormer(s,f,10.31*k,9.35,3.84,1.93,2.56);
+    const dorm=inset(s,f,11.4*k,3.47);
+    s.walls(box(dorm,-2,2,0,7.12),9.35,12.17,stone);
+    dorm.gable(2.22,12.17,2.57,7.12);
+    for(const x of [-1.14,0,1.14]) dorm.pane(x,.79,9.58,11.38);
+    dorm.pane(0,.52,12.45,13.43,'arch',-.304);
+    dorm.ledge(-2,2,-.23,9.33,9.62,buff);
     f.block(15.22*k,10.4,.47,9.23,11.4,granite);
     stack(f,15.22*k,10.4,17.3);
     s.flag(f.xy(k*10,12),16.75,2.42,[k===1?'#aa4b3b':iron]);
@@ -276,25 +355,50 @@ function michigan(...args) {
   const gallery=box(f,-4.65,4.65,.66,9.96);
   s.walls(tower,5.37,21.4,stone);
   s.walls(gallery,21.36,21.91,oak,zinc);
+  soffit(s,gallery,21.36,shade);
   s.loft(tower,[.84,21.83],[.84,25,stone],[1.16,25.32,white],[0,32.33,slate]);
   for(const i of edges) {
     const d=s.facade(i,tower),g=s.facade(i,gallery);
-    for(const z of [9.5,15.53,20.98])d.cornice(z,.25);
-    for(const x of [-1.97,-.68,.68,1.97])d.pane(x,.98,6.27,8.62,'sash');
-    if(i<2) {
-      d.ledge(-3.63,3.63,-.43,24.95,25.59,oak,1.28);
-      d.relief('MICHIGAN',0,25.05,-.48,4.94,.4);
+    for(const z of [9.5,15.53,21.04])d.cornice(z,.2);
+    michiganBay(s,d);
+    for(const x of [-1.97,-.68,.68,1.97]) {
+      d.pane(x,.98,6.27,8.62,'sash');
+      d.panel(x-.52,x+.52,-.138,7.53,7.64,white);
+      if(!s.light) {
+        const p=(j,dy)=>[x+(j-4)*.158,9.33-.46*Math.sin(j*Math.PI/8)+dy,-.081];
+        for(let j=0;j<8;j++) d.face(shade,p(j,0),p(j+1,0),p(j+1,.085),p(j,.085));
+      }
     }
-    for(const x of [-2.21,0,2.21]) {
-      d.pane(x,1.37,10.65,14.6,'sash');
-      d.pane(x,1.37,16.86,20.01);
-      d.pane(x,1.13,22.32,24.51,'sash',.56);
+    // The photograph shows light serif letters on a dark fascia.
+    // Keep the board clear of the flared eave, even from below.
+    if(!i) {
+      d.ledge(-3.18,3.18,-.79,24.95,25.59,oak,.61);
+      d.ledge(-3.23,3.23,-.83,25.59,25.7,stone,.61);
+      lettering((color,...pts)=>{
+        d.face(color,...pts);
+        if(s.light)return;
+        for(let j=0;j<pts.length;j++) {
+          const a=pts[j],b=pts[(j+1)%pts.length];
+          d.face(buff,b,a,[a[0],a[1],-.79],[b[0],b[1],-.79]);
+        }
+      },'MICHIGAN',0,25.04,-.85,5.12,.45,white,s.light?'sans':'roman');
     }
-    g.balusters(-4.64,4.64,.08,21.92,1.1);
-    const dial=inset(s,d,0,.04);
-    dial.ledge(-1.64,1.64,0,25.4,27.52,stone,2.93);
+    for(const x of row(4,3.96)) {
+      d.pane(x,1.06,21.96,24.76,'sash',.56);
+      d.panel(x-.54,x+.54,.45,23.34,23.49,oak);
+    }
+    // Three by two lights between each pair of gallery posts in Full.
+    for(const y of [21.92,22.89])g.panel(-4.64,4.64,.04,y,y+.13,white);
+    if(!s.light)g.panel(-4.64,4.64,.055,22.41,22.51,stone);
+    const posts=row(8,9.1);
+    for(const x of posts)g.panel(x-.09,x+.09,.05,22.05,22.89,white);
+    if(!s.light)for(const x of posts.slice(1))for(const dx of [.44,.86])
+      g.panel(x-dx-.045,x-dx+.045,.064,22.05,22.89,stone);
+    const dial=inset(s,d,0,-.23);
+    dial.ledge(-1.64,1.64,0,25.46,27.52,stone,2.93);
     dial.gable(1.91,27.51,1.69,3.41);
     dial.disk(0,26.64,-.18,1.04,iron);
+    if(!s.light)dial.bead(0,26.64,-.28,1.13,.14,white,.05,Math.PI-.05);
     dial.disk(0,26.64,-.24,.8,buff);
     dial.rosette(0,26.64,.71,-.33);
   }

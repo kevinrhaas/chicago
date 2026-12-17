@@ -20,7 +20,7 @@ Shepp describes winding stairs. The photograph shows the enclosing walls but con
 
 [Shepp, pp. 436–437](https://archive.org/download/sheppsworldsfair00shep_0/page/437.jpg) shows stepped logs, plaster panels between upright timbers, three stone arches and the lookout roofs. [Cameron, p. 522](https://archive.org/details/worldsfairbeingp00will/page/522/mode/1up) gives an east entrance, four 96-foot towers at the ends of the central hall and eight feet of rough logs below 22 feet of framing. His 204 by 126 feet comes closer to the roughly 63 by 40 m outline than the 220 by 140 feet in [Flinn, p. 161](https://archive.org/details/officialguidetow00flin/page/161/mode/1up).
 
-The single fir mast stands clear of the entrance. Shepp gives conflicting heights on the same page. This model uses his explicit 217-foot figure to the top of the flag, with a small cap above. Cameron gives 228 feet. The precise mast position and tower pennant colors remain estimates.
+The single fir mast stands clear of the entrance. [Shepp, p. 436](https://archive.org/download/sheppsworldsfair00shep_0/page/436.jpg) gives both 175 and 215 feet. We use 215 feet for the pole because that passage also gives its diameter. A small finial sits above it. Cameron gives 228 feet. The precise mast position and tower pennant colors remain estimates.
 
 ## Joint Territorial Building, site 1
 

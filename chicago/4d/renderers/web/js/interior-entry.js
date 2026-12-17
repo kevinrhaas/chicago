@@ -107,7 +107,7 @@ export const SWAP_M = 2;
 // neither the arrays nor the masters arrive.
 const FINISH = {
   pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
-  brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
+  brick: 0x8b6957, cast_iron: 0xd5d5d5, brass: 0xdec68f, textile: 0xc5b79c,
 };
 /** The rooms and the leaves are drawn first, then the door masks, then the town (see the header). */
 export const ROOM_ORDER = -20;
@@ -655,7 +655,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     // T-4116: the furniture of the rooms in view, within what the rooms, lamps, sun and doors of
     // every building leave of the interior's draws (the ceiling is the frame's, not a building's)
     for (const [x, px, pz] of inView) {
-      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, FD.DRAWS_INSIDE - drawn));
+      const focus = x.res.mesh.patterns?.carpet && Array.isArray(x.view.start) ? x.view.start[0] : null;
+      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, FD.DRAWS_INSIDE - drawn), focus);
       drawn += made;
       census.furnitureMax = Math.max(census.furnitureMax, made);
       census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);
@@ -703,7 +704,8 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     // T-4075: the lamps seen, their fittings lit by the rooms as the furniture is
     if (libs.lampDraw && bake.lamps.length) {
       try {
-        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor('cast_iron'), ROOM_ORDER);
+        const metal = plan.rooms.some(r => r.kind?.startsWith('hotel_')) ? 'brass' : 'cast_iron';
+        entry.lampFix = libs.lampDraw.lampFixturesOf(THREE, bake.lamps, plan, libs.lamps, materialFor(metal), ROOM_ORDER);
         for (const m of entry.lampFix.meshes) entry.group.add(m);
         if (entry.graph) entry.lampFix.show(new Set());
       } catch (error) { problems.push(`interiors: lamps drawn: ${error.message}`); entry.lampFix = null; }
