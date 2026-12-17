@@ -49,7 +49,8 @@ window.CHICAGO_FILMS = {
     "1871-water-tower": "1871-water-tower.519b7f71.mp4",
     "1893-fair-sweep": "1893-fair-sweep.2ea08feb.mp4",
     "1893-ferris": "1893-ferris.a136e867.mp4",
-    "1893-republic": "1893-republic.731eae79.mp4",
+    "1893-midway": "1893-midway.905fd920.mp4",
+    "1893-states": "1893-states.0d9a8b8c.mp4",
     "1904-carriage": "1904-carriage.29234f94.mp4",
     "1904-confidence": "1904-confidence.e2b002d4.mp4",
     "1904-dusk": "1904-dusk.a499c612.mp4",
@@ -75,6 +76,7 @@ window.CHICAGO_FILMS = {
     "1933-flying-turns": "1933-flying-turns.79277479.mp4",
     "1933-midway": "1933-midway.f7648f0a.mp4",
     "1933-sky-ride": "1933-sky-ride.a2006418.mp4",
+    "drive-boat": "drive-boat.304a41d9.mp4",
     "hero": "hero.6029bace.mp4",
     "long-1812": "long-1812.ccaf6100.mp4",
     "long-1835": "long-1835.3dce3c8d.mp4",
@@ -82,6 +84,7 @@ window.CHICAGO_FILMS = {
     "long-1904": "long-1904.64b6ea94.mp4",
     "long-walk": "long-walk.aafa384c.mp4",
     "reel": "reel.4a26d2be.mp4",
+    "ride-aboard": "ride-aboard.c9327f61.mp4",
     "trailer-30": "trailer-30.3905ac7a.mp4"
   }
 };
