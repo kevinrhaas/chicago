@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3928, ts: '2026-12-17T06:21:31.353Z', date: 'Dec 17, 2026, 12:21 AM CT', title: 'A softer curve to the fingers', kind: 'improvement',
+    items: [
+      'Watch John part his hands behind his back. His little fingers stay closer to the others and curl gently as he steps away.',
+    ] },
   { v: 3927, ts: '2026-12-17T05:13:06.405Z', date: 'Dec 16, 2026, 11:13 PM CT', title: 'Five state buildings on the 1893 fairgrounds', kind: 'improvement',
     items: [
       'Look up at New York’s balconies, Michigan’s tower sign and Washington’s log walls and lookout.',
