@@ -12939,6 +12939,9 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // The low-power PC, 2026-12-17: from here a program's first use is paced, and the programs
+  // the boot built but nobody has drawn yet are read in the background (program-warm.js).
+  api.programWarm?.afterBoot?.();
   // The owner's phone, 2026-12-02: 1871 at Light lets go of its layers' page pictures once the GPU
   // holds them, and again now and then for the ones a walk uploads later (upload-release.js).
   if (YEAR === '1871') {

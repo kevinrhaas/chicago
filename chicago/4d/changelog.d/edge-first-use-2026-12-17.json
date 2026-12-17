@@ -1,0 +1,7 @@
+{
+  "title": "No pause when new people walk into view",
+  "kind": "fix",
+  "items": [
+    "On slower PCs, a coachman or carriage coming into view no longer stops your walk."
+  ]
+}

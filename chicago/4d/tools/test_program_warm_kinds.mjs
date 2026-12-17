@@ -103,4 +103,58 @@ clock += 8000; frame(personMesh);
 ok(drawn.at(-1) === personMesh, 'and the person is drawn anyway after 12 s, so nobody is held for ever');
 performance.now = realNow; r.ready = true;
 
+// After the boot: a program's first use (its uniforms read: ~110 ms a program on the PC's Edge)
+// is paced, FIRST_USE_FRAME_MS a frame, and programs nobody drew are read in the background.
+{
+  let now = 0;
+  const realNow2 = performance.now.bind(performance);
+  performance.now = () => now;
+  const programs = [], reads = [];
+  const programOf = new Map();
+  const programFor = (m) => {
+    if (!programOf.has(m)) {
+      let read = false;
+      const p = { isReady: () => true, getUniforms() { if (!read) { read = true; reads.push(p); now += 110; } return {}; }, getAttributes() { return {}; } };
+      programOf.set(m, p); programs.push(p);
+    }
+    return programOf.get(m);
+  };
+  const scene2 = new THREE.Scene(), drawn2 = [];
+  const r2 = {
+    extensions: { has: () => true }, info: { programs, render: { frame: 0 } },
+    toneMapping: 4, outputColorSpace: 'srgb',
+    properties: { get: (m) => ({ currentProgram: programFor(m), __version: m.version, toneMapping: 4, outputColorSpace: 'srgb' }) },
+    async compileAsync() {}, compile() { return new Set(); },
+    renderBufferDirect(c, w, g, m, o) { programFor(m).getUniforms(); drawn2.push(o); },
+    getRenderTarget() { return null; }, getActiveCubeFace() { return 0; }, getActiveMipmapLevel() { return 0; },
+  };
+  const meshes = [0, 1, 2].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...meshes);
+  const warm2 = warmBeforeDraw(r2, { scene: scene2, camera: cam });
+  for (const m of meshes) { programFor(m.material); warm2.counters; }
+  // the boot drew the first; the other two were built at the boot and never drawn
+  r2.renderBufferDirect(cam, scene2, meshes[0].geometry, meshes[0].material, meshes[0]);
+  const frame2 = () => { r2.info.render.frame += 1; for (const m of meshes) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m); };
+  frame2();
+  ok(drawn2.filter((o) => o !== meshes[0]).length === 2, 'before the boot is over, first uses are not paced');
+  // a fresh set, after the boot
+  const fresh = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...fresh);
+  for (const m of fresh) programFor(m.material);
+  warm2.afterBoot();
+  drawn2.length = 0;
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(drawn2.length === 1 && warm2.counters.firstUseHeld === 3, 'after the boot one first use goes a frame, the others wait their turn');
+  for (let f = 0; f < 3; f += 1) { r2.info.render.frame += 1; for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m); }
+  ok(fresh.every((m) => drawn2.includes(m)), 'and every one is drawn within as many frames as there were');
+  // the background reads a program nobody drew
+  const unseen = new THREE.MeshStandardMaterial(); programFor(unseen);
+  const before = reads.length;
+  for (let i = 0; i < 6 && !reads.includes(programOf.get(unseen)); i += 1) await new Promise((res) => setTimeout(res, 1100));
+  ok(reads.length > before && reads.includes(programOf.get(unseen)), 'a program built but never drawn is read in the background');
+  warm2.dispose();
+  performance.now = realNow2;
+}
+
 console.log(`PASS: ${checks} checks — a material's new kind of mesh is built off the frame, not linked inside it`);
