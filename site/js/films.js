@@ -77,7 +77,7 @@ window.CHICAGO_FILMS = {
     "1933-midway": "1933-midway.f7648f0a.mp4",
     "1933-sky-ride": "1933-sky-ride.a2006418.mp4",
     "drive-boat": "drive-boat.304a41d9.mp4",
-    "hero": "hero.6029bace.mp4",
+    "hero": "hero.5724b787.mp4",
     "long-1812": "long-1812.ccaf6100.mp4",
     "long-1835": "long-1835.3dce3c8d.mp4",
     "long-1871": "long-1871.9551efae.mp4",
