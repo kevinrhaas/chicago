@@ -305,6 +305,9 @@ for (const lod of [0, 1, 2]) {
   let skin;
   r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
   const roots = ['l', 'r'].map(s => r.bone(`pinky_01_${s}`).position.clone());
+  const along = r.bone('middle_01_r').position.clone();
+  const across = roots[1].clone().sub(r.bone('index_01_r').position);
+  const palm = along.cross(across).normalize();
   for (const pose of ['rest', 'behind']) {
     acts.hold(pose);
     for (let i = 0; i < 10; i++) step(r, life, acts, 0.1, { state: 'standing', root: r.root });
@@ -319,6 +322,24 @@ for (const lod of [0, 1, 2]) {
       }
       assert(gap < 0.003, `${label}: little finger beside ring finger (${(gap * 1000).toFixed(1)} mm)`);
       assert(r.bone(`pinky_01_${s}`).position.distanceTo(roots[i]) < 0.003, `${label}: little knuckle stays on hand`);
+    }
+  }
+  // At a rear three-quarter view (161 degrees) the right little
+  // finger hooked outward as the wrist rounded the hip. In the hand's
+  // frame, the skin over its first segment should already be turning
+  // into the palm, clear of the plane through the extended knuckles.
+  if (lod === 0) {
+    const gait = standInGait(), hand = r.bone('hand_r');
+    acts.hold(null);
+    for (let i = 1; i <= 36; i++) {
+      gait.step(1 / 120);
+      step(r, life, acts, 1 / 120, { state: 'walking', root: r.root, gait: gait.g });
+      if (i !== 16 && i !== 36) continue;
+      const label = `John releasing rear clasp at frame ${i}`;
+      checkFingers(skin, 'r', label);
+      const outer = handTriangles(skin, n => n === 'pinky_01_r');
+      const edge = Math.min(...[...new Set(outer.flat())].map(p => hand.worldToLocal(p).dot(palm)));
+      assert(outer.length && edge > 0, `${label}: little finger turns into palm (${(edge * 1000).toFixed(1)} mm)`);
     }
   }
 }
@@ -347,7 +368,20 @@ for (const asset of ['glessner_frances_m_1904', 'child_toddler_1812']) for (cons
   for (let i = 0; i < 120; i++) step(r, life, acts, 1 / 120, { state: 'standing', root: r.root });
   checkClasp(r, skin, label);
 }
-function checkClasp(r, skin, label) {
+// Check both extremes at the simplified knuckles. Extra curl can put
+// a short hand through the other palm or open a gap on a long hand.
+for (const [asset, skirt] of [['woman_country_1812', true], ['bardwell_otis_1835', false]]) {
+  const r = await rig(asset, 2, 'idle'), id = 'hands', label = `${asset} rear clasp LOD2`;
+  const life = createHumanLife({ id, scene: r.scene }), acts = createHumanActions({ id, scene: r.scene, skirt });
+  let skin;
+  r.scene.traverse(o => { if (o.isSkinnedMesh && o.material?.name === 'skin') skin = o; });
+  assert(skin, label);
+  acts.hold('behind');
+  for (let i = 0; i < 120; i++) step(r, life, acts, 1 / 120, { state: 'standing', root: r.root });
+  checkHandContact(skin, label);
+  for (const side of ['l', 'r']) checkFingers(skin, side, label);
+}
+function checkHandContact(skin, label) {
   const hand = s => handTriangles(skin, n => /^(hand|index|middle|ring|pinky|thumb)_/.test(n) && n.endsWith('_' + s));
   const lHand = hand('l'), rHand = hand('r');
   assert.equal(handCrossings(lHand, rHand), 0, `${label}: the two hands stay outside each other`);
@@ -355,6 +389,10 @@ function checkClasp(r, skin, label) {
   let gap = Infinity;
   for (const a of left) for (const b of right) gap = Math.min(gap, a.distanceTo(b));
   assert(gap < 0.012, `${label}: hands still meet (${(gap * 1000).toFixed(1)} mm)`);
+  return gap;
+}
+function checkClasp(r, skin, label) {
+  const gap = checkHandContact(skin, label);
   for (const s of ['l', 'r']) {
     const thumb = checkFingers(skin, s, label), palmSkin = handTriangles(skin, n => n === `hand_${s}`);
     assert(palmSkin.length, `${label}: ${s} palm skin found`);

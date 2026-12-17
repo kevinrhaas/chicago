@@ -968,6 +968,28 @@ const faceMask = (u, v) => {
     assert(t.matrixWorld.equals(skin.matrixWorld) || (root.updateMatrixWorld(true), t.matrixWorld.equals(skin.matrixWorld)), `${what}: standing where the skin stands`);
     assert(t.visible === false && t.frustumCulled === false && !t.castShadow, `${what}: made hidden, and never dropped for its rest pose's bound`);
     assert.equal(t.geometry.attributes.position.count, 36, `${what}: two rows of nine points, twice`);
+    // A hidden tooth mesh used to make the hands take the coarsest
+    // finger spacing when it came after the body in traversal order.
+    if (asset === 'glessner_john_j_1904') {
+      const { clone } = await import(new URL('addons/utils/SkeletonUtils.js', vendor));
+      const { createHumanActions } = await import(new URL('renderers/web/js/human-actions.js', here));
+      function knuckles(order) {
+        const scene = clone(root), rows = scene.getObjectByName(t.name);
+        if (order === 'none') rows.removeFromParent();
+        if (order === 'first') {
+          const body = rows.parent.children.find(o => o !== rows && o.material === rows.material);
+          rows.parent.add(body);
+        }
+        const actions = createHumanActions({ id: asset, scene });
+        actions.hold('behind');
+        for (let i = 0; i < 10; i++) actions.apply(0.1, { root: scene });
+        return ['pinky_01_l', 'pinky_01_r'].map(n => scene.getObjectByName(n).position.toArray());
+      }
+      const bareHands = knuckles('none');
+      for (const order of ['first', 'last']) {
+        assert.deepEqual(knuckles(order), bareHands, `${what}: same finger spacing with teeth ${order}`);
+      }
+    }
     // The upper rows on the head's bone and the lower on the jaw's, their place on the map outside it.
     { const names = j => skin.skeleton.bones[t.geometry.attributes.skinIndex.getX(j)].name, tuv = t.geometry.attributes.uv;
       assert.deepEqual([names(0), names(17), names(18), names(35)], ['head', 'head', 'jaw', 'jaw'], `${what}: the upper teeth go with the head and the lower with the jaw`);

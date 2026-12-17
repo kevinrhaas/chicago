@@ -122,6 +122,18 @@ for (const detail of ['light', 'full']) {
     ['midway_37',3826,-11067,58,-7],
     ['midway_29',3881.5,-11098,0,16],
     ['midway_29',3896.75,-11088,319,42],
+    // T-4394. State houses from their public approaches.
+    ['state_new_york',4530.68,-10609,359.6,17],
+    ['state_new_york',4514.6,-10589,0,28],
+    ['state_new_york',4527.98,-10592.2,0,-12],
+    ['state_washington',4294,-10680,264,15],
+    ['state_washington',4298,-10665,246,32],
+    ['state_michigan',4288.5,-10769,35,22],
+    ['state_michigan',4290.6,-10740.92,90,37],
+    ['state_ohio',4374.8,-10763.7,289.46,13],
+    ['state_ohio',4380.42,-10755.53,259,12],
+    ['state_iowa',4689,-10507,325,20],
+    ['state_iowa',4684,-10512,350,16],
   ];
   for (const [id,e,n,yaw,pitch] of approaches) {
     stand(e,n,id);

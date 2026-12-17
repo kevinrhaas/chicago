@@ -57,6 +57,13 @@ for(const detail of ['full','light']) {
       expect(at(0,9.7),10.55,'vault clearance');
       expect(at(.03,13.11),5.895,'keystone portrait');
       for(const s of [-1,1]) {
+        for(const x of [13,19]) {
+          expect(at(s*x,9.6),5.44,'balcony cornice');
+          expect(at(s*x,8.59),5.41,'projecting balcony');
+          expect(at(s*x,9.18),5.551,'turned baluster');
+          expect(at(s*(x+.178),9.18),6.47,'open balustrade');
+        }
+        expect(at(s*16.04,10.71),s<0?5.84:6.445,'niche',.09);
         expect(at(s*7.78,3.78),-.12,'terrace lion',.05);
         expect(at(s*4.89,9.21),5.99,'projecting cornice');
       }

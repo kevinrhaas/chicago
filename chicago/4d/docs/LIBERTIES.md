@@ -50818,6 +50818,14 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4385.
 **Recorded:** 2026-12-16.
 
+### L-1893-state-walks — State building details and summer planting
+**Decision:** Use the visible bays and entrances in the state photographs to refine the five buildings on their existing lots. Keep the planting clear of the walks.
+**Evidence:** [The state grounds from the public walks](RESEARCH/worlds-fairs/1893/STATE-WALKS.md) brings together the views of New York, Washington, Michigan, Ohio and Iowa and the planting photographs.
+**What is reconstructed:** We estimate the depth of porches and recesses, ornament on hidden faces, finishes and plant colors. The poses and profiles of small figures are approximate. Bloom and foliage may have differed on July 1. The Washington mast follows the 215-foot description in Shepp, who also gives a shorter figure on the same page.
+**How to resolve:** Compare dated elevations, construction drawings, planting schedules and a measured view of the Washington mast with these photographs.
+**Ticket:** T-4394.
+**Recorded:** 2026-12-16.
+
 ### L-1871-alley-stands — Wagons and teams in the business district's alleys
 **Decision:** Stand one farm-box wagon with its team in each long alley run of the business district, at a back door, kept to one side so a walker and a rig still pass.
 **Evidence:** Kevin, 2026-12-17 ("no alley furniture, horses, wagons"). The alleys are the 1871 city's own (data/context/1871.json); the wagon and team are the project's photographed stand-in, as at the Union Depot and the dray stands.

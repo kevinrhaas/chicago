@@ -242,6 +242,33 @@ function drawWashington(...args) {
     const g=frame(i), r=g.w/2;
     const main=i===5||i===15, end=main||[1,9,11,19].includes(i);
     logs(g,base,sill,4);
+    if(i===11) {
+      // Four tall divisions under a pair of louvred vents at the
+      // south end of the east front. Shepp p. 437, left of the mast.
+      for(const x of [-4.56,-3.26,-2.08,2.08,3.26,4.56])
+        g.panel(x-.078,x+.078,-.094,sill,9.12,spar);
+      for(const y of [sill,4.29,7.21,8.62]) g.panel(-r,r,-.12,y,y+.15,bark);
+      for(const s of sides) {
+        beam(g,s*2.12,2.57,s*4.6,6.85,-.136,.17,spar);
+        beam(g,s*2.12,8.63,s*3.23,9.78,-.127,.14,spar);
+        const x=s*.56;
+        g.panel(x-.52,x+.52,-.154,8.72,10.51,umber);
+        for(const y of row(light?6:10,8.74,10.49)) {
+          g.face(pine,[x-.52,y-.05,-.23],[x+.52,y-.05,-.23],
+            [x+.52,y+.04,-.15],[x-.52,y+.04,-.15]);
+        }
+        g.ledge(x-.55,x+.55,-.25,10.5,10.61,bark);
+      }
+      for(const x of [-1.5,-.5,.5,1.5]) {
+        for(const [y,h] of [[4.49,7.19],[7.38,8.61]])
+          g.pane(x,.84,y,h,'flat',-.11);
+      }
+      for(const x of [-2,-1,0,1,2])
+        g.ledge(x-.078,x+.078,-.241,4.44,8.7,spar);
+      g.ledge(-2.21,2.21,-.81,4.25,4.47,umber);
+      rail(g,-2.12,2.12,-.76,4.47,.78,bark,true);
+      continue;
+    }
     const n=main?6:end?4:Math.ceil(g.w/3.8);
     for(let j=0;j<=n;j++) {
       const x=r*(2*j/n-1);
@@ -267,21 +294,46 @@ function drawWashington(...args) {
       g.panel(k*2.66-.089,k*2.66+.089,-.06,9.08,12.93,spar);
     }
     g.panel(-9.64,9.64,-.13,8.87,9.16,umber);
-    // Raised stone voussoirs, central entry and narrower round-headed lights.
-    g.ledge(-5.7,5.7,-.29,base,5.93,ash);
-    if(!light) for(const y of row(13,0,5.78)) {
-      g.panel(-5.7,5.7,-.312,y,y+.032,gray);
-      for(const x of row(8,-5.7,5.7))
-        g.panel(x-.019,x+.019,-.316,y,y+.37,gray);
+    // Shepp p. 437. Striped stone runs up the jambs and turns
+    // around three recessed openings. Keep the light sills above grade.
+    g.ledge(-5.7,5.7,-.24,base,5.93,ash);
+    if(!light) {
+      for(let j=0;j<13;j++) {
+        const y=j*.445;
+        g.panel(-5.7,5.7,-.251,y,y+.023,gray);
+        for(let k=1;k<10;k++) {
+          const x=-5.7+1.14*(k-(j%2)*.5);
+          g.panel(x-.012,x+.012,-.253,y+.023,y+.445,gray);
+        }
+      }
     }
     for(const x of [-3.67,0,3.67]) {
-      const d=x?.89:1.58;
-      g.pane(x,d*2,x?1.39:0,3.06,x?'flat':'door',-.29);
-      g.arch(x,3.06,d,iron,-.37);
-      for(const s of sides) {
-        const j=x+s*(d+.17);
-        g.ledge(j-.12,j+.12,-.54,x?1.27:base,3.1,buff,-.31);
+      const d=x?.89:1.58, floor=x?1.27:0, spring=3.06;
+      const n=light?9:15, depth=-.61;
+      const pt=(i,r,z)=>[x+r*Math.cos(pi*i/n),spring+r*Math.sin(pi*i/n),z];
+      // End the dark inner faces at the door or window. Expose
+      // alternating wedges and a projecting stone at the crown.
+      g.pane(x,d*2,floor,spring,x?'flat':'door',-.221);
+      for(let j=0;j<n;j++) {
+        const key=j===(n-1)/2;
+        const c=key?buff:j%2?gray:shade, edge=d+(key?.51:.4), z=depth-(key?.09:0);
+        g.face(iron,[x,spring,-.282],pt(j,d,-.282),pt(j+1,d,-.282));
+        g.face(umber,pt(j+1,d,z),pt(j,d,z),pt(j,d,-.27),pt(j+1,d,-.27));
+        g.face(c,pt(j,d,z),pt(j,edge,z),pt(j+1,edge,z),pt(j+1,d,z));
+        g.face(c,pt(j,edge,z),pt(j+1,edge,z),pt(j+1,edge,-.24),pt(j,edge,-.24));
+        if(key) {
+          g.face(shade,pt(j,d,z),pt(j,d,-.24),pt(j,edge,-.24),pt(j,edge,z));
+          g.face(shade,pt(j+1,edge,z),pt(j+1,edge,-.24),pt(j+1,d,-.24),pt(j+1,d,z));
+        }
       }
+      for(const sign of sides) {
+        const j=x+sign*(d+.2);
+        g.ledge(j-.2,j+.2,depth,floor,spring,gray,-.24);
+        g.ledge(j-.242,j+.242,depth-.055,spring-.13,spring,buff,-.24);
+        for(let y=spring-.445;y>=floor;y-=.89)
+          g.panel(j-.2,j+.2,depth-.009,y,Math.min(y+.445,spring-.13),shade);
+      }
+      if(x) g.ledge(x-d-.5,x+d+.5,depth-.085,1.06,floor,buff,-.24);
     }
     g.ledge(-5.81,5.81,-.54,5.69,5.94,shell,-.26);
     for(const x of row(5,-5.34,5.34)) g.pane(x,1.68,6.04,8.32,'flat');
@@ -295,22 +347,47 @@ function drawWashington(...args) {
       walls(foot,base,4.2,bark);
       walls(foot,4.2,23.86,plaster);
       walls(cap,23.82,24.16,bark,oak);
+      // From the avenue both the gallery and roof show their undersides.
+      const soffit=(r,y)=>g.face(umber,[x-r,y,1.81-r],[x+r,y,1.81-r],
+        [x+r,y,1.81+r],[x-r,y,1.81+r]);
+      soffit(2.57,23.82);
+      soffit(2.57*1.08,26.86);
       for(let j=0;j<4;j++) {
         const t=frame(j,foot);
         logs(t,base,4.2,7,true);
-        for(const a of [-2,0,2]) t.panel(a-.106,a+.106,-.12,4.2,23.86,spar);
-        for(const y of [4.21,8.36,14.09,20.08,22.91])
+        // The visible lookout in Shepp and Werner has four narrow
+        // panels, paired lights on its return and a paler gallery rail.
+        for(const a of [-2,-1,0,1,2]) {
+          if(light) t.panel(a-.096,a+.096,-.12,4.2,23.86,spar);
+          else t.ledge(a-.096,a+.096,-.12,4.2,23.86,spar);
+        }
+        for(const y of [4.21,5.78,8.36,10.58,16.71,20.08,22.91])
           t.panel(-2.1,2.1,-.149,y,y+.23,bark);
-        if(!(j%2)) for(const a of [-1,1]) {
-          for(const y of [4.67,14.54]) t.pane(a,1.35,y,y+3.28,'flat');
+        for(const x of [-.5,.5]) {
+          for(const [y,h] of [[6.01,8.36],[10.81,16.71]]) {
+            t.pane(x,.802,y,h,'flat');
+            if(!light) for(const v of row(h-y>3?2:1,y,h)) {
+              t.panel(x-.42,x+.42,-.117,v-.048,v+.048,spar);
+            }
+          }
+        }
+        if(j===0) {
+          // Heavy fir courses stop either side of a single low sash.
+          t.pane(0,1.58,1.94,3.73,'flat',-.17);
+          for(const s of sides) t.ledge(.91*s-.12,.91*s+.12,-.36,1.83,3.87,spar);
+          t.ledge(-1.1,1.1,-.415,1.77,1.94,oak);
+          t.ledge(-1.06,1.06,-.36,3.73,3.9,bark);
         }
         const corner=foot[j];
         walls(ring(corner,.239,4),24.14,27.08,shell);
         t.panel(-2.13,2.13,-.21,26.51,26.86,bark);
         for(const s of sides) beam(t,s*2.05,25.56,s*1.23,26.54,-.12,.171,spar);
         const upper=frame(j,cap);
-        rail(upper,-2.41,2.41,-.03,24.15,.86,bark,true);
-        if(!light) beam(t,-2,22.56,-.82,23.73,-.24,.2,bark);
+        rail(upper,-2.41,2.41,-.03,24.15,.86,shell,true);
+        // Projecting joist ends carry the gallery floor.
+        if(!light) for(const x of [-2,-1,0,1,2]) {
+          t.ledge(x-.1,x+.1,-.66,23.58,23.82,bark);
+        }
       }
       loft(cap,[1.08,26.86],[1.08,27.04,umber],[0,29.2608,slate]);
       flag(m,29.21,1.99,[sign===1?red:blue],{tip:0});
@@ -328,12 +405,14 @@ function drawWashington(...args) {
       frame(15).face(slate,[l,eave,z],[r,eave,z],[r,11.37,mid],[l,11.37,mid]);
     }
   }
-  // Shepp gives two mast heights. Use the explicit 217-foot fir pole,
-  // with the butt clear of the visitor's approach to the doorway.
+  // Shepp p. 436 gives both 175 and 215 feet. Use the explicit fir
+  // pole dimension. flag() supplies its last 1.32 widths plus .13 m
+  // above the top of the cloth. Full adds a brass finial above that.
   const center=xy(-5.31,-5.35), foot=ring(center,1.17,light?6:12);
+  const width=4, join=215*.3048-width*1.32-.13;
   close(foot);
-  loft(foot,[1,base],[.78,1.96,gray],[.57,2.25,ash],[.09,60.864,pine]);
-  stars(center,60.864,4);
+  loft(foot,[1,base],[.78,1.96,gray],[.57,2.25,ash],[.09,join,pine]);
+  stars(center,join,width);
 }
 
 // The last step runs through to the door. The survey contains the porch,

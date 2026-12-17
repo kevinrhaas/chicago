@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1527,
+  "count": 1528,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98019,6 +98019,40 @@
       ],
       "work_refs": [
         "T-4385"
+      ]
+    },
+    {
+      "id": "L-1893-state-walks",
+      "title": "State building details and summer planting",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-16",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Use the visible bays and entrances in the state photographs to refine the five buildings on their existing lots. Keep the planting clear of the walks."
+        },
+        {
+          "label": "Evidence",
+          "text": "The state grounds from the public walks (the project's notes on state walks) brings together the views of New York, Washington, Michigan, Ohio and Iowa and the planting photographs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "We estimate the depth of porches and recesses, ornament on hidden faces, finishes and plant colors. The poses and profiles of small figures are approximate. Bloom and foliage may have differed on July 1. The Washington mast follows the 215-foot description in Shepp, who also gives a shorter figure on the same page."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare dated elevations, construction drawings, planting schedules and a measured view of the Washington mast with these photographs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-16."
+        }
+      ],
+      "work_refs": [
+        "T-4394"
       ]
     },
     {

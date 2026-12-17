@@ -258,7 +258,11 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     next.traverse((o) => {
       if (o.isBone) found[o.name] = o;
       if (o.morphTargetDictionary?.[PIT_OPEN_MORPH] !== undefined && o.morphTargetInfluences) pitOpen.push(o);
-      if (o.isSkinnedMesh && o.material?.name === 'skin') skinVertices = o.geometry.attributes.position.count;
+      // Drawn teeth share the body's skin material and skeleton. Their
+      // small, separate mesh can come last even while the mouth is closed.
+      if (o.isSkinnedMesh && o.userData?.chiTeeth !== true && /^skin($|__)/.test(o.material?.name ?? '')) {
+        skinVertices = Math.max(skinVertices, o.geometry.attributes.position.count);
+      }
     });
     if (!NEEDED.every((n) => found[n])) { bound = false; return false; }
     next.updateMatrixWorld(true);
@@ -709,6 +713,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   /** Lay side `s`'s asked curl and thumb on its fingers, once, at the end of the frame. */
   function shapeHand(s) {
     const ask = handAsk[s], k = ask.curl, g = clamp(ask.grip, 0, 1), G = g > 1e-3 ? gripShape(s, handSlant[s], handHold[s].girth) : null;
+    // The outer fingers rise out of a thicker pad. Lifting them farther
+    // back and starting most of the curl at the second joint hooks their
+    // silhouette when the palm rolls past the hip. On a loose hand carry
+    // that bend at the knuckle instead, keeping the tip's angle unchanged.
+    // Short hands have less room across the opposite palm at a rear
+    // clasp. Even the longest keep a quarter of the knuckle lift.
+    const cup = 0.75 * L.longHand * L.gather * ask.loose;
+    const atKnuckle = 0.4 * cup * k * 60;
     // First close each finger in its own plane. Only a free hand
     // gathers across the palm, after the curl is set.
     if (Math.abs(k) > 1e-4) for (const f of FINGERS) for (const [seg, amt0] of FLEX) {
@@ -718,6 +730,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       const amt = amt0 * cascade(f, ask.lead);
       // Round a handle, each joint as far as it closes on it (gripShape).
       let deg = k * amt * 60;
+      if (f === 'ring' || f === 'pinky') {
+        if (seg === '01') deg += atKnuckle;
+        if (seg === '02') deg -= atKnuckle;
+      }
       if (G?.fingers[f]) deg += (G.fingers[f][seg] - deg) * g;
       // Each finger bends about its own local X, as the contract hand does (driver-life.js
       // bends them about the figure's right, which is the same axis in a hanging hand).
@@ -743,7 +759,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       if (!b || !rest) continue;
       let bend = Math.max(0, k) * FLEX[0][1] * cascade(f, ask.lead) * 60;   // degrees at the knuckle
       if (G?.fingers[f]) bend += (G.fingers[f]['01'] - bend) * g;
-      b.position.copy(rest).addScaledVector(local[`hand_${s}`].palm, -KNUCKLE * bend / 30);
+      const lift = f === 'ring' || f === 'pinky' ? 1 - cup : 1;
+      b.position.copy(rest).addScaledVector(ax.palm, -KNUCKLE * lift * bend / 30);
       // Preserve the basket's narrow gap and yield to a fitted grip.
       let offset = KNUCKLE_SPREAD[f] * spread;
       if (f === 'index') offset += space;

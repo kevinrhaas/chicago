@@ -61,6 +61,14 @@ for (const detail of ['full','light']) {
       if(wind?.getW(i)&&!wind.getZ(i)) masts.add([position.getX(i),position.getZ(i)].join(','));
     }
     assert.equal(masts.size,poles,id);
+    if(id==='state_washington'){
+      // Shepp p. 436. The cloth starts 13 cm below the 215-foot mast tip.
+      let top=-Infinity;
+      for(let i=0;i<position.count;i++){
+        if(wind.getW(i)>0) top=Math.max(top,position.getY(i));
+      }
+      assert.ok(Math.abs(top-datum-(215*.3048-.13))<.002,detail+' Washington flag height');
+    }
     const v=()=>new THREE.Vector3();
     const tri=new THREE.Triangle(v(),v(),v());
     for(let i=0;i<position.count;i+=3) {
