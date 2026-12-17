@@ -47,7 +47,7 @@ function broughamMidDistance(camera, drawingBufferHeight) {
  * accounting, and resolve embedded relative resources from the asset directory.
  */
 async function loadBrougham(file, expectedHash = null) {
-  const loader = new GLTFLoader(), manager = loader.manager;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), manager = loader.manager;
   const assetUrl = new URL(file, new URL('../', import.meta.url));
   const requestUrl = manager.resolveURL(assetUrl.href);
   manager.itemStart(requestUrl);
@@ -345,6 +345,8 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   // its deferred update() still calls load(), which must find an empty list
   // rather than a binding still in its temporal dead zone.
   let record = null, rows = [];
+  // the wagon files a standing team in this scene is bound to (any tier's)
+  const teamFiles = new Set();
   let teamTools = null;
   function ensureTeam(instance) {
     if (!stationaryTeams || !instance.row.stationary_team || !instance.retainedPole
@@ -358,7 +360,9 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
     instance.teamAttempted = revision;
     instance.teamPending = (async () => {
       const spec = instance.row.stationary_team;
-      if (instance.vehicleHashes.near !== spec.vehicles.near.sha256
+      // a phone's Light tier stands the wagon's own light file, bound by its own hash
+      const nearHash = instance.lightFile ? spec.vehicles.light?.sha256 : spec.vehicles.near.sha256;
+      if (instance.vehicleHashes.near !== nearHash
         || (instance.midVehicle && instance.vehicleHashes.mid !== spec.vehicles.mid.sha256)) {
         throw Error('current delivery geometry is not the reviewed team binding');
       }
@@ -390,6 +394,11 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
     record = await response.json();
   } catch (error) { problems.push(`parked transport: ${error.message}`); return out; }
   rows = (record.scenes[String(sceneId)] ?? []).filter(row => !hostMissing(row.belongs_to));
+  for (const row of rows) if (row.stationary_team && row.model !== 'studebaker_brougham_1893') {
+    const m = record.models[row.model];
+    if (m?.file) teamFiles.add(m.file);
+    if (m?.file_light) teamFiles.add(m.file_light);
+  }
   for (const row of rows) if (row.replaces) replacementIds.add(row.replaces);
   for (const id of record.retired_yard_wagons?.[String(sceneId)] ?? []) {
     if (typeof id === 'string' && !replacementIds.has(id)) retiredIds.add(id);
@@ -420,8 +429,11 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         const assetKey = row.model === 'studebaker_brougham_1893' ? row.model : `file:${file}`;
         let pending = assets.get(assetKey);
         if (!pending) {
+          // Kevin 2026-12-17 (the 1871 alley wagons): where standing teams are drawn, a shared
+          // wagon file is read whole and hashed once, so a team bound to it can prove its bytes.
           pending = row.model === 'studebaker_brougham_1893' ? loadBrougham(spec.file,
             stationaryTeams ? row.stationary_team?.vehicles?.near?.sha256 : null)
+            : stationaryTeams && teamFiles.has(file) ? loadBrougham(file, 'hash')
             : new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL(file, new URL('../', import.meta.url)).href);
           assets.set(assetKey, pending);
         }
@@ -472,7 +484,8 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
           if (!gaps.every(Number.isFinite) || Math.min(...gaps) < -0.001 || Math.max(...gaps) > 0.03) throw Error('Static support exceeds 1mm penetration/30mm gap limits');
           staticSupport = { minimum_gap_m: Math.min(...gaps), maximum_gap_m: Math.max(...gaps) };
         }
-        const parking = parkTongue(root, row, terrain, base);
+        // a wagon with its standing team keeps its tongue up for the hitch, not lowered to the ground
+        const parking = stationaryTeams && row.stationary_team ? null : parkTongue(root, row, terrain, base);
         let midAsset = null;
         if (row.model === 'studebaker_brougham_1893'
           && spec.delivery_lods?.runtime_distance_selection_enabled) {
@@ -502,6 +515,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
           retainedPole: Boolean(nearPole && (!midRoot || midPole)), team: null,
           teamRevision: 0, teamAttempted: null, teamPending: null,
           vehicleHashes: { near: asset.parkedDeliverySha256, mid: midAsset?.parkedDeliverySha256 },
+          lightFile: file !== spec.file,
           card: card(row, spec), parking, wheel_clearance_m: wheelGap,
           static_support: staticSupport, ownedBatches: [] };
         building = instance;

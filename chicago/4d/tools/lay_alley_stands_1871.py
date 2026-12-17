@@ -42,6 +42,10 @@ SIDE_M = 1.45           # the wagon's centre off the alley's centreline (7 m all
 CLEAR_DRIVEN_M = 3.2
 CLEAR_BUILDING_M = 0.4
 TEAM_AHEAD_M = 5.5      # the team stands before the wagon along its bearing
+# The standing pair is the Clark Street hack rank's (the reviewed parked-team binding), hitched to
+# the farm-box wagon by its own hitch binding (farm_box_w01: the tongue, the horses 3.4987 m ahead).
+TEAM_FROM = "hack_stand_clark_court_house_1"
+WAGON = "farm_box_w01"
 
 
 def load(path):
@@ -111,6 +115,25 @@ def stands():
     return out
 
 
+def sha256(rel):
+    return hashlib.sha256((ROOT / "renderers/web" / rel).read_bytes()).hexdigest()
+
+
+def team(doc, rows):
+    """The standing pair for a farm-box wagon: the hack rank's horses, harness and contacts, bound
+    to the wagon's tongue and to each tier's wagon file by its hash."""
+    spec = json.loads(json.dumps(next(r for r in rows if r["id"] == TEAM_FROM)["stationary_team"]))
+    model = doc["models"][WAGON]
+    binding = load(ROOT / "data" / spec["hitch"]["bindings_file"])["vehicle_bindings"][WAGON]
+    spec["pole_node"] = binding["pole_node"]
+    spec["horse_offset_m"] = [0, 0, binding["horse_center_z_root_m"]]
+    spec["vehicles"] = {"near": {"file": model["file"], "sha256": sha256(model["file"])},
+                        "light": {"file": model["file_light"], "sha256": sha256(model["file_light"])}}
+    spec["hitch"]["vehicle_binding"] = WAGON
+    spec["liberty"] = spec["horse_appearance"]["liberty"] = LIBERTY
+    return spec
+
+
 def parked_doc():
     doc = load(PARKED)
     rows = [r for r in doc["scenes"]["1871"] if not r["id"].startswith(PREFIX)]
@@ -118,6 +141,7 @@ def parked_doc():
     # Before the dray stands, which town_people_1871.py rewrites at the foot of the list.
     at = next((i for i, r in enumerate(rows) if r["id"].startswith("dray_stand_1871_")), len(rows))
     rows, tail = rows[:at], rows[at:]
+    pair = team(doc, rows)
     for s in stands():
         where = s["name"] or "an alley behind the business fronts"
         rows.append({**{k: v for k, v in tpl.items() if k not in ("id", "name", "location", "at_local_enu_m",
@@ -128,7 +152,8 @@ def parked_doc():
                      "source_ids": [], "liberty": LIBERTY,
                      "note": ("A wagon and its team standing in the alley at a store's back door, where goods came and went "
                               "off the street. The project's photographed farm-box wagon and standing team; the alley, "
-                              "the door and the hour are reconstructed (L-1871-alley-stands).")})
+                              "the door and the hour are reconstructed (L-1871-alley-stands)."),
+                     "stationary_team": pair})
     doc["scenes"]["1871"] = rows + tail
     return doc
 
