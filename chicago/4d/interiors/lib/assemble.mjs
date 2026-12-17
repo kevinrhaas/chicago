@@ -964,11 +964,11 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     B.cell = roomIndex.get(below.id);
     emitFlight(B, s, below, above, levels, stairs, hotel && hotelStairFinish(plan.building, below.level));
     const fd = flightDirection(s, below, above, stairs);
-    if (hotel) {
-      B.cell = roomIndex.get(above.id);
-      landingRail(B, above, levels[above.level].floor_m, fd);
-      B.cell = roomIndex.get(below.id);
-    }
+    // T-4088 railed the hotels' wells; Kevin, 2026-12-17 ("I doubt the lack of railings"): every
+    // building's well is railed on the landing, as a builder's stair of the day was
+    B.cell = roomIndex.get(above.id);
+    landingRail(B, above, levels[above.level].floor_m, fd);
+    B.cell = roomIndex.get(below.id);
     if (below.ceiling?.form === 'void') continue;
     const regions = regionsOf.get(below.id);
     const yF = levels[above.level].floor_m, yB = levels[below.level].floor_m;

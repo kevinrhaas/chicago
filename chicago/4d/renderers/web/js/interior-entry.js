@@ -63,6 +63,8 @@ import { createInteriorPeople } from './interior-people.js';   // T-4094, T-4095
 
 /** The doorway mark's thickness (m), for the outline only: a box this deep in front of the mask. */
 export const DOOR_MARK_M = 0.02;
+/** A street doorway wider than this (m) is hung as a pair of leaves (Kevin, 2026-12-17). */
+export const PAIR_M = 1.4;
 
 /** The page's switch: on unless `?interiors=0` (Kevin 2026-12-11: on by default). */
 export function interiorsWanted(search = globalThis.location?.search ?? '') {
@@ -460,16 +462,26 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   function hang(entry, d) {
     const leaf = D.leafOf(entry.res.plan, d);
     const h = leaf.head - leaf.foot;
-    const geo = new THREE.BoxGeometry(leaf.width, h, D.LEAF_M);
-    geo.translate(leaf.width / 2, h / 2, 0);
-    metreUvs(geo);
-    const mesh = new THREE.Mesh(geo, leafMaterial());
-    mesh.renderOrder = ROOM_ORDER;
-    mesh.name = `interior_leaf:${entry.id}:${d.portal}`;
-    const pivot = new THREE.Object3D();
-    pivot.position.set(leaf.hinge[0], leaf.foot, leaf.hinge[1]);
-    pivot.add(mesh);
-    entry.group.add(pivot);
+    // Kevin, 2026-12-17 (the Palmer House's State Street door): one leaf as wide as a hotel's
+    // doorway swung most of its width into the lobby and stood in the way. A doorway wider than
+    // PAIR_M is hung as a pair, a leaf on each jamb, each half its width, opening apart.
+    const pair = leaf.width > PAIR_M, w = pair ? leaf.width / 2 : leaf.width;
+    const hangLeaf = (at, suffix) => {
+      const geo = new THREE.BoxGeometry(w, h, D.LEAF_M);
+      geo.translate(w / 2, h / 2, 0);
+      metreUvs(geo);
+      const mesh = new THREE.Mesh(geo, leafMaterial());
+      mesh.renderOrder = ROOM_ORDER;
+      mesh.name = `interior_leaf:${entry.id}:${d.portal}${suffix}`;
+      const p = new THREE.Object3D();
+      p.position.set(at[0], leaf.foot, at[1]);
+      p.add(mesh);
+      entry.group.add(p);
+      return p;
+    };
+    const pivot = hangLeaf(leaf.hinge, '');
+    const [ea, eb] = leaf.edge;
+    const pivot2 = pair ? hangLeaf([eb[0] + leaf.inward[0] * D.LEAF_INSET_M, eb[1] + leaf.inward[1] * D.LEAF_INSET_M], ':pair') : null;
     // the opening, cut through the painted door for the eye (see the header)
     const [a, b] = leaf.edge, n = d.normal, p = MASK_PROUD_M;
     const v = [[a[0] + n[0] * p, leaf.foot, a[1] + n[1] * p], [b[0] + n[0] * p, leaf.foot, b[1] + n[1] * p],
@@ -514,12 +526,21 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       const [dx, dz] = leaf.pose(D.eased(t));
       pivot.rotation.y = Math.atan2(-dz, dx);
       pivot.updateMatrixWorld(true);
+      if (pivot2) {
+        // the second leaf: from its jamb back along the opening, turned inward the same way
+        const th = (D.OPEN_DEG * Math.PI / 180) * Math.max(0, Math.min(1, D.eased(t)));
+        const bx = -leaf.along[0] * Math.cos(th) + leaf.inward[0] * Math.sin(th);
+        const bz = -leaf.along[1] * Math.cos(th) + leaf.inward[1] * Math.sin(th);
+        pivot2.rotation.y = Math.atan2(-bz, bx);
+        pivot2.updateMatrixWorld(true);
+      }
       // Kevin, 2026-12-11 (N. Clark St at Kinzie, riding the horse car): "the door fronts ...
       // flashed on and off as we passed". Shut, the opening is not cut: the street's own painted
       // door stands. Only a leaf off its frame needs the opening, so a building prepared or let go
       // 40 m out never changes how its front looks (and see leaves() for the leaf itself).
       mask.visible = t > 0;
       pivot.visible = t > 0 || seenFrom;
+      if (pivot2) pivot2.visible = pivot.visible;
     }
     let seenFrom = false;
     /** Whether the eye is within the building (leaves()): a shut leaf is drawn only for it. */
@@ -527,16 +548,17 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
       if (seenFrom === v) return;
       seenFrom = v;
       pivot.visible = thing.swing > 0 || v;
+      if (pivot2) pivot2.visible = pivot.visible;
     }
     /** The visitor within the leaf's sweep, on the room's side of the door. */
     function inSweep() {
       const s = visitor(), [x, z] = D.toPlan(entry.frame, s.e, s.n);
       const dx = x - leaf.hinge[0], dz = z - leaf.hinge[1];
-      return Math.hypot(dx, dz) < leaf.width + 0.35 && dx * leaf.inward[0] + dz * leaf.inward[1] > -0.35;
+      return Math.hypot(dx, dz) < leaf.width + 0.35 && dx * leaf.inward[0] + dz * leaf.inward[1] > -0.35;   // a pair's sweep lies inside the single leaf's
     }
     setSwing(0);
     const isOpen = () => thing.state === 'open' && !thing.running;
-    entry.doors.set(d.portal, { thing, isOpen, setSwing, within, leaf, pivot, mask });
+    entry.doors.set(d.portal, { thing, isOpen, setSwing, within, leaf, pivot, pivot2, mask });
     if (interactions) { interactions.add(thing); entry.things.push(thing.id); }
   }
   /** Whether the visitor is on a prepared building's floors (its rooms, its threshold) or its stoop. */
@@ -729,7 +751,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     const draw = LT.createEntryLight({ THREE, group: entry.group,
       batches: [...entry.batches, ...(entry.furniture?.meshes ?? []), ...(entry.lampFix?.meshes ?? []),
-        ...[...(entry.doors?.values() ?? [])].map((d) => d.pivot.children[0]).filter(Boolean)], glassT: LI.GLASS_T });
+        ...[...(entry.doors?.values() ?? [])].flatMap((d) => [d.pivot.children[0], d.pivot2?.children[0]]).filter(Boolean)], glassT: LI.GLASS_T });
     entry.light = { bake, draw, job: null, sig: null, value: null, panes, dispose() { draw.dispose(); } };
     census.light.bakes++;
     census.light.probes = Math.max(census.light.probes, bake.layout.count);
