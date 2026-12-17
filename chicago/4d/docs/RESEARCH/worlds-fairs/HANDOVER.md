@@ -76,6 +76,10 @@ Start at the west ticket window on the north side. [The ride notes](1893/FERRIS-
 
 Walk from the north side of the Ferris Wheel to the German Village or visit the cafés in the north grounds. [The July outing notes](1893/FAIR-PEOPLE.md) identify the sources, estimated staff positions and clothing. Check clothing details against dated photographs before extending the sample. Retest the walking lanes after changing a path, building or shoreline.
 
+## State buildings and planting in 1893
+
+T-4394. Walk the west side of Michigan and the east fronts of Washington and Ohio. Check the urn and balconies outside New York, then look through the arches of the old shelter at Iowa. The [walking views and source photographs](1893/STATE-WALKS.md) document the uncertain details and the correction to Washington’s mast. A view of New York from the opposite side would help identify what stood in the right niche.
+
 ## Courtyards and shops on the 1893 Midway
 
 T-4385. Start at the furniture shop in Old Vienna and walk east to the projecting windows in Cairo. Compare the two village entrances, the garden between the Donegal cottages and the east tower at Libbey Glass Works. The [photographs and ten walking views](1893/MIDWAY-COURTS.md) distinguish visible features from estimates. A garden plan or a view looking down into the Irish Village would help check the planting layout.

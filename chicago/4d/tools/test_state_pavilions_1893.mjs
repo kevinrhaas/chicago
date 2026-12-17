@@ -37,7 +37,7 @@ const mastTips={
   iowa:20.3346,maine:30.2486,massachusetts:26.347,maryland:14.791,michigan:38.4038,
   missouri:25.8206,nebraska:16.6622,montana:12.0734,new_hampshire:16.2482,
   new_jersey:18.2282,rhode_island:13.1278,texas:26.097,utah:13.5622,
-  washington:66.579,west_virginia:17.571,wisconsin:18.6622,
+  washington:215*.3048+.305,west_virginia:17.571,wisconsin:18.6622,
 };
 const projections={
   arkansas:15.65,kansas:20.93,louisiana:12.29,north_dakota:9.50,
@@ -66,6 +66,20 @@ for (const detail of ['full','light']) {
     const top=mastTips[name] ? mastTips[name]-(detail==='light'?.305:0) : projections[name]??height;
     assert.ok(min.y<0 && max.y>=height-.075 && Math.abs(max.y-top)<.075,
       id+' detached foundation or wrong height '+max.y+' expected '+top);
+    if(id==='state_michigan') {
+      // Shepp p. 397. The tower bay and board project toward the drive.
+      // The lower veranda stays open back to the wall.
+      const west=(y,n)=>{
+        const ray=new THREE.Raycaster(new THREE.Vector3(4280,y,-n),new THREE.Vector3(1,0,0));
+        const [hit]=ray.intersectObject(piece);
+        assert.ok(hit,detail+' Michigan west elevation at '+[y,n]);
+        return hit.point.x;
+      };
+      const wall=west(13.6,-10738.39);
+      assert.ok(Math.abs(wall-west(13.6,-10740.86)-.7)<.03,'Michigan tower bay');
+      assert.ok(west(25.2,-10743.72)<wall-.6,'Michigan signboard');
+      assert.ok(west(4,-10745)>wall+1.8,'Michigan veranda');
+    }
     if(id==='state_maine') {
       // The door face clears the centre of the octagonal frontage.
       const ray=new THREE.Raycaster(new THREE.Vector3(4662.585,1.85,10590),new THREE.Vector3(0,0,-1));
