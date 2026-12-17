@@ -660,3 +660,8 @@ pre.code{max-width:100%;font-size:12.5px}
 .xlinks small code{font:400 .92em var(--mono);color:var(--accent)}
 .pshot img.tall{aspect-ratio:auto;max-height:520px;width:auto;max-width:100%}
 @media(max-width:760px){.pshots{grid-template-columns:1fr}}
+
+/* Home #inside (Kevin 2026-12-17): two ride/drive films under the people feature. */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:clamp(28px,4vw,48px)}
+.duo figure{margin:0}
+@media(max-width:620px){.duo{grid-template-columns:1fr}}
