@@ -1,7 +1,8 @@
 /**
  * Kevin 2026-12-17 (the Palmer House guest stair, filmed): walking up a flight, the eye glides
  * up the line of the nosings at an even pace instead of climbing in jerks a riser at a time,
- * and settles at its standing height at the head; a lone curb keeps its quick ease.
+ * and settles at its standing height at the head; a lone curb is still taken within a quarter
+ * second, and the eye never drops behind the stair (it would cut the treads ahead).
  *
  * A synthetic flight of decks (20 risers of 0.17 m on 0.3 m treads) on flat ground, walked at
  * 24 frames a second, as a film is shot.
@@ -16,7 +17,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, 
   return next(s, c);
 }`)}`, import.meta.url);
 const THREE = await import('three');
-const { createWalker, WALK, STEP_EASE_S, STEP_FLIGHT_EASE_S } = await import('../renderers/web/js/walker.js');
+const { createWalker, WALK, RAMP_HALF_M } = await import('../renderers/web/js/walker.js');
 const { createIntent } = await import('../renderers/web/js/controls/intent.js');
 
 let checks = 0;
@@ -48,7 +49,7 @@ function climb(risers, seconds, dt = 1 / 24) {
   return { w, cams, grounds };
 }
 
-ok(STEP_FLIGHT_EASE_S > STEP_EASE_S, 'a flight eases slower than a lone step');
+ok(RAMP_HALF_M * 2 >= T, 'the floor is averaged over at least a tread');
 
 {
   const { w, cams, grounds } = climb(RISERS, 8);
@@ -63,6 +64,9 @@ ok(STEP_FLIGHT_EASE_S > STEP_EASE_S, 'a flight eases slower than a lone step');
   const worst = Math.max(...rises.slice(1, -1).map((r, i) => Math.abs(r - (rises[i] + rises[i + 2]) / 2) / mean));
   ok(rises.every(r => r > 0), 'the eye rises in every frame of the climb, never holding still between risers');
   ok(worst < 0.25, `and smoothly: no frame's rise jerks more than ${(worst * 100).toFixed(0)}% of the mean from its neighbours'`);
+  // never behind: the eye is never lower over the stair than its feet's own floor allows
+  const behind = Math.max(...cams.map((c, i) => grounds[i] + WALK.eyeHeight - c));
+  ok(behind <= R / 2 + 1e-6, `the eye never trails the climb by more than half a riser (${behind.toFixed(3)} m)`);
   ok(Math.abs(cams.at(-1) - (RISERS * R + WALK.eyeHeight)) < 1e-3 && Math.abs(w.state.eyeY - (RISERS * R + WALK.eyeHeight)) < 1e-9,
     'and the eye settles at its standing height on the landing');
 }
@@ -76,4 +80,4 @@ ok(STEP_FLIGHT_EASE_S > STEP_EASE_S, 'a flight eases slower than a lone step');
   ok(Math.abs(cams[at + settled] - (R + WALK.eyeHeight)) < 0.01, 'a lone step is eased out within a quarter second');
 }
 
-console.log(`PASS: ${checks} checks — the eye glides up a flight and a lone step keeps its quick ease`);
+console.log(`PASS: ${checks} checks — the eye glides up a flight, never trailing it, and a lone step is taken quickly`);

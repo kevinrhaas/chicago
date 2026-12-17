@@ -273,13 +273,13 @@ export function segmentsCross(p0, p1, a, b) {
  *  and how fast: the time constant of the ease, seconds (most of a step in ~0.2 s). */
 export const STEP_EASE_MIN_M = 0.02;
 export const STEP_EASE_S = 0.07;
-/** Kevin 2026-12-17 (the Palmer guest stair, filmed): one riser after another, a flight,
- *  eases over this longer time constant and may lag further, so the eye glides up the line of
- *  the nosings instead of climbing in jerks a riser at a time (on film the wall's lines jumped
- *  at every step). A step within FLIGHT_GAP_S of the last is in a flight; a lone curb keeps
- *  the quick ease. */
-export const STEP_FLIGHT_EASE_S = 0.25;
-export const FLIGHT_GAP_S = 0.6;
+/** Kevin 2026-12-17 (the Palmer guest stair, filmed): on a flight the eye followed every riser,
+ *  a jump at each step, and the wall's lines jumped with it. The eye now rides the mean of the
+ *  floor over RAMP_HALF_M behind and ahead along the way it walks (RAMP_SAMPLES a side), so a
+ *  flight reads as the line of its nosings, a curb as a short rise. Only floors within a step of
+ *  the feet count; it never lags behind the stair, so the near plane stays clear of the treads. */
+export const RAMP_HALF_M = 0.15;
+export const RAMP_SAMPLES = 4;
 
 /** T-3442: the outline the walker keeps a capsule out of at (e, n): a doorway's notched
  *  footprint inside its zone (open or shut as its door is), else the footprint's own. */
@@ -388,8 +388,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     /** T-3442: what is left of the last floor jump, metres, eased out in apply() only. */
     stepEase: 0,
     /** Seconds since the last eased floor jump, and the time constant easing it. */
-    stepAgo: Infinity,
-    stepTau: STEP_EASE_S,
+    rampY: NaN,
+    rampE: 0,
+    rampN: 0,
     /** T-3553: set when the last frame held the visitor off a person. */
     bumped: false,
   };
@@ -501,6 +502,20 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     }
     if (deckY === null) return terrain.walkHeight(e, n);
     return terrain.isWater(e, n) ? deckY : Math.max(deckY, terrain.surfaceHeight(e, n));
+  }
+
+  /** Kevin 2026-12-17: the mean floor over RAMP_HALF_M either side of (e, n) along the way
+   *  last walked; a sample more than a step from the feet counts as the feet's own floor. */
+  function rampAt(e, n, y) {
+    if (!state.rampE && !state.rampN) return y;
+    let sum = 0;
+    for (let k = -RAMP_SAMPLES; k <= RAMP_SAMPLES; k++) {
+      if (!k) continue;
+      const t = RAMP_HALF_M * k / RAMP_SAMPLES;
+      const d = surfaceAt(e + state.rampE * t, n + state.rampN * t) - y;
+      if (Number.isFinite(d) && Math.abs(d) <= WALK.stepUp + 0.05) sum += d;
+    }
+    return y + sum / (2 * RAMP_SAMPLES + 1);
   }
 
   state.groundY = surfaceAt(state.e, state.n);
@@ -727,7 +742,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const below = subsurface?.arrive?.(state.e, state.n);
       if (Number.isFinite(below)) state.groundY = below;
       state.groundY = surfaceAt(state.e, state.n);
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       if (altitude_m !== null) {
         this.setFlying(true);
         state.eyeY = state.groundY + Math.max(FLY.minClearance, altitude_m);
@@ -754,7 +769,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (state.flying) return false;
       state.groundY = surfaceAt(state.e, state.n);
       state.eyeY = state.groundY + WALK.eyeHeight;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       this.apply();
       return true;
     },
@@ -795,7 +810,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const rad = bearing * DEG;
       state.e = te + Math.sin(rad) * distance;
       state.n = tn + Math.cos(rad) * distance;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       state.groundY = surfaceAt(state.e, state.n);
       state.eyeY = state.groundY + WALK.eyeHeight;
 
@@ -824,7 +839,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (next === state.flying) return next;
       state.flying = next;
       state.blocked = false;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       if (!next) {
         // Landing inside a building is possible — nothing pushed you out while
         // you were in the air — so clear the footprints before settling.
@@ -938,6 +953,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         const dz = (fz * f + rz * s) * speed * dt;
 
         const step = walkStride(state.e, state.n, dx, -dz);   // world -z is north
+        const way = Math.hypot(dx, dz);
+        if (way > 1e-6) { state.rampE = dx / way; state.rampN = -dz / way; }
         state.blocked = !step.ok;
         state.e = step.e;
         state.n = step.n;
@@ -972,17 +989,22 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       state.eyeY = state.groundY + WALK.eyeHeight;
       state.altitude = 0;
       // T-3442: and where one does, the camera takes it over STEP_EASE_S, not in a frame.
-      const jump = state.groundY - wasGround;
-      state.stepAgo += Math.max(0, dt);
-      const lag = state.stepTau > STEP_EASE_S ? 1 : 0.5;   // a flight's glide may lag further
-      if (Math.abs(jump) > STEP_EASE_MIN_M && Math.abs(jump) <= WALK.stepUp + 0.05) {
-        state.stepTau = state.stepAgo < FLIGHT_GAP_S
-          ? STEP_FLIGHT_EASE_S : STEP_EASE_S;
-        state.stepAgo = 0;
-        state.stepEase -= jump;
+      // Kevin 2026-12-17: the eye follows the floor's mean along the way walked (RAMP_HALF_M).
+      const eased = wasGround + state.stepEase;
+      // only while the walk carries the visitor on: stopped (or held at a wall or a shut leaf)
+      // the eye settles back over its own floor
+      const along = !state.blocked && Math.hypot(state.e - e0, state.n - n0) > 1e-4;
+      const ramp = along ? rampAt(state.e, state.n, state.groundY) : state.groundY;
+      const jump = ramp - state.rampY;
+      let lag = 0;
+      if (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05) {
+        // the ramp itself is the glide along a walk; anything else eases over STEP_EASE_S
+        lag = Math.abs(jump) > STEP_EASE_MIN_M && !along ? eased - ramp : eased + jump - ramp;
+        lag = Math.abs(lag) < 1e-4 ? 0
+          : Math.max(-0.5, Math.min(0.5, lag * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
       }
-      state.stepEase = Math.abs(state.stepEase) < 1e-4 ? 0
-        : Math.max(-lag, Math.min(lag, state.stepEase * Math.exp(-Math.max(0, dt) / state.stepTau)));
+      state.rampY = ramp;
+      state.stepEase = ramp + lag - state.groundY;
 
       this.apply();
     },
