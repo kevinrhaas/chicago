@@ -192,6 +192,43 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     return true;
   };
 
+  /*
+   * ONE MATERIAL, SEVERAL PROGRAMS (Kevin 2026-12-17, the low-power PC: walking 1904 froze
+   * 1-6 s; its profile put the time in getProgramParameter under this module's own draw, one of
+   * them a person's first skinned draw). Readiness was the material's CURRENT program, but three
+   * keys a program on the mesh as well as the material: a material that had drawn a plain mesh
+   * and then met a skinned, instanced, batched or morphed one, or one receiving shadows, or with
+   * vertex alphas, tangents or more uv sets, was let through and its new program linked inside
+   * the frame. So a material remembers the kinds of mesh it has drawn, and a mesh of a kind it
+   * has not drawn yet is held back and built off the frame, as a new material is. A material
+   * that has drawn nothing through here yet is judged by its program alone, as before.
+   */
+  const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
+  const variantOf = (o) => {
+    const hit = kindCache.get(o);
+    if (hit && hit.geometry === o.geometry && hit.receiveShadow === o.receiveShadow && hit.morph === o.morphTexture) return hit.key;
+    const key = kindKey(o);
+    kindCache.set(o, { geometry: o.geometry, receiveShadow: o.receiveShadow, morph: o.morphTexture, key });
+    return key;
+  };
+  const kindKey = (o) => {
+    const g = o.geometry?.attributes ?? {}, mo = o.geometry?.morphAttributes ?? {};
+    return [o.isBatchedMesh ? (o._colorsTexture ? 2 : 1) : 0,
+      o.isInstancedMesh ? (o.instanceColor ? 2 : 1) + (o.morphTexture ? 4 : 0) : 0, o.isSkinnedMesh ? 1 : 0,
+      mo.position?.length ?? 0, mo.normal?.length ?? 0, mo.color?.length ?? 0, o.receiveShadow ? 1 : 0,
+      g.color?.itemSize === 4 ? 1 : 0, g.tangent ? 1 : 0, g.uv1 ? 1 : 0, g.uv2 ? 1 : 0, g.uv3 ? 1 : 0].join(',');
+  };
+  const drawnKinds = new WeakMap(); // material -> the kinds of mesh it has drawn (variantOf)
+  const drewKind = (material, object) => {
+    let kinds = drawnKinds.get(material);
+    if (!kinds) drawnKinds.set(material, kinds = new Set());
+    kinds.add(variantOf(object));
+  };
+  const newKind = (material, object) => {
+    const kinds = drawnKinds.get(material);
+    return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
+  };
+
   function flush() {
     flushing = false;
     if (shadowQueue.length) flushShadows();
@@ -211,6 +248,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         for (const m of [].concat(o.material)) {
           if (!m) continue;
           if (!ok) drawAnyway.add(m);
+          else drewKind(m, o);
           if (waiting.delete(m)) counters.warmed += ok ? 1 : 0;
           const mp = properties.get(m);
           if (mp.__version !== undefined && mp.__version !== m.version) {
@@ -324,8 +362,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   renderer.renderBufferDirect = function warmedDraw(cam, drawScene, geometry, material, object, group) {
     if (drawScene === null && object && material && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)
       && holdShadow(material, object)) return undefined;
-    if (drawScene === scene && object && material && !drawAnyway.has(material) && owns(object, material)
-      && !ready(material)
+    const world = drawScene === scene && object && material && owns(object, material);
+    if (world && !drawAnyway.has(material)
+      && (!ready(material) || newKind(material, object))
       // X-RAY borrows a ghost twin for this pass only. Like an override it must
       // draw now. By the time flush() runs, object.material is the ordinary
       // material again, so queuing it compiles the wrong shader every frame.
@@ -343,6 +382,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
+    if (world) drewKind(material, object);
     return draw.call(this, cam, drawScene, geometry, material, object, group);
   };
 

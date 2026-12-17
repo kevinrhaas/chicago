@@ -280,6 +280,8 @@ selftest "…and an invented source, a paraphrased citation, a source no record 
 
 step "A patched plain lit material cannot be handed another layer's shader program (T-0053)" \
   node tools/test_program_cache_key.mjs
+step "A material drawn by a second kind of object (skinned, instanced, shadowed) waits for that program to link, not only its first (low-power PC walk freezes)" \
+  node tools/test_program_warm_kinds.mjs
 
 step "The grade colours are one set — gold, silver, bronze — legible on every machine's panel and apart under colour-vision deficiency (T-2671)" \
   node tools/check_grade_colors.mjs

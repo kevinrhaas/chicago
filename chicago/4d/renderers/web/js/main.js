@@ -3377,6 +3377,8 @@ async function boot() {
       out.textContent = `${r.hhmm}${named ? ` — ${named.label.toLowerCase()}` : ''}`
         + (timeState.transient ? ' (the jaunt has set the hour)' : '');
     }
+    // The chip says the same hour, also while Home's card holds the frame loop still.
+    api.timeNav?.paint?.();
   }
   // T-3328: the year chip's day follows a jaunt stop's own date (17 June at the Lalime
   // gate, 6 April at Lee's Place) and goes back to the scene's when the hour is given back.
@@ -9413,6 +9415,9 @@ async function boot() {
         },
         render: state => {
           jauntPanel.render(state);
+          // Low-power PC, 2026-12-17: Home's card stops the frame loop, so the chip (which repaints
+          // on the loop) kept JAUNT and the jaunt's 9:00 AM after the outing ended: repaint it here.
+          api.timeNav?.paint?.();
           // The owner, 2026-11-27: no "Click to look around" over a Jaunt, from its start to its
           // end (a Jaunt parked at Home is not under way; the town is not showing then anyway).
           gesture.setLook({ onJaunt: !!state?.jaunt && state.phase !== 'menu' });
@@ -9745,9 +9750,12 @@ async function boot() {
   // named people, as they would tell it on the scene's day), for "Tell me your story". Read once,
   // the first time someone is asked; no file is none.
   let personOwnWords = null;
+  // Only these residents roots carry the file: asking another scene's logged a 404 on every
+  // first "Tell me your story" (the low-power PC run, Kevin 2026-12-17).
+  const OWN_WORDS_ROOTS = new Set(['residents_1812']);
   async function ownWordsOf(id) {
     const root = String((await peopleDirectory.load())?.residents_root ?? '').replace(/^data\//, '');
-    if (!root || !id) return null;
+    if (!root || !id || !OWN_WORDS_ROOTS.has(root)) return null;
     personOwnWords ??= fetch(new URL(`${root}/own_words.json`, resolveBases().dataBase), { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null)).then((doc) => doc?.words ?? {}).catch(() => ({}));
     return (await personOwnWords)?.[id] ?? null;
