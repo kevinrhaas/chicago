@@ -5174,16 +5174,8 @@ async function boot() {
     a?.life?.attend?.(camera.getWorldPosition(new THREE.Vector3()), 4);
   });
   scene3d.add(api.humans.group);
-  if (contextCity.fairTransit && String(loaded.scene.id ?? YEAR)==='1933') {
-    try {
-      const {mountFairPeople1933}=await import('./fair-people-1933.js');
-      api.fairPeople=await mountFairPeople1933({
-        humans:api.humans,ground:(e,n)=>terrain.surfaceHeight(e,n),detail:detailLevel,
-      });
-    } catch (err) {
-      layerProblems('humans').push(`fair visitors: ${err?.message ?? err}`);
-    }
-  }
+  // Kevin 2026-12-17 ("1933 people are a different blocky model, move to the main real people
+  // model"): the 1933 fair's outings and posts now walk in the shared crowd below, as 1893's do.
   // T-3490: men at a shared duty — a knot talking, a sentry's beat, a rank (human-duties.js).
   // The day engine owns quarters and trips; the duty layer owns a person at their post.
   const sunHour = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
@@ -5550,10 +5542,11 @@ async function boot() {
       }
     }
   }
-  if (daysScene === '1893' && draws('context')) {
+  if ((daysScene === '1893' || (daysScene === '1933' && contextCity?.fairTransit)) && draws('context')) {
     const fair = await import('./fair-people-1893.js');
     fairFooting = fair.fairFooting;
-    const fairPeople = fair.createFairPeople(sunHour);
+    const fairPeople = daysScene === '1933'
+      ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour) : fair.createFairPeople(sunHour);
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
       heightAt: figureGround, assetIds: fairPeople.assetIds, problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });

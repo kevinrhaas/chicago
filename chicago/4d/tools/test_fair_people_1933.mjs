@@ -13,7 +13,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const THREE=await import(new URL('three.module.js',vendor));
 const {GLTFLoader}=await import(new URL('addons/loaders/GLTFLoader.js',vendor));
 const {MeshoptDecoder}=await import(new URL('addons/libs/meshopt_decoder.module.js',vendor));
-const {fairPeople1933}=await import(new URL('renderers/web/js/fair-people-1933.js',here));
+const {fairPeople1933,createFairPeople1933}=await import(new URL('renderers/web/js/fair-people-1933.js',here));
 globalThis.self??=globalThis;
 function geometryOnly(bytes) {
   const n = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + n));
@@ -184,4 +184,28 @@ for(const detail of ['full','light']){
   checkOutings(states);
   layer.dispose();
   console.log(detail,records.length,'positions,',count,'roles, walking, shifts, motion settings and disposal');
+}
+
+// Kevin 2026-12-17: the same outings and posts on the shared people, walked by crowd.js.
+{
+  let hour=12;
+  const source=createFairPeople1933(()=>hour);
+  assert.equal(source.people.length,new Set(source.people.map(p=>p.person)).size);
+  for(const asset of source.assetIds)assert.match(asset,/_1904(_|$)/,'a portable person, not the primitive wardrobe');
+  const walks=source.people.filter(p=>p.path);
+  assert.ok(walks.length>500,'the outings walk');
+  for(const p of walks){
+    assert.ok(Number.isFinite(p.phase)&&p.pace>0,p.person);
+    if(p.record.circuit)assert.equal(p.returnPath,p.path,'a closed circuit is its own way back');
+    else assert.deepEqual(p.returnPath,[...p.path].reverse());
+  }
+  assert.ok(source.people.filter(p=>p.record.child).every(p=>p.asset_id.startsWith('child_')));
+  const eye={e:2200,n:-4400};
+  const near=source.outdoors(eye,150,300);
+  assert.ok(near.length>20&&near.every((p,i)=>!i||near[i-1].d<=p.d),'nearest first');
+  assert.ok(source.outdoors(eye,150,5).length===5);
+  hour=3;
+  assert.ok(source.outdoors(eye,10000,2000).every(p=>p.role!=='visitor'||/Midway|Carter|Paris|Heidelberg|Odditorium|Cyclone|Bozo|Lindy|Flying Turns/i.test(p.site)),
+    'visitors gone at 3 a.m. but the Midway stragglers');
+  console.log('1933 crowd source',source.people.length,'people,',walks.length,'walking');
 }
