@@ -5319,6 +5319,11 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
 
+# Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
+# business district's alleys; the committed placements are what the tool writes.
+step "1871 alley wagons and teams re-lay from the city's alleys (Kevin 2026-12-17)" \
+  python3 tools/lay_alley_stands_1871.py --check
+
 # T-4007 (owner, 2026-12-04: "Do we have a place to live for all 300k people in chicago?"). The 1871
 # city's homes counted against the 1870 census (families and dwellings, Table XXI; occupations, Table
 # XXXII) and Colbert & Chamberlin's 1871 divisions; the committed count is what the tool writes.
