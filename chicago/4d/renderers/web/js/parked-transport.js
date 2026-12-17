@@ -13,6 +13,11 @@ import { disposeLoadedAsset } from './scene-loader.js';
  * nearer, never not at all: horses and carriages are the town's core (owner, 2026-11-10). */
 const REACH = { full: 100, balanced: 65, light: 50 };
 const draws = t => (REACH[t] ?? 0) > 0;
+/** Kevin 2026-12-17 (the 1871 alley wagons, 1871 desktop memory): a row may draw within a
+ *  shorter `reach_m` than its tier's REACH (a wagon down a narrow alley is seen from the alley
+ *  or its mouth), and is then fetched within ROW_LOAD_MARGIN_M of that reach, not the scene's
+ *  whole prefetch margin, so a team behind the business fronts costs nothing until it can be seen. */
+const ROW_LOAD_MARGIN_M = 10;
 
 /** T-3300: with `loadWithin` set, a vehicle's GLB is fetched only once the camera
  * comes within its tier's REACH plus that many metres, not at boot. The 1835 boot
@@ -206,6 +211,8 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   const standIns = new Set();
   const ray = new THREE.Raycaster();
   const deferred = Number.isFinite(loadWithin) && loadWithin >= 0;
+  const reachOf = (row, fallback = 0) => Math.min(REACH[tier] ?? fallback, row?.reach_m ?? Infinity);
+  const marginOf = (row) => Number.isFinite(row?.reach_m) ? Math.min(loadWithin ?? 0, ROW_LOAD_MARGIN_M) : (loadWithin ?? 0);
   const requested = new Set(), finished = new Set();
   const out = { group, instances, replacementIds, retiredIds, records: [], requested,
     // Vehicles asked for and not yet placed (or refused): a scripted view waits on 0.
@@ -258,14 +265,13 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
       lastCamera = camera;
       if (!shown) return;
       if (deferred && (REACH[tier] ?? REACH.full) > 0) {
-        const within = (REACH[tier] ?? REACH.full) + loadWithin;
-        void load(row => horizontalDistance(camera, row) < within);
+        void load(row => horizontalDistance(camera, row) < reachOf(row, REACH.full) + marginOf(row));
       }
       for (const instance of instances) {
         const visible = (REACH[tier] ?? REACH.full) > 0 && !standIns.has(instance.row.id)
-          && camera.position.distanceTo(instance.group.position) < REACH[tier];
+          && camera.position.distanceTo(instance.group.position) < reachOf(instance.row);
         instance.group.visible = visible;
-        if (instance.team && horizontalDistance(camera, instance.row) > (REACH[tier] ?? 0) + (loadWithin ?? 0)) {
+        if (instance.team && horizontalDistance(camera, instance.row) > reachOf(instance.row) + marginOf(instance.row)) {
           instance.teamRevision++; instance.team.dispose(); instance.team = null;
           instance.card = card(instance.row, instance.spec);
           instance.static_support = instance.original_unhitched_static_support ?? instance.static_support;
@@ -351,7 +357,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   function ensureTeam(instance) {
     if (!stationaryTeams || !instance.row.stationary_team || !instance.retainedPole
       || !shown || confidence?.hidden?.reconstructed || !draws(tier) || disposed || !lastCamera
-      || horizontalDistance(lastCamera, instance.row) >= (REACH[tier] ?? 0)
+      || horizontalDistance(lastCamera, instance.row) >= reachOf(instance.row)
       || instance.team || instance.teamAttempted === instance.teamRevision) {
       return instance.teamPending ?? Promise.resolve(instance.team ?? null);
     }
@@ -372,7 +378,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         vehicle: instance.vehicle, midVehicle: instance.midVehicle, dataBase,
         heightAt, confidence });
       if (disposed || !shown || !draws(tier) || instance.teamRevision !== revision
-        || !lastCamera || horizontalDistance(lastCamera, instance.row) >= (REACH[tier] ?? 0)) {
+        || !lastCamera || horizontalDistance(lastCamera, instance.row) >= reachOf(instance.row)) {
         team.dispose(); instance.teamAttempted = null; return null;
       }
       instance.team = team; instance.card = card(instance.row, instance.spec, team);
@@ -425,7 +431,9 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         // (the farm-box master under every covered wagon) decode and upload it once.
         // Light (phones) takes a model's own `file_light` when it names one: the farm-box
         // master's mid level carries a quarter of the near level's texture memory.
-        const file = (tier === 'light' && spec.file_light) || spec.file;
+        // A row marked `light_model` takes it at every tier (the 1871 alley wagons, seen down
+        // an alley, never at a carriage card's distance).
+        const file = ((tier === 'light' || row.light_model) && spec.file_light) || spec.file;
         const assetKey = row.model === 'studebaker_brougham_1893' ? row.model : `file:${file}`;
         let pending = assets.get(assetKey);
         if (!pending) {

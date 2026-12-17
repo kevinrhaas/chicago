@@ -72,6 +72,10 @@ def in_box(p, b, pad):
     return abs(x) <= b["width_m"] / 2 + pad and abs(y) <= b["depth_m"] / 2 + pad
 
 
+# an alley wagon is drawn within this many metres, at every tier that draws parked vehicles
+REACH_M = 40
+
+
 def stands():
     ctx = load(CONTEXT)
     e0, e1, n0, n1 = BOX
@@ -153,6 +157,9 @@ def parked_doc():
                      "note": ("A wagon and its team standing in the alley at a store's back door, where goods came and went "
                               "off the street. The project's photographed farm-box wagon and standing team; the alley, "
                               "the door and the hour are reconstructed (L-1871-alley-stands)."),
+                     # Kevin 2026-12-17 (1871 desktop memory): seen down the alley, not across a
+                     # square: drawn within REACH_M, at the wagon's mid level (a quarter the texture)
+                     "reach_m": REACH_M, "light_model": True,
                      "stationary_team": pair})
     doc["scenes"]["1871"] = rows + tail
     return doc
