@@ -1376,12 +1376,15 @@ ${SKY_COMPOSITE_GLSL}
      */
     setEyeAltitude(m) {
       if (!scene.fog) return;
+      // Kevin 2026-12-17 ("occasional blue lines across the skyline", 1893 and 1933): in steps of
+      // 1/20 the band came on whole at about 55 m, a dark stripe over the horizon in one frame. Now
+      // in steps of 1/400 and from nothing, so it grows in as the eye rises and never snaps.
       const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
-      const a = Math.round(t * t * (3 - 2 * t) * 20) / 20;
+      const a = Math.round(t * t * (3 - 2 * t) * 400) / 400;
       if (a === hazeAltStep) return;
       hazeAltStep = a;
       scene.fog.density = hazeDensityNow();
-      hazeBand = a > 0 ? 0.012 + 0.09 * a : 0;
+      hazeBand = a > 0 ? 0.102 * Math.min(1, a * 8) * (0.12 + 0.88 * a) : 0;
     },
     /**
      * T-4161: falling rain or snow thickens the haze (`density`, a factor, 1 in dry weather) and
