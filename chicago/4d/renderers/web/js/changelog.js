@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3929, ts: '2026-12-17T10:25:18.135Z', date: 'Dec 17, 2026, 4:25 AM CT', title: 'Stairs glide, interiors steady, alley wagons hitched', kind: 'fix',
+    items: [
+      'Crosby\'s chairs and people no longer pop; Palmer House rooms have a way up, with railings and clear double doors.',
+      'Climbing a stair glides smoothly; Go to lands on the widest street, and alley wagons stand with their horses.',
+      'The 1933 fair has real people, and the skyline haze no longer draws lines.',
+    ] },
   { v: 3928, ts: '2026-12-17T06:21:31.353Z', date: 'Dec 17, 2026, 12:21 AM CT', title: 'A softer curve to the fingers', kind: 'improvement',
     items: [
       'Watch John part his hands behind his back. His little fingers stay closer to the others and curl gently as he steps away.',
