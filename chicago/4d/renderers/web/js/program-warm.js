@@ -41,12 +41,13 @@ const NO_TONE_MAPPING = 0; // three's NoToneMapping
 /*
  * A program's FIRST USE costs on its own (the low-power PC, 2026-12-17, round 3: on Edge, ANGLE
  * over D3D11, a program three reports ready still blocks ~100-130 ms the first time its uniforms
- * and attributes are read; a coachman brought six into one frame, a 1.0-1.5 s freeze). After the
- * boot, the draws of programs never used share FIRST_USE_FRAME_MS a frame (the first always
- * goes; the rest draw on the next frames), and the programs nobody has drawn yet are read in the
- * background, one a task with frames between, so most are paid before they come into view.
+ * and attributes are read; a coachman brought six into one frame, a 1.0-1.5 s freeze). Round 4
+ * paced first uses in the frame instead: worse, since one read alone took 0.5-0.8 s behind the
+ * GPU process's frames, and the extra holds pushed a carriage past its give-up. So the boot reads
+ * every program it built while the loader still shows (`primeBoot`), when the GPU has no frames
+ * queued, and after it programs built later are read in the background, newest first.
  */
-const FIRST_USE_FRAME_MS = 40;
+const BOOT_PRIME_MS = 45000; // the boot reads programs at most this long; the rest go to the background
 const PRIME_TASK_MS = 8;   // a background task reads programs until it has spent this long
 const PRIME_SLOW_MS = 20;  // a read that took longer lets PRIME_FRAMES frames go by before the next
 const PRIME_FRAMES = 2;
@@ -156,7 +157,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
   const changeNow = async (changes) => { for (const [m, c] of changes) c.change(m); };
-  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, afterBoot() {}, dispose() {} };
+  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, primeBoot: async () => ({ read: 0, ms: 0 }), afterBoot() {}, dispose() {} };
 
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
@@ -179,15 +180,15 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     }
   }
   const used = new WeakSet();     // programs whose uniforms and attributes have been read (drawn, or primed)
-  let paced = false;              // after the boot: first uses are paced, the rest primed in the background
-  let useFrame = -1, useSpent = 0;
+  let paced = false;              // after the boot: programs nobody drew yet are read in the background
   let primeStop = false, primeTimer = null;
   const nextFrame = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16));
   /** One background task: read the next programs never used, until PRIME_TASK_MS is spent. */
   function primeSome() {
     primeTimer = null;
     if (primeStop) return;
-    const list = renderer.info?.programs ?? [];
+    // Newest first: a program built after the boot is for something about to come into view.
+    const list = [...(renderer.info?.programs ?? [])].reverse();
     const start = performance.now();
     let slow = false, left = false;
     for (const program of list) {
@@ -457,25 +458,16 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
-    if (!world) return draw.call(this, cam, drawScene, geometry, material, object, group);
-    const program = properties.get(material)?.currentProgram;
-    const first = paced && program && !retired(program) && !used.has(program) && program.isReady();
-    if (first) {
-      const frame = renderer.info?.render?.frame ?? 0;
-      if (frame !== useFrame) { useFrame = frame; useSpent = 0; }
-      else if (useSpent >= FIRST_USE_FRAME_MS && material.defines?.CHICAGO_GHOST_PASS === undefined) {
-        counters.firstUseHeld = (counters.firstUseHeld ?? 0) + 1;
-        return undefined; // drawn on a coming frame, when its turn to be read comes
-      }
+    if (!world) {
+      const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+      const program = material ? properties.get(material)?.currentProgram : undefined;
+      if (program) used.add(program); // a pass outside the world read it: the primer skips it
+      return result;
     }
     drewKind(material, object);
-    const t0 = first ? performance.now() : 0;
     const result = draw.call(this, cam, drawScene, geometry, material, object, group);
     const mp = properties.get(material);
-    if (mp?.currentProgram) {
-      if (first && mp.currentProgram === program) useSpent += performance.now() - t0;
-      used.add(mp.currentProgram);
-    }
+    if (mp?.currentProgram) used.add(mp.currentProgram);
     if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
     return result;
   };
@@ -483,7 +475,31 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   return {
     active,
     counters,
-    /** After the boot's first frame: pace first uses, and read the programs nobody drew yet in the background. */
+    /**
+     * Before the first frame, while the loader still paints: read every program the boot built
+     * that nobody has drawn, waiting on any still linking, for at most `budgetMs`. `pause()` may
+     * return a promise to let the loader paint between reads. Resolves to { read, ms }.
+     */
+    async primeBoot({ pause, budgetMs = BOOT_PRIME_MS } = {}) {
+      const start = performance.now();
+      let read = 0;
+      for (;;) {
+        let waitingOn = 0, did = false;
+        for (const program of [...(renderer.info?.programs ?? [])]) {
+          if (used.has(program) || retired(program)) continue;
+          if (!program.isReady()) { waitingOn += 1; continue; }
+          try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+          used.add(program); read += 1; did = true;
+          const p = pause?.(); await (p ?? new Promise((r) => setTimeout(r, 0)));
+          if (performance.now() - start > budgetMs) break;
+        }
+        if (!waitingOn || performance.now() - start > budgetMs) break;
+        if (!did) await new Promise((r) => setTimeout(r, 20));
+      }
+      counters.bootPrimed = read;
+      return { read, ms: Math.round(performance.now() - start) };
+    },
+    /** After the boot's first frame: read the programs built since, nobody drew yet, in the background. */
     afterBoot() {
       if (paced) return;
       paced = true;
