@@ -12,14 +12,16 @@ rights and are not shown as evidence about the scene.
 | `1812.webp`, `1812-800.webp` | `site/media/films/1812-dawn.jpg` | the 1812 scene at dawn |
 | `1871.webp`, `1871-800.webp` | `site/media/films/1871-fire-night.jpg` | the 1871 scene, the fire at night |
 
-The 1893 preview uses Raymond & Whitcomb’s April 1893 map of the fairgrounds and vicinity,
-held by the University of Chicago Library. The two WebP images show a portion of the
-public-domain sheet. [Map of the World’s Columbian Exposition grounds and vicinity](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html)
+The two fair previews (Kevin, 2026-12-17: update the 1893 and 1933 cards) are frames of this project's own
+renders, filmed on 2026-12-17 for the trailer at detail Full (chicago-evidence, `trailer-1217/`):
 
-The 1933 preview uses an April 1933 Sanborn Map Company plan, *A Century of Progress
-International Exposition, Burnham Park, Chicago, Ill.*, view 2 of 5 (`01790_1933-0002.jp2`).
-`1933.webp` and `1933-800.webp` show the fair lagoon and Hall of Science from the same crop.
-Credit Library of Congress, Geography and Map Division, Sanborn Maps Collection.
-[Exact scan view](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) · [Public-domain collection rights](https://www.loc.gov/collections/sanborn-maps/about-this-collection/rights-and-access/)
+| still | take it was cut from | what it shows |
+|---|---|---|
+| `1893.webp`, `1893-800.webp` | `trailer-1217/takes/1893-fair-sweep.mp4`, 60 % in | the 1893 preview, over the Grand Basin toward the Administration Building |
+| `1933.webp`, `1933-800.webp` | `trailer-1217/plates/1933-lagoonPass.mp4`, 60 % in | the 1933 preview, a Sky Ride car over the lagoon |
+
+Until then the two tiles showed the Raymond & Whitcomb 1893 map of the fairgrounds (University of Chicago
+Library) and the April 1933 Sanborn plan of Burnham Park (Library of Congress), from when the previews
+were terrain only.
 
 `tools/test_launch_page.mjs` holds each still under 90 KB and fails on a still no tile uses.
