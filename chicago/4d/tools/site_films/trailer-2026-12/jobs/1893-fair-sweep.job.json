@@ -1,0 +1,51 @@
+{
+ "id": "1893-fair-sweep",
+ "seconds": 10,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; const gs=[[5255,-11880],[5200,-11887],[5160,-11891],[5140,-11894],[5080,-11900]].map(([e,n])=>{api.walker.teleport({local_e:e,local_n:n,altitude_m:30}); return +api.walker.state.groundY.toFixed(2)}); window.__absBase=gs[0]; await api.timeOfDay.set('12:40'); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {gs, base: window.__absBase, t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, w: api.weather.current.key}",
+ "keys": [
+  {
+   "e": 5255,
+   "n": -11880,
+   "alt": 28,
+   "look": [
+    4760,
+    -11872,
+    20
+   ]
+  },
+  {
+   "e": 5200,
+   "n": -11887,
+   "alt": 31,
+   "look": [
+    4760,
+    -11868,
+    20
+   ]
+  },
+  {
+   "e": 5140,
+   "n": -11894,
+   "alt": 35,
+   "look": [
+    4760,
+    -11862,
+    19
+   ]
+  },
+  {
+   "e": 5080,
+   "n": -11900,
+   "alt": 39,
+   "look": [
+    4760,
+    -11852,
+    18
+   ]
+  }
+ ]
+}

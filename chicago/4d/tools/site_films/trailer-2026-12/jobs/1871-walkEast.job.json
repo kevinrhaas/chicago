@@ -1,0 +1,41 @@
+{
+ "id": "1871-walkEast",
+ "seconds": 3.5,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "14:27",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/walkEast.json)",
+ "setup": "await api.timeOfDay.set('14:27');await (async (e,n,alt,yaw,pitch)=>{api.setFly(true);api.walker.teleport({local_e:e,local_n:n,altitude_m:alt,yaw_deg:yaw,pitch_deg:pitch});for(let i=0;i<48;i++){api.step();await new Promise(r=>setTimeout(r,24))}})(585,-399,1.7,90,0);api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 585.0,
+   "n": -399.0,
+   "alt": 1.7,
+   "yaw": 90.0,
+   "pitch": 0.0
+  },
+  {
+   "e": 586.5,
+   "n": -399.0,
+   "alt": 1.7,
+   "yaw": 90.0,
+   "pitch": 0.0
+  },
+  {
+   "e": 588.0,
+   "n": -399.0,
+   "alt": 1.7,
+   "yaw": 82.0,
+   "pitch": 1.0
+  },
+  {
+   "e": 588.5,
+   "n": -399.0,
+   "alt": 1.7,
+   "yaw": 64.0,
+   "pitch": 2.0
+  }
+ ]
+}

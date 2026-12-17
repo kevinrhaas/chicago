@@ -12450,6 +12450,16 @@ async function boot() {
   // program is ready, its link started off the frame, instead of the frame waiting on the link.
   // `?warm=0` draws as before, for comparison.
   api.programWarm = warmBeforeDraw(renderer, { scene: scene3d, camera, enabled: params.get('warm') !== '0' });
+  // The low-power PC, 2026-12-17: on Edge (ANGLE over D3D11) a ready program's first use still
+  // blocks 0.1-0.8 s, and a coachman walking into view brought several into one frame. Every
+  // program the boot built is read here, behind the loader (program-warm.js primeBoot).
+  // `?bootprime=0` leaves them to their first draw, for comparison.
+  if (params.get('bootprime') !== '0') {
+    performance.mark('boot-prime:start');
+    const primed = await api.programWarm.primeBoot({ pause: bootCheckpoint });
+    performance.measure('boot-prime', 'boot-prime:start');
+    if (primed.read) console.info(`[4D Chicago] read ${primed.read} programs before the first frame in ${primed.ms} ms`);
+  }
   // Bill's PC, 2026-11-29: 1871's Great Fire brings two point lights (city-fire.js) the first
   // time a jaunt or the fire clock sets the city burning, and every lit material relinked inside
   // that frame: a 17 s freeze on the UHD 630. Their programs are linked in the background once
@@ -12939,6 +12949,9 @@ async function boot() {
   // Install the hooks only after the final startup geometry is in the scene.
   refreshGlessnerOcclusion();
   api.ready = true;
+  // The low-power PC, 2026-12-17: from here the programs built after the boot that nobody has
+  // drawn yet are read in the background (program-warm.js).
+  api.programWarm?.afterBoot?.();
   // The owner's phone, 2026-12-02: 1871 at Light lets go of its layers' page pictures once the GPU
   // holds them, and again now and then for the ones a walk uploads later (upload-release.js).
   if (YEAR === '1871') {

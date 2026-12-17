@@ -1,0 +1,51 @@
+{
+ "id": "1812-land-low",
+ "seconds": 9,
+ "fps": 24,
+ "settle": 16,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "await api.timeOfDay.set('08:20',{date:'1812-08-15'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, w: api.weather.current.key}",
+ "keys": [
+  {
+   "e": 1123,
+   "n": 12,
+   "alt": 9,
+   "look": [
+    1152,
+    215,
+    6
+   ]
+  },
+  {
+   "e": 1131,
+   "n": 65,
+   "alt": 8.4,
+   "look": [
+    1152,
+    218,
+    6
+   ]
+  },
+  {
+   "e": 1140,
+   "n": 118,
+   "alt": 7.7,
+   "look": [
+    1152,
+    222,
+    6
+   ]
+  },
+  {
+   "e": 1148,
+   "n": 166,
+   "alt": 7,
+   "look": [
+    1152,
+    226,
+    6
+   ]
+  }
+ ]
+}

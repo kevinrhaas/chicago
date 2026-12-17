@@ -38,6 +38,20 @@ const GIVE_UP_MS = 4000;
  */
 const SKINNED_GIVE_UP_MS = 12000;
 const NO_TONE_MAPPING = 0; // three's NoToneMapping
+/*
+ * A program's FIRST USE costs on its own (the low-power PC, 2026-12-17, round 3: on Edge, ANGLE
+ * over D3D11, a program three reports ready still blocks ~100-130 ms the first time its uniforms
+ * and attributes are read; a coachman brought six into one frame, a 1.0-1.5 s freeze). Round 4
+ * paced first uses in the frame instead: worse, since one read alone took 0.5-0.8 s behind the
+ * GPU process's frames, and the extra holds pushed a carriage past its give-up. So the boot reads
+ * every program it built while the loader still shows (`primeBoot`), when the GPU has no frames
+ * queued, and after it programs built later are read in the background, newest first; a draw
+ * that meets one still unread waits while it is read in a task of its own (round 5).
+ */
+const BOOT_PRIME_MS = 45000; // the boot reads programs at most this long; the rest go to the background
+const PRIME_TASK_MS = 8;   // a background task reads programs until it has spent this long
+const PRIME_SLOW_MS = 20;  // a read that took longer lets PRIME_FRAMES frames go by before the next
+const PRIME_FRAMES = 2;
 const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManagement), which a target is drawn in
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
@@ -144,7 +158,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
   const changeNow = async (changes) => { for (const [m, c] of changes) c.change(m); };
-  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, dispose() {} };
+  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, primeBoot: async () => ({ read: 0, ms: 0 }), afterBoot() {}, dispose() {} };
 
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
@@ -166,6 +180,63 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (pending.size) await new Promise((r) => setTimeout(r, 10));
     }
   }
+  const used = new WeakSet();     // programs whose uniforms and attributes have been read (drawn, or primed)
+  let paced = false;              // after the boot: programs nobody drew yet are read in the background
+  let primeStop = false, primeTimer = null;
+  const nextFrame = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16));
+  /** One background task: read the next programs never used, until PRIME_TASK_MS is spent. */
+  function primeSome() {
+    primeTimer = null;
+    if (primeStop) return;
+    // Newest first: a program built after the boot is for something about to come into view.
+    const list = [...(renderer.info?.programs ?? [])].reverse();
+    const start = performance.now();
+    let slow = false, left = false;
+    for (const program of list) {
+      if (used.has(program) || retired(program)) continue;
+      if (!program.isReady()) { left = true; continue; }
+      if (performance.now() - start > PRIME_TASK_MS) { left = true; break; }
+      const t0 = performance.now();
+      try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+      used.add(program); counters.primed = (counters.primed ?? 0) + 1;
+      if (performance.now() - t0 > PRIME_SLOW_MS) { slow = true; left = true; break; }
+    }
+    // Programs keep coming (a walk builds more): look again now and then, sooner while some wait.
+    const again = () => { if (!primeStop && primeTimer === null) primeTimer = setTimeout(primeSome, left ? 0 : 1000); };
+    if (slow) { let n = PRIME_FRAMES; const tick = () => (--n > 0 ? nextFrame(tick) : again()); nextFrame(tick); }
+    else again();
+  }
+  /*
+   * Round 5 (the low-power PC, 2026-12-17): the boot's own programs are read before the first frame,
+   * but a coachman's and his brougham's are built after the boot, and their first draws still read
+   * several in one frame (1.1-2.7 s on Edge). So after the boot a world draw whose program is linked
+   * but never read is held, and the program is read in a task of its own, one a task, a frame between
+   * slow ones: a long freeze becomes a few short ones, and the draw comes a frame or two later.
+   */
+  const toRead = new Set();
+  const unreadFrom = new WeakMap(); // material -> the frame its unread program first held it
+  const UNREAD_FRAMES = 12;
+  let readTimer = null;
+  function readNext() {
+    readTimer = null;
+    if (primeStop) return;
+    for (const program of toRead) {
+      toRead.delete(program);
+      if (used.has(program) || retired(program)) continue;
+      const t0 = performance.now();
+      try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+      used.add(program); counters.readHeld = (counters.readHeld ?? 0) + 1;
+      const slow = performance.now() - t0 > PRIME_SLOW_MS;
+      // After a slow read, a frame's time before the next (a timer, not a frame callback: those stop
+      // while the page draws no frames, and the held draws would wait for ever).
+      if (toRead.size) readTimer = setTimeout(readNext, slow ? 16 : 0);
+      return;
+    }
+  }
+  const readSoon = (program) => {
+    toRead.add(program);
+    if (readTimer === null) readTimer = setTimeout(readNext, 0);
+  };
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
   const queued = new Set();       // objects to compile at the next flush
@@ -419,10 +490,33 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
-    if (!world) return draw.call(this, cam, drawScene, geometry, material, object, group);
+    if (paced && world && !drawAnyway.has(material) && material.defines?.CHICAGO_GHOST_PASS === undefined) {
+      const program = properties.get(material)?.currentProgram;
+      if (program && !used.has(program) && !retired(program) && program.isReady()) {
+        const now = performance.now(), frame = renderer.info?.render?.frame ?? 0;
+        const since = waiting.get(material);
+        if (since === undefined) { waiting.set(material, now); unreadFrom.set(material, frame); }
+        // Given up only after the time AND some frames: a read waits for a task between frames,
+        // and several frames drawn in one task (a harness) must not use its time up.
+        if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)
+          || frame - (unreadFrom.get(material) ?? frame) < UNREAD_FRAMES) {
+          counters.unreadHeld = (counters.unreadHeld ?? 0) + 1;
+          readSoon(program);
+          return undefined;
+        }
+        waiting.delete(material); counters.gaveUp += 1;
+      } else if (program && used.has(program) && waiting.has(material) && !compiling.has(object)) waiting.delete(material);
+    }
+    if (!world) {
+      const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+      const program = material ? properties.get(material)?.currentProgram : undefined;
+      if (program) used.add(program); // a pass outside the world read it: the primer skips it
+      return result;
+    }
     drewKind(material, object);
     const result = draw.call(this, cam, drawScene, geometry, material, object, group);
     const mp = properties.get(material);
+    if (mp?.currentProgram) used.add(mp.currentProgram);
     if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
     return result;
   };
@@ -430,6 +524,36 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   return {
     active,
     counters,
+    /**
+     * Before the first frame, while the loader still paints: read every program the boot built
+     * that nobody has drawn, waiting on any still linking, for at most `budgetMs`. `pause()` may
+     * return a promise to let the loader paint between reads. Resolves to { read, ms }.
+     */
+    async primeBoot({ pause, budgetMs = BOOT_PRIME_MS } = {}) {
+      const start = performance.now();
+      let read = 0;
+      for (;;) {
+        let waitingOn = 0, did = false;
+        for (const program of [...(renderer.info?.programs ?? [])]) {
+          if (used.has(program) || retired(program)) continue;
+          if (!program.isReady()) { waitingOn += 1; continue; }
+          try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+          used.add(program); read += 1; did = true;
+          const p = pause?.(); await (p ?? new Promise((r) => setTimeout(r, 0)));
+          if (performance.now() - start > budgetMs) break;
+        }
+        if (!waitingOn || performance.now() - start > budgetMs) break;
+        if (!did) await new Promise((r) => setTimeout(r, 20));
+      }
+      counters.bootPrimed = read;
+      return { read, ms: Math.round(performance.now() - start) };
+    },
+    /** After the boot's first frame: read the programs built since, nobody drew yet, in the background. */
+    afterBoot() {
+      if (paced) return;
+      paced = true;
+      primeTimer = setTimeout(primeSome, 0);
+    },
     /**
      * `changes`: Map of material -> { change(material), objects: [the meshes drawing it] }. Each
      * change is first made to a copy of its material (the same hooks, so the same program key
@@ -555,6 +679,6 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       // the welcome. The links still run off the frame; this resolves once every one is ready.
       await compileSliced(stand, target);
     },
-    dispose() { if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
+    dispose() { primeStop = true; if (primeTimer !== null) clearTimeout(primeTimer); if (readTimer !== null) clearTimeout(readTimer); if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
   };
 }

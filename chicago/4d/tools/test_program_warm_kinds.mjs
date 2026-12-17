@@ -103,4 +103,76 @@ clock += 8000; frame(personMesh);
 ok(drawn.at(-1) === personMesh, 'and the person is drawn anyway after 12 s, so nobody is held for ever');
 performance.now = realNow; r.ready = true;
 
+// The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
+// PC's Edge, up to 0.8 s once frames are queued) before the first frame; draws are never held for
+// a first use (round 4 held them, and a carriage went past its give-up); later programs are read in
+// the background, and a program another pass drew is never read again.
+{
+  let now = 0;
+  const realNow2 = performance.now.bind(performance);
+  performance.now = () => now;
+  const programs = [], reads = [];
+  const programOf = new Map();
+  const programFor = (m, ready = true) => {
+    if (!programOf.has(m)) {
+      let read = false;
+      const p = { ready, isReady() { return p.ready; }, getUniforms() { if (!read) { read = true; reads.push(p); now += 110; } return {}; }, getAttributes() { return {}; } };
+      programOf.set(m, p); programs.push(p);
+    }
+    return programOf.get(m);
+  };
+  const scene2 = new THREE.Scene(), other = new THREE.Scene(), drawn2 = [];
+  const r2 = {
+    extensions: { has: () => true }, info: { programs, render: { frame: 0 } },
+    toneMapping: 4, outputColorSpace: 'srgb',
+    properties: { get: (m) => ({ currentProgram: programFor(m), __version: m.version, toneMapping: 4, outputColorSpace: 'srgb' }) },
+    async compileAsync() {}, compile() { return new Set(); },
+    renderBufferDirect(c, w, g, m, o) { programFor(m).getUniforms(); drawn2.push(o); },
+    getRenderTarget() { return null; }, getActiveCubeFace() { return 0; }, getActiveMipmapLevel() { return 0; },
+  };
+  const meshes = [0, 1, 2].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...meshes);
+  const warm2 = warmBeforeDraw(r2, { scene: scene2, camera: cam });
+  const post = new THREE.MeshBasicMaterial(), postMesh = new THREE.Mesh(new THREE.BoxGeometry(), post);
+  r2.renderBufferDirect(cam, other, postMesh.geometry, post, postMesh); // a pass outside the world
+  for (const m of meshes) programFor(m.material);
+  const late = new THREE.MeshStandardMaterial(); programFor(late, false); // still linking
+  setTimeout(() => { programOf.get(late).ready = true; }, 30);
+  const pauses = [];
+  const primed = await warm2.primeBoot({ pause: () => { pauses.push(reads.length); } });
+  ok(primed.read === 4 && meshes.every((m) => reads.includes(programOf.get(m.material))) && reads.includes(programOf.get(late)),
+    'the boot reads every program it built, waiting for one still linking');
+  ok(reads.filter((p) => p === programOf.get(post)).length === 1 && pauses.length === 4, 'not one another pass drew, and the loader may paint between reads');
+  // after the boot, a draw whose program is linked but never read waits while it is read in a task
+  // of its own (round 5: a coachman's programs, built after the boot, read several in one frame)
+  warm2.afterBoot();
+  const fresh = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...fresh);
+  for (const m of fresh) programFor(m.material);
+  drawn2.length = 0;
+  const readsBefore = reads.length;
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(drawn2.length === 0 && reads.length === readsBefore && warm2.counters.unreadHeld === 4, 'after the boot an unread program is not read inside the frame: its draw waits');
+  for (let i = 0; i < 20 && fresh.some((m) => !reads.includes(programOf.get(m.material))); i += 1) await new Promise((res) => setTimeout(res, 20));
+  ok(fresh.every((m) => reads.includes(programOf.get(m.material))), 'each is read in a task of its own');
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(fresh.every((m) => drawn2.includes(m)), 'and drawn on the next frame');
+  // the background reads a program nobody drew
+  const unseen = new THREE.MeshStandardMaterial(); programFor(unseen);
+  const before = reads.length;
+  for (let i = 0; i < 6 && !reads.includes(programOf.get(unseen)); i += 1) await new Promise((res) => setTimeout(res, 1100));
+  ok(reads.length > before && reads.includes(programOf.get(unseen)), 'a program built after the boot and never drawn is read in the background');
+  // a budget bounds the boot's reads
+  warm2.dispose();
+  const warm3 = warmBeforeDraw(r2, { scene: scene2, camera: cam });
+  const more = [0, 1, 2, 3, 4].map(() => new THREE.MeshStandardMaterial()); for (const m of more) programFor(m);
+  await warm3.primeBoot({ budgetMs: 200 });
+  const moreRead = more.filter((m) => reads.includes(programOf.get(m))).length;
+  ok(moreRead >= 1 && moreRead < 5, 'the boot stops reading at its budget and leaves the rest to the background');
+  warm3.dispose();
+  performance.now = realNow2;
+}
+
 console.log(`PASS: ${checks} checks — a material's new kind of mesh is built off the frame, not linked inside it`);

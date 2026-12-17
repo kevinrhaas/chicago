@@ -1,0 +1,27 @@
+{
+ "id": "1871-shoppers",
+ "seconds": 3.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Sep 29 morning, inherited",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/shoppers.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 595.0,
+   "n": -114.0,
+   "alt": 1.72,
+   "yaw": 157.0,
+   "pitch": 2.0
+  },
+  {
+   "e": 601.0,
+   "n": -114.0,
+   "alt": 1.72,
+   "yaw": 157.0,
+   "pitch": 2.0
+  }
+ ]
+}

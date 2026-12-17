@@ -1,0 +1,8 @@
+{
+  "title": "No pause when new people walk into view",
+  "kind": "fix",
+  "items": [
+    "On slower PCs, a coachman or carriage coming into view no longer stops your walk.",
+    "Loading 1904 no longer stalls for seconds while the stock-yard pens get their windows and doors."
+  ]
+}
