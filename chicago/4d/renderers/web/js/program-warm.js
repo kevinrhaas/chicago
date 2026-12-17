@@ -31,6 +31,14 @@
  */
 
 const GIVE_UP_MS = 4000;
+/*
+ * A person (a skinned mesh) waits longer (the low-power PC, 2026-12-17, round 2: on Edge the
+ * first coachman's skin gave up at 4 s with 40 batches queued and its link then blocked the
+ * frame 1.7 s). Someone stepping into view a few seconds late is not noticed; a frozen walk is.
+ */
+const SKINNED_GIVE_UP_MS = 12000;
+const NO_TONE_MAPPING = 0; // three's NoToneMapping
+const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManagement), which a target is drawn in
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
 
@@ -163,6 +171,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const queued = new Set();       // objects to compile at the next flush
   const compiling = new WeakSet(); // objects whose compile is in flight
   let camera = worldCamera, flushing = false;
+  let worldTarget = null;   // the render target the world's held draws were drawn into
+  let worldLights = null;   // the world's lights state, as three last stamped a world draw's material
 
   const owns = (object, material) => object.material === material
     || (Array.isArray(object.material) && object.material.includes(material));
@@ -229,6 +239,27 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
   };
 
+  /*
+   * A PROGRAM SWITCH THE MATERIAL DOES NOT SHOW (the low-power PC, 2026-12-17, round 2: a
+   * coachman's hair linked 389 ms inside the frame though its program was ready and his kind
+   * of mesh drawn). Besides the mesh, three changes a material's program when the frame's state
+   * is not the one its program was built in: the lights, the target's colour space and tone
+   * mapping, the fog. A material last built elsewhere (another scene's lights, a bake into a
+   * target) still holds a ready program, the wrong one. Read the state three stamped on it
+   * against the world's own, and hold it back while the right one is built.
+   */
+  const switching = (material, drawScene) => {
+    const mp = properties.get(material);
+    if (!mp || retired(mp.currentProgram)) return false;
+    if (mp.needsLights && worldLights !== null && mp.lightsStateVersion !== worldLights) return true;
+    const rt = renderer.getRenderTarget?.() ?? null, xr = rt?.isXRRenderTarget === true;
+    const space = rt === null ? renderer.outputColorSpace : xr ? rt.texture.colorSpace : WORKING_SPACE;
+    if (mp.outputColorSpace !== undefined && space !== undefined && mp.outputColorSpace !== space) return true;
+    const tone = material.toneMapped && (rt === null || xr) ? renderer.toneMapping : NO_TONE_MAPPING;
+    if (mp.toneMapping !== undefined && tone !== undefined && mp.toneMapping !== tone) return true;
+    return material.fog === true && 'fog' in mp && mp.fog !== (drawScene.fog ?? null);
+  };
+
   function flush() {
     flushing = false;
     if (shadowQueue.length) flushShadows();
@@ -261,7 +292,13 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (!ok) counters.failed += 1;
     };
     let job;
-    try { job = renderer.compileAsync(root, camera, scene); } catch { done(false); return; }
+    // Built for the target the world draws into (a program's key reads it), as the shadows are.
+    const before = renderer.getRenderTarget?.() ?? null, face = renderer.getActiveCubeFace?.() ?? 0, mip = renderer.getActiveMipmapLevel?.() ?? 0;
+    const retarget = before !== worldTarget && typeof renderer.setRenderTarget === 'function';
+    try {
+      if (retarget) renderer.setRenderTarget(worldTarget);
+      job = renderer.compileAsync(root, camera, scene);
+    } catch { done(false); return; } finally { if (retarget) renderer.setRenderTarget(before, face, mip); }
     job.then(() => done(true), () => done(false));
   }
 
@@ -364,7 +401,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       && holdShadow(material, object)) return undefined;
     const world = drawScene === scene && object && material && owns(object, material);
     if (world && !drawAnyway.has(material)
-      && (!ready(material) || newKind(material, object))
+      && (!ready(material) || newKind(material, object) || switching(material, drawScene))
       // X-RAY borrows a ghost twin for this pass only. Like an override it must
       // draw now. By the time flush() runs, object.material is the ordinary
       // material again, so queuing it compiles the wrong shader every frame.
@@ -372,9 +409,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       const now = performance.now();
       const since = waiting.get(material);
       if (since === undefined) waiting.set(material, now);
-      if (since === undefined || now - since < GIVE_UP_MS) {
+      if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)) {
         counters.deferredDraws += 1;
-        camera = cam;
+        camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null;
         if (!compiling.has(object)) queued.add(object);
         // After this render returns: compile() resets the render state a draw is using.
         if (!flushing) { flushing = true; queueMicrotask(flush); }
@@ -382,8 +419,12 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
-    if (world) drewKind(material, object);
-    return draw.call(this, cam, drawScene, geometry, material, object, group);
+    if (!world) return draw.call(this, cam, drawScene, geometry, material, object, group);
+    drewKind(material, object);
+    const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+    const mp = properties.get(material);
+    if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
+    return result;
   };
 
   return {
