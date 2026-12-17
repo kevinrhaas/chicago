@@ -31,6 +31,14 @@
  */
 
 const GIVE_UP_MS = 4000;
+/*
+ * A person (a skinned mesh) waits longer (the low-power PC, 2026-12-17, round 2: on Edge the
+ * first coachman's skin gave up at 4 s with 40 batches queued and its link then blocked the
+ * frame 1.7 s). Someone stepping into view a few seconds late is not noticed; a frozen walk is.
+ */
+const SKINNED_GIVE_UP_MS = 12000;
+const NO_TONE_MAPPING = 0; // three's NoToneMapping
+const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManagement), which a target is drawn in
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
 
@@ -163,6 +171,8 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const queued = new Set();       // objects to compile at the next flush
   const compiling = new WeakSet(); // objects whose compile is in flight
   let camera = worldCamera, flushing = false;
+  let worldTarget = null;   // the render target the world's held draws were drawn into
+  let worldLights = null;   // the world's lights state, as three last stamped a world draw's material
 
   const owns = (object, material) => object.material === material
     || (Array.isArray(object.material) && object.material.includes(material));
@@ -192,6 +202,64 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     return true;
   };
 
+  /*
+   * ONE MATERIAL, SEVERAL PROGRAMS (Kevin 2026-12-17, the low-power PC: walking 1904 froze
+   * 1-6 s; its profile put the time in getProgramParameter under this module's own draw, one of
+   * them a person's first skinned draw). Readiness was the material's CURRENT program, but three
+   * keys a program on the mesh as well as the material: a material that had drawn a plain mesh
+   * and then met a skinned, instanced, batched or morphed one, or one receiving shadows, or with
+   * vertex alphas, tangents or more uv sets, was let through and its new program linked inside
+   * the frame. So a material remembers the kinds of mesh it has drawn, and a mesh of a kind it
+   * has not drawn yet is held back and built off the frame, as a new material is. A material
+   * that has drawn nothing through here yet is judged by its program alone, as before.
+   */
+  const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
+  const variantOf = (o) => {
+    const hit = kindCache.get(o);
+    if (hit && hit.geometry === o.geometry && hit.receiveShadow === o.receiveShadow && hit.morph === o.morphTexture) return hit.key;
+    const key = kindKey(o);
+    kindCache.set(o, { geometry: o.geometry, receiveShadow: o.receiveShadow, morph: o.morphTexture, key });
+    return key;
+  };
+  const kindKey = (o) => {
+    const g = o.geometry?.attributes ?? {}, mo = o.geometry?.morphAttributes ?? {};
+    return [o.isBatchedMesh ? (o._colorsTexture ? 2 : 1) : 0,
+      o.isInstancedMesh ? (o.instanceColor ? 2 : 1) + (o.morphTexture ? 4 : 0) : 0, o.isSkinnedMesh ? 1 : 0,
+      mo.position?.length ?? 0, mo.normal?.length ?? 0, mo.color?.length ?? 0, o.receiveShadow ? 1 : 0,
+      g.color?.itemSize === 4 ? 1 : 0, g.tangent ? 1 : 0, g.uv1 ? 1 : 0, g.uv2 ? 1 : 0, g.uv3 ? 1 : 0].join(',');
+  };
+  const drawnKinds = new WeakMap(); // material -> the kinds of mesh it has drawn (variantOf)
+  const drewKind = (material, object) => {
+    let kinds = drawnKinds.get(material);
+    if (!kinds) drawnKinds.set(material, kinds = new Set());
+    kinds.add(variantOf(object));
+  };
+  const newKind = (material, object) => {
+    const kinds = drawnKinds.get(material);
+    return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
+  };
+
+  /*
+   * A PROGRAM SWITCH THE MATERIAL DOES NOT SHOW (the low-power PC, 2026-12-17, round 2: a
+   * coachman's hair linked 389 ms inside the frame though its program was ready and his kind
+   * of mesh drawn). Besides the mesh, three changes a material's program when the frame's state
+   * is not the one its program was built in: the lights, the target's colour space and tone
+   * mapping, the fog. A material last built elsewhere (another scene's lights, a bake into a
+   * target) still holds a ready program, the wrong one. Read the state three stamped on it
+   * against the world's own, and hold it back while the right one is built.
+   */
+  const switching = (material, drawScene) => {
+    const mp = properties.get(material);
+    if (!mp || retired(mp.currentProgram)) return false;
+    if (mp.needsLights && worldLights !== null && mp.lightsStateVersion !== worldLights) return true;
+    const rt = renderer.getRenderTarget?.() ?? null, xr = rt?.isXRRenderTarget === true;
+    const space = rt === null ? renderer.outputColorSpace : xr ? rt.texture.colorSpace : WORKING_SPACE;
+    if (mp.outputColorSpace !== undefined && space !== undefined && mp.outputColorSpace !== space) return true;
+    const tone = material.toneMapped && (rt === null || xr) ? renderer.toneMapping : NO_TONE_MAPPING;
+    if (mp.toneMapping !== undefined && tone !== undefined && mp.toneMapping !== tone) return true;
+    return material.fog === true && 'fog' in mp && mp.fog !== (drawScene.fog ?? null);
+  };
+
   function flush() {
     flushing = false;
     if (shadowQueue.length) flushShadows();
@@ -211,6 +279,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         for (const m of [].concat(o.material)) {
           if (!m) continue;
           if (!ok) drawAnyway.add(m);
+          else drewKind(m, o);
           if (waiting.delete(m)) counters.warmed += ok ? 1 : 0;
           const mp = properties.get(m);
           if (mp.__version !== undefined && mp.__version !== m.version) {
@@ -223,7 +292,13 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (!ok) counters.failed += 1;
     };
     let job;
-    try { job = renderer.compileAsync(root, camera, scene); } catch { done(false); return; }
+    // Built for the target the world draws into (a program's key reads it), as the shadows are.
+    const before = renderer.getRenderTarget?.() ?? null, face = renderer.getActiveCubeFace?.() ?? 0, mip = renderer.getActiveMipmapLevel?.() ?? 0;
+    const retarget = before !== worldTarget && typeof renderer.setRenderTarget === 'function';
+    try {
+      if (retarget) renderer.setRenderTarget(worldTarget);
+      job = renderer.compileAsync(root, camera, scene);
+    } catch { done(false); return; } finally { if (retarget) renderer.setRenderTarget(before, face, mip); }
     job.then(() => done(true), () => done(false));
   }
 
@@ -324,8 +399,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   renderer.renderBufferDirect = function warmedDraw(cam, drawScene, geometry, material, object, group) {
     if (drawScene === null && object && material && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)
       && holdShadow(material, object)) return undefined;
-    if (drawScene === scene && object && material && !drawAnyway.has(material) && owns(object, material)
-      && !ready(material)
+    const world = drawScene === scene && object && material && owns(object, material);
+    if (world && !drawAnyway.has(material)
+      && (!ready(material) || newKind(material, object) || switching(material, drawScene))
       // X-RAY borrows a ghost twin for this pass only. Like an override it must
       // draw now. By the time flush() runs, object.material is the ordinary
       // material again, so queuing it compiles the wrong shader every frame.
@@ -333,9 +409,9 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       const now = performance.now();
       const since = waiting.get(material);
       if (since === undefined) waiting.set(material, now);
-      if (since === undefined || now - since < GIVE_UP_MS) {
+      if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)) {
         counters.deferredDraws += 1;
-        camera = cam;
+        camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null;
         if (!compiling.has(object)) queued.add(object);
         // After this render returns: compile() resets the render state a draw is using.
         if (!flushing) { flushing = true; queueMicrotask(flush); }
@@ -343,7 +419,12 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
-    return draw.call(this, cam, drawScene, geometry, material, object, group);
+    if (!world) return draw.call(this, cam, drawScene, geometry, material, object, group);
+    drewKind(material, object);
+    const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+    const mp = properties.get(material);
+    if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
+    return result;
   };
 
   return {
