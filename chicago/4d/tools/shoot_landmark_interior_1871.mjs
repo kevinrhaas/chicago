@@ -25,6 +25,9 @@ let shots = {
   engraving: [5.8, 1, -8, 11, 0, 16],
   house_back: [0, 11, 0, -6, 0, 18],
   balcony: [0, -3, 0, 13, 5.6, -3],
+  // Kevin 2026-12-17: the parquet's chairs seen from the dress circle.
+  dress_side: [-10.3, 2, 3, 5, 5.6, -32],
+  dress_back: [0, -3.1, 0, 6, 5.6, -34],
   box: [10, 11, -3, 0, 5.6, -9],
   stage: [0, 14, 0, -6, 1.1, 12],
   hall: [0, -24, 0, -6, 0, 2],
@@ -122,6 +125,8 @@ try {
     }));
   }, id);
   if (hotel) shots = roomViews;
+  // hand-placed views: EXTRA_SHOTS='{"name":[x,z,tx,tz,floor,pitch]}'
+  if (process.env.EXTRA_SHOTS) Object.assign(shots, JSON.parse(process.env.EXTRA_SHOTS));
   console.log('Walked in');
   // Lighting is baked a slice per frame. The render loop is held for these
   // captures, so run the slices here before metering any of the views.
@@ -154,7 +159,8 @@ try {
     console.log(name, reading);
     await page.screenshot({ path: path.join(out, name + '.png') });
     assert.deepEqual(reading.problems, []);
-    assert(reading.rooms > 0 && reading.draws > 0 && reading.draws <= 60);
+    // The phone keeps 60 draws inside; a desktop at Full may spend up to 160 (Kevin 2026-12-17).
+    assert(reading.rooms > 0 && reading.draws > 0 && reading.draws <= (size === "mobile" ? 60 : 160));
   }
   assert.deepEqual(errors, []);
 } finally {

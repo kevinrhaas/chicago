@@ -2797,6 +2797,13 @@
       "measured": "2026-12-12",
       "finding": "Reproduces: on the seated tree --write wrote 0 records and changed no committed byte; perturbed (the State and Twentieth car barn 0.23 m onto Twentieth Street's walk after its site was rebuilt) --write rewrote only that structure's data/structures and data/sidecars/1871 records, and --check then passed. --check and --self-test write nothing (T-4167).",
       "placed": "Reads data/context/1871.json's walks and roadways and data/scenes/1871.json's structures; writes data/structures/<id>.json and data/sidecars/1871/<id>.json positions, so it runs after any writer that places a named 1871 structure (the civic build.py, build_landmarks.py) and before compile_scene.py --all; not placed until those are (T-4167)."
+    },
+    "lay_alley_stands_1871.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-17",
+      "finding": "Reproduces: a bare write on the working tree rewrote data/transport/parked/placements.json with identical bytes (sha256 ffba4949 both runs) and changed no other committed byte; a deliberately perturbed output (alley_stand_1871_01 bearing 89.9 -> 12.3) failed --check, and the bare write repaired it byte-exact.",
+      "placed": "Reads data/transport/parked/placements.json's own 1871 hack-stand team (written by town_people_1871.py's chain) and the 1871 alley lines; it rewrites only its alley_stand_1871_* rows in the same file, so it must follow every other writer of placements.json. Ordering against those writers is its own measured pass."
     }
   }
 }

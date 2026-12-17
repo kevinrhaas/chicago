@@ -30,7 +30,7 @@ async function loadPlaywright() {
 }
 const { chromium } = await loadPlaywright();
 
-const FLAGS = new Set(['--viewport', '--detail', '--stands', '--label', '--season', '--fire']);
+const FLAGS = new Set(['--viewport', '--detail', '--stands', '--label', '--season', '--fire', '--poses']);
 const argv = process.argv.slice(2);
 const positional = [];
 const flags = {};
@@ -72,12 +72,13 @@ const STANDS = [
   { name: 'south-side-conservatory', building: 'context1871_core_0097_012_n_04', kind: 'yard' },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
-const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
+const shots = flags['--poses'] ? JSON.parse(flags['--poses']) : only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
 
 const city = JSON.parse(readFileSync(path.join(ROOT, '4d/data/context/1871.json'), 'utf8'));
 const byId = new Map(city.buildings.map((b) => [b.id, b]));
 const R = Math.PI / 180;
 function pose(stand) {
+  if (stand.pose) return stand.pose;   // --poses '[{"name":…,"pose":{local_e,local_n,altitude_m,yaw_deg,pitch_deg}}]'
   const b = stand.at ?? byId.get(stand.building);
   if (!b) throw new Error(`no building ${stand.building}`);
   const f = [Math.sin(b.bearing_deg * R), Math.cos(b.bearing_deg * R)];   // the way it faces
@@ -160,6 +161,8 @@ for (const vp of WANT_VP) {
     const p = pose(t);
     await page.evaluate((s) => { const api = window.__chicago4d; api.setFly?.(true); api.walker.teleport(s); }, p);
     await page.waitForTimeout(5000);
+    // the held clock loads nothing near a new stand: step it so its parked rigs and teams come in
+    await page.evaluate(async () => { const a = window.__chicago4d; for (let i = 0; i < 30; i++) { a.step?.(); await new Promise(r => setTimeout(r, 250)); } });
     const stats = await page.evaluate(() => {
       const api = window.__chicago4d;
       const s = api.stats?.() ?? {};

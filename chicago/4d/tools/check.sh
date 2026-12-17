@@ -994,6 +994,8 @@ step "The burnt district's streets burn with the fire: plank walks char and go t
   node tools/test_fire_ground.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
+step "Walking up a flight the eye glides up the line of the nosings, not a riser at a time, and settles on the landing; a lone curb keeps its quick ease (Kevin 2026-12-17, the Palmer guest stair filmed)" \
+  node tools/test_walker_flight_glide.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
   python3 tools/test_prairie_people.py
 step "Prairie Avenue generated residents and appearance profiles reproduce (T-3547, T-3548)" \
@@ -5318,6 +5320,11 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 # is what the tool writes, and none of it stands on a building or a named structure.
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
+
+# Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
+# business district's alleys; the committed placements are what the tool writes.
+step "1871 alley wagons and teams re-lay from the city's alleys (Kevin 2026-12-17)" \
+  python3 tools/lay_alley_stands_1871.py --check
 
 # T-4007 (owner, 2026-12-04: "Do we have a place to live for all 300k people in chicago?"). The 1871
 # city's homes counted against the 1870 census (families and dwellings, Table XXI; occupations, Table

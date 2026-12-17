@@ -34,6 +34,15 @@ export const STAND_IN = 'textile';
  * (tools/memory_ceilings.json, interiors.tiers.mobile.draws_inside), held on every device.
  */
 export const DRAWS_INSIDE = 60;
+/**
+ * The same ceiling by detail tier (tools/memory_ceilings.json interiors.tiers draws_inside): the
+ * phone keeps 60; a computer at Balanced or Full has room for more. Kevin, 2026-12-17 ("Chicago
+ * This Week"): at 60 on a desktop the opera house's parquet chairs vanished from the dress circle
+ * and shop people came and went as rooms came into view, because the rooms, the people and the
+ * furniture all shared the phone's 60 draws and the smallest-looking were dropped.
+ */
+export const DRAWS_INSIDE_BY_TIER = Object.freeze({ light: 60, balanced: 100, full: 160 });
+export const drawsInsideFor = (tier) => DRAWS_INSIDE_BY_TIER[tier] ?? DRAWS_INSIDE;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
 const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
 /** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
@@ -1417,6 +1426,9 @@ export function instancesOf(plan, kit) {
  * view before any is left out) }.
  */
 export function drawsInView(inst, rooms, eye, allowance = Infinity, focus = null) {
+  // `focus`: the eye's room (an index), or a Set of rooms that are one space with it (a hall and
+  // the circles over it, T-4086's opera house): their pieces are kept before those beyond
+  const isFocus = focus instanceof Set ? (r) => focus.has(r) : (r) => r === focus;
   const seen = [];
   inst.draws.forEach((d, k) => {
     // In a hotel lobby the eye can see into several shops. Keep the
@@ -1424,7 +1436,7 @@ export function drawsInView(inst, rooms, eye, allowance = Infinity, focus = null
     let size = 0, local = false;
     for (const i of d.instances) {
       if (!rooms.has(inst.instances.room[i])) continue;
-      if (inst.instances.room[i] === focus) local = true;
+      if (isFocus(inst.instances.room[i])) local = true;
       const c = inst.instances.centre, j = i * 3;
       const dist = eye ? Math.hypot(c[j] - eye[0], c[j + 1] - eye[1], c[j + 2] - eye[2]) : 1;
       size = Math.max(size, inst.instances.radius[i] / Math.max(0.5, dist));

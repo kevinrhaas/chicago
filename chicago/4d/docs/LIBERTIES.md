@@ -50825,3 +50825,27 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Compare dated elevations, construction drawings, planting schedules and a measured view of the Washington mast with these photographs.
 **Ticket:** T-4394.
 **Recorded:** 2026-12-16.
+
+### L-1871-alley-stands — Wagons and teams in the business district's alleys
+**Decision:** Stand one farm-box wagon with its team in each long alley run of the business district, at a back door, kept to one side so a walker and a rig still pass.
+**Evidence:** Kevin, 2026-12-17 ("no alley furniture, horses, wagons"). The alleys are the 1871 city's own (data/context/1871.json); the wagon and team are the project's photographed stand-in, as at the Union Depot and the dray stands.
+**What is reconstructed:** Every stand, its alley, its door and its hour. No source puts a wagon in a particular alley.
+**How to resolve:** Replace or move a stand where a photograph or account places teams in a named alley.
+**Ticket:** none (Kevin's "Chicago This Week", 2026-12-17).
+**Recorded:** 2026-12-17.
+
+### L-1871-palmer-guest-floor — The Palmer House's first guest floor
+**Decision:** Draw one guest floor over the State Street parlors: chambers on either side of a corridor between the Quincy Street windows, reached by a second flight from the reception floor.
+**Evidence:** Kevin, 2026-12-17 ("hotel rooms, no way up"). The storey heights and window bays are the building's own (data/structures/palmer_house_1871.json); Andreas vol. 2, p. 509 for the hotel.
+**What is reconstructed:** The plan, the room sizes, the stair's place and the furniture. The basement, the elevator and the upper guest floors are omitted.
+**How to resolve:** Replace with a published floor plan of the 1870 house if one is found.
+**Ticket:** none (Kevin's "Chicago This Week", 2026-12-17).
+**Recorded:** 2026-12-17.
+
+### L-1933-fair-people-dress — 1933 visitors on the shared people
+**Decision:** Walk and stand the 1933 fair's July outings, ushers and vendors on the project's portable people, as 1893's are, in place of the primitive wardrobe.
+**Evidence:** Kevin, 2026-12-17 ("1933 people are a different blocky model, move to the main real people model"). The outings, posts and hours are unchanged (VISITORS.md, FAIR-USHERS.md, FAIR-VENDORS.md).
+**What is reconstructed:** The clothes are borrowed from the 1904 summer wardrobe and are a generation early for 1933. No resident's name or story travels with a dress.
+**How to resolve:** Dress the shared people in 1933 summer clothes from dated photographs of the fair's crowds.
+**Ticket:** none (Kevin's "Chicago This Week", 2026-12-17).
+**Recorded:** 2026-12-17.

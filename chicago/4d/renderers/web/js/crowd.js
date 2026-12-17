@@ -1131,8 +1131,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const routeCut = cut || m === null || routeMinute === null || Math.abs(m - routeMinute) > ROUTE_CUT_MIN;
       if (m !== null) routeMinute = m;
       for (const o of extra) {
+        // A party walking together keeps its source's shared phase (the 1933 fair's outings).
         const p = keep(`d:${o.person}`, () => ({ key: o.person, assetId: o.asset_id, built: false, e: o.path[0][0], n: o.path[0][1],
-          heading: o.at?.heading_deg ?? 0, y: null, phase: hash01(`p:${o.person}`), walk: 1 }));
+          heading: o.at?.heading_deg ?? 0, y: null, phase: Number.isFinite(o.phase) ? o.phase : hash01(`p:${o.person}`), walk: 1 }));
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
@@ -1141,7 +1142,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.kind = o.kind ?? null;
         p.sightAt = o.sightAt ?? null;
         // Keep sightseeing independent of where a fair visitor starts on the lane.
-        if (scene === '1893' && p.sightAt) p.interest ??= hash01(`interest:${o.person}`);
+        if ((scene === '1893' || scene === '1933') && p.sightAt) p.interest ??= hash01(`interest:${o.person}`);
         p.pace = Number.isFinite(o.pace) && o.pace > 0 ? o.pace : PACE_M_S;
         p.ends = Number.isFinite(o.ends_m) && o.ends_m > 0 ? o.ends_m : 0;
         // T-4370: a two-point promenade can be on either leg when read again.
@@ -2054,7 +2055,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { appearance: { asset_id: p.assetId, ...(scene === '1893' ? { dress_of:p.dressOf } : {}) } } });
+          p.actor ?? { personId: p.key, instance: { appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}) } } });
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }

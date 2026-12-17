@@ -209,3 +209,72 @@ export async function mountFairPeople1933({humans,ground,detail}){
     return layer;
   }finally{humans.assets.release(body,3);}
 }
+
+// Kevin, 2026-12-17 ("1933 people are a different blocky model, move to the
+// main real people model"): the same July outings and posts, walked and
+// stood by the shared crowd (crowd.js) on the portable people the 1893 fair
+// uses. Clothes are borrowed from the 1904 summer wardrobe, as 1893 borrows
+// them; no resident's name or story travels with a dress. LIBERTIES.md.
+const suit1933='glessner_john_j_1904', day1933='glessner_frances_m_1904';
+const blouse1933='nelson_christine_1904_errand', worker1933='anonymous_working_driver_1904';
+const men1933=[[suit1933,'corwith_charles_r'],[suit1933,'jones_fernando'],[suit1933,'mcbean_a_j_f'],
+  [suit1933,'meyer_carl'],[suit1933,'bellas_t_h'],[suit1933,'borland_bruce'],[worker1933]];
+const women1933=[[day1933,'bellas_emeline_c'],[blouse1933,'rothschild_mrs_m_m_c1900_may_dick'],
+  [day1933,'bellas_mrs_t_h'],[blouse1933,'shortall_john_l_c1900_ellen_downey'],[day1933,'armour_mrs_philip_d']];
+const aprons1933=[['ryan_kate_1904_cook','mcbirney_hugh_j_c1900_mary_cainey'],
+  ['reynolds_mary_1904_maid','buckingham_e_c1900_anna_anderson']];
+function outfit1933(r,seed){
+  if(r.child)return r.sex==='f'?['child_girl_1904','glessner_elizabeth']:['child_boy_1904','field_henry'];
+  if(r.role==='vendor'||r.role==='waiter')return r.sex==='f'?aprons1933[seed%2]:[worker1933];
+  if(r.role==='grounds'||r.role==='operator'||r.role==='police')return [worker1933];
+  if(r.role==='visitor')return (r.sex==='f'?women1933:men1933)[(seed>>>7)%(r.sex==='f'?women1933.length:men1933.length)];
+  return r.sex==='f'?[blouse1933,'nelson_christine']:[suit1933];
+}
+
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933]){
+  const people=records.map(r=>{
+    const seed=hash(r.id);
+    const [asset_id,dress]=outfit1933(r,seed);
+    const row={person:'fair1933-'+r.id,asset_id,role:r.role,site:r.site,far:true,
+      at:{e:r.e,n:r.n,heading_deg:r.yaw},...(dress?{dress_of:'pa1904_'+dress}:{}),record:r};
+    if(r.path?.length>1){
+      // A circuit is closed, so it is its own way back; an out-and-back
+      // walk returns on the same stretch reversed. Parties keep one phase.
+      Object.assign(row,{activity:'walk',kind:'stroll',path:r.path,
+        returnPath:r.circuit?r.path:[...r.path].reverse(),pace:r.speed??1,phase:r.phase});
+      const es=r.path.map(p=>p[0]),ns=r.path.map(p=>p[1]);
+      row.box=[Math.min(...es),Math.min(...ns),Math.max(...es),Math.max(...ns)];
+    }else{
+      row.task=r.action==='wipe'?'sweep':r.action==='guide'||r.action==='sell'?'inspect':null;
+    }
+    return row;
+  });
+  const near=(p,v)=>{
+    if(!p.path)return Math.hypot(v.e-p.at.e,v.n-p.at.n);
+    const [x0,y0,x1,y1]=p.box;
+    const dx=Math.max(x0-v.e,0,v.e-x1),dy=Math.max(y0-v.n,0,v.n-y1);
+    let best=Infinity;
+    if(dx*dx+dy*dy>=best)return best;
+    for(let i=1;i<p.path.length;i++){
+      const [e,n]=p.path[i-1],u=p.path[i][0]-e,w=p.path[i][1]-n;
+      const t=Math.max(0,Math.min(1,((v.e-e)*u+(v.n-n)*w)/(u*u+w*w||1)));
+      best=Math.min(best,Math.hypot(v.e-e-u*t,v.n-n-w*t));
+    }
+    return best;
+  };
+  return {
+    assetIds:[...new Set(people.map(p=>p.asset_id))],
+    people,
+    outdoors(v,within,limit){
+      const h=hour()??9.25, minutes=Math.round(h*60)%1440;
+      const found=[];
+      for(const p of people){
+        if(p.box && (p.box[0]-v.e>within||v.e-p.box[2]>within||p.box[1]-v.n>within||v.n-p.box[3]>within))continue;
+        if(!present(p.record,minutes))continue;
+        const d=near(p,v);
+        if(d<=within)found.push({...p,d,minute:minutes});
+      }
+      return found.sort((a,b)=>a.d-b.d).slice(0,limit);
+    },
+  };
+}

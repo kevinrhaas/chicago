@@ -16,9 +16,9 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { buildModel, drawsInView, DRAWS_INSIDE, CONTACT } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT } from './models.mjs';
 
-export { DRAWS_INSIDE };
+export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 
 /** The page's model kit: shared geometry, built on demand. */
 export function createModelKit(THREE, kit) {

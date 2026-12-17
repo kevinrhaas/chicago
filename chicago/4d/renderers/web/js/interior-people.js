@@ -328,8 +328,10 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
       const h = held.get(x.id);
       if (!h) return 0;
       const rooms = x.view?.rooms ?? new Set();
+      // a figure drawn last frame keeps its draws before a nearer one newly in view, so nobody
+      // blinks out as the rooms in view change under the ceiling (Kevin, 2026-12-17)
       const list = [...h.figs.values()].map((f) => ({ f, d: Math.hypot(f.actor.e - (eyePlan.e ?? 0), f.actor.n - (eyePlan.n ?? 0)) }))
-        .sort((a, b) => a.d - b.d);
+        .sort((a, b) => (b.f.shownLast ? 1 : 0) - (a.f.shownLast ? 1 : 0) || a.d - b.d);
       let used = 0, shown = 0;
       const budget = Math.min(DRAWS_MAX, Math.max(0, allowance));
       for (const { f } of list) {
@@ -338,8 +340,8 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
         const i = roomIndex(x, f.room);
         const want = !!root.visible && f.actor.roomLight?.lit !== false && (x.view?.all || rooms.has(i));
         const n = want ? drawsOf(f) : 0;
-        if (!want || used + n > budget) { root.visible = false; continue; }
-        used += n; shown++;
+        if (!want || used + n > budget) { root.visible = false; f.shownLast = false; continue; }
+        used += n; shown++; f.shownLast = true;
       }
       census.shownMax = Math.max(census.shownMax, shown);
       census.drawsMax = Math.max(census.drawsMax, used);

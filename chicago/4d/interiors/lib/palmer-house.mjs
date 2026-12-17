@@ -15,8 +15,10 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // Enter from the east. Plan x increases south to Quincy, z west along it.
   const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
   const X = round(cv - v0 - WALL_M), Z = round(cu - u0 - WALL_M);
-  const levels = hotel.storeys.slice(0, 2).map((height_m, index) =>
-    ({ index, height_m, floor_m: index ? hotel.storeys[0] : 0 }));
+  // Kevin, 2026-12-17: "I thought there were hotel rooms in palmer house and I can't ... figure out
+  // how to get there". A third level carries one guest floor up a second flight from the reception.
+  const levels = hotel.storeys.slice(0, 3).map((height_m, index) =>
+    ({ index, height_m, floor_m: round(hotel.storeys.slice(0, index).reduce((a, b) => a + b, 0)) }));
   const rooms = [], portals = [], lamps = [];
   const split = round(cu - corner.box[0]); // behind the tall corner's last pier on Quincy
   function room(rid, level, kind, label, x0, z0, x1, z1, note = '') {
@@ -87,6 +89,22 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   room('dining', 1, 'hotel_dining', 'Dining room', -X, 1, X, 16);
   room('tea', 1, 'hotel_dining', 'Tea room', -X, 16, X, Z);
 
+  // The guest floor over the State Street parlors, where the hotel's own storeys hold on both
+  // fronts (beyond the corner the Quincy storeys are lower, so it stops at `split`): four front
+  // rooms of two windows each, a corridor, three back rooms and the stair hall over the reception's
+  // north end, where the alley wall has no windows. The opening account gives the hotel's rooms,
+  // not their plan; the partitions follow the window bays.
+  const GUEST = 'A guest chamber. The hotel\u2019s rooms are reported; this partition and furnishing are reconstructed.';
+  const front = [[6.7, X], [0, 6.7], [-7.15, 0], [-X, -7.15]], back = [[6.7, X], [0.5, 6.7], [-3.3, 0.5], [-7.18, -3.3]];
+  // the corridor runs between the corner's two Quincy windows nearest State Street
+  const zc0 = -19.12, zc1 = -17.78;
+  front.forEach(([a, b], i) => room('guest_' + (201 + i), 2, 'chamber', `Room ${201 + i}`, a, -Z, b, zc0, GUEST));
+  room('guest_hall', 2, 'hotel_hall', 'Guest corridor', -X, zc0, X, zc1,
+    'A corridor along the State Street rooms, reconstructed.');
+  back.forEach(([a, b], i) => room('guest_' + (205 + i), 2, 'chamber', `Room ${205 + i}`, a, zc1, b, split, GUEST));
+  room('guest_stairs', 2, 'stair_hall', 'Guest stair hall', -X, zc1, -7.18, -0.6,
+    'The landing of the flight up from the reception floor, reconstructed.');
+
   function portal(kind, a, b, edge, head_m, extra = {}) {
     portals.push({ id: 'p' + (portals.length + 1), kind, rooms: [a, b], edge: edge.map(p => p.map(round)),
       head_m, sill_m: 0, state: kind === 'doorway' || kind === 'sliding_doors' ? 'open' : 'fixed', ...REC, ...extra });
@@ -106,8 +124,14 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   portal('sliding_doors', 'north_parlor', 'south_parlor', [[0, -20], [0, -16]], 3.5);
   arch('reception', 'dining', 0, 1);
   for (const x of [-6, 6]) arch('dining', 'tea', x, 16);
+  const doorOn = (a, b, x, z) => portal('doorway', a, b, [[x - 0.45, z], [x + 0.45, z]], 2.4);
+  front.forEach(([a, b], i) => doorOn('guest_' + (201 + i), 'guest_hall', round((a + b) / 2), zc0));
+  back.forEach(([a, b], i) => doorOn('guest_' + (205 + i), 'guest_hall', round((a + b) / 2), zc1));
+  portal('archway', 'guest_stairs', 'guest_hall', [[round(-X + 1), zc1], [-8.2, zc1]], 3.2);
   const stairs = [{ id: 'main_stair', from: { level: 0, room: 'exchange' }, to: { level: 1, room: 'reception' },
-    polygon: rect(-1.6, -9.8, 1.6, -1.1), width_m: 3.2, risers: 30, tread_m: 0.3, ...REC }];
+    polygon: rect(-1.6, -9.8, 1.6, -1.1), width_m: 3.2, risers: 30, tread_m: 0.3, ...REC },
+  { id: 'guest_stair', from: { level: 1, room: 'reception' }, to: { level: 2, room: 'guest_stairs' },
+    polygon: rect(-X, -10.3, round(-X + 2), -1.3), width_m: 2, risers: 30, tread_m: 0.3, ...REC }];
 
   // The two smaller blocks supply the missing bays in the main block. Keep the
   // outermost shop windows centered, trimming the jambs where the walls return.
@@ -120,6 +144,8 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
       const half = Math.min(spec.w / 2, (east ? X : Z) - Math.abs(pos));
       const edge = [pos + half, pos - half].map(v => east ? [v, -Z] : [X, v]);
       const owner = rooms.find(r => r.level === index && segmentOnEdge(edge, r.polygon, 0.01));
+      // the guest floor stops at the corner: the Quincy windows beyond it open on no room
+      if (!owner && index === 2 && !east && pos >= split) return;
       if (!owner) throw Error(`Palmer House: ${block.name} ${side} bay ${bay}, floor ${index} has no room`);
       const entry = block === pavilion && !index && !bay;
       portal(entry ? 'street_door' : 'window', owner.id, 'outside', edge, round(spec.sill + spec.h), {
@@ -129,7 +155,7 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   }
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Palmer House',
-    note: 'The first Palmer House at State and Quincy opened on 26 September 1870. The New Orleans Republican places the grand exchange on the street floor and the parlors one flight above. Partitions, the stair, furnishings and lighting are reconstructed. The basement, elevator and guest floors are omitted.',
+    note: 'The first Palmer House at State and Quincy opened on 26 September 1870. The New Orleans Republican places the grand exchange on the street floor and the parlors one flight above. Partitions, the stair, furnishings and lighting are reconstructed. One guest floor is drawn over the State Street parlors, reached by a second flight from the reception floor; the basement, elevator and the other guest floors are omitted.',
     grade: 'reconstructed', sources: [PRESS, PHOTO, PLATE, 'andreas_1885_v2_buildings'],
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: round(hotel.storeys.reduce((a, b) => a + b)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, slots: [], lamps, fittings: [], seats: [],

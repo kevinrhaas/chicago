@@ -1945,12 +1945,37 @@ export function createRouter({
     // the closest street to its centroid (Glessner's long side is on 18th).
     const parcel = streetGrid?.parcels?.find(p => inside(centre.e, centre.n, p.polygon_local_m));
     const face = streetGrid?.faces?.find(f => f.id === parcel?.street_face);
-    let road = null, roadDistance = Infinity;
-    for (const r of streetRecords()) for (let i = 1; i < r.path.length; i++) {
-      const d = segDist(centre.e, centre.n, ...r.path[i - 1], ...r.path[i]);
-      if (d < roadDistance) { road = r; roadDistance = d; }
+    // Kevin 2026-12-17 ("Go to lands in an alley with no view ... should stop in a normal
+    // street with a view of the structure"): without a parcel face (1871's context city), a
+    // building fronts the widest street along its sides, not the closest track, which for a
+    // big block-filler like the Palmer House was the alley behind it.
+    const fp0 = footprints.find(f => f.id === id) ?? grid?.ex?.footprints?.find(f => f.id === id);
+    let reach = 0;
+    for (const [e, n] of fp0?.pts ?? []) reach = Math.max(reach, Math.hypot(e - centre.e, n - centre.n));
+    const near = [];
+    let nearest = Infinity;
+    for (const r of streetRecords()) {
+      let d = Infinity, at = null;
+      for (let i = 1; i < r.path.length; i++) {
+        const q = segDist(centre.e, centre.n, ...r.path[i - 1], ...r.path[i]);
+        if (q < d) { d = q; at = i; }
+      }
+      if (!Number.isFinite(d)) continue;
+      near.push({ r, d, at });
+      nearest = Math.min(nearest, d);
     }
+    const width = (r) => Math.round(r.track_width_m ?? 6);
+    const along = near.filter(x => x.d <= nearest + 6 + 0.6 * reach)
+      .sort((x, y) => width(y.r) - width(x.r) || x.d - y.d)[0] ?? null;
+    const road = along?.r ?? null;
     let bearing = frontBearing(centre);
+    if (!face && along && width(road) > Math.min(...near.filter(x => x.d <= nearest + 0.5).map(x => width(x.r)))) {
+      // Face the chosen street: the bearing to its nearest point.
+      const [a0, a1] = road.path[along.at - 1], [b0, b1] = road.path[along.at];
+      const de = b0 - a0, dn = b1 - a1, len2 = de * de + dn * dn || 1;
+      const t = Math.max(0, Math.min(1, ((centre.e - a0) * de + (centre.n - a1) * dn) / len2));
+      bearing = Math.atan2(a0 + de * t - centre.e, a1 + dn * t - centre.n);
+    }
     if (face) {
       const line = face.street_line_local_m;
       const a = line[0], b = line.at(-1);
