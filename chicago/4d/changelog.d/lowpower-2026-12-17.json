@@ -1,8 +1,0 @@
-{
-  "title": "Smoother walking on low-power PCs",
-  "kind": "fix",
-  "items": [
-    "Walking on a low-power PC no longer freezes for seconds when a new kind of person or object first comes into view.",
-    "The clock in the top-left corner shows your own time again as soon as a jaunt ends."
-  ]
-}

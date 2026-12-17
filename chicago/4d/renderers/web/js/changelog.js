@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3930, ts: '2026-12-17T13:05:31.045Z', date: 'Dec 17, 2026, 7:05 AM CT', title: 'Smoother walking on low-power PCs', kind: 'fix',
+    items: [
+      'Walking on a low-power PC no longer freezes for seconds when a new kind of person or object first comes into view.',
+      'The clock in the top-left corner shows your own time again as soon as a jaunt ends.',
+    ] },
   { v: 3929, ts: '2026-12-17T10:25:18.135Z', date: 'Dec 17, 2026, 4:25 AM CT', title: 'Stairs glide, interiors steady, alley wagons hitched', kind: 'fix',
     items: [
       'Crosby\'s chairs and people no longer pop; Palmer House rooms have a way up, with railings and clear double doors.',
