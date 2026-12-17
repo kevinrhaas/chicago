@@ -125,6 +125,8 @@ try {
     }));
   }, id);
   if (hotel) shots = roomViews;
+  // hand-placed views: EXTRA_SHOTS='{"name":[x,z,tx,tz,floor,pitch]}'
+  if (process.env.EXTRA_SHOTS) Object.assign(shots, JSON.parse(process.env.EXTRA_SHOTS));
   console.log('Walked in');
   // Lighting is baked a slice per frame. The render loop is held for these
   // captures, so run the slices here before metering any of the views.

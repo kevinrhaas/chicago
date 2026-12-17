@@ -273,6 +273,13 @@ export function segmentsCross(p0, p1, a, b) {
  *  and how fast: the time constant of the ease, seconds (most of a step in ~0.2 s). */
 export const STEP_EASE_MIN_M = 0.02;
 export const STEP_EASE_S = 0.07;
+/** Kevin 2026-12-17 (the Palmer guest stair, filmed): one riser after another, a flight,
+ *  eases over this longer time constant and may lag further, so the eye glides up the line of
+ *  the nosings instead of climbing in jerks a riser at a time (on film the wall's lines jumped
+ *  at every step). A step within FLIGHT_GAP_S of the last is in a flight; a lone curb keeps
+ *  the quick ease. */
+export const STEP_FLIGHT_EASE_S = 0.25;
+export const FLIGHT_GAP_S = 0.6;
 
 /** T-3442: the outline the walker keeps a capsule out of at (e, n): a doorway's notched
  *  footprint inside its zone (open or shut as its door is), else the footprint's own. */
@@ -380,6 +387,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     bob: 0,
     /** T-3442: what is left of the last floor jump, metres, eased out in apply() only. */
     stepEase: 0,
+    /** Seconds since the last eased floor jump, and the time constant easing it. */
+    stepAgo: Infinity,
+    stepTau: STEP_EASE_S,
     /** T-3553: set when the last frame held the visitor off a person. */
     bumped: false,
   };
@@ -963,9 +973,16 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       state.altitude = 0;
       // T-3442: and where one does, the camera takes it over STEP_EASE_S, not in a frame.
       const jump = state.groundY - wasGround;
-      if (Math.abs(jump) > STEP_EASE_MIN_M && Math.abs(jump) <= WALK.stepUp + 0.05) state.stepEase -= jump;
+      state.stepAgo += Math.max(0, dt);
+      const lag = state.stepTau > STEP_EASE_S ? 1 : 0.5;   // a flight's glide may lag further
+      if (Math.abs(jump) > STEP_EASE_MIN_M && Math.abs(jump) <= WALK.stepUp + 0.05) {
+        state.stepTau = state.stepAgo < FLIGHT_GAP_S
+          ? STEP_FLIGHT_EASE_S : STEP_EASE_S;
+        state.stepAgo = 0;
+        state.stepEase -= jump;
+      }
       state.stepEase = Math.abs(state.stepEase) < 1e-4 ? 0
-        : Math.max(-0.5, Math.min(0.5, state.stepEase * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
+        : Math.max(-lag, Math.min(lag, state.stepEase * Math.exp(-Math.max(0, dt) / state.stepTau)));
 
       this.apply();
     },
