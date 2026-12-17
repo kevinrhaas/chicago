@@ -143,14 +143,22 @@ performance.now = realNow; r.ready = true;
   ok(primed.read === 4 && meshes.every((m) => reads.includes(programOf.get(m.material))) && reads.includes(programOf.get(late)),
     'the boot reads every program it built, waiting for one still linking');
   ok(reads.filter((p) => p === programOf.get(post)).length === 1 && pauses.length === 4, 'not one another pass drew, and the loader may paint between reads');
-  // a first draw after the boot is never held for its read
+  // after the boot, a draw whose program is linked but never read waits while it is read in a task
+  // of its own (round 5: a coachman's programs, built after the boot, read several in one frame)
   warm2.afterBoot();
   const fresh = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
   scene2.add(...fresh);
+  for (const m of fresh) programFor(m.material);
   drawn2.length = 0;
+  const readsBefore = reads.length;
   r2.info.render.frame += 1;
   for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
-  ok(drawn2.length === 4 && !warm2.counters.firstUseHeld, 'after the boot a ready program is drawn in its frame, never held for its first read');
+  ok(drawn2.length === 0 && reads.length === readsBefore && warm2.counters.unreadHeld === 4, 'after the boot an unread program is not read inside the frame: its draw waits');
+  for (let i = 0; i < 20 && fresh.some((m) => !reads.includes(programOf.get(m.material))); i += 1) await new Promise((res) => setTimeout(res, 20));
+  ok(fresh.every((m) => reads.includes(programOf.get(m.material))), 'each is read in a task of its own');
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(fresh.every((m) => drawn2.includes(m)), 'and drawn on the next frame');
   // the background reads a program nobody drew
   const unseen = new THREE.MeshStandardMaterial(); programFor(unseen);
   const before = reads.length;
