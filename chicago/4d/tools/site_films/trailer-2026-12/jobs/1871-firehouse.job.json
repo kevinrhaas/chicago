@@ -1,0 +1,27 @@
+{
+ "id": "1871-firehouse",
+ "seconds": 1.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Sep 29, 15:20 inherited",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/firehouse.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": -830.0,
+   "n": -1414.0,
+   "alt": 2.0,
+   "yaw": 301.0,
+   "pitch": 6.0
+  },
+  {
+   "e": -832.0,
+   "n": -1413.0,
+   "alt": 2.0,
+   "yaw": 301.0,
+   "pitch": 5.0
+  }
+ ]
+}

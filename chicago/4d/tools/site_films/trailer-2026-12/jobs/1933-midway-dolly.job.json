@@ -1,0 +1,39 @@
+{
+ "id": "1933-midway-dolly",
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=2.41; await api.timeOfDay.set('11:00',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, w: api.weather.current.key}",
+ "keys": [
+  {
+   "e": 2248.0,
+   "n": -4524.5,
+   "alt": 2.5,
+   "yaw": 250,
+   "pitch": 7
+  },
+  {
+   "e": 2243.867,
+   "n": -4513.167,
+   "alt": 2.5,
+   "yaw": 250,
+   "pitch": 7
+  },
+  {
+   "e": 2239.733,
+   "n": -4501.833,
+   "alt": 2.5,
+   "yaw": 250,
+   "pitch": 7
+  },
+  {
+   "e": 2235.6,
+   "n": -4490.5,
+   "alt": 2.5,
+   "yaw": 250,
+   "pitch": 7
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "id": "1871-opera-inside",
+ "seconds": 8,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.12,
+ "setup": "if(!window.__opera){const a = api, ie = a.interiorEntry, id = 'crosbys_opera_house_1871';\nawait a.timeOfDay.set('15:30', {date: '1871-10-08'});\nObject.assign(a.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); a.weather.refresh();\na.nameCards?.setShown?.(false); a.targetTag?.setTagShown?.(false); await a.setUltra(true);\na.setFly(false);\nconst row = ie.landmarks.find(r => r.id === id);\nconst D = await import(new URL('../interiors/lib/door.mjs', location.href));\nconst plan = row.plan || await (await fetch(row.planUrl)).json();\nconst mid = p => (p.edge[0][0] + p.edge[1][0]) / 2;\nconst main = plan.portals.filter(p => p.kind === 'street_door' && Math.abs(p.edge[0][1] + row.d / 2) < 0.001).sort((x, y) => Math.abs(mid(x)) - Math.abs(mid(y)))[0];\nconst f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, mid(main), -row.d / 2 - 1.5), [te, tn] = D.toWorld(f, mid(main), 0);\na.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });\nconst t0 = performance.now();\nwhile (!ie.entries.has(id)) { if (performance.now() - t0 > 300000) throw Error('prep failed'); ie.update(0.25); await new Promise(r => setTimeout(r, 50)); }\nconst door = ie.doors().find(d => d.building === id && d.portal === main.id);\nif (!a.interactions.act(door.id, 'open').ok) throw Error('door');\nfor (let i = 0; i < 30; ++i) a.interactions.update(0.1);\nconst intent = { forward: 1, strafe: 0, sprint: false, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };\nfor (let i = 0; i < 30; i++) a.walker.update(0.16 / a.walkBudget.speed, intent);\nconst s = a.walker.state, entry = ie.entries.get(id);\nconst inside = D.inRoom(entry.res, entry.frame, s.e, s.n, s.groundY);\nfor (let k = 0; k < 400; k++) { const light = entry.light; if (light?.draw.lit && !light.job) break; ie.update(1/60); await new Promise(r=>setTimeout(r,5)); }\nwindow.__opera = { frame: entry.frame, toWorld: (x, z) => D.toWorld(entry.frame, x, z) };\nconst P = {}; for (const [k, [x, z]] of Object.entries({c0:[0,-3.1], side:[-10.3,2], stage:[0,14], parq:[0,6], parq2:[3,5]})) P[k] = D.toWorld(entry.frame, x, z).map(v=>+v.toFixed(3));\nwindow.__enterInfo={ inside, lit: entry.light?.draw.lit, frameY: entry.frame.y, P, ultra: a.ultraState.drawn };\n}\nif (!api.walker.__walkWrapped) { const o3 = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { if (window.__floorY != null) { p = { ...p }; delete p.altitude_m; api.setFly(false); api.walker.state.groundY = window.__floorY; } const r = o3(p); const n = window.__ieN ?? 1; for (let i = 0; i < n; i++) api.interiorEntry.update(window.__ieDt ?? (1/24)); return r; }; api.walker.__walkWrapped = true; }\n\nawait api.timeOfDay.set('15:30',{date:'1871-10-08'}); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); window.__floorY=8.8; window.__ieN=2; window.__ieDt=1/24; const _e=api.interiorEntry.entries.get('crosbys_opera_house_1871'); return {lit:_e.light?.draw.lit, ultra:api.ultraState.drawn, t:api.timeOfDay.current.hhmm}",
+ "keys": [
+  {
+   "e": 767.377,
+   "n": -359.449,
+   "alt": 1.6,
+   "look": [
+    761.2,
+    -343.0,
+    -1.5
+   ]
+  },
+  {
+   "e": 767.377,
+   "n": -359.449,
+   "alt": 1.6,
+   "look": [
+    766.5,
+    -343.1,
+    -1.8
+   ]
+  },
+  {
+   "e": 767.377,
+   "n": -359.449,
+   "alt": 1.6,
+   "look": [
+    770.4,
+    -346.5,
+    -3.0
+   ]
+  },
+  {
+   "e": 767.377,
+   "n": -359.449,
+   "alt": 1.6,
+   "look": [
+    771.32,
+    -353.91,
+    -5.1
+   ]
+  }
+ ]
+}

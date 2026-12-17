@@ -1,0 +1,41 @@
+{
+ "id": "1871-barn",
+ "seconds": 4.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Fire Oct 8, 21:35",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/barn.json)",
+ "setup": "await api.fire.set('1871-10-08T21:35');await (async (e,n,alt,yaw,pitch)=>{api.setFly(true);api.walker.teleport({local_e:e,local_n:n,altitude_m:alt,yaw_deg:yaw,pitch_deg:pitch});for(let i=0;i<48;i++){api.step();await new Promise(r=>setTimeout(r,24))}})(-300,-1964,38,333,-39);api.fire.warm(5);api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": -300.0,
+   "n": -1964.0,
+   "alt": 38.0,
+   "yaw": 333.0,
+   "pitch": -39.0
+  },
+  {
+   "e": -305.0,
+   "n": -1958.0,
+   "alt": 30.0,
+   "yaw": 335.0,
+   "pitch": -36.0
+  },
+  {
+   "e": -311.0,
+   "n": -1946.0,
+   "alt": 18.0,
+   "yaw": 337.0,
+   "pitch": -31.0
+  },
+  {
+   "e": -316.0,
+   "n": -1937.0,
+   "alt": 10.0,
+   "yaw": 341.0,
+   "pitch": -25.0
+  }
+ ]
+}

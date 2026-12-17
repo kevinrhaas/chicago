@@ -1,0 +1,34 @@
+{
+ "id": "1904-pullman-match",
+ "seconds": 8,
+ "fps": 24,
+ "settle": 24,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.setFly(true); api.walker.teleport({local_e:1368.364,local_n:-3211.071,yaw_deg:64.611,pitch_deg:0,altitude_m:1.6}); const g0=+api.walker.state.groundY.toFixed(3); window.__absBase=g0; await api.season.set('fall',{date:'1904-11-20'}); await api.timeOfDay.set('15:00',{date:'1904-11-20'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.camera.fov=40.39; api.camera.setViewOffset(1920,1080,0,-102,1920,1080); api.camera.updateProjectionMatrix(); api.walker.teleport({local_e:1368.364,local_n:-3211.071,yaw_deg:64.611,pitch_deg:0,altitude_m:1.6}); { const end=performance.now()+6000; while(performance.now()<end){ api.step(); await new Promise(r=>setTimeout(r,0)); } } return {base: window.__absBase, t: api.timeOfDay.current, season: api.season.current, sdate: api.season.date, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key, fov: api.camera.fov}",
+ "each": "if(api.camera.fov!==40.39||!api.camera.view||api.camera.view.offsetY!==-102){api.camera.fov=40.39;api.camera.setViewOffset(1920,1080,0,-102,1920,1080);api.camera.updateProjectionMatrix();}",
+ "keys": [
+  {
+   "t": 0.0,
+   "e": 1368.364,
+   "n": -3211.071,
+   "alt": 1.6,
+   "yaw": 64.611,
+   "pitch": 0
+  },
+  {
+   "t": 0.1875,
+   "e": 1368.364,
+   "n": -3211.071,
+   "alt": 1.6,
+   "yaw": 64.611,
+   "pitch": 0
+  },
+  {
+   "t": 1.0,
+   "e": 1375.591,
+   "n": -3207.641,
+   "alt": 1.6,
+   "yaw": 64.611,
+   "pitch": 0
+  }
+ ]
+}

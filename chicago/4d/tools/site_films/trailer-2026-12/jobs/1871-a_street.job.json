@@ -1,0 +1,27 @@
+{
+ "id": "1871-a_street",
+ "seconds": 3.0,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "14:12 after u1",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/a_street.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 630.0,
+   "n": -118.5,
+   "alt": 1.65,
+   "yaw": 160.0,
+   "pitch": -2.0
+  },
+  {
+   "e": 635.0,
+   "n": -118.5,
+   "alt": 1.65,
+   "yaw": 160.0,
+   "pitch": -2.0
+  }
+ ]
+}

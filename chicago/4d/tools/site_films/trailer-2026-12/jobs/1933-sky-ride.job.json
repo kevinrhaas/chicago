@@ -1,0 +1,51 @@
+{
+ "id": "1933-sky-ride",
+ "seconds": 10,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.12,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; const gs=[[2470,-2860],[2420,-2880],[2300,-2885],[2150,-2890],[2420,-2905]].map(([e,n])=>{api.walker.teleport({local_e:e,local_n:n,altitude_m:80}); return +api.walker.state.groundY.toFixed(2)}); window.__absBase=0; await api.timeOfDay.set('16:45',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'clear',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {gs, t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key}",
+ "keys": [
+  {
+   "e": 2515,
+   "n": -2848,
+   "alt": 63,
+   "look": [
+    2420,
+    -2905,
+    74
+   ]
+  },
+  {
+   "e": 2452,
+   "n": -2869,
+   "alt": 68,
+   "look": [
+    2340,
+    -2955,
+    45
+   ]
+  },
+  {
+   "e": 2360,
+   "n": -2874,
+   "alt": 75,
+   "look": [
+    2200,
+    -3080,
+    15
+   ]
+  },
+  {
+   "e": 2235,
+   "n": -2880,
+   "alt": 80,
+   "look": [
+    2040,
+    -3150,
+    0
+   ]
+  }
+ ]
+}

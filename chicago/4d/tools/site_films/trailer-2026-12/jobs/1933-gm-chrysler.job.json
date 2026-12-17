@@ -1,0 +1,51 @@
+{
+ "id": "1933-gm-chrysler",
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=2.41; await api.timeOfDay.set('15:00',{date:'1933-07-01'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); const S=api.scene3d; let b; S.traverse(o=>{if(o.name==='greyhound_transfer') b=[+o.position.x.toFixed(1),+(-o.position.z).toFixed(1)]}); return {t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, bus:b}",
+ "keys": [
+  {
+   "e": 2400,
+   "n": -5128,
+   "alt": 10,
+   "look": [
+    2460,
+    -5420,
+    10
+   ]
+  },
+  {
+   "e": 2397,
+   "n": -5160,
+   "alt": 9.3,
+   "look": [
+    2460,
+    -5420,
+    10
+   ]
+  },
+  {
+   "e": 2397.5,
+   "n": -5192,
+   "alt": 8.6,
+   "look": [
+    2460,
+    -5420,
+    10
+   ]
+  },
+  {
+   "e": 2401,
+   "n": -5224,
+   "alt": 8,
+   "look": [
+    2460,
+    -5420,
+    10
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "1871-pier",
+ "seconds": 1.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "13:13 after d_walk",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/pier.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 757.0,
+   "n": 63.0,
+   "alt": 4.0,
+   "yaw": 140.0,
+   "pitch": 0.0
+  },
+  {
+   "e": 762.0,
+   "n": 62.0,
+   "alt": 4.0,
+   "yaw": 140.0,
+   "pitch": 0.0
+  }
+ ]
+}

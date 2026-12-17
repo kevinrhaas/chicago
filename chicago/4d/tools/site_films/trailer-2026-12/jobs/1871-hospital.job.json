@@ -1,0 +1,27 @@
+{
+ "id": "1871-hospital",
+ "seconds": 1.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Sep 29, morning",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/hospital.json)",
+ "setup": "api.timeOfDay.set('morning'); return api.timeOfDay.current; api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 690.0,
+   "n": -3238.0,
+   "alt": 3.0,
+   "yaw": 270.0,
+   "pitch": 6.0
+  },
+  {
+   "e": 689.0,
+   "n": -3238.0,
+   "alt": 4.0,
+   "yaw": 270.0,
+   "pitch": 16.0
+  }
+ ]
+}
