@@ -3189,6 +3189,8 @@ async function boot() {
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
         landmarks: landmarkRows, shellCut: buildings.setShellCut,
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
+        // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
+        drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
         fire: () => api.fire,   // T-4097: set further down; read each frame
         ground: (e, n, refY) => contextCity.floorHeight?.(e, n, refY) ?? null,
         // T-4075: the field cut out under the held buildings' ground floors, after the town's own pieces

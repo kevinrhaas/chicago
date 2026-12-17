@@ -196,7 +196,8 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                (buildings.js setShellCut), each { e, n, axis, hw, hd, y0, y1 }
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
-  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null }) {
+  libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null,
+  drawsInside = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -622,6 +623,20 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const s = visitor();
     return { e: s.e, n: s.n, y: (s.eyeY ?? s.groundY) + (s.bob ?? 0) + (s.flying ? 0 : (s.stepEase ?? 0)) };
   }
+  /**
+   * The rooms that are one space with the eye's: the room it stands in and those joined to it by an
+   * open bay or a double-height void (a hall and its circles, a lobby and its open shops). Their
+   * furniture is kept before what lies beyond (models.mjs drawsInView), so the opera house's
+   * parquet chairs stay drawn from the dress circle (Kevin, 2026-12-17). Null outside.
+   */
+  function focusRooms(x) {
+    if (!Array.isArray(x.view?.start) || !x.view.start.length) return null;
+    const out = new Set(x.view.start);
+    for (const i of x.view.start) for (const l of x.graph.adj?.[i] ?? []) {
+      if (l.kind === 'open' || l.kind === 'void') out.add(l.to);
+    }
+    return out;
+  }
   /** Draw each prepared building's rooms in view from the eye, and no other. */
   function cull() {
     if (!C) return;
@@ -651,12 +666,14 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     }
     // T-4094: the people in the rooms in view, before the furniture, within the same allowance
     // (a figure is several draws; the furniture is given what the people leave)
-    if (people) for (const x of live()) if (x.view) drawn += people.show(x, eye, Math.max(0, (FD?.DRAWS_INSIDE ?? Infinity) - drawn));
+    // the interior's draw ceiling by the device's detail (models.mjs DRAWS_INSIDE_BY_TIER; the phone's 60 without one)
+    const ceiling = (typeof drawsInside === 'function' ? drawsInside() : drawsInside) ?? FD?.DRAWS_INSIDE ?? Infinity;
+    if (people) for (const x of live()) if (x.view) drawn += people.show(x, eye, Math.max(0, ceiling - drawn));
     // T-4116: the furniture of the rooms in view, within what the rooms, lamps, sun and doors of
     // every building leave of the interior's draws (the ceiling is the frame's, not a building's)
     for (const [x, px, pz] of inView) {
-      const focus = x.res.mesh.patterns?.carpet && Array.isArray(x.view.start) ? x.view.start[0] : null;
-      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, FD.DRAWS_INSIDE - drawn), focus);
+      const focus = focusRooms(x);
+      const made = x.furniture.show(x.view.rooms, [px, eye.y - x.frame.y, pz], Math.max(0, ceiling - drawn), focus);
       drawn += made;
       census.furnitureMax = Math.max(census.furnitureMax, made);
       census.furnitureDroppedMax = Math.max(census.furnitureDroppedMax, x.furniture.dropped.length);

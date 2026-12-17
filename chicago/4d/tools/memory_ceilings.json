@@ -1026,7 +1026,7 @@
         "building_bytes": 26214400,
         "kit_bytes": 41943040,
         "kit_prefetched": true,
-        "draws_inside": 60,
+        "draws_inside": 100,
         "triangles_inside": 300000,
         "fit": {
           "device_ceiling_bytes": 1336934400,
@@ -1046,7 +1046,7 @@
         "building_bytes": 26214400,
         "kit_bytes": 41943040,
         "kit_prefetched": true,
-        "draws_inside": 60,
+        "draws_inside": 100,
         "triangles_inside": 300000,
         "fit": {
           "device_ceiling_bytes": 1336934400,
@@ -1066,7 +1066,7 @@
         "building_bytes": 26214400,
         "kit_bytes": 83886080,
         "kit_prefetched": true,
-        "draws_inside": 60,
+        "draws_inside": 160,
         "triangles_inside": 500000,
         "fit": {
           "device_ceiling_bytes": 1756364800,
