@@ -1822,6 +1822,28 @@ mobile all palmer` walks in and records those rooms for visual review.
 Use `sherman` or `tremont` for the others. Replace `all` with room ids
 separated by commas for another look at the same camera positions.
 
+## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Water Works engine house | Pine Street, the pavilion's centre door | 17 | 2 | Through the entrance to the aisle under the gallery's arcade, among the four beam engines; either front-corner stair climbs to the gallery that runs round the whole engine room. Boiler rooms behind, offices and drafting room in the front's two storeys. |
+| Galena elevator | the car doors on the track side | 7 | 4 | Onto the working floor among the legs' boots and the bin hoppers, up the stair between the bins (three flights with landings) to the scale floor in the cupola, one more flight to the garner floor. The engine house opens off the working floor. |
+| O'Leary cottages | DeKoven Street, up the stoop | 4 | 0 | The McLaughlins' front room and bedroom; the O'Learys' kitchen and bedroom behind, up their own stoop. |
+| O'Leary barn | the south door | 1 | 0 | Four cow stalls along one wall, the horse's stall, the feed bin, hay, and the ladder to the loft. |
+
+The plans are written by `interiors/lib/works-1871.mjs`; `interiors/lib/works-decor.mjs`
+draws the beam engines (bed, cylinder, columns, beam, flywheel, pump rods), the gallery's
+rail over each void, the elevator's posts, hoppers, leg boots and trunks, the scale floor's
+measure, scale beam and figure board, the garner floor's leg heads and belts, and the barn's
+loft ladder and hay. The engine room is one room two levels high; the galleries look into it
+through void openings.
+
+A narrow room in a large or tall building can fall between the light probes' grid; such a
+room now takes the nearest probe that stands in a wall or in a well-covered room, moved to
+the room's inside (`light.mjs probeLayout`).
+
+See L-1871-fire-places-interiors-4093.
+
 ## The Court House and the Chamber of Commerce in 1871 (T-4090)
 
 | Building | Entrance | Rooms | Flights | Route |
