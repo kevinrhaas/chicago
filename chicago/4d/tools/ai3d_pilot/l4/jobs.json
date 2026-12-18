@@ -1,0 +1,30 @@
+{
+  "note": "First L4 batch (owner added GCP_STREAM_KEY 2026-12-18)",
+  "jobs": [
+    {
+      "name": "side_chair_meeks_aic_36520",
+      "image_url": "https://www.artic.edu/iiif/2/79408f3f-8bba-6b73-54a4-6d74ccf84263/full/843,/0/default.jpg",
+      "height_m": 1.073
+    },
+    {
+      "name": "sofa_meeks_aic_36230",
+      "image_url": "https://www.artic.edu/iiif/2/a584e628-8ade-bc01-8cdf-34f8bc9f6a95/full/843,/0/default.jpg",
+      "height_m": 1.299
+    },
+    {
+      "name": "center_table_hutchings_aic_102294",
+      "image_url": "https://www.artic.edu/iiif/2/a205f017-94ec-ffd1-f1f0-a11cb00fb087/full/843,/0/default.jpg",
+      "height_m": 0.771
+    },
+    {
+      "name": "lamp_sandwich_aic_131880",
+      "image_url": "https://www.artic.edu/iiif/2/b74e2fdf-9fed-6cfc-559e-3474d54daa96/full/843,/0/default.jpg",
+      "height_m": 0.978
+    },
+    {
+      "name": "stove_wilson_met_3834",
+      "image_url": "https://images.metmuseum.org/CRDImages/ad/original/142932.jpg",
+      "height_m": 1.359
+    }
+  ]
+}
