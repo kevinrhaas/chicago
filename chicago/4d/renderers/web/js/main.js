@@ -4630,6 +4630,7 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        contextCity.fairFigures?.attach(api.humans?.assets);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5555,6 +5556,8 @@ async function boot() {
     api.crowd.addSource(fairPeople);
     scene3d.add(api.crowd.group);
   }
+  // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
+  contextCity?.fairFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.
@@ -8073,7 +8076,7 @@ async function boot() {
         else open();
       } });
     }
-    if (resolved.from === 'transit:1933') {
+    if (/^transit:(1893|1933)$/.test(resolved.from ?? '')) {
       return travel.go(resolved, { onArrive: () => {
         // The street router finds a nearby approach. A platform may lie
         // above it, with a public street on the level below.
@@ -12097,7 +12100,7 @@ async function boot() {
     if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = (teamRide?.actor || api.trainRide?.active) && backends.name === 'touch'
+    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving) && backends.name === 'touch'
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -12110,6 +12113,8 @@ async function boot() {
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
     api.trainRide?.drive(intent);
+    // T-4414: aboard an 1893 train with its controls in hand, the movement keys are the controller.
+    if (transitRide.aboard) transitRide.drive(intent);
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {

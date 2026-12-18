@@ -128,10 +128,36 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     },
     steps: [{ label: 'Stepping down', run: (t) => { if (t === 0) leave('off'); }, until: () => !ride.stepping, timeout: 6 }],
   };
+  // T-4414 (Kevin, 2026-12-18: "everything you could board or drive you should be able to do
+  // both", and "or just ride if there is a captain also"): aboard a car whose crew can hand over
+  // (the source's `controls(id)` names them), Take the controls; the movement keys are then the
+  // controller (`drive`), and Hand back returns the car to its crew.
+  const controlsOf = () => (riding && !stepping ? riding.source.controls?.(riding.id) ?? null : null);
+  const takeControls = {
+    id: 'take-controls', iconName: 'enter', to: 'on', said: '',
+    get label() { return 'Take the ' + (controlsOf()?.name ?? 'controls'); },
+    steps: [{ seconds: 0, run(t) {
+      if (t !== 0 || !riding) return;
+      if (riding.source.drive?.(riding.id, true)) { riding.driving = true; riding.requested = false; say(controlsOf()?.taken ?? 'You have the controls'); }
+    } }],
+  };
+  const handBack = {
+    id: 'hand-back', iconName: 'back', to: 'on', said: '',
+    get label() { return 'Hand back the ' + (controlsOf()?.name ?? 'controls'); },
+    steps: [{ seconds: 0, run(t) {
+      if (t !== 0 || !riding) return;
+      riding.source.drive?.(riding.id, false); riding.driving = false;
+      say(controlsOf()?.back ?? 'The crew takes it on');
+    } }],
+  };
   const thing = { id: 'transit:board', name: 'Train', kind: 'transit', states: ['off', 'on'], state: 'off',
     at: null, reach: BOARD_REACH_M + 1.5, actions: {
       get off() { return target?.car?.upperDeck ? [board, upstairs] : [board]; },
-      get on() { return [riding?.kind === 'fair' && !riding.last?.stop ? request : alight]; }
+      get on() {
+        const off = riding?.kind === 'fair' && !riding.last?.stop ? request : alight;
+        if (!controlsOf()) return [off];
+        return riding.driving ? [handBack, off] : [off, takeControls];
+      }
     } };
 
   function start(upper) {
@@ -168,6 +194,7 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       return false;
     }
     const r = riding; riding = null;
+    if (r.driving && r.kind !== 'fair') r.source.drive?.(r.id, false);
     thing.state = 'off';
     const s = r.last;
     if (land && s) {
@@ -231,6 +258,22 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         note: s?.stop?.name ?? (next ? 'Next · ' + next : 'In motion'),
         button: thing.actions.on[0].label,
       };
+    },
+    /** T-4414: true while the visitor has the controls of the car they ride. */
+    get driving() { return !!riding?.driving; },
+    /**
+     * T-4414: before the walk, aboard: the movement keys are the controller while the visitor
+     * drives (forward opens it, back brakes, held from a stand reverses where the line can), and
+     * nothing otherwise. Returns true when it took the keys.
+     */
+    drive(intent) {
+      if (!riding || !intent) return false;
+      if (riding.driving) {
+        const f = Math.max(-1, Math.min(1, Number(intent.forward) || 0));
+        riding.source.throttle?.(riding.id, Math.abs(f) > 0.15 ? f : 0);
+      }
+      if (riding.driving || riding.kind === 'fair') { intent.forward = 0; intent.strafe = 0; intent.sprint = false; }
+      return riding.driving;
     },
     /** T-4118: the next view (V, the bar's view key); null unless aboard. */
     cycleView() { return riding ? cam.cycle() : null; },

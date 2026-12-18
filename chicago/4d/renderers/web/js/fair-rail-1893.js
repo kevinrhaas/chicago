@@ -492,7 +492,8 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     meshes.push(mesh);
     return mesh;
   }
-  const electric=doc.intramural && intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints});
+  const addMesh=mesh=>{ meshes.push(mesh); return mesh; };
+  const electric=doc.intramural && intramural({doc,ground,light,base,add,addMesh,material:solids,roadbed,span,H,footprints,decks,districtFootprints});
   const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
   for (const fp of footprints) {
     if (/^rail:(umbrella-post|stop-block|intramural-post):/.test(fp.id)) fp.clearAbove=true;

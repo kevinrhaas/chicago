@@ -267,6 +267,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // Keep moving parts out of static tile batches. The rider and the model
   // share one transform and one clock, even for a train of instanced cars.
   const services = new Set();
+  const fairRuns = [];
   function registerService(service) {
     if (!service || services.has(service)) return;
     services.add(service);
@@ -552,6 +553,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count/3 * (mesh.count ?? 1);
     }
     footprints.push(...rail.footprints);
+    // T-4414: the Intramural's trains run, with riders and motormen.
+    if (rail.electric?.run) {
+      registerService(rail.electric.run.service);
+      fairRuns.push(rail.electric.run);
+    }
   }
   let landing;
   if (historic) {
@@ -565,6 +571,39 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     footprints.push(...landing.footprints);
     (out.decks ??= []).push(...landing.decks);
+    // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
+    if (landing.sidewalk) {
+      const [{ movingSidewalkRun }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
+      const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
+        slat: pierMod.sidewalkSlat, material: landing.sidewalk.material, light: landing.sidewalk.light });
+      for (const mesh of run.meshes) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        pickable.set(mesh, pierMod.SIDEWALK.site);
+        out.census.triangles += mesh.geometry.index.count / 3 * mesh.count;
+      }
+      registerService(run.service);
+      fairRuns.push(run);
+    }
+  }
+  if (historic && fairRuns.length) {
+    const { createFairFigures } = await import('./fair-figures-1893.js');
+    const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
+    out.fairFigures = figures;
+    // Riders and crews are drawn only on trains within REACH of the eye: past it a person
+    // aboard is under a couple of pixels.
+    const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320;
+    const eye = { e: 0, n: 0 };
+    out.placeFairFigures = (camera) => {
+      if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
+      const seated = [], standing = [];
+      for (const run of fairRuns) {
+        seated.push(...(run.riders?.(eye, reach) ?? []));
+        standing.push(...(run.crews?.(eye, reach) ?? []));
+      }
+      figures.place('seated', seated);
+      figures.place('standing', standing);
+    };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
   if (out.doc.fair_furnishings?.length) {
@@ -638,6 +677,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services]);
   } else if (historic && out.doc.fair_boats?.length) {
+    // (the 1893 fair transit is made after the boats, below)
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
@@ -653,6 +693,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
       for (const { glints } of boats.pieces) glints.update(dt, camera);
+    };
+  }
+  if (historic && services.size) {
+    // T-4414: 1893's trains on the same boarding, riding and driving layer as 1933's.
+    const {fairTransit1933} = await import('./fair-transit-1933.js');
+    out.fairTransit = fairTransit1933([...services], undefined, { year:'1893', base:() => out.transitMap?.() });
+  }
+  if (out.placeFairFigures) {
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      out.placeFairFigures(camera);
     };
   }
   if (smallCraft && water) {
@@ -882,6 +934,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
     out.disposeFairWind?.();
+    out.fairFigures?.dispose();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
     for (const material of new Set(meshes.map(m=>m.material))) material.dispose();
   };
