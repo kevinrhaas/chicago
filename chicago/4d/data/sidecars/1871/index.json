@@ -181,6 +181,12 @@
       "asset": "gltf/bee_hive_bank_1871__bank_1868_1871.glb"
     },
     {
+      "id": "bellinger_cottage_1871",
+      "name": "Policeman Bellinger's cottage, Lincoln Place",
+      "sidecar": "sidecars/1871/bellinger_cottage_1871.json",
+      "asset": "gltf/bellinger_cottage_1871__cottage_by_1871.glb"
+    },
+    {
       "id": "bennett_stable_1871",
       "name": "H. J. Bennett's Livery Stable, State Street",
       "sidecar": "sidecars/1871/bennett_stable_1871.json",
@@ -335,6 +341,12 @@
       "name": "City Bridewell, Fifth Avenue and Polk Street",
       "sidecar": "sidecars/1871/city_bridewell_1871.json",
       "asset": "gltf/city_bridewell_1871__jail_1871.glb"
+    },
+    {
+      "id": "clarke_house_1871",
+      "name": "The Clarke house, Michigan Avenue near Sixteenth Street",
+      "sidecar": "sidecars/1871/clarke_house_1871.json",
+      "asset": "gltf/clarke_house_1871__house_1836_1871.glb"
     },
     {
       "id": "clarke_school_1871",
