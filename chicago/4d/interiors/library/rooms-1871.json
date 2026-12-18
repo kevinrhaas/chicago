@@ -1005,6 +1005,108 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "T-4091: Field, Leiter & Co.'s carpeted cloak room behind its railing; its glasses, sofa and cases are the plan's own (`seats`)."
+    },
+    "church_nave": {
+      "landmark_only": true,
+      "label": "Church",
+      "levels": "any",
+      "area_m2": [20, 3000],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: the body of a church, its aisles and the space under its galleries; the pews, pulpit and altars are the plan's own (`seats`)."
+    },
+    "church_gallery": {
+      "landmark_only": true,
+      "label": "Gallery",
+      "levels": "upper",
+      "area_m2": [8, 600],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's side or organ gallery over the body of the church; its pews are the plan's own."
+    },
+    "church_vestibule": {
+      "landmark_only": true,
+      "label": "Vestibule",
+      "levels": "any",
+      "area_m2": [4, 400],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's vestibule inside its street doors, or its tower's base."
+    },
+    "sanctuary": {
+      "landmark_only": true,
+      "label": "Sanctuary",
+      "levels": "any",
+      "area_m2": [10, 400],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["name_board"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: the sanctuary round a Catholic church's high altar; the altar and its rail are the plan's own."
+    },
+    "sacristy": {
+      "landmark_only": true,
+      "label": "Sacristy",
+      "levels": "any",
+      "area_m2": [6, 200],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's sacristy, its vestment presses the plan's own."
+    },
+    "lecture_room": {
+      "landmark_only": true,
+      "label": "Lecture room",
+      "levels": "any",
+      "area_m2": [20, 600],
+      "min_width_m": 4.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.1] },
+      "furnishing": ["stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4092: a church's lecture room; its benches are the plan's own."
     }
   }
 }

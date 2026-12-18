@@ -568,6 +568,10 @@ for (const [name, id, hall, must] of [
   // salesroom, the cloak room through its railing's gate, and the second floor by the stairway
   ['First National Bank', 'first_national_bank_1871', 'banking_room', ['banking_room', 'president', 'vault', 'cashier']],
   ['Field, Leiter & Co.', 'field_leiter_1871', 'sales_floor', ['sales_floor', 'cloak_room', 'elevator_engines', 'stair_hall', 'second_floor', 'private_office']],
+  // T-4092: the Second Presbyterian's body under its galleries, up the stairs to the galleries
+  // and the lecture room; St. Michael's nave, its aisles, the sanctuary and the sacristies
+  ['Second Presbyterian', 'second_presbyterian_church_1871', 'church', ['vestibule', 'church', 'under_west', 'under_south', 'under_north', 'session_room', 'gallery_west', 'gallery_south', 'gallery_north', 'lecture_room']],
+  ["St. Michael's", 'st_michaels_church_1871', 'nave', ['vestibule', 'nave', 'west_aisle', 'east_aisle', 'sanctuary', 'sacristy_west', 'sacristy_east', 'tower_base']],
 ]) {
   test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
     const row = landmarks.find(l => l.id === id);

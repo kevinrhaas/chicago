@@ -50513,6 +50513,17 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-church-naves-interiors-4092 — Inside the Second Presbyterian Church and St. Michael's
+
+**Decision:** Walk the Second Presbyterian Church at Wabash Avenue and Washington Street, entered by any of its three Wabash Avenue doors, and St. Michael's Church on North Avenue, entered up the steps to its middle door, as they stood on October 8, 1871. The Second Presbyterian's tower above its base, and St. Michael's tower, choir loft and roof spaces, are not entered.
+**What is attested:** Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian Church its doors on Wabash Avenue, a lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass windows, a session room on the first floor and a semicircular lecture room on the second. Andreas (vol. 2, p. 405) gives St. Michael's 200 by 80 feet in brick, and the National Register nomination for the Old Town Triangle (item 8) its three front doors, the nave restored to its original form after the fire, its columns and the ribs of its vaulting, and the choir and organ loft over the entrance.
+**What is inferred:** The Second Presbyterian's galleries stand a third of the way up its fifty-foot walls; St. Michael's nave and aisles run the length of its exterior, the sanctuary and sacristies across its far end.
+**What is reconstructed:** The galleries' depth, panelled fronts and iron columns, their stairs and pews; the organ's case either side of the great window; the pulpit's platform, desk and panelled screen; the vestibules, session room and lecture room (drawn square); all pews, colours and lamp positions; the windows' glass pattern and colours (St. Michael's is glazed the same way, its glass not described); St. Michael's vault drawn as a pointed barrel with transverse and diagonal ribs, the columns' form, the loft's front and organ, the high and side altars and their retables (drawn without figures), the altar rail, pulpit, font, bell ropes and sacristy furniture; the number and size of St. Michael's front steps (5 of 0.2 by 0.32 m).
+**How to resolve:** A photograph, plan or interior view of either church before 1871, or a fuller description of their fittings.
+**Ticket:** T-4092.
+**Review:** Enter the Second Presbyterian from Wabash Avenue, walk up the aisle to the pulpit and look back at the organ gallery; climb a gallery stair to the side galleries and the lecture room. Climb St. Michael's steps, walk up the nave under the vault to the altar rail, and look back at the loft.
+**Recorded:** 2026-12-18.
+
 ### L-1871-fire-places-interiors-4093 — Inside the Water Works, the Galena elevator and the O'Leary cottage and barn
 
 **Decision:** Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered.

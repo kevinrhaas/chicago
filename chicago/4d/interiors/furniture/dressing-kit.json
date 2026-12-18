@@ -234,7 +234,13 @@
     "bank_vault": "store",
     "bank_office": "office",
     "sales_floor": "drygoods",
-    "cloak_room": "milliner"
+    "cloak_room": "milliner",
+    "church_nave": "meeting",
+    "church_gallery": "meeting",
+    "church_vestibule": "passage",
+    "sanctuary": "audience",
+    "sacristy": "office",
+    "lecture_room": "school"
   },
   "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
 }

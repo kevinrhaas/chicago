@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1532,
+  "count": 1533,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96841,6 +96841,48 @@
       ],
       "work_refs": [
         "T-4091"
+      ]
+    },
+    {
+      "id": "L-1871-church-naves-interiors-4092",
+      "title": "Inside the Second Presbyterian Church and St. Michael's",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk the Second Presbyterian Church at Wabash Avenue and Washington Street, entered by any of its three Wabash Avenue doors, and St. Michael's Church on North Avenue, entered up the steps to its middle door, as they stood on October 8, 1871. The Second Presbyterian's tower above its base, and St. Michael's tower, choir loft and roof spaces, are not entered."
+        },
+        {
+          "label": "What is attested",
+          "text": "Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian Church its doors on Wabash Avenue, a lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass windows, a session room on the first floor and a semicircular lecture room on the second. Andreas (vol. 2, p. 405) gives St. Michael's 200 by 80 feet in brick, and the National Register nomination for the Old Town Triangle (item 8) its three front doors, the nave restored to its original form after the fire, its columns and the ribs of its vaulting, and the choir and organ loft over the entrance."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The Second Presbyterian's galleries stand a third of the way up its fifty-foot walls; St. Michael's nave and aisles run the length of its exterior, the sanctuary and sacristies across its far end."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The galleries' depth, panelled fronts and iron columns, their stairs and pews; the organ's case either side of the great window; the pulpit's platform, desk and panelled screen; the vestibules, session room and lecture room (drawn square); all pews, colours and lamp positions; the windows' glass pattern and colours (St. Michael's is glazed the same way, its glass not described); St. Michael's vault drawn as a pointed barrel with transverse and diagonal ribs, the columns' form, the loft's front and organ, the high and side altars and their retables (drawn without figures), the altar rail, pulpit, font, bell ropes and sacristy furniture; the number and size of St. Michael's front steps (5 of 0.2 by 0.32 m)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph, plan or interior view of either church before 1871, or a fuller description of their fittings."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the Second Presbyterian from Wabash Avenue, walk up the aisle to the pulpit and look back at the organ gallery; climb a gallery stair to the side galleries and the lecture room. Climb St. Michael's steps, walk up the nave under the vault to the altar rail, and look back at the loft."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4092"
       ]
     },
     {

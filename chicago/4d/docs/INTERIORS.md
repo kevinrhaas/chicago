@@ -1845,6 +1845,27 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+## The Second Presbyterian Church and St. Michael's in 1871 (T-4092)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
+
+The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
+draws the galleries' panelled fronts and columns, the organ cases, the pulpit's platform and
+screen, the windows' coloured glass (drawn in the reveal behind each window's own glass),
+St. Michael's clustered columns, its vault (a pointed barrel over the nave with its ribs), the
+loft's front and organ, the altars and retables, the rail, pulpit, font and bell ropes, and the
+chandeliers' frames over their gas pendants. The pews are `walnut_pew` and `oak_pew`, kinds
+only these plans place (`models.json` `authored_kinds`).
+
+Seen from inside a landmark, a street tree's outer sprays stood in its galleries: the walk
+trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
+crown's full reach, which set four trees smaller and left one out.
+
+See L-1871-church-naves-interiors-4092.
+
 ## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
 
 | Place | Entrance | Rooms | Flights | Route |

@@ -5814,7 +5814,9 @@
   "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed."
+  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
+  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
  },
  "kinds": {
   "almanac": [
@@ -8302,6 +8304,44 @@
        0.5,
        0.48,
        0.45
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_pew": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   }
+  ],
+  "oak_pew": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
       ]
      }
     }
