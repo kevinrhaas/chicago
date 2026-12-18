@@ -612,6 +612,27 @@
       "phase_id": "frame_1833",
       "structure_id": "carpenter_south_water_store"
     },
+    "catholic_cemetery_1871__graves_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1681668,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "c9b032b22253cbbbde1c301ebcd8d1237d0e10747d99b4429ba549d0a6e80201",
+      "kind": "generated",
+      "phase_id": "graves_1871",
+      "structure_id": "catholic_cemetery_1871"
+    },
+    "catholic_cemetery_1871__graves_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1560372,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "c9b032b22253cbbbde1c301ebcd8d1237d0e10747d99b4429ba549d0a6e80201",
+      "kind": "generated",
+      "phase_id": "graves_1871",
+      "structure_id": "catholic_cemetery_1871"
+    },
     "cemetery_dead_house_1871__dead_house_1860_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -1238,6 +1259,27 @@
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "cottage_grove_school_1871"
+    },
+    "couch_tomb_1871__tomb_1858_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 953728,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "0cf5de78f01bb80bb3728e8a3b804f291f8ec206a9e3cdc18c661d6d7ac9f527",
+      "kind": "generated",
+      "phase_id": "tomb_1858_1871",
+      "structure_id": "couch_tomb_1871"
+    },
+    "couch_tomb_1871__tomb_1858_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 953744,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "0cf5de78f01bb80bb3728e8a3b804f291f8ec206a9e3cdc18c661d6d7ac9f527",
+      "kind": "generated",
+      "phase_id": "tomb_1858_1871",
+      "structure_id": "couch_tomb_1871"
     },
     "council_house__log_1834.glb": {
       "archetype": "log_dwelling",
@@ -15953,6 +15995,27 @@
       "phase_id": "school_1871",
       "structure_id": "washington_school_1871"
     },
+    "washington_skating_park_hall_1871__hall_by_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 406508,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8147eb98fa1e05844ba2b640279459f6c14edd4251b575f150d4bfae8fb0506d",
+      "kind": "generated",
+      "phase_id": "hall_by_1871",
+      "structure_id": "washington_skating_park_hall_1871"
+    },
+    "washington_skating_park_hall_1871__hall_by_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 347468,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8147eb98fa1e05844ba2b640279459f6c14edd4251b575f150d4bfae8fb0506d",
+      "kind": "generated",
+      "phase_id": "hall_by_1871",
+      "structure_id": "washington_skating_park_hall_1871"
+    },
     "washington_square_1871__square_1860_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -16179,6 +16242,27 @@
       "kind": "generated",
       "phase_id": "stable_1871",
       "structure_id": "west_division_railway_barn_1871"
+    },
+    "west_market_hall_1871__market_hall_1850_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 731052,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a3fa17839b454406191e68062b8d73c89ba1d7368ccf59a223c5358aeee07e44",
+      "kind": "generated",
+      "phase_id": "market_hall_1850_1871",
+      "structure_id": "west_market_hall_1871"
+    },
+    "west_market_hall_1871__market_hall_1850_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 636488,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "a3fa17839b454406191e68062b8d73c89ba1d7368ccf59a223c5358aeee07e44",
+      "kind": "generated",
+      "phase_id": "market_hall_1850_1871",
+      "structure_id": "west_market_hall_1871"
     },
     "western_hotel__frame_1834.glb": {
       "archetype": "frame_tavern",

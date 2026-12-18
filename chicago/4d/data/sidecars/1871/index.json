@@ -235,6 +235,12 @@
       "asset": "gltf/carpenter_school_1871__school_1871.glb"
     },
     {
+      "id": "catholic_cemetery_1871",
+      "name": "The old Catholic Cemetery, North Side",
+      "sidecar": "sidecars/1871/catholic_cemetery_1871.json",
+      "asset": "gltf/catholic_cemetery_1871__graves_1871.glb"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
@@ -383,6 +389,12 @@
       "name": "Cottage Grove School, Douglas Avenue",
       "sidecar": "sidecars/1871/cottage_grove_school_1871.json",
       "asset": "gltf/cottage_grove_school_1871__school_1871.glb"
+    },
+    {
+      "id": "couch_tomb_1871",
+      "name": "The Couch tomb, City Cemetery",
+      "sidecar": "sidecars/1871/couch_tomb_1871.json",
+      "asset": "gltf/couch_tomb_1871__tomb_1858_1871.glb"
     },
     {
       "id": "court_house_square_1871",
@@ -1705,6 +1717,12 @@
       "asset": "gltf/washington_school_1871__school_1871.glb"
     },
     {
+      "id": "washington_skating_park_hall_1871",
+      "name": "Washington Skating Park Hall, West Randolph Street",
+      "sidecar": "sidecars/1871/washington_skating_park_hall_1871.json",
+      "asset": "gltf/washington_skating_park_hall_1871__hall_by_1871.glb"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square",
       "sidecar": "sidecars/1871/washington_square_1871.json",
@@ -1745,6 +1763,12 @@
       "name": "West Division Railway car barn, West Madison Street at the city limits",
       "sidecar": "sidecars/1871/west_division_railway_barn_1871.json",
       "asset": "gltf/west_division_railway_barn_1871__stable_1871.glb"
+    },
+    {
+      "id": "west_market_hall_1871",
+      "name": "West Market Hall, Randolph Street",
+      "sidecar": "sidecars/1871/west_market_hall_1871.json",
+      "asset": "gltf/west_market_hall_1871__market_hall_1850_1871.glb"
     },
     {
       "id": "wheeler_elevator_franklin_1871",

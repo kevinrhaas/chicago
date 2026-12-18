@@ -1,9 +1,9 @@
 {
- "id": "hh_1871_city_07_007",
+ "id": "hh_1871_canal_street_028",
  "scene": "1871",
- "name": "The Hogan household at 95 Sigel",
- "head": "hh_1871_city_07_007_1",
- "division": "city_07",
+ "name": "Mrs. Margaret Tavlor's lodging at 123 S. Canal",
+ "head": "hh_1871_canal_street_028_1",
+ "division": "canal_street",
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -15,15 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0349_000_s_20",
+   "place_or_structure_id": "context1871_core_0176_064_s_r10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Hogan at 95 Sigel (p. 438); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Margaret Tavlor at 123 S. Canal (p. 878); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
-  "value": "1851",
+  "value": "1853",
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 438",
-   "claim": "The head of the household as the alphabetical directory prints them: Hogan Mary Mrs, no calling printed, r. 95 Sigel. The rest of the household is reconstructed."
+   "locator": "p. 878",
+   "claim": "The head of the household as the alphabetical directory prints them: Tavlor Margaret Mrs, no calling printed, r. 123 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-   "id": "hh_1871_city_07_007_1",
-   "name": "Mrs. Mary Hogan",
+   "id": "hh_1871_canal_street_028_1",
+   "name": "Mrs. Margaret Tavlor",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,9 +52,9 @@
    ],
    "sex": "female",
    "age_band": {
-    "value": "46-46",
-    "low": 46,
-    "high": 46,
+    "value": "28-28",
+    "low": 28,
+    "high": 28,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 438: printed 'Hogan Mary Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 878: printed 'Tavlor Margaret Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 438)",
+     "value": "As Edwards' 1871 directory prints it (p. 878)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "95 Sigel",
+     "value": "123 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -100,25 +100,25 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 46",
+     "value": "About 28",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "County Clare, Ireland",
+     "value": "Hesse-Darmstadt",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "Irish (read from the printed name)",
+     "value": "German (read from the printed name)",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 438",
-     "claim": "Hogan Mary Mrs, no calling printed, r. 95 Sigel"
+     "locator": "p. 878",
+     "claim": "Tavlor Margaret Mrs, no calling printed, r. 123 S. Canal"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Hogan living at 95 Sigel (p. 438). She was born about 1825 in County Clare, Ireland and came to Chicago about 1851. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Margaret Tavlor living at 123 S. Canal (p. 878). She was born about 1843 in Hesse-Darmstadt and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   }
