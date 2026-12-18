@@ -380,6 +380,19 @@
         "edwards_chicago_directory_1871",
         "colbert_chamberlin_1871_great_conflagration"
       ]
+    },
+    {
+      "id": "the_sands_1871",
+      "name": "The Sands (the shore north of the river's mouth)",
+      "scenes": [
+        "1871"
+      ],
+      "reason": "GONE BY 1871 — the shanties on the Sands were torn down and burned in April 1857, so nothing of them is drawn in 1871.",
+      "detail": "T-4196: Andreas (vol. 1, p. 158, under 1857): 'April 20, in a moral spasm a mob tore down nine buildings, and burned six others, thereby breaking up, what were termed in the papers the \"Dens on the Sands.\"' Colbert and Chamberlin (1871, about p. 223), describing the shore in October 1871: the Sands had been 'famous, or, rather, infamous, in years agone' until the mayor let the buildings burn, and 'Their place had never been fully occupied'. Whatever stood on the strip in 1871 is not drawn as the Sands' houses. This is not lake_shore_sands_1871, the open beach by the old City Cemetery where people fled the fire, which stands.",
+      "sources": [
+        "andreas_1884_v1",
+        "colbert_chamberlin_1871_great_conflagration"
+      ]
     }
   ],
   "watch_list_doc": "Structures whose 1835 status is genuinely uncertain rather than excluded — the third category, between a building that stands and one that was researched and left out. They belong in the dataset with honest confidence, and they are listed here so nobody promotes them to documented without new evidence. That last sentence was unenforced prose until 2026-08-10: `original` on each entry is the free-text line it was written as, kept verbatim because this file's rule is that a finding is added to and not rewritten. Entries opened since carry `opened` instead, because there is no scaffold line to keep.",
